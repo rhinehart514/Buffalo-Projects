@@ -25,7 +25,7 @@ function Row({ density }: { density: "editorial" | "compact" | "selected" }) {
           <span>Official source</span>
           <span aria-hidden>·</span>
           <span>Observed today</span>
-          {selected ? <Badge appearance="light">Selected</Badge> : null}
+          {selected ? <Badge>Selected</Badge> : null}
         </div>
         <h2
           className={`${density === "editorial" ? "mt-4 text-2xl" : "mt-2 text-lg"} font-semibold tracking-[-0.02em]`}
@@ -53,7 +53,7 @@ function Row({ density }: { density: "editorial" | "compact" | "selected" }) {
           aria-label={saved ? "Remove from saved items" : "Save this opening"}
           aria-pressed={saved}
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           onClick={() => setSaved((current) => !current)}
           className={
             saved

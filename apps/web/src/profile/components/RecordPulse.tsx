@@ -1,6 +1,6 @@
 import { Link } from "next-view-transitions";
 
-import { StatusGlyph } from "@/components/ui/StatusBadge";
+import { StatusWord } from "@/components/ui/StatusWord";
 import type { PersonPulse } from "@/record/personPulse";
 
 /** What a person is working on now, from their featured public project. */
@@ -72,9 +72,7 @@ export function RecordPulse({
       ) : null}
       {freshness && newest ? (
         <p className="flex items-baseline gap-2 text-sm">
-          {freshness.tone === "live" ? (
-            <StatusGlyph status="live" size="sm" />
-          ) : null}
+          {freshness.tone === "live" ? <StatusWord status="live" /> : null}
           <span>
             Last public activity: {newest.label}, {freshness.ago}.
             {updateCount > 1 ? ` ${updateCount} public updates in all.` : ""}

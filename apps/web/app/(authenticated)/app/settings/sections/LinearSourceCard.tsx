@@ -110,7 +110,7 @@ export function LinearSourceCard({
           : "completed issues → record"}
       </span>
       {connected && (
-        <Badge variant="success" appearance="light" size="sm">
+        <Badge variant="success" size="sm">
           Connected
         </Badge>
       )}

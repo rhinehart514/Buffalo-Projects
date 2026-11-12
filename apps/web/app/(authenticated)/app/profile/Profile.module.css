@@ -175,8 +175,7 @@
 
 .project,
 .start,
-.opening,
-.openings {
+.opening {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -285,40 +284,6 @@
   color: var(--bp-text-muted);
 }
 
-.nothing {
-  align-content: center;
-  padding: 24px;
-  border: 1px dashed var(--bp-border);
-  border-radius: 20px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--bp-text-muted);
-}
-
-.openings {
-  justify-content: flex-end;
-  background: var(--bp-text);
-  color: var(--bp-field);
-}
-
-.openings strong {
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--bp-signal-selected);
-}
-
-.openings span {
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.openings .textLink {
-  color: var(--bp-field);
-  font-weight: 600;
-}
-
 @media (max-width: 860px) {
   .page {
     padding: 32px 20px 72px;
@@ -334,8 +299,7 @@
   .invite,
   .project,
   .start,
-  .opening,
-  .openings {
+  .opening {
     transition: none;
   }
 }

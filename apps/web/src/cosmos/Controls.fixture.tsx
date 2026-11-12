@@ -5,11 +5,12 @@ import { useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { RemovableTag, Tag, ToggleChip } from "@/components/ui/Chip";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Switch } from "@/components/ui/Switch";
+import { Tag } from "@/components/ui/Tag";
 import { Textarea } from "@/components/ui/Textarea";
+import { Toggle } from "@/components/ui/toggle";
 
 function FixtureSection({
   title,
@@ -57,22 +58,19 @@ function AllControls() {
       <FixtureSection title="Metadata and selection">
         <div className="flex flex-wrap items-center gap-2">
           <Badge>Primary</Badge>
-          <Badge variant="success" appearance="light">
-            Verified
-          </Badge>
-          <Badge variant="warning" appearance="light">
-            Needs source
-          </Badge>
+          <Badge variant="success">Verified</Badge>
+          <Badge variant="warning">Needs source</Badge>
           <Tag tone="muted">Source-backed</Tag>
-          <RemovableTag onRemove={() => undefined}>Buffalo</RemovableTag>
+          <Tag onRemove={() => undefined}>Buffalo</Tag>
           {["Jobs", "Events", "Places"].map((label) => (
-            <ToggleChip
+            <Toggle
+              variant="chip"
               key={label}
               pressed={selected === label}
               onPressedChange={() => setSelected(label)}
             >
               {label}
-            </ToggleChip>
+            </Toggle>
           ))}
         </div>
       </FixtureSection>

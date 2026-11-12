@@ -14,7 +14,7 @@ export type FieldRootProps = Omit<
   className?: string;
 };
 
-export function FieldRoot({ className, ref, ...props }: FieldRootProps) {
+function FieldRoot({ className, ref, ...props }: FieldRootProps) {
   return (
     <FieldPrimitive.Root
       ref={ref}
@@ -32,7 +32,7 @@ export type FieldLabelProps = Omit<
   className?: string;
 };
 
-export function FieldLabel({
+function FieldLabel({
   className,
   nativeLabel,
   ref,
@@ -61,11 +61,7 @@ export type FieldDescriptionProps = Omit<
   className?: string;
 };
 
-export function FieldDescription({
-  className,
-  ref,
-  ...props
-}: FieldDescriptionProps) {
+function FieldDescription({ className, ref, ...props }: FieldDescriptionProps) {
   return (
     <FieldPrimitive.Description
       ref={ref}
@@ -83,7 +79,7 @@ export type FieldErrorProps = Omit<
   className?: string;
 };
 
-export function FieldError({ className, ref, ...props }: FieldErrorProps) {
+function FieldError({ className, ref, ...props }: FieldErrorProps) {
   return (
     <FieldPrimitive.Error
       ref={ref}
@@ -102,13 +98,13 @@ export type FieldControlProps = Omit<
   className?: string;
 };
 
-export function FieldControl({ className, ref, ...props }: FieldControlProps) {
+function FieldControl({ className, ref, ...props }: FieldControlProps) {
   return (
     <FieldPrimitive.Control
       ref={ref}
       data-slot="field-control"
       className={cn(
-        "h-11 px-6 py-0 sm:h-9 pointer-coarse:h-11",
+        "min-h-[var(--bp-control-height)] px-6 py-0",
         fieldBase,
         className,
       )}

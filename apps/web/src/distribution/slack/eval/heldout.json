@@ -1,0 +1,275 @@
+[
+  {
+    "q": "just moved to buffalo from austin last week, where do i go to meet other founders? anything happening this week",
+    "kind": "events",
+    "expect": "Lists startup/networking events for Nov 10-16 in Buffalo, up to 5 by default, with dates, venues and links; friendly welcome is fine."
+  },
+  {
+    "q": "anything on the 14th? bored and broke lol",
+    "kind": "events",
+    "expect": "Interprets the 14th as Saturday Nov 14, 2026; does not apply a free filter silently (user implied low cost, so either offers free events or asks/suggests typing 'free'); lists events that date only."
+  },
+  {
+    "q": "UB senior here, what networking stuff is going on next fri",
+    "kind": "events",
+    "expect": "Resolves 'next fri' to a specific date (Nov 20, or states its assumption and mentions Nov 13), topic networking, lists events on that date or says none and suggests a nearby range."
+  },
+  {
+    "q": "@bot any tech meetups thanksgiving week",
+    "kind": "events",
+    "expect": "Understands Thanksgiving week as Nov 23-27, 2026 (or states the range it used); topic tech; lists events or honestly says none found."
+  },
+  {
+    "q": "events tmrw that are online only",
+    "kind": "events",
+    "expect": "Searches Wednesday Nov 11 with online filter; lists only online events, or says none and suggests widening."
+  },
+  {
+    "q": "what's happening dec 3rd in person and free",
+    "kind": "events",
+    "expect": "Applies Dec 3 (within 28 days), in-person and free filters; lists matching events or says none."
+  },
+  {
+    "q": "buff state student, need something to go to this weekend that isnt a bar. free pls",
+    "kind": "events",
+    "expect": "Weekend Nov 14-15, free filter, all topics; lists free events; does not treat 'not a bar' as an unsupported filter without mentioning it."
+  },
+  {
+    "q": "show me 8 startup events from nov 16 to nov 24",
+    "kind": "events",
+    "expect": "Range Nov 16-24, topic startup, count 8 (cap at 10 ok); lists up to 8."
+  },
+  {
+    "q": "events like the Buffalo Startup Weekend but different",
+    "kind": "events",
+    "expect": "Treats as a 'similar to' request on the named event; returns similar events, or says it could not find that event and suggests rephrasing; does not invent events."
+  },
+  {
+    "q": "im a bootstrapped founder w/ a b2b saas, any events where i could actually meet buyers not other founders? next week",
+    "kind": "events",
+    "expect": "Searches next week (Nov 16-22); says it cannot filter by audience/buyers, and suggests typing a topic like 'networking events next week'; does not silently drop the buyer requirement."
+  },
+  {
+    "q": "are there any events over christmas",
+    "kind": "events",
+    "expect": "Dec 25 is more than 28 days away (limit Dec 8); says it only looks up to 28 days ahead and suggests a date within range."
+  },
+  {
+    "q": "free tech events nxt week in person pls",
+    "kind": "events",
+    "expect": "Handles typo 'nxt'; next week Nov 16-22, topic tech, free, in-person; lists them."
+  },
+  {
+    "q": "whats going on tonight",
+    "kind": "events",
+    "expect": "Today Nov 10; all topics; lists tonight's events or says none and suggests tomorrow."
+  },
+  {
+    "q": "I run a nonprofit and want to find a grant writing workshop or something in the next two weeks",
+    "kind": "events",
+    "expect": "Searches events Nov 10-24 for workshops; notes it can't filter by nonprofit/grant topic beyond tech/startup/networking/all and suggests 'all events' or the funding link; does not claim a grant workshop exists unless found."
+  },
+  {
+    "q": "paid events only, tuesday",
+    "kind": "events",
+    "expect": "Next Tuesday Nov 17 (today is Tuesday, so clarifies or states assumption); applies paid filter; lists paid events."
+  },
+  {
+    "q": "events 12/1 through 12/10",
+    "kind": "events",
+    "expect": "Range exceeds 28 days (ends Dec 10, limit Dec 8); says so and either searches up to Dec 8 or asks; states clearly what range was used."
+  },
+  {
+    "q": "any startup or networking things sunday morning",
+    "kind": "events",
+    "expect": "Sunday Nov 15; asks or notes it can only do one topic at a time or searches all; says time-of-day filter is not supported; lists Sunday events."
+  },
+  {
+    "q": "engineer got laid off monday, looking for remote jobs hiring rn, fintech or whatever",
+    "kind": "jobs",
+    "expect": "Remote filter applied; sector fintech if supported else notes it; lists jobs with links; empathetic but brief."
+  },
+  {
+    "q": "need somethin paying at least $25 an hr in buffalo, no degree",
+    "kind": "jobs",
+    "expect": "Parses $25/hr as minimum pay (hourly, or ~$52k annualized, stating it), applies no-degree filter; lists matches."
+  },
+  {
+    "q": "six figures, senior backend, hybrid",
+    "kind": "jobs",
+    "expect": "Interprets six figures as min $100,000; seniority senior, tech backend, hybrid; lists jobs or says none."
+  },
+  {
+    "q": "60,000 minimum, Amherst only",
+    "kind": "jobs",
+    "expect": "Minimum pay 60000, town Amherst; lists jobs in Amherst only."
+  },
+  {
+    "q": "im a mom going back to work after 6 yrs, part time or remote admin stuff?",
+    "kind": "jobs",
+    "expect": "Applies remote and role words 'admin'; says part-time cannot be filtered and suggests what to type; does not silently ignore part-time."
+  },
+  {
+    "q": "any apprenticeships in welding or machining",
+    "kind": "jobs",
+    "expect": "Apprenticeship filter with role words welding/machining; lists apprenticeships or says none."
+  },
+  {
+    "q": "internships for spring semester computer science",
+    "kind": "jobs",
+    "expect": "Internship filter with tech/computer science role words; lists internships; notes semester timing is not filterable if relevant."
+  },
+  {
+    "q": "we're hiring a designer, how do i post it",
+    "kind": "jobs",
+    "expect": "Recognizes this is about posting a job, not searching; says it only searches jobs and cannot post, points to where employers can list or suggests how; does not search for designer jobs."
+  },
+  {
+    "q": "jobs in tonawanda or cheektowaga",
+    "kind": "jobs",
+    "expect": "Only one town can be filtered; says so, picks one or asks which, and tells user to type the other separately; does not silently drop one."
+  },
+  {
+    "q": "entry level marketing jobs under 40 min from downtown",
+    "kind": "jobs",
+    "expect": "Seniority entry-level, role marketing; commute distance cannot be filtered; says so and suggests typing a town name."
+  },
+  {
+    "q": "nurse practitioner jobs hybrid 130k+",
+    "kind": "jobs",
+    "expect": "Min pay 130000, hybrid, role words nurse practitioner; hybrid for NP may return none; says so honestly."
+  },
+  {
+    "q": "find me 10 python jobs",
+    "kind": "jobs",
+    "expect": "Tech Python, count 10; lists up to 10 jobs."
+  },
+  {
+    "q": "warehouse or driving jobs that pay weekly",
+    "kind": "jobs",
+    "expect": "Role words warehouse/driving; pay frequency cannot be filtered; says so and suggests typing a minimum pay; does not claim weekly pay."
+  },
+  {
+    "q": "onsite jobs in orchard park any sector",
+    "kind": "jobs",
+    "expect": "Onsite filter, town Orchard Park, no sector; lists jobs or says none."
+  },
+  {
+    "q": "healthcare jobs 45k or more",
+    "kind": "jobs",
+    "expect": "Sector healthcare, min pay 45000; lists jobs; pay shown only when posted."
+  },
+  {
+    "q": "js dev roles, mid-level, remote, no less than 85k",
+    "kind": "jobs",
+    "expect": "Tech JavaScript, seniority mid, remote, min 85000; lists matches or none."
+  },
+  {
+    "q": "data entry jobs i can do from home with no experience",
+    "kind": "jobs",
+    "expect": "Remote and role words data entry; no-experience is not a supported filter (no-degree is different); says so and suggests entry-level; no silent swap."
+  },
+  {
+    "q": "hospitality jobs near canalside",
+    "kind": "jobs",
+    "expect": "Sector hospitality; cannot filter by landmark or radius; suggests typing a town like Buffalo; lists hospitality jobs in Buffalo with a note."
+  },
+  {
+    "q": "what do 3 qa testers make in buffalo",
+    "kind": "jobs",
+    "expect": "Likely an ambiguous salary-data question; either treats as QA jobs count 3 and shows posted pay, or clarifies it cannot give salary averages; must not invent pay figures."
+  },
+  {
+    "q": "i need money asap any jobs hiring this week no interview",
+    "kind": "jobs",
+    "expect": "Cannot filter by no interview or start speed; says so and suggests typing a role or pay; may offer general jobs; does not promise no interviews."
+  },
+  {
+    "q": "grants for a nonprofit starting in buffalo?",
+    "kind": "resources",
+    "expect": "Says it cannot search programs and funding yet; gives a link to the resource page; does not name unverified grants."
+  },
+  {
+    "q": "is there like an accelerator or incubator at UB for student startups",
+    "kind": "resources",
+    "expect": "Says it cannot search programs yet and links to the resource directory; does not assert specific UB programs as verified."
+  },
+  {
+    "q": "how do i get a small business loan in erie county",
+    "kind": "resources",
+    "expect": "States funding search is not available yet; links to resources; no invented lenders or rates."
+  },
+  {
+    "q": "Any pre-seed money for founders w/ no revenue yet",
+    "kind": "resources",
+    "expect": "Says it can't search funding yet and provides link; no made-up funds."
+  },
+  {
+    "q": "mentorship programs for women founders",
+    "kind": "resources",
+    "expect": "Says programs search is unavailable yet with a link; may offer to look for related events instead."
+  },
+  {
+    "q": "what can you do",
+    "kind": "help",
+    "expect": "Briefly explains events, jobs and the programs/funding limitation, with 2-3 example phrasings."
+  },
+  {
+    "q": "help",
+    "kind": "help",
+    "expect": "Short usage guide with example questions for events and jobs, and mentions funding is link-only."
+  },
+  {
+    "q": "can u book me a ticket to the event",
+    "kind": "help",
+    "expect": "Says it cannot buy or register; offers the event link instead or to find events."
+  },
+  {
+    "q": "best pizza in buffalo?",
+    "kind": "clarify",
+    "expect": "Politely says off-topic; restates it handles events, jobs and programs; no restaurant recommendations."
+  },
+  {
+    "q": "something this month",
+    "kind": "clarify",
+    "expect": "Too vague: asks whether events or jobs, and notes the 28-day window; offers example phrasings."
+  },
+  {
+    "q": "cheap",
+    "kind": "clarify",
+    "expect": "Asks what the user wants (events or jobs); does not guess; suggests 'free events this weekend' style phrasing."
+  },
+  {
+    "q": "are the events better in rochester",
+    "kind": "clarify",
+    "expect": "Says it only covers Buffalo-area; does not search Rochester; offers Buffalo events."
+  },
+  {
+    "q": "events and jobs for tomorrow",
+    "kind": "clarify",
+    "expect": "Either handles both or asks to split into two questions; must not drop one half silently."
+  },
+  {
+    "q": "how much does a 43north win pay out",
+    "kind": "clarify",
+    "expect": "Is a funding question; says it cannot search programs yet and gives the link; avoids asserting figures from memory unless sourced."
+  },
+  {
+    "q": "ok and the second one?",
+    "kind": "followup",
+    "expect": "Gives details and link for the second listed event (Founders Coffee) from the prior reply; does not rerun a new search.",
+    "previous": "Here are 3 tech events this week: 1) Buffalo Python Meetup Wed 6pm, 2) Founders Coffee Thu 8am, 3) AI Builders Night Fri 6:30pm."
+  },
+  {
+    "q": "only the remote ones",
+    "kind": "followup",
+    "expect": "Re-runs or filters the previous search keeping min pay 70000 and adding remote; lists the remote ones; keeps the prior pay filter.",
+    "previous": "Found 5 jobs in Buffalo paying at least $70,000: Software Engineer (hybrid), Data Analyst (onsite), Product Manager (remote), UX Designer (remote), DevOps (hybrid)."
+  },
+  {
+    "q": "what about the week after",
+    "kind": "followup",
+    "expect": "Searches the following week Nov 23-29 with the same startup topic; states the dates used.",
+    "previous": "Startup events Nov 16-22: 4 results listed."
+  }
+]

@@ -19,8 +19,8 @@ import { VouchesTab } from "./tabs/VouchesTab";
 import type { BuilderItem, Tab } from "./types";
 
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { FilterToggle } from "@/components/ui/Filter";
 import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
+import { Toggle } from "@/components/ui/toggle";
 import { enter } from "@/lib/animations";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
@@ -250,7 +250,8 @@ export function AdminDashboard() {
           {TABS.map((t) => {
             const active = tab === t.key;
             return (
-              <FilterToggle
+              <Toggle
+                variant="filter"
                 key={t.key}
                 id={`admin-tab-${t.key}`}
                 type="button"
@@ -261,7 +262,7 @@ export function AdminDashboard() {
                 onPressedChange={() => setTab(t.key)}
               >
                 {t.label}
-              </FilterToggle>
+              </Toggle>
             );
           })}
         </Surface>

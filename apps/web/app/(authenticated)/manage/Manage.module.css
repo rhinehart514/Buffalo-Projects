@@ -1,5 +1,5 @@
 .page {
-  background: hsl(var(--background));
+  background: var(--bp-field);
 }
 .indexContent {
   max-width: 1280px;
@@ -12,7 +12,6 @@
   flex-wrap: wrap;
   gap: 24px;
   padding-block: 24px 32px;
-  border-bottom: 1px solid hsl(var(--border));
 }
 .searchField {
   width: min(100%, 400px);
@@ -21,7 +20,7 @@
 .indexStatus {
   font-size: 14px;
   line-height: 24px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
 }
 .indexStatus {
   padding-block: 32px;
@@ -64,14 +63,13 @@
   margin-top: 24px;
   font-size: 16px;
   line-height: 24px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
 }
 .resourceGroup {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
   gap: 48px;
-  padding-block: 32px;
-  border-top: 1px solid hsl(var(--border));
+  padding-block: 40px;
 }
 .groupContext h3 {
   margin-top: 8px;
@@ -83,26 +81,26 @@
   margin-top: 12px;
   font-size: 14px;
   line-height: 20px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
 }
 .groupContext span {
   display: block;
   margin-top: 24px;
   font-size: 12px;
   line-height: 20px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
 }
 .groupCount {
   font-size: 12px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
 }
 .resourceList {
   min-width: 0;
 }
 .resourceRow + .resourceRow {
-  border-top: 1px solid hsl(var(--border));
+  margin-top: 4px;
 }
 .resourceLink {
   display: flex;
@@ -111,28 +109,27 @@
   gap: 24px;
   min-height: 112px;
   padding: 24px;
-  border-radius: 16px;
+  border-radius: var(--bp-radius-control);
   transition:
     background-color 120ms var(--bp-ease-enter),
     transform 200ms var(--bp-ease-enter);
 }
 .resourceLink:hover {
-  background: hsl(var(--muted) / 0.45);
+  background: var(--bp-surface-hover);
   transform: translateX(4px);
 }
 .resourceLink:active {
   transform: translateX(2px);
 }
 .resourceLink:focus-visible {
-  outline: 2px solid hsl(var(--ring));
+  outline: 2px solid var(--bp-focus);
   outline-offset: 2px;
 }
 .participation {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
   gap: 48px;
-  padding-top: 48px;
-  border-top: 1px solid hsl(var(--border));
+  padding-top: 64px;
 }
 .managedSection,
 .participation {

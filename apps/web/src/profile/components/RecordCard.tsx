@@ -19,7 +19,7 @@ import {
 import { BentoTile } from "@/components/composition/Bento";
 import { Button } from "@/components/ui/Button";
 import { Display } from "@/components/ui/Display";
-import { StatusGlyph } from "@/components/ui/StatusBadge";
+import { StatusWord } from "@/components/ui/StatusWord";
 import {
   Box,
   ChevronDown,
@@ -181,8 +181,8 @@ const STATUS_LABEL: Record<RecordCardStatus, string> = {
   "agent-active": "Agent active",
 };
 
-// Maps a neutral status to the calm StatusGlyph tone. `live`/`agent-active` get
-// the rationed-blue (success channel = brand blue) light; visibility facts stay
+// Maps a neutral status to the calm StatusWord tone. `live`/`agent-active` get
+// the rationed blue ink; visibility facts stay
 // neutral so blue reads loud only when something is genuinely live.
 const STATUS_TONE = {
   live: "live",
@@ -212,16 +212,19 @@ function StatusStrip({
       )}
     >
       {status?.map((s) => (
-        <span key={s} className="inline-flex items-center gap-1.5">
-          <StatusGlyph
-            status={STATUS_TONE[s]}
-            size="sm"
-            className={
-              onMedia && STATUS_TONE[s] === "idle" ? "text-white/55" : undefined
-            }
-          />
+        <StatusWord
+          key={s}
+          status={STATUS_TONE[s]}
+          className={
+            onMedia
+              ? STATUS_TONE[s] === "idle"
+                ? "text-white/80"
+                : "text-white"
+              : undefined
+          }
+        >
           {STATUS_LABEL[s]}
-        </span>
+        </StatusWord>
       ))}
       {lastShipped ? (
         <span

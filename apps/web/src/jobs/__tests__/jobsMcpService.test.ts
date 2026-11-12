@@ -1,3 +1,5 @@
+import "@/test/pinJobsSnapshotClock";
+
 import { searchJobsMcpInputSchema } from "@buffalo/schema";
 import "@/lib/http/testRobots";
 

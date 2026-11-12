@@ -1,4 +1,4 @@
 export const surfaceGeometry = {
-  padding: { none: "", sm: "", md: "", lg: "", xl: "" },
+  padding: { none: "", xs: "", sm: "", md: "", lg: "", xl: "" },
   radius: { sm: "", md: "", lg: "", xl: "" },
 } as const;

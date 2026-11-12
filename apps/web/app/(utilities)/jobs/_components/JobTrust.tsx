@@ -40,17 +40,17 @@ export function SourceConfirmationLine({
   const current = confirmation.state === "current";
   return (
     <span className={styles["line"]} data-state={confirmation.state}>
-      <span className={styles["dot"]} aria-hidden />
       <span>
         {current ? (
           <>
-            {confirmation.sourceIsEmployer ? "Still on " : "Still listed on "}
+            <span className={styles["state"]}>Still</span>
+            {confirmation.sourceIsEmployer ? " on " : " listed on "}
             <SourceLink confirmation={confirmation} goPath={goPath} /> as of{" "}
             <ConfirmedTime at={confirmation.at} precision="time" />.
           </>
         ) : (
           <>
-            Last confirmed{" "}
+            <span className={styles["state"]}>Last confirmed</span>{" "}
             <ConfirmedTime at={confirmation.at} precision="day" /> at{" "}
             <SourceLink confirmation={confirmation} goPath={goPath} />.
           </>
@@ -69,9 +69,10 @@ export function SourceConfirmationBadge({
   const current = confirmation.state === "current";
   return (
     <span className={styles["badge"]} data-state={confirmation.state}>
-      <span className={styles["dot"]} aria-hidden />
       <span>
-        {current ? "Confirmed " : "Last confirmed "}
+        <span className={styles["state"]}>
+          {current ? "Confirmed" : "Last confirmed"}
+        </span>{" "}
         <ConfirmedTime at={confirmation.at} precision="day" month="short" />
       </span>
     </span>

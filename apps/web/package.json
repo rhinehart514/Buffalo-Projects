@@ -26,7 +26,7 @@
     "typecheck:build": "pnpm typecheck",
     "typecheck:watch": "tsc --noEmit --watch -p tsconfig.json",
     "type-check": "pnpm typecheck",
-    "test:design-system": "node --test scripts/audit-ui-drift.test.mjs",
+    "test:design-system": "node --test ../../scripts/baseline-growth.test.mjs scripts/audit-ui-drift.test.mjs",
     "ui:info": "shadcn info",
     "ui:inspect": "node scripts/shadcn-safe.mjs inspect",
     "ui:diff": "node scripts/shadcn-safe.mjs diff",
@@ -132,6 +132,7 @@
     ]
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
     "@base-ui/react": "1.6.0",
     "@buffalo/capability-runtime": "workspace:*",
     "@buffalo/module-contracts": "workspace:*",

@@ -41,7 +41,9 @@ function PopoverTrigger(
         aria-hidden="true"
         layoutId={`popover-surface-${morphId}`}
         className="ui-popover-shape"
-        style={{ borderRadius: 24 }}
+        // Motion corrects shared-layout corners only from an inline radius;
+        // 16px matches the popover radius in component-foundation.css.
+        style={{ borderRadius: 16 }}
         transition={{ type: "spring", stiffness: 420, damping: 38, mass: 0.7 }}
       />
       {trigger}
@@ -99,7 +101,7 @@ function PopoverContent({
             morphId ? (
               <m.div
                 layoutId={`popover-surface-${morphId}`}
-                style={{ borderRadius: 24 }}
+                style={{ borderRadius: 16 }}
                 transition={{
                   type: "spring",
                   stiffness: 420,

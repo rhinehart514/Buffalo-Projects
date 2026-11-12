@@ -19,7 +19,6 @@ export const ADMIN_ROW_CLASS = cardVariants({
 });
 export const ADMIN_MUTED_TAG_CLASS = badgeVariants({
   variant: "secondary",
-  appearance: "light",
   size: "md",
 });
 

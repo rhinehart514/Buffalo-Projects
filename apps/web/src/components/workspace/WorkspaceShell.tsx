@@ -24,12 +24,6 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Popover } from "@/components/ui/Popover";
 import {
-  SidebarHeader,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-} from "@/components/ui/Sidebar";
-import {
   Buildings,
   Home,
   FolderOpen,
@@ -125,7 +119,7 @@ function SidebarContents({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <>
-      <SidebarHeader>
+      <div className="flex shrink-0 flex-col">
         <Link
           href={inOrganizations ? "/manage/organizations" : "/app"}
           className={styles["brand"]}
@@ -144,13 +138,15 @@ function SidebarContents({ onNavigate }: { onNavigate?: () => void }) {
             )}
           </span>
         </Link>
-      </SidebarHeader>
-      <SidebarContent>
+      </div>
+      <div className="flex flex-1 flex-col">
         <nav
           aria-label={inManagement ? "Management" : "Personal"}
           className={styles["navigation"]}
         >
-          <SidebarGroup className={styles["group"]}>
+          <div
+            className={`relative flex w-full min-w-0 flex-col ${styles["group"]}`}
+          >
             {organization ? (
               <>
                 <p className={styles["groupLabel"]}>{organization.name}</p>
@@ -199,10 +195,10 @@ function SidebarContents({ onNavigate }: { onNavigate?: () => void }) {
                 </Link>
               </>
             )}
-          </SidebarGroup>
+          </div>
         </nav>
-      </SidebarContent>
-      <SidebarFooter className={styles["footer"]}>
+      </div>
+      <div className={`flex shrink-0 flex-col ${styles["footer"]}`}>
         {inManagement && (
           <nav aria-label="Personal workspace">
             {navLink("work")}
@@ -284,7 +280,7 @@ function SidebarContents({ onNavigate }: { onNavigate?: () => void }) {
             ) : null}
           </Popover.Content>
         </Popover.Root>
-      </SidebarFooter>
+      </div>
     </>
   );
 }

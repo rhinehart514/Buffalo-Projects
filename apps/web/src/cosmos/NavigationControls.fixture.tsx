@@ -2,14 +2,21 @@
 
 import { useState } from "react";
 
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toggle } from "@/components/ui/toggle";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { LayoutPanelLeft, Map, Sparkles } from "@/icons";
+import { Sparkles } from "@/icons";
+
+const LAYERS = ["jobs", "events", "places"] as const;
+const LAYER_LABELS: Record<(typeof LAYERS)[number], string> = {
+  jobs: "Jobs",
+  events: "Events",
+  places: "Places",
+};
 
 function NavigationControls() {
-  const [view, setView] = useState("map");
-  const [layers, setLayers] = useState(["jobs"]);
+  const [view, setView] = useState<"map" | "list">("map");
+  const [layers, setLayers] = useState<string[]>(["jobs"]);
 
   return (
     <main className="mx-auto grid max-w-4xl gap-10 py-6">
@@ -56,38 +63,48 @@ function NavigationControls() {
 
       <section className="grid gap-4" aria-labelledby="toggle-heading">
         <h2 id="toggle-heading" className="text-lg font-semibold">
-          Toggle and toggle groups
+          Filters and segmented choices
         </h2>
         <div className="flex flex-wrap items-center gap-4">
-          <Toggle pressed aria-label="Interpret this result">
+          <Toggle variant="filter" pressed aria-label="Interpret this result">
             <Sparkles aria-hidden /> Interpret
           </Toggle>
-          <Toggle variant="outline" disabled>
+          <Toggle variant="filter" disabled>
             Unavailable
           </Toggle>
         </div>
-        <ToggleGroup
+        <SegmentedControl
+          label="Result view"
           value={view}
           onValueChange={setView}
-          aria-label="Result view"
-        >
-          <ToggleGroupItem value="map">
-            <Map aria-hidden /> Map
-          </ToggleGroupItem>
-          <ToggleGroupItem value="list">
-            <LayoutPanelLeft aria-hidden /> List
-          </ToggleGroupItem>
-        </ToggleGroup>
-        <ToggleGroup
-          type="multiple"
-          value={layers}
-          onValueChange={setLayers}
+          options={[
+            { value: "map", label: "Map" },
+            { value: "list", label: "List" },
+          ]}
+          className="max-w-xs"
+        />
+        <div
+          role="group"
           aria-label="Visible layers"
+          className="flex flex-wrap gap-2"
         >
-          <ToggleGroupItem value="jobs">Jobs</ToggleGroupItem>
-          <ToggleGroupItem value="events">Events</ToggleGroupItem>
-          <ToggleGroupItem value="places">Places</ToggleGroupItem>
-        </ToggleGroup>
+          {LAYERS.map((layer) => (
+            <Toggle
+              variant="filter"
+              key={layer}
+              pressed={layers.includes(layer)}
+              onPressedChange={(pressed) =>
+                setLayers((current) =>
+                  pressed
+                    ? [...current, layer]
+                    : current.filter((value) => value !== layer),
+                )
+              }
+            >
+              {LAYER_LABELS[layer]}
+            </Toggle>
+          ))}
+        </div>
       </section>
     </main>
   );

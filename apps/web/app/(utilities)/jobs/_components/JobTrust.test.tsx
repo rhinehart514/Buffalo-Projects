@@ -65,9 +65,10 @@ describe("SourceConfirmationLine", () => {
         goPath={null}
       />,
     );
-    expect(screen.getByText(/Still listed on/)).toHaveTextContent(
-      /Still listed on 43North’s job board as of/,
-    );
+    const line = screen.getByRole("link", {
+      name: "43North’s job board",
+    }).parentElement;
+    expect(line).toHaveTextContent(/Still listed on 43North’s job board as of/);
   });
 
   it("says last confirmed when the source did not scan cleanly", () => {

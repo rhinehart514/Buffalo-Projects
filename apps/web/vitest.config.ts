@@ -71,6 +71,8 @@ export default defineConfig(({ mode }) => {
         ".next/**",
         ".next*/**",
         "scripts/**",
+        // Node's own test runner owns these (root `test:scripts`); Vitest finds no suites in them.
+        "src/**/*.test.mjs",
         "context/**",
         ".claude/**",
         "**/.claude/**",

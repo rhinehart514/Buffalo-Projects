@@ -1,14 +1,40 @@
 import { render, screen } from "@testing-library/react";
+import { createRef } from "react";
 import { describe, expect, it } from "vitest";
 
 import { Badge } from "./Badge";
 import { Card } from "./Card";
 import { Checkbox } from "./Checkbox";
 import { Skeleton } from "./Skeleton";
-import { StatusGlyph } from "./StatusBadge";
+import { StatusWord } from "./StatusWord";
 import { Surface } from "./Surface";
 
 describe("surface primitive contracts", () => {
+  it("passes native refs and caller classes through distinct surface roots", () => {
+    const card = createRef<HTMLDivElement>();
+    const surface = createRef<HTMLElement>();
+    const badge = createRef<HTMLSpanElement>();
+    render(
+      <>
+        <Card ref={card} className="caller-card">
+          Card
+        </Card>
+        <Surface as="section" ref={surface} className="caller-panel">
+          Panel
+        </Surface>
+        <Badge ref={badge} className="caller-badge">
+          Label
+        </Badge>
+      </>,
+    );
+    expect(card.current).toBe(screen.getByText("Card"));
+    expect(surface.current).toBe(screen.getByText("Panel"));
+    expect(badge.current).toBe(screen.getByText("Label"));
+    expect(card.current).toHaveClass("caller-card");
+    expect(surface.current).toHaveClass("caller-panel");
+    expect(badge.current).toHaveClass("caller-badge");
+  });
+
   it("exposes stable slots and variant state for styling", () => {
     render(
       <>
@@ -19,7 +45,7 @@ describe("surface primitive contracts", () => {
           Inspector
         </Surface>
         <Skeleton variant="row" />
-        <StatusGlyph status="building" size="sm" />
+        <StatusWord status="building" />
       </>,
     );
 
@@ -35,9 +61,10 @@ describe("surface primitive contracts", () => {
       "data-variant",
       "row",
     );
-    expect(
-      document.querySelector('[data-slot="status-glyph"]'),
-    ).toHaveAttribute("data-status", "building");
+    expect(screen.getByText("Building")).toHaveAttribute(
+      "data-status",
+      "building",
+    );
   });
 
   it("keeps source identity outside the badge artwork contract", () => {

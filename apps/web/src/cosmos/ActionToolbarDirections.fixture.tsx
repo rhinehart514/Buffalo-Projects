@@ -3,9 +3,10 @@
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/Button";
-import { FilterToggle, FilterToggleGroup } from "@/components/ui/Filter";
+import { FilterToggleGroup } from "@/components/ui/Filter";
 import { Input } from "@/components/ui/Input";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Toggle } from "@/components/ui/toggle";
 import { ArrowUpDown, Map, Plus, Search } from "@/icons";
 
 type Collection = "all" | "jobs" | "events";
@@ -55,15 +56,15 @@ function InlineRegister() {
           onValueChange={setCollection}
           className="shrink-0"
         >
-          <FilterToggle value="all" size="sm">
+          <Toggle variant="filter" value="all" size="sm">
             All
-          </FilterToggle>
-          <FilterToggle value="jobs" size="sm">
+          </Toggle>
+          <Toggle variant="filter" value="jobs" size="sm">
             Jobs
-          </FilterToggle>
-          <FilterToggle value="events" size="sm">
+          </Toggle>
+          <Toggle variant="filter" value="events" size="sm">
             Events
-          </FilterToggle>
+          </Toggle>
         </FilterToggleGroup>
       </div>
       <p className="text-xs text-[var(--bp-text-faint)]" aria-live="polite">
@@ -114,7 +115,7 @@ function BoundedToolbar() {
 }
 
 function ModeThenAction() {
-  const [mode, setMode] = useState("list");
+  const [mode, setMode] = useState<"list" | "map">("list");
 
   return (
     <Specimen
@@ -122,15 +123,16 @@ function ModeThenAction() {
       note="View mode is isolated from the consequential action. Best when the same records have two legitimate spatial readings."
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <ToggleGroup
-          aria-label="View mode"
+        <SegmentedControl
+          label="View mode"
           value={mode}
           onValueChange={setMode}
-          size="sm"
-        >
-          <ToggleGroupItem value="list">List</ToggleGroupItem>
-          <ToggleGroupItem value="map">Map</ToggleGroupItem>
-        </ToggleGroup>
+          options={[
+            { value: "list", label: "List" },
+            { value: "map", label: "Map" },
+          ]}
+          className="max-w-xs"
+        />
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm">
             Clear filters

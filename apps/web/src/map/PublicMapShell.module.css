@@ -1,9 +1,7 @@
 .shell {
   --map-frame-height: 80px;
   --map-workspace-width: clamp(360px, 33vw, 480px);
-  --map-radius-control: 9999px;
-  --map-radius-object: 24px;
-  --map-radius-plane: 24px;
+  --map-radius-control: var(--bp-radius-control);
   position: relative;
   display: block;
   width: 100%;
@@ -62,7 +60,7 @@
   width: 100%;
   max-width: 560px;
   min-width: 0;
-  min-height: 48px;
+  min-height: var(--bp-control-height);
   padding: 0 12px;
   border: 1px solid var(--bp-border-soft);
   border-radius: 12px;
@@ -114,7 +112,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
+  min-height: var(--bp-control-height);
   gap: 8px;
   padding: 0 12px;
   border-radius: 12px;
@@ -824,7 +822,7 @@
   justify-content: space-between;
   gap: 16px;
   align-items: center;
-  min-height: 48px;
+  min-height: var(--bp-control-height);
   font-size: 14px;
   line-height: 20px;
   color: var(--bp-signal-ink);
@@ -840,7 +838,7 @@
 .saveAction {
   display: flex;
   width: 100%;
-  min-height: 48px;
+  min-height: var(--bp-control-height);
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -895,7 +893,7 @@
   height: 144px;
 }
 .inspectorLoadingAction {
-  height: 48px;
+  height: var(--bp-control-height);
 }
 .saveNotice {
   position: absolute;
@@ -1064,7 +1062,7 @@
   }
   .topbar {
     grid-template-columns: 32px minmax(0, 1fr);
-    grid-template-rows: 48px 48px;
+    grid-template-rows: var(--bp-control-height) var(--bp-control-height);
     gap: 8px 12px;
     padding: 8px 16px;
   }
@@ -1325,7 +1323,24 @@
 /* Shared release materials and motion. Keep the map composition's layout. */
 .globalComposer,
 .frameSaved {
-  border-radius: 9999px;
+  border-radius: var(--bp-radius-control);
+}
+/* Coarse pointers grow every map control to the 44px tap minimum. */
+@media (pointer: coarse) {
+  .globalComposer,
+  .frameSaved,
+  .allOpeningsLink,
+  .saveAction {
+    min-height: 44px;
+  }
+  .inspectorLoadingAction {
+    height: 44px;
+  }
+}
+@media (pointer: coarse) and (max-width: 840px) {
+  .topbar {
+    grid-template-rows: 44px 44px;
+  }
 }
 .globalComposer input {
   min-height: 0;

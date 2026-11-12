@@ -269,7 +269,7 @@ export function SignInScreen() {
         </AuthSubmitButton>
       </form>
 
-      <p className="mt-5 border-t border-[var(--bp-border-soft)] pt-5 text-center text-[13px] text-foreground-secondary">
+      <p className="mt-8 text-center text-[13px] text-[var(--bp-text-muted)]">
         Don&apos;t have an account?{" "}
         <AuthTextLink href={signUpHref}>{signUpLabel}</AuthTextLink>
       </p>

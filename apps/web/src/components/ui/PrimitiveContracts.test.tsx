@@ -3,8 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { Toggle } from "./toggle";
 import { Button, ButtonLink } from "./Button";
-import { ToggleChip } from "./Chip";
+
 import { Checkbox } from "./Checkbox";
 import { RadioChoiceCard, RadioChoiceGroup } from "./ChoiceCard";
 import { ConfirmDialog, Dialog } from "./Dialog";
@@ -18,12 +19,8 @@ import {
 } from "./DropdownMenu";
 import { Select } from "./Select";
 import { EmptyState } from "./EmptyState";
-import { FilterToggle } from "./Filter";
-import { MaterialLayer } from "./MaterialLayer";
 import { Popover } from "./Popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
-import { Toggle } from "./toggle";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Switch } from "./Switch";
 import { Input } from "./Input";
 
@@ -73,15 +70,6 @@ describe("shared primitive contracts", () => {
     ).toHaveAttribute("data-variant", "permission");
   });
 
-  it("makes material depth explicit instead of relying on route styling", () => {
-    render(<MaterialLayer tone="strong">Temporary controls</MaterialLayer>);
-
-    expect(screen.getByText("Temporary controls")).toHaveAttribute(
-      "data-tone",
-      "strong",
-    );
-  });
-
   it("exposes a radio choice selection to assistive technology", () => {
     render(
       <RadioChoiceGroup defaultValue="jobs">
@@ -103,8 +91,12 @@ describe("shared primitive contracts", () => {
     render(
       <>
         <Button>Continue</Button>
-        <ToggleChip pressed>Jobs</ToggleChip>
-        <FilterToggle pressed>Saved</FilterToggle>
+        <Toggle variant="chip" pressed>
+          Jobs
+        </Toggle>
+        <Toggle variant="filter" pressed>
+          Saved
+        </Toggle>
       </>,
     );
     expect(screen.getByRole("button", { name: "Continue" })).toHaveClass(
@@ -235,25 +227,19 @@ describe("shared primitive contracts", () => {
     expect(screen.getByRole("tabpanel")).toHaveTextContent("First panel");
   });
 
-  it("supports controlled tabs and standalone toggle state", async () => {
+  it("supports controlled tabs", async () => {
     const user = userEvent.setup();
     function Harness() {
       const [tab, setTab] = useState("first");
-      const [pressed, setPressed] = useState(false);
       return (
-        <>
-          <Tabs value={tab} onValueChange={setTab}>
-            <TabsList aria-label="Controlled examples">
-              <TabsTrigger value="first">Controlled first</TabsTrigger>
-              <TabsTrigger value="second">Controlled second</TabsTrigger>
-            </TabsList>
-            <TabsContent value="first">Controlled first panel</TabsContent>
-            <TabsContent value="second">Controlled second panel</TabsContent>
-          </Tabs>
-          <Toggle pressed={pressed} onPressedChange={setPressed}>
-            Pin result
-          </Toggle>
-        </>
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList aria-label="Controlled examples">
+            <TabsTrigger value="first">Controlled first</TabsTrigger>
+            <TabsTrigger value="second">Controlled second</TabsTrigger>
+          </TabsList>
+          <TabsContent value="first">Controlled first panel</TabsContent>
+          <TabsContent value="second">Controlled second panel</TabsContent>
+        </Tabs>
       );
     }
 
@@ -262,26 +248,6 @@ describe("shared primitive contracts", () => {
     expect(screen.getByRole("tabpanel")).toHaveTextContent(
       "Controlled second panel",
     );
-    const toggle = screen.getByRole("button", { name: "Pin result" });
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute("aria-pressed", "true");
-  });
-
-  it("adapts the single-value toggle group API onto Base UI", async () => {
-    const user = userEvent.setup();
-    const onValueChange = vi.fn();
-    render(
-      <ToggleGroup type="single" onValueChange={onValueChange}>
-        <ToggleGroupItem value="compact">Compact</ToggleGroupItem>
-        <ToggleGroupItem value="comfortable">Comfortable</ToggleGroupItem>
-      </ToggleGroup>,
-    );
-
-    await user.click(screen.getByRole("button", { name: "Comfortable" }));
-    expect(onValueChange).toHaveBeenLastCalledWith("comfortable");
-
-    await user.keyboard("{ArrowLeft}");
-    expect(screen.getByRole("button", { name: "Compact" })).toHaveFocus();
   });
 
   it("supports controlled and uncontrolled form primitives", async () => {

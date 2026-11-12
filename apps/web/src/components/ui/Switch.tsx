@@ -1,7 +1,7 @@
 "use client";
 
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
  * established `onChange(next)` callback used by Buffalo callers.
  */
 interface SwitchProps extends Omit<
-  ComponentPropsWithoutRef<typeof SwitchPrimitive.Root>,
+  ComponentPropsWithRef<typeof SwitchPrimitive.Root>,
   "onChange" | "onCheckedChange" | "render"
 > {
   checked?: boolean;

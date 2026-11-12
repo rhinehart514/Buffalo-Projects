@@ -36,9 +36,7 @@ function SpatialComposition() {
             </Inset>
             <div className="mt-8 grid gap-4">
               <Card selected>
-                <Badge variant="success" appearance="light">
-                  Strongest move
-                </Badge>
+                <Badge variant="success">Strongest move</Badge>
                 <CardTitle className="mt-4">
                   Contact the program owner before September 12
                 </CardTitle>

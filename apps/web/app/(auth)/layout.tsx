@@ -18,7 +18,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <AuthProviders>
       <div className="bp-system relative min-h-screen bg-background text-foreground selection:bg-primary/20">
-        <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background px-4 md:px-8">
+        <header className="fixed inset-x-0 top-0 z-50 bg-background px-4 md:px-8">
           <nav
             aria-label="Authentication navigation"
             className="mx-auto flex h-14 max-w-[1180px] items-center justify-between gap-4"

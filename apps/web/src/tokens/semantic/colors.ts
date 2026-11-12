@@ -44,20 +44,20 @@ export const BACKGROUND = {
   surface: {
     base: COLOR_PRIMITIVES.neutral[50],
     secondary: COLOR_PRIMITIVES.neutral[100],
-    elevated: COLOR_PRIMITIVES.neutral[150], // translucent elevated
+    elevated: COLOR_PRIMITIVES.neutral[150], // opaque elevated
   },
 
   interactive: {
     default: COLOR_PRIMITIVES.neutral[100],
-    hover: "rgba(255, 255, 255, 0.04)",
-    active: "rgba(255, 255, 255, 0.05)",
+    hover: COLOR_PRIMITIVES.divider.default,
+    active: COLOR_PRIMITIVES.divider.light,
   },
 
   primary: {
     default: COLOR_PRIMITIVES.neutral[950],
     hover: COLOR_PRIMITIVES.neutral[800],
     active: COLOR_PRIMITIVES.neutral[900],
-    subtle: "rgba(255, 255, 255, 0.06)",
+    subtle: COLOR_PRIMITIVES.glow.muted,
   },
 
   success: {
@@ -125,7 +125,7 @@ export const TEXT = {
 
 export const BORDER = {
   default: COLOR_PRIMITIVES.neutral[200],
-  subtle: "rgba(255, 255, 255, 0.08)",
+  subtle: COLOR_PRIMITIVES.divider.strong,
   strong: COLOR_PRIMITIVES.neutral[300],
 
   interactive: {

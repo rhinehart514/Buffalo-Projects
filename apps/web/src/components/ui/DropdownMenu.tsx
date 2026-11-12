@@ -16,12 +16,6 @@ function DropdownMenu(props: ComponentProps<typeof MenuPrimitive.Root>) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
-// Content owns its portal; this wrapper preserves the caller-facing composition API.
-function DropdownMenuPortal({ children }: { children?: ReactNode }) {
-  return <>{children}</>;
-}
-DropdownMenuPortal.displayName = "DropdownMenuPortal";
-
 /**
  * Map a single `asChild` child onto Base UI's `render` prop (Base UI has no
  * Slot). Falls back to undefined when there is no valid single element.
@@ -86,7 +80,7 @@ function DropdownMenuContent({
           ref={ref}
           data-slot="dropdown-menu-content"
           className={cn(
-            "min-w-[180px] overflow-hidden rounded-control border border-border bg-card/95 p-6 text-foreground shadow-lg",
+            "min-w-[180px] overflow-hidden p-6 text-foreground",
             popupMotion,
             className,
           )}
@@ -142,6 +136,5 @@ export {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuPortal,
   DropdownMenuTrigger,
 };

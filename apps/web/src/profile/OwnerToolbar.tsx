@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useClipboard } from "@/components/common/useClipboard";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { MaterialLayer } from "@/components/ui/MaterialLayer";
+import { Surface } from "@/components/ui/Surface";
 import { useProfileOwner } from "@/profile/owner";
 
 interface Props {
@@ -33,14 +33,14 @@ export function OwnerToolbar({ handle, privacy }: Props) {
       aria-label="Owner-only page tools"
       className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md"
     >
-      <MaterialLayer
-        tone="strong"
-        className="flex flex-wrap items-center justify-center gap-2 rounded-shell p-2"
+      <Surface
+        variant="raised"
+        padding="xs"
+        className="flex flex-wrap items-center justify-center gap-2"
       >
         <Link href="/app/profile" title="Change profile publication">
           <Badge
             variant={privacy === "public" ? "success" : "secondary"}
-            appearance="light"
             size="sm"
           >
             {PRIVACY_LABELS[privacy ?? "private"] ?? "Private"}
@@ -62,7 +62,7 @@ export function OwnerToolbar({ handle, privacy }: Props) {
         >
           {copied ? "Copied" : "Copy link"}
         </Button>
-      </MaterialLayer>
+      </Surface>
     </div>
   );
 }

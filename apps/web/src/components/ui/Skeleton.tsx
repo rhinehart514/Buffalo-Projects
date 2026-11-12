@@ -6,7 +6,7 @@
  * activity.
  */
 
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,7 @@ type SkeletonVariant =
   | "button"
   | "block";
 
-interface SkeletonProps extends ComponentPropsWithoutRef<"div"> {
+interface SkeletonProps extends ComponentPropsWithRef<"div"> {
   variant?: SkeletonVariant;
 }
 
@@ -30,8 +30,8 @@ const variantStyles: Record<SkeletonVariant, string> = {
   avatar: "size-10 rounded-control",
   card: "h-40 w-full rounded-control",
   row: "h-14 w-full rounded-control",
-  chip: "h-6 w-16 rounded-control",
-  button: "h-9 w-28 rounded-control",
+  chip: "h-[var(--bp-control-height-sm)] w-16 rounded-control",
+  button: "h-[var(--bp-control-height)] w-28 rounded-control",
   block: "h-24 w-full rounded-control",
 };
 

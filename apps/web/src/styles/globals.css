@@ -1,18 +1,17 @@
 @import "tailwindcss";
 
 /* Generated Tailwind v4 `@theme` — the raw token ramps (--color-blue-400,
-   --color-neutral-*, --ease-*, etc.). Built by `pnpm tokens:build` from the
+   --color-buildSeason-*, --ease-*, etc.). Built by `pnpm tokens:build` from the
    DTCG source; never hand-edited. The semantic utilities below reference the
-   HSL-channel vars from tokens.generated.css, imported in app/layout.tsx. */
+   scoped roles and HSL channels from tokens.generated.css (app/layout.tsx). */
 @import "./theme.generated.css";
 
 /* Tailwind v4 animation utilities used by popup and disclosure surfaces. */
 @import "tw-animate-css";
 
-
-/* Legacy v3 theme/content/darkMode — semantic color, radius, shadow, and
-   keyframe maps still live here and resolve to the CSS variables defined
-   below. v4 loads it via @config (Tailwind v4 supports JS config this way). */
+/* Active compatibility theme — semantic color, radius, shadow, and
+   keyframe maps still live here and resolve to generated CSS roles.
+   Tailwind v4 loads them through @config. */
 @config "../../tailwind.config.ts";
 
 /* v4 keeps the v3 default border/ring/placeholder behavior off by default.
@@ -20,11 +19,6 @@
    hsl(var(--border)) default, so no global override is needed here. */
 
 @layer utilities {
-  .mask-gradient-bottom {
-    -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-    mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-  }
-
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -35,228 +29,6 @@
 }
 
 @layer base {
-  :root {
-    --bp-grid: 8px;
-    --bp-padding: 24px;
-    --bp-radius: 24px;
-    /* One family (--font-inter, from next/font in src/fonts/inter.ts) serves
-       every role—including display and data—until a separately authorized
-       type system replaces this temporary contract. */
-
-    --background: 0 0% 100%;
-    --foreground: 0 0% 8%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 8%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 8%;
-
-    --primary: 207.1357 92.5581% 42.1569%;
-    --primary-foreground: 0 0% 100%;
-    --primary-hover: 207.3684 91.4439% 36.6667%;
-
-    --secondary: 0 0% 94%;
-    --secondary-foreground: 0 0% 8%;
-
-    --muted: 0 0% 94%;
-    --muted-foreground: 0 0% 45%;
-
-    --accent: 0 0% 92%;
-    --accent-foreground: 0 0% 8%;
-
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
-    --destructive-muted: 0 72% 51% / 0.1;
-    /* Live/active/done signal — clear Buffalo blue #51ABF6. */
-    --success: 207.272727 90.163934% 64.117647%;
-    --success-foreground: 197 54% 14%;
-    --success-glow: 207.272727 90.163934% 64.117647% / 0.18;
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 0%;
-    --warning-muted: 38 92% 50% / 0.12;
-    --warning-glow: 38 92% 50% / 0.2;
-    --info: 0 0% 18%;
-    --info-foreground: 0 0% 100%;
-    --info-muted: 0 0% 0% / 0.06;
-
-    --foreground-secondary: 0 0% 40%;
-    --foreground-tertiary: 0 0% 56%;
-    --foreground-muted: 0 0% 56% / 0.33;
-    --text-tertiary: 0 0% 56%;
-    --surface: 0 0% 98%;
-    --surface-elevated: 0 0% 100%;
-    --surface-hover: 0 0% 95%;
-
-    --border: 0 0% 92%;
-    --border-hover: 0 0% 28%;
-    --input: 0 0% 96%;
-    --ring: 207.272727 90.163934% 64.117647%;
-    --divider: 0 0% 90%;
-    --divider-strong: 0 0% 84%;
-    --border-light: 0 0% 94%;
-    --skeleton-base: 0 0% 93%;
-    --skeleton-sheen: 0 0% 99%;
-    --primary-subtle: 207.272727 90.163934% 64.117647% / 0.07;
-    --success-muted: 207.272727 90.163934% 64.117647% / 0.1;
-    --skeleton: 0 0% 0% / 0.06;
-    --nav-active: 0 0% 8%;
-    --nav-active-text: 0 0% 100%;
-    --glow-neutral: 0 0% 0% / 0.04;
-    --glow-muted: 0 0% 0% / 0.04;
-    --glow-accent: 207.272727 90.163934% 64.117647% / 0.08;
-
-    /* Compact controls use tight corners; larger surfaces earn larger radii.
-     * Pills are reserved for selection and circular controls. */
-    --radius: var(--bp-radius);
-    --radius-sm: var(--bp-radius);
-    --radius-md: var(--bp-radius);
-    --radius-lg: var(--bp-radius);
-    --radius-xl: var(--bp-radius);
-    --radius-2xl: var(--bp-radius);
-    --radius-full: var(--bp-radius);
-
-    --radius-button: var(--bp-radius);
-    --radius-card: var(--bp-radius);
-    --radius-input: var(--bp-radius);
-    --radius-badge: var(--bp-radius);
-    --radius-dialog: var(--bp-radius);
-    --radius-sheet: var(--bp-radius);
-    --radius-control: var(--bp-radius);
-    --radius-panel: var(--bp-radius);
-    --radius-overlay: var(--bp-radius);
-    --radius-shell: var(--bp-radius);
-
-    /* Neutral language markers used by public proof widgets. */
-    --language-typescript: hsl(var(--foreground) / 0.88);
-    --language-javascript: hsl(var(--foreground) / 0.74);
-    --language-python: hsl(var(--foreground) / 0.62);
-    --language-java: hsl(var(--foreground) / 0.5);
-    --language-go: hsl(var(--foreground) / 0.4);
-    --language-rust: hsl(var(--muted-foreground) / 0.9);
-    --language-ruby: hsl(var(--muted-foreground) / 0.78);
-    --language-php: hsl(var(--muted-foreground) / 0.66);
-    --language-cpp: hsl(var(--muted-foreground) / 0.54);
-    --language-c: hsl(var(--muted-foreground) / 0.42);
-    --language-csharp: hsl(var(--foreground) / 0.68);
-    --language-swift: hsl(var(--foreground) / 0.56);
-    --language-kotlin: hsl(var(--foreground) / 0.46);
-    --language-dart: hsl(var(--muted-foreground) / 0.84);
-    --language-shell: hsl(var(--muted-foreground) / 0.72);
-    --language-html: hsl(var(--muted-foreground) / 0.6);
-    --language-css: hsl(var(--muted-foreground) / 0.5);
-    --language-scss: hsl(var(--muted-foreground) / 0.4);
-    --language-vue: hsl(var(--foreground) / 0.34);
-    --language-svelte: hsl(var(--muted-foreground) / 0.34);
-    --language-other: hsl(var(--muted-foreground) / 0.5);
-
-    --sidebar-background: 0 0% 97%;
-    --sidebar-foreground: 0 0% 10%;
-    --sidebar-primary: 0 0% 8%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 93%;
-    --sidebar-accent-foreground: 0 0% 10%;
-    --sidebar-border: 0 0% 90%;
-    --sidebar-ring: 0 0% 8%;
-  }
-
-  .dark {
-    /* Buffalo Projects: dark evidence workspace with restrained neutral focus.
-       Neutrals carry a 220° / 2% cool-paper tint to avoid the flat-gray
-       reflex — same restrained register, with subtle directional warmth. */
-
-    /* Canvas and surfaces come from the generated neutral source. The canvas
-       is true black; cards step up through cool-tinted neutral surfaces. */
-    --background: var(--neutral-0);
-    --foreground: var(--neutral-900);
-    --card: var(--neutral-100);
-    --card-foreground: var(--neutral-900);
-    --popover: var(--neutral-100);
-    --popover-foreground: var(--neutral-900);
-
-    /* Primary accent — neutral ink (near-white), never blue */
-    --primary: 207.1357 92.5581% 42.1569%;
-    --primary-foreground: 0 0% 100%;
-    --primary-hover: 207.3684 91.4439% 36.6667%;
-
-    --secondary: var(--neutral-150);
-    --secondary-foreground: var(--neutral-900);
-
-    --muted: var(--neutral-150);
-    --muted-foreground: var(--neutral-600);
-
-    --accent: var(--neutral-200);
-    --accent-foreground: var(--neutral-900);
-
-    --foreground-secondary: var(--neutral-600);
-    --foreground-muted: var(--neutral-500) / 0.33;
-    --text-tertiary: var(--neutral-500);
-
-    --surface: var(--neutral-50);
-    --surface-elevated: var(--neutral-150);
-    --surface-hover: var(--neutral-200);
-    --skeleton-base: var(--neutral-150);
-    --skeleton-sheen: var(--neutral-300);
-
-    /* Borders — hairlines stay translucent white (inherit tint from beneath) */
-    --border: 0 0% 100% / 0.063;
-    --border-hover: var(--neutral-400);
-    --input: var(--neutral-150);
-    --ring: var(--blue-400);
-
-    /* Semantic colors — repointed to the generated brand/status ramps.
-       Live/active/done = brand blue (blue-400, lifted for near-black).
-       warning = amber-500, destructive = red-500. */
-    --success: var(--blue-400);
-    --success-foreground: 0 0% 100%;
-    --success-muted: var(--blue-400) / 0.1;
-    --success-glow: var(--blue-400) / 0.4;
-    --warning: var(--amber-500);
-    --warning-foreground: 0 0% 0%;
-    --warning-muted: var(--amber-500) / 0.1;
-    --warning-glow: var(--amber-500) / 0.4;
-    --destructive: var(--red-500);
-    --destructive-foreground: 0 0% 100%;
-    --destructive-muted: var(--red-500) / 0.1;
-    --info: var(--neutral-700);
-    --info-foreground: var(--neutral-0);
-    --info-muted: 0 0% 100% / 0.07;
-
-    /* Dividers — translucent white, picks up tint from beneath. */
-    --divider: 0 0% 100% / 0.04;
-    --divider-strong: 0 0% 100% / 0.08;
-    --border-light: 0 0% 100% / 0.05;
-
-    --nav-active: var(--neutral-900);
-    --nav-active-text: var(--neutral-0);
-
-    --glow-neutral: 0 0% 100% / 0.06;
-    --glow-muted: 0 0% 100% / 0.05;
-    --glow-accent: var(--blue-400) / 0.12;
-
-    /* Radius — precision register; mirrors the base block. */
-    --radius-button: var(--bp-radius);
-    --radius-card: var(--bp-radius);
-    --radius-input: var(--bp-radius);
-    --radius-badge: var(--bp-radius);
-    --radius-dialog: var(--bp-radius);
-    --radius-control: var(--bp-radius);
-    --radius-panel: var(--bp-radius);
-    --radius-overlay: var(--bp-radius);
-    --radius-shell: var(--bp-radius);
-
-    --sidebar-background: 0 0% 100% / 0.04;
-    --sidebar-foreground: var(--neutral-900);
-    --sidebar-primary: var(--neutral-900);
-    --sidebar-primary-foreground: var(--neutral-0);
-    --sidebar-accent: 0 0% 100% / 0.06;
-    --sidebar-accent-foreground: var(--neutral-900);
-    --sidebar-border: 0 0% 100% / 0.063;
-    --sidebar-ring: var(--neutral-700);
-
-    --primary-subtle: var(--blue-400) / 0.08;
-    --skeleton: 0 0% 100% / 0.03;
-  }
-
   *,
   *::before,
   *::after {
@@ -408,13 +180,6 @@
     }
   }
 
-  .container-narrow {
-    @apply mx-auto w-full;
-    max-width: 800px;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
-
   .section {
     @apply py-16 md:py-24;
   }
@@ -422,24 +187,6 @@
   .focus-ring {
     @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
-
-  /* ── THE ONE FOCUS LAW ───────────────────────────────────────────
-     Every focusable primitive routes through a SINGLE rationed-blue
-     token: `--ring`. (`--ring` and `--success` both resolve to
-     `--blue-400`, but the law names ONE token so no surface diverges
-     onto the success channel for focus.) Three tiers, one token:
-
-       .focus-blue        — the visible ring for compact controls (Chip,
-                            Filter, Switch trigger, the RecordCard disclosure
-                            and evidence links).
-       .focus-ring        — `--ring/45`, the softer focus-visible ring
-                            for larger lift objects (anchors, tiles).
-       .focus-ring-within — `--ring/35` focus-WITHIN, for container /
-                            field objects whose real focus target is a
-                            child (Card, DropField, ChoiceCard, Input).
-
-     Focus always uses `--ring`, never a status channel. forced-colors falls
-     back to a real system outline below. */
   .focus-blue:focus-visible {
     outline: none;
     box-shadow:
@@ -447,15 +194,6 @@
       0 0 0 4px hsl(var(--ring));
   }
 
-  /* Focus-within for container/field objects (the inner control holds
-     real focus). One token (`--ring`), one offset, one opacity tier. */
-  .focus-ring-within {
-    @apply focus-within:outline-hidden focus-within:ring-2 focus-within:ring-ring/35 focus-within:ring-offset-2 focus-within:ring-offset-background;
-  }
-
-  /* Section eyebrow — small caps label above marketing/work sections.
-     Defers to the heading it precedes (tertiary color). One canonical
-     size + tracking so /b/* and marketing surfaces stay aligned. */
   .eyebrow {
     font-size: 11px;
     line-height: 1;
@@ -475,83 +213,6 @@
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: hsl(var(--foreground-secondary));
-  }
-
-  /* Rare mono variant for code/path/API/file keys, not page chrome. */
-  .eyebrow-mono {
-    font-family: var(--font-inter), sans-serif;
-    font-size: 11px;
-    line-height: 1;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: hsl(var(--foreground-secondary));
-  }
-
-  /* Live JSON-twin highlighting (agents page). A neutral three-step ramp,
-     not rainbow syntax color — keys read brightest, values quietest. Blue
-     stays reserved for the live 200 marker, never the code. */
-  .twin-code {
-    tab-size: 2;
-  }
-  .twin-key {
-    color: hsl(var(--foreground));
-  }
-  .twin-str {
-    color: hsl(var(--foreground-secondary));
-  }
-  .twin-val {
-    color: hsl(var(--foreground-tertiary));
-  }
-
-  /* AnchoredPopover panel — browser-positioned top-layer popover.
-     With anchor positioning it sits under its trigger and flips when it
-     would clip; without it the UA's centered placement is the fallback. */
-  .anchored-popover {
-    width: max-content;
-    max-width: 320px;
-    padding: 0.75rem 0.875rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--radius-overlay);
-    background: hsl(var(--popover));
-    color: hsl(var(--foreground));
-    box-shadow: 0 8px 24px hsl(0 0% 0% / 0.35);
-  }
-
-  @supports (anchor-name: --a) {
-    .anchored-popover {
-      position: fixed;
-      inset: auto;
-      position-area: block-end;
-      position-try-fallbacks: flip-block;
-      margin: 0.375rem 0;
-    }
-  }
-
-  .anchored-popover:popover-open {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 0.2s cubic-bezier(0, 0, 0.58, 1),
-      transform 0.2s cubic-bezier(0, 0, 0.58, 1),
-      overlay 0.2s allow-discrete,
-      display 0.2s allow-discrete;
-  }
-
-  .animate-in {
-    /* 280ms keeps modal/dialog reveals under Emil's 300ms UI ceiling. */
-    animation: animate-in 0.28s cubic-bezier(0, 0, 0.58, 1);
-  }
-
-  @keyframes animate-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 }
 
@@ -608,29 +269,6 @@
       display: none !important;
     }
   }
-
-  .truncate-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .truncate-3 {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  /* Optical text trimming — strips the leading above cap height and below
-     the alphabetic baseline so labels/numerals center true inside chips and
-     tiles. Chromium + Safari; no-op in Firefox. Opt-in only: it changes
-     box metrics, so apply per-component, never globally. */
-  .text-trim-cap {
-    text-box-trim: trim-both;
-    text-box-edge: cap alphabetic;
-  }
 }
 
 /* App Router transitions are owned by next-view-transitions. Native
@@ -641,6 +279,9 @@
 @view-transition {
   navigation: none;
 }
+
+/* Scoped token values are generated in tokens.generated.css.
+   This file owns global elements, shared classes and animation behavior. */
 
 /* Root crossfade tuned to the house motion language (EASE.out, ~butter).
    The browser default is 0.25s ease — close, but this keeps page-level
@@ -800,132 +441,13 @@
   }
 }
 
-/* Entry state for the popover's first rendered frame — must live at the
-   top level (entry transitions to/from display:none need @starting-style
-   plus the allow-discrete transitions declared on :popover-open). */
-@starting-style {
-  .anchored-popover:popover-open {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
 [data-radix-popper-content-wrapper] {
   z-index: 50 !important;
 }
 
 [data-sonner-toast] {
-  @apply rounded-card border border-border bg-card font-sans text-sm text-foreground;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.3s cubic-bezier(0, 0, 0.58, 1) forwards;
-}
-
-
-.buffalo-public-nav-shell {
-  position: relative;
-  overflow: hidden;
-  border-radius: 1.5rem 1.5rem 0.5rem 1.5rem;
-}
-
-.buffalo-public-nav-shell::after {
-  content: "";
-  position: absolute;
-  right: -1px;
-  top: -1px;
-  width: 2.75rem;
-  height: 2.75rem;
-  pointer-events: none;
-  border-top: 1px solid hsl(var(--foreground) / 0.16);
-  border-right: 1px solid hsl(var(--foreground) / 0.16);
-  border-top-right-radius: 1.5rem;
-  opacity: 0.68;
-}
-
-
-@keyframes vouchSuccess {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* CSS mirror of the `enter` token for the server-rendered vouch surface —
-   same EASE.out curve as the authored motion language, not a generic ease. */
-.animate-vouch-success {
-  animation: vouchSuccess 300ms cubic-bezier(0, 0, 0.58, 1);
-}
-
-/* ── Curated public-record themes ───────────────────────────────────────
-   Scoped CSS-variable overrides applied on the profile wrapper
-   (`[data-profile-theme]`), so a builder's chosen tone never leaks into the
-   rest of the app. All three are dark-family and stay inside the POV: only
-   surface/background/border tokens shift — foreground hierarchy, brand blue
-   (--success / --ring), and semantic colors are kept identical. "midnight" is
-   the default and needs no override (it inherits `.dark`). Unlayered on
-   purpose so these win over the layered `.dark` tokens. */
-
-/* Graphite — neutral true-gray. Repointed to the generated --graphite-* ramp
-   (same OKLCH L-curve as neutral, hue 0 / chroma 0). */
-[data-profile-theme="graphite"] {
-  --background: var(--graphite-0);
-  --foreground: var(--graphite-900);
-  --card: var(--graphite-100);
-  --card-foreground: var(--graphite-900);
-  --popover: var(--graphite-100);
-  --popover-foreground: var(--graphite-900);
-  --secondary: var(--graphite-150);
-  --secondary-foreground: var(--graphite-900);
-  --muted: var(--graphite-150);
-  --muted-foreground: var(--graphite-600);
-  --accent: var(--graphite-200);
-  --accent-foreground: var(--graphite-900);
-  --foreground-secondary: var(--graphite-600);
-  --surface: var(--graphite-50);
-  --surface-elevated: var(--graphite-150);
-  --surface-hover: var(--graphite-200);
-  --skeleton-base: var(--graphite-150);
-  --skeleton-sheen: var(--graphite-300);
-  --border: 0 0% 100% / 0.08;
-}
-
-/* Lake — a cool baby-blue cast drawn from Buffalo's winter sky. */
-[data-profile-theme="lake"] {
-  --background: var(--lake-0);
-  --foreground: var(--lake-900);
-  --card: var(--lake-100);
-  --card-foreground: var(--lake-900);
-  --popover: var(--lake-100);
-  --popover-foreground: var(--lake-900);
-  --secondary: var(--lake-150);
-  --secondary-foreground: var(--lake-900);
-  --muted: var(--lake-150);
-  --muted-foreground: var(--lake-600);
-  --accent: var(--lake-200);
-  --accent-foreground: var(--lake-900);
-  --foreground-secondary: var(--lake-600);
-  --surface: var(--lake-50);
-  --surface-elevated: var(--lake-150);
-  --surface-hover: var(--lake-200);
-  --skeleton-base: var(--lake-150);
-  --skeleton-sheen: var(--lake-300);
-  --border: 219 60% 80% / 0.1;
+  @apply rounded-card bg-card font-sans text-sm text-foreground;
+  box-shadow: var(--bp-shadow-floating);
 }
 
 /* ── Accessibility: forced colors (Windows High Contrast) ───────────────
@@ -961,8 +483,6 @@
   [role="option"]:focus-visible,
   [role="switch"]:focus-visible,
   [role="checkbox"]:focus-visible,
-  /* Base UI menu/option rows indicate the active descendant with a
-     data-attr, not :focus-visible — the system highlight must still land. */
   [data-highlighted],
   [data-selected="true"],
   .focus-ring:focus-visible,
@@ -972,66 +492,14 @@
   }
 
   /* Re-draw card/material/input edges with the system border color. */
-  .buffalo-public-nav-shell,
   [class*="border-border"] {
     border-color: CanvasText;
   }
 }
-
-/* ── Landing — scoped warm-light theme (Direction B) ──────────────────────
-   The app is dark by default; the public landing runs a warm-light scope by
-   re-declaring the theme tokens on its root. Custom properties resolve to the
-   nearest ancestor that sets them, so this overrides the `.dark` tokens for the
-   landing subtree only. Brand blue stays rationed. Promote to first-class light
-   tokens once the direction is locked. */
 @layer base {
-  /* Public Open Cohorts editorial register. The root document stays dark for
-     product workspaces; this subtree restores the paper/ink semantics used by
-     the public invitation and its real form states. */
-  .signal-public {
-    --background: 225 25% 97%;
-    --foreground: 225 14% 4%;
-    --card: 0 0% 100%;
-    --card-foreground: 225 14% 4%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 225 14% 4%;
-    --primary: 207.1357 92.5581% 42.1569%;
-    --primary-foreground: 0 0% 100%;
-    --primary-hover: 207.3684 91.4439% 36.6667%;
-    --secondary: 225 18% 92%;
-    --secondary-foreground: 225 14% 4%;
-    --muted: 225 18% 92%;
-    --muted-foreground: 222 8% 43%;
-    --accent: 225 18% 90%;
-    --accent-foreground: 225 14% 4%;
-    --foreground-secondary: 222 8% 43%;
-    --foreground-tertiary: 220 7% 50%;
-    --border: 222 14% 81%;
-    --border-hover: 225 14% 24%;
-    --input: 220 9% 58%;
-    --ring: 207.272727 90.163934% 64.117647%;
-    --destructive: 4 76% 40%;
-    --destructive-foreground: 0 0% 100%;
-    --destructive-muted: 4 76% 40% / 0.09;
-    --radius-button: var(--bp-radius);
-    --radius-input: var(--bp-radius);
-    --radius-panel: var(--bp-radius);
-    font-family: var(--font-inter), sans-serif;
-    color-scheme: light;
-  }
+  /* Scoped landing colors are generated from semantic.tokens.json. */
 
   .landing-light {
-    --background: 43 20% 95%;
-    --foreground: 45 19% 8%;
-    --card: 43 30% 99%;
-    --card-foreground: 45 19% 8%;
-    --muted: 43 14% 90%;
-    --muted-foreground: 45 8% 38%;
-    --foreground-secondary: 45 8% 38%;
-    --foreground-tertiary: 45 7% 50%;
-    --border: 45 14% 10% / 0.1;
-    --border-strong: 45 14% 10% / 0.18;
-    --success: 207.272727 90.163934% 64.117647%;
     color-scheme: light;
   }
 }

@@ -148,7 +148,7 @@ export function InviteScreen({
             </div>
 
             <div className="flex flex-col gap-2">
-              <Badge variant="secondary" appearance="light" size="sm">
+              <Badge variant="secondary" size="sm">
                 {isCoOwner ? "Co-owner invite" : "Collaborator invite"}
               </Badge>
               <CardTitle as="h1" className="text-[22px] leading-tight">

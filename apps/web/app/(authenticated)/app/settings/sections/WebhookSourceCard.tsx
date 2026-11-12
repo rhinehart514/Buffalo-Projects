@@ -104,11 +104,7 @@ export function WebhookSourceCard({
   );
 
   const statusBadge = (
-    <Badge
-      variant={hasToken ? "success" : "secondary"}
-      appearance="light"
-      size="sm"
-    >
+    <Badge variant={hasToken ? "success" : "secondary"} size="sm">
       {hasToken ? "URL active" : "No URL yet"}
     </Badge>
   );
@@ -188,7 +184,7 @@ export function WebhookSourceCard({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   aria-label="Copy webhook URL"
                   onClick={() => copy(url, "Webhook URL")}
                 >
@@ -226,7 +222,7 @@ export function WebhookSourceCard({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   aria-label="Copy example body"
                   onClick={() => copy(EXAMPLE_BODY, "Example body")}
                   className="absolute right-1.5 top-1.5"

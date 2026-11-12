@@ -172,16 +172,16 @@ describe("SignInScreen", () => {
     },
   );
 
-  it("keeps the account handoff attached to the sign-in card", () => {
+  it("keeps the account handoff in the sign-in column", () => {
     render(<SignInScreen />);
 
-    const card = screen
+    const column = screen
       .getByRole("heading", {
         name: "Pick up where you left off.",
       })
-      .closest('[data-slot="card"]');
+      .closest('[data-slot="auth-column"]');
 
-    expect(card).toContainElement(
+    expect(column).toContainElement(
       screen.getByRole("link", { name: "Create account" }),
     );
   });

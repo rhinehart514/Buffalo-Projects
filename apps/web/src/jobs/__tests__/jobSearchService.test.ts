@@ -219,6 +219,12 @@ describe("published Jobs search", () => {
     ["text", { search: "tapecon" }, 1],
     ["text, matching word starts only", { search: "apecon" }, 0],
     ["location", { location: "buffalo" }, 1],
+    [
+      "employer or job board",
+      { employer: "fixture employer" },
+      FIXTURE_SNAPSHOT.jobs.length,
+    ],
+    ["employer or job board with no postings", { employer: "43north" }, 0],
     ["sector", { sector: "healthcare" }, 1],
     ["work mode", { workMode: "hybrid" }, 1],
     ["source tier", { sourceTier: "official-public" }, 1],

@@ -1,15 +1,10 @@
 /* Buffalo component system. Behavior lives in Base UI wrappers; these recipes
-   own geometry, hierarchy, material and state. Layout remains with callers. */
-:root {
-  --ui-radius: var(--bp-radius);
-  --ui-inset: var(--bp-padding);
-  --ui-control-inset: 11px 16px;
-  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ui-shadow:
-    0 1px 2px hsl(var(--foreground) / 0.04),
-    0 4px 12px -4px hsl(var(--foreground) / 0.08);
-  --ui-gap: var(--bp-grid);
-}
+   own geometry, hierarchy, material and state. Layout remains with callers.
+
+   One rule per component and state: never restate a selector further down to
+   override it. Values come from the lake roles on `.bp-system`; they and the
+   shared --ui-* settings are authored in tokens/source/semantic.tokens.json. Structure comes from tone, space and one
+   raised white plane, not from borders, hairlines or glows. */
 [data-slot] {
   font-family: var(--font-inter), sans-serif;
 }
@@ -23,9 +18,14 @@
   font-size: 1rem;
 }
 .ui-text-muted {
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
+}
+::selection {
+  background: var(--bp-signal-active);
+  color: var(--bp-on-signal);
 }
 
+/* ── Shared base ─────────────────────────────────────────────────────── */
 .ui-action,
 .ui-selection,
 .ui-tag,
@@ -37,7 +37,7 @@
 .ui-checkbox,
 .ui-switch {
   box-sizing: border-box;
-  border-radius: var(--ui-radius);
+  border-radius: var(--ui-radius-control);
   padding: var(--ui-inset);
   font-family: var(--font-inter), sans-serif;
   font-weight: 400;
@@ -66,51 +66,14 @@
   font-weight: 500;
   border: 1px solid transparent;
 }
-.ui-action,
-.ui-selection,
-.ui-input {
-  padding: var(--ui-control-inset);
-  min-height: 48px;
-  line-height: 24px;
-  border-radius: 9999px;
-}
-.ui-choice {
-  padding: 16px;
-}
-.ui-badge,
-.ui-tag {
-  padding: 4px 12px;
-}
-.ui-action {
-  position: relative;
-  cursor: pointer;
-  text-decoration: none;
-  transform: none;
-}
 .ui-action svg,
 .ui-selection svg,
 .ui-tag svg,
-.ui-badge svg {
+.ui-badge svg,
+.ui-checkbox svg {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
-}
-.ui-action:active:not(:disabled) {
-  transform: scale(0.97);
-  transition-duration: 80ms;
-}
-.ui-action-icon {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 12px;
-}
-.ui-action-content {
-  justify-content: flex-start;
-  text-align: left;
-  min-width: 0;
-}
-.ui-action[data-status="pending"] {
-  cursor: progress;
 }
 .ui-action:disabled,
 .ui-selection:disabled,
@@ -124,520 +87,113 @@
   .ui-selection,
   .ui-choice,
   .ui-checkbox,
-  .ui-switch,
-  .ui-input
+  .ui-switch
 ):focus-visible,
 :is(
   [data-slot="tabs-trigger"],
   [data-slot="segmented-control-item"]
 ):focus-visible {
-  outline: 2px solid var(--bp-signal-ink, hsl(var(--ring)));
+  outline: 2px solid var(--bp-focus);
   outline-offset: 4px;
   box-shadow: none;
 }
 
-.ui-input {
-  display: block;
-  width: 100%;
-  height: auto;
-  min-width: 0;
-  border: 1px solid hsl(var(--input));
-  background: hsl(var(--card));
-  color: hsl(var(--foreground));
-  font-size: 1rem;
-  caret-color: var(--bp-signal-ink, hsl(var(--foreground)));
-}
-.ui-input::placeholder {
-  color: hsl(var(--foreground-secondary));
-  opacity: 1;
-}
-.ui-input:hover:not(:disabled) {
-  border-color: hsl(var(--foreground-secondary));
-}
-.ui-input:focus-visible {
-  border-color: var(--bp-signal-ink, hsl(var(--ring)));
-}
-.ui-input:read-only {
-  background: hsl(var(--muted));
-}
-.ui-input:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.ui-input[aria-invalid="true"],
-.ui-input[data-invalid],
-.ui-invalid {
-  border-color: hsl(var(--destructive));
-}
-.ui-input[aria-invalid="true"]:focus-visible,
-.ui-input[data-invalid]:focus-visible {
-  border-color: hsl(var(--destructive));
-  box-shadow: inset 0 0 0 1px hsl(var(--destructive));
-}
-.ui-select-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  text-align: left;
-}
-.ui-field-label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: hsl(var(--foreground));
-}
-.ui-field-description {
-  margin-top: 8px;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: hsl(var(--foreground-secondary));
-}
-[data-slot="field-error"] {
-  color: hsl(var(--destructive));
-}
-[data-slot="textarea"] {
-  resize: vertical;
-  min-height: 144px;
-  border-radius: 24px;
-  padding: 16px;
-}
-
-.ui-selection,
-.ui-tag {
-  border-color: hsl(var(--border));
-  background: transparent;
-  color: hsl(var(--foreground));
-}
-.ui-selection {
-  cursor: pointer;
-}
-.ui-selection:hover {
-  background: hsl(var(--muted));
-  border-color: hsl(var(--border-hover));
-}
-.ui-selection[data-pressed] {
-  background: var(--bp-signal-soft, hsl(var(--accent)));
-  border-color: var(--bp-signal-active, hsl(var(--success)));
-  color: var(--bp-signal-ink, hsl(var(--foreground)));
-  box-shadow: none;
-}
-.ui-badge {
-  color: hsl(var(--foreground-secondary));
-  background: hsl(var(--muted));
-}
-.ui-badge-primary {
-  color: hsl(var(--foreground));
-}
-.ui-badge-outline {
-  border-color: hsl(var(--border));
-  background: transparent;
-}
-.ui-badge-ghost {
-  background: transparent;
-  border-color: transparent;
-}
-.ui-tone-success {
-  color: var(--bp-signal-ink, hsl(var(--success)));
-  background: var(--bp-signal-soft, hsl(var(--success-muted)));
-}
-.ui-tone-warning {
-  color: hsl(var(--warning));
-  background: hsl(var(--warning-muted));
-}
-.ui-tone-danger {
-  color: hsl(var(--destructive));
-  background: hsl(var(--destructive-muted));
-}
-
-.ui-choice {
-  display: flex;
-  width: 100%;
-  gap: 16px;
-  text-align: left;
-  color: hsl(var(--foreground));
-  background: transparent;
-  border: 1px solid hsl(var(--border));
-  cursor: pointer;
-}
-.ui-choice-start {
-  align-items: flex-start;
-}
-.ui-choice-end {
-  align-items: center;
-  justify-content: space-between;
-}
-.ui-choice:hover {
-  background: hsl(var(--muted));
-}
-.ui-choice[data-checked] {
-  background: var(--bp-signal-soft, hsl(var(--accent)));
-  border-color: var(--bp-signal-active, hsl(var(--success)));
-}
-.ui-choice-indicator {
-  display: flex;
-  width: 16px;
-  height: 16px;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 4px;
-  border: 1px solid hsl(var(--foreground-secondary));
-  border-radius: var(--ui-radius);
-}
-.ui-choice[data-checked] .ui-choice-indicator {
-  border-color: var(--bp-signal-active);
-  color: var(--bp-signal-ink);
-}
-[data-slot="choice-card-title"] {
-  display: block;
-  font-size: 1rem;
-  font-weight: 500;
-  color: inherit;
-}
-[data-slot="choice-card-description"] {
-  display: block;
-  margin-top: 8px;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: hsl(var(--foreground-secondary));
-}
-.ui-checkbox {
-  display: inline-flex;
-  width: 24px;
-  height: 24px;
-  padding: 3px;
-  border-radius: 8px;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  border: 1px solid hsl(var(--input));
-  background: hsl(var(--background));
-}
-.ui-checkbox[data-checked],
-.ui-checkbox[data-indeterminate] {
-  background: var(--bp-signal-active, hsl(var(--success)));
-  border-color: transparent;
-  color: var(--bp-on-signal, hsl(var(--success-foreground)));
-}
-[data-slot="checkbox-field"] {
-  min-height: 44px;
-  align-items: center;
-  gap: 16px;
-}
-.ui-switch {
-  display: inline-flex;
-  width: 54px;
-  height: 32px;
-  padding: 4px;
-  align-items: center;
-  flex-shrink: 0;
-  border: 1px solid hsl(var(--input));
-  background: hsl(var(--muted));
-  cursor: pointer;
-}
-.ui-switch[data-checked] {
-  background: var(--bp-signal-active, hsl(var(--success)));
-  border-color: transparent;
-}
-.ui-switch-thumb {
-  display: block;
-  width: 22px;
-  height: 22px;
-  border-radius: var(--ui-radius);
-  background: white;
-  box-shadow: var(--bp-shadow-control, var(--ui-shadow));
-  transition:
-    transform var(--bp-motion-state) var(--bp-ease-out),
-    width var(--bp-motion-fast) var(--bp-ease-out);
-  pointer-events: none;
-}
-.ui-switch-thumb[data-checked] {
-  transform: translateX(20px);
-  background: var(--bp-on-signal, hsl(var(--success-foreground)));
-}
-
-.ui-surface,
-.ui-alert {
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card));
-  color: hsl(var(--card-foreground));
-}
-.ui-surface-quiet {
-  border-color: transparent;
-  background: transparent;
-}
-.ui-surface-raised {
-  background: hsl(var(--surface-elevated));
-}
-.ui-surface-selected {
-  border-color: var(--bp-signal-active, hsl(var(--success)));
-  background: var(--bp-signal-soft, hsl(var(--accent)));
-}
-.ui-alert {
-  border-color: transparent;
-  background: hsl(var(--muted));
-}
-.ui-alert.ui-tone-danger {
-  background: hsl(var(--destructive-muted));
-}
-.ui-alert.ui-tone-success {
-  background: var(--bp-signal-soft, hsl(var(--success-muted)));
-}
-[data-slot="alert-title"] {
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-[data-slot="alert-description"] {
-  color: hsl(var(--foreground-secondary));
-  font-size: 0.875rem;
-}
-[data-slot="card-header"] {
-  margin-bottom: 24px;
-  gap: 8px;
-}
-[data-slot="card-title"] {
-  font-size: 1.125rem;
-  font-weight: 500;
-}
-[data-slot="card-footer"] {
-  margin-top: 24px;
-  gap: 8px;
-}
-[data-slot="empty-state"] {
-  padding: 24px;
-  border: none;
-  text-align: left;
-}
-[data-slot="empty-state-title"] {
-  font-size: 1.25rem;
-  font-weight: 500;
-}
-[data-slot="empty-state-description"] {
-  margin-top: 8px;
-  max-width: 60ch;
-}
-[data-slot="empty-state-action"] {
-  margin-top: 24px;
-}
-[data-slot="skeleton"] {
-  border-radius: var(--ui-radius);
-  background: hsl(var(--muted));
-}
-[data-slot="skeleton"][data-variant="button"],
-[data-slot="skeleton"][data-variant="chip"] {
-  height: 48px;
-}
-
-:is(
-  [data-slot="dialog-popup"],
-  [data-slot="popover-popup"],
-  [data-slot="dropdown-menu-content"],
-  [data-slot="select-popup"],
-  [data-slot="material-layer"]
-) {
-  padding: var(--ui-inset);
-  border-radius: var(--ui-radius);
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card));
-  color: hsl(var(--card-foreground));
-  backdrop-filter: blur(16px);
-  max-width: calc(100vw - 48px);
-  box-shadow:
-    0 16px 48px -16px hsl(var(--foreground) / 0.24),
-    inset 0 1px 0 hsl(var(--background) / 0.6);
-}
-:is(
-  [data-slot="dropdown-menu-item"],
-  [data-slot="select-item"],
-  [data-slot="select-group-label"]
-) {
-  padding: var(--ui-control-inset);
-  border-radius: var(--ui-radius);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  gap: 8px;
-  white-space: normal;
-}
-:is(
-  [data-slot="dropdown-menu-item"],
-  [data-slot="select-item"]
-)[data-highlighted] {
-  background: hsl(var(--muted));
-}
-[data-slot="dialog-title"],
-[data-slot="popover-title"] {
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-[data-slot="dialog-title"] {
-  font-size: 1.5rem;
-}
-[data-slot="dialog-description"],
-[data-slot="popover-description"] {
-  color: hsl(var(--foreground-secondary));
-  line-height: 1.6;
-}
-[data-slot="dialog-popup"] {
-  max-height: calc(100dvh - 48px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-[data-slot="tabs-list"],
-[data-slot="toggle-group"],
-[data-slot="segmented-control"] {
-  padding: 4px;
-  border-radius: 9999px;
-  background: hsl(var(--muted));
-  border: none;
-  box-shadow: inset 0 1px 2px hsl(var(--foreground) / 0.04);
-}
-[data-slot="tabs-trigger"],
-[data-slot="segmented-control-item"] {
-  padding: var(--ui-control-inset);
-  height: auto;
-  border-radius: var(--ui-radius);
-  font-weight: 500;
-  white-space: normal;
-}
-[data-slot="tabs-indicator"] {
-  top: 4px;
-  height: calc(100% - 8px);
-  border: none;
-  box-shadow: none;
-  border-radius: var(--ui-radius);
-}
-[data-slot="segmented-control-thumb"] {
-  border: none;
-  background: hsl(var(--card));
-  border-radius: 9999px;
-  box-shadow:
-    var(--ui-shadow),
-    inset 0 0 0 1px hsl(var(--foreground) / 0.05);
-}
-::selection {
-  background: var(--bp-signal-active, hsl(var(--success)));
-  color: var(--bp-on-signal, hsl(var(--success-foreground)));
-}
-@media (prefers-reduced-motion: reduce) {
-  .ui-action,
-  .ui-selection,
-  .ui-input,
-  .ui-choice,
-  .ui-switch,
-  .ui-switch-thumb {
-    transition: none;
-  }
-}
-
-.ui-confirm-dialog {
-  width: min(32rem, calc(100vw - 48px));
-}
-
-/* 21st.dev segmented control: the moving surface carries its own ink. */
-.ui-segment {
-  overflow-x: auto;
-  display: block;
-  width: 100%;
-}
-.ui-segment-grid {
-  display: grid;
+/* ── Actions ─────────────────────────────────────────────────────────────
+   Flat planes on a 32/40/48 scale. The one blue carries the primary; the
+   field tone carries everything else. No glow, no drop shadow, no outline
+   box: `outline` is kept as an API name and renders like `secondary`. */
+.ui-action {
   position: relative;
-  touch-action: manipulation;
-}
-.ui-segment-label {
-  display: block;
+  min-height: var(--bp-control-height, 40px);
   padding: var(--ui-control-inset);
-  text-align: center;
-  font-size: 0.875rem;
-  font-weight: 500;
   line-height: 24px;
-  white-space: nowrap;
-}
-.ui-segment-thumb {
-  position: absolute;
-  inset: 0 auto 0 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.ui-segment-mask {
-  position: absolute;
-  inset: 0;
-}
-.ui-segment-ink {
-  position: absolute;
-  inset: 0 auto 0 0;
-  display: grid;
-  color: var(--bp-signal-ink, hsl(var(--foreground)));
-}
-.ui-segment-controls {
-  position: absolute;
-  inset: 0;
-  display: grid;
-}
-.ui-segment-control {
   cursor: pointer;
-  background: transparent;
-  border: none;
+  text-decoration: none;
+  transform: none;
 }
-.ui-segment-control[data-disabled] {
-  cursor: not-allowed;
-}
-
-.ui-action[data-variant="outline"] {
-  border-color: hsl(var(--input));
-}
-
-[data-slot="dropdown-menu-content"],
-[data-slot="select-popup"] {
-  padding: 8px;
-}
-
-/* The handle group owns the boundary; its text input fills the same control. */
-.ui-input.ui-handle-inline {
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  font: inherit;
-  line-height: 24px;
-}
-
-/* Release controls share a 24px content line and an inset 1px boundary. */
 .ui-action.ui-size-sm {
-  min-height: 32px;
+  min-height: var(--bp-control-height-sm, 32px);
   padding: 3px 12px;
-  font-size: 14px;
+  font-size: 13px;
 }
 .ui-action.ui-size-md {
-  min-height: 48px;
+  font-size: 15px;
 }
 .ui-action.ui-size-lg {
-  min-height: 56px;
-  padding: 15px 24px;
+  min-height: var(--bp-control-height-lg, 48px);
+  padding: 11px 20px;
+  font-size: 15px;
 }
 .ui-action-icon {
-  width: 48px;
-  min-width: 48px;
-  height: 48px;
-  padding: 15px;
+  width: var(--bp-control-height, 40px);
+  min-width: var(--bp-control-height, 40px);
+  height: var(--bp-control-height, 40px);
+  padding: 11px;
+}
+.ui-action-content {
+  justify-content: flex-start;
+  text-align: left;
+  min-width: 0;
 }
 .ui-action[data-variant="primary"],
 .ui-action[data-variant="continuation"] {
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--bp-on-signal) 18%, transparent),
-    0 2px 5px hsl(var(--primary) / 18%);
+  background: var(--bp-signal-active);
+  color: var(--bp-on-signal);
 }
-.ui-action[data-variant="outline"],
-.ui-action[data-variant="secondary"] {
-  box-shadow: var(--ui-shadow);
+/* Secondary materials sit in the components layer so a caller's utility
+   classes still win, as they did when these lived in Button's Tailwind
+   variants. The primary stays unlayered: one blue, owned here. */
+@layer components {
+  .ui-action[data-variant="secondary"],
+  .ui-action[data-variant="outline"] {
+    background: var(--bp-field-secondary);
+    color: var(--bp-text);
+  }
+  .ui-action[data-variant="ghost"],
+  .ui-action[data-variant="link"] {
+    background: transparent;
+    color: var(--bp-text);
+  }
+  .ui-action[data-variant="link"] {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.24em;
+  }
+  .ui-action[data-variant="destructive"] {
+    background: var(--bp-destructive);
+    color: var(--bp-on-signal);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-action:is(
+        [data-variant="secondary"],
+        [data-variant="outline"]
+      ):hover:not(:disabled) {
+      background: var(--bp-surface-pressed);
+    }
+    .ui-action[data-variant="ghost"]:hover:not(:disabled),
+    .ui-action[data-variant="ghost"][aria-expanded="true"] {
+      background: var(--bp-field-secondary);
+    }
+    .ui-action[data-variant="link"]:hover {
+      text-decoration-color: currentColor;
+    }
+    .ui-action[data-variant="destructive"]:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--bp-destructive) 88%, black);
+    }
+  }
+}
+.ui-action:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 80ms;
 }
 .ui-action[data-status="pending"] {
+  cursor: progress;
   opacity: 1;
+}
+.ui-action:disabled:not([data-status="pending"]) {
+  background: var(--bp-field-secondary);
+  color: var(--bp-text-muted);
+  opacity: 0.65;
 }
 .ui-action-label {
   display: inline-flex;
@@ -662,13 +218,6 @@
   margin-inline-start: 0;
   opacity: 1;
 }
-.ui-text-morph {
-  position: relative;
-}
-.ui-text-morph-letter {
-  position: relative;
-  display: inline-block;
-}
 .ui-action[data-status="success"] .ui-action-status {
   animation: ui-confirm 360ms var(--ui-ease);
 }
@@ -680,85 +229,281 @@
     transform: scale(1);
   }
 }
-
-.ui-tag:not(.ui-selection),
-.ui-badge {
-  min-height: 28px;
-  border-radius: 9999px;
-  font-size: 12px;
-  line-height: 18px;
-  padding: 4px 12px;
+.ui-text-morph {
+  position: relative;
 }
-.ui-tag:not(.ui-selection) {
-  background: hsl(var(--muted));
-  border-color: transparent;
+.ui-text-morph-letter {
+  position: relative;
+  display: inline-block;
+}
+
+/* ── Fields ──────────────────────────────────────────────────────────────
+   Text entry keeps one edge: it is the affordance that says "type here".
+   The edge holds 3:1 against the field and white planes (`--input`). */
+.ui-input {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: var(--bp-control-height, 40px);
+  padding: var(--ui-control-inset);
+  border: 1px solid hsl(var(--input));
+  background: var(--bp-surface);
+  color: var(--bp-text);
+  font-size: 1rem;
+  line-height: 24px;
+  caret-color: var(--bp-signal-ink);
+}
+.ui-input::placeholder {
+  color: var(--bp-text-muted);
+  opacity: 1;
+}
+.ui-input:hover:not(:disabled) {
+  border-color: var(--bp-text-muted);
+}
+.ui-input:focus-visible {
+  border-color: var(--bp-signal-ink);
+  box-shadow: inset 0 0 0 1px var(--bp-signal-ink);
+  outline: none;
+}
+.ui-input:read-only {
+  background: var(--bp-field-secondary);
+}
+.ui-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ui-input[aria-invalid="true"],
+.ui-input[data-invalid],
+.ui-invalid {
+  border-color: var(--bp-destructive);
+}
+.ui-input[aria-invalid="true"]:focus-visible,
+.ui-input[data-invalid]:focus-visible {
+  border-color: var(--bp-destructive);
+  box-shadow: inset 0 0 0 1px var(--bp-destructive);
+}
+/* The handle group owns the boundary; its text input fills the same control. */
+.ui-input.ui-handle-inline {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  line-height: 24px;
+}
+[data-slot="textarea"] {
+  resize: vertical;
+  min-height: 144px;
+  padding: 16px;
+}
+.ui-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+}
+[data-slot="select-icon"] {
+  transition: rotate 320ms var(--ui-ease);
+}
+[data-slot="select-trigger"][data-popup-open] [data-slot="select-icon"] {
+  rotate: 180deg;
+}
+.ui-field-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--bp-text);
+}
+.ui-field-description {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--bp-text-muted);
+}
+[data-slot="field-error"] {
+  color: var(--bp-destructive);
+}
+
+/* ── Filters, tags, badges ───────────────────────────────────────────────
+   Tone, not outline: no edge, a quiet field fill. Tags and badges are small
+   square-cornered labels, never pills. */
+.ui-selection,
+.ui-tag {
+  background: var(--bp-field-secondary);
+  color: var(--bp-text);
 }
 .ui-selection {
-  min-height: 40px;
+  min-height: var(--bp-control-height, 40px);
+  padding: var(--ui-control-inset);
   line-height: 24px;
-  padding: 7px 16px;
+  cursor: pointer;
+}
+.ui-selection:hover {
+  background: var(--bp-surface-pressed);
 }
 .ui-selection[data-pressed] {
-  border-color: hsl(var(--primary) / 35%);
-  box-shadow: inset 0 0 0 1px hsl(var(--primary) / 12%);
+  background: var(--bp-signal-soft);
+  color: var(--bp-signal-ink);
 }
 .ui-selection:active:not(:disabled) {
   transform: scale(0.96);
 }
+.ui-tag:not(.ui-selection),
+.ui-badge {
+  min-height: 24px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 18px;
+}
+.ui-badge {
+  color: var(--bp-text-muted);
+  background: var(--bp-field-secondary);
+}
+.ui-badge-primary {
+  color: var(--bp-text);
+}
+.ui-badge-outline,
+.ui-badge-ghost {
+  background: transparent;
+}
+.ui-tone-success {
+  color: var(--bp-success);
+  background: var(--bp-success-surface);
+}
+.ui-tone-warning {
+  color: var(--bp-warning);
+  background: var(--bp-warning-surface);
+}
+.ui-tone-danger {
+  color: var(--bp-destructive);
+  background: var(--bp-destructive-surface);
+}
+
+/* ── Choices, checkboxes, switches ───────────────────────────────────────
+   A choice is a toned row; the chosen one takes the soft signal. Checkbox
+   and radio marks keep their edge because the mark is the affordance. */
 .ui-choice {
-  border-radius: 20px;
+  display: flex;
+  width: 100%;
+  gap: 16px;
+  padding: 16px;
+  text-align: left;
+  color: var(--bp-text);
+  background: var(--bp-field-secondary);
+  border: none;
+  cursor: pointer;
+}
+.ui-choice-start {
+  align-items: flex-start;
+}
+.ui-choice-end {
+  align-items: center;
+  justify-content: space-between;
 }
 .ui-choice[data-checked] {
-  box-shadow: inset 0 0 0 1px hsl(var(--primary) / 20%);
+  background: var(--bp-signal-soft);
 }
 .ui-choice-indicator {
+  display: flex;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 4px;
+  border: 1px solid var(--bp-text-muted);
   border-radius: 50%;
+}
+.ui-choice[data-checked] .ui-choice-indicator {
+  border-color: var(--bp-signal-active);
+  color: var(--bp-signal-ink);
 }
 .ui-checkbox {
   position: relative;
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid hsl(var(--input));
+  background: var(--bp-surface);
 }
 .ui-checkbox::before {
   position: absolute;
   inset: -10px;
   content: "";
 }
-.ui-checkbox svg {
-  width: 16px;
-  height: 16px;
+.ui-checkbox[data-checked],
+.ui-checkbox[data-indeterminate] {
+  background: var(--bp-signal-active);
+  border-color: transparent;
+  color: var(--bp-on-signal);
+}
+[data-slot="checkbox-field"] {
+  min-height: 44px;
+  align-items: center;
+  gap: 16px;
 }
 .ui-switch {
   position: relative;
+  display: inline-flex;
+  width: 54px;
+  height: 32px;
+  padding: 4px;
+  align-items: center;
+  flex-shrink: 0;
+  border: none;
   border-radius: 9999px;
+  background: var(--bp-surface-pressed);
+  cursor: pointer;
 }
 .ui-switch::before {
   content: "";
   position: absolute;
   inset: -6px 0;
 }
+.ui-switch[data-checked] {
+  background: var(--bp-signal-active);
+}
 .ui-switch-thumb {
+  display: block;
+  width: 24px;
+  height: 24px;
   border-radius: 9999px;
+  background: var(--bp-surface);
+  box-shadow: var(--bp-shadow-control);
+  transition:
+    transform var(--bp-motion-state) var(--bp-ease-out),
+    width var(--bp-motion-fast) var(--bp-ease-out);
+  pointer-events: none;
 }
-/* Text entry uses its existing edge for focus, without a detached ring. */
-.ui-input:focus-visible {
-  border-color: hsl(var(--foreground-secondary));
-  box-shadow: inset 0 0 0 1px hsl(var(--foreground-secondary));
-  outline: none;
-}
-
-.ui-input[aria-invalid="true"]:focus-visible,
-.ui-input[data-invalid]:focus-visible {
-  border-color: hsl(var(--destructive));
-  box-shadow: inset 0 0 0 1px hsl(var(--destructive));
+.ui-switch-thumb[data-checked] {
+  transform: translateX(22px);
 }
 
+/* ── Surfaces and alerts ─────────────────────────────────────────────────
+   A surface is a white plane on the field with no border. Raised adds the
+   one control shadow; quiet sits flush on the field. */
 .ui-surface {
-  box-shadow: inset 0 1px 0 hsl(var(--background) / 55%);
+  border: none;
+  border-radius: var(--ui-radius-frame);
+  background: var(--bp-surface);
+  color: var(--bp-text);
 }
 .ui-surface-raised {
-  box-shadow: var(--ui-shadow);
+  background: var(--bp-surface-raised);
+  box-shadow: var(--bp-shadow-control);
 }
-.ui-surface-quiet {
-  box-shadow: none;
+.ui-surface-selected {
+  background: var(--bp-signal-soft);
 }
 .ui-surface[data-padding="none"] {
   padding: 0;
@@ -786,19 +531,135 @@
 .ui-surface[data-radius="xl"] {
   border-radius: 24px;
 }
+.ui-alert {
+  border: none;
+  background: var(--bp-field-secondary);
+  color: var(--bp-text);
+}
+.ui-alert.ui-tone-danger {
+  background: var(--bp-destructive-surface);
+}
+.ui-alert.ui-tone-success {
+  background: var(--bp-success-surface);
+}
+.ui-alert.ui-tone-warning {
+  background: var(--bp-warning-surface);
+}
+[data-slot="empty-state"] {
+  padding: 24px;
+  border: none;
+  text-align: left;
+}
+[data-slot="skeleton"] {
+  border-radius: var(--ui-radius-control);
+  background: var(--bp-field-secondary);
+}
+[data-slot="skeleton"][data-variant="button"] {
+  height: var(--bp-control-height, 40px);
+}
+[data-slot="skeleton"][data-variant="chip"] {
+  height: var(--bp-control-height-sm, 32px);
+}
 
+/* Slot typography is a default: a caller's utility classes override it. */
+@layer components {
+  [data-slot="alert-title"] {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  [data-slot="alert-description"] {
+    color: var(--bp-text-muted);
+    font-size: 0.875rem;
+  }
+  [data-slot="card-header"] {
+    margin-bottom: 24px;
+    gap: 8px;
+  }
+  [data-slot="card-title"] {
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+  [data-slot="card-footer"] {
+    margin-top: 24px;
+    gap: 8px;
+  }
+  [data-slot="empty-state-title"] {
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+  [data-slot="empty-state-description"] {
+    margin-top: 8px;
+    max-width: 60ch;
+  }
+  [data-slot="empty-state-action"] {
+    margin-top: 24px;
+  }
+  [data-slot="choice-card-title"] {
+    display: block;
+    font-size: 1rem;
+    font-weight: 500;
+    color: inherit;
+  }
+  [data-slot="choice-card-description"] {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--bp-text-muted);
+  }
+  [data-slot="dialog-title"],
+  [data-slot="popover-title"] {
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  [data-slot="dialog-title"] {
+    font-size: 1.5rem;
+  }
+  [data-slot="dialog-description"],
+  [data-slot="popover-description"] {
+    color: var(--bp-text-muted);
+    line-height: 1.6;
+  }
+}
+
+/* ── Overlays ────────────────────────────────────────────────────────────
+   Opaque white planes lifted by one shadow. No border, no blur. Dialogs are
+   frames; popovers, menus and select lists are smaller and tighter. */
+:is(
+  [data-slot="dialog-popup"],
+  [data-slot="popover-popup"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="select-popup"]
+) {
+  padding: var(--ui-inset);
+  border: none;
+  border-radius: var(--ui-radius-frame);
+  background: var(--bp-surface-raised);
+  color: var(--bp-text);
+  backdrop-filter: none;
+  max-width: calc(100vw - 48px);
+  box-shadow: var(--bp-shadow-floating);
+}
+[data-slot="dialog-popup"] {
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: var(--bp-shadow-overlay);
+}
 :is(
   [data-slot="popover-popup"],
   [data-slot="dropdown-menu-content"],
   [data-slot="select-popup"]
 ) {
+  border-radius: 16px;
   transform-origin: var(--transform-origin, top center);
   transition:
     opacity var(--bp-motion-exit) var(--bp-ease-enter),
     scale var(--bp-motion-exit) var(--bp-ease-enter),
     translate var(--bp-motion-exit) var(--bp-ease-enter);
-  background: hsl(var(--card) / 96%);
-  border-color: hsl(var(--border));
+}
+:is([data-slot="dropdown-menu-content"], [data-slot="select-popup"]) {
+  padding: 8px;
 }
 :is(
   [data-slot="popover-popup"],
@@ -809,76 +670,168 @@
   scale: 0.98;
   translate: 0 -4px;
 }
+[data-slot="popover-popup"][data-morph="true"] {
+  scale: 1;
+  translate: none;
+  transition: opacity 180ms ease;
+}
+.ui-popover-origin {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.ui-popover-shape {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--bp-field-secondary);
+}
 :is(
   [data-slot="dropdown-menu-item"],
   [data-slot="select-item"],
   [data-slot="select-group-label"]
 ) {
-  border-radius: 16px;
-  min-height: 44px;
-  padding: 10px 12px;
+  min-height: var(--bp-control-height, 40px);
+  padding: 8px 12px;
+  border-radius: var(--ui-radius-inner);
+  font-size: 0.875rem;
   line-height: 24px;
+  gap: 8px;
+  white-space: normal;
 }
-[data-slot="select-icon"] {
-  transition: rotate 320ms var(--ui-ease);
+:is(
+  [data-slot="dropdown-menu-item"],
+  [data-slot="select-item"]
+)[data-highlighted] {
+  background: var(--bp-surface-hover);
 }
-[data-slot="select-trigger"][data-popup-open] [data-slot="select-icon"] {
-  rotate: 180deg;
+[data-slot="select-separator"] {
+  height: 8px;
+  background: transparent;
 }
-[data-slot="tabs-indicator"] {
-  background: hsl(var(--card));
-  box-shadow: var(--ui-shadow);
+.ui-confirm-dialog {
+  width: min(32rem, calc(100vw - 48px));
+}
+
+/* ── Tabs and segmented controls ─────────────────────────────────────────
+   A toned track; the chosen segment is the one raised white plane in it. */
+[data-slot="tabs-list"],
+[data-slot="segmented-control"] {
+  padding: 4px;
+  border: none;
+  border-radius: var(--ui-radius-control);
+  background: var(--bp-field-secondary);
+  box-shadow: none;
 }
 [data-slot="tabs-trigger"],
 [data-slot="segmented-control-item"] {
-  border-radius: 9999px;
+  padding: var(--ui-control-inset);
+  height: auto;
+  border-radius: var(--ui-radius-inner);
+  font-weight: 500;
+  white-space: normal;
+}
+[data-slot="tabs-indicator"],
+[data-slot="segmented-control-thumb"] {
+  border: none;
+  border-radius: var(--ui-radius-inner);
+  background: var(--bp-surface-raised);
+  box-shadow: var(--bp-shadow-control);
+}
+[data-slot="tabs-indicator"] {
+  top: 4px;
+  height: calc(100% - 8px);
+}
+/* 21st.dev segmented control: the moving surface carries its own ink. */
+.ui-segment {
+  overflow-x: auto;
+  display: block;
+  width: 100%;
+}
+.ui-segment-grid {
+  display: grid;
+  position: relative;
+  touch-action: manipulation;
 }
 .ui-segment-label {
+  display: block;
   padding: 8px 12px;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.ui-segment-thumb {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ui-segment-mask {
+  position: absolute;
+  inset: 0;
+}
+.ui-segment-ink {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: grid;
+  color: var(--bp-signal-ink);
+}
+.ui-segment-controls {
+  position: absolute;
+  inset: 0;
+  display: grid;
+}
+.ui-segment-control {
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+.ui-segment-control[data-disabled] {
+  cursor: not-allowed;
 }
 .ui-segment-control:focus-visible {
   outline-offset: -2px;
 }
 
+/* ── Input modality and preferences ──────────────────────────────────── */
 @media (hover: hover) and (pointer: fine) {
   .ui-action:is(
       [data-variant="primary"],
       [data-variant="continuation"]
     ):hover:not(:disabled) {
     background: hsl(var(--primary-hover));
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--bp-on-signal) 18%, transparent),
-      0 6px 16px -6px hsl(var(--primary) / 40%);
-    transform: translateY(-1px);
   }
-  .ui-choice:hover:not([data-disabled]) {
-    border-color: hsl(var(--border-hover));
+  .ui-choice:hover:not([data-disabled], [data-checked]) {
+    background: var(--bp-surface-pressed);
   }
 }
+/* Touch targets never drop under 44px. */
 @media (pointer: coarse) {
   .ui-action.ui-size-sm,
-  .ui-selection {
+  .ui-action.ui-size-md,
+  .ui-action-icon,
+  .ui-selection,
+  .ui-input,
+  [data-slot="dropdown-menu-item"],
+  [data-slot="select-item"] {
     min-height: 44px;
   }
-}
-@media (prefers-reduced-transparency: reduce) {
-  :is(
-    [data-slot="dialog-popup"],
-    [data-slot="popover-popup"],
-    [data-slot="dropdown-menu-content"],
-    [data-slot="select-popup"],
-    [data-slot="material-layer"]
-  ) {
-    background: hsl(var(--card));
-    backdrop-filter: none;
+  .ui-action-icon {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-action,
   .ui-action-status,
   .ui-selection,
+  .ui-input,
   .ui-choice,
   .ui-surface,
+  .ui-switch,
   .ui-switch-thumb,
   [data-slot="select-icon"],
   [data-slot="popover-popup"],
@@ -888,39 +841,10 @@
     animation: none;
   }
   .ui-action:active:not(:disabled),
-  .ui-selection:active:not(:disabled),
-  .ui-action:is(
-      [data-variant="primary"],
-      [data-variant="continuation"]
-    ):hover:not(:disabled) {
+  .ui-selection:active:not(:disabled) {
     transform: none;
   }
 }
-
-.ui-action:disabled:not([data-status="pending"]) {
-  background: hsl(var(--muted));
-  color: hsl(var(--foreground-secondary));
-  box-shadow: none;
-  opacity: 0.65;
-}
-.ui-popover-origin {
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-}
-[data-slot="popover-popup"][data-morph="true"] {
-  scale: 1;
-  translate: none;
-  transition: opacity 180ms ease;
-}
-
-.ui-popover-shape {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: hsl(var(--muted));
-}
-
 /* Frequent filter changes move only for pointer input; keyboard stays immediate. */
 @media (prefers-reduced-motion: no-preference) {
   .ui-segment[data-pointer-motion] .ui-segment-thumb,

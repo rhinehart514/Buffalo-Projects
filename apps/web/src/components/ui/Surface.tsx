@@ -1,8 +1,8 @@
-/** Surface owns panel geometry and material; callers own layout. */
+// Surface owns polymorphic panel geometry; Card adds content anatomy.
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { createElement } from "react";
-import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
+import type { ComponentPropsWithRef, ElementType, ReactNode } from "react";
 
 import { surfaceGeometry } from "./surfaceGeometry";
 
@@ -29,7 +29,7 @@ type SurfaceOwnProps<T extends ElementType> = VariantProps<
 };
 
 type SurfaceProps<T extends ElementType = "div"> = SurfaceOwnProps<T> &
-  Omit<ComponentPropsWithoutRef<T>, keyof SurfaceOwnProps<T>>;
+  Omit<ComponentPropsWithRef<T>, keyof SurfaceOwnProps<T>>;
 
 export function Surface<T extends ElementType = "div">({
   as,
@@ -56,14 +56,13 @@ export function Surface<T extends ElementType = "div">({
   );
 }
 
-interface PageShellProps extends ComponentPropsWithoutRef<"div"> {
+interface PageShellProps extends ComponentPropsWithRef<"div"> {
   children: ReactNode;
-  ambient?: "proof" | "none";
   contentClassName?: string;
   /**
- * With `nav`, PageShell owns the responsive rail and content spacing. Without
- * it, retain the centered gutter for navigation supplied by a route layout.
- */
+   * With `nav`, PageShell owns the responsive rail and content spacing. Without
+   * it, retain the centered gutter for navigation supplied by a route layout.
+   */
   nav?: ReactNode;
   /** Page header — typically `<PageHeader …/>`. Renders above `children`. */
   header?: ReactNode;
@@ -73,7 +72,6 @@ interface PageShellProps extends ComponentPropsWithoutRef<"div"> {
 
 export function PageShell({
   children,
-  ambient = "none",
   className,
   contentClassName,
   nav,
@@ -100,8 +98,8 @@ export function PageShell({
     <div
       data-slot="page-shell"
       className={cn(
-        // `overflow-clip` (not `hidden`) so the ambient gradient + any
-        // horizontal bleed are clipped WITHOUT establishing a scroll
+        // `overflow-clip` (not `hidden`) so horizontal bleed is clipped
+        // WITHOUT establishing a scroll
         // container — `overflow:hidden` here silently breaks `position:
         // sticky` on descendants (e.g. the project page's Record rail),
         // pinning stickiness to a non-scrolling box instead of the viewport.
@@ -110,13 +108,6 @@ export function PageShell({
       )}
       {...props}
     >
-      {ambient === "proof" && (
-        <div
-          data-slot="page-shell-ambient"
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,hsl(var(--muted)/0.28)_0%,transparent_42%)]"
-        />
-      )}
       {nav ? (
         <div
           data-slot="page-shell-layout"
@@ -138,7 +129,7 @@ export function PageShell({
   );
 }
 
-interface PageHeaderProps extends ComponentPropsWithoutRef<"div"> {
+interface PageHeaderProps extends ComponentPropsWithRef<"div"> {
   eyebrow: string;
   title: string;
   description?: ReactNode;

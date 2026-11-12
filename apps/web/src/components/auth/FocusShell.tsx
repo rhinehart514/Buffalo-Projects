@@ -9,13 +9,7 @@ import type {
 } from "react";
 
 import { Button } from "@/components/ui/Button";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardMeta,
-  CardTitle,
-} from "@/components/ui/Card";
+import { CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Surface } from "@/components/ui/Surface";
@@ -28,7 +22,7 @@ export function FocusShell({
   fineprint,
   cardClassName,
   align = "center",
-  maxWidth = 440,
+  maxWidth = 400,
   variant = "card",
   vtName,
 }: {
@@ -38,9 +32,9 @@ export function FocusShell({
   align?: "center" | "top";
   maxWidth?: number;
   /**
-   * "card" — the focused single-purpose card (auth forms).
-   * "band" — an open layout with no card chrome, for wide working surfaces
-   * like the join work step (full-page sections are bands, not cards).
+   * "card" — the focused single-purpose column (auth forms). It sits on the
+   * field with no box around it; `cardClassName` styles that column.
+   * "band" — a wider open layout for working surfaces like the join work step.
    */
   variant?: "card" | "band";
   /**
@@ -67,18 +61,13 @@ export function FocusShell({
           {children}
         </div>
       ) : (
-        <Card
-          variant="raised"
-          padding="lg"
-          radius="lg"
-          className={cn(
-            "relative z-10 w-full border-[var(--bp-border)] shadow-none sm:p-6",
-            cardClassName,
-          )}
+        <div
+          data-slot="auth-column"
+          className={cn("relative z-10 w-full", cardClassName)}
           style={{ maxWidth, ...vt }}
         >
           {children}
-        </Card>
+        </div>
       )}
 
       {fineprint && (
@@ -95,25 +84,25 @@ export function FocusShell({
 
 export function AuthDivider({ label = "or" }: { label?: string }) {
   return (
-    <div className="relative my-6 flex items-center gap-4">
-      <div className="h-px flex-1 bg-border" />
-      <span className="text-[12px] font-medium text-foreground-secondary">
-        {label}
-      </span>
-      <div className="h-px flex-1 bg-border" />
-    </div>
+    <p className="my-5 text-center text-[13px] text-[var(--bp-text-muted)]">
+      {label}
+    </p>
   );
 }
 
+/** Sentence-case context line above the title; no tracked caps. */
 function AuthEyebrow({
   children,
   className,
   ...props
 }: ComponentPropsWithoutRef<"p">) {
   return (
-    <CardMeta className={cn("text-primary", className)} {...props}>
+    <p
+      className={cn("text-[13px] text-[var(--bp-text-muted)]", className)}
+      {...props}
+    >
       {children}
-    </CardMeta>
+    </p>
   );
 }
 

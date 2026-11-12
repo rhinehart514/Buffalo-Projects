@@ -14,7 +14,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
-import { MaterialLayer } from "@/components/ui/MaterialLayer";
 import { Surface } from "@/components/ui/Surface";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
 import { copyText, useQrCodeDataUrl } from "@/lib/shareLink";
@@ -146,11 +145,7 @@ export function ProofActionBar({
 
         <Dialog.Trigger
           render={
-            <Button
-              variant="secondary"
-              size={density === "hero" ? "icon" : "icon-sm"}
-              aria-label="Show QR code"
-            >
+            <Button variant="secondary" size="icon" aria-label="Show QR code">
               <QrCode aria-hidden />
             </Button>
           }
@@ -162,12 +157,9 @@ export function ProofActionBar({
   return (
     <Dialog.Root open={qrOpen} onOpenChange={setQrOpen}>
       {density === "hero" ? (
-        <MaterialLayer
-          tone="strong"
-          className="sticky bottom-4 z-40 rounded-shell p-2 sm:p-2.5"
-        >
+        <Surface variant="raised" padding="xs" className="sticky bottom-4 z-40">
           {controls}
-        </MaterialLayer>
+        </Surface>
       ) : (
         controls
       )}
@@ -187,7 +179,7 @@ export function ProofActionBar({
                   type="button"
                   aria-label="Close QR code"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   className="absolute right-3 top-3 text-foreground-secondary"
                 >
                   <X strokeWidth={1.5} aria-hidden />

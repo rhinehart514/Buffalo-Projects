@@ -18,7 +18,7 @@ type SelectTriggerProps = Omit<
   "className"
 > & { className?: string };
 
-export function SelectTrigger({
+function SelectTrigger({
   children,
   className,
   ref,
@@ -41,7 +41,7 @@ export function SelectTrigger({
 
 type SelectValueProps = ComponentPropsWithRef<typeof SelectPrimitive.Value>;
 
-export function SelectValue({ ref, ...props }: SelectValueProps) {
+function SelectValue({ ref, ...props }: SelectValueProps) {
   return (
     <SelectPrimitive.Value ref={ref} data-slot="select-value" {...props} />
   );
@@ -52,7 +52,7 @@ type SelectPositionerProps = Omit<
   "className"
 > & { className?: string };
 
-export function SelectPositioner({
+function SelectPositioner({
   className,
   ref,
   sideOffset = 6,
@@ -74,13 +74,13 @@ type SelectPopupProps = Omit<
   "className"
 > & { className?: string };
 
-export function SelectPopup({ className, ref, ...props }: SelectPopupProps) {
+function SelectPopup({ className, ref, ...props }: SelectPopupProps) {
   return (
     <SelectPrimitive.Popup
       ref={ref}
       data-slot="select-popup"
       className={cn(
-        "max-h-[min(24rem,var(--available-height))] min-w-[var(--anchor-width)] overflow-y-auto rounded-control border border-border bg-card p-6 text-foreground shadow-lg",
+        "max-h-[min(24rem,var(--available-height))] min-w-[var(--anchor-width)] overflow-y-auto",
         popupMotion,
         className,
       )}
@@ -94,18 +94,13 @@ type SelectItemProps = Omit<
   "className"
 > & { className?: string };
 
-export function SelectItem({
-  children,
-  className,
-  ref,
-  ...props
-}: SelectItemProps) {
+function SelectItem({ children, className, ref, ...props }: SelectItemProps) {
   return (
     <SelectPrimitive.Item
       ref={ref}
       data-slot="select-item"
       className={cn(
-        "relative flex cursor-default select-none items-center gap-2 rounded-control py-6 pl-6 pr-6 text-[13px] outline-hidden transition-colors data-[highlighted]:bg-muted/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-default select-none items-center outline-hidden transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}
@@ -124,7 +119,7 @@ export function SelectItem({
 
 type SelectGroupProps = ComponentPropsWithRef<typeof SelectPrimitive.Group>;
 
-export function SelectGroup({ ref, ...props }: SelectGroupProps) {
+function SelectGroup({ ref, ...props }: SelectGroupProps) {
   return (
     <SelectPrimitive.Group ref={ref} data-slot="select-group" {...props} />
   );
@@ -135,11 +130,7 @@ type SelectGroupLabelProps = Omit<
   "className"
 > & { className?: string };
 
-export function SelectGroupLabel({
-  className,
-  ref,
-  ...props
-}: SelectGroupLabelProps) {
+function SelectGroupLabel({ className, ref, ...props }: SelectGroupLabelProps) {
   return (
     <SelectPrimitive.GroupLabel
       ref={ref}
@@ -158,16 +149,12 @@ type SelectSeparatorProps = Omit<
   "className"
 > & { className?: string };
 
-export function SelectSeparator({
-  className,
-  ref,
-  ...props
-}: SelectSeparatorProps) {
+function SelectSeparator({ className, ref, ...props }: SelectSeparatorProps) {
   return (
     <SelectPrimitive.Separator
       ref={ref}
       data-slot="select-separator"
-      className={cn("-mx-1 my-2 h-px bg-border", className)}
+      className={cn(className)}
       {...props}
     />
   );

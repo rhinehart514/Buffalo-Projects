@@ -38,11 +38,11 @@ const variantStyles: Record<EmptyStateVariant, { wrap: string; icon: string }> =
       icon: "text-foreground-secondary",
     },
     error: {
-      wrap: "border-l-2 border-destructive/55 pl-6",
+      wrap: "",
       icon: "text-destructive",
     },
     permission: {
-      wrap: "border-l-2 border-warning/55 pl-6",
+      wrap: "",
       icon: "text-warning",
     },
   };

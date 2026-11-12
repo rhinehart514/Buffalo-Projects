@@ -1,9 +1,6 @@
 {
   "duration": {
     "$type": "duration",
-    "instant": {
-      "$value": "0ms"
-    },
     "micro": {
       "$value": "100ms"
     },
@@ -19,24 +16,6 @@
     "slow": {
       "$value": "400ms"
     },
-    "slower": {
-      "$value": "500ms"
-    },
-    "tooltip": {
-      "$value": "150ms"
-    },
-    "dropdown": {
-      "$value": "250ms"
-    },
-    "modal": {
-      "$value": "350ms"
-    },
-    "sheet": {
-      "$value": "400ms"
-    },
-    "page": {
-      "$value": "350ms"
-    },
     "settleMicro": {
       "$value": "120ms"
     },
@@ -51,21 +30,29 @@
     },
     "settle": {
       "$value": "420ms"
+    },
+    "$extensions": {
+      "buffalo.css": {
+        "root": [
+          "settleMicro",
+          "settleEnter",
+          "settleExit",
+          "settleMove",
+          "settle"
+        ]
+      }
     }
   },
   "easing": {
     "$type": "cubicBezier",
     "appleOut": {
-      "$value": "cubic-bezier(0, 0, 0.58, 1)"
+      "$value": "{easing.out}"
     },
     "appleIn": {
-      "$value": "cubic-bezier(0.42, 0, 1, 1)"
+      "$value": "{easing.in}"
     },
     "appleInOut": {
-      "$value": "cubic-bezier(0.42, 0, 0.58, 1)"
-    },
-    "linear": {
-      "$value": "linear"
+      "$value": "{easing.inOut}"
     },
     "in": {
       "$value": "cubic-bezier(0.42, 0, 1, 1)"
@@ -79,41 +66,8 @@
     "spring": {
       "$value": "cubic-bezier(0.22, 1, 0.36, 1)"
     },
-    "springGentle": {
-      "$value": "cubic-bezier(0.22, 1.0, 0.36, 1)"
-    },
-    "bounce": {
-      "$value": "cubic-bezier(0.22, 1, 0.36, 1)"
-    },
-    "elastic": {
-      "$value": "cubic-bezier(0.22, 1, 0.36, 1)"
-    },
     "settleEnter": {
       "$value": "cubic-bezier(0.2, 0.8, 0.2, 1)"
-    }
-  },
-  "delay": {
-    "$type": "duration",
-    "0": {
-      "$value": "0ms"
-    },
-    "50": {
-      "$value": "50ms"
-    },
-    "100": {
-      "$value": "100ms"
-    },
-    "150": {
-      "$value": "150ms"
-    },
-    "200": {
-      "$value": "200ms"
-    },
-    "300": {
-      "$value": "300ms"
-    },
-    "500": {
-      "$value": "500ms"
     }
   },
   "fontFamily": {
@@ -201,25 +155,6 @@
     }
   },
   "lineHeight": {
-    "$type": "number",
-    "none": {
-      "$value": "1"
-    },
-    "tight": {
-      "$value": "1.25"
-    },
-    "snug": {
-      "$value": "1.375"
-    },
-    "normal": {
-      "$value": "1.5"
-    },
-    "relaxed": {
-      "$value": "1.625"
-    },
-    "loose": {
-      "$value": "2"
-    },
     "3": {
       "$value": "0.75rem"
     },
@@ -243,6 +178,25 @@
     },
     "10": {
       "$value": "2.5rem"
+    },
+    "$type": "number",
+    "none": {
+      "$value": "1"
+    },
+    "tight": {
+      "$value": "1.25"
+    },
+    "snug": {
+      "$value": "1.375"
+    },
+    "normal": {
+      "$value": "1.5"
+    },
+    "relaxed": {
+      "$value": "1.625"
+    },
+    "loose": {
+      "$value": "2"
     }
   },
   "letterSpacing": {
@@ -274,51 +228,33 @@
   },
   "radius": {
     "$type": "dimension",
-    "$description": "Named radius scale. The semantic --radius-* CSS vars in globals.css stay separate until the v4 @theme pass.",
+    "$description": "Lake radius scale: small 8, controls 12, large 16, frames 24 (DEFAULT). full is a true circle for avatars and round marks, not a button shape.",
     "none": {
       "$value": "0"
     },
     "sm": {
-      "$value": "24px"
+      "$value": "8px"
     },
     "DEFAULT": {
       "$value": "24px"
     },
     "md": {
-      "$value": "24px"
+      "$value": "12px"
     },
     "lg": {
-      "$value": "24px"
+      "$value": "16px"
     },
     "xl": {
-      "$value": "24px"
+      "$value": "{radius.DEFAULT}"
     },
     "2xl": {
-      "$value": "24px"
+      "$value": "{radius.DEFAULT}"
     },
     "3xl": {
-      "$value": "24px"
+      "$value": "{radius.DEFAULT}"
     },
     "full": {
-      "$value": "24px"
-    }
-  },
-  "borderWidth": {
-    "$type": "dimension",
-    "0": {
-      "$value": "0"
-    },
-    "DEFAULT": {
-      "$value": "1px"
-    },
-    "2": {
-      "$value": "2px"
-    },
-    "4": {
-      "$value": "4px"
-    },
-    "8": {
-      "$value": "8px"
+      "$value": "9999px"
     }
   },
   "brandBorder": {
@@ -343,6 +279,69 @@
     },
     "glow": {
       "$value": "rgba(81, 171, 246, 0.24)"
+    }
+  },
+  "colorSemantic": {
+    "$type": "string",
+    "successMuted": {
+      "$value": "rgba(81, 171, 246, 0.1)"
+    },
+    "successGlow": {
+      "$value": "rgba(81, 171, 246, 0.4)"
+    },
+    "warningMuted": {
+      "$value": "rgba(217, 145, 38, 0.1)"
+    },
+    "warningGlow": {
+      "$value": "rgba(217, 145, 38, 0.4)"
+    },
+    "dangerMuted": {
+      "$value": "rgba(199, 96, 96, 0.1)"
+    },
+    "dangerGlow": {
+      "$value": "rgba(199, 96, 96, 0.4)"
+    },
+    "infoMuted": {
+      "$value": "rgba(255, 255, 255, 0.08)"
+    },
+    "infoGlow": {
+      "$value": "rgba(255, 255, 255, 0.2)"
+    }
+  },
+  "colorDivider": {
+    "$type": "string",
+    "default": {
+      "$value": "rgba(255, 255, 255, 0.04)"
+    },
+    "strong": {
+      "$value": "rgba(255, 255, 255, 0.08)"
+    },
+    "light": {
+      "$value": "rgba(255, 255, 255, 0.05)"
+    }
+  },
+  "colorGlow": {
+    "$type": "string",
+    "neutral": {
+      "$value": "rgba(255, 255, 255, 0.08)"
+    },
+    "muted": {
+      "$value": "rgba(255, 255, 255, 0.06)"
+    },
+    "accent": {
+      "$value": "rgba(255, 255, 255, 0.08)"
+    }
+  },
+  "colorSpecial": {
+    "$type": "string",
+    "transparent": {
+      "$value": "transparent"
+    },
+    "current": {
+      "$value": "currentColor"
+    },
+    "inherit": {
+      "$value": "inherit"
     }
   }
 }

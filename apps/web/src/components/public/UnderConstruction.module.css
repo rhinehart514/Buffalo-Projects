@@ -2,19 +2,12 @@
    sits behind the notice; on narrow screens the notice drops below it. */
 
 .stage {
-  --uc-paper: #f4f1ea;
-  --uc-ink: #141413;
-  --uc-ink-2: #4a4944;
-  --uc-rule: #e2ded4;
-  --uc-blue: #1a7fd1;
-
   position: relative;
   min-height: 30rem;
   overflow: hidden;
-  border: 1px solid var(--uc-rule);
-  border-radius: 1.25rem;
-  background: var(--uc-paper);
-  color: var(--uc-ink);
+  border-radius: 24px;
+  background: var(--bp-field-secondary);
+  color: var(--bp-text);
 }
 
 .canvas {
@@ -29,45 +22,32 @@
   display: grid;
   gap: 0.9rem;
   width: min(32rem, calc(100% - 4rem));
-  padding: 1.6rem 1.75rem;
-  border: 1px solid var(--uc-rule);
-  border-radius: 1rem;
-  background: #fff;
-  box-shadow: 0 12px 40px rgb(20 20 19 / 0.1);
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--bp-surface-raised);
+  box-shadow: var(--bp-shadow-floating);
 }
 
 .kicker {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--uc-blue);
-}
-
-.dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 999px;
-  background: var(--uc-blue);
-  animation: uc-pulse 1.6s ease-in-out infinite;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3846;
+  color: var(--bp-signal-ink);
 }
 
 .title {
-  font-family: var(--font-editorial, Georgia), Georgia, serif;
-  font-size: clamp(1.6rem, 3vw, 2rem);
-  font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -0.015em;
+  color: var(--bp-text);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3333;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 .body {
-  font-size: 0.95rem;
-  line-height: 1.55;
-  color: var(--uc-ink-2);
+  font-size: 15px;
+  line-height: 1.4667;
+  color: var(--bp-text-muted);
 }
 
 .actions {
@@ -81,43 +61,43 @@
 .secondary {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
-  padding: 0 1.1rem;
-  border-radius: 999px;
-  font-size: 0.875rem;
+  min-height: var(--bp-control-height);
+  padding: 0 16px;
+  border-radius: var(--bp-radius-control);
+  font-size: 15px;
   font-weight: 500;
   text-decoration: none;
+  transition: background-color var(--bp-motion-micro) var(--bp-ease-enter);
 }
 
 .primary {
-  background: var(--uc-ink);
-  color: #fff;
+  background: var(--bp-signal-active);
+  color: var(--bp-on-signal);
+}
+
+.primary:hover {
+  background: hsl(var(--primary-hover));
 }
 
 .secondary {
-  border: 1px solid var(--uc-rule);
-  color: var(--uc-ink);
+  background: var(--bp-field-secondary);
+  color: var(--bp-text);
 }
 
 .secondary:hover {
-  border-color: var(--uc-ink);
+  background: var(--bp-surface-pressed);
 }
 
 .primary:focus-visible,
 .secondary:focus-visible {
-  outline: 2px solid var(--uc-blue);
-  outline-offset: 3px;
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 2px;
 }
 
-@keyframes uc-pulse {
-  50% {
-    opacity: 0.35;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dot {
-    animation: none;
+@media (pointer: coarse) {
+  .primary,
+  .secondary {
+    min-height: 44px;
   }
 }
 

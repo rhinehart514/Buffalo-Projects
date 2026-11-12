@@ -6,7 +6,6 @@ import type { SettingsSectionId } from "./SettingsNavigation";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Surface } from "@/components/ui/Surface";
 import { cn } from "@/lib/utils";
 
 interface SectionCardProps {
@@ -18,17 +17,10 @@ interface SectionCardProps {
 
 export function SectionCard({ id, title, danger, children }: SectionCardProps) {
   return (
-    <Surface
-      as="section"
+    <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      variant="panel"
-      radius="lg"
-      padding="xl"
-      className={cn(
-        "scroll-mt-24 rounded-none border-x-0 border-b-0 bg-transparent px-0 py-8",
-        danger && "border-destructive/40",
-      )}
+      className="scroll-mt-24 py-8"
     >
       <h2
         id={`${id}-heading`}
@@ -39,7 +31,7 @@ export function SectionCard({ id, title, danger, children }: SectionCardProps) {
         {title}
       </h2>
       <div className="mt-4 flex flex-col gap-3 font-sans">{children}</div>
-    </Surface>
+    </section>
   );
 }
 
@@ -49,13 +41,7 @@ interface SettingsRowProps {
 }
 
 export function SettingsRow({ className, children }: SettingsRowProps) {
-  return (
-    <div
-      className={cn("border-b border-border py-4 last:border-b-0", className)}
-    >
-      {children}
-    </div>
-  );
+  return <div className={cn("py-4", className)}>{children}</div>;
 }
 
 interface SettingsInputProps {

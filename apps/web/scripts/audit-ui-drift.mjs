@@ -8,6 +8,8 @@ import {
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { runBaselineGrowthCheck } from "../../../scripts/baseline-growth.mjs";
+
 import {
   collectUiArchitectureFindings,
   UI_ARCHITECTURE_FINDING_NAMES,
@@ -21,7 +23,9 @@ import {
  * ratchet: current findings may be removed, but a new finding (or a duplicate
  * of an existing one) fails against scripts/ui-drift-baseline.json. Run
  * `--update-baseline` only after reviewing an intentional, newly accepted
- * exception.
+ * exception. `--check` also compares baseline totals with merge-base/main;
+ * increases need a UI-drift-growth commit trailer, so updating the baseline
+ * cannot silently accept growth. `--check-growth` runs that comparison alone.
  *
  * The audit owns two kinds of contract:
  * - visual drift: literal colors, arbitrary Tailwind radii, suppressed focus,
@@ -50,13 +54,11 @@ const IGNORED_PARTS = new Set([
   "test-results",
   "playwright-report",
 ]);
-const IGNORED_PATHS = [
+// Preserve the older non-color audit scope; colors have no handwritten-file exemptions.
+const LEGACY_IGNORED_PATHS = [
   "app/manifest.ts",
-  "src/tokens/",
   "src/lib/ogTheme.ts",
   "src/styles/buffalo-foundation.css",
-  "src/styles/tokens.generated.css",
-  "src/styles/theme.generated.css",
   "src/styles/design-system.ts",
   "src/styles/theme.ts",
   "src/styles/globals.css",
@@ -64,15 +66,16 @@ const IGNORED_PATHS = [
 const EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".css", ".scss"]);
 
 /**
- * These patterns preserve the existing audit's scope and counts. The stable
- * finding key also includes the complete source line, so changing a literal
- * on an existing line is still treated as a new finding.
+ * Colors cover all app/src source outside tokens and *.generated.* artifacts,
+ * including legacy theme files and test fixtures. Token-based rgb/hsl/oklch
+ * wrappers remain valid. The stable finding key includes the complete source
+ * line, so changing a literal is still treated as a new finding.
  */
 const VISUAL_CHECKS = [
   {
     name: "hardcoded color",
     pattern:
-      /(?<!&)#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\((?!var\()|\bbg-(?:white|black|slate|zinc|neutral|gray|stone|amber|orange|emerald|green|blue|indigo|purple|red|pink)-|\btext-(?:white|black|slate|zinc|neutral|gray|stone|amber|orange|emerald|green|blue|indigo|purple|red|pink)-|\bborder-(?:white|black|slate|zinc|neutral|gray|stone|amber|orange|emerald|green|blue|indigo|purple|red|pink)-/g,
+      /(?<![&a-z0-9])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![a-z0-9-])|(?:\b|(?<=_))(?:rgba?|hsla?|oklch)\((?!\s*var\()|\b(?:bg|text|border)-(?:white|black|slate|zinc|neutral|gray|stone|amber|orange|emerald|green|blue|indigo|purple|red|pink)-/giu,
   },
   {
     name: "arbitrary radius",
@@ -121,9 +124,8 @@ function walk(dir, root, files = []) {
     const rel = relative(root, path).split("\\").join("/");
     if (
       !EXTENSIONS.has(ext) ||
-      rel.includes("/__tests__/") ||
-      /\.(?:test|spec)\.[^.]+$/u.test(rel) ||
-      IGNORED_PATHS.some((ignored) => rel.startsWith(ignored))
+      rel.startsWith("src/tokens/") ||
+      /(?:^|\/)[^/]+\.generated\.[^/]+$/u.test(rel)
     ) {
       continue;
     }
@@ -146,6 +148,24 @@ function sourceLineAt(source, index) {
   return source
     .slice(lineStart, lineEnd === -1 ? source.length : lineEnd)
     .trim();
+}
+
+// Color functions may span lines and contain nested var()/calc() calls. Keep
+// every channel in the identity so editing a later line cannot reuse approval.
+function colorValueAt(source, match) {
+  if (!match[0].endsWith("(")) return match[0];
+  let depth = 1;
+  for (
+    let index = match.index + match[0].length;
+    index < source.length;
+    index++
+  ) {
+    if (source[index] === "(") depth++;
+    if (source[index] === ")" && --depth === 0) {
+      return source.slice(match.index, index + 1).replace(/\s+/gu, " ");
+    }
+  }
+  return match[0];
 }
 
 function displaySample(context) {
@@ -206,15 +226,22 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
     const source = readFileSync(file, "utf8");
     const labelHashes = numberedLabelHashes(source);
 
-    for (const finding of collectUiArchitectureFindings({
-      file: rel,
-      source,
-    })) {
+    const legacyExcluded =
+      rel.includes("/__tests__/") ||
+      /\.(?:test|spec)\.[^.]+$/u.test(rel) ||
+      LEGACY_IGNORED_PATHS.some((ignored) => rel === ignored);
+
+    for (const finding of legacyExcluded
+      ? []
+      : collectUiArchitectureFindings({
+          file: rel,
+          source,
+        })) {
       addFinding(finding);
     }
 
     for (const match of source.matchAll(nativeControlPattern)) {
-      if (globalFocusCoverage) {
+      if (legacyExcluded || globalFocusCoverage) {
         continue;
       }
       const context = sourceLineAt(source, match.index ?? 0);
@@ -229,6 +256,7 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
     }
 
     for (const check of VISUAL_CHECKS) {
+      if (legacyExcluded && check.name !== "hardcoded color") continue;
       check.pattern.lastIndex = 0;
       for (const match of source.matchAll(check.pattern)) {
         if (
@@ -243,7 +271,10 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
           file: rel,
           line: lineNumberAt(source, match.index ?? 0),
           name: check.name,
-          value: match[0],
+          value:
+            check.name === "hardcoded color"
+              ? colorValueAt(source, match)
+              : match[0],
           context,
           sample: displaySample(context),
         });
@@ -382,6 +413,30 @@ function writeBaseline(path, report) {
   );
 }
 
+/** Stable trailer keys, e.g. "hardcoded color" becomes "hardcoded-color". */
+export function uiDriftBaselineTotals(baseline) {
+  return new Map(
+    Object.entries(baseline?.categories ?? {}).map(([name, entries]) => [
+      name.replaceAll(" ", "-"),
+      entries.reduce((sum, entry) => sum + (Number(entry.count) || 0), 0),
+    ]),
+  );
+}
+
+export function runUiDriftGrowthCheck({
+  root = resolve(DEFAULT_ROOT, "../.."),
+  baselinePath = "apps/web/scripts/ui-drift-baseline.json",
+} = {}) {
+  return runBaselineGrowthCheck({
+    root,
+    baselinePath,
+    totals: uiDriftBaselineTotals,
+    trailerName: "UI-drift-growth",
+    label: "UI drift growth",
+    baseOverride: process.env.UI_DRIFT_GROWTH_BASE,
+  });
+}
+
 export function runUiDriftAudit({
   root = DEFAULT_ROOT,
   baselinePath = join(resolve(root), "scripts/ui-drift-baseline.json"),
@@ -428,7 +483,11 @@ export function runUiDriftAudit({
   }
 
   console.log("\nUI drift ratchet passed: no new findings.");
-  return 0;
+  const repoRoot = resolve(root, "../..");
+  return runUiDriftGrowthCheck({
+    root: repoRoot,
+    baselinePath: relative(repoRoot, baselinePath).split("\\").join("/"),
+  });
 }
 
 const invokedPath = process.argv[1]
@@ -436,9 +495,11 @@ const invokedPath = process.argv[1]
   : null;
 if (invokedPath === import.meta.url) {
   const args = new Set(process.argv.slice(2));
-  process.exitCode = runUiDriftAudit({
-    root: DEFAULT_ROOT,
-    check: args.has("--check"),
-    updateBaseline: args.has("--update-baseline"),
-  });
+  process.exitCode = args.has("--check-growth")
+    ? runUiDriftGrowthCheck()
+    : runUiDriftAudit({
+        root: DEFAULT_ROOT,
+        check: args.has("--check"),
+        updateBaseline: args.has("--update-baseline"),
+      });
 }

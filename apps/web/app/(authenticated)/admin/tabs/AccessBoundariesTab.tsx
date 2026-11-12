@@ -11,7 +11,7 @@ import {
 import type { BuilderItem } from "../types";
 
 import { Button } from "@/components/ui/Button";
-import { Tag } from "@/components/ui/Chip";
+import { Tag } from "@/components/ui/Tag";
 import { Eye, ShieldCheck, UserCheck, Users } from "@/icons";
 import { cn } from "@/lib/utils";
 

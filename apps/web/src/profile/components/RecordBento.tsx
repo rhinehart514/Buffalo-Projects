@@ -734,7 +734,7 @@ function RecordIdentityRow({
           >
             {formatDisplayName(builder.name)}
           </Display>
-          <Badge variant="secondary" appearance="light" size="sm">
+          <Badge variant="secondary" size="sm">
             {trackLabel}
           </Badge>
         </div>
@@ -746,7 +746,7 @@ function RecordIdentityRow({
         {visibleTags.length > 0 ? (
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {visibleTags.map((tag) => (
-              <Badge key={tag} variant="secondary" appearance="light" size="sm">
+              <Badge key={tag} variant="secondary" size="sm">
                 {tag}
               </Badge>
             ))}

@@ -3,7 +3,8 @@ import { mkdtemp, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { describe, expect, it } from "vitest";
+import process from "node:process";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { agentCommand, findCheckouts, prUrlIn } from "./workCommand";
 
@@ -20,6 +21,14 @@ describe("repoFromRemote", () => {
 });
 
 describe("findCheckouts", () => {
+  // A git hook (pre-push from a worktree) exports GIT_DIR and friends; left in
+  // place they point these temp repositories at the repo being pushed.
+  beforeAll(() => {
+    for (const key of Object.keys(process.env)) {
+      if (key.startsWith("GIT_")) delete process.env[key];
+    }
+  });
+
   it("finds a checkout two levels down by its origin remote", async () => {
     const root = await mkdtemp(join(tmpdir(), "bp-work-"));
     const repo = join(root, "clients", "app");

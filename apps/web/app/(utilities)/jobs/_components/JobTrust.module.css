@@ -15,13 +15,11 @@
   gap: 6px;
   color: var(--bp-text-muted);
 }
-.dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--bp-success);
+/* The state word carries the colour: no dot beside it. */
+.state {
+  color: var(--bp-success);
+  font-weight: 600;
 }
-[data-state="last"] > .dot {
-  background: var(--bp-warning);
+[data-state="last"] .state {
+  color: var(--bp-warning);
 }

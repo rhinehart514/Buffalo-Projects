@@ -64,7 +64,7 @@ function CodeBlock({ code, label }: { code: string; label: string }) {
       <Button
         type="button"
         variant="ghost"
-        size="icon-sm"
+        size="icon"
         aria-label={`Copy ${label}`}
         onClick={() => copy(code, label)}
         className="absolute right-1.5 top-1.5"
@@ -94,11 +94,7 @@ function ConnectionHeader({
         <span className="text-xs text-foreground-secondary">{detail}</span>
       </div>
       {status && (
-        <Badge
-          variant={status.connected ? "success" : "secondary"}
-          appearance="light"
-          size="sm"
-        >
+        <Badge variant={status.connected ? "success" : "secondary"} size="sm">
           {status.label}
         </Badge>
       )}
@@ -254,7 +250,7 @@ export function SourcesSection({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   aria-label="Copy API key"
                   onClick={() => copy(apiKey, "Key")}
                 >

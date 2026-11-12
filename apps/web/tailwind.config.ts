@@ -1,3 +1,7 @@
+// Active Tailwind v4 compatibility config, loaded by globals.css @config.
+// Removing it currently fails compilation on border-border; semantic colors,
+// geometry, opacity roles, shadows and keyframes still depend on these maps.
+// Retire it only when equivalent @theme/@utility output compares identically.
 import type { Config } from "tailwindcss";
 
 // Single source of truth for motion — generated from

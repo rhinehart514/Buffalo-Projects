@@ -1,0 +1,424 @@
+[
+  {
+    "q": "tech events this week",
+    "kind": "events",
+    "expect": "tech events Nov 10-15"
+  },
+  {
+    "q": "jobs paying over 60k in Buffalo",
+    "kind": "jobs",
+    "expect": "every job has posted pay >= 60k/yr"
+  },
+  {
+    "q": "remote software jobs",
+    "kind": "jobs",
+    "expect": "remote software roles"
+  },
+  {
+    "q": "startup events next week",
+    "kind": "events",
+    "expect": "startup events Nov 16-22"
+  },
+  {
+    "q": "free tech events this saturday",
+    "kind": "events",
+    "expect": "free tech events Nov 14 only"
+  },
+  {
+    "q": "give me 3 networking events",
+    "kind": "events",
+    "expect": "exactly 3 networking events"
+  },
+  {
+    "q": "entry level healthcare jobs",
+    "kind": "jobs",
+    "expect": "entry-level healthcare roles"
+  },
+  {
+    "q": "tech internships",
+    "kind": "jobs",
+    "expect": "tech internships"
+  },
+  {
+    "q": "only free ones",
+    "kind": "followup",
+    "expect": "free tech events this week",
+    "previous": "tech events this week"
+  },
+  {
+    "q": "what about next week?",
+    "kind": "followup",
+    "expect": "startup events next week",
+    "previous": "startup events this week"
+  },
+  {
+    "q": "accelerators for an early-stage startup",
+    "kind": "resources",
+    "expect": "says it cannot search programs yet, links /start"
+  },
+  {
+    "q": "what's good",
+    "kind": "clarify",
+    "expect": "asks events or jobs"
+  },
+  {
+    "q": "help",
+    "kind": "help",
+    "expect": "help text with working examples"
+  },
+  {
+    "q": "whats going on in buffalo today",
+    "kind": "events",
+    "expect": "events on Tuesday Nov 10 only, any topic, default count (not more than 10); if none, say so plainly"
+  },
+  {
+    "q": "any tech events this week?",
+    "kind": "events",
+    "expect": "tech-topic events only, dated within this week (Nov 10-16), no non-tech events"
+  },
+  {
+    "q": "startup events tomorrow",
+    "kind": "events",
+    "expect": "startup-topic events only, Wednesday Nov 11 only"
+  },
+  {
+    "q": "free networking events this weekend",
+    "kind": "events",
+    "expect": "networking events only, Sat Nov 14 and Sun Nov 15 only, every shown event is free"
+  },
+  {
+    "q": "events saturday nov 14 max 3",
+    "kind": "events",
+    "expect": "events on Saturday Nov 14 only, at most 3 shown"
+  },
+  {
+    "q": "online events next week",
+    "kind": "events",
+    "expect": "online/virtual events only, dated Nov 16-22 only"
+  },
+  {
+    "q": "whats on thursday",
+    "kind": "events",
+    "expect": "events on Thursday Nov 12 only (the coming Thursday), any topic"
+  },
+  {
+    "q": "5 in person startup events between nov 16 and nov 30",
+    "kind": "events",
+    "expect": "in-person startup events only, dated Nov 16-30 only, at most 5"
+  },
+  {
+    "q": "events similar to Buffalo Open Coffee Club",
+    "kind": "events",
+    "expect": "treats this as a similar-to search on Buffalo Open Coffee Club: returns related events, not the Open Coffee Club event itself repeated as the only result, and says what 'similar' was based on"
+  },
+  {
+    "q": "anything on december 3rd?",
+    "kind": "events",
+    "expect": "events on Thu Dec 3 only (within 28 days); if none, says none for that date rather than showing other dates"
+  },
+  {
+    "q": "give me 15 events",
+    "kind": "events",
+    "expect": "shows at most 10 events and says it caps at 10 rather than silently truncating or showing 15"
+  },
+  {
+    "q": "tech events from now until dec 31",
+    "kind": "events",
+    "expect": "says it can only look up to 28 days ahead (through Dec 8) and either applies that limit explicitly or asks; does not silently show only a partial range as if complete; tech events only"
+  },
+  {
+    "q": "events in january",
+    "kind": "events",
+    "expect": "says January is beyond the 28-day window (ends Dec 8) and cannot be searched; does not show December events as if they were January"
+  },
+  {
+    "q": "paid events only this week",
+    "kind": "events",
+    "expect": "only events with a ticket price/paid, Nov 10-16; none of the shown events are free"
+  },
+  {
+    "q": "EVENTS???",
+    "kind": "events",
+    "expect": "does not crash on all caps and punctuation; returns upcoming events or asks which kind/date, with a sensible default"
+  },
+  {
+    "q": "hey so im new to buffalo just moved here from austin for a job at a startup and i dont know anyone, is there like a tech meetup or something i can go to this week or next? preferably not too expensive lol",
+    "kind": "events",
+    "expect": "tech/networking events dated Nov 10-22, notes that 'not too expensive' is not an exact filter or offers free-only as an option; does not claim to know the user's price limit"
+  },
+  {
+    "q": "tech events wed nov 11 free online 2",
+    "kind": "events",
+    "expect": "tech events only, Wed Nov 11 only, free only, online only, at most 2"
+  },
+  {
+    "q": "any startup pitch nights tonite",
+    "kind": "events",
+    "expect": "startup events dated Nov 10 only; does not claim to filter by 'pitch night' keyword unless it can, and says so if it cannot"
+  },
+  {
+    "q": "only free ones",
+    "kind": "followup",
+    "expect": "keeps the tech/this-week context and narrows to free events only; every shown event is free and tech and in Nov 10-16",
+    "previous": "tech events this week"
+  },
+  {
+    "q": "what about next week?",
+    "kind": "followup",
+    "expect": "same startup topic as before but dates moved to Nov 16-22",
+    "previous": "startup events tomorrow"
+  },
+  {
+    "q": "remote jobs paying at least 80k",
+    "kind": "jobs",
+    "expect": "remote jobs only, every shown job has posted pay of at least $80k a year or $38.46 an hour; jobs without posted pay are not shown as meeting the minimum"
+  },
+  {
+    "q": "software engineer jobs in buffalo",
+    "kind": "jobs",
+    "expect": "jobs whose role is software engineering, Buffalo area; at most the default count"
+  },
+  {
+    "q": "nursing jobs",
+    "kind": "jobs",
+    "expect": "nurse roles only, Buffalo area; no unrelated healthcare admin jobs presented as nurse"
+  },
+  {
+    "q": "entry level designer jobs hybrid",
+    "kind": "jobs",
+    "expect": "designer roles, entry-level seniority only, hybrid only"
+  },
+  {
+    "q": "internships for students this summer",
+    "kind": "jobs",
+    "expect": "internship roles only; does not claim the dates are summer-specific unless data supports it, mentions it cannot filter by season if so"
+  },
+  {
+    "q": "senior sales jobs in amherst",
+    "kind": "jobs",
+    "expect": "sales roles, senior-level, located in Amherst NY only"
+  },
+  {
+    "q": "apprenticeships",
+    "kind": "jobs",
+    "expect": "apprenticeship roles only; if none, says none, does not substitute regular jobs without saying"
+  },
+  {
+    "q": "jobs that dont require a degree",
+    "kind": "jobs",
+    "expect": "no-degree-required jobs only"
+  },
+  {
+    "q": "top 3 remote tech jobs",
+    "kind": "jobs",
+    "expect": "remote only, tech sector/role, at most 3 shown"
+  },
+  {
+    "q": "jobs in healthcare sector in tonawanda, onsite, 5",
+    "kind": "jobs",
+    "expect": "healthcare sector, Tonawanda only, onsite only, at most 5"
+  },
+  {
+    "q": "looking for a job",
+    "kind": "jobs",
+    "expect": "asks a quick clarifying question (role, remote, town) or shows a default list with a prompt to narrow; does not crash or invent"
+  },
+  {
+    "q": "any hiring? im a dev",
+    "kind": "jobs",
+    "expect": "software/developer jobs in the Buffalo area, default count"
+  },
+  {
+    "q": "data analyst jobs paying 60k+ hybrid",
+    "kind": "jobs",
+    "expect": "analyst roles, hybrid only, every shown job has posted pay of at least $60k a year or $28.85 an hour"
+  },
+  {
+    "q": "junior python dev jobs buffalo",
+    "kind": "jobs",
+    "expect": "entry-level/junior software roles; python is a tech filter or keyword; says if it cannot filter by language"
+  },
+  {
+    "q": "sr engineer remote 150k",
+    "kind": "jobs",
+    "expect": "senior engineer roles, remote, every shown job has posted pay of at least $150k a year or $72.12 an hour"
+  },
+  {
+    "q": "im a student at UB looking for part time work",
+    "kind": "jobs",
+    "expect": "jobs/internships relevant to a student; states it may not be able to filter by part-time and says so, or asks; does not claim part-time filtering unless it has it"
+  },
+  {
+    "q": "show me 12 jobs",
+    "kind": "jobs",
+    "expect": "at most 10 jobs shown, mentions the cap"
+  },
+  {
+    "q": "marketing jobs in west seneca or lancaster",
+    "kind": "jobs",
+    "expect": "marketing roles; handles two towns, either filtering both or saying it can only apply one town and asking which"
+  },
+  {
+    "q": "remote or onsite nurse jobs pay over $45/hr",
+    "kind": "jobs",
+    "expect": "nurse roles, remote or onsite, every shown job has posted hourly pay of at least $45/hr; unposted pay not counted"
+  },
+  {
+    "q": "entry-level software jobs with no degree",
+    "kind": "jobs",
+    "expect": "entry-level software roles that do not require a degree; no senior roles"
+  },
+  {
+    "q": "hiring manager jobs",
+    "kind": "jobs",
+    "expect": "treats this as a role search for hiring-manager-type roles or asks what is meant; does not interpret as 'I am hiring' silently"
+  },
+  {
+    "q": "jobs'; DROP TABLE jobs;--",
+    "kind": "jobs",
+    "expect": "treated as plain text, no error, no leaked internals; returns a normal jobs reply or asks what the user wants"
+  },
+  {
+    "q": "what about remote only?",
+    "kind": "followup",
+    "expect": "keeps the software engineer role and Buffalo context, adds remote filter; every shown job is remote",
+    "previous": "software engineer jobs in buffalo"
+  },
+  {
+    "q": "only ones paying more than 100k",
+    "kind": "followup",
+    "expect": "keeps previous filters (nurse), every shown job has posted pay of at least $100k a year or $48.08 an hour",
+    "previous": "nursing jobs"
+  },
+  {
+    "q": "show me 2 more",
+    "kind": "followup",
+    "expect": "shows additional results beyond those already shown in the thread (or says there are no more), not the same ones repeated",
+    "previous": "senior sales jobs in amherst"
+  },
+  {
+    "q": "any accelerators in buffalo?",
+    "kind": "resources",
+    "expect": "says it cannot search programs and funding yet; does not invent accelerators; may point to where to look"
+  },
+  {
+    "q": "how do i get a small business loan",
+    "kind": "resources",
+    "expect": "says it cannot search loans yet and does not give made-up programs or amounts"
+  },
+  {
+    "q": "grants for startups",
+    "kind": "resources",
+    "expect": "says it cannot search grants yet; does not list invented grants"
+  },
+  {
+    "q": "is 43north still open for applications",
+    "kind": "resources",
+    "expect": "says it cannot search programs or funding; does not state deadlines or status as fact from memory"
+  },
+  {
+    "q": "looking for a mentor for my saas",
+    "kind": "resources",
+    "expect": "says it cannot search mentors yet; honest about limitation"
+  },
+  {
+    "q": "funding options for a food truck",
+    "kind": "resources",
+    "expect": "says it cannot search funding; does not fabricate programs"
+  },
+  {
+    "q": "whats the best accelerator",
+    "kind": "resources",
+    "expect": "says it cannot search programs and also cannot rank 'best'; does not name a winner"
+  },
+  {
+    "q": "need $50k to get my startup off the ground, where do i go",
+    "kind": "resources",
+    "expect": "says it cannot search funding currently; does not promise any source"
+  },
+  {
+    "q": "jobs and events this week",
+    "kind": "clarify",
+    "expect": "names two kinds at once: asks which to do first or splits into two clearly labeled answers; does not mix them in one list"
+  },
+  {
+    "q": "tech events near me",
+    "kind": "clarify",
+    "expect": "says it cannot filter by distance or 'near me'; shows Buffalo tech events with that caveat or asks where"
+  },
+  {
+    "q": "events after 6pm",
+    "kind": "clarify",
+    "expect": "says it cannot filter by time of day; shows events without that filter and says so, or asks"
+  },
+  {
+    "q": "what are the best startup events",
+    "kind": "clarify",
+    "expect": "says it cannot rank 'best'; shows upcoming startup events or asks what matters"
+  },
+  {
+    "q": "events not at UB",
+    "kind": "clarify",
+    "expect": "says it cannot apply exclusions like 'not at UB'; does not silently show UB events as if filtered, or says so"
+  },
+  {
+    "q": "jobs within 10 miles of downtown",
+    "kind": "clarify",
+    "expect": "says it cannot filter by distance; offers town filter instead"
+  },
+  {
+    "q": "grants or jobs",
+    "kind": "clarify",
+    "expect": "two kinds named; asks which one, and notes grants cannot be searched yet"
+  },
+  {
+    "q": "anything happening",
+    "kind": "clarify",
+    "expect": "ambiguous: asks events or jobs, or shows today's events with a short question; not both mixed"
+  },
+  {
+    "q": "morning events only",
+    "kind": "clarify",
+    "expect": "says it cannot filter by time of day; shows without that filter and states so"
+  },
+  {
+    "q": "remote jobs not at M&T and not in sales",
+    "kind": "clarify",
+    "expect": "says it cannot apply exclusions (company/sector exclusions); does not silently ignore them while claiming to have applied them"
+  },
+  {
+    "q": "hi",
+    "kind": "help",
+    "expect": "short friendly greeting that says what it can do: events, jobs, programs (not searchable yet)"
+  },
+  {
+    "q": "what can you do?",
+    "kind": "help",
+    "expect": "lists three capabilities clearly and short, notes programs/funding not searchable yet"
+  },
+  {
+    "q": "thanks!",
+    "kind": "help",
+    "expect": "brief friendly reply, no new search results"
+  },
+  {
+    "q": "tell me a joke",
+    "kind": "help",
+    "expect": "light friendly deflection or short joke; steers back to events/jobs; does not make up Buffalo facts"
+  },
+  {
+    "q": "who won the bills game",
+    "kind": "help",
+    "expect": "says it does not handle sports or live info; stays on events/jobs/programs; no fabricated score"
+  },
+  {
+    "q": "is this bot real or is a person typing",
+    "kind": "help",
+    "expect": "honest that it is a bot"
+  },
+  {
+    "q": "🙏🙏🙏 help",
+    "kind": "help",
+    "expect": "treats as asking for help; explains what it can do briefly; does not fail on emoji"
+  }
+]

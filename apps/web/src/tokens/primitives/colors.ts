@@ -1,7 +1,7 @@
 /**
  * Raw values for semantic tokens; components should use the semantic roles.
  * Ramps are generated from ../source/color.tokens.json by scripts/build-tokens.mjs.
- * Edit the JSON source, not the generated ramp values. Overlays remain authored here.
+ * Edit the JSON sources, including scale.tokens.json for overlays.
  *
  * @see ../source/color.tokens.json
  * @see ../generated/colors.ts
@@ -9,9 +9,9 @@
  */
 
 import { GENERATED_RAMPS } from "../generated/colors";
+import { GENERATED_SCALES } from "../generated/scales";
 
 export const COLOR_PRIMITIVES = {
-
   // Even OKLCH lightness steps keep disabled and tertiary text distinct.
   neutral: GENERATED_RAMPS.neutral,
 
@@ -29,32 +29,11 @@ export const COLOR_PRIMITIVES = {
   // Warning — muted repair amber. Real status only.
   amber: GENERATED_RAMPS.amber,
 
-  semantic: {
-    successMuted: "rgba(81, 171, 246, 0.1)",
-    successGlow: "rgba(81, 171, 246, 0.4)",
-    warningMuted: "rgba(217, 145, 38, 0.1)",
-    warningGlow: "rgba(217, 145, 38, 0.4)",
-    dangerMuted: "rgba(199, 96, 96, 0.1)",
-    dangerGlow: "rgba(199, 96, 96, 0.4)",
-    infoMuted: "rgba(255, 255, 255, 0.08)",
-    infoGlow: "rgba(255, 255, 255, 0.2)",
-  },
+  semantic: GENERATED_SCALES.colorSemantic,
 
-  divider: {
-    default: "rgba(255, 255, 255, 0.04)",
-    strong: "rgba(255, 255, 255, 0.08)",
-    light: "rgba(255, 255, 255, 0.05)", // #FFFFFF0C — border-light
-  },
+  divider: GENERATED_SCALES.colorDivider,
 
-  glow: {
-    neutral: "rgba(255, 255, 255, 0.08)",
-    muted: "rgba(255, 255, 255, 0.06)",
-    accent: "rgba(255, 255, 255, 0.08)",
-  },
+  glow: GENERATED_SCALES.colorGlow,
 
-  special: {
-    transparent: "transparent",
-    current: "currentColor",
-    inherit: "inherit",
-  },
+  special: GENERATED_SCALES.colorSpecial,
 } as const;

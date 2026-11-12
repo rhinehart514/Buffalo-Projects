@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Tag } from "@/components/ui/Chip";
+import { Tag } from "@/components/ui/Tag";
 
 const colorRoles = [
   ["Field", "var(--bp-field)"],
@@ -74,9 +74,7 @@ function Foundation() {
           <Button>Primary utility</Button>
           <Button variant="outline">See the source</Button>
           <Tag>Buffalo</Tag>
-          <Badge variant="success" appearance="light">
-            Current
-          </Badge>
+          <Badge variant="success">Current</Badge>
         </div>
       </section>
     </main>

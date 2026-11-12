@@ -2,25 +2,30 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 24px;
-  border-bottom: 1px solid hsl(var(--border));
   margin: 32px 0;
 }
 .navigation button {
-  min-height: 48px;
-  padding: 12px 0;
+  min-height: var(--bp-control-height);
+  padding: 8px 0;
   font-size: 14px;
   line-height: 24px;
-  color: hsl(var(--foreground-secondary));
-  border-bottom: 2px solid transparent;
+  color: var(--bp-text-muted);
 }
+/* The current section is the dark, heavier word; no underline bar. */
 .navigation button[aria-current] {
-  border-color: hsl(var(--primary));
-  color: hsl(var(--foreground));
+  color: var(--bp-text);
+  font-weight: 600;
 }
 .navigation button:hover {
-  color: hsl(var(--foreground));
+  color: var(--bp-text);
 }
 .navigation button:focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 4px;
+}
+
+@media (pointer: coarse) {
+  .navigation button {
+    min-height: 44px;
+  }
 }
