@@ -775,7 +775,7 @@ function projectRow(
         ? `/api/project-import/picture?repo=${encodeURIComponent(project.fullName)}`
         : null),
     linked,
-    icon: project.iconUrl,
+    icon: iconFor(project),
     sharing: {
       level,
       ...(applied > 0
@@ -902,6 +902,22 @@ function workOn(
     : null;
 }
 
+/**
+ * A project's icon, always from our own origin: the page's CSP refuses other
+ * hosts, so the site's favicon comes through the icon proxy by its host.
+ */
+function iconFor(project: ImportedProject): string | null {
+  if (!project.liveUrl) {
+    return null;
+  }
+  try {
+    const { hostname } = new URL(project.liveUrl);
+    return `/api/project-import/icon?host=${encodeURIComponent(hostname)}`;
+  } catch {
+    return null;
+  }
+}
+
 /** How far back and ahead the tracks reach, in days. */
 export const TRACK_DAYS = 14;
 
@@ -950,8 +966,7 @@ function teammateRows(input: TableInput): ProjectRow[] {
         liveUrl: project.liveUrl,
         picture: null,
         linked: false,
-        // Icons are served only to their owner; a teammate sees the name.
-        icon: null,
+        icon: iconFor(project),
         sharing: { level, ...LEVEL_WORDS[level], team: [], named: [] },
         linkShareId: null,
         opens: Array.from({ length: WEEKS }, () => 0),

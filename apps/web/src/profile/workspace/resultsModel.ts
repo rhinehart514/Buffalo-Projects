@@ -142,7 +142,12 @@ export function resultCell(input: {
         ...empty,
         state: check.measure ? "measured" : "word",
         value: check.measure
-          ? formatted(check.measure.value, check.measure.unit)
+          ? `${formatted(check.measure.value, check.measure.unit)}${
+              // A small scale reads as "3/4"; a large one is clear on its own.
+              check.measure.max !== undefined && check.measure.max <= 10
+                ? `/${check.measure.max}`
+                : ""
+            }`
           : check.verdict,
         trend: checkTrend(check).map((run) => run.value),
         delta: check.measure

@@ -113,6 +113,15 @@ describe("results as columns", () => {
     });
   });
 
+  it("shows a small scale with its top, and a large one without", () => {
+    const basics: StoredCheck = {
+      ...search(3, day(0)),
+      measure: { value: 3, unit: "", better: "higher", max: 4 },
+    };
+    expect(cell([basics]).value).toBe("3/4");
+    expect(cell([search(81, day(0))]).value).toBe("81");
+  });
+
   it("shows a word verdict in its tone when nothing was measured", () => {
     const word: StoredCheck = {
       ...search(0, day(0)),
