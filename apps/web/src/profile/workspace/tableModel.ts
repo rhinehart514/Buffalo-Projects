@@ -25,6 +25,7 @@ import type {
 import type { TeamRead } from "./homeApi";
 import { composeOpen, doorLead } from "./openModel";
 import {
+  fallen,
   resultCell,
   resultColumns,
   type ResultCell,
@@ -719,17 +720,22 @@ function projectRow(
             }
           : { text: "", tone: "quiet" };
   const next = nextFrom(mine, nowMs, fallback);
+  const columns = resultColumns(allChecks(input));
+  const results = columns.map((column) =>
+    resultCell({
+      repo: project.fullName,
+      key: column.key,
+      checks: input.checks,
+      handoffs: input.handoffs,
+      nowMs,
+    }),
+  );
+  // A result that fell far enough is the project's next move, unless a
+  // person is already waiting on an answer.
+  const drop = next.question ? null : fallen(results, columns);
   return {
     owner: null,
-    results: resultColumns(allChecks(input)).map((column) =>
-      resultCell({
-        repo: project.fullName,
-        key: column.key,
-        checks: input.checks,
-        handoffs: input.handoffs,
-        nowMs,
-      }),
-    ),
+    results,
     id: project.fullName,
     projectId: project.fullName,
     name,
@@ -770,8 +776,14 @@ function projectRow(
           share.with.name !== ANYONE,
       )
       .map((share) => person(share.with.name, share.with.github, logins)),
-    next,
-    needsYou: Boolean(next.question),
+    next: drop
+      ? {
+          text: `${drop.label} fell ${drop.delta.replace(/^[−-]/, "")}`,
+          meta: "open it to hand the fix to your agent",
+          tone: "bad",
+        }
+      : next,
+    needsYou: Boolean(next.question) || drop !== null,
     sharedLines: mine.map((exchange) => exchangeLine(exchange, nowMs)),
     fitLines: roleLines(roles),
   };

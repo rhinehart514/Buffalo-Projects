@@ -194,3 +194,37 @@ export function resultCell(input: {
   }
   return base;
 }
+
+/** A fall worth a person's attention: a tenth or more, the wrong way, in one run. */
+export const FALL_SHARE = 0.1;
+
+/**
+ * The result on a project that fell the most, when one fell far enough to
+ * become the project's next move. Being worked on already doesn't count.
+ */
+export function fallen(
+  cells: readonly ResultCell[],
+  columns: readonly ResultColumn[],
+): { readonly label: string; readonly delta: string } | null {
+  const falls = cells.flatMap((cell, at) => {
+    const [previous, latest] = cell.trend.slice(-2);
+    const column = columns[at];
+    if (
+      cell.state !== "measured" ||
+      cell.delta?.tone !== "bad" ||
+      previous === undefined ||
+      latest === undefined ||
+      !column
+    ) {
+      return [];
+    }
+    const share =
+      Math.abs(latest - previous) /
+      Math.max(Math.abs(previous), cell.max ?? 0, 1);
+    return share >= FALL_SHARE
+      ? [{ label: column.label, delta: cell.delta.text, share }]
+      : [];
+  });
+  const [worst] = falls.sort((a, b) => b.share - a.share);
+  return worst ? { label: worst.label, delta: worst.delta } : null;
+}

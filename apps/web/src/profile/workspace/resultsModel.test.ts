@@ -1,7 +1,7 @@
 import type { Handoff, StoredCheck } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
-import { resultCell, resultColumns } from "./resultsModel";
+import { fallen, resultCell, resultColumns } from "./resultsModel";
 
 const NOW = Date.parse("2026-11-12T12:00:00.000Z");
 const day = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
@@ -126,5 +126,17 @@ describe("results as columns", () => {
       tone: "good",
       trend: [],
     });
+  });
+});
+
+describe("a result that falls becomes the move", () => {
+  const columns = [{ key: "search", label: "Search", by: "seo skill" }];
+  it("names the worst fall of a tenth or more, and ignores small or good moves", () => {
+    const fell = cell([search(64, day(0), [76])]);
+    expect(fallen([fell], columns)).toEqual({ label: "Search", delta: "−12" });
+    const wobble = cell([search(79, day(0), [81])]);
+    expect(fallen([wobble], columns)).toBeNull();
+    const rose = cell([search(81, day(0), [62])]);
+    expect(fallen([rose], columns)).toBeNull();
   });
 });
