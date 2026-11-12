@@ -9,12 +9,23 @@
 
 import type { Handoff, ProjectCheck } from "@buffalo/schema";
 
-import { exchangeQuestion, exchangeWaiting } from "./betweenModel";
-import type { OpenModel, PendingQuestion, TableRow } from "./contracts";
-import { composeOpen } from "./openModel";
+import {
+  agreementNote,
+  exchangeQuestion,
+  exchangeWaiting,
+  paidQuestion,
+} from "./betweenModel";
+import type {
+  OpenModel,
+  PaperRow,
+  PendingQuestion,
+  TableRow,
+  Tone,
+} from "./contracts";
+import { composeOpen, doorLead } from "./openModel";
 
 import type { Exchange } from "@/exchanges/contracts";
-import { isClosed, isOverdue, turn } from "@/exchanges/core";
+import { isClosed, turn } from "@/exchanges/core";
 import { exchangesStatements } from "@/exchanges/statements";
 import type { JobMatch, SkillJobMatch } from "@/jobs/projectMatchContract";
 import type { Papers } from "@/papers/contracts";
@@ -40,10 +51,9 @@ import { todayIso } from "@/time/buffaloDate";
 import { WANT_WORDS, type Wants } from "@/wants/contracts";
 import { wantsStatements } from "@/wants/statements";
 
-/** How a state word is coloured. The word itself always says the state. */
-export type Tone = "ink" | "good" | "yours" | "waiting" | "quiet" | "bad";
-
 export interface PanelLine extends TableRow {
+  /** Where it stands, as the coloured word. */
+  readonly state?: { readonly word: string; readonly tone: Tone } | undefined;
   readonly question?: PendingQuestion | undefined;
   /** An exchange the other side can still act on: a link to it can be copied. */
   readonly linkFor?: string | undefined;
@@ -193,6 +203,11 @@ export interface CallRow {
   readonly meta?: string | undefined;
   readonly href: string;
   readonly external: boolean;
+  /** For a door: what it says of itself, and the papers it asks for. */
+  readonly door?: {
+    readonly lead: { readonly word: string; readonly tone: "good" | "quiet" };
+    readonly papers: readonly PaperRow[];
+  };
 }
 
 export interface TableModel {
@@ -474,25 +489,30 @@ function exchangeLine(exchange: Exchange, nowMs: number): PanelLine {
   const waiting = whose === "theirs" ? exchangeWaiting(exchange, nowMs) : null;
   const answer =
     latest && latest.by === "them" && latest.note ? latest.note : undefined;
+  const agreement =
+    exchange.kind === "agreement" ? agreementNote(exchange, nowMs) : null;
   return {
     id: exchange.id,
     lead:
       exchange.kind === "share"
         ? `${exchange.subject}, sent to ${exchange.with.name}`
         : exchange.subject,
-    detail: waiting
-      ? `${waiting.label}${waiting.detail ? ` · ${waiting.detail}` : ""}`
-      : `${exchange.with.name} · ${
-          isClosed(exchange)
-            ? `${latest?.did ?? "closed"} ${latest ? DAY.format(new Date(latest.at)) : ""}`.trim()
-            : exchange.kind === "share"
-              ? `opened ${exchange.opens.length}×`
-              : whose === "yours"
-                ? "yours to do"
-                : "open"
-        }`,
-    note: isOverdue(exchange, nowMs) ? "Late." : answer,
-    question: question ?? undefined,
+    state: agreement?.state,
+    detail: agreement
+      ? agreement.detail
+      : waiting
+        ? `${waiting.label}${waiting.detail ? ` · ${waiting.detail}` : ""}`
+        : `${exchange.with.name} · ${
+            isClosed(exchange)
+              ? `${latest?.did ?? "closed"} ${latest ? DAY.format(new Date(latest.at)) : ""}`.trim()
+              : exchange.kind === "share"
+                ? `opened ${exchange.opens.length}×`
+                : whose === "yours"
+                  ? "yours to do"
+                  : "open"
+          }`,
+    note: answer,
+    question: question ?? paidQuestion(exchange, nowMs) ?? undefined,
     takeBack:
       exchange.kind === "share" && !isClosed(exchange)
         ? exchange.id
@@ -958,7 +978,7 @@ export function composeTable(input: TableInput): TableModel {
         withProject: null,
         state:
           missing.length === 0
-            ? { word: "Ready", tone: "good" }
+            ? { word: "Open", tone: "good" }
             : { word: `Missing ${missing.length}`, tone: "quiet" },
         score:
           door.needs.length > 0
@@ -972,6 +992,16 @@ export function composeTable(input: TableInput): TableModel {
         meta: door.worth,
         href: door.next.href,
         external: true,
+        // A door that asks for nothing has no papers to say.
+        door:
+          door.needs.length > 0
+            ? {
+                lead: doorLead(missing),
+                papers: door.needs.flatMap((kind) =>
+                  open.papers.filter((paper) => paper.kind === kind),
+                ),
+              }
+            : undefined,
       }),
     ),
   ];

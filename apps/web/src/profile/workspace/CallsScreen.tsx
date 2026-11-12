@@ -1,10 +1,12 @@
 "use client";
 
+import { AnimatePresence } from "motion/react";
 import { Link } from "next-view-transitions";
 import { useState, type CSSProperties } from "react";
 
 import styles from "./Instrument.module.css";
-import { Thumb, useSay } from "./parts";
+import { PaperPanel } from "./PaperPanel";
+import { Icon, Thumb, useSay } from "./parts";
 import type { TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
@@ -23,6 +25,8 @@ export function CallsScreen({
 }) {
   const say = useSay();
   const [noting, setNoting] = useState<string | null>(null);
+  // The door whose papers are open under its row.
+  const [papers, setPapers] = useState<string | null>(null);
   const applied = model.calls.filter(
     (call) => call.state.word === "Applied" || call.state.word === "Heard back",
   ).length;
@@ -68,6 +72,7 @@ export function CallsScreen({
                 key={call.id}
                 className={styles["row"]}
                 role="row"
+                data-open={papers === call.id}
                 // SAFETY: a custom property is a valid style key that React's type omits.
                 style={{ "--i": index } as CSSProperties}
               >
@@ -144,10 +149,40 @@ export function CallsScreen({
                     <span className={styles["faint"]}>—</span>
                   )}
                 </div>
-                <div role="cell">
-                  <span className={styles["word"]} data-tone={call.state.tone}>
-                    {call.state.word}
-                  </span>
+                <div
+                  className={call.door ? styles["sharedCell"] : undefined}
+                  role="cell"
+                >
+                  {call.door ? (
+                    <button
+                      type="button"
+                      className={styles["cell"]}
+                      aria-haspopup="dialog"
+                      aria-expanded={papers === call.id}
+                      aria-label={`Papers for ${call.name}: ${call.state.word}`}
+                      onClick={() =>
+                        setPapers((open) => (open === call.id ? null : call.id))
+                      }
+                    >
+                      <span
+                        key={call.state.word}
+                        className={`${styles["word"]} ${styles["swap"]}`}
+                        data-tone={call.state.tone}
+                      >
+                        {call.state.word}
+                      </span>
+                      <span className={styles["chevron"]}>
+                        <Icon name="chevronDown" size={14} />
+                      </span>
+                    </button>
+                  ) : (
+                    <span
+                      className={styles["word"]}
+                      data-tone={call.state.tone}
+                    >
+                      {call.state.word}
+                    </span>
+                  )}
                 </div>
                 <div className={styles["next"]} role="cell">
                   {call.external ? (
@@ -198,6 +233,16 @@ export function CallsScreen({
                     </button>
                   ) : null}
                 </div>
+                <AnimatePresence>
+                  {papers === call.id ? (
+                    <PaperPanel
+                      key="papers"
+                      call={call}
+                      actions={actions}
+                      onClose={() => setPapers(null)}
+                    />
+                  ) : null}
+                </AnimatePresence>
               </div>
             );
           })}

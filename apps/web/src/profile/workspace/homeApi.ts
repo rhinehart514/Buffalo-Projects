@@ -27,8 +27,8 @@ import { ClientRequestError, clientRequest } from "@/lib/http/clientRequest";
 import {
   NO_PAPERS,
   papersSchema,
-  type PaperKind,
   type Papers,
+  type PapersInput,
 } from "@/papers/contracts";
 import { callEventSchema, type CallEvent } from "@/profile/callEventContract";
 import {
@@ -87,7 +87,8 @@ export interface HomeApi {
   /** The link people can put questions to this person through. Made on first use. */
   askLink: () => Promise<string>;
   saveWants: (input: WantsInput) => Promise<void>;
-  savePapers: (held: readonly PaperKind[]) => Promise<void>;
+  /** Replace the papers the person says they hold, each with the day it runs out if it does. */
+  savePapers: (held: PapersInput["held"]) => Promise<void>;
   /** Open an exchange and return the link to hand to the other side, if it has one. */
   open: (input: OpenExchange) => Promise<{ url: string | null }>;
   /** Let one project out as far as a level, with the people named as on it. */
@@ -266,21 +267,10 @@ export const homeApi: HomeApi = {
     });
   },
   async savePapers(held) {
-    // A paper already held keeps the end date it was saved with.
-    const before = papersSchema.catch(NO_PAPERS).parse(
-      await clientRequest<unknown>("/api/builder/papers", {
-        cache: "no-store",
-      }),
-    );
-    const until = new Map(
-      before.papers.map((paper) => [paper.kind, paper.goodUntil]),
-    );
     await clientRequest("/api/builder/papers", {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        held: held.map((kind) => ({ kind, goodUntil: until.get(kind) })),
-      }),
+      body: JSON.stringify({ held }),
     });
   },
   async open(input) {

@@ -1,10 +1,10 @@
 // The words the profile uses for an Exchange. Pure: what is the owner's to do
 // becomes a question; what waits on the other side becomes a line.
 
-import type { PendingQuestion, SideNote } from "./contracts";
+import type { PendingQuestion, SideNote, Tone } from "./contracts";
 
-import type { Exchange } from "@/exchanges/contracts";
-import { isClosed, isOverdue, payDue } from "@/exchanges/core";
+import type { Exchange, MoveKind } from "@/exchanges/contracts";
+import { isClosed, isOverdue, money, payDue } from "@/exchanges/core";
 
 const DAY_MS = 86_400_000;
 
@@ -19,12 +19,7 @@ function plural(count: number, one: string): string {
 }
 
 function dollars(exchange: Exchange): string {
-  const cents = exchange.terms?.amountCents ?? 0;
-  return (cents / 100).toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: cents % 100 === 0 ? 0 : 2,
-  });
+  return money(exchange.terms?.amountCents ?? 0);
 }
 
 function daysSince(iso: string, nowMs: number): number {
@@ -194,5 +189,72 @@ export function exchangeWaiting(exchange: Exchange, nowMs: number): SideNote {
         : exchange.kind === "application"
           ? "No word yet."
           : "Not answered yet.",
+  };
+}
+
+/**
+ * Delivered work the owner may mark paid before it is late. The other side
+ * can say so from their link, but may never come back to; once it is late the
+ * ordinary question asks instead.
+ */
+export function paidQuestion(
+  exchange: Exchange,
+  nowMs: number,
+): PendingQuestion | null {
+  const latest = exchange.moves.at(-1);
+  if (
+    exchange.kind !== "agreement" ||
+    latest?.did !== "delivered" ||
+    isOverdue(exchange, nowMs)
+  ) {
+    return null;
+  }
+  const who = exchange.with.name;
+  return {
+    id: `exchange:${exchange.id}:paid`,
+    question: `Has ${who} paid ${dollars(exchange)}?`,
+    context: `${who} · ${exchange.subject.replace(/\.$/, "")}`,
+    yes: "Mark paid",
+    no: "Not yet",
+    onYes: { kind: "move", exchangeId: exchange.id, did: "paid" },
+  };
+}
+
+const AGREEMENT_STATE: Partial<
+  Record<
+    MoveKind,
+    { readonly word: string; readonly tone: Tone; readonly verb: string }
+  >
+> = {
+  drafted: { word: "Draft", tone: "quiet", verb: "drafted" },
+  sent: { word: "Not signed", tone: "waiting", verb: "sent" },
+  signed: { word: "Signed", tone: "yours", verb: "signed" },
+  delivered: { word: "Delivered", tone: "waiting", verb: "delivered" },
+  paid: { word: "Paid", tone: "good", verb: "paid" },
+  declined: { word: "Declined", tone: "quiet", verb: "declined" },
+  withdrawn: { word: "Withdrawn", tone: "quiet", verb: "withdrawn" },
+  expired: { word: "Expired", tone: "quiet", verb: "closed" },
+};
+
+/** Where an agreement stands as one coloured word, and the amount and day behind it. */
+export function agreementNote(
+  exchange: Exchange,
+  nowMs: number,
+): { state: { word: string; tone: Tone }; detail: string } {
+  const latest = exchange.moves.at(-1);
+  const due = payDue(exchange);
+  const standing = latest ? AGREEMENT_STATE[latest.did] : undefined;
+  const late = isOverdue(exchange, nowMs);
+  const when =
+    latest?.did === "delivered" && due
+      ? `${late ? "was due" : "due"} ${DAY.format(new Date(due))}`
+      : latest
+        ? `${standing?.verb ?? latest.did} ${DAY.format(new Date(latest.at))}`
+        : "";
+  return {
+    state: late
+      ? { word: "Late.", tone: "bad" }
+      : { word: standing?.word ?? "Open", tone: standing?.tone ?? "quiet" },
+    detail: `Agreement · ${dollars(exchange)} · ${when}`,
   };
 }

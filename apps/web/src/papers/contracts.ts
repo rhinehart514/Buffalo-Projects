@@ -86,3 +86,50 @@ export function heldKinds(papers: Papers, todayIso: string): Set<PaperKind> {
     papers.papers.filter((p) => holds(p, todayIso)).map((p) => p.kind),
   );
 }
+
+/** What a person can do with one paper: stop holding it, or hold it (until a day, if it runs out). */
+export type HeldChange = false | { readonly goodUntil?: string | undefined };
+
+/** The papers a person holds once one changes. The others keep their place. */
+export function withPaper(
+  papers: Papers,
+  kind: PaperKind,
+  change: HeldChange,
+): PapersInput["held"] {
+  const kept = papers.papers.map(({ kind: held, goodUntil }) => ({
+    kind: held,
+    goodUntil,
+  }));
+  if (change === false) {
+    return kept.filter((paper) => paper.kind !== kind);
+  }
+  const next = { kind, goodUntil: change.goodUntil };
+  return kept.some((paper) => paper.kind === kind)
+    ? kept.map((paper) => (paper.kind === kind ? next : paper))
+    : [...kept, next];
+}
+
+/**
+ * Replace what a person holds. A paper they already held keeps the day they
+ * first said so, unless its end date changed.
+ */
+export function replaceHeld(
+  before: Papers,
+  held: PapersInput["held"],
+  nowIso: string,
+): Papers {
+  const was = new Map(before.papers.map((paper) => [paper.kind, paper]));
+  return {
+    papers: held.map((item) => {
+      const previous = was.get(item.kind);
+      return {
+        kind: item.kind,
+        goodUntil: item.goodUntil,
+        saidAt:
+          previous && previous.goodUntil === item.goodUntil
+            ? previous.saidAt
+            : nowIso,
+      };
+    }),
+  };
+}

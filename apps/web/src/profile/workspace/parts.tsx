@@ -799,7 +799,10 @@ function LineMove({
         disabled={busy}
         onClick={() => {
           setBusy(true);
-          void actions.answer(question, "yes").finally(() => setBusy(false));
+          actions
+            .answer(question, "yes")
+            .catch(() => say({ text: "That didn’t save. Nothing changed." }))
+            .finally(() => setBusy(false));
         }}
       >
         {question.yes}
@@ -879,11 +882,22 @@ export function Lines({
         <li key={line.id} className={styles["line"]}>
           <span className={styles["lineText"]}>
             <span className={styles["lead"]}>{line.lead}</span>
-            <span className={styles["mono"]}>
-              {[line.detail, line.note]
-                .filter(Boolean)
-                .join(" · ")
-                .toLowerCase()}
+            <span className={styles["lineMeta"]}>
+              {line.state ? (
+                <span
+                  key={line.state.word}
+                  className={`${styles["word"]} ${styles["swap"]}`}
+                  data-tone={line.state.tone}
+                >
+                  {line.state.word}
+                </span>
+              ) : null}
+              <span className={styles["mono"]}>
+                {[line.detail, line.note]
+                  .filter(Boolean)
+                  .join(" · ")
+                  .toLowerCase()}
+              </span>
             </span>
           </span>
           <LineMove line={line} actions={actions} />

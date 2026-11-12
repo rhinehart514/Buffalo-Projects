@@ -2209,6 +2209,118 @@ span.nextText {
   outline-offset: 2px;
 }
 
+/* ── Papers and agreements ──────────────────────────────────────────── */
+
+/* The papers a door asks for: a check, its name, where it stands, its end date. */
+.papers {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.paper {
+  display: grid;
+  min-height: 52px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 4px 8px;
+  border-radius: var(--fi-r-control);
+  transition: background-color 120ms var(--fi-ease);
+}
+
+.paper:hover {
+  background: var(--fi-sunk);
+}
+
+.paperHit {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: var(--fi-r-inner);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.paperHit:active .check {
+  transform: scale(0.88);
+}
+
+.paperText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* The end date sits under the paper's name, in line with it. */
+.until {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 4px;
+  padding: 0 0 6px 30px;
+}
+
+.dateField {
+  width: 132px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--fi-r-inner);
+  background: none;
+  font-family: var(--fi-mono);
+  font-size: 12px;
+  color: var(--fi-muted);
+  transition: background-color 120ms var(--fi-ease);
+}
+
+.dateField:hover {
+  background: var(--fi-sunk2);
+}
+
+.anchor {
+  position: relative;
+}
+
+/* A panel opens below what it came from; the page grows to hold it. */
+.screen:has(.panel) {
+  padding-bottom: 720px;
+}
+
+.lineMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+/* Two wells side by side; one under the other when the panel is narrow. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.well:has(:disabled) {
+  opacity: 0.5;
+}
+
+.contents {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--fi-muted);
+}
+
 /* ── Narrow ─────────────────────────────────────────────────────────── */
 
 @container (max-width: 1180px) {
@@ -2350,6 +2462,10 @@ span.nextText {
 @media (max-width: 720px) {
   .screen {
     padding: 0 16px 96px;
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .header {

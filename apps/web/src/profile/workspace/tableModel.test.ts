@@ -454,9 +454,194 @@ describe("calls", () => {
     expect(table.calls[0]?.state).toEqual({ word: "Heard back", tone: "good" });
     expect(table.calls.at(-1)).toMatchObject({
       id: "suny-erie-free",
-      state: { word: "Ready", tone: "good" },
+      state: { word: "Open", tone: "good" },
       external: true,
     });
     expect(table.askWants).toBe(false);
+  });
+});
+
+describe("papers on a door", () => {
+  const clients = {
+    wants: ["clients"],
+    terms: {},
+    saidAt: at(20).toISOString(),
+  } as const;
+  const doors = (papers: TableInput["papers"]) =>
+    composeTable({ ...base, wants: clients, papers }).calls.filter(
+      (call) => call.door,
+    );
+  const ub = (papers: TableInput["papers"]) =>
+    doors(papers).find((call) => call.id === "ub-quote");
+
+  it("lists what a door asks for and what is still missing, in the door's own words", () => {
+    const call = ub(NO_PAPERS);
+    expect(call?.door?.lead).toEqual({
+      word: "Needs a state vendor ID, a tax form and an insurance certificate",
+      tone: "quiet",
+    });
+    expect(call?.state).toEqual({ word: "Missing 3", tone: "quiet" });
+    expect(call?.door?.papers.map(({ name, word }) => [name, word])).toEqual([
+      ["State vendor ID", "Not yet"],
+      ["Tax form", "Not yet"],
+      ["Insurance certificate", "Not yet"],
+    ]);
+  });
+
+  it("holds a paper once for every door that asks for it, and opens the door when all are held", () => {
+    const held = {
+      papers: ["vendorId", "taxForm", "insurance"].map((kind) => ({
+        kind: kind as "vendorId",
+        saidAt: at(21).toISOString(),
+      })),
+    };
+    const open = doors(held).filter((call) =>
+      ["ub-quote", "nys-discretionary"].includes(call.id),
+    );
+    expect(open.map((call) => call.id)).toEqual([
+      "ub-quote",
+      "nys-discretionary",
+    ]);
+    for (const call of open) {
+      expect(call.state).toEqual({ word: "Open", tone: "good" });
+      expect(call.score).toEqual({ met: 3, of: 3 });
+      expect(call.door?.lead).toEqual({ word: "Open", tone: "good" });
+    }
+    // One paper, held once, changes every door that asks for it.
+    const asking = doors({ papers: [held.papers[1]!] }).filter((call) =>
+      call.door?.papers.some((paper) => paper.kind === "taxForm"),
+    );
+    expect(asking.length).toBeGreaterThan(1);
+    for (const call of asking) {
+      expect(
+        call.door?.papers.find((paper) => paper.kind === "taxForm"),
+      ).toMatchObject({ word: "Held", tone: "good", held: true });
+    }
+  });
+
+  it("says a paper ran out, and counts it as missing", () => {
+    const ran = ub({
+      papers: [
+        {
+          kind: "insurance",
+          saidAt: at(1).toISOString(),
+          goodUntil: "2026-11-23",
+        },
+      ],
+    });
+    expect(
+      ran?.door?.papers.find((paper) => paper.kind === "insurance"),
+    ).toMatchObject({
+      word: "Ran out Nov 23",
+      tone: "bad",
+      held: false,
+      said: true,
+      goodUntil: "2026-11-23",
+    });
+    expect(ran?.state.word).toBe("Missing 3");
+    // Good through its last day.
+    const today = ub({
+      papers: [
+        {
+          kind: "insurance",
+          saidAt: at(1).toISOString(),
+          goodUntil: "2026-11-24",
+        },
+      ],
+    });
+    expect(
+      today?.door?.papers.find((paper) => paper.kind === "insurance")?.word,
+    ).toBe("Held");
+  });
+});
+
+describe("agreements between you and a person", () => {
+  const agreement = (moves: ("signed" | "delivered" | "paid")[]) => {
+    const opened = openExchange(
+      {
+        kind: "agreement",
+        subject: "Rebuild the booking page",
+        with: { kind: "person", name: "Dana Reyes" },
+        terms: {
+          work: "Rebuild the booking page",
+          amountCents: 150_050,
+          payWithinDays: 30,
+          services: [
+            { what: "Booking page", valueCents: 120_050 },
+            { what: "Two training sessions", valueCents: 30_000 },
+          ],
+        },
+        sent: true,
+      },
+      "ag1",
+      at(10),
+    );
+    return moves.reduce(
+      (exchange, did, index) =>
+        applyMove(
+          exchange,
+          { did },
+          did === "signed" || did === "paid" ? "link" : "owner",
+          at(11 + index),
+        ),
+      opened,
+    );
+  };
+  const line = (moves: Parameters<typeof agreement>[0], nowMs = NOW) =>
+    composeTable({ ...base, exchanges: [agreement(moves)], nowMs }).people[0]
+      ?.lines[0];
+
+  it("waits on their signature, with the link to hand them again", () => {
+    expect(line([])).toMatchObject({
+      lead: "Rebuild the booking page",
+      state: { word: "Not signed", tone: "waiting" },
+      detail: "Agreement · $1,500.50 · sent Nov 10",
+      linkFor: "ag1",
+    });
+  });
+
+  it("asks you to mark it delivered once they sign", () => {
+    const signed = line(["signed"]);
+    expect(signed).toMatchObject({
+      state: { word: "Signed", tone: "yours" },
+      detail: "Agreement · $1,500.50 · signed Nov 11",
+    });
+    expect(signed?.question).toMatchObject({
+      yes: "It’s delivered",
+      onYes: { kind: "move", exchangeId: "ag1", did: "delivered" },
+    });
+  });
+
+  it("gives the payment date after delivery and lets you mark it paid before it is late", () => {
+    const delivered = line(["signed", "delivered"], Date.parse("2026-11-20Z"));
+    expect(delivered).toMatchObject({
+      state: { word: "Delivered", tone: "waiting" },
+      detail: "Agreement · $1,500.50 · due Dec 12",
+    });
+    expect(delivered?.question).toMatchObject({
+      question: "Has Dana Reyes paid $1,500.50?",
+      yes: "Mark paid",
+      onYes: { kind: "move", exchangeId: "ag1", did: "paid" },
+    });
+  });
+
+  it("says Late. once the date has passed, and still lets you mark it paid", () => {
+    const late = line(["signed", "delivered"], Date.parse("2027-01-02Z"));
+    expect(late).toMatchObject({
+      state: { word: "Late.", tone: "bad" },
+      detail: "Agreement · $1,500.50 · was due Dec 12",
+    });
+    expect(late?.question?.yes).toBe("It’s paid");
+  });
+
+  it("ends at paid with nothing more to do", () => {
+    const paid = line(["signed", "delivered", "paid"]);
+    expect(paid).toMatchObject({
+      state: { word: "Paid", tone: "good" },
+      detail: "Agreement · $1,500.50 · paid Nov 13",
+    });
+    // They paid from their link, so it is news until you have seen it.
+    expect(paid?.question?.onYes).toEqual({ kind: "seen", exchangeId: "ag1" });
+    expect(paid?.linkFor).toBeUndefined();
   });
 });

@@ -13,7 +13,15 @@ import {
   type TableModel,
 } from "./tableModel";
 
+import type { OpenExchange } from "@/exchanges/contracts";
 import { ClientRequestError } from "@/lib/http/clientRequest";
+import {
+  NO_PAPERS,
+  replaceHeld,
+  withPaper,
+  type HeldChange,
+  type PaperKind,
+} from "@/papers/contracts";
 import { atLevel, type SharingLevel } from "@/projectImport/model";
 import { useAuthStore } from "@/stores/authStore";
 import type { WantsInput } from "@/wants/contracts";
@@ -46,6 +54,13 @@ export interface ProfileActions {
     level: SharingLevel,
     team: readonly string[],
   ) => Promise<void>;
+  /** Write an agreement with someone. Returns the link to hand them. */
+  readonly agree: (input: OpenExchange) => Promise<string>;
+  /**
+   * Say whether you hold one paper, and until when. The table shows it at
+   * once; the next read confirms it or puts it back, and a refusal rejects.
+   */
+  readonly hold: (kind: PaperKind, change: HeldChange) => Promise<void>;
   /** A fresh link to hand to the other side of one exchange. */
   readonly link: (exchangeId: string) => Promise<string>;
   /**
@@ -132,6 +147,17 @@ export function useProfile(api: HomeApi = homeApi): Profile {
     },
     [],
   );
+
+  // The papers as last shown, and the save they wait behind: saves go one
+  // after another, so the last thing said is what is kept.
+  const shownPapers = useRef(NO_PAPERS);
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
+  const saves = useRef(0);
+  useEffect(() => {
+    if (load.status === "ready") {
+      shownPapers.current = load.read.papers;
+    }
+  }, [load]);
 
   /** Show a change now. The next read confirms or replaces it. */
   const change = useCallback(
@@ -274,6 +300,35 @@ export function useProfile(api: HomeApi = homeApi): Profile {
         } finally {
           // Either way the next read is the truth: it confirms or puts it back.
           reload();
+        }
+      },
+      async agree(input) {
+        const { url } = await api.open(input);
+        reload();
+        if (!url) {
+          throw new Error("No link was made.");
+        }
+        return url;
+      },
+      async hold(kind, to) {
+        const held = withPaper(shownPapers.current, kind, to);
+        const shown = replaceHeld(
+          shownPapers.current,
+          held,
+          new Date().toISOString(),
+        );
+        shownPapers.current = shown;
+        change((read) => ({ ...read, papers: shown }));
+        const mine = ++saves.current;
+        const save = saving.current.then(() => api.savePapers(held));
+        saving.current = save.catch(() => undefined);
+        try {
+          await save;
+        } finally {
+          // A read now would put back a change that is still on its way.
+          if (mine === saves.current) {
+            reload();
+          }
         }
       },
       link: api.link,

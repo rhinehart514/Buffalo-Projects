@@ -5,6 +5,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import {
   NO_PAPERS,
   papersSchema,
+  replaceHeld,
   type Papers,
   type PapersInput,
 } from "./contracts";
@@ -36,23 +37,11 @@ export async function savePapers(
   options: { db?: Firestore; now?: Date } = {},
 ): Promise<Papers> {
   const db = options.db ?? adminDb;
-  const now = (options.now ?? new Date()).toISOString();
-  const before = new Map(
-    (await readPapers(uid, db)).papers.map((paper) => [paper.kind, paper]),
+  const papers = replaceHeld(
+    await readPapers(uid, db),
+    input.held,
+    (options.now ?? new Date()).toISOString(),
   );
-  const papers: Papers = {
-    papers: input.held.map((held) => {
-      const previous = before.get(held.kind);
-      return {
-        kind: held.kind,
-        goodUntil: held.goodUntil,
-        saidAt:
-          previous && previous.goodUntil === held.goodUntil
-            ? previous.saidAt
-            : now,
-      };
-    }),
-  };
   await papersDoc(uid, db).set(papers);
   return papers;
 }

@@ -1,9 +1,20 @@
 "use client";
 
+import { AnimatePresence } from "motion/react";
 import { useEffect, useState } from "react";
 
+import { AgreementPanel } from "./AgreementPanel";
 import styles from "./Instrument.module.css";
-import { Bars, Face, Lines, Readout, Reply, Thumb, useSay } from "./parts";
+import {
+  Bars,
+  Face,
+  Icon,
+  Lines,
+  Readout,
+  Reply,
+  Thumb,
+  useSay,
+} from "./parts";
 import type { TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
@@ -22,6 +33,7 @@ export function PeopleScreen({
   const say = useSay();
   const [chosen, setChosen] = useState<string | null>(null);
   const [sending, setSending] = useState<string | null>(null);
+  const [agreeing, setAgreeing] = useState(false);
   const person =
     model.people.find((item) => item.id === chosen) ?? model.people[0];
   // Looking at a person is what marks their news as seen.
@@ -67,7 +79,10 @@ export function PeopleScreen({
               key={item.id}
               type="button"
               aria-pressed={item.id === person.id}
-              onClick={() => setChosen(item.id)}
+              onClick={() => {
+                setChosen(item.id);
+                setAgreeing(false);
+              }}
             >
               <Face person={item} />
               {item.name}
@@ -167,6 +182,28 @@ export function PeopleScreen({
               </div>
             </div>
           ) : null}
+          <div className={styles["anchor"]}>
+            <button
+              type="button"
+              className={styles["quiet"]}
+              aria-expanded={agreeing}
+              onClick={() => setAgreeing((open) => !open)}
+            >
+              <Icon name="plus" />
+              Write an agreement
+            </button>
+            <AnimatePresence>
+              {agreeing ? (
+                <AgreementPanel
+                  key={person.id}
+                  to={person.name}
+                  projects={model.projects}
+                  actions={actions}
+                  onClose={() => setAgreeing(false)}
+                />
+              ) : null}
+            </AnimatePresence>
+          </div>
           <div className={styles["block"]}>
             <span className={styles["label"]}>Opens, last 12 weeks</span>
             <Bars

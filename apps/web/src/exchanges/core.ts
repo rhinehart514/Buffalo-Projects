@@ -200,6 +200,15 @@ export function payDue(
   return due.toISOString();
 }
 
+/** Whole cents as dollars. Cents show only when there are some, so no amount is rounded. */
+export function money(cents: number): string {
+  return (cents / 100).toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: cents % 100 === 0 ? 0 : 2,
+  });
+}
+
 /** The contents New York's GBL §1412(2) lists for a freelance contract. */
 export const LISTED_CONTENTS = [
   "both names and mailing addresses",

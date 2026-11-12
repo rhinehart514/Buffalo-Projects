@@ -1,4 +1,5 @@
 import type { Exchange, Move } from "./contracts";
+import { money } from "./core";
 
 import type { Statement } from "@/record/statements";
 
@@ -17,13 +18,6 @@ const DAY = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   timeZone: "America/New_York",
 });
-
-const dollars = (cents: number) =>
-  (cents / 100).toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: cents % 100 === 0 ? 0 : 2,
-  });
 
 function behind(exchange: Exchange, move: Move): string {
   return move.via === "link" ? exchange.with.name : "You";
@@ -90,7 +84,7 @@ export function exchangeStatements(exchange: Exchange): Statement[] {
         exchange,
         paid,
         "paid",
-        `${exchange.subject.replace(/\.$/, "")}: delivered and paid, ${dollars(exchange.terms.amountCents)}.`,
+        `${exchange.subject.replace(/\.$/, "")}: delivered and paid, ${money(exchange.terms.amountCents)}.`,
         "work",
       ),
     );

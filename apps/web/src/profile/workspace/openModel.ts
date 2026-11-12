@@ -1,12 +1,13 @@
 // What is open to a person, in the words Home shows. Pure.
 
-import type { OpenModel, TableRow } from "./contracts";
+import type { OpenModel, PaperRow, TableRow } from "./contracts";
 
 import { openDoors, wantsWithoutDoors } from "@/doors/open";
 import {
   heldKinds,
   PAPER_WORDS,
   paperKindSchema,
+  type PaperKind,
   type Papers,
 } from "@/papers/contracts";
 import { WANT_WORDS, type Wants } from "@/wants/contracts";
@@ -21,6 +22,42 @@ function list(words: readonly string[]): string {
   return words.length <= 1
     ? (words[0] ?? "")
     : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
+}
+
+function paperRow(
+  kind: PaperKind,
+  papers: Papers,
+  held: ReadonlySet<PaperKind>,
+): PaperRow {
+  const said = papers.papers.find((paper) => paper.kind === kind);
+  const ranOut = said !== undefined && !held.has(kind);
+  return {
+    kind,
+    name: PAPER_WORDS[kind].name,
+    what: PAPER_WORDS[kind].what,
+    word: ranOut
+      ? `Ran out ${DAY.format(new Date(`${said.goodUntil}T12:00:00Z`))}`
+      : held.has(kind)
+        ? "Held"
+        : "Not yet",
+    tone: ranOut ? "bad" : held.has(kind) ? "good" : "quiet",
+    held: held.has(kind),
+    goodUntil: said?.goodUntil,
+    said: said !== undefined,
+  };
+}
+
+/** What a door says of itself: open, or the papers it still needs. */
+export function doorLead(missing: readonly PaperKind[]): {
+  readonly word: string;
+  readonly tone: "good" | "quiet";
+} {
+  return missing.length === 0
+    ? { word: "Open", tone: "good" }
+    : {
+        word: `Needs ${list(missing.map((paper) => PAPER_WORDS[paper].inline))}`,
+        tone: "quiet",
+      };
 }
 
 export function composeOpen(input: {
@@ -68,12 +105,7 @@ export function composeOpen(input: {
         ? `Nothing verified yet for ${list(none)}.`
         : null,
     papers: paperKindSchema.options
-      .filter((kind) => needed.has(kind) || held.has(kind))
-      .map((kind) => ({
-        kind,
-        name: PAPER_WORDS[kind].name,
-        what: PAPER_WORDS[kind].what,
-        held: held.has(kind),
-      })),
+      .map((kind) => paperRow(kind, input.papers, held))
+      .filter((paper) => needed.has(paper.kind) || paper.said),
   };
 }

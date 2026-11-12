@@ -1,4 +1,5 @@
 import type { LinkView } from "../contracts";
+import { money } from "../core";
 
 /**
  * The words on the page the other side opens. Pure, so the same sentences are
@@ -12,14 +13,6 @@ const DAY = new Intl.DateTimeFormat("en-US", {
 });
 
 const day = (iso: string) => DAY.format(new Date(iso));
-
-export function money(cents: number): string {
-  return (cents / 100).toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: cents % 100 === 0 ? 0 : 2,
-  });
-}
 
 function sentenceList(words: readonly string[]): string {
   return words.length <= 1

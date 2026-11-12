@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { heldKinds, NO_PAPERS, papersInputSchema } from "./contracts";
+import {
+  heldKinds,
+  NO_PAPERS,
+  papersInputSchema,
+  replaceHeld,
+  withPaper,
+} from "./contracts";
 import { papersStatements } from "./statements";
 import { readPapers, savePapers } from "./store";
 
@@ -68,5 +74,52 @@ describe("papers", () => {
         held: [{ kind: "taxForm" }, { kind: "taxForm" }],
       }).success,
     ).toBe(false);
+  });
+
+  it("changes one paper and leaves the others where they were", () => {
+    const papers = {
+      papers: [
+        { kind: "taxForm" as const, saidAt: T0.toISOString() },
+        {
+          kind: "insurance" as const,
+          saidAt: T0.toISOString(),
+          goodUntil: "2026-12-31",
+        },
+      ],
+    };
+    expect(withPaper(papers, "vendorId", {})).toEqual([
+      { kind: "taxForm", goodUntil: undefined },
+      { kind: "insurance", goodUntil: "2026-12-31" },
+      { kind: "vendorId", goodUntil: undefined },
+    ]);
+    expect(withPaper(papers, "taxForm", false)).toEqual([
+      { kind: "insurance", goodUntil: "2026-12-31" },
+    ]);
+    expect(withPaper(papers, "insurance", { goodUntil: "2027-06-30" })).toEqual(
+      [
+        { kind: "taxForm", goodUntil: undefined },
+        { kind: "insurance", goodUntil: "2027-06-30" },
+      ],
+    );
+    // Holding it again with no end date drops the one that had run out.
+    expect(withPaper(papers, "insurance", {})[1]).toEqual({
+      kind: "insurance",
+      goodUntil: undefined,
+    });
+  });
+
+  it("keeps the day a paper was first said when only another changes", () => {
+    const before = {
+      papers: [{ kind: "taxForm" as const, saidAt: T0.toISOString() }],
+    };
+    const after = replaceHeld(
+      before,
+      withPaper(before, "insurance", {}),
+      T1.toISOString(),
+    );
+    expect(after.papers.map(({ kind, saidAt }) => [kind, saidAt])).toEqual([
+      ["taxForm", T0.toISOString()],
+      ["insurance", T1.toISOString()],
+    ]);
   });
 });

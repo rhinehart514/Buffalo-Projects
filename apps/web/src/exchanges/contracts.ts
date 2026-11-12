@@ -104,6 +104,8 @@ export const agreementTermsSchema = z.object({
   workerAddress: z.string().trim().max(300).optional(),
 });
 
+export type AgreementTerms = z.infer<typeof agreementTermsSchema>;
+
 export const exchangeSchema = z.object({
   id: z.string().min(1),
   kind: exchangeKindSchema,
