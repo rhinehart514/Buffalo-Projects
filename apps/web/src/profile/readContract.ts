@@ -7,6 +7,7 @@ import { storedCheckSchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { repositoryTaskSchema } from "@/agentDelegation/repositoryTaskContracts";
+import { NO_BACKGROUND, backgroundSchema } from "@/background/contracts";
 import { callEventSchema } from "@/calls/eventContract";
 import { exchangeSchema } from "@/exchanges/contracts";
 import {
@@ -42,6 +43,8 @@ export const profileReadBodySchema = z.object({
   handoffs: z.array(repositoryTaskSchema),
   exchanges: z.array(exchangeSchema),
   wants: wantsSchema,
+  /** What the person has done, in their own lines. Absent from older servers. */
+  background: backgroundSchema.default(NO_BACKGROUND),
   papers: papersSchema,
   roles: z.array(jobMatchSchema),
   skillMatches: z.array(skillJobMatchSchema),

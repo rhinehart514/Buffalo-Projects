@@ -568,8 +568,13 @@ describe("calls", () => {
         },
       ],
     });
-    expect(table.calls[0]?.state).toEqual({ word: "Heard back", tone: "good" });
-    expect(table.calls.at(-1)).toMatchObject({
+    expect(table.calls.find((call) => call.kind === "job")?.state).toEqual({
+      word: "Heard back",
+      tone: "good",
+    });
+    // Someone learning a skill sees the ways in before roles.
+    expect(table.calls.map((call) => call.kind)).toEqual(["rule", "job"]);
+    expect(table.calls[0]).toMatchObject({
       id: "suny-erie-free",
       kind: "rule",
       state: { word: "Ready", tone: "good" },

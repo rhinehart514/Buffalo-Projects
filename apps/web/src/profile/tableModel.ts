@@ -36,6 +36,8 @@ import {
 
 import type { CallRow, FitRef } from "@/calls/contract";
 import type { CallEvent } from "@/calls/eventContract";
+import { NO_BACKGROUND, type Background } from "@/background/contracts";
+import { backgroundStatements } from "@/background/statements";
 import { composeCalls, fitsOf } from "@/calls/model";
 import { composeOpen } from "@/calls/open";
 import { exchangeNext, exchangeQuestion } from "@/exchanges/between";
@@ -211,6 +213,7 @@ export interface TableModel {
   /** "Taking on clients. Holds a tax form." */
   readonly sentence: string;
   readonly wants: Wants;
+  readonly background: Background;
   /** True when nothing was ever said, or it was said long enough ago to ask again. */
   readonly askWants: boolean;
   readonly rows: readonly ProjectRow[];
@@ -250,6 +253,8 @@ export interface TableInput {
   readonly handoffs: readonly Handoff[];
   readonly exchanges: readonly Exchange[];
   readonly wants: Wants;
+  /** What the person has done, in their own lines. */
+  readonly background?: Background;
   readonly papers: Papers;
   /** Open roles whose title shares words with one of the person's projects. */
   readonly roles?: readonly JobMatch[];
@@ -896,6 +901,7 @@ export function composeTable(input: TableInput): TableModel {
     exchanges: input.exchanges,
     open,
     names,
+    wants: input.wants.wants,
   });
 
   const monthAgo = nowMs - 30 * DAY_MS;
@@ -913,6 +919,7 @@ export function composeTable(input: TableInput): TableModel {
       ...(state ? gridStatements(state, input.checks) : []),
       ...exchangesStatements(input.exchanges),
       ...wantsStatements(input.wants, "You"),
+      ...backgroundStatements(input.background ?? NO_BACKGROUND, "You"),
       ...papersStatements(input.papers, "You", today),
     ],
     nowMs,
@@ -963,6 +970,7 @@ export function composeTable(input: TableInput): TableModel {
     record,
     sentence: aboutSentence(input.wants),
     wants: input.wants,
+    background: input.background ?? NO_BACKGROUND,
     askWants:
       said === null ||
       input.wants.wants.length === 0 ||

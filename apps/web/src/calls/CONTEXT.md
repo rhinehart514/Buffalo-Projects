@@ -5,15 +5,15 @@ What in Buffalo one person's work could go to, and where each stands for them. C
 ## Language
 
 **Call**:
-Something in Buffalo a project or a person could go to: an open role, an event coming up, or a Door. Shown only as far as its source states it.
+Something in Buffalo a project or a person could go to: an open role, an event coming up, or a Door. Shown only as far as its source states it. What the person said they are after chooses the order: roles first for a job or an internship, Doors first for clients or money, events first otherwise.
 _Avoid_: Opportunity, listing, match, lead
 
 **Fit**:
-A Call set beside one project, with how many of the requirements the posting states the person's work shows. With no stated requirements it has no figure.
+A role set beside something of the person's (a project, an idea, or a Past role in their Background) with how many of the requirements the posting states their own lines show. With no stated requirements it has no figure. A role listed only because the person asked for that kind of role (an internship) is Open, not a Fit.
 _Avoid_: Match score, recommendation, ranking
 
 **Going with**:
-The person saying they will bring a named project to an event. It is the application kind of Exchange, the same as "I applied" to a role.
+The person saying they will go to an event, on their own or bringing a named project. It is the application kind of Exchange, the same as "I applied" to a role.
 _Avoid_: RSVP, registration (the host owns those)
 
 **Applied**:

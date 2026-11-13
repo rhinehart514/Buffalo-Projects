@@ -9,6 +9,7 @@ import { doorLead } from "./open";
 import type { Exchange } from "@/exchanges/contracts";
 import { isClosed } from "@/exchanges/core";
 import type { JobMatch, SkillJobMatch } from "@/jobs/projectMatchContract";
+import type { WantKind } from "@/wants/contracts";
 
 const DAY = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -66,12 +67,69 @@ export interface CallsInput {
   readonly open: OpenModel;
   /** Each project's shown name, by its id. */
   readonly names: ReadonlyMap<string, string>;
+  /** What the person is after, most wanted first: it orders the kinds. */
+  readonly wants?: readonly WantKind[];
 }
 
-/** Every call, events first, then roles, then doors. */
+type Kind = CallRow["kind"];
+
+/** Which kind of call serves a want first. */
+const KINDS_FOR: Record<WantKind, readonly Kind[]> = {
+  job: ["job", "event", "rule"],
+  internship: ["job", "event", "rule"],
+  clients: ["rule", "event", "job"],
+  users: ["event", "rule", "job"],
+  collaborator: ["event", "job", "rule"],
+  money: ["rule", "event", "job"],
+  skill: ["event", "rule", "job"],
+};
+
+/** The order kinds are listed in for someone with these wants. */
+export function kindOrder(wants: readonly WantKind[]): Kind[] {
+  const first = wants[0];
+  return first ? [...KINDS_FOR[first]] : ["event", "job", "rule"];
+}
+
+/** Roles that only a skill fit found, as role matches with no shared words. */
+function skillOnlyRoles(
+  roles: readonly JobMatch[],
+  skillMatches: readonly SkillJobMatch[],
+): JobMatch[] {
+  const listed = new Set(roles.map((role) => role.path));
+  return skillMatches
+    .filter((match) => !listed.has(match.path))
+    .map((match) => ({
+      projectId: null,
+      projectTitle: "",
+      projectRepo: null,
+      jobTitle: match.jobTitle,
+      employer: match.employer,
+      location: match.location,
+      kind: match.kind,
+      path: match.path,
+      because: [],
+    }));
+}
+
+/**
+ * Every call, in the order that serves what the person is after: roles first
+ * for a job, ways to sell first for clients, events first otherwise. Within a
+ * kind, the call that serves a want comes first.
+ */
 export function composeCalls(input: CallsInput): CallRow[] {
+  const order = kindOrder(input.wants ?? []);
+  return listCalls(input).sort(
+    (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind),
+  );
+}
+
+function listCalls(input: CallsInput): CallRow[] {
+  const roles = [
+    ...input.roles,
+    ...skillOnlyRoles(input.roles, input.skillMatches),
+  ];
   const scores = new Map(
-    fitsOf(input.roles, input.skillMatches).map((fit) => [fit.id, fit.score]),
+    fitsOf(roles, input.skillMatches).map((fit) => [fit.id, fit.score]),
   );
   // Newest first, and a withdrawn one is no longer a yes: taking "going" back
   // leaves the event as it was before the person said anything.
@@ -91,6 +149,7 @@ export function composeCalls(input: CallsInput): CallRow[] {
         kind: "event",
         name: event.name,
         from: `${event.host} · ${DAY.format(new Date(`${event.date}T17:00:00Z`))}`,
+        place: event.place ?? null,
         withProject: projectId ? (input.names.get(projectId) ?? null) : null,
         // Only a choice says Going. An event nobody touched asks.
         state: going
@@ -110,7 +169,7 @@ export function composeCalls(input: CallsInput): CallRow[] {
         external: false,
       };
     }),
-    ...input.roles.map((role): CallRow => {
+    ...roles.map((role): CallRow => {
       const applied = applications.find(
         (item) => item.subject === role.jobTitle,
       );
@@ -119,12 +178,15 @@ export function composeCalls(input: CallsInput): CallRow[] {
         kind: "job",
         name: role.jobTitle,
         from: `${role.employer} · ${role.location}`,
-        withProject: role.projectTitle,
+        withProject: role.projectTitle || null,
         state: applied
           ? isClosed(applied)
             ? { word: "Heard back", tone: "good" }
             : { word: "Applied", tone: "waiting" }
-          : { word: "Fits", tone: "yours" },
+          : role.because.length > 0 || scores.get(role.path)
+            ? { word: "Fits", tone: "yours" }
+            : // Listed because the person asked for this kind of role, not because it fits.
+              { word: "Open", tone: "quiet" },
         score: scores.get(role.path) ?? null,
         mark: null,
         apply: applied

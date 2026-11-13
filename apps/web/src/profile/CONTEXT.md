@@ -1,6 +1,6 @@
 # Profile
 
-One person's place on Buffalo Projects: what they have made, who it has reached, what in Buffalo it could go to, and what they chose to show. The person works from all of it; anyone else sees only what was let out. A Profile stores nothing of its own. It composes what the Grid, Exchanges, Teams, Wants, Papers, Calls and Work already hold, and every word on it comes from one of them.
+One person's place on Buffalo Projects. It starts from the person: what they are after (Wants), what they have done (Background) and what they are making, which may be only an idea. Then it shows what they have made, who it has reached, what in Buffalo it could go to, and what they chose to show. The person works from all of it; anyone else sees only what was let out. A Profile stores nothing of its own. It composes what the Grid, Exchanges, Teams, Wants, Papers, Calls and Work already hold, and every word on it comes from one of them.
 
 ## Language
 
@@ -21,8 +21,12 @@ One thing a person has made, as its source reports it: a GitHub repository the G
 _Avoid_: Project (alone, when the evidence is meant), repo, row
 
 **Linked project**:
-An Imported project added by its address, not read from GitHub.
+An Imported project the person added themselves, not read from GitHub: by its address, or by its name alone (an idea with no address yet, or a shop whose page can't be read). With no page, the person's own words are its only source.
 _Avoid_: Bookmark, link (alone; a link is what gets sent)
+
+**Idea**:
+A Linked project with no address: something a person wants to make, in one line of their own. It is sent, shared and shown like anything else they make.
+_Avoid_: Draft, concept, pitch
 
 **Sharing level**:
 How far one Imported project is let out, narrowest first: private, team, link, public. Each level includes the ones before it.

@@ -77,7 +77,7 @@ const WEB_DOMAIN_OWNERS = new Set([
   "projectImport", "projectModel", "projects", "regionalDiscovery",
   "reports", "searchNotifications", "shipped", "triage", "vouches",
   "weeklyProduction",
-  "exchanges", "teams", "wants", "papers", "doors", "notices", "calls",
+  "exchanges", "teams", "wants", "background", "papers", "doors", "notices", "calls",
 ]);
 
 const DOMAIN_SOURCE_PATH_PATTERNS = [

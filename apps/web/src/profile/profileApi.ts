@@ -17,6 +17,7 @@ import {
 } from "@/exchanges/contracts";
 import type { JobMatch, SkillJobMatch } from "@/jobs/projectMatchContract";
 import { clientRequest } from "@/lib/http/clientRequest";
+import type { Background, BackgroundInput } from "@/background/contracts";
 import type { Papers, PapersInput } from "@/papers/contracts";
 import type { ImportedProject } from "@/projectImport/github";
 import {
@@ -63,6 +64,8 @@ export interface ProfileRead {
   readonly handoffs: readonly Handoff[];
   readonly exchanges: readonly Exchange[];
   readonly wants: Wants;
+  /** What the person has done, in their own lines. */
+  readonly background: Background;
   readonly papers: Papers;
   readonly roles: readonly JobMatch[];
   readonly skillMatches: readonly SkillJobMatch[];
@@ -84,6 +87,14 @@ export interface ProfileApi {
   /** The link people can put questions to this person through. Made on first use. */
   askLink: () => Promise<string>;
   saveWants: (input: WantsInput) => Promise<void>;
+  /** Keep the lines of a pasted resume (contact lines are dropped). */
+  saveBackground: (input: BackgroundInput) => Promise<void>;
+  /** Add something by its name: an idea, or a shop whose page can't be read. */
+  addNamed: (input: {
+    name: string;
+    line?: string | undefined;
+    address?: string | undefined;
+  }) => Promise<{ id: string; name: string; existing?: boolean | undefined }>;
   /** Replace the papers the person says they hold, each with the day it runs out if it does. */
   savePapers: (held: PapersInput["held"]) => Promise<void>;
   /** Open an exchange and return the link to hand to the other side, if it has one. */
@@ -223,6 +234,21 @@ export const profileApi: ProfileApi = {
         choice: atLevel({ show: true, team: [...team] }, sharing),
       }),
     });
+  },
+  async saveBackground(input) {
+    await clientRequest("/api/builder/background", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  },
+  async addNamed(input) {
+    return addedSchema.parse(
+      await clientRequest<unknown>("/api/project-import/named", {
+        ...JSON_POST,
+        body: JSON.stringify(input),
+      }),
+    );
   },
   async addLink(url) {
     return addedSchema.parse(
