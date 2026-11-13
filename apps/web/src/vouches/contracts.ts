@@ -1,15 +1,7 @@
 import { z } from "zod";
 
-export const VOUCH_EXPIRY_CHOICES = [7, 30, 90] as const;
 export const DEFAULT_VOUCH_EXPIRY_DAYS = 30;
 export const VOUCH_NOTE_MAX = 200;
-
-export const createdLinkSchema = z.object({
-  token: z.string().min(1),
-  url: z.string().min(1),
-  expiresAt: z.string(),
-});
-export type CreatedVouchLink = z.infer<typeof createdLinkSchema>;
 
 const ownerLinkSchema = z.object({
   id: z.string(),
@@ -49,12 +41,6 @@ export interface VouchProject {
   id: string;
   title: string;
   privacy: "private" | "link" | "public" | "encrypted";
-}
-
-export interface CreateVouchLinkInput {
-  projectId: string;
-  note: string;
-  expiresInDays: number;
 }
 
 export const MAX_VOUCH_EXPIRY_DAYS = 90;

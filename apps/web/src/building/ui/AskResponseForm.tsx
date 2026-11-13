@@ -57,8 +57,7 @@ export function AskResponseForm({ askId }: { askId: string }) {
       <h2>Offer useful help</h2>
       {sent ? (
         <p role="status">
-          Your response was saved privately for the Project owner.{" "}
-          <a href="/app/build">Read replies in your build workspace</a>.
+          Your response was saved privately for the Project owner.
         </p>
       ) : (
         <form
@@ -107,12 +106,7 @@ export function AskResponseForm({ askId }: { askId: string }) {
           >
             Send private response
           </Button>
-          {error ? (
-            <p role="alert">
-              {error} <a href="/app/build">Check existing responses</a> before
-              retrying.
-            </p>
-          ) : null}
+          {error ? <p role="alert">{error}</p> : null}
         </form>
       )}
     </section>

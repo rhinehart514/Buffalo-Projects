@@ -24,7 +24,6 @@ export const intentSchema = discoverInputSchema.omit({ limit: true }).extend({
   updatedAt: z.string().datetime(),
   checkedAt: z.string().datetime().nullable(),
 });
-export type SavedIntent = z.infer<typeof intentSchema>;
 export const receiptSchema = z
   .object({
     id: recordIdSchema,

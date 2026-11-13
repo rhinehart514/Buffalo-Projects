@@ -44,7 +44,6 @@ export const savedOpportunityImportResultSchema = z.object({
 export type SavedOpportunityImportResult = z.infer<
   typeof savedOpportunityImportResultSchema
 >;
-export type Intention = z.infer<typeof intentionSchema>;
 export const savedOpportunitySchema = z.object({
   id: z.string(),
   kind: z.enum(["job", "event", "venue"]),

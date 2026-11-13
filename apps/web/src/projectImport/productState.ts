@@ -13,6 +13,8 @@
 
 import type { StoredCheck } from "@buffalo/schema";
 
+import type { ImportedProject } from "./github";
+import { isPreviewUrl, LINKED_OWNER } from "./model";
 import { REVENUE_CHECK_KEYS, USERS_CHECK_KEYS } from "./productStateKeys";
 
 const DAY_MS = 86_400_000;
@@ -43,10 +45,21 @@ const WORD: Record<ProductStage, string> = {
   paid: "Paid",
 };
 
+/** Statuses a sign-in or bot wall answers with: the page is there. */
+const WALL_STATUSES: ReadonlySet<number> = new Set([401, 403, 429]);
+
+function hostWords(address: string): string {
+  try {
+    return new URL(address).hostname.replace(/^www\./u, "");
+  } catch {
+    return address;
+  }
+}
+
 /** What would prove a step, in words that finish "Live next: ...". */
 const NEEDS: Record<ProductStage, string> = {
   idea: "a name",
-  building: "a repo with commits, or an address",
+  building: "a repo with commits, an address, or a photo of it",
   live: "a site that answers",
   used: "someone opening it, or a visitor count",
   paid: "revenue from a connection",
@@ -57,6 +70,8 @@ export interface ProductStateInput {
   /** True when it is a repository, not a name or an address. */
   readonly hasRepo: boolean;
   readonly address: string | null;
+  /** True when the owner put up their own picture of it: proof it exists. */
+  readonly ownPicture?: boolean;
   /** The HTTP status the last site check got; null when it got none. */
   readonly siteStatus: number | null;
   /** The instant of that check; null when the source does not say. */
@@ -185,6 +200,14 @@ function answered(input: ProductStateInput): string | null {
       ? `answered ${agoWords(input.siteCheckedAt, input.nowMs)}`
       : "answered the last check";
   }
+  // A sign-in or bot wall answered: the page exists, it just won't be read.
+  if (
+    input.address &&
+    input.siteStatus !== null &&
+    WALL_STATUSES.has(input.siteStatus)
+  ) {
+    return `listed at ${hostWords(input.address)}, behind a wall`;
+  }
   const { deploy } = input;
   if (
     deploy &&
@@ -225,6 +248,9 @@ function buildingProof(input: ProductStateInput): string | null {
     return input.siteCheckedAt
       ? "an address that isn’t answering"
       : "an address, not checked yet";
+  }
+  if (input.ownPicture) {
+    return "a photo of it, no address yet";
   }
   return null;
 }
@@ -274,7 +300,7 @@ export function productState(input: ProductStateInput): ProductState {
     proof = building;
   } else {
     stage = "idea";
-    proof = "no repo or address yet";
+    proof = "no repo, address or photo yet";
   }
 
   const at = PRODUCT_STAGES.indexOf(stage);
@@ -306,4 +332,41 @@ export function productState(input: ProductStateInput): ProductState {
     lastAt,
     last: lastAt ? agoWords(lastAt, nowMs) : "nothing yet",
   };
+}
+
+/**
+ * An Imported project's Stage from what the Grid read, for pages that have
+ * only the project: the GitHub read and a shared grid link. Opens, answers and
+ * Results are the owner's to pass; without them a Project can't reach Used or
+ * Paid, so a shared page never shows a proof its reader may not see. A preview
+ * deploy's address is not the project's own and proves nothing.
+ */
+export function importedStage(
+  project: ImportedProject,
+  nowMs: number,
+  owned: Pick<ProductStateInput, "opens" | "answers" | "checks"> = {
+    opens: [],
+    answers: [],
+    checks: [],
+  },
+): ProductState {
+  const address =
+    project.liveUrl && !isPreviewUrl(project.liveUrl) ? project.liveUrl : null;
+  return productState({
+    nowMs,
+    hasRepo: project.owner !== LINKED_OWNER,
+    address,
+    siteStatus: address ? project.liveStatus : null,
+    siteCheckedAt: null,
+    deploy: project.lastDeploy,
+    commits30d: project.commits30d,
+    lastCommitAt: project.lastCommit?.at ?? null,
+    pushedAt: project.pushedAt,
+    ...owned,
+  });
+}
+
+/** A Stage as one short label: "Live", or "Building · quiet". */
+export function stageWords(state: ProductState): string {
+  return state.quiet ? `${state.word} · quiet` : state.word;
 }

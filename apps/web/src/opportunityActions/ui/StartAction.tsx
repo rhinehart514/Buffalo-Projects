@@ -164,11 +164,7 @@ function StartSession({
                 Your project, sources and starter are saved together. Nothing
                 has been published or submitted.
               </p>
-              <ButtonLink
-                href={`/app/actions?journey=${encodeURIComponent(journeyId)}`}
-              >
-                Continue your project
-              </ButtonLink>
+              <ButtonLink href="/app">Continue your project</ButtonLink>
             </div>
           ) : uid ? (
             <form

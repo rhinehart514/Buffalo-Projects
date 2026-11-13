@@ -2,7 +2,6 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { AskForVouch } from "./AskForVouch";
 import { vouchVisibility, type OwnerVouchApi } from "./ownerVouchApi";
 import {
   type OwnerVouch,
@@ -51,11 +50,6 @@ function vouch(overrides: Partial<OwnerVouch>): OwnerVouch {
 
 function fakeApi(overrides: Partial<OwnerVouchApi> = {}): OwnerVouchApi {
   return {
-    createLink: vi.fn(async () => ({
-      token: "new-token",
-      url: "https://buffaloprojects.com/vouch/new-token",
-      expiresAt: "2026-11-06T12:00:00.000Z",
-    })),
     listLinks: vi.fn(async () => []),
     revokeLink: vi.fn(async () => undefined),
     listVouches: vi.fn(async () => []),
@@ -63,77 +57,6 @@ function fakeApi(overrides: Partial<OwnerVouchApi> = {}): OwnerVouchApi {
     ...overrides,
   };
 }
-
-describe("AskForVouch", () => {
-  it("creates a 30-day link for the project with the optional note and offers it to hand over", async () => {
-    const user = userEvent.setup();
-    const api = fakeApi();
-    render(
-      <AskForVouch
-        projectId="p-public"
-        projectTitle="Shelter map"
-        isPublic
-        api={api}
-      />,
-    );
-
-    await user.click(screen.getByRole("button", { name: "Ask for a vouch" }));
-    expect(screen.getByLabelText("Link works for")).toHaveValue("30");
-    await user.type(
-      screen.getByLabelText("Note for your witness (optional)"),
-      "Speak to the demo.",
-    );
-    await user.click(screen.getByRole("button", { name: "Create vouch link" }));
-
-    expect(api.createLink).toHaveBeenCalledWith({
-      projectId: "p-public",
-      note: "Speak to the demo.",
-      expiresInDays: 30,
-    });
-    expect(await screen.findByLabelText("Vouch link")).toHaveValue(
-      `${window.location.origin}/vouch/new-token`,
-    );
-    expect(
-      screen.getByText(/Hand your phone to someone who saw you build it/),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Copy link" }),
-    ).toBeInTheDocument();
-  });
-
-  it("creates a link without a note and keeps the form on failure", async () => {
-    const user = userEvent.setup();
-    const api = fakeApi({
-      createLink: vi.fn(async () => {
-        throw new Error("Project not found");
-      }),
-    });
-    render(
-      <AskForVouch
-        projectId="p-private"
-        projectTitle="Pantry bot"
-        isPublic={false}
-        api={api}
-      />,
-    );
-
-    expect(screen.getByText(/once this project is public/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Ask for a vouch" }));
-    await user.click(screen.getByRole("button", { name: "Create vouch link" }));
-
-    expect(api.createLink).toHaveBeenCalledWith({
-      projectId: "p-private",
-      note: "",
-      expiresInDays: 30,
-    });
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Project not found",
-    );
-    expect(
-      screen.getByRole("button", { name: "Create vouch link" }),
-    ).toBeEnabled();
-  });
-});
 
 describe("VouchesPanel", () => {
   it("lists received vouches with where they show, and only open links", async () => {
@@ -222,7 +145,7 @@ describe("vouchVisibility", () => {
   it("treats an unscoped vouch as shown and a missing project as not shown", () => {
     expect(
       vouchVisibility({ visible: true, projectId: null }, undefined),
-    ).toEqual({ shown: true, label: "Shown on your profile" });
+    ).toEqual({ shown: true, label: "Shown on your Public page" });
     expect(
       vouchVisibility({ visible: true, projectId: "gone" }, undefined).shown,
     ).toBe(false);

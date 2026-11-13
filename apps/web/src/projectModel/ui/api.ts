@@ -1,15 +1,3 @@
-import type { ProjectReference } from "@buffalo/schema";
-import {
-  agentTaskSchema,
-  runnerKindSchema,
-  type AgentTask,
-  type DecideAgentTask,
-} from "@buffalo/schema";
-import {
-  projectModelSchema,
-  type ModelChangeInput,
-  type ProjectModel,
-} from "@buffalo/schema";
 import { z } from "zod";
 
 import { projectBriefSchema } from "../briefContract";
@@ -21,28 +9,12 @@ import { authenticatedFetch } from "@/lib/http/clientFetch";
 
 export type ProjectBriefView = z.infer<typeof projectBriefSchema>;
 
-const connectionSchema = z.object({
-  id: z.string(),
-  builderId: z.string(),
-  runner: runnerKindSchema,
-  label: z.string(),
-  repos: z.array(z.string()),
-});
-export type ProjectAgentConnection = z.infer<typeof connectionSchema>;
-
 const errorBodySchema = z.object({ error: z.string() });
-const modelReadSchema = z.object({ model: projectModelSchema });
-const connectionsSchema = z.object({ connections: z.array(connectionSchema) });
-const taskBodySchema = z.object({ task: agentTaskSchema });
 
 export type BriefRead =
   | { readonly kind: "ready"; readonly brief: ProjectBriefView }
   | { readonly kind: "disabled" }
   | { readonly kind: "error"; readonly message: string };
-
-export type WriteResult<T> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly status: number; readonly message: string };
 
 const NETWORK_FAILURE = "Could not reach Buffalo Projects. Try again.";
 
@@ -105,130 +77,4 @@ export async function readProjectBrief(projectId: string): Promise<BriefRead> {
   } catch {
     return { kind: "error", message: NETWORK_FAILURE };
   }
-}
-
-async function postJson<T>(
-  path: string,
-  body: string,
-  read: z.ZodType<T>,
-): Promise<WriteResult<T>> {
-  try {
-    const response = await authorizedFetch(path, { method: "POST", body });
-    if (!response) {
-      return { ok: false, status: 401, message: "Sign in required" };
-    }
-    if (!response.ok) {
-      return {
-        ok: false,
-        status: response.status,
-        message: await errorMessage(response, "That change did not save."),
-      };
-    }
-    const parsed = read.safeParse(await response.json());
-    return parsed.success
-      ? { ok: true, value: parsed.data }
-      : {
-          ok: false,
-          status: 500,
-          message: "The saved result could not be read.",
-        };
-  } catch {
-    return { ok: false, status: 0, message: NETWORK_FAILURE };
-  }
-}
-
-export async function changeProjectModel(
-  project: ProjectReference,
-  expectedRevision: number,
-  changes: readonly ModelChangeInput[],
-): Promise<WriteResult<ProjectModel>> {
-  const result = await postJson(
-    "/api/project-model",
-    JSON.stringify({ project, expectedRevision, changes }),
-    modelReadSchema,
-  );
-  return result.ok ? { ok: true, value: result.value.model } : result;
-}
-
-export async function readProjectConnections(
-  project: ProjectReference,
-): Promise<WriteResult<ProjectAgentConnection[]>> {
-  try {
-    const response = await authorizedFetch(
-      `/api/agent-connections/project?${projectQuery(project)}`,
-    );
-    if (!response) {
-      return { ok: false, status: 401, message: "Sign in required" };
-    }
-    if (!response.ok) {
-      return {
-        ok: false,
-        status: response.status,
-        message: await errorMessage(
-          response,
-          "Could not load agent connections.",
-        ),
-      };
-    }
-    const parsed = connectionsSchema.safeParse(await response.json());
-    return parsed.success
-      ? { ok: true, value: parsed.data.connections }
-      : {
-          ok: false,
-          status: 500,
-          message: "Agent connections could not be read.",
-        };
-  } catch {
-    return { ok: false, status: 0, message: NETWORK_FAILURE };
-  }
-}
-
-export interface HandOffRequest {
-  readonly project: ProjectReference;
-  readonly moveId: string;
-  readonly connectionOwnerId: string;
-  readonly connectionId: string;
-  readonly repo: string;
-  readonly note: string | null;
-}
-
-export async function requestAgentTask(
-  request: HandOffRequest,
-): Promise<WriteResult<AgentTask>> {
-  const { note, ...rest } = request;
-  const body = note ? { ...rest, note } : rest;
-  const result = await postJson(
-    "/api/agent-tasks",
-    JSON.stringify(body),
-    taskBodySchema,
-  );
-  return result.ok ? { ok: true, value: result.value.task } : result;
-}
-
-export type TaskDecision = Extract<
-  DecideAgentTask["decision"],
-  "start" | "cancel" | "accept" | "reject"
->;
-
-export async function decideAgentTask(
-  project: ProjectReference,
-  task: AgentTask,
-  decision: TaskDecision,
-): Promise<WriteResult<AgentTask>> {
-  const result = await postJson(
-    "/api/agent-tasks/decide",
-    JSON.stringify({
-      project,
-      taskId: task.id,
-      expectedRevision: task.revision,
-      decision,
-    }),
-    taskBodySchema,
-  );
-  return result.ok ? { ok: true, value: result.value.task } : result;
-}
-
-/** Ids follow the shared record-id rule: letters, digits, `_` and `-`. */
-export function newRecordId(prefix: string): string {
-  return `${prefix}_${globalThis.crypto.randomUUID().replaceAll("-", "")}`;
 }

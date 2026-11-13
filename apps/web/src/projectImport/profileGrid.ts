@@ -11,8 +11,8 @@ import {
   isPreviewUrl,
   LINKED_OWNER,
   type ImportState,
-  stageLabel,
 } from "./model";
+import { importedStage, stageWords } from "./productState";
 
 export interface GridMatch {
   id: string;
@@ -157,7 +157,7 @@ export async function profileGridRows(
       const row: ProfileGridRow = {
         repo: project.fullName,
         title,
-        stage: stageLabel(project),
+        stage: stageWords(importedStage(project, Date.now())),
         liveUrl:
           project.liveUrl && !isPreviewUrl(project.liveUrl)
             ? project.liveUrl

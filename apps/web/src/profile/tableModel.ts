@@ -652,6 +652,7 @@ function projectRow(
       nowMs,
       hasRepo: !linked,
       address: project.liveUrl,
+      ownPicture: Boolean(choice.picture),
       siteStatus: project.liveStatus,
       siteCheckedAt: linked ? project.pushedAt : state.importedAt,
       deploy: project.lastDeploy,

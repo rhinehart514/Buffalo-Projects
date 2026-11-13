@@ -43,7 +43,7 @@ export type BuildAreaData = {
   outputs: Loaded<OutputPage>;
 };
 
-const YOUR_BUILD = "/app/build";
+const YOUR_BUILD = "/app";
 
 function sectionCount(data: BuildAreaData, id: string): number | null {
   if (id === "asks") {

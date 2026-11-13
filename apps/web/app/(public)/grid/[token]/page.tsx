@@ -4,12 +4,8 @@ import { notFound } from "next/navigation";
 
 import { listChecksForLink } from "@/connections/linkChecks";
 import { publicPageMetadata } from "@/lib/publicPages";
-import {
-  checkOpacity,
-  choiceFor,
-  isPreviewUrl,
-  stageLabel,
-} from "@/projectImport/model";
+import { checkOpacity, choiceFor, isPreviewUrl } from "@/projectImport/model";
+import { importedStage, stageWords } from "@/projectImport/productState";
 import { ownerForShare, readImportState } from "@/projectImport/store";
 import styles from "@/projectImport/ui/ProjectGrid.module.css";
 
@@ -105,7 +101,7 @@ export default async function SharedGrid({
                 >
                   <span>
                     <strong>{site ? <a href={site}>{name}</a> : name}</strong>
-                    <em>{stageLabel(project)}</em>
+                    <em>{stageWords(importedStage(project, Date.now()))}</em>
                   </span>
                 </span>
                 <span className={`${styles["siteCol"]} ${styles["mono"]}`}>

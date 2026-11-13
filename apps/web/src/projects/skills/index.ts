@@ -28,7 +28,6 @@ export {
   type DismissedSkillLine,
   type EvidenceField,
   type OwnSkillsView,
-  type SettableSkillAudience,
   type ShownSkill,
   type SkillAudience,
   type SkillCommand,

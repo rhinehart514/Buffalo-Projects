@@ -20,7 +20,6 @@ import {
   Github,
   Globe,
   Linkedin,
-  Lock,
   Twitter,
   type LucideIcon,
 } from "@/icons";
@@ -573,15 +572,11 @@ export function OwnerPublishPrompt({
       </h2>
       <p className="mt-2 max-w-[52ch] text-[14px] leading-6 text-foreground-secondary [text-wrap:pretty]">
         You can keep working privately and publish a project when you want
-        people to see it. Changing your profile visibility does not publish
-        private projects or work entries.
+        people to see it. Publishing the public page does not publish private
+        projects or work entries.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-2.5">
         <ButtonLink render={<Link href="/app" />}>Your work</ButtonLink>
-        <ButtonLink render={<Link href="/app/profile" />} variant="ghost">
-          <Lock size={14} strokeWidth={1.8} aria-hidden />
-          Visibility settings
-        </ButtonLink>
       </div>
     </BentoTile>
   );

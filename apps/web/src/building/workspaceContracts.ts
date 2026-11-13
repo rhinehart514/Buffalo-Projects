@@ -14,7 +14,6 @@ export const workspaceProjectSchema = z.object({
   currentAsk: z.string().nullish(),
   description: z.string().nullish(),
 });
-export type WorkspaceProject = z.infer<typeof workspaceProjectSchema>;
 
 export const buildWorkspaceSchema = z.object({
   builder: z.object({
@@ -35,19 +34,3 @@ export const buildWorkspaceSchema = z.object({
   loadedAt: z.string().datetime(),
   recordLimit: z.literal(100),
 });
-export type BuildWorkspaceData = z.infer<typeof buildWorkspaceSchema>;
-
-export const workspaceEvidenceSchema = z.object({
-  entries: z.array(
-    z.object({
-      id: z.string(),
-      title: z.string(),
-      visibility: z.enum(["public", "private"]),
-      evidenceLinks: z.array(z.string()).nullish(),
-      agentDrafted: z.boolean().optional(),
-    }),
-  ),
-});
-export type WorkspaceEvidence = z.infer<
-  typeof workspaceEvidenceSchema
->["entries"][number];

@@ -1,12 +1,6 @@
-import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 
-import { VouchesPanel } from "@/vouches/VouchesPanel";
-
-export const metadata: Metadata = {
-  title: "Your vouches",
-  robots: { index: false, follow: false },
-};
-
+// Vouches moved into Settings.
 export default function VouchesPage() {
-  return <VouchesPanel />;
+  permanentRedirect("/app/settings#vouches");
 }

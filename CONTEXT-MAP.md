@@ -12,8 +12,11 @@ Where each context's language is written down, and how the contexts on the profi
 - [Project model](apps/web/src/projectModel/CONTEXT.md): the private, live picture of one Project. Part of Work.
 - [Agent delegation](apps/web/src/agentDelegation/CONTEXT.md): starting work on an agent a person already pays for.
 - [Project engagements](apps/web/src/projectEngagements/CONTEXT.md): one Organization's role in one Project.
+- [Grid](apps/web/src/projectImport/CONTEXT.md): the projects a builder brings in, the checks run on them, and where each Project stands (its Stage). Part of Work.
+- [Connections](apps/web/src/connections/CONTEXT.md): outside systems a person lets read their numbers. Read-only.
+- [Agent skills](apps/web/src/agentSkills/CONTEXT.md): what a person's agents can run, by name and description only. Not a person's skills.
 
-Owners the Profile reads that have no glossary yet: the Grid (`projectImport/`), Exchanges (defined in Record's glossary), Notices, Wants, Papers, Doors, Jobs, Events, Work (`projects/`).
+Owners the Profile reads that have no glossary yet: Exchanges (defined in Record's glossary), Notices, Wants, Papers, Doors, Jobs, Events, Work (`projects/`).
 
 ## Relationships
 
@@ -26,4 +29,7 @@ Owners the Profile reads that have no glossary yet: the Grid (`projectImport/`),
 - **Wants, Papers → Profile**: each owns what a person said or holds. The Profile asks and shows.
 - **Wants, Background → Calls**: Wants order and choose the Calls; Background's Past roles and lines are read against published roles for the owner only.
 - **Grid, Exchanges, Wants, Papers → Record**: each computes its own Statements; Record orders and fades them. The Profile and its Public page both read Record.
+- **Connections → Grid**: a Connection posts Results through the Grid's own write path; the Grid owns them and decides who sees them.
+- **Grid → Profile, Teams**: A Project's Stage is computed by the Grid from its own evidence and the owner's Exchanges; the Profile and Team show it and never set it.
+- **Grid, Agent delegation → Agent skills**: an Agent skill's last run and how it went are read from the Grid's Results and from hand-offs; Agent skills stores only names and descriptions.
 - **Profile → nobody**: no domain owner imports the Profile. Only routes do.

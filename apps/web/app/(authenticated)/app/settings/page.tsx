@@ -19,6 +19,9 @@ import {
 import { AlertsSection } from "./sections/AlertsSection";
 import { DangerSection } from "./sections/DangerSection";
 import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
+import { ExposureSection } from "./sections/ExposureSection";
+import { IdentitySection } from "./sections/IdentitySection";
+import { VouchesSection } from "./sections/VouchesSection";
 
 import { Button } from "@/components/ui/Button";
 import type { Builder } from "@/domain/builderContract";
@@ -51,8 +54,10 @@ export default function SettingsPage() {
   const deletingRef = useRef(false);
   useEffect(() => {
     const hash = window.location.hash.slice(1);
+    // Identity and what is let out both live under Account now.
     if (hash === "profile" || hash === "privacy") {
-      router.replace("/app/profile");
+      setActive("account");
+      window.history.replaceState(null, "", "#account");
       return;
     }
     if (SETTINGS_SECTIONS.some((section) => section.id === hash)) {
@@ -339,12 +344,23 @@ export default function SettingsPage() {
             />
             <div className="min-w-0">
               {active === "account" && (
-                <AccountSection
-                  userEmail={originalBuilder.email ?? user.email}
-                  onChangeEmail={handleChangeEmail}
-                  onChangePassword={handleChangePassword}
-                />
+                <>
+                  <IdentitySection
+                    builder={originalBuilder}
+                    onSaved={setOriginalBuilder}
+                  />
+                  <AccountSection
+                    userEmail={originalBuilder.email ?? user.email}
+                    onChangeEmail={handleChangeEmail}
+                    onChangePassword={handleChangePassword}
+                  />
+                  <ExposureSection
+                    builder={originalBuilder}
+                    onSaved={setOriginalBuilder}
+                  />
+                </>
               )}
+              {active === "vouches" && <VouchesSection />}
               {active === "alerts" && <AlertsSection />}
               {active === "sources" && (
                 <SourcesSection

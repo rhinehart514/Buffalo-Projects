@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 
-import { BuildWorkspace } from "@/building/ui/BuildWorkspace";
-
-export const metadata: Metadata = {
-  title: "Your build",
-  robots: { index: false, follow: false },
-};
+// The old build workspace folded into Projects.
 export default function BuildPage() {
-  return <BuildWorkspace />;
+  permanentRedirect("/app");
 }

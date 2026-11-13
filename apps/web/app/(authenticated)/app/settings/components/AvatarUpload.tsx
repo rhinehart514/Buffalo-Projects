@@ -105,9 +105,7 @@ export function AvatarUpload({
                 URL.revokeObjectURL(previewUrl);
               }
               setPreviewUrl(null);
-              toast.success(
-                "Photo uploaded. Save your introduction to apply it.",
-              );
+              toast.success("Picture uploaded. Save to apply it.");
             } catch (err) {
               logger.error("Failed to get download URL:", err);
               toast.error("Upload failed. Please try again.");
@@ -141,7 +139,7 @@ export function AvatarUpload({
         accept="image/jpeg,image/png,image/webp"
         onChange={handleFileSelect}
         className="hidden"
-        aria-label="Upload avatar"
+        aria-label="Picture file"
       />
 
       <Button
@@ -151,13 +149,13 @@ export function AvatarUpload({
         disabled={uploading}
         status={uploading ? "pending" : undefined}
         className="focus-blue group relative size-20 shrink-0 overflow-hidden rounded-full border-2 border-border bg-background p-0 hover:border-border-hover hover:bg-background disabled:cursor-not-allowed"
-        aria-label="Click to upload avatar"
+        aria-label="Change picture"
       >
         {displayUrl && failedUrl !== displayUrl ? (
           <img
             src={displayUrl}
             onError={() => setFailedUrl(displayUrl)}
-            alt="Avatar preview"
+            alt=""
             className="h-full w-full object-cover"
           />
         ) : (
@@ -199,7 +197,7 @@ export function AvatarUpload({
           disabled={uploading}
           className="min-h-8 px-1 py-0 text-sm hover:bg-transparent pointer-coarse:min-h-11"
         >
-          {uploading ? "Uploading..." : "Upload new photo"}
+          {uploading ? "Uploading..." : "Upload new picture"}
         </Button>
         <p className="mt-1 text-xs text-foreground-secondary">
           JPG, PNG, or WebP. Max 2MB.

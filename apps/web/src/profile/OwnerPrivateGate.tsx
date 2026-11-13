@@ -123,9 +123,6 @@ export function OwnerPrivateGate({
           <ButtonLink href="/app" variant="secondary" size="md">
             Open your work
           </ButtonLink>
-          <ButtonLink href="/app/profile" variant="ghost" size="md">
-            Visibility settings
-          </ButtonLink>
         </div>
       </Surface>
     </main>

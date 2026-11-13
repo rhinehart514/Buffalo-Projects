@@ -34,7 +34,7 @@ export default async function OpportunitiesPage() {
         </p>
         <div className={styles["introLinks"]}>
           <ButtonLink href="#opportunities">Find a starting point</ButtonLink>
-          <Link className={styles["subtleLink"]} href="/app/actions">
+          <Link className={styles["subtleLink"]} href="/app">
             Continue your work
           </Link>
         </div>
@@ -104,7 +104,7 @@ export default async function OpportunitiesPage() {
               opportunities. Try again shortly, or continue a project you’ve
               already started.
             </p>
-            <Link href="/app/actions" className={styles["subtleLink"]}>
+            <Link href="/app" className={styles["subtleLink"]}>
               Go to your work
             </Link>
           </div>

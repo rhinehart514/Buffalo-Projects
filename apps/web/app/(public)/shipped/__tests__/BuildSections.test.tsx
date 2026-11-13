@@ -167,7 +167,7 @@ describe("the Build area at /shipped", () => {
         within(section(id)).getByRole("link", {
           name: new RegExp(`^${action}$`),
         }),
-      ).toHaveAttribute("href", "/app/build");
+      ).toHaveAttribute("href", "/app");
     }
   });
 

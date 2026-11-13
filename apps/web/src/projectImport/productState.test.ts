@@ -46,12 +46,43 @@ function check(
 }
 
 describe("productState", () => {
+  it("is Building with only a photo the owner put up", () => {
+    const state = productState({ ...base, ownPicture: true });
+    expect(state.stage).toBe("building");
+    expect(state.proof).toBe("a photo of it, no address yet");
+  });
+
+  it("is Live when its page answers behind a sign-in or bot wall", () => {
+    for (const status of [401, 403, 429]) {
+      const state = productState({
+        ...base,
+        address: "https://www.etsy.com/shop/kimsbakery",
+        siteStatus: status,
+        siteCheckedAt: hoursAgo(5),
+      });
+      expect(state.stage).toBe("live");
+      expect(state.proof).toBe("listed at etsy.com, behind a wall");
+    }
+  });
+
+  it("is not Live when the page is missing or broken", () => {
+    for (const status of [404, 500]) {
+      const state = productState({
+        ...base,
+        address: "https://kimsbakery.example",
+        siteStatus: status,
+        siteCheckedAt: hoursAgo(5),
+      });
+      expect(state.stage).toBe("building");
+    }
+  });
+
   it("is an Idea with only a name", () => {
     const state = productState(base);
     expect(state.stage).toBe("idea");
-    expect(state.line).toBe("Idea · no repo or address yet");
+    expect(state.line).toBe("Idea · no repo, address or photo yet");
     expect(state.next?.line).toBe(
-      "Building next: a repo with commits, or an address",
+      "Building next: a repo with commits, an address, or a photo of it",
     );
   });
 

@@ -5,14 +5,12 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { listCatalog } from "../catalog";
 import type { ActionJourney, OpportunityVerification } from "../contracts";
 
-import { ActionWorkspace } from "./ActionWorkspace";
 import { StartAction } from "./StartAction";
 
 import type { authenticatedJsonRequest as buildingRequest } from "@/lib/http/authenticatedJsonRequest";
@@ -146,7 +144,7 @@ describe("evidence to owner-authorized action", () => {
     fireEvent.click(screen.getByRole("button", { name: "Try starting again" }));
     expect(
       await screen.findByRole("link", { name: "Continue your project" }),
-    ).toHaveAttribute("href", "/app/actions?journey=journey-one");
+    ).toHaveAttribute("href", "/app");
     expect(bodies).toEqual([
       {
         opportunityId: opportunity.id,
@@ -159,112 +157,5 @@ describe("evidence to owner-authorized action", () => {
         consent: true,
       },
     ]);
-  });
-  it("saves meaningful work only after the server confirms it, and labels outcome claims", async () => {
-    setActor("owner-one");
-    let resolveSave: ((value: { journey: ActionJourney }) => void) | undefined;
-    const send: typeof buildingRequest = async (path, schema) => {
-      if (path === "/api/opportunity-actions") {
-        return schema.parse({ journeys: [journey] });
-      }
-      return schema.parse(
-        await new Promise<{ journey: ActionJourney }>((resolve) => {
-          resolveSave = resolve;
-        }),
-      );
-    };
-    render(<ActionWorkspace opportunities={[opportunity]} send={send} />);
-    expect(
-      await screen.findByRole("link", { name: "Open project" }),
-    ).toHaveAttribute("href", "/app/project-one");
-    fireEvent.change(
-      screen.getByLabelText("What did you do, and what did you learn?"),
-      {
-        target: {
-          value:
-            "I tested the source data and wrote down the missing evidence.",
-        },
-      },
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Save this work" }));
-    expect(screen.queryByText("Progress recorded")).not.toBeInTheDocument();
-    resolveSave?.({
-      journey: {
-        ...journey,
-        events: [
-          {
-            id: "event-one",
-            kind: "progress",
-            createdAt: verification.checkedAt,
-            note: "I tested the source data and wrote down the missing evidence.",
-            stepId: opportunity.steps[0]!.id,
-            verification: "self-reported",
-          },
-        ],
-      },
-    });
-    expect(await screen.findByText("Progress recorded")).toBeVisible();
-    fireEvent.change(screen.getByLabelText("What are you recording?"), {
-      target: { value: "outcome" },
-    });
-    expect(
-      screen.getByText(
-        "This records your report. It won’t become a verified outcome without a separate evidence review.",
-      ),
-    ).toBeVisible();
-  });
-  it("makes a failed workspace load recoverable", async () => {
-    setActor("owner-one");
-    let attempts = 0;
-    const send: typeof buildingRequest = async (_path, schema) => {
-      attempts++;
-      if (attempts === 1) {
-        throw new Error("Your work is temporarily unavailable.");
-      }
-      return schema.parse({ journeys: [] });
-    };
-    render(<ActionWorkspace opportunities={[opportunity]} send={send} />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Your work is temporarily unavailable.",
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Try loading again" }));
-    await waitFor(() =>
-      expect(screen.getByText("A starting point is waiting.")).toBeVisible(),
-    );
-  });
-});
-
-describe("internal outcome measurements and agent drafts", () => {
-  it("preserves the agent actor and presents a returned result as a draft", async () => {
-    setActor("owner-one");
-    const send: typeof buildingRequest = async (_path, schema) =>
-      schema.parse({
-        journeys: [
-          {
-            ...journey,
-            events: [
-              {
-                id: "agent-draft",
-                actor: "agent",
-                kind: "artifact",
-                createdAt: verification.checkedAt,
-                note: "Prepared a source-backed draft for the project owner to review.",
-                verification: "self-reported",
-              },
-            ],
-          },
-        ],
-      });
-    render(<ActionWorkspace opportunities={[opportunity]} send={send} />);
-    expect(await screen.findByText("Agent draft")).toBeVisible();
-    expect(
-      screen.getByText(
-        "Prepared by your agent; review the evidence before treating it as completed work or an outcome.",
-      ),
-    ).toBeVisible();
-    expect(screen.queryByText("Created work")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Download agent task" }),
-    ).toBeInTheDocument();
   });
 });

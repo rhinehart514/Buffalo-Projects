@@ -1,11 +1,8 @@
 import { projectsResponseSchema } from "@buffalo/schema";
 
 import {
-  createdLinkSchema,
   ownerLinksResponseSchema,
   ownerVouchesResponseSchema,
-  type CreatedVouchLink,
-  type CreateVouchLinkInput,
   type OwnerVouch,
   type OwnerVouchLink,
   type VouchProject,
@@ -14,13 +11,12 @@ import {
 import { authorizedRequest, clientRequest } from "@/lib/http/clientRequest";
 
 /**
- * The signed-in builder's side of vouches: asking for one, seeing who
+ * The signed-in builder's side of vouches: seeing who
  * answered, and withdrawing a link nobody has used yet. Every response is
  * parsed here so the screens never trust an unchecked payload.
  */
 
 export interface OwnerVouchApi {
-  createLink: (input: CreateVouchLinkInput) => Promise<CreatedVouchLink>;
   listLinks: () => Promise<OwnerVouchLink[]>;
   revokeLink: (id: string) => Promise<void>;
   listVouches: () => Promise<OwnerVouch[]>;
@@ -28,24 +24,6 @@ export interface OwnerVouchApi {
 }
 
 export const ownerVouchApi: OwnerVouchApi = {
-  async createLink({ projectId, note, expiresInDays }) {
-    const trimmed = note.trim();
-    return createdLinkSchema.parse(
-      await clientRequest<unknown>(
-        "/api/builder/me/vouch-tokens",
-        {
-          method: "POST",
-          // JSON drops an undefined note, which the strict API requires.
-          body: JSON.stringify({
-            projectId,
-            expiresInDays,
-            note: trimmed || undefined,
-          }),
-        },
-        "Couldn’t create a vouch link. Try again.",
-      ),
-    );
-  },
   async listLinks() {
     return ownerLinksResponseSchema.parse(
       await clientRequest<unknown>("/api/builder/me/vouch-tokens"),
@@ -79,7 +57,7 @@ export function vouchVisibility(
     return { shown: false, label: "Hidden by Buffalo Projects moderation" };
   }
   if (!vouch.projectId) {
-    return { shown: true, label: "Shown on your profile" };
+    return { shown: true, label: "Shown on your Public page" };
   }
   if (!project) {
     return { shown: false, label: "Not shown: its project is unavailable" };

@@ -1,7 +1,6 @@
 import type { ManagedResourceRouteType } from "@/lib/managedResourceRoutes";
 
 export const WORKSPACE_LINKS = {
-  profile: { href: "/app/profile", label: "Profile" },
   projects: { href: "/app", label: "Projects" },
   grid: { href: "/app/import", label: "Grid" },
   work: { href: "/app", label: "Home" },
@@ -19,7 +18,6 @@ export function workspaceSection(pathname: string): WorkspaceSection | null {
     "organization",
     "space",
     "cohort",
-    "profile",
     "grid",
     "settings",
   ] as const) {
@@ -27,9 +25,6 @@ export function workspaceSection(pathname: string): WorkspaceSection | null {
     if (pathname === href || pathname.startsWith(`${href}/`)) {
       return section;
     }
-  }
-  if (pathname === "/app/profile-preview") {
-    return "profile";
   }
   if (pathname === "/app") {
     return "work";

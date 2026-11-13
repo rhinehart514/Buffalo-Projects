@@ -1,4 +1,3 @@
-import type { AgentTaskStatus } from "@buffalo/schema";
 import type { ProjectGoal } from "@buffalo/schema";
 
 const DAY_MS = 86_400_000;
@@ -31,14 +30,6 @@ export function formatDay(day: string, now: Date = new Date()): string {
   return shortDate(localDay(day), now);
 }
 
-export function formatInstant(iso: string, now: Date = new Date()): string {
-  const value = new Date(iso);
-  if (Number.isNaN(value.getTime())) {
-    return "";
-  }
-  return shortDate(value, now);
-}
-
 /** Whole days from today to the target day; negative once it has passed. */
 export function daysUntil(day: string, now: Date = new Date()): number {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -66,42 +57,4 @@ export function goalPercent(goal: ProjectGoal): number {
     return goal.current <= 0 ? 100 : 0;
   }
   return Math.round(Math.min(1, Math.max(0, goal.current / goal.target)) * 100);
-}
-
-export function age(iso: string, now: Date = new Date()): string {
-  const seconds = Math.floor((now.getTime() - new Date(iso).getTime()) / 1000);
-  if (!Number.isFinite(seconds)) {
-    return "";
-  }
-  if (seconds < 60) {
-    return "just now";
-  }
-  if (seconds < 3600) {
-    return `${Math.floor(seconds / 60)}m ago`;
-  }
-  if (seconds < 86_400) {
-    return `${Math.floor(seconds / 3600)}h ago`;
-  }
-  return `${Math.floor(seconds / 86_400)}d ago`;
-}
-
-export function firstName(
-  names: Readonly<Record<string, string>>,
-  uid: string,
-): string {
-  return names[uid] ?? "An owner";
-}
-
-const TASK_STATUS_LABEL: Readonly<Record<AgentTaskStatus, string>> = {
-  proposed: "Waiting to start",
-  started: "Running",
-  returned: "Returned",
-  accepted: "Accepted",
-  rejected: "Rejected",
-  failed: "Failed",
-  cancelled: "Cancelled",
-};
-
-export function taskStatusLabel(status: AgentTaskStatus): string {
-  return TASK_STATUS_LABEL[status];
 }

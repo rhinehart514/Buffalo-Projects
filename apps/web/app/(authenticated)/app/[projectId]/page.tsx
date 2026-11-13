@@ -1,10 +1,11 @@
-import { ProjectWorkspace } from "../components/ProjectWorkspace";
+import { LegacyProjectRedirect } from "./LegacyProjectRedirect";
 
-interface Props {
+// The old project page by id, folded into /app/project/[owner]/[name].
+export default async function LegacyProjectPage({
+  params,
+}: {
   params: Promise<{ projectId: string }>;
-}
-
-export default async function AppProjectPage({ params }: Props) {
+}) {
   const { projectId } = await params;
-  return <ProjectWorkspace projectId={projectId} />;
+  return <LegacyProjectRedirect projectId={projectId} />;
 }

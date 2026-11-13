@@ -10,7 +10,7 @@ import {
 describe("builder profile guard", () => {
   it("requires a Builder only on personal workspace routes", () => {
     expect(requiresBuilderProfile("/app")).toBe(true);
-    expect(requiresBuilderProfile("/app/profile?tab=1")).toBe(true);
+    expect(requiresBuilderProfile("/app/team?tab=1")).toBe(true);
     expect(requiresBuilderProfile("/manage")).toBe(false);
     expect(requiresBuilderProfile("/manage/organizations/x")).toBe(false);
     expect(requiresBuilderProfile("/organizations/x/claim")).toBe(false);
@@ -20,8 +20,8 @@ describe("builder profile guard", () => {
   });
 
   it("returns to the original destination after setup", () => {
-    expect(builderProfileStartPath("/app/profile?x=1")).toBe(
-      "/join?start=account&redirect=%2Fapp%2Fprofile%3Fx%3D1",
+    expect(builderProfileStartPath("/app/team?x=1")).toBe(
+      "/join?start=account&redirect=%2Fapp%2Fteam%3Fx%3D1",
     );
   });
 

@@ -38,7 +38,7 @@ export function OwnerToolbar({ handle, privacy }: Props) {
         padding="xs"
         className="flex flex-wrap items-center justify-center gap-2"
       >
-        <Link href="/app/profile" title="Change profile publication">
+        <Link href="/app/settings#account" title="Who can see this page">
           <Badge
             variant={privacy === "public" ? "success" : "secondary"}
             size="sm"

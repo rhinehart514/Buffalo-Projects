@@ -56,8 +56,8 @@ describe("discovery interface", () => {
       0,
     );
     expect(
-      screen.getByRole("link", { name: "Save a private intention" }),
-    ).toHaveAttribute("href", "/app/intelligence");
+      screen.queryByRole("link", { name: "Save a private intention" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByText("What was searched?")).toBeInTheDocument();
   });
   it("does not fabricate a result when there are no matches", async () => {

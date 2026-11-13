@@ -5,7 +5,7 @@ import { authReturnPath } from "../authReturnPath";
 describe("authReturnPath", () => {
   it.each([
     "/app?new=1",
-    "/app/profile",
+    "/app/team",
     "/manage/spaces/space%3Aexample?tab=access",
     "/organizations/example/claim",
     "/app/project-1#work",

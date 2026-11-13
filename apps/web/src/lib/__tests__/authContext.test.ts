@@ -9,8 +9,6 @@ describe("destination-specific authentication context", () => {
     ["/manage/spaces/one", "Space operations"],
     ["/manage/cohorts/one/invitations/two?token=local", "Group work"],
     ["/manage", "Manage"],
-    ["/app/profile", "Your profile"],
-    ["/app/profile-preview", "Your profile"],
     ["/app/project-one", "Your work"],
     [null, "Your work"],
   ])("keeps %s connected to its task", (destination, eyebrow) => {

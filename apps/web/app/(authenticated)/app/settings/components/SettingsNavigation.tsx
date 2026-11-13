@@ -5,6 +5,7 @@ import fi from "@/profile/Instrument.module.css";
 export const SETTINGS_SECTIONS = [
   { id: "account", label: "Account" },
   { id: "alerts", label: "Alerts" },
+  { id: "vouches", label: "Vouches" },
   { id: "sources", label: "Connections" },
   { id: "danger", label: "Delete account" },
 ] as const;

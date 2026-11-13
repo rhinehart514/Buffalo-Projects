@@ -34,14 +34,12 @@ import {
   PanelRightOpen,
   Plus,
   Settings,
-  UserRound,
   Users,
   X,
 } from "@/icons";
 import { useAuthStore } from "@/stores/authStore";
 
 const icons = {
-  profile: UserRound,
   projects: FolderOpen,
   grid: GridFour,
   work: Home,
@@ -187,7 +185,6 @@ function SidebarContents({ onNavigate }: { onNavigate?: () => void }) {
                 {navLink("work")}
                 {navLink("projects")}
                 {navLink("grid")}
-                {navLink("profile")}
                 {navLink("settings")}
                 <Link href="/" className={styles["link"]} onClick={navigate}>
                   <Map size={20} aria-hidden />
@@ -235,7 +232,6 @@ function SidebarContents({ onNavigate }: { onNavigate?: () => void }) {
             <Popover.Description className={styles["accountEmail"]}>
               {user?.email}
             </Popover.Description>
-            {navLink("profile")}
             {navLink("settings")}
             <div className={styles["menuGroup"]}>
               <Link
@@ -346,8 +342,8 @@ function WorkspaceFrame({ children }: { children: ReactNode }) {
                   Workspace navigation
                 </Dialog.Title>
                 <Dialog.Description className="sr-only">
-                  Your profile, work, and the organizations, spaces, and cohorts
-                  you can access.
+                  Your work, and the organizations, spaces, and cohorts you can
+                  access.
                 </Dialog.Description>
                 <Dialog.Close
                   render={

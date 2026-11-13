@@ -8,8 +8,8 @@ import {
   defaultChoice,
   leadingFailures,
   needsYou,
-  stageLabel,
 } from "./model";
+import { importedStage } from "./productState";
 
 function project(overrides: Partial<ImportedProject> = {}): ImportedProject {
   return {
@@ -114,22 +114,26 @@ describe("checks", () => {
     expect(checkOpacity({ runAt: "2026-09-01T00:00:00Z" }, now)).toBe(0.35);
   });
 
-  it("calls a per-deploy Vercel address a preview", () => {
+  it("never counts a per-deploy Vercel preview address as Live", () => {
+    const now = Date.parse("2026-11-13T18:00:00Z");
     expect(
-      stageLabel(
+      importedStage(
         project({
           liveUrl: "https://contha-demo-1wmd50mm5-strelva.vercel.app",
         }),
-      ),
-    ).toBe("Preview only");
+        now,
+      ).stage,
+    ).not.toBe("live");
     expect(
-      stageLabel(project({ liveUrl: "https://puckcast.vercel.app" })),
-    ).toBe("Live");
+      importedStage(project({ liveUrl: "https://puckcast.vercel.app" }), now)
+        .stage,
+    ).toBe("live");
     expect(
-      stageLabel(
+      importedStage(
         project({ liveUrl: "https://sports-analytics-psi.vercel.app" }),
-      ),
-    ).toBe("Live");
+        now,
+      ).stage,
+    ).toBe("live");
   });
 });
 

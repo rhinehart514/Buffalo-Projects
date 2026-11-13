@@ -60,6 +60,9 @@ const forbiddenActiveRoutePatterns = [
   /["'`]\/app\/log(?:[/?#"'`]|$)/,
   // /app/project is live again: the one-project page at
   // app/(authenticated)/app/project/[owner]/[name] (profiles/home, 11/2026).
+  // The old signed-in pages are redirects now (profile 11/2026): Settings,
+  // Team and Projects hold what they did. A link to one is a stale link.
+  /["'`]\/app\/(?:profile|profile-preview|actions|build|next|intelligence)(?:[/?#"'`]|$)/,
   /["'`]\/app\/integrations(?:[/?#"'`]|$)/,
   /["'`]\/app\/opportunities(?:[/?#"'`]|$)/,
   /["'`]\/app\/analytics(?:[/?#"'`]|$)/,

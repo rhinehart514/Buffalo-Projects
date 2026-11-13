@@ -162,7 +162,7 @@ describe("public discovery metadata", () => {
     const inheritedRoute =
       /^\/(?:app|join|b(?:\/|$)|api(?:\/|$)|mcp(?:\/|$)|targets(?:\/|$)|opportunities(?:\/|$))/;
     expect(publicHrefs.filter((href) => inheritedRoute.test(href))).toEqual([
-      "/app/profile",
+      "/app",
     ]);
     expect(
       entries.some((entry) => inheritedRoute.test(new URL(entry.url).pathname)),

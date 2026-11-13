@@ -1,4 +1,7 @@
-import { BUILD_AREA_PATH, isBuildAreaPath } from "@/components/public/buildArea";
+import {
+  BUILD_AREA_PATH,
+  isBuildAreaPath,
+} from "@/components/public/buildArea";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 
@@ -32,7 +35,7 @@ export function isPublicNavigationCurrent(
 // orphan and leave it unindexed. These links are the only path to several.
 export const PUBLIC_FOOTER_LINKS = [
   { href: "/start", label: "Opportunities to act on" },
-  { href: "/app/profile", label: "Your profile" },
+  { href: "/app", label: "Your projects" },
   { href: "/spaces", label: "Spaces" },
   { href: "/organizations", label: "Organizations" },
   // Builders returns to this list when builder profiles reopen.

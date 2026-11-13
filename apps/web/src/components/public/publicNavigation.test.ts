@@ -52,7 +52,7 @@ describe("connected public navigation", () => {
     ]) {
       expect(isPublicNavigationCurrent("/shipped", path)).toBe(true);
     }
-    for (const path of ["/", "/jobs", "/vision", "/app/build"]) {
+    for (const path of ["/", "/jobs", "/vision", "/app/team"]) {
       expect(isPublicNavigationCurrent("/shipped", path)).toBe(false);
     }
   });

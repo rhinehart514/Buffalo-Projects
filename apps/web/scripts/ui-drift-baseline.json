@@ -118,13 +118,6 @@
     ],
     "hardcoded color": [
       {
-        "file": "app/(authenticated)/app/profile/Introduction.module.css",
-        "value": "oklch(0 0 0 / 0.1)",
-        "context": "outline: 1px solid oklch(0 0 0 / 0.1);",
-        "sample": "outline: 1px solid oklch(0 0 0 / 0.1);",
-        "count": 1
-      },
-      {
         "file": "app/(public)/early-access/SourceSketch.module.css",
         "value": "#354c54",
         "context": "color: #354c54;",
@@ -666,20 +659,6 @@
         "count": 1
       },
       {
-        "file": "app/(authenticated)/app/profile/Introduction.tsx",
-        "value": "select",
-        "context": "<select",
-        "sample": "<select",
-        "count": 1
-      },
-      {
-        "file": "app/(authenticated)/app/profile/Introduction.tsx",
-        "value": "textarea",
-        "context": "<textarea",
-        "sample": "<textarea",
-        "count": 1
-      },
-      {
         "file": "app/(authenticated)/app/ProfileRoute.tsx",
         "value": "button",
         "context": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onRetry}>",
@@ -790,27 +769,6 @@
         "context": "<button",
         "sample": "<button",
         "count": 10
-      },
-      {
-        "file": "src/next-steps/NextSteps.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/next-steps/NextSteps.tsx",
-        "value": "select",
-        "context": "<select",
-        "sample": "<select",
-        "count": 2
-      },
-      {
-        "file": "src/next-steps/NextSteps.tsx",
-        "value": "textarea",
-        "context": "<textarea",
-        "sample": "<textarea",
-        "count": 2
       },
       {
         "file": "src/presence/GoingPanel.tsx",

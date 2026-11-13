@@ -1,6 +1,5 @@
 "use client";
 
-import { Link } from "next-view-transitions";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -12,7 +11,6 @@ import {
 import styles from "./Vouches.module.css";
 
 import { Button } from "@/components/ui/Button";
-import { ArrowRight } from "@/icons";
 import { copyText } from "@/lib/shareLink";
 import {
   type OwnerVouch,
@@ -158,21 +156,10 @@ function VouchLedger({
 
   return (
     <div className={styles["panel"]}>
-      <header className={styles["panelHead"]}>
-        <h1>Your vouches</h1>
-        <p>
-          A vouch is someone who saw you build something, saying so on the
-          record. Ask for one from a project page; the link works once.
-        </p>
-      </header>
-
       <section aria-labelledby="received-heading">
         <h2 id="received-heading">Received ({received.length})</h2>
         {received.length === 0 ? (
-          <p className={styles["empty"]}>
-            No vouches yet. Open a project and choose “Ask for a vouch” the next
-            time someone sees your work.
-          </p>
+          <p className={styles["empty"]}>No vouches yet.</p>
         ) : (
           <ul className={styles["list"]}>
             {received.map((vouch) => {
@@ -239,10 +226,6 @@ function VouchLedger({
           {error}
         </p>
       ) : null}
-
-      <Link href="/app/profile" className={styles["textLink"]}>
-        Back to your profile <ArrowRight size={16} aria-hidden />
-      </Link>
     </div>
   );
 }

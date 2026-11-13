@@ -40,14 +40,7 @@ describe("personal and organization navigation", () => {
       within(nav)
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual([
-      "Home",
-      "Projects",
-      "Grid",
-      "Profile",
-      "Settings",
-      "Explore Buffalo",
-    ]);
+    ).toEqual(["Home", "Projects", "Grid", "Settings", "Explore Buffalo"]);
     await userEvent.click(screen.getByRole("button", { name: "Account menu" }));
     expect(
       screen.getByRole("link", { name: "Register your organization" }),

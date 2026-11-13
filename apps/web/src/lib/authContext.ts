@@ -55,19 +55,6 @@ export function authContext(destination: string | null) {
         "Create your personal login to manage an organization, Space, or group. Access is granted separately by the people responsible for it.",
     };
   }
-  if (
-    destination &&
-    /^\/app\/profile(?:-preview)?(?:[/?#]|$)/u.test(destination)
-  ) {
-    return {
-      eyebrow: "Your profile",
-      title: "Edit your profile.",
-      description:
-        "Edit your profile, preview your work, and choose what other people can see.",
-      signupDescription:
-        "Create your account to develop your profile and choose what to share.",
-    };
-  }
   return {
     eyebrow: "Your work",
     title: "Pick up where you left off.",

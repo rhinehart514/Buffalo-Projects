@@ -296,9 +296,7 @@ export function DiscoverySearch({
                     ? "Saving…"
                     : "Keep watching this"}
               </Button>
-            ) : (
-              <a href="/app/intelligence">Save a private intention</a>
-            )}
+            ) : null}
           </div>
           {!result.matches.length ? (
             <div className="intel-empty">

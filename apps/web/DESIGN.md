@@ -41,20 +41,22 @@ The signed-in profile, the public builder page, shared links, org pages and the 
 
 ### Seven surfaces and two moments
 
-| Surface        | Route                                  | Takes over                                                                                                                                                                   |
-| -------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Projects       | `/app` (`?view=people`, `?view=calls`) | `/app/people`, `/app/calls`, `/app/profile/vouches`, `/app/next`, `/app/actions`, `/app/projects`, `/app/import`, `/app/projects/new`, `/app/build`, `/app/private`, `/grid` |
-| One project    | `/app/project/[owner]/[name]`          | `/app/[projectId]`, `/app/connect/[org]`                                                                                                                                     |
-| Team           | `/app/team`                            | `/app/settings`, `/app/profile`, `/app/profile-preview`                                                                                                                      |
-| Builder page   | `/b/[handle]`                          | `/b/[handle]/[project]`, `/grid/[token]`                                                                                                                                     |
-| Shared link    | `/x/[token]`                           | —                                                                                                                                                                            |
-| Org page       | `/organizations/[slug]`                | `/jobs/employer/[slug]`                                                                                                                                                      |
-| Reply          | `/ask/[token]`                         | `/organizations/add`, `/manage/organizations`, `/manage/organizations/[id]`                                                                                                  |
-| Sent           | a moment, no route                     | the toast after a send                                                                                                                                                       |
-| Agent answered | a moment, no route                     | —                                                                                                                                                                            |
-| Agents         | no page: `/api/agents/[team]`          | contact rows on People and Team, ask on org, builder and shared pages, takeover on Reply                                                                                     |
+| Surface        | Route                                  | Takes over                                                                                                |
+| -------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Projects       | `/app` (`?view=people`, `?view=calls`) | `/app/people`, `/app/calls`, `/app/projects`, `/app/import`, `/app/projects/new`, `/app/private`, `/grid` |
+| One project    | `/app/project/[owner]/[name]`          | `/app/connect/[org]`                                                                                      |
+| Team           | `/app/team`                            | —                                                                                                         |
+| Builder page   | `/b/[handle]`                          | `/b/[handle]/[project]`, `/grid/[token]`                                                                  |
+| Shared link    | `/x/[token]`                           | —                                                                                                         |
+| Org page       | `/organizations/[slug]`                | `/jobs/employer/[slug]`                                                                                   |
+| Reply          | `/ask/[token]`                         | `/organizations/add`, `/manage/organizations`, `/manage/organizations/[id]`                               |
+| Sent           | a moment, no route                     | the toast after a send                                                                                    |
+| Agent answered | a moment, no route                     | —                                                                                                         |
+| Agents         | no page: `/api/agents/[team]`          | contact rows on People and Team, ask on org, builder and shared pages, takeover on Reply                  |
 
 Jacob approved this fold on 12 Nov 2026.
+
+**Settings** (`/app/settings`, your face in the dock) is not a surface of its own. Account holds who you are (picture, name, handle, one line) above the sign-in details, and shows only what is already let out, with a way to pull it back; Vouches lists what people wrote and the links still open.
 
 **Teams and agents.** The team is the owner, not the person: the team has the projects, people, calls and settings. Every team has an agent, reachable as a contact, that answers from the team's projects and asks a person before anything new leaves. Partners (organisations) have agents too. A partner either runs its own, or Buffalo Projects runs it from public listings until they take it over on Reply. Every agent shows who runs it.
 

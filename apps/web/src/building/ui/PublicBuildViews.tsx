@@ -31,7 +31,7 @@ export function PublicBuildFrame({
           <a href={buildAreaHref("asks")}>Asks and offers</a>
           <a href={buildAreaHref("exhibits")}>Exhibits</a>
           <a href={buildAreaHref("production")}>Production</a>
-          <a href="/app/build">Your build</a>
+          <a href="/app">Your projects</a>
         </div>
       </header>
       {children}

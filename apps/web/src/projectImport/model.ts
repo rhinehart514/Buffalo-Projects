@@ -280,19 +280,6 @@ export function checkOpacity(
   return Math.round((1 - (age / CHECK_STALE_DAYS) * 0.55) * 100) / 100;
 }
 
-export function stageLabel(project: ImportedProject): string {
-  if (isPreviewUrl(project.liveUrl)) {
-    return "Preview only";
-  }
-  if (project.stage === "live") {
-    return "Live";
-  }
-  if (project.stage === "building") {
-    return "Building";
-  }
-  return "Quiet";
-}
-
 export function ago(iso: string, now: Date = new Date()): string {
   const minutes = Math.max(
     0,

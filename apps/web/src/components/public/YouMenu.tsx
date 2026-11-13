@@ -80,7 +80,7 @@ function Identity({
   onNavigate: () => void;
 }) {
   const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
-  const name = user.displayName?.trim() || user.email || "Your profile";
+  const name = user.displayName?.trim() || user.email || "Your account";
   const initials = name
     .split(/[\s@.]+/u)
     .filter(Boolean)
@@ -89,7 +89,11 @@ function Identity({
     .join("");
   return (
     <div className={styles["identity"]}>
-      <Link href="/app/profile" onClick={onNavigate} className={styles["who"]}>
+      <Link
+        href="/app/settings#account"
+        onClick={onNavigate}
+        className={styles["who"]}
+      >
         {user.photoURL && failedAvatar !== user.photoURL ? (
           <Image
             src={user.photoURL}

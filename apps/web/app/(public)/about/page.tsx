@@ -168,16 +168,12 @@ export default function AboutPage() {
           </h2>
           <p className="mt-4">
             Start a private project, return to your work, and choose what to
-            share. Your profile is another way to show what you do. Creating an
-            account or a project does not publish it, and you do not need either
-            to explore Jobs and Events.
+            share. Creating an account or a project does not publish it, and you
+            do not need either to explore Jobs and Events.
           </p>
           <div className="mt-5 flex flex-wrap gap-5">
             <Link className="underline underline-offset-4" href="/app">
               Your work
-            </Link>
-            <Link className="underline underline-offset-4" href="/app/profile">
-              Your profile
             </Link>
           </div>
         </section>

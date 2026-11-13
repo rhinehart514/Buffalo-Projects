@@ -1093,10 +1093,6 @@ export function PublicMapShell({
   );
   const saveExplainedRef = useRef(false);
   async function saveItem(id: string) {
-    if (accountSaves && saved.has(id)) {
-      window.location.assign(`/app/next?item=${encodeURIComponent(id)}`);
-      return;
-    }
     const result = await toggleSaved(id);
     if (result === "account") {
       setSaveNotice("Saved to your collection.");
@@ -1905,9 +1901,6 @@ export function PublicMapShell({
                   aria-label="Save confirmation"
                 >
                   {saveNotice}
-                  {accountSaves && (
-                    <Link href="/app/next">View saved items →</Link>
-                  )}
                 </div>
               ) : null}
             </div>

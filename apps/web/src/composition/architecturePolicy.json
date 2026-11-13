@@ -169,18 +169,6 @@
     }
   ],
   [
-    "apps/web/app/(authenticated)/app/components/ProjectWorkspace.tsx",
-    {
-      "from": "@/composition/privateWork",
-      "required": [
-        {
-          "name": "compilePrivateProjectWork"
-        }
-      ],
-      "forbidden": ["compileBuffaloSurface("]
-    }
-  ],
-  [
     "apps/web/app/(profile)/b/[handle]/page.tsx",
     {
       "from": "@/composition/publicBuilderReads",

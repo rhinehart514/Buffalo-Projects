@@ -482,11 +482,15 @@ function TrackRow({
     (_, index) => row.commitsDaily.at(index - past.length) ?? 0,
   );
   const mostOwn = Math.max(1, ...own);
-  const quiet =
-    past.every((count) => count === 0) &&
-    own.every((count) => count === 0) &&
-    !row.needsYou &&
-    !row.work;
+  // Quiet is the Product state's word (nothing moved in 30 days), so a track
+  // fades exactly when its project says Quiet. With no Product state (a row
+  // that isn't one project), an empty window with nothing waiting fades it.
+  const quiet = row.product
+    ? row.product.quiet && !row.needsYou && !row.work
+    : past.every((count) => count === 0) &&
+      own.every((count) => count === 0) &&
+      !row.needsYou &&
+      !row.work;
   const faces = row.openedOn.slice(0, 12);
   const days = useRef<HTMLSpanElement>(null);
   // Faces on one day make a pile; piles that would touch become one.

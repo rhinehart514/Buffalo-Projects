@@ -24,8 +24,8 @@ import {
   needsYou,
   type NeedsYou,
   type ProjectChoice,
-  stageLabel,
 } from "@/projectImport/model";
+import { importedStage, stageWords } from "@/projectImport/productState";
 
 /** What /api/project-import answers with. */
 interface Loaded {
@@ -415,17 +415,16 @@ function readState(
   if (attention) {
     return { text: attention.label, tone: "bad" };
   }
-  const stage = stageLabel(project);
+  const stage = importedStage(project, Date.now());
   return {
-    text: stage,
-    tone:
-      stage === "Live"
-        ? "good"
-        : stage === "Preview only"
-          ? "warn"
-          : stage === "Building"
-            ? "ink"
-            : "quiet",
+    text: stageWords(stage),
+    tone: stage.quiet
+      ? "quiet"
+      : stage.stage === "idea"
+        ? "quiet"
+        : stage.stage === "building"
+          ? "ink"
+          : "good",
   };
 }
 

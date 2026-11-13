@@ -48,12 +48,9 @@ _Avoid_: Activity, contribution graph, streak
 The nightly read of an Imported project's live address and what it answered.
 _Avoid_: Uptime, health, monitor
 
-**Connection column**:
-A Results column whose Results an outside system (Vercel, Stripe) posted, as the server recorded it (`postedBy.kind` is `connection`). Its header says who can see it: Team only (the default) or People I send it to. It is never on a public page.
-_Avoid_: Integration column, synced column
-
 ## Boundaries
 
+- Name, handle, picture and one line belong to `builders/`. Settings reads and writes them through `/api/builder`; the Profile holds no copy.
 - A Profile has no storage. Its one read route, `/api/builder/profile`, only composes what other contexts already hold for the owner. A new fact belongs to the context that owns its evidence; the Profile only projects it.
 - A Project and an Imported project are tied by the repository the Project names, never by having the same name.
 - The Profile never reads a private WorkEntry to show someone else.

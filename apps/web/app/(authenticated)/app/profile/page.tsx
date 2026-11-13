@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 
-import { Profile } from "./Profile";
-
-export const metadata: Metadata = {
-  title: "Your profile",
-  robots: { index: false, follow: false },
-};
+// The old profile page: name, handle and picture live in Settings now.
 export default function ProfilePage() {
-  return <Profile />;
+  permanentRedirect("/app/settings#account");
 }

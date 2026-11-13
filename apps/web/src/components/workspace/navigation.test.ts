@@ -8,8 +8,6 @@ describe("shared workspace destinations", () => {
     ["/app/projects/new", "projects"],
     ["/app/project-1", "projects"],
     ["/app/private", "projects"],
-    ["/app/profile", "profile"],
-    ["/app/profile-preview", "profile"],
     ["/app/settings", "settings"],
     ["/manage", "overview"],
     ["/manage/organizations", "organization"],

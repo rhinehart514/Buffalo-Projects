@@ -2,12 +2,10 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
-import type { MyCohort } from "./CohortConnections";
 import type { CohortWorkInput, CohortWorkView } from "./work";
 
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { Dialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -274,93 +272,6 @@ export function CohortWorkPanel({
           Nothing shared yet. The next useful question is enough.
         </p>
       ) : null}
-    </section>
-  );
-}
-
-export function ProjectCohortShare({
-  title,
-  body,
-}: {
-  title: string;
-  body: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const [cohorts, setCohorts] = useState<MyCohort[]>([]);
-  const [selected, setSelected] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    void clientRequest<{ data: MyCohort[] }>("/api/manage/cohorts")
-      .then((result: { data: MyCohort[] }) => {
-        setCohorts(
-          result.data.filter((item) => item.cohort.lifecycle !== "closed"),
-        );
-      })
-      .catch((cause: Error) => setError(cause.message));
-  }, [open]);
-  return (
-    <section className="my-6">
-      <Dialog.Root open={open} onOpenChange={setOpen}>
-        <Dialog.Trigger render={<Button variant="secondary" />}>
-          Bring this to a cohort
-        </Dialog.Trigger>
-        <Dialog.Portal>
-          <Dialog.Backdrop className="fixed inset-0 z-50 bg-foreground/40" />
-          <Dialog.Popup className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-3rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-card border border-border bg-card p-6">
-            <div className="mb-6 flex items-center justify-between gap-4">
-              <Dialog.Title className="text-2xl font-semibold">
-                Bring this to a cohort
-              </Dialog.Title>
-              <Dialog.Close
-                render={
-                  <Button
-                    variant="ghost"
-                    className="shrink-0 whitespace-nowrap"
-                  />
-                }
-              >
-                Close
-              </Dialog.Close>
-            </div>
-            <Dialog.Description className="mb-4 text-foreground-secondary">
-              Choose a group, then review the exact material you want to share.
-            </Dialog.Description>
-            {error ? <Alert variant="destructive">{error}</Alert> : null}
-            {cohorts.length ? (
-              <CohortChoice
-                label="Choose your group"
-                value={selected}
-                onChange={setSelected}
-                items={{
-                  "": "Choose a cohort",
-                  ...Object.fromEntries(
-                    cohorts.map(({ cohort }) => [cohort.id, cohort.name]),
-                  ),
-                }}
-              />
-            ) : (
-              <p>
-                Your active groups will appear here.{" "}
-                <a className="underline" href="/manage/cohorts">
-                  Open your cohorts
-                </a>
-                .
-              </p>
-            )}
-            {selected ? (
-              <ShareCohortWork
-                key={selected}
-                cohortId={selected}
-                initialTitle={title}
-                initialBody={body}
-              />
-            ) : null}
-          </Dialog.Popup>
-        </Dialog.Portal>
-      </Dialog.Root>
     </section>
   );
 }

@@ -138,9 +138,6 @@ function EmptyDirectory({ unavailable }: { unavailable: boolean }) {
           >
             Start building
           </ButtonLink>
-          <Link className={styles["textLink"]} href="/app/profile">
-            Publish your profile
-          </Link>
         </div>
       )}
     </div>

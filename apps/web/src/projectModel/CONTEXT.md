@@ -42,7 +42,7 @@ The CLI installs these with `buffalo hooks install` (idempotent; `hooks uninstal
 
 `brief --since` diffs the live brief against a per-session snapshot in `.buffalo/brief-state.json` (keyed by the session id the focus hook already uses). Without `--model-only` it also reports new agents and overlaps; the hook leaves those to `buffalo focus`. An explicit stamp (`--since 12` for a model revision, or an ISO time) prints one line when the model moved past it. There is no server-side "changes since" read: the brief route is small and already authorised, so the CLI diffs it.
 
-`buffalo context --write` keeps `.buffalo/context-state.json` so the file's "Changed since the previous write" section stays identical until something real changes. Product state appears in the file when the brief response carries a `productState` object (`stage`, optional `summary`, `next`); until the server sends one the section is omitted.
+`buffalo context --write` keeps `.buffalo/context-state.json` so the file's "Changed since the previous write" section stays identical until something real changes. The Project's Stage appears in the file once the brief carries it; until then the section is omitted.
 
 ## Rules
 

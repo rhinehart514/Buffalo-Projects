@@ -12,9 +12,9 @@ _Avoid_: Skill (alone: that is a person's own skill, such as React, kept in `pro
 A thing a person is good at, such as React or welding. Not an Agent skill. Kept by Projects and the builder record.
 _Avoid_: Agent skill
 
-**Source**:
-Where an Agent skill was found: `personal` (the person's own skills folders) or `repo:owner/name` (a repository's `.claude/skills`). Each sync replaces one source's whole list.
-_Avoid_: Origin, folder
+**Skills folder**:
+Where an Agent skill was found: the person's own, or one repository's. Each sync replaces one Skills folder's whole list.
+_Avoid_: Source (what feeds a person's record), origin
 
 **Result key**:
 What an Agent skill says it posts, e.g. `seo`. A Result column on a Project is one key, so a skill that posts it fills that column.

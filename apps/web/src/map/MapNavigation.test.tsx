@@ -112,7 +112,7 @@ describe("MapNavigation account", () => {
     const user = await openAccount();
     expect(screen.getByRole("link", { name: /Ada Lovelace/u })).toHaveAttribute(
       "href",
-      "/app/profile",
+      "/app/settings#account",
     );
     expect(screen.getByText("a@b.co")).toBeVisible();
     expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(

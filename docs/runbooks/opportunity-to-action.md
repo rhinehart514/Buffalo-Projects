@@ -1,6 +1,6 @@
 # Opportunity to action
 
-The public entry is `/start`; a source-checked detail leads to a working downloadable starter or an explicitly authorized private Project. `/app/actions` retains sources, starter, work and outcomes. `/manage/actions` is the authenticated operator scoreboard; its API requires administrator authority.
+The public entry is `/start`; a source-checked detail leads to a working downloadable starter or an explicitly authorized private Project. The started Project appears in Projects (`/app`) with its sources and starter. `/manage/actions` is the authenticated operator scoreboard; its API requires administrator authority.
 
 ## Evidence and authority
 
