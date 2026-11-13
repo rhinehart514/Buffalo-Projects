@@ -40,7 +40,10 @@ function readReport<T>(name: string, schema: ZodType<T>): T | null {
 
 async function main(): Promise<void> {
   const jobs = readReport("jobs-refresh-report.json", JobsRefreshReportSchema);
-  const events = readReport("events-refresh-report.json");
+  const events = readReport(
+    "events-refresh-report.json",
+    EventsRefreshReportSchema,
+  );
   if (!jobs && !events) {
     throw new Error("No refresh reports found in artifacts/");
   }
