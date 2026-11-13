@@ -9,37 +9,16 @@
  *   float  the dark capsule and menus that act on what is in front of you
  * One curve, nested: 28 sheet, 20 frame, 16 plate, 12 control, 8 inner,
  * 4 micro; Move and Quiet are pills.
- * Words in Geist, every number, time, key and unit in Geist Mono.
- * Warm grey and one blue. A state lives in the word, never in a badge.
- * Rows are 52, controls 40, inner controls 32, keys 20, on a 4 px grid.
+ * Words in Inter, the site's own face: 14 at 520 for a name, 13 at 400 for
+ * a sentence, 12 for metadata. Mono only for a figure, a key and a day on an
+ * axis; "sent Nov 13" and "run it" are words. Dark follows the system.
+ * Cool grey and one blue. A state lives in the word, never in a badge.
+ * Rows are 44 (a track 56), controls 40, inner controls 32, keys 20, on a
+ * 4 px grid.
  */
 
 .screen {
-  /* One cool neutral ramp (OKLCH hue ~248, the inks' hue). */
-  --fi-field: #eef0f1;
-  --fi-plate: #fbfcfd;
-  --fi-sunk: #e4e7e9;
-  --fi-sunk2: #d8dbdf;
-  --fi-ink: #14181c;
-  --fi-muted: #596169; /* ≥ 4.5:1 on every surface down to sunk2 (4.53) */
-  /* A control's boundary: 3:1 on field (3.65), plate (4.06), sunk (3.36). */
-  --fi-edge: #767d84;
-  --fi-blue: #1e5be6; /* fills, rings, focus; text uses --fi-blue-text */
-  --fi-blue-text: #1a51d0; /* 4.83 on sunk2, 5.40 sunk, 5.87 field */
-  --fi-blue-press: #1647b8;
-  --fi-blue-soft: #e2e9fa;
-  --fi-blue-1: #d6e1fa;
-  --fi-blue-2: #abc2f5;
-  --fi-blue-3: #7799ef;
-  --fi-blue-4: #4a78ea;
-  /* State words hold 4.5:1 on every plane they land on, sunk2 included. */
-  --fi-good: #136b42;
-  --fi-warn: #7d5100;
-  --fi-danger: #ad2f26;
-  --fi-dark: #191c1f;
-  --fi-dark-2: #26292d;
-  --fi-on-dark: #f0f2f3;
-  --fi-on-dark-muted: #a2a8ae;
+  /* Colours (light and dark) live in src/tokens/profileInstrument.css. */
   /* Radii nest: outer = inner + inset (padding + border). */
   --fi-r-sheet: 28px; /* a panel: control 12 + inset 16 */
   --fi-r-frame: 20px; /* a menu or picture frame: control 12 + inset 8 */
@@ -48,32 +27,30 @@
   --fi-r-inner: 8px;
   --fi-r-micro: 4px;
   --fi-r-pill: 999px; /* Move, Quiet, and a key inside them */
-  /* The plate's 1 px edge (DESIGN.md); also what forced colours paint. */
-  --fi-plate-edge: rgb(20 24 28 / 8%);
   /* Motion. Press sinks to 96 % over 150 ms; high-frequency states take
      150 ms or less on opacity and colour; entrances run once per visit. */
   --fi-press: 0.96;
   --fi-quick: 150ms;
-  --fi-shadow-plate:
-    0 1px 2px rgb(20 24 28 / 6%), 0 8px 24px rgb(20 24 28 / 4%);
-  --fi-shadow-float:
-    0 2px 6px rgb(20 24 28 / 10%), 0 18px 44px rgb(20 24 28 / 14%);
-  --fi-shadow-well: inset 0 1px 2px rgb(20 24 28 / 8%);
-  --fi-shadow-key: 0 1px 2px rgb(20 24 28 / 6%);
-  --fi-shadow-raise: 0 1px 2px rgb(20 24 28 / 8%);
+  --fi-row: 44px;
+  --fi-row-track: 56px;
   --fi-ring-edge: inset 0 0 0 1px var(--fi-edge);
   --fi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --fi-sans: var(--font-geist), system-ui, sans-serif;
-  --fi-mono: var(--font-geist-mono), ui-monospace, monospace;
-  /* Type scale: size, then its line-height. Nothing below 11 px; 11 px mono
-     is for keys, badges and ticks only, never a sentence. */
+  --fi-sans: var(--font-inter), system-ui, sans-serif;
+  --fi-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fi-w-body: 400;
+  --fi-w-name: 520;
+  --fi-track-name: -0.011em;
+  /* One ramp: 12 label and metadata, 13 body, 14 a name or title in a row,
+     15 a lead, then 20, 28, 48, 72. Nothing below 11 px; 11 is for keys,
+     badges and ticks only, never a sentence. */
   --fi-type-hero: 72px;
   --fi-type-display: 48px;
   --fi-type-title: 28px;
   --fi-type-statement: 20px;
   --fi-type-figure: 20px;
   --fi-type-figure-lg: 40px;
-  --fi-type-body-lg: 15px;
+  --fi-type-lead: 15px;
+  --fi-type-name: 14px;
   --fi-type-body: 13px;
   --fi-type-label: 12px;
   --fi-type-mono: 12px;
@@ -107,7 +84,7 @@
   border-radius: var(--fi-r-control);
   background: var(--fi-dark);
   color: var(--fi-on-dark);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   translate: 0 -200%;
 }
 
@@ -133,7 +110,7 @@
   color: inherit;
   font-family: var(--fi-sans);
   font-size: inherit;
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   font-feature-settings: normal;
   line-height: inherit;
   letter-spacing: 0;
@@ -164,14 +141,12 @@
 /* ── Type ───────────────────────────────────────────────────────────── */
 
 .mono {
-  font-family: var(--fi-mono);
   font-size: var(--fi-type-mono);
   font-variant-numeric: tabular-nums;
   color: var(--fi-muted);
 }
 
 .mono12 {
-  font-family: var(--fi-mono);
   font-size: var(--fi-type-mono);
   font-variant-numeric: tabular-nums;
   color: var(--fi-muted);
@@ -179,7 +154,6 @@
 
 /* Ticks and tiny labels beside a figure: the 11 px floor. */
 .mono10 {
-  font-family: var(--fi-mono);
   font-size: var(--fi-type-mono-sm);
   font-variant-numeric: tabular-nums;
   color: var(--fi-muted);
@@ -210,7 +184,7 @@
 
 .hero {
   font-size: var(--fi-type-hero);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   line-height: var(--fi-lh-display);
   letter-spacing: -0.03em;
   overflow-wrap: break-word;
@@ -219,14 +193,14 @@
 
 .display {
   font-size: var(--fi-type-display);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   line-height: var(--fi-lh-display);
   letter-spacing: -0.03em;
 }
 
 .title {
   font-size: var(--fi-type-title);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   line-height: var(--fi-lh-title);
   letter-spacing: -0.02em;
 }
@@ -244,13 +218,13 @@ h1.statement {
 }
 
 .lead {
-  font-size: var(--fi-type-body-lg);
-  font-weight: 500;
+  font-size: var(--fi-type-lead);
+  font-weight: var(--fi-w-name);
   line-height: var(--fi-lh-label);
   letter-spacing: 0;
 }
 
-/* A number inside a line of words: Geist Mono, same size and colour. */
+/* A number inside a line of words: mono, same size and colour. */
 .figure {
   font-family: var(--fi-mono);
   font-variant-numeric: tabular-nums;
@@ -259,7 +233,7 @@ h1.statement {
 /* A state is its word. The tone is the only thing that changes. */
 .word {
   font-size: var(--fi-type-body);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   white-space: nowrap;
 }
 
@@ -271,8 +245,9 @@ h1.statement {
   color: var(--fi-blue-text);
 }
 
+/* Waiting on someone else is secondary: grey, never a warning. */
 .screen [data-tone="waiting"] {
-  color: var(--fi-warn);
+  color: var(--fi-muted);
 }
 
 .screen [data-tone="quiet"] {
@@ -303,6 +278,7 @@ h1.statement {
 }
 
 .readoutPair > :last-child {
+  font-family: var(--fi-sans);
   font-size: var(--fi-type-body);
   color: var(--fi-muted);
 }
@@ -313,7 +289,7 @@ h1.statement {
 }
 
 .readoutPair[data-size="small"] > :last-child {
-  font-size: var(--fi-type-mono-sm);
+  font-size: var(--fi-type-label);
 }
 
 /* A screen with the dock leaves its leading edge clear for it. */
@@ -353,6 +329,7 @@ h1.statement {
 .crumb {
   display: flex;
   align-items: center;
+  letter-spacing: var(--fi-track-name);
 }
 
 .barLeft {
@@ -371,7 +348,7 @@ h1.statement {
 .crumb {
   gap: 10px;
   min-width: 0;
-  font-size: var(--fi-type-body-lg);
+  font-size: var(--fi-type-name);
   color: var(--fi-muted);
 }
 
@@ -380,8 +357,8 @@ h1.statement {
 }
 
 .wordmark {
-  font-size: var(--fi-type-body-lg);
-  font-weight: 500;
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
   letter-spacing: 0;
   white-space: nowrap;
   color: var(--fi-ink);
@@ -405,7 +382,7 @@ h1.statement {
 }
 
 .nav a[aria-current="page"] {
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 .clock {
@@ -424,7 +401,7 @@ h1.statement {
   overflow: hidden;
   background: var(--fi-sunk2);
   color: var(--fi-ink);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 .thumb img,
@@ -442,14 +419,14 @@ h1.statement {
 .shot img,
 .trackCover img {
   border-radius: inherit;
-  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline: 1px solid var(--fi-image-edge);
   outline-offset: -1px;
 }
 
-/* A project in a row: 44 × 32, the 4:3 picture its own page offers. */
+/* A project in a row: 40 × 30, the 4:3 picture its own page offers. */
 .thumb {
-  width: 44px;
-  height: 32px;
+  width: 40px;
+  height: 30px;
   border-radius: 6px;
   font-size: var(--fi-type-body);
 }
@@ -584,7 +561,7 @@ h1.statement {
 
 .key[data-on="blue"] {
   background: var(--fi-blue-press);
-  color: var(--fi-on-dark);
+  color: var(--fi-on-blue);
 }
 
 .check {
@@ -598,7 +575,7 @@ h1.statement {
   background: var(--fi-sunk);
   /* The unchecked box is found by its edge (3:1 on field, plate, sunk). */
   box-shadow: var(--fi-ring-edge);
-  color: var(--fi-on-dark);
+  color: var(--fi-on-blue);
 }
 
 .rowHover .check,
@@ -633,8 +610,8 @@ h1.statement {
   gap: 12px;
   border: 0;
   border-radius: var(--fi-r-pill);
-  font-size: var(--fi-type-body-lg);
-  font-weight: 500;
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -642,7 +619,7 @@ h1.statement {
 .primary {
   padding: 0 8px 0 16px;
   background: var(--fi-blue);
-  color: var(--fi-plate);
+  color: var(--fi-on-blue);
 }
 
 .primary:not(:has(.key)) {
@@ -675,7 +652,7 @@ h1.statement {
   height: 24px;
   padding: 0 7px;
   background: var(--fi-blue-press);
-  color: var(--fi-plate);
+  color: var(--fi-on-blue);
   font-size: var(--fi-type-label);
 }
 
@@ -737,8 +714,8 @@ h1.statement {
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  font-size: var(--fi-type-body-lg);
-  font-weight: 500;
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
   color: var(--fi-good);
 }
 
@@ -747,7 +724,7 @@ h1.statement {
   padding: 0;
   background: none;
   color: var(--fi-blue-text);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   cursor: pointer;
 }
 
@@ -775,7 +752,7 @@ h1.statement {
   border: 0;
   padding: 0;
   background: none;
-  font-size: var(--fi-type-body-lg);
+  font-size: var(--fi-type-name);
   resize: none;
 }
 
@@ -794,7 +771,7 @@ h1.statement {
 }
 
 .screen .linkField {
-  font-family: var(--fi-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fi-type-mono);
   color: var(--fi-muted);
 }
@@ -803,10 +780,10 @@ h1.statement {
 
 .header {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
-  padding: 28px 0 24px;
+  padding: 28px 0 12px;
 }
 
 .headerTitle {
@@ -821,7 +798,7 @@ h1.statement {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-family: var(--fi-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fi-type-mono);
   line-height: var(--fi-lh-body);
   color: var(--fi-muted);
@@ -829,6 +806,28 @@ h1.statement {
 
 .readout > [aria-hidden] {
   color: var(--fi-muted);
+}
+
+/* A line of facts, and the two that can be changed in place, in the same
+   plain words: a hover shows which are controls. */
+.readout :is(a, button) {
+  padding: 0;
+  border: 0;
+  border-radius: var(--fi-r-micro);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--fi-quick) ease-out;
+}
+
+@media (hover: hover) {
+  .readout :is(a, button):hover {
+    color: var(--fi-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--fi-sunk2);
+    text-underline-offset: 3px;
+  }
 }
 
 .tools {
@@ -966,7 +965,7 @@ h1.statement {
 
 .row {
   position: relative;
-  min-height: 52px;
+  min-height: var(--fi-row);
   border-radius: var(--fi-r-control);
 }
 
@@ -1010,8 +1009,8 @@ h1.statement {
   /* Hover is high-frequency: opacity and colour only, 120 ms. Selection
      fades its shadow in 150 ms; its shape (inset, radius) snaps. */
   transition:
-    opacity 120ms ease-out,
-    background-color 120ms ease-out,
+    opacity var(--fi-quick) ease-out,
+    background-color var(--fi-quick) ease-out,
     box-shadow var(--fi-quick) ease-out;
 }
 
@@ -1094,9 +1093,9 @@ h1.statement {
 
 .name {
   overflow: hidden;
-  font-size: var(--fi-type-body-lg);
-  font-weight: 500;
-  letter-spacing: 0;
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  letter-spacing: var(--fi-track-name);
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--fi-ink);
@@ -1184,7 +1183,7 @@ h1.statement {
   display: inline-flex;
   width: 14px;
   opacity: 0;
-  transition: opacity 120ms ease-out;
+  transition: opacity var(--fi-quick) ease-out;
 }
 
 .cell:is(:focus-visible, [aria-expanded="true"]) .chevron {
@@ -1207,6 +1206,11 @@ h1.statement {
 
 .sharedCell {
   position: relative;
+}
+
+/* A word with no menu behind it sits where the menu's word does. */
+.sharedCell > .word {
+  padding-inline: 8px;
 }
 
 .fit {
@@ -1250,7 +1254,7 @@ span.nextText {
 
 /* Unread is weight as well as blue, so it never rests on hue alone. */
 .nextText[data-unread="true"] {
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 /* The move, its key beside it, then one quiet line under both. The line is
@@ -1298,6 +1302,45 @@ span.nextText {
 .table:not(.callsTable) .row > .next:has(> .mono) > .nextText {
   -webkit-line-clamp: 1;
   line-clamp: 1;
+}
+
+/*
+ * What a row lets you press has all four states: rest, hover, pressed and a
+ * focus ring. Words underline, faces and covers lift, nothing moves layout.
+ */
+.nextText:is(button, a),
+.faces,
+.fit,
+.name {
+  border-radius: var(--fi-r-micro);
+}
+
+@media (hover: hover) {
+  :is(button, a).nextText:hover,
+  a.name:hover,
+  .fit:hover > span:nth-child(2) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .faces:hover > .face {
+    box-shadow: 0 0 0 2px var(--fi-sunk2);
+  }
+}
+
+:is(button, a).nextText:active,
+a.name:active,
+.fit:active,
+.faces:active {
+  opacity: 0.7;
+}
+
+:is(button, a).nextText:focus-visible,
+a.name:focus-visible,
+.fit:focus-visible,
+.faces:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
 }
 
 /* Twelve weeks as bars. Height and tone are the count; the last is now. */
@@ -1388,7 +1431,7 @@ span.nextText {
   border-radius: var(--fi-r-control);
   background: none;
   font-size: var(--fi-type-body);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   text-align: start;
   cursor: pointer;
 }
@@ -1565,7 +1608,7 @@ span.nextText {
   background: none;
   color: var(--fi-on-dark);
   font-size: var(--fi-type-body);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   cursor: pointer;
 }
 
@@ -1584,7 +1627,7 @@ span.nextText {
 
 .capsule > span > b {
   color: var(--fi-on-dark);
-  font-family: var(--fi-mono);
+  font-variant-numeric: tabular-nums;
   font-weight: 400;
 }
 
@@ -1600,11 +1643,12 @@ span.nextText {
 
 .capsule > button[data-primary="true"] {
   background: var(--fi-blue);
+  color: var(--fi-on-blue);
 }
 
 .capsule > button[data-primary="true"] .key {
   background: var(--fi-blue-press);
-  color: var(--fi-on-dark);
+  color: var(--fi-on-blue);
 }
 
 .capsule > button:disabled {
@@ -1615,10 +1659,6 @@ span.nextText {
 .screen .capsule :focus-visible {
   outline-color: var(--fi-on-dark);
   outline-offset: -2px;
-}
-
-.capsule > .escOnly {
-  padding: 0 6px;
 }
 
 /* A capsule action's short label is for phones only. */
@@ -1639,6 +1679,11 @@ span.nextText {
 
 .sayHolder > * {
   pointer-events: auto;
+}
+
+/* The selection bar holds the foot; what just happened rises above it. */
+.screen:has([data-selection]) .sayHolder {
+  bottom: 80px;
 }
 
 /* ── Small motion ───────────────────────────────────────────────────── */
@@ -1797,7 +1842,7 @@ span.nextText {
 .tile,
 .check {
   transition-property: scale, background-color, color, box-shadow;
-  transition-duration: var(--fi-quick), 120ms, 120ms, var(--fi-quick);
+  transition-duration: var(--fi-quick);
   transition-timing-function: ease-out;
 }
 
@@ -1868,7 +1913,7 @@ span.nextText {
   border-radius: var(--fi-r-inner);
   background: var(--fi-sunk);
   box-shadow: var(--fi-shadow-well);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -1922,52 +1967,9 @@ span.nextText {
   pointer-events: none;
 }
 
-.hints {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--fi-type-label);
-  color: var(--fi-muted);
-}
-
-.hints .key + .key {
-  margin-inline-start: -2px;
-}
-
-.hints .key:not(:first-child) {
-  margin-inline-start: 8px;
-}
-
-/* The footnote's two controls take the Text button shape: h32, 0 8, r8. */
-.wantsLine {
-  display: inline-flex;
-  height: 32px;
-  align-items: center;
-  border: 0;
-  padding: 0 8px;
-  border-radius: var(--fi-r-inner);
-  background: none;
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono);
-  color: var(--fi-muted);
-  cursor: pointer;
-}
-
 /* A control pushed to the trailing end of its line. */
 .trail {
   margin-inline-start: auto;
-}
-
-/* 8 + each button's 8 of padding = 24 between the two labels. */
-.wantsLine + .wantsLine {
-  margin-inline-start: -4px;
-}
-
-@media (hover: hover) {
-  .wantsLine:hover {
-    background: var(--fi-sunk);
-    color: var(--fi-blue-text);
-  }
 }
 
 /* ── One project, held ──────────────────────────────────────────────── */
@@ -2019,7 +2021,7 @@ span.nextText {
 
 .heldLead .stateWord {
   font-size: var(--fi-type-title);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   line-height: var(--fi-lh-title);
   letter-spacing: -0.015em;
 }
@@ -2091,8 +2093,8 @@ span.nextText {
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-body-lg);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fi-type-name);
   white-space: nowrap;
 }
 
@@ -2154,7 +2156,7 @@ span.nextText {
   border-radius: var(--fi-r-inner);
   background: var(--fi-plate);
   box-shadow: var(--fi-shadow-plate);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   cursor: pointer;
   opacity: 0;
   transition: opacity var(--fi-quick) ease-out;
@@ -2313,8 +2315,8 @@ span.nextText {
     position: absolute;
     top: 0;
     inset-inline-end: calc(100% + 8px);
-    font-family: var(--fi-mono);
-    font-size: var(--fi-type-mono);
+    font-size: var(--fi-type-label);
+    font-variant-numeric: tabular-nums;
     line-height: var(--fi-lh-label);
     white-space: nowrap;
     color: var(--fi-ink);
@@ -2420,7 +2422,7 @@ span.nextText {
   background: var(--fi-sunk);
   box-shadow: var(--fi-shadow-well);
   color: var(--fi-ink);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 .split {
@@ -2478,7 +2480,7 @@ span.nextText {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 .lines {
@@ -2535,7 +2537,7 @@ span.nextText {
   border: 1px solid transparent; /* forced colours draw the chosen one */
   border-radius: var(--fi-r-control);
   background: none;
-  font-size: var(--fi-type-body-lg);
+  font-size: var(--fi-type-name);
   text-align: start;
   cursor: pointer;
 }
@@ -2544,7 +2546,7 @@ span.nextText {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 @media (hover: hover) {
@@ -2571,18 +2573,86 @@ span.nextText {
   padding-top: 12px;
 }
 
-/* Hints lead; the two controls trail, and stay trailing when the line wraps. */
-.footnote {
+/* An empty place is one line and the one thing to do about it, with its key. */
+.emptyLine {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  padding: 28px 8px 0;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 28px 8px 72px 48px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body-lg);
 }
 
-.footnote > .hints {
-  margin-inline-end: auto;
+@container (max-width: 860px) {
+  .emptyLine {
+    padding-inline-start: 8px;
+  }
+}
+
+.emptyAction {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--fi-r-inner);
+  background: none;
+  color: var(--fi-blue-text);
+  cursor: pointer;
+  font-size: var(--fi-type-body-lg);
+  font-weight: 500;
+  transition: background-color var(--fi-quick) ease-out;
+}
+
+@media (hover: hover) {
+  .emptyAction:hover {
+    background: var(--fi-blue-soft);
+  }
+}
+
+.emptyAction:active {
+  background: var(--fi-blue-1);
+}
+
+.emptyAction:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 1px;
+}
+
+/* A lane with nothing on it says so where its days would be. */
+.laneEmpty {
+  z-index: 1;
+  align-self: center;
+  grid-row: 1;
+  margin-inline-start: 6px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  opacity: 0;
+  transition: opacity var(--fi-quick) ease-out;
+  white-space: nowrap;
+}
+
+/* Said when the lane is pointed at, focused or open: quiet lanes stay quiet. */
+.track:is(:hover, :focus-within, [data-open="true"], [data-cursor="true"])
+  .laneEmpty {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .laneEmpty {
+    opacity: 1;
+  }
+}
+
+/* Hints lead; the two controls trail, and stay trailing when the line wraps. */
+.footnote {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 24px 0 0;
 }
 
 /* ── What the other side opens ──────────────────────────────────────── */
@@ -2628,7 +2698,7 @@ span.nextText {
   justify-content: space-between;
   gap: 24px;
   padding: 10px 0;
-  font-size: var(--fi-type-body-lg);
+  font-size: var(--fi-type-name);
 }
 
 .field {
@@ -2648,7 +2718,7 @@ span.nextText {
   border: 0;
   padding: 0;
   background: none;
-  font-size: var(--fi-type-body-lg);
+  font-size: var(--fi-type-name);
 }
 
 .screen .field input:focus-visible {
@@ -2680,7 +2750,7 @@ span.nextText {
   gap: 0 12px;
   padding: 4px 8px;
   border-radius: var(--fi-r-control);
-  transition: background-color 120ms var(--fi-ease);
+  transition: background-color var(--fi-quick) var(--fi-ease);
 }
 
 @media (hover: hover) {
@@ -2726,10 +2796,10 @@ span.nextText {
   border-radius: var(--fi-r-inner);
   background: none;
   box-shadow: var(--fi-ring-edge);
-  font-family: var(--fi-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fi-type-mono);
   color: var(--fi-muted);
-  transition: background-color 120ms var(--fi-ease);
+  transition: background-color var(--fi-quick) var(--fi-ease);
 }
 
 @media (hover: hover) {
@@ -2961,7 +3031,7 @@ span.nextText {
 @media (max-width: 720px) {
   .screen,
   .screen[data-dock] {
-    padding: 24px 16px 104px;
+    padding: 24px 16px calc(104px + env(safe-area-inset-bottom));
   }
 
   .pair {
@@ -2989,9 +3059,16 @@ span.nextText {
   }
 
   .search .key,
-  .newProject .key,
-  .clock,
-  .hints {
+  .clock {
+    display: none;
+  }
+
+  /* A wrapped line never ends on a dot: the facts just sit apart. */
+  .readout {
+    gap: 2px 16px;
+  }
+
+  .readout [aria-hidden] {
     display: none;
   }
 
@@ -3047,7 +3124,7 @@ span.nextText {
     padding: 0 8px;
   }
 
-  .screen:has(.capsule:not([data-size="small"])) .sayHolder {
+  .screen:has([data-selection]) .sayHolder {
     bottom: calc(136px + env(safe-area-inset-bottom));
   }
 
@@ -3093,6 +3170,17 @@ span.nextText {
   }
 }
 
+/* Hover comes in at once and leaves over 150 ms: the resting rule carries the
+   transition, and a hovered, unpressed element drops it. Press keeps its own
+   150 ms; a toggle keeps its slide. */
+@media (hover: hover) {
+  .screen :hover:not(:active, .switch, .switch *),
+  .screen :hover:not(:active, .switch, .switch *)::before,
+  .screen :hover:not(:active, .switch, .switch *)::after {
+    transition-duration: 0s;
+  }
+}
+
 /*
  * Results as columns. One cell per check: the number in mono, which way it
  * moved in its tone, and the last runs as one line. A cell is a control: it
@@ -3103,11 +3191,16 @@ span.nextText {
     repeat(var(--results, 0), minmax(104px, 148px)) 44px minmax(160px, 1fr);
 }
 
+/* No check has posted yet: no result columns, just the plus and Next. */
+.resultsTable[data-empty-results] {
+  --cols: 40px minmax(180px, 280px) 112px 44px minmax(160px, 1fr);
+}
+
 .result {
   display: flex;
   width: 100%;
   min-width: 0;
-  height: 48px;
+  height: 40px;
   flex-direction: column;
   justify-content: center;
   gap: 3px;
@@ -3135,23 +3228,38 @@ span.nextText {
   outline-offset: 2px;
 }
 
+/* The figure sits at the start of its cell and its change at the end, so
+   figures line up down a column and so do the changes. */
 .resultTop {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: 8px;
 }
 
 .resultValue {
   font-family: var(--fi-mono);
-  font-size: var(--fi-type-figure);
+  font-size: var(--fi-type-lead);
+  font-variant-numeric: tabular-nums slashed-zero;
   letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
+  line-height: 16px;
 }
 
-/* A value that is a word ("up") is set as a word. */
+/* A value that is a word ("pass") is set as a word, on the figure's line. */
 .resultValue[data-word="true"] {
   font-family: var(--fi-sans);
-  font-weight: 500;
+  font-size: var(--fi-type-body-lg);
+  font-weight: var(--fi-w-name);
+}
+
+/* Never run: the plus waits quietly until the cell is pointed at. */
+.result[data-state="none"] {
+  opacity: 0.6;
+  transition-property: scale, background-color, color, box-shadow, opacity;
+}
+
+.result[data-state="none"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  opacity: 1;
 }
 
 /* Never run, running and stale are not your move: neutral, carried by the
@@ -3173,6 +3281,8 @@ span.nextText {
 .resultDelta {
   font-family: var(--fi-mono);
   font-size: var(--fi-type-mono-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .resultDelta[data-tone="good"] {
@@ -3183,8 +3293,9 @@ span.nextText {
   color: var(--fi-danger);
 }
 
+/* The twelve runs span the cell, from its start edge to its end edge. */
 .resultTrend {
-  width: 110px;
+  width: 100%;
   height: 16px;
   overflow: visible;
 }
@@ -3192,6 +3303,7 @@ span.nextText {
 .resultTrend path,
 .resultLine path {
   fill: none;
+  vector-effect: non-scaling-stroke;
   stroke: var(--fi-blue-4);
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -3205,8 +3317,8 @@ span.nextText {
 .resultSub {
   overflow: hidden;
   color: var(--fi-muted);
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono-sm);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fi-type-label);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3300,6 +3412,7 @@ span.nextText {
      the layout switch drops under it rather than off the edge. */
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 8px 16px;
   padding: 0 0 12px;
 }
@@ -3329,7 +3442,7 @@ span.nextText {
   background: var(--fi-plate);
   box-shadow: var(--fi-shadow-key);
   color: var(--fi-ink);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 .segment:focus-visible {
@@ -3415,7 +3528,7 @@ span.nextText {
   padding: 0 8px 8px;
   color: var(--fi-muted);
   font-size: var(--fi-type-body);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 .teamGroup > .mono {
@@ -3446,8 +3559,9 @@ span.nextText {
 }
 
 .teamName {
-  font-size: var(--fi-type-body-lg);
-  font-weight: 500;
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  letter-spacing: var(--fi-track-name);
 }
 
 .teamWork {
@@ -3586,7 +3700,7 @@ span.nextText {
 
 .track {
   position: relative;
-  min-height: 72px;
+  min-height: var(--fi-row-track);
   border-radius: var(--fi-r-control);
 }
 
@@ -3604,8 +3718,8 @@ span.nextText {
   opacity: 0;
   content: "";
   transition:
-    opacity 120ms ease-out,
-    background-color 120ms ease-out,
+    opacity var(--fi-quick) ease-out,
+    background-color var(--fi-quick) ease-out,
     box-shadow var(--fi-quick) ease-out;
 }
 
@@ -3682,7 +3796,7 @@ span.nextText {
 }
 
 /* A quiet project's marks sink back; its name stays readable. */
-.track[data-quiet="true"] .trackDays {
+.track[data-quiet="true"] .trackDays > :not(.laneEmpty) {
   opacity: 0.45;
 }
 
@@ -3691,12 +3805,12 @@ span.nextText {
 }
 
 .track[data-lane="buffalo"] {
-  min-height: 64px;
+  min-height: var(--fi-row-track);
 }
 
 /* The lane has no picture; its label still starts on the names' edge. */
 .track[data-lane="buffalo"] > .trackLabel {
-  padding-inline-start: calc(48px + 44px + 12px);
+  padding-inline-start: calc(48px + 40px + 12px);
 }
 
 .trackLabel > .mono {
@@ -3719,12 +3833,21 @@ span.nextText {
   gap: 2px;
 }
 
+/* What a track says about itself under its name: how far out, then what's open. */
+.trackSub {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
 .trackName {
   overflow: hidden;
-  font-size: var(--fi-type-body-lg);
-  font-weight: 500;
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
   text-overflow: ellipsis;
   white-space: nowrap;
+  letter-spacing: var(--fi-track-name);
 }
 
 @media (hover: hover) {
@@ -3739,7 +3862,7 @@ span.nextText {
   height: 100%;
   min-height: inherit;
   align-items: end;
-  padding-bottom: 14px;
+  padding-bottom: 10px;
   grid-template-columns: repeat(var(--track-days), minmax(0, 1fr));
 }
 
@@ -3752,14 +3875,16 @@ span.nextText {
   white-space: nowrap;
 }
 
+/* Quiet days stay quiet; today is the one label that is not. */
 .trackDay[data-today="true"] {
   color: var(--fi-blue-text);
+  font-weight: 600;
 }
 
 .trackToday {
   grid-row: 1;
   align-self: stretch;
-  margin: -14px 1px -14px;
+  margin: -10px 1px -10px;
   border-radius: 4px;
   background: var(--fi-blue-soft);
 }
@@ -3772,8 +3897,9 @@ span.nextText {
   background: var(--fi-blue-4);
 }
 
+/* A day with nothing on it is a faint tick, quieter than the planes it sits on. */
 .trackBar[data-zero="true"] {
-  background: var(--fi-sunk2);
+  background: var(--fi-sunk);
 }
 
 /* Your own commits, in ink: blue stays for what someone else did. */
@@ -3801,7 +3927,7 @@ span.nextText {
   grid-row: 1;
   align-self: start;
   justify-self: center;
-  margin-top: 6px;
+  margin-top: 4px;
   padding: 2px;
   border: 0;
   border-radius: 50%;
@@ -3811,14 +3937,17 @@ span.nextText {
   translate: calc(var(--slot, 0) * 16px) 0;
 }
 
+/* Faces that share a day overlap, so each wears the ground as a ring. */
+.trackFace > .face {
+  box-shadow: 0 0 0 2px var(--fi-field);
+}
+
 /* Your move is a word you press, in the blue accent, beside today. */
 .trackMove {
-  z-index: 2;
-  grid-row: 1;
-  align-self: center;
-  justify-self: start;
-  margin-inline-start: 6px;
-  padding: 4px 8px;
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  padding: 0 8px;
   border: 0;
   border-radius: var(--fi-r-pill);
   background: none;
@@ -3832,6 +3961,10 @@ span.nextText {
   .trackMove:hover {
     background: var(--fi-blue-soft);
   }
+}
+
+.trackMove:active {
+  background: var(--fi-blue-1);
 }
 
 .trackMove[aria-expanded="true"] {
@@ -3871,7 +4004,7 @@ span.nextText {
   align-self: center;
   justify-self: center;
   border-radius: 5px;
-  transition: scale 120ms ease-out;
+  transition: scale var(--fi-quick) ease-out;
 }
 
 .trackCover {
@@ -3886,7 +4019,7 @@ span.nextText {
   background: var(--fi-sunk);
   color: var(--fi-muted);
   font-size: var(--fi-type-mono-sm);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 .trackMore {
@@ -3911,7 +4044,7 @@ span.nextText {
   align-self: center;
   justify-self: start;
   padding-inline: 8px;
-  font-family: var(--fi-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fi-type-mono);
 }
 
@@ -4011,6 +4144,11 @@ span.nextText {
     padding-inline: 8px;
   }
 
+  /* Two-line names grow the row; space keeps one row from reading into the next. */
+  .track:not(.trackHead) {
+    padding-block: 8px;
+  }
+
   /* With the label column this narrow, a name takes two lines before it is cut. */
   .trackName {
     display: -webkit-box;
@@ -4042,20 +4180,43 @@ span.nextText {
   }
 }
 
-/* The agent's work on today's column: three steps, filled as far as it got. */
-.trackWork {
+/*
+ * Now: the strip just after today holds what is happening and what is yours,
+ * side by side on one centre line below the faces and clear of today's bar.
+ * Left to right: the agent's step (its face and a word), then your move.
+ */
+.trackNow {
   z-index: 2;
   display: flex;
+  min-width: 0;
+  align-items: center;
+  align-self: end;
   grid-row: 1;
-  align-self: start;
-  justify-self: center;
-  gap: 2px;
-  margin-top: 0;
-  padding: 6px;
+  gap: 4px 12px;
+  /* Faces take y 6-28; this takes 30-54 of the 58 above the baseline. */
+  margin-block-end: 4px;
+  margin-inline-start: 6px;
+}
+
+.trackWork {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 2px;
   border: 0;
-  border-radius: var(--fi-r-micro);
+  border-radius: var(--fi-r-pill);
   background: none;
   cursor: pointer;
+}
+
+.trackWork .word {
+  line-height: 1;
+}
+
+.trackLinked {
+  display: inline-flex;
+  color: var(--fi-muted);
 }
 
 @media (hover: hover) {
@@ -4064,52 +4225,144 @@ span.nextText {
   }
 }
 
+.trackWork:active {
+  background: var(--fi-sunk2);
+}
+
 .trackWork[aria-expanded="true"] {
   background: var(--fi-sunk);
 }
 
-.trackWork > span {
-  width: 6px;
-  height: 6px;
-  border-radius: 1.5px;
-  background: var(--fi-sunk2);
+.trackWork:focus-visible,
+.trackMove:focus-visible,
+.trackSharing:focus-visible,
+.trackAll:focus-visible,
+.trackFace:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 1px;
 }
 
-.trackWork[data-state="queued"] > span:first-child,
-.trackWork[data-state="claimed"] > span:not(:last-child) {
-  background: var(--fi-ink);
+/* A queued step has no hands on it yet: the face waits, lighter. */
+.trackWork[data-state="queued"] > .agentFace {
+  opacity: 0.55;
 }
 
-.trackWork[data-state="claimed"] > span:last-child {
+.trackWork[data-state="failed"] > .agentFace {
+  box-shadow: 0 0 0 2px var(--fi-danger);
+}
+
+/* Narrow days: the words stack under each other and keep to the days. */
+@container (max-width: 860px) {
+  .trackSub {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .trackNow {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-block-end: 0;
+  }
+}
+
+/*
+ * Your team's agent. A rounded square (r = size / 4) in the dark ink with a
+ * prompt in it; the cursor breathes while it works.
+ */
+.agentFace {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--fi-dark);
+  color: var(--fi-on-dark);
+}
+
+.agentFace[data-size="18"] {
+  width: 18px;
+  height: 18px;
+  border-radius: 4.5px;
+}
+
+.agentFace[data-size="24"] {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+.agentFace[data-size="28"] {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+.agentFace > svg {
+  width: 70%;
+  height: 70%;
+}
+
+.agentFace[data-working="true"] [data-cursor] {
   animation: breathe 1.6s ease-in-out infinite;
-  background: var(--fi-ink);
-}
-
-.trackWork[data-state="failed"] > span:first-child {
-  background: var(--fi-ink);
-}
-
-/* Stopped is a shape as well as a colour: the step it stopped on turns. */
-.trackWork[data-state="failed"] > span:nth-child(2) {
-  background: var(--fi-danger);
-  border-radius: 1px;
-  rotate: 45deg;
-}
-
-/* And a word: a stopped step is named, not shown by colour alone. */
-.trackWork > b {
-  margin-inline-start: 4px;
-  font-family: var(--fi-mono);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 6px;
-  color: var(--fi-danger);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trackWork[data-state="claimed"] > span:last-child {
+  .agentFace[data-working="true"] [data-cursor] {
     animation: none;
   }
+}
+
+/* The agent's trail: when, who, what, in the order the hand-off says. */
+.trailHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.trailHead > .word {
+  margin-inline-start: auto;
+}
+
+.trail {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+}
+
+.trail > li {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 64px 18px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.trail > li > .mono {
+  padding-top: 2px;
+  font-size: var(--fi-type-mono-sm);
+  white-space: nowrap;
+}
+
+.trailText {
+  max-height: 9em;
+  overflow: auto;
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* What it is still doing: a hollow mark where the next step will land. */
+.trailDot {
+  width: 18px;
+  height: 18px;
+  border-radius: 4.5px;
+  box-shadow: inset 0 0 0 1.5px var(--fi-sunk2);
 }
 
 /* Phones: anything you type into is 16 px, so iOS never zooms on focus.
@@ -4122,12 +4375,8 @@ span.nextText {
 
 /* No keyboard: no key hints. The capsule's clear shows its icon instead. */
 @media (hover: none) and (pointer: coarse) {
-  .screen :is(.key, .hints) {
+  .screen .key {
     display: none;
-  }
-
-  .capsule > .escOnly .short {
-    display: inline-flex;
   }
 }
 
@@ -4164,8 +4413,8 @@ span.nextText {
   background: none;
   color: var(--fi-ink);
   cursor: pointer;
-  font-size: var(--fi-type-body-lg);
-  font-weight: 500;
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
   text-align: start;
   text-overflow: ellipsis;
   white-space: normal;
@@ -4173,6 +4422,7 @@ span.nextText {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+  letter-spacing: var(--fi-track-name);
 }
 
 @media (hover: hover) {
@@ -4199,8 +4449,8 @@ span.nextText {
 .segmentCount {
   margin-inline-start: 6px;
   color: var(--fi-muted);
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono-sm);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fi-type-label);
 }
 
 /* A project on the day it was opened, sent or applied. */
@@ -4211,7 +4461,7 @@ span.nextText {
   align-self: center;
   justify-self: center;
   border-radius: 6px;
-  transition: scale 120ms ease-out;
+  transition: scale var(--fi-quick) ease-out;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -4315,7 +4565,7 @@ span.nextText {
   .trackSharing {
     transition:
       scale var(--fi-quick) ease-out,
-      background-color 120ms ease-out;
+      background-color var(--fi-quick) ease-out;
   }
 
   :is(.trackFace, .trackMove, .trackWork, .trackSharing):active {
@@ -4375,8 +4625,8 @@ span.nextText {
   border-radius: 8px;
   cursor: pointer;
   font-size: var(--fi-type-body);
-  font-weight: 500;
-  transition: background 100ms ease-out;
+  font-weight: var(--fi-w-name);
+  transition: background var(--fi-quick) ease-out;
 }
 
 .findItem[aria-selected="true"] {
@@ -4400,8 +4650,8 @@ span.nextText {
   max-width: 45%;
   overflow: hidden;
   color: var(--fi-muted);
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono-sm);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fi-type-label);
   font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;

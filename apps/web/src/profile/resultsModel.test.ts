@@ -60,8 +60,18 @@ describe("results as columns", () => {
       runBy: "lighthouse",
     };
     expect(resultColumns([search(81, day(0)), speed])).toEqual([
-      { key: "search", label: "Search", by: "seo skill" },
-      { key: "speed", label: "Speed", by: "lighthouse" },
+      {
+        key: "search",
+        label: "Search",
+        by: "seo skill",
+        unchecked: true,
+      },
+      {
+        key: "speed",
+        label: "Speed",
+        by: "lighthouse",
+        unchecked: true,
+      },
     ]);
   });
 
@@ -146,7 +156,9 @@ describe("results as columns", () => {
 });
 
 describe("a result that falls becomes the move", () => {
-  const columns = [{ key: "search", label: "Search", by: "seo skill" }];
+  const columns = [
+    { key: "search", label: "Search", by: "seo skill", unchecked: true },
+  ];
   it("names the worst fall of a tenth or more, and ignores small or good moves", () => {
     const fell = cell([search(64, day(0), [76])]);
     expect(fallen([fell], columns)).toEqual({ label: "Search", delta: "−12" });

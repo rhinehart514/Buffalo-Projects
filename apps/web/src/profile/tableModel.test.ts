@@ -419,7 +419,7 @@ describe("the projects table", () => {
       ],
     });
     expect(table.rows.map((row) => [row.name, row.needsYou])).toEqual([
-      ["Not about one project", true],
+      ["Not about a project", true],
       ["puckapi", false],
     ]);
   });
@@ -875,11 +875,20 @@ describe("what your agent is doing on a project", () => {
       state: "queued",
       title: "Fix mine",
       by: null,
+      agent: "Your agent",
       asked: "Fix mine",
       at: new Date(NOW - 3_600_000).toISOString(),
       kind: "fix",
       analysis: undefined,
       error: null,
+      url: null,
+      steps: [
+        {
+          id: "asked",
+          at: new Date(NOW - 3_600_000).toISOString(),
+          text: "Asked: Fix mine",
+        },
+      ],
     });
     expect(
       rowWith([handoff({ status: "claimed", claimedBy: "claude-code" })])?.work,
@@ -947,5 +956,46 @@ describe("what your agent is doing on a project", () => {
     ).toMatchObject({ at: finishedAt, error: "Tests fail" });
     // Nothing is drawn from a record that holds nothing: a queued step has no error.
     expect(rowWith([handoff({})])?.work?.error).toBeNull();
+  });
+  it("tells the trail from the record: asked, picked up, finished with its link", () => {
+    const finishedAt = new Date(NOW - 1_800_000).toISOString();
+    const claimedAt = new Date(NOW - 3_000_000).toISOString();
+    const work = rowWith([
+      handoff({
+        status: "done",
+        claimedBy: "cli:laptop",
+        claimedAt,
+        result: {
+          summary: "Fixed the build",
+          url: "https://github.com/me/mine/pull/3",
+          finishedAt,
+        },
+      }),
+    ])?.work;
+    expect(work).toMatchObject({
+      state: "done",
+      agent: "laptop",
+      url: "https://github.com/me/mine/pull/3",
+    });
+    expect(work?.steps.map((step) => [step.id, step.text])).toEqual([
+      ["asked", "Asked: Fix mine"],
+      ["claimed", "laptop picked it up"],
+      ["done", "Fixed the build"],
+    ]);
+  });
+
+  it("says what is in the way in plain words on the row", () => {
+    expect(rowWith([handoff({})])?.next).toMatchObject({
+      text: "Queued for your agent: fix mine",
+      tone: "waiting",
+    });
+    expect(
+      rowWith([handoff({ status: "claimed", claimedBy: "cli:laptop" })])?.next
+        .text,
+    ).toBe("laptop is on it: fix mine");
+    // An acronym keeps its capitals.
+    expect(rowWith([handoff({ title: "SEO check" })])?.next.text).toBe(
+      "Queued for your agent: SEO check",
+    );
   });
 });

@@ -3,13 +3,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 
+import "@/tokens/profileInstrument.css";
 import styles from "./Instrument.module.css";
 import { Key } from "./parts";
 import local from "./SharedProject.module.css";
 import { addressLabel, sentOn } from "./sharedProjectWords";
 
 import type { LinkView } from "@/exchanges/contracts";
-import { geist, geistMono } from "@/fonts/geist";
 import { cn } from "@/lib/utils";
 
 const askedSchema = z.object({ url: z.string().url() });
@@ -147,7 +147,7 @@ export function SharedProject({
 
   if (view.ended) {
     return (
-      <div className={cn(styles["screen"], geist.variable, geistMono.variable)}>
+      <div className={styles["screen"]} data-instrument="">
         <div className={cn(local["page"], local["ended"])}>
           <h1 className={styles["statement"]}>
             {view.from} stopped sharing this.
@@ -166,7 +166,7 @@ export function SharedProject({
   const showForm = view.canAsk && (!asked || askingMore);
 
   return (
-    <div className={cn(styles["screen"], geist.variable, geistMono.variable)}>
+    <div className={styles["screen"]} data-instrument="">
       <div className={local["page"]}>
         <header className={local["head"]}>
           <p className={local["from"]}>

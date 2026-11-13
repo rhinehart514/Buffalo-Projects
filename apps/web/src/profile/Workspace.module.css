@@ -16,8 +16,8 @@
 }
 
 .label {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
   line-height: 1.4;
 }
 
@@ -28,7 +28,7 @@
 }
 
 .meta {
-  font-size: 13px;
+  font-size: var(--fi-type-body);
   line-height: 1.4;
 }
 
@@ -39,7 +39,7 @@
 }
 
 .title {
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 .title {
@@ -59,7 +59,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 24px;
-  font-size: 14px;
+  font-size: var(--fi-type-name);
 }
 
 .nav a {
@@ -67,7 +67,7 @@
 }
 
 .nav a[aria-current="page"] {
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 .ask {
@@ -75,7 +75,7 @@
   padding: 12px 20px;
   border-radius: 9999px;
   background: color-mix(in srgb, currentColor 12%, transparent);
-  font-size: 14px;
+  font-size: var(--fi-type-name);
   text-align: start;
 }
 
@@ -102,7 +102,7 @@
   min-height: 60px;
   padding: 8px 16px;
   border-radius: 10px;
-  font-size: 14px;
+  font-size: var(--fi-type-name);
   text-align: start;
   transition: background var(--bp-motion-fast) var(--bp-ease-out);
 }
@@ -132,5 +132,5 @@
   padding: 0 12px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--bp-text) 6%, transparent);
-  font-size: 15px;
+  font-size: var(--fi-type-lead);
 }

@@ -100,6 +100,7 @@ export function ResultCellView({
         <svg
           className={styles["resultTrend"]}
           viewBox={`0 0 ${TREND_W} ${TREND_H}`}
+          preserveAspectRatio="none"
           aria-hidden
           data-tone={cell.delta?.tone === "bad" ? "bad" : undefined}
         >

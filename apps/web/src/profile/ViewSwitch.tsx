@@ -1,9 +1,8 @@
 "use client";
 
-import styles from "./Instrument.module.css";
+import chrome from "./chrome/Chrome.module.css";
 import { Key } from "./parts";
-import type { TableModel } from "./tableModel";
-import { showView, VIEWS, type View } from "./view";
+import { showView, VIEWS, VIEW_KEYS, type View } from "./view";
 
 const LABELS: Record<View, string> = {
   projects: "Projects",
@@ -11,28 +10,32 @@ const LABELS: Record<View, string> = {
   calls: "Calls",
 };
 
-/** Projects · People · Calls: three ways to look at the same days. Keys 1 2 3. */
-export function ViewSwitch({ view, model }: { view: View; model: TableModel }) {
-  const counts: Record<View, number> = {
-    projects: model.projectCount,
-    people: model.people.length,
-    calls: model.calls.length,
-  };
+/**
+ * Projects · People · Calls: three ways to look at the same days, as three
+ * words. The chosen one is ink and heavier. Keys 1 2 3 open on hover and on
+ * keyboard focus, never as chips at rest.
+ */
+export function ViewSwitch({ view }: { view: View }) {
   return (
-    <div className={styles["segmented"]} role="group" aria-label="Look at">
+    <div className={chrome["tabs"]} role="group" aria-label="Look at">
       {VIEWS.map((value) => (
         <button
           key={value}
           type="button"
           aria-pressed={view === value}
-          className={styles["segment"]}
+          aria-keyshortcuts={VIEW_KEYS[value]}
+          title={`${LABELS[value]} (${VIEW_KEYS[value]})`}
+          className={`${chrome["tab"]} ${chrome["hinted"]}`}
           onClick={() => showView(value)}
         >
-          {LABELS[value]}
-          <span className={styles["segmentCount"]}>{counts[value]}</span>
+          <span className={chrome["tabLabel"]} data-label={LABELS[value]}>
+            {LABELS[value]}
+          </span>
+          <span className={chrome["hint"]}>
+            <Key>{VIEW_KEYS[value]}</Key>
+          </span>
         </button>
       ))}
-      <Key>1 2 3</Key>
     </div>
   );
 }

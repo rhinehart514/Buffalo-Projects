@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
@@ -15,7 +16,7 @@ import {
   type LaneMark,
   type LaneView,
 } from "./lanesModel";
-import { CoverImage, Face, Thumb } from "./parts";
+import { CoverImage, EmptyLine, Face, Thumb } from "./parts";
 import { PersonDetail } from "./PersonDetail";
 import { TRACK_DAYS, type TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
@@ -113,6 +114,7 @@ function Lane({
   children: ReactNode;
   detail: ReactNode;
 }) {
+  const still = useReducedMotion() === true;
   return (
     <div className={styles["lane"]} role="rowgroup" data-lane-id={id}>
       <div
@@ -148,22 +150,52 @@ function Lane({
           {move ? (
             // Your move is a word you press beside today: it opens the lane,
             // where the question waits with its answer.
-            <button
-              type="button"
-              className={styles["trackMove"]}
-              data-tone="yours"
-              style={column(1)}
-              aria-expanded={open}
-              aria-label={`${name}: ${move}`}
-              title={move}
-              onClick={onToggle}
+            <span
+              className={styles["trackNow"]}
+              style={{ gridColumn: `${TRACK_DAYS + 2} / -1` }}
             >
-              your move
-            </button>
+              <button
+                type="button"
+                className={styles["trackMove"]}
+                data-tone="yours"
+                aria-expanded={open}
+                aria-label={`${name}: ${move}`}
+                title={move}
+                onClick={onToggle}
+              >
+                your move
+              </button>
+            </span>
+          ) : quiet ? (
+            <span className={styles["laneEmpty"]} style={column(1)}>
+              Nothing in these weeks
+            </span>
           ) : null}
         </span>
       </div>
-      {open ? detail : null}
+      <AnimatePresence initial={false}>
+        {open ? (
+          // Height and opacity in 180 ms, clipped only while it moves so
+          // menus that hang from the detail are never cut off at rest.
+          <m.div
+            key="detail"
+            initial={{ height: 0, opacity: 0, overflow: "hidden" }}
+            animate={{
+              height: "auto",
+              opacity: 1,
+              transitionEnd: { overflow: "visible" },
+            }}
+            exit={{ height: 0, opacity: 0, overflow: "hidden" }}
+            transition={
+              still
+                ? { duration: 0 }
+                : { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }
+            }
+          >
+            {detail}
+          </m.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }
@@ -176,10 +208,13 @@ export function LanesView({
   view,
   model,
   actions,
+  onNew,
 }: {
   view: LaneView;
   model: TableModel;
   actions: ProfileActions;
+  /** Starts a new project, for a view with nothing to show. */
+  onNew: () => void;
 }) {
   // A link can name the person or call to open: /app?view=people&person=<id>,
   // /app?view=calls&call=<id>. Finding one from ⌘K changes it in place.
@@ -202,17 +237,14 @@ export function LanesView({
   const narrow = useNarrow();
 
   if (people.length === 0 && calls.length === 0) {
-    return (
-      <div className={styles["states"]}>
-        <p className={styles["statement"]}>
-          {view === "people" ? "Nobody yet." : "No jobs or events yet."}
-        </p>
-        <p className={styles["muted"]}>
-          {view === "people"
-            ? "Send a project to someone and they appear here, with what they opened and what they asked."
-            : "Say what you’re after and what you’ve done, and jobs, events and ways in fill this."}
-        </p>
-      </div>
+    return view === "people" ? (
+      <EmptyLine
+        text="No people yet. Send a project and they show up here."
+        action="Send a project"
+        href="/app"
+      />
+    ) : (
+      <EmptyLine text="No jobs or events yet. Say what you’re after and what you’ve done, and they fill in here." />
     );
   }
 
@@ -263,8 +295,7 @@ export function LanesView({
             quiet={lane.marks.length === 0 && !lane.yourMove}
             face={<Face person={person} size={28} />}
             name={person.name}
-            word={lane.yourMove ? "Yours to answer" : person.sub}
-            tone={lane.yourMove ? "yours" : undefined}
+            word={person.sub}
             move={lane.yourMove ? "Yours to answer" : undefined}
             detail={
               <div className={styles["laneBody"]}>

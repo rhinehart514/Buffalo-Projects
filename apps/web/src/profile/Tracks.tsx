@@ -13,11 +13,13 @@ import {
 import styles from "./Instrument.module.css";
 import { ago, plural } from "./modelShared";
 import {
+  AgentFace,
   Check,
   ConfirmButton,
   CoverImage,
   Face,
   FLOAT,
+  Icon,
   Move,
   Reply,
   Thumb,
@@ -75,14 +77,18 @@ function byDay(ahead: readonly Ahead[]): (readonly Ahead[])[] {
     .map(([, events]) => events);
 }
 
-/** The agent's step in words: what a sighted reader gets from the squares. */
+/** The agent's step in words: what a sighted reader gets from its face and word. */
 function workWords(work: NonNullable<ProjectRow["work"]>): string {
-  if (work.state === "failed") {
-    return `Your agent stopped: ${work.title}`;
+  switch (work.state) {
+    case "failed":
+      return `${work.agent} stopped: ${work.title}`;
+    case "done":
+      return `${work.agent} finished: ${work.title}`;
+    case "claimed":
+      return `${work.agent} is on it: ${work.title}`;
+    default:
+      return `Queued for your agent: ${work.title}`;
   }
-  return work.state === "claimed"
-    ? `${work.by ?? "Your agent"} is on it: ${work.title}`
-    : `Queued for your agent: ${work.title}`;
 }
 
 /**
@@ -128,38 +134,38 @@ function dayLabel(daysFromToday: number, nowMs: number): string {
   );
 }
 
-/** Who has a step: "cli:laptop" reads as "laptop". */
-function agentName(by: string | null): string {
-  return by ? by.replace(/^cli:/, "") : "Your agent";
-}
-
 const WORK_WORD = {
-  queued: "Queued",
-  claimed: "On it",
-  failed: "Stopped",
+  queued: "queued",
+  claimed: "on it",
+  failed: "stopped",
+  done: "done",
 } as const;
 
 const WORK_TONE = {
   queued: "quiet",
-  claimed: "yours",
+  claimed: "ink",
   failed: "bad",
+  done: "good",
 } as const;
 
 /**
- * The agent's step on one project, from the hand-off record and nothing else:
- * what was asked, who has it, where it stands, when, and for a stopped step
- * what the hand-off reported. A step that stopped can be asked again.
+ * The agent's step on one project as a trail, from the hand-off record and
+ * nothing else: asked, picked up, finished or stopped, each with its time.
+ * When nothing has picked it up it says so, and where to connect one. A step
+ * that stopped can be asked again.
  */
 function WorkPanel({
   row,
   work,
   nowMs,
+  you,
   actions,
   onClose,
 }: {
   row: ProjectRow;
   work: NonNullable<ProjectRow["work"]>;
   nowMs: number;
+  you: PersonRef;
   actions: ProfileActions;
   onClose: () => void;
 }) {
@@ -169,29 +175,83 @@ function WorkPanel({
   useEffect(() => panel.current?.focus(), []);
   const [again, setAgain] = useState(false);
   const repo = row.projectId;
-  const who =
-    work.state === "queued" && !work.by ? "Nobody yet" : agentName(work.by);
+  const unclaimed = work.state === "queued" && !work.by;
   return (
     <m.div
       ref={panel}
       tabIndex={-1}
       className={`${styles["panel"]} ${styles["trackPanel"]}`}
       role="dialog"
-      aria-label={`Your agent on ${row.name}`}
+      aria-label={`${work.agent} on ${row.name}`}
       {...FLOAT}
     >
-      <p className={styles["lead"]}>{work.asked}</p>
-      <p className={styles["trackFacts"]}>
+      <p className={styles["trailHead"]}>
+        <AgentFace size={24} />
+        <span className={styles["lead"]}>{work.agent}</span>
         <span className={styles["word"]} data-tone={WORK_TONE[work.state]}>
           {WORK_WORD[work.state]}
         </span>
-        <span className={styles["mono"]}>
-          {who} · {ago(work.at, nowMs)}
-        </span>
       </p>
-      {work.error ? <p className={styles["trackError"]}>{work.error}</p> : null}
-      {work.state === "failed" && repo && !row.owner ? (
-        <div className={styles["actions"]}>
+      <ol className={styles["trail"]} aria-label="What the hand-off says">
+        {work.steps.map((step) => (
+          <li key={step.id} data-step={step.id}>
+            <span className={styles["mono"]}>{ago(step.at, nowMs)}</span>
+            {step.id === "asked" ? (
+              <Face person={you} size={18} />
+            ) : (
+              <AgentFace size={18} />
+            )}
+            <span
+              className={styles["trailText"]}
+              data-tone={step.id === "failed" ? "bad" : undefined}
+            >
+              {step.text}
+            </span>
+          </li>
+        ))}
+        {work.state === "claimed" ? (
+          <li data-step="pending">
+            <span className={styles["mono"]} />
+            <span className={styles["trailDot"]} aria-hidden />
+            <span className={styles["trailText"]} data-tone="quiet">
+              Working. It reports here.
+            </span>
+          </li>
+        ) : null}
+        {unclaimed ? (
+          <li data-step="pending">
+            <span className={styles["mono"]} />
+            <span className={styles["trailDot"]} aria-hidden />
+            <span className={styles["trailText"]} data-tone="quiet">
+              Nothing is running this yet.
+            </span>
+          </li>
+        ) : null}
+      </ol>
+      <div className={styles["actions"]}>
+        {unclaimed ? (
+          <Link
+            href="/app/settings#sources"
+            className={styles["quiet"]}
+            data-size="small"
+          >
+            Connect an agent
+            <Icon name="chevronRight" size={14} />
+          </Link>
+        ) : null}
+        {work.url ? (
+          <a
+            href={work.url}
+            target="_blank"
+            rel="noreferrer"
+            className={styles["quiet"]}
+            data-size="small"
+          >
+            Open result
+            <Icon name="external" size={14} />
+          </a>
+        ) : null}
+        {work.state === "failed" && repo && !row.owner ? (
           <Move
             size="small"
             working={again ? "Asking" : undefined}
@@ -218,8 +278,8 @@ function WorkPanel({
           >
             Run again
           </Move>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </m.div>
   );
 }
@@ -408,8 +468,8 @@ function TrackRow({
     sendingTo && mine === `face:${sendingTo.face}` ? sendingTo : null;
   const moveWords = `Your move on ${row.name}: ${row.next.text}`;
   // Beside today, on the empty days ahead of it.
-  const moveAt: CSSProperties = {
-    gridColumn: `${TRACK_DAYS + 2} / span 6`,
+  const nowAt: CSSProperties = {
+    gridColumn: `${TRACK_DAYS + 2} / -1`,
   };
   return (
     <div
@@ -457,28 +517,30 @@ function TrackRow({
               {row.name}
             </span>
           )}
-          {sharing ? (
-            <button
-              type="button"
-              className={styles["trackSharing"]}
-              aria-haspopup="dialog"
-              aria-expanded={mine === "sharing"}
-              aria-label={`Sharing for ${row.name}: ${row.sharing.word}`}
-              onClick={() => toggle("sharing")}
-            >
+          <span className={styles["trackSub"]}>
+            {sharing ? (
+              <button
+                type="button"
+                className={styles["trackSharing"]}
+                aria-haspopup="dialog"
+                aria-expanded={mine === "sharing"}
+                aria-label={`Sharing for ${row.name}: ${row.sharing.word}`}
+                onClick={() => toggle("sharing")}
+              >
+                <span className={styles["word"]} data-tone={row.sharing.tone}>
+                  {row.sharing.word}
+                </span>
+              </button>
+            ) : (
               <span className={styles["word"]} data-tone={row.sharing.tone}>
+                {row.owner ? `${row.owner.name}’s · ` : ""}
                 {row.sharing.word}
               </span>
-            </button>
-          ) : (
-            <span className={styles["word"]} data-tone={row.sharing.tone}>
-              {row.owner ? `${row.owner.name}’s · ` : ""}
-              {row.sharing.word}
-            </span>
-          )}
-          {row.applied > 0 ? (
-            <span className={styles["mono"]}>Applied to {row.applied}</span>
-          ) : null}
+            )}
+            {row.applied > 0 ? (
+              <span className={styles["mono"]}>Applied to {row.applied}</span>
+            ) : null}
+          </span>
         </span>
       </span>
       <span role="cell" className={styles["trackDays"]}>
@@ -512,7 +574,7 @@ function TrackRow({
                   className={styles["trackBar"]}
                   data-kind="own"
                   style={{
-                    height: Math.max(4, Math.round((commits / mostOwn) * 36)),
+                    height: Math.max(4, Math.round((commits / mostOwn) * 28)),
                   }}
                   title={`${commits} ${commits === 1 ? "commit" : "commits"} of yours`}
                 />
@@ -522,7 +584,7 @@ function TrackRow({
                   className={styles["trackBar"]}
                   data-today={back === 0 ? "true" : undefined}
                   style={{
-                    height: Math.max(4, Math.round((count / most) * 36)),
+                    height: Math.max(4, Math.round((count / most) * 28)),
                   }}
                   title={`${count} ${count === 1 ? "open" : "opens"}`}
                 />
@@ -588,57 +650,66 @@ function TrackRow({
             ) : null,
           )}
         </AnimatePresence>
-        {row.work ? (
-          <button
-            type="button"
-            className={styles["trackWork"]}
-            data-state={row.work.state}
-            style={column(0)}
-            aria-haspopup="dialog"
-            aria-expanded={mine === "work"}
-            aria-label={workWords(row.work)}
-            title={workWords(row.work)}
-            onClick={() => toggle("work")}
-          >
-            <span />
-            <span />
-            <span />
-            {/* A step that stopped says so in a word, not in red alone. */}
-            {row.work.state === "failed" ? <b>stopped</b> : null}
-          </button>
-        ) : null}
-        {row.needsYou ? (
-          // Your move is a word you press, beside today: it opens the move
-          // in place, or goes where the move is.
-          row.next.question ? (
-            <button
-              type="button"
-              className={styles["trackMove"]}
-              data-tone="yours"
-              style={moveAt}
-              aria-haspopup="dialog"
-              aria-expanded={mine === "reply"}
-              aria-label={moveWords}
-              title={row.next.text}
-              onClick={() => toggle("reply")}
-            >
-              your move
-            </button>
-          ) : (
-            <Link
-              href={
-                row.next.href ??
-                (row.projectId ? projectPath(row) : "/app?view=people")
-              }
-              className={styles["trackMove"]}
-              data-tone="yours"
-              style={moveAt}
-              aria-label={moveWords}
-              title={row.next.text}
-            >
-              your move
-            </Link>
-          )
+        {/* Now, just after today: the agent's step, then your move. */}
+        {row.work || row.needsYou ? (
+          <span className={styles["trackNow"]} style={nowAt}>
+            {row.work ? (
+              <button
+                type="button"
+                className={styles["trackWork"]}
+                data-state={row.work.state}
+                aria-haspopup="dialog"
+                aria-expanded={mine === "work"}
+                aria-label={workWords(row.work)}
+                title={workWords(row.work)}
+                onClick={() => toggle("work")}
+              >
+                <AgentFace size={20} working={row.work.state === "claimed"} />
+                <span
+                  className={styles["word"]}
+                  data-tone={WORK_TONE[row.work.state]}
+                >
+                  {WORK_WORD[row.work.state]}
+                </span>
+                {row.work.url ? (
+                  <span className={styles["trackLinked"]}>
+                    <Icon name="external" size={12} />
+                  </span>
+                ) : null}
+              </button>
+            ) : null}
+            {row.needsYou ? (
+              // Your move is a word you press: it opens the move in place, or
+              // goes where the move is.
+              row.next.question ? (
+                <button
+                  type="button"
+                  className={styles["trackMove"]}
+                  data-tone="yours"
+                  aria-haspopup="dialog"
+                  aria-expanded={mine === "reply"}
+                  aria-label={moveWords}
+                  title={row.next.text}
+                  onClick={() => toggle("reply")}
+                >
+                  your move
+                </button>
+              ) : (
+                <Link
+                  href={
+                    row.next.href ??
+                    (row.projectId ? projectPath(row) : "/app?view=people")
+                  }
+                  className={styles["trackMove"]}
+                  data-tone="yours"
+                  aria-label={moveWords}
+                  title={row.next.text}
+                >
+                  your move
+                </Link>
+              )
+            ) : null}
+          </span>
         ) : null}
       </span>
       <div className={styles["trackFloats"]}>
@@ -667,6 +738,7 @@ function TrackRow({
               row={row}
               work={row.work}
               nowMs={model.nowMs}
+              you={model.you}
               actions={actions}
               onClose={() => onOpen(null)}
             />
@@ -753,23 +825,25 @@ export function TracksView({
       // SAFETY: a custom property is a valid style key that React's type omits.
       style={{ "--track-days": COLUMNS } as CSSProperties}
     >
-      <div className={styles["trackHead"]} role="row">
-        <span role="columnheader" className={styles["trackLabel"]}>
-          <span className={styles["srOnly"]}>Project</span>
-        </span>
-        <span role="columnheader" className={styles["trackDays"]}>
-          {[-TRACK_DAYS, -7, 0, 7, TRACK_DAYS].map((day) => (
-            <span
-              key={day}
-              className={styles["trackDay"]}
-              data-today={day === 0 ? "true" : undefined}
-              style={column(day)}
-            >
-              {dayLabel(day, model.nowMs)}
-            </span>
-          ))}
-        </span>
-      </div>
+      {rows.length === 0 && model.ahead.length === 0 ? null : (
+        <div className={styles["trackHead"]} role="row">
+          <span role="columnheader" className={styles["trackLabel"]}>
+            <span className={styles["srOnly"]}>Project</span>
+          </span>
+          <span role="columnheader" className={styles["trackDays"]}>
+            {[-TRACK_DAYS, -7, 0, 7, TRACK_DAYS].map((day) => (
+              <span
+                key={day}
+                className={styles["trackDay"]}
+                data-today={day === 0 ? "true" : undefined}
+                style={column(day)}
+              >
+                {dayLabel(day, model.nowMs)}
+              </span>
+            ))}
+          </span>
+        </div>
+      )}
       {model.ahead.length > 0 ? (
         <div className={styles["track"]} role="row" data-lane="buffalo">
           <span role="rowheader" className={styles["trackLabel"]}>

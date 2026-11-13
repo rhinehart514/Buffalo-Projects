@@ -8,9 +8,11 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
 } from "react";
 
+import chrome from "./chrome/Chrome.module.css";
 import { findGroups, flat, type FindAction, type FindItem } from "./findModel";
 import styles from "./Instrument.module.css";
 import { FLOAT, Icon, Key } from "./parts";
@@ -36,6 +38,9 @@ export function Find({
   const router = useTransitionRouter();
   const list = useId();
   const input = useRef<HTMLInputElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  // Closing with Escape from the trigger's own press returns focus to it.
+  const refocusTrigger = useRef(false);
   const back = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -47,6 +52,18 @@ export function Find({
   const items = useMemo(() => flat(groups), [groups]);
   const current = items[Math.min(at, items.length - 1)];
 
+  // The field is drawn only while open; it takes focus as it arrives, and the
+  // trigger takes it back when Escape closes it.
+  useEffect(() => {
+    if (open) {
+      input.current?.focus();
+      input.current?.select();
+    } else if (refocusTrigger.current) {
+      refocusTrigger.current = false;
+      trigger.current?.focus();
+    }
+  }, [open]);
+
   useEffect(() => {
     function onKey(event: globalThis.KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -55,9 +72,12 @@ export function Find({
         if (from instanceof HTMLElement && from !== input.current) {
           back.current = from === document.body ? null : from;
         }
+        if (from === trigger.current) {
+          back.current = null;
+        }
+        setOpen(true);
         input.current?.focus();
         input.current?.select();
-        setOpen(true);
       }
     }
     window.addEventListener("keydown", onKey);
@@ -72,6 +92,8 @@ export function Find({
     back.current = null;
     if (returnFocus && to?.isConnected) {
       to.focus();
+    } else if (returnFocus) {
+      refocusTrigger.current = true;
     } else {
       input.current?.blur();
     }
@@ -112,34 +134,54 @@ export function Find({
 
   return (
     <>
-      <label className={styles["search"]}>
-        <Icon name="search" weight="regular" />
-        <input
-          ref={input}
-          type="text"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={list}
-          aria-autocomplete="list"
-          aria-activedescendant={
-            open && current ? `${list}-${current.id}` : undefined
-          }
-          autoComplete="off"
-          spellCheck={false}
-          placeholder="Find a project, person or opportunity"
-          aria-label="Find a project, person or opportunity"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setAt(0);
+      {open ? (
+        <label className={styles["search"]}>
+          <Icon name="search" weight="regular" />
+          <input
+            ref={input}
+            type="text"
+            role="combobox"
+            aria-expanded={open}
+            aria-controls={list}
+            aria-autocomplete="list"
+            aria-activedescendant={
+              open && current ? `${list}-${current.id}` : undefined
+            }
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="Find a project, person or opportunity"
+            aria-label="Find a project, person or opportunity"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setAt(0);
+            }}
+            onBlur={() => close(false)}
+            onKeyDown={onInputKey}
+          />
+          <Key on="sunk">esc</Key>
+        </label>
+      ) : (
+        <button
+          ref={trigger}
+          type="button"
+          className={`${styles["quiet"]} ${chrome["hinted"]}`}
+          style={{ "--hint-gap": "10px" } as CSSProperties}
+          aria-haspopup="listbox"
+          aria-keyshortcuts="Control+K Meta+K"
+          title="Find (⌘K)"
+          onClick={() => {
+            back.current = null;
             setOpen(true);
           }}
-          onFocus={() => setOpen(true)}
-          onBlur={() => close(false)}
-          onKeyDown={onInputKey}
-        />
-        <Key on="sunk">⌘K</Key>
-      </label>
+        >
+          <Icon name="search" weight="regular" />
+          Find
+          <span className={chrome["hint"]}>
+            <Key>⌘K</Key>
+          </span>
+        </button>
+      )}
       <AnimatePresence>
         {open ? (
           <m.div

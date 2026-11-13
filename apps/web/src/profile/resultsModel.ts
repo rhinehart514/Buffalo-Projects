@@ -21,6 +21,8 @@ export interface ResultColumn {
   readonly label: string;
   /** Who posted the latest run in this column, e.g. "seo skill". */
   readonly by: string;
+  /** True when no poster was recorded: `by` is only what was typed. */
+  readonly unchecked: boolean;
 }
 
 export type ResultState =
@@ -71,6 +73,7 @@ export function resultColumns(checks: readonly StoredCheck[]): ResultColumn[] {
       key: check.analysis,
       label: checkLabel(check),
       by: checkRanBy(check).name,
+      unchecked: checkRanBy(check).unchecked,
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
