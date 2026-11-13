@@ -40,7 +40,15 @@ export function POST(request: Request) {
     );
     return existing
       ? buildJson({ ...existing, existing: true }, 200)
-      : buildJson({ id: read.project.fullName, name: read.project.name }, 201);
+      : buildJson(
+          {
+            id: read.project.fullName,
+            name: read.project.name,
+            // The page hid behind a wall: the person names it themselves.
+            walled: read.walled === true,
+          },
+          201,
+        );
   });
 }
 

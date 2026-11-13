@@ -7,9 +7,18 @@ import styles from "@/profile/Instrument.module.css";
 import { Move } from "@/profile/parts";
 import { ProfileShell } from "@/profile/ProfileShell";
 import { teamClient } from "@/teams/client";
+import { TEAM_INVITE_DAYS } from "@/teams/contracts";
+import type { InviteFrom } from "@/teams/view";
 
 /** The link a teammate sent: one press joins, and the link is spent. */
-export function JoinTeam({ token }: { token: string }) {
+export function JoinTeam({
+  token,
+  from,
+}: {
+  token: string;
+  /** Whose team and who asked; null once the link is spent or has run out. */
+  from: InviteFrom | null;
+}) {
   const router = useTransitionRouter();
   const [working, setWorking] = useState<string | undefined>();
   const [problem, setProblem] = useState<string | null>(null);
@@ -30,18 +39,40 @@ export function JoinTeam({ token }: { token: string }) {
   return (
     <ProfileShell>
       <div className={styles["teamPage"]}>
-        <h1 className={styles["title"]}>You were asked onto a team</h1>
-        <p className={styles["statement"]}>
-          The team will see your projects shared at Team or wider. Private ones
-          stay yours.
-        </p>
+        {from ? (
+          <>
+            <h1 className={styles["title"]}>
+              {from.invitedBy} asked you onto {from.team}
+            </h1>
+            <p className={styles["statement"]}>
+              The team will see your projects shared at Team or wider. Private
+              ones stay yours.
+            </p>
+          </>
+        ) : (
+          <>
+            <h1 className={styles["title"]}>This invite has ended</h1>
+            <p className={styles["statement"]}>
+              Someone already used it, or it ran out after {TEAM_INVITE_DAYS}{" "}
+              days. Ask whoever sent it for a new one.
+            </p>
+          </>
+        )}
         <div className={styles["teamStart"]}>
-          <Move hint="↵" working={working} onClick={() => void join()}>
-            Join the team
-          </Move>
-          <Link href="/app" className={styles["quiet"]}>
-            Not now
-          </Link>
+          {from ? (
+            <>
+              <Move hint="↵" working={working} onClick={() => void join()}>
+                Join {from.team}
+              </Move>
+              <Link href="/app" className={styles["quiet"]}>
+                Not now
+              </Link>
+            </>
+          ) : (
+            <Link href="/app" className={styles["quiet"]}>
+              Go to your projects
+            </Link>
+          )}
         </div>
         {problem ? (
           <p className={styles["statement"]} data-tone="bad" role="alert">

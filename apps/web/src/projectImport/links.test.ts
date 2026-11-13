@@ -67,6 +67,49 @@ describe("a project added by its address", () => {
     ).toEqual({ problem: "no-answer" });
   });
 
+  it("reads names a page encoded once or twice", async () => {
+    const read = await readLinkedProject(
+      "printfresh.example.com",
+      NOW,
+      async () =>
+        page(
+          `<meta property="og:title" content="Print Fresh (&amp;#064;printfresh) &amp;#x2022; Buffalo &amp;amp; Tonawanda">`,
+        ),
+    );
+    expect("project" in read && read.project.name).toBe(
+      "Print Fresh (@printfresh) • Buffalo & Tonawanda",
+    );
+  });
+
+  it("keeps a walled page under its address and never takes the wall's title", async () => {
+    const recaptcha = await readLinkedProject(
+      "linkedin.com/in/dana-k",
+      NOW,
+      async () => page("<title>Checking your browser - reCAPTCHA</title>"),
+    );
+    const refused = await readLinkedProject(
+      "etsy.com/shop/BuffaloPrint",
+      NOW,
+      async () => page("Forbidden", { status: 403 }),
+    );
+    expect(recaptcha).toMatchObject({
+      walled: true,
+      project: {
+        name: "linkedin.com/in/dana-k",
+        description: null,
+        pictureUrl: null,
+        liveStatus: null,
+      },
+    });
+    expect(refused).toMatchObject({
+      walled: true,
+      project: {
+        fullName: "link/etsy.com-shop-buffaloprint",
+        name: "etsy.com/shop/BuffaloPrint",
+      },
+    });
+  });
+
   it("gives the same address the same id", () => {
     expect(linkedId(new URL("https://www.Shop.example.com/"))).toBe(
       "link/shop.example.com",

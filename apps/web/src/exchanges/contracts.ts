@@ -86,7 +86,16 @@ export type Service = z.infer<typeof serviceSchema>;
  * the contents New York's General Business Law §1412 lists for a freelance
  * contract; each is optional so a small job can still be agreed in a line.
  */
+/**
+ * What an agreement is for: work one side does for the other, or goods one
+ * side sells. Freelance law applies only to work.
+ */
+export const agreementForSchema = z.enum(["work", "goods"]);
+export type AgreementFor = z.infer<typeof agreementForSchema>;
+
 export const agreementTermsSchema = z.object({
+  /** Unset on older agreements, which were all for work. */
+  for: agreementForSchema.optional(),
   work: z.string().trim().min(1).max(2000),
   /** Whole cents, so no amount is ever rounded in transit. */
   amountCents: z.number().int().min(0).max(100_000_000),
@@ -102,6 +111,8 @@ export const agreementTermsSchema = z.object({
   submitBy: day.optional(),
   /** The worker's mailing address. */
   workerAddress: z.string().trim().max(300).optional(),
+  /** For goods: the day they are handed over. */
+  deliverBy: day.optional(),
 });
 
 export type AgreementTerms = z.infer<typeof agreementTermsSchema>;

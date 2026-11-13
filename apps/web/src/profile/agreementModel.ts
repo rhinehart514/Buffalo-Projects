@@ -4,6 +4,7 @@
 
 import {
   openExchangeSchema,
+  type AgreementFor,
   type AgreementTerms,
   type OpenExchange,
 } from "@/exchanges/contracts";
@@ -15,8 +16,10 @@ export const PAY_WITHIN_DAYS = 30;
 
 /** What the form holds, exactly as typed. */
 export interface AgreementFields {
+  /** Work done for them, or goods they buy. */
+  readonly for: AgreementFor;
   readonly work: string;
-  /** One service per line, each ending in its amount. */
+  /** One service (or one item, with how many) per line, each ending in its amount. */
   readonly services: string;
   readonly days: string;
   /** A fixed payment date, used instead of days after delivery. */
@@ -24,11 +27,14 @@ export interface AgreementFields {
   readonly rate: string;
   readonly submitBy: string;
   readonly address: string;
+  /** For goods: the day they are handed over. */
+  readonly deliverBy: string;
   /** A project it is about, or nothing. */
   readonly projectId: string;
 }
 
 export const NO_FIELDS: AgreementFields = {
+  for: "work",
   work: "",
   services: "",
   days: String(PAY_WITHIN_DAYS),
@@ -36,6 +42,7 @@ export const NO_FIELDS: AgreementFields = {
   rate: "",
   submitBy: "",
   address: "",
+  deliverBy: "",
   projectId: "",
 };
 
@@ -46,8 +53,11 @@ export interface AgreementDraft {
   readonly problem: string | null;
   /** The services added up, once there are some. */
   readonly total: string | null;
-  /** Which of the contents New York's law lists this states, and which it leaves out. */
-  readonly contents: ReturnType<typeof listedContents>;
+  /**
+   * Which of the contents New York's freelance law lists this states, and which
+   * it leaves out. Null for goods, which that law doesn't cover.
+   */
+  readonly contents: ReturnType<typeof listedContents> | null;
 }
 
 /** Days after delivery, as the form holds them: a whole number from 1 to 120. */
@@ -66,19 +76,32 @@ export function draftAgreement(
   const days = daysOf(fields.days);
   const services = "badLine" in listed ? [] : listed.services;
   const cents = "badLine" in listed ? 0 : listed.totalCents;
-  const terms: AgreementTerms | undefined = work
-    ? {
-        work,
-        amountCents: cents,
-        payWithinDays: days ?? PAY_WITHIN_DAYS,
-        services: services.length > 0 ? services : undefined,
-        rate: text(fields.rate),
-        payBy: text(fields.payBy),
-        submitBy: text(fields.submitBy),
-        workerAddress: text(fields.address),
-      }
-    : undefined;
-  const contents = listedContents({ terms, moves: [] });
+  const goods = fields.for === "goods";
+  // Goods carry a delivery day; the freelance fields belong to work only.
+  const terms: AgreementTerms | undefined = !work
+    ? undefined
+    : goods
+      ? {
+          for: "goods",
+          work,
+          amountCents: cents,
+          payWithinDays: days ?? PAY_WITHIN_DAYS,
+          services: services.length > 0 ? services : undefined,
+          payBy: text(fields.payBy),
+          deliverBy: text(fields.deliverBy),
+        }
+      : {
+          for: "work",
+          work,
+          amountCents: cents,
+          payWithinDays: days ?? PAY_WITHIN_DAYS,
+          services: services.length > 0 ? services : undefined,
+          rate: text(fields.rate),
+          payBy: text(fields.payBy),
+          submitBy: text(fields.submitBy),
+          workerAddress: text(fields.address),
+        };
+  const contents = goods ? null : listedContents({ terms, moves: [] });
   const total = services.length > 0 ? money(cents) : null;
   // A bad line is refused and shown, never guessed at.
   if ("badLine" in listed) {

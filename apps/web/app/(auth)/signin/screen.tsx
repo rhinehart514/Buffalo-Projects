@@ -75,7 +75,9 @@ export function SignInScreen() {
 
   useEffect(() => {
     if (user && !authLoading) {
-      const destination = authReturnPath(searchParams.get("redirect")) ?? "/";
+      // With nowhere to return to, a signed-in person lands on their profile.
+      const destination =
+        authReturnPath(searchParams.get("redirect")) ?? "/app";
       if (requiresVerifiedResourceAccess(destination) && !user.emailVerified) {
         return;
       }

@@ -208,8 +208,7 @@ export function FrontDoor(props: {
     <Host>
       <section className={styles["door"]}>
         <h1 className={fi["title"]}>
-          Everything you&apos;ve built, read from GitHub and checked every
-          night.
+          Code you keep on GitHub, read and checked every night.
         </h1>
         <p className={styles["lede"]}>
           Live sites, failed deploys, what shipped this week and how much your
@@ -718,8 +717,7 @@ function ProjectDetail(props: {
         <p className={styles["verdict"]}>No public address yet.</p>
       )}
       <p className={styles["body"]}>
-        {project.description ?? "No description on GitHub."}{" "}
-        {project.commits30d}
+        {project.description ?? "No description yet."} {project.commits30d}
         {project.commitsCapped ? "+" : ""} commits in 30 days
         {project.agentCommits30d
           ? `, ${project.agentCommits30d} co-written by ${project.agents.join(" and ")}`

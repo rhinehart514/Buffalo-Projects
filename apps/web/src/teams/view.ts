@@ -9,7 +9,7 @@ import {
   type TeamPerson,
   type TeamView,
 } from "./contracts";
-import { requireMember } from "./store";
+import { readInvite, readTeam, requireMember } from "./store";
 
 import { listHandoffs } from "@/agentDelegation/repositoryTasks";
 import { getBuilder } from "@/builders/service";
@@ -45,6 +45,39 @@ const defaultReaders: TeamReaders = {
   checks: listChecks,
   handoffs: (uid) => listHandoffs(uid),
 };
+
+/** What a link someone sent says before it is spent: whose team, and who asked. */
+export interface InviteFrom {
+  readonly team: string;
+  readonly invitedBy: string;
+}
+
+/**
+ * The team and the person behind an invite link, for the page that opens it.
+ * Null when the link has been spent or has run out. Holding the link is the
+ * only authority needed: it says no more than the invite already says.
+ */
+export async function describeInvite(
+  token: string,
+  {
+    db = adminDb,
+    now = new Date(),
+    name = defaultReaders.name,
+  }: {
+    db?: Firestore;
+    now?: Date;
+    name?: TeamReaders["name"];
+  } = {},
+): Promise<InviteFrom | null> {
+  const invite = await readInvite(token, db);
+  if (!invite || invite.expiresAt < now.toISOString()) {
+    return null;
+  }
+  const team = await readTeam(invite.teamId, db);
+  return team
+    ? { team: team.name, invitedBy: await name(invite.invitedBy) }
+    : null;
+}
 
 export async function teamView(
   teamId: string,

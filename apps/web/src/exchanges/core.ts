@@ -444,6 +444,10 @@ export function linkView(exchange: Exchange, from: string): LinkView {
           at,
           path: `/x/${token}`,
         })),
-    contents: exchange.kind === "agreement" ? listedContents(exchange) : null,
+    // New York's freelance list is about work; a sale of goods has none.
+    contents:
+      exchange.kind === "agreement" && exchange.terms?.for !== "goods"
+        ? listedContents(exchange)
+        : null,
   };
 }

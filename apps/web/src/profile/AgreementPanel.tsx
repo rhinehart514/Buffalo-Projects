@@ -58,6 +58,7 @@ export function AgreementPanel({
   const [copied, setCopied] = useState(false);
   const draft = useMemo(() => draftAgreement(to, fields), [to, fields]);
   const { open, contents } = draft;
+  const goods = fields.for === "goods";
 
   useEffect(() => {
     field.current?.focus();
@@ -160,8 +161,25 @@ export function AgreementPanel({
           void submit();
         }}
       >
+        <ChipSelect
+          aria-label="What it is for"
+          value={fields.for}
+          onChange={(event) =>
+            setFields((current) => ({
+              ...current,
+              for: event.target.value === "goods" ? "goods" : "work",
+            }))
+          }
+        >
+          <option value="work">Work you do for them</option>
+          <option value="goods">Things they’re buying from you</option>
+        </ChipSelect>
         <label className={styles["well"]}>
-          <span className={styles["mono"]}>the work, in a sentence</span>
+          <span className={styles["mono"]}>
+            {goods
+              ? "what they’re buying, in a sentence"
+              : "the work, in a sentence"}
+          </span>
           <input
             ref={field}
             required
@@ -173,12 +191,18 @@ export function AgreementPanel({
         </label>
         <label className={styles["well"]}>
           <span className={styles["mono"]}>
-            each service and its amount, one per line
+            {goods
+              ? "each item, how many, and its amount, one per line"
+              : "each service and its amount, one per line"}
           </span>
           <textarea
             required
             rows={3}
-            placeholder={"Booking page $1,200\nTwo training sessions 300"}
+            placeholder={
+              goods
+                ? "60 printed totes $540\nScreens and setup 80"
+                : "Booking page $1,200\nTwo training sessions 300"
+            }
             aria-invalid={draft.problem !== null}
             value={fields.services}
             onChange={set("services")}
@@ -208,35 +232,48 @@ export function AgreementPanel({
             <input type="date" value={fields.payBy} onChange={set("payBy")} />
           </label>
         </div>
-        <div className={styles["pair"]}>
+        {goods ? (
           <label className={styles["well"]}>
-            <span className={styles["mono"]}>rate, and how it is paid</span>
-            <input
-              maxLength={200}
-              autoComplete="off"
-              placeholder="Fixed fee, by bank transfer"
-              value={fields.rate}
-              onChange={set("rate")}
-            />
-          </label>
-          <label className={styles["well"]}>
-            <span className={styles["mono"]}>list of finished work by</span>
+            <span className={styles["mono"]}>delivered by</span>
             <input
               type="date"
-              value={fields.submitBy}
-              onChange={set("submitBy")}
+              value={fields.deliverBy}
+              onChange={set("deliverBy")}
             />
           </label>
-        </div>
-        <label className={styles["well"]}>
-          <span className={styles["mono"]}>your mailing address</span>
-          <input
-            maxLength={300}
-            autoComplete="street-address"
-            value={fields.address}
-            onChange={set("address")}
-          />
-        </label>
+        ) : (
+          <>
+            <div className={styles["pair"]}>
+              <label className={styles["well"]}>
+                <span className={styles["mono"]}>rate, and how it is paid</span>
+                <input
+                  maxLength={200}
+                  autoComplete="off"
+                  placeholder="Fixed fee, by bank transfer"
+                  value={fields.rate}
+                  onChange={set("rate")}
+                />
+              </label>
+              <label className={styles["well"]}>
+                <span className={styles["mono"]}>list of finished work by</span>
+                <input
+                  type="date"
+                  value={fields.submitBy}
+                  onChange={set("submitBy")}
+                />
+              </label>
+            </div>
+            <label className={styles["well"]}>
+              <span className={styles["mono"]}>your mailing address</span>
+              <input
+                maxLength={300}
+                autoComplete="street-address"
+                value={fields.address}
+                onChange={set("address")}
+              />
+            </label>
+          </>
+        )}
         {projects.length > 0 ? (
           <ChipSelect
             aria-label="About one project"
@@ -251,28 +288,34 @@ export function AgreementPanel({
             ))}
           </ChipSelect>
         ) : null}
-        <div className={styles["contents"]}>
-          {contents.stated.length > 0 ? (
-            <span>
-              <span className={styles["word"]} data-tone="good">
-                Stated
-              </span>{" "}
-              {list(contents.stated)}
+        {contents ? (
+          <div className={styles["contents"]}>
+            {contents.stated.length > 0 ? (
+              <span>
+                <span className={styles["word"]} data-tone="good">
+                  Stated
+                </span>{" "}
+                {list(contents.stated)}
+              </span>
+            ) : null}
+            {contents.missing.length > 0 ? (
+              <span>
+                <span className={styles["word"]} data-tone="waiting">
+                  Not stated
+                </span>{" "}
+                {list(contents.missing)}
+              </span>
+            ) : null}
+            <span className={styles["mono"]}>
+              New York’s list of five for freelance work · records what you both
+              agree, not legal advice
             </span>
-          ) : null}
-          {contents.missing.length > 0 ? (
-            <span>
-              <span className={styles["word"]} data-tone="waiting">
-                Not stated
-              </span>{" "}
-              {list(contents.missing)}
-            </span>
-          ) : null}
+          </div>
+        ) : (
           <span className={styles["mono"]}>
-            New York’s list of five for freelance work · records what you both
-            agree, not legal advice
+            Records what you both agree, not legal advice
           </span>
-        </div>
+        )}
         <div className={styles["actions"]}>
           <Move
             type="submit"

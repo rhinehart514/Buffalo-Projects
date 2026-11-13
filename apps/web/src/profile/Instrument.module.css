@@ -2005,6 +2005,18 @@ span.nextText {
   padding-top: 24px;
 }
 
+/* The project's name, the owner's one line, and the way to change them. */
+.naming {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.naming .note {
+  max-width: 640px;
+}
+
 .heldLead .stateWord {
   font-size: var(--fi-type-title);
   font-weight: 500;
@@ -2749,6 +2761,12 @@ span.nextText {
   gap: 8px;
 }
 
+/* A date field's own width would push past the panel's edge; the slot decides. */
+.pair > .well,
+.pair .well input {
+  min-width: 0;
+}
+
 .contents {
   display: flex;
   flex-direction: column;
@@ -3278,8 +3296,11 @@ span.nextText {
 /* The switch is a plane, so it sits on the page edge with the row planes. */
 .layoutBar {
   display: flex;
+  /* On a phone the view switch and the layout switch don't fit one line:
+     the layout switch drops under it rather than off the edge. */
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px 16px;
   padding: 0 0 12px;
 }
 

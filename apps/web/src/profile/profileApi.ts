@@ -37,6 +37,8 @@ const addedSchema = z.object({
   name: z.string(),
   /** True when the address was already one of the person's projects. */
   existing: z.boolean().optional(),
+  /** The page hid behind a wall, so the person names it. */
+  walled: z.boolean().optional(),
 });
 
 /** A teammate's projects as the team sees them: shared at Team or wider. */
@@ -108,10 +110,18 @@ export interface ProfileApi {
     team: readonly string[],
   ) => Promise<void>;
   /** Add something you made by its address. Rejects with why it couldn't be read. */
-  addLink: (
-    url: string,
-  ) => Promise<{ id: string; name: string; existing?: boolean | undefined }>;
+  addLink: (url: string) => Promise<{
+    id: string;
+    name: string;
+    existing?: boolean | undefined;
+    walled?: boolean | undefined;
+  }>;
   removeLink: (id: string) => Promise<void>;
+  /** The owner's own name and one line for a project. */
+  rename: (
+    repo: string,
+    naming: { title: string; description?: string | undefined },
+  ) => Promise<void>;
   /** Show this picture for a project instead of the one its page offers. */
   setPicture: (repo: string, url: string) => Promise<void>;
   setEmails: (on: boolean) => Promise<void>;
@@ -263,6 +273,19 @@ export const profileApi: ProfileApi = {
       method: "DELETE",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ id }),
+    });
+  },
+  async rename(repo, naming) {
+    const line = naming.description?.trim();
+    await clientRequest("/api/project-import", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        repo,
+        choice: line
+          ? { show: true, title: naming.title, description: line }
+          : { show: true, title: naming.title },
+      }),
     });
   },
   async setPicture(repo, url) {

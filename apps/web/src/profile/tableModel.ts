@@ -110,6 +110,10 @@ export interface ProjectRow {
   /** Set when the row is a project something can be sent or asked about. */
   readonly projectId?: string | undefined;
   readonly name: string;
+  /** One line about it: the owner's own, else what its page says of itself. */
+  readonly line: string | null;
+  /** True once the owner has named it in their own words. */
+  readonly named?: boolean;
   /** Where it lives, without the scheme. */
   readonly domain: string | null;
   readonly liveUrl: string | null;
@@ -602,6 +606,8 @@ function projectRow(
     id: project.fullName,
     projectId: project.fullName,
     name,
+    line: choice.description ?? project.description ?? null,
+    named: Boolean(choice.title),
     domain: project.liveUrl ? hostOf(project.liveUrl) : null,
     liveUrl: project.liveUrl,
     picture:
@@ -764,6 +770,7 @@ function teammateRows(input: TableInput): ProjectRow[] {
       return {
         id: `${mate.uid}:${project.fullName}`,
         name: project.name,
+        line: project.description ?? null,
         domain: project.liveUrl ? hostOf(project.liveUrl) : null,
         liveUrl: project.liveUrl,
         picture: null,
@@ -844,6 +851,7 @@ export function composeTable(input: TableInput): TableModel {
           {
             id: NOT_A_PROJECT,
             name: "Not about one project",
+            line: null,
             domain: null,
             liveUrl: null,
             picture: null,

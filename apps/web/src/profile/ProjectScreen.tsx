@@ -20,6 +20,7 @@ import {
   useSay,
 } from "./parts";
 import { pictureMorph } from "./paths";
+import { NamingForm } from "./ProjectNaming";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
 import type { ProjectRow, TableModel } from "./tableModel";
@@ -49,6 +50,7 @@ export function ProjectScreen({
   const [working, setWorking] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [naming, setNaming] = useState(false);
   const shown = row.openers.slice(0, OPENERS_SHOWN);
   const rest = row.openers.slice(OPENERS_SHOWN);
   const today = row.opensDaily.at(-1) ?? 0;
@@ -86,9 +88,9 @@ export function ProjectScreen({
     }
   }
 
-  const keys = useRef({ copy, open: sending || sharing });
+  const keys = useRef({ copy, open: sending || sharing || naming });
   useEffect(() => {
-    keys.current = { copy, open: sending || sharing };
+    keys.current = { copy, open: sending || sharing || naming };
   });
   // Looking at the project is what marks its news as seen.
   const unseen = row.unseen.join(" ");
@@ -132,7 +134,29 @@ export function ProjectScreen({
                 {row.domain}
               </span>
             ) : null}
-            <h1 className={styles["hero"]}>{row.name}</h1>
+            {naming && row.projectId ? (
+              <NamingForm
+                projectId={row.projectId}
+                name={row.name}
+                line={row.line}
+                actions={actions}
+                onDone={() => setNaming(false)}
+              />
+            ) : (
+              <div className={styles["naming"]}>
+                <h1 className={styles["hero"]}>{row.name}</h1>
+                {row.line ? <p className={styles["note"]}>{row.line}</p> : null}
+                {row.projectId ? (
+                  <button
+                    type="button"
+                    className={styles["textMove"]}
+                    onClick={() => setNaming(true)}
+                  >
+                    {row.linked && !row.named ? "Name it" : "Rename"}
+                  </button>
+                ) : null}
+              </div>
+            )}
             <div className={styles["sharedCell"]}>
               <button
                 type="button"
