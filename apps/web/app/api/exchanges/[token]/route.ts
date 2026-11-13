@@ -1,11 +1,11 @@
 import { linkMoveSchema } from "@/exchanges/contracts";
 import { ExchangeRuleError, linkView } from "@/exchanges/core";
 import { senderName } from "@/exchanges/http";
+import { canPassOn, sharedProject } from "@/exchanges/sharedProject";
 import { exchangeForLink, linkMove } from "@/exchanges/store";
 import { parseJsonBody } from "@/lib/http/body";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
-import { canPassOn, sharedProject } from "@/profile/sharedProject";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

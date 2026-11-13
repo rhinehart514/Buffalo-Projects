@@ -13,6 +13,7 @@ import { z } from "zod";
 import type { PendingQuestion } from "./contracts";
 
 import { repositoryTaskSchema } from "@/agentDelegation/repositoryTaskContracts";
+import { callEventSchema, type CallEvent } from "@/calls/eventContract";
 import {
   exchangeSchema,
   type Exchange,
@@ -30,7 +31,6 @@ import {
   type Papers,
   type PapersInput,
 } from "@/papers/contracts";
-import { callEventSchema, type CallEvent } from "@/profile/callEventContract";
 import {
   importedProjectSchema,
   type ImportedProject,

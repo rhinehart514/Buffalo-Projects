@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { sendNotices, setNoticeMuted } from "./noticeStore";
+import { sendNotices, setNoticeMuted } from "./store";
 import { composeNotice } from "./notices";
 
 import { applyMove, openExchange, receiveQuestion } from "@/exchanges/core";

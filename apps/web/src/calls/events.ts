@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { CallEvent } from "./callEventContract";
+import type { CallEvent } from "./eventContract";
 
 import { getEventsSnapshot } from "@/events/publicIndex";
 import { searchEvents } from "@/events/search";

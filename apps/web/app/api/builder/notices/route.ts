@@ -3,7 +3,7 @@ import { z } from "zod";
 import { recordRequest } from "@/exchanges/http";
 import { readBuildBody } from "@/lib/http/body";
 import { buildJson } from "@/lib/http/response";
-import { readNoticeSetting, setNoticeMuted } from "@/profile/noticeStore";
+import { readNoticeSetting, setNoticeMuted } from "@/notices/store";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

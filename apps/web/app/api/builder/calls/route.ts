@@ -1,6 +1,6 @@
+import { upcomingCallEvents } from "@/calls/events";
 import { recordRequest } from "@/exchanges/http";
 import { buildJson } from "@/lib/http/response";
-import { upcomingCallEvents } from "@/profile/callEvents";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

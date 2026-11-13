@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { exchangeQuestion } from "./workspace/betweenModel";
-
+import { exchangeQuestion } from "@/exchanges/between";
 import type { Exchange } from "@/exchanges/contracts";
 import { turn } from "@/exchanges/core";
 

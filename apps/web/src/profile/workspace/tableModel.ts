@@ -9,13 +9,6 @@
 
 import type { Handoff, StoredCheck } from "@buffalo/schema";
 
-import {
-  agreementNote,
-  exchangeNext,
-  exchangeQuestion,
-  exchangeWaiting,
-  paidQuestion,
-} from "./betweenModel";
 import type {
   OpenModel,
   PaperRow,
@@ -33,13 +26,20 @@ import {
   type ResultColumn,
 } from "./resultsModel";
 
+import type { CallEvent } from "@/calls/eventContract";
+import {
+  agreementNote,
+  exchangeNext,
+  exchangeQuestion,
+  exchangeWaiting,
+  paidQuestion,
+} from "@/exchanges/between";
 import type { Exchange } from "@/exchanges/contracts";
 import { isClosed, turn } from "@/exchanges/core";
 import { exchangesStatements } from "@/exchanges/statements";
 import type { JobMatch, SkillJobMatch } from "@/jobs/projectMatchContract";
 import type { Papers } from "@/papers/contracts";
 import { papersStatements } from "@/papers/statements";
-import type { CallEvent } from "@/profile/callEventContract";
 import type { ImportedProject } from "@/projectImport/github";
 import {
   choiceFor,

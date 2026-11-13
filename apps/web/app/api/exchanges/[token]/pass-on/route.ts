@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 import { siteUrl } from "@/agentDelegation/repositoryTasks";
+import { canPassOn } from "@/exchanges/sharedProject";
 import { exchangeForLink, passOnShare } from "@/exchanges/store";
 import { parseJsonBody } from "@/lib/http/body";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
-import { canPassOn } from "@/profile/sharedProject";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

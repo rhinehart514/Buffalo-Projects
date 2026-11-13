@@ -1,10 +1,9 @@
 // The words the profile uses for an Exchange. Pure: what is the owner's to do
 // becomes a question; what waits on the other side becomes a line.
 
-import type { PendingQuestion, SideNote, Tone } from "./contracts";
-
-import type { Exchange, MoveKind } from "@/exchanges/contracts";
-import { isClosed, isOverdue, money, payDue } from "@/exchanges/core";
+import type { PendingQuestion, SideNote, Tone } from "./betweenContract";
+import type { Exchange, MoveKind } from "./contracts";
+import { isClosed, isOverdue, money, payDue } from "./core";
 
 const DAY_MS = 86_400_000;
 

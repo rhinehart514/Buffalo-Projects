@@ -1,7 +1,7 @@
+import { sharedPicture } from "@/exchanges/sharedProject";
 import { exchangeForLink } from "@/exchanges/store";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { httpResponse } from "@/lib/http/response";
-import { sharedPicture } from "@/profile/sharedProject";
 import { pictureResponse } from "@/projectImport/picture";
 
 export const dynamic = "force-dynamic";

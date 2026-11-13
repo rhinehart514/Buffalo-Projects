@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { exchangeQuestion, exchangeWaiting } from "./betweenModel";
 import styles from "./Workspace.module.css";
 
 import { Plate } from "@/components/composition/Plate";
 import { Row, Rows } from "@/components/composition/Rows";
+import { exchangeQuestion, exchangeWaiting } from "@/exchanges/between";
 import { exchangeSchema, type Exchange } from "@/exchanges/contracts";
 import { turn } from "@/exchanges/core";
 import {

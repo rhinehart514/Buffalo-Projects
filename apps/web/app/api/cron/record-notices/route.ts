@@ -1,7 +1,7 @@
 import { siteUrl } from "@/agentDelegation/repositoryTasks";
 import { cronAuthorized } from "@/lib/http/cronAuth";
 import { buildJson } from "@/lib/http/response";
-import { sendNotices } from "@/profile/noticeStore";
+import { sendNotices } from "@/notices/store";
 import { configuredMailer } from "@/services/mailer";
 
 export const dynamic = "force-dynamic";
