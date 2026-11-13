@@ -1,9 +1,7 @@
 "use client";
 
-import { Link } from "next-view-transitions";
 import { useEffect, useState } from "react";
 
-import styles from "./Instrument.module.css";
 import { usePublicPagesOpen } from "./ProfileShell";
 
 import { clientRequest } from "@/lib/http/clientRequest";
@@ -40,19 +38,4 @@ export function usePublicPage(): { open: boolean; href: string | null } {
   const open = usePublicPagesOpen();
   const handle = useHandle();
   return { open, href: open && handle ? `/b/${handle}` : null };
-}
-
-/** The line a screen shows about the public page, and the way to it when there is one. */
-export function PublicPageLink() {
-  const { open, href } = usePublicPage();
-  if (!open) {
-    return (
-      <span className={styles["teamWork"]}>Public pages are off for now</span>
-    );
-  }
-  return href ? (
-    <Link href={href} className={styles["quiet"]}>
-      Open your page
-    </Link>
-  ) : null;
 }

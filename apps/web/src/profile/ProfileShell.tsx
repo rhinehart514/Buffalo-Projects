@@ -3,7 +3,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 import { person } from "./modelShared";
-import { Screen } from "./parts";
+import { Screen } from "./Screen";
 import { useProfile } from "./useProfile";
 
 import { useAuthStore } from "@/stores/authStore";

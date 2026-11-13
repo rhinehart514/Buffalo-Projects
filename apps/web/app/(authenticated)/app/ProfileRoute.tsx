@@ -4,9 +4,10 @@ import { Link } from "next-view-transitions";
 import { Suspense } from "react";
 
 import styles from "@/profile/Instrument.module.css";
-import { Screen, Standby } from "@/profile/parts";
+import { Standby } from "@/profile/parts";
 import { ProjectScreen } from "@/profile/ProjectScreen";
 import { ProjectsScreen } from "@/profile/ProjectsScreen";
+import { Screen } from "@/profile/Screen";
 import { useProfile } from "@/profile/useProfile";
 
 /** What each screen names when its read is loading or fails. */

@@ -54,11 +54,6 @@ export function idsFor(url: URL): string[] {
     : [linkedId(url)];
 }
 
-/** True when two ids are the same project: GitHub names ignore case. */
-export function sameId(a: string, b: string): boolean {
-  return a.toLowerCase() === b.toLowerCase();
-}
-
 /**
  * What to call it. A GitHub repository is its repo's name, because every
  * repository's page title is "GitHub". Otherwise the page's own title, unless
