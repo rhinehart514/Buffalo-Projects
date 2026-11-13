@@ -12,6 +12,7 @@ import {
 } from "./employerRead";
 import {
   createEmployerReadStore,
+  employerReadPath,
   type EmployerReadStore,
 } from "./employerReadStore";
 import { organizationOpenRoles, type OpenRoleJob } from "./openRoles";
@@ -186,3 +187,115 @@ export async function publishEmployerRead(
   const view = await viewOf(outcome.link, dependencies);
   return view ? { kind: "published", view } : { kind: "closed" };
 }
+
+/** Who can be sent an Organization's reply link, and how it reaches them. */
+export interface FirstAskDependencies extends EmployerReadDependencies {
+  /** Verified emails of the people who hold the Organization's page. */
+  readonly contacts: (organizationId: string) => Promise<readonly string[]>;
+  /** Sends the link. Only called when sending is switched on. */
+  readonly deliver: (input: {
+    readonly to: string;
+    readonly organizationName: string;
+    readonly path: string;
+    readonly expiresAt: string;
+  }) => Promise<"sent" | "failed" | "not_configured">;
+  /** EMPLOYER_REPLY_EMAILS=1. Off by default: nothing is sent. */
+  readonly sending: () => boolean;
+}
+
+export type FirstAskOutcome =
+  | { readonly kind: "no-organization" }
+  /** The role is no longer listed, so there is nothing to ask. */
+  | { readonly kind: "closed" }
+  /** A link already out asks about this role; the new asker hears with the rest. */
+  | { readonly kind: "already-asked" }
+  /** Nobody holds the page yet: the operator makes and passes on the link. */
+  | { readonly kind: "no-contact" }
+  | {
+      readonly kind: "made";
+      readonly recipientEmail: string;
+      readonly delivery: "sent" | "failed" | "not_configured" | "off";
+    };
+
+/** Whether a role's posting is listed on the Organization's page now. */
+export async function isRoleOpen(
+  input: { readonly organizationSlug: string; readonly jobId: string },
+  dependencies: EmployerReadDependencies = defaults(),
+): Promise<boolean | null> {
+  const projection = await dependencies.loadPage(input.organizationSlug);
+  if (!projection) {
+    return null;
+  }
+  const read = organizationOpenRoles(projection, {
+    history: dependencies.history(),
+    changes: null,
+    jobs: dependencies.jobs(),
+    answers: new Map(),
+  });
+  return read.roles.some((role) => role.jobId === input.jobId);
+}
+
+/**
+ * Someone asked about one of an Organization's roles. When nobody has been
+ * asked about it yet and the Organization has someone on its page, a reply
+ * link is made for them at once and, with sending on, emailed. Nobody on the
+ * page leaves it to the operator, who sees the people waiting.
+ */
+export async function startEmployerReadOnAsk(
+  input: { readonly organizationSlug: string; readonly jobId: string },
+  dependencies: FirstAskDependencies,
+): Promise<FirstAskOutcome> {
+  const projection = await dependencies.loadPage(input.organizationSlug);
+  if (!projection) {
+    return { kind: "no-organization" };
+  }
+  const { organization } = projection;
+  const now = dependencies.now();
+  const read = organizationOpenRoles(projection, {
+    history: dependencies.history(),
+    changes: null,
+    jobs: dependencies.jobs(),
+    answers: new Map(),
+  });
+  const role = read.roles.find((item) => item.jobId === input.jobId);
+  if (!role) {
+    return { kind: "closed" };
+  }
+  const out = await dependencies.store.openFor(organization.id, now);
+  if (
+    out.some((link) =>
+      link.questions.some((question) => question.key === role.key),
+    )
+  ) {
+    return { kind: "already-asked" };
+  }
+  const [recipient] = await dependencies.contacts(organization.id);
+  if (!recipient) {
+    return { kind: "no-contact" };
+  }
+  const made = await createEmployerRead(
+    {
+      organizationSlug: organization.slug,
+      recipientEmail: recipient,
+      createdBy: FIRST_ASK_CREATOR,
+    },
+    dependencies,
+  );
+  if (made.kind !== "created") {
+    return made.kind === "no-organization"
+      ? { kind: "no-organization" }
+      : { kind: "already-asked" };
+  }
+  const delivery = dependencies.sending()
+    ? await dependencies.deliver({
+        to: recipient,
+        organizationName: organization.displayName,
+        path: employerReadPath(made.token),
+        expiresAt: made.link.expiresAt,
+      })
+    : "off";
+  return { kind: "made", recipientEmail: recipient, delivery };
+}
+
+/** The `createdBy` of a link made by a first ask rather than by an operator. */
+export const FIRST_ASK_CREATOR = "first-ask";

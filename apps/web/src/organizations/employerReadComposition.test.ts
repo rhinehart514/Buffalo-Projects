@@ -4,9 +4,13 @@ import { describe, expect, it } from "vitest";
 import type { OrganizationPublicProjectionV1 } from "./contracts";
 import {
   createEmployerRead,
+  FIRST_ASK_CREATOR,
+  isRoleOpen,
   openEmployerRead,
   publishEmployerRead,
+  startEmployerReadOnAsk,
   type EmployerReadDependencies,
+  type FirstAskDependencies,
 } from "./employerReadComposition";
 import { createEmployerReadStore } from "./employerReadStore";
 
@@ -318,5 +322,105 @@ describe("an employer's reply, from link to published answer", () => {
     }
     other.advance(31);
     expect(await openEmployerRead(again.token, other.dependencies)).toBeNull();
+  });
+});
+
+describe("the first ask about a role", () => {
+  function firstAsk(contacts: readonly string[], sending: boolean) {
+    const base = setup();
+    const sent: { to: string; path: string }[] = [];
+    const dependencies: FirstAskDependencies = {
+      ...base.dependencies,
+      contacts: () => Promise.resolve(contacts),
+      deliver: (input) => {
+        sent.push({ to: input.to, path: input.path });
+        return Promise.resolve("sent");
+      },
+      sending: () => sending,
+    };
+    return { ...base, dependencies, sent };
+  }
+
+  it("makes the reply link for whoever holds the page, and emails it only with sending on", async () => {
+    const off = firstAsk(["jane@acme.org"], false);
+    await askAbout(off.db, "u1", "acme:j1");
+    expect(
+      await startEmployerReadOnAsk(
+        { organizationSlug: "acme-health", jobId: "acme:j1" },
+        off.dependencies,
+      ),
+    ).toEqual({
+      kind: "made",
+      recipientEmail: "jane@acme.org",
+      delivery: "off",
+    });
+    expect(off.sent).toEqual([]);
+    const [made] = await off.dependencies.store.recent();
+    expect(made?.link).toMatchObject({
+      createdBy: FIRST_ASK_CREATOR,
+      recipientEmail: "jane@acme.org",
+    });
+
+    const on = firstAsk(["jane@acme.org"], true);
+    await askAbout(on.db, "u1", "acme:j1");
+    await startEmployerReadOnAsk(
+      { organizationSlug: "acme-health", jobId: "acme:j1" },
+      on.dependencies,
+    );
+    expect(on.sent).toHaveLength(1);
+    expect(on.sent[0]).toMatchObject({ to: "jane@acme.org" });
+    expect(on.sent[0]?.path).toMatch(/^\/ask\/[A-Za-z0-9_-]{43}$/u);
+  });
+
+  it("asks once: a second asker waits on the link already out", async () => {
+    const { db, dependencies, sent } = firstAsk(["jane@acme.org"], true);
+    await askAbout(db, "u1", "acme:j1");
+    const input = { organizationSlug: "acme-health", jobId: "acme:j1" };
+    await startEmployerReadOnAsk(input, dependencies);
+    await askAbout(db, "u2", "acme:j1");
+    expect((await startEmployerReadOnAsk(input, dependencies)).kind).toBe(
+      "already-asked",
+    );
+    expect(sent).toHaveLength(1);
+  });
+
+  it("leaves a page nobody holds to the operator, and says a closed role is closed", async () => {
+    const { db, dependencies } = firstAsk([], true);
+    await askAbout(db, "u1", "acme:j1");
+    expect(
+      (
+        await startEmployerReadOnAsk(
+          { organizationSlug: "acme-health", jobId: "acme:j1" },
+          dependencies,
+        )
+      ).kind,
+    ).toBe("no-contact");
+    expect(await dependencies.store.recent()).toEqual([]);
+    expect(
+      (
+        await startEmployerReadOnAsk(
+          { organizationSlug: "acme-health", jobId: "acme:gone" },
+          dependencies,
+        )
+      ).kind,
+    ).toBe("closed");
+    expect(
+      await isRoleOpen(
+        { organizationSlug: "acme-health", jobId: "acme:gone" },
+        dependencies,
+      ),
+    ).toBe(false);
+    expect(
+      await isRoleOpen(
+        { organizationSlug: "acme-health", jobId: "acme:j1" },
+        dependencies,
+      ),
+    ).toBe(true);
+    expect(
+      await isRoleOpen(
+        { organizationSlug: "nobody", jobId: "acme:j1" },
+        dependencies,
+      ),
+    ).toBeNull();
   });
 });

@@ -18,23 +18,13 @@ const COPY = {
     body: "Honestly, profiles weren’t good enough. We’re rebuilding them from the ground up. Your projects, work and links are safe, and they’ll come back better.",
     secondary: { href: "/events/this-week", label: "See this week in Buffalo" },
   },
-  organization: {
-    title: "Organization pages are being rebuilt.",
-    body: "Jobs, events and updates keep flowing while we work. We’re rebuilding how they come together, so each page shows who’s hiring, what’s new and how to get involved.",
-    secondary: { href: "/jobs", label: "Browse open jobs" },
-  },
 } as const;
 
 /**
- * A notice at the top of builder and organization pages while they are
- * rebuilt. The page's own content stays below it. The animation is
+ * A notice at the top of builder pages while they are rebuilt. The page's own content stays below it. The animation is
  * decorative: a still frame under reduced motion, plain paper without WebGL.
  */
-export function UnderConstruction({
-  kind,
-}: {
-  kind: "builder" | "organization";
-}) {
+export function UnderConstruction({ kind }: { kind: "builder" }) {
   const copy = COPY[kind];
   return (
     <section className={styles["stage"]} aria-labelledby="under-construction">

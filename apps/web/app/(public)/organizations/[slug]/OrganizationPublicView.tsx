@@ -4,7 +4,6 @@ import type { CSSProperties } from "react";
 import { LakeContours } from "./LakeContours";
 import styles from "./OrganizationRecord.module.css";
 
-import { UnderConstruction } from "@/components/public/UnderConstruction";
 import { managedResourceHref } from "@/lib/managedResourceRoutes";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
@@ -368,9 +367,6 @@ export function OrganizationPublicView({
 
   return (
     <article className={`${styles["recordPage"]} bp-system`}>
-      <div className={styles["constructionFrame"]}>
-        <UnderConstruction kind="organization" />
-      </div>
       <div className={styles["hero"]}>
         <LakeContours className={styles["heroContours"]} />
         <div className={`${styles["recordFrame"]} ${styles["heroFrame"]}`}>

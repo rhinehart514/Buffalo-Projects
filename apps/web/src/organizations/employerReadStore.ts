@@ -88,6 +88,11 @@ export interface EmployerReadStore {
   ): Promise<ReadonlyMap<string, PublishedAnswer>>;
   /** The newest links across every Organization, for the operator. */
   recent(limit?: number): Promise<readonly StoredEmployerRead[]>;
+  /** One Organization's links that still open: not revoked, not expired. */
+  openFor(
+    organizationId: string,
+    now?: Date,
+  ): Promise<readonly EmployerReadLink[]>;
 }
 
 function isOpen(link: EmployerReadLink, now: Date): boolean {
@@ -232,6 +237,16 @@ export function createEmployerReadStore(
         }
       }
       return shown;
+    },
+
+    async openFor(organizationId, now = new Date()) {
+      const snapshot = await collection()
+        .where("organizationId", "==", organizationId)
+        .get();
+      return snapshot.docs.flatMap((document) => {
+        const link = parseLink(document.data());
+        return link && isOpen(link, now) ? [link] : [];
+      });
     },
 
     async recent(limit = 50) {

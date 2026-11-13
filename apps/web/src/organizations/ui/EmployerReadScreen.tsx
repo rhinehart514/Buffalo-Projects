@@ -13,6 +13,7 @@ import type { EmployerReadView } from "../employerRead";
 import styles from "./EmployerReadScreen.module.css";
 
 import { Button } from "@/components/ui/Button";
+import { ClientRequestError, clientRequest } from "@/lib/http/clientRequest";
 
 type Answers = Record<string, EmployerAnswer | null>;
 
@@ -32,9 +33,12 @@ const todayIso = () => new Date().toISOString();
 export function EmployerReadSheet({
   view,
   onPublish,
+  onClaim,
 }: {
   readonly view: EmployerReadView;
   readonly onPublish: (answers: Answers) => Promise<EmployerReadView>;
+  /** Puts the person who answered on the Organization's page. */
+  readonly onClaim?: () => Promise<ClaimResult>;
 }) {
   const [current, setCurrent] = useState(view);
   const [answers, setAnswers] = useState<Answers>(() => startingAnswers(view));
@@ -127,6 +131,7 @@ export function EmployerReadSheet({
 
   const name = current.organizationName;
   const asked = current.asked;
+  const hasAnswered = current.questions.some((q) => q.answer !== null);
   return (
     <div className={styles["page"]}>
       <header className={styles["head"]}>
@@ -218,7 +223,81 @@ export function EmployerReadSheet({
           Publish
         </Button>
       </footer>
+      {onClaim && hasAnswered ? (
+        <TakeThePage name={name} onClaim={onClaim} />
+      ) : null}
     </div>
+  );
+}
+
+export type ClaimResult =
+  | { readonly kind: "done"; readonly message: string; readonly href: string }
+  | { readonly kind: "sign-in" }
+  | { readonly kind: "refused"; readonly message: string };
+
+/** After answering: one step to put your name on the Organization's page. */
+function TakeThePage({
+  name,
+  onClaim,
+}: {
+  readonly name: string;
+  readonly onClaim: () => Promise<ClaimResult>;
+}) {
+  const [result, setResult] = useState<ClaimResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function claim() {
+    setBusy(true);
+    try {
+      setResult(await onClaim());
+    } catch {
+      setResult({
+        kind: "refused",
+        message: "That didn’t go through. Try again.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className={styles["take"]} aria-live="polite">
+      <div>
+        <p className={styles["takeTitle"]}>Is this your page to keep?</p>
+        <p className={styles["line"]}>
+          You answered for {name}. Put your name on its page and the next
+          question comes straight to you.
+        </p>
+      </div>
+      {result?.kind === "done" ? (
+        <p className={styles["status"]}>
+          {result.message} <a href={result.href}>Open {name}’s page</a>
+        </p>
+      ) : result?.kind === "sign-in" ? (
+        <p className={styles["status"]}>
+          <a
+            href={`/signin?redirect=${encodeURIComponent(window.location.pathname)}`}
+          >
+            Sign in with your work email
+          </a>{" "}
+          and come back to this link.
+        </p>
+      ) : (
+        <div className={styles["takeAct"]}>
+          {result?.kind === "refused" ? (
+            <p className={styles["status"]} role="alert">
+              {result.message}
+            </p>
+          ) : null}
+          <Button
+            variant="surface"
+            disabled={busy}
+            status={busy ? "pending" : undefined}
+            onClick={() => void claim()}
+          >
+            Put my name on {name}
+          </Button>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -245,5 +324,27 @@ export function EmployerReadScreen({
     },
     [token],
   );
-  return <EmployerReadSheet view={initial} onPublish={onPublish} />;
+  const onClaim = useCallback(async (): Promise<ClaimResult> => {
+    try {
+      const done = await clientRequest<{ message: string; href: string }>(
+        `/api/ask/${encodeURIComponent(token)}/claim`,
+        { method: "POST" },
+      );
+      return { kind: "done", message: done.message, href: done.href };
+    } catch (error) {
+      if (error instanceof ClientRequestError && error.status === 401) {
+        return { kind: "sign-in" };
+      }
+      return {
+        kind: "refused",
+        message:
+          error instanceof ClientRequestError
+            ? error.message
+            : "That didn’t go through. Try again.",
+      };
+    }
+  }, [token]);
+  return (
+    <EmployerReadSheet view={initial} onPublish={onPublish} onClaim={onClaim} />
+  );
 }

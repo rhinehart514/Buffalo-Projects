@@ -47,6 +47,12 @@ Steps:
 
 The Indexing API is officially supported only for JobPosting and livestream pages, so the script never sends other pages to Google; those rely on the sitemap and IndexNow.
 
+### Send switches on Vercel
+
+Each is off unless set to `1` in Vercel production, and each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on means the product emails people outside the team, so it is the maintainer's call.
+
+- `EMPLOYER_REPLY_EMAILS`: the first ask about a listed role emails the Organization's reply link to whoever holds its page. Off, the link is still made and shows in the admin tab "Employer replies".
+
 ## Deployment authorization
 
 Only an authorized maintainer merges to `main`, because merging deploys. Never copy credentials into issues or prompts, print tokens, repair access by granting broader scopes, or push an unrelated unreleased branch to `main` as an incident shortcut.

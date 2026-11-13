@@ -11,11 +11,15 @@ import styles from "./AskAboutJob.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { clientRequest } from "@/lib/http/clientRequest";
+import { ClientRequestError, clientRequest } from "@/lib/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 const listSchema = z.object({ exchanges: z.array(exchangeSchema) });
-const openedSchema = z.object({ exchange: exchangeSchema });
+const openedSchema = z.object({
+  exchange: exchangeSchema,
+  /** Asked with everyone else who wondered: Buffalo Projects puts it to the employer. */
+  pooled: z.boolean().optional(),
+});
 const linkSchema = z.object({ url: z.string().url() });
 
 const DAY = new Intl.DateTimeFormat("en-US", {
@@ -41,8 +45,9 @@ function standing(exchange: Exchange, employer: string): string {
 
 /**
  * On a job page, for someone signed in: ask the employer whether the role is
- * still open, and note that you applied. Both land on your profile. Buffalo Projects
- * sends nothing here; the person passes the question's link on themselves.
+ * still open, and note that you applied. Both land on your profile. When the
+ * employer has a page here, the question joins everyone else's and is put to
+ * them; otherwise the person gets a link to pass on themselves.
  * A signed-out visitor makes no request and sees one line.
  */
 export function AskAboutJob({
@@ -60,7 +65,8 @@ export function AskAboutJob({
   const [mine, setMine] = useState<readonly Exchange[] | null>(null);
   const [link, setLink] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [pooledAsk, setPooledAsk] = useState(false);
 
   useEffect(() => {
     if (!signedIn) {
@@ -111,9 +117,9 @@ export function AskAboutJob({
       sent: true,
     };
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     try {
-      const { exchange } = openedSchema.parse(
+      const { exchange, pooled } = openedSchema.parse(
         await clientRequest<unknown>("/api/builder/exchanges", {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -121,7 +127,9 @@ export function AskAboutJob({
         }),
       );
       setMine((current) => [...(current ?? []), exchange]);
-      if (kind === "ask") {
+      if (kind === "ask" && pooled) {
+        setPooledAsk(true);
+      } else if (kind === "ask") {
         const made = linkSchema.parse(
           await clientRequest<unknown>(
             `/api/builder/exchanges/${encodeURIComponent(exchange.id)}/link`,
@@ -130,8 +138,12 @@ export function AskAboutJob({
         );
         setLink(made.url);
       }
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailed(
+        error instanceof ClientRequestError && error.status === 409
+          ? error.message
+          : "That didn’t go through. Try again.",
+      );
     } finally {
       setBusy(false);
     }
@@ -151,6 +163,12 @@ export function AskAboutJob({
           Ask {employer} if it’s still open
         </Button>
       )}
+      {pooledAsk ? (
+        <p className={styles["line"]}>
+          We’ll put it to {employer} along with everyone else who asked. Their
+          answer lands on your profile.
+        </p>
+      ) : null}
       {link ? (
         <p className={styles["line"]}>
           Send {employer} this link. They answer on one screen, with no account,
@@ -183,7 +201,7 @@ export function AskAboutJob({
       ) : null}
       {failed ? (
         <p className={styles["line"]} role="alert">
-          That didn’t go through. Try again.
+          {failed}
         </p>
       ) : null}
     </div>
