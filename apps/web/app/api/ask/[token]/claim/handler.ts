@@ -1,0 +1,92 @@
+import {
+  verifyNetworkSubject,
+  type NetworkSubject,
+} from "@/lib/http/networkAuth";
+import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import { findPublicOrganization } from "@/organizations/capabilities";
+import { createOrganizationClaimRequestStore } from "@/organizations/claimRequests";
+import { createEmployerReadStore } from "@/organizations/employerReadStore";
+import {
+  claimFromReply,
+  type ReplyClaimDependencies,
+  type ReplyClaimOutcome,
+} from "@/organizations/replyClaim";
+
+export interface ReplyClaimRouteDependencies extends ReplyClaimDependencies {
+  readonly authenticate: (request: Request) => Promise<NetworkSubject | null>;
+  readonly rateLimit: typeof enforceApiRateLimit;
+}
+
+const defaults = (): ReplyClaimRouteDependencies => {
+  const reads = createEmployerReadStore();
+  return {
+    authenticate: verifyNetworkSubject,
+    rateLimit: enforceApiRateLimit,
+    openLink: (token) => reads.open(token),
+    findOrganization: (slug) => findPublicOrganization({ idOrSlug: slug }),
+    store: createOrganizationClaimRequestStore(),
+    now: () => new Date(),
+  };
+};
+
+const STATUS: Record<ReplyClaimOutcome["kind"], number> = {
+  closed: 410,
+  "answer-first": 409,
+  "verify-email": 403,
+  held: 409,
+  granted: 200,
+  pending: 202,
+};
+
+const MESSAGE: Record<ReplyClaimOutcome["kind"], string> = {
+  closed: "This link has closed. Ask whoever sent it for a new one.",
+  "answer-first": "Publish an answer first. The page goes to whoever answered.",
+  "verify-email": "Verify your email first, then try again.",
+  held: "Someone already holds this page. Ask them to add you.",
+  granted: "The page is yours.",
+  pending: "Your name is on it. We confirm it within a day.",
+};
+
+/** POST /api/ask/:token/claim: whoever answered puts their name on the page. */
+export function createReplyClaimHandler(
+  dependencies: Partial<ReplyClaimRouteDependencies> = {},
+) {
+  return async function claim(
+    request: Request,
+    token: string,
+  ): Promise<Response> {
+    const resolved = { ...defaults(), ...dependencies };
+    const subject = await resolved.authenticate(request);
+    if (!subject) {
+      return privateJson({ error: "Sign in to put your name on it." }, 401);
+    }
+    const limited = await resolved.rateLimit(
+      request,
+      `organization-claim:${subject.uid}`,
+    );
+    if (!limited.allowed) {
+      return (
+        limited.response ?? privateJson({ error: "Too many requests" }, 429)
+      );
+    }
+    const outcome = await claimFromReply(
+      token,
+      {
+        uid: subject.uid,
+        email: subject.email ?? null,
+        emailVerified: subject.emailVerified === true,
+      },
+      resolved,
+    );
+    const body =
+      outcome.kind === "granted" || outcome.kind === "pending"
+        ? {
+            status: outcome.kind,
+            message: MESSAGE[outcome.kind],
+            href: `/organizations/${outcome.organizationSlug}`,
+          }
+        : { error: MESSAGE[outcome.kind] };
+    return privateJson(body, STATUS[outcome.kind]);
+  };
+}
