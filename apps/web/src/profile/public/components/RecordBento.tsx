@@ -26,30 +26,30 @@ import {
 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
-import { formatDisplayName } from "@/profile/components/builderPageHelpers";
-import { OrganizationCreditsTile } from "@/profile/components/OrganizationCreditsTile";
-import {
-  ProofLedgerCard,
-  type ProofLedgerGroup,
-} from "@/profile/components/ProofLedgerCard";
-import {
-  RecordCard,
-  type RecordCardStatus,
-  type RecordEvidenceEntry,
-} from "@/profile/components/RecordCard";
-import {
-  RecordPulse,
-  type PulseBuilding,
-} from "@/profile/components/RecordPulse";
-import { ShownSkillsTile } from "@/profile/components/ShownSkillsTile";
-import { StatCard } from "@/profile/components/StatCard";
 import {
   useProfileOwner,
   subscribeToFirebaseAuth,
   type SubscribeToOwnerAuth,
 } from "@/profile/owner";
-import { monogram, strongLine } from "@/profile/presentation";
-import { withProfileToken } from "@/profile/sharing";
+import { formatDisplayName } from "@/profile/public/components/builderPageHelpers";
+import { OrganizationCreditsTile } from "@/profile/public/components/OrganizationCreditsTile";
+import {
+  ProofLedgerCard,
+  type ProofLedgerGroup,
+} from "@/profile/public/components/ProofLedgerCard";
+import {
+  RecordCard,
+  type RecordCardStatus,
+  type RecordEvidenceEntry,
+} from "@/profile/public/components/RecordCard";
+import {
+  RecordPulse,
+  type PulseBuilding,
+} from "@/profile/public/components/RecordPulse";
+import { ShownSkillsTile } from "@/profile/public/components/ShownSkillsTile";
+import { StatCard } from "@/profile/public/components/StatCard";
+import { monogram, strongLine } from "@/profile/public/presentation";
+import { withProfileToken } from "@/profile/public/sharing";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import type { ShownSkill } from "@/projects/skills";
 import { personPulse, type PersonPulse } from "@/record/personPulse";

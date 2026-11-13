@@ -3,8 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { PendingQuestion } from "./contracts";
-import { homeApi, type HandOff, type HomeApi, type HomeRead } from "./homeApi";
 import { uploadProjectPicture } from "./pictureUpload";
+import {
+  profileApi,
+  type HandOff,
+  type ProfileApi,
+  type ProfileRead,
+} from "./profileApi";
 import {
   ANYONE,
   composeTable,
@@ -105,14 +110,14 @@ export type Profile =
 
 type Load =
   | { status: "loading" | "error" | "no-profile" }
-  | { status: "ready"; read: HomeRead; nowMs: number };
+  | { status: "ready"; read: ProfileRead; nowMs: number };
 
 /**
  * The last read, kept for the life of the tab. Moving between the profile's
  * screens draws from it at once and reads again behind it, so no screen
  * starts from nothing twice.
  */
-const kept = new WeakMap<HomeApi, HomeRead>();
+const kept = new WeakMap<ProfileApi, ProfileRead>();
 
 /** How long a read waits for anything else that is about to ask for one. */
 const RELOAD_AFTER_MS = 160;
@@ -121,7 +126,7 @@ const RELOAD_AFTER_MS = 160;
 const STALE_MS = 20_000;
 
 /** Everything the profile screens read and do, loaded once and kept. */
-export function useProfile(api: HomeApi = homeApi): Profile {
+export function useProfile(api: ProfileApi = profileApi): Profile {
   const user = useAuthStore((state) => state.user);
   const [load, setLoad] = useState<Load>(() => {
     const read = kept.get(api);
@@ -163,7 +168,7 @@ export function useProfile(api: HomeApi = homeApi): Profile {
 
   /** Show a change now. The next read confirms or replaces it. */
   const change = useCallback(
-    (to: (read: HomeRead) => HomeRead) => {
+    (to: (read: ProfileRead) => ProfileRead) => {
       setLoad((current) => {
         if (current.status !== "ready") {
           return current;

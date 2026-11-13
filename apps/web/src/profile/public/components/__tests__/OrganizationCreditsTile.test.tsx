@@ -1,8 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { OrganizationCreditsTile } from "@/profile/components/OrganizationCreditsTile";
-import { RecordBento } from "@/profile/components/RecordBento";
+import { OrganizationCreditsTile } from "@/profile/public/components/OrganizationCreditsTile";
+import { RecordBento } from "@/profile/public/components/RecordBento";
 
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 

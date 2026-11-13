@@ -1,6 +1,6 @@
-// What is open to a person, in the words Home shows. Pure.
+// What is open to a person, in the words to show. Pure.
 
-import type { OpenModel, PaperRow, TableRow } from "./contracts";
+import type { OpenModel, PaperRow, TableRow } from "./contract";
 
 import { openDoors, wantsWithoutDoors } from "@/doors/open";
 import {

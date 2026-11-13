@@ -1,4 +1,4 @@
-// The owner reads behind Home. Home has no route of its own: it reads the
+// The owner reads behind the profile. It has no route of its own: it reads the
 // Grid through the project-import API, and the person's wants and exchanges
 // through theirs, and composes them here. It can never see more than each of
 // those already shows its owner.
@@ -80,7 +80,7 @@ export interface TeamRead {
   readonly mates: readonly Teammate[];
 }
 
-export interface HomeRead {
+export interface ProfileRead {
   /** The first team the person is on, with what teammates share. */
   readonly team: TeamRead | null;
   readonly state: ImportState | null;
@@ -97,7 +97,7 @@ export interface HomeRead {
   readonly emails: boolean;
 }
 
-type Grid = Pick<HomeRead, "state" | "checks" | "handoffs">;
+type Grid = Pick<ProfileRead, "state" | "checks" | "handoffs">;
 
 const teamsListSchema = z.object({
   teams: z.array(z.object({ id: z.string(), name: z.string() })),
@@ -160,8 +160,8 @@ async function readTeam(): Promise<TeamRead | null> {
 }
 const NO_GRID: Grid = { state: null, checks: [], handoffs: [] };
 
-export interface HomeApi {
-  read: () => Promise<HomeRead>;
+export interface ProfileApi {
+  read: () => Promise<ProfileRead>;
   /** Do what a yes on a question means. */
   act: (
     action: NonNullable<PendingQuestion["onYes"]>,
@@ -227,7 +227,7 @@ async function readGrid(): Promise<Grid> {
   }
 }
 
-export const homeApi: HomeApi = {
+export const profileApi: ProfileApi = {
   async read() {
     const [grid, exchanges, wants, papers, roles, calls, notices, team] =
       await Promise.all([

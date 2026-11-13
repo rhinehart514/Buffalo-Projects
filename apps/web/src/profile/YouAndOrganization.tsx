@@ -169,7 +169,7 @@ export function YouAndOrganization({
         </Rows>
       ) : null}
       <p className={cn(styles["meta"], styles["muted"])}>
-        Only you see this. <Link href="/app">Your Home</Link>
+        Only you see this. <Link href="/app">Your profile</Link>
       </p>
     </Plate>
   );

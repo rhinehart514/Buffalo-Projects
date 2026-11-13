@@ -41,7 +41,7 @@ function standing(exchange: Exchange, employer: string): string {
 
 /**
  * On a job page, for someone signed in: ask the employer whether the role is
- * still open, and note that you applied. Both land on Home. Buffalo Projects
+ * still open, and note that you applied. Both land on your profile. Buffalo Projects
  * sends nothing here; the person passes the question's link on themselves.
  * A signed-out visitor makes no request and sees one line.
  */
@@ -154,7 +154,7 @@ export function AskAboutJob({
       {link ? (
         <p className={styles["line"]}>
           Send {employer} this link. They answer on one screen, with no account,
-          and the answer lands on your Home.
+          and the answer lands on your profile.
           <Input
             readOnly
             value={link}
@@ -178,7 +178,7 @@ export function AskAboutJob({
       )}
       {asked || applied ? (
         <p className={styles["line"]}>
-          <Link href="/app">On your Home</Link>
+          <Link href="/app">On your profile</Link>
         </p>
       ) : null}
       {failed ? (

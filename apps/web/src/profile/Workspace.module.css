@@ -174,7 +174,7 @@
   }
 }
 
-/* Home: a rail of sections beside the wall. */
+/* Projects: a rail of sections beside the wall. */
 
 .dash {
   display: grid;
@@ -245,7 +245,7 @@
   }
 }
 
-/* Home: the wall. */
+/* Projects: the wall. */
 
 .wall {
   display: grid;

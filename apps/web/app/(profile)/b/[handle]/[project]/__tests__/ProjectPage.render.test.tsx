@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ProjectPage } from "@/profile/project/ProjectPage";
+import { ProjectPage } from "@/profile/public/project/ProjectPage";
 
 import type { Builder } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";

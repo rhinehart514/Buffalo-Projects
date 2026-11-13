@@ -110,6 +110,7 @@ export function matchJobs(
     matches.push({
       projectId: source.projectId,
       projectTitle: source.title,
+      projectRepo: source.repo ?? null,
       jobTitle: job.title ?? "Untitled opening",
       employer: employerName(job),
       location: publicLocationName(job),

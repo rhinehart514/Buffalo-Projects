@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
-import { ProofActionBar } from "@/profile/ProofActionBar";
+import { ProofActionBar } from "@/profile/public/ProofActionBar";
 
 describe("ProofActionBar", () => {
   it("renders the public share actions inside the hero material layer", () => {

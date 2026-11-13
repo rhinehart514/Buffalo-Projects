@@ -9,15 +9,22 @@
 
 import type { Handoff, StoredCheck } from "@buffalo/schema";
 
-import type {
-  OpenModel,
-  PaperRow,
-  PendingQuestion,
-  TableRow,
-  Tone,
-} from "./contracts";
-import type { TeamRead } from "./homeApi";
-import { composeOpen, doorLead } from "./openModel";
+import type { OpenModel, PendingQuestion, Tone } from "./contracts";
+import {
+  ANYONE,
+  DAY,
+  DAY_MS,
+  ago,
+  WEEKS,
+  exchangeLine,
+  person,
+  unseenOf,
+  weekly,
+  type PanelLine,
+  type PersonRef,
+} from "./modelShared";
+import { composePeople, type PersonModel } from "./peopleModel";
+import type { TeamRead } from "./profileApi";
 import {
   fallen,
   resultCell,
@@ -26,14 +33,11 @@ import {
   type ResultColumn,
 } from "./resultsModel";
 
+import type { CallRow, FitRef } from "@/calls/contract";
 import type { CallEvent } from "@/calls/eventContract";
-import {
-  agreementNote,
-  exchangeNext,
-  exchangeQuestion,
-  exchangeWaiting,
-  paidQuestion,
-} from "@/exchanges/between";
+import { composeCalls, fitsOf } from "@/calls/model";
+import { composeOpen } from "@/calls/open";
+import { exchangeNext, exchangeQuestion } from "@/exchanges/between";
 import type { Exchange } from "@/exchanges/contracts";
 import { isClosed, turn } from "@/exchanges/core";
 import { exchangesStatements } from "@/exchanges/statements";
@@ -59,36 +63,6 @@ import { byStanding, standing } from "@/record/statements";
 import { todayIso } from "@/time/buffaloDate";
 import { WANT_WORDS, type Wants } from "@/wants/contracts";
 import { wantsStatements } from "@/wants/statements";
-
-export interface PanelLine extends TableRow {
-  /** Where it stands, as the coloured word. */
-  readonly state?: { readonly word: string; readonly tone: Tone } | undefined;
-  readonly question?: PendingQuestion | undefined;
-  /** An exchange the other side can still act on: a link to it can be copied. */
-  readonly linkFor?: string | undefined;
-  /** A project still out with this person: it can be taken back. */
-  readonly takeBack?: string | undefined;
-}
-
-export interface PersonRef {
-  readonly name: string;
-  /** The first letters of their name, for a face when there is no photo. */
-  readonly initials: string;
-  /** Their GitHub picture, when their login is known. Never a stand-in. */
-  readonly photo: string | null;
-  /** True for the link anyone can open: nobody in particular. */
-  readonly anyone?: true;
-}
-
-/** Something a project fits: a role or a call, and how much of it is met. */
-export interface FitRef {
-  readonly id: string;
-  readonly name: string;
-  readonly from: string;
-  /** Requirements the posting states that the person's work shows, of all it states. */
-  readonly score: { readonly met: number; readonly of: number } | null;
-  readonly href: string;
-}
 
 /** One person who opened a shared project. */
 export interface Opener {
@@ -194,54 +168,10 @@ export interface ProjectRow {
   }[];
 }
 
-export interface PersonModel extends PersonRef {
-  /** Exchanges with news from them the person has not looked at yet. */
-  readonly unseen: readonly string[];
-  /** The projects this person has been sent. */
-  readonly projects: readonly {
-    readonly name: string;
-    readonly picture: string | null;
-  }[];
-  readonly id: string;
-  /** Where the tie comes from, in a few quiet words. */
-  readonly sub: string;
-  /** Their question, when it is the person's to answer. */
-  readonly question?: PendingQuestion | undefined;
-  /** Everything between the two, newest first. */
-  readonly lines: readonly PanelLine[];
-  readonly opens: readonly number[];
-  readonly opensTotal: number;
-  readonly lastOpen: string | null;
-}
-
-export interface CallRow {
-  readonly id: string;
-  /** A job matched to a project, an event coming up, or a public buying rule. */
-  readonly kind: "job" | "event" | "rule";
-  readonly name: string;
-  readonly from: string;
-  /** The project it was matched to, or nothing when it is about the person. */
-  readonly withProject: string | null;
-  readonly state: { readonly word: string; readonly tone: Tone };
-  readonly score: FitRef["score"];
-  /** The source's own small mark, served from our origin. */
-  readonly mark: string | null;
-  /** A role not yet noted as applied to: what to record when it is. */
-  readonly apply?: { readonly role: string; readonly employer: string };
-  /** An event nothing is being brought to yet: what to record when one is. */
-  readonly bring?: { readonly event: string; readonly host: string };
-  /** The event's own picture, on our site. */
-  readonly image?: string | null;
-  readonly next: string;
-  readonly meta?: string | undefined;
-  readonly href: string;
-  readonly external: boolean;
-  /** For a door: what it says of itself, and the papers it asks for. */
-  readonly door?: {
-    readonly lead: { readonly word: string; readonly tone: "good" | "quiet" };
-    readonly papers: readonly PaperRow[];
-  };
-}
+export type { CallRow, FitRef } from "@/calls/contract";
+export { ANYONE, githubPhoto } from "./modelShared";
+export type { PanelLine, PersonRef } from "./modelShared";
+export type { PersonModel } from "./peopleModel";
 
 export interface TableModel {
   readonly name: string;
@@ -306,21 +236,10 @@ export interface TableInput {
   readonly nowMs: number;
 }
 
-const DAY_MS = 86_400_000;
-const WEEKS = 12;
 const OPEN_HANDOFF = new Set(["queued", "claimed"]);
 const WANTS_FADE_DAYS = 30;
 const DAYS = 84;
 export const NOT_A_PROJECT = "everything-else";
-/** Who a project's general link is made out to. */
-export const ANYONE = "Anyone with the link";
-
-const DAY = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "America/New_York",
-});
-
 const WEEKDAY = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
   day: "numeric",
@@ -334,79 +253,6 @@ const LEVEL_WORDS: Record<SharingLevel, { word: string; tone: Tone }> = {
   public: { word: "Public", tone: "ink" },
   open: { word: "Public", tone: "ink" },
 };
-
-/** A GitHub login's own picture. The host is one the page already allows. */
-export function githubPhoto(login: string): string {
-  return `https://avatars.githubusercontent.com/${encodeURIComponent(login)}?s=112`;
-}
-
-function person(
-  name: string,
-  github: string | undefined,
-  logins: readonly string[] = [],
-): PersonRef {
-  const bare = name.trim().replace(/^@/, "").toLowerCase();
-  // "@login" is a GitHub login as typed; a plain name is matched to one only
-  // when it is already known as someone who commits.
-  const login =
-    github ??
-    logins.find((item) => item.toLowerCase() === bare) ??
-    (/^@[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(name.trim())
-      ? name.trim().slice(1)
-      : undefined);
-  if (name === ANYONE) {
-    return { name, initials: "", photo: null, anyone: true };
-  }
-  return {
-    name,
-    initials: initials(name.replace(/^@/, "")),
-    photo: login ? githubPhoto(login) : null,
-  };
-}
-
-/** A source's own small mark, through the route that serves favicons from our origin. */
-function markOf(url: string): string | null {
-  try {
-    return `/api/project-import/icon?host=${encodeURIComponent(new URL(url).hostname)}`;
-  } catch {
-    return null;
-  }
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
-function ago(iso: string, nowMs: number): string {
-  const minutes = Math.max(0, Math.floor((nowMs - Date.parse(iso)) / 60_000));
-  if (minutes < 60) {
-    return minutes <= 1 ? "just now" : `${minutes} min ago`;
-  }
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) {
-    return `${hours} h ago`;
-  }
-  return DAY.format(new Date(iso));
-}
-
-/** Opens per week across some exchanges, oldest week first, this week last. */
-function weekly(exchanges: readonly Exchange[], nowMs: number): number[] {
-  const weeks = Array<number>(WEEKS).fill(0);
-  for (const exchange of exchanges) {
-    for (const open of exchange.opens) {
-      const back = Math.floor((nowMs - Date.parse(open)) / (7 * DAY_MS));
-      if (back >= 0 && back < WEEKS) {
-        weeks[WEEKS - 1 - back] = (weeks[WEEKS - 1 - back] ?? 0) + 1;
-      }
-    }
-  }
-  return weeks;
-}
 
 /** Opens per day across some exchanges, oldest day first, today last. */
 function daily(exchanges: readonly Exchange[], nowMs: number): number[] {
@@ -537,61 +383,6 @@ function weekOf(
   });
 }
 
-/** Exchanges whose only ask is that their news be seen. */
-function unseenOf(mine: readonly Exchange[], nowMs: number): string[] {
-  return mine
-    .filter(
-      (exchange) =>
-        turn(exchange, nowMs) === "yours" &&
-        exchangeQuestion(exchange, nowMs)?.onYes?.kind === "seen",
-    )
-    .map((exchange) => exchange.id);
-}
-
-function exchangeLine(exchange: Exchange, nowMs: number): PanelLine {
-  const question = exchangeQuestion(exchange, nowMs);
-  const latest = exchange.moves.at(-1);
-  const whose = turn(exchange, nowMs);
-  const waiting = whose === "theirs" ? exchangeWaiting(exchange, nowMs) : null;
-  const answer =
-    latest && latest.by === "them" && latest.note ? latest.note : undefined;
-  const agreement =
-    exchange.kind === "agreement" ? agreementNote(exchange, nowMs) : null;
-  return {
-    id: exchange.id,
-    lead:
-      exchange.kind === "share"
-        ? `${exchange.subject}, sent to ${exchange.with.name}`
-        : exchange.subject,
-    state: agreement?.state,
-    detail: agreement
-      ? agreement.detail
-      : waiting
-        ? `${waiting.label}${waiting.detail ? ` · ${waiting.detail}` : ""}`
-        : `${exchange.with.name} · ${
-            isClosed(exchange)
-              ? `${latest?.did ?? "closed"} ${latest ? DAY.format(new Date(latest.at)) : ""}`.trim()
-              : exchange.kind === "share"
-                ? `opened ${exchange.opens.length}×`
-                : whose === "yours"
-                  ? "yours to do"
-                  : "open"
-          }`,
-    note: answer,
-    question: question ?? paidQuestion(exchange, nowMs) ?? undefined,
-    takeBack:
-      exchange.kind === "share" && !isClosed(exchange)
-        ? exchange.id
-        : undefined,
-    linkFor:
-      !isClosed(exchange) &&
-      whose === "theirs" &&
-      exchange.kind !== "application"
-        ? exchange.id
-        : undefined,
-  };
-}
-
 /** The first thing these exchanges need from the person, before anything waiting. */
 function nextFrom(
   mine: readonly Exchange[],
@@ -655,37 +446,6 @@ function peopleOf(
   return [...seen.values()];
 }
 
-function fitsOf(
-  roles: readonly JobMatch[],
-  skillMatches: readonly SkillJobMatch[],
-): FitRef[] {
-  const scored = new Map(skillMatches.map((match) => [match.path, match]));
-  return roles
-    .map((role): FitRef => {
-      const skills = scored.get(role.path);
-      return {
-        id: role.path,
-        name: role.jobTitle,
-        from: role.employer,
-        score: skills
-          ? {
-              met: skills.skills.length,
-              of:
-                skills.skills.length +
-                skills.notShownYet.length +
-                skills.credentials.length,
-            }
-          : null,
-        href: role.path,
-      };
-    })
-    .sort(
-      (a, b) =>
-        (b.score ? b.score.met / b.score.of : 0) -
-        (a.score ? a.score.met / a.score.of : 0),
-    );
-}
-
 function roleLines(roles: readonly JobMatch[]): PanelLine[] {
   return roles.map((role) => ({
     id: role.path,
@@ -720,11 +480,13 @@ function projectRow(
     ...project.people.filter((login) => login.toLowerCase() !== own),
     ...(choice.team ?? []),
   ].map((name) => person(name, undefined, logins));
-  // A role is matched to a Project record by title; a repository carries the
-  // same name when the person imported it, so the names are compared.
-  const roles = (input.roles ?? []).filter(
-    (role) =>
-      role.projectTitle.trim().toLowerCase() === name.trim().toLowerCase(),
+  // A role is matched to a Project. When that Project names its repository,
+  // the repository decides which row it belongs to; only a Project that names
+  // none falls back to carrying the same name.
+  const roles = (input.roles ?? []).filter((role) =>
+    role.projectRepo
+      ? role.projectRepo.toLowerCase() === project.fullName.toLowerCase()
+      : role.projectTitle.trim().toLowerCase() === name.trim().toLowerCase(),
   );
   const handoff = input.handoffs.find(
     (item) => item.repo === project.fullName && OPEN_HANDOFF.has(item.status),
@@ -841,52 +603,6 @@ function projectRow(
     needsYou: Boolean(next.question) || drop !== null,
     sharedLines: mine.map((exchange) => exchangeLine(exchange, nowMs)),
     fitLines: roleLines(roles),
-  };
-}
-
-function personModel(
-  ref: PersonRef,
-  theirs: readonly Exchange[],
-  projects: ReadonlyMap<string, string>,
-  pictures: ReadonlyMap<string, string | null>,
-  nowMs: number,
-): PersonModel {
-  const shares = theirs.filter((exchange) => exchange.kind === "share");
-  const opens = shares.flatMap((share) => share.opens).sort();
-  const asking = theirs.find(
-    (exchange) =>
-      exchange.kind === "answer" && turn(exchange, nowMs) === "yours",
-  );
-  const about = theirs
-    .map((exchange) => exchange.about?.projectId)
-    .map((id) => (id ? projects.get(id) : undefined))
-    .find(Boolean);
-  const lastOpen = opens.at(-1) ?? null;
-  return {
-    ...ref,
-    projects: [
-      ...new Set(
-        shares
-          .map((share) => share.about?.projectId)
-          .filter((id): id is string => Boolean(id)),
-      ),
-    ].flatMap((id) => {
-      const name = projects.get(id);
-      return name ? [{ name, picture: pictures.get(id) ?? null }] : [];
-    }),
-    id: ref.name.trim().toLowerCase().replace(/\s+/g, "-"),
-    unseen: unseenOf(theirs, nowMs),
-    sub: about ? `through ${about}` : "not about one project",
-    question: asking
-      ? (exchangeQuestion(asking, nowMs) ?? undefined)
-      : undefined,
-    lines: [...theirs]
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-      .filter((exchange) => exchange !== asking)
-      .map((exchange) => exchangeLine(exchange, nowMs)),
-    opens: weekly(shares, nowMs),
-    opensTotal: opens.length,
-    lastOpen: lastOpen ? ago(lastOpen, nowMs) : null,
   };
 }
 
@@ -1109,134 +825,22 @@ export function composeTable(input: TableInput): TableModel {
     )
     .map(({ row }) => row);
 
-  const byPerson = new Map<string, Exchange[]>();
-  for (const exchange of input.exchanges) {
-    if (exchange.with.name === ANYONE) {
-      continue;
-    }
-    const key = exchange.with.name.trim().toLowerCase();
-    byPerson.set(key, [...(byPerson.get(key) ?? []), exchange]);
-  }
-  const people = [...byPerson.values()]
-    .map((theirs) => {
-      const [first] = theirs;
-      return first
-        ? personModel(
-            person(
-              first.with.name,
-              theirs.find((exchange) => exchange.with.github)?.with.github,
-              logins,
-            ),
-            theirs,
-            names,
-            pictures,
-            nowMs,
-          )
-        : null;
-    })
-    .filter((person): person is PersonModel => person !== null)
-    .sort(
-      (a, b) =>
-        Number(Boolean(b.question)) - Number(Boolean(a.question)) ||
-        b.opensTotal - a.opensTotal,
-    );
+  const people = composePeople({
+    exchanges: input.exchanges,
+    logins,
+    names,
+    pictures,
+    nowMs,
+  });
 
-  const scores = new Map(
-    fitsOf(input.roles ?? [], input.skillMatches ?? []).map((fit) => [
-      fit.id,
-      fit.score,
-    ]),
-  );
-  const applications = input.exchanges.filter(
-    (exchange) => exchange.kind === "application",
-  );
-  const calls: CallRow[] = [
-    ...(input.events ?? []).map((event): CallRow => {
-      const going = applications.find((item) => item.subject === event.name);
-      const projectId = going?.about?.projectId;
-      return {
-        id: event.id,
-        kind: "event",
-        name: event.name,
-        from: `${event.host} · ${DAY.format(new Date(`${event.date}T17:00:00Z`))}`,
-        withProject: projectId ? (names.get(projectId) ?? null) : null,
-        state: going
-          ? { word: "Going", tone: "good" }
-          : { word: "Not going", tone: "ink" },
-        score: null,
-        mark: null,
-        image: event.image,
-        bring: going ? undefined : { event: event.name, host: event.host },
-        next: "See the event",
-        href: event.href,
-        external: false,
-      };
-    }),
-    ...(input.roles ?? []).map((role): CallRow => {
-      const applied = applications.find(
-        (item) => item.subject === role.jobTitle,
-      );
-      return {
-        id: role.path,
-        kind: "job",
-        name: role.jobTitle,
-        from: `${role.employer} · ${role.location}`,
-        withProject: role.projectTitle,
-        state: applied
-          ? isClosed(applied)
-            ? { word: "Heard back", tone: "good" }
-            : { word: "Applied", tone: "waiting" }
-          : { word: "Fits", tone: "yours" },
-        score: scores.get(role.path) ?? null,
-        mark: null,
-        apply: applied
-          ? undefined
-          : { role: role.jobTitle, employer: role.employer },
-        next: applied ? "Waiting on them" : "Open the role",
-        meta:
-          role.because.length > 0
-            ? `shares ${role.because.join(", ")}`
-            : undefined,
-        href: role.path,
-        external: false,
-      };
-    }),
-    ...open.doors.map(
-      ({ door, missing }): CallRow => ({
-        id: door.id,
-        kind: "rule",
-        name: door.says,
-        from: `${door.source.name} · read ${DAY.format(new Date(`${door.source.readOn}T12:00:00Z`))}`,
-        withProject: null,
-        state:
-          missing.length === 0
-            ? { word: "Ready", tone: "good" }
-            : { word: `Needs ${missing.length}`, tone: "quiet" },
-        score:
-          door.needs.length > 0
-            ? {
-                met: door.needs.length - missing.length,
-                of: door.needs.length,
-              }
-            : null,
-        mark: markOf(door.source.url),
-        next: door.next.label,
-        meta: door.worth,
-        href: door.next.href,
-        external: true,
-        // A door that asks for nothing has no papers to say.
-        door:
-          door.needs.length > 0
-            ? {
-                lead: doorLead(missing),
-                papers: door.needs.flatMap((kind) =>
-                  open.papers.filter((paper) => paper.kind === kind),
-                ),
-              }
-            : undefined,
-      }),
-    ),
-  ];
+  const calls = composeCalls({
+    events: input.events ?? [],
+    roles: input.roles ?? [],
+    skillMatches: input.skillMatches ?? [],
+    exchanges: input.exchanges,
+    open,
+    names,
+  });
 
   const monthAgo = nowMs - 30 * DAY_MS;
   const opensThisMonth = input.exchanges

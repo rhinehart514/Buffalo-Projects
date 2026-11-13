@@ -5,21 +5,23 @@ Where each context's language is written down, and how the contexts on the profi
 ## Contexts
 
 - [Record](apps/web/src/record/CONTEXT.md): the shared grammar of a profile, for people and organizations. Computes Statements; stores nothing.
-- [Home](apps/web/src/profile/workspace/CONTEXT.md): the signed-in person's own side of their Record. Composes; stores nothing.
+- [Profile](apps/web/src/profile/CONTEXT.md): one person's place: what they work from and what they chose to show. Composes; stores nothing.
+- [Calls](apps/web/src/calls/CONTEXT.md): what in Buffalo a person's work could go to, and where each stands for them.
 - [Teams](apps/web/src/teams/CONTEXT.md): people who let each other see their work.
 - [Project model](apps/web/src/projectModel/CONTEXT.md): the private, live picture of one Project. Part of Work.
 - [Agent delegation](apps/web/src/agentDelegation/CONTEXT.md): starting work on an agent a person already pays for.
 - [Project engagements](apps/web/src/projectEngagements/CONTEXT.md): one Organization's role in one Project.
 
-Owners Home reads that have no glossary yet: the Grid (`projectImport/`), Exchanges (defined in Record's glossary), Wants, Papers, Doors, Jobs, Events, Work (`projects/`).
+Owners the Profile reads that have no glossary yet: the Grid (`projectImport/`), Exchanges (defined in Record's glossary), Notices, Wants, Papers, Doors, Jobs, Events, Work (`projects/`).
 
 ## Relationships
 
-- **Grid → Home**: the Grid owns Imported projects, Sharing levels, Site checks and Results. Home reads them and writes back only through the Grid's own routes.
-- **Exchanges → Home**: Exchanges owns every dated move between two parties. Send, Open, Going with and an agreement are Home's words for kinds of Exchange.
-- **Teams → Home**: Teams owns membership and the Team agent's rules. Home shows a teammate's Imported projects at the level their owner set.
-- **Jobs, Events, Doors → Home**: each owns its own source reading. Home sets them beside a project as Calls and Fits and never edits one.
-- **Wants, Papers → Home**: each owns what a person said or holds. Home asks and shows.
-- **Grid, Exchanges, Wants, Papers → Record**: each computes its own Statements; Record orders and fades them. Home and the public page both read Record.
-- **Work ↔ Grid**: a Project may name the repository that is its evidence. That is the only tie between a Project and an Imported project; the two are never the same record.
-- **Home → nobody**: no domain owner imports Home. Only routes do.
+- **Grid → Profile**: the Grid owns Imported projects, Sharing levels, Site checks, Results and commits by day. The Profile reads them and writes back only through the Grid's own routes.
+- **Work → Profile**: Work owns Projects and WorkEntries. A Project may name the repository that is its evidence; that name is the only tie between a Project and an Imported project.
+- **Exchanges → Profile**: Exchanges owns every dated move between two parties, and the words for what one asks of its owner. Send, Open and an agreement are the Profile's words for kinds of Exchange.
+- **Exchanges → Notices**: Notices tells a person when an Exchange needs them, in Exchanges' words. It reads nothing from the Profile.
+- **Jobs, Events, Doors → Calls → Profile**: each source owns its own reading. Calls decides what a Call is and where it stands for one person. The Profile shows it.
+- **Teams → Profile**: Teams owns membership and the Team agent's rules. The Profile shows a teammate's projects at the level their owner set.
+- **Wants, Papers → Profile**: each owns what a person said or holds. The Profile asks and shows.
+- **Grid, Exchanges, Wants, Papers → Record**: each computes its own Statements; Record orders and fades them. The Profile and its Public page both read Record.
+- **Profile → nobody**: no domain owner imports the Profile. Only routes do.

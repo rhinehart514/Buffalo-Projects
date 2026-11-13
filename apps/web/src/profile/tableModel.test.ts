@@ -336,6 +336,34 @@ describe("the projects table", () => {
     ]);
   });
 
+  it("puts a role on the project whose repository its Project names, whatever it is called", () => {
+    const role = {
+      projectId: "p1",
+      // The Project's own title is not the repository's name.
+      projectTitle: "Hockey numbers",
+      projectRepo: "me/puckapi",
+      jobTitle: "API Engineer",
+      employer: "Moog",
+      location: "East Aurora",
+      kind: "Full-time",
+      path: "/jobs/api-engineer",
+      because: ["api"],
+    };
+    const shown = {
+      ...state([project({})]),
+      choices: { "me/puckapi": { show: true, sharing: "public" as const } },
+    };
+    const fits = (roles: (typeof role)[]) =>
+      composeTable({ ...base, state: shown, roles }).rows[0]?.fits.map(
+        (fit) => fit.name,
+      );
+    expect(fits([role])).toEqual(["API Engineer"]);
+    // A Project that names another repository is not this row, even with its name.
+    expect(
+      fits([{ ...role, projectTitle: "Puckapi", projectRepo: "me/other" }]),
+    ).toEqual([]);
+  });
+
   it("names the first role a project fits and how many more", () => {
     const role = (jobTitle: string) => ({
       projectId: "p1",

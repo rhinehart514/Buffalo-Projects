@@ -1,7 +1,7 @@
 import { Link } from "next-view-transitions";
 
 import { BentoTile } from "@/components/composition/Bento";
-import { withProfileToken } from "@/profile/sharing";
+import { withProfileToken } from "@/profile/public/sharing";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 
 const MAX_SHOWN = 6;

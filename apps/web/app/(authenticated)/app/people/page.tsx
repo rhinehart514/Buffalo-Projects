@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { HomeRoute } from "../HomeRoute";
+import { ProfileRoute } from "../ProfileRoute";
 
 export const metadata: Metadata = {
   title: "Your profile | Buffalo Projects",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <HomeRoute screen="people" />;
+  return <ProfileRoute screen="people" />;
 }

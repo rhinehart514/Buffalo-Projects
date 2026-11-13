@@ -14,7 +14,7 @@ import type {
   PublicWorkEntryClient,
 } from "@/composition/publicBuilderTypes";
 import { toIsoDate as toIso } from "@/lib/toIsoDate";
-import { withProfileToken } from "@/profile/sharing";
+import { withProfileToken } from "@/profile/public/sharing";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { getSiteUrl } from "@/utils/env";
 

@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   OwnerPublishPrompt,
   RecordBento,
-} from "@/profile/components/RecordBento";
+} from "@/profile/public/components/RecordBento";
 import type {
   PublicBuilderClient,
   PublicGitHubStats,

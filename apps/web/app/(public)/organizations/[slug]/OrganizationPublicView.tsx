@@ -24,7 +24,7 @@ import {
   nextOccurrence,
 } from "@/organizations/summary";
 import { OpenRoles } from "@/organizations/ui/OpenRoles";
-import { YouAndOrganization } from "@/profile/workspace/YouAndOrganization";
+import { YouAndOrganization } from "@/profile/YouAndOrganization";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import type { RecordEvent } from "@/record/personPulse";
 import { SinceVisit } from "@/record/SinceVisit";

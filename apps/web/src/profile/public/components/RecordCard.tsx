@@ -34,7 +34,7 @@ import {
 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
-import { monogram } from "@/profile/presentation";
+import { monogram } from "@/profile/public/presentation";
 
 /** How prominent this object sits. `featured` is the one monumental focal. */
 export type RecordCardVariant =

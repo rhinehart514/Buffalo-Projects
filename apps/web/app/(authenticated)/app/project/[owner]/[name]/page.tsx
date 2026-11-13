@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { HomeRoute } from "../../../HomeRoute";
+import { ProfileRoute } from "../../../ProfileRoute";
 
 export const metadata: Metadata = {
   title: "Your project | Buffalo Projects",
@@ -14,7 +14,7 @@ export default async function Page({
 }) {
   const { owner, name } = await params;
   return (
-    <HomeRoute
+    <ProfileRoute
       screen="project"
       projectId={`${decodeURIComponent(owner)}/${decodeURIComponent(name)}`}
     />

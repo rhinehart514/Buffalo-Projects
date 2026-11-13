@@ -2,7 +2,7 @@
 
 import matches from "./projectsGridMatches.json";
 
-import { ProjectsGrid } from "@/profile/components/ProjectsGrid";
+import { ProjectsGrid } from "@/profile/public/components/ProjectsGrid";
 import type { GridMatches, ProfileGridRow } from "@/projectImport/profileGrid";
 
 // Real rows from Jacob's GitHub import (Oct 28) and daily commits (Oct 8 to

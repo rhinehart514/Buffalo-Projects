@@ -37,7 +37,7 @@ Run `pnpm --filter @buffalo/web verify:design-system` and `pnpm lint:workspace`.
 
 ## Profile and org surfaces
 
-The signed-in profile, the public builder page, shared links, org pages and the org reply page use the Frontier Instrument foundation, scoped to `src/profile/workspace/Instrument.module.css` (`--fi-*` tokens on `.screen`) with parts in `src/profile/workspace/parts.tsx`. The design source is `output/profiles/profile-rebuild.pen`: sheet "Components · Frontier Instrument · profiles and orgs" (every master with its states) and board "Redesign · profiles and orgs · 12 Nov" (the nine surfaces). Build a surface from these parts. If a part is missing, add it to `parts.tsx` and the Pen sheet together.
+The signed-in profile, the public builder page, shared links, org pages and the org reply page use the Frontier Instrument foundation, scoped to `src/profile/Instrument.module.css` (`--fi-*` tokens on `.screen`) with parts in `src/profile/parts.tsx`. The design source is `output/profiles/profile-rebuild.pen`: sheet "Components · Frontier Instrument · profiles and orgs" (every master with its states) and board "Redesign · profiles and orgs · 12 Nov" (the nine surfaces). Build a surface from these parts. If a part is missing, add it to `parts.tsx` and the Pen sheet together.
 
 ### Nine surfaces and two moments
 

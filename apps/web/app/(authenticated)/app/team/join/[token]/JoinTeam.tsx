@@ -3,8 +3,8 @@
 import { Link, useTransitionRouter } from "next-view-transitions";
 import { useState } from "react";
 
-import styles from "@/profile/workspace/Instrument.module.css";
-import { Move, Screen } from "@/profile/workspace/parts";
+import styles from "@/profile/Instrument.module.css";
+import { Move, Screen } from "@/profile/parts";
 import { teamClient } from "@/teams/client";
 
 /** The link a teammate sent: one press joins, and the link is spent. */

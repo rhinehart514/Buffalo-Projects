@@ -2,13 +2,13 @@
 
 import { Link } from "next-view-transitions";
 
-import { CallsScreen } from "@/profile/workspace/CallsScreen";
-import styles from "@/profile/workspace/Instrument.module.css";
-import { Screen, Standby } from "@/profile/workspace/parts";
-import { PeopleScreen } from "@/profile/workspace/PeopleScreen";
-import { ProjectScreen } from "@/profile/workspace/ProjectScreen";
-import { ProjectsScreen } from "@/profile/workspace/ProjectsScreen";
-import { useProfile } from "@/profile/workspace/useProfile";
+import { CallsScreen } from "@/profile/CallsScreen";
+import styles from "@/profile/Instrument.module.css";
+import { Screen, Standby } from "@/profile/parts";
+import { PeopleScreen } from "@/profile/PeopleScreen";
+import { ProjectScreen } from "@/profile/ProjectScreen";
+import { ProjectsScreen } from "@/profile/ProjectsScreen";
+import { useProfile } from "@/profile/useProfile";
 
 /** What each screen names when its read is loading or fails. */
 const STANDBY_WHAT = {
@@ -22,7 +22,7 @@ const STANDBY_WHAT = {
  * /app, /app/people, /app/calls and /app/project/owner/name: the screens of
  * the profile, all drawn from one read.
  */
-export function HomeRoute({
+export function ProfileRoute({
   screen = "projects",
   projectId,
 }: {

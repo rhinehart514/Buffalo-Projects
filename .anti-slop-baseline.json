@@ -1352,7 +1352,7 @@
     ],
     "anti-slop(no-known-value-widening)": [
       {
-        "file": "apps/web/src/profile/project/ProjectPage.tsx",
+        "file": "apps/web/src/profile/public/project/ProjectPage.tsx",
         "context": "const VISIBILITY_LABEL: Record<string, string> = {",
         "message": "The explicit open dictionary type on binding `VISIBILITY_LABEL` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
@@ -3374,13 +3374,13 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/profile/components/RecordBento.tsx",
+        "file": "apps/web/src/profile/public/components/RecordBento.tsx",
         "context": "if (v && typeof v === \"object\" && \"seconds\" in v) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/src/profile/components/RecordBento.tsx",
+        "file": "apps/web/src/profile/public/components/RecordBento.tsx",
         "context": "if (v && typeof v === \"object\" && \"toDate\" in v) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
@@ -5176,7 +5176,7 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/profile/components/RecordBento.tsx",
+        "file": "apps/web/src/profile/public/components/RecordBento.tsx",
         "context": "function toDate(v: unknown): Date {",
         "message": "Parameter `v` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
         "count": 1
@@ -7150,37 +7150,37 @@
         "count": 8
       },
       {
-        "file": "apps/web/src/profile/components/__tests__/builderPageHelpers.test.ts",
+        "file": "apps/web/src/profile/public/components/__tests__/builderPageHelpers.test.ts",
         "context": "commits: [",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/src/profile/components/__tests__/builderPageHelpers.test.ts",
+        "file": "apps/web/src/profile/public/components/__tests__/builderPageHelpers.test.ts",
         "context": "const builder = toPublicClientBuilder({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/src/profile/components/__tests__/builderPageHelpers.test.ts",
+        "file": "apps/web/src/profile/public/components/__tests__/builderPageHelpers.test.ts",
         "context": "const project = toPublicClientProject({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/src/profile/components/__tests__/builderPageHelpers.test.ts",
+        "file": "apps/web/src/profile/public/components/__tests__/builderPageHelpers.test.ts",
         "context": "const projects = toPublicClientProjects([",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/src/profile/components/__tests__/builderPageHelpers.test.ts",
+        "file": "apps/web/src/profile/public/components/__tests__/builderPageHelpers.test.ts",
         "context": "const vouches = toPublicClientVouches([",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/src/profile/components/__tests__/builderPageHelpers.test.ts",
+        "file": "apps/web/src/profile/public/components/__tests__/builderPageHelpers.test.ts",
         "context": "const workEntries = toPublicClientWorkEntries([",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
@@ -7192,13 +7192,13 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/profile/components/RecordBento.tsx",
+        "file": "apps/web/src/profile/public/components/RecordBento.tsx",
         "context": "return (v as { toDate: () => Date }).toDate();",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/src/profile/components/RecordBento.tsx",
+        "file": "apps/web/src/profile/public/components/RecordBento.tsx",
         "context": "return new Date((v as { seconds: number }).seconds * 1000);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1

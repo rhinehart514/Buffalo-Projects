@@ -121,6 +121,7 @@ describe("live brief dependencies", () => {
       {
         projectId: "project-1",
         title: "Transit map",
+        repo: null,
         text: ["Transit map", "Bus arrivals", "Need a designer", "maps"],
       },
       {
@@ -139,7 +140,12 @@ describe("live brief dependencies", () => {
       }),
     );
     expect(await deps.readSources("builder-1")).toEqual([
-      { projectId: "p", title: "Solo", text: ["Solo", undefined, undefined] },
+      {
+        projectId: "p",
+        title: "Solo",
+        repo: null,
+        text: ["Solo", undefined, undefined],
+      },
     ]);
   });
 

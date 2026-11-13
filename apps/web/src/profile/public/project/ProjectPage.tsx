@@ -10,8 +10,8 @@ import type {
 } from "@/composition/publicBuilderTypes";
 import { Bot, Github, PenLine, Terminal } from "@/icons";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
-import { ProjectFooter } from "@/profile/project/components/ProjectFooter";
-import { toEntryDate } from "@/profile/project/components/workEntryHelpers";
+import { ProjectFooter } from "@/profile/public/project/components/ProjectFooter";
+import { toEntryDate } from "@/profile/public/project/components/workEntryHelpers";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 
 type PublicProofVisibility = "public" | "link-only" | "private";

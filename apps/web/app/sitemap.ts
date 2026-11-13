@@ -30,7 +30,7 @@ import {
   organizationIndexPage,
   organizationPublicPages,
 } from "@/organizations/publicPages";
-import { builderPublicPages } from "@/profile/publicPages";
+import { builderPublicPages } from "@/profile/public/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";

@@ -1,5 +1,5 @@
 import { resolvePublicBuilderRecord } from "@/composition/publicBuilderReads";
-import { createBuilderProofPage } from "@/profile/builderPage";
+import { createBuilderProofPage } from "@/profile/public/builderPage";
 
 const page = createBuilderProofPage(resolvePublicBuilderRecord);
 export const generateMetadata = page.generateMetadata;

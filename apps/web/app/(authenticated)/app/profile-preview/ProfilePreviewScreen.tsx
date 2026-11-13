@@ -10,7 +10,7 @@ import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
 import { Eye, RotateCcw } from "@/icons";
 import { curateProjects } from "@/lib/curation";
 import { getIdToken } from "@/lib/http/getIdToken";
-import { RecordBento } from "@/profile/components/RecordBento";
+import { RecordBento } from "@/profile/public/components/RecordBento";
 
 type PreviewState =
   | { status: "loading" }

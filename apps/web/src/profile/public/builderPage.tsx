@@ -17,14 +17,14 @@ import { metaDescription } from "@/lib/searchSnippet";
 import type { PresenceMark } from "@/presence/model";
 import { ProfileNights } from "@/presence/ProfileNights";
 import { marksFor } from "@/presence/store";
+import { OwnerToolbar } from "@/profile/OwnerToolbar";
 import {
   formatDisplayName,
   getContactLink,
-} from "@/profile/components/builderPageHelpers";
-import { ProjectsGrid } from "@/profile/components/ProjectsGrid";
-import { RecordBento } from "@/profile/components/RecordBento";
-import { OwnerToolbar } from "@/profile/OwnerToolbar";
-import { ProofActionBar } from "@/profile/ProofActionBar";
+} from "@/profile/public/components/builderPageHelpers";
+import { ProjectsGrid } from "@/profile/public/components/ProjectsGrid";
+import { RecordBento } from "@/profile/public/components/RecordBento";
+import { ProofActionBar } from "@/profile/public/ProofActionBar";
 import {
   profileGridRows,
   type ProfileGridRow,
