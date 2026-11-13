@@ -4,7 +4,7 @@ import { Link } from "next-view-transitions";
 import { useCallback, useEffect, useState } from "react";
 
 import styles from "./Instrument.module.css";
-import { Face, Icon, Key, Move, Standby, useSay } from "./parts";
+import { ConfirmButton, Face, Icon, Key, Move, Standby, useSay } from "./parts";
 import type { PersonRef } from "./tableModel";
 
 import { teamClient, type MyTeam, type SharedWork } from "@/teams/client";
@@ -71,7 +71,11 @@ export function TeamScreen() {
     return load.status === "none" ? (
       <StartTeam onStarted={() => void read()} />
     ) : (
-      <Standby status={load.status} onRetry={() => void read()} />
+      <Standby
+        status={load.status}
+        what="your team"
+        onRetry={() => void read()}
+      />
     );
   }
   const { view, teams, shared } = load;
@@ -95,15 +99,14 @@ export function TeamScreen() {
         {teams.length > 1 ? (
           <div
             className={styles["segmented"]}
-            role="tablist"
+            role="group"
             aria-label="Your teams"
           >
             {teams.map((team) => (
               <button
                 key={team.id}
                 type="button"
-                role="tab"
-                aria-selected={team.id === view.team.id}
+                aria-pressed={team.id === view.team.id}
                 className={styles["segment"]}
                 onClick={() => setChosen(team.id)}
               >
@@ -143,6 +146,11 @@ export function TeamScreen() {
                         ? "Remove"
                         : "Leave"
                   }
+                  confirm={
+                    owner && member.role !== "owner"
+                      ? `Remove ${member.name}`
+                      : "Leave team"
+                  }
                   hidden={
                     !owner && view.members.length > 0 && member.role === "owner"
                   }
@@ -176,7 +184,7 @@ export function TeamScreen() {
           editable={owner}
           onChange={async (agent) => {
             await teamClient.rules(view.team.id, agent);
-            say({ text: "The agent's rules changed." });
+            say({ text: "Rules saved." });
             await read();
           }}
         />
@@ -217,7 +225,7 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
       say({ text: `${name.trim()} started. Invite someone next.` });
       onStarted();
     } catch {
-      say({ text: "That didn't go through. Try again." });
+      say({ text: "Couldn’t start the team. Try again." });
     } finally {
       setWorking(undefined);
     }
@@ -226,16 +234,15 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
     <div className={styles["teamPage"]}>
       <h1 className={styles["display"]}>Start a team</h1>
       <p className={styles["statement"]}>
-        A team sees each other’s projects shared at Team or wider, their results
-        and calls. Private work stays yours.
+        Your team sees what you share with Team. Private stays private.
       </p>
       <div className={styles["teamStart"]}>
         <label className={styles["field"]}>
           <Icon name="plus" size={16} />
           <input
             value={name}
-            placeholder="The team's name"
-            aria-label="The team's name"
+            placeholder="The team’s name"
+            aria-label="The team’s name"
             onChange={(event) => setName(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
@@ -251,7 +258,7 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
           disabled={!name.trim()}
           onClick={() => void start()}
         >
-          Start it
+          Start team
         </Move>
       </div>
     </div>
@@ -277,7 +284,7 @@ function Invite({ teamId }: { teamId: string }) {
         say({ text: "Link made. Copy it below." });
       }
     } catch {
-      say({ text: "That didn't go through. Try again." });
+      say({ text: "Couldn’t make the invite link. Try again." });
     } finally {
       setWorking(undefined);
     }
@@ -285,10 +292,10 @@ function Invite({ teamId }: { teamId: string }) {
   return (
     <div className={styles["teamInvite"]}>
       <label className={styles["field"]}>
-        <Icon name="link" size={16} />
+        <Icon name="link" size={16} weight="regular" />
         <input
           value={label}
-          placeholder="Who it's for (only you see this)"
+          placeholder="Who it’s for (only you see this)"
           aria-label="Who the invite is for"
           onChange={(event) => setLabel(event.target.value)}
           onKeyDown={(event) => {
@@ -312,46 +319,26 @@ function Invite({ teamId }: { teamId: string }) {
 
 function RemoveButton({
   label,
+  confirm,
   hidden,
   onConfirm,
 }: {
   label: string;
+  /** The confirming button says the act and who it is done to. */
+  confirm: string;
   hidden: boolean;
   onConfirm: () => Promise<void>;
 }) {
-  const [asking, setAsking] = useState(false);
   if (hidden) {
     return <span />;
   }
-  return asking ? (
-    <span className={styles["teamConfirm"]}>
-      <button
-        type="button"
-        className={styles["quiet"]}
-        data-size="small"
-        data-tone="bad"
-        onClick={() => void onConfirm()}
-      >
-        {label}, sure
-      </button>
-      <button
-        type="button"
-        className={styles["quiet"]}
-        data-size="small"
-        onClick={() => setAsking(false)}
-      >
-        Keep
-      </button>
-    </span>
-  ) : (
-    <button
-      type="button"
-      className={styles["quiet"]}
-      data-size="small"
-      onClick={() => setAsking(true)}
-    >
-      {label}
-    </button>
+  return (
+    <ConfirmButton
+      label={label}
+      confirm={confirm}
+      keep="Cancel"
+      onConfirm={() => void onConfirm()}
+    />
   );
 }
 
@@ -383,7 +370,7 @@ function Rules({
         <span className={styles["teamWork"]}>
           {rules.appliesAt === null
             ? "Never on its own"
-            : `When a call fits ${rules.appliesAt} of 5 and asks nothing new`}
+            : `When a job fits ${rules.appliesAt} of 5 and asks nothing new`}
         </span>
         <Toggle
           on={rules.appliesAt !== null}

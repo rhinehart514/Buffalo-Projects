@@ -11,6 +11,7 @@ import type { Handoff, StoredCheck } from "@buffalo/schema";
 
 import {
   agreementNote,
+  exchangeNext,
   exchangeQuestion,
   exchangeWaiting,
   paidQuestion,
@@ -210,6 +211,8 @@ export interface PersonModel extends PersonRef {
 
 export interface CallRow {
   readonly id: string;
+  /** A job matched to a project, an event coming up, or a public buying rule. */
+  readonly kind: "job" | "event" | "rule";
   readonly name: string;
   readonly from: string;
   /** The project it was matched to, or nothing when it is about the person. */
@@ -237,8 +240,13 @@ export interface CallRow {
 
 export interface TableModel {
   readonly name: string;
-  /** "5 projects", "112 opens this month", "3 opportunities fit". */
-  readonly readout: readonly { readonly text: string; readonly tone: Tone }[];
+  /** "5 projects", "112 opens this month", "3 jobs fit", "8 events coming up". */
+  readonly readout: readonly {
+    readonly text: string;
+    readonly tone: Tone;
+    /** Where the count is listed, when it is listed somewhere. */
+    readonly href?: string;
+  }[];
   /** "Taking on clients. Holds a tax form." */
   readonly sentence: string;
   readonly wants: Wants;
@@ -318,8 +326,8 @@ const LEVEL_WORDS: Record<SharingLevel, { word: string; tone: Tone }> = {
   private: { word: "Private", tone: "quiet" },
   team: { word: "Team", tone: "ink" },
   link: { word: "Link only", tone: "quiet" },
-  public: { word: "Public", tone: "good" },
-  open: { word: "Public", tone: "good" },
+  public: { word: "Public", tone: "ink" },
+  open: { word: "Public", tone: "ink" },
 };
 
 /** A GitHub login's own picture. The host is one the page already allows. */
@@ -378,7 +386,7 @@ function ago(iso: string, nowMs: number): string {
   if (hours < 24) {
     return `${hours} h ago`;
   }
-  return DAY.format(new Date(iso)).toLowerCase();
+  return DAY.format(new Date(iso));
 }
 
 /** Opens per week across some exchanges, oldest week first, this week last. */
@@ -419,8 +427,8 @@ function shortAgo(iso: string, nowMs: number): string {
     return `${Math.floor(minutes / 60)} h`;
   }
   return minutes < 7 * 24 * 60
-    ? WEEKDAY.format(new Date(iso)).split(" ").at(-1)!.toLowerCase()
-    : DAY.format(new Date(iso)).toLowerCase();
+    ? WEEKDAY.format(new Date(iso)).split(" ").at(-1)!
+    : DAY.format(new Date(iso));
 }
 
 function openersOf(
@@ -491,11 +499,9 @@ function weekOf(
       }
     }
     const today = back === 0;
-    const parts = WEEKDAY.format(new Date(nowMs - back * DAY_MS))
-      .toLowerCase()
-      .split(" ");
+    const parts = WEEKDAY.format(new Date(nowMs - back * DAY_MS)).split(" ");
     return {
-      // Intl gives "4 Wed"; the board reads "wed 4".
+      // Intl gives "4 Wed"; the board reads "Wed 4".
       day: [...parts].reverse().join(" "),
       today,
       label:
@@ -607,8 +613,7 @@ function nextFrom(
   if (!waiting) {
     return fallback;
   }
-  const line = exchangeWaiting(waiting, nowMs);
-  return { text: line.label, meta: line.detail, tone: "waiting" };
+  return { ...exchangeNext(waiting, nowMs), tone: "waiting" };
 }
 
 function peopleOf(
@@ -710,12 +715,13 @@ function projectRow(
     .findIndex((count) => count > 0);
   const fallback: ProjectRow["next"] = problem
     ? {
-        text: problem.text,
+        text: problem.label,
+        meta: problem.host,
         tone: "bad",
         question: {
           id: `fix:${project.fullName}:${problem.text}`,
-          question: problem.text,
-          context: `${name} · seen on the nightly check`,
+          question: problem.label,
+          context: `${problem.host ?? name} · nightly check`,
           yes: "Hand it to your agent",
           no: "Not now",
           onYes: {
@@ -730,16 +736,13 @@ function projectRow(
           text: `${handoff.claimedBy ? handoff.claimedBy.replace(/^cli:/, "") : "An agent"} has: ${handoff.title}`,
           tone: "waiting",
         }
-      : shares.length === 0
-        ? { text: "Send it to someone", tone: "ink" }
-        : quiet >= 3 && project.commits30d >= 5
-          ? {
-              text: `Stopped ${quiet} days ago`,
-              meta: `${project.commits30d} commits in`,
-              tone: "ink",
-              href: "/app/import",
-            }
-          : { text: "", tone: "quiet" };
+      : shares.length > 0 && quiet >= 3 && project.commits30d >= 5
+        ? {
+            text: `No commits in ${quiet} days`,
+            meta: `${project.commits30d} this month`,
+            tone: "ink",
+          }
+        : { text: "", tone: "quiet" };
   const next = nextFrom(mine, nowMs, fallback);
   const columns = resultColumns(allChecks(input));
   const results = columns.map((column) =>
@@ -806,8 +809,8 @@ function projectRow(
       .map((share) => person(share.with.name, share.with.github, logins)),
     next: drop
       ? {
-          text: `${drop.label} fell ${drop.delta.replace(/^[−-]/, "")}`,
-          meta: "open it to hand the fix to your agent",
+          text: `${drop.label} score fell ${drop.delta.replace(/^[−-]/, "")}`,
+          meta: "hand the fix to your agent",
           tone: "bad",
         }
       : next,
@@ -976,7 +979,7 @@ function teammateRows(input: TableInput): ProjectRow[] {
         openers: [],
         fits: [],
         week: [],
-        next: { text: `${mate.name}’s`, tone: "quiet" },
+        next: { text: `${mate.name}’s project`, tone: "quiet" },
         unseen: [],
         waiting: [],
         needsYou: false,
@@ -1127,12 +1130,13 @@ export function composeTable(input: TableInput): TableModel {
       const projectId = going?.about?.projectId;
       return {
         id: event.id,
+        kind: "event",
         name: event.name,
         from: `${event.host} · ${DAY.format(new Date(`${event.date}T17:00:00Z`))}`,
         withProject: projectId ? (names.get(projectId) ?? null) : null,
         state: going
           ? { word: "Going", tone: "good" }
-          : { word: "Open", tone: "ink" },
+          : { word: "Not going", tone: "ink" },
         score: null,
         mark: null,
         image: event.image,
@@ -1148,6 +1152,7 @@ export function composeTable(input: TableInput): TableModel {
       );
       return {
         id: role.path,
+        kind: "job",
         name: role.jobTitle,
         from: `${role.employer} · ${role.location}`,
         withProject: role.projectTitle,
@@ -1173,13 +1178,14 @@ export function composeTable(input: TableInput): TableModel {
     ...open.doors.map(
       ({ door, missing }): CallRow => ({
         id: door.id,
+        kind: "rule",
         name: door.says,
-        from: `${door.source.name} · read ${door.source.readOn}`,
+        from: `${door.source.name} · read ${DAY.format(new Date(`${door.source.readOn}T12:00:00Z`))}`,
         withProject: null,
         state:
           missing.length === 0
-            ? { word: "Open", tone: "good" }
-            : { word: `Missing ${missing.length}`, tone: "quiet" },
+            ? { word: "Ready", tone: "good" }
+            : { word: `Needs ${missing.length}`, tone: "quiet" },
         score:
           door.needs.length > 0
             ? {
@@ -1210,7 +1216,8 @@ export function composeTable(input: TableInput): TableModel {
   const opensThisMonth = input.exchanges
     .flatMap((exchange) => exchange.opens)
     .filter((at) => Date.parse(at) >= monthAgo).length;
-  const fitCount = calls.filter((call) => call.state.word !== "Applied").length;
+  const jobsFit = calls.filter((call) => call.state.word === "Fits").length;
+  const eventsAhead = (input.events ?? []).length;
   const said =
     input.wants.saidAt === null
       ? null
@@ -1242,11 +1249,29 @@ export function composeTable(input: TableInput): TableModel {
         text: `${projectRows.length} ${projectRows.length === 1 ? "project" : "projects"}`,
         tone: "quiet",
       },
-      { text: `${opensThisMonth} opens this month`, tone: "quiet" },
       {
-        text: `${fitCount} ${fitCount === 1 ? "opportunity fits" : "opportunities fit"}`,
-        tone: fitCount > 0 ? "yours" : "quiet",
+        text: `${opensThisMonth} ${opensThisMonth === 1 ? "open" : "opens"} this month`,
+        tone: "quiet",
       },
+      // Only matched jobs count as fitting; events are counted as events.
+      ...(jobsFit > 0
+        ? [
+            {
+              text: `${jobsFit} ${jobsFit === 1 ? "job fits" : "jobs fit"}`,
+              tone: "yours" as const,
+              href: "/app/calls",
+            },
+          ]
+        : []),
+      ...(eventsAhead > 0
+        ? [
+            {
+              text: `${eventsAhead} ${eventsAhead === 1 ? "event" : "events"} coming up`,
+              tone: "quiet" as const,
+              href: "/app/calls",
+            },
+          ]
+        : []),
     ],
     record,
     sentence: aboutSentence(input.wants),

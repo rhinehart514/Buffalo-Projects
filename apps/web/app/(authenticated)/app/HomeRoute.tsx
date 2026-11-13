@@ -1,11 +1,22 @@
 "use client";
 
+import { Link } from "next-view-transitions";
+
 import { CallsScreen } from "@/profile/workspace/CallsScreen";
+import styles from "@/profile/workspace/Instrument.module.css";
 import { Screen, Standby } from "@/profile/workspace/parts";
 import { PeopleScreen } from "@/profile/workspace/PeopleScreen";
 import { ProjectScreen } from "@/profile/workspace/ProjectScreen";
 import { ProjectsScreen } from "@/profile/workspace/ProjectsScreen";
 import { useProfile } from "@/profile/workspace/useProfile";
+
+/** What each screen names when its read is loading or fails. */
+const STANDBY_WHAT = {
+  projects: "your projects",
+  people: "your people",
+  calls: "your calls",
+  project: "this project",
+} as const;
 
 /**
  * /app, /app/people, /app/calls and /app/project/owner/name: the screens of
@@ -23,7 +34,11 @@ export function HomeRoute({
   if (profile.status !== "ready") {
     return (
       <Screen>
-        <Standby status={profile.status} onRetry={profile.reload} />
+        <Standby
+          status={profile.status}
+          what={STANDBY_WHAT[screen]}
+          onRetry={profile.reload}
+        />
       </Screen>
     );
   }
@@ -35,8 +50,13 @@ export function HomeRoute({
         {row ? (
           <ProjectScreen row={row} model={model} actions={actions} />
         ) : (
-          <div style={{ padding: "72px 0", fontSize: 20 }}>
-            That project isn’t on your table.
+          <div className={styles["states"]}>
+            <p className={styles["statement"]}>Can’t find that project.</p>
+            <div className={styles["actions"]}>
+              <Link href="/app" className={styles["primary"]}>
+                Back to projects
+              </Link>
+            </div>
           </div>
         )}
       </Screen>

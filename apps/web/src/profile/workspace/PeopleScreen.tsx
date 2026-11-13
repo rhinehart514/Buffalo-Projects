@@ -48,7 +48,7 @@ export function PeopleScreen({
   if (!person) {
     return (
       <div className={styles["states"]}>
-        <p className={styles["statement"]}>Nobody yet.</p>
+        <h1 className={styles["statement"]}>Nobody yet.</h1>
         <p className={styles["muted"]}>
           Send a project to someone and they appear here, with what they opened
           and what they asked.
@@ -69,7 +69,7 @@ export function PeopleScreen({
         <Face person={person} size={96} />
         <div className={styles["headerTitle"]}>
           <h1 className={styles["display"]}>{person.name}</h1>
-          <span className={styles["mono12"]}>{person.sub.toLowerCase()}</span>
+          <span className={styles["mono12"]}>{person.sub}</span>
         </div>
       </div>
       {model.people.length > 1 ? (
@@ -98,7 +98,6 @@ export function PeopleScreen({
       <div
         key={`${person.id}-body`}
         className={`${styles["split"]} ${styles["swap"]}`}
-        style={{ paddingTop: 24 }}
       >
         <div className={styles["block"]}>
           {person.question ? (
@@ -107,9 +106,7 @@ export function PeopleScreen({
                 <span className={styles["word"]} data-tone="yours">
                   Yours to answer
                 </span>
-                <span className={styles["mono"]}>
-                  {person.sub.toLowerCase()}
-                </span>
+                <span className={styles["mono"]}>{person.sub}</span>
               </div>
               <p className={styles["title"]}>
                 {person.question.question.replace(`${person.name} asks: `, "")}
@@ -121,7 +118,7 @@ export function PeopleScreen({
               />
             </div>
           ) : null}
-          <div style={{ padding: "0 24px" }}>
+          <div className={styles["linesInset"]}>
             <Lines
               lines={person.lines}
               actions={actions}
@@ -146,7 +143,7 @@ export function PeopleScreen({
           {more.length > 0 ? (
             <div className={styles["block"]}>
               <span className={styles["label"]}>
-                Send {person.name.split(" ")[0]}
+                Send {person.name.split(" ")[0]} a project
               </span>
               <div className={styles["chips"]}>
                 {more.map((row) => (
@@ -165,7 +162,10 @@ export function PeopleScreen({
                             say({
                               text: `Link to ${row.name} copied. Paste it to ${person.name}.`,
                             }),
-                          () => say({ text: "That didn’t go through." }),
+                          () =>
+                            say({
+                              text: `Couldn’t make a link to ${row.name}. Try again.`,
+                            }),
                         )
                         .finally(() => setSending(null));
                     }}

@@ -4,7 +4,7 @@ import { m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import styles from "./Instrument.module.css";
-import { Face, FLOAT, Icon, Key, Move, useSay } from "./parts";
+import { Face, FLOAT, Icon, Key, Move, useReturnFocus, useSay } from "./parts";
 import type { PersonRef, ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
@@ -30,6 +30,8 @@ export function SendPanel({
   onClose: () => void;
 }) {
   const say = useSay();
+  const panel = useRef<HTMLDivElement>(null);
+  useReturnFocus(panel);
   const field = useRef<HTMLInputElement>(null);
   const [to, setTo] = useState("");
   const [note, setNote] = useState("");
@@ -87,6 +89,7 @@ export function SendPanel({
     const text = links.join("\n");
     return (
       <m.div
+        ref={panel}
         className={styles["panel"]}
         role="dialog"
         aria-label="Link to send"
@@ -130,81 +133,89 @@ export function SendPanel({
   }
 
   return (
-    <m.form
+    <m.div
+      ref={panel}
       className={styles["panel"]}
       role="dialog"
       aria-label={`Send ${names}`}
-      onSubmit={(event) => {
-        event.preventDefault();
-        void send();
-      }}
       {...FLOAT}
     >
-      {offer.length > 0 ? (
-        <div className={styles["chips"]}>
-          {offer.map((person) => (
-            <button
-              key={person.name}
-              type="button"
-              className={styles["chip"]}
-              disabled={busy}
-              // Someone you already know needs no typing: one press makes their link.
-              onClick={() => {
-                setTo(person.name);
-                void send(person.name);
-              }}
-            >
-              <Face person={person} size={18} />
-              {person.name}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      <label className={styles["well"]}>
-        <span className={styles["mono"]}>send {names.toLowerCase()} to</span>
-        <input
-          ref={field}
-          required
-          maxLength={160}
-          autoComplete="off"
-          placeholder="Their name, or @their-github"
-          value={to}
-          onChange={(event) => setTo(event.target.value)}
-        />
-      </label>
-      <label className={styles["well"]}>
-        <span className={styles["mono"]}>a line from you</span>
-        <input
-          maxLength={600}
-          autoComplete="off"
-          placeholder="Optional"
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-        />
-      </label>
-      <p className={styles["note"]}>
-        <Icon name="eyeOff" size={12} />
-        They see this project and what stands behind it, nothing else of yours.
-      </p>
-      <div className={styles["actions"]}>
-        <Move
-          type="submit"
-          hint="↵"
-          working={busy ? "Making the link" : undefined}
-          disabled={!to.trim()}
-        >
-          Copy their link
-        </Move>
-        <button type="button" className={styles["quiet"]} onClick={onClose}>
-          Close
-          <Key>esc</Key>
-        </button>
-        {failed ? (
-          <span className={styles["mono"]} role="alert">
-            that didn’t go through
-          </span>
+      <form
+        className={styles["formContents"]}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void send();
+        }}
+      >
+        {offer.length > 0 ? (
+          <div className={styles["chips"]}>
+            {offer.map((person) => (
+              <button
+                key={person.name}
+                type="button"
+                className={styles["chip"]}
+                disabled={busy}
+                // Someone you already know needs no typing: one press makes their link.
+                onClick={() => {
+                  setTo(person.name);
+                  void send(person.name);
+                }}
+              >
+                <Face person={person} size={18} />
+                {person.name}
+              </button>
+            ))}
+          </div>
         ) : null}
-      </div>
-    </m.form>
+        <label className={styles["well"]}>
+          <span className={styles["mono"]}>send {names} to</span>
+          <input
+            ref={field}
+            required
+            maxLength={160}
+            autoComplete="off"
+            placeholder="Their name, or @their-github"
+            value={to}
+            onChange={(event) => setTo(event.target.value)}
+          />
+        </label>
+        <label className={styles["well"]}>
+          <span className={styles["mono"]}>a line from you</span>
+          <input
+            maxLength={600}
+            autoComplete="off"
+            placeholder="Optional"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+          />
+        </label>
+        <p className={styles["note"]}>
+          <Icon name="eyeOff" size={12} weight="regular" />
+          They see this project and what stands behind it, nothing else of
+          yours.
+        </p>
+        <div className={styles["actions"]}>
+          <Move
+            type="submit"
+            hint="↵"
+            working={busy ? "Making the link" : undefined}
+            disabled={!to.trim()}
+          >
+            {to.trim()
+              ? `Copy ${to.trim().replace(/^@/, "").split(" ")[0]}’s link`
+              : "Copy their link"}
+          </Move>
+          <button type="button" className={styles["quiet"]} onClick={onClose}>
+            Close
+            <Key>esc</Key>
+          </button>
+          {failed ? (
+            <span className={styles["mono"]} role="alert">
+              that didn’t go through
+            </span>
+          ) : null}
+        </div>
+      </form>
+    </m.div>
   );
 }

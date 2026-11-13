@@ -192,6 +192,47 @@ export function exchangeWaiting(exchange: Exchange, nowMs: number): SideNote {
   };
 }
 
+/** What a project row is waiting on, said as the wait, with when in the meta. */
+export function exchangeNext(
+  exchange: Exchange,
+  nowMs: number,
+): { readonly text: string; readonly meta: string } {
+  const who = exchange.with.name;
+  const latest = exchange.moves.at(-1);
+  const due = payDue(exchange);
+  if (latest?.did === "delivered" && due) {
+    return {
+      text: `Waiting on ${who} to pay`,
+      meta: `due ${DAY.format(new Date(due))}`,
+    };
+  }
+  const days = daysSince(exchange.updatedAt, nowMs);
+  const since = days === 0 ? "since today" : plural(days, "day");
+  if (exchange.kind === "share") {
+    return exchange.opens.length === 0
+      ? {
+          text: `Waiting on ${who} to open it`,
+          meta: `sent ${DAY.format(new Date(exchange.createdAt))}`,
+        }
+      : {
+          text:
+            exchange.opens.length === 1
+              ? `${who} opened it`
+              : `${who} opened it ${exchange.opens.length} times`,
+          meta: `sent ${DAY.format(new Date(exchange.createdAt))}`,
+        };
+  }
+  return {
+    text:
+      exchange.kind === "agreement"
+        ? `Waiting on ${who} to sign`
+        : exchange.kind === "application"
+          ? `Waiting to hear from ${who}`
+          : `Waiting on ${who} to answer`,
+    meta: since,
+  };
+}
+
 /**
  * Delivered work the owner may mark paid before it is late. The other side
  * can say so from their link, but may never come back to; once it is late the
@@ -254,7 +295,10 @@ export function agreementNote(
   return {
     state: late
       ? { word: "Late.", tone: "bad" }
-      : { word: standing?.word ?? "Open", tone: standing?.tone ?? "quiet" },
+      : {
+          word: standing?.word ?? "Not signed",
+          tone: standing?.tone ?? "quiet",
+        },
     detail: `Agreement · ${dollars(exchange)} · ${when}`,
   };
 }

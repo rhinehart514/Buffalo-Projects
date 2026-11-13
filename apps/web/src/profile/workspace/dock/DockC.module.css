@@ -1,0 +1,327 @@
+/*
+ * The word column. No container: words sit on the field at a 28 px margin.
+ * Column 192. Every measure is on the 4 px grid: wordmark line 24, items 40, plane
+ * inset 16 with 12 inside it, so the words' leading edge is 28.
+ */
+
+.dock {
+  --item: 40px;
+  --edge: 16px;
+
+  position: fixed;
+  z-index: 40;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  inline-size: 192px;
+  flex-direction: column;
+  padding-block: 40px 28px;
+  font-family: var(--fi-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wordmark {
+  display: flex;
+  block-size: 24px;
+  align-items: center;
+  align-self: flex-start;
+  margin-inline-start: calc(var(--edge) + 12px);
+  border-radius: var(--fi-r-micro);
+  color: var(--fi-ink);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.013em;
+  white-space: nowrap;
+}
+
+.words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-block-start: 40px;
+  margin-inline: var(--edge) 8px;
+}
+
+/* The one plane that marks where you are. It moves; the words never do. */
+.plane {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: var(--item);
+  border-radius: var(--fi-r-control);
+  background: var(--fi-sunk);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(calc(var(--i, 0) * var(--item)));
+}
+
+.plane[data-shown="true"] {
+  opacity: 1;
+}
+
+.word {
+  position: relative;
+  display: flex;
+  block-size: var(--item);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 12px;
+  border-radius: var(--fi-r-control);
+  color: var(--fi-muted);
+  font-size: 15px;
+  letter-spacing: -0.013em;
+  transform-origin: center;
+}
+
+.label {
+  white-space: nowrap;
+}
+
+/* The key that jumps there, quiet until you reach for the word. */
+.hint {
+  font-family: var(--fi-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fi-muted);
+  opacity: 0.45;
+}
+
+.word[aria-current="page"] {
+  color: var(--fi-ink);
+  font-weight: 500;
+}
+
+.word[aria-current="page"] .hint,
+.word:focus-visible .hint {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .word:hover {
+    color: var(--fi-ink);
+    background-color: color-mix(in srgb, var(--fi-sunk) 50%, transparent);
+  }
+
+  .word[aria-current="page"]:hover {
+    background-color: transparent;
+  }
+
+  .word:hover .hint {
+    opacity: 1;
+  }
+
+  .wordmark:hover {
+    color: var(--fi-muted);
+  }
+
+  .you:hover {
+    background-color: color-mix(in srgb, var(--fi-sunk) 50%, transparent);
+  }
+
+  .you:hover .name {
+    color: var(--fi-ink);
+  }
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block-start: auto;
+  margin-inline: var(--edge) 8px;
+}
+
+.time {
+  display: flex;
+  block-size: 16px;
+  align-items: center;
+  padding-inline: 12px;
+}
+
+.you {
+  display: flex;
+  block-size: var(--item);
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  padding-inline: 12px 8px;
+  border-radius: var(--fi-r-control);
+  color: var(--fi-muted);
+  transform-origin: center;
+}
+
+.you > :first-child {
+  border-radius: 50%;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* While you load: the same shapes, still, so nothing moves when you arrive. */
+.faceHold,
+.nameHold {
+  flex: none;
+  background: var(--fi-sunk);
+}
+
+.faceHold {
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+}
+
+.nameHold {
+  inline-size: 80px;
+  block-size: 8px;
+  border-radius: var(--fi-r-micro);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plane {
+    transition:
+      transform 320ms var(--fi-ease),
+      opacity 150ms ease-out;
+  }
+
+  .word,
+  .you {
+    transition:
+      color 120ms ease-out,
+      background-color 120ms ease-out,
+      scale 150ms ease-out;
+  }
+
+  .word:active,
+  .you:active,
+  .wordmark:active {
+    scale: 0.96;
+  }
+
+  .wordmark {
+    transition:
+      color 120ms ease-out,
+      scale 150ms ease-out;
+  }
+
+  .hint {
+    transition: opacity 120ms ease-out;
+  }
+}
+
+/*
+ * Phone: the column turns into a bar on the bottom edge. Four words side by
+ * side and your face; the plane slides across instead of down.
+ */
+@media (max-width: 720px) {
+  .dock {
+    inset-block: auto 0;
+    inset-inline: 0;
+    inline-size: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    padding-block: 8px calc(8px + env(safe-area-inset-bottom));
+    padding-inline: 8px;
+    background: color-mix(in srgb, var(--fi-field) 88%, transparent);
+    backdrop-filter: blur(16px);
+  }
+
+  .wordmark,
+  .time,
+  .hint,
+  .name,
+  .nameHold {
+    display: none;
+  }
+
+  .words {
+    flex: 1;
+    flex-direction: row;
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .plane {
+    inset-inline: 0 auto;
+    inline-size: calc(100% / var(--count, 4));
+    transform: translateX(calc(var(--i, 0) * 100%));
+  }
+
+  .word {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    justify-content: center;
+    block-size: 48px;
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+
+  .plane {
+    block-size: 48px;
+  }
+
+  .foot {
+    flex: none;
+    margin: 0;
+  }
+
+  .you {
+    block-size: 48px;
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
+  .plane {
+    transition:
+      transform 280ms var(--fi-ease),
+      opacity 150ms ease-out;
+  }
+}
+
+/*
+ * Bridge until the winning dock is folded into Instrument CSS: under 860 px of
+ * page the selection capsule pins to the viewport foot from 8 px, which would
+ * sit over the column's foot. Start it at the page's edge instead. On a phone
+ * the selection takes the foot and the bar steps away until it closes.
+ */
+@container (max-width: 860px) {
+  .dock ~ main [class*="capsule"]:not([data-size="small"]) {
+    inset-inline: calc(var(--fi-dock-w, 192px) + 32px) 56px;
+  }
+}
+
+@media (max-width: 720px) {
+  .dock ~ main [class*="capsule"]:not([data-size="small"]) {
+    inset-inline: 8px;
+  }
+
+  /* A selection takes the foot: the bar steps down until it closes. */
+  .dock:has(~ main [class*="capsule"]:not([data-size="small"])) {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
+  .dock {
+    transition:
+      transform 240ms var(--fi-ease),
+      opacity 150ms ease-out,
+      visibility 0s linear 0s;
+  }
+
+  .dock:has(~ main [class*="capsule"]:not([data-size="small"])) {
+    transition:
+      transform 200ms ease-out,
+      opacity 150ms ease-out,
+      visibility 0s linear 200ms;
+  }
+}

@@ -111,7 +111,8 @@ describe("the projects table", () => {
       domain: "ziggys.example.com",
       // The owner's own picture is shown in place of the page's.
       picture: "https://firebasestorage.googleapis.com/v0/b/x/o/pic",
-      next: { text: "Send it to someone" },
+      // Nothing needs doing yet, so Next says nothing.
+      next: { text: "" },
     });
   });
 
@@ -128,7 +129,8 @@ describe("the projects table", () => {
     expect(open).toMatchObject({
       name: "Build Night",
       from: "469 Franklin · Nov 25",
-      state: { word: "Open" },
+      kind: "event",
+      state: { word: "Not going" },
       image: "/events/e1.jpg",
       bring: { event: "Build Night", host: "469 Franklin" },
       withProject: null,
@@ -155,6 +157,14 @@ describe("the projects table", () => {
       withProject: "puckapi",
       bring: undefined,
     });
+    // An event is counted as an event, never as something that fits.
+    const readout = composeTable({ ...base, events: [event] }).readout;
+    expect(readout.map((item) => item.text)).toEqual([
+      "1 project",
+      "0 opens this month",
+      "1 event coming up",
+    ]);
+    expect(readout.at(-1)?.href).toBe("/app/calls");
   });
 
   it("puts someone waiting on an answer ahead of news of an open", () => {
@@ -175,7 +185,7 @@ describe("the projects table", () => {
     });
   });
 
-  it("starts a project as private, with sending it as the next thing", () => {
+  it("starts a project as private, with nothing asked of it next", () => {
     const [row] = composeTable(base).rows;
     expect(row).toMatchObject({
       name: "puckapi",
@@ -186,7 +196,7 @@ describe("the projects table", () => {
       people: [],
       openers: [],
       fits: [],
-      next: { text: "Send it to someone" },
+      next: { text: "" },
       needsYou: false,
     });
     expect(row?.opens).toHaveLength(12);
@@ -253,7 +263,7 @@ describe("the projects table", () => {
       {
         person: { name: "Tasha Okafor", initials: "TO", photo: null },
         opens: 2,
-        last: "mon",
+        last: "Mon",
         fresh: false,
         at: expect.any(String),
       },
@@ -266,13 +276,13 @@ describe("the projects table", () => {
     ]);
     expect(row?.opensDaily.at(-2)).toBe(1);
     expect(row?.week.map((day) => [day.day, day.label])).toEqual([
-      ["wed 18", ""],
-      ["thu 19", ""],
-      ["fri 20", "sent"],
-      ["sat 21", ""],
-      ["sun 22", ""],
-      ["mon 23", "opened"],
-      ["tue 24", ""],
+      ["Wed 18", ""],
+      ["Thu 19", ""],
+      ["Fri 20", "sent"],
+      ["Sat 21", ""],
+      ["Sun 22", ""],
+      ["Mon 23", "opened"],
+      ["Tue 24", ""],
     ]);
     expect(row?.opensTotal).toBe(2);
     expect(row?.opens.at(-1)).toBe(1);
@@ -290,7 +300,6 @@ describe("the projects table", () => {
     expect(table.readout.map((item) => item.text)).toEqual([
       "1 project",
       "2 opens this month",
-      "0 opportunities fit",
     ]);
   });
 
@@ -462,7 +471,8 @@ describe("calls", () => {
     expect(table.calls[0]?.state).toEqual({ word: "Heard back", tone: "good" });
     expect(table.calls.at(-1)).toMatchObject({
       id: "suny-erie-free",
-      state: { word: "Open", tone: "good" },
+      kind: "rule",
+      state: { word: "Ready", tone: "good" },
       external: true,
     });
     expect(table.askWants).toBe(false);
@@ -488,7 +498,7 @@ describe("papers on a door", () => {
       word: "Needs a state vendor ID, a tax form and an insurance certificate",
       tone: "quiet",
     });
-    expect(call?.state).toEqual({ word: "Missing 3", tone: "quiet" });
+    expect(call?.state).toEqual({ word: "Needs 3", tone: "quiet" });
     expect(call?.door?.papers.map(({ name, word }) => [name, word])).toEqual([
       ["State vendor ID", "Not yet"],
       ["Tax form", "Not yet"],
@@ -511,9 +521,9 @@ describe("papers on a door", () => {
       "nys-discretionary",
     ]);
     for (const call of open) {
-      expect(call.state).toEqual({ word: "Open", tone: "good" });
+      expect(call.state).toEqual({ word: "Ready", tone: "good" });
       expect(call.score).toEqual({ met: 3, of: 3 });
-      expect(call.door?.lead).toEqual({ word: "Open", tone: "good" });
+      expect(call.door?.lead).toEqual({ word: "Ready", tone: "good" });
     }
     // One paper, held once, changes every door that asks for it.
     const asking = doors({ papers: [held.papers[1]!] }).filter((call) =>
@@ -546,7 +556,7 @@ describe("papers on a door", () => {
       said: true,
       goodUntil: "2026-11-23",
     });
-    expect(ran?.state.word).toBe("Missing 3");
+    expect(ran?.state.word).toBe("Needs 3");
     // Good through its last day.
     const today = ub({
       papers: [

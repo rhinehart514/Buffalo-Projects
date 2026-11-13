@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { PaperRow } from "./contracts";
 import styles from "./Instrument.module.css";
-import { Check, FLOAT, Key, useSay } from "./parts";
+import { Check, FLOAT, Key, useReturnFocus, useSay } from "./parts";
 import type { CallRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
@@ -74,6 +74,7 @@ export function PaperPanel({
 }) {
   const say = useSay();
   const panel = useRef<HTMLDivElement>(null);
+  useReturnFocus(panel);
   const door = call.door;
 
   useEffect(() => {
@@ -120,7 +121,9 @@ export function PaperPanel({
     });
     actions
       .hold(paper.kind, to)
-      .catch(() => say({ text: "That didn’t save. Nothing changed." }));
+      .catch(() =>
+        say({ text: "Couldn’t save that paper. Nothing changed. Try again." }),
+      );
   }
 
   return (
@@ -180,11 +183,11 @@ export function PaperPanel({
                 key={paper.goodUntil ?? ""}
                 paper={paper}
                 onChange={(day) =>
-                  void actions
-                    .hold(paper.kind, { goodUntil: day })
-                    .catch(() =>
-                      say({ text: "That didn’t save. Nothing changed." }),
-                    )
+                  void actions.hold(paper.kind, { goodUntil: day }).catch(() =>
+                    say({
+                      text: "Couldn’t save that date. Nothing changed. Try again.",
+                    }),
+                  )
                 }
               />
             ) : null}

@@ -2,13 +2,30 @@
 
 import { m } from "motion/react";
 import { Link } from "next-view-transitions";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import styles from "./Instrument.module.css";
-import { FLOAT, Icon, Key, Move, useSay } from "./parts";
+import { FLOAT, Icon, Key, Move, useReturnFocus, useSay } from "./parts";
 import type { ProfileActions } from "./useProfile";
 
 import { ClientRequestError } from "@/lib/http/clientRequest";
+
+/** The panel under New project. Closing it gives focus back to New project. */
+function FloatingPanel({ children }: { children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null);
+  useReturnFocus(panel);
+  return (
+    <m.div
+      ref={panel}
+      className={styles["panel"]}
+      role="dialog"
+      aria-label="Add a project"
+      {...FLOAT}
+    >
+      {children}
+    </m.div>
+  );
+}
 
 /**
  * Add something you made. Anything with a page counts: a shop, a menu, a
@@ -42,14 +59,14 @@ export function AddProject({
     setProblem(null);
     try {
       const added = await actions.addLink(url.trim());
-      say({ text: `${added.name} is on your table. It starts private.` });
+      say({ text: `${added.name} added. Only you can see it.` });
       setUrl("");
       onClose?.();
     } catch (failure) {
       setProblem(
         failure instanceof ClientRequestError
           ? failure.message
-          : "That didn’t go through. Try again.",
+          : "Couldn’t add that address. Try again.",
       );
     } finally {
       setBusy(false);
@@ -101,8 +118,8 @@ export function AddProject({
         {onClose ? (
           <button
             type="button"
-            className={styles["quiet"]}
-            style={{ marginLeft: "auto" }}
+            className={`${styles["quiet"]} ${styles["trail"]}`}
+            aria-label="Close"
             onClick={onClose}
           >
             <Key>esc</Key>
@@ -116,15 +133,11 @@ export function AddProject({
     void add();
   };
   return floating ? (
-    <m.form
-      className={styles["panel"]}
-      role="dialog"
-      aria-label="Add a project"
-      onSubmit={submit}
-      {...FLOAT}
-    >
-      {form}
-    </m.form>
+    <FloatingPanel>
+      <form className={styles["formContents"]} onSubmit={submit}>
+        {form}
+      </form>
+    </FloatingPanel>
   ) : (
     <form className={styles["block"]} onSubmit={submit}>
       {form}

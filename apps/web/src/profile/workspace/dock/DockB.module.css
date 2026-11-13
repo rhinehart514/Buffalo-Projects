@@ -1,0 +1,278 @@
+/*
+ * The floating dock. One small plate, 16 px off the leading edge and centred
+ * in the viewport. Inset 4 (3 padding + 1 transparent border), items are
+ * 40 px pills (r20), so the plate's radius is 20 + 4 = 24 and its resting
+ * width 48. It opens by growing each item's second grid column from 0 to
+ * 108 px; the plate is fixed and hugs its items, so it overlays the page and
+ * never pushes it. Lighter than the page's plate: smaller, a softer shadow.
+ */
+
+.dock {
+  --dock-open: 108px;
+
+  position: fixed;
+  z-index: 40;
+  inset-block-start: 50%;
+  inset-inline-start: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 3px;
+  border: 1px solid var(--fi-plate-edge);
+  border-radius: 24px; /* items r20 + 3 padding + 1 edge */
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+  translate: 0 -50%;
+  contain: layout style;
+  transition-property: box-shadow;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  height: 40px;
+  align-items: center;
+  grid-template-columns: 40px 0px;
+  border-radius: 20px;
+  color: var(--fi-muted);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: grid-template-columns, background-color, color, scale;
+  transition-duration: 240ms, 150ms, 150ms, 150ms;
+  transition-timing-function:
+    cubic-bezier(0.2, 0, 0, 1), ease-out, ease-out, ease-out;
+  /* Closing waits a beat, so a pointer brushing past doesn't flicker it. */
+  transition-delay: 80ms, 0ms, 0ms, 0ms;
+}
+
+.glyph {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+}
+
+svg.glyph {
+  width: 20px;
+  height: 20px;
+  justify-self: center;
+}
+
+.glyph path {
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.glyph .fill {
+  fill: currentColor;
+  fill-opacity: 0;
+  transition: fill-opacity 150ms ease-out;
+}
+
+.more {
+  display: flex;
+  min-width: 0;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.more::after {
+  width: 2px;
+  flex: none;
+  content: "";
+}
+
+.label {
+  width: 70px;
+  flex: none;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.more > kbd {
+  flex: none;
+}
+
+/* Alone, a person is a circle. */
+.you > span {
+  border-radius: 50%;
+}
+
+.blank {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--fi-sunk);
+}
+
+/* Where you are: the pill sinks into the plate and the word gains weight. */
+.item[aria-current="page"] {
+  background: var(--fi-sunk);
+  box-shadow: var(--fi-shadow-well);
+  color: var(--fi-ink);
+}
+
+.item[aria-current="page"] .label {
+  font-weight: 500;
+}
+
+.item[aria-current="page"] .glyph path {
+  stroke-width: 1.75px;
+}
+
+.item[aria-current="page"] .glyph .fill {
+  fill-opacity: 0.14;
+}
+
+/* Open: under the pointer, or when the keyboard is inside. */
+.dock:has(:focus-visible) {
+  box-shadow: var(--fi-shadow-float);
+}
+
+.dock:has(:focus-visible) .item {
+  grid-template-columns: 40px var(--dock-open);
+  transition-delay: 0ms;
+}
+
+.dock:has(:focus-visible) .more {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .dock:hover {
+    box-shadow: var(--fi-shadow-float);
+  }
+
+  .dock:hover .item {
+    grid-template-columns: 40px var(--dock-open);
+    transition-delay: 0ms;
+  }
+
+  .dock:hover .more {
+    opacity: 1;
+    transition-delay: 40ms;
+  }
+
+  .item:not([aria-current="page"]):hover {
+    background: color-mix(in srgb, var(--fi-sunk) 45%, transparent);
+    color: var(--fi-ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .item:active {
+    scale: 0.96;
+  }
+}
+
+/* The name, set small above the dock on its leading edge. */
+.mark {
+  position: fixed;
+  z-index: 40;
+  inset-block-start: 40px;
+  inset-inline-start: 16px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--fi-r-micro);
+  color: var(--fi-ink);
+  font-size: var(--fi-type-body);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 16px;
+  text-decoration: none;
+  transition: color 150ms ease-out;
+}
+
+@media (hover: hover) {
+  .mark:hover {
+    color: var(--fi-muted);
+  }
+}
+
+/* Reduced motion: the plate opens at once and the words cross-fade in. */
+@media (prefers-reduced-motion: reduce) {
+  .dock .more {
+    transition: opacity 150ms ease-out !important;
+  }
+}
+
+/* Forced colours drop shadows; keep an edge and a visible current item. */
+@media (forced-colors: active) {
+  .dock {
+    border-color: CanvasText;
+  }
+
+  .item[aria-current="page"] {
+    outline: 1px solid CanvasText;
+  }
+}
+
+/* A phone: the same plate becomes a bar at the foot, icons only. */
+@media (max-width: 720px) {
+  .dock {
+    inset-block: auto calc(12px + env(safe-area-inset-bottom));
+    inset-inline-start: 50%;
+    flex-direction: row;
+    gap: 8px;
+    border-radius: 26px;
+    translate: -50% 0;
+  }
+
+  [dir="rtl"] .dock {
+    translate: 50% 0;
+  }
+
+  .list {
+    flex-direction: row;
+  }
+
+  .dock .item,
+  .dock:has(:focus-visible) .item {
+    height: 44px;
+    grid-template-columns: 44px 0px;
+    border-radius: 22px;
+  }
+
+  .dock .glyph:not(svg) {
+    width: 44px;
+    height: 44px;
+  }
+
+  .dock .more,
+  .dock:has(:focus-visible) .more {
+    opacity: 0;
+  }
+
+  .mark {
+    position: static;
+    margin-block-end: 16px;
+    flex-direction: row;
+    gap: 4px;
+    font-size: 13px;
+    width: fit-content;
+  }
+}
+
+@media (max-width: 720px) and (hover: hover) {
+  .dock:hover .item {
+    grid-template-columns: 44px 0px;
+  }
+
+  .dock:hover .more {
+    opacity: 0;
+  }
+}

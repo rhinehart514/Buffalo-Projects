@@ -95,6 +95,11 @@ describe("needsYou", () => {
       "RodentRadar's production deploys have failed 3 in a row.",
       "reb.vercel.app returns 404.",
     ]);
+    expect(items.map((item) => item.label)).toEqual([
+      "Last 3 deploys failed",
+      "Site is down (404)",
+    ]);
+    expect(items[1]?.host).toBe("reb.vercel.app");
     expect(leadingFailures(["s", "f"])).toBe(0);
   });
 });

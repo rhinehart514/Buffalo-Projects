@@ -15,17 +15,67 @@ function column(daysFromToday: number): CSSProperties {
   return { gridColumn: TRACK_DAYS + 1 + daysFromToday };
 }
 
+type Ahead = TableModel["ahead"][number];
+
+/** Events by the day they land, soonest first: one cover per day. */
+function byDay(ahead: readonly Ahead[]): (readonly Ahead[])[] {
+  const days = new Map<number, Ahead[]>();
+  for (const event of ahead) {
+    const list = days.get(event.days);
+    if (list) {
+      list.push(event);
+    } else {
+      days.set(event.days, [event]);
+    }
+  }
+  return [...days.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([, events]) => events);
+}
+
+/** The agent's step in words: what a sighted reader gets from the squares. */
+function workWords(work: NonNullable<ProjectRow["work"]>): string {
+  if (work.state === "failed") {
+    return `Your agent stopped: ${work.title}`;
+  }
+  return work.state === "claimed"
+    ? `${work.by ?? "Your agent"} is on it: ${work.title}`
+    : `Queued for your agent: ${work.title}`;
+}
+
+/**
+ * One track as a sentence: its opens, who opened it when, and your move. The
+ * agent's state reads out on its own mark.
+ */
+function trackWords(row: ProjectRow, past: readonly number[]): string {
+  const opens = past.reduce((sum, count) => sum + count, 0);
+  const parts = [
+    `${opens} ${opens === 1 ? "open" : "opens"} in ${past.length} days`,
+  ];
+  if (row.openedOn.length > 0) {
+    parts.push(
+      `opened by ${row.openedOn
+        .map(
+          ({ person, back }) =>
+            `${person.name} ${back === 0 ? "today" : back === 1 ? "yesterday" : `${back} days ago`}`,
+        )
+        .join(", ")}`,
+    );
+  }
+  if (row.needsYou && row.next.text) {
+    parts.push(`your move: ${row.next.text}`);
+  }
+  return `${parts.join("; ")}.`;
+}
+
 function dayLabel(daysFromToday: number, nowMs: number): string {
   if (daysFromToday === 0) {
     return "today";
   }
-  return new Date(nowMs + daysFromToday * 86_400_000)
-    .toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      timeZone: "America/New_York",
-    })
-    .toLowerCase();
+  return new Date(nowMs + daysFromToday * 86_400_000).toLocaleDateString(
+    "en-US",
+    { month: "short", day: "numeric", timeZone: "America/New_York" },
+  );
 }
 
 /**
@@ -49,7 +99,9 @@ export function TracksView({
       style={{ "--track-days": COLUMNS } as CSSProperties}
     >
       <div className={styles["trackHead"]} role="row">
-        <span role="columnheader" className={styles["trackLabel"]} />
+        <span role="columnheader" className={styles["trackLabel"]}>
+          <span className={styles["srOnly"]}>Project</span>
+        </span>
         <span role="columnheader" className={styles["trackDays"]}>
           {[-TRACK_DAYS, -7, 0, 7, TRACK_DAYS].map((day) => (
             <span
@@ -66,9 +118,7 @@ export function TracksView({
       {model.ahead.length > 0 ? (
         <div className={styles["track"]} role="row" data-lane="buffalo">
           <span role="rowheader" className={styles["trackLabel"]}>
-            <span className={styles["trackName"]}>
-              <span className={styles["trackWide"]}>Coming up in </span>Buffalo
-            </span>
+            <span className={styles["trackName"]}>Coming up</span>
             <span className={`${styles["mono"]} ${styles["trackWide"]}`}>
               {model.ahead.length} events
             </span>
@@ -79,24 +129,45 @@ export function TracksView({
               style={column(0)}
               aria-hidden
             />
-            {model.ahead.map((event) => (
-              <Link
-                key={event.id}
-                href={event.href}
-                className={styles["trackEvent"]}
-                style={column(event.days)}
-                title={`${event.name} · ${event.host} · ${dayLabel(event.days, model.nowMs)}`}
-              >
-                {event.image ? (
-                  <img src={event.image} alt="" />
-                ) : (
-                  <span aria-hidden />
-                )}
-                <span className={styles["srOnly"]}>
-                  {event.name}, {dayLabel(event.days, model.nowMs)}
-                </span>
-              </Link>
-            ))}
+            {byDay(model.ahead).map((events) => {
+              const [first] = events;
+              if (!first) {
+                return null;
+              }
+              const day = dayLabel(first.days, model.nowMs);
+              const names = events.map((event) => event.name).join(", ");
+              // One cover per day; a day with more than one opens Calls.
+              return (
+                <Link
+                  key={first.id}
+                  href={events.length > 1 ? "/app/calls" : first.href}
+                  className={styles["trackEvent"]}
+                  style={column(first.days)}
+                  title={
+                    events.length > 1
+                      ? `${names} · ${day}`
+                      : `${first.name} · ${first.host} · ${day}`
+                  }
+                >
+                  <span className={styles["trackCover"]} aria-hidden>
+                    {first.image ? <img src={first.image} alt="" /> : null}
+                  </span>
+                  {events.length > 1 ? (
+                    <span className={styles["trackMore"]} aria-hidden>
+                      +{events.length - 1}
+                    </span>
+                  ) : null}
+                  <span className={styles["srOnly"]}>
+                    {names}, {day}
+                  </span>
+                </Link>
+              );
+            })}
+            {/* Too narrow for a cover a finger can hit: the count, to Calls. */}
+            <Link href="/app/calls" className={styles["trackAll"]}>
+              {model.ahead.length}{" "}
+              {model.ahead.length === 1 ? "event" : "events"} in two weeks
+            </Link>
           </span>
         </div>
       ) : null}
@@ -116,11 +187,17 @@ export function TracksView({
               <Thumb name={row.name} picture={row.picture} mark={row.icon} />
               <span className={styles["trackText"]}>
                 {row.projectId ? (
-                  <Link href={projectPath(row)} className={styles["trackName"]}>
+                  <Link
+                    href={projectPath(row)}
+                    className={styles["trackName"]}
+                    title={row.name}
+                  >
                     {row.name}
                   </Link>
                 ) : (
-                  <span className={styles["trackName"]}>{row.name}</span>
+                  <span className={styles["trackName"]} title={row.name}>
+                    {row.name}
+                  </span>
                 )}
                 <span className={styles["word"]} data-tone={row.sharing.tone}>
                   {row.owner ? `${row.owner.name}’s · ` : ""}
@@ -129,6 +206,8 @@ export function TracksView({
               </span>
             </span>
             <span role="cell" className={styles["trackDays"]}>
+              {/* The track in words, for whoever can't see the bars and faces. */}
+              <span className={styles["srOnly"]}>{trackWords(row, past)}</span>
               <span
                 className={styles["trackToday"]}
                 style={column(0)}
@@ -150,6 +229,7 @@ export function TracksView({
                           : Math.max(4, Math.round((count / most) * 36)),
                     }}
                     title={`${count} ${count === 1 ? "open" : "opens"}`}
+                    aria-hidden
                   />
                 );
               })}
@@ -158,6 +238,7 @@ export function TracksView({
                   key={`${person.name}-${back}`}
                   className={styles["trackFace"]}
                   style={column(-back)}
+                  aria-hidden
                   title={`${person.name} opened it ${back === 0 ? "today" : `${back} days ago`}`}
                 >
                   <Face person={person} size={22} />
@@ -168,17 +249,15 @@ export function TracksView({
                   className={styles["trackWork"]}
                   data-state={row.work.state}
                   style={column(0)}
-                  title={
-                    row.work.state === "failed"
-                      ? `Your agent stopped: ${row.work.title}`
-                      : row.work.state === "claimed"
-                        ? `${row.work.by ?? "Your agent"} is on it: ${row.work.title}`
-                        : `Queued for your agent: ${row.work.title}`
-                  }
+                  role="img"
+                  aria-label={workWords(row.work)}
+                  title={workWords(row.work)}
                 >
                   <span />
                   <span />
                   <span />
+                  {/* A step that stopped says so in a word, not in red alone. */}
+                  {row.work.state === "failed" ? <b>stopped</b> : null}
                 </span>
               ) : null}
               {row.needsYou ? (
@@ -186,7 +265,7 @@ export function TracksView({
                   className={styles["trackMove"]}
                   style={column(0)}
                   title={row.next.text}
-                  aria-label={`Your move: ${row.next.text}`}
+                  aria-hidden
                 />
               ) : null}
             </span>

@@ -4,7 +4,7 @@ import { m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import styles from "./Instrument.module.css";
-import { Face, FLOAT, Icon, Key } from "./parts";
+import { Face, FLOAT, Icon, Key, useReturnFocus } from "./parts";
 import type { PersonRef, ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
@@ -16,7 +16,6 @@ const LEVELS: readonly {
   readonly word: string;
   /** What that level means for the person's page and for calls. */
   readonly means: string;
-  readonly good?: true;
 }[] = [
   {
     level: "private",
@@ -27,13 +26,12 @@ const LEVELS: readonly {
   {
     level: "link",
     word: "Link only",
-    means: "Anyone you hand the link · off your page",
+    means: "Anyone you give the link · off your page",
   },
   {
     level: "public",
-    word: "Public page",
+    word: "Public",
     means: "Shown on your public page",
-    good: true,
   },
 ];
 
@@ -54,6 +52,7 @@ export function SharingMenu({
   onClose: () => void;
 }) {
   const menu = useRef<HTMLDivElement>(null);
+  useReturnFocus(menu);
   const [adding, setAdding] = useState("");
   const [failed, setFailed] = useState(false);
   const projectId = row.projectId;
@@ -68,25 +67,9 @@ export function SharingMenu({
     setFailed(false);
     actions.share(projectId, level, named).catch(() => setFailed(true));
   }
-  // The key handler is bound once; it reaches the latest `apply` through this.
-  const latest = useRef<typeof apply | null>(null);
-  useEffect(() => {
-    latest.current = apply;
-  });
 
   useEffect(() => {
-    menu.current?.querySelector<HTMLElement>("[aria-checked='true']")?.focus();
-    function onKey(event: KeyboardEvent) {
-      const typing = event.target instanceof HTMLInputElement;
-      const index = Number(event.key) - 1;
-      const picked = typing ? undefined : LEVELS[index];
-      if (picked) {
-        latest.current?.(picked.level, row.sharing.named);
-      } else if (event.key === "Enter" && !typing) {
-        event.preventDefault();
-        onClose();
-      }
-    }
+    menu.current?.querySelector<HTMLElement>("[aria-pressed='true']")?.focus();
     function onDown(event: MouseEvent) {
       if (
         event.target instanceof Node &&
@@ -95,13 +78,9 @@ export function SharingMenu({
         onClose();
       }
     }
-    window.addEventListener("keydown", onKey);
     window.addEventListener("mousedown", onDown);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("mousedown", onDown);
-    };
-  }, [onClose, row.sharing.named]);
+    return () => window.removeEventListener("mousedown", onDown);
+  }, [onClose]);
 
   if (!projectId || !current) {
     return null;
@@ -113,9 +92,34 @@ export function SharingMenu({
     <m.div
       ref={menu}
       className={styles["menu"]}
-      role="menu"
+      role="dialog"
       aria-label={`Who can see ${row.name}`}
       style={{ transformOrigin: "24px 0" }}
+      // Its keys work only while focus is in it: 1–4 choose a level.
+      onKeyDown={(event) => {
+        if (
+          event.target instanceof HTMLInputElement ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.altKey
+        ) {
+          return;
+        }
+        const picked = LEVELS[Number(event.key) - 1];
+        if (picked) {
+          event.preventDefault();
+          apply(picked.level, row.sharing.named);
+        }
+      }}
+      // Tabbing out of it closes it.
+      onBlur={(event) => {
+        if (
+          event.relatedTarget instanceof Node &&
+          !event.currentTarget.parentElement?.contains(event.relatedTarget)
+        ) {
+          onClose();
+        }
+      }}
       {...FLOAT}
     >
       <div className={styles["options"]}>
@@ -125,21 +129,22 @@ export function SharingMenu({
             <button
               key={item.level}
               type="button"
-              role="menuitemradio"
-              aria-checked={on}
+              aria-pressed={on}
               className={styles["option"]}
               onClick={() => apply(item.level, row.sharing.named)}
+              // Enter chooses and is done; Space chooses and stays.
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  apply(item.level, row.sharing.named);
+                  onClose();
+                }
+              }}
             >
-              {item.level === "team" ? <Icon name="lock" size={13} /> : null}
+              {/* A reach, not a pass or fail: the word alone, in ink. */}
               <span
                 data-tone={
-                  on
-                    ? undefined
-                    : item.good
-                      ? "good"
-                      : item.level === "private"
-                        ? "quiet"
-                        : undefined
+                  !on && item.level === "private" ? "quiet" : undefined
                 }
               >
                 {item.word}
@@ -209,7 +214,7 @@ export function SharingMenu({
               }}
               size={22}
             />
-            <span>Anyone with a link</span>
+            <span>Anyone with the link</span>
             <span className={styles["mono10"]}>
               {current === "public" ? "public" : "can open"}
             </span>
@@ -239,8 +244,10 @@ export function SharingMenu({
           />
         </form>
         <p className={styles["note"]} role={failed ? "alert" : undefined}>
-          {current === "private" ? <Icon name="eyeOff" size={12} /> : null}
-          {failed ? "That didn’t save. Try again." : meaning}
+          {current === "private" ? (
+            <Icon name="eyeOff" size={12} weight="regular" />
+          ) : null}
+          {failed ? "Couldn’t change who can see it. Try again." : meaning}
         </p>
       </div>
 

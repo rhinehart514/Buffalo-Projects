@@ -9,7 +9,15 @@ import {
   type AgreementFields,
 } from "./agreementModel";
 import styles from "./Instrument.module.css";
-import { FLOAT, Icon, Key, Move, useSay } from "./parts";
+import {
+  ChipSelect,
+  FLOAT,
+  Icon,
+  Key,
+  Move,
+  useReturnFocus,
+  useSay,
+} from "./parts";
 import type { TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
@@ -40,6 +48,8 @@ export function AgreementPanel({
   onClose: () => void;
 }) {
   const say = useSay();
+  const panel = useRef<HTMLDivElement>(null);
+  useReturnFocus(panel);
   const field = useRef<HTMLInputElement>(null);
   const [fields, setFields] = useState<AgreementFields>(NO_FIELDS);
   const [link, setLink] = useState<string | null>(null);
@@ -83,6 +93,7 @@ export function AgreementPanel({
   if (link) {
     return (
       <m.div
+        ref={panel}
         className={styles["panel"]}
         role="dialog"
         aria-label={`Agreement with ${to}`}
@@ -127,14 +138,11 @@ export function AgreementPanel({
   }
 
   return (
-    <m.form
+    <m.div
+      ref={panel}
       className={styles["panel"]}
       role="dialog"
       aria-label={`Agreement with ${to}`}
-      onSubmit={(event) => {
-        event.preventDefault();
-        void submit();
-      }}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           onClose();
@@ -145,139 +153,146 @@ export function AgreementPanel({
       }}
       {...FLOAT}
     >
-      <label className={styles["well"]}>
-        <span className={styles["mono"]}>the work, in a sentence</span>
-        <input
-          ref={field}
-          required
-          maxLength={300}
-          autoComplete="off"
-          value={fields.work}
-          onChange={set("work")}
-        />
-      </label>
-      <label className={styles["well"]}>
-        <span className={styles["mono"]}>
-          each service and its amount, one per line
-        </span>
-        <textarea
-          required
-          rows={3}
-          placeholder={"Booking page $1,200\nTwo training sessions 300"}
-          aria-invalid={draft.problem !== null}
-          value={fields.services}
-          onChange={set("services")}
-        />
-      </label>
-      {draft.problem ? (
-        <span className={styles["mono"]} data-tone="bad" role="alert">
-          {draft.problem}
-        </span>
-      ) : draft.total ? (
-        <span className={styles["mono12"]}>{draft.total} in all</span>
-      ) : null}
-      <div className={styles["pair"]}>
+      <form
+        className={styles["formContents"]}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
         <label className={styles["well"]}>
-          <span className={styles["mono"]}>pays within, days</span>
+          <span className={styles["mono"]}>the work, in a sentence</span>
           <input
-            type="number"
-            min={1}
-            max={120}
-            disabled={fields.payBy !== ""}
-            value={fields.days}
-            onChange={set("days")}
-          />
-        </label>
-        <label className={styles["well"]}>
-          <span className={styles["mono"]}>or pays by</span>
-          <input type="date" value={fields.payBy} onChange={set("payBy")} />
-        </label>
-      </div>
-      <div className={styles["pair"]}>
-        <label className={styles["well"]}>
-          <span className={styles["mono"]}>rate, and how it is paid</span>
-          <input
-            maxLength={200}
+            ref={field}
+            required
+            maxLength={300}
             autoComplete="off"
-            placeholder="Fixed fee, by bank transfer"
-            value={fields.rate}
-            onChange={set("rate")}
+            value={fields.work}
+            onChange={set("work")}
           />
         </label>
         <label className={styles["well"]}>
-          <span className={styles["mono"]}>list of finished work by</span>
-          <input
-            type="date"
-            value={fields.submitBy}
-            onChange={set("submitBy")}
+          <span className={styles["mono"]}>
+            each service and its amount, one per line
+          </span>
+          <textarea
+            required
+            rows={3}
+            placeholder={"Booking page $1,200\nTwo training sessions 300"}
+            aria-invalid={draft.problem !== null}
+            value={fields.services}
+            onChange={set("services")}
           />
         </label>
-      </div>
-      <label className={styles["well"]}>
-        <span className={styles["mono"]}>your mailing address</span>
-        <input
-          maxLength={300}
-          autoComplete="street-address"
-          value={fields.address}
-          onChange={set("address")}
-        />
-      </label>
-      {projects.length > 0 ? (
-        <select
-          className={styles["chip"]}
-          aria-label="About one project"
-          value={fields.projectId}
-          onChange={set("projectId")}
-        >
-          <option value="">Not about one project</option>
-          {projects.map((project) => (
-            <option key={project.id} value={project.id}>
-              About {project.name}
-            </option>
-          ))}
-        </select>
-      ) : null}
-      <div className={styles["contents"]}>
-        {contents.stated.length > 0 ? (
-          <span>
-            <span className={styles["word"]} data-tone="good">
-              Stated
-            </span>{" "}
-            {list(contents.stated)}
+        {draft.problem ? (
+          <span className={styles["mono"]} data-tone="bad" role="alert">
+            {draft.problem}
           </span>
+        ) : draft.total ? (
+          <span className={styles["mono12"]}>{draft.total} in all</span>
         ) : null}
-        {contents.missing.length > 0 ? (
-          <span>
-            <span className={styles["word"]} data-tone="waiting">
-              Not stated
-            </span>{" "}
-            {list(contents.missing)}
+        <div className={styles["pair"]}>
+          <label className={styles["well"]}>
+            <span className={styles["mono"]}>pays within, days</span>
+            <input
+              type="number"
+              min={1}
+              max={120}
+              disabled={fields.payBy !== ""}
+              value={fields.days}
+              onChange={set("days")}
+            />
+          </label>
+          <label className={styles["well"]}>
+            <span className={styles["mono"]}>or pays by</span>
+            <input type="date" value={fields.payBy} onChange={set("payBy")} />
+          </label>
+        </div>
+        <div className={styles["pair"]}>
+          <label className={styles["well"]}>
+            <span className={styles["mono"]}>rate, and how it is paid</span>
+            <input
+              maxLength={200}
+              autoComplete="off"
+              placeholder="Fixed fee, by bank transfer"
+              value={fields.rate}
+              onChange={set("rate")}
+            />
+          </label>
+          <label className={styles["well"]}>
+            <span className={styles["mono"]}>list of finished work by</span>
+            <input
+              type="date"
+              value={fields.submitBy}
+              onChange={set("submitBy")}
+            />
+          </label>
+        </div>
+        <label className={styles["well"]}>
+          <span className={styles["mono"]}>your mailing address</span>
+          <input
+            maxLength={300}
+            autoComplete="street-address"
+            value={fields.address}
+            onChange={set("address")}
+          />
+        </label>
+        {projects.length > 0 ? (
+          <ChipSelect
+            aria-label="About one project"
+            value={fields.projectId}
+            onChange={set("projectId")}
+          >
+            <option value="">Not about one project</option>
+            {projects.map((project) => (
+              <option key={project.id} value={project.id}>
+                About {project.name}
+              </option>
+            ))}
+          </ChipSelect>
+        ) : null}
+        <div className={styles["contents"]}>
+          {contents.stated.length > 0 ? (
+            <span>
+              <span className={styles["word"]} data-tone="good">
+                Stated
+              </span>{" "}
+              {list(contents.stated)}
+            </span>
+          ) : null}
+          {contents.missing.length > 0 ? (
+            <span>
+              <span className={styles["word"]} data-tone="waiting">
+                Not stated
+              </span>{" "}
+              {list(contents.missing)}
+            </span>
+          ) : null}
+          <span className={styles["mono"]}>
+            New York’s list of five for freelance work · records what you both
+            agree, not legal advice
           </span>
-        ) : null}
-        <span className={styles["mono"]}>
-          New York’s list of five for freelance work · records what you both
-          agree, not legal advice
-        </span>
-      </div>
-      <div className={styles["actions"]}>
-        <Move
-          type="submit"
-          hint="⌘↵"
-          working={busy ? "Making the link" : undefined}
-          disabled={open === null}
-        >
-          Copy their link
-        </Move>
-        <button type="button" className={styles["quiet"]} onClick={onClose}>
-          Close
-          <Key>esc</Key>
-        </button>
-        {failed ? (
-          <span className={styles["mono"]} role="alert">
-            that didn’t go through
-          </span>
-        ) : null}
-      </div>
-    </m.form>
+        </div>
+        <div className={styles["actions"]}>
+          <Move
+            type="submit"
+            hint="⌘↵"
+            working={busy ? "Making the link" : undefined}
+            disabled={open === null}
+          >
+            Copy their link
+          </Move>
+          <button type="button" className={styles["quiet"]} onClick={onClose}>
+            Close
+            <Key>esc</Key>
+          </button>
+          {failed ? (
+            <span className={styles["mono"]} role="alert">
+              that didn’t go through
+            </span>
+          ) : null}
+        </div>
+      </form>
+    </m.div>
   );
 }

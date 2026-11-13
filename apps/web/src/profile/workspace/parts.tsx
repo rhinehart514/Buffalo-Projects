@@ -6,7 +6,7 @@
 
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
-import { Link } from "next-view-transitions";
+import { Link, useTransitionRouter } from "next-view-transitions";
 import {
   createContext,
   useCallback,
@@ -14,13 +14,20 @@ import {
   useEffect,
   useRef,
   useState,
+  type AnimationEvent,
   type ButtonHTMLAttributes,
   type CSSProperties,
   type ReactNode,
+  type SelectHTMLAttributes,
 } from "react";
 
 import type { PendingQuestion } from "./contracts";
+import { DOCK_ITEMS } from "./dock/contract";
+import { DockA, DOCK_WIDTH as WIDTH_A } from "./dock/DockA";
+import { DockB, DOCK_WIDTH as WIDTH_B } from "./dock/DockB";
+import { DockC, DOCK_WIDTH as WIDTH_C } from "./dock/DockC";
 import styles from "./Instrument.module.css";
+import { shortcutAllowed } from "./keys";
 import type { PanelLine, PersonRef } from "./tableModel";
 import type { Answer, ProfileActions } from "./useProfile";
 
@@ -29,12 +36,33 @@ import { builderProfileStartPath } from "@/lib/builderProfileGuard";
 import { authorizedRequest } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
 
-const NAV = [
-  { href: "/app", label: "Projects" },
-  { href: "/app/people", label: "People" },
-  { href: "/app/calls", label: "Calls" },
-  { href: "/app/team", label: "Team" },
-] as const;
+// Three docks are being compared. Pick one with ?dock=a|b|c; it is remembered.
+const DOCKS = {
+  a: { Dock: DockA, width: WIDTH_A },
+  b: { Dock: DockB, width: WIDTH_B },
+  c: { Dock: DockC, width: WIDTH_C },
+} as const;
+type DockKey = keyof typeof DOCKS;
+
+function useDockChoice(): DockKey {
+  const [choice, setChoice] = useState<DockKey>("b");
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("dock");
+    let kept: string | null = null;
+    try {
+      if (asked) {
+        window.localStorage.setItem("fi-dock", asked);
+      }
+      kept = window.localStorage.getItem("fi-dock");
+    } catch {
+      kept = asked;
+    }
+    if (kept === "a" || kept === "b" || kept === "c") {
+      setChoice(kept);
+    }
+  }, []);
+  return choice;
+}
 
 const DATE = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
@@ -48,7 +76,7 @@ const TIME = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
 });
 
-/** Line icons, drawn at 16 with a 1.75 stroke. Paths follow Lucide (ISC). */
+/** Line icons on a 24 grid. Paths follow Lucide (ISC). */
 const ICONS = {
   search: ["M21 21l-4.3-4.3", "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"],
   plus: ["M5 12h14", "M12 5v14"],
@@ -78,12 +106,22 @@ const ICONS = {
   x: ["M18 6 6 18", "m6 6 12 12"],
 } as const;
 
+/**
+ * The stroke in screen pixels, whatever the size: it tracks the weight of
+ * the words beside it. Medium (2) beside 500 text, the default; regular
+ * (1.5) beside 400 text, such as a note or what you type.
+ */
+const STROKE = { regular: 1.5, medium: 2 } as const;
+
+/** Sizes sit on one grid: 12 beside small words, 14 in a 32-high control, 16 in a 40-high one. */
 export function Icon({
   name,
   size = 16,
+  weight = "medium",
 }: {
   name: keyof typeof ICONS;
-  size?: number;
+  size?: 12 | 14 | 16 | 18;
+  weight?: keyof typeof STROKE;
 }) {
   return (
     <svg
@@ -92,20 +130,20 @@ export function Icon({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={name === "check" || name === "minus" ? 2.5 : 1.75}
+      strokeWidth={STROKE[weight]}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
     >
       {ICONS[name].map((d) => (
-        <path key={d} d={d} />
+        <path key={d} d={d} vectorEffect="non-scaling-stroke" />
       ))}
     </svg>
   );
 }
 
 /** The date and the minute, in Buffalo. Blank until mounted, so it never mismatches. */
-function Clock() {
+export function Clock() {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     setNow(new Date());
@@ -114,19 +152,22 @@ function Clock() {
   }, []);
   return (
     <span className={cn(styles["mono"], styles["clock"])}>
-      {now
-        ? `${DATE.format(now).replace(",", "")} · ${TIME.format(now)}`.toLowerCase()
-        : ""}
+      {now ? `${DATE.format(now).replace(",", "")} · ${TIME.format(now)}` : ""}
     </span>
   );
 }
 
 /** How a floating thing arrives and leaves: a short rise, a shorter fall. */
 export const FLOAT = {
-  initial: { opacity: 0, y: -6, scale: 0.98 },
-  animate: { opacity: 1, y: 0, scale: 1 },
-  exit: { opacity: 0, y: -4, scale: 0.98 },
-  transition: { type: "spring", stiffness: 520, damping: 36, mass: 0.7 },
+  initial: { opacity: 0, y: -6 },
+  animate: { opacity: 1, y: 0 },
+  // Leaving is shorter and smaller than arriving.
+  exit: {
+    opacity: 0,
+    y: -4,
+    transition: { duration: 0.15, ease: "easeOut" },
+  },
+  transition: { type: "spring", duration: 0.3, bounce: 0 },
 } as const;
 
 export interface Said {
@@ -143,6 +184,98 @@ export function useSay(): (said: Said) => void {
 }
 
 const SAID_FOR_MS = 4200;
+/** An offer to undo stays long enough to reach, and waits while it is held. */
+const UNDO_FOR_MS = 20_000;
+
+/**
+ * Give focus back to whatever had it when this mounted, once it unmounts: a
+ * panel or menu closing returns you to what opened it. Only when focus was
+ * still inside it or fell to the page, never away from somewhere you went.
+ */
+export function useReturnFocus(inside: {
+  readonly current: HTMLElement | null;
+}) {
+  useEffect(() => {
+    const from = document.activeElement;
+    const node = inside.current;
+    return () => {
+      const now = document.activeElement;
+      const lost = !now || now === document.body || node?.contains(now);
+      if (lost && from instanceof HTMLElement && from.isConnected) {
+        from.focus();
+      }
+    };
+  }, [inside]);
+}
+
+/**
+ * An action that can't be undone, asked twice in place: the first press
+ * turns it into the real move and a way to keep things as they are.
+ */
+export function ConfirmButton({
+  label,
+  confirm,
+  keep = "Keep",
+  busy,
+  size = "small",
+  onConfirm,
+}: {
+  label: string;
+  /** The second press, saying exactly what happens. */
+  confirm: string;
+  keep?: string;
+  busy?: boolean;
+  /** Small in a line of text; regular beside other moves. */
+  size?: "small" | "regular";
+  onConfirm: () => void;
+}) {
+  const [asking, setAsking] = useState(false);
+  const sure = useRef<HTMLButtonElement>(null);
+  const first = useRef<HTMLButtonElement>(null);
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asking) {
+      asked.current = true;
+      sure.current?.focus();
+    } else if (asked.current) {
+      first.current?.focus();
+    }
+  }, [asking]);
+  return asking ? (
+    <span className={styles["teamConfirm"]}>
+      <button
+        ref={sure}
+        type="button"
+        className={styles["quiet"]}
+        data-size={size === "small" ? "small" : undefined}
+        data-tone="bad"
+        disabled={busy}
+        onClick={onConfirm}
+      >
+        {confirm}
+      </button>
+      <button
+        type="button"
+        className={styles["quiet"]}
+        data-size={size === "small" ? "small" : undefined}
+        onClick={() => setAsking(false)}
+      >
+        {keep}
+      </button>
+    </span>
+  ) : (
+    <button
+      ref={first}
+      type="button"
+      className={styles["quiet"]}
+      data-size={size === "small" ? "small" : undefined}
+      disabled={busy}
+      onClick={() => setAsking(true)}
+    >
+      {label}
+    </button>
+  );
+}
 
 /** The field every profile screen sits on, with the one bar across its top. */
 export function Screen({
@@ -157,25 +290,57 @@ export function Screen({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const [said, setSaid] = useState<(Said & { id: number }) | null>(null);
+  const dockChoice = useDockChoice();
+  const router = useTransitionRouter();
+  const [said, setSaid] = useState<
+    (Said & { id: number; from: Element | null }) | null
+  >(null);
   const timer = useRef<number | null>(null);
-  const say = useCallback((next: Said) => {
+  const hold = useCallback(() => {
     if (timer.current !== null) {
       window.clearTimeout(timer.current);
+      timer.current = null;
     }
-    setSaid({ ...next, id: Date.now() });
-    timer.current = window.setTimeout(() => setSaid(null), SAID_FOR_MS);
   }, []);
+  const release = useCallback(
+    (undoable: boolean) => {
+      hold();
+      timer.current = window.setTimeout(
+        () => setSaid(null),
+        undoable ? UNDO_FOR_MS : SAID_FOR_MS,
+      );
+    },
+    [hold],
+  );
+  // The last thing that had focus: a button that went busy (and so lost
+  // focus) while its action ran is still where an Undo should return.
+  const lastFocus = useRef<Element | null>(null);
+  useEffect(() => {
+    function onFocusIn(event: FocusEvent) {
+      if (event.target instanceof Element) {
+        lastFocus.current = event.target;
+      }
+    }
+    document.addEventListener("focusin", onFocusIn);
+    return () => document.removeEventListener("focusin", onFocusIn);
+  }, []);
+  const say = useCallback(
+    (next: Said) => {
+      // Where focus was, so an Undo pressed in the capsule can go back there.
+      const now = document.activeElement;
+      const from = now && now !== document.body ? now : lastFocus.current;
+      setSaid({ ...next, id: Date.now(), from });
+      release(Boolean(next.undo));
+    },
+    [release],
+  );
   useEffect(() => {
     if (!said?.undo) {
       return undefined;
     }
     const { undo } = said;
     function onKey(event: KeyboardEvent) {
-      const typing =
-        event.target instanceof HTMLElement &&
-        ["INPUT", "TEXTAREA"].includes(event.target.tagName);
-      if (event.key === "z" && !typing && !event.metaKey && !event.ctrlKey) {
+      if (event.key === "z" && shortcutAllowed(event)) {
         undo();
         setSaid(null);
       }
@@ -183,49 +348,80 @@ export function Screen({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [said]);
+  // 1–4 go to the dock's places, as its hints say. Never while you type, and
+  // never while a panel or menu is open (the sharing menu's 1–4 are its own).
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const item = DOCK_ITEMS.find((one) => one.hint === event.key);
+      if (
+        !item ||
+        event.repeat ||
+        event.shiftKey ||
+        !shortcutAllowed(event) ||
+        document.querySelector("[role=dialog], [role=menu], dialog[open]")
+      ) {
+        return;
+      }
+      event.preventDefault();
+      if (item.href !== window.location.pathname) {
+        router.push(item.href);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router]);
+  // The entrance plays once per visit. A beat after its last chunk starts,
+  // the screen counts as entered and the stylesheet drops the entrance, so a
+  // layout switch, a filter or a remount after that appears at once.
+  const [entered, setEntered] = useState(false);
+  const enterTimer = useRef<number | null>(null);
+  const onAnimationStart = useCallback(
+    (event: AnimationEvent<HTMLDivElement>) => {
+      if (entered || !event.animationName.includes("fiEnter")) {
+        return;
+      }
+      if (enterTimer.current !== null) {
+        window.clearTimeout(enterTimer.current);
+      }
+      enterTimer.current = window.setTimeout(() => setEntered(true), 700);
+    },
+    [entered],
+  );
+  useEffect(
+    () => () => {
+      if (enterTimer.current !== null) {
+        window.clearTimeout(enterTimer.current);
+      }
+    },
+    [],
+  );
+  const { Dock, width } = DOCKS[dockChoice];
   return (
-    <div className={cn(styles["screen"], geist.variable, geistMono.variable)}>
-      <header className={styles["bar"]}>
-        <div className={styles["barLeft"]}>
-          {crumb ? (
-            <span className={styles["crumb"]}>
-              <Link href="/app" className={styles["wordmark"]}>
-                Buffalo Projects
-              </Link>
-              <Icon name="chevronRight" size={14} />
-              <span>{crumb}</span>
-            </span>
-          ) : (
-            <>
-              <Link href="/" className={styles["wordmark"]}>
-                Buffalo Projects
-              </Link>
-              <nav className={styles["nav"]} aria-label="Your profile">
-                {NAV.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={pathname === item.href ? "page" : undefined}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </nav>
-            </>
-          )}
-        </div>
-        <div className={styles["barRight"]}>
-          <Clock />
-          <Link href="/app/settings" aria-label="Settings">
-            <Face
-              person={you ?? { name: "You", initials: "Y", photo: null }}
-              size={28}
-            />
-          </Link>
-        </div>
-      </header>
+    <div
+      className={cn(styles["screen"], geist.variable, geistMono.variable)}
+      data-dock={dockChoice}
+      data-entered={entered ? "" : undefined}
+      onAnimationStart={onAnimationStart}
+      style={{ "--fi-dock-w": `${width}px` } as CSSProperties}
+    >
+      {/* The first stop: past the dock, straight to the page. */}
+      <a href="#fi-main" className={styles["skip"]}>
+        Skip to content
+      </a>
+      <Dock items={DOCK_ITEMS} pathname={pathname} you={you} />
+      {crumb ? (
+        <nav className={styles["bar"]} aria-label="Breadcrumb">
+          <span className={styles["crumb"]}>
+            <Link href="/app">Projects</Link>
+            <Icon name="chevronRight" size={14} />
+            <span aria-current="page">{crumb}</span>
+          </span>
+        </nav>
+      ) : null}
       <SayContext.Provider value={say}>
-        <main>{children}</main>
+        <main id="fi-main" tabIndex={-1}>
+          {children}
+        </main>
       </SayContext.Provider>
       <div className={styles["sayHolder"]} role="status" aria-live="polite">
         <AnimatePresence>
@@ -234,18 +430,32 @@ export function Screen({
               key={said.id}
               className={styles["capsule"]}
               data-size="small"
-              initial={{ opacity: 0, y: 12, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.98 }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={FLOAT.exit}
               transition={FLOAT.transition}
+              onPointerEnter={hold}
+              onPointerLeave={() => release(Boolean(said.undo))}
+              onFocus={hold}
+              onBlur={() => release(Boolean(said.undo))}
             >
               <span style={{ color: "var(--fi-on-dark)" }}>{said.text}</span>
               {said.undo ? (
                 <button
                   type="button"
                   onClick={() => {
+                    const back = said.from;
                     said.undo?.();
                     setSaid(null);
+                    if (
+                      back instanceof HTMLElement &&
+                      back !== document.body &&
+                      back.isConnected
+                    ) {
+                      back.focus();
+                    } else {
+                      document.getElementById("fi-main")?.focus();
+                    }
                   }}
                 >
                   Undo
@@ -293,20 +503,49 @@ export function Count({ to }: { to: number }) {
   return <>{shown.toLocaleString("en-US")}</>;
 }
 
-/** A picture that falls back to what is under it when it can't be loaded. */
-function Picture({ src }: { src: string }) {
-  const [failed, setFailed] = useState(false);
-  return failed ? null : (
+/** Picture addresses already drawn once on this visit. */
+const shown = new Set<string>();
+
+type PictureState = "waiting" | "shown" | "failed";
+
+/**
+ * A picture over what is under it. The first time it loads it fades in;
+ * every time after (a menu reopened, a layout switched) it is simply there.
+ * If it can't be loaded it draws nothing, and what is under it stays.
+ */
+function Arriving({
+  src,
+  alt = "",
+  lazy,
+}: {
+  src: string;
+  alt?: string;
+  lazy?: boolean;
+}) {
+  const [state, setState] = useState<PictureState>(
+    shown.has(src) ? "shown" : "waiting",
+  );
+  return state === "failed" ? null : (
     <img
       src={src}
-      alt=""
-      loading="lazy"
+      alt={alt}
+      loading={lazy ? "lazy" : undefined}
       decoding="async"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
       className={styles["arrive"]}
+      data-shown={state === "shown" ? "" : undefined}
+      onLoad={() => {
+        shown.add(src);
+        setState("shown");
+      }}
+      onError={() => setState("failed")}
     />
   );
+}
+
+/** A person's picture, falling back to their initials under it. */
+function Picture({ src }: { src: string }) {
+  return <Arriving key={src} src={src} lazy />;
 }
 
 const pictures = new Map<string, Promise<string | null>>();
@@ -357,7 +596,7 @@ export function OwnPicture({ path, alt = "" }: { path: string; alt?: string }) {
     };
   }, [own, path]);
   const url = own ? fetched : path;
-  return url ? <img src={url} alt={alt} className={styles["arrive"]} /> : null;
+  return url ? <Arriving key={url} src={url} alt={alt} /> : null;
 }
 
 /**
@@ -378,18 +617,24 @@ export function Thumb({
   mark?: string | null | undefined;
   size?: "row" | "cover" | "tile";
 }) {
+  // The mark covers the letter only once it has drawn; until then, or if it
+  // never does, the first letter shows on the sunk ground.
+  const [markState, setMarkState] = useState<PictureState>(
+    mark && shown.has(mark) ? "shown" : "waiting",
+  );
+  const showMark = !picture && Boolean(mark) && markState !== "failed";
   return (
     <span
       className={styles["thumb"]}
       data-size={size}
-      data-mark={!picture && Boolean(mark)}
+      data-mark={showMark}
       style={morph ? { viewTransitionName: morph } : undefined}
       aria-hidden
     >
       {name.trim()[0]?.toUpperCase()}
       {picture ? (
         <OwnPicture path={picture} />
-      ) : mark ? (
+      ) : mark && showMark ? (
         <span
           style={{
             position: "absolute",
@@ -397,26 +642,38 @@ export function Thumb({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "inherit",
+            background: markState === "shown" ? "inherit" : undefined,
           }}
         >
-          <MarkPicture src={mark} />
+          <img
+            src={mark}
+            alt=""
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onLoad={() => {
+              shown.add(mark);
+              setMarkState("shown");
+            }}
+            onError={() => setMarkState("failed")}
+          />
         </span>
       ) : null}
     </span>
   );
 }
 
-function MarkPicture({ src }: { src: string }) {
-  const [failed, setFailed] = useState(false);
-  return failed ? null : (
-    <img
-      src={src}
-      alt=""
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-    />
+/** A native select dressed as a chip, with the instrument's own chevron. */
+export function ChipSelect({
+  children,
+  ...rest
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <span className={styles["chipSelect"]}>
+      <select {...rest} className={styles["chip"]}>
+        {children}
+      </select>
+      <Icon name="chevronDown" size={14} />
+    </span>
   );
 }
 
@@ -439,7 +696,7 @@ export function Face({
       title={person.name}
       aria-hidden
     >
-      {person.anyone ? <Icon name="link" size={size >= 44 ? 18 : 11} /> : null}
+      {person.anyone ? <Icon name="link" size={size >= 44 ? 18 : 12} /> : null}
       {person.anyone ? null : person.initials}
       {person.photo ? <Picture src={person.photo} /> : null}
     </span>
@@ -626,7 +883,7 @@ export function DayBars({
             {MONTH_DAY.format(date)}
           </span>
         ))}
-        <span>Today</span>
+        <span>today</span>
       </div>
     </div>
   );
@@ -635,9 +892,12 @@ export function DayBars({
 /** What a screen says when it has no table to show yet. */
 export function Standby({
   status,
+  what = "your projects",
   onRetry,
 }: {
   status: "loading" | "error" | "no-profile";
+  /** What this screen reads, as it is named when it fails: "your calls". */
+  what?: string;
   onRetry: () => void;
 }) {
   return (
@@ -648,24 +908,32 @@ export function Standby({
     >
       {status === "loading" ? (
         <>
-          <p className={styles["statement"]}>Reading your record</p>
+          <h1 className={styles["statement"]}>Loading {what}</h1>
           <p className={styles["mono"]}>projects · people · calls</p>
         </>
       ) : status === "error" ? (
         <>
-          <p className={styles["statement"]}>It didn’t load.</p>
-          <p className={styles["muted"]}>
-            Nothing was lost. Check your connection.
-          </p>
+          {/* Blame the connection only when the browser says it is offline. */}
+          {typeof navigator !== "undefined" && !navigator.onLine ? (
+            <>
+              <h1 className={styles["statement"]}>You’re offline.</h1>
+              <p className={styles["muted"]}>Reconnect, then try again.</p>
+            </>
+          ) : (
+            <>
+              <h1 className={styles["statement"]}>Couldn’t load {what}.</h1>
+              <p className={styles["muted"]}>Nothing was lost.</p>
+            </>
+          )}
           <div className={styles["actions"]}>
             <Move onClick={onRetry}>Try again</Move>
           </div>
         </>
       ) : (
         <>
-          <p className={styles["statement"]}>
+          <h1 className={styles["statement"]}>
             You manage a page, but have no profile of your own.
-          </p>
+          </h1>
           <p className={styles["muted"]}>
             Add one and your projects start here.
           </p>
@@ -753,7 +1021,7 @@ export function Reply({
           </button>
         ) : null}
         <span className={styles["mono"]} role={failed ? "alert" : undefined}>
-          {failed ? "that didn’t go through" : question.context.toLowerCase()}
+          {failed ? "Couldn’t send your answer. Try again." : question.context}
         </span>
       </div>
     </div>
@@ -802,7 +1070,7 @@ function LineMove({
           setBusy(true);
           actions
             .answer(question, "yes")
-            .catch(() => say({ text: "That didn’t save. Nothing changed." }))
+            .catch(() => say({ text: "Couldn’t save your answer. Try again." }))
             .finally(() => setBusy(false));
         }}
       >
@@ -839,7 +1107,10 @@ function LineMove({
                 () => undefined,
               );
             },
-            () => setLink(null),
+            () => {
+              setLink(null);
+              say({ text: "Couldn’t make the link. Try again." });
+            },
           );
         }}
       >
@@ -847,21 +1118,23 @@ function LineMove({
         Copy their link
       </button>
       {line.takeBack ? (
-        <button
-          type="button"
-          className={styles["quiet"]}
-          data-size="small"
-          disabled={busy}
-          onClick={() => {
+        // Taking a link back can't be undone, so it is asked twice.
+        <ConfirmButton
+          label="Take back"
+          confirm="Close link"
+          keep="Keep it"
+          busy={busy}
+          onConfirm={() => {
             setBusy(true);
             void actions
               .takeBack(exchangeId)
-              .then(() => say({ text: "Taken back. Their link is closed." }))
+              .then(
+                () => say({ text: "Link closed. They can no longer open it." }),
+                () => say({ text: "Couldn’t take it back. Try again." }),
+              )
               .finally(() => setBusy(false));
           }}
-        >
-          Take back
-        </button>
+        />
       ) : null}
     </span>
   );
@@ -894,10 +1167,7 @@ export function Lines({
                 </span>
               ) : null}
               <span className={styles["mono"]}>
-                {[line.detail, line.note]
-                  .filter(Boolean)
-                  .join(" · ")
-                  .toLowerCase()}
+                {[line.detail, line.note].filter(Boolean).join(" · ")}
               </span>
             </span>
           </span>

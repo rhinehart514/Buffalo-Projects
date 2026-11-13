@@ -6,9 +6,23 @@ import { useState, type CSSProperties } from "react";
 
 import styles from "./Instrument.module.css";
 import { PaperPanel } from "./PaperPanel";
-import { Icon, Thumb, useSay } from "./parts";
+import { ChipSelect, Icon, Thumb, useSay } from "./parts";
 import type { TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
+
+/** A state word that ends in a count ("Missing 2"): the count in Geist Mono. */
+function stateWord(word: string) {
+  const count = /^(.*\D)(\d+)$/.exec(word);
+  if (!count) {
+    return word;
+  }
+  return (
+    <>
+      {count[1]}
+      <span className={styles["figure"]}>{count[2]}</span>
+    </>
+  );
+}
 
 /**
  * Calls: what your projects fit, and what is open to you. Each row says where
@@ -30,34 +44,57 @@ export function CallsScreen({
   const applied = model.calls.filter(
     (call) => call.state.word === "Applied" || call.state.word === "Heard back",
   ).length;
+  const jobs = model.calls.filter((call) => call.kind === "job").length;
+  const events = model.calls.filter((call) => call.kind === "event").length;
+  const rules = model.calls.filter((call) => call.kind === "rule").length;
+  // Only rules that list papers are scored; without one the column says nothing.
+  const meets = model.calls.some((call) => call.score);
   return (
     <>
       <div className={styles["header"]}>
         <div className={styles["headerTitle"]}>
           <h1 className={styles["title"]}>Calls</h1>
           <p className={styles["readout"]}>
-            <span>{model.calls.length} open</span>
-            <span aria-hidden>·</span>
-            <span>{applied} applied</span>
+            {[
+              jobs > 0 ? `${jobs} ${jobs === 1 ? "job" : "jobs"}` : null,
+              events > 0
+                ? `${events} ${events === 1 ? "event" : "events"}`
+                : null,
+              rules > 0
+                ? `${rules} public ${rules === 1 ? "rule" : "rules"}`
+                : null,
+              `${applied} applied`,
+            ]
+              .filter((part): part is string => part !== null)
+              .map((part, index) => (
+                <span key={part} style={{ display: "contents" }}>
+                  {index > 0 ? <span aria-hidden>·</span> : null}
+                  <span>{part}</span>
+                </span>
+              ))}
           </p>
         </div>
       </div>
       {model.calls.length === 0 ? (
         <div className={styles["states"]}>
-          <p className={styles["statement"]}>Nothing fits yet.</p>
-          <p className={styles["muted"]}>
-            Roles are matched to your projects by name, and doors by what you
-            said you’re after.
-          </p>
+          <p className={styles["statement"]}>No jobs or events yet.</p>
+          <p className={styles["muted"]}>Jobs match your projects by name.</p>
         </div>
       ) : (
         <div
           className={`${styles["table"]} ${styles["callsTable"]}`}
           role="table"
           aria-label="Open calls"
+          data-meets={meets}
         >
           <div className={styles["columns"]} role="row">
-            {["Call", "With", "Meets", "State", "Next"].map((label) => (
+            {[
+              "Call",
+              "Your project",
+              ...(meets ? ["You meet"] : []),
+              "Status",
+              "Next",
+            ].map((label) => (
               <span key={label} role="columnheader">
                 {label}
               </span>
@@ -87,9 +124,7 @@ export function CallsScreen({
                     <span className={styles["name"]} title={call.name}>
                       {call.name}
                     </span>
-                    <span className={styles["mono"]}>
-                      {call.from.toLowerCase()}
-                    </span>
+                    <span className={styles["mono"]}>{call.from}</span>
                   </span>
                 </div>
                 <div className={styles["withCell"]} role="cell">
@@ -104,8 +139,7 @@ export function CallsScreen({
                       <span>{call.withProject}</span>
                     </span>
                   ) : call.bring ? (
-                    <select
-                      className={styles["chip"]}
+                    <ChipSelect
                       aria-label={`Bring a project to ${call.name}`}
                       value=""
                       disabled={noting !== null}
@@ -123,34 +157,43 @@ export function CallsScreen({
                               say({
                                 text: `Noted. You’re going to ${bring.event}.`,
                               }),
-                            () => say({ text: "That didn’t save." }),
+                            () =>
+                              say({
+                                text: `Couldn’t save that you’re going to ${bring.event}. Try again.`,
+                              }),
                           )
                           .finally(() => setNoting(null));
                       }}
                     >
-                      <option value="">I’m going with…</option>
+                      <option value="">Going? Pick a project</option>
                       {model.projects.map((project) => (
                         <option key={project.id} value={project.id}>
                           {project.name}
                         </option>
                       ))}
                       <option value="none">Just me</option>
-                    </select>
-                  ) : (
-                    <span className={styles["faint"]}>You</span>
-                  )}
-                </div>
-                <div className={styles["fromCell"]} role="cell">
-                  {call.score ? (
-                    <span className={styles["mono12"]}>
-                      {call.score.met} of {call.score.of}
-                    </span>
+                    </ChipSelect>
                   ) : (
                     <span className={styles["faint"]}>—</span>
                   )}
                 </div>
+                {meets ? (
+                  <div className={styles["fromCell"]} role="cell">
+                    {call.score ? (
+                      <span className={styles["mono12"]}>
+                        {call.score.met} of {call.score.of} asks
+                      </span>
+                    ) : (
+                      <span className={styles["faint"]}>—</span>
+                    )}
+                  </div>
+                ) : null}
                 <div
-                  className={call.door ? styles["sharedCell"] : undefined}
+                  className={
+                    call.door
+                      ? `${styles["stateCell"]} ${styles["sharedCell"]}`
+                      : styles["stateCell"]
+                  }
                   role="cell"
                 >
                   {call.door ? (
@@ -169,7 +212,7 @@ export function CallsScreen({
                         className={`${styles["word"]} ${styles["swap"]}`}
                         data-tone={call.state.tone}
                       >
-                        {call.state.word}
+                        {stateWord(call.state.word)}
                       </span>
                       <span className={styles["chevron"]}>
                         <Icon name="chevronDown" size={14} />
@@ -180,7 +223,7 @@ export function CallsScreen({
                       className={styles["word"]}
                       data-tone={call.state.tone}
                     >
-                      {call.state.word}
+                      {stateWord(call.state.word)}
                     </span>
                   )}
                 </div>
@@ -191,25 +234,27 @@ export function CallsScreen({
                       target="_blank"
                       rel="noreferrer"
                       className={styles["nextText"]}
+                      title={call.next}
                     >
                       {call.next}
                     </a>
                   ) : (
-                    <Link href={call.href} className={styles["nextText"]}>
+                    <Link
+                      href={call.href}
+                      className={styles["nextText"]}
+                      title={call.next}
+                    >
                       {call.next}
                     </Link>
                   )}
                   {call.meta ? (
-                    <span className={styles["mono"]}>
-                      {call.meta.toLowerCase()}
-                    </span>
+                    <span className={styles["mono"]}>{call.meta}</span>
                   ) : null}
                   {call.apply ? (
                     <button
                       type="button"
-                      className={styles["quiet"]}
+                      className={`${styles["quiet"]} ${styles["trail"]}`}
                       data-size="small"
-                      style={{ marginLeft: "auto" }}
                       disabled={noting !== null}
                       onClick={() => {
                         const { apply } = call;
@@ -224,7 +269,10 @@ export function CallsScreen({
                               say({
                                 text: `Noted. ${apply.employer} shows as applied.`,
                               }),
-                            () => say({ text: "That didn’t save." }),
+                            () =>
+                              say({
+                                text: `Couldn’t mark ${apply.role} applied. Try again.`,
+                              }),
                           )
                           .finally(() => setNoting(null));
                       }}
@@ -233,16 +281,18 @@ export function CallsScreen({
                     </button>
                   ) : null}
                 </div>
-                <AnimatePresence>
-                  {papers === call.id ? (
-                    <PaperPanel
-                      key="papers"
-                      call={call}
-                      actions={actions}
-                      onClose={() => setPapers(null)}
-                    />
-                  ) : null}
-                </AnimatePresence>
+                <div className={styles["floats"]} role="cell">
+                  <AnimatePresence>
+                    {papers === call.id ? (
+                      <PaperPanel
+                        key="papers"
+                        call={call}
+                        actions={actions}
+                        onClose={() => setPapers(null)}
+                      />
+                    ) : null}
+                  </AnimatePresence>
+                </div>
               </div>
             );
           })}

@@ -164,7 +164,26 @@ export function choiceFor(
 
 export interface NeedsYou {
   repo: string;
+  /** The full fact, for the agent that fixes it. */
   text: string;
+  /** The same fact in a few plain words, for the person. */
+  label: string;
+  /** The address it is about, when it is about the site. */
+  host?: string;
+}
+
+/** What a site's answer means to someone who isn't a developer. */
+function siteWords(status: number | null): string {
+  if (status === null) {
+    return "Site doesn’t load";
+  }
+  if (status === 429) {
+    return "Site is blocking visitors (429)";
+  }
+  if (status === 404 || status === 410) {
+    return `Site is down (${status})`;
+  }
+  return `Site answered ${status}`;
 }
 
 /** The few things worth the owner's attention, worst first. */
@@ -185,6 +204,7 @@ export function needsYou(
         item: {
           repo: project.fullName,
           text: `${name}'s production deploys have failed ${failedRun} in a row.`,
+          label: `Last ${failedRun} deploys failed`,
         },
       });
     } else if (
@@ -196,6 +216,7 @@ export function needsYou(
         item: {
           repo: project.fullName,
           text: `${name}'s last production deploy failed.`,
+          label: "Last deploy failed",
         },
       });
     }
@@ -212,7 +233,12 @@ export function needsYou(
           : `returns ${project.liveStatus}`;
       items.push({
         rank: 0,
-        item: { repo: project.fullName, text: `${host} ${what}.` },
+        item: {
+          repo: project.fullName,
+          text: `${host} ${what}.`,
+          label: siteWords(project.liveStatus),
+          host,
+        },
       });
     }
   }

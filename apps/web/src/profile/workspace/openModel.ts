@@ -47,13 +47,13 @@ function paperRow(
   };
 }
 
-/** What a door says of itself: open, or the papers it still needs. */
+/** What a door says of itself: ready, or the papers it still needs. */
 export function doorLead(missing: readonly PaperKind[]): {
   readonly word: string;
   readonly tone: "good" | "quiet";
 } {
   return missing.length === 0
-    ? { word: "Open", tone: "good" }
+    ? { word: "Ready", tone: "good" }
     : {
         word: `Needs ${list(missing.map((paper) => PAPER_WORDS[paper].inline))}`,
         tone: "quiet",
@@ -96,8 +96,8 @@ export function composeOpen(input: {
     lead:
       rows.length === 0
         ? input.wants.wants.length === 0
-          ? "Say what you’re after and this fills in."
-          : "Nothing verified for what you’re after yet."
+          ? "Say what you’re looking for and this fills in."
+          : "Nothing verified yet for what you’re looking for."
         : `${rows.length} ${rows.length === 1 ? "thing is" : "things are"} open to you. ${ready === rows.length ? "All are ready now." : `${ready} ${ready === 1 ? "is" : "are"} ready now.`}`,
     rows,
     nothingFor:

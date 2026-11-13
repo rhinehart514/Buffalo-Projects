@@ -1,0 +1,290 @@
+/*
+ * Candidate A, the rail. 72 wide, on the field itself: no ground, no edge.
+ * Targets are 40 (44 on a phone), r12 like every control; the floating label
+ * is h32 around a 20 key at 6 inset, so r10 (4 + 6).
+ * Rest muted; hover lifts the colour and lays a faint sunk plane; current is
+ * the full sunk plane pressed in, ink, a heavier stroke and a filled shape.
+ */
+
+.rail {
+  position: fixed;
+  z-index: 50;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  width: 72px;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 32px 24px;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 32px;
+}
+
+.mark,
+.item,
+.you {
+  position: relative;
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--fi-r-control);
+  color: var(--fi-muted);
+  -webkit-tap-highlight-color: transparent;
+  transition-property: color, scale;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+/* The plane behind: faint on hover, full and pressed in when current. */
+.mark::before,
+.item::before,
+.you::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fi-sunk);
+  content: "";
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.mark > *,
+.item > *,
+.you > * {
+  position: relative;
+}
+
+.mark {
+  color: var(--fi-ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+}
+
+.you {
+  margin-block-start: auto;
+  border-radius: 50%;
+}
+
+/* A person is a circle, at the bar's 28. Hover goes to the link, not the face. */
+.you > span:first-child {
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.waiting {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--fi-sunk2);
+}
+
+.glyph {
+  display: block;
+}
+
+.glyph :is(path, circle, rect) {
+  fill: none;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.item[aria-current="page"] {
+  color: var(--fi-ink);
+}
+
+.item[aria-current="page"]::before,
+.you[aria-current="page"]::before {
+  box-shadow: var(--fi-shadow-well);
+  opacity: 1;
+}
+
+.item[aria-current="page"] .glyph :is(path, circle, rect) {
+  stroke-width: 2px;
+}
+
+.item[aria-current="page"] .glyph [data-fill] {
+  fill: currentColor;
+  fill-opacity: 0.16;
+}
+
+@media (hover: hover) {
+  .mark:hover,
+  .item:hover {
+    color: var(--fi-ink);
+  }
+
+  .mark:hover::before,
+  .item:hover::before,
+  .you:hover::before {
+    opacity: 0.55;
+  }
+
+  .item[aria-current="page"]:hover::before {
+    opacity: 1;
+  }
+}
+
+/* ── The floating label ─────────────────────────────────────────────── */
+
+.tip {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 50%;
+  inset-inline-start: calc(100% + 12px);
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px 6px;
+  border-radius: 10px;
+  background: var(--fi-dark);
+  box-shadow: var(--fi-shadow-float);
+  color: var(--fi-on-dark);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 -50%;
+  transition: opacity 120ms ease-out;
+}
+
+.mark .tip,
+.you .tip {
+  padding-inline: 12px;
+}
+
+@media (hover: hover) {
+  :is(.mark, .item, .you):hover .tip {
+    opacity: 1;
+  }
+}
+
+:is(.mark, .item, .you):focus-visible .tip {
+  opacity: 1;
+}
+
+/* Only where motion is welcome: the label slides its last 4 px, a press gives. */
+@media (prefers-reduced-motion: no-preference) {
+  .tip {
+    translate: -4px -50%;
+    transition-property: opacity, translate;
+  }
+
+  @media (hover: hover) {
+    :is(.mark, .item, .you):hover .tip {
+      translate: 0 -50%;
+    }
+  }
+
+  :is(.mark, .item, .you):focus-visible .tip {
+    translate: 0 -50%;
+  }
+
+  :is(.mark, .item, .you):active {
+    scale: 0.96;
+  }
+}
+
+/* ── Phone: the same items as a bar at the foot ─────────────────────── */
+
+@media (max-width: 720px) {
+  .rail {
+    inset-block: auto 0;
+    inset-inline: 0;
+    width: auto;
+    flex-direction: row;
+    justify-content: space-around;
+    padding-block: 4px clamp(4px, env(safe-area-inset-bottom, 0px), 16px);
+    padding-inline: 8px;
+    background: var(--fi-field);
+  }
+
+  /* Content scrolling under the bar fades into it instead of meeting an edge. */
+  .rail::before {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline: 0;
+    height: 16px;
+    background: linear-gradient(to top, var(--fi-field), transparent);
+    content: "";
+    pointer-events: none;
+  }
+
+  .mark {
+    display: none;
+  }
+
+  .items {
+    display: contents;
+  }
+
+  .item,
+  .you {
+    width: 44px;
+    height: 44px;
+  }
+
+  .you {
+    margin-block-start: 0;
+  }
+
+  /* Labels rise above the bar when a key reaches them. */
+  .tip {
+    inset-block: auto calc(100% + 8px);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tip {
+      translate: -50% 4px;
+    }
+
+    :is(.mark, .item, .you):focus-visible .tip {
+      translate: -50% 0;
+    }
+
+    @media (hover: hover) {
+      :is(.mark, .item, .you):hover .tip {
+        translate: -50% 0;
+      }
+    }
+  }
+}
+
+@media (max-width: 720px) {
+  /* The face sits at the trailing edge: its label hangs back from it. */
+  .you .tip {
+    inset-inline: auto 0;
+    translate: 0 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .you .tip {
+      translate: 0 4px;
+    }
+
+    .you:focus-visible .tip {
+      translate: 0 0;
+    }
+
+    @media (hover: hover) {
+      .you:hover .tip {
+        translate: 0 0;
+      }
+    }
+  }
+}

@@ -14,7 +14,6 @@ const askedSchema = z.object({ url: z.string().url() });
 const refusalSchema = z.object({ error: z.string() });
 
 const DAY = new Intl.DateTimeFormat("en-US", {
-  weekday: "short",
   month: "short",
   day: "numeric",
   timeZone: "America/New_York",
@@ -69,7 +68,9 @@ export function SharedProject({
       if (!response.ok) {
         const refused = refusalSchema.safeParse(body);
         setProblem(
-          refused.success ? refused.data.error : "That didn’t go through.",
+          refused.success
+            ? refused.data.error
+            : "Couldn’t make their link. Try again.",
         );
         return;
       }
@@ -82,7 +83,7 @@ export function SharedProject({
         () => setCopied(false),
       );
     } catch {
-      setProblem("That didn’t go through. Try again.");
+      setProblem("Couldn’t make their link. Try again.");
     } finally {
       setBusy(false);
     }
@@ -116,13 +117,15 @@ export function SharedProject({
       if (!response.ok) {
         const refused = refusalSchema.safeParse(body);
         setProblem(
-          refused.success ? refused.data.error : "That didn’t go through.",
+          refused.success
+            ? refused.data.error
+            : "Couldn’t send your question. Try again.",
         );
         return;
       }
       setAnswerUrl(askedSchema.parse(body).url);
     } catch {
-      setProblem("That didn’t go through. Try again.");
+      setProblem("Couldn’t send your question. Try again.");
     } finally {
       setBusy(false);
     }
@@ -130,14 +133,14 @@ export function SharedProject({
 
   return (
     <div className={cn(styles["screen"], geist.variable, geistMono.variable)}>
-      <main className={styles["outside"]}>
+      <div className={styles["outside"]}>
         <article className={styles["sheet"]}>
           <header className={styles["block"]}>
             <p className={styles["muted"]}>
               {view.from} sent you this{" "}
               {sent ? (
                 <span className={styles["mono"]}>
-                  {DAY.format(new Date(sent.at)).toLowerCase()}
+                  {DAY.format(new Date(sent.at))}
                 </span>
               ) : null}
             </p>
@@ -181,9 +184,7 @@ export function SharedProject({
               {view.project.facts.map((fact) => (
                 <li key={fact.says}>
                   <span>{fact.says}</span>
-                  <span className={styles["mono"]}>
-                    {fact.behind.toLowerCase()}
-                  </span>
+                  <span className={styles["mono"]}>{fact.behind}</span>
                 </li>
               ))}
             </ul>
@@ -231,7 +232,7 @@ export function SharedProject({
                 </Move>
                 {problem ? (
                   <span className={styles["mono"]} role="alert">
-                    {problem.toLowerCase()}
+                    {problem}
                   </span>
                 ) : null}
               </div>
@@ -286,8 +287,7 @@ export function SharedProject({
                     <Key>↵</Key>
                   </label>
                   <span className={styles["mono"]}>
-                    they get their own link · {first.toLowerCase()} sees that
-                    you passed it on
+                    they get their own link · {first} sees that you passed it on
                   </span>
                 </form>
               ) : null}
@@ -311,10 +311,10 @@ export function SharedProject({
           ) : null}
         </article>
         <p className={styles["mono"]}>
-          you don’t need an account · {first.toLowerCase()} sees that you opened
-          this · nothing else of theirs is shown
+          you don’t need an account · {first} sees that you opened this ·
+          nothing else of theirs is shown
         </p>
-      </main>
+      </div>
     </div>
   );
 }

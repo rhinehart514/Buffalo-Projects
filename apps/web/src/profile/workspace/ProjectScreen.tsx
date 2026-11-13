@@ -5,7 +5,9 @@ import { Link, useTransitionRouter } from "next-view-transitions";
 import { useEffect, useRef, useState } from "react";
 
 import styles from "./Instrument.module.css";
+import { shortcutAllowed } from "./keys";
 import {
+  ConfirmButton,
   DayBars,
   Face,
   Icon,
@@ -45,6 +47,7 @@ export function ProjectScreen({
   const [copied, setCopied] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const shown = row.openers.slice(0, OPENERS_SHOWN);
   const rest = row.openers.slice(OPENERS_SHOWN);
   const today = row.opensDaily.at(-1) ?? 0;
@@ -52,16 +55,29 @@ export function ProjectScreen({
 
   async function copy() {
     setWorking(true);
+    // A link anyone can open widens a private or team project; Undo narrows it again.
+    const was = row.sharing;
+    const widened = was.level === "private" || was.level === "team";
     try {
       const url = await actions.copyLink(row);
       setCopied(url);
       await navigator.clipboard.writeText(url);
-      say({
-        text:
-          row.sharing.level === "private" || row.sharing.level === "team"
-            ? "Link copied. It’s now link only: anyone you hand it to can open it."
-            : "Link copied. Anyone you hand it to can open it.",
-      });
+      say(
+        widened && was.level && row.projectId
+          ? {
+              text: "Link copied. Anyone with it can open this now.",
+              undo: () => {
+                if (row.projectId && was.level) {
+                  actions
+                    .share(row.projectId, was.level, was.named)
+                    .catch(() =>
+                      say({ text: "Couldn’t put it back. Try again." }),
+                    );
+                }
+              },
+            }
+          : { text: "Link copied. Anyone you hand it to can open it." },
+      );
     } catch {
       say({ text: "The link couldn’t be copied." });
     } finally {
@@ -83,18 +99,16 @@ export function ProjectScreen({
   }, [seen, unseen]);
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      const typing =
-        event.target instanceof HTMLElement &&
-        ["INPUT", "TEXTAREA"].includes(event.target.tagName);
       if (event.key === "Escape") {
         // Escape closes what is open, and with nothing open goes back.
         if (keys.current.open) {
           setSending(false);
           setSharing(false);
-        } else {
+        } else if (shortcutAllowed(event)) {
           router.push("/app");
         }
-      } else if (typing || event.metaKey || event.ctrlKey) {
+      } else if (!shortcutAllowed(event)) {
+        // A key on a focused control is that control's: Enter on a link follows it.
         return;
       } else if (event.key === "s" || event.key === "Enter") {
         event.preventDefault();
@@ -122,21 +136,14 @@ export function ProjectScreen({
               <button
                 type="button"
                 className={styles["textMove"]}
-                aria-haspopup="menu"
+                aria-haspopup="dialog"
                 aria-expanded={sharing}
                 aria-label={`Sharing: ${row.sharing.word}. Change`}
                 onClick={() => setSharing((open) => !open)}
               >
                 <span
                   className={styles["stateWord"]}
-                  data-tone={
-                    row.sharing.tone === "ink" ? undefined : row.sharing.tone
-                  }
-                  style={
-                    row.sharing.tone === "ink"
-                      ? { color: "var(--fi-ink)" }
-                      : undefined
-                  }
+                  data-tone={row.sharing.tone}
                 >
                   {row.sharing.word}
                 </span>
@@ -156,7 +163,7 @@ export function ProjectScreen({
             <div className={styles["moves"]}>
               <span className={styles["ring"]}>
                 <Move hint="↵" onClick={() => setSending(true)}>
-                  Share
+                  Send to someone
                 </Move>
               </span>
               {row.liveUrl ? (
@@ -171,22 +178,33 @@ export function ProjectScreen({
                 </a>
               ) : null}
               {row.linked && row.projectId ? (
-                <button
-                  type="button"
-                  className={styles["quiet"]}
-                  onClick={() => {
+                // Removing drops the project and what it gathered, so it is asked twice.
+                <ConfirmButton
+                  label="Remove"
+                  confirm={`Remove ${row.name}`}
+                  keep="Keep it"
+                  size="regular"
+                  busy={removing}
+                  onConfirm={() => {
                     const id = row.projectId;
                     if (!id) {
                       return;
                     }
-                    void actions.removeLink(id).then(() => {
-                      say({ text: `${row.name} is off your table` });
-                      router.push("/app");
-                    });
+                    setRemoving(true);
+                    actions.removeLink(id).then(
+                      () => {
+                        say({ text: `${row.name} removed.` });
+                        router.push("/app");
+                      },
+                      () => {
+                        setRemoving(false);
+                        say({
+                          text: `Couldn’t remove ${row.name}. Try again.`,
+                        });
+                      },
+                    );
                   }}
-                >
-                  Remove
-                </button>
+                />
               ) : null}
               <AnimatePresence>
                 {sending ? (
@@ -203,10 +221,7 @@ export function ProjectScreen({
             <section className={styles["section"]} aria-label="Opened it">
               <span className={styles["label"]}>Opened it</span>
               {row.openers.length === 0 && row.waiting.length === 0 ? (
-                <p className={styles["muted"]}>
-                  Nobody yet. Share it and each person who opens it appears
-                  here.
-                </p>
+                <p className={styles["muted"]}>Nobody yet.</p>
               ) : (
                 <div className={styles["openers"]}>
                   {shown.map((opener) => (
@@ -265,7 +280,8 @@ export function ProjectScreen({
                 <Thumb name={row.name} mark={row.icon} size="tile" />
                 <span className={styles["mono"]}>
                   {row.picture
-                    ? "loading its picture"
+                    ? // Holds the line steady while the picture comes.
+                      " "
                     : row.domain
                       ? "its page names no picture of itself"
                       : "it has no live page yet"}
@@ -335,8 +351,7 @@ export function ProjectScreen({
             </div>
             {copied ? (
               <span
-                className={`${styles["mono"]} ${styles["swap"]}`}
-                style={{ paddingTop: 12, overflowWrap: "anywhere" }}
+                className={`${styles["mono"]} ${styles["swap"]} ${styles["copied"]}`}
               >
                 {copied}
               </span>
@@ -363,16 +378,14 @@ export function ProjectScreen({
                       </span>
                     ) : null}
                   </div>
-                  <span className={styles["mono10"]}>
-                    {fit.from.toLowerCase()}
-                  </span>
+                  <span className={styles["mono10"]}>{fit.from}</span>
                 </Link>
               ))}
             </div>
           </section>
         ) : null}
 
-        <section className={styles["section"]} style={{ gap: 12 }}>
+        <section className={styles["section"]} data-gap="tight">
           <div className={styles["opensHead"]}>
             <div>
               <Readout
@@ -387,7 +400,7 @@ export function ProjectScreen({
         </section>
 
         {went ? (
-          <section className={styles["section"]} style={{ gap: 20 }}>
+          <section className={styles["section"]} data-gap="loose">
             <div className={styles["sectionHead"]}>
               <span className={styles["label"]}>Where it went</span>
               <span className={styles["mono10"]}>last 7 days</span>

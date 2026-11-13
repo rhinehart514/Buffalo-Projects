@@ -1,10 +1,10 @@
 "use client";
 
 import { m } from "motion/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import styles from "./Instrument.module.css";
-import { FLOAT, Icon, Key, Move, useSay } from "./parts";
+import { FLOAT, Icon, Key, Move, useReturnFocus, useSay } from "./parts";
 import type { ResultCell, ResultColumn } from "./resultsModel";
 import type { ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
@@ -62,13 +62,19 @@ export function ResultCellView({
       data-state={cell.state}
       data-tone={cell.tone}
       aria-expanded={open}
-      aria-label={`${column.label} for ${project}: ${cell.value}${cell.delta ? `, ${cell.delta.text}` : ""}. ${cell.sub}`}
+      aria-label={`${column.label} for ${project}: ${cell.value}${cell.delta ? `, ${cell.delta.text} ${cell.delta.tone === "good" ? "better" : "worse"}` : ""}. ${cell.sub}`}
       onClick={onToggle}
     >
       <span className={styles["resultTop"]}>
-        <span className={styles["resultValue"]}>{cell.value}</span>
+        <span
+          className={styles["resultValue"]}
+          data-word={/\d/.test(cell.value) ? undefined : "true"}
+        >
+          {cell.value}
+        </span>
         {cell.delta ? (
           <span className={styles["resultDelta"]} data-tone={cell.delta.tone}>
+            <span aria-hidden>{cell.delta.tone === "good" ? "▲ " : "▼ "}</span>
             {cell.delta.text}
           </span>
         ) : null}
@@ -107,6 +113,8 @@ export function ResultPanel({
   onClose: () => void;
 }) {
   const say = useSay();
+  const panel = useRef<HTMLDivElement>(null);
+  useReturnFocus(panel);
   const [working, setWorking] = useState<string | undefined>();
   const repo = row.projectId;
   const path = trendPath(cell.trend, 360, 96);
@@ -133,7 +141,12 @@ export function ResultPanel({
       });
       onClose();
     } catch {
-      say({ text: "That didn't go through. Try again." });
+      say({
+        text:
+          kind === "fix"
+            ? "Couldn’t hand the fix to your agent. Try again."
+            : "Couldn’t ask your agent for a run. Try again.",
+      });
     } finally {
       setWorking(undefined);
     }
@@ -141,6 +154,7 @@ export function ResultPanel({
   const busy = cell.state === "running" || cell.state === "fixing";
   return (
     <m.div
+      ref={panel}
       className={`${styles["panel"]} ${styles["resultPanel"]}`}
       role="dialog"
       aria-label={`${column.label} for ${row.name}`}
@@ -151,7 +165,7 @@ export function ResultPanel({
           <span>{cell.value}</span>
           <span className={styles["mono"]}>
             {cell.max ? `/${cell.max} ` : ""}
-            {column.label.toLowerCase()}
+            {column.label}
             {cell.delta ? ` · ${cell.delta.text} since the run before` : ""}
           </span>
         </p>
@@ -172,7 +186,7 @@ export function ResultPanel({
         <p className={styles["statement"]}>
           {cell.detail ||
             (cell.state === "none"
-              ? `Nothing has run ${column.label.toLowerCase()} on ${row.name} yet.`
+              ? `Nothing has run ${column.label} on ${row.name} yet.`
               : "No finding was written with this run.")}
         </p>
         {cell.nextStep ? (
@@ -206,9 +220,7 @@ export function ResultPanel({
             disabled={busy || working !== undefined}
             onClick={() => void handOff("check")}
           >
-            {cell.state === "none"
-              ? `Run ${column.label.toLowerCase()}`
-              : "Run again"}
+            {cell.state === "none" ? `Run ${column.label}` : "Run again"}
           </button>
           <button
             type="button"
@@ -240,6 +252,12 @@ export function AddCheck({
   onClose: () => void;
 }) {
   const say = useSay();
+  const panel = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  // Closing gives focus back to "Add a column". Focus moves in only after
+  // that has noted where it came from.
+  useReturnFocus(panel);
+  useEffect(() => field.current?.focus(), []);
   const [key, setKey] = useState("");
   const [working, setWorking] = useState<string | undefined>();
   const clean = key
@@ -266,13 +284,14 @@ export function AddCheck({
       });
       onClose();
     } catch {
-      say({ text: "That didn't go through. Try again." });
+      say({ text: `Couldn’t ask your agent to run ${clean}. Try again.` });
     } finally {
       setWorking(undefined);
     }
   };
   return (
     <m.div
+      ref={panel}
       className={`${styles["panel"]} ${styles["addCheck"]}`}
       role="dialog"
       aria-label="Add a column"
@@ -281,9 +300,8 @@ export function AddCheck({
       <label className={styles["field"]}>
         <Icon name="plus" size={16} />
         <input
-          // A short-lived field the person opened on purpose.
-          // eslint-disable-next-line jsx-a11y/no-autofocus
-          autoFocus
+          ref={field}
+          aria-label="Skill to run"
           value={key}
           placeholder="A skill to run: search, a11y, uptime"
           onChange={(event) => setKey(event.target.value)}
