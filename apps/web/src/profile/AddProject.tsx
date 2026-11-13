@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./Instrument.module.css";
 import { FLOAT, Icon, Key, Move, useSay } from "./parts";
 import { projectPath } from "./paths";
+import { NamingForm } from "./ProjectNaming";
 import type { ProfileActions } from "./useProfile";
 
 import { ClientRequestError } from "@/lib/http/clientRequest";
@@ -48,7 +49,8 @@ function FloatingPanel({ children }: { children: ReactNode }) {
 /**
  * Add something you made. Anything with a page counts: a shop, a menu, a
  * program, an app. Its own title and picture are read from that page, and it
- * becomes a row like any other. Code can come from GitHub instead.
+ * becomes a row like any other. A page that hides behind a sign-in or robot
+ * wall is kept under its address, and the person names it.
  */
 export function AddProject({
   actions,
@@ -69,6 +71,10 @@ export function AddProject({
   const [already, setAlready] = useState<{ id: string; name: string } | null>(
     null,
   );
+  // Added, but its page wouldn't show itself: ask what it's called.
+  const [walled, setWalled] = useState<{ id: string; name: string } | null>(
+    null,
+  );
 
   useEffect(() => {
     if (floating) {
@@ -84,6 +90,11 @@ export function AddProject({
       const added = await actions.addLink(url.trim());
       if (added.existing) {
         setAlready(added);
+        return;
+      }
+      if (added.walled) {
+        setWalled(added);
+        setUrl("");
         return;
       }
       say({ text: `${added.name} added. Only you can see it.` });
@@ -169,6 +180,26 @@ export function AddProject({
     event.preventDefault();
     void add();
   };
+  if (walled) {
+    const naming = (
+      <NamingForm
+        projectId={walled.id}
+        name=""
+        line={null}
+        actions={actions}
+        lead="Added. That site won’t show itself to us, so tell us what it is."
+        onDone={() => {
+          setWalled(null);
+          onClose?.();
+        }}
+      />
+    );
+    return floating ? (
+      <FloatingPanel>{naming}</FloatingPanel>
+    ) : (
+      <div className={styles["block"]}>{naming}</div>
+    );
+  }
   return floating ? (
     <FloatingPanel>
       <form className={styles["formContents"]} onSubmit={submit}>

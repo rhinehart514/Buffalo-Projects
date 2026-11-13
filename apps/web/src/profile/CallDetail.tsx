@@ -160,7 +160,43 @@ export function CallDetail({
             {noting ? "Noting" : "I applied"}
           </button>
         ) : null}
-        {call.bring ? (
+        {call.bring && model.projects.length === 0 && !call.going ? (
+          // Nothing to bring: going is one press, on their own.
+          <button
+            type="button"
+            className={styles["quiet"]}
+            disabled={noting}
+            onClick={() => {
+              const { bring } = call;
+              if (!bring) {
+                return;
+              }
+              setNoting(true);
+              actions
+                .bring(bring, null)
+                .then(
+                  (back) =>
+                    say({
+                      text: `You’re going to ${bring.event}.`,
+                      undo: () => {
+                        back().catch(() =>
+                          say({
+                            text: `Couldn’t put ${bring.event} back. Try again.`,
+                          }),
+                        );
+                      },
+                    }),
+                  () =>
+                    say({
+                      text: `Couldn’t save that for ${bring.event}. Try again.`,
+                    }),
+                )
+                .finally(() => setNoting(false));
+            }}
+          >
+            {noting ? "Saving" : "I’m going"}
+          </button>
+        ) : call.bring ? (
           <ChromeMenu
             label={`Going to ${call.name}`}
             placement="below"

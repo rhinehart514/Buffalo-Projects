@@ -6,6 +6,7 @@ Where each context's language is written down, and how the contexts on the profi
 
 - [Record](apps/web/src/record/CONTEXT.md): the shared grammar of a profile, for people and organizations. Computes Statements; stores nothing.
 - [Profile](apps/web/src/profile/CONTEXT.md): one person's place: what they work from and what they chose to show. Composes; stores nothing.
+- [Background](apps/web/src/background/CONTEXT.md): what a person has done and can do, in their own lines. Private to them.
 - [Calls](apps/web/src/calls/CONTEXT.md): what in Buffalo a person's work could go to, and where each stands for them.
 - [Teams](apps/web/src/teams/CONTEXT.md): people who let each other see their work.
 - [Project model](apps/web/src/projectModel/CONTEXT.md): the private, live picture of one Project. Part of Work.
@@ -23,5 +24,6 @@ Owners the Profile reads that have no glossary yet: the Grid (`projectImport/`),
 - **Jobs, Events, Doors → Calls → Profile**: each source owns its own reading. Calls decides what a Call is and where it stands for one person. The Profile shows it.
 - **Teams → Profile**: Teams owns membership and the Team agent's rules. The Profile shows a teammate's projects at the level their owner set.
 - **Wants, Papers → Profile**: each owns what a person said or holds. The Profile asks and shows.
+- **Wants, Background → Calls**: Wants order and choose the Calls; Background's Past roles and lines are read against published roles for the owner only.
 - **Grid, Exchanges, Wants, Papers → Record**: each computes its own Statements; Record orders and fades them. The Profile and its Public page both read Record.
 - **Profile → nobody**: no domain owner imports the Profile. Only routes do.

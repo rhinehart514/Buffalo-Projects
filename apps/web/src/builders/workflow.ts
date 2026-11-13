@@ -552,7 +552,6 @@ export async function onboardBuilder(
   }
 }
 
-
 const ALLOWED_STRING_FIELDS = [
   "name",
   "oneLiner",
@@ -924,4 +923,44 @@ export async function updateBuilderProfile(
       { status: 500 },
     );
   }
+}
+
+/**
+ * The smallest Builder a signed-in account needs before it can act: a name and
+ * a handle from the email, no project. Signing up through /join makes one; an
+ * account that skipped it (a steward, an abandoned join, an agent-made
+ * account) gets one the first time it does something only a Builder can do,
+ * such as asking about a job. A taken handle is retried with a short suffix.
+ */
+export async function ensureMinimalBuilder(
+  decoded: BuilderWorkflowIdentity,
+  ports: {
+    readonly onboard?: typeof onboardBuilder;
+    readonly suffix?: () => string;
+  } = {},
+): Promise<boolean> {
+  const onboard = ports.onboard ?? onboardBuilder;
+  const suffix = ports.suffix ?? (() => Math.random().toString(36).slice(2, 6));
+  const local =
+    decoded.email?.split("@")[0]?.replace(/[^a-zA-Z0-9]+/g, "-") ?? "";
+  const base = suggestHandle(local.length >= 3 ? local : `person-${suffix()}`);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const handle = attempt === 0 ? base : `${base.slice(0, 24)}-${suffix()}`;
+    const result = await onboard(decoded, {
+      name: local || "Someone in Buffalo",
+      handle,
+      skipDefaultProject: true,
+    });
+    if (result.status < 300) {
+      return true;
+    }
+    if (result.status !== 409) {
+      return false;
+    }
+    // 409 is either a taken handle (retry) or a Builder made meanwhile (done).
+    if (await getBuilder(decoded.uid)) {
+      return true;
+    }
+  }
+  return false;
 }

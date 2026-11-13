@@ -3,6 +3,8 @@ import "server-only";
 import type { ProfileReadBody } from "./readContract";
 
 import { listHandoffs } from "@/agentDelegation/repositoryTasks";
+import { NO_BACKGROUND } from "@/background/contracts";
+import { readBackground } from "@/background/store";
 import { upcomingCallEvents } from "@/calls/events";
 import { listExchanges } from "@/exchanges/store";
 import { readOwnMatches } from "@/jobs/ownMatches";
@@ -10,6 +12,7 @@ import { readNoticeSetting } from "@/notices/store";
 import { readPapers } from "@/papers/store";
 import { projectImportEnabledFor } from "@/projectImport/http";
 import { listChecks, readImportState } from "@/projectImport/store";
+import type { MatchSource } from "@/projects/matchingEvidence";
 import { readTeam, teamsOf } from "@/teams/store";
 import { teamProjects } from "@/teams/view";
 import { logger } from "@/utils/logger";
@@ -39,6 +42,19 @@ async function readGrid(uid: string): Promise<Grid> {
     listHandoffs(uid),
   ]);
   return { state, checks, handoffs };
+}
+
+/**
+ * What the person is making that roles can be read against: their own ideas
+ * and the things they added by address, by name and their own line.
+ */
+function makingSources(state: Grid["state"]): MatchSource[] {
+  return (state?.linked ?? []).map((project) => ({
+    projectId: null,
+    title: project.name,
+    repo: null,
+    text: [project.name, project.description],
+  }));
 }
 
 /** The first team the person is on, and what its other members share. */
@@ -72,22 +88,39 @@ async function readTeamWork(uid: string): Promise<ProfileReadBody["team"]> {
  * it can never show more than the owner could read from those directly.
  */
 export async function readProfile(uid: string): Promise<ProfileReadBody> {
-  const [grid, exchanges, wants, papers, matched, events, notices, team] =
+  const [grid, exchanges, wants, papers, background, notices, team] =
     await Promise.all([
       readGrid(uid),
       listExchanges(uid),
       readWants(uid),
       readPapers(uid),
-      orElse("roles", readOwnMatches(uid), { matches: [], skillMatches: [] }),
-      orElse("calls", Promise.resolve(upcomingCallEvents()), []),
+      orElse("background", readBackground(uid), NO_BACKGROUND),
       orElse("notices", readNoticeSetting(uid), { muted: false }),
       orElse("team", readTeamWork(uid), null),
     ]);
+  // What the person is after and what they've done choose the calls.
+  const [matched, events] = await Promise.all([
+    orElse(
+      "roles",
+      readOwnMatches(uid, {
+        background,
+        wants: wants.wants,
+        making: makingSources(grid.state),
+      }),
+      { matches: [], skillMatches: [] },
+    ),
+    orElse(
+      "calls",
+      Promise.resolve(upcomingCallEvents(new Date(), wants.wants)),
+      [],
+    ),
+  ]);
   return {
     ...grid,
     team,
     exchanges,
     wants,
+    background,
     papers,
     roles: matched.matches,
     skillMatches: matched.skillMatches,

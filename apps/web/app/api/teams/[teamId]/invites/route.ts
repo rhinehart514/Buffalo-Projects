@@ -1,9 +1,9 @@
 import { recordRequest } from "@/exchanges/http";
 import { readBuildBody } from "@/lib/http/body";
+import { linkOrigin } from "@/lib/http/linkOrigin";
 import { buildJson } from "@/lib/http/response";
 import { inviteInputSchema } from "@/teams/contracts";
 import { createInvite } from "@/teams/store";
-import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,7 +20,7 @@ export function POST(request: Request, { params }: Context) {
     const invite = await createInvite(teamId, uid, input.label);
     return buildJson(
       {
-        url: `${getSiteUrl()}/app/team/join/${invite.token}`,
+        url: `${linkOrigin(request)}/app/team/join/${invite.token}`,
         expiresAt: invite.expiresAt,
       },
       201,

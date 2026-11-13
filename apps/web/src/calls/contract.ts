@@ -87,6 +87,8 @@ export interface CallRow {
   readonly at?: string | undefined;
   /** The day an event happens (YYYY-MM-DD), as its calendar says. */
   readonly closes?: string | undefined;
+  /** Where an event happens, as its calendar says. */
+  readonly place?: string | null;
   readonly next: string;
   readonly meta?: string | undefined;
   readonly href: string;

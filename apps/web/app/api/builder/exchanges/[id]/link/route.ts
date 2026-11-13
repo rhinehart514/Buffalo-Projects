@@ -1,6 +1,6 @@
-import { siteUrl } from "@/agentDelegation/repositoryTasks";
 import { recordRequest } from "@/exchanges/http";
 import { createLink } from "@/exchanges/store";
+import { linkOrigin } from "@/lib/http/linkOrigin";
 import { buildJson } from "@/lib/http/response";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +13,6 @@ export function POST(
 ) {
   return recordRequest(request, async (uid) => {
     const token = await createLink(uid, (await params).id);
-    return buildJson({ url: `${siteUrl()}/x/${token}` }, 201);
+    return buildJson({ url: `${linkOrigin(request)}/x/${token}` }, 201);
   });
 }

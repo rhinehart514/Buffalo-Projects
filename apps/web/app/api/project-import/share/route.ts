@@ -1,4 +1,4 @@
-import { siteUrl } from "@/agentDelegation/repositoryTasks";
+import { linkOrigin } from "@/lib/http/linkOrigin";
 import { buildJson } from "@/lib/http/response";
 import { projectImportRequest } from "@/projectImport/http";
 import { createShare, revokeShare } from "@/projectImport/store";
@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export function POST(request: Request) {
   return projectImportRequest(request, async (uid) => {
     const token = await createShare(uid);
-    return buildJson({ token, url: `${siteUrl()}/grid/${token}` });
+    return buildJson({ token, url: `${linkOrigin(request)}/grid/${token}` });
   });
 }
 

@@ -121,6 +121,38 @@ describe("the projects table", () => {
     });
   });
 
+  it("shows the owner's own name and line for a page that hid behind a wall", () => {
+    const walled = project({
+      fullName: "link/etsy.com-shop-buffaloprint",
+      name: "etsy.com/shop/BuffaloPrint",
+      owner: "link",
+      liveUrl: "https://etsy.com/shop/BuffaloPrint",
+      description: null,
+      commits30d: 0,
+      people: [],
+    });
+    const table = composeTable({
+      ...base,
+      state: {
+        ...state([]),
+        linked: [walled],
+        choices: {
+          "link/etsy.com-shop-buffaloprint": {
+            show: true,
+            title: "Buffalo Print Co.",
+            description: "Shirts and totes, printed on the West Side",
+          },
+        },
+      },
+    });
+    expect(table.rows[0]).toMatchObject({
+      name: "Buffalo Print Co.",
+      line: "Shirts and totes, printed on the West Side",
+      named: true,
+      linked: true,
+    });
+  });
+
   it("lists an event coming up, and which project is being brought to it", () => {
     const event = {
       id: "e1",
@@ -621,8 +653,13 @@ describe("calls", () => {
         },
       ],
     });
-    expect(table.calls[0]?.state).toEqual({ word: "Heard back", tone: "good" });
-    expect(table.calls.at(-1)).toMatchObject({
+    expect(table.calls.find((call) => call.kind === "job")?.state).toEqual({
+      word: "Heard back",
+      tone: "good",
+    });
+    // Someone learning a skill sees the ways in before roles.
+    expect(table.calls.map((call) => call.kind)).toEqual(["rule", "job"]);
+    expect(table.calls[0]).toMatchObject({
       id: "suny-erie-free",
       kind: "rule",
       state: { word: "Ready", tone: "good" },

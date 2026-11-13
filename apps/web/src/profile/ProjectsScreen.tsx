@@ -38,6 +38,7 @@ import { AddCheck, ResultCellView, ResultPanel } from "./Results";
 import { useRovingStops } from "./roving";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
+import { Start } from "./Start";
 import {
   broughtWords,
   type PersonRef,
@@ -778,19 +779,9 @@ export function ProjectsScreen({
   }, [router]);
 
   // Someone with nothing of their own still sees what their team shares.
+  // Everyone else starts from what they're after, not from what they made.
   if (!lanes && !model.connected && !model.rows.some((row) => row.owner)) {
-    return (
-      <div className={styles["column"]}>
-        <div className={styles["block"]}>
-          <h1 className={styles["display"]}>What did you make?</h1>
-          <p className={styles["statement"]} data-tone="quiet">
-            Each thing you’ve made becomes a row you can share, with a count of
-            who opened it.
-          </p>
-          <AddProject actions={actions} />
-        </div>
-      </div>
-    );
+    return <Start model={model} actions={actions} />;
   }
 
   const all =

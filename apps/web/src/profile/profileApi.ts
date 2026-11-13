@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { PendingQuestion } from "./contracts";
 import { profileReadBodySchema } from "./readContract";
 
+import type { Background, BackgroundInput } from "@/background/contracts";
 import type { CallEvent } from "@/calls/eventContract";
 import {
   exchangeSchema,
@@ -36,6 +37,8 @@ const addedSchema = z.object({
   name: z.string(),
   /** True when the address was already one of the person's projects. */
   existing: z.boolean().optional(),
+  /** The page hid behind a wall, so the person names it. */
+  walled: z.boolean().optional(),
 });
 
 /** A teammate's projects as the team sees them: shared at Team or wider. */
@@ -63,6 +66,8 @@ export interface ProfileRead {
   readonly handoffs: readonly Handoff[];
   readonly exchanges: readonly Exchange[];
   readonly wants: Wants;
+  /** What the person has done, in their own lines. */
+  readonly background: Background;
   readonly papers: Papers;
   readonly roles: readonly JobMatch[];
   readonly skillMatches: readonly SkillJobMatch[];
@@ -84,6 +89,14 @@ export interface ProfileApi {
   /** The link people can put questions to this person through. Made on first use. */
   askLink: () => Promise<string>;
   saveWants: (input: WantsInput) => Promise<void>;
+  /** Keep the lines of a pasted resume (contact lines are dropped). */
+  saveBackground: (input: BackgroundInput) => Promise<void>;
+  /** Add something by its name: an idea, or a shop whose page can't be read. */
+  addNamed: (input: {
+    name: string;
+    line?: string | undefined;
+    address?: string | undefined;
+  }) => Promise<{ id: string; name: string; existing?: boolean | undefined }>;
   /** Replace the papers the person says they hold, each with the day it runs out if it does. */
   savePapers: (held: PapersInput["held"]) => Promise<void>;
   /** Open an exchange and return the link to hand to the other side, if it has one. */
@@ -97,10 +110,18 @@ export interface ProfileApi {
     team: readonly string[],
   ) => Promise<void>;
   /** Add something you made by its address. Rejects with why it couldn't be read. */
-  addLink: (
-    url: string,
-  ) => Promise<{ id: string; name: string; existing?: boolean | undefined }>;
+  addLink: (url: string) => Promise<{
+    id: string;
+    name: string;
+    existing?: boolean | undefined;
+    walled?: boolean | undefined;
+  }>;
   removeLink: (id: string) => Promise<void>;
+  /** The owner's own name and one line for a project. */
+  rename: (
+    repo: string,
+    naming: { title: string; description?: string | undefined },
+  ) => Promise<void>;
   /** Show this picture for a project instead of the one its page offers. */
   setPicture: (repo: string, url: string) => Promise<void>;
   setEmails: (on: boolean) => Promise<void>;
@@ -224,6 +245,21 @@ export const profileApi: ProfileApi = {
       }),
     });
   },
+  async saveBackground(input) {
+    await clientRequest("/api/builder/background", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  },
+  async addNamed(input) {
+    return addedSchema.parse(
+      await clientRequest<unknown>("/api/project-import/named", {
+        ...JSON_POST,
+        body: JSON.stringify(input),
+      }),
+    );
+  },
   async addLink(url) {
     return addedSchema.parse(
       await clientRequest<unknown>("/api/project-import/links", {
@@ -237,6 +273,19 @@ export const profileApi: ProfileApi = {
       method: "DELETE",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ id }),
+    });
+  },
+  async rename(repo, naming) {
+    const line = naming.description?.trim();
+    await clientRequest("/api/project-import", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        repo,
+        choice: line
+          ? { show: true, title: naming.title, description: line }
+          : { show: true, title: naming.title },
+      }),
     });
   },
   async setPicture(repo, url) {

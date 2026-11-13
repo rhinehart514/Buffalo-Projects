@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import { siteUrl } from "@/agentDelegation/repositoryTasks";
 import { canPassOn } from "@/exchanges/sharedProject";
 import { exchangeForLink, passOnShare } from "@/exchanges/store";
 import { parseJsonBody } from "@/lib/http/body";
+import { linkOrigin } from "@/lib/http/linkOrigin";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 
@@ -49,7 +49,7 @@ export async function POST(
     );
   }
   return jsonResponse(
-    { url: `${siteUrl()}/x/${passed.token}` },
+    { url: `${linkOrigin(request)}/x/${passed.token}` },
     { status: 201 },
   );
 }

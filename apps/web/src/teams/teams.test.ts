@@ -11,7 +11,7 @@ import {
   teamMembers,
   updateTeam,
 } from "./store";
-import { teamProjects, type TeamReaders } from "./view";
+import { describeInvite, teamProjects, type TeamReaders } from "./view";
 
 import {
   importedProjectSchema,
@@ -100,6 +100,24 @@ describe("teams", () => {
     await expect(
       acceptInvite(invite.token, "dev", { db, now }),
     ).rejects.toThrow("That invite has ended");
+  });
+
+  it("says whose team a link is for and who sent it, until it is spent or runs out", async () => {
+    const { db } = createFirestoreFixture();
+    const team = await createTeam("aaliyah", "Food Share", { db, now });
+    const invite = await createInvite(team.id, "aaliyah", "", { db, now });
+    const name = async (uid: string) => (uid === "aaliyah" ? "Aaliyah" : "?");
+    expect(await describeInvite(invite.token, { db, now, name })).toEqual({
+      team: "Food Share",
+      invitedBy: "Aaliyah",
+    });
+    const later = new Date(now.getTime() + 15 * 86_400_000);
+    expect(await describeInvite(invite.token, { db, now: later, name })).toBe(
+      null,
+    );
+    await acceptInvite(invite.token, "jamal", { db, now });
+    expect(await describeInvite(invite.token, { db, now, name })).toBe(null);
+    expect(await describeInvite("nope", { db, now, name })).toBe(null);
   });
 
   it("refuses an invite past its days and anyone who isn't on the team", async () => {

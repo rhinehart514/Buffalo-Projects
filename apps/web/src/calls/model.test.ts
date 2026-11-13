@@ -96,3 +96,97 @@ describe("calls", () => {
     expect(read([taken])).toMatchObject({ state: { word: "Going?" } });
   });
 });
+
+describe("calls by what the person is after", () => {
+  const event = {
+    id: "e1",
+    name: "West Side Holiday Market",
+    host: "West Side Bazaar",
+    date: "2026-12-05",
+    href: "/events/e1",
+    image: null,
+    place: "25 Grant St",
+  };
+  const base = {
+    events: [event],
+    roles: [role],
+    skillMatches: [],
+    exchanges: [],
+    open: nothingOpen,
+    names: new Map<string, string>(),
+  };
+
+  it("lists roles first for someone who wants a job", () => {
+    expect(
+      composeCalls({ ...base, wants: ["job"] }).map((call) => call.kind),
+    ).toEqual(["job", "event"]);
+  });
+
+  it("lists events before roles for someone who wants a collaborator", () => {
+    expect(
+      composeCalls({ ...base, wants: ["collaborator"] }).map(
+        (call) => call.kind,
+      ),
+    ).toEqual(["event", "job"]);
+  });
+
+  it("carries where an event happens", () => {
+    expect(
+      composeCalls(base).find((call) => call.kind === "event")?.place,
+    ).toBe("25 Grant St");
+  });
+
+  it("says a role listed only because they asked for that kind is open, not a fit", () => {
+    const [call] = composeCalls({
+      ...base,
+      events: [],
+      roles: [{ ...role, projectId: null, projectTitle: "", because: [] }],
+    });
+    expect(call).toMatchObject({
+      withProject: null,
+      state: { word: "Open", tone: "quiet" },
+    });
+  });
+
+  it("lists a role only a skill fit found", () => {
+    const calls = composeCalls({
+      ...base,
+      events: [],
+      roles: [],
+      skillMatches: [
+        {
+          jobId: "j2",
+          jobTitle: "Billing Specialist",
+          employer: "Kaleida Health",
+          location: "Buffalo",
+          kind: "Job",
+          path: "/jobs/billing-specialist",
+          applicationUrl: null,
+          checkedAt: null,
+          skills: [
+            {
+              skill: "epic",
+              label: "Epic",
+              requirement: "required",
+              postingQuote: "Experience with Epic",
+              work: {
+                line: "Processed claims in Epic",
+                entryId: "background#3",
+                projectId: null,
+                occurredAt: "2026-11-13T00:00:00.000Z",
+              },
+              vouched: false,
+            },
+          ],
+          credentials: [],
+          notShownYet: [],
+        },
+      ],
+    });
+    expect(calls[0]).toMatchObject({
+      name: "Billing Specialist",
+      state: { word: "Fits", tone: "yours" },
+      score: { met: 1, of: 1 },
+    });
+  });
+});

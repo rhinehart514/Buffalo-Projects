@@ -1,0 +1,143 @@
+/* Where a Profile starts for someone with nothing on it yet. Built on the
+   Instrument tokens: rows, not cards; the one blue is a fit that is yours. */
+
+.start {
+  gap: 48px;
+}
+
+.choice {
+  min-height: 52px;
+}
+
+.gets {
+  font-size: var(--fi-type-label);
+  color: var(--fi-muted);
+  text-align: end;
+}
+
+.head {
+  margin: 0;
+  font-size: var(--fi-type-label);
+  font-weight: 500;
+  color: var(--fi-muted);
+}
+
+.quiet {
+  font-size: var(--fi-type-label);
+  color: var(--fi-muted);
+}
+
+.roles,
+.calls {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roles > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.calls {
+  margin: 0 -8px;
+}
+
+.call {
+  display: grid;
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px;
+  border-radius: var(--fi-r-control);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background-color var(--fi-quick) var(--fi-ease),
+    transform var(--fi-quick) var(--fi-ease);
+}
+
+@media (hover: hover) {
+  .call:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+.call[aria-expanded="true"] {
+  background: var(--fi-sunk);
+}
+
+.call:active {
+  transform: scale(0.99);
+}
+
+.call:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+.when {
+  font-family: var(--fi-mono);
+  font-size: var(--fi-type-mono-sm);
+  color: var(--fi-muted);
+}
+
+.what {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.what > span:first-child {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.state {
+  font-family: var(--fi-mono);
+  font-size: var(--fi-type-mono-sm);
+  color: var(--fi-muted);
+  white-space: nowrap;
+}
+
+.state[data-tone="yours"] {
+  color: var(--fi-blue-text);
+}
+
+.state[data-tone="good"] {
+  color: var(--fi-good);
+}
+
+@media (max-width: 560px) {
+  .call {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+
+  .when {
+    grid-column: 1 / -1;
+  }
+
+  .choice {
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    padding-block: 8px;
+  }
+
+  .gets {
+    width: 100%;
+    text-align: start;
+  }
+}

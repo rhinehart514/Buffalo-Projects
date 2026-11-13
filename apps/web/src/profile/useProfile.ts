@@ -26,6 +26,7 @@ import {
   type TableModel,
 } from "./tableModel";
 
+import type { BackgroundInput } from "@/background/contracts";
 import type { OpenExchange } from "@/exchanges/contracts";
 import {
   NO_PAPERS,
@@ -115,7 +116,22 @@ export interface ProfileActions {
     name: string;
     /** True when the address was already one of the person's projects. */
     existing?: boolean | undefined;
+    /** The page hid behind a wall: ask the person what it's called. */
+    walled?: boolean | undefined;
   }>;
+  /** Keep the lines of a pasted resume; the calls re-read from them. */
+  readonly saveBackground: (input: BackgroundInput) => Promise<void>;
+  /** Add something by its name: an idea, or a shop whose page can't be read. */
+  readonly addNamed: (input: {
+    name: string;
+    line?: string | undefined;
+    address?: string | undefined;
+  }) => Promise<{ id: string; name: string; existing?: boolean | undefined }>;
+  /** Name a project in the owner's own words, with an optional one line. */
+  readonly rename: (
+    projectId: string,
+    naming: { title: string; description?: string | undefined },
+  ) => Promise<void>;
   /** Take a project that was added by its address back off the table. */
   readonly removeLink: (id: string) => Promise<void>;
   /** Put up a picture for a project, shown instead of the one its page offers. */
@@ -477,8 +493,21 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
         reload();
         return added;
       },
+      async saveBackground(input) {
+        await api.saveBackground(input);
+        reload();
+      },
+      async addNamed(input) {
+        const added = await api.addNamed(input);
+        reload();
+        return added;
+      },
       async removeLink(id) {
         await api.removeLink(id);
+        reload();
+      },
+      async rename(projectId, naming) {
+        await api.rename(projectId, naming);
         reload();
       },
       async handOff(input) {

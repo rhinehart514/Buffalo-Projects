@@ -1,3 +1,4 @@
+import { verifyBuilderSubject } from "./requestAuth";
 import {
   selectBuilderIdentity,
   type BuilderCredentialMode,
@@ -22,18 +23,26 @@ export async function builderRequest(
     readonly limit?: (
       request: Request,
     ) => Promise<{ allowed: boolean; response?: Response }>;
+    /** Makes the minimal Builder for a signed-in account that has none. */
+    readonly ensureBuilder?: (subject: {
+      uid: string;
+      email?: string | null;
+      emailVerified?: boolean;
+    }) => Promise<boolean>;
+    readonly subject?: typeof verifyBuilderSubject;
   } = {},
 ): Promise<Response> {
   const limit = await (ports.limit ?? enforceApiRateLimit)(request);
   if (!limit.allowed) {
     return limit.response ?? buildJson({ error: "Rate limit exceeded" }, 429);
   }
-  const identity = await selectBuilderIdentity(
-    request,
-    policy.credentials,
-    { requireBuilder: true },
-    ports,
-  );
+  const identity =
+    (await selectBuilderIdentity(
+      request,
+      policy.credentials,
+      { requireBuilder: true },
+      ports,
+    )) ?? (await firstBuilderFromSession(request, ports));
   if (!identity) {
     return buildJson(
       { error: policy.unauthorizedMessage ?? "Sign in to continue" },
@@ -45,4 +54,36 @@ export async function builderRequest(
   } catch (error) {
     return operationErrorResponse(error, policy);
   }
+}
+
+/**
+ * A signed-in person with no Builder yet (they never finished /join) becomes
+ * one on their first Builder action, instead of being told to sign in while
+ * signed in. Agent keys always belong to an existing Builder, so only a
+ * browser session takes this path; a disabled or deleting account stays out
+ * because its Builder record exists.
+ */
+async function firstBuilderFromSession(
+  request: Request,
+  ports: {
+    readonly ensureBuilder?: (subject: {
+      uid: string;
+      email?: string | null;
+      emailVerified?: boolean;
+    }) => Promise<boolean>;
+    readonly subject?: typeof verifyBuilderSubject;
+  },
+): Promise<{ uid: string; actor: "owner" } | null> {
+  if (request.headers.get("Authorization")?.startsWith("Bearer bp_")) {
+    return null;
+  }
+  const subject = await (ports.subject ?? verifyBuilderSubject)(request);
+  if (!subject) {
+    return null;
+  }
+  const ensure =
+    ports.ensureBuilder ??
+    (async (who) => (await import("./workflow")).ensureMinimalBuilder(who));
+  const made = await ensure(subject).catch(() => false);
+  return made ? { uid: subject.uid, actor: "owner" } : null;
 }

@@ -35,6 +35,8 @@ import {
   type ResultColumn,
 } from "./resultsModel";
 
+import { NO_BACKGROUND, type Background } from "@/background/contracts";
+import { backgroundStatements } from "@/background/statements";
 import type { CallRow, FitRef } from "@/calls/contract";
 import type { CallEvent } from "@/calls/eventContract";
 import { composeCalls, fitsOf } from "@/calls/model";
@@ -116,6 +118,10 @@ export interface ProjectRow {
   /** Set when the row is a project something can be sent or asked about. */
   readonly projectId?: string | undefined;
   readonly name: string;
+  /** One line about it: the owner's own, else what its page says of itself. */
+  readonly line: string | null;
+  /** True once the owner has named it in their own words. */
+  readonly named?: boolean;
   /** Where it lives, without the scheme. */
   readonly domain: string | null;
   readonly liveUrl: string | null;
@@ -227,6 +233,7 @@ export interface TableModel {
   /** "Taking on clients. Holds a tax form." */
   readonly sentence: string;
   readonly wants: Wants;
+  readonly background: Background;
   /** True when nothing was ever said, or it was said long enough ago to ask again. */
   readonly askWants: boolean;
   readonly rows: readonly ProjectRow[];
@@ -266,6 +273,8 @@ export interface TableInput {
   readonly handoffs: readonly Handoff[];
   readonly exchanges: readonly Exchange[];
   readonly wants: Wants;
+  /** What the person has done, in their own lines. */
+  readonly background?: Background;
   readonly papers: Papers;
   /** Open roles whose title shares words with one of the person's projects. */
   readonly roles?: readonly JobMatch[];
@@ -626,6 +635,8 @@ function projectRow(
     id: project.fullName,
     projectId: project.fullName,
     name,
+    line: choice.description ?? project.description ?? null,
+    named: Boolean(choice.title),
     domain: project.liveUrl ? hostOf(project.liveUrl) : null,
     liveUrl: project.liveUrl,
     picture:
@@ -861,6 +872,7 @@ function teammateRows(input: TableInput): ProjectRow[] {
       return {
         id: `${mate.uid}:${project.fullName}`,
         name: project.name,
+        line: project.description ?? null,
         domain: project.liveUrl ? hostOf(project.liveUrl) : null,
         liveUrl: project.liveUrl,
         picture: null,
@@ -942,6 +954,7 @@ export function composeTable(input: TableInput): TableModel {
           {
             id: NOT_A_PROJECT,
             name: "Not about a project",
+            line: null,
             domain: null,
             liveUrl: null,
             picture: null,
@@ -1004,6 +1017,7 @@ export function composeTable(input: TableInput): TableModel {
     exchanges: input.exchanges,
     open,
     names,
+    wants: input.wants.wants,
   });
 
   const monthAgo = nowMs - 30 * DAY_MS;
@@ -1021,6 +1035,7 @@ export function composeTable(input: TableInput): TableModel {
       ...(state ? gridStatements(state, input.checks) : []),
       ...exchangesStatements(input.exchanges),
       ...wantsStatements(input.wants, "You"),
+      ...backgroundStatements(input.background ?? NO_BACKGROUND, "You"),
       ...papersStatements(input.papers, "You", today),
     ],
     nowMs,
@@ -1071,6 +1086,7 @@ export function composeTable(input: TableInput): TableModel {
     record,
     sentence: aboutSentence(input.wants),
     wants: input.wants,
+    background: input.background ?? NO_BACKGROUND,
     askWants:
       said === null ||
       input.wants.wants.length === 0 ||

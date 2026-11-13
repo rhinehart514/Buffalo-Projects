@@ -159,15 +159,25 @@ describe("SignInScreen", () => {
     );
   });
 
+  it("lands on the profile when there is nowhere to return to", async () => {
+    navigationMocks.query = "";
+    authMocks.user = { email: "avery@example.org", emailVerified: true };
+    render(<SignInScreen />);
+
+    await waitFor(() =>
+      expect(navigationMocks.push).toHaveBeenCalledWith("/app"),
+    );
+  });
+
   it.each(["/signin?redirect=/app", "/\\example.com"])(
-    "returns to discovery instead of following %s after sign-in",
+    "lands on the profile instead of following %s after sign-in",
     async (destination) => {
       navigationMocks.query = `redirect=${encodeURIComponent(destination)}`;
       authMocks.user = { email: "avery@example.org", emailVerified: true };
       render(<SignInScreen />);
 
       await waitFor(() =>
-        expect(navigationMocks.push).toHaveBeenCalledWith("/"),
+        expect(navigationMocks.push).toHaveBeenCalledWith("/app"),
       );
     },
   );

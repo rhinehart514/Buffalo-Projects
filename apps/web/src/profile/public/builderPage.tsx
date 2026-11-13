@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
+import { NO_BACKGROUND, type PastRole } from "@/background/contracts";
+import { readBackground } from "@/background/store";
 import { getBuilderByHandle, resolveRetiredHandle } from "@/builders/service";
 import { UnderConstruction } from "@/components/public/UnderConstruction";
 import {
@@ -22,6 +24,7 @@ import {
   formatDisplayName,
   getContactLink,
 } from "@/profile/public/components/builderPageHelpers";
+import { PersonRecord } from "@/profile/public/components/PersonRecord";
 import { ProjectsGrid } from "@/profile/public/components/ProjectsGrid";
 import { RecordBento } from "@/profile/public/components/RecordBento";
 import { ProofActionBar } from "@/profile/public/ProofActionBar";
@@ -46,18 +49,23 @@ interface Props {
 async function publicGridRows(
   handle: string,
   token: string | undefined,
-): Promise<{ rows: ProfileGridRow[]; nights: PresenceMark[] }> {
+): Promise<{
+  rows: ProfileGridRow[];
+  nights: PresenceMark[];
+  roles: PastRole[];
+}> {
   try {
     const owner = await getBuilderByHandle(
       handle,
       token ? { shareToken: token } : undefined,
     );
     if (!owner) {
-      return { rows: [], nights: [] };
+      return { rows: [], nights: [], roles: [] };
     }
-    const [state, marks] = await Promise.all([
+    const [state, marks, background] = await Promise.all([
       readImportState(owner.uid),
       marksFor(owner.uid).catch(() => []),
+      readBackground(owner.uid).catch(() => NO_BACKGROUND),
     ]);
     return {
       rows: state
@@ -65,9 +73,11 @@ async function publicGridRows(
         : [],
       // Only the nights the person chose to show.
       nights: marks.filter((mark) => mark.visible),
+      // Past roles only when the owner turned that on; their lines never.
+      roles: background.shown ? background.roles : [],
     };
   } catch {
-    return { rows: [], nights: [] };
+    return { rows: [], nights: [], roles: [] };
   }
 }
 
@@ -185,7 +195,11 @@ export function createBuilderProofPage(
       throw new Error("Public Builder record is temporarily unavailable");
     }
     const projection = result.value as PublicBuilderRecordProjection;
-    const { rows: gridRows, nights } = await publicGridRows(handle, token);
+    const {
+      rows: gridRows,
+      nights,
+      roles,
+    } = await publicGridRows(handle, token);
     const { builder, projects, vouches, workEntries } = projection;
     const profileToken = projection.profileToken;
     const profileUrl = projection.profileUrl;
@@ -270,6 +284,7 @@ export function createBuilderProofPage(
                 work, about, cadence, skills, a vouch,
                 links, and the rest of the work. Each tile is gated on real
                 data; a sparse record renders a smaller, honest wall. */}
+            <PersonRecord roles={roles} making={gridRows} />
             <RecordBento
               builder={builder}
               shownSkills={projection.shownSkills}

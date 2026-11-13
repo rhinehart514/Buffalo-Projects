@@ -169,7 +169,38 @@
   font-size: 0.9375rem;
 }
 
+.take {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+
+.takeTitle {
+  margin: 0 0 0.25rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--bp-text);
+}
+
+.takeAct {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
 @media (max-width: 720px) {
+  .take {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .takeAct {
+    align-items: stretch;
+  }
+
   .item {
     grid-template-columns: 1fr;
   }

@@ -6,6 +6,7 @@ import { Link } from "next-view-transitions";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
+import { CallList, useNarrow } from "./CallList";
 import styles from "./Instrument.module.css";
 import {
   callLanes,
@@ -268,6 +269,7 @@ export function LanesView({
   const toggle = (id: string) => setOpen((now) => (now === id ? null : id));
   const people = view === "people" ? personLanes(model) : [];
   const calls = view === "calls" ? callLanes(model) : [];
+  const narrow = useNarrow();
 
   if (people.length === 0 && calls.length === 0) {
     return view === "people" ? (
@@ -278,12 +280,17 @@ export function LanesView({
       />
     ) : (
       <EmptyLine
-        text="No calls matched your projects."
-        action="Add a project"
+        text="No jobs or events yet. Say what you’re after and what you’ve done, and they fill in here."
+        action="Add what you’re making"
         hint="n"
         onAct={onNew}
       />
     );
+  }
+
+  // A phone can't hold a title on a two-week track: calls become a dated list.
+  if (narrow && view === "calls") {
+    return <CallList calls={model.calls} model={model} actions={actions} />;
   }
 
   return (

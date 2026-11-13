@@ -10,6 +10,7 @@ import { z } from "zod";
 
 export const wantKindSchema = z.enum([
   "job",
+  "internship",
   "clients",
   "users",
   "collaborator",
@@ -24,6 +25,7 @@ export const WANT_WORDS: Record<
   { readonly choice: string; readonly says: string }
 > = {
   job: { choice: "A job", says: "Looking for a job." },
+  internship: { choice: "An internship", says: "Looking for an internship." },
   clients: { choice: "Clients", says: "Taking on clients." },
   users: { choice: "First users", says: "Looking for first users." },
   collaborator: {

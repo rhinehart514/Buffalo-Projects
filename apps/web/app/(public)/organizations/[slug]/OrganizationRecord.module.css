@@ -793,9 +793,3 @@ a.pulseLead:focus-visible {
   color: var(--record-muted);
   list-style: none;
 }
-
-/* The under-construction notice above the record, aligned with its frame. */
-.constructionFrame {
-  width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
-  margin: var(--bp-space-5) auto 0;
-}

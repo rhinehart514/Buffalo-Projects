@@ -8,6 +8,7 @@ import {
   profileGridRows,
   skillsFor,
 } from "./profileGrid";
+import { namedProject } from "./named";
 
 function project(overrides: Partial<ImportedProject> = {}): ImportedProject {
   return {
@@ -162,5 +163,34 @@ describe("commitsByDay", () => {
     expect(days).toHaveLength(30);
     expect(days[0]).toBe(1);
     expect(days[29]).toBe(3);
+  });
+});
+
+describe("things made without a repository", () => {
+  const idea = namedProject(
+    { name: "Campus Plate", line: "Leftover dining-hall food, shared." },
+    new Date("2026-11-13T00:00:00Z"),
+  );
+  const kept = namedProject(
+    { name: "Notes", line: "Private notes." },
+    new Date("2026-11-13T00:00:00Z"),
+  );
+  const input: ImportState = {
+    ...state([], {
+      [idea.fullName]: { show: true, public: true },
+      [kept.fullName]: { show: true },
+    }),
+    linked: [idea, kept],
+  };
+
+  it("shows visitors an idea the owner made public, with its own line, and never a GitHub link", async () => {
+    const rows = await profileGridRows(input, "public", finders);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      title: "Campus Plate",
+      line: "Leftover dining-hall food, shared.",
+      repoUrl: null,
+      liveUrl: null,
+    });
   });
 });
