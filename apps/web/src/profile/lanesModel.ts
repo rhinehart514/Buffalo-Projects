@@ -138,7 +138,18 @@ export function callLanes(model: TableModel): CallLane[] {
     };
   });
   const placed = (lane: CallLane) => lane.marks.length > 0 || lane.cover;
-  return [...lanes.filter(placed), ...lanes.filter((lane) => !placed(lane))];
+  // Calls already come in the order that serves what the person is after;
+  // within each kind, what lands on the track comes first.
+  const kinds = [...new Set(model.calls.map((call) => call.kind))];
+  return lanes
+    .map((lane, index) => ({ lane, index }))
+    .sort(
+      (a, b) =>
+        kinds.indexOf(a.lane.call.kind) - kinds.indexOf(b.lane.call.kind) ||
+        Number(Boolean(placed(b.lane))) - Number(Boolean(placed(a.lane))) ||
+        a.index - b.index,
+    )
+    .map(({ lane }) => lane);
 }
 
 /** A day on the lane's head: "today", or "Nov 24". */

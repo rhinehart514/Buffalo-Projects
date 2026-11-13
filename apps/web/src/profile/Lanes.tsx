@@ -5,6 +5,7 @@ import { Link } from "next-view-transitions";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
+import { CallList, useNarrow } from "./CallList";
 import styles from "./Instrument.module.css";
 import {
   callLanes,
@@ -198,6 +199,7 @@ export function LanesView({
   const toggle = (id: string) => setOpen((now) => (now === id ? null : id));
   const people = view === "people" ? personLanes(model) : [];
   const calls = view === "calls" ? callLanes(model) : [];
+  const narrow = useNarrow();
 
   if (people.length === 0 && calls.length === 0) {
     return (
@@ -208,10 +210,15 @@ export function LanesView({
         <p className={styles["muted"]}>
           {view === "people"
             ? "Send a project to someone and they appear here, with what they opened and what they asked."
-            : "Jobs match your projects by name."}
+            : "Say what you’re after and what you’ve done, and jobs, events and ways in fill this."}
         </p>
       </div>
     );
+  }
+
+  // A phone can't hold a title on a two-week track: calls become a dated list.
+  if (narrow && view === "calls") {
+    return <CallList calls={model.calls} model={model} actions={actions} />;
   }
 
   return (

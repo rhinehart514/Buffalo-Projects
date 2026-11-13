@@ -6,7 +6,13 @@
 // page, the owner API and the tests all build rows the same way.
 
 import type { DeployMark, ImportedProject } from "./github";
-import { choiceFor, isPreviewUrl, type ImportState, stageLabel } from "./model";
+import {
+  choiceFor,
+  isPreviewUrl,
+  LINKED_OWNER,
+  type ImportState,
+  stageLabel,
+} from "./model";
 
 export interface GridMatch {
   id: string;
@@ -40,6 +46,8 @@ export interface ProfileGridRow {
   backBurner: boolean;
   /** GitHub link a contributor can open; null for a private repository. */
   repoUrl: string | null;
+  /** What it is, in its own page's or its owner's words. */
+  line?: string | null;
   jobs: GridMatches | null;
   events: GridMatches;
 }
@@ -100,7 +108,8 @@ export function gridProjects(
   isPublic: boolean;
   backBurner: boolean;
 }[] {
-  return state.projects.flatMap((project) => {
+  // Things added by address or by name count as much as a repository does.
+  return [...state.projects, ...(state.linked ?? [])].flatMap((project) => {
     const choice = choiceFor(state, project);
     const isPublic = choice.show && choice.public === true;
     if (!choice.show || (audience === "public" && !isPublic)) {
@@ -161,9 +170,11 @@ export async function profileGridRows(
         deploys: project.deployHistory,
         isPublic,
         backBurner,
-        repoUrl: project.private
-          ? null
-          : `https://github.com/${project.fullName}`,
+        repoUrl:
+          project.private || project.owner === LINKED_OWNER
+            ? null
+            : `https://github.com/${project.fullName}`,
+        line: project.description,
         jobs,
         events,
       };

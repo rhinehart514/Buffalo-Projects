@@ -218,6 +218,28 @@ describe("lanes by call", () => {
   });
 });
 
+describe("calls for what the person is after", () => {
+  it("keeps the kind they need first, even when an event is on the track", () => {
+    const soon = {
+      id: "e1",
+      name: "Build Night",
+      host: "469 Franklin",
+      date: "2026-11-26",
+      href: "/events/e1",
+      image: null,
+    };
+    const lanes = callLanes(
+      composeTable({
+        ...base,
+        events: [soon],
+        wants: { wants: ["clients"], terms: {}, saidAt: at(20).toISOString() },
+      }),
+    );
+    expect(lanes[0]?.call.kind).toBe("rule");
+    expect(lanes.at(-1)?.id).toBe("e1");
+  });
+});
+
 describe("plurals", () => {
   it("says one of a thing in the singular", () => {
     expect(plural(1, "open")).toBe("open");

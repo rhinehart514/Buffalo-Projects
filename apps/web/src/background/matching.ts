@@ -36,16 +36,26 @@ export function backgroundSkills(background: Background): ShownSkill[] {
   }
   const occurredAt = new Date(background.saidAt);
   const listed = new Set(background.listed);
-  const entries: EntryForSkills[] = background.lines.map((line, index) => ({
-    id: `background#${index}`,
-    ...(listed.has(line) ? { projectId: BACKGROUND_PROJECT } : {}),
-    title: line,
-    source: "manual",
-    visibility: "private",
-    occurredAt,
-  }));
+  const entries = background.lines.map((line, index): EntryForSkills => {
+    const entry: EntryForSkills = {
+      id: `background#${index}`,
+      title: line,
+      source: "manual",
+      visibility: "private",
+      occurredAt,
+    };
+    // A line under their own Skills heading is weak evidence, like a project's listed skills.
+    if (listed.has(line)) {
+      entry.projectId = BACKGROUND_PROJECT;
+    }
+    return entry;
+  });
   const evidence = extractSkillEvidence(entries, [
-    { id: BACKGROUND_PROJECT, title: "Skills", primarySkills: background.listed },
+    {
+      id: BACKGROUND_PROJECT,
+      title: "Skills",
+      primarySkills: background.listed,
+    },
   ]);
   const bySkill = new Map<string, ShownSkill>();
   for (const line of evidence) {
@@ -67,7 +77,8 @@ export function backgroundSkills(background: Background): ShownSkill[] {
   // A line that shows the work first, a listed one after.
   for (const skill of bySkill.values()) {
     skill.evidence.sort(
-      (a, b) => Number(a.support !== "work-line") - Number(b.support !== "work-line"),
+      (a, b) =>
+        Number(a.support !== "work-line") - Number(b.support !== "work-line"),
     );
   }
   return [...bySkill.values()];
