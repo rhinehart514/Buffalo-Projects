@@ -32,14 +32,6 @@ _Avoid_: Visibility, permission, published
 Giving one person their own link to an Imported project. It is the share kind of Exchange.
 _Avoid_: Share (that is the Sharing level), invite
 
-**Open**:
-One time a person a project was sent to looked at it. Counted per person, per day.
-_Avoid_: View, visit, impression
-
-**Person**:
-Someone an Exchange exists with: sent a project, asked a question, or signed an agreement. People is the list of them.
-_Avoid_: Contact, lead, connection, follower
-
 **Track**:
 One Imported project's line through time on Projects: what happened to it on each day, two weeks back and two weeks ahead.
 _Avoid_: Timeline, feed, lane
@@ -51,18 +43,6 @@ _Avoid_: Activity, contribution graph, streak
 **Site check**:
 The nightly read of an Imported project's live address and what it answered.
 _Avoid_: Uptime, health, monitor
-
-**Result**:
-What one check said about one Imported project the last time it ran, and how old that is.
-_Avoid_: Score, grade, report
-
-**Needs you**:
-Something only the owner can settle: a site that stopped answering, deploys failing in a row, a question waiting on them.
-_Avoid_: Alert, notification, task
-
-**Looking for**:
-What the person says they want now, in their own choice of words. Owned by Wants; the Profile asks and shows it.
-_Avoid_: Goal, intent, status
 
 ## Boundaries
 
