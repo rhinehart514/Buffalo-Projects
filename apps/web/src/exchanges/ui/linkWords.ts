@@ -36,6 +36,9 @@ function termLines(view: LinkView): string[] {
     terms.payBy
       ? `Paid by ${day(`${terms.payBy}T12:00:00Z`)}.`
       : `Paid within ${terms.payWithinDays} days of delivery.`,
+    ...(terms.deliverBy
+      ? [`${view.from} delivers by ${day(`${terms.deliverBy}T12:00:00Z`)}.`]
+      : []),
     ...(terms.submitBy
       ? [
           `${view.from} sends the list of completed work by ${day(`${terms.submitBy}T12:00:00Z`)}.`,
@@ -84,7 +87,10 @@ export function linkWords(view: LinkView): LinkWords {
       view.kind === "agreement"
         ? "Sign to agree, or decline."
         : "Answer in your own words.",
-    signed: `${from} will mark the work delivered here when it is done.`,
+    signed:
+      view.terms?.for === "goods"
+        ? `${from} will mark it delivered here when it is handed over.`
+        : `${from} will mark the work delivered here when it is done.`,
     delivered: view.payDue
       ? `Payment of ${money(view.terms?.amountCents ?? 0)} is due ${day(view.payDue)}.`
       : "Payment is due.",

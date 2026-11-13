@@ -2761,6 +2761,12 @@ span.nextText {
   gap: 8px;
 }
 
+/* A date field's own width would push past the panel's edge; the slot decides. */
+.pair > .well,
+.pair .well input {
+  min-width: 0;
+}
+
 .contents {
   display: flex;
   flex-direction: column;

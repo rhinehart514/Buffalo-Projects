@@ -17,6 +17,32 @@ const ready = fields({
 });
 
 describe("writing an agreement", () => {
+  it("sells goods: items with how many, a delivery day, and no freelance list", () => {
+    const draft = draftAgreement(
+      "Hertel Street Market",
+      fields({
+        for: "goods",
+        work: "Printed market totes",
+        services: "60 printed totes $540",
+        deliverBy: "2026-12-01",
+        // Typed before switching to goods: not carried into a sale.
+        rate: "Hourly",
+        address: "12 Grant St",
+      }),
+    );
+    expect(draft.problem).toBeNull();
+    expect(draft.contents).toBeNull();
+    expect(draft.total).toBe("$540");
+    expect(draft.open?.terms).toEqual({
+      for: "goods",
+      work: "Printed market totes",
+      amountCents: 54_000,
+      payWithinDays: 30,
+      services: [{ what: "60 printed totes", valueCents: 54_000 }],
+      deliverBy: "2026-12-01",
+    });
+  });
+
   it("waits quietly until there is work and a service", () => {
     expect(draftAgreement("Dana Reyes", NO_FIELDS)).toMatchObject({
       open: null,
