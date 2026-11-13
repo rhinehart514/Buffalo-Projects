@@ -58,7 +58,8 @@ const forbiddenLaunchCopy = [
 const forbiddenActiveRoutePatterns = [
   /["'`](\/dashboard(?:\/[^"'`]*)?)["'`]/,
   /["'`]\/app\/log(?:[/?#"'`]|$)/,
-  /["'`]\/app\/project(?:[/?#"'`]|$)/,
+  // /app/project is live again: the one-project page at
+  // app/(authenticated)/app/project/[owner]/[name] (profiles/home, 11/2026).
   /["'`]\/app\/integrations(?:[/?#"'`]|$)/,
   /["'`]\/app\/opportunities(?:[/?#"'`]|$)/,
   /["'`]\/app\/analytics(?:[/?#"'`]|$)/,
