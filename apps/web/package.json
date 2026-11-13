@@ -61,6 +61,7 @@
     "jobs:pulse": "tsx scripts/freeze-tech-pulse.ts",
     "jobs:benchmarks": "tsx scripts/refresh-labor-benchmarks.ts",
     "jobs:coverage": "tsx scripts/market-coverage.ts",
+    "jobs:employers": "tsx scripts/refresh-employer-filings.ts",
     "jobs:robots": "tsx scripts/robots-check.ts",
     "jobs:sync-organizations": "tsx scripts/sync-job-organizations.ts",
     "opportunities:operate": "tsx scripts/regional-actions.ts",

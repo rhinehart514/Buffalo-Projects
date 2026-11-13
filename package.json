@@ -44,6 +44,7 @@
     "jobs:refresh:43north": "pnpm --filter @buffalo/web jobs:refresh:43north",
     "jobs:validate": "pnpm --filter @buffalo/web jobs:validate",
     "jobs:audit": "pnpm --filter @buffalo/web jobs:audit",
+    "jobs:employers": "pnpm --filter @buffalo/web jobs:employers",
     "events:audit": "pnpm --filter @buffalo/web events:audit",
     "format": "pnpm --filter @buffalo/web format",
     "prepare": "lefthook install || true",
