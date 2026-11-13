@@ -165,8 +165,8 @@ export function Find({
         <button
           ref={trigger}
           type="button"
-          className={`${styles["quiet"]} ${chrome["hinted"]}`}
-          style={{ "--hint-gap": "10px" } as CSSProperties}
+          className={`${styles["quiet"]} ${styles["newProject"]} ${chrome["hinted"]}`}
+          style={{ "--hint-gap": "8px" } as CSSProperties}
           aria-haspopup="listbox"
           aria-keyshortcuts="Control+K Meta+K"
           title="Find (⌘K)"

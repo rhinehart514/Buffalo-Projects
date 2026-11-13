@@ -4,9 +4,10 @@ import { AnimatePresence } from "motion/react";
 import { Link } from "next-view-transitions";
 import { useState } from "react";
 
+import { ChromeMenu } from "./chrome/ChromeMenu";
 import styles from "./Instrument.module.css";
 import { PaperPanel } from "./PaperPanel";
-import { ChipSelect, Icon, useSay } from "./parts";
+import { Icon, useSay } from "./parts";
 import type { CallRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
@@ -42,6 +43,57 @@ export function CallDetail({
   const say = useSay();
   const [noting, setNoting] = useState(false);
   const [papers, setPapers] = useState(false);
+  const goingProject = model.projects.find(
+    (item) => item.id === call.going?.projectId,
+  );
+  const goingWord = call.going
+    ? (goingProject?.name ?? "Just me")
+    : "Going? Pick a project";
+
+  /** A project's id, "none" for on your own, or "out" for not going. */
+  function choose(choice: string) {
+    const { bring, going } = call;
+    if (!bring) {
+      return;
+    }
+    const projectId = choice === "none" || choice === "out" ? null : choice;
+    const project = model.projects.find((item) => item.id === projectId);
+    const failed = () =>
+      say({ text: `Couldn’t save that for ${bring.event}. Try again.` });
+    const putBack = (back: () => Promise<void>) => () => {
+      back().catch(() =>
+        say({ text: `Couldn’t put ${bring.event} back. Try again.` }),
+      );
+    };
+    setNoting(true);
+    if (choice === "out" && going) {
+      actions
+        .unbring(bring, going)
+        .then(
+          (back) =>
+            say({ text: `Not going to ${bring.event}.`, undo: putBack(back) }),
+          failed,
+        )
+        .finally(() => setNoting(false));
+      return;
+    }
+    actions
+      .bring(bring, projectId, going)
+      .then(
+        (back) =>
+          say({
+            text: going
+              ? project
+                ? `Bringing ${project.name} to ${bring.event}.`
+                : `Going to ${bring.event} on your own.`
+              : `You’re going to ${bring.event}${project ? ` with ${project.name}` : ""}.`,
+            undo: putBack(back),
+          }),
+        failed,
+      )
+      .finally(() => setNoting(false));
+  }
+
   return (
     <div className={`${styles["laneDetail"]} ${styles["swap"]}`}>
       <span className={styles["laneFacts"]}>
@@ -109,77 +161,50 @@ export function CallDetail({
           </button>
         ) : null}
         {call.bring ? (
-          <ChipSelect
-            aria-label={
-              call.going
-                ? `Going to ${call.name}: change the project, or say you’re not going`
-                : `Going to ${call.name}? Bring a project`
-            }
-            value={call.going ? (call.going.projectId ?? "none") : ""}
-            disabled={noting}
-            onChange={(event) => {
-              const { bring, going } = call;
-              const choice = event.target.value;
-              if (!bring || !choice) {
-                return;
-              }
-              const projectId =
-                choice === "none" || choice === "out" ? null : choice;
-              const project = model.projects.find(
-                (item) => item.id === projectId,
-              );
-              const failed = () =>
-                say({
-                  text: `Couldn’t save that for ${bring.event}. Try again.`,
-                });
-              const putBack = (back: () => Promise<void>) => () => {
-                back().catch(() =>
-                  say({ text: `Couldn’t put ${bring.event} back. Try again.` }),
-                );
-              };
-              setNoting(true);
-              if (choice === "out" && going) {
-                actions
-                  .unbring(bring, going)
-                  .then(
-                    (back) =>
-                      say({
-                        text: `Not going to ${bring.event}.`,
-                        undo: putBack(back),
-                      }),
-                    failed,
-                  )
-                  .finally(() => setNoting(false));
-                return;
-              }
-              actions
-                .bring(bring, projectId, going)
-                .then(
-                  (back) =>
-                    say({
-                      text: going
-                        ? project
-                          ? `Bringing ${project.name} to ${bring.event}.`
-                          : `Going to ${bring.event} on your own.`
-                        : `You’re going to ${bring.event}${project ? ` with ${project.name}` : ""}.`,
-                      undo: putBack(back),
-                    }),
-                  failed,
-                )
-                .finally(() => setNoting(false));
-            }}
-          >
-            {call.going ? null : (
-              <option value="">Going? Pick a project</option>
+          <ChromeMenu
+            label={`Going to ${call.name}`}
+            placement="below"
+            align="start"
+            rows={[
+              ...model.projects.map((project) => ({
+                id: project.id,
+                label: project.name,
+                checked: call.going?.projectId === project.id,
+                onSelect: () => choose(project.id),
+              })),
+              {
+                id: "none",
+                label: "Just me",
+                checked: Boolean(call.going) && !call.going?.projectId,
+                onSelect: () => choose("none"),
+              },
+              ...(call.going
+                ? [
+                    {
+                      id: "out",
+                      label: "Not going",
+                      checked: false,
+                      onSelect: () => choose("out"),
+                    },
+                  ]
+                : []),
+            ]}
+            trigger={({ ref, open, menuId, toggle }) => (
+              <button
+                ref={ref}
+                type="button"
+                className={styles["chip"]}
+                aria-haspopup="menu"
+                aria-expanded={open}
+                aria-controls={open ? menuId : undefined}
+                disabled={noting}
+                onClick={toggle}
+              >
+                {goingWord}
+                <Icon name="chevronDown" size={14} />
+              </button>
             )}
-            {model.projects.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.name}
-              </option>
-            ))}
-            <option value="none">Just me</option>
-            {call.going ? <option value="out">Not going</option> : null}
-          </ChipSelect>
+          />
         ) : null}
       </span>
       <AnimatePresence>

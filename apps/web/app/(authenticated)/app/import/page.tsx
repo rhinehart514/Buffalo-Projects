@@ -3,7 +3,7 @@ import { ImportScreen } from "./ImportScreen";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { ProfileShell } from "@/profile/ProfileShell";
 
-export const metadata = { title: "Your projects, imported" };
+export const metadata = { title: "From GitHub" };
 
 export default function ImportPage() {
   return (

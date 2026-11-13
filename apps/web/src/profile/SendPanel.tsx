@@ -59,6 +59,26 @@ export function SendPanel({
     field.current?.focus();
   }, []);
 
+  // Keep the panel in the viewport: it opens below its move, flips above when
+  // that is where the room is, and otherwise scrolls into view.
+  useEffect(() => {
+    const el = panel.current;
+    if (!el) {
+      return;
+    }
+    delete el.dataset["flip"];
+    const box = el.getBoundingClientRect();
+    if (box.bottom <= window.innerHeight - 16) {
+      return;
+    }
+    const host = el.offsetParent?.getBoundingClientRect();
+    if (host && host.top - 24 >= box.height) {
+      el.dataset["flip"] = "true";
+    } else {
+      el.scrollIntoView({ block: "nearest" });
+    }
+  }, [links, failed]);
+
   async function send(name = to) {
     setBusy(true);
     setFailed(false);

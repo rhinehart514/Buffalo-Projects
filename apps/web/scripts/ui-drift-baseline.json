@@ -624,6 +624,34 @@
     ],
     "native product control": [
       {
+        "file": "app/(authenticated)/app/import/AgentPanels.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 9
+      },
+      {
+        "file": "app/(authenticated)/app/import/AgentPanels.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 2
+      },
+      {
+        "file": "app/(authenticated)/app/import/ImportScreen.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 5
+      },
+      {
+        "file": "app/(authenticated)/app/import/ImportScreen.tsx",
+        "value": "button",
+        "context": "<button type=\"button\" onClick={props.onDisconnect}>",
+        "sample": "<button type=\"button\" onClick={props.onDisconnect}>",
+        "count": 1
+      },
+      {
         "file": "app/(authenticated)/app/profile/Introduction.tsx",
         "value": "select",
         "context": "<select",
@@ -845,7 +873,7 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 2
+        "count": 3
       },
       {
         "file": "src/profile/chrome/ChromeMenu.tsx",
@@ -929,13 +957,6 @@
         "value": "button",
         "context": "<button type=\"button\" className={styles[\"emptyAction\"]} onClick={onAct}>",
         "sample": "<button type=\"button\" className={styles[\"emptyAction\"]} onClick={onAct}>",
-        "count": 1
-      },
-      {
-        "file": "src/profile/parts.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
         "count": 1
       },
       {
@@ -1069,14 +1090,14 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 4
+        "count": 5
       },
       {
         "file": "src/profile/TeamScreen.tsx",
         "value": "input",
         "context": "<input",
         "sample": "<input",
-        "count": 3
+        "count": 4
       },
       {
         "file": "src/profile/Tracks.tsx",
@@ -1094,6 +1115,13 @@
       }
     ],
     "suppressed focus style": [
+      {
+        "file": "app/(authenticated)/app/import/Import.module.css",
+        "value": ":focus-visible {\n  outline: none",
+        "context": ".link input:focus-visible {",
+        "sample": ".link input:focus-visible {",
+        "count": 1
+      },
       {
         "file": "src/map/PublicMapShell.module.css",
         "value": ":focus-visible {\n  outline: none",

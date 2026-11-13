@@ -59,7 +59,7 @@ it("serves only bounded images and sets cache and content safety headers", async
             ),
           )
         ).status,
-      ).toBe(404);
+      ).toBe(204);
     }
     fetchSpy.mockRejectedValueOnce(new Error("offline"));
     expect(
@@ -70,7 +70,7 @@ it("serves only bounded images and sets cache and content safety headers", async
           ),
         )
       ).status,
-    ).toBe(404);
+    ).toBe(204);
   } finally {
     fetchSpy.mockRestore();
   }

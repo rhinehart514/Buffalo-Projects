@@ -77,25 +77,28 @@ export function ResultCellView({
       aria-label={
         cell.state === "none"
           ? `${column.label} for ${project}: not run yet. ${EMPTY_CELL}`
-          : `${column.label} for ${project}: ${cell.value}${cell.delta ? `, ${cell.delta.text} ${cell.delta.tone === "good" ? "better" : "worse"}` : ""}. ${cell.sub}`
+          : `${column.label} for ${project}: ${cell.value ? `${cell.value}${cell.delta ? `, ${cell.delta.text} ${cell.delta.tone === "good" ? "better" : "worse"}` : ""}. ` : ""}${cell.sub}`
       }
       title={cell.state === "none" ? EMPTY_CELL : undefined}
       onClick={onToggle}
     >
-      <span className={styles["resultTop"]}>
-        <span
-          className={styles["resultValue"]}
-          data-word={/\d/.test(cell.value) ? undefined : "true"}
-        >
-          {cell.value}
-        </span>
-        {cell.delta ? (
-          <span className={styles["resultDelta"]} data-tone={cell.delta.tone}>
-            <span aria-hidden>{cell.delta.tone === "good" ? "▲ " : "▼ "}</span>
-            {cell.delta.text}
+      {cell.value ? (
+        <span className={styles["resultTop"]}>
+          <span
+            className={styles["resultValue"]}
+            data-word={/\d/.test(cell.value) ? undefined : "true"}
+          >
+            {cell.value}
           </span>
-        ) : null}
-      </span>
+          {cell.delta ? (
+            <span className={styles["resultDelta"]} data-tone={cell.delta.tone}>
+              {/* The arrow is the sign; the colour is better or worse. */}
+              <span aria-hidden>{cell.delta.up ? "▲ " : "▼ "}</span>
+              {cell.delta.text}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
       {path ? (
         <svg
           className={styles["resultTrend"]}
@@ -186,7 +189,7 @@ export function ResultPanel({
     >
       <div className={styles["resultHistory"]}>
         <p className={styles["resultBig"]}>
-          <span>{cell.value}</span>
+          <span>{cell.value || "—"}</span>
           <span className={styles["mono"]}>
             {cell.max ? `/${cell.max} ` : ""}
             {column.label}

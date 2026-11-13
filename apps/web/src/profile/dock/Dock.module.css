@@ -98,7 +98,7 @@ svg.glyph {
 .label {
   width: 70px;
   flex: none;
-  font-size: 13px;
+  font-size: var(--fi-type-body);
   white-space: nowrap;
 }
 
@@ -126,7 +126,7 @@ svg.glyph {
 }
 
 .item[aria-current="page"] .label {
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 .item[aria-current="page"] .glyph path {
@@ -189,7 +189,7 @@ svg.glyph {
   border-radius: var(--fi-r-micro);
   color: var(--fi-muted);
   font-size: var(--fi-type-label);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   letter-spacing: 0;
   line-height: 16px;
   text-decoration: none;

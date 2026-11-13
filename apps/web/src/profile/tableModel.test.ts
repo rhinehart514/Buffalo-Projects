@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Handoff } from "@buffalo/schema";
 
-import { ANYONE, composeTable, type TableInput } from "./tableModel";
+import {
+  ANYONE,
+  broughtWords,
+  composeTable,
+  type TableInput,
+} from "./tableModel";
 
 import {
   applyMove,
@@ -313,6 +318,54 @@ describe("the projects table", () => {
     expect(row?.applied).toBe(1);
     expect(row?.sharing.word).not.toMatch(/applied/i);
     expect(row?.sharing.word).toBe("Private");
+  });
+
+  it("words what a project was brought to by kind, never as the sharing word", () => {
+    const going = openExchange(
+      {
+        kind: "application",
+        subject: "Build Night",
+        with: { kind: "organization", name: "469 Franklin" },
+        about: { projectId: "me/puckapi" },
+        sent: true,
+      },
+      "going",
+      at(20),
+    );
+    const applied = openExchange(
+      {
+        kind: "application",
+        subject: "API Engineer",
+        with: { kind: "organization", name: "Moog" },
+        about: { projectId: "me/puckapi" },
+        sent: true,
+      },
+      "applied",
+      at(21),
+    );
+    const event = {
+      id: "e1",
+      name: "Build Night",
+      host: "469 Franklin",
+      date: "2026-11-25",
+      href: "/events/e1",
+      image: null,
+    };
+    const rowOf = (exchanges: typeof base.exchanges) =>
+      composeTable({ ...base, events: [event], exchanges }).rows[0];
+    expect(broughtWords(rowOf([going]) ?? { applied: 0, going: 0 })).toBe(
+      "Going to 1",
+    );
+    expect(rowOf([going])?.applied).toBe(0);
+    expect(broughtWords(rowOf([applied]) ?? { applied: 0, going: 0 })).toBe(
+      "Applied to 1",
+    );
+    expect(
+      broughtWords(rowOf([going, applied]) ?? { applied: 0, going: 0 }),
+    ).toBe("Applied to 1 · going to 1");
+    expect(broughtWords({ applied: 2, going: 0 })).toBe("Applied to 2");
+    expect(broughtWords({ applied: 0, going: 0 })).toBeNull();
+    expect(rowOf([going, applied])?.sharing.word).toBe("Private");
   });
 
   it("says who it was sent to, counts their opens by week, and shows a new open as news", () => {
@@ -811,7 +864,7 @@ describe("the team's projects on your table", () => {
     });
     const mine = model.rows.find((row) => row.name === "mine");
     expect(mine?.owner).toBeNull();
-    expect(mine?.results[0]).toMatchObject({ state: "none", value: "+" });
+    expect(mine?.results[0]).toMatchObject({ state: "none", value: "" });
   });
 });
 

@@ -126,8 +126,10 @@ export interface ProjectRow {
   /** Its site's small mark, for when there is no picture. */
   readonly icon: string | null;
   readonly sharing: Sharing;
-  /** Applications still open that bring this project. Never part of the sharing word. */
+  /** Job applications still open that bring this project. Never part of the sharing word. */
   readonly applied: number;
+  /** Events the person said they are going to, bringing this project. */
+  readonly going: number;
   /** The exchange behind its general link, once one has been made. */
   readonly linkShareId: string | null;
   /** Opens per week for the last twelve weeks, oldest first. */
@@ -519,9 +521,15 @@ function projectRow(
   const people = peopleOf(mine, logins);
   const choice = choiceFor(state, project);
   const level = sharingOf(choice);
-  const applied = mine.filter(
+  // Going to an event is an application whose subject is the event's name.
+  const eventNames = new Set((input.events ?? []).map((event) => event.name));
+  const open = mine.filter(
     (exchange) => exchange.kind === "application" && !isClosed(exchange),
+  );
+  const going = open.filter((exchange) =>
+    eventNames.has(exchange.subject),
   ).length;
+  const applied = open.length - going;
   const own = state.login.toLowerCase();
   const team = [
     ...project.people.filter((login) => login.toLowerCase() !== own),
@@ -634,6 +642,7 @@ function projectRow(
       named: choice.team ?? [],
     },
     applied,
+    going,
     linkShareId:
       shares.find((share) => share.with.name === ANYONE && !isClosed(share))
         ?.id ?? null,
@@ -795,6 +804,19 @@ function iconFor(project: ImportedProject): string | null {
   }
 }
 
+/**
+ * What a project has been brought to, by kind: "Applied to 2", "Going to 1",
+ * or both in one line. Null when it has been brought to nothing.
+ */
+export function broughtWords(
+  row: Pick<ProjectRow, "applied" | "going">,
+): string | null {
+  const applied = row.applied > 0 ? `Applied to ${row.applied}` : null;
+  const going =
+    row.going > 0 ? `${applied ? "going" : "Going"} to ${row.going}` : null;
+  return [applied, going].filter(Boolean).join(" · ") || null;
+}
+
 /** How far back and ahead the tracks reach, in days. */
 export const TRACK_DAYS = 14;
 
@@ -846,6 +868,7 @@ function teammateRows(input: TableInput): ProjectRow[] {
         icon: iconFor(project),
         sharing: { level, ...LEVEL_WORDS[level], team: [], named: [] },
         applied: 0,
+        going: 0,
         linkShareId: null,
         opens: Array.from({ length: WEEKS }, () => 0),
         opensDaily: [],
@@ -935,6 +958,7 @@ export function composeTable(input: TableInput): TableModel {
               named: [],
             },
             applied: 0,
+            going: 0,
             linkShareId: null,
             opens: weekly([], nowMs),
             opensDaily: daily([], nowMs),

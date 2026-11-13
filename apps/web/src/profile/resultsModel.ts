@@ -37,9 +37,18 @@ export type ResultState =
 export interface ResultCell {
   readonly key: string;
   readonly state: ResultState;
-  /** "81", "1.8 s", "pass"; "+" when it has never run. */
+  /** "81", "1.8 s", "pass"; empty while nothing has been measured or said. */
   readonly value: string;
-  readonly delta: { readonly text: string; readonly tone: Tone } | null;
+  /**
+   * How the last run moved. `up` is the sign of the change and so the arrow;
+   * `tone` is whether that was better or worse, which depends on the check:
+   * a speed that rose is up and bad.
+   */
+  readonly delta: {
+    readonly text: string;
+    readonly up: boolean;
+    readonly tone: Tone;
+  } | null;
   /** The last runs, oldest first, for the line under the number. */
   readonly trend: readonly number[];
   readonly tone: Tone;
@@ -98,6 +107,7 @@ function deltaOf(
   const size = formatted(Math.abs(change), "");
   return {
     text: `${change > 0 ? "+" : "−"}${size}`,
+    up: change > 0,
     tone: improved ? "good" : "bad",
   };
 }
@@ -133,7 +143,7 @@ export function resultCell(input: {
   const empty: ResultCell = {
     key: input.key,
     state: "none",
-    value: "+",
+    value: "",
     delta: null,
     trend: [],
     tone: "yours",
@@ -186,8 +196,8 @@ export function resultCell(input: {
     return {
       ...base,
       state: work.kind === "check" ? "running" : "fixing",
-      value: work.kind === "check" && !check ? "…" : base.value,
-      tone: work.kind === "check" && !check ? "yours" : base.tone,
+      value: base.value,
+      tone: work.kind === "check" && !check ? "quiet" : base.tone,
       sub: work.kind === "check" ? `running · ${who}` : `fix ${who}`,
     };
   }
@@ -195,7 +205,7 @@ export function resultCell(input: {
     return {
       ...base,
       state: "failed",
-      value: check ? base.value : "—",
+      value: base.value,
       tone: "bad",
       sub: work.result?.summary.slice(0, 60) ?? "the run failed",
     };

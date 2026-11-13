@@ -12,7 +12,7 @@
   margin: 0 0 4px;
   font-size: var(--fi-type-label);
   line-height: var(--fi-lh-label);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   color: var(--fi-muted);
 }
 

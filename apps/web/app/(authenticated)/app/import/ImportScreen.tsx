@@ -1,66 +1,52 @@
 "use client";
 
-import {
-  type Handoff,
-  ANALYSES,
-  type AnalysisKey,
-  checkRanBy,
-  type PostedCheck,
-} from "@buffalo/schema";
+import { type Handoff } from "@buffalo/schema";
+import { Link } from "next-view-transitions";
 import {
   useCallback,
   useEffect,
   useMemo,
   useState,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 
 import { AgentsSection, call, HandoffBox, ShareBar } from "./AgentPanels";
+import styles from "./Import.module.css";
 
 import type { PersonalAgent } from "@/agentDelegation/repositoryHandoffs";
-import { Button } from "@/components/ui/Button";
-import bridge from "@/profile/Bridge.module.css";
 import fi from "@/profile/Instrument.module.css";
+import { EmptyLine, Icon, Move, Thumb } from "@/profile/parts";
 import type { DeployMark, ImportedProject } from "@/projectImport/github";
 import {
   ago,
-  checkAgeDays,
-  checkOpacity,
   choiceFor,
   type ImportState,
-  isPreviewUrl,
   needsYou,
+  type NeedsYou,
   type ProjectChoice,
   stageLabel,
 } from "@/projectImport/model";
-import styles from "@/projectImport/ui/ProjectGrid.module.css";
 
-import "@/tokens/projectImportSurfaces.css";
-
+/** What /api/project-import answers with. */
 interface Loaded {
   connected: boolean;
   state: ImportState | null;
-  checks: PostedCheck[];
+  checks: { repo: string }[];
   handoffs: Handoff[];
   agents: PersonalAgent[];
   shareUrl: string | null;
 }
 
-export interface GridExtras {
-  handoffs: Handoff[];
-  agents: PersonalAgent[];
-  shareUrl: string | null;
-  reload: () => void;
-}
+/** Where the results of the nightly checks are: Projects, laid out as Results. */
+export const RESULTS_HREF = "/app?display=results";
 
-type Selection = { repo: string; analysis?: AnalysisKey } | null;
+/** Repositories shown in "Not added" before "Show all". */
+const FIRST = 8;
 
 export function ImportScreen() {
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
-  const [selected, setSelected] = useState<Selection>(null);
 
   const load = useCallback(async () => {
     try {
@@ -70,7 +56,7 @@ export function ImportScreen() {
       setError(
         problem instanceof Error
           ? problem.message
-          : "Couldn't load your projects",
+          : "Couldn't load your repositories",
       );
     }
   }, []);
@@ -153,682 +139,417 @@ export function ImportScreen() {
     }
   };
 
-  if (error && !data) {
-    return (
-      <Host>
-        <p className={styles["notice"]}>{error}</p>
-      </Host>
-    );
-  }
   if (!data) {
-    return <Host busy />;
-  }
-  if (!data.state) {
-    return (
-      <FrontDoor
-        connected={data.connected}
-        reading={reading}
-        onConnect={() => void connect()}
-        onRead={() => void read()}
-        error={error}
-      />
+    return error ? (
+      <Page>
+        <Head />
+        <div className={styles["empty"]}>
+          <EmptyLine
+            text={error}
+            action="Try again"
+            onAct={() => void load()}
+          />
+        </div>
+      </Page>
+    ) : (
+      <Page busy>
+        <Head />
+      </Page>
     );
   }
+
+  const extras = {
+    handoffs: data.handoffs,
+    agents: data.agents,
+    shareUrl: data.shareUrl,
+    reload: () => void load(),
+  };
+  const connectMove = (
+    <Move onClick={() => void connect()}>Connect GitHub</Move>
+  );
+
+  // A read that found nothing is the same as not having read.
+  if (!data.state || data.state.projects.length === 0) {
+    return (
+      <Page>
+        <Head />
+        <div className={styles["empty"]}>
+          {data.connected ? (
+            <EmptyLine
+              text={
+                reading ? "Reading your repositories…" : "GitHub is connected."
+              }
+              {...(reading
+                ? {}
+                : { action: "Read my repositories", onAct: () => void read() })}
+            />
+          ) : (
+            <>
+              <EmptyLine text="Read your repositories. Never writes." />
+              <div className={styles["tools"]}>{connectMove}</div>
+            </>
+          )}
+        </div>
+        {error ? <p className={styles["problem"]}>{error}</p> : null}
+        <Ways {...extras} state={null} />
+      </Page>
+    );
+  }
+
   return (
-    <Grid
+    <LoadedScreen
       state={data.state}
       checks={data.checks}
       connected={data.connected}
       reading={reading}
-      selected={selected}
       error={error}
-      onSelect={setSelected}
-      onChoose={(repo, choice) => void choose(repo, choice)}
       onRead={() => void read()}
       onConnect={() => void connect()}
       onDisconnect={() => void disconnect()}
-      extras={{
-        handoffs: data.handoffs,
-        agents: data.agents,
-        shareUrl: data.shareUrl,
-        reload: () => void load(),
-      }}
+      onChoose={(repo, choice) => void choose(repo, choice)}
+      extras={extras}
     />
   );
 }
 
-export function FrontDoor(props: {
-  connected: boolean;
-  reading: boolean;
-  error: string | null;
-  onConnect: () => void;
-  onRead: () => void;
-}) {
-  return (
-    <Host>
-      <section className={styles["door"]}>
-        <h1 className={fi["title"]}>
-          Everything you&apos;ve built, read from GitHub and checked every
-          night.
-        </h1>
-        <p className={styles["lede"]}>
-          Live sites, failed deploys, what shipped this week and how much your
-          agents wrote. Nothing goes public until you say so.
-        </p>
-        {props.connected ? (
-          <Button
-            variant="surface"
-            className={styles["primary"]}
-            onClick={props.onRead}
-            disabled={props.reading}
-            type="button"
-          >
-            <span>
-              {props.reading
-                ? "Reading your repositories…"
-                : "Read my repositories"}
-            </span>
-            <small>Takes about a minute for 40 projects.</small>
-          </Button>
-        ) : (
-          <Button
-            variant="surface"
-            className={styles["primary"]}
-            onClick={props.onConnect}
-            type="button"
-          >
-            <span>Continue with GitHub</span>
-            <small>Reads repos, deploys and commits. Never writes.</small>
-          </Button>
-        )}
-        <details className={styles["aside"]}>
-          <summary>Show the technical details</summary>
-          <p>
-            Prefer your own machine? Read the repositories there and push the
-            result:{" "}
-            <code>
-              pnpm --filter @buffalo/web exec tsx
-              scripts/project-import-preview.ts --push
-            </code>
-          </p>
-        </details>
-        {props.error ? <p className={styles["notice"]}>{props.error}</p> : null}
-      </section>
-    </Host>
-  );
+interface Extras {
+  handoffs: Handoff[];
+  agents: PersonalAgent[];
+  shareUrl: string | null;
+  reload: () => void;
 }
 
-/** The import page's own surface, carried into the profile's field. */
-function Host({
-  children,
-  busy,
-  className = "",
-}: {
-  children?: ReactNode;
-  busy?: boolean;
-  className?: string;
-}) {
+function Page({ children, busy }: { children: ReactNode; busy?: boolean }) {
   return (
-    <div className={`${bridge["bridge"]} ${bridge["importHost"]}`}>
-      <div
-        className={`${styles["page"]} ${className}`}
-        aria-busy={busy || undefined}
-      >
-        {children}
-      </div>
+    <div className={styles["page"]} aria-busy={busy || undefined}>
+      {children}
     </div>
   );
 }
 
-export function Grid(props: {
+/** The title, and under it what was read and when, in the same line as /app. */
+function Head({ readout, tools }: { readout?: ReactNode; tools?: ReactNode }) {
+  return (
+    <header className={styles["head"]}>
+      <div className={styles["headTitle"]}>
+        <h1 className={fi["title"]}>From GitHub</h1>
+        {readout ? <p className={styles["readout"]}>{readout}</p> : null}
+      </div>
+      {tools ? <div className={styles["tools"]}>{tools}</div> : null}
+    </header>
+  );
+}
+
+function Sep() {
+  return <span aria-hidden>·</span>;
+}
+
+function LoadedScreen(props: {
   state: ImportState;
-  checks: PostedCheck[];
+  checks: { repo: string }[];
   connected: boolean;
   reading: boolean;
   error: string | null;
-  selected: Selection;
-  onSelect: (selection: Selection) => void;
-  onChoose: (repo: string, choice: ProjectChoice) => void;
+  extras: Extras;
   onRead: () => void;
   onConnect: () => void;
-  onDisconnect?: () => void;
-  extras?: GridExtras;
+  onDisconnect: () => void;
+  onChoose: (repo: string, choice: ProjectChoice) => void;
 }) {
-  const { state, checks, selected, extras } = props;
-  const checkedRepos = useMemo(
-    () => new Set(checks.map((check) => check.repo)),
-    [checks],
+  const { state, extras } = props;
+  const checked = useMemo(
+    () => new Set(props.checks.map((check) => check.repo)),
+    [props.checks],
   );
+  const [open, setOpen] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
   const choice = useCallback(
-    (project: ImportedProject) => choiceFor(state, project, checkedRepos),
-    [state, checkedRepos],
+    (project: ImportedProject) => choiceFor(state, project, checked),
+    [state, checked],
   );
-  const shown = useMemo(
+  const added = useMemo(
     () => state.projects.filter((project) => choice(project).show),
     [state.projects, choice],
   );
-  const hidden = useMemo(
+  const rest = useMemo(
     () => state.projects.filter((project) => !choice(project).show),
     [state.projects, choice],
   );
-  const [allHidden, setAllHidden] = useState(false);
-  const attention = useMemo(
-    () => needsYou(state.projects, choice),
-    [state.projects, choice],
-  );
-  const cell = useMemo(() => {
-    const map = new Map<string, PostedCheck>();
-    for (const check of checks) {
-      map.set(`${check.repo}|${check.analysis}`, check);
+  const attention = useMemo(() => {
+    const map = new Map<string, NeedsYou>();
+    for (const item of needsYou(state.projects, choice)) {
+      if (!map.has(item.repo)) {
+        map.set(item.repo, item);
+      }
     }
     return map;
-  }, [checks]);
-  const selectedProject = selected
-    ? state.projects.find((project) => project.fullName === selected.repo)
-    : undefined;
-  const selectedCheck = selected?.analysis
-    ? cell.get(`${selected.repo}|${selected.analysis}`)
-    : undefined;
+  }, [state.projects, choice]);
+
+  const row = (project: ImportedProject) => (
+    <Repo
+      key={project.fullName}
+      project={project}
+      choice={choice(project)}
+      attention={attention.get(project.fullName)}
+      open={open === project.fullName}
+      onOpen={() =>
+        setOpen((now) => (now === project.fullName ? null : project.fullName))
+      }
+      onChoose={(next) => props.onChoose(project.fullName, next)}
+      extras={extras}
+    />
+  );
 
   return (
-    <Host className={selectedProject ? styles["withInspector"] : ""}>
-      <div className={styles["main"]}>
-        <header className={styles["head"]}>
-          <h1 className={fi["title"]}>
-            {attention.length === 0
-              ? "Nothing needs you"
-              : `${attention.length} ${attention.length === 1 ? "thing needs" : "things need"} you`}
-          </h1>
-          {attention.length > 0 ? (
-            <p className={styles["attention"]}>
-              {attention.map((item) => (
-                <Button
-                  variant="surface"
-                  key={item.text}
-                  type="button"
-                  onClick={() => props.onSelect({ repo: item.repo })}
+    <Page>
+      <Head
+        readout={
+          <>
+            {state.login ? (
+              <>
+                <a
+                  href={`https://github.com/${state.login}`}
+                  target="_blank"
+                  rel="noreferrer"
                 >
-                  {item.text}
-                </Button>
-              ))}
-            </p>
-          ) : null}
-          <p className={styles["meta"]}>
-            Read {ago(state.importedAt)} ago from github.com/{state.login}
-            {state.source === "push" ? ", pushed from your machine" : ""}.{" "}
-            {props.connected ? (
-              <Button
-                variant="surface"
-                type="button"
-                className={styles["link"]}
-                onClick={props.onRead}
-                disabled={props.reading}
-              >
-                {props.reading ? "Reading…" : "Read again"}
-              </Button>
+                  github.com/{state.login}
+                </a>
+                <Sep />
+              </>
             ) : null}
-          </p>
-          {extras ? (
-            <ShareBar shareUrl={extras.shareUrl} onChange={extras.reload} />
-          ) : null}
-          {props.error ? (
-            <p className={styles["notice"]}>{props.error}</p>
-          ) : null}
-        </header>
-
-        <div
-          className={styles["grid"]}
-          role="table"
-          // It scrolls sideways on a phone, so the keyboard must reach it.
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-          tabIndex={0}
-          aria-label="Your projects and their checks"
-        >
-          <div className={styles["groupRow"]} role="row">
-            <span className={styles["projectCol"]} />
-            <span className={styles["nightly"]} role="columnheader">
-              Every night
-            </span>
-            <span className={styles["agentGroup"]} role="columnheader">
-              Your agent, on your plan
-            </span>
-          </div>
-          <div className={styles["headRow"]} role="row">
-            <span className={styles["projectCol"]} role="columnheader">
-              Project
-            </span>
-            <span className={styles["siteCol"]} role="columnheader">
-              Site
-            </span>
-            <span className={styles["deployCol"]} role="columnheader">
-              Deploys
-            </span>
-            {ANALYSES.map((analysis) => (
-              <span
-                key={analysis.key}
-                className={styles["cellCol"]}
-                role="columnheader"
-              >
-                {analysis.label}
-              </span>
-            ))}
-          </div>
-          {shown.map((project) => (
-            <div key={project.fullName} className={styles["row"]} role="row">
-              <Button
-                variant="surface"
-                type="button"
-                className={`${styles["projectCol"]} ${styles["project"]}`}
-                onClick={() => props.onSelect({ repo: project.fullName })}
-                aria-pressed={
-                  selected?.repo === project.fullName && !selected.analysis
-                }
-              >
-                <Favicon
-                  url={project.liveUrl}
-                  name={choice(project).title ?? project.name}
-                />
-                <span>
-                  <strong>{choice(project).title ?? project.name}</strong>
-                  <em
-                    className={
-                      stageLabel(project) === "Preview only"
-                        ? styles["late"]
-                        : undefined
-                    }
-                  >
-                    {stageLabel(project)}
-                  </em>
-                </span>
-              </Button>
-              <span className={`${styles["siteCol"]} ${styles["mono"]}`}>
-                {project.liveStatus ?? "—"}
-              </span>
-              <span className={styles["deployCol"]}>
-                <DeployStrip history={project.deployHistory} />
-              </span>
-              {ANALYSES.map((analysis) => {
-                const check = cell.get(`${project.fullName}|${analysis.key}`);
-                const active =
-                  selected?.repo === project.fullName &&
-                  selected.analysis === analysis.key;
-                return (
-                  <Button
-                    variant="surface"
-                    key={analysis.key}
-                    type="button"
-                    className={`${styles["cellCol"]} ${check ? styles["cell"] : styles["empty"]} ${active ? styles["active"] : ""}`}
-                    // An older result fades its bar, not its words: faded
-                    // words stop being readable.
-                    style={
-                      check && !active
-                        ? ({ "--fade": checkOpacity(check) } as CSSProperties)
-                        : undefined
-                    }
-                    onClick={() =>
-                      props.onSelect({
-                        repo: project.fullName,
-                        analysis: analysis.key,
-                      })
-                    }
-                    aria-label={`${analysis.label} for ${project.name}: ${check ? check.verdict : "not run"}`}
-                  >
-                    {check ? (
-                      <>
-                        <span
-                          className={
-                            check.tone === "if"
-                              ? styles["late"]
-                              : check.tone === "no"
-                                ? styles["fail"]
-                                : undefined
-                          }
-                        >
-                          {check.verdict}
-                        </span>
-                        {check.value !== undefined ? (
-                          <i className={styles["track"]}>
-                            <b
-                              style={{
-                                width: `${Math.round(check.value * 100)}%`,
-                              }}
-                            />
-                          </i>
-                        ) : null}
-                      </>
-                    ) : (
-                      <span className={styles["mono"]}>Run</span>
-                    )}
-                  </Button>
-                );
-              })}
-            </div>
-          ))}
-          <p className={styles["meta"]}>
-            Older results fade. Past 30 days they go grey until your agent runs
-            them again.
-          </p>
-        </div>
-
-        {hidden.length > 0 ? (
-          <section className={styles["hidden"]}>
-            <h2 className={styles["section"]}>
-              Not on your grid ({hidden.length})
-            </h2>
-            <p className={styles["meta"]}>
-              Someone else&apos;s, or quiet with nothing live. Pick any to bring
-              it in.
-            </p>
-            <ul>
-              {(allHidden ? hidden : hidden.slice(0, 8)).map((project) => (
-                <li key={project.fullName}>
-                  <Button
-                    variant="surface"
-                    type="button"
-                    onClick={() =>
-                      props.onChoose(project.fullName, {
-                        ...choice(project),
-                        show: true,
-                      })
-                    }
-                  >
-                    {project.fullName}
-                  </Button>
-                </li>
-              ))}
-              {hidden.length > 8 && !allHidden ? (
-                <li>
-                  <Button
-                    variant="surface"
-                    type="button"
-                    className={styles["link"]}
-                    onClick={() => setAllHidden(true)}
-                  >
-                    Show all {hidden.length}
-                  </Button>
-                </li>
-              ) : null}
-            </ul>
-          </section>
-        ) : null}
-
-        <Sources
-          connected={props.connected}
-          onConnect={props.onConnect}
-          {...(props.onDisconnect ? { onDisconnect: props.onDisconnect } : {})}
-          shown={shown}
-          checks={checks}
-        />
-        {extras ? (
-          <AgentsSection agents={extras.agents} onChange={extras.reload} />
-        ) : null}
-      </div>
-
-      {selectedProject ? (
-        <aside className={styles["inspector"]} aria-label="Details">
-          <div className={styles["inspectorHead"]}>
             <span>
-              {choice(selectedProject).title ?? selectedProject.name}
-              {selected?.analysis
-                ? `, ${ANALYSES.find((a) => a.key === selected.analysis)?.label.toLowerCase()}`
-                : ""}
+              Read {ago(state.importedAt)} ago
+              {state.source === "push" ? " from your machine" : ""}
             </span>
-            <Button
-              variant="surface"
+            <Sep />
+            <span>
+              {added.length} of {state.projects.length} added
+            </span>
+            <Sep />
+            <Link href={RESULTS_HREF}>See results</Link>
+            {props.connected ? (
+              <>
+                <Sep />
+                <button type="button" onClick={props.onDisconnect}>
+                  Disconnect
+                </button>
+              </>
+            ) : null}
+          </>
+        }
+        tools={
+          props.connected ? (
+            <button
               type="button"
-              aria-label="Close"
-              onClick={() => props.onSelect(null)}
+              className={fi["quiet"]}
+              disabled={props.reading}
+              onClick={props.onRead}
             >
-              ×
-            </Button>
-          </div>
-          {selected?.analysis ? (
-            selectedCheck ? (
-              <>
-                <CheckDetail check={selectedCheck} />
-                {extras ? (
-                  <HandoffBox
-                    repo={selectedProject.fullName}
-                    kind="check"
-                    analysis={selected.analysis}
-                    handoffs={extras.handoffs}
-                    agents={extras.agents}
-                    onChange={extras.reload}
-                  />
-                ) : null}
-              </>
-            ) : (
-              <>
-                <NotRun
-                  project={selectedProject}
-                  analysis={selected.analysis}
-                />
-                {extras ? (
-                  <HandoffBox
-                    repo={selectedProject.fullName}
-                    kind="check"
-                    analysis={selected.analysis}
-                    handoffs={extras.handoffs}
-                    agents={extras.agents}
-                    onChange={extras.reload}
-                  />
-                ) : null}
-              </>
-            )
+              {props.reading ? "Reading…" : "Read again"}
+            </button>
           ) : (
-            <>
-              <ProjectDetail
-                project={selectedProject}
-                choice={choice(selectedProject)}
-                onChoose={(next) =>
-                  props.onChoose(selectedProject.fullName, next)
-                }
-              />
-              {extras ? (
-                <HandoffBox
-                  repo={selectedProject.fullName}
-                  kind="fix"
-                  {...(attention.find(
-                    (item) => item.repo === selectedProject.fullName,
-                  )
-                    ? {
-                        problem: attention.find(
-                          (item) => item.repo === selectedProject.fullName,
-                        )!.text,
-                      }
-                    : {})}
-                  handoffs={extras.handoffs}
-                  agents={extras.agents}
-                  onChange={extras.reload}
-                />
-              ) : null}
-            </>
-          )}
-        </aside>
-      ) : null}
-    </Host>
-  );
-}
-
-function CheckDetail({ check }: { check: PostedCheck }) {
-  const ranBy = checkRanBy(check);
-  const age = checkAgeDays(check);
-  return (
-    <div className={styles["inspectorBody"]}>
-      <p className={styles["verdict"]}>{check.verdict}</p>
-      {check.detail ? <p className={styles["body"]}>{check.detail}¹</p> : null}
-      {check.simulated ? (
-        <p className={styles["lateText"]}>
-          Simulated, not real customers. A real pilot outranks this.
+            <Move onClick={props.onConnect}>Connect GitHub</Move>
+          )
+        }
+      />
+      {props.error ? (
+        <p className={styles["problem"]} role="alert">
+          {props.error}
         </p>
       ) : null}
-      {check.nextStep ? (
-        <div className={styles["next"]}>
-          <span className={styles["meta"]}>Next step</span>
-          <p>{check.nextStep}</p>
-        </div>
-      ) : null}
-      <p className={styles["footnote"]}>
-        ¹ {check.source || "No source given"}, run{" "}
-        {age === 0 ? "today" : `${age}d ago`} by {ranBy.name}
-        {ranBy.unchecked ? " · unchecked" : null}
-        {ranBy.says ? ` · says ${ranBy.says}` : null}
-      </p>
-    </div>
+
+      <>
+        {added.length > 0 ? (
+          <Group label="Added" count={added.length}>
+            {added.map(row)}
+          </Group>
+        ) : null}
+        {rest.length > 0 ? (
+          <Group label="Not added" count={rest.length}>
+            {(all ? rest : rest.slice(0, FIRST)).map(row)}
+            {rest.length > FIRST && !all ? (
+              <li>
+                <button
+                  type="button"
+                  className={`${fi["quiet"]} ${styles["more"]}`}
+                  data-size="small"
+                  onClick={() => setAll(true)}
+                >
+                  Show all {rest.length}
+                </button>
+              </li>
+            ) : null}
+          </Group>
+        ) : null}
+      </>
+
+      <Ways {...extras} state={state} />
+    </Page>
   );
 }
 
-function NotRun({
-  project,
-  analysis,
+function Group({
+  label,
+  count,
+  children,
 }: {
-  project: ImportedProject;
-  analysis: AnalysisKey;
+  label: string;
+  count: number;
+  children: ReactNode;
 }) {
-  const label = ANALYSES.find((a) => a.key === analysis)?.label.toLowerCase();
   return (
-    <div className={styles["inspectorBody"]}>
-      <p className={styles["verdict"]}>Not run yet.</p>
-      <p className={styles["body"]}>
-        Your agent runs the {label} check on {project.name} and records it here.
-        It runs on your machine or plan; Buffalo Projects only keeps the result.
-      </p>
-    </div>
-  );
-}
-
-function ProjectDetail(props: {
-  project: ImportedProject;
-  choice: ProjectChoice;
-  onChoose: (choice: ProjectChoice) => void;
-}) {
-  const { project } = props;
-  return (
-    <div className={styles["inspectorBody"]}>
-      {project.liveUrl ? (
-        <a
-          className={styles["address"]}
-          href={project.liveUrl}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-        </a>
-      ) : (
-        <p className={styles["verdict"]}>No public address yet.</p>
-      )}
-      <p className={styles["body"]}>
-        {project.description ?? "No description on GitHub."}{" "}
-        {project.commits30d}
-        {project.commitsCapped ? "+" : ""} commits in 30 days
-        {project.agentCommits30d
-          ? `, ${project.agentCommits30d} co-written by ${project.agents.join(" and ")}`
-          : ""}
-        .
-      </p>
-      {project.lastCommit ? (
-        <p className={`${styles["footnote"]} ${styles["mono"]}`}>
-          {project.lastCommit.sha} {project.lastCommit.message}
-        </p>
-      ) : null}
-      <div className={styles["next"]}>
-        <span className={styles["meta"]}>Deploys, newest first</span>
-        <DeployStrip history={project.deployHistory} />
-      </div>
-      {project.findings.length > 0 ? (
-        <ul className={styles["findings"]}>
-          {project.findings.map((finding) => (
-            <li key={finding}>{finding}</li>
-          ))}
-        </ul>
-      ) : null}
-      <Button
-        variant="surface"
-        type="button"
-        className={styles["secondary"]}
-        onClick={() => props.onChoose({ ...props.choice, show: false })}
-      >
-        Take off my grid
-      </Button>
-    </div>
-  );
-}
-
-function Sources(props: {
-  connected: boolean;
-  onConnect: () => void;
-  onDisconnect?: () => void;
-  shown: ImportedProject[];
-  checks: PostedCheck[];
-}) {
-  const preview = props.shown.find((project) => isPreviewUrl(project.liveUrl));
-  const rows = [
-    {
-      name: props.connected ? "GitHub" : "Connect GitHub",
-      change: props.connected
-        ? "Repositories, deploys and commits, read nightly"
-        : "Your pushed snapshot becomes a nightly read",
-      action: props.connected ? null : "Connect",
-    },
-    {
-      name: "Vercel",
-      change: preview
-        ? `${preview.name}: a preview link becomes its real domain`
-        : "Real domains and traffic",
-      action: "Not built yet",
-    },
-    {
-      name: "Stripe",
-      change: "Price live becomes Revenue, read-only",
-      action: "Not built yet",
-    },
-  ];
-  return (
-    <section className={styles["sources"]}>
-      <h2 className={styles["section"]}>More proof, if you want it</h2>
-      {rows.map((row) => (
-        <div key={row.name} className={styles["source"]}>
-          <span>
-            <strong>{row.name}</strong>
-            <em>{row.change}</em>
-          </span>
-          {row.action === "Connect" ? (
-            <Button
-              variant="surface"
-              type="button"
-              className={styles["secondary"]}
-              onClick={props.onConnect}
-            >
-              Connect
-            </Button>
-          ) : row.action ? (
-            <span className={styles["meta"]}>{row.action}</span>
-          ) : props.onDisconnect ? (
-            <Button
-              variant="surface"
-              type="button"
-              className={styles["meta"]}
-              onClick={props.onDisconnect}
-            >
-              Disconnect
-            </Button>
-          ) : (
-            <span className={styles["meta"]}>Connected</span>
-          )}
-        </div>
-      ))}
+    <section className={styles["group"]} aria-label={label}>
+      <h2 className={styles["groupLabel"]} aria-hidden>
+        {label} <span className={fi["mono"]}>{count}</span>
+      </h2>
+      <ul className={styles["list"]}>{children}</ul>
     </section>
   );
 }
 
-function DeployStrip({ history }: { history: DeployMark[] }) {
-  if (history.length === 0) {
-    return <span className={styles["mono"]}>—</span>;
+/** What each read state is called, and the tone it is said in. */
+function readState(
+  project: ImportedProject,
+  attention: NeedsYou | undefined,
+): { text: string; tone: "good" | "bad" | "warn" | "quiet" | "ink" } {
+  if (attention) {
+    return { text: attention.label, tone: "bad" };
   }
+  const stage = stageLabel(project);
+  return {
+    text: stage,
+    tone:
+      stage === "Live"
+        ? "good"
+        : stage === "Preview only"
+          ? "warn"
+          : stage === "Building"
+            ? "ink"
+            : "quiet",
+  };
+}
+
+function Repo(props: {
+  project: ImportedProject;
+  choice: ProjectChoice;
+  attention: NeedsYou | undefined;
+  open: boolean;
+  onOpen: () => void;
+  onChoose: (choice: ProjectChoice) => void;
+  extras: Extras;
+}) {
+  const { project, choice, attention, extras } = props;
+  const name = choice.title ?? project.name;
+  const state = readState(project, attention);
+  const mark = useMemo(() => {
+    try {
+      return project.liveUrl
+        ? `/api/project-import/icon?host=${encodeURIComponent(new URL(project.liveUrl).hostname)}`
+        : null;
+    } catch {
+      return null;
+    }
+  }, [project.liveUrl]);
+  return (
+    <li className={styles["item"]}>
+      <div className={styles["row"]}>
+        <Thumb name={name} picture={project.pictureUrl} mark={mark} />
+        <button
+          type="button"
+          className={styles["open"]}
+          aria-expanded={props.open}
+          onClick={props.onOpen}
+        >
+          <span className={styles["name"]}>{name}</span>
+          <span className={styles["sub"]}>{project.fullName}</span>
+          <span className={styles["sub"]} data-mobile-tone={state.tone}>
+            {state.text}
+          </span>
+        </button>
+        <span className={styles["state"]} data-tone={state.tone}>
+          {state.text}
+        </span>
+        <button
+          type="button"
+          className={styles["add"]}
+          aria-pressed={choice.show}
+          aria-label={`${choice.show ? "Remove" : "Add"} ${name}`}
+          onClick={() => props.onChoose({ ...choice, show: !choice.show })}
+        >
+          {choice.show ? (
+            <>
+              <Icon name="check" size={14} />
+              <span data-when="rest">Added</span>
+              <span data-when="hover">Remove</span>
+            </>
+          ) : (
+            <>
+              <Icon name="plus" size={14} />
+              Add
+            </>
+          )}
+        </button>
+      </div>
+      {props.open ? (
+        <div className={styles["detail"]}>
+          {project.description ? <p>{project.description}</p> : null}
+          <span className={styles["facts"]}>
+            {project.liveUrl ? (
+              <a href={project.liveUrl} target="_blank" rel="noreferrer">
+                {project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+              </a>
+            ) : (
+              <span>No public address yet</span>
+            )}
+            <span aria-hidden>·</span>
+            <span>
+              {project.commits30d}
+              {project.commitsCapped ? "+" : ""} commits in 30 days
+              {project.agentCommits30d
+                ? `, ${project.agentCommits30d} co-written by ${project.agents.join(" and ")}`
+                : ""}
+            </span>
+            {project.lastCommit ? (
+              <>
+                <span aria-hidden>·</span>
+                <span>
+                  {project.lastCommit.sha} {project.lastCommit.message}
+                </span>
+              </>
+            ) : null}
+          </span>
+          {project.deployHistory.length > 0 ? (
+            <DeployStrip history={project.deployHistory} />
+          ) : null}
+          {project.findings.length > 0 ? (
+            <ul className={styles["findings"]}>
+              {project.findings.map((finding) => (
+                <li key={finding}>{finding}</li>
+              ))}
+            </ul>
+          ) : null}
+          {attention ? (
+            <HandoffBox
+              repo={project.fullName}
+              kind="fix"
+              problem={attention.text}
+              handoffs={extras.handoffs}
+              agents={extras.agents}
+              onChange={extras.reload}
+            />
+          ) : null}
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+function DeployStrip({ history }: { history: DeployMark[] }) {
   return (
     <span
       className={styles["strip"]}
-      aria-label={`${history.filter((m) => m === "f").length} of ${history.length} recent deploys failed`}
+      role="img"
+      aria-label={`${history.filter((mark) => mark === "f").length} of ${history.length} recent deploys failed`}
     >
       {[...history].reverse().map((mark, index) => (
         <i key={index} data-mark={mark} />
@@ -837,30 +558,40 @@ function DeployStrip({ history }: { history: DeployMark[] }) {
   );
 }
 
-// Served through /api/project-import/icon so the site CSP needn't allow
-// every project's host.
-function Favicon({ url, name }: { url: string | null; name: string }) {
-  const [failed, setFailed] = useState(false);
-  const host = useMemo(() => {
-    try {
-      return url ? new URL(url).hostname : null;
-    } catch {
-      return null;
-    }
-  }, [url]);
-  if (!host || failed) {
-    return (
-      <span className={styles["letter"]} aria-hidden="true">
-        {name.slice(0, 1).toUpperCase()}
-      </span>
-    );
-  }
+const MACHINE_COMMAND =
+  "pnpm --filter @buffalo/web exec tsx scripts/project-import-preview.ts --push";
+
+/** Everything else this page reaches: the share link, your agents, your machine. */
+function Ways(props: Extras & { state: ImportState | null }) {
+  const [copied, setCopied] = useState(false);
   return (
-    <img
-      className={styles["favicon"]}
-      src={`/api/project-import/icon?host=${encodeURIComponent(host)}`}
-      alt=""
-      onError={() => setFailed(true)}
-    />
+    <>
+      {props.state ? (
+        <ShareBar shareUrl={props.shareUrl} onChange={props.reload} />
+      ) : null}
+      <AgentsSection agents={props.agents} onChange={props.reload} />
+      {props.state ? null : (
+        <section className={styles["group"]} aria-labelledby="import-machine">
+          <h2 id="import-machine" className={styles["groupLabel"]}>
+            On your machine
+          </h2>
+          <div className={styles["line"]}>
+            <span className={styles["lineName"]}>Read it there</span>
+            <code className={styles["lineNote"]}>{MACHINE_COMMAND}</code>
+            <button
+              type="button"
+              className={fi["quiet"]}
+              data-size="small"
+              onClick={() => {
+                void navigator.clipboard?.writeText(MACHINE_COMMAND);
+                setCopied(true);
+              }}
+            >
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+        </section>
+      )}
+    </>
   );
 }

@@ -22,23 +22,28 @@ import { shortcutAllowed } from "./keys";
 import { LanesView } from "./Lanes";
 import { plural } from "./modelShared";
 import {
+  AnswerPanel,
   Bars,
   Check,
   EmptyLine,
   Face,
-  FLOAT,
   Icon,
   Key,
   Move,
-  Reply,
   Thumb,
   useSay,
 } from "./parts";
 import { pictureMorph, projectPath } from "./paths";
 import { AddCheck, ResultCellView, ResultPanel } from "./Results";
+import { useRovingStops } from "./roving";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
-import type { PersonRef, ProjectRow, TableModel } from "./tableModel";
+import {
+  broughtWords,
+  type PersonRef,
+  type ProjectRow,
+  type TableModel,
+} from "./tableModel";
 import { TracksView, type TrackPart } from "./Tracks";
 import type { ProfileActions } from "./useProfile";
 import { useView } from "./view";
@@ -59,6 +64,17 @@ type Opened = {
  */
 type Layout = "tracks" | "work" | "results";
 const LAYOUTS: readonly Layout[] = ["tracks", "work", "results"];
+
+/** `?display=results` opens Projects laid out that way, so it can be linked. */
+function layoutFromAddress(): Layout {
+  if (typeof window === "undefined") {
+    return "tracks";
+  }
+  const asked = new URLSearchParams(window.location.search)
+    .get("display")
+    ?.toLowerCase();
+  return LAYOUTS.find((layout) => layout === asked) ?? "tracks";
+}
 
 /** Where a row sits in a run of selected rows, which decides how its plate is cut. */
 type Lift = "solo" | "first" | "middle" | "last";
@@ -211,10 +227,20 @@ function Row({
       node.focus();
     }
   }, [cursor]);
+  // A layout change takes the focused row away; the cursor row has focus again.
+  useEffect(() => {
+    const lost =
+      !document.activeElement || document.activeElement === document.body;
+    if (cursor && lost) {
+      self.current?.focus();
+    }
+  }, [layout, cursor]);
   // On Tracks this table is kept offstage: what is open belongs to the track,
   // so a second copy of it never opens here (two menus fight over focus).
   const mine =
     layout !== "tracks" && opened?.row === row.id ? opened.part : null;
+  // One tab stop for the row; its controls join once it is focused or open.
+  const roving = useRovingStops(self, mine !== null);
   const toggle = (part: NonNullable<Opened>["part"]) =>
     onOpen(mine === part ? null : { row: row.id, part });
   const [fit] = row.fits;
@@ -231,10 +257,12 @@ function Row({
       data-cursor={cursor ? "true" : undefined}
       style={nth(index)}
       onFocus={(event) => {
+        roving.onFocus(event);
         if (event.target.matches(":focus-visible")) {
           onCursor();
         }
       }}
+      onBlur={roving.onBlur}
     >
       <div className={styles["selectCell"]} role="cell">
         {row.projectId ? (
@@ -266,8 +294,8 @@ function Row({
             {row.name}
           </span>
         )}
-        {row.applied > 0 ? (
-          <span className={styles["mono"]}>Applied to {row.applied}</span>
+        {broughtWords(row) ? (
+          <span className={styles["mono"]}>{broughtWords(row)}</span>
         ) : null}
         {row.owner ? (
           <span
@@ -455,23 +483,13 @@ function Row({
       <div className={styles["floats"]} role="cell">
         <AnimatePresence mode="wait" initial={false}>
           {mine === "reply" && row.next.question && layout !== "tracks" ? (
-            <m.div
+            <AnswerPanel
               key="reply"
-              className={styles["panel"]}
-              role="dialog"
-              aria-label="Answer"
-              {...FLOAT}
-            >
-              <p className={styles["statement"]}>{row.next.text}</p>
-              <Reply
-                key={row.next.question.id}
-                question={row.next.question}
-                onAnswer={async (question, answer, note) => {
-                  await actions.answer(question, answer, note);
-                  onOpen(null);
-                }}
-              />
-            </m.div>
+              question={row.next.question}
+              text={row.next.text}
+              onAnswer={actions.answer}
+              onClose={() => onOpen(null)}
+            />
           ) : mine?.startsWith("result:") ? (
             (() => {
               const key = mine.slice("result:".length);
@@ -515,7 +533,7 @@ export function ProjectsScreen({
   const router = useTransitionRouter();
   const say = useSay();
   const [opened, setOpened] = useState<Opened>(null);
-  const [layout, setLayout] = useState<Layout>("tracks");
+  const [layout, setLayout] = useState<Layout>(layoutFromAddress);
   // Projects, or the same days by person or by call.
   const view = useView();
   const lanes = view !== "projects";
@@ -677,7 +695,28 @@ export function ProjectsScreen({
       const any = now.picked.length > 0;
       const at = now.shown.findIndex((row) => row.id === now.cursor);
       const under = now.shown[at];
-      if (event.key === "ArrowDown" || event.key === "j") {
+      if (
+        event.shiftKey &&
+        (event.key === "ArrowDown" || event.key === "ArrowUp")
+      ) {
+        // Shift extends the selection from the row you are on to the next, or
+        // takes the row you leave out when you turn back over a selected one.
+        event.preventDefault();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        const next = now.shown[at + step];
+        if (under && next) {
+          const taking = now.picked.some((row) => row.id === next.id);
+          const touched = (taking ? [under] : [under, next]).flatMap((row) =>
+            row.projectId ? [row.id] : [],
+          );
+          setSelected((current) =>
+            taking
+              ? current.filter((id) => !touched.includes(id))
+              : [...new Set([...current, ...touched])],
+          );
+          setCursor(next.id);
+        }
+      } else if (event.key === "ArrowDown" || event.key === "j") {
         event.preventDefault();
         setCursor(
           now.shown[Math.min(now.shown.length - 1, at + 1)]?.id ?? null,
@@ -697,6 +736,15 @@ export function ProjectsScreen({
         setKeysOpen((now) => !now);
       } else if (event.key === "b" && !any) {
         event.preventDefault();
+        // Display gave focus back after a click; this key is not a press of
+        // it, so it must not light a keyboard ring on the button.
+        const held = document.activeElement;
+        if (
+          held instanceof HTMLElement &&
+          held.matches('[aria-keyshortcuts="b"]')
+        ) {
+          held.blur();
+        }
         setOpened(null);
         setLayout(
           (current) =>

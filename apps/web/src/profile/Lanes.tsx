@@ -17,7 +17,7 @@ import {
 } from "./lanesModel";
 import { CoverImage, EmptyLine, Face, Thumb } from "./parts";
 import { PersonDetail } from "./PersonDetail";
-import { TRACK_DAYS, type TableModel } from "./tableModel";
+import { TRACK_DAYS, type CallRow, type TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 const COLUMNS = TRACK_DAYS * 2 + 1;
@@ -86,6 +86,29 @@ function Cover({ cover, nowMs }: { cover: LaneCover; nowMs: number }) {
   );
 }
 
+const WEEKDAY = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  timeZone: "America/New_York",
+});
+
+/**
+ * What a call row says under its title: the day it happens ("Tue Nov 18") and
+ * the place or host it comes from. Only what the call record holds; a field it
+ * lacks is left off.
+ */
+function callSub(call: CallRow): string {
+  const day = call.closes
+    ? WEEKDAY.format(new Date(`${call.closes}T12:00:00Z`)).replace(",", "")
+    : "";
+  const [place = "", ...rest] = call.from.split(" · ");
+  // An event's second part is its day (said above), a door's is when it was
+  // read; only a job's second part, its location, is a place.
+  const where = call.kind === "job" ? [place, ...rest].join(" · ") : place;
+  return [day, where].filter(Boolean).join(" · ");
+}
+
 /** One lane: its name opens what sits under it; the days are shared with Tracks. */
 function Lane({
   id,
@@ -97,6 +120,9 @@ function Lane({
   word,
   tone,
   move,
+  cover,
+  sub,
+  full,
   children,
   detail,
 }: {
@@ -110,10 +136,17 @@ function Lane({
   tone?: string | undefined;
   /** The one thing waiting on the owner, drawn on today. */
   move?: string | undefined;
+  /** Where the days are too narrow to carry it, an event's cover rides in the label. */
+  cover?: ReactNode;
+  /** A line under the name: the day and the place. */
+  sub?: string | undefined;
+  /** The name wraps in full instead of being cut at two lines. */
+  full?: boolean;
   children: ReactNode;
   detail: ReactNode;
 }) {
   const still = useReducedMotion() === true;
+  const [settled, setSettled] = useState(false);
   return (
     <div className={styles["lane"]} role="rowgroup" data-lane-id={id}>
       <div
@@ -129,15 +162,18 @@ function Lane({
               type="button"
               className={styles["laneName"]}
               aria-expanded={open}
+              data-full={full ? "true" : undefined}
               title={name}
               onClick={onToggle}
             >
               {name}
             </button>
+            {sub ? <span className={styles["laneSub"]}>{sub}</span> : null}
             <span className={styles["word"]} data-tone={tone}>
               {word}
             </span>
           </span>
+          {cover}
         </span>
         <span role="cell" className={styles["trackDays"]}>
           <span
@@ -178,13 +214,12 @@ function Lane({
           // menus that hang from the detail are never cut off at rest.
           <m.div
             key="detail"
-            initial={{ height: 0, opacity: 0, overflow: "hidden" }}
-            animate={{
-              height: "auto",
-              opacity: 1,
-              transitionEnd: { overflow: "visible" },
-            }}
-            exit={{ height: 0, opacity: 0, overflow: "hidden" }}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            style={{ overflow: settled ? "visible" : "hidden" }}
+            onAnimationStart={() => setSettled(false)}
+            onAnimationComplete={() => setSettled(open)}
             transition={
               still
                 ? { duration: 0 }
@@ -254,6 +289,7 @@ export function LanesView({
   return (
     <div
       className={styles["tracks"]}
+      data-lanes
       role="table"
       aria-label={
         view === "people"
@@ -318,8 +354,24 @@ export function LanesView({
               <Thumb name={call.from} picture={call.image} mark={call.mark} />
             }
             name={call.name}
+            full
+            sub={callSub(call)}
             word={stateWord(call.state.word)}
             tone={call.state.tone}
+            cover={
+              lane.cover ? (
+                <Link
+                  href={lane.cover.href}
+                  className={styles["laneCover"]}
+                  title={`${lane.cover.name} · ${dayLabel(lane.cover.days, model.nowMs)}`}
+                  aria-label={`${lane.cover.name}, ${dayLabel(lane.cover.days, model.nowMs)}`}
+                >
+                  <span className={styles["trackCover"]} aria-hidden>
+                    <CoverImage src={lane.cover.image} host={lane.cover.host} />
+                  </span>
+                </Link>
+              ) : undefined
+            }
             detail={
               <div className={styles["laneBody"]}>
                 <CallDetail call={call} model={model} actions={actions} />

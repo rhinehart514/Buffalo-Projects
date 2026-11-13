@@ -359,11 +359,79 @@ function Rules({
           onToggle={(on) => void onChange({ appliesAt: on ? 4 : null })}
         />
       </div>
-      <div className={styles["teamRow"]}>
-        <span className={styles["teamName"]}>Asks first</span>
-        <span className={styles["teamWork"]}>{rules.asksFirst}</span>
+      <AsksFirst
+        text={rules.asksFirst}
+        editable={editable}
+        onSave={(asksFirst) => onChange({ asksFirst })}
+      />
+    </div>
+  );
+}
+
+/** What the assistant always checks with a person about: the owner can reword it. */
+function AsksFirst({
+  text,
+  editable,
+  onSave,
+}: {
+  text: string;
+  editable: boolean;
+  onSave: (text: string) => Promise<void>;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(text);
+  const save = async () => {
+    const next = draft.trim();
+    setEditing(false);
+    if (next && next !== text) {
+      await onSave(next);
+    }
+  };
+  return (
+    <div className={styles["teamRow"]}>
+      <span className={styles["teamName"]}>Asks first</span>
+      {editing ? (
+        <label className={styles["field"]}>
+          <input
+            value={draft}
+            aria-label="What it asks you about first"
+            maxLength={200}
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- the person just asked to change it
+            autoFocus
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                void save();
+              } else if (event.key === "Escape") {
+                event.stopPropagation();
+                setEditing(false);
+              }
+            }}
+          />
+          <Key>↵</Key>
+        </label>
+      ) : (
+        <span className={styles["teamWork"]}>{text}</span>
+      )}
+      {editable ? (
+        <button
+          type="button"
+          className={styles["quiet"]}
+          data-size="small"
+          onClick={() => {
+            if (editing) {
+              void save();
+            } else {
+              setDraft(text);
+              setEditing(true);
+            }
+          }}
+        >
+          {editing ? "Save" : "Change"}
+        </button>
+      ) : (
         <span />
-      </div>
+      )}
     </div>
   );
 }

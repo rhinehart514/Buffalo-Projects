@@ -80,13 +80,13 @@
   height: 0;
   overflow: hidden;
   content: attr(data-label);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   visibility: hidden;
 }
 
 .tab[aria-pressed="true"] {
   color: var(--fi-ink);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 .tab:focus-visible {
@@ -169,7 +169,7 @@
 /* What is shown now, as plain words beside "Display". */
 .displayNow {
   color: var(--fi-ink);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 /* ── Menu ───────────────────────────────────────────────────────────── */
@@ -184,7 +184,9 @@
   z-index: 30;
   display: flex;
   min-width: 220px;
+  max-height: min(360px, calc(100vh - 32px));
   flex-direction: column;
+  overflow-y: auto;
   /* 7 + the 1 px edge = 8 in, so rows (r12) nest: 12 + 8 = 20. */
   padding: 7px;
   border: 1px solid var(--fi-plate-edge);
@@ -250,7 +252,7 @@
 }
 
 .menuRow[aria-checked="true"] {
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 .menuRow[aria-disabled="true"] {
@@ -343,7 +345,7 @@
   background: none;
   color: var(--fi-on-dark);
   font-size: var(--fi-type-body);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition-property: background-color, color, scale;
@@ -478,9 +480,11 @@
   inset-block-end: calc(100% + 8px);
   inset-inline-end: 0;
   display: grid;
-  width: min(420px, calc(100vw - 32px));
-  gap: 20px 32px;
-  grid-template-columns: 1fr 1fr;
+  /* Three groups side by side: short enough to sit above its trigger
+     without reaching the header's controls. */
+  width: min(680px, calc(100vw - 32px));
+  gap: 20px 40px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 16px 20px 20px;
   border: 1px solid var(--fi-plate-edge);
   border-radius: var(--fi-r-frame);
@@ -489,8 +493,9 @@
   font-size: var(--fi-type-body);
 }
 
-/* Focus lands on the sheet so its keys read in order; the ring shows only in forced colours. */
-.sheet:focus-visible {
+/* Focus lands on the sheet so its keys read in order; the ring shows only in
+   forced colours. Specific enough to beat the screen's own focus ring. */
+.sheet[tabindex][tabindex]:focus-visible {
   outline: 2px solid transparent;
 }
 
@@ -519,6 +524,12 @@
 .sheetKeys {
   display: inline-flex;
   gap: 4px;
+}
+
+@media (max-width: 720px) {
+  .sheet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 560px) {

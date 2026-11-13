@@ -5,6 +5,7 @@
 // measure, and the bar every screen sits under.
 
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Link, useTransitionRouter } from "next-view-transitions";
 import {
@@ -205,6 +206,24 @@ export function ConfirmButton({
   const sure = useRef<HTMLButtonElement>(null);
   const first = useRef<HTMLButtonElement>(null);
   const asked = useRef(false);
+  const confirmBox = useRef<HTMLSpanElement>(null);
+  // Escape keeps things as they are, and goes no further.
+  useEffect(() => {
+    const node = confirmBox.current;
+    if (!asking || !node) {
+      return undefined;
+    }
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        setAsking(false);
+      }
+    };
+    node.addEventListener("keydown", onKey);
+    return () => node.removeEventListener("keydown", onKey);
+  }, [asking]);
   useEffect(() => {
     if (asking) {
       asked.current = true;
@@ -214,7 +233,7 @@ export function ConfirmButton({
     }
   }, [asking]);
   return asking ? (
-    <span className={styles["teamConfirm"]}>
+    <span ref={confirmBox} className={styles["teamConfirm"]}>
       <button
         ref={sure}
         type="button"
@@ -481,6 +500,8 @@ export function Count({ to }: { to: number }) {
 
 /** Picture addresses already drawn once on this visit. */
 const shown = new Set<string>();
+/** Marks that had no picture to give: not asked for again on this visit. */
+const missed = new Set<string>();
 
 type PictureState = "waiting" | "shown" | "failed";
 
@@ -596,7 +617,11 @@ export function Thumb({
   // The mark covers the letter only once it has drawn; until then, or if it
   // never does, the first letter shows on the sunk ground.
   const [markState, setMarkState] = useState<PictureState>(
-    mark && shown.has(mark) ? "shown" : "waiting",
+    mark && shown.has(mark)
+      ? "shown"
+      : mark && missed.has(mark)
+        ? "failed"
+        : "waiting",
   );
   const showMark = !picture && Boolean(mark) && markState !== "failed";
   return (
@@ -630,7 +655,10 @@ export function Thumb({
               shown.add(mark);
               setMarkState("shown");
             }}
-            onError={() => setMarkState("failed")}
+            onError={() => {
+              missed.add(mark);
+              setMarkState("failed");
+            }}
           />
         </span>
       ) : null}
@@ -639,8 +667,11 @@ export function Thumb({
 }
 
 /**
- * An event's cover inside its frame. If the picture is missing or never loads,
- * the host's first letter stays on the frame's sunk ground, never a dark block.
+ * An event's cover inside its frame. Until the picture has drawn, and if it
+ * never does, the host's first letter shows on the frame's sunk ground, never
+ * a dark block; once it has drawn the letter goes, so a cover with clear
+ * parts never shows it through. Our own pictures come through the image route
+ * at twice the frame's size, so a small cover stays sharp.
  */
 export function CoverImage({
   src,
@@ -649,13 +680,21 @@ export function CoverImage({
   src?: string | null | undefined;
   host: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [state, setState] = useState<PictureState>("waiting");
+  const props = {
+    onLoad: () => setState("shown"),
+    onError: () => setState("failed"),
+  };
   return (
     <>
-      {host.trim()[0]?.toUpperCase()}
-      {src && !failed ? (
-        <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} />
-      ) : null}
+      {state === "shown" ? null : host.trim()[0]?.toUpperCase()}
+      {!src || state === "failed" ? null : src.startsWith("/") &&
+        !src.startsWith("/api/") ? (
+        // Frames are at most 36 px wide: 72 is the 2x the route serves.
+        <Image {...props} alt="" src={src} fill sizes="72px" />
+      ) : (
+        <img {...props} alt="" src={src} loading="lazy" />
+      )}
     </>
   );
 }
@@ -1054,6 +1093,14 @@ export function Reply({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const writing = question.onYes?.kind === "reply";
+  const root = useRef<HTMLDivElement>(null);
+  // The answer is what it was opened to give: typing starts in the field, or
+  // the move is under the keyboard, so no key falls through to the page.
+  useEffect(() => {
+    root.current
+      ?.querySelector<HTMLElement>("textarea, button:not(:disabled)")
+      ?.focus();
+  }, []);
   const alive = useRef(true);
   useEffect(
     () => () => {
@@ -1091,7 +1138,7 @@ export function Reply({
   }
 
   return (
-    <div className={styles["block"]}>
+    <div className={styles["block"]} ref={root}>
       {writing ? (
         <label className={styles["well"]}>
           <span className={styles["mono"]}>
@@ -1143,6 +1190,42 @@ export function Reply({
   );
 }
 
+/** A question that waits on you, opened in place under its row. */
+export function AnswerPanel({
+  question,
+  text,
+  onAnswer,
+  onClose,
+}: {
+  question: PendingQuestion;
+  /** The question in words. */
+  text: string;
+  onAnswer: ProfileActions["answer"];
+  onClose: () => void;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  useReturnFocus(panel);
+  return (
+    <m.div
+      ref={panel}
+      className={styles["panel"]}
+      role="dialog"
+      aria-label="Answer"
+      {...FLOAT}
+    >
+      <p className={styles["statement"]}>{text}</p>
+      <Reply
+        key={question.id}
+        question={question}
+        onAnswer={async (asked, answer, note) => {
+          await onAnswer(asked, answer, note);
+          onClose();
+        }}
+      />
+    </m.div>
+  );
+}
+
 function LineMove({
   line,
   actions,
@@ -1151,7 +1234,7 @@ function LineMove({
   actions: ProfileActions;
 }) {
   const say = useSay();
-  const [link, setLink] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const question = line.question;
   if (line.action) {
@@ -1197,17 +1280,7 @@ function LineMove({
     return null;
   }
   const exchangeId = line.linkFor ?? line.takeBack ?? "";
-  return link ? (
-    <span className={styles["well"]}>
-      <input
-        readOnly
-        value={link}
-        aria-label="Link to send"
-        className={styles["linkField"]}
-        onFocus={(event) => event.currentTarget.select()}
-      />
-    </span>
-  ) : (
+  return (
     <span className={styles["actions"]} style={{ gap: 4, flex: "none" }}>
       <button
         type="button"
@@ -1216,27 +1289,27 @@ function LineMove({
         onClick={() => {
           void actions.link(exchangeId).then(
             (url) => {
-              setLink(url);
               void navigator.clipboard.writeText(url).then(
-                () => say({ text: "Their link is copied" }),
-                () => undefined,
+                () => {
+                  setCopied(true);
+                  window.setTimeout(() => setCopied(false), 2000);
+                  say({ text: "Their link is copied" });
+                },
+                () => say({ text: "Couldn’t copy the link. Try again." }),
               );
             },
-            () => {
-              setLink(null);
-              say({ text: "Couldn’t make the link. Try again." });
-            },
+            () => say({ text: "Couldn’t make the link. Try again." }),
           );
         }}
       >
-        <Icon name="link" size={14} />
-        Copy their link
+        <Icon name={copied ? "check" : "link"} size={14} />
+        {copied ? "Copied" : "Copy their link"}
       </button>
       {line.takeBack ? (
         // Taking a link back can't be undone, so it is asked twice.
         <ConfirmButton
           label="Take back"
-          confirm="Close link"
+          confirm="Take back the link"
           keep="Keep it"
           busy={busy}
           onConfirm={() => {

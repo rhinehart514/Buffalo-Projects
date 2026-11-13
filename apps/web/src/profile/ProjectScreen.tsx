@@ -22,7 +22,7 @@ import {
 import { pictureMorph } from "./paths";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
-import type { ProjectRow, TableModel } from "./tableModel";
+import { broughtWords, type ProjectRow, type TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 const OPENERS_SHOWN = 4;
@@ -53,6 +53,15 @@ export function ProjectScreen({
   const rest = row.openers.slice(OPENERS_SHOWN);
   const today = row.opensDaily.at(-1) ?? 0;
   const went = row.week.some((day) => day.label);
+  // "Copied" is a moment: the button goes back to "Copy link" after it.
+  const [flash, setFlash] = useState(false);
+  useEffect(() => {
+    if (!flash) {
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setFlash(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [flash]);
 
   async function copy() {
     setWorking(true);
@@ -62,6 +71,7 @@ export function ProjectScreen({
     try {
       const url = await actions.copyLink(row);
       setCopied(url);
+      setFlash(true);
       await navigator.clipboard.writeText(url);
       say(
         widened && was.level && row.projectId
@@ -93,9 +103,18 @@ export function ProjectScreen({
   // Looking at the project is what marks its news as seen.
   const unseen = row.unseen.join(" ");
   const { seen } = actions;
+  // Said once per exchange: a re-run of the effect (StrictMode, or actions
+  // changing identity) must not post the same look twice.
+  const looked = useRef(new Set<string>());
   useEffect(() => {
-    if (unseen) {
-      seen(unseen.split(" "));
+    const fresh = unseen
+      .split(" ")
+      .filter((id) => id && !looked.current.has(id));
+    if (fresh.length > 0) {
+      for (const id of fresh) {
+        looked.current.add(id);
+      }
+      seen(fresh);
     }
   }, [seen, unseen]);
   useEffect(() => {
@@ -160,8 +179,8 @@ export function ProjectScreen({
                   />
                 ) : null}
               </AnimatePresence>
-              {row.applied > 0 ? (
-                <span className={styles["mono"]}>Applied to {row.applied}</span>
+              {broughtWords(row) ? (
+                <span className={styles["mono"]}>{broughtWords(row)}</span>
               ) : null}
             </div>
             <div className={styles["moves"]}>
@@ -340,7 +359,7 @@ export function ProjectScreen({
                 disabled={working}
                 onClick={() => void copy()}
               >
-                {copied ? "Copied" : working ? "Copying" : "Copy link"}
+                {flash ? "Copied" : working ? "Copying" : "Copy link"}
                 <Key on="dark">c</Key>
               </button>
               <button type="button" onClick={() => setSending(true)}>

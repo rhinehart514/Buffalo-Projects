@@ -82,24 +82,41 @@ describe("results as columns", () => {
       value: "81",
       trend: [52, 62, 81],
     });
-    expect(up.delta).toEqual({ text: "+19", tone: "good" });
+    expect(up.delta).toEqual({ text: "+19", up: true, tone: "good" });
     const slower: StoredCheck = {
       ...search(4.1, day(0), [2.2]),
       measure: { value: 4.1, unit: "s", better: "lower" },
     };
     expect(cell([slower])).toMatchObject({
       value: "4.1 s",
-      delta: { text: "+1.9", tone: "bad" },
+      // Up is the sign; worse is the colour: a slower page rose and is bad.
+      delta: { text: "+1.9", up: true, tone: "bad" },
+    });
+    const fell = cell([search(60, day(0), [80])]);
+    expect(fell.delta).toEqual({ text: "−20", up: false, tone: "bad" });
+    const quicker: StoredCheck = {
+      ...search(1.5, day(0), [2.2]),
+      measure: { value: 1.5, unit: "s", better: "lower" },
+    };
+    expect(cell([quicker]).delta).toEqual({
+      text: "−0.7",
+      up: false,
+      tone: "good",
     });
   });
 
   it("says when it has never run, is running, is being fixed, failed, or went stale", () => {
-    expect(cell([])).toMatchObject({ state: "none", value: "+" });
+    // No figure stands in for one that isn't there: the cell says it in words.
+    expect(cell([])).toMatchObject({
+      state: "none",
+      value: "",
+      sub: "not run yet",
+    });
     expect(
       cell([], [handoff({ status: "claimed", claimedBy: "claude-code" })]),
     ).toMatchObject({
       state: "running",
-      value: "…",
+      value: "",
       sub: "running · claimed by claude-code",
     });
     expect(

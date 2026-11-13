@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { AgreementPanel } from "./AgreementPanel";
 import styles from "./Instrument.module.css";
@@ -29,9 +29,17 @@ export function PersonDetail({
   const [agreeing, setAgreeing] = useState(false);
   const unseen = person.unseen.join(" ");
   const { seen } = actions;
+  // Said once per exchange, however often the effect runs.
+  const looked = useRef(new Set<string>());
   useEffect(() => {
-    if (unseen) {
-      seen(unseen.split(" "));
+    const fresh = unseen
+      .split(" ")
+      .filter((id) => id && !looked.current.has(id));
+    if (fresh.length > 0) {
+      for (const id of fresh) {
+        looked.current.add(id);
+      }
+      seen(fresh);
     }
   }, [seen, unseen]);
 

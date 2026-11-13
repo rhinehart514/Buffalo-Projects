@@ -40,15 +40,13 @@
   --fi-w-body: 400;
   --fi-w-name: 520;
   --fi-track-name: -0.011em;
-  /* One ramp: 12 label and metadata, 13 body, 14 a name or title in a row,
-     15 a lead, then 20, 28, 48, 72. Nothing below 11 px; 11 is for keys,
-     badges and ticks only, never a sentence. */
-  --fi-type-hero: 72px;
-  --fi-type-display: 48px;
+  /* One ramp: 12 label and metadata, 13 body, 14 a name or control, 15 a
+     lead, 20 a section, 28 a page title. Display (40) is only for a public
+     or shared moment: a project's hero. Nothing below 11 px; 11 is for keys,
+     badges and ticks only, never a sentence. Weights are 400 and 520. */
+  --fi-type-display: 40px;
   --fi-type-title: 28px;
   --fi-type-statement: 20px;
-  --fi-type-figure: 20px;
-  --fi-type-figure-lg: 40px;
   --fi-type-lead: 15px;
   --fi-type-name: 14px;
   --fi-type-body: 13px;
@@ -183,7 +181,7 @@
 }
 
 .hero {
-  font-size: var(--fi-type-hero);
+  font-size: var(--fi-type-display);
   font-weight: var(--fi-w-name);
   line-height: var(--fi-lh-display);
   letter-spacing: -0.03em;
@@ -273,7 +271,7 @@ h1.statement {
 }
 
 .readoutPair > :first-child {
-  font-size: var(--fi-type-figure);
+  font-size: var(--fi-type-statement);
   color: var(--fi-ink);
 }
 
@@ -443,6 +441,14 @@ h1.statement {
   border-radius: var(--fi-r-inner);
 }
 
+/* A site's mark is drawn for a light page: in dark it keeps a light ground. */
+@media (prefers-color-scheme: dark) {
+  .thumb[data-mark="true"] {
+    background: var(--fi-on-dark);
+    color: var(--fi-dark);
+  }
+}
+
 .thumb[data-mark="true"] img {
   width: 16px;
   height: 16px;
@@ -455,7 +461,7 @@ h1.statement {
   width: 24px;
   height: 24px;
   border-radius: var(--fi-r-inner);
-  font-size: 11px;
+  font-size: var(--fi-type-mono-sm);
   letter-spacing: 0;
 }
 
@@ -463,7 +469,7 @@ h1.statement {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  font-size: 11px;
+  font-size: var(--fi-type-mono-sm);
   box-shadow: 0 0 0 2px var(--fi-plate);
 }
 
@@ -471,20 +477,20 @@ h1.statement {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  font-size: 11px;
+  font-size: var(--fi-type-mono-sm);
 }
 
 .face[data-size="28"] {
   width: 28px;
   height: 28px;
-  font-size: 12px;
+  font-size: var(--fi-type-label);
 }
 
 .face[data-size="44"] {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  font-size: 14px;
+  font-size: var(--fi-type-name);
   box-shadow: 0 0 0 2px var(--fi-plate);
 }
 
@@ -492,7 +498,7 @@ h1.statement {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  font-size: 17px;
+  font-size: var(--fi-type-lead);
   background: var(--fi-sunk);
 }
 
@@ -500,7 +506,7 @@ h1.statement {
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  font-size: 28px;
+  font-size: var(--fi-type-title);
   background: var(--fi-sunk);
 }
 
@@ -825,9 +831,13 @@ h1.statement {
   .readout :is(a, button):hover {
     color: var(--fi-ink);
     text-decoration: underline;
-    text-decoration-color: var(--fi-sunk2);
+    text-decoration-color: var(--fi-muted);
     text-underline-offset: 3px;
   }
+}
+
+.readout :is(a, button):active {
+  opacity: 0.7;
 }
 
 .tools {
@@ -1412,6 +1422,12 @@ a.name:focus-visible,
   /* 15 + the edge = 16 in: wells (r12) nest, 12 + 16 = 28. */
   padding: 15px;
   border-radius: var(--fi-r-sheet);
+}
+
+/* No room below: the panel opens above the move it came from. */
+.panel[data-flip="true"] {
+  top: auto;
+  bottom: calc(100% + 8px);
 }
 
 .options {
@@ -2122,8 +2138,9 @@ a.name:focus-visible,
   background: var(--fi-sunk);
 }
 
+/* Under the picture with clear space, never on its edge. */
 .sees > .capsule {
-  margin-top: -22px;
+  margin-top: 20px;
 }
 
 .sees {
@@ -2413,13 +2430,17 @@ a.name:focus-visible,
   font-weight: var(--fi-w-name);
 }
 
+/* One flow: what passed between you, then what you have with them, side by
+   side where they fit. Nothing waits on a taller column beside it. */
 .split {
-  display: grid;
-  /* The side column keeps 240 for its actions; the lines give way first. */
-  grid-template-columns: minmax(0, 760px) minmax(240px, 1fr);
-  gap: 48px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
   padding-top: 24px;
+}
+
+.split > .block {
+  max-width: 760px;
 }
 
 /* What passed between you, on the 24 px list inset. */
@@ -2453,9 +2474,15 @@ a.name:focus-visible,
 
 .readouts {
   display: flex;
-  flex-direction: column;
-  gap: 32px;
-  padding: 24px 0;
+  flex-flow: row wrap;
+  align-items: flex-start;
+  gap: 32px 64px;
+  padding: 0 24px 8px;
+}
+
+.readouts > .block {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .sent {
@@ -2570,7 +2597,7 @@ a.name:focus-visible,
   margin: 0;
   padding: 28px 8px 72px 48px;
   color: var(--fi-muted);
-  font-size: var(--fi-type-body-lg);
+  font-size: var(--fi-type-lead);
 }
 
 @container (max-width: 860px) {
@@ -2590,8 +2617,8 @@ a.name:focus-visible,
   background: none;
   color: var(--fi-blue-text);
   cursor: pointer;
-  font-size: var(--fi-type-body-lg);
-  font-weight: 500;
+  font-size: var(--fi-type-lead);
+  font-weight: var(--fi-w-name);
   transition: background-color var(--fi-quick) ease-out;
 }
 
@@ -2984,11 +3011,11 @@ a.name:focus-visible,
   }
 
   .hero {
-    font-size: 44px;
+    font-size: var(--fi-type-title);
   }
 
   .display {
-    font-size: 32px;
+    font-size: var(--fi-type-title);
   }
 
   .held {
@@ -3020,7 +3047,8 @@ a.name:focus-visible,
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .linesInset {
+  .linesInset,
+  .readouts {
     padding-inline: 0;
   }
 
@@ -3173,6 +3201,21 @@ a.name:focus-visible,
     repeat(var(--results, 0), minmax(104px, 148px)) 44px minmax(160px, 1fr);
 }
 
+/* A result head is two lines (the check, who ran it): every head sits on the
+   bottom line, so "Next" and "Project" share a baseline with the second line. */
+.resultsTable > .columns {
+  height: 40px;
+  align-items: end;
+}
+
+.resultsTable > .columns > * {
+  padding-block-end: 4px;
+}
+
+.resultsTable > .columns > .addColumn {
+  padding-block-end: 0;
+}
+
 /* No check has posted yet: no result columns, just the plus and Next. */
 .resultsTable[data-empty-results] {
   --cols: 40px minmax(180px, 280px) 112px 44px minmax(160px, 1fr);
@@ -3230,11 +3273,11 @@ a.name:focus-visible,
 /* A value that is a word ("pass") is set as a word, on the figure's line. */
 .resultValue[data-word="true"] {
   font-family: var(--fi-sans);
-  font-size: var(--fi-type-body-lg);
+  font-size: var(--fi-type-lead);
   font-weight: var(--fi-w-name);
 }
 
-/* Never run: the plus waits quietly until the cell is pointed at. */
+/* Never run: "not run yet" waits quietly until the cell is pointed at. */
 .result[data-state="none"] {
   opacity: 0.6;
   transition-property: scale, background-color, color, box-shadow, opacity;
@@ -3344,7 +3387,7 @@ a.name:focus-visible,
   align-items: baseline;
   gap: 12px;
   font-family: var(--fi-mono);
-  font-size: var(--fi-type-figure-lg);
+  font-size: var(--fi-type-title);
   letter-spacing: -0.01em;
 }
 
@@ -3521,14 +3564,20 @@ a.name:focus-visible,
   padding: 0 8px;
   border-radius: var(--fi-r-control);
   column-gap: 16px;
-  grid-template-columns: 28px 200px minmax(120px, 0.6fr) minmax(0, 1fr) auto;
+  /* One grid for every row: the last column is the same width whether it
+     holds Remove, its confirmation, or nothing, so values never shift. */
+  grid-template-columns: 28px 200px minmax(120px, 0.6fr) minmax(0, 1fr) 184px;
+}
+
+.teamRow > :last-child {
+  justify-self: end;
 }
 
 /* Rows with no face still start their name where a member's name starts. */
 .teamRules .teamRow,
 .teamGroup:last-child .teamRow {
   padding-inline-start: 52px;
-  grid-template-columns: 200px minmax(0, 1fr) auto;
+  grid-template-columns: 200px minmax(0, 1fr) 184px;
 }
 
 @media (hover: hover) {
@@ -3628,19 +3677,62 @@ a.name:focus-visible,
   outline-offset: 2px;
 }
 
+/* Narrow: a row stacks its name, its fact and its description in one column
+   beside the face; the move or switch stays at the end of the first line. */
 @container (max-width: 760px) {
   .teamRow {
+    padding-block: 10px;
     grid-template-columns: 28px minmax(0, 1fr) auto;
+    row-gap: 2px;
   }
 
-  .teamRow > .mono,
+  .teamRow > .face {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .teamRow > .teamName {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .teamRow > .mono {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
   .teamRow > .teamWork {
-    display: none;
+    grid-column: 2;
+    grid-row: 3;
+    white-space: normal;
+  }
+
+  .teamRow > :last-child {
+    grid-column: 3;
+    grid-row: 1;
   }
 
   .teamRules .teamRow,
   .teamGroup:last-child .teamRow {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .teamRules .teamRow > .teamName,
+  .teamGroup:last-child .teamRow > .teamName {
+    grid-column: 1;
+  }
+
+  .teamRules .teamRow > .teamWork,
+  .teamGroup:last-child .teamRow > .teamWork {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .teamRules .teamRow > :last-child,
+  .teamGroup:last-child .teamRow > :last-child {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
   }
 }
 
@@ -3899,26 +3991,63 @@ a.name:focus-visible,
   background: var(--fi-blue);
 }
 
-/* A face is a button: 22 px of picture inside a 26 px target. */
-.trackFace {
+/*
+ * A day's faces are one pile: a zero-width item on the day's centre whose
+ * faces end there and reach back toward the past, so a pile never runs under
+ * the agent's step and your move on the days after today. It sits above the
+ * bars (the tallest ends at 28 px) and never past three slots.
+ */
+.trackPile {
+  position: relative;
   z-index: 1;
-  display: inline-flex;
+  width: 0;
   grid-row: 1;
   align-self: start;
   justify-self: center;
-  margin-top: 4px;
+}
+
+.trackPileFaces {
+  position: absolute;
+  display: flex;
+  /* The newest face's centre is the day's centre: 13 = half of the 26 target. */
+  inset-block-start: 2px;
+  inset-inline-end: -13px;
+}
+
+/* A face is a button: 22 px of picture inside a 26 px target. */
+.trackFace {
+  display: inline-flex;
+  flex: none;
   padding: 2px;
   border: 0;
   border-radius: 50%;
   background: none;
   cursor: pointer;
-  /* Faces on one day sit side by side. */
-  translate: calc(var(--slot, 0) * 16px) 0;
 }
 
-/* Faces that share a day overlap, so each wears the ground as a ring. */
-.trackFace > .face {
+/* Faces overlap by 2 and wear the ground as a ring, so each initial stays whole. */
+.trackFace + .trackFace {
+  margin-inline-start: -6px;
+}
+
+.trackFace > .face,
+.trackFaceMore {
   box-shadow: 0 0 0 2px var(--fi-field);
+}
+
+/* The rest of a crowded day: a quiet pill the size of a face, opening People. */
+.trackFaceMore {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  place-items: center;
+  padding-inline: 4px;
+  border-radius: 11px;
+  background: var(--fi-sunk2);
+  color: var(--fi-ink);
+  font-family: var(--fi-mono);
+  font-size: var(--fi-type-mono-sm);
+  line-height: 1;
 }
 
 /* Your move is a word you press, in the blue accent, beside today. */
@@ -3931,7 +4060,7 @@ a.name:focus-visible,
   border-radius: var(--fi-r-pill);
   background: none;
   font-size: var(--fi-type-body);
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -3953,7 +4082,9 @@ a.name:focus-visible,
 /* The sharing word under a name opens its menu; it reads as the word it was. */
 .trackSharing {
   align-self: start;
-  padding: 0;
+  /* The ground it takes on hover is paid for in padding the margin gives back. */
+  margin: -2px -6px;
+  padding: 2px 6px;
   border: 0;
   border-radius: var(--fi-r-micro);
   background: none;
@@ -3961,9 +4092,22 @@ a.name:focus-visible,
 }
 
 @media (hover: hover) {
+  .trackSharing:hover {
+    background: var(--fi-sunk2);
+  }
+
   .trackSharing:hover .word {
     text-decoration: underline;
+    text-underline-offset: 3px;
   }
+}
+
+.trackSharing:active {
+  background: var(--fi-sunk2);
+}
+
+.trackSharing[aria-expanded="true"] {
+  background: var(--fi-sunk);
 }
 
 /*
@@ -3976,7 +4120,7 @@ a.name:focus-visible,
   position: relative;
   z-index: 1;
   display: grid;
-  width: clamp(24px, calc(100% - 2px), 36px);
+  width: clamp(22px, calc(100% - 4px), 36px);
   min-height: 26px;
   place-items: center;
   grid-row: 1;
@@ -4001,19 +4145,16 @@ a.name:focus-visible,
   font-weight: var(--fi-w-name);
 }
 
+/* The day's other events, as a count under its cover, never on it. */
 .trackMore {
   position: absolute;
-  inset-block-end: -6px;
-  inset-inline-end: -6px;
-  padding: 0 3px;
-  border: 1px solid transparent; /* the edge forced colours keep */
-  border-radius: var(--fi-r-micro);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-key);
-  color: var(--fi-ink);
+  inset-block-start: calc(100% + 1px);
+  inset-inline: 0;
+  color: var(--fi-muted);
   font-family: var(--fi-mono);
   font-size: var(--fi-type-mono-sm);
-  line-height: 14px;
+  line-height: 12px;
+  text-align: center;
 }
 
 .trackAll {
@@ -4411,6 +4552,27 @@ a.name:focus-visible,
   }
 }
 
+/* A call's title is read in full: it wraps, never cut. */
+.laneName[data-full="true"] {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+
+/* A lane grows with its title, and keeps air above and below it. */
+.lane > .track {
+  padding-block: 8px;
+}
+
+/* The day and the place, under the title. */
+.laneSub {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  line-height: var(--fi-lh-label);
+  overflow-wrap: anywhere;
+}
+
 .laneName:active {
   opacity: 0.7;
 }
@@ -4456,6 +4618,43 @@ a.name:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .laneMark {
     transition: none;
+  }
+}
+
+/* An event's cover in the label: only where the days can't carry it. */
+.laneCover {
+  display: none;
+  width: 36px;
+  flex: none;
+  margin-inline-start: auto;
+  border-radius: 5px;
+}
+
+.laneCover:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+@container (max-width: 1040px) {
+  .laneCover {
+    display: block;
+  }
+}
+
+/* Narrow lanes: the label takes the room (names get two lines, not ten
+   letters), the days keep 140, and rows share one height. */
+@container (max-width: 860px) {
+  .tracks[data-lanes] > .trackHead,
+  .tracks[data-lanes] .lane > .track {
+    grid-template-columns: minmax(0, 1fr) 140px;
+  }
+
+  .tracks[data-lanes] .lane > .track {
+    min-height: 76px;
+  }
+
+  .tracks[data-lanes] .laneEmpty {
+    display: none;
   }
 }
 

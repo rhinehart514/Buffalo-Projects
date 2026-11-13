@@ -8,16 +8,17 @@ import {
 import { useState } from "react";
 import { z } from "zod";
 
+import styles from "./Import.module.css";
+
 import {
   type ConnectAgentRequest,
   PERSONAL_AGENTS,
   type PersonalAgent,
   type PersonalAgentKey,
 } from "@/agentDelegation/repositoryHandoffs";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { getIdToken } from "@/lib/http/getIdToken";
-import styles from "@/projectImport/ui/ProjectGrid.module.css";
+import fi from "@/profile/Instrument.module.css";
+import { Icon, Move } from "@/profile/parts";
 
 export async function call<T>(
   path: string,
@@ -69,55 +70,63 @@ export function ShareBar(props: {
       setBusy(false);
     }
   };
-  if (!props.shareUrl) {
-    return (
-      <p className={styles["shareBar"]}>
-        Only you can see this.{" "}
-        <Button
-          variant="surface"
-          type="button"
-          className={styles["link"]}
-          disabled={busy}
-          onClick={() => void run("POST")}
-        >
-          Share a read-only link
-        </Button>
-      </p>
-    );
-  }
   return (
-    <p className={styles["shareBar"]}>
-      <span>
-        Anyone with this link sees the projects on your grid, not their details:
-      </span>
-      <Input
-        variant="surface"
-        readOnly
-        value={props.shareUrl}
-        aria-label="Share link"
-        onFocus={(event) => event.currentTarget.select()}
-      />
-      <Button
-        variant="surface"
-        type="button"
-        className={styles["link"]}
-        onClick={() => {
-          copy(props.shareUrl ?? "");
-          setCopied(true);
-        }}
-      >
-        {copied ? "Copied" : "Copy"}
-      </Button>
-      <Button
-        variant="surface"
-        type="button"
-        className={styles["link"]}
-        disabled={busy}
-        onClick={() => void run("DELETE")}
-      >
-        Turn off
-      </Button>
-    </p>
+    <section className={styles["group"]} aria-labelledby="import-share">
+      <h2 id="import-share" className={styles["groupLabel"]}>
+        Share
+      </h2>
+      <div className={styles["line"]}>
+        <span className={styles["lineName"]}>Read-only link</span>
+        {props.shareUrl ? (
+          <span className={styles["link"]}>
+            <input
+              readOnly
+              value={props.shareUrl}
+              aria-label="Share link"
+              onFocus={(event) => event.currentTarget.select()}
+            />
+          </span>
+        ) : (
+          <span className={styles["lineNote"]}>Only you can see this.</span>
+        )}
+        <span className={styles["actions"]}>
+          {props.shareUrl ? (
+            <>
+              <button
+                type="button"
+                className={fi["quiet"]}
+                data-size="small"
+                onClick={() => {
+                  copy(props.shareUrl ?? "");
+                  setCopied(true);
+                }}
+              >
+                {copied ? "Copied" : "Copy"}
+              </button>
+              <button
+                type="button"
+                className={fi["quiet"]}
+                data-size="small"
+                disabled={busy}
+                onClick={() => void run("DELETE")}
+              >
+                Turn off
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className={fi["quiet"]}
+              data-size="small"
+              disabled={busy}
+              onClick={() => void run("POST")}
+            >
+              Share a read-only link
+            </button>
+          )}
+        </span>
+      </div>
+    </section>
   );
 }
 
@@ -191,67 +200,58 @@ export function HandoffBox(props: {
     <div className={styles["handoff"]}>
       {open ? (
         <>
-          <span className={styles["meta"]}>
+          <span className={fi["mono"]}>
             {STATUS_TEXT[open.status]}
             {open.claimedBy ? ` (${open.claimedBy})` : ""}
           </span>
-          <p className={styles["body"]}>
+          <p>
             {props.agents.length > 0
               ? `${props.agents.map((agent) => agent.label).join(", ")} can pick it up, or run it on your machine:`
               : "Run it on your machine, where your code and Claude Code already are:"}
           </p>
           <code className={styles["command"]}>{CLI} work</code>
-          <span className={styles["agents"]}>
-            <Button
-              variant="surface"
+          <span className={styles["actions"]}>
+            <button
               type="button"
+              className={fi["quiet"]}
+              data-size="small"
               onClick={() => copy(open.brief)}
             >
               Copy the brief for any agent
-            </Button>
-            <Button
-              variant="surface"
+            </button>
+            <button
               type="button"
+              className={fi["quiet"]}
+              data-size="small"
               onClick={() => void cancel(open.id)}
             >
               Call it off
-            </Button>
+            </button>
           </span>
         </>
       ) : (
-        <Button
-          variant="surface"
-          type="button"
-          className={styles["secondary"]}
-          disabled={busy}
+        <Move
+          size="small"
           onClick={() => void start()}
+          working={busy ? "Queuing" : undefined}
         >
-          {busy
-            ? "Queuing…"
-            : props.kind === "fix"
-              ? "Fix with your agent"
-              : "Run with your agent"}
-        </Button>
+          {props.kind === "fix" ? "Fix with your agent" : "Run with your agent"}
+        </Move>
       )}
       {last && !open ? (
-        <p className={styles["footnote"]}>
+        <p>
           Last time: {last.result?.summary.slice(0, 240)}
           {last.result?.url ? (
             <>
               {" "}
-              <a
-                className={styles["link"]}
-                href={last.result.url}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href={last.result.url} target="_blank" rel="noreferrer">
                 Open
               </a>
             </>
           ) : null}
         </p>
       ) : null}
-      {problem ? <p className={styles["notice"]}>{problem}</p> : null}
+      {problem ? <p className={styles["problem"]}>{problem}</p> : null}
     </div>
   );
 }
@@ -307,44 +307,40 @@ export function AgentsSection(props: {
   const door = PERSONAL_AGENTS.find((agent) => agent.key === choice)?.door;
 
   return (
-    <section className={styles["sources"]}>
-      <h2 className={styles["section"]}>Your agents</h2>
-      <p className={styles["meta"]}>
-        They take work from this grid and report back. They run on your machine
-        or your account; Buffalo Projects never runs them.
-      </p>
+    <section className={styles["group"]} aria-labelledby="import-agents">
+      <h2 id="import-agents" className={styles["groupLabel"]}>
+        Your agents
+      </h2>
       {props.agents.map((agent) => (
-        <div key={agent.id} className={styles["source"]}>
-          <span>
-            <strong>{agent.label}</strong>
-            <em>
-              {agent.webhookUrl
-                ? `Told about new work at ${new URL(agent.webhookUrl).host}`
-                : "Checks for work with your API key"}
-            </em>
+        <div key={agent.id} className={styles["line"]}>
+          <span className={styles["lineName"]}>{agent.label}</span>
+          <span className={styles["lineNote"]}>
+            {agent.webhookUrl
+              ? `Told about new work at ${new URL(agent.webhookUrl).host}`
+              : "Checks for work with your API key"}
           </span>
-          <Button
-            variant="surface"
+          <button
             type="button"
-            className={styles["meta"]}
+            className={fi["quiet"]}
+            data-size="small"
             onClick={() => void remove(agent.id)}
           >
             Remove
-          </Button>
+          </button>
         </div>
       ))}
       {picking ? (
-        <div className={styles["handoff"]}>
+        <div className={styles["panel"]}>
           <span
-            className={styles["agents"]}
+            className={styles["chips"]}
             role="group"
             aria-label="Which agent"
           >
             {PERSONAL_AGENTS.map((agent) => (
-              <Button
-                variant="surface"
+              <button
                 key={agent.key}
                 type="button"
+                className={styles["chip"]}
                 aria-pressed={choice === agent.key}
                 onClick={() => {
                   setChoice(agent.key);
@@ -352,14 +348,13 @@ export function AgentsSection(props: {
                 }}
               >
                 {agent.label}
-              </Button>
+              </button>
             ))}
           </span>
           {door === "http" ? (
             <label className={styles["field"]}>
               Webhook, if your agent can receive one (optional)
-              <Input
-                variant="surface"
+              <input
                 type="url"
                 placeholder="https://…"
                 value={webhook}
@@ -367,48 +362,50 @@ export function AgentsSection(props: {
               />
             </label>
           ) : null}
-          <Button
-            variant="surface"
-            type="button"
-            className={styles["secondary"]}
-            onClick={() => void connect()}
-          >
-            Connect{" "}
-            {PERSONAL_AGENTS.find((agent) => agent.key === choice)?.label}
-          </Button>
+          <Move size="small" onClick={() => void connect()}>
+            {`Connect ${PERSONAL_AGENTS.find((agent) => agent.key === choice)?.label ?? ""}`}
+          </Move>
           {setup ? (
             <>
-              <span className={styles["meta"]}>
+              <span className={fi["mono"]}>
                 {choice === "claude-code"
                   ? "Then:"
                   : "Give your agent this, with an API key from Settings:"}
               </span>
               <pre className={styles["setup"]}>{setup}</pre>
-              <span className={styles["agents"]}>
-                <Button
-                  variant="surface"
+              <span className={styles["actions"]}>
+                <button
                   type="button"
+                  className={fi["quiet"]}
+                  data-size="small"
                   onClick={() => copy(setup)}
                 >
                   Copy
-                </Button>
-                <a className={styles["link"]} href="/app/settings">
+                </button>
+                <a
+                  className={fi["quiet"]}
+                  data-size="small"
+                  href="/app/settings"
+                >
                   Get an API key
                 </a>
               </span>
             </>
           ) : null}
-          {problem ? <p className={styles["notice"]}>{problem}</p> : null}
+          {problem ? <p className={styles["problem"]}>{problem}</p> : null}
         </div>
       ) : (
-        <Button
-          variant="surface"
-          type="button"
-          className={styles["secondary"]}
-          onClick={() => setPicking(true)}
-        >
-          Connect an agent
-        </Button>
+        <div className={styles["panel"]}>
+          <button
+            type="button"
+            className={fi["quiet"]}
+            data-size="small"
+            onClick={() => setPicking(true)}
+          >
+            <Icon name="plus" size={14} />
+            Connect an agent
+          </button>
+        </div>
       )}
     </section>
   );

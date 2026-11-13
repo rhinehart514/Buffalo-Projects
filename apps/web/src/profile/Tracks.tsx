@@ -4,16 +4,19 @@ import { AnimatePresence, m } from "motion/react";
 import { Link } from "next-view-transitions";
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
 
+import { facePiles } from "./facePile";
 import styles from "./Instrument.module.css";
 import { ago, plural } from "./modelShared";
 import {
   AgentFace,
+  AnswerPanel,
   Check,
   ConfirmButton,
   CoverImage,
@@ -21,15 +24,16 @@ import {
   FLOAT,
   Icon,
   Move,
-  Reply,
   Thumb,
   useReturnFocus,
   useSay,
 } from "./parts";
 import { projectPath } from "./paths";
+import { useRovingStops } from "./roving";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
 import {
+  broughtWords,
   TRACK_DAYS,
   type PersonRef,
   type ProjectRow,
@@ -53,6 +57,9 @@ export type TrackAsk = {
 export type TrackLift = "solo" | "first" | "middle" | "last";
 
 const COLUMNS = TRACK_DAYS * 2 + 1;
+
+/** The tallest bar, so faces on the same day sit clear above it. */
+const BAR_MAX = 18;
 
 /** The grid column a day lands in: two weeks back at 1, today in the middle. */
 function column(daysFromToday: number): CSSProperties {
@@ -370,8 +377,8 @@ function FaceSheet({
         {opener.live ? (
           // Taking a link back can't be undone, so it is asked twice.
           <ConfirmButton
-            label="Take link back"
-            confirm="Close link"
+            label="Take back"
+            confirm="Take back the link"
             keep="Keep it"
             busy={busy}
             onConfirm={() => {
@@ -396,6 +403,23 @@ function FaceSheet({
       </div>
     </m.div>
   );
+}
+
+/** How far apart the days are, in px, as the track is laid out now. */
+function useDayPitch(days: { readonly current: HTMLElement | null }): number {
+  const [pitch, setPitch] = useState(32);
+  useLayoutEffect(() => {
+    const node = days.current;
+    if (!node) {
+      return undefined;
+    }
+    const read = () => setPitch(Math.round(node.clientWidth / COLUMNS));
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(node);
+    return () => watch.disconnect();
+  }, [days]);
+  return pitch;
 }
 
 /** Whether a person's name is already among those a project has reached. */
@@ -446,6 +470,8 @@ function TrackRow({
     }
   }, [cursor]);
   const mine = opened?.row === row.id ? opened.part : null;
+  // One tab stop for the track; its controls join once it is focused or open.
+  const roving = useRovingStops(self, mine !== null);
   const toggle = (part: TrackPart) =>
     onOpen(mine === part ? null : { row: row.id, part });
   const past = row.opensDaily.slice(-(TRACK_DAYS + 1));
@@ -460,9 +486,13 @@ function TrackRow({
     own.every((count) => count === 0) &&
     !row.needsYou &&
     !row.work;
-  const faces = row.openedOn.slice(0, 6);
-  // Faces that land on one day sit side by side, not on top of each other.
-  const slots = new Map<number, number>();
+  const faces = row.openedOn.slice(0, 12);
+  const days = useRef<HTMLSpanElement>(null);
+  // Faces on one day make a pile; piles that would touch become one.
+  const piles = facePiles(
+    faces.map((opener) => ({ id: opener.exchangeId, back: opener.back })),
+    useDayPitch(days),
+  );
   const sharing = row.projectId && row.sharing.level;
   const sending =
     sendingTo && mine === `face:${sendingTo.face}` ? sendingTo : null;
@@ -482,10 +512,12 @@ function TrackRow({
       data-lift={lift}
       data-cursor={cursor ? "true" : undefined}
       onFocus={(event) => {
+        roving.onFocus(event);
         if (event.target.matches(":focus-visible")) {
           onCursor();
         }
       }}
+      onBlur={roving.onBlur}
     >
       {row.projectId ? (
         <span role="cell" className={styles["trackSelect"]}>
@@ -537,13 +569,13 @@ function TrackRow({
                 {row.sharing.word}
               </span>
             )}
-            {row.applied > 0 ? (
-              <span className={styles["mono"]}>Applied to {row.applied}</span>
+            {broughtWords(row) ? (
+              <span className={styles["mono"]}>{broughtWords(row)}</span>
             ) : null}
           </span>
         </span>
       </span>
-      <span role="cell" className={styles["trackDays"]}>
+      <span role="cell" className={styles["trackDays"]} ref={days}>
         {/* The track in words, for whoever can't see the bars and faces. */}
         <span className={styles["srOnly"]}>{trackWords(row, past, own)}</span>
         <span className={styles["trackToday"]} style={column(0)} aria-hidden />
@@ -574,7 +606,10 @@ function TrackRow({
                   className={styles["trackBar"]}
                   data-kind="own"
                   style={{
-                    height: Math.max(4, Math.round((commits / mostOwn) * 28)),
+                    height: Math.max(
+                      4,
+                      Math.round((commits / mostOwn) * BAR_MAX),
+                    ),
                   }}
                   title={`${commits} ${commits === 1 ? "commit" : "commits"} of yours`}
                 />
@@ -584,7 +619,7 @@ function TrackRow({
                   className={styles["trackBar"]}
                   data-today={back === 0 ? "true" : undefined}
                   style={{
-                    height: Math.max(4, Math.round((count / most) * 28)),
+                    height: Math.max(4, Math.round((count / most) * BAR_MAX)),
                   }}
                   title={`${count} ${count === 1 ? "open" : "opens"}`}
                 />
@@ -592,37 +627,54 @@ function TrackRow({
             </span>
           );
         })}
-        {faces.map((opener) => {
-          const slot = slots.get(opener.back) ?? 0;
-          slots.set(opener.back, slot + 1);
-          const part = `face:${opener.exchangeId}` as const;
-          const when =
-            opener.back === 0
-              ? "today"
-              : opener.back === 1
-                ? "yesterday"
-                : `${opener.back} days ago`;
-          return (
-            <button
-              key={opener.exchangeId}
-              type="button"
-              className={styles["trackFace"]}
-              // SAFETY: a custom property is a valid style key that React's type omits.
-              style={
-                { ...column(-opener.back), "--slot": slot } as CSSProperties
-              }
-              aria-haspopup="dialog"
-              aria-expanded={mine === part}
-              aria-label={`${opener.person.name} opened ${row.name} ${when}`}
-              onClick={() => {
-                onSendTo(null);
-                toggle(part);
-              }}
-            >
-              <Face person={opener.person} size={22} />
-            </button>
-          );
-        })}
+        {piles.map((pile) => (
+          <span
+            key={pile.back}
+            className={styles["trackPile"]}
+            style={column(-pile.back)}
+          >
+            <span className={styles["trackPileFaces"]}>
+              {pile.faces.map((id) => {
+                const opener = faces.find((one) => one.exchangeId === id);
+                if (!opener) {
+                  return null;
+                }
+                const part = `face:${opener.exchangeId}` as const;
+                const when =
+                  opener.back === 0
+                    ? "today"
+                    : opener.back === 1
+                      ? "yesterday"
+                      : `${opener.back} days ago`;
+                return (
+                  <button
+                    key={opener.exchangeId}
+                    type="button"
+                    className={styles["trackFace"]}
+                    aria-haspopup="dialog"
+                    aria-expanded={mine === part}
+                    aria-label={`${opener.person.name} opened ${row.name} ${when}`}
+                    onClick={() => {
+                      onSendTo(null);
+                      toggle(part);
+                    }}
+                  >
+                    <Face person={opener.person} size={22} />
+                  </button>
+                );
+              })}
+              {pile.more > 0 ? (
+                <Link
+                  href="/app?view=people"
+                  className={styles["trackFace"]}
+                  aria-label={`${plural(pile.more, "more person", "more people", true)} opened ${row.name}`}
+                >
+                  <span className={styles["trackFaceMore"]}>+{pile.more}</span>
+                </Link>
+              ) : null}
+            </span>
+          </span>
+        ))}
         <AnimatePresence>
           {faces.map((opener) =>
             mine === `face:${opener.exchangeId}` && !sending ? (
@@ -715,23 +767,13 @@ function TrackRow({
       <div className={styles["trackFloats"]}>
         <AnimatePresence mode="wait" initial={false}>
           {mine === "reply" && row.next.question ? (
-            <m.div
+            <AnswerPanel
               key="reply"
-              className={styles["panel"]}
-              role="dialog"
-              aria-label="Answer"
-              {...FLOAT}
-            >
-              <p className={styles["statement"]}>{row.next.text}</p>
-              <Reply
-                key={row.next.question.id}
-                question={row.next.question}
-                onAnswer={async (question, answer, note) => {
-                  await actions.answer(question, answer, note);
-                  onOpen(null);
-                }}
-              />
-            </m.div>
+              question={row.next.question}
+              text={row.next.text}
+              onAnswer={actions.answer}
+              onClose={() => onOpen(null)}
+            />
           ) : mine === "work" && row.work ? (
             <WorkPanel
               key="work"
@@ -817,6 +859,9 @@ export function TracksView({
     }
   }, [opened]);
   const stopId = rows.some((row) => row.id === cursor) ? cursor : rows[0]?.id;
+  // Coming up is one stop too; its covers join the order once it has focus.
+  const lane = useRef<HTMLDivElement>(null);
+  const laneStops = useRovingStops(lane, false);
   return (
     <div
       className={styles["tracks"]}
@@ -845,7 +890,15 @@ export function TracksView({
         </div>
       )}
       {model.ahead.length > 0 ? (
-        <div className={styles["track"]} role="row" data-lane="buffalo">
+        <div
+          ref={lane}
+          className={styles["track"]}
+          role="row"
+          tabIndex={0}
+          data-lane="buffalo"
+          onFocus={laneStops.onFocus}
+          onBlur={laneStops.onBlur}
+        >
           <span role="rowheader" className={styles["trackLabel"]}>
             <span className={styles["trackName"]}>Coming up</span>
             <span className={`${styles["mono"]} ${styles["trackWide"]}`}>

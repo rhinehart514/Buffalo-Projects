@@ -14,12 +14,15 @@ import { ClientRequestError } from "@/lib/http/clientRequest";
 /** The panel under New project. Closing it gives focus back to New project. */
 function FloatingPanel({ children }: { children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
-  // Closing gives focus back to what opened it. Opened by the n key, nothing
-  // had focus, so New project itself is where it goes.
+  // Closing gives focus back to what opened it. Opened by the n key (or a
+  // click that focuses nothing, or a field that took focus as the panel
+  // arrived), nothing outside had focus, so New project itself is where it goes.
   useEffect(() => {
     const from = document.activeElement;
     const trigger =
-      from instanceof HTMLElement && from !== document.body
+      from instanceof HTMLElement &&
+      from !== document.body &&
+      !panel.current?.contains(from)
         ? from
         : document.querySelector<HTMLElement>("[data-new-project]");
     return () => {
