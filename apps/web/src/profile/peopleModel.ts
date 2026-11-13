@@ -48,7 +48,7 @@ export interface PersonModel extends PersonRef {
 export function throughWords(names: readonly string[]): string {
   const [first] = names;
   return first === undefined
-    ? "not about one project"
+    ? "not about a project"
     : names.length === 1
       ? `through ${first}`
       : `through ${first} and ${names.length - 1} more`;

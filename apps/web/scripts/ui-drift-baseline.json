@@ -314,223 +314,6 @@
         "count": 1
       },
       {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#136b42",
-        "context": "--fi-good: #136b42;",
-        "sample": "--fi-good: #136b42;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#14181c",
-        "context": "--fi-ink: #14181c;",
-        "sample": "--fi-ink: #14181c;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#1647b8",
-        "context": "--fi-blue-press: #1647b8;",
-        "sample": "--fi-blue-press: #1647b8;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#191c1f",
-        "context": "--fi-dark: #191c1f;",
-        "sample": "--fi-dark: #191c1f;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#1a51d0",
-        "context": "--fi-blue-text: #1a51d0; /* 4.83 on sunk2, 5.40 sunk, 5.87 field */",
-        "sample": "--fi-blue-text: #1a51d0; /* 4.83 on sunk2, 5.40 sunk, 5.87 field */",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#1e5be6",
-        "context": "--fi-blue: #1e5be6; /* fills, rings, focus; text uses --fi-blue-text */",
-        "sample": "--fi-blue: #1e5be6; /* fills, rings, focus; text uses --fi-blue-text */",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#26292d",
-        "context": "--fi-dark-2: #26292d;",
-        "sample": "--fi-dark-2: #26292d;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#4a78ea",
-        "context": "--fi-blue-4: #4a78ea;",
-        "sample": "--fi-blue-4: #4a78ea;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#596169",
-        "context": "--fi-muted: #596169; /* ≥ 4.5:1 on every surface down to sunk2 (4.53) */",
-        "sample": "--fi-muted: #596169; /* ≥ 4.5:1 on every surface down to sunk2 (4.53) */",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#767d84",
-        "context": "--fi-edge: #767d84;",
-        "sample": "--fi-edge: #767d84;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#7799ef",
-        "context": "--fi-blue-3: #7799ef;",
-        "sample": "--fi-blue-3: #7799ef;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#7d5100",
-        "context": "--fi-warn: #7d5100;",
-        "sample": "--fi-warn: #7d5100;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#a2a8ae",
-        "context": "--fi-on-dark-muted: #a2a8ae;",
-        "sample": "--fi-on-dark-muted: #a2a8ae;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#abc2f5",
-        "context": "--fi-blue-2: #abc2f5;",
-        "sample": "--fi-blue-2: #abc2f5;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#ad2f26",
-        "context": "--fi-danger: #ad2f26;",
-        "sample": "--fi-danger: #ad2f26;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#d6e1fa",
-        "context": "--fi-blue-1: #d6e1fa;",
-        "sample": "--fi-blue-1: #d6e1fa;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#d8dbdf",
-        "context": "--fi-sunk2: #d8dbdf;",
-        "sample": "--fi-sunk2: #d8dbdf;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#e2e9fa",
-        "context": "--fi-blue-soft: #e2e9fa;",
-        "sample": "--fi-blue-soft: #e2e9fa;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#e4e7e9",
-        "context": "--fi-sunk: #e4e7e9;",
-        "sample": "--fi-sunk: #e4e7e9;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#eef0f1",
-        "context": "--fi-field: #eef0f1;",
-        "sample": "--fi-field: #eef0f1;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#f0f2f3",
-        "context": "--fi-on-dark: #f0f2f3;",
-        "sample": "--fi-on-dark: #f0f2f3;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "#fbfcfd",
-        "context": "--fi-plate: #fbfcfd;",
-        "sample": "--fi-plate: #fbfcfd;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "oklch(0 0 0 / 0.1)",
-        "context": "outline: 1px solid oklch(0 0 0 / 0.1);",
-        "sample": "outline: 1px solid oklch(0 0 0 / 0.1);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "rgb(20 24 28 / 10%)",
-        "context": "0 2px 6px rgb(20 24 28 / 10%), 0 18px 44px rgb(20 24 28 / 14%);",
-        "sample": "0 2px 6px rgb(20 24 28 / 10%), 0 18px 44px rgb(20 24 28 / 14%);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "rgb(20 24 28 / 14%)",
-        "context": "0 2px 6px rgb(20 24 28 / 10%), 0 18px 44px rgb(20 24 28 / 14%);",
-        "sample": "0 2px 6px rgb(20 24 28 / 10%), 0 18px 44px rgb(20 24 28 / 14%);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "rgb(20 24 28 / 4%)",
-        "context": "0 1px 2px rgb(20 24 28 / 6%), 0 8px 24px rgb(20 24 28 / 4%);",
-        "sample": "0 1px 2px rgb(20 24 28 / 6%), 0 8px 24px rgb(20 24 28 / 4%);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "rgb(20 24 28 / 6%)",
-        "context": "--fi-shadow-key: 0 1px 2px rgb(20 24 28 / 6%);",
-        "sample": "--fi-shadow-key: 0 1px 2px rgb(20 24 28 / 6%);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "rgb(20 24 28 / 6%)",
-        "context": "0 1px 2px rgb(20 24 28 / 6%), 0 8px 24px rgb(20 24 28 / 4%);",
-        "sample": "0 1px 2px rgb(20 24 28 / 6%), 0 8px 24px rgb(20 24 28 / 4%);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "rgb(20 24 28 / 8%)",
-        "context": "--fi-plate-edge: rgb(20 24 28 / 8%);",
-        "sample": "--fi-plate-edge: rgb(20 24 28 / 8%);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "rgb(20 24 28 / 8%)",
-        "context": "--fi-shadow-raise: 0 1px 2px rgb(20 24 28 / 8%);",
-        "sample": "--fi-shadow-raise: 0 1px 2px rgb(20 24 28 / 8%);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "rgb(20 24 28 / 8%)",
-        "context": "--fi-shadow-well: inset 0 1px 2px rgb(20 24 28 / 8%);",
-        "sample": "--fi-shadow-well: inset 0 1px 2px rgb(20 24 28 / 8%);",
-        "count": 1
-      },
-      {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
         "value": "#00000066",
         "context": "className=\"absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
@@ -855,6 +638,20 @@
         "count": 1
       },
       {
+        "file": "app/(authenticated)/app/ProfileRoute.tsx",
+        "value": "button",
+        "context": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onRetry}>",
+        "sample": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onRetry}>",
+        "count": 1
+      },
+      {
+        "file": "app/(authenticated)/app/settings/components/SettingsAtoms.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
         "file": "app/(authenticated)/app/settings/components/SettingsNavigation.tsx",
         "value": "button",
         "context": "<button",
@@ -944,27 +741,6 @@
         "context": "<button",
         "sample": "<button",
         "count": 1
-      },
-      {
-        "file": "src/cosmos/reimagine/BuyersMap.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 3
-      },
-      {
-        "file": "src/cosmos/reimagine/FinishedWork.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" onClick={() => setIndex(position)}>",
-        "sample": "<button type=\"button\" onClick={() => setIndex(position)}>",
-        "count": 1
-      },
-      {
-        "file": "src/cosmos/reimagine/RecordLens.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 2
       },
       {
         "file": "src/next-steps/NextSteps.tsx",
@@ -1072,6 +848,48 @@
         "count": 2
       },
       {
+        "file": "src/profile/chrome/ChromeMenu.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/profile/chrome/DisplayMenu.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/profile/chrome/KeysSheet.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/profile/chrome/SelectionBar.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 3
+      },
+      {
+        "file": "src/profile/Find.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Find.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 1
+      },
+      {
         "file": "src/profile/Lanes.tsx",
         "value": "button",
         "context": "<button",
@@ -1105,6 +923,13 @@
         "context": "<button",
         "sample": "<button",
         "count": 8
+      },
+      {
+        "file": "src/profile/parts.tsx",
+        "value": "button",
+        "context": "<button type=\"button\" className={styles[\"emptyAction\"]} onClick={onAct}>",
+        "sample": "<button type=\"button\" className={styles[\"emptyAction\"]} onClick={onAct}>",
+        "count": 1
       },
       {
         "file": "src/profile/parts.tsx",
@@ -1153,20 +978,13 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 16
+        "count": 9
       },
       {
         "file": "src/profile/ProjectsScreen.tsx",
         "value": "button",
-        "context": "<button type=\"button\" onClick={() => setSending(true)}>",
-        "sample": "<button type=\"button\" onClick={() => setSending(true)}>",
-        "count": 1
-      },
-      {
-        "file": "src/profile/ProjectsScreen.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
+        "context": "<button type=\"button\" onClick={() => setChanging(true)}>",
+        "sample": "<button type=\"button\" onClick={() => setChanging(true)}>",
         "count": 1
       },
       {
@@ -1223,7 +1041,7 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 2
+        "count": 4
       },
       {
         "file": "src/profile/SharedProject.tsx",
@@ -1251,14 +1069,14 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 2
+        "count": 4
       },
       {
         "file": "src/profile/TeamScreen.tsx",
         "value": "input",
         "context": "<input",
         "sample": "<input",
-        "count": 2
+        "count": 3
       },
       {
         "file": "src/profile/Tracks.tsx",
@@ -1272,20 +1090,6 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/projects/encryption/PrivateProjects.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/projects/encryption/PrivateProjects.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
         "count": 1
       }
     ],

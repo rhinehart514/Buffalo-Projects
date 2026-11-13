@@ -20,6 +20,7 @@ import {
   exchangeLine,
   person,
   unseenOf,
+  plural,
   weekly,
   type PanelLine,
   type PersonRef,
@@ -103,6 +104,13 @@ export interface Sharing {
   readonly named: readonly string[];
 }
 
+/** One thing the hand-off record says happened, and when. */
+export interface WorkStep {
+  readonly id: "asked" | "claimed" | "done" | "failed";
+  readonly at: string;
+  readonly text: string;
+}
+
 export interface ProjectRow {
   readonly id: string;
   /** Set when the row is a project something can be sent or asked about. */
@@ -164,10 +172,12 @@ export interface ProjectRow {
   readonly owner: PersonRef | null;
   /** What the person's agent is doing on it now, if anything. */
   readonly work: {
-    readonly state: "queued" | "claimed" | "failed";
+    readonly state: "queued" | "claimed" | "failed" | "done";
     /** What the track says: the step, or for a stopped one why it stopped. */
     readonly title: string;
     readonly by: string | null;
+    /** Who has it, as a name: "Your agent" until something claims it. */
+    readonly agent: string;
     /** What was asked, as the hand-off was titled. */
     readonly asked: string;
     /** When it last changed: queued, picked up, or finished. */
@@ -177,6 +187,10 @@ export interface ProjectRow {
     readonly analysis?: string | undefined;
     /** What the hand-off reported when it stopped. Only a stopped step has one. */
     readonly error: string | null;
+    /** Where a finished step left its result, when it reported one. */
+    readonly url: string | null;
+    /** The hand-off record in order: asked, picked up, finished. Nothing else. */
+    readonly steps: readonly WorkStep[];
   } | null;
   /** Who opened it, on how many days back from today (0 = today). */
   readonly openedOn: readonly {
@@ -551,7 +565,14 @@ function projectRow(
       }
     : handoff
       ? {
-          text: `${handoff.claimedBy ? handoff.claimedBy.replace(/^cli:/, "") : "An agent"} has: ${handoff.title}`,
+          text:
+            handoff.status === "claimed"
+              ? `${agentOf(handoff.claimedBy)} is on it: ${lowerFirst(handoff.title)}`
+              : `Queued for your agent: ${lowerFirst(handoff.title)}`,
+          meta:
+            handoff.status === "claimed"
+              ? `started ${ago(handoff.claimedAt ?? handoff.createdAt, nowMs)}`
+              : `asked ${ago(handoff.createdAt, nowMs)}`,
           tone: "waiting",
         }
       : shares.length > 0 && quiet >= 3 && project.commits30d >= 5
@@ -652,9 +673,57 @@ function aboutSentence(wants: Wants): string {
   return `${after}${wants.terms.rate ? ` ${wants.terms.rate}.` : ""}`.trim();
 }
 
+/** "Fix GitHub" inside a sentence: "fix GitHub", but "SEO check" stays. */
+function lowerFirst(text: string): string {
+  return /^[A-Z][a-z]/.test(text)
+    ? `${text.charAt(0).toLowerCase()}${text.slice(1)}`
+    : text;
+}
+
+/** Who has a step: "cli:laptop" reads as "laptop". */
+export function agentOf(by: string | null | undefined): string {
+  return by ? by.replace(/^cli:/, "") : "Your agent";
+}
+
+/** The hand-off as the record holds it: asked, picked up, finished. */
+function stepsOf(handoff: Handoff): WorkStep[] {
+  const { result } = handoff;
+  return [
+    {
+      id: "asked",
+      at: handoff.createdAt,
+      text: `Asked: ${handoff.title}`,
+    },
+    ...(handoff.claimedAt
+      ? [
+          {
+            id: "claimed" as const,
+            at: handoff.claimedAt,
+            text: `${agentOf(handoff.claimedBy)} picked it up`,
+          },
+        ]
+      : []),
+    ...(result
+      ? [
+          {
+            id:
+              handoff.status === "failed"
+                ? ("failed" as const)
+                : ("done" as const),
+            at: result.finishedAt,
+            text:
+              handoff.status === "failed"
+                ? `Stopped: ${result.summary}`
+                : result.summary,
+          },
+        ]
+      : []),
+  ];
+}
+
 /**
  * The latest hand-off on a project that still says something: queued or
- * claimed, or failed within the last two days.
+ * claimed, or finished or failed within the last two days.
  */
 function workOn(
   repo: string,
@@ -667,36 +736,47 @@ function workOn(
   if (!latest) {
     return null;
   }
+  const common = {
+    by: latest.claimedBy ?? null,
+    agent: agentOf(latest.claimedBy),
+    asked: latest.title,
+    kind: latest.kind,
+    analysis: latest.analysis,
+    steps: stepsOf(latest),
+  };
   if (latest.status === "queued" || latest.status === "claimed") {
     return {
+      ...common,
       state: latest.status,
       title: latest.title,
-      by: latest.claimedBy ?? null,
-      asked: latest.title,
       at:
         latest.status === "claimed"
           ? (latest.claimedAt ?? latest.createdAt)
           : latest.createdAt,
-      kind: latest.kind,
-      analysis: latest.analysis,
       error: null,
+      url: null,
     };
   }
-  const recent =
-    nowMs - Date.parse(latest.result?.finishedAt ?? latest.createdAt) <
-    2 * DAY_MS;
-  return latest.status === "failed" && recent
-    ? {
-        state: "failed",
-        title: latest.result?.summary ?? latest.title,
-        by: latest.claimedBy ?? null,
-        asked: latest.title,
-        at: latest.result?.finishedAt ?? latest.createdAt,
-        kind: latest.kind,
-        analysis: latest.analysis,
-        error: latest.result?.summary ?? null,
-      }
-    : null;
+  if (latest.status !== "failed" && latest.status !== "done") {
+    return null;
+  }
+  const { result } = latest;
+  // A finished step with no report says nothing; a stopped one always does.
+  if (latest.status === "done" && !result) {
+    return null;
+  }
+  const at = result?.finishedAt ?? latest.createdAt;
+  if (nowMs - Date.parse(at) >= 2 * DAY_MS) {
+    return null;
+  }
+  return {
+    ...common,
+    state: latest.status,
+    title: result?.summary ?? latest.title,
+    at,
+    error: latest.status === "failed" ? (result?.summary ?? null) : null,
+    url: result?.url ?? null,
+  };
 }
 
 /**
@@ -838,14 +918,18 @@ export function composeTable(input: TableInput): TableModel {
       ? [
           {
             id: NOT_A_PROJECT,
-            name: "Not about one project",
+            name: "Not about a project",
             domain: null,
             liveUrl: null,
             picture: null,
             icon: null,
+            // What it holds, as the line under the name.
             sharing: {
               level: null,
-              word: "",
+              word:
+                loosePeople.length > 0
+                  ? `With ${plural(loosePeople.length, "person", "people", true)}`
+                  : plural(loose.length, "thing", "things", true),
               tone: "quiet",
               team: [],
               named: [],

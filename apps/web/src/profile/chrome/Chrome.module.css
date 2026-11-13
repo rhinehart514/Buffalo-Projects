@@ -1,0 +1,535 @@
+/*
+ * The chrome of the profile surfaces: view tabs, Display, the selection bar,
+ * the keys sheet, and the menu they share. Tokens are the page's (--fi-*, set
+ * on .screen). Keys never sit on a control at rest: they open on hover and on
+ * keyboard focus, and not at all where there is no keyboard.
+ */
+
+/* ── Key that opens on hover and keyboard focus ─────────────────────── */
+
+.hint {
+  display: inline-flex;
+  max-width: 0;
+  margin-inline-start: calc(
+    -1 * var(--hint-gap, 8px)
+  ); /* cancels the parent gap while closed */
+  overflow: hidden;
+  opacity: 0;
+  transition-property: max-width, margin-inline-start, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+.hinted:focus-visible .hint {
+  max-width: 56px;
+  margin-inline-start: 0;
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hinted:hover .hint {
+    max-width: 56px;
+    margin-inline-start: 0;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint {
+    transition-property: opacity;
+  }
+}
+
+/* ── View tabs ──────────────────────────────────────────────────────── */
+
+.tabs {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  /* The first word lines up with the title above it. */
+  margin-inline-start: -10px;
+}
+
+.tab {
+  display: inline-grid;
+  height: 32px;
+  align-items: center;
+  justify-items: center;
+  gap: 0 8px;
+  grid-auto-flow: column;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--fi-r-inner);
+  background: none;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: color, background-color, scale;
+  transition-duration: 120ms, 120ms, var(--fi-quick);
+  transition-timing-function: ease-out;
+}
+
+/* The chosen word is heavier; its bold width is held so nothing shifts. */
+.tabLabel {
+  display: inline-grid;
+}
+
+.tabLabel::after {
+  height: 0;
+  overflow: hidden;
+  content: attr(data-label);
+  font-weight: 500;
+  visibility: hidden;
+}
+
+.tab[aria-pressed="true"] {
+  color: var(--fi-ink);
+  font-weight: 500;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 0;
+}
+
+@media (hover: hover) {
+  .tab:not([aria-pressed="true"]):hover {
+    background: color-mix(in srgb, var(--fi-sunk) 70%, transparent);
+    color: var(--fi-ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tab:active {
+    scale: var(--fi-press);
+  }
+}
+
+/* ── The row under the header ───────────────────────────────────────── */
+
+.row {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.display {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--fi-r-inner);
+  background: none;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: color, background-color, scale;
+  transition-duration: 120ms, 120ms, var(--fi-quick);
+  transition-timing-function: ease-out;
+}
+
+.display[aria-expanded="true"] {
+  background: var(--fi-sunk);
+  color: var(--fi-ink);
+}
+
+.display:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 0;
+}
+
+.display > svg {
+  transition: rotate 150ms ease-out;
+}
+
+.display[aria-expanded="true"] > svg {
+  rotate: 180deg;
+}
+
+@media (hover: hover) {
+  .display:hover {
+    background: var(--fi-sunk);
+    color: var(--fi-ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .display:active {
+    scale: var(--fi-press);
+  }
+}
+
+/* What is shown now, as plain words beside "Display". */
+.displayNow {
+  color: var(--fi-ink);
+  font-weight: 500;
+}
+
+/* ── Menu ───────────────────────────────────────────────────────────── */
+
+.menuWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.menu {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  min-width: 220px;
+  flex-direction: column;
+  /* 7 + the 1 px edge = 8 in, so rows (r12) nest: 12 + 8 = 20. */
+  padding: 7px;
+  border: 1px solid var(--fi-plate-edge);
+  border-radius: var(--fi-r-frame);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-float);
+  color: var(--fi-ink);
+}
+
+.menu[data-placement="below"] {
+  inset-block-start: calc(100% + 6px);
+}
+
+.menu[data-placement="above"] {
+  inset-block-end: calc(100% + 12px);
+}
+
+.menu[data-align="end"] {
+  inset-inline-end: 0;
+}
+
+.menu[data-align="start"] {
+  inset-inline-start: 0;
+}
+
+.menuHeading {
+  display: flex;
+  height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 8px 0 10px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+}
+
+.menuRow {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 10px;
+  border: 0;
+  border-radius: var(--fi-r-control);
+  background: none;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-body);
+  text-align: start;
+  cursor: pointer;
+  transition-property: background-color, color, scale;
+  transition-duration: 120ms, 120ms, var(--fi-quick);
+  transition-timing-function: ease-out;
+}
+
+.menuRow:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: -2px;
+}
+
+.menuRow:focus-visible,
+.menuRow:focus {
+  background: var(--fi-field);
+}
+
+.menuRow[aria-checked="true"] {
+  font-weight: 500;
+}
+
+.menuRow[aria-disabled="true"] {
+  color: var(--fi-muted);
+  cursor: default;
+}
+
+.menuCheck {
+  display: inline-flex;
+  width: 14px;
+  flex: none;
+  color: var(--fi-blue-text);
+}
+
+.menuText {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.menuNote {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  font-weight: 400;
+}
+
+.menuRow > kbd {
+  margin-inline-start: 16px;
+}
+
+@media (hover: hover) {
+  .menuRow:not([aria-disabled="true"]):hover {
+    background: var(--fi-field);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menuRow:not([aria-disabled="true"]):active {
+    scale: var(--fi-press);
+  }
+}
+
+/* ── The selection bar ──────────────────────────────────────────────── */
+
+/* A small plate at the foot of the viewport, centred, over what it acts on. */
+.selection {
+  position: fixed;
+  z-index: 35;
+  inset-inline: 0;
+  inset-block-end: 24px;
+  display: flex;
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  height: 44px;
+  align-items: center;
+  gap: 2px;
+  margin-inline: auto;
+  /* 3 + the transparent edge = 4 in: buttons (r20) nest, 20 + 4 = 24. */
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  background: var(--fi-dark);
+  box-shadow: var(--fi-shadow-float);
+  color: var(--fi-on-dark);
+  white-space: nowrap;
+}
+
+.count {
+  padding: 0 10px 0 14px;
+  color: var(--fi-on-dark-muted);
+  font-size: var(--fi-type-body);
+}
+
+.count > b {
+  color: var(--fi-on-dark);
+  font-family: var(--fi-mono);
+  font-weight: 400;
+}
+
+.act {
+  display: inline-flex;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--fi-on-dark);
+  font-size: var(--fi-type-body);
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, color, scale;
+  transition-duration: 120ms, 120ms, var(--fi-quick);
+  transition-timing-function: ease-out;
+}
+
+.act:disabled {
+  color: var(--fi-on-dark-muted);
+  cursor: default;
+}
+
+.act[aria-expanded="true"] {
+  background: var(--fi-dark-2);
+}
+
+.selection :focus-visible {
+  outline: 2px solid var(--fi-on-dark);
+  outline-offset: -2px;
+}
+
+.selection .hint > kbd,
+.selection .hint kbd {
+  background: var(--fi-dark-2);
+  color: var(--fi-on-dark-muted);
+}
+
+@media (hover: hover) {
+  .act:not(:disabled):hover {
+    background: var(--fi-dark-2);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .act:not(:disabled):active {
+    scale: var(--fi-press);
+  }
+}
+
+.clear {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+  color: var(--fi-on-dark-muted);
+}
+
+.brief {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .selection {
+    inset-block-end: calc(80px + env(safe-area-inset-bottom));
+    height: 48px;
+    border-radius: 24px;
+  }
+
+  .count {
+    padding: 0 6px 0 12px;
+  }
+
+  .count .long,
+  .full {
+    display: none;
+  }
+
+  .brief {
+    display: inline;
+  }
+
+  .act {
+    height: 40px;
+    padding: 0 10px;
+    border-radius: 20px;
+  }
+
+  .clear {
+    width: 40px;
+  }
+}
+
+/* The menu over the bar is the page's plate, light, even on the dark bar. */
+.selection .menu {
+  inset-inline-end: -6px;
+}
+
+/* ── Keys sheet ─────────────────────────────────────────────────────── */
+
+.keys {
+  position: relative;
+  display: inline-flex;
+}
+
+.keysTrigger {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--fi-r-inner);
+  background: none;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  cursor: pointer;
+  transition-property: color, background-color, scale;
+  transition-duration: 120ms, 120ms, var(--fi-quick);
+  transition-timing-function: ease-out;
+}
+
+.keysTrigger:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 0;
+}
+
+@media (hover: hover) {
+  .keysTrigger:hover {
+    background: var(--fi-sunk);
+    color: var(--fi-ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .keysTrigger:active {
+    scale: var(--fi-press);
+  }
+}
+
+.sheet {
+  position: absolute;
+  z-index: 30;
+  inset-block-end: calc(100% + 8px);
+  inset-inline-end: 0;
+  display: grid;
+  width: min(420px, calc(100vw - 32px));
+  gap: 20px 32px;
+  grid-template-columns: 1fr 1fr;
+  padding: 16px 20px 20px;
+  border: 1px solid var(--fi-plate-edge);
+  border-radius: var(--fi-r-frame);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-float);
+  font-size: var(--fi-type-body);
+}
+
+/* Focus lands on the sheet so its keys read in order; the ring shows only in forced colours. */
+.sheet:focus-visible {
+  outline: 2px solid transparent;
+}
+
+.sheetGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.sheetGroup > dt {
+  margin-block-end: 4px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+}
+
+.sheetLine {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+.sheetKeys {
+  display: inline-flex;
+  gap: 4px;
+}
+
+@media (max-width: 560px) {
+  .sheet {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The footnote row is for a keyboard; a touch screen has none. */
+@media (hover: none) and (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+}

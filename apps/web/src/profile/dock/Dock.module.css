@@ -1,6 +1,6 @@
 /*
- * The floating dock. One small plate, 16 px off the leading edge and centred
- * in the viewport. Inset 4 (3 padding + 1 transparent border), items are
+ * The floating dock. One small plate, 16 px off the leading edge, its top on
+ * the page title's (40 px down), so the two read as one composition. Inset 4 (3 padding + 1 transparent border), items are
  * 40 px pills (r20), so the plate's radius is 20 + 4 = 24 and its resting
  * width 48. It opens by growing each item's second grid column from 0 to
  * 108 px; the plate is fixed and hugs its items, so it overlays the page and
@@ -12,7 +12,7 @@
 
   position: fixed;
   z-index: 40;
-  inset-block-start: 50%;
+  inset-block-start: 40px;
   inset-inline-start: 16px;
   display: flex;
   flex-direction: column;
@@ -22,7 +22,6 @@
   border-radius: 24px; /* items r20 + 3 padding + 1 edge */
   background: var(--fi-plate);
   box-shadow: var(--fi-shadow-plate);
-  translate: 0 -50%;
   contain: layout style;
   transition-property: box-shadow;
   transition-duration: 240ms;
@@ -179,27 +178,33 @@ svg.glyph {
   }
 }
 
-/* The name, set small above the dock on its leading edge. */
+/* The name, on one line above the dock on its leading edge. */
 .mark {
   position: fixed;
   z-index: 40;
-  inset-block-start: 40px;
+  inset-block-start: 12px;
   inset-inline-start: 16px;
   display: flex;
-  flex-direction: column;
+  gap: 4px;
   border-radius: var(--fi-r-micro);
-  color: var(--fi-ink);
-  font-size: var(--fi-type-body);
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
   font-weight: 500;
   letter-spacing: 0;
   line-height: 16px;
   text-decoration: none;
+  white-space: nowrap;
   transition: color 150ms ease-out;
+}
+
+.mark:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
 }
 
 @media (hover: hover) {
   .mark:hover {
-    color: var(--fi-muted);
+    color: var(--fi-ink);
   }
 }
 
@@ -260,9 +265,7 @@ svg.glyph {
   .mark {
     position: static;
     margin-block-end: 16px;
-    flex-direction: row;
-    gap: 4px;
-    font-size: 13px;
+    font-size: var(--fi-type-body);
     width: fit-content;
   }
 }

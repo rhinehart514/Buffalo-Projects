@@ -25,9 +25,8 @@
   --primary: 222 80% 51%;
   --primary-foreground: 210 33% 99%;
   --success: 152 70% 25%;
-  --warning: 39 100% 25%;
+  --warning: 56 100% 18%;
   --destructive: 4 64% 41%;
-  --font-inter: var(--font-geist);
 
   --bp-text: var(--fi-ink);
   --bp-text-muted: var(--fi-muted);
@@ -40,6 +39,33 @@
   --bp-destructive: var(--fi-danger);
   --bp-radius: var(--fi-r-control);
   --ui-radius-control: var(--fi-r-control);
+}
+
+/* The same triplets in the dark values of Instrument.module.css. */
+@media (prefers-color-scheme: dark) {
+  .bridge {
+    --background: 210 16% 10%; /* plate */
+    --foreground: 210 14% 91%; /* ink */
+    --foreground-secondary: 212 8% 64%; /* muted */
+    --muted-foreground: 212 8% 64%;
+    --text-tertiary: 212 8% 64%;
+    --card: 210 16% 10%;
+    --popover: 210 16% 10%;
+    --secondary: 213 14% 12%; /* sunk */
+    --muted: 213 14% 12%;
+    --accent: 213 14% 12%;
+    --surface: 213 14% 12%;
+    --surface-elevated: 210 16% 10%;
+    --surface-hover: 213 13% 17%; /* sunk2 */
+    --border: 213 13% 17%;
+    --input: 210 8% 45%; /* edge */
+    --ring: 223 100% 72%; /* blue */
+    --primary: 223 100% 72%;
+    --primary-foreground: 216 19% 5%; /* on-blue */
+    --success: 150 54% 59%;
+    --warning: 55 57% 59%;
+    --destructive: 5 100% 75%;
+  }
 }
 
 /* A control that is a pill in the profile is a pill here. */
@@ -65,7 +91,7 @@
   --project-grid-empty-border: 1px solid var(--fi-sunk2);
   --project-grid-cell-hover-background: var(--fi-sunk2);
   --project-grid-track-background: var(--fi-sunk2);
-  --project-grid-active-track-background: rgb(251 252 253 / 0.3);
+  --project-grid-active-track-background: var(--fi-scrim);
 }
 
 div.importHost > div {

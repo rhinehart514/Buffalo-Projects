@@ -243,7 +243,7 @@ export function AgreementPanel({
             value={fields.projectId}
             onChange={set("projectId")}
           >
-            <option value="">Not about one project</option>
+            <option value="">Not about a project</option>
             {projects.map((project) => (
               <option key={project.id} value={project.id}>
                 About {project.name}

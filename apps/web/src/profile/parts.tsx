@@ -24,13 +24,13 @@ import {
 import type { PendingQuestion } from "./contracts";
 import { DOCK_ITEMS, keyTarget } from "./dock/contract";
 import { Dock, DOCK_WIDTH } from "./dock/Dock";
+import "@/tokens/profileInstrument.css";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import type { PanelLine, PersonRef } from "./tableModel";
 import type { Answer, ProfileActions } from "./useProfile";
 import { showView } from "./view";
 
-import { geist, geistMono } from "@/fonts/geist";
 import { builderProfileStartPath } from "@/lib/builderProfileGuard";
 import { authorizedRequest } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
@@ -138,7 +138,8 @@ export const FLOAT = {
     y: -4,
     transition: { duration: 0.15, ease: "easeOut" },
   },
-  transition: { type: "spring", duration: 0.3, bounce: 0 },
+  // 180 ms: a panel is there when you look for it, and moves nothing under it.
+  transition: { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] },
 } as const;
 
 export interface Said {
@@ -372,7 +373,8 @@ export function Screen({
   );
   return (
     <div
-      className={cn(styles["screen"], geist.variable, geistMono.variable)}
+      className={styles["screen"]}
+      data-instrument=""
       data-dock=""
       data-entered={entered ? "" : undefined}
       onAnimationStart={onAnimationStart}
@@ -696,6 +698,80 @@ export function Face({
       {person.anyone ? null : person.initials}
       {person.photo ? <Picture src={person.photo} /> : null}
     </span>
+  );
+}
+
+/**
+ * Your team's agent: a rounded square (a circle is a person) in the dark ink,
+ * with a prompt in it. One glyph everywhere it acts. `working` breathes the
+ * cursor; the caller's word says the rest.
+ */
+export function AgentFace({
+  size = 20,
+  working,
+}: {
+  size?: 18 | 20 | 24 | 28;
+  working?: boolean;
+}) {
+  return (
+    <span
+      className={styles["agentFace"]}
+      data-size={size}
+      data-working={working ? "true" : undefined}
+      aria-hidden
+    >
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="m4.5 5.5 3 2.5-3 2.5" />
+        <path d="M9 11h3" data-cursor="" />
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * An empty place: one line, then the one thing to do about it with its key.
+ * The action is a link when it goes somewhere and a button when it acts here.
+ */
+export function EmptyLine({
+  text,
+  action,
+  hint,
+  href,
+  onAct,
+}: {
+  text: string;
+  action?: string;
+  /** The key that does it from anywhere on the screen. */
+  hint?: string;
+  href?: string;
+  onAct?: () => void;
+}) {
+  const inside = action ? (
+    <>
+      {action}
+      {hint ? <Key>{hint}</Key> : null}
+    </>
+  ) : null;
+  return (
+    <p className={styles["emptyLine"]}>
+      <span>{text}</span>
+      {inside && href ? (
+        <Link href={href} className={styles["emptyAction"]}>
+          {inside}
+        </Link>
+      ) : inside ? (
+        <button type="button" className={styles["emptyAction"]} onClick={onAct}>
+          {inside}
+        </button>
+      ) : null}
+    </p>
   );
 }
 

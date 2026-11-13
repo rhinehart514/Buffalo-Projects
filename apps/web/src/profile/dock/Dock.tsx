@@ -1,7 +1,7 @@
 "use client";
 
 // The floating dock: one small plate held 16 px off the leading edge,
-// centred in the viewport. At rest it is a column of icons; under the
+// level with the page title. At rest it is a column of icons; under the
 // pointer, or when the keyboard is inside it, it opens over the page to
 // show each label and its key. On a phone it becomes a bar at the foot.
 
@@ -69,7 +69,7 @@ export function Dock({ items, pathname, you }: DockProps) {
   const inSettings = pathname.startsWith("/app/settings");
   return (
     <header>
-      {/* Two lines: one line at 15 would run into a title 104 in. */}
+      {/* One line, small, above the dock: the title starts 40 down. */}
       <Link href="/" className={styles["mark"]}>
         <span>Buffalo</span> <span>Projects</span>
       </Link>

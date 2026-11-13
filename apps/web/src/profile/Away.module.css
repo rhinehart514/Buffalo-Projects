@@ -53,13 +53,17 @@
   scale: var(--fi-press);
 }
 
+.row:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 1px;
+}
+
 .row[aria-expanded="true"] {
   background: var(--fi-sunk);
 }
 
 .time {
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono);
+  font-size: var(--fi-type-label);
   font-variant-numeric: tabular-nums;
   color: var(--fi-muted);
 }
@@ -71,12 +75,11 @@
 }
 
 .who {
-  font-weight: 500;
+  font-weight: var(--fi-w-name);
 }
 
 .source {
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono);
+  font-size: var(--fi-type-label);
   color: var(--fi-muted);
   text-align: right;
 }
