@@ -51,16 +51,18 @@ describe.sequential("project model commands", () => {
   let sent: SentRequest[] = [];
 
   function stubFetch(handler: (request: SentRequest) => Response) {
-    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = new URL(String(input));
-      const request: SentRequest = {
-        method: init?.method ?? "GET",
-        path: `${url.pathname}${url.search}`,
-        body: init?.body ? String(init.body) : null,
-      };
-      sent.push(request);
-      return handler(request);
-    });
+    globalThis.fetch = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        const request: SentRequest = {
+          method: init?.method ?? "GET",
+          path: `${url.pathname}${url.search}`,
+          body: init?.body ? String(init.body) : null,
+        };
+        sent.push(request);
+        return handler(request);
+      },
+    );
   }
 
   beforeEach(async () => {
@@ -95,10 +97,9 @@ describe.sequential("project model commands", () => {
   });
 
   it("collects repeated flags", () => {
-    expect(optionValues(["--gap", "a", "--goal", "g", "--gap", "b"], "--gap")).toEqual([
-      "a",
-      "b",
-    ]);
+    expect(
+      optionValues(["--gap", "a", "--goal", "g", "--gap", "b"], "--gap"),
+    ).toEqual(["a", "b"]);
   });
 
   it("brief prints the server text with a sanitized session id and seeds focus state", async () => {
@@ -114,7 +115,9 @@ describe.sequential("project model commands", () => {
     );
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
 
-    await expect(briefCommand(["--budget", "4000"], parseOptions([]))).resolves.toBe(0);
+    await expect(
+      briefCommand(["--budget", "4000"], parseOptions([])),
+    ).resolves.toBe(0);
 
     expect(sent[0]?.path).toBe(
       "/api/project-model/brief?projectId=p-1&sessionId=sess-one&budget=4000",
@@ -136,8 +139,20 @@ describe.sequential("project model commands", () => {
   it("focus reports this session, then prints only new changes", async () => {
     const presence = {
       sessions: [
-        { sessionId: "sess-one", builderId: "uid-me", agent: "claude-code", summary: "x", paths: [] },
-        { sessionId: "s-ana", builderId: "uid-ana", agent: "codex", summary: "hooks", paths: [] },
+        {
+          sessionId: "sess-one",
+          builderId: "uid-me",
+          agent: "claude-code",
+          summary: "x",
+          paths: [],
+        },
+        {
+          sessionId: "s-ana",
+          builderId: "uid-ana",
+          agent: "codex",
+          summary: "hooks",
+          paths: [],
+        },
       ],
       overlaps: [],
     };
@@ -152,20 +167,30 @@ describe.sequential("project model commands", () => {
     });
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
 
-    await expect(focusCommand("wire the brief", parseOptions([]))).resolves.toBe(0);
-    const post = sent.find((request) => request.path === "/api/project-model/focus");
+    await expect(
+      focusCommand("wire the brief", parseOptions([])),
+    ).resolves.toBe(0);
+    const post = sent.find(
+      (request) => request.path === "/api/project-model/focus",
+    );
     expect(JSON.parse(post?.body ?? "{}")).toMatchObject({
       project: reference,
       focus: { sessionId: "sess-one", summary: "wire the brief" },
     });
     expect(log).toHaveBeenCalledTimes(1);
-    expect(String(log.mock.calls[0]?.[0])).toContain('codex session started: "hooks"');
+    expect(String(log.mock.calls[0]?.[0])).toContain(
+      'codex session started: "hooks"',
+    );
 
     log.mockClear();
     sent = [];
-    await expect(focusCommand("wire the brief", parseOptions([]))).resolves.toBe(0);
+    await expect(
+      focusCommand("wire the brief", parseOptions([])),
+    ).resolves.toBe(0);
     // The cached Project reference skips the model read on later prompts.
-    expect(sent.some((request) => request.path.startsWith("/api/project-model?"))).toBe(false);
+    expect(
+      sent.some((request) => request.path.startsWith("/api/project-model?")),
+    ).toBe(false);
     expect(log).not.toHaveBeenCalled();
   });
 
@@ -189,20 +214,35 @@ describe.sequential("project model commands", () => {
         ? json(409, { error: "Project model changed" })
         : json(200, { context, model: model(9) });
     });
-    const argv = ["goal", "set", "g-users", "Weekly users", "--target", "500", "--unit", "users"];
+    const argv = [
+      "goal",
+      "set",
+      "g-users",
+      "Weekly users",
+      "--target",
+      "500",
+      "--unit",
+      "users",
+    ];
 
     await expect(
       goalCommand("set", ["g-users", "Weekly users"], argv, parseOptions(argv)),
     ).resolves.toBe(0);
 
     const posts = sent.filter((request) => request.method === "POST");
-    expect(posts.map((request) => JSON.parse(request.body ?? "{}").expectedRevision)).toEqual([
-      1, 2,
-    ]);
+    expect(
+      posts.map((request) => JSON.parse(request.body ?? "{}").expectedRevision),
+    ).toEqual([1, 2]);
     expect(JSON.parse(posts[1]?.body ?? "{}").changes).toEqual([
       {
         kind: "setGoal",
-        goal: { id: "g-users", title: "Weekly users", unit: "users", target: 500, targetDate: null },
+        goal: {
+          id: "g-users",
+          title: "Weekly users",
+          unit: "users",
+          target: 500,
+          targetDate: null,
+        },
       },
     ]);
   });
@@ -211,11 +251,28 @@ describe.sequential("project model commands", () => {
     const options = parseOptions([]);
     await expect(hooksCommand("install", options)).resolves.toBe(0);
     const settingsPath = join(root, ".claude", "settings.json");
-    const installed: HookFile = JSON.parse(await readFile(settingsPath, "utf8"));
+    const installed: HookFile = JSON.parse(
+      await readFile(settingsPath, "utf8"),
+    );
     const commands = (event: string) =>
-      (installed.hooks[event] ?? []).flatMap((group) => group.hooks.map((hook) => hook.command));
-    expect(commands("SessionStart")).toEqual(["buffalo context", "buffalo brief"]);
-    expect(commands("UserPromptSubmit")).toEqual(["buffalo focus"]);
+      (installed.hooks[event] ?? []).flatMap((group) =>
+        group.hooks.map((hook) => hook.command),
+      );
+    expect(commands("SessionStart")).toEqual([
+      "buffalo context",
+      "buffalo brief",
+    ]);
+    expect(commands("UserPromptSubmit")).toEqual([
+      "buffalo focus",
+      "buffalo brief --since auto --model-only",
+    ]);
+    expect(commands("PreCompact")).toEqual(["buffalo context --write --quiet"]);
+    expect(commands("PostCompact")).toEqual(["buffalo brief"]);
+
+    // Installing again adds nothing.
+    await expect(hooksCommand("install", options)).resolves.toBe(0);
+    const again: HookFile = JSON.parse(await readFile(settingsPath, "utf8"));
+    expect(again).toEqual(installed);
 
     await expect(hooksCommand("uninstall", options)).resolves.toBe(0);
     const removed: HookFile = JSON.parse(await readFile(settingsPath, "utf8"));

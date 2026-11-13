@@ -892,8 +892,8 @@ h1.statement {
 /* ── The table ──────────────────────────────────────────────────────── */
 
 .table {
-  --cols: 40px minmax(200px, 280px) 152px minmax(150px, 268px) 120px
-    minmax(140px, 168px) minmax(220px, 1fr);
+  --cols: 40px minmax(200px, 280px) 152px minmax(148px, 192px)
+    minmax(150px, 268px) 120px minmax(140px, 168px) minmax(220px, 1fr);
 
   display: flex;
   flex-direction: column;
@@ -908,18 +908,18 @@ h1.statement {
  * model sets the flag), and Next takes its room.
  */
 .table[data-empty-people] {
-  --cols: 40px minmax(200px, 280px) 152px minmax(150px, 268px)
-    minmax(140px, 168px) minmax(220px, 1fr);
+  --cols: 40px minmax(200px, 280px) 152px minmax(148px, 192px)
+    minmax(150px, 268px) minmax(140px, 168px) minmax(220px, 1fr);
 }
 
 .table[data-empty-fits] {
-  --cols: 40px minmax(200px, 280px) 152px minmax(150px, 268px) 120px
-    minmax(220px, 1fr);
+  --cols: 40px minmax(200px, 280px) 152px minmax(148px, 192px)
+    minmax(150px, 268px) 120px minmax(220px, 1fr);
 }
 
 .table[data-empty-people][data-empty-fits] {
-  --cols: 40px minmax(200px, 280px) 152px minmax(150px, 268px)
-    minmax(220px, 1fr);
+  --cols: 40px minmax(200px, 280px) 152px minmax(148px, 192px)
+    minmax(150px, 268px) minmax(220px, 1fr);
 }
 
 .table[data-empty-people] :is(.peopleCell, .peopleHead),
@@ -2877,21 +2877,23 @@ a.name:focus-visible,
 @container (max-width: 1180px) {
   /* Results keeps its own columns; only Work narrows here. */
   .table:not(.callsTable, .resultsTable) {
-    --cols: 40px minmax(160px, 1.2fr) 124px 132px 88px minmax(110px, 0.8fr)
-      minmax(180px, 1fr);
+    --cols: 40px minmax(160px, 1.2fr) 124px minmax(124px, 148px) 132px 88px
+      minmax(110px, 0.8fr) minmax(180px, 1fr);
   }
 
   .table[data-empty-people]:not(.callsTable, .resultsTable) {
-    --cols: 40px minmax(160px, 1.2fr) 124px 132px minmax(110px, 0.8fr)
-      minmax(180px, 1fr);
+    --cols: 40px minmax(160px, 1.2fr) 124px minmax(124px, 148px) 132px
+      minmax(110px, 0.8fr) minmax(180px, 1fr);
   }
 
   .table[data-empty-fits]:not(.callsTable, .resultsTable) {
-    --cols: 40px minmax(160px, 1.2fr) 124px 132px 88px minmax(180px, 1fr);
+    --cols: 40px minmax(160px, 1.2fr) 124px minmax(124px, 148px) 132px 88px
+      minmax(180px, 1fr);
   }
 
   .table[data-empty-people][data-empty-fits]:not(.callsTable, .resultsTable) {
-    --cols: 40px minmax(160px, 1.2fr) 124px 132px minmax(180px, 1fr);
+    --cols: 40px minmax(160px, 1.2fr) 124px minmax(124px, 148px) 132px
+      minmax(180px, 1fr);
   }
 
   .search {
@@ -2928,7 +2930,9 @@ a.name:focus-visible,
     padding: 6px 8px;
   }
 
-  .table:not(.callsTable) .row > :is(.opensCell, .peopleCell, .fitsCell) {
+  .table:not(.callsTable)
+    .row
+    > :is(.opensCell, .peopleCell, .fitsCell, .stageCell) {
     display: none;
   }
 
@@ -3215,7 +3219,7 @@ a.name:focus-visible,
  * presses into the field on hover and opens its result under the row.
  */
 .resultsTable {
-  --cols: 40px minmax(180px, 280px) 112px
+  --cols: 40px minmax(180px, 280px) 112px minmax(148px, 192px)
     repeat(var(--results, 0), minmax(104px, 148px)) 44px minmax(160px, 1fr);
 }
 
@@ -3236,7 +3240,8 @@ a.name:focus-visible,
 
 /* No check has posted yet: no result columns, just the plus and Next. */
 .resultsTable[data-empty-results] {
-  --cols: 40px minmax(180px, 280px) 112px 44px minmax(160px, 1fr);
+  --cols: 40px minmax(180px, 280px) 112px minmax(148px, 192px) 44px
+    minmax(160px, 1fr);
 }
 
 .result {
@@ -4888,4 +4893,141 @@ a.name:focus-visible,
 .teamTitle .field {
   height: 44px;
   min-width: min(360px, 100%);
+}
+
+/* Agent skills on Team: one row each, on one grid. Name, what it does, who has
+   it, the column it fills, how its last run went. No boxes. */
+.skillRow {
+  display: grid;
+  min-height: 56px;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: var(--fi-r-control);
+  column-gap: 16px;
+  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr) 84px 120px minmax(
+      150px,
+      220px
+    );
+  transition: background-color var(--fi-quick) ease-out;
+}
+
+@media (hover: hover) {
+  .skillRow:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+.skillRun {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+  justify-self: end;
+}
+
+.skillRun .resultTrend {
+  width: 64px;
+  flex: none;
+  align-self: center;
+}
+
+.teamGroup > .emptyLine {
+  padding: 8px;
+}
+
+@container (max-width: 760px) {
+  .skillRow {
+    padding-block: 10px;
+    row-gap: 2px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .skillRow > .teamName {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .skillRow > .teamWork {
+    display: -webkit-box;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+
+  .skillRun .resultTrend {
+    width: 40px;
+  }
+
+  .skillRow > .faces {
+    grid-column: 1;
+    grid-row: 3;
+    margin-block-start: 4px;
+  }
+
+  .skillRow > .mono {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .skillRow > .skillRun {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* Add a column: the team's agent skills that post a result, above the free text. */
+.choices {
+  display: flex;
+  flex-direction: column;
+  padding-block-end: 8px;
+}
+
+.choice {
+  display: flex;
+  min-height: 48px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--fi-r-inner);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: start;
+  transition:
+    background-color var(--fi-quick) ease-out,
+    scale var(--fi-quick) ease-out;
+}
+
+@media (hover: hover) {
+  .choice:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+.choice:active {
+  scale: 0.99;
+}
+
+.choice:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: -2px;
+}
+
+.choice:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.choiceWhat {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

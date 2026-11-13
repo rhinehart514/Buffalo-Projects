@@ -5,7 +5,15 @@ import { Link } from "next-view-transitions";
 import { useEffect, useRef, useState } from "react";
 
 import styles from "./Instrument.module.css";
-import { FLOAT, Icon, Key, Move, useReturnFocus, useSay } from "./parts";
+import {
+  Choice,
+  FLOAT,
+  Icon,
+  Key,
+  Move,
+  useReturnFocus,
+  useSay,
+} from "./parts";
 import {
   addedSaid,
   addFailed,
@@ -16,6 +24,8 @@ import {
 import type { ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { useTeamAgentSkills } from "@/agentSkills/useTeamAgentSkills";
+
 /** What an empty cell is, said plainly. */
 const EMPTY_CELL =
   "Not run on this project yet. Open it to ask your agent to run it.";
@@ -25,7 +35,7 @@ const TREND_W = 110;
 const TREND_H = 16;
 
 /** The runs as one line: oldest at the left, the latest at the right. */
-function trendPath(
+export function trendPath(
   values: readonly number[],
   width: number,
   height: number,
@@ -235,7 +245,7 @@ export function ResultPanel({
           </p>
         ) : null}
         <div className={styles["resultMoves"]} hidden={row.owner !== null}>
-          {cell.state !== "none" ? (
+          {cell.state !== "none" && !column.connection ? (
             <Move
               hint="↵"
               working={working}
@@ -247,14 +257,21 @@ export function ResultPanel({
                 : "Hand the fix to your agent"}
             </Move>
           ) : null}
-          <button
-            type="button"
-            className={styles["quiet"]}
-            disabled={busy || working !== undefined}
-            onClick={() => void handOff("check")}
-          >
-            {cell.state === "none" ? `Run ${column.label}` : "Run again"}
-          </button>
+          {column.connection ? (
+            // Outside systems are read from Connections, not by your agent.
+            <Link href="/app/settings#sources" className={styles["quiet"]}>
+              Read now
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className={styles["quiet"]}
+              disabled={busy || working !== undefined}
+              onClick={() => void handOff("check")}
+            >
+              {cell.state === "none" ? `Run ${column.label}` : "Run again"}
+            </button>
+          )}
           <button
             type="button"
             className={styles["quiet"]}
@@ -298,9 +315,27 @@ export function AddCheck({
   const projects = rows.flatMap((row) =>
     row.projectId ? [row.projectId] : [],
   );
-  const run = async () => {
+  // The team's agent skills that fill a column come first, narrowed by what is
+  // typed. A failed read is the same as none: free text still works.
+  const offered = useTeamAgentSkills();
+  const typed = key.trim().toLowerCase();
+  const choices =
+    offered.status === "ready"
+      ? offered.skills
+          .filter(
+            (skill) =>
+              skill.column !== null &&
+              (typed === "" ||
+                `${skill.name} ${skill.description}`
+                  .toLowerCase()
+                  .includes(typed)),
+          )
+          .slice(0, 5)
+      : [];
+  const run = async (chosen?: string) => {
+    const analysis = chosen ?? clean;
     // Enter on a slow answer is not a second ask.
-    if (working || clean.length < 2) {
+    if (working || analysis.length < 2) {
       return;
     }
     if (projects.length === 0) {
@@ -310,11 +345,11 @@ export function AddCheck({
     setProblem(null);
     setWorking("Asking");
     try {
-      await actions.handOffMany({ repos: projects, analysis: clean });
-      say({ text: addedSaid(clean) });
+      await actions.handOffMany({ repos: projects, analysis });
+      say({ text: addedSaid(analysis) });
       onClose();
     } catch (cause) {
-      setProblem(addFailed(clean, cause));
+      setProblem(addFailed(analysis, cause));
     } finally {
       setWorking(undefined);
     }
@@ -327,6 +362,23 @@ export function AddCheck({
       aria-label="Add a column"
       {...FLOAT}
     >
+      {choices.length > 0 ? (
+        <div
+          className={styles["choices"]}
+          role="group"
+          aria-label="Agent skills"
+        >
+          {choices.map((skill) => (
+            <Choice
+              key={skill.name}
+              name={skill.name}
+              what={skill.description}
+              disabled={working !== undefined}
+              onPick={() => void run(skill.column?.key)}
+            />
+          ))}
+        </div>
+      ) : null}
       <label className={styles["field"]}>
         <Icon name="plus" size={16} />
         <input

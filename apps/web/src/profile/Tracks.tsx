@@ -32,6 +32,7 @@ import { projectPath } from "./paths";
 import { useRovingStops } from "./roving";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
+import { StageInline } from "./StageParts";
 import {
   broughtWords,
   TRACK_DAYS,
@@ -569,6 +570,7 @@ function TrackRow({
                 {row.sharing.word}
               </span>
             )}
+            {row.product ? <StageInline product={row.product} /> : null}
             {broughtWords(row) ? (
               <span className={styles["mono"]}>{broughtWords(row)}</span>
             ) : null}

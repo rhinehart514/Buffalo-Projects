@@ -1,11 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+
 import { GET } from "./route";
+import { createConnection, updateConnection } from "@/connections/store";
 import { encryptToken } from "@/lib/tokenEncryption";
 import { adminDb } from "@/services/firebaseAdmin";
 import {
   installAdminNetworkFixture,
   restoreAdminNetworkFixture,
 } from "@/test/adminNetworkFixture";
+
+const bodySchema = z.object({
+  connections: z
+    .array(z.object({ uid: z.string(), id: z.string(), outcome: z.string() }))
+    .optional(),
+});
 
 let fixture: ReturnType<typeof installAdminNetworkFixture>;
 beforeEach(() => {
@@ -45,6 +54,11 @@ beforeEach(() => {
       });
       return collection;
     },
+  });
+  // Connections (Vercel, Stripe) are read after the GitHub re-check.
+  Object.defineProperty(adminDb, "collectionGroup", {
+    configurable: true,
+    value: (name: string) => fixture.db.collectionGroup(name),
   });
   vi.stubEnv("CRON_SECRET", "test-cron-secret");
   vi.stubEnv("PROJECT_IMPORT_ALLOWLIST_ONLY", "0");
@@ -122,6 +136,37 @@ describe("nightly import boundaries", () => {
     expect(await (await GET(request())).json()).toEqual({
       ran: 1,
       results: [{ uid: "owner", outcome: "skipped: out of time" }],
+    });
+  });
+
+  it("reads each connection after the GitHub re-check and says how it went", async () => {
+    const view = await createConnection(
+      "owner",
+      {
+        provider: "stripe",
+        label: "Stripe",
+        secret: "rk_live_a1b2c3d4e5f6g7h8i9j0",
+        hint: "…i9j0",
+      },
+      fixture.db,
+    );
+    await updateConnection(
+      "owner",
+      view.id,
+      { mappings: [{ external: "", name: "Stripe", repo: "me/app" }] },
+      fixture.db,
+    );
+    const body = bodySchema.parse(await (await GET(request())).json());
+    // The stubbed fetch refuses every key, so the read fails in words, not a throw.
+    expect(body.connections).toEqual([
+      { uid: "owner", id: view.id, outcome: "error" },
+    ]);
+    expect(
+      fixture.values.get(`builders/owner/connections/${view.id}`)?.[
+        "lastError"
+      ],
+    ).toMatchObject({
+      message: expect.stringContaining("didn't accept the key"),
     });
   });
 });

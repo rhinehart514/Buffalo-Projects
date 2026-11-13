@@ -1,3 +1,4 @@
+import { runAllConnections } from "@/connections/read";
 import { cronAuthorized } from "@/lib/http/cronAuth";
 import { buildJson } from "@/lib/http/response";
 import { projectImportEnabledFor } from "@/projectImport/http";
@@ -9,7 +10,8 @@ export const maxDuration = 300;
 
 /**
  * GET /api/cron/project-import: the nightly re-check. Re-reads GitHub for
- * every builder who connected an import token, one at a time.
+ * every builder who connected an import token, one at a time, then reads
+ * every connection (Vercel, Stripe) into Results.
  */
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) {
@@ -38,5 +40,13 @@ export async function GET(request: Request) {
       });
     }
   }
-  return buildJson({ ran: results.length, results });
+  // Connections read in whatever time the GitHub re-check left.
+  const connections = await runAllConnections(
+    Math.max(285_000 - (Date.now() - started), 0),
+  );
+  return buildJson({
+    ran: results.length,
+    results,
+    ...(connections.length > 0 ? { connections } : null),
+  });
 }

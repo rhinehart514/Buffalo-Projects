@@ -25,6 +25,7 @@ export interface CliOptions {
   quiet: boolean;
   url?: string;
   all?: boolean;
+  gitignore?: boolean;
 }
 
 export interface BuffaloConfig {
@@ -98,6 +99,7 @@ export function parseOptions(argv: string[]): CliOptions {
     quiet: argv.includes("--quiet"),
     url: optionValue(argv, "--url"),
     all: argv.includes("--all"),
+    gitignore: argv.includes("--gitignore"),
   };
 }
 
@@ -117,6 +119,9 @@ export function positional(argv: string[]): string[] {
     "--all",
     "--watch",
     "--help",
+    "--write",
+    "--gitignore",
+    "--model-only",
   ]);
 
   for (let index = 0; index < argv.length; index += 1) {

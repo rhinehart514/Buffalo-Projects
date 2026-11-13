@@ -1,0 +1,126 @@
+/*
+ * Goals, parts and next moves on the project page. Rows sit at their height
+ * with no boxes; a meter is a 4 px line. Tokens come from the Instrument
+ * screen it sits in.
+ */
+
+.model {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.ambition {
+  max-width: 640px;
+  margin: 0;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-statement);
+  line-height: var(--fi-lh-statement);
+}
+
+.list {
+  display: flex;
+  margin: 0 -8px;
+  padding: 0;
+  flex-direction: column;
+  list-style: none;
+}
+
+.line,
+.move {
+  display: grid;
+  min-height: var(--fi-row);
+  align-items: center;
+  padding: 8px;
+  border-radius: var(--fi-r-control);
+  column-gap: 24px;
+  grid-template-columns: minmax(160px, 0.8fr) minmax(96px, 220px) minmax(0, 1fr);
+  transition: background-color var(--fi-quick) ease-out;
+}
+
+.move {
+  grid-template-columns: 24px minmax(160px, 1.6fr) minmax(0, 1fr);
+  column-gap: 16px;
+}
+
+@media (hover: hover) {
+  .line:hover,
+  .move:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+.name {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+}
+
+.name > span {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  font-weight: var(--fi-w-body);
+}
+
+.value {
+  overflow: hidden;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rank {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A part's gaps run on their own line under it, in the value column. */
+.gaps {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  grid-column: 1 / -1;
+  padding-block-start: 2px;
+}
+
+.meter {
+  display: block;
+  overflow: hidden;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fi-sunk2);
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--fi-ink);
+  transition: inline-size 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.meter[data-done] > span {
+  background: var(--fi-good);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter > span {
+    transition: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .line {
+    row-gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .value {
+    white-space: normal;
+  }
+}

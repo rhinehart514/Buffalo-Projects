@@ -814,6 +814,31 @@ export function EmptyLine({
   );
 }
 
+/** One choice in a list: its name, and one line of what it does. */
+export function Choice({
+  name,
+  what,
+  disabled,
+  onPick,
+}: {
+  name: string;
+  what: string;
+  disabled?: boolean;
+  onPick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={styles["choice"]}
+      disabled={disabled}
+      onClick={onPick}
+    >
+      <span className={styles["teamName"]}>{name}</span>
+      <span className={styles["choiceWhat"]}>{what}</span>
+    </button>
+  );
+}
+
 /** A key cap. `on` says what it sits on, which decides how it is cut. */
 export function Key({
   children,

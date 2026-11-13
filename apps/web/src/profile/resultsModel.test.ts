@@ -65,14 +65,39 @@ describe("results as columns", () => {
         label: "Search",
         by: "seo skill",
         unchecked: true,
+        connection: false,
       },
       {
         key: "speed",
         label: "Speed",
         by: "lighthouse",
         unchecked: true,
+        connection: false,
       },
     ]);
+  });
+
+  it("marks a column an outside system posts, from the recorded poster", () => {
+    const revenue: StoredCheck = {
+      ...search(207, day(0)),
+      analysis: "stripe-revenue",
+      label: "Revenue",
+      runBy: "Stripe",
+      postedBy: { kind: "connection", id: "c1", name: "Stripe" },
+    };
+    expect(resultColumns([revenue, search(81, day(0))])).toMatchObject([
+      {
+        key: "stripe-revenue",
+        by: "Stripe",
+        unchecked: false,
+        connection: true,
+      },
+      { key: "search", connection: false },
+    ]);
+    // What a poster types about itself can't make it one.
+    expect(
+      resultColumns([{ ...search(1, day(0)), runBy: "Stripe" }])[0],
+    ).toMatchObject({ connection: false });
   });
 
   it("shows the number, its trend and a delta toned by which way is better", () => {
@@ -174,7 +199,13 @@ describe("results as columns", () => {
 
 describe("a result that falls becomes the move", () => {
   const columns = [
-    { key: "search", label: "Search", by: "seo skill", unchecked: true },
+    {
+      key: "search",
+      label: "Search",
+      by: "seo skill",
+      unchecked: true,
+      connection: false,
+    },
   ];
   it("names the worst fall of a tenth or more, and ignores small or good moves", () => {
     const fell = cell([search(64, day(0), [76])]);

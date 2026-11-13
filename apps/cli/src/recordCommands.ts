@@ -372,13 +372,24 @@ const HOOK_STOP = "buffalo log-session --quiet";
 // Project-model coordination: installed when this folder has a Project.
 const HOOK_BRIEF = "buffalo brief";
 const HOOK_FOCUS = "buffalo focus";
+// Pull points: silent unless something changed, or a quiet file refresh.
+const HOOK_SINCE = "buffalo brief --since auto --model-only";
+const HOOK_CONTEXT_WRITE = "buffalo context --write --quiet";
 const BUFFALO_HOOK_COMMANDS = new Set([
   HOOK_SESSION_START,
   HOOK_STOP,
   HOOK_BRIEF,
   HOOK_FOCUS,
+  HOOK_SINCE,
+  HOOK_CONTEXT_WRITE,
 ]);
-const BUFFALO_HOOK_EVENTS = ["SessionStart", "Stop", "UserPromptSubmit"];
+const BUFFALO_HOOK_EVENTS = [
+  "SessionStart",
+  "Stop",
+  "UserPromptSubmit",
+  "PreCompact",
+  "PostCompact",
+];
 
 function claudeSettingsPath(global: boolean): string {
   return global
@@ -464,6 +475,9 @@ async function installHooks(options: CliOptions): Promise<number> {
   if (projectLinked) {
     ensure("SessionStart", HOOK_BRIEF, 10);
     ensure("UserPromptSubmit", HOOK_FOCUS, 5);
+    ensure("UserPromptSubmit", HOOK_SINCE, 5);
+    ensure("PreCompact", HOOK_CONTEXT_WRITE, 10);
+    ensure("PostCompact", HOOK_BRIEF, 10);
   }
 
   await mkdir(dirname(path), { recursive: true });
@@ -487,6 +501,9 @@ async function installHooks(options: CliOptions): Promise<number> {
       ? [
           "SessionStart → the Project brief (goals, moves, who else is working)",
           "UserPromptSubmit → this session reports its focus; overlaps and returned tasks surface",
+          "UserPromptSubmit → goal, part and move changes appear only when something changed",
+          "PreCompact → .buffalo/context.md is refreshed (add `@.buffalo/context.md` to CLAUDE.md)",
+          "PostCompact → the live brief is reloaded after the context is trimmed",
         ]
       : [
           "Project brief + focus hooks skipped — no Project in .buffalo/state.json (run `buffalo push`, then reinstall)",

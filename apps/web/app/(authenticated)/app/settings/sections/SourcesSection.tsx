@@ -12,6 +12,7 @@ import { WebhookSourceCard } from "./WebhookSourceCard";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ConnectionsPanel } from "@/connections/ui/ConnectionsPanel";
 import {
   AnimatedDisclosureIcon,
   Bot,
@@ -193,6 +194,9 @@ export function SourcesSection({
           </Button>
         </div>
       </SettingsRow>
+
+      {/* Vercel and Stripe post true numbers into Results. */}
+      <ConnectionsPanel />
 
       <SettingsRow>
         <div className="flex flex-col gap-3">

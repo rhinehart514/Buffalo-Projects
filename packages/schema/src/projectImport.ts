@@ -68,8 +68,11 @@ export type CheckRun = z.infer<typeof checkRunSchema>;
  * has no such field, so it cannot be claimed.
  */
 export const postedBySchema = z.object({
-  /** user: a signed-in session. key: an API key. agent: a hand-off's claiming agent. */
-  kind: z.enum(["user", "key", "agent"]),
+  /**
+   * user: a signed-in session. key: an API key. agent: a hand-off's claiming
+   * agent. connection: an outside system (Vercel, Stripe) the owner connected.
+   */
+  kind: z.enum(["user", "key", "agent", "connection"]),
   id: z.string().min(1).max(128),
   name: z.string().trim().min(1).max(80),
 });

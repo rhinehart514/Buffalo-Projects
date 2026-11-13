@@ -3,11 +3,13 @@
 import { Link } from "next-view-transitions";
 import { useCallback, useEffect, useState } from "react";
 
+import { AgentSkillsSection } from "./AgentSkills";
 import styles from "./Instrument.module.css";
 import { person } from "./modelShared";
 import { ConfirmButton, Face, Icon, Key, Move, Standby, useSay } from "./parts";
 import { usePublicPage } from "./PublicPageLink";
 import { rowMove, teamTitle, yourTeamName } from "./teamName";
+import { TeamProducts } from "./TeamProducts";
 
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam, type SharedWork } from "@/teams/client";
@@ -171,6 +173,8 @@ export function TeamScreen() {
         <Invite teamId={view.team.id} />
       </section>
 
+      <TeamProducts />
+
       <section className={styles["teamGroup"]} aria-labelledby="team-agent">
         <h2 id="team-agent" className={styles["groupLabel"]}>
           Your team’s assistant
@@ -192,6 +196,8 @@ export function TeamScreen() {
           <p className={styles["mono"]}>Only the owner can change these.</p>
         )}
       </section>
+
+      <AgentSkillsSection teamId={view.team.id} />
 
       <section className={styles["teamGroup"]} aria-labelledby="team-you">
         <h2 id="team-you" className={styles["groupLabel"]}>

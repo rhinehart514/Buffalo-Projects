@@ -1,5 +1,6 @@
 import "server-only";
 
+import { listChecksForLink } from "@/connections/linkChecks";
 import type { Exchange, LinkView } from "@/exchanges/contracts";
 import type { ImportedProject } from "@/projectImport/github";
 import {
@@ -15,7 +16,7 @@ import {
   hostOf,
   projectName,
 } from "@/projectImport/statements";
-import { listChecks, readImportState } from "@/projectImport/store";
+import { readImportState } from "@/projectImport/store";
 import { standing } from "@/record/statements";
 
 /**
@@ -131,7 +132,7 @@ export async function sharedProject(
   }
   const { state, project } = shared;
   const name = projectName(state, project);
-  const facts = gridStatements(state, await listChecks(uid))
+  const facts = gridStatements(state, await listChecksForLink(uid))
     .filter((statement) => statement.about === name && statement.holds)
     .filter((statement) => !statement.simulated)
     .map((statement) => ({

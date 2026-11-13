@@ -13,6 +13,7 @@ import {
 import { AddProject } from "./AddProject";
 import { Away } from "./Away";
 import chrome from "./chrome/Chrome.module.css";
+import { ColumnHead } from "./chrome/ColumnHead";
 import { DisplayMenu } from "./chrome/DisplayMenu";
 import { KeysSheet } from "./chrome/KeysSheet";
 import { SelectionBar } from "./chrome/SelectionBar";
@@ -38,6 +39,7 @@ import { AddCheck, ResultCellView, ResultPanel } from "./Results";
 import { useRovingStops } from "./roving";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
+import { StageCell } from "./StageParts";
 import { Start } from "./Start";
 import {
   broughtWords,
@@ -347,6 +349,9 @@ function Row({
             {row.sharing.word}
           </span>
         ) : null}
+      </div>
+      <div className={styles["stageCell"]} role="cell">
+        {row.product ? <StageCell product={row.product} /> : null}
       </div>
       {layout === "results" ? (
         <>
@@ -1047,10 +1052,11 @@ export function ProjectsScreen({
             </button>
           </span>
           {(layout === "results"
-            ? ["Project", "Who can see"]
+            ? ["Project", "Who can see", "Stage"]
             : [
                 "Project",
                 "Who can see",
+                "Stage",
                 "Opens, last 12 weeks",
                 "People",
                 "Fits",
@@ -1078,11 +1084,17 @@ export function ProjectsScreen({
                   role="columnheader"
                   className={styles["resultHead"]}
                 >
-                  <span>{column.label}</span>
-                  <span className={styles["mono"]}>
-                    {column.by}
-                    {column.unchecked ? " · unchecked" : ""}
-                  </span>
+                  {column.connection ? (
+                    <ColumnHead column={column} />
+                  ) : (
+                    <>
+                      <span>{column.label}</span>
+                      <span className={styles["mono"]}>
+                        {column.by}
+                        {column.unchecked ? " · unchecked" : ""}
+                      </span>
+                    </>
+                  )}
                 </span>
               ))}
               <span role="columnheader" className={styles["addColumn"]}>

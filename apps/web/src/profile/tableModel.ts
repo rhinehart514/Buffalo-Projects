@@ -57,6 +57,7 @@ import {
   type ImportState,
   type SharingLevel,
 } from "@/projectImport/model";
+import { productState, type ProductState } from "@/projectImport/productState";
 import {
   gridStatements,
   hostOf,
@@ -132,6 +133,8 @@ export interface ProjectRow {
   /** Its site's small mark, for when there is no picture. */
   readonly icon: string | null;
   readonly sharing: Sharing;
+  /** Where it stands, from its evidence. Null for the row about what is no project. */
+  readonly product: ProductState | null;
   /** Job applications still open that bring this project. Never part of the sharing word. */
   readonly applied: number;
   /** Events the person said they are going to, bringing this project. */
@@ -504,6 +507,19 @@ function peopleOf(
   return [...seen.values()];
 }
 
+/** When other people answered or asked about a project: their own moves. */
+function answersOf(mine: readonly Exchange[]): string[] {
+  return mine.flatMap((exchange) =>
+    exchange.moves
+      .filter(
+        (move) =>
+          move.by === "them" &&
+          (move.did === "answered" || move.did === "received"),
+      )
+      .map((move) => move.at),
+  );
+}
+
 function roleLines(roles: readonly JobMatch[]): PanelLine[] {
   return roles.map((role) => ({
     id: role.path,
@@ -632,6 +648,20 @@ function projectRow(
         : [];
     }),
     results,
+    product: productState({
+      nowMs,
+      hasRepo: !linked,
+      address: project.liveUrl,
+      siteStatus: project.liveStatus,
+      siteCheckedAt: linked ? project.pushedAt : state.importedAt,
+      deploy: project.lastDeploy,
+      commits30d: project.commits30d,
+      lastCommitAt: project.lastCommit?.at ?? null,
+      pushedAt: project.pushedAt,
+      opens: shares.flatMap((share) => share.opens),
+      answers: answersOf(mine),
+      checks: input.checks.filter((check) => check.repo === project.fullName),
+    }),
     id: project.fullName,
     projectId: project.fullName,
     name,
@@ -879,6 +909,22 @@ function teammateRows(input: TableInput): ProjectRow[] {
         linked: false,
         icon: iconFor(project),
         sharing: { level, ...LEVEL_WORDS[level], team: [], named: [] },
+        product: productState({
+          nowMs: input.nowMs,
+          hasRepo: project.owner !== LINKED_OWNER,
+          address: project.liveUrl,
+          siteStatus: project.liveStatus,
+          siteCheckedAt: null,
+          deploy: project.lastDeploy,
+          commits30d: project.commits30d,
+          lastCommitAt: project.lastCommit?.at ?? null,
+          pushedAt: project.pushedAt,
+          opens: [],
+          answers: [],
+          checks: mate.checks.filter(
+            (check) => check.repo === project.fullName,
+          ),
+        }),
         applied: 0,
         going: 0,
         linkShareId: null,
@@ -970,6 +1016,7 @@ export function composeTable(input: TableInput): TableModel {
               team: [],
               named: [],
             },
+            product: null,
             applied: 0,
             going: 0,
             linkShareId: null,

@@ -2,6 +2,7 @@ import { ANALYSES } from "@buffalo/schema";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { listChecksForLink } from "@/connections/linkChecks";
 import { publicPageMetadata } from "@/lib/publicPages";
 import {
   checkOpacity,
@@ -9,8 +10,7 @@ import {
   isPreviewUrl,
   stageLabel,
 } from "@/projectImport/model";
-import { ownerForShare } from "@/projectImport/store";
-import { listChecks, readImportState } from "@/projectImport/store";
+import { ownerForShare, readImportState } from "@/projectImport/store";
 import styles from "@/projectImport/ui/ProjectGrid.module.css";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ export default async function SharedGrid({
   }
   const [state, checks] = await Promise.all([
     readImportState(uid),
-    listChecks(uid),
+    listChecksForLink(uid),
   ]);
   if (!state || state.shareToken !== token) {
     notFound();

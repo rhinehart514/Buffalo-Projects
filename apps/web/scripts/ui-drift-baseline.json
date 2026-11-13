@@ -573,6 +573,20 @@
         "count": 1
       },
       {
+        "file": "src/projectImport/links.test.ts",
+        "value": "#064",
+        "context": "`<meta property=\"og:title\" content=\"Print Fresh (&amp;#064;printfresh) &amp;#x2022; Buffalo &amp;amp; Tonawanda\">`,",
+        "sample": "`<meta property=\"og:title\" content=\"Print Fresh (&amp;#064;printfresh) &amp;#x2022; Buffalo &amp;amp; Tonawanda\">`,",
+        "count": 1
+      },
+      {
+        "file": "src/projectImport/links.ts",
+        "value": "#064",
+        "context": "* Text as a person would read it. Some pages encode twice (\"&amp;#064;\"), so",
+        "sample": "* Text as a person would read it. Some pages encode twice (\"&amp;#064;\"), so",
+        "count": 1
+      },
+      {
         "file": "src/queries/employerCareers.test.ts",
         "value": "#057",
         "context": "storeOf(job({ id: \"b\", title: \"Fuel Associate #057 Aurora St. Xpress\" })),",
@@ -771,6 +785,13 @@
         "count": 1
       },
       {
+        "file": "src/connections/ui/ConnectionsPanel.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 10
+      },
+      {
         "file": "src/next-steps/NextSteps.tsx",
         "value": "button",
         "context": "<button",
@@ -845,7 +866,7 @@
         "value": "input",
         "context": "<input",
         "sample": "<input",
-        "count": 5
+        "count": 6
       },
       {
         "file": "src/profile/AgreementPanel.tsx",
@@ -873,10 +894,24 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 3
+        "count": 4
+      },
+      {
+        "file": "src/profile/CallList.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
       },
       {
         "file": "src/profile/chrome/ChromeMenu.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/profile/chrome/ColumnHead.tsx",
         "value": "button",
         "context": "<button",
         "sample": "<button",
@@ -950,7 +985,7 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 8
+        "count": 9
       },
       {
         "file": "src/profile/parts.tsx",
@@ -981,11 +1016,32 @@
         "count": 2
       },
       {
+        "file": "src/profile/ProjectModelSection.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/profile/ProjectNaming.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/profile/ProjectNaming.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 2
+      },
+      {
         "file": "src/profile/ProjectScreen.tsx",
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 2
+        "count": 3
       },
       {
         "file": "src/profile/ProjectScreen.tsx",
@@ -1083,6 +1139,27 @@
         "value": "input",
         "context": "<input",
         "sample": "<input",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Start.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
+      },
+      {
+        "file": "src/profile/Start.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 3
+      },
+      {
+        "file": "src/profile/Start.tsx",
+        "value": "textarea",
+        "context": "<textarea",
+        "sample": "<textarea",
         "count": 1
       },
       {

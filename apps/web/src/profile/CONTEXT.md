@@ -48,6 +48,10 @@ _Avoid_: Activity, contribution graph, streak
 The nightly read of an Imported project's live address and what it answered.
 _Avoid_: Uptime, health, monitor
 
+**Connection column**:
+A Results column whose Results an outside system (Vercel, Stripe) posted, as the server recorded it (`postedBy.kind` is `connection`). Its header says who can see it: Team only (the default) or People I send it to. It is never on a public page.
+_Avoid_: Integration column, synced column
+
 ## Boundaries
 
 - A Profile has no storage. Its one read route, `/api/builder/profile`, only composes what other contexts already hold for the owner. A new fact belongs to the context that owns its evidence; the Profile only projects it.

@@ -383,7 +383,9 @@ export * from "./workEntry";
 
 export * from "./velocity";
 
+export * from "./connections";
 export * from "./projectImport";
+export * from "./agentSkills";
 
 export * from "./jobPay";
 

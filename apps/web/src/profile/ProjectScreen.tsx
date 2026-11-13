@@ -20,9 +20,11 @@ import {
   useSay,
 } from "./parts";
 import { pictureMorph } from "./paths";
+import { ProjectModelSection } from "./ProjectModelSection";
 import { NamingForm } from "./ProjectNaming";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
+import { StageBlock } from "./StageParts";
 import { broughtWords, type ProjectRow, type TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
@@ -176,6 +178,7 @@ export function ProjectScreen({
                 ) : null}
               </div>
             )}
+            {row.product ? <StageBlock product={row.product} /> : null}
             <div className={styles["sharedCell"]}>
               <button
                 type="button"
@@ -405,6 +408,8 @@ export function ProjectScreen({
             ) : null}
           </div>
         </div>
+
+        {row.projectId && !row.owner ? <ProjectModelSection row={row} /> : null}
 
         {row.fits.length > 0 ? (
           <section className={styles["section"]}>

@@ -1,0 +1,342 @@
+/*
+ * Product state: a word in its tone, its proof, and the five steps as one
+ * line. Tokens come from the Instrument screen it sits in.
+ */
+
+.word {
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+  white-space: nowrap;
+}
+
+.word[data-tone="quiet"] {
+  color: var(--fi-muted);
+}
+
+.word[data-tone="ink"] {
+  color: var(--fi-ink);
+}
+
+.word[data-tone="good"] {
+  color: var(--fi-good);
+}
+
+.quiet {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+}
+
+/* The word, and the proof that opens over it. */
+.stage {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  align-self: flex-start;
+  gap: 8px;
+  margin: -2px -6px;
+  padding: 2px 6px;
+  border-radius: var(--fi-r-micro);
+  cursor: default;
+  outline: none;
+  transition: background-color var(--fi-quick) ease-out;
+}
+
+.stage[data-size="title"] .word {
+  font-size: var(--fi-type-lead);
+}
+
+.stage[data-size="title"] .quiet {
+  font-size: var(--fi-type-body);
+}
+
+.stage:focus-visible {
+  box-shadow: 0 0 0 2px var(--fi-blue);
+}
+
+.proof {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 0;
+  display: flex;
+  min-width: max-content;
+  max-width: 320px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--fi-r-control);
+  background: var(--fi-dark);
+  box-shadow: var(--fi-shadow-float);
+  color: var(--fi-on-dark);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition:
+    opacity var(--fi-quick) ease-out,
+    transform var(--fi-quick) ease-out;
+  visibility: hidden;
+  white-space: normal;
+}
+
+.proof > span {
+  color: var(--fi-on-dark-muted);
+  font-size: var(--fi-type-label);
+}
+
+@media (hover: hover) {
+  .stage:hover {
+    background: var(--fi-sunk2);
+  }
+}
+
+.stage:is(:hover, :focus-visible) .proof {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proof {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* The cell: the word, then what proves it on one quiet line. */
+.cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cellWord {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sub {
+  overflow: hidden;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The path: five short bars with their words, then what comes next. */
+.path {
+  display: flex;
+  width: 360px;
+  max-width: 100%;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+}
+
+.bar {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--fi-sunk2);
+  transform-origin: left;
+}
+
+.step[data-state="reached"],
+.step[data-state="here"] {
+  color: var(--fi-ink);
+}
+
+.step[data-state="here"] {
+  font-weight: var(--fi-w-name);
+}
+
+.step[data-state="reached"] .bar,
+.step[data-state="here"] .bar {
+  background: var(--fi-ink);
+}
+
+.step[data-state="next"] .bar {
+  background: var(--fi-faint);
+}
+
+.nextLine {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    animation: arrive 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .step:nth-child(2) .bar {
+    animation-delay: 40ms;
+  }
+
+  .step:nth-child(3) .bar {
+    animation-delay: 80ms;
+  }
+
+  .step:nth-child(4) .bar {
+    animation-delay: 120ms;
+  }
+
+  .step:nth-child(5) .bar {
+    animation-delay: 160ms;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/* Team: the products as rows, grouped by state with space and type. */
+.products {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.productGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.productGroupLabel {
+  margin: 0;
+  padding: 0 8px 8px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fi-w-body);
+}
+
+.productRow {
+  display: grid;
+  min-height: var(--fi-row-track);
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: var(--fi-r-control);
+  column-gap: 16px;
+  grid-template-columns:
+    48px minmax(120px, 0.9fr) minmax(148px, 1fr)
+    72px minmax(0, 1.2fr);
+  transition: background-color var(--fi-quick) ease-out;
+}
+
+@media (hover: hover) {
+  .productRow:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+.productWho {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.productLink {
+  min-width: 0;
+  color: var(--fi-ink);
+  text-decoration: none;
+}
+
+.productName {
+  display: block;
+  overflow: hidden;
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .productLink:hover .productName {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.productLink:focus-visible {
+  border-radius: var(--fi-r-micro);
+  box-shadow: 0 0 0 2px var(--fi-blue);
+  outline: none;
+}
+
+.productLast {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.productMove {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+}
+
+.productMove > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.productMove > b {
+  flex: none;
+  font-weight: var(--fi-w-name);
+}
+
+.productMove[data-tone="yours"] {
+  color: var(--fi-blue-text);
+}
+
+@media (max-width: 720px) {
+  .productRow {
+    padding-block: 10px;
+    grid-template-columns: 48px minmax(0, 1fr);
+    row-gap: 4px;
+  }
+
+  .productRow > :nth-child(n + 3) {
+    grid-column: 2;
+  }
+
+  .productLast {
+    display: none;
+  }
+}

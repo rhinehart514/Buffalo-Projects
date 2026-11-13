@@ -1,6 +1,8 @@
 import { retryProjectModelChange } from "@buffalo/project-client";
 import { parseGitRemote } from "@buffalo/scanner";
 import { readCliSession, updateCliSession } from "./cliSession.js";
+import { saveSessionBriefState } from "./briefSnapshot.js";
+import { snapshotBrief } from "./contextFile.js";
 import type { JsonParser } from "@buffalo/schema";
 import {
   ownerBriefResponseSchema,
@@ -366,6 +368,13 @@ export async function briefCommand(
       sessionId,
     ),
   );
+  // The brief just showed everything current: it is `brief --since`'s baseline.
+  await saveSessionBriefState({
+    sessionId,
+    projectId,
+    checkedAt: Date.now(),
+    snapshot: snapshotBrief(brief, sessionId),
+  });
   if (options.json) {
     printJson({ ok: true, sessionId, ...brief });
     return 0;
@@ -1044,3 +1053,14 @@ export async function taskCommand(
   printUsageError(options, usageText);
   return 1;
 }
+
+/** The Project plumbing `buffalo context --write` and `brief --since` share. */
+export {
+  apiRequest,
+  connect,
+  HOOK_TIMEOUT_MS,
+  projectIdFor,
+  query,
+  readHookStdin,
+  sessionIdFor,
+};

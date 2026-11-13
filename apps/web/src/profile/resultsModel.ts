@@ -11,6 +11,7 @@ import {
 
 import type { Tone } from "./contracts";
 
+import { postedByConnection } from "@/connections/visibility";
 import { CHECK_STALE_DAYS } from "@/projectImport/model";
 
 const DAY_MS = 86_400_000;
@@ -23,6 +24,8 @@ export interface ResultColumn {
   readonly by: string;
   /** True when no poster was recorded: `by` is only what was typed. */
   readonly unchecked: boolean;
+  /** True when an outside system (Vercel, Stripe) posts it: private by default. */
+  readonly connection: boolean;
 }
 
 export type ResultState =
@@ -83,6 +86,7 @@ export function resultColumns(checks: readonly StoredCheck[]): ResultColumn[] {
       label: checkLabel(check),
       by: checkRanBy(check).name,
       unchecked: checkRanBy(check).unchecked,
+      connection: postedByConnection(check),
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
