@@ -12,9 +12,9 @@ import { readNoticeSetting } from "@/notices/store";
 import { readPapers } from "@/papers/store";
 import { projectImportEnabledFor } from "@/projectImport/http";
 import { listChecks, readImportState } from "@/projectImport/store";
+import type { MatchSource } from "@/projects/matchingEvidence";
 import { readTeam, teamsOf } from "@/teams/store";
 import { teamProjects } from "@/teams/view";
-import type { MatchSource } from "@/projects/matchingEvidence";
 import { logger } from "@/utils/logger";
 import { readWants } from "@/wants/store";
 
@@ -109,7 +109,11 @@ export async function readProfile(uid: string): Promise<ProfileReadBody> {
       }),
       { matches: [], skillMatches: [] },
     ),
-    orElse("calls", Promise.resolve(upcomingCallEvents(new Date(), wants.wants)), []),
+    orElse(
+      "calls",
+      Promise.resolve(upcomingCallEvents(new Date(), wants.wants)),
+      [],
+    ),
   ]);
   return {
     ...grid,

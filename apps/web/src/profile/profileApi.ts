@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { PendingQuestion } from "./contracts";
 import { profileReadBodySchema } from "./readContract";
 
+import type { Background, BackgroundInput } from "@/background/contracts";
 import type { CallEvent } from "@/calls/eventContract";
 import {
   exchangeSchema,
@@ -17,7 +18,6 @@ import {
 } from "@/exchanges/contracts";
 import type { JobMatch, SkillJobMatch } from "@/jobs/projectMatchContract";
 import { clientRequest } from "@/lib/http/clientRequest";
-import type { Background, BackgroundInput } from "@/background/contracts";
 import type { Papers, PapersInput } from "@/papers/contracts";
 import type { ImportedProject } from "@/projectImport/github";
 import {

@@ -34,10 +34,10 @@ import {
   type ResultColumn,
 } from "./resultsModel";
 
-import type { CallRow, FitRef } from "@/calls/contract";
-import type { CallEvent } from "@/calls/eventContract";
 import { NO_BACKGROUND, type Background } from "@/background/contracts";
 import { backgroundStatements } from "@/background/statements";
+import type { CallRow, FitRef } from "@/calls/contract";
+import type { CallEvent } from "@/calls/eventContract";
 import { composeCalls, fitsOf } from "@/calls/model";
 import { composeOpen } from "@/calls/open";
 import { exchangeNext, exchangeQuestion } from "@/exchanges/between";
