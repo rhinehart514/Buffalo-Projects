@@ -41,14 +41,18 @@ export interface ProfileActions {
     note?: string,
   ) => Promise<void>;
   readonly saveWants: (input: WantsInput) => Promise<void>;
-  /** Share one project with one person. Returns the link to hand them. */
+  /**
+   * Share one project with one person. Returns the link to hand them, and a
+   * way to take it back: the link stops opening and the project goes back to
+   * the level it was at.
+   */
   readonly send: (input: {
     readonly row: ProjectRow;
     readonly to: string;
     /** Their GitHub login, when the sender knows it. */
     readonly github?: string | undefined;
     readonly note: string;
-  }) => Promise<string>;
+  }) => Promise<{ url: string; undo: () => Promise<void> }>;
   /**
    * Let one project out as far as a level, with the people named as on it.
    * The table shows the change at once; the next read confirms it or puts it
@@ -94,6 +98,8 @@ export interface ProfileActions {
   readonly setEmails: (on: boolean) => Promise<void>;
   /** Hand a fix or a check to the team's own agent; the cell shows it queued. */
   readonly handOff: (input: HandOff) => Promise<void>;
+  /** Suggest one public project for the next This Week in Buffalo. */
+  readonly suggestThisWeek: (row: ProjectRow) => Promise<void>;
 }
 
 export type Profile =
@@ -257,7 +263,9 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
         }
         // Sending lets it out: a private project becomes link only, and on a
         // team project the person is named as on it, or their link won't open.
-        if (row.sharing.level === "private" || row.sharing.level === "team") {
+        const letOut =
+          row.sharing.level === "private" || row.sharing.level === "team";
+        if (letOut) {
           await api.setSharing(
             row.projectId,
             row.sharing.level === "private" ? "link" : "team",
@@ -266,11 +274,12 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
               : row.sharing.named,
           );
         }
-        const { url } = await api.open({
+        const projectId = row.projectId;
+        const { url, exchangeId } = await api.open({
           kind: "share",
           subject: row.name,
           with: { kind: "person", name: input.to, github: input.github },
-          about: { projectId: row.projectId },
+          about: { projectId },
           note: input.note || undefined,
           sent: true,
         });
@@ -278,7 +287,23 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
         if (!url) {
           throw new Error("No link was made.");
         }
-        return url;
+        return {
+          url,
+          // The server keeps a withdrawn share, so this is the truth of it:
+          // the link no longer opens. Nothing was emailed; the only copy out
+          // in the world is the link already on the clipboard.
+          async undo() {
+            await api.act({ kind: "move", exchangeId, did: "withdrawn" });
+            if (letOut) {
+              await api.setSharing(
+                projectId,
+                row.sharing.level,
+                row.sharing.named,
+              );
+            }
+            reload();
+          },
+        };
       },
       async share(projectId, level, team) {
         change((read) =>
@@ -409,6 +434,12 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
       async handOff(input) {
         await api.handOff(input);
         reload();
+      },
+      async suggestThisWeek(row) {
+        if (!row.projectId) {
+          throw new Error("Only a project can be suggested.");
+        }
+        await api.suggestThisWeek(row.projectId);
       },
       async setPicture(row, file) {
         if (!row.projectId) {

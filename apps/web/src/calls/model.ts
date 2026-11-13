@@ -93,6 +93,8 @@ export function composeCalls(input: CallsInput): CallRow[] {
         mark: null,
         image: event.image,
         bring: going ? undefined : { event: event.name, host: event.host },
+        at: going?.createdAt,
+        closes: event.date.slice(0, 10),
         next: "See the event",
         href: event.href,
         external: false,
@@ -118,6 +120,7 @@ export function composeCalls(input: CallsInput): CallRow[] {
         apply: applied
           ? undefined
           : { role: role.jobTitle, employer: role.employer },
+        at: applied?.createdAt,
         next: applied ? "Waiting on them" : "Open the role",
         meta:
           role.because.length > 0

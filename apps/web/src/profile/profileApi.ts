@@ -175,7 +175,9 @@ export interface ProfileApi {
   /** Replace the papers the person says they hold, each with the day it runs out if it does. */
   savePapers: (held: PapersInput["held"]) => Promise<void>;
   /** Open an exchange and return the link to hand to the other side, if it has one. */
-  open: (input: OpenExchange) => Promise<{ url: string | null }>;
+  open: (
+    input: OpenExchange,
+  ) => Promise<{ url: string | null; exchangeId: string }>;
   /** Let one project out as far as a level, with the people named as on it. */
   setSharing: (
     repo: string,
@@ -190,6 +192,8 @@ export interface ProfileApi {
   setEmails: (on: boolean) => Promise<void>;
   /** Give the team's own agent a fix or a check on one project. */
   handOff: (input: HandOff) => Promise<void>;
+  /** Suggest one public project for the next This Week in Buffalo. */
+  suggestThisWeek: (repo: string) => Promise<void>;
 }
 
 /** One piece of work for the person's own agent. */
@@ -302,9 +306,11 @@ export const profileApi: ProfileApi = {
       await clientRequest(`${base}/seen`, { method: "POST" });
       return;
     }
+    // keepalive: an answer held for its Undo may go as the page is left.
     if (action.kind === "reply") {
       await clientRequest(`${base}/moves`, {
         ...JSON_POST,
+        keepalive: true,
         body: JSON.stringify(
           reply?.declined
             ? { did: "declined" }
@@ -315,6 +321,7 @@ export const profileApi: ProfileApi = {
     }
     await clientRequest(`${base}/moves`, {
       ...JSON_POST,
+      keepalive: true,
       body: JSON.stringify({ did: action.did }),
     });
   },
@@ -348,6 +355,12 @@ export const profileApi: ProfileApi = {
       method: "PATCH",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ repo, choice: { show: true, picture: url } }),
+    });
+  },
+  async suggestThisWeek(repo) {
+    await clientRequest("/api/project-import/this-week", {
+      ...JSON_POST,
+      body: JSON.stringify({ repo }),
     });
   },
   async handOff(input) {
@@ -391,7 +404,7 @@ export const profileApi: ProfileApi = {
     );
     // An application goes to the employer's own form, so it has no link.
     if (exchange.kind === "application" || !input.sent) {
-      return { url: null };
+      return { url: null, exchangeId: exchange.id };
     }
     const link = linkSchema.parse(
       await clientRequest<unknown>(
@@ -399,6 +412,6 @@ export const profileApi: ProfileApi = {
         { method: "POST" },
       ),
     );
-    return { url: link.url };
+    return { url: link.url, exchangeId: exchange.id };
   },
 };

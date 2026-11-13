@@ -4,7 +4,8 @@ import {
   type Handoff,
   ANALYSES,
   type AnalysisKey,
-  type ProjectCheck,
+  checkRanBy,
+  type PostedCheck,
 } from "@buffalo/schema";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -31,7 +32,7 @@ import "@/tokens/projectImportSurfaces.css";
 interface Loaded {
   connected: boolean;
   state: ImportState | null;
-  checks: ProjectCheck[];
+  checks: PostedCheck[];
   handoffs: Handoff[];
   agents: PersonalAgent[];
   shareUrl: string | null;
@@ -246,7 +247,7 @@ export function FrontDoor(props: {
 
 export function Grid(props: {
   state: ImportState;
-  checks: ProjectCheck[];
+  checks: PostedCheck[];
   connected: boolean;
   reading: boolean;
   error: string | null;
@@ -281,7 +282,7 @@ export function Grid(props: {
     [state.projects, choice],
   );
   const cell = useMemo(() => {
-    const map = new Map<string, ProjectCheck>();
+    const map = new Map<string, PostedCheck>();
     for (const check of checks) {
       map.set(`${check.repo}|${check.analysis}`, check);
     }
@@ -611,7 +612,8 @@ export function Grid(props: {
   );
 }
 
-function CheckDetail({ check }: { check: ProjectCheck }) {
+function CheckDetail({ check }: { check: PostedCheck }) {
+  const ranBy = checkRanBy(check);
   const age = checkAgeDays(check);
   return (
     <div className={styles["inspectorBody"]}>
@@ -630,7 +632,9 @@ function CheckDetail({ check }: { check: ProjectCheck }) {
       ) : null}
       <p className={styles["footnote"]}>
         ¹ {check.source || "No source given"}, run{" "}
-        {age === 0 ? "today" : `${age}d ago`} by {check.runBy}
+        {age === 0 ? "today" : `${age}d ago`} by {ranBy.name}
+        {ranBy.unchecked ? " · unchecked" : null}
+        {ranBy.says ? ` · says ${ranBy.says}` : null}
       </p>
     </div>
   );
@@ -717,7 +721,7 @@ function Sources(props: {
   onConnect: () => void;
   onDisconnect?: () => void;
   shown: ImportedProject[];
-  checks: ProjectCheck[];
+  checks: PostedCheck[];
 }) {
   const preview = props.shown.find((project) => isPreviewUrl(project.liveUrl));
   const rows = [

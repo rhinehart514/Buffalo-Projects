@@ -164,7 +164,7 @@ describe("the projects table", () => {
       "0 opens this month",
       "1 event coming up",
     ]);
-    expect(readout.at(-1)?.href).toBe("/app/calls");
+    expect(readout.at(-1)?.href).toBe("/app?view=calls");
   });
 
   it("puts someone waiting on an answer ahead of news of an open", () => {
@@ -256,6 +256,23 @@ describe("the projects table", () => {
     );
   });
 
+  it("tells a face which share is theirs, and whether its link still opens", () => {
+    const opened = recordOpen(share("Tasha Okafor", 10), at(23));
+    const open = composeTable({ ...base, exchanges: [opened] }).rows[0];
+    expect(open?.openedOn[0]).toMatchObject({
+      personId: "tasha-okafor",
+      exchangeId: opened.id,
+      live: true,
+    });
+    const taken = applyMove(opened, { did: "withdrawn" }, "owner", at(24));
+    const closed = composeTable({ ...base, exchanges: [taken] }).rows[0];
+    expect(closed?.openedOn[0]).toMatchObject({
+      exchangeId: opened.id,
+      live: false,
+    });
+    expect(closed?.openers[0]).toMatchObject({ live: false });
+  });
+
   it("keeps the link anyone can open out of the faces, but counts its opens", () => {
     const anyone = recordOpen(share(ANYONE, 20), at(23));
     const [row] = composeTable({ ...base, exchanges: [anyone] }).rows;
@@ -282,12 +299,18 @@ describe("the projects table", () => {
         last: "Mon",
         fresh: false,
         at: expect.any(String),
+        exchangeId: expect.any(String),
+        live: true,
       },
     ]);
     expect(row?.openedOn).toEqual([
       {
         person: { name: "Tasha Okafor", initials: "TO", photo: null },
         back: 1,
+        at: expect.any(String),
+        personId: "tasha-okafor",
+        exchangeId: expect.any(String),
+        live: true,
       },
     ]);
     expect(row?.opensDaily.at(-2)).toBe(1);
@@ -782,6 +805,11 @@ describe("what your agent is doing on a project", () => {
       state: "queued",
       title: "Fix mine",
       by: null,
+      asked: "Fix mine",
+      at: new Date(NOW - 3_600_000).toISOString(),
+      kind: "fix",
+      analysis: undefined,
+      error: null,
     });
     expect(
       rowWith([handoff({ status: "claimed", claimedBy: "claude-code" })])?.work,
@@ -799,7 +827,12 @@ describe("what your agent is doing on a project", () => {
           },
         }),
       ])?.work,
-    ).toMatchObject({ state: "failed", title: "Tests fail" });
+    ).toMatchObject({
+      state: "failed",
+      title: "Tests fail",
+      asked: "Fix mine",
+      error: "Tests fail",
+    });
     expect(
       rowWith([
         handoff({
@@ -812,5 +845,37 @@ describe("what your agent is doing on a project", () => {
       ])?.work,
     ).toBeNull();
     expect(rowWith([handoff({ status: "done" })])?.work).toBeNull();
+  });
+
+  it("carries what a track's panel shows: what was asked, since when, and what stopped it", () => {
+    const claimedAt = new Date(NOW - 600_000).toISOString();
+    expect(
+      rowWith([
+        handoff({
+          status: "claimed",
+          claimedBy: "cli:laptop",
+          claimedAt,
+          kind: "check",
+          analysis: "speed",
+        }),
+      ])?.work,
+    ).toMatchObject({
+      asked: "Fix mine",
+      at: claimedAt,
+      kind: "check",
+      analysis: "speed",
+      error: null,
+    });
+    const finishedAt = new Date(NOW - 1_800_000).toISOString();
+    expect(
+      rowWith([
+        handoff({
+          status: "failed",
+          result: { summary: "Tests fail", finishedAt },
+        }),
+      ])?.work,
+    ).toMatchObject({ at: finishedAt, error: "Tests fail" });
+    // Nothing is drawn from a record that holds nothing: a queued step has no error.
+    expect(rowWith([handoff({})])?.work?.error).toBeNull();
   });
 });

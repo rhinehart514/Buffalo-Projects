@@ -4,6 +4,8 @@ import { claimHandoff, finishHandoff, cancelHandoff } from "./repositoryTasks";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
+const caller = { kind: "key" as const, id: "owner", name: "Owner's API key" };
+
 function setup() {
   const fixture = createFirestoreFixture();
   const path = "builders/owner/handoffs/task";
@@ -41,17 +43,22 @@ describe("repository agent lifecycle", () => {
       "owner",
       "task",
       { status: "done", summary: "Checked", checks },
+      caller,
       fixture.db,
     );
     expect(fixture.values.get(fixture.path)?.["status"]).toBe("done");
     expect(
       fixture.values.get("builders/owner/projectChecks/owner~repo~smoke"),
-    ).toEqual(checks[0]);
+    ).toEqual({
+      ...checks[0],
+      postedBy: { kind: "agent", id: "owner-agent", name: "owner-agent" },
+    });
     await expect(
       finishHandoff(
         "owner",
         "task",
         { status: "failed", summary: "Late result" },
+        caller,
         fixture.db,
       ),
     ).rejects.toThrow("Already done");
@@ -68,9 +75,42 @@ describe("repository agent lifecycle", () => {
         "owner",
         "task",
         { status: "done", summary: "Late" },
+        caller,
         fixture.db,
       ),
     ).rejects.toThrow("Already cancelled");
     expect([...fixture.values.keys()]).toEqual([fixture.path]);
+  });
+
+  it("posts under the caller when nobody claimed the handoff", async () => {
+    const fixture = setup();
+    await finishHandoff(
+      "owner",
+      "task",
+      {
+        status: "done",
+        summary: "Checked",
+        checks: [
+          {
+            repo: "owner/repo",
+            analysis: "smoke",
+            verdict: "OK",
+            tone: "yes",
+            detail: "",
+            source: "",
+            simulated: false,
+            runAt: "2026-11-05T12:05:00.000Z",
+            runBy: "someone else entirely",
+          },
+        ],
+      },
+      caller,
+      fixture.db,
+    );
+    expect(
+      fixture.values.get("builders/owner/projectChecks/owner~repo~smoke")?.[
+        "postedBy"
+      ],
+    ).toEqual(caller);
   });
 });

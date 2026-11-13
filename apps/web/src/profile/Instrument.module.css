@@ -3550,14 +3550,100 @@ span.nextText {
 }
 
 .track {
+  position: relative;
   min-height: 72px;
   border-radius: var(--fi-r-control);
 }
 
+/*
+ * A track's ground is drawn behind it, as a Work row's is: hover and the
+ * cursor press it into the field, selecting lifts it onto the plate, and
+ * tracks selected together share one plate cut where they meet.
+ */
+.track::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: var(--fi-r-control);
+  background: var(--fi-sunk);
+  opacity: 0;
+  content: "";
+  transition:
+    opacity 120ms ease-out,
+    background-color 120ms ease-out,
+    box-shadow var(--fi-quick) ease-out;
+}
+
+.track:is([data-cursor="true"], [data-open="true"])::before {
+  opacity: 1;
+}
+
+.track[data-cursor="true"]:not([data-lift])::before {
+  box-shadow: inset 0 0 0 1.5px var(--fi-blue-2);
+}
+
 @media (hover: hover) {
-  .track:hover {
-    background: var(--fi-sunk);
+  .track:hover::before {
+    opacity: 1;
   }
+}
+
+/* A track with something open under it sits above the tracks that follow. */
+.track[data-open="true"] {
+  z-index: 3;
+}
+
+.track[data-lift]::before {
+  border: 1px solid transparent; /* the edge forced colours keep */
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+  opacity: 1;
+}
+
+.track[data-lift="solo"]::before {
+  inset: -4px 0;
+  border-radius: var(--fi-r-plate);
+}
+
+.track[data-lift="first"]::before {
+  inset: -4px 0 0;
+  border-bottom-width: 0;
+  border-radius: var(--fi-r-plate) var(--fi-r-plate) 0 0;
+  clip-path: inset(-32px -32px 0 -32px);
+}
+
+.track[data-lift="middle"]::before {
+  inset: -1px 0 0;
+  border-block-width: 0;
+  border-radius: 0;
+  clip-path: inset(0 -32px);
+}
+
+.track[data-lift="last"]::before {
+  inset: -1px 0 -4px;
+  border-top-width: 0;
+  border-radius: 0 0 var(--fi-r-plate) var(--fi-r-plate);
+  clip-path: inset(0 -32px -32px -32px);
+}
+
+/* The lane for Buffalo's events is not a project: nothing to select or lift. */
+.track[data-lane="buffalo"]::before {
+  display: none;
+}
+
+/* The checkbox sits in the 48 px the label leaves free, as on the Work rows. */
+.trackSelect {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+}
+
+/* What hangs from a track is positioned against the track, not this wrapper. */
+.trackFloats {
+  display: contents;
 }
 
 /* A quiet project's marks sink back; its name stays readable. */
@@ -3673,24 +3759,64 @@ span.nextText {
   background: var(--fi-blue);
 }
 
+/* A face is a button: 22 px of picture inside a 26 px target. */
 .trackFace {
   z-index: 1;
+  display: inline-flex;
   grid-row: 1;
   align-self: start;
   justify-self: center;
-  margin-top: 8px;
+  margin-top: 6px;
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  /* Faces on one day sit side by side. */
+  translate: calc(var(--slot, 0) * 16px) 0;
 }
 
+/* Your move is a word you press, in the blue accent, beside today. */
 .trackMove {
   z-index: 2;
-  width: 14px;
-  height: 14px;
   grid-row: 1;
   align-self: center;
-  justify-self: center;
-  border-radius: 7px;
-  background: var(--fi-blue);
-  box-shadow: 0 0 0 4px var(--fi-blue-1);
+  justify-self: start;
+  margin-inline-start: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--fi-r-pill);
+  background: none;
+  font-size: var(--fi-type-body);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .trackMove:hover {
+    background: var(--fi-blue-soft);
+  }
+}
+
+.trackMove[aria-expanded="true"] {
+  background: var(--fi-blue-soft);
+}
+
+/* The sharing word under a name opens its menu; it reads as the word it was. */
+.trackSharing {
+  align-self: start;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fi-r-micro);
+  background: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .trackSharing:hover .word {
+    text-decoration: underline;
+  }
 }
 
 /*
@@ -3881,7 +4007,22 @@ span.nextText {
   align-self: start;
   justify-self: center;
   gap: 2px;
-  margin-top: 6px;
+  margin-top: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--fi-r-micro);
+  background: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .trackWork:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+.trackWork[aria-expanded="true"] {
+  background: var(--fi-sunk);
 }
 
 .trackWork > span {
@@ -3956,5 +4097,190 @@ span.nextText {
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+
+/*
+ * Lanes: Tracks' days with a person or a call as the line. A lane's name
+ * opens what is under it, in place; its marks are projects on their day.
+ */
+.lane {
+  position: relative;
+}
+
+.track[data-open="true"] {
+  background: var(--fi-sunk);
+}
+
+.laneName {
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fi-ink);
+  cursor: pointer;
+  font-size: var(--fi-type-body-lg);
+  font-weight: 500;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .laneName:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.laneName:active {
+  opacity: 0.7;
+}
+
+.laneName:focus-visible,
+.laneMark:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+.track[data-quiet="true"] .laneName {
+  color: var(--fi-muted);
+}
+
+.segmentCount {
+  margin-inline-start: 6px;
+  color: var(--fi-muted);
+  font-family: var(--fi-mono);
+  font-size: var(--fi-type-mono-sm);
+}
+
+/* A project on the day it was opened, sent or applied. */
+.laneMark {
+  z-index: 1;
+  display: inline-flex;
+  grid-row: 1;
+  align-self: center;
+  justify-self: center;
+  border-radius: 6px;
+  transition: scale 120ms ease-out;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .laneMark:hover {
+    scale: 1.1;
+  }
+}
+
+.laneMark:active {
+  scale: 0.96;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laneMark {
+    transition: none;
+  }
+}
+
+.laneBody {
+  padding: 0 8px 32px 48px;
+}
+
+.laneDetail {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding-top: 8px;
+}
+
+.laneFacts,
+.laneActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+/*
+ * What a track opens. The agent's step hangs from the track like any panel;
+ * a face's sheet hangs 12 px under that face (a 22 px face 6 px from the top,
+ * in a 26 px target), kept inside the days.
+ */
+.trackPanel:focus-visible,
+/* Focus lands on the sheet so its actions read in order; the ring would
+   wrap the whole sheet, so it only shows in forced colours. */
+.trackSheet:focus-visible {
+  outline: 2px solid transparent;
+}
+
+.trackSheet {
+  --w: min(320px, 100%);
+
+  top: 44px;
+  width: var(--w);
+  inset-inline: clamp(0px, calc(var(--x) - 160px), calc(100% - 320px)) auto;
+}
+
+.trackFacts {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+}
+
+.trackError {
+  max-height: 9em;
+  overflow: auto;
+  margin: 0;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-body);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.trackWho {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.trackWhoText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trackSend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trackFace,
+  .trackMove,
+  .trackWork,
+  .trackSharing {
+    transition:
+      scale var(--fi-quick) ease-out,
+      background-color 120ms ease-out;
+  }
+
+  :is(.trackFace, .trackMove, .trackWork, .trackSharing):active {
+    scale: var(--fi-press);
+  }
+}
+
+/* Narrow: the label column is thin, so the checkbox gets its own 36 px. */
+@container (max-width: 860px) {
+  .track:not([data-lane]) > .trackLabel {
+    padding-inline: 36px 4px;
+  }
+
+  .trackSelect {
+    inset-inline-start: 0;
   }
 }

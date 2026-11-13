@@ -39,22 +39,20 @@ Run `pnpm --filter @buffalo/web verify:design-system` and `pnpm lint:workspace`.
 
 The signed-in profile, the public builder page, shared links, org pages and the org reply page use the Frontier Instrument foundation, scoped to `src/profile/Instrument.module.css` (`--fi-*` tokens on `.screen`) with parts in `src/profile/parts.tsx`. The design source is `output/profiles/profile-rebuild.pen`: sheet "Components · Frontier Instrument · profiles and orgs" (every master with its states) and board "Redesign · profiles and orgs · 12 Nov" (the nine surfaces). Build a surface from these parts. If a part is missing, add it to `parts.tsx` and the Pen sheet together.
 
-### Nine surfaces and two moments
+### Seven surfaces and two moments
 
-| Surface        | Route                         | Takes over                                                                                 |
-| -------------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
-| Projects       | `/app`                        | `/app/projects`, `/app/import`, `/app/projects/new`, `/app/build`, `/app/private`, `/grid` |
-| One project    | `/app/project/[owner]/[name]` | `/app/[projectId]`, `/app/connect/[org]`                                                   |
-| People         | `/app/people`                 | `/app/profile/vouches`                                                                     |
-| Calls          | `/app/calls`                  | `/app/next`, `/app/actions`                                                                |
-| Team           | `/app/team`                   | `/app/settings`, `/app/profile`, `/app/profile-preview`                                    |
-| Builder page   | `/b/[handle]`                 | `/b/[handle]/[project]`, `/grid/[token]`                                                   |
-| Shared link    | `/x/[token]`                  | —                                                                                          |
-| Org page       | `/organizations/[slug]`       | `/jobs/employer/[slug]`                                                                    |
-| Reply          | `/ask/[token]`                | `/organizations/add`, `/manage/organizations`, `/manage/organizations/[id]`                |
-| Sent           | a moment, no route            | the toast after a send                                                                     |
-| Agent answered | a moment, no route            | —                                                                                          |
-| Agents         | no page: `/api/agents/[team]` | contact rows on People and Team, ask on org, builder and shared pages, takeover on Reply   |
+| Surface        | Route                                  | Takes over                                                                                                                                                                   |
+| -------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Projects       | `/app` (`?view=people`, `?view=calls`) | `/app/people`, `/app/calls`, `/app/profile/vouches`, `/app/next`, `/app/actions`, `/app/projects`, `/app/import`, `/app/projects/new`, `/app/build`, `/app/private`, `/grid` |
+| One project    | `/app/project/[owner]/[name]`          | `/app/[projectId]`, `/app/connect/[org]`                                                                                                                                     |
+| Team           | `/app/team`                            | `/app/settings`, `/app/profile`, `/app/profile-preview`                                                                                                                      |
+| Builder page   | `/b/[handle]`                          | `/b/[handle]/[project]`, `/grid/[token]`                                                                                                                                     |
+| Shared link    | `/x/[token]`                           | —                                                                                                                                                                            |
+| Org page       | `/organizations/[slug]`                | `/jobs/employer/[slug]`                                                                                                                                                      |
+| Reply          | `/ask/[token]`                         | `/organizations/add`, `/manage/organizations`, `/manage/organizations/[id]`                                                                                                  |
+| Sent           | a moment, no route                     | the toast after a send                                                                                                                                                       |
+| Agent answered | a moment, no route                     | —                                                                                                                                                                            |
+| Agents         | no page: `/api/agents/[team]`          | contact rows on People and Team, ask on org, builder and shared pages, takeover on Reply                                                                                     |
 
 Jacob approved this fold on 12 Nov 2026.
 
@@ -62,7 +60,7 @@ Jacob approved this fold on 12 Nov 2026.
 
 ### Layout rules
 
-- **The dock, not a bar (signed-in).** No top bar. The dock is a floating plate 16 px off the leading edge, centred in the viewport: Projects / People / Calls / Team as 20 px icons (1.5 px stroke, 24 grid, `currentColor`), then your face for Settings. It opens over the page (never pushes it) under the pointer or while focus is inside, showing labels and keys 1–4; `Screen` wires 1–4 (`shortcutAllowed`, never while a dialog or menu is open). The wordmark sits above it at the leading edge on the 40 px line, two lines at 13/500. Content starts 104 px in (96 at ≤1180). At ≤720 the dock is a bar at the foot (44 px icons) and the wordmark goes inline above the title; `scroll-padding-block-end: 88px` keeps focus clear of it. A skip link ("Skip to content" → `main#fi-main`) is the first stop. Code: `dock/Dock.tsx`. Public pages and Reply keep their own bar.
+- **The dock, not a bar (signed-in).** No top bar. The dock is a floating plate 16 px off the leading edge, centred in the viewport: Projects / Team as 20 px icons (1.5 px stroke, 24 grid, `currentColor`), then your face for Settings. It opens over the page (never pushes it) under the pointer or while focus is inside, showing labels and keys 1 and 4; `Screen` wires 1–4 (`shortcutAllowed`, never while a dialog or menu is open): 1 2 3 switch Projects, People and Calls on `/app` (or open `/app` on that view from elsewhere), 4 is Team. The wordmark sits above it at the leading edge on the 40 px line, two lines at 13/500. Content starts 104 px in (96 at ≤1180). At ≤720 the dock is a bar at the foot (44 px icons) and the wordmark goes inline above the title; `scroll-padding-block-end: 88px` keeps focus clear of it. A skip link ("Skip to content" → `main#fi-main`) is the first stop. Code: `dock/Dock.tsx`. Public pages and Reply keep their own bar.
 - **Shape says who.** A circle is a person, a rounded square (r = size ÷ 4) is an agent. Agent tone shows who runs it: your team's agent in `fi-dark`, a partner who runs their own in `fi-plate` with a 1 px edge, a partner we run for them in `fi-sunk2`. Agents are never blue.
 - **Position means whose move.** Top to bottom: what needs you (on the plate), what waits on others, then what's quiet (55 % opacity). Within a row, the name leads, facts follow, and the one move trails.
 - **One plate per screen, and it is yours.** `fi-plate`, r16, padding 8, a 1 px `#14181C14` edge and a soft shadow (0 1 2 at 4 %, 0 12 32 at 3 %). Rows inside are r8 (16 − 8). Nothing else is raised. Other groups are made with space and type.
@@ -74,7 +72,7 @@ Jacob approved this fold on 12 Nov 2026.
 - **One Move per view.** It is the only blue fill on the screen. Other blue is today's mark, a selection word, focus, or "your turn".
 - **Text never sets a container's width.** Fields and value columns fill their slot. The answer sentence caps at 640 (760 on the builder page) and breaks to at most two lines. Labels may wrap; actions are never clipped.
 - **Leading/trailing, not left/right.** In code use logical properties (`padding-inline`, `margin-inline-start`, `text-align: start`). Bars, tracks and meters mirror in RTL.
-- **Break where the content stops fitting.** The table keeps its columns until a ≤860 container, then cells fold under the name (container query on `.screen`): Work keeps Who can see and Next (an empty Next adds no line); Calls keeps the "Going?" picker and "You meet" on their own lines, dropping only a dash. Tracks show event covers only while a day is 24 px or wider (container > 1040), else the lane links its count to Calls. Names take two lines, break only between words and end in "…", with the full name in `title`. On a phone the selection capsule shows short labels (Copy, Send, Share, Private, ✕) as 44 px targets; the full label stays the accessible name.
+- **Break where the content stops fitting.** The table keeps its columns until a ≤860 container, then cells fold under the name (container query on `.screen`): Work keeps Who can see and Next (an empty Next adds no line); Calls keeps the "Going?" picker and "You meet" on their own lines, dropping only a dash. Tracks show event covers only while a day is 24 px or wider (container > 1040), else the lane links its count to Calls (`/app?view=calls`). Names take two lines, break only between words and end in "…", with the full name in `title`. On a phone the selection capsule shows short labels (Copy, Send, Share, Private, ✕) as 44 px targets; the full label stays the accessible name.
 
 ### Components
 
@@ -134,4 +132,5 @@ Motion stays as in `Instrument.module.css`: press is 96 % over 150 ms ease-out o
 - **Type scale** is tokens on `.screen`: `--fi-type-hero` 72, `display` 48, `title` 28, `statement` 20, `figure` 20, `figure-lg` 40, `body-lg` 15, `body` 13, `label` 12, `mono` 12, `mono-sm` 11 (keys and ticks only), with `--fi-lh-*` beside them. Nothing renders below 11. Inputs are 16 on phones.
 - **Radii and press** are tokens: `--fi-r-sheet` 28, `frame` 20, `plate` 16, `control` 12, `inner` 8, `micro` 4, `pill`; `--fi-press` 0.96 over `--fi-quick` 150 ms.
 - **The audit** clicked every profile route and control as an owner and as a teammate, at 1440 and 390 px, with axe on each page. It found no errors and no sideways scroll, and axe is clean on Projects and Team.
-- **Not built yet:** People and Calls as views of the tracks, the remaining route folds, and the overnight brief.
+- **People and Calls are views of Projects.** A segmented control on `/app` (Projects · People · Calls, with counts; keys 1 2 3; `?view=` in the address, `/app/people` and `/app/calls` redirect) swaps Tracks for lanes on the same days: one per Person (the projects they opened on the day they opened them; a question waiting on you on today) or per Call (the project on the day it was sent or applied; an event's cover on its day). A lane's name opens that person's thread or that call's actions in place. Code: `Lanes.tsx`, `lanesModel.ts`, `PersonDetail.tsx`, `CallDetail.tsx`, `ViewSwitch.tsx`, `view.ts`.
+- **Not built yet:** the remaining route folds, and the overnight brief.

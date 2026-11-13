@@ -4,6 +4,7 @@ import {
   type Handoff,
   type HandoffKind,
   type CheckKey,
+  type PostedBy,
   type ProjectCheck,
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
@@ -26,6 +27,7 @@ import { repositoryTaskSchema } from "./repositoryTaskContracts";
 
 import { BuildInvalid } from "@/lib/operationErrors";
 import { findProject } from "@/projectImport/model";
+import { handoffPoster } from "@/projectImport/poster";
 import {
   writeChecksInTransaction,
   readImportState,
@@ -143,6 +145,7 @@ export async function finishHandoff(
     url?: string;
     checks?: ProjectCheck[];
   },
+  caller: PostedBy,
   db: Firestore = adminDb,
 ): Promise<Handoff> {
   const ref = handoffs(uid, db).doc(id);
@@ -166,7 +169,13 @@ export async function finishHandoff(
     const finished: Handoff = { ...handoff, status, result };
     tx.set(ref, finished);
     if (input.checks?.length) {
-      writeChecksInTransaction(uid, input.checks, tx, db);
+      writeChecksInTransaction(
+        uid,
+        input.checks,
+        handoffPoster(handoff.claimedBy, caller),
+        tx,
+        db,
+      );
     }
     return finished;
   });

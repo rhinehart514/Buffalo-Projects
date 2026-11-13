@@ -21,9 +21,12 @@ export function SendPanel({
   rows,
   known,
   actions,
+  to: sendTo = "",
   onClose,
 }: {
   rows: readonly ProjectRow[];
+  /** Who it goes to, when that is already known. */
+  to?: string | undefined;
   /** People the sender already has something with. */
   known: readonly PersonRef[];
   actions: ProfileActions;
@@ -33,7 +36,7 @@ export function SendPanel({
   const panel = useRef<HTMLDivElement>(null);
   useReturnFocus(panel);
   const field = useRef<HTMLInputElement>(null);
-  const [to, setTo] = useState("");
+  const [to, setTo] = useState(sendTo);
   const [note, setNote] = useState("");
   const [links, setLinks] = useState<readonly string[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,7 +63,7 @@ export function SendPanel({
     // "@login" names someone by their GitHub login, which is where a face comes from.
     const login = LOGIN.exec(name.trim())?.[1];
     try {
-      const made = await Promise.all(
+      const sent = await Promise.all(
         rows.map((row) =>
           actions.send({
             row,
@@ -70,13 +73,33 @@ export function SendPanel({
           }),
         ),
       );
+      const made = sent.map((one) => one.url);
       setLinks(made);
+      // The link is live the moment it exists. The server can withdraw it,
+      // so Undo is real: it stops opening and the project goes back to the
+      // level it was at. Nothing was emailed, so nothing else is out there.
+      const undo = () => {
+        setLinks(null);
+        setCopied(false);
+        Promise.all(sent.map((one) => one.undo())).catch(() => {
+          say({ text: "Couldn’t take the link back. It still opens." });
+        });
+      };
       await navigator.clipboard.writeText(made.join("\n")).then(
         () => {
           setCopied(true);
-          say({ text: `Copied. Paste it to ${name.trim()}.` });
+          say({
+            text: `Link for ${name.trim()} copied. Undo stops it opening.`,
+            undo,
+          });
         },
-        () => setCopied(false),
+        () => {
+          setCopied(false);
+          say({
+            text: `Link for ${name.trim()} made. Undo stops it opening.`,
+            undo,
+          });
+        },
       );
     } catch {
       setFailed(true);

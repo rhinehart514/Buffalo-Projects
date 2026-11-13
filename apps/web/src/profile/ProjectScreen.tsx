@@ -344,7 +344,7 @@ export function ProjectScreen({
                 <Key on="dark">s</Key>
               </button>
               {row.fits.length > 0 ? (
-                <Link href="/app/calls">
+                <Link href="/app?view=calls">
                   See {row.fits.length} {row.fits.length === 1 ? "fit" : "fits"}
                 </Link>
               ) : null}

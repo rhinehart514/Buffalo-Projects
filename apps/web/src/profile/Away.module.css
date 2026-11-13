@@ -1,0 +1,118 @@
+/* While you were away: lines on the field, grouped by space and type. */
+
+.away {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 720px;
+  padding: 0 0 28px;
+}
+
+.heading {
+  margin: 0 0 4px;
+  font-size: var(--fi-type-label);
+  line-height: var(--fi-lh-label);
+  font-weight: 500;
+  color: var(--fi-muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--fi-r-control);
+  background: transparent;
+  color: var(--fi-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--fi-quick) var(--fi-ease),
+    scale var(--fi-quick) var(--fi-ease);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+.row:active {
+  scale: var(--fi-press);
+}
+
+.row[aria-expanded="true"] {
+  background: var(--fi-sunk);
+}
+
+.time {
+  font-family: var(--fi-mono);
+  font-size: var(--fi-type-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--fi-muted);
+}
+
+.what {
+  min-width: 0;
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+}
+
+.who {
+  font-weight: 500;
+}
+
+.source {
+  font-family: var(--fi-mono);
+  font-size: var(--fi-type-mono);
+  color: var(--fi-muted);
+  text-align: right;
+}
+
+.detail {
+  grid-column: 2 / -1;
+  margin: 0;
+  max-width: 560px;
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+  color: var(--fi-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.detail a {
+  color: var(--fi-blue-text);
+}
+
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .source {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+
+  .row:active {
+    scale: 1;
+  }
+}

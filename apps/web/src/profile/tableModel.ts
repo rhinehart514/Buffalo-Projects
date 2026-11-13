@@ -9,6 +9,7 @@
 
 import type { Handoff, StoredCheck } from "@buffalo/schema";
 
+import { composeAway, type AwayEvent } from "./awayModel";
 import type { OpenModel, PendingQuestion, Tone } from "./contracts";
 import {
   ANYONE,
@@ -23,7 +24,7 @@ import {
   type PanelLine,
   type PersonRef,
 } from "./modelShared";
-import { composePeople, type PersonModel } from "./peopleModel";
+import { composePeople, personId, type PersonModel } from "./peopleModel";
 import type { TeamRead } from "./profileApi";
 import {
   fallen,
@@ -74,6 +75,10 @@ export interface Opener {
   readonly last: string;
   /** True when that was within the hour. */
   readonly fresh: boolean;
+  /** The share it opened: what taking the link back closes. */
+  readonly exchangeId: string;
+  /** False once the link was taken back or the exchange ended. */
+  readonly live: boolean;
 }
 
 /** One day of a project's last week: what happened and who did it. */
@@ -158,13 +163,30 @@ export interface ProjectRow {
   /** What the person's agent is doing on it now, if anything. */
   readonly work: {
     readonly state: "queued" | "claimed" | "failed";
+    /** What the track says: the step, or for a stopped one why it stopped. */
     readonly title: string;
     readonly by: string | null;
+    /** What was asked, as the hand-off was titled. */
+    readonly asked: string;
+    /** When it last changed: queued, picked up, or finished. */
+    readonly at: string;
+    readonly kind: "fix" | "check";
+    /** The result it was about, when it was about one. */
+    readonly analysis?: string | undefined;
+    /** What the hand-off reported when it stopped. Only a stopped step has one. */
+    readonly error: string | null;
   } | null;
   /** Who opened it, on how many days back from today (0 = today). */
   readonly openedOn: readonly {
     readonly person: PersonRef;
     readonly back: number;
+    /** The instant of that open. */
+    readonly at: string;
+    /** Their People thread. */
+    readonly personId: string;
+    /** The share that is theirs, and whether its link still opens. */
+    readonly exchangeId: string;
+    readonly live: boolean;
   }[];
 }
 
@@ -176,6 +198,8 @@ export type { PersonModel } from "./peopleModel";
 export interface TableModel {
   readonly name: string;
   /** "5 projects", "112 opens this month", "3 jobs fit", "8 events coming up". */
+  /** Projects on the screen, not counting the row for what is about none. */
+  readonly projectCount: number;
   readonly readout: readonly {
     readonly text: string;
     readonly tone: Tone;
@@ -204,6 +228,8 @@ export interface TableModel {
   readonly record: readonly PanelLine[];
   /** Every check anything has posted, one column each. */
   readonly results: readonly ResultColumn[];
+  /** What the records say happened, newest first. The screen cuts it to the last look. */
+  readonly away: readonly AwayEvent[];
   /** Buffalo's events in the next two weeks, by how many days ahead. */
   readonly ahead: readonly {
     readonly id: string;
@@ -315,6 +341,8 @@ function openersOf(
         last: shortAgo(last, nowMs),
         fresh: nowMs - Date.parse(last) < 3_600_000,
         at: last,
+        exchangeId: share.id,
+        live: !isClosed(share),
       };
     })
     .sort((a, b) => b.at.localeCompare(a.at));
@@ -548,7 +576,16 @@ function projectRow(
     openedOn: openersOf(shares, logins, nowMs).flatMap((opener) => {
       const back = Math.floor((nowMs - Date.parse(opener.at)) / DAY_MS);
       return back >= 0 && back < TRACK_DAYS
-        ? [{ person: opener.person, back }]
+        ? [
+            {
+              person: opener.person,
+              back,
+              at: opener.at,
+              personId: personId(opener.person.name),
+              exchangeId: opener.exchangeId,
+              live: opener.live,
+            },
+          ]
         : [];
     }),
     results,
@@ -631,6 +668,14 @@ function workOn(
       state: latest.status,
       title: latest.title,
       by: latest.claimedBy ?? null,
+      asked: latest.title,
+      at:
+        latest.status === "claimed"
+          ? (latest.claimedAt ?? latest.createdAt)
+          : latest.createdAt,
+      kind: latest.kind,
+      analysis: latest.analysis,
+      error: null,
     };
   }
   const recent =
@@ -641,6 +686,11 @@ function workOn(
         state: "failed",
         title: latest.result?.summary ?? latest.title,
         by: latest.claimedBy ?? null,
+        asked: latest.title,
+        at: latest.result?.finishedAt ?? latest.createdAt,
+        kind: latest.kind,
+        analysis: latest.analysis,
+        error: latest.result?.summary ?? null,
       }
     : null;
 }
@@ -874,6 +924,7 @@ export function composeTable(input: TableInput): TableModel {
   );
   return {
     name: input.name,
+    projectCount: projectRows.length,
     readout: [
       {
         text: `${projectRows.length} ${projectRows.length === 1 ? "project" : "projects"}`,
@@ -889,7 +940,7 @@ export function composeTable(input: TableInput): TableModel {
             {
               text: `${jobsFit} ${jobsFit === 1 ? "job fits" : "jobs fit"}`,
               tone: "yours" as const,
-              href: "/app/calls",
+              href: "/app?view=calls",
             },
           ]
         : []),
@@ -898,7 +949,7 @@ export function composeTable(input: TableInput): TableModel {
             {
               text: `${eventsAhead} ${eventsAhead === 1 ? "event" : "events"} coming up`,
               tone: "quiet" as const,
-              href: "/app/calls",
+              href: "/app?view=calls",
             },
           ]
         : []),
@@ -923,6 +974,7 @@ export function composeTable(input: TableInput): TableModel {
     people,
     calls,
     results: resultColumns(allChecks(input)),
+    away: composeAway(input.handoffs, input.exchanges),
     ahead: aheadOf(input.events ?? [], nowMs),
   };
 }

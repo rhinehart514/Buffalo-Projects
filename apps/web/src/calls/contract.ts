@@ -75,6 +75,10 @@ export interface CallRow {
   readonly bring?: { readonly event: string; readonly host: string };
   /** The event's own picture, on our site. */
   readonly image?: string | null;
+  /** When the person noted they are going or applied: the exchange's instant. */
+  readonly at?: string | undefined;
+  /** The day an event happens (YYYY-MM-DD), as its calendar says. */
+  readonly closes?: string | undefined;
   readonly next: string;
   readonly meta?: string | undefined;
   readonly href: string;

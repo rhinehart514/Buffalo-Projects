@@ -5,7 +5,7 @@ One person's place on Buffalo Projects: what they have made, who it has reached,
 ## Language
 
 **Profile**:
-The pages a signed-in person works from (Projects, one project, People, Calls, Team, Settings) together with the controls over what others see. One thing, with one owner.
+The pages a signed-in person works from (Projects, one project, Team, Settings), together with the controls over what others see. One thing, with one owner. Projects is one place with three views of the same days: by project, by Person (People) and by Call (Calls). The view is in the address (`/app?view=people`).
 _Avoid_: Home, dashboard, workspace, owner page, account (that is the sign-in)
 
 **Public page**:
@@ -33,8 +33,8 @@ Giving one person their own link to an Imported project. It is the share kind of
 _Avoid_: Share (that is the Sharing level), invite
 
 **Track**:
-One Imported project's line through time on Projects: what happened to it on each day, two weeks back and two weeks ahead.
-_Avoid_: Timeline, feed, lane
+One line through time on Projects, two weeks back and two weeks ahead. By project it is an Imported project's line: what happened to it on each day. By Person it is the projects that person opened, each on the day they opened it, with a question of theirs waiting on the owner shown on today. By Call it is the project sent or applied on the day it was noted, and an event's cover on the day it happens. Same days and same today column in all three.
+_Avoid_: Timeline, feed
 
 **Own work**:
 What the owner did on an Imported project, as its source reports it: commits by day, and production deploys. Shown on a Track beside what other people did.

@@ -193,8 +193,14 @@ export function ResultPanel({
           <p className={styles["resultNext"]}>{cell.nextStep}</p>
         ) : null}
         <p className={styles["mono"]}>
-          {[cell.runBy, cell.source].filter(Boolean).join(" · ") ||
-            "no source yet"}
+          {[
+            cell.runBy,
+            cell.unchecked ? "unchecked" : null,
+            cell.says ? `says ${cell.says}` : null,
+            cell.source,
+          ]
+            .filter(Boolean)
+            .join(" · ") || "no source yet"}
         </p>
         {row.owner ? (
           <p className={styles["mono"]}>

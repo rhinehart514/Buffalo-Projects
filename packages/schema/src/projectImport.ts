@@ -62,9 +62,24 @@ export const checkRunSchema = z.object({
 });
 export type CheckRun = z.infer<typeof checkRunSchema>;
 
+/**
+ * Who actually posted a run, set by the server from the authenticated caller
+ * and never read from a request body. `projectCheckSchema` (what callers send)
+ * has no such field, so it cannot be claimed.
+ */
+export const postedBySchema = z.object({
+  /** user: a signed-in session. key: an API key. agent: a hand-off's claiming agent. */
+  kind: z.enum(["user", "key", "agent"]),
+  id: z.string().min(1).max(128),
+  name: z.string().trim().min(1).max(80),
+});
+export type PostedBy = z.infer<typeof postedBySchema>;
+
 /** A check as stored: the latest run plus the measured runs before it. */
 export const storedCheckSchema = projectCheckSchema.extend({
   history: z.array(checkRunSchema).default([]),
+  /** Absent on runs stored before the server recorded the poster. */
+  postedBy: postedBySchema.optional(),
 });
 export type StoredCheck = z.infer<typeof storedCheckSchema>;
 
@@ -72,7 +87,10 @@ export type StoredCheck = z.infer<typeof storedCheckSchema>;
 export const CHECK_HISTORY = 12;
 
 /** The column name: the poster's label, the founder pack's, or the key. */
-export function checkLabel(check: { analysis: string; label?: string | undefined }): string {
+export function checkLabel(check: {
+  analysis: string;
+  label?: string | undefined;
+}): string {
   return (
     check.label ??
     ANALYSES.find((analysis) => analysis.key === check.analysis)?.label ??
@@ -92,6 +110,30 @@ export function checkTrend(check: StoredCheck): CheckRun[] {
 }
 
 export type ProjectCheck = z.infer<typeof projectCheckSchema>;
+
+/** A check with its recorded poster, when it has one. */
+export type PostedCheck = ProjectCheck & { postedBy?: PostedBy | undefined };
+
+/**
+ * Who ran a check, for display. The recorded poster is what the server saw;
+ * the free-text `runBy` is only what the poster typed, so it shows as
+ * `says` when it differs, and alone (unchecked) on records with no poster.
+ */
+export function checkRanBy(check: {
+  runBy: string;
+  postedBy?: PostedBy | undefined;
+}): { name: string; says: string | null; unchecked: boolean } {
+  const said = check.runBy.trim();
+  if (!check.postedBy) {
+    return { name: said, says: null, unchecked: true };
+  }
+  const name = check.postedBy.name;
+  const differs =
+    said !== "" &&
+    said !== "your agent" &&
+    said.toLowerCase() !== name.toLowerCase();
+  return { name, says: differs ? said : null, unchecked: false };
+}
 
 export const handoffKindSchema = z.enum(["fix", "check"]);
 export type HandoffKind = z.infer<typeof handoffKindSchema>;

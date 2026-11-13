@@ -149,3 +149,40 @@ describe("a result that falls becomes the move", () => {
     expect(fallen([rose], columns)).toBeNull();
   });
 });
+
+describe("who ran a result", () => {
+  const poster = { kind: "user" as const, id: "me", name: "Me" };
+
+  it("shows the recorded poster and keeps a different typed name as what it says", () => {
+    const cellOf = cell([
+      { ...search(81, day(0)), runBy: "tasha's script", postedBy: poster },
+    ]);
+    expect(cellOf).toMatchObject({
+      runBy: "Me",
+      unchecked: false,
+      says: "tasha's script",
+    });
+    expect(cellOf.sub).toBe("Me · today");
+    expect(
+      resultColumns([
+        { ...search(81, day(0)), runBy: "tasha's script", postedBy: poster },
+      ])[0]?.by,
+    ).toBe("Me");
+  });
+
+  it("says nothing extra when the typed name matches the poster", () => {
+    expect(
+      cell([{ ...search(81, day(0)), runBy: "me", postedBy: poster }]).says,
+    ).toBeNull();
+  });
+
+  it("marks an old record's typed name as unchecked", () => {
+    const old = cell([search(81, day(0))]);
+    expect(old).toMatchObject({
+      runBy: "seo skill",
+      unchecked: true,
+      says: null,
+    });
+    expect(old.sub).toBe("seo skill · unchecked · today");
+  });
+});

@@ -1,12 +1,6 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { ProfileRoute } from "../ProfileRoute";
-
-export const metadata: Metadata = {
-  title: "Your profile | Buffalo Projects",
-  robots: { index: false, follow: false },
-};
-
+// People is a view of the home now: the same days, by person.
 export default function Page() {
-  return <ProfileRoute screen="calls" />;
+  redirect("/app?view=calls");
 }

@@ -151,6 +151,8 @@ describe("checks posted by any skill", () => {
     runBy: "seo skill",
   };
 
+  const poster = { kind: "user" as const, id: "owner", name: "Owner" };
+
   it("keeps a skill's own key and label, and every measured run for the trend", async () => {
     const { db } = createFirestoreFixture();
     await putChecks(
@@ -165,6 +167,7 @@ describe("checks posted by any skill", () => {
           runAt: "2026-11-01T06:00:00.000Z",
         },
       ],
+      poster,
       db,
     );
     await putChecks(
@@ -178,6 +181,7 @@ describe("checks posted by any skill", () => {
           runAt: "2026-11-12T06:00:00.000Z",
         },
       ],
+      poster,
       db,
     );
     const [check] = await listChecks("owner", db);
@@ -199,6 +203,7 @@ describe("checks posted by any skill", () => {
           runAt: "2026-11-01T06:00:00.000Z",
         },
       ],
+      poster,
       db,
     );
     await putChecks(
@@ -211,6 +216,7 @@ describe("checks posted by any skill", () => {
           runAt: "2026-11-12T06:00:00.000Z",
         },
       ],
+      poster,
       db,
     );
     const [check] = await listChecks("owner", db);
@@ -220,5 +226,34 @@ describe("checks posted by any skill", () => {
     expect(check?.history).toEqual([
       { value: 88, runAt: "2026-11-01T06:00:00.000Z" },
     ]);
+  });
+
+  it("records who posted from the server and replaces it on the next run", async () => {
+    const { db, values } = createFirestoreFixture();
+    const run = {
+      ...base,
+      analysis: "smoke" as const,
+      runAt: "2026-11-01T06:00:00.000Z",
+    };
+    await putChecks("owner", [{ ...run, runBy: "tasha's script" }], poster, db);
+    const [first] = await listChecks("owner", db);
+    expect(first?.postedBy).toEqual(poster);
+    expect(first?.runBy).toBe("tasha's script");
+    const key = { kind: "key" as const, id: "owner", name: "Owner's API key" };
+    await putChecks("owner", [run], key, db);
+    const [second] = await listChecks("owner", db);
+    expect(second?.postedBy).toEqual(key);
+    expect(values.size).toBe(1);
+  });
+
+  it("still reads a record stored before posters were recorded", async () => {
+    const { db, seed } = createFirestoreFixture();
+    seed("builders/owner/projectChecks/me~app~smoke", {
+      ...base,
+      analysis: "smoke",
+      runAt: "2026-11-01T06:00:00.000Z",
+    });
+    const [old] = await listChecks("owner", db);
+    expect(old?.postedBy).toBeUndefined();
   });
 });

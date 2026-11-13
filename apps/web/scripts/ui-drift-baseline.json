@@ -126,261 +126,9 @@
       },
       {
         "file": "app/(public)/early-access/SourceSketch.module.css",
-        "value": "#19232c",
-        "context": "color: #19232c;",
-        "sample": "color: #19232c;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/SourceSketch.module.css",
         "value": "#354c54",
         "context": "color: #354c54;",
         "sample": "color: #354c54;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/SourceSketch.module.css",
-        "value": "#e1f0f9",
-        "context": "#e1f0f9 0%,",
-        "sample": "#e1f0f9 0%,",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/SourceSketch.module.css",
-        "value": "#e9edeb",
-        "context": "background: #e9edeb;",
-        "sample": "background: #e9edeb;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/SourceSketch.module.css",
-        "value": "#eaf1f4",
-        "context": "#eaf1f4 70%,",
-        "sample": "#eaf1f4 70%,",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/SourceSketch.module.css",
-        "value": "#edf2f2",
-        "context": "#edf2f2 100%",
-        "sample": "#edf2f2 100%",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/SourceSketch.module.css",
-        "value": "#f0f2ef",
-        "context": "background: #f0f2ef;",
-        "sample": "background: #f0f2ef;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/styles.module.css",
-        "value": "#17649e",
-        "context": "--blue-ink: #17649e;",
-        "sample": "--blue-ink: #17649e;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/styles.module.css",
-        "value": "#344540",
-        "context": "background: #344540;",
-        "sample": "background: #344540;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/styles.module.css",
-        "value": "#5a6562",
-        "context": "--muted: #5a6562;",
-        "sample": "--muted: #5a6562;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/styles.module.css",
-        "value": "#8c2424",
-        "context": "color: #8c2424;",
-        "sample": "color: #8c2424;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/styles.module.css",
-        "value": "#a53030",
-        "context": "border-left: 2px solid #a53030;",
-        "sample": "border-left: 2px solid #a53030;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/styles.module.css",
-        "value": "#dce2df",
-        "context": "--line: #dce2df;",
-        "sample": "--line: #dce2df;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#081638",
-        "context": "--navy: #081638;",
-        "sample": "--navy: #081638;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#0b1b3f",
-        "context": "--ink: #0b1b3f;",
-        "sample": "--ink: #0b1b3f;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#1636b8",
-        "context": "--accent-deep: #1636b8;",
-        "sample": "--accent-deep: #1636b8;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#1d44e0",
-        "context": "--accent: #1d44e0;",
-        "sample": "--accent: #1d44e0;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#2a3e78",
-        "context": "background: #2a3e78;",
-        "sample": "background: #2a3e78;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#36415e",
-        "context": "--ink-2: #36415e;",
-        "sample": "--ink-2: #36415e;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#3b56a6",
-        "context": "background: #3b56a6;",
-        "sample": "background: #3b56a6;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#68728c",
-        "context": "--ink-3: #68728c;",
-        "sample": "--ink-3: #68728c;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#8ea8f0",
-        "context": "color: #8ea8f0;",
-        "sample": "color: #8ea8f0;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#9db8ff",
-        "context": "--sky: #9db8ff;",
-        "sample": "--sky: #9db8ff;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#b4c6ff",
-        "context": "--on-blue-2: #b4c6ff;",
-        "sample": "--on-blue-2: #b4c6ff;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#b9c6e4",
-        "context": "--muted-bar: #b9c6e4;",
-        "sample": "--muted-bar: #b9c6e4;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#c9d6ff",
-        "context": "color: #c9d6ff;",
-        "sample": "color: #c9d6ff;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#d5def5",
-        "context": "--oat: #d5def5;",
-        "sample": "--oat: #d5def5;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#e3eaff",
-        "context": "--on-blue: #e3eaff;",
-        "sample": "--on-blue: #e3eaff;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#eef2fc",
-        "context": "--paper-raised: #eef2fc;",
-        "sample": "--paper-raised: #eef2fc;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#fbfcff",
-        "context": "--paper: #fbfcff;",
-        "sample": "--paper: #fbfcff;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "rgb(11 27 63 / 0.1)",
-        "context": "--rule: rgb(11 27 63 / 0.1);",
-        "sample": "--rule: rgb(11 27 63 / 0.1);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "rgb(11 27 63 / 0.24)",
-        "context": "--rule-strong: rgb(11 27 63 / 0.24);",
-        "sample": "--rule-strong: rgb(11 27 63 / 0.24);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "rgb(255 255 255 / 0.14)",
-        "context": "background: rgb(255 255 255 / 0.14);",
-        "sample": "background: rgb(255 255 255 / 0.14);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "rgb(255 255 255 / 0.25)",
-        "context": "border-top: 1px solid rgb(255 255 255 / 0.25);",
-        "sample": "border-top: 1px solid rgb(255 255 255 / 0.25);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "rgb(255 255 255 / 0.4)",
-        "context": "border: 1px solid rgb(255 255 255 / 0.4);",
-        "sample": "border: 1px solid rgb(255 255 255 / 0.4);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "rgb(255 255 255 / 0.4)",
-        "context": "text-decoration-color: rgb(255 255 255 / 0.4);",
-        "sample": "text-decoration-color: rgb(255 255 255 / 0.4);",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "rgb(255 255 255 / 0.45)",
-        "context": "border-color: rgb(255 255 255 / 0.45);",
-        "sample": "border-color: rgb(255 255 255 / 0.45);",
         "count": 1
       },
       {
@@ -416,41 +164,6 @@
         "value": "#2196F3",
         "context": "/** \"#2196F3\" → [0.13, 0.59, 0.95], the shape a vec3 uniform expects. */",
         "sample": "/** \"#2196F3\" → [0.13, 0.59, 0.95], the shape a vec3 uniform expects. */",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/UnderConstruction.module.css",
-        "value": "#141413",
-        "context": "--uc-ink: #141413;",
-        "sample": "--uc-ink: #141413;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/UnderConstruction.module.css",
-        "value": "#1a7fd1",
-        "context": "--uc-blue: #1a7fd1;",
-        "sample": "--uc-blue: #1a7fd1;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/UnderConstruction.module.css",
-        "value": "#4a4944",
-        "context": "--uc-ink-2: #4a4944;",
-        "sample": "--uc-ink-2: #4a4944;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/UnderConstruction.module.css",
-        "value": "#e2ded4",
-        "context": "--uc-rule: #e2ded4;",
-        "sample": "--uc-rule: #e2ded4;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/UnderConstruction.module.css",
-        "value": "rgb(20 20 19 / 0.1)",
-        "context": "box-shadow: 0 12px 40px rgb(20 20 19 / 0.1);",
-        "sample": "box-shadow: 0 12px 40px rgb(20 20 19 / 0.1);",
         "count": 1
       },
       {
@@ -598,6 +311,223 @@
         "value": "#ECEDE9",
         "context": "className=\"truncate font-medium text-[#ECEDE9] hover:text-[#5AB0F7]\"",
         "sample": "className=\"truncate font-medium text-[#ECEDE9] hover:text-[#5AB0F7]\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#136b42",
+        "context": "--fi-good: #136b42;",
+        "sample": "--fi-good: #136b42;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#14181c",
+        "context": "--fi-ink: #14181c;",
+        "sample": "--fi-ink: #14181c;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#1647b8",
+        "context": "--fi-blue-press: #1647b8;",
+        "sample": "--fi-blue-press: #1647b8;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#191c1f",
+        "context": "--fi-dark: #191c1f;",
+        "sample": "--fi-dark: #191c1f;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#1a51d0",
+        "context": "--fi-blue-text: #1a51d0; /* 4.83 on sunk2, 5.40 sunk, 5.87 field */",
+        "sample": "--fi-blue-text: #1a51d0; /* 4.83 on sunk2, 5.40 sunk, 5.87 field */",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#1e5be6",
+        "context": "--fi-blue: #1e5be6; /* fills, rings, focus; text uses --fi-blue-text */",
+        "sample": "--fi-blue: #1e5be6; /* fills, rings, focus; text uses --fi-blue-text */",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#26292d",
+        "context": "--fi-dark-2: #26292d;",
+        "sample": "--fi-dark-2: #26292d;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#4a78ea",
+        "context": "--fi-blue-4: #4a78ea;",
+        "sample": "--fi-blue-4: #4a78ea;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#596169",
+        "context": "--fi-muted: #596169; /* ≥ 4.5:1 on every surface down to sunk2 (4.53) */",
+        "sample": "--fi-muted: #596169; /* ≥ 4.5:1 on every surface down to sunk2 (4.53) */",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#767d84",
+        "context": "--fi-edge: #767d84;",
+        "sample": "--fi-edge: #767d84;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#7799ef",
+        "context": "--fi-blue-3: #7799ef;",
+        "sample": "--fi-blue-3: #7799ef;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#7d5100",
+        "context": "--fi-warn: #7d5100;",
+        "sample": "--fi-warn: #7d5100;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#a2a8ae",
+        "context": "--fi-on-dark-muted: #a2a8ae;",
+        "sample": "--fi-on-dark-muted: #a2a8ae;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#abc2f5",
+        "context": "--fi-blue-2: #abc2f5;",
+        "sample": "--fi-blue-2: #abc2f5;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#ad2f26",
+        "context": "--fi-danger: #ad2f26;",
+        "sample": "--fi-danger: #ad2f26;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#d6e1fa",
+        "context": "--fi-blue-1: #d6e1fa;",
+        "sample": "--fi-blue-1: #d6e1fa;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#d8dbdf",
+        "context": "--fi-sunk2: #d8dbdf;",
+        "sample": "--fi-sunk2: #d8dbdf;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#e2e9fa",
+        "context": "--fi-blue-soft: #e2e9fa;",
+        "sample": "--fi-blue-soft: #e2e9fa;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#e4e7e9",
+        "context": "--fi-sunk: #e4e7e9;",
+        "sample": "--fi-sunk: #e4e7e9;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#eef0f1",
+        "context": "--fi-field: #eef0f1;",
+        "sample": "--fi-field: #eef0f1;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#f0f2f3",
+        "context": "--fi-on-dark: #f0f2f3;",
+        "sample": "--fi-on-dark: #f0f2f3;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "#fbfcfd",
+        "context": "--fi-plate: #fbfcfd;",
+        "sample": "--fi-plate: #fbfcfd;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "oklch(0 0 0 / 0.1)",
+        "context": "outline: 1px solid oklch(0 0 0 / 0.1);",
+        "sample": "outline: 1px solid oklch(0 0 0 / 0.1);",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "rgb(20 24 28 / 10%)",
+        "context": "0 2px 6px rgb(20 24 28 / 10%), 0 18px 44px rgb(20 24 28 / 14%);",
+        "sample": "0 2px 6px rgb(20 24 28 / 10%), 0 18px 44px rgb(20 24 28 / 14%);",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "rgb(20 24 28 / 14%)",
+        "context": "0 2px 6px rgb(20 24 28 / 10%), 0 18px 44px rgb(20 24 28 / 14%);",
+        "sample": "0 2px 6px rgb(20 24 28 / 10%), 0 18px 44px rgb(20 24 28 / 14%);",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "rgb(20 24 28 / 4%)",
+        "context": "0 1px 2px rgb(20 24 28 / 6%), 0 8px 24px rgb(20 24 28 / 4%);",
+        "sample": "0 1px 2px rgb(20 24 28 / 6%), 0 8px 24px rgb(20 24 28 / 4%);",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "rgb(20 24 28 / 6%)",
+        "context": "--fi-shadow-key: 0 1px 2px rgb(20 24 28 / 6%);",
+        "sample": "--fi-shadow-key: 0 1px 2px rgb(20 24 28 / 6%);",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "rgb(20 24 28 / 6%)",
+        "context": "0 1px 2px rgb(20 24 28 / 6%), 0 8px 24px rgb(20 24 28 / 4%);",
+        "sample": "0 1px 2px rgb(20 24 28 / 6%), 0 8px 24px rgb(20 24 28 / 4%);",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "rgb(20 24 28 / 8%)",
+        "context": "--fi-plate-edge: rgb(20 24 28 / 8%);",
+        "sample": "--fi-plate-edge: rgb(20 24 28 / 8%);",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "rgb(20 24 28 / 8%)",
+        "context": "--fi-shadow-raise: 0 1px 2px rgb(20 24 28 / 8%);",
+        "sample": "--fi-shadow-raise: 0 1px 2px rgb(20 24 28 / 8%);",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "rgb(20 24 28 / 8%)",
+        "context": "--fi-shadow-well: inset 0 1px 2px rgb(20 24 28 / 8%);",
+        "sample": "--fi-shadow-well: inset 0 1px 2px rgb(20 24 28 / 8%);",
         "count": 1
       },
       {
@@ -1016,6 +946,27 @@
         "count": 1
       },
       {
+        "file": "src/cosmos/reimagine/BuyersMap.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 3
+      },
+      {
+        "file": "src/cosmos/reimagine/FinishedWork.tsx",
+        "value": "button",
+        "context": "<button type=\"button\" onClick={() => setIndex(position)}>",
+        "sample": "<button type=\"button\" onClick={() => setIndex(position)}>",
+        "count": 1
+      },
+      {
+        "file": "src/cosmos/reimagine/RecordLens.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
+      },
+      {
         "file": "src/next-steps/NextSteps.tsx",
         "value": "button",
         "context": "<button",
@@ -1058,11 +1009,165 @@
         "count": 1
       },
       {
-        "file": "src/presence/YourNights.tsx",
+        "file": "src/profile/AddProject.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/profile/AddProject.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 1
+      },
+      {
+        "file": "src/profile/AgreementPanel.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/profile/AgreementPanel.tsx",
+        "value": "button",
+        "context": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onClose}>",
+        "sample": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onClose}>",
+        "count": 1
+      },
+      {
+        "file": "src/profile/AgreementPanel.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 5
+      },
+      {
+        "file": "src/profile/AgreementPanel.tsx",
+        "value": "input",
+        "context": "<input type=\"date\" value={fields.payBy} onChange={set(\"payBy\")} />",
+        "sample": "<input type=\"date\" value={fields.payBy} onChange={set(\"payBy\")} />",
+        "count": 1
+      },
+      {
+        "file": "src/profile/AgreementPanel.tsx",
+        "value": "textarea",
+        "context": "<textarea",
+        "sample": "<textarea",
+        "count": 2
+      },
+      {
+        "file": "src/profile/Away.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/profile/CallDetail.tsx",
         "value": "button",
         "context": "<button",
         "sample": "<button",
         "count": 2
+      },
+      {
+        "file": "src/profile/Lanes.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
+      },
+      {
+        "file": "src/profile/PaperPanel.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/profile/PaperPanel.tsx",
+        "value": "button",
+        "context": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onClose}>",
+        "sample": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onClose}>",
+        "count": 1
+      },
+      {
+        "file": "src/profile/PaperPanel.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 1
+      },
+      {
+        "file": "src/profile/parts.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 8
+      },
+      {
+        "file": "src/profile/parts.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 1
+      },
+      {
+        "file": "src/profile/parts.tsx",
+        "value": "select",
+        "context": "<select {...rest} className={styles[\"chip\"]}>",
+        "sample": "<select {...rest} className={styles[\"chip\"]}>",
+        "count": 1
+      },
+      {
+        "file": "src/profile/parts.tsx",
+        "value": "textarea",
+        "context": "<textarea",
+        "sample": "<textarea",
+        "count": 1
+      },
+      {
+        "file": "src/profile/PersonDetail.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
+      },
+      {
+        "file": "src/profile/ProjectScreen.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
+      },
+      {
+        "file": "src/profile/ProjectScreen.tsx",
+        "value": "button",
+        "context": "<button type=\"button\" onClick={() => setSending(true)}>",
+        "sample": "<button type=\"button\" onClick={() => setSending(true)}>",
+        "count": 1
+      },
+      {
+        "file": "src/profile/ProjectsScreen.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 16
+      },
+      {
+        "file": "src/profile/ProjectsScreen.tsx",
+        "value": "button",
+        "context": "<button type=\"button\" onClick={() => setSending(true)}>",
+        "sample": "<button type=\"button\" onClick={() => setSending(true)}>",
+        "count": 1
+      },
+      {
+        "file": "src/profile/ProjectsScreen.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 1
       },
       {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
@@ -1070,6 +1175,104 @@
         "context": "<button",
         "sample": "<button",
         "count": 3
+      },
+      {
+        "file": "src/profile/Results.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 3
+      },
+      {
+        "file": "src/profile/Results.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 1
+      },
+      {
+        "file": "src/profile/SendPanel.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
+      },
+      {
+        "file": "src/profile/SendPanel.tsx",
+        "value": "button",
+        "context": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onClose}>",
+        "sample": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onClose}>",
+        "count": 1
+      },
+      {
+        "file": "src/profile/SendPanel.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 2
+      },
+      {
+        "file": "src/profile/SendPanel.tsx",
+        "value": "textarea",
+        "context": "<textarea",
+        "sample": "<textarea",
+        "count": 1
+      },
+      {
+        "file": "src/profile/SharedProject.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
+      },
+      {
+        "file": "src/profile/SharedProject.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 4
+      },
+      {
+        "file": "src/profile/SharingMenu.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
+      },
+      {
+        "file": "src/profile/SharingMenu.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 1
+      },
+      {
+        "file": "src/profile/TeamScreen.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
+      },
+      {
+        "file": "src/profile/TeamScreen.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 2
+      },
+      {
+        "file": "src/profile/Tracks.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 6
+      },
+      {
+        "file": "src/profile/ViewSwitch.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
       },
       {
         "file": "src/projects/encryption/PrivateProjects.tsx",
@@ -1092,6 +1295,41 @@
         "value": ":focus-visible {\n  outline: none",
         "context": ".globalComposer input:focus-visible {",
         "sample": ".globalComposer input:focus-visible {",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": ":focus-visible {\n  outline: none",
+        "context": ".screen .add input:focus-visible {",
+        "sample": ".screen .add input:focus-visible {",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": ":focus-visible {\n  outline: none",
+        "context": ".screen .field input:focus-visible {",
+        "sample": ".screen .field input:focus-visible {",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": ":focus-visible {\n  outline: none",
+        "context": ".screen .search input:focus-visible {",
+        "sample": ".screen .search input:focus-visible {",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": ":focus-visible {\n  outline: none",
+        "context": ".screen .well :is(input, textarea):focus-visible {",
+        "sample": ".screen .well :is(input, textarea):focus-visible {",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": ":focus-visible {\n  outline: none",
+        "context": ".screen main[tabindex]:focus-visible {",
+        "sample": ".screen main[tabindex]:focus-visible {",
         "count": 1
       }
     ]

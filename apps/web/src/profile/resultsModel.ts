@@ -3,6 +3,7 @@
 
 import {
   checkLabel,
+  checkRanBy,
   checkTrend,
   type Handoff,
   type StoredCheck,
@@ -44,7 +45,12 @@ export interface ResultCell {
   readonly sub: string;
   readonly detail: string;
   readonly source: string;
+  /** Who ran it: the recorded poster, or the typed name on an old record. */
   readonly runBy: string;
+  /** True when no poster was recorded, so runBy is only what was typed. */
+  readonly unchecked: boolean;
+  /** What the poster typed, when it differs from who actually posted. */
+  readonly says: string | null;
   readonly runAt: string | null;
   readonly nextStep: string | null;
   readonly better: "higher" | "lower";
@@ -64,7 +70,7 @@ export function resultColumns(checks: readonly StoredCheck[]): ResultColumn[] {
     .map((check) => ({
       key: check.analysis,
       label: checkLabel(check),
-      by: check.runBy,
+      by: checkRanBy(check).name,
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
@@ -132,11 +138,14 @@ export function resultCell(input: {
     detail: "",
     source: "",
     runBy: "",
+    unchecked: false,
+    says: null,
     runAt: null,
     nextStep: null,
     better: "higher",
     max: null,
   };
+  const ranBy = check ? checkRanBy(check) : null;
   const base: ResultCell = check
     ? {
         ...empty,
@@ -157,10 +166,12 @@ export function resultCell(input: {
             )
           : null,
         tone: check.measure ? "ink" : TONE[check.tone],
-        sub: `${check.runBy} · ${ageWords(check.runAt, input.nowMs)}`,
+        sub: `${ranBy?.name ?? check.runBy}${ranBy?.unchecked ? " · unchecked" : ""} · ${ageWords(check.runAt, input.nowMs)}`,
         detail: check.detail,
         source: check.source,
-        runBy: check.runBy,
+        runBy: ranBy?.name ?? check.runBy,
+        unchecked: ranBy?.unchecked ?? false,
+        says: ranBy?.says ?? null,
         runAt: check.runAt,
         nextStep: check.nextStep ?? null,
         better: check.measure?.better ?? "higher",

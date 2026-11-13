@@ -18,17 +18,17 @@ export async function projectImportEnabledFor(uid: string): Promise<boolean> {
 /** A signed-in session or a CLI/agent API key, same as the Project model. */
 export function projectImportRequest(
   request: Request,
-  operation: (actorId: string) => Promise<Response>,
+  operation: (actorId: string, actor: "owner" | "agent") => Promise<Response>,
 ): Promise<Response> {
   return builderRequest(
     request,
-    async (actorId) => {
+    async (actorId, actor) => {
       if (!(await projectImportEnabledFor(actorId))) {
         throw new BuildForbidden(
           "Your projects grid isn't open to this account yet",
         );
       }
-      return operation(actorId);
+      return operation(actorId, actor);
     },
     {
       credentials: "session-or-key",

@@ -1,11 +1,10 @@
 "use client";
 
 import { Link } from "next-view-transitions";
+import { Suspense } from "react";
 
-import { CallsScreen } from "@/profile/CallsScreen";
 import styles from "@/profile/Instrument.module.css";
 import { Screen, Standby } from "@/profile/parts";
-import { PeopleScreen } from "@/profile/PeopleScreen";
 import { ProjectScreen } from "@/profile/ProjectScreen";
 import { ProjectsScreen } from "@/profile/ProjectsScreen";
 import { useProfile } from "@/profile/useProfile";
@@ -13,20 +12,18 @@ import { useProfile } from "@/profile/useProfile";
 /** What each screen names when its read is loading or fails. */
 const STANDBY_WHAT = {
   projects: "your projects",
-  people: "your people",
-  calls: "your calls",
   project: "this project",
 } as const;
 
 /**
- * /app, /app/people, /app/calls and /app/project/owner/name: the screens of
- * the profile, all drawn from one read.
+ * /app and /app/project/owner/name: the screens of the profile, all drawn from
+ * one read. People and Calls are views of /app (?view=people, ?view=calls).
  */
 export function ProfileRoute({
   screen = "projects",
   projectId,
 }: {
-  screen?: "projects" | "people" | "calls" | "project";
+  screen?: "projects" | "project";
   /** For the one-project screen: which project. */
   projectId?: string;
 }) {
@@ -64,13 +61,10 @@ export function ProfileRoute({
   }
   return (
     <Screen you={model.you}>
-      {screen === "people" ? (
-        <PeopleScreen model={model} actions={actions} />
-      ) : screen === "calls" ? (
-        <CallsScreen model={model} actions={actions} />
-      ) : (
+      {/* The view is read from the address, which needs a boundary. */}
+      <Suspense fallback={null}>
         <ProjectsScreen model={model} actions={actions} />
-      )}
+      </Suspense>
     </Screen>
   );
 }

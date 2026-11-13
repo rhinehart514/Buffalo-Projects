@@ -3,7 +3,7 @@
 // its `checkedAt` is the last time a machine looked, not the last time the
 // owner typed something. Pure and client-safe.
 
-import { checkLabel, type ProjectCheck } from "@buffalo/schema";
+import { checkLabel, checkRanBy, type PostedCheck } from "@buffalo/schema";
 
 import type { ImportedProject } from "./github";
 import { choiceFor, isPreviewUrl, type ImportState } from "./model";
@@ -30,7 +30,7 @@ export function projectName(
 /** The projects the owner shows on their grid, in import order. */
 export function shownProjects(
   state: ImportState,
-  checks: readonly ProjectCheck[],
+  checks: readonly PostedCheck[],
 ): ImportedProject[] {
   const checked = new Set(checks.map((check) => check.repo));
   return state.projects.filter(
@@ -107,7 +107,13 @@ function projectStatements(
   return statements;
 }
 
-function checkStatement(check: ProjectCheck, about: string): Statement | null {
+/** The verified poster; an old record's typed name is marked unchecked. */
+function standsBehindCheck(check: PostedCheck): string {
+  const ranBy = checkRanBy(check);
+  return ranBy.unchecked ? `${ranBy.name} (unchecked)` : ranBy.name;
+}
+
+function checkStatement(check: PostedCheck, about: string): Statement | null {
   const at = instantMs(check.runAt);
   if (at === null) {
     return null;
@@ -118,7 +124,7 @@ function checkStatement(check: ProjectCheck, about: string): Statement | null {
     about,
     says: `${label}: ${check.verdict}.`,
     source: "agent-check",
-    standsBehind: check.runBy,
+    standsBehind: standsBehindCheck(check),
     saidAt: at,
     checkedAt: at,
     holds: check.tone !== "no",
@@ -129,7 +135,7 @@ function checkStatement(check: ProjectCheck, about: string): Statement | null {
 /** Everything the Grid can currently stand behind for the projects on show. */
 export function gridStatements(
   state: ImportState,
-  checks: readonly ProjectCheck[],
+  checks: readonly PostedCheck[],
 ): Statement[] {
   const importedAt = instantMs(state.importedAt);
   if (importedAt === null) {

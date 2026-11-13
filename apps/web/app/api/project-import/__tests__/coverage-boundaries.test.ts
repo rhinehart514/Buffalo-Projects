@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as imports from "../route";
@@ -20,10 +22,11 @@ import {
   readGitHubImportToken,
   storeGitHubImportToken,
 } from "@/projectImport/store";
-import { adminDb } from "@/services/firebaseAdmin";
+import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import {
   installAdminNetworkFixture,
   restoreAdminNetworkFixture,
+  signInAs,
 } from "@/test/adminNetworkFixture";
 
 let fixture: ReturnType<typeof installAdminNetworkFixture>;
@@ -260,10 +263,55 @@ describe("owner import HTTP boundaries", () => {
     );
     expect(
       fixture.values.get("builders/owner/projectChecks/owner~app~smoke"),
-    ).toEqual(check);
-    expect(await body(imports.GET(request()))).toMatchObject({
-      checks: [check],
+    ).toEqual({
+      ...check,
+      postedBy: { kind: "user", id: "owner", name: "the owner" },
     });
+    expect(await body(imports.GET(request()))).toMatchObject({
+      checks: [{ ...check, postedBy: { kind: "user", id: "owner" } }],
+    });
+  });
+
+  it("records the poster from the caller and ignores one in the body", async () => {
+    fixture.seed("builders/owner", {
+      status: "active",
+      email: "owner@example.org",
+      name: "Owner",
+      apiKeyHash: createHash("sha256").update("bp_secret").digest("hex"),
+      apiKeyExpiresAt: "2999-01-01T00:00:00.000Z",
+    });
+    const forged = {
+      ...check,
+      runBy: "tasha's script",
+      postedBy: { kind: "user", id: "tasha", name: "Tasha" },
+    };
+    // A bp_ key is not a Firebase session; only the key path accepts it.
+    Object.defineProperty(adminAuth, "verifyIdToken", {
+      configurable: true,
+      value: async () => {
+        throw new Error("not a session");
+      },
+    });
+    const keyed = new Request("https://bp.test/api/project-import/checks", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer bp_secret",
+      },
+      body: JSON.stringify({ checks: [forged] }),
+    });
+    expect(await body(checks.PUT(keyed))).toEqual({ count: 1 });
+    expect(
+      fixture.values.get("builders/owner/projectChecks/owner~app~smoke"),
+    ).toMatchObject({
+      runBy: "tasha's script",
+      postedBy: { kind: "key", id: "owner", name: "Owner's API key" },
+    });
+    signInAs("owner", "owner@example.org");
+    await body(checks.PUT(request("PUT", { checks: [forged] })));
+    expect(
+      fixture.values.get("builders/owner/projectChecks/owner~app~smoke"),
+    ).toMatchObject({ postedBy: { kind: "user", id: "owner", name: "Owner" } });
   });
 
   it("rotates and revokes share access while keeping the owner snapshot", async () => {
@@ -433,7 +481,10 @@ describe("owner agent and handoff HTTP boundaries", () => {
     expect(fixture.values.get(taskPath)).toMatchObject({ status: "done" });
     expect(
       fixture.values.get("builders/owner/projectChecks/owner~app~smoke"),
-    ).toEqual(check);
+    ).toEqual({
+      ...check,
+      postedBy: { kind: "agent", id: "cli:test", name: "cli:test" },
+    });
     expect(
       await body(
         result.DELETE(request("DELETE"), {

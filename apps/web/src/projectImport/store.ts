@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 
 import {
   type CheckMeasure,
+  type PostedBy,
   type ProjectCheck,
   type StoredCheck,
   storedCheckSchema,
@@ -155,6 +156,7 @@ interface CheckWrite extends Omit<
   measure: CheckMeasure | FieldValue;
   nextStep: string | FieldValue;
   history?: FieldValue;
+  postedBy: PostedBy;
 }
 
 /**
@@ -162,7 +164,7 @@ interface CheckWrite extends Omit<
  * run leaves out are cleared, and a measured run is added to the history in
  * the same write, so no read is needed first.
  */
-function checkWrite(check: ProjectCheck): CheckWrite {
+function checkWrite(check: ProjectCheck, postedBy: PostedBy): CheckWrite {
   const cleared = FieldValue.delete();
   const { label, value, measure, nextStep, ...rest } = check;
   const write: CheckWrite = {
@@ -171,6 +173,7 @@ function checkWrite(check: ProjectCheck): CheckWrite {
     value: value ?? cleared,
     measure: measure ?? cleared,
     nextStep: nextStep ?? cleared,
+    postedBy,
   };
   if (measure) {
     write.history = FieldValue.arrayUnion({
@@ -184,13 +187,14 @@ function checkWrite(check: ProjectCheck): CheckWrite {
 export async function putChecks(
   uid: string,
   input: ProjectCheck[],
+  postedBy: PostedBy,
   db: Firestore = adminDb,
 ): Promise<void> {
   const batch = db.batch();
   for (const check of input) {
     batch.set(
       checks(uid, db).doc(checkId(check.repo, check.analysis)),
-      checkWrite(check),
+      checkWrite(check, postedBy),
       { merge: true },
     );
   }
@@ -365,13 +369,14 @@ export async function ownerForShare(
 export function writeChecksInTransaction(
   uid: string,
   input: ProjectCheck[],
+  postedBy: PostedBy,
   transaction: Transaction,
   db: Firestore = adminDb,
 ): void {
   for (const check of input) {
     transaction.set(
       checks(uid, db).doc(checkId(check.repo, check.analysis)),
-      checkWrite(check),
+      checkWrite(check, postedBy),
       { merge: true },
     );
   }

@@ -17,6 +17,11 @@ import { exchangeQuestion } from "@/exchanges/between";
 import type { Exchange } from "@/exchanges/contracts";
 import { turn } from "@/exchanges/core";
 
+/** The id a person has on People, from the name they were sent things under. */
+export function personId(name: string): string {
+  return name.trim().toLowerCase().replace(/\s+/g, "-");
+}
+
 export interface PersonModel extends PersonRef {
   /** Exchanges with news from them the person has not looked at yet. */
   readonly unseen: readonly string[];
@@ -67,7 +72,7 @@ function personModel(
       const name = projects.get(id);
       return name ? [{ name, picture: pictures.get(id) ?? null }] : [];
     }),
-    id: ref.name.trim().toLowerCase().replace(/\s+/g, "-"),
+    id: personId(ref.name),
     unseen: unseenOf(theirs, nowMs),
     sub: about ? `through ${about}` : "not about one project",
     question: asking

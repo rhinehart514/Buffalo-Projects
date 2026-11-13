@@ -7,6 +7,7 @@ import {
 import { readBuildBody } from "@/lib/http/body";
 import { buildJson } from "@/lib/http/response";
 import { projectImportRequest } from "@/projectImport/http";
+import { callerPoster } from "@/projectImport/poster";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -17,9 +18,10 @@ export async function POST(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  return projectImportRequest(request, async (uid) => {
+  return projectImportRequest(request, async (uid, actor) => {
     const body = await readBuildBody(request, resultSchema);
-    return buildJson({ handoff: await finishHandoff(uid, id, body) });
+    const caller = await callerPoster(uid, actor);
+    return buildJson({ handoff: await finishHandoff(uid, id, body, caller) });
   });
 }
 

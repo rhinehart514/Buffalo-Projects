@@ -124,11 +124,22 @@ describe("gridStatements", () => {
     expect(agent).toMatchObject({
       id: "me/app#check-buyers",
       says: "Buyers: 50% buy.",
-      standsBehind: "Claude",
+      standsBehind: "Claude (unchecked)",
       checkedAt: Date.parse(check.runAt),
       simulated: true,
       holds: true,
     });
+  });
+
+  it("stands behind the recorded poster, not the typed name", () => {
+    const [, , agent] = gridStatements(state([project()]), [
+      {
+        ...check,
+        runBy: "tasha's script",
+        postedBy: { kind: "key", id: "me", name: "Me's API key" },
+      },
+    ]);
+    expect(agent?.standsBehind).toBe("Me's API key");
   });
 });
 

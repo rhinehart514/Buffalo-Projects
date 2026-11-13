@@ -11,8 +11,10 @@ import {
 } from "react";
 
 import { AddProject } from "./AddProject";
+import { Away } from "./Away";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
+import { LanesView } from "./Lanes";
 import {
   Bars,
   Check,
@@ -31,8 +33,10 @@ import { AddCheck, ResultCellView, ResultPanel } from "./Results";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
 import type { PersonRef, ProjectRow, TableModel } from "./tableModel";
-import { TracksView } from "./Tracks";
+import { TracksView, type TrackPart } from "./Tracks";
 import type { ProfileActions } from "./useProfile";
+import { useView } from "./view";
+import { ViewSwitch } from "./ViewSwitch";
 
 import type { SharingLevel } from "@/projectImport/model";
 import { WANT_WORDS, wantKindSchema, type WantKind } from "@/wants/contracts";
@@ -40,7 +44,7 @@ import { WANT_WORDS, wantKindSchema, type WantKind } from "@/wants/contracts";
 type Opened = {
   readonly row: string;
   /** A result opens as "result:<key>". */
-  readonly part: "sharing" | "reply" | `result:${string}`;
+  readonly part: "sharing" | "reply" | `result:${string}` | TrackPart;
 } | null;
 
 /**
@@ -221,7 +225,7 @@ function Row({
     onOpen(mine === part ? null : { row: row.id, part });
   const [fit] = row.fits;
   const more = row.people.length - FACES_SHOWN;
-  const href = row.projectId ? projectPath(row) : "/app/people";
+  const href = row.projectId ? projectPath(row) : "/app?view=people";
   return (
     <div
       ref={self}
@@ -349,7 +353,7 @@ function Row({
           <div className={styles["peopleCell"]} role="cell">
             {row.people.length > 0 ? (
               <Link
-                href="/app/people"
+                href="/app?view=people"
                 className={styles["faces"]}
                 aria-label={`${row.people.length} people`}
               >
@@ -447,7 +451,7 @@ function Row({
       {/* What floats under the row still belongs to one of its cells. */}
       <div className={styles["floats"]} role="cell">
         <AnimatePresence mode="wait" initial={false}>
-          {mine === "reply" && row.next.question ? (
+          {mine === "reply" && row.next.question && layout !== "tracks" ? (
             <m.div
               key="reply"
               className={styles["panel"]}
@@ -510,6 +514,9 @@ export function ProjectsScreen({
   const search = useRef<HTMLInputElement>(null);
   const [opened, setOpened] = useState<Opened>(null);
   const [layout, setLayout] = useState<Layout>("tracks");
+  // Projects, or the same days by person or by call.
+  const view = useView();
+  const lanes = view !== "projects";
   const [addingCheck, setAddingCheck] = useState(false);
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -580,6 +587,24 @@ export function ProjectsScreen({
     }
   }
 
+  async function toThisWeek() {
+    const [row] = picked;
+    if (!row) {
+      return;
+    }
+    setWorking("Suggesting");
+    try {
+      await actions.suggestThisWeek(row);
+      say({ text: `${row.name} is suggested for This Week in Buffalo.` });
+    } catch {
+      say({
+        text: "Couldn’t suggest it. Make it public first, then try again.",
+      });
+    } finally {
+      setWorking(null);
+    }
+  }
+
   async function copyLinks() {
     setWorking("Copying");
     try {
@@ -629,7 +654,15 @@ export function ProjectsScreen({
   // The key handler is bound once; it reaches this render's values through here.
   const keys = useRef({ picked, shown, cursor, toAll, copyLinks, clear });
   useEffect(() => {
-    keys.current = { picked, shown, cursor, toAll, copyLinks, clear };
+    // People and Calls have no rows to move over.
+    keys.current = {
+      picked,
+      shown: lanes ? [] : shown,
+      cursor,
+      toAll,
+      copyLinks,
+      clear,
+    };
   });
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -707,7 +740,7 @@ export function ProjectsScreen({
   }, [router]);
 
   // Someone with nothing of their own still sees what their team shares.
-  if (!model.connected && !model.rows.some((row) => row.owner)) {
+  if (!lanes && !model.connected && !model.rows.some((row) => row.owner)) {
     return (
       <div className={styles["column"]}>
         <div className={styles["block"]}>
@@ -750,28 +783,142 @@ export function ProjectsScreen({
           : "solo";
   };
 
+  // What hangs under the last lifted row, in Work and Results and on Tracks.
+  const capsuleFor = (row: ProjectRow): ReactNode => (
+    // One at a time: the capsule leaves before the send panel
+    // arrives in its place, so the two never overlap.
+    <AnimatePresence mode="wait" initial={false}>
+      {row !== lastLifted ? null : sending ? (
+        <SendPanel
+          key="send-all"
+          rows={picked}
+          known={model.people}
+          actions={actions}
+          onClose={() => setSending(false)}
+        />
+      ) : (
+        <m.div
+          key="capsule"
+          className={styles["capsule"]}
+          role="toolbar"
+          aria-label="Selected projects"
+          {...FLOAT}
+        >
+          <span>
+            <b>
+              <Count to={picked.length} />
+            </b>
+            <span className={styles["long"]}> selected</span>
+          </span>
+          <button
+            type="button"
+            disabled={working !== null}
+            onClick={() => void copyLinks()}
+          >
+            <Said
+              long={
+                working === "Copying"
+                  ? "Copying"
+                  : picked.length > 1
+                    ? "Copy links"
+                    : "Copy link"
+              }
+              short={working === "Copying" ? "Copying" : "Copy"}
+            />
+            <Key on="dark">c</Key>
+          </button>
+          <button type="button" onClick={() => setSending(true)}>
+            <Said long="Send to someone" short="Send" />
+            <Key on="dark">p</Key>
+          </button>
+          {picked.length === 1 ? (
+            <button
+              type="button"
+              disabled={
+                working !== null ||
+                (picked[0]?.sharing.level !== "public" &&
+                  picked[0]?.sharing.level !== "open")
+              }
+              title={
+                picked[0]?.sharing.level === "public" ||
+                picked[0]?.sharing.level === "open"
+                  ? "Suggest it for This Week in Buffalo"
+                  : "Make it public first"
+              }
+              onClick={() => void toThisWeek()}
+            >
+              <Said long="Put in This Week" short="This Week" />
+            </button>
+          ) : null}
+          <button
+            type="button"
+            data-primary="true"
+            disabled={working !== null}
+            onClick={() =>
+              void toAll("team", "Sharing", "shared with the team")
+            }
+          >
+            <Said
+              long={working === "Sharing" ? "Sharing" : "Share with team"}
+              short={working === "Sharing" ? "Sharing" : "Share"}
+            />
+            <Key on="blue">↵</Key>
+          </button>
+          <button
+            type="button"
+            disabled={working !== null}
+            onClick={() => void toAll("private", "Making private", "private")}
+          >
+            <Said long="Make private" short="Private" />
+            <Key on="dark">x</Key>
+          </button>
+          <button
+            type="button"
+            className={styles["escOnly"]}
+            aria-label="Clear the selection"
+            onClick={clear}
+          >
+            <span className={styles["short"]}>
+              <Icon name="x" size={16} />
+            </span>
+            <Key on="dark">esc</Key>
+          </button>
+        </m.div>
+      )}
+    </AnimatePresence>
+  );
+
   return (
     <>
       <div className={styles["header"]}>
         <div className={styles["headerTitle"]}>
-          <h1 className={styles["title"]}>Projects</h1>
-          <p className={styles["readout"]}>
-            {model.readout.map((item, index) => (
-              <span key={index} style={{ display: "contents" }}>
-                {index > 0 ? <span aria-hidden>·</span> : null}
-                {item.href ? (
-                  <Link
-                    href={item.href}
-                    data-tone={item.tone === "yours" ? "yours" : undefined}
-                  >
-                    {item.text}
-                  </Link>
-                ) : (
-                  <span>{item.text}</span>
-                )}
-              </span>
-            ))}
-          </p>
+          <h1 className={styles["title"]}>
+            {view === "people"
+              ? "People"
+              : view === "calls"
+                ? "Calls"
+                : "Projects"}
+          </h1>
+          {/* The readout counts projects; People and Calls count on the switch. */}
+          {lanes ? null : (
+            <p className={styles["readout"]}>
+              {model.readout.map((item, index) => (
+                <span key={index} style={{ display: "contents" }}>
+                  {index > 0 ? <span aria-hidden>·</span> : null}
+                  {item.href ? (
+                    <Link
+                      href={item.href}
+                      data-tone={item.tone === "yours" ? "yours" : undefined}
+                    >
+                      {item.text}
+                    </Link>
+                  ) : (
+                    <span>{item.text}</span>
+                  )}
+                </span>
+              ))}
+            </p>
+          )}
         </div>
         <div className={styles["tools"]}>
           <label className={styles["search"]}>
@@ -820,42 +967,70 @@ export function ProjectsScreen({
         ) : null}
       </AnimatePresence>
 
+      <Away events={model.away} nowMs={model.nowMs} />
+
       <div className={styles["layoutBar"]}>
-        <div className={styles["segmented"]} role="group" aria-label="Layout">
-          {(
-            [
-              ["tracks", "Tracks"],
-              ["work", "Work"],
-              ["results", "Results"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={layout === value}
-              className={styles["segment"]}
-              onClick={() => {
-                setOpened(null);
-                setLayout(value);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-          <Key>b</Key>
-        </div>
-        {layout === "results" && model.results.length === 0 ? (
+        <ViewSwitch view={view} model={model} />
+        {lanes ? null : (
+          <div className={styles["segmented"]} role="group" aria-label="Layout">
+            {(
+              [
+                ["tracks", "Tracks"],
+                ["work", "Work"],
+                ["results", "Results"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={layout === value}
+                className={styles["segment"]}
+                onClick={() => {
+                  setOpened(null);
+                  setLayout(value);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+            <Key>b</Key>
+          </div>
+        )}
+        {!lanes && layout === "results" && model.results.length === 0 ? (
           <span className={styles["mono"]}>
             nothing has posted a result yet · + asks your agent to run a skill
           </span>
         ) : null}
       </div>
-      {layout === "tracks" ? <TracksView model={model} rows={shown} /> : null}
+      {lanes ? (
+        <LanesView key={view} view={view} model={model} actions={actions} />
+      ) : null}
+      {!lanes && layout === "tracks" ? (
+        <TracksView
+          model={model}
+          rows={shown}
+          actions={actions}
+          opened={opened}
+          onOpen={setOpened}
+          selected={selected}
+          lifts={shown.map((_, index) => liftOf(index))}
+          cursor={cursor}
+          onSelect={(id) =>
+            setSelected((current) =>
+              current.includes(id)
+                ? current.filter((one) => one !== id)
+                : [...current, id],
+            )
+          }
+          onCursor={setCursor}
+          capsule={capsuleFor}
+        />
+      ) : null}
       {/* Kept mounted and moved offstage rather than display: none, so
           showing it again never replays a picture or a word. */}
       <div
-        data-offstage={layout === "tracks" ? "" : undefined}
-        inert={layout === "tracks"}
+        data-offstage={layout === "tracks" || lanes ? "" : undefined}
+        inert={layout === "tracks" || lanes}
         className={`${styles["table"]} ${layout === "results" ? styles["resultsTable"] : ""}`}
         role="table"
         aria-label="Your projects"
@@ -975,94 +1150,7 @@ export function ProjectsScreen({
             }
             actions={actions}
             you={model.you}
-            capsule={
-              // One at a time: the capsule leaves before the send panel
-              // arrives in its place, so the two never overlap.
-              <AnimatePresence mode="wait" initial={false}>
-                {row !== lastLifted ? null : sending ? (
-                  <SendPanel
-                    key="send-all"
-                    rows={picked}
-                    known={model.people}
-                    actions={actions}
-                    onClose={() => setSending(false)}
-                  />
-                ) : (
-                  <m.div
-                    key="capsule"
-                    className={styles["capsule"]}
-                    role="toolbar"
-                    aria-label="Selected projects"
-                    {...FLOAT}
-                  >
-                    <span>
-                      <b>
-                        <Count to={picked.length} />
-                      </b>
-                      <span className={styles["long"]}> selected</span>
-                    </span>
-                    <button
-                      type="button"
-                      disabled={working !== null}
-                      onClick={() => void copyLinks()}
-                    >
-                      <Said
-                        long={
-                          working === "Copying"
-                            ? "Copying"
-                            : picked.length > 1
-                              ? "Copy links"
-                              : "Copy link"
-                        }
-                        short={working === "Copying" ? "Copying" : "Copy"}
-                      />
-                      <Key on="dark">c</Key>
-                    </button>
-                    <button type="button" onClick={() => setSending(true)}>
-                      <Said long="Send to someone" short="Send" />
-                      <Key on="dark">p</Key>
-                    </button>
-                    <button
-                      type="button"
-                      data-primary="true"
-                      disabled={working !== null}
-                      onClick={() =>
-                        void toAll("team", "Sharing", "shared with the team")
-                      }
-                    >
-                      <Said
-                        long={
-                          working === "Sharing" ? "Sharing" : "Share with team"
-                        }
-                        short={working === "Sharing" ? "Sharing" : "Share"}
-                      />
-                      <Key on="blue">↵</Key>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={working !== null}
-                      onClick={() =>
-                        void toAll("private", "Making private", "private")
-                      }
-                    >
-                      <Said long="Make private" short="Private" />
-                      <Key on="dark">x</Key>
-                    </button>
-                    <button
-                      type="button"
-                      className={styles["escOnly"]}
-                      aria-label="Clear the selection"
-                      onClick={clear}
-                    >
-                      <span className={styles["short"]}>
-                        <Icon name="x" size={16} />
-                      </span>
-                      <Key on="dark">esc</Key>
-                    </button>
-                  </m.div>
-                )}
-              </AnimatePresence>
-            }
+            capsule={layout === "tracks" ? null : capsuleFor(row)}
           />
         ))}
       </div>
@@ -1085,11 +1173,13 @@ export function ProjectsScreen({
       ) : null}
 
       <p className={styles["footnote"]}>
-        <span className={styles["hints"]} aria-hidden>
-          <Key>↑</Key>
-          <Key>↓</Key>move<Key>space</Key>select<Key>↵</Key>open<Key>s</Key>
-          share
-        </span>
+        {lanes ? null : (
+          <span className={styles["hints"]} aria-hidden>
+            <Key>↑</Key>
+            <Key>↓</Key>move<Key>space</Key>select<Key>↵</Key>open<Key>s</Key>
+            share
+          </span>
+        )}
         <button
           type="button"
           className={styles["wantsLine"]}

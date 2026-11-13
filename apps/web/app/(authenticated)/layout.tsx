@@ -27,7 +27,7 @@ import { requiresVerifiedResourceAccess } from "@/lib/resourceAccessRedirect";
 import { useAuthStore } from "@/stores/authStore";
 
 /** Only presence is read; the workspace loads the Builder itself. */
-/** /app, /app/people, /app/calls, /app/team, /app/settings and one project: Home, which draws its own navigation. */
+/** /app, /app/team, /app/settings and one project: Home, which draws its own navigation. */
 const PROFILE_SCREEN =
   /^\/app(?:\/(?:people|calls|settings|team(?:\/join\/[\w-]+)?|project\/[\w.-]+\/[\w.-]+))?\/?$/u;
 
