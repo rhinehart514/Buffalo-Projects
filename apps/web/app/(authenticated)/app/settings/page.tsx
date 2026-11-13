@@ -302,13 +302,7 @@ export default function SettingsPage() {
   return (
     <PageShell
       contentClassName="max-w-[960px] font-sans"
-      header={
-        <PageHeader
-          eyebrow=""
-          title="Account settings"
-          actions={<Link href="/app">Your profile &amp; work</Link>}
-        />
-      }
+      header={<PageHeader eyebrow="" title="Settings" />}
     >
       {loading || authLoading ? (
         <p role="status">Loading settings…</p>

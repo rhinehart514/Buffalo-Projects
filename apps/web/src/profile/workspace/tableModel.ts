@@ -145,6 +145,11 @@ export interface ProjectRow {
   readonly opens: readonly number[];
   /** Opens per day for the last 84 days, oldest first, today last. */
   readonly opensDaily: readonly number[];
+  /**
+   * The owner's own commits per day as GitHub reported them, oldest first,
+   * today last. Empty when the source reports none (a linked project).
+   */
+  readonly commitsDaily: readonly number[];
   readonly opensTotal: number;
   /** Everyone it has reached, most recent first. */
   readonly people: readonly PersonRef[];
@@ -415,6 +420,24 @@ function daily(exchanges: readonly Exchange[], nowMs: number): number[] {
     }
   }
   return days;
+}
+
+/**
+ * Commits per day, ending today. The Grid counts up to the day it last read,
+ * so every day since then is empty until it reads again.
+ */
+function commitDays(
+  project: ImportedProject,
+  importedAt: string,
+  nowMs: number,
+): number[] {
+  const read = project.commitsByDay ?? [];
+  const readDay = Math.floor(Date.parse(importedAt) / DAY_MS);
+  const since = Number.isFinite(readDay)
+    ? Math.max(0, Math.floor(nowMs / DAY_MS) - readDay)
+    : 0;
+  const late = Math.min(since, read.length);
+  return [...read.slice(late), ...Array<number>(late).fill(0)];
 }
 
 /** "3 min", "5 h", then the weekday, then the date. */
@@ -792,6 +815,7 @@ function projectRow(
         ?.id ?? null,
     opens: weekly(shares, nowMs),
     opensDaily: daily(shares, nowMs),
+    commitsDaily: linked ? [] : commitDays(project, state.importedAt, nowMs),
     opensTotal: shares.reduce((sum, share) => sum + share.opens.length, 0),
     people,
     openers: openersOf(shares, logins, nowMs),
@@ -974,6 +998,7 @@ function teammateRows(input: TableInput): ProjectRow[] {
         linkShareId: null,
         opens: Array.from({ length: WEEKS }, () => 0),
         opensDaily: [],
+        commitsDaily: [],
         opensTotal: 0,
         people: [],
         openers: [],
@@ -1057,6 +1082,7 @@ export function composeTable(input: TableInput): TableModel {
             linkShareId: null,
             opens: weekly([], nowMs),
             opensDaily: daily([], nowMs),
+            commitsDaily: [],
             opensTotal: 0,
             people: loosePeople,
             openers: [],

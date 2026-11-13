@@ -47,11 +47,19 @@ function workWords(work: NonNullable<ProjectRow["work"]>): string {
  * One track as a sentence: its opens, who opened it when, and your move. The
  * agent's state reads out on its own mark.
  */
-function trackWords(row: ProjectRow, past: readonly number[]): string {
+function trackWords(
+  row: ProjectRow,
+  past: readonly number[],
+  own: readonly number[],
+): string {
   const opens = past.reduce((sum, count) => sum + count, 0);
+  const commits = own.reduce((sum, count) => sum + count, 0);
   const parts = [
     `${opens} ${opens === 1 ? "open" : "opens"} in ${past.length} days`,
   ];
+  if (commits > 0) {
+    parts.push(`${commits} ${commits === 1 ? "commit" : "commits"} of yours`);
+  }
   if (row.openedOn.length > 0) {
     parts.push(
       `opened by ${row.openedOn
@@ -174,8 +182,16 @@ export function TracksView({
       {rows.map((row) => {
         const past = row.opensDaily.slice(-(TRACK_DAYS + 1));
         const most = Math.max(1, ...past);
+        // The owner's own commits on the same days, today last.
+        const own = past.map(
+          (_, index) => row.commitsDaily.at(index - past.length) ?? 0,
+        );
+        const mostOwn = Math.max(1, ...own);
         const quiet =
-          past.every((count) => count === 0) && !row.needsYou && !row.work;
+          past.every((count) => count === 0) &&
+          own.every((count) => count === 0) &&
+          !row.needsYou &&
+          !row.work;
         return (
           <div
             key={row.id}
@@ -207,7 +223,9 @@ export function TracksView({
             </span>
             <span role="cell" className={styles["trackDays"]}>
               {/* The track in words, for whoever can't see the bars and faces. */}
-              <span className={styles["srOnly"]}>{trackWords(row, past)}</span>
+              <span className={styles["srOnly"]}>
+                {trackWords(row, past, own)}
+              </span>
               <span
                 className={styles["trackToday"]}
                 style={column(0)}
@@ -215,22 +233,50 @@ export function TracksView({
               />
               {past.map((count, index) => {
                 const back = past.length - 1 - index;
+                const commits = own[index] ?? 0;
+                // A day with nothing on it is one faint tick, not two.
+                if (count === 0 && commits === 0) {
+                  return (
+                    <span
+                      key={back}
+                      className={styles["trackBar"]}
+                      data-zero="true"
+                      style={{ ...column(-back), height: 2 }}
+                      aria-hidden
+                    />
+                  );
+                }
                 return (
                   <span
                     key={back}
-                    className={styles["trackBar"]}
-                    data-today={back === 0 ? "true" : undefined}
-                    data-zero={count === 0 ? "true" : undefined}
-                    style={{
-                      ...column(-back),
-                      height:
-                        count === 0
-                          ? 2
-                          : Math.max(4, Math.round((count / most) * 36)),
-                    }}
-                    title={`${count} ${count === 1 ? "open" : "opens"}`}
+                    className={styles["trackPair"]}
+                    style={column(-back)}
                     aria-hidden
-                  />
+                  >
+                    {commits > 0 ? (
+                      <span
+                        className={styles["trackBar"]}
+                        data-kind="own"
+                        style={{
+                          height: Math.max(
+                            4,
+                            Math.round((commits / mostOwn) * 36),
+                          ),
+                        }}
+                        title={`${commits} ${commits === 1 ? "commit" : "commits"} of yours`}
+                      />
+                    ) : null}
+                    {count > 0 ? (
+                      <span
+                        className={styles["trackBar"]}
+                        data-today={back === 0 ? "true" : undefined}
+                        style={{
+                          height: Math.max(4, Math.round((count / most) * 36)),
+                        }}
+                        title={`${count} ${count === 1 ? "open" : "opens"}`}
+                      />
+                    ) : null}
+                  </span>
                 );
               })}
               {row.openedOn.slice(0, 6).map(({ person, back }) => (

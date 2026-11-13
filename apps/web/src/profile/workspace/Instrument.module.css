@@ -3655,6 +3655,20 @@ span.nextText {
   background: var(--fi-sunk2);
 }
 
+/* Your own commits, in ink: blue stays for what someone else did. */
+.trackBar[data-kind="own"] {
+  background: var(--fi-ink);
+}
+
+/* A day's two bars, side by side on the baseline: yours, then theirs. */
+.trackPair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  grid-row: 1;
+}
+
 .trackBar[data-today="true"]:not([data-zero="true"]) {
   background: var(--fi-blue);
 }

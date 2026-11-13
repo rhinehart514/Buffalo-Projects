@@ -203,6 +203,22 @@ describe("the projects table", () => {
     expect(row?.opensDaily).toHaveLength(84);
   });
 
+  it("puts the owner's commits on the day they happened, ending today", () => {
+    const read = composeTable({ ...base, state: state([project()]) }).rows[0];
+    expect(read?.commitsDaily.at(-1)).toBe(2);
+    expect(read?.commitsDaily).toHaveLength(14);
+
+    // Two days after the last read, the count has moved back two days and
+    // nothing is claimed for the days nobody read.
+    const later = composeTable({
+      ...base,
+      state: state([project()]),
+      nowMs: NOW + 2 * 86_400_000,
+    }).rows[0];
+    expect(later?.commitsDaily.slice(-3)).toEqual([2, 0, 0]);
+    expect(later?.commitsDaily).toHaveLength(14);
+  });
+
   it("shows a project as the picture its own page offers, through our origin", () => {
     const [row] = composeTable({
       ...base,
