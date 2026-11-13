@@ -1,4 +1,4 @@
-// What every dock candidate is given, and what it must export.
+// What the dock is given.
 import type { PersonRef } from "../tableModel";
 
 export type DockHref = "/app" | "/app/people" | "/app/calls" | "/app/team";

@@ -23,9 +23,7 @@ import {
 
 import type { PendingQuestion } from "./contracts";
 import { DOCK_ITEMS } from "./dock/contract";
-import { DockA, DOCK_WIDTH as WIDTH_A } from "./dock/DockA";
-import { DockB, DOCK_WIDTH as WIDTH_B } from "./dock/DockB";
-import { DockC, DOCK_WIDTH as WIDTH_C } from "./dock/DockC";
+import { Dock, DOCK_WIDTH } from "./dock/Dock";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import type { PanelLine, PersonRef } from "./tableModel";
@@ -35,34 +33,6 @@ import { geist, geistMono } from "@/fonts/geist";
 import { builderProfileStartPath } from "@/lib/builderProfileGuard";
 import { authorizedRequest } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
-
-// Three docks are being compared. Pick one with ?dock=a|b|c; it is remembered.
-const DOCKS = {
-  a: { Dock: DockA, width: WIDTH_A },
-  b: { Dock: DockB, width: WIDTH_B },
-  c: { Dock: DockC, width: WIDTH_C },
-} as const;
-type DockKey = keyof typeof DOCKS;
-
-function useDockChoice(): DockKey {
-  const [choice, setChoice] = useState<DockKey>("b");
-  useEffect(() => {
-    const asked = new URLSearchParams(window.location.search).get("dock");
-    let kept: string | null = null;
-    try {
-      if (asked) {
-        window.localStorage.setItem("fi-dock", asked);
-      }
-      kept = window.localStorage.getItem("fi-dock");
-    } catch {
-      kept = asked;
-    }
-    if (kept === "a" || kept === "b" || kept === "c") {
-      setChoice(kept);
-    }
-  }, []);
-  return choice;
-}
 
 const DATE = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
@@ -290,7 +260,6 @@ export function Screen({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const dockChoice = useDockChoice();
   const router = useTransitionRouter();
   const [said, setSaid] = useState<
     (Said & { id: number; from: Element | null }) | null
@@ -395,14 +364,13 @@ export function Screen({
     },
     [],
   );
-  const { Dock, width } = DOCKS[dockChoice];
   return (
     <div
       className={cn(styles["screen"], geist.variable, geistMono.variable)}
-      data-dock={dockChoice}
+      data-dock=""
       data-entered={entered ? "" : undefined}
       onAnimationStart={onAnimationStart}
-      style={{ "--fi-dock-w": `${width}px` } as CSSProperties}
+      style={{ "--fi-dock-w": `${DOCK_WIDTH}px` } as CSSProperties}
     >
       {/* The first stop: past the dock, straight to the page. */}
       <a href="#fi-main" className={styles["skip"]}>

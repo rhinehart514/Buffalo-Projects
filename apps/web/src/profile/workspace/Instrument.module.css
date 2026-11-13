@@ -328,7 +328,7 @@ h1.statement {
 
 /*
  * Laptop widths: both margins give 24 px back, so a 1024 viewport keeps an
- * 888 px container (dock B) and the table keeps its columns. The dock still
+ * 888 px container and the table keeps its columns. The dock still
  * clears the content by 16 px plus its own 16 px inset.
  */
 @media (max-width: 1180px) {

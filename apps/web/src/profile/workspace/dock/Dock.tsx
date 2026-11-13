@@ -10,7 +10,7 @@ import { Link } from "next-view-transitions";
 import { Face, Key } from "../parts";
 
 import type { DockHref, DockItem, DockProps } from "./contract";
-import styles from "./DockB.module.css";
+import styles from "./Dock.module.css";
 
 /** Resting width in px the page leaves clear for this dock at desktop sizes. */
 export const DOCK_WIDTH = 64;
@@ -73,7 +73,7 @@ function isCurrent(item: DockItem, pathname: string): boolean {
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-export function DockB({ items, pathname, you }: DockProps) {
+export function Dock({ items, pathname, you }: DockProps) {
   const inSettings = pathname.startsWith("/app/settings");
   return (
     <header>
