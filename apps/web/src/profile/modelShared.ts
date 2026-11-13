@@ -15,6 +15,20 @@ import { isClosed, turn } from "@/exchanges/core";
 export const DAY_MS = 86_400_000;
 export const WEEKS = 12;
 
+/**
+ * The word for a count: "open" for one, "opens" otherwise. With `count` it is
+ * the whole phrase ("1 open", "3 opens").
+ */
+export function plural(
+  count: number,
+  one: string,
+  many = `${one}s`,
+  withCount = false,
+): string {
+  const word = count === 1 ? one : many;
+  return withCount ? `${count} ${word}` : word;
+}
+
 export interface PanelLine extends TableRow {
   /** Where it stands, as the coloured word. */
   readonly state?: { readonly word: string; readonly tone: Tone } | undefined;

@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 
 import type { SettingsSectionId } from "./SettingsNavigation";
 
-import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/utils";
+import fi from "@/profile/Instrument.module.css";
 
 interface SectionCardProps {
   id: SettingsSectionId;
@@ -20,17 +20,14 @@ export function SectionCard({ id, title, danger, children }: SectionCardProps) {
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className="scroll-mt-24 py-8"
+      className="scroll-mt-24 py-4"
+      data-tone={danger ? "danger" : undefined}
     >
-      <h2
-        id={`${id}-heading`}
-        className={`text-base font-semibold font-sans ${
-          danger ? "text-destructive" : "text-foreground"
-        }`}
-      >
+      {/* The tab above already names the section. */}
+      <h2 id={`${id}-heading`} className={fi["srOnly"]}>
         {title}
       </h2>
-      <div className="mt-4 flex flex-col gap-3 font-sans">{children}</div>
+      <div className="flex flex-col gap-1 font-sans">{children}</div>
     </section>
   );
 }
@@ -89,15 +86,14 @@ export function SettingsInlineAction({
   disabled,
 }: SettingsInlineActionProps) {
   return (
-    <Button
+    <button
       type="button"
-      variant="ghost"
-      size="sm"
+      className={fi["quiet"]}
+      data-size="small"
       onClick={onClick}
       disabled={disabled}
-      className="min-h-8 px-1 py-0 text-sm hover:bg-transparent pointer-coarse:min-h-11"
     >
       {children}
-    </Button>
+    </button>
   );
 }

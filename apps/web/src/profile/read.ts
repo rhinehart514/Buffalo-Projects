@@ -1,0 +1,97 @@
+import "server-only";
+
+import type { ProfileReadBody } from "./readContract";
+
+import { listHandoffs } from "@/agentDelegation/repositoryTasks";
+import { upcomingCallEvents } from "@/calls/events";
+import { listExchanges } from "@/exchanges/store";
+import { readOwnMatches } from "@/jobs/ownMatches";
+import { readNoticeSetting } from "@/notices/store";
+import { readPapers } from "@/papers/store";
+import { projectImportEnabledFor } from "@/projectImport/http";
+import { listChecks, readImportState } from "@/projectImport/store";
+import { readTeam, teamsOf } from "@/teams/store";
+import { teamProjects } from "@/teams/view";
+import { logger } from "@/utils/logger";
+import { readWants } from "@/wants/store";
+
+type Grid = Pick<ProfileReadBody, "state" | "checks" | "handoffs">;
+const NO_GRID: Grid = { state: null, checks: [], handoffs: [] };
+
+/** An extra: the Profile still loads when one of these can't be read. */
+async function orElse<T>(what: string, read: Promise<T>, fallback: T) {
+  try {
+    return await read;
+  } catch (cause) {
+    logger.warn(`Profile read: could not read ${what}`, cause);
+    return fallback;
+  }
+}
+
+async function readGrid(uid: string): Promise<Grid> {
+  // An account the Grid isn't open to has nothing from it to compose.
+  if (!(await projectImportEnabledFor(uid))) {
+    return NO_GRID;
+  }
+  const [state, checks, handoffs] = await Promise.all([
+    readImportState(uid),
+    listChecks(uid),
+    listHandoffs(uid),
+  ]);
+  return { state, checks, handoffs };
+}
+
+/** The first team the person is on, and what its other members share. */
+async function readTeamWork(uid: string): Promise<ProfileReadBody["team"]> {
+  const [membership] = await teamsOf(uid);
+  const team = membership ? await readTeam(membership.teamId) : null;
+  if (!team) {
+    return null;
+  }
+  const work = await teamProjects(team.id, uid);
+  return {
+    id: team.id,
+    name: team.name,
+    mates: work.members
+      .filter((member) => member.person.uid !== uid)
+      .map((member) => ({
+        uid: member.person.uid,
+        name: member.person.name,
+        login: member.person.login || null,
+        projects: member.projects,
+        choices: member.choices,
+        checks: member.checks,
+        handoffs: member.handoffs,
+      })),
+  };
+}
+
+/**
+ * Everything the Profile screens draw, for one person, in one read. It stores
+ * nothing: each part is what its own context already holds for this owner, so
+ * it can never show more than the owner could read from those directly.
+ */
+export async function readProfile(uid: string): Promise<ProfileReadBody> {
+  const [grid, exchanges, wants, papers, matched, events, notices, team] =
+    await Promise.all([
+      readGrid(uid),
+      listExchanges(uid),
+      readWants(uid),
+      readPapers(uid),
+      orElse("roles", readOwnMatches(uid), { matches: [], skillMatches: [] }),
+      orElse("calls", Promise.resolve(upcomingCallEvents()), []),
+      orElse("notices", readNoticeSetting(uid), { muted: false }),
+      orElse("team", readTeamWork(uid), null),
+    ]);
+  return {
+    ...grid,
+    team,
+    exchanges,
+    wants,
+    papers,
+    roles: matched.matches,
+    skillMatches: matched.skillMatches,
+    events,
+    emails: !notices.muted,
+  };
+}

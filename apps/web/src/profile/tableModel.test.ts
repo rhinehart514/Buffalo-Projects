@@ -130,9 +130,11 @@ describe("the projects table", () => {
       name: "Build Night",
       from: "469 Franklin · Nov 25",
       kind: "event",
-      state: { word: "Not going" },
+      // Nothing was chosen, so it asks and never says "Not going".
+      state: { word: "Going?", tone: "quiet" },
       image: "/events/e1.jpg",
       bring: { event: "Build Night", host: "469 Franklin" },
+      going: undefined,
       withProject: null,
     });
     const going = composeTable({
@@ -155,7 +157,9 @@ describe("the projects table", () => {
     expect(going).toMatchObject({
       state: { word: "Going", tone: "good" },
       withProject: "puckapi",
-      bring: undefined,
+      going: { exchangeId: "going", projectId: "me/puckapi" },
+      // The same event can be changed from the lane.
+      bring: { event: "Build Night", host: "469 Franklin" },
     });
     // An event is counted as an event, never as something that fits.
     const readout = composeTable({ ...base, events: [event] }).readout;
@@ -280,6 +284,35 @@ describe("the projects table", () => {
     expect(row?.people).toEqual([]);
     expect(row?.opensTotal).toBe(1);
     expect(composeTable({ ...base, exchanges: [anyone] }).people).toEqual([]);
+  });
+
+  it("never marks a copied link as sent, and keeps its own sharing word", () => {
+    const copied = share(ANYONE, 23);
+    const [row] = composeTable({ ...base, exchanges: [copied] }).rows;
+    expect(row?.week.every((day) => !day.label)).toBe(true);
+    const sentTo = composeTable({
+      ...base,
+      exchanges: [share("Tasha Okafor", 23)],
+    }).rows[0];
+    expect(sentTo?.week.some((day) => day.label.includes("sent"))).toBe(true);
+  });
+
+  it("keeps an application out of the sharing word", () => {
+    const application = openExchange(
+      {
+        kind: "application",
+        subject: "API Engineer",
+        with: { kind: "organization", name: "Moog" },
+        about: { projectId: "me/puckapi" },
+        sent: true,
+      },
+      "app1",
+      at(20),
+    );
+    const [row] = composeTable({ ...base, exchanges: [application] }).rows;
+    expect(row?.applied).toBe(1);
+    expect(row?.sharing.word).not.toMatch(/applied/i);
+    expect(row?.sharing.word).toBe("Private");
   });
 
   it("says who it was sent to, counts their opens by week, and shows a new open as news", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "./SettingsNavigation.module.css";
+import fi from "@/profile/Instrument.module.css";
 
 export const SETTINGS_SECTIONS = [
   { id: "account", label: "Account" },
@@ -17,13 +17,15 @@ export function SettingsNavigation({
   onSelect: (id: SettingsSectionId) => void;
 }) {
   return (
-    <nav className={styles["navigation"]} aria-label="Settings sections">
+    <nav className={fi["segmented"]} aria-label="Settings sections">
       {SETTINGS_SECTIONS.map((section) => (
         <button
           key={section.id}
           type="button"
           onClick={() => onSelect(section.id)}
+          aria-pressed={active === section.id}
           aria-current={active === section.id ? "page" : undefined}
+          className={fi["segment"]}
         >
           {section.label}
         </button>

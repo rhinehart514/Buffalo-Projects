@@ -1,13 +1,25 @@
 "use client";
 
 import { m } from "motion/react";
+import { Link } from "next-view-transitions";
 import { useEffect, useRef, useState } from "react";
 
 import styles from "./Instrument.module.css";
 import { FLOAT, Icon, Key, Move, useReturnFocus, useSay } from "./parts";
-import type { ResultCell, ResultColumn } from "./resultsModel";
+import {
+  addedSaid,
+  addFailed,
+  checkKeyOf,
+  type ResultCell,
+  type ResultColumn,
+} from "./resultsModel";
 import type { ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
+
+/** What an empty cell is, said plainly. */
+const EMPTY_CELL =
+  "Not run on this project yet. Open it to ask your agent to run it.";
+const EMPTY_HINT = "ask your agent";
 
 const TREND_W = 110;
 const TREND_H = 16;
@@ -62,7 +74,12 @@ export function ResultCellView({
       data-state={cell.state}
       data-tone={cell.tone}
       aria-expanded={open}
-      aria-label={`${column.label} for ${project}: ${cell.value}${cell.delta ? `, ${cell.delta.text} ${cell.delta.tone === "good" ? "better" : "worse"}` : ""}. ${cell.sub}`}
+      aria-label={
+        cell.state === "none"
+          ? `${column.label} for ${project}: not run yet. ${EMPTY_CELL}`
+          : `${column.label} for ${project}: ${cell.value}${cell.delta ? `, ${cell.delta.text} ${cell.delta.tone === "good" ? "better" : "worse"}` : ""}. ${cell.sub}`
+      }
+      title={cell.state === "none" ? EMPTY_CELL : undefined}
       onClick={onToggle}
     >
       <span className={styles["resultTop"]}>
@@ -88,6 +105,12 @@ export function ResultCellView({
         >
           <path d={path} />
         </svg>
+      ) : cell.state === "none" ? (
+        // Said again, in full, when it is pointed at or focused.
+        <span className={styles["resultSub"]} data-empty="">
+          <span data-idle="">{cell.sub}</span>
+          <span data-hint="">{EMPTY_HINT}</span>
+        </span>
       ) : (
         <span className={styles["resultSub"]}>{cell.sub}</span>
       )}
@@ -244,9 +267,9 @@ export function ResultPanel({
 }
 
 /**
- * A new column: ask the team's own agent to run a skill on every project.
- * Its results come back as a column; anything else that can post a result
- * makes one the same way.
+ * A new column: ask the team's own agent to run a check on every project.
+ * Its results come back as a column; anything else that holds the person's
+ * key and can post a result makes one the same way.
  */
 export function AddCheck({
   rows,
@@ -266,31 +289,28 @@ export function AddCheck({
   useEffect(() => field.current?.focus(), []);
   const [key, setKey] = useState("");
   const [working, setWorking] = useState<string | undefined>();
-  const clean = key
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  const [problem, setProblem] = useState<string | null>(null);
+  const clean = checkKeyOf(key);
   const projects = rows.flatMap((row) =>
     row.projectId ? [row.projectId] : [],
   );
   const run = async () => {
-    if (clean.length < 2 || projects.length === 0) {
+    // Enter on a slow answer is not a second ask.
+    if (working || clean.length < 2) {
       return;
     }
+    if (projects.length === 0) {
+      setProblem("Add a project first. A check runs on your projects.");
+      return;
+    }
+    setProblem(null);
     setWorking("Asking");
     try {
-      await Promise.all(
-        projects.map((repo) =>
-          actions.handOff({ repo, kind: "check", analysis: clean }),
-        ),
-      );
-      say({
-        text: `Your agent will run ${clean} on ${projects.length} projects.`,
-      });
+      await actions.handOffMany({ repos: projects, analysis: clean });
+      say({ text: addedSaid(clean) });
       onClose();
-    } catch {
-      say({ text: `Couldn’t ask your agent to run ${clean}. Try again.` });
+    } catch (cause) {
+      setProblem(addFailed(clean, cause));
     } finally {
       setWorking(undefined);
     }
@@ -307,12 +327,17 @@ export function AddCheck({
         <Icon name="plus" size={16} />
         <input
           ref={field}
-          aria-label="Skill to run"
+          aria-label="Check to run"
+          aria-invalid={problem ? true : undefined}
           value={key}
-          placeholder="A skill to run: search, a11y, uptime"
-          onChange={(event) => setKey(event.target.value)}
+          placeholder="A check to run: search, a11y, uptime"
+          onChange={(event) => {
+            setKey(event.target.value);
+            setProblem(null);
+          }}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
+              event.preventDefault();
               void run();
             }
             if (event.key === "Escape") {
@@ -322,10 +347,17 @@ export function AddCheck({
         />
         <Key>↵</Key>
       </label>
+      {problem ? (
+        <p className={styles["muted"]} role="alert">
+          {problem}
+        </p>
+      ) : null}
       <p className={styles["mono"]}>
-        your agent runs it on each project and posts a result · anything that
-        can post a result to /api/project-import/checks adds a column the same
-        way
+        your agent runs it on each project and posts a result · any script or
+        agent with your key can post one ·{" "}
+        <Link href="/app/settings#sources" className={styles["quiet"]}>
+          How
+        </Link>
       </p>
       <div className={styles["resultMoves"]}>
         <Move

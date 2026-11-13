@@ -1,0 +1,186 @@
+// What ⌘K finds: projects, people, calls, and a few actions, matched on plain
+// words. Pure: everything comes from the TableModel.
+
+import { projectPath } from "./paths";
+import type { TableModel } from "./tableModel";
+
+export type FindKind = "project" | "person" | "call" | "action";
+
+/** The actions the screen carries out itself; the rest are addresses. */
+export type FindAction =
+  | "new-project"
+  | "copy-links"
+  | "view-projects"
+  | "view-people"
+  | "view-calls";
+
+export interface FindItem {
+  readonly id: string;
+  readonly kind: FindKind;
+  readonly label: string;
+  /** A quiet second word: where it is, who it is with. */
+  readonly hint?: string | undefined;
+  /** A key that does the same thing from anywhere. */
+  readonly key?: string | undefined;
+  /** Where it opens, when it is a place. */
+  readonly href?: string | undefined;
+  readonly action?: FindAction | undefined;
+}
+
+export interface FindGroup {
+  readonly kind: FindKind;
+  readonly label: string;
+  readonly items: readonly FindItem[];
+}
+
+const GROUP_LABELS: Record<FindKind, string> = {
+  project: "Projects",
+  person: "People",
+  call: "Calls",
+  action: "Actions",
+};
+
+/** Most of one kind shown at once: the list stays a glance, not a table. */
+export const PER_GROUP = 5;
+
+export const callHref = (id: string): string =>
+  `/app?view=calls&call=${encodeURIComponent(id)}`;
+
+export const personHref = (id: string): string =>
+  `/app?view=people&person=${encodeURIComponent(id)}`;
+
+function actions(selection: boolean): FindItem[] {
+  return [
+    {
+      id: "new",
+      kind: "action",
+      label: "New project",
+      key: "n",
+      action: "new-project",
+    },
+    ...(selection
+      ? [
+          {
+            id: "copy",
+            kind: "action",
+            label: "Copy link for selection",
+            key: "c",
+            action: "copy-links",
+          } satisfies FindItem,
+        ]
+      : []),
+    {
+      id: "v1",
+      kind: "action",
+      label: "Show projects",
+      key: "1",
+      action: "view-projects",
+    },
+    {
+      id: "v2",
+      kind: "action",
+      label: "Show people",
+      key: "2",
+      action: "view-people",
+    },
+    {
+      id: "v3",
+      kind: "action",
+      label: "Show calls",
+      key: "3",
+      action: "view-calls",
+    },
+    { id: "team", kind: "action", label: "Team", key: "4", href: "/app/team" },
+    {
+      id: "settings",
+      kind: "action",
+      label: "Settings",
+      href: "/app/settings",
+    },
+  ];
+}
+
+const matches = (needle: string, ...texts: (string | undefined)[]): boolean =>
+  texts.some((text) => text?.toLowerCase().includes(needle));
+
+/**
+ * The groups for what was typed. With nothing typed, only the actions: the
+ * list is a way to do things before it is a way to look. Each word typed must
+ * match, so "open coffee" finds "Buffalo Open Coffee Club".
+ */
+export function findGroups(
+  model: TableModel,
+  query: string,
+  selection: boolean,
+): FindGroup[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const all = (...texts: (string | undefined)[]) =>
+    words.every((word) => matches(word, ...texts));
+  if (words.length === 0) {
+    return [
+      { kind: "action", label: GROUP_LABELS.action, items: actions(selection) },
+    ];
+  }
+  const found: FindGroup[] = [
+    {
+      kind: "project",
+      label: GROUP_LABELS.project,
+      items: model.rows
+        .filter(
+          (row) => row.projectId && all(row.name, row.domain ?? undefined),
+        )
+        .map(
+          (row): FindItem => ({
+            id: `project:${row.id}`,
+            kind: "project",
+            label: row.name,
+            hint: row.domain ?? undefined,
+            href: projectPath(row),
+          }),
+        ),
+    },
+    {
+      kind: "person",
+      label: GROUP_LABELS.person,
+      items: model.people
+        .filter((person) => all(person.name, person.sub))
+        .map(
+          (person): FindItem => ({
+            id: `person:${person.id}`,
+            kind: "person",
+            label: person.name,
+            hint: person.sub,
+            href: personHref(person.id),
+          }),
+        ),
+    },
+    {
+      kind: "call",
+      label: GROUP_LABELS.call,
+      items: model.calls
+        .filter((call) => all(call.name, call.from))
+        .map(
+          (call): FindItem => ({
+            id: `call:${call.id}`,
+            kind: "call",
+            label: call.name,
+            hint: call.from,
+            href: callHref(call.id),
+          }),
+        ),
+    },
+    {
+      kind: "action",
+      label: GROUP_LABELS.action,
+      items: actions(selection).filter((item) => all(item.label)),
+    },
+  ];
+  return found
+    .map((group) => ({ ...group, items: group.items.slice(0, PER_GROUP) }))
+    .filter((group) => group.items.length > 0);
+}
+
+/** The items in the order the arrow keys walk them. */
+export function flat(groups: readonly FindGroup[]): FindItem[] {
+  return groups.flatMap((group) => group.items);
+}

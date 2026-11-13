@@ -41,6 +41,8 @@ export interface PersonLane {
 export interface LaneCover {
   readonly days: number;
   readonly name: string;
+  /** Who runs it: its letter stands in when the picture doesn't load. */
+  readonly host: string;
   readonly image: string | null;
   readonly href: string;
 }
@@ -128,6 +130,7 @@ export function callLanes(model: TableModel): CallLane[] {
           ? {
               days,
               name: call.name,
+              host: call.from.split(" · ")[0] ?? call.name,
               image: call.image ?? null,
               href: call.href,
             }

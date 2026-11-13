@@ -218,6 +218,17 @@ describe("sharing a project", () => {
       (await exchangeForLink(asked.returnToken, { db, now: days(1) }))?.exchange
         .id,
     ).toBe(question?.id);
+    // The share itself remembers it was asked from.
+    const shared = (await listExchanges("u1", db)).find(
+      (item) => item.kind === "share",
+    );
+    expect(shared?.asked).toEqual([
+      {
+        question: "Can we use it?",
+        at: days(1).toISOString(),
+        token: asked.returnToken,
+      },
+    ]);
   });
 
   it("won't count an open or take a question on something that isn't a share", async () => {

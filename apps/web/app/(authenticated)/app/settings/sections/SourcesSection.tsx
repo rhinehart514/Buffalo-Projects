@@ -68,6 +68,7 @@ function CodeBlock({ code, label }: { code: string; label: string }) {
         aria-label={`Copy ${label}`}
         onClick={() => copy(code, label)}
         className="absolute right-1.5 top-1.5"
+        style={{ position: "absolute" }}
       >
         <Copy size={14} strokeWidth={1.6} />
       </Button>
@@ -152,8 +153,7 @@ export function SourcesSection({
   return (
     <SectionCard id="sources" title="Connections">
       <p className="text-sm leading-6 text-foreground-secondary">
-        Manage the connections that can write to or enrich your private work
-        record. Nothing is published without your action.
+        What’s connected to your account. Nothing is shared until you say so.
       </p>
 
       <SettingsRow>
@@ -198,19 +198,18 @@ export function SourcesSection({
         <div className="flex flex-col gap-3">
           <ConnectionHeader
             icon={<Bot size={16} strokeWidth={1.7} />}
-            name="MCP"
-            detail="Claude, Cursor, any agent host"
+            name="Your AI assistant"
+            detail="Claude, Cursor and others"
             status={
               keyActive
-                ? { label: "Key active", connected: true }
-                : { label: "No key yet", connected: false }
+                ? { label: "Connected", connected: true }
+                : { label: "Not set up", connected: false }
             }
           />
           <p className="text-sm leading-6 text-foreground-secondary">
-            Generate a key, add the server to your agent host, and your co-pilot
-            can log shipped work, read recent velocity, request vouches, and
-            read your projects. The key is your{" "}
-            <span className="font-sans text-foreground">BUFFALO_TOKEN</span>.
+            Connect an AI assistant you already use, and it can read your
+            projects, keep a log of what you ship and ask for vouches for you.
+            You’ll make a key that lets it in.
           </p>
 
           <div>
@@ -225,14 +224,14 @@ export function SourcesSection({
               {generating
                 ? "Generating…"
                 : keyActive
-                  ? "Regenerate key"
-                  : "Generate key"}
+                  ? "Make a new key"
+                  : "Make a key"}
             </Button>
           </div>
           {keyActive && !apiKey && (
             <p className="text-xs text-foreground-secondary">
-              A key is active. It&rsquo;s shown only once at creation —
-              regenerate to get a new one (the old one stops working).
+              Your key is on. It’s shown once when you make it. Make a new one
+              if you lose it; the old one stops working.
             </p>
           )}
 
@@ -258,7 +257,7 @@ export function SourcesSection({
                 </Button>
               </div>
               <p className="text-xs text-warning">
-                Shown once — store it now. Regenerating replaces it.
+                Shown once. Copy it now. A new key replaces this one.
               </p>
             </div>
           ) : null}
@@ -275,7 +274,9 @@ export function SourcesSection({
               className="focus-blue -mx-1 h-auto w-fit gap-1.5 px-1 py-1 text-xs text-foreground-secondary hover:bg-transparent hover:text-foreground"
             >
               <AnimatedDisclosureIcon open={showMcpConfig} size={14} />
-              {showMcpConfig ? "Hide config" : "Show config"}
+              {showMcpConfig
+                ? "Hide the technical details"
+                : "Show the technical details"}
             </Button>
             <div
               id={mcpConfigId}
@@ -284,7 +285,9 @@ export function SourcesSection({
             >
               <CodeBlock code={MCP_CONFIG} label="MCP config" />
               <p className="text-xs text-foreground-secondary">
-                Full setup + commands in the{" "}
+                Paste this into your assistant’s settings, with your key as{" "}
+                <span className="text-foreground">BUFFALO_TOKEN</span>. More in
+                the{" "}
                 <a
                   href="/developers"
                   className="font-medium text-foreground underline underline-offset-2"
@@ -310,14 +313,13 @@ export function SourcesSection({
           <div className="flex flex-col gap-3">
             <ConnectionHeader
               icon={<Terminal size={16} strokeWidth={1.7} />}
-              name="CLI"
-              detail="author from the terminal"
+              name="Terminal"
+              detail="for people who work there"
               status={undefined}
             />
             <p className="text-sm leading-6 text-foreground-secondary">
-              Install the terminal CLI to scan repos, create local project
-              files, and log work from your shell. Full setup instructions in
-              the{" "}
+              Log your work and scan your projects from the command line. Setup
+              is in the{" "}
               <a
                 href="/developers"
                 className="font-medium text-foreground underline underline-offset-2"
@@ -326,10 +328,12 @@ export function SourcesSection({
               </a>
               .
             </p>
-            <CodeBlock
-              code="npx buffalo-projects@latest --help"
-              label="CLI command"
-            />
+            {showMcpConfig ? (
+              <CodeBlock
+                code="npx buffalo-projects@latest --help"
+                label="Terminal command"
+              />
+            ) : null}
           </div>
         </SettingsRow>
 

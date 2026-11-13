@@ -30,7 +30,8 @@ export async function GET(request: Request, { params }: Params) {
     return jsonResponse(GONE, { status: 404 });
   }
   const view = linkView(linked.exchange, await senderName(linked.uid));
-  if (linked.exchange.kind !== "share") {
+  // Another kind, or a share its sender stopped: nothing of a project.
+  if (linked.exchange.kind !== "share" || view.ended) {
     return jsonResponse(view);
   }
   // A shared project carries its own facts; a read failure still opens the page.

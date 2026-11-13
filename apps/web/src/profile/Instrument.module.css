@@ -3193,6 +3193,20 @@ span.nextText {
   white-space: nowrap;
 }
 
+/* An empty cell says it is empty, and says what it would do when pointed at. */
+.resultSub[data-empty] [data-hint] {
+  display: none;
+}
+
+.result:is(:hover, :focus-visible) .resultSub[data-empty] [data-idle] {
+  display: none;
+}
+
+.result:is(:hover, :focus-visible) .resultSub[data-empty] [data-hint] {
+  display: inline;
+  color: var(--fi-blue-4);
+}
+
 .result[data-state="failed"] .resultSub {
   color: var(--fi-danger);
 }
@@ -3840,12 +3854,18 @@ span.nextText {
 }
 
 .trackCover {
-  display: block;
+  position: relative;
+  display: grid;
   width: 100%;
   aspect-ratio: 36 / 26;
+  place-items: center;
   overflow: hidden;
   border-radius: 5px;
-  background: var(--fi-ink);
+  /* A cover that never loads is the host's letter on the sunk ground. */
+  background: var(--fi-sunk);
+  color: var(--fi-muted);
+  font-size: var(--fi-type-mono-sm);
+  font-weight: 500;
 }
 
 .trackMore {
@@ -3904,6 +3924,8 @@ span.nextText {
 }
 
 .trackCover img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -4113,6 +4135,8 @@ span.nextText {
 }
 
 .laneName {
+  /* A name takes two lines before it is cut, at every width. */
+  display: -webkit-box;
   overflow: hidden;
   padding: 0;
   border: 0;
@@ -4123,7 +4147,11 @@ span.nextText {
   font-weight: 500;
   text-align: start;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 @media (hover: hover) {
@@ -4283,4 +4311,111 @@ span.nextText {
   .trackSelect {
     inset-inline-start: 0;
   }
+}
+
+/* ⌘K: the list under the find field, over the page and never pushing it. */
+.findList {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  inset-inline-start: 0;
+  display: flex;
+  width: min(440px, 100%);
+  max-height: min(420px, 60vh);
+  flex-direction: column;
+  overflow-y: auto;
+  /* 7 + the 1 px edge = 8 in, so items (r8) nest: 8 + 8 = 16. */
+  padding: 7px;
+  border: 1px solid var(--fi-plate-edge);
+  border-radius: var(--fi-r-frame);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-float);
+}
+
+.findGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.findGroup + .findGroup {
+  margin-block-start: 12px;
+}
+
+.findGroup > .label {
+  padding: 4px 8px;
+}
+
+.findItem {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: var(--fi-type-body);
+  font-weight: 500;
+  transition: background 100ms ease-out;
+}
+
+.findItem[aria-selected="true"] {
+  background: var(--fi-sunk);
+}
+
+.findItem:active {
+  background: var(--fi-sunk2);
+}
+
+.findLabel {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.findHint {
+  min-width: 0;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--fi-muted);
+  font-family: var(--fi-mono);
+  font-size: var(--fi-type-mono-sm);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.findNone {
+  margin: 0;
+  padding: 8px;
+  color: var(--fi-muted);
+}
+
+/* Settings: one column on the same head as every screen, tabs, then the section. */
+.settingsPage {
+  display: flex;
+  max-width: 760px;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px 0 64px;
+}
+
+.settingsPage .segmented {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* The team's name is its page title; renaming swaps it for a field. */
+.teamTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.teamTitle .field {
+  height: 44px;
+  min-width: min(360px, 100%);
 }

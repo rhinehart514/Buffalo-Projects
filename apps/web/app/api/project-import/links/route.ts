@@ -3,6 +3,7 @@ import { z } from "zod";
 import { readBuildBody } from "@/lib/http/body";
 import { buildJson } from "@/lib/http/response";
 import { projectImportRequest } from "@/projectImport/http";
+import { githubRepoOf, normalizeAddress } from "@/projectImport/linkAddress";
 import { readLinkedProject } from "@/projectImport/links";
 import { LINKED_OWNER } from "@/projectImport/model";
 import { addLinkedProject, removeLinkedProject } from "@/projectImport/store";
@@ -29,11 +30,17 @@ export function POST(request: Request) {
     if ("problem" in read) {
       return buildJson({ error: PROBLEMS[read.problem] }, 422);
     }
-    await addLinkedProject(uid, read.project);
-    return buildJson(
-      { id: read.project.fullName, name: read.project.name },
-      201,
+    const address = normalizeAddress(url);
+    const repo = address ? githubRepoOf(address) : null;
+    const { existing } = await addLinkedProject(
+      uid,
+      read.project,
+      undefined,
+      repo ? [`${repo.owner}/${repo.repo}`] : [],
     );
+    return existing
+      ? buildJson({ ...existing, existing: true }, 200)
+      : buildJson({ id: read.project.fullName, name: read.project.name }, 201);
   });
 }
 

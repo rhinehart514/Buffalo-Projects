@@ -1,15 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 
 import type { PendingQuestion } from "./contracts";
+import { rememberedLink, rememberLink } from "./linkMemory";
 import { uploadProjectPicture } from "./pictureUpload";
 import {
   profileApi,
   type HandOff,
+  type HandOffMany,
   type ProfileApi,
-  type ProfileRead,
 } from "./profileApi";
+import { profileStoreFor, type ProfileSnapshot } from "./profileStore";
 import {
   ANYONE,
   composeTable,
@@ -19,7 +27,6 @@ import {
 } from "./tableModel";
 
 import type { OpenExchange } from "@/exchanges/contracts";
-import { ClientRequestError } from "@/lib/http/clientRequest";
 import {
   NO_PAPERS,
   replaceHeld,
@@ -84,13 +91,31 @@ export interface ProfileActions {
   readonly takeBack: (exchangeId: string) => Promise<void>;
   /** Note that the person applied to a role, on the employer's own form. */
   readonly applied: (apply: NonNullable<CallRow["apply"]>) => Promise<void>;
-  /** Note that the person is going to an event, and which project they bring. */
+  /**
+   * Note that the person is going to an event, and which project they bring.
+   * Given what they said before, that is taken back first: the project changes.
+   * Resolves with a way to put things as they were.
+   */
   readonly bring: (
     to: NonNullable<CallRow["bring"]>,
     projectId: string | null,
-  ) => Promise<void>;
+    before?: NonNullable<CallRow["going"]>,
+  ) => Promise<() => Promise<void>>;
+  /**
+   * Take back that the person is going. The note is withdrawn, so the event is
+   * as it was before they said anything. Resolves with a way to say it again.
+   */
+  readonly unbring: (
+    to: NonNullable<CallRow["bring"]>,
+    before: NonNullable<CallRow["going"]>,
+  ) => Promise<() => Promise<void>>;
   /** Add something you made by its address. Rejects with why it couldn't be read. */
-  readonly addLink: (url: string) => Promise<{ id: string; name: string }>;
+  readonly addLink: (url: string) => Promise<{
+    id: string;
+    name: string;
+    /** True when the address was already one of the person's projects. */
+    existing?: boolean | undefined;
+  }>;
   /** Take a project that was added by its address back off the table. */
   readonly removeLink: (id: string) => Promise<void>;
   /** Put up a picture for a project, shown instead of the one its page offers. */
@@ -98,6 +123,8 @@ export interface ProfileActions {
   readonly setEmails: (on: boolean) => Promise<void>;
   /** Hand a fix or a check to the team's own agent; the cell shows it queued. */
   readonly handOff: (input: HandOff) => Promise<void>;
+  /** The same check on several projects at once. Resolves with how many were queued. */
+  readonly handOffMany: (input: HandOffMany) => Promise<number>;
   /** Suggest one public project for the next This Week in Buffalo. */
   readonly suggestThisWeek: (row: ProjectRow) => Promise<void>;
 }
@@ -106,60 +133,60 @@ export type Profile =
   | {
       readonly status: "loading" | "error" | "no-profile";
       readonly reload: () => void;
+      /** Read again now. */
+      readonly retry: () => void;
+      /** One line for what failed, when something did. */
+      readonly problem: string | null;
     }
   | {
       readonly status: "ready";
       readonly model: TableModel;
       readonly actions: ProfileActions;
       readonly reload: () => void;
+      /** Read again now. */
+      readonly retry: () => void;
+      /** Set when the latest refresh failed; the model is the last good one. */
+      readonly problem: string | null;
     };
 
-type Load =
-  | { status: "loading" | "error" | "no-profile" }
-  | { status: "ready"; read: ProfileRead; nowMs: number };
+/** Before anything has been read, on the server and in the first paint. */
+const LOADING: ProfileSnapshot = { status: "loading", problem: null };
 
 /**
- * The last read, kept for the life of the tab. Moving between the profile's
- * screens draws from it at once and reads again behind it, so no screen
- * starts from nothing twice.
+ * Everything the profile screens read and do. The read is kept once for the
+ * tab (see profileStore.ts): every screen draws from the same one, and a
+ * write asks for one fresh read behind it.
  */
-const kept = new WeakMap<ProfileApi, ProfileRead>();
-
-/** How long a read waits for anything else that is about to ask for one. */
-const RELOAD_AFTER_MS = 160;
-
-/** How long a read is trusted before coming back to the tab reads again. */
-const STALE_MS = 20_000;
-
-/** Everything the profile screens read and do, loaded once and kept. */
 export function useProfile(api: ProfileApi = profileApi): Profile {
   const user = useAuthStore((state) => state.user);
-  const [load, setLoad] = useState<Load>(() => {
-    const read = kept.get(api);
-    return read
-      ? { status: "ready", read, nowMs: Date.now() }
-      : { status: "loading" };
-  });
-  const [attempt, setAttempt] = useState(0);
-  // Several things finishing together ask for one read, not one each.
-  const pending = useRef<number | null>(null);
-  const reload = useCallback(() => {
-    if (pending.current !== null) {
-      window.clearTimeout(pending.current);
-    }
-    pending.current = window.setTimeout(() => {
-      pending.current = null;
-      setAttempt((count) => count + 1);
-    }, RELOAD_AFTER_MS);
-  }, []);
-  useEffect(
-    () => () => {
-      if (pending.current !== null) {
-        window.clearTimeout(pending.current);
-      }
-    },
-    [],
+  const store = useMemo(
+    () => profileStoreFor(api, user?.uid ?? ""),
+    [api, user?.uid],
   );
+  const load = useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    () => LOADING,
+  );
+  const reload = store.invalidate;
+  const retry = store.refresh;
+
+  // Nothing yet: read. A screen opened later finds the read already there.
+  useEffect(() => {
+    store.ensure();
+  }, [store]);
+
+  // Someone may have opened a link while the tab was away: read again on
+  // return, if it has been a while.
+  useEffect(() => {
+    function onVisible() {
+      if (document.visibilityState === "visible") {
+        store.refreshIfStale();
+      }
+    }
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [store]);
 
   // The papers as last shown, and the save they wait behind: saves go one
   // after another, so the last thing said is what is kept.
@@ -173,82 +200,72 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
   }, [load]);
 
   /** Show a change now. The next read confirms or replaces it. */
-  const change = useCallback(
-    (to: (read: ProfileRead) => ProfileRead) => {
-      setLoad((current) => {
-        if (current.status !== "ready") {
-          return current;
-        }
-        const read = to(current.read);
-        kept.set(api, read);
-        return { ...current, read };
-      });
-    },
-    [api],
-  );
-
-  useEffect(() => {
-    let live = true;
-    void (async () => {
-      try {
-        const read = await api.read();
-        if (live) {
-          kept.set(api, read);
-          setLoad({ status: "ready", read, nowMs: Date.now() });
-        }
-      } catch (problem) {
-        if (!live) {
-          return;
-        }
-        // The owner routes refuse an account with no builder profile. The
-        // shell only lets such an account this far when it stewards something.
-        const noProfile =
-          problem instanceof ClientRequestError && problem.status === 401;
-        // A failed refresh keeps what is already on screen.
-        setLoad((current) =>
-          current.status === "ready"
-            ? current
-            : { status: noProfile ? "no-profile" : "error" },
-        );
-      }
-    })();
-    return () => {
-      live = false;
-    };
-  }, [api, attempt]);
-
-  // Someone may have opened a link while the tab was away: read again on return.
-  useEffect(() => {
-    let last = Date.now();
-    function onVisible() {
-      if (
-        document.visibilityState === "visible" &&
-        Date.now() - last > STALE_MS
-      ) {
-        last = Date.now();
-        reload();
-      }
-    }
-    document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [reload]);
+  const change = store.change;
 
   const name = user?.displayName?.trim() || user?.email?.split("@")[0] || "You";
+  const read = load.status === "ready" ? load.read : null;
+  const nowMs = load.status === "ready" ? load.nowMs : 0;
   const model = useMemo(
-    () =>
-      load.status === "ready"
-        ? composeTable({ name, ...load.read, nowMs: load.nowMs })
-        : null,
-    [load, name],
+    () => (read ? composeTable({ name, ...read, nowMs }) : null),
+    [read, nowMs, name],
+  );
+  // "I'm going", with the project brought or none: the one exchange that says so.
+  const sayGoing = useCallback(
+    async (to: NonNullable<CallRow["bring"]>, projectId: string | null) =>
+      (
+        await api.open({
+          kind: "application",
+          subject: to.event,
+          with: { kind: "organization", name: to.host },
+          about: projectId ? { projectId } : undefined,
+          sent: true,
+        })
+      ).exchangeId,
+    [api],
   );
   const actions = useMemo<ProfileActions>(
     () => ({
       async answer(question, answer, note = "") {
-        if (answer !== "no" && question.onYes) {
-          await api.act(question.onYes, {
+        const action = question.onYes;
+        if (answer !== "no" && action) {
+          await api.act(action, {
             declined: answer === "decline",
             note,
           });
+          // It is made and can't be taken back: show the question as answered
+          // now, and let the next read confirm it.
+          const did =
+            action.kind === "reply"
+              ? answer === "decline"
+                ? "declined"
+                : "answered"
+              : action.kind === "move"
+                ? action.did
+                : null;
+          if (action.kind !== "handoff" && action.kind !== "seen" && did) {
+            const { exchangeId } = action;
+            const at = new Date().toISOString();
+            change((read) => ({
+              ...read,
+              exchanges: read.exchanges.map((exchange) =>
+                exchange.id === exchangeId
+                  ? {
+                      ...exchange,
+                      moves: [
+                        ...exchange.moves,
+                        {
+                          at,
+                          by: "you" as const,
+                          did,
+                          via: "owner" as const,
+                          note: note.trim() || undefined,
+                        },
+                      ],
+                    }
+                  : exchange,
+              ),
+            }));
+          }
         }
         reload();
       },
@@ -371,23 +388,32 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
         // A link for anyone can't open a project kept private or to a team.
         if (row.sharing.level === "private" || row.sharing.level === "team") {
           await api.setSharing(row.projectId, "link", row.sharing.named);
-        }
-        if (row.linkShareId) {
-          const url = await api.link(row.linkShareId);
           reload();
+        }
+        // The address made before is the address again: no new link, no
+        // round trip, and nothing is recorded as sent.
+        if (row.linkShareId) {
+          const kept = rememberedLink(row.linkShareId);
+          if (kept) {
+            return kept;
+          }
+          const url = await api.link(row.linkShareId);
+          rememberLink(row.linkShareId, url);
           return url;
         }
-        const { url } = await api.open({
+        // Only the first copy makes one.
+        const { url, exchangeId } = await api.open({
           kind: "share",
           subject: row.name,
           with: { kind: "person", name: ANYONE },
           about: { projectId: row.projectId },
           sent: true,
         });
-        reload();
         if (!url) {
           throw new Error("No link was made.");
         }
+        rememberLink(exchangeId, url);
+        reload();
         return url;
       },
       seen(exchangeIds) {
@@ -412,15 +438,39 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
         await api.act({ kind: "move", exchangeId, did: "withdrawn" });
         reload();
       },
-      async bring(to, projectId) {
-        await api.open({
-          kind: "application",
-          subject: to.event,
-          with: { kind: "organization", name: to.host },
-          about: projectId ? { projectId } : undefined,
-          sent: true,
+      async bring(to, projectId, before) {
+        if (before) {
+          await api.act({
+            kind: "move",
+            exchangeId: before.exchangeId,
+            did: "withdrawn",
+          });
+        }
+        const said = await sayGoing(to, projectId);
+        reload();
+        return async () => {
+          await api.act({
+            kind: "move",
+            exchangeId: said,
+            did: "withdrawn",
+          });
+          if (before) {
+            await sayGoing(to, before.projectId);
+          }
+          reload();
+        };
+      },
+      async unbring(to, before) {
+        await api.act({
+          kind: "move",
+          exchangeId: before.exchangeId,
+          did: "withdrawn",
         });
         reload();
+        return async () => {
+          await sayGoing(to, before.projectId);
+          reload();
+        };
       },
       async addLink(url) {
         const added = await api.addLink(url);
@@ -434,6 +484,13 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
       async handOff(input) {
         await api.handOff(input);
         reload();
+      },
+      async handOffMany(input) {
+        try {
+          return (await api.handOffMany(input)).queued;
+        } finally {
+          reload();
+        }
       },
       async suggestThisWeek(row) {
         if (!row.projectId) {
@@ -469,10 +526,15 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
         reload();
       },
     }),
-    [api, change, reload],
+    [api, change, reload, sayGoing],
   );
 
   return model && load.status === "ready"
-    ? { status: "ready", model, actions, reload }
-    : { status: load.status === "ready" ? "loading" : load.status, reload };
+    ? { status: "ready", model, actions, reload, retry, problem: load.problem }
+    : {
+        status: load.status === "ready" ? "loading" : load.status,
+        reload,
+        retry,
+        problem: load.problem,
+      };
 }

@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { callLanes, personLanes } from "./lanesModel";
+import { plural } from "./modelShared";
 import { composeTable, type TableInput } from "./tableModel";
 
-import { openExchange, receiveQuestion, recordOpen } from "@/exchanges/core";
+import {
+  applyMove,
+  openExchange,
+  receiveQuestion,
+  recordOpen,
+} from "@/exchanges/core";
 import { NO_PAPERS } from "@/papers/contracts";
 import type { ImportedProject } from "@/projectImport/github";
 import { NO_WANTS } from "@/wants/contracts";
@@ -95,6 +101,59 @@ describe("lanes by person", () => {
   });
 });
 
+describe("a person's lane across several projects", () => {
+  const second = {
+    ...repo,
+    fullName: "me/example-domain",
+    name: "Example Domain",
+  };
+  const withTwo: TableInput = {
+    ...base,
+    state: { ...base.state!, projects: [repo, second] },
+  };
+
+  it("keeps a question on the project it was asked about", () => {
+    const first = openExchange(
+      {
+        kind: "share",
+        subject: "Example Domain",
+        with: { kind: "person", name: "Pat Doe" },
+        about: { projectId: "me/example-domain" },
+        sent: true,
+      },
+      "share-a",
+      at(18),
+    );
+    const asked = receiveQuestion(
+      { from: "Pat Doe", question: "Can we use it?" },
+      "q-pat",
+      at(19),
+      { projectId: "me/example-domain" },
+    );
+    // Sent a second project afterwards: the question must not move to it.
+    const later = openExchange(
+      {
+        kind: "share",
+        subject: "puckapi",
+        with: { kind: "person", name: "Pat Doe" },
+        about: { projectId: "me/puckapi" },
+        sent: true,
+      },
+      "share-b",
+      at(22),
+    );
+    const [lane] = personLanes(
+      composeTable({ ...withTwo, exchanges: [first, asked, later] }),
+    );
+    expect(lane?.person.askedAbout).toBe("Example Domain");
+    expect(lane?.person.projects.map((project) => project.name)).toEqual([
+      "puckapi",
+      "Example Domain",
+    ]);
+    expect(lane?.person.sub).toBe("through puckapi and 1 more");
+  });
+});
+
 describe("lanes by call", () => {
   const event = {
     id: "e1",
@@ -121,7 +180,32 @@ describe("lanes by call", () => {
       composeTable({ ...base, events: [event], exchanges: [going] }),
     );
     expect(lane?.marks).toMatchObject([{ name: "puckapi", back: 2 }]);
-    expect(lane?.cover).toMatchObject({ days: 2, image: "/events/e1.jpg" });
+    expect(lane?.cover).toMatchObject({
+      days: 2,
+      host: "469 Franklin",
+      image: "/events/e1.jpg",
+    });
+  });
+
+  it("says nothing was chosen until it was, and nothing again after it is taken back", () => {
+    const going = openExchange(
+      {
+        kind: "application",
+        subject: "Build Night",
+        with: { kind: "organization", name: "469 Franklin" },
+        sent: true,
+      },
+      "going",
+      at(22),
+    );
+    const word = (exchanges: TableInput["exchanges"]) =>
+      composeTable({ ...base, events: [event], exchanges }).calls[0]?.state
+        .word;
+    expect(word([])).toBe("Going?");
+    expect(word([going])).toBe("Going");
+    expect(
+      word([applyMove(going, { did: "withdrawn" }, "owner", at(23))]),
+    ).toBe("Going?");
   });
 
   it("puts a cover alone when nothing is being brought, and nothing for a far event", () => {
@@ -131,5 +215,14 @@ describe("lanes by call", () => {
     expect(lanes[0]?.marks).toEqual([]);
     expect(lanes[0]?.cover?.days).toBe(2);
     expect(lanes[1]?.cover).toBeNull();
+  });
+});
+
+describe("plurals", () => {
+  it("says one of a thing in the singular", () => {
+    expect(plural(1, "open")).toBe("open");
+    expect(plural(0, "open")).toBe("opens");
+    expect(plural(1, "person", "people", true)).toBe("1 person");
+    expect(plural(2, "person", "people", true)).toBe("2 people");
   });
 });

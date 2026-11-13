@@ -477,5 +477,18 @@ export async function askFromShare(
   );
   await ref.set(received);
   await attention(db).doc(linked.uid).set({ at: received.updatedAt });
-  return { returnToken: await createLink(linked.uid, ref.id, options) };
+  const returnToken = await createLink(linked.uid, ref.id, options);
+  // The share remembers it was asked from, so its page says so after a reload.
+  await exchanges(linked.uid, db)
+    .doc(linked.exchange.id)
+    .set(
+      {
+        asked: [
+          ...(linked.exchange.asked ?? []),
+          { question, at: received.updatedAt, token: returnToken },
+        ].slice(-10),
+      },
+      { merge: true },
+    );
+  return { returnToken };
 }

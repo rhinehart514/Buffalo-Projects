@@ -134,7 +134,7 @@ export function resultCell(input: {
     delta: null,
     trend: [],
     tone: "yours",
-    sub: "run it",
+    sub: "not run yet",
     detail: "",
     source: "",
     runBy: "",
@@ -243,4 +243,31 @@ export function fallen(
   });
   const [worst] = falls.sort((a, b) => b.share - a.share);
   return worst ? { label: worst.label, delta: worst.delta } : null;
+}
+
+/** The check key typed into "Add a column", as the Grid names checks. */
+export function checkKeyOf(typed: string): string {
+  return typed
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** What happens next, once the agent has been asked. */
+export function addedSaid(key: string): string {
+  return `Your agent will run ${key} on every project; the column appears with its first result.`;
+}
+
+/** Why the ask failed, in one line, and what to do. */
+export function addFailed(key: string, cause: unknown): string {
+  const name =
+    cause instanceof Error || cause instanceof DOMException ? cause.name : "";
+  const slow = name === "TimeoutError" || name === "AbortError";
+  const message =
+    cause instanceof Error && cause.message
+      ? cause.message.replace(/\.$/, "")
+      : "";
+  const why = slow ? "it took too long" : message;
+  return `Couldn’t ask your agent to run ${key}${why ? `: ${why}` : ""}. Try again.`;
 }

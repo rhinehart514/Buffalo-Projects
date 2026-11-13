@@ -7,12 +7,21 @@ import {
   checkRanBy,
   type PostedCheck,
 } from "@buffalo/schema";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { AgentsSection, call, HandoffBox, ShareBar } from "./AgentPanels";
 
 import type { PersonalAgent } from "@/agentDelegation/repositoryHandoffs";
 import { Button } from "@/components/ui/Button";
+import bridge from "@/profile/Bridge.module.css";
+import fi from "@/profile/Instrument.module.css";
 import type { DeployMark, ImportedProject } from "@/projectImport/github";
 import {
   ago,
@@ -146,13 +155,13 @@ export function ImportScreen() {
 
   if (error && !data) {
     return (
-      <main className={styles["page"]}>
+      <Host>
         <p className={styles["notice"]}>{error}</p>
-      </main>
+      </Host>
     );
   }
   if (!data) {
-    return <main className={styles["page"]} aria-busy="true" />;
+    return <Host busy />;
   }
   if (!data.state) {
     return (
@@ -196,9 +205,9 @@ export function FrontDoor(props: {
   onRead: () => void;
 }) {
   return (
-    <main className={styles["page"]}>
+    <Host>
       <section className={styles["door"]}>
-        <h1 className={styles["display"]}>
+        <h1 className={fi["title"]}>
           Everything you&apos;ve built, read from GitHub and checked every
           night.
         </h1>
@@ -232,16 +241,42 @@ export function FrontDoor(props: {
             <small>Reads repos, deploys and commits. Never writes.</small>
           </Button>
         )}
-        <p className={styles["aside"]}>
-          Or read them on your own machine and push the result:{" "}
-          <code>
-            pnpm --filter @buffalo/web exec tsx
-            scripts/project-import-preview.ts --push
-          </code>
-        </p>
+        <details className={styles["aside"]}>
+          <summary>Show the technical details</summary>
+          <p>
+            Prefer your own machine? Read the repositories there and push the
+            result:{" "}
+            <code>
+              pnpm --filter @buffalo/web exec tsx
+              scripts/project-import-preview.ts --push
+            </code>
+          </p>
+        </details>
         {props.error ? <p className={styles["notice"]}>{props.error}</p> : null}
       </section>
-    </main>
+    </Host>
+  );
+}
+
+/** The import page's own surface, carried into the profile's field. */
+function Host({
+  children,
+  busy,
+  className = "",
+}: {
+  children?: ReactNode;
+  busy?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={`${bridge["bridge"]} ${bridge["importHost"]}`}>
+      <div
+        className={`${styles["page"]} ${className}`}
+        aria-busy={busy || undefined}
+      >
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -296,12 +331,10 @@ export function Grid(props: {
     : undefined;
 
   return (
-    <main
-      className={`${styles["page"]} ${selectedProject ? styles["withInspector"] : ""}`}
-    >
+    <Host className={selectedProject ? styles["withInspector"] : ""}>
       <div className={styles["main"]}>
         <header className={styles["head"]}>
-          <h1 className={styles["title"]}>
+          <h1 className={fi["title"]}>
             {attention.length === 0
               ? "Nothing needs you"
               : `${attention.length} ${attention.length === 1 ? "thing needs" : "things need"} you`}
@@ -346,6 +379,9 @@ export function Grid(props: {
         <div
           className={styles["grid"]}
           role="table"
+          // It scrolls sideways on a phone, so the keyboard must reach it.
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
           aria-label="Your projects and their checks"
         >
           <div className={styles["groupRow"]} role="row">
@@ -422,9 +458,11 @@ export function Grid(props: {
                     key={analysis.key}
                     type="button"
                     className={`${styles["cellCol"]} ${check ? styles["cell"] : styles["empty"]} ${active ? styles["active"] : ""}`}
+                    // An older result fades its bar, not its words: faded
+                    // words stop being readable.
                     style={
                       check && !active
-                        ? { opacity: checkOpacity(check) }
+                        ? ({ "--fade": checkOpacity(check) } as CSSProperties)
                         : undefined
                     }
                     onClick={() =>
@@ -608,7 +646,7 @@ export function Grid(props: {
           )}
         </aside>
       ) : null}
-    </main>
+    </Host>
   );
 }
 

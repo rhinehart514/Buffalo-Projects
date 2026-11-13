@@ -393,16 +393,29 @@ export function applyMove(
   };
 }
 
+/** How a shared project stopped being open, or null while it is. */
+function endedShare(
+  exchange: Pick<Exchange, "kind" | "moves">,
+): LinkView["ended"] {
+  if (!isClosed(exchange)) {
+    return null;
+  }
+  return last(exchange).did === "withdrawn" ? "withdrawn" : "expired";
+}
+
 /** What the other side is shown. It never carries the owner's other work. */
 export function linkView(exchange: Exchange, from: string): LinkView {
+  // A project the sender stopped sharing shows nothing of itself: not its
+  // name, their line with it, or when it was sent.
+  const ended = exchange.kind === "share" ? endedShare(exchange) : null;
   return {
     from,
     kind: exchange.kind,
-    subject: exchange.subject,
+    subject: ended ? "" : exchange.subject,
     to: exchange.with.name,
     terms: exchange.terms,
     moves: exchange.moves
-      .filter((move) => move.did !== "drafted")
+      .filter((move) => move.did !== "drafted" && !ended)
       .map(({ at, by, did, note, address }) => ({
         at,
         by,
@@ -418,11 +431,19 @@ export function linkView(exchange: Exchange, from: string): LinkView {
         did === "declined",
     ),
     payDue: payDue(exchange),
-    note: exchange.note,
+    note: ended ? undefined : exchange.note,
     project: null,
     canAsk: exchange.kind === "share" && !isClosed(exchange),
     canPassOn: false,
     saidWouldUse: exchange.wouldUseAt !== undefined,
+    ended,
+    asked: ended
+      ? []
+      : (exchange.asked ?? []).map(({ question, at, token }) => ({
+          question,
+          at,
+          path: `/x/${token}`,
+        })),
     contents: exchange.kind === "agreement" ? listedContents(exchange) : null,
   };
 }

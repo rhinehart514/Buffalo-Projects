@@ -73,9 +73,15 @@ export function composeCalls(input: CallsInput): CallRow[] {
   const scores = new Map(
     fitsOf(input.roles, input.skillMatches).map((fit) => [fit.id, fit.score]),
   );
-  const applications = input.exchanges.filter(
-    (exchange) => exchange.kind === "application",
-  );
+  // Newest first, and a withdrawn one is no longer a yes: taking "going" back
+  // leaves the event as it was before the person said anything.
+  const applications = input.exchanges
+    .filter(
+      (exchange) =>
+        exchange.kind === "application" &&
+        exchange.moves.at(-1)?.did !== "withdrawn",
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return [
     ...input.events.map((event): CallRow => {
       const going = applications.find((item) => item.subject === event.name);
@@ -86,13 +92,17 @@ export function composeCalls(input: CallsInput): CallRow[] {
         name: event.name,
         from: `${event.host} · ${DAY.format(new Date(`${event.date}T17:00:00Z`))}`,
         withProject: projectId ? (input.names.get(projectId) ?? null) : null,
+        // Only a choice says Going. An event nobody touched asks.
         state: going
           ? { word: "Going", tone: "good" }
-          : { word: "Not going", tone: "ink" },
+          : { word: "Going?", tone: "quiet" },
         score: null,
         mark: null,
         image: event.image,
-        bring: going ? undefined : { event: event.name, host: event.host },
+        bring: { event: event.name, host: event.host },
+        going: going
+          ? { exchangeId: going.id, projectId: projectId ?? null }
+          : undefined,
         at: going?.createdAt,
         closes: event.date.slice(0, 10),
         next: "See the event",

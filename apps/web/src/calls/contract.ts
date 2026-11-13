@@ -71,8 +71,16 @@ export interface CallRow {
   readonly mark: string | null;
   /** A role not yet noted as applied to: what to record when it is. */
   readonly apply?: { readonly role: string; readonly employer: string };
-  /** An event nothing is being brought to yet: what to record when one is. */
+  /** An event: what to record when the person says they are going. */
   readonly bring?: { readonly event: string; readonly host: string };
+  /**
+   * An event the person said they are going to: the exchange that says so, and
+   * the project they bring (nothing when they go on their own).
+   */
+  readonly going?: {
+    readonly exchangeId: string;
+    readonly projectId: string | null;
+  };
   /** The event's own picture, on our site. */
   readonly image?: string | null;
   /** When the person noted they are going or applied: the exchange's instant. */

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { iconFromHtml, pictureFromHtml, type ImportedProject } from "./github";
+import { linkedId, nameFor, normalizeAddress } from "./linkAddress";
 import { LINKED_OWNER } from "./model";
 import { publicFetch } from "./picture";
 
@@ -32,15 +33,7 @@ function decode(text: string): string {
     .trim();
 }
 
-/** A stable id from the address: its host and path, in the characters an id allows. */
-export function linkedId(url: URL): string {
-  const slug = `${url.hostname.replace(/^www\./, "")}${url.pathname}`
-    .toLowerCase()
-    .replace(/[^a-z0-9.]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
-  return `${LINKED_OWNER}/${slug || "page"}`;
-}
+export { linkedId };
 
 export type LinkedRead =
   | { project: ImportedProject }
@@ -52,14 +45,8 @@ export async function readLinkedProject(
   now: Date,
   fetcher: typeof fetch = fetch,
 ): Promise<LinkedRead> {
-  let url: URL;
-  try {
-    url = new URL(
-      /^https?:\/\//i.test(address) ? address : `https://${address}`,
-    );
-    url.protocol = "https:";
-    url.hash = "";
-  } catch {
+  const url = normalizeAddress(address);
+  if (!url) {
     return { problem: "not-public" };
   }
   const page = await publicFetch(url.href, fetcher);
@@ -70,7 +57,6 @@ export async function readLinkedProject(
     return { problem: "no-answer" };
   }
   const html = (await page.text().catch(() => "")).slice(0, 200_000);
-  const host = url.hostname.replace(/^www\./, "");
   const title =
     meta(html, ["og:site_name"]) ??
     meta(html, ["og:title", "twitter:title"]) ??
@@ -78,7 +64,7 @@ export async function readLinkedProject(
   return {
     project: {
       fullName: linkedId(url),
-      name: (title || host).slice(0, 120),
+      name: nameFor(url, title),
       owner: LINKED_OWNER,
       ownerIsOrg: false,
       private: false,

@@ -1,7 +1,14 @@
 import type { Handoff, StoredCheck } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
-import { fallen, resultCell, resultColumns } from "./resultsModel";
+import {
+  addedSaid,
+  addFailed,
+  checkKeyOf,
+  fallen,
+  resultCell,
+  resultColumns,
+} from "./resultsModel";
 
 const NOW = Date.parse("2026-11-12T12:00:00.000Z");
 const day = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
@@ -184,5 +191,32 @@ describe("who ran a result", () => {
       says: null,
     });
     expect(old.sub).toBe("seo skill · unchecked · today");
+  });
+});
+
+describe("adding a column", () => {
+  it("names the check the way the Grid does", () => {
+    expect(checkKeyOf("  Up Time! ")).toBe("up-time");
+    expect(checkKeyOf("uptime")).toBe("uptime");
+    expect(checkKeyOf("--")).toBe("");
+  });
+
+  it("says what happens next", () => {
+    expect(addedSaid("uptime")).toBe(
+      "Your agent will run uptime on every project; the column appears with its first result.",
+    );
+  });
+
+  it("says why it failed in one line", () => {
+    expect(addFailed("uptime", new Error("Too many requests."))).toBe(
+      "Couldn’t ask your agent to run uptime: Too many requests. Try again.",
+    );
+    const slow = new DOMException("signal timed out", "TimeoutError");
+    expect(addFailed("uptime", slow)).toBe(
+      "Couldn’t ask your agent to run uptime: it took too long. Try again.",
+    );
+    expect(addFailed("uptime", "?")).toBe(
+      "Couldn’t ask your agent to run uptime. Try again.",
+    );
   });
 });

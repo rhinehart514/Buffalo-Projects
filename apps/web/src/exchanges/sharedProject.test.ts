@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { opensFor } from "./sharedProject";
+import { openAddress, opensFor } from "./sharedProject";
 
 import { importedProjectSchema } from "@/projectImport/github";
 import type { SharingLevel } from "@/projectImport/model";
@@ -52,5 +52,28 @@ describe("who a shared project still opens for", () => {
     expect(opensFor(team, project, reader("Tasha", "tasha-o"))).toBe(true);
     expect(opensFor(team, project, reader("@tasha-o"))).toBe(true);
     expect(opensFor(team, project, reader("Mika Laine"))).toBe(false);
+  });
+});
+
+describe("where Open goes", () => {
+  it("prefers the live site, then a public repository, never a private one", () => {
+    expect(openAddress({ ...project, liveUrl: "https://puck.dev/" })).toBe(
+      "https://puck.dev/",
+    );
+    expect(openAddress(project)).toBe("https://github.com/me/puckapi");
+    expect(openAddress({ ...project, private: true })).toBeNull();
+    expect(
+      openAddress({
+        ...project,
+        liveUrl: "javascript:alert(1)",
+        private: true,
+      }),
+    ).toBeNull();
+  });
+
+  it("has no repository for a project added by its address", () => {
+    expect(
+      openAddress({ ...project, owner: "link", fullName: "link/page" }),
+    ).toBeNull();
   });
 });

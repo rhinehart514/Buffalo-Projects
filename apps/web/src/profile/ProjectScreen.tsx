@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
+import { plural } from "./modelShared";
 import {
   ConfirmButton,
   DayBars,
@@ -159,6 +160,9 @@ export function ProjectScreen({
                   />
                 ) : null}
               </AnimatePresence>
+              {row.applied > 0 ? (
+                <span className={styles["mono"]}>Applied to {row.applied}</span>
+              ) : null}
             </div>
             <div className={styles["moves"]}>
               <span className={styles["ring"]}>
@@ -390,9 +394,16 @@ export function ProjectScreen({
             <div>
               <Readout
                 value={row.opensDaily.reduce((sum, count) => sum + count, 0)}
-                unit="opens"
+                unit={plural(
+                  row.opensDaily.reduce((sum, count) => sum + count, 0),
+                  "open",
+                )}
               />
-              <Readout value={row.opensDaily.length} unit="days" small />
+              <Readout
+                value={row.opensDaily.length}
+                unit={plural(row.opensDaily.length, "day")}
+                small
+              />
             </div>
             <Readout value={today} unit="opened today" small />
           </div>

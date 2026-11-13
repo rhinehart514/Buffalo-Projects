@@ -21,11 +21,12 @@ import { DangerSection } from "./sections/DangerSection";
 import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
 
 import { Button } from "@/components/ui/Button";
-import { PageHeader, PageShell } from "@/components/ui/Surface";
 import type { Builder } from "@/domain/builderContract";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { RECENT_AUTH_REQUIRED_CODE } from "@/lib/http/recentAuth";
+import bridge from "@/profile/Bridge.module.css";
+import fi from "@/profile/Instrument.module.css";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
@@ -300,23 +301,30 @@ export default function SettingsPage() {
   };
 
   return (
-    <PageShell
-      contentClassName="max-w-[960px] font-sans"
-      header={<PageHeader eyebrow="" title="Settings" />}
-    >
+    <div className={`${fi["settingsPage"]} ${bridge["bridge"]}`}>
+      <header className={fi["headerTitle"]}>
+        <h1 className={fi["title"]}>Settings</h1>
+      </header>
       {loading || authLoading ? (
-        <p role="status">Loading settings…</p>
+        <p role="status" className={fi["mono"]}>
+          Loading settings…
+        </p>
       ) : !user ? (
-        <Link href="/signin?redirect=%2Fapp%2Fsettings">
+        <Link href="/signin?redirect=%2Fapp%2Fsettings" className={fi["quiet"]}>
           Sign in to open settings
         </Link>
       ) : error ? (
         <div role="alert">
           <p>{error}</p>
-          <Button onClick={() => setAttempt((v) => v + 1)}>Try again</Button>
+          <Button variant="secondary" onClick={() => setAttempt((v) => v + 1)}>
+            Try again
+          </Button>
         </div>
       ) : !originalBuilder ? (
-        <Link href="/join?start=account&redirect=%2Fapp%2Fsettings">
+        <Link
+          href="/join?start=account&redirect=%2Fapp%2Fsettings"
+          className={fi["quiet"]}
+        >
           Set up your account
         </Link>
       ) : (
@@ -371,6 +379,6 @@ export default function SettingsPage() {
           />
         </>
       )}
-    </PageShell>
+    </div>
   );
 }

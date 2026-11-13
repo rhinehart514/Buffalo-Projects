@@ -4,28 +4,17 @@ import { Link } from "next-view-transitions";
 import { useCallback, useEffect, useState } from "react";
 
 import styles from "./Instrument.module.css";
+import { person } from "./modelShared";
 import { ConfirmButton, Face, Icon, Key, Move, Standby, useSay } from "./parts";
-import type { PersonRef } from "./tableModel";
+import { usePublicPage } from "./PublicPageLink";
+import { rowMove, teamTitle, yourTeamName } from "./teamName";
 
+import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam, type SharedWork } from "@/teams/client";
 import type { AgentRules, TeamView } from "@/teams/contracts";
 
 function plural(count: number, word: string): string {
   return `${count} ${count === 1 ? word : `${word}s`}`;
-}
-
-function personOf(name: string, login: string | null): PersonRef {
-  const initials = name
-    .split(/\s+/)
-    .map((part) => part[0] ?? "")
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-  return {
-    name,
-    initials: initials || "?",
-    photo: login ? `https://avatars.githubusercontent.com/${login}` : null,
-  };
 }
 
 type Load =
@@ -44,6 +33,7 @@ type Load =
  */
 export function TeamScreen() {
   const say = useSay();
+  const me = useAuthStore((state) => state.user?.uid);
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const [chosen, setChosen] = useState<string | null>(null);
   const read = useCallback(async () => {
@@ -84,7 +74,15 @@ export function TeamScreen() {
     <div className={styles["teamPage"]}>
       <header className={styles["teamHead"]}>
         <div>
-          <h1 className={styles["display"]}>{view.team.name}</h1>
+          <Title
+            name={teamTitle(view.team.name)}
+            editable={owner}
+            onRename={async (name) => {
+              await teamClient.rename(view.team.id, name);
+              say({ text: "Renamed." });
+              await read();
+            }}
+          />
           <p className={styles["mono"]}>
             {view.members.length}{" "}
             {view.members.length === 1 ? "person" : "people"} ·{" "}
@@ -110,7 +108,7 @@ export function TeamScreen() {
                 className={styles["segment"]}
                 onClick={() => setChosen(team.id)}
               >
-                {team.name}
+                {teamTitle(team.name)}
               </button>
             ))}
           </div>
@@ -127,7 +125,10 @@ export function TeamScreen() {
             [];
           return (
             <div key={member.uid} className={styles["teamRow"]}>
-              <Face person={personOf(member.name, member.login)} size={28} />
+              <Face
+                person={person(member.name, member.login ?? undefined)}
+                size={28}
+              />
               <span className={styles["teamName"]}>{member.name}</span>
               <span className={styles["mono"]}>
                 {member.role === "owner" ? "owner" : "member"} · {work.length}{" "}
@@ -137,34 +138,33 @@ export function TeamScreen() {
                 {work.map((project) => project.name).join(" · ") ||
                   "nothing shared yet"}
               </span>
-              {owner || member.role !== "owner" ? (
-                <RemoveButton
-                  label={
-                    owner && member.role === "owner"
-                      ? "Leave"
-                      : owner
-                        ? "Remove"
-                        : "Leave"
-                  }
+              {rowMove(owner, member.role, member.uid, me) ? (
+                <ConfirmButton
+                  label={member.uid === me ? "Leave" : "Remove"}
                   confirm={
-                    owner && member.role !== "owner"
-                      ? `Remove ${member.name}`
-                      : "Leave team"
+                    member.uid === me ? "Leave team" : `Remove ${member.name}`
                   }
-                  hidden={
-                    !owner && view.members.length > 0 && member.role === "owner"
+                  keep="Cancel"
+                  onConfirm={() =>
+                    void (async () => {
+                      try {
+                        await teamClient.remove(view.team.id, member.uid);
+                        say({
+                          text:
+                            member.uid === me
+                              ? "You left."
+                              : `${member.name} is off the team.`,
+                        });
+                        await read();
+                      } catch {
+                        say({ text: "Couldn’t do that. Try again." });
+                      }
+                    })()
                   }
-                  onConfirm={async () => {
-                    await teamClient.remove(view.team.id, member.uid);
-                    say({
-                      text: owner
-                        ? `${member.name} is off the team.`
-                        : "You left.",
-                    });
-                    await read();
-                  }}
                 />
-              ) : null}
+              ) : (
+                <span />
+              )}
             </div>
           );
         })}
@@ -173,11 +173,11 @@ export function TeamScreen() {
 
       <section className={styles["teamGroup"]} aria-labelledby="team-agent">
         <h2 id="team-agent" className={styles["groupLabel"]}>
-          The team’s agent
+          Your team’s assistant
         </h2>
         <p className={styles["mono"]}>
-          your own agent does the work, with your api key · nothing leaves
-          without these rules
+          It replies for the team and checks with you before anything new goes
+          out.
         </p>
         <Rules
           rules={view.team.agent}
@@ -189,7 +189,7 @@ export function TeamScreen() {
           }}
         />
         {owner ? null : (
-          <p className={styles["mono"]}>only the owner can change these</p>
+          <p className={styles["mono"]}>Only the owner can change these.</p>
         )}
       </section>
 
@@ -200,12 +200,13 @@ export function TeamScreen() {
         <div className={styles["teamRow"]}>
           <span className={styles["teamName"]}>Account</span>
           <span className={styles["teamWork"]}>
-            Name, email, notices and deleting your account
+            Email, password, alerts and connections
           </span>
           <Link href="/app/settings" className={styles["quiet"]}>
             Open
           </Link>
         </div>
+        <YourPage />
       </section>
     </div>
   );
@@ -213,7 +214,11 @@ export function TeamScreen() {
 
 function StartTeam({ onStarted }: { onStarted: () => void }) {
   const say = useSay();
-  const [name, setName] = useState("");
+  const user = useAuthStore((state) => state.user);
+  // The name starts from the signed-in person's own, and can be changed.
+  const [typed, setTyped] = useState<string | null>(null);
+  const name = typed ?? yourTeamName(user?.displayName, user?.email);
+  const setName = setTyped;
   const [working, setWorking] = useState<string | undefined>();
   const start = async () => {
     if (!name.trim()) {
@@ -232,7 +237,7 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
   };
   return (
     <div className={styles["teamPage"]}>
-      <h1 className={styles["display"]}>Start a team</h1>
+      <h1 className={styles["title"]}>Start a team</h1>
       <p className={styles["statement"]}>
         Your team sees what you share with Team. Private stays private.
       </p>
@@ -295,7 +300,7 @@ function Invite({ teamId }: { teamId: string }) {
         <Icon name="link" size={16} weight="regular" />
         <input
           value={label}
-          placeholder="Who it’s for (only you see this)"
+          placeholder="Who it’s for (just for you)"
           aria-label="Who the invite is for"
           onChange={(event) => setLabel(event.target.value)}
           onKeyDown={(event) => {
@@ -317,31 +322,6 @@ function Invite({ teamId }: { teamId: string }) {
   );
 }
 
-function RemoveButton({
-  label,
-  confirm,
-  hidden,
-  onConfirm,
-}: {
-  label: string;
-  /** The confirming button says the act and who it is done to. */
-  confirm: string;
-  hidden: boolean;
-  onConfirm: () => Promise<void>;
-}) {
-  if (hidden) {
-    return <span />;
-  }
-  return (
-    <ConfirmButton
-      label={label}
-      confirm={confirm}
-      keep="Cancel"
-      onConfirm={() => void onConfirm()}
-    />
-  );
-}
-
 function Rules({
   rules,
   editable,
@@ -354,14 +334,14 @@ function Rules({
   return (
     <div className={styles["teamRules"]}>
       <div className={styles["teamRow"]}>
-        <span className={styles["teamName"]}>Answers</span>
+        <span className={styles["teamName"]}>Replies</span>
         <span className={styles["teamWork"]}>
-          On its own, from the projects’ own facts
+          Replies from what your projects say
         </span>
         <Toggle
           on={rules.answers}
           disabled={!editable}
-          label="Answers on its own"
+          label="Replies on its own"
           onToggle={(on) => void onChange({ answers: on })}
         />
       </div>
@@ -369,13 +349,13 @@ function Rules({
         <span className={styles["teamName"]}>Applies</span>
         <span className={styles["teamWork"]}>
           {rules.appliesAt === null
-            ? "Never on its own"
-            : `When a job fits ${rules.appliesAt} of 5 and asks nothing new`}
+            ? "Never applies for you"
+            : `Applies when a job fits ${rules.appliesAt} of 5 and asks nothing new`}
         </span>
         <Toggle
           on={rules.appliesAt !== null}
           disabled={!editable}
-          label="Applies on its own"
+          label="Applies for jobs on its own"
           onToggle={(on) => void onChange({ appliesAt: on ? 4 : null })}
         />
       </div>
@@ -411,5 +391,97 @@ function Toggle({
     >
       <span />
     </button>
+  );
+}
+
+/** The team's name as the page title; the owner can change it. */
+function Title({
+  name,
+  editable,
+  onRename,
+}: {
+  name: string;
+  editable: boolean;
+  onRename: (name: string) => Promise<void>;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(name);
+  if (!editing) {
+    return (
+      <div className={styles["teamTitle"]}>
+        <h1 className={styles["title"]}>{name}</h1>
+        {editable ? (
+          <button
+            type="button"
+            className={styles["quiet"]}
+            data-size="small"
+            onClick={() => {
+              setDraft(name);
+              setEditing(true);
+            }}
+          >
+            Rename
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+  const save = async () => {
+    if (draft.trim()) {
+      await onRename(draft.trim());
+    }
+    setEditing(false);
+  };
+  return (
+    <div className={styles["teamTitle"]}>
+      <label className={styles["field"]}>
+        <input
+          value={draft}
+          aria-label="Team name"
+          maxLength={60}
+          // eslint-disable-next-line jsx-a11y/no-autofocus -- the person just asked to rename
+          autoFocus
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              void save();
+            } else if (event.key === "Escape") {
+              setEditing(false);
+            }
+          }}
+        />
+        <Key>↵</Key>
+      </label>
+      <button
+        type="button"
+        className={styles["quiet"]}
+        data-size="small"
+        onClick={() => setEditing(false)}
+      >
+        Cancel
+      </button>
+    </div>
+  );
+}
+
+/** The way to the owner's public page, or the plain fact that they are off. */
+function YourPage() {
+  const { open, href } = usePublicPage();
+  return (
+    <div className={styles["teamRow"]}>
+      <span className={styles["teamName"]}>Your page</span>
+      <span className={styles["teamWork"]}>
+        {open
+          ? "What you’ve let the public see"
+          : "Public pages are off for now"}
+      </span>
+      {href ? (
+        <Link href={href} className={styles["quiet"]}>
+          Open
+        </Link>
+      ) : (
+        <span />
+      )}
+    </div>
   );
 }

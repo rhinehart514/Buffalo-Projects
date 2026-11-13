@@ -1,13 +1,13 @@
 "use client";
 
-import { Screen } from "@/profile/parts";
+import { ProfileShell } from "@/profile/ProfileShell";
 import { TeamScreen } from "@/profile/TeamScreen";
 
 /** /app/team: the second and last signed-in place, beside Projects. */
-export function TeamRoute() {
+export function TeamRoute({ publicOpen }: { publicOpen: boolean }) {
   return (
-    <Screen>
+    <ProfileShell publicOpen={publicOpen}>
       <TeamScreen />
-    </Screen>
+    </ProfileShell>
   );
 }

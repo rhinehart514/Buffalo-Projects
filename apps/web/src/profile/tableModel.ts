@@ -118,6 +118,8 @@ export interface ProjectRow {
   /** Its site's small mark, for when there is no picture. */
   readonly icon: string | null;
   readonly sharing: Sharing;
+  /** Applications still open that bring this project. Never part of the sharing word. */
+  readonly applied: number;
   /** The exchange behind its general link, once one has been made. */
   readonly linkShareId: string | null;
   /** Opens per week for the last twelve weeks, oldest first. */
@@ -382,7 +384,10 @@ function weekOf(
           continue;
         }
         if (move.did === "sent" && exchange.kind === "share") {
-          note("sent", exchange, move.at);
+          // A copied link goes to nobody in particular: nothing was sent.
+          if (exchange.with.name !== ANYONE) {
+            note("sent", exchange, move.at);
+          }
         } else if (move.did === "received") {
           note("asked", exchange, move.at);
         } else if (move.did === "answered" && move.by === "you") {
@@ -603,12 +608,11 @@ function projectRow(
     icon: iconFor(project),
     sharing: {
       level,
-      ...(applied > 0
-        ? { word: `Applied to ${applied}`, tone: "waiting" as const }
-        : LEVEL_WORDS[level]),
+      ...LEVEL_WORDS[level],
       team,
       named: choice.team ?? [],
     },
+    applied,
     linkShareId:
       shares.find((share) => share.with.name === ANYONE && !isClosed(share))
         ?.id ?? null,
@@ -761,6 +765,7 @@ function teammateRows(input: TableInput): ProjectRow[] {
         linked: false,
         icon: iconFor(project),
         sharing: { level, ...LEVEL_WORDS[level], team: [], named: [] },
+        applied: 0,
         linkShareId: null,
         opens: Array.from({ length: WEEKS }, () => 0),
         opensDaily: [],
@@ -845,6 +850,7 @@ export function composeTable(input: TableInput): TableModel {
               team: [],
               named: [],
             },
+            applied: 0,
             linkShareId: null,
             opens: weekly([], nowMs),
             opensDaily: daily([], nowMs),

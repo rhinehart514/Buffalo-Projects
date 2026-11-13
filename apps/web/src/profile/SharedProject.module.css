@@ -1,0 +1,127 @@
+/*
+ * The shared link page, laid out with space and type: no plate, no rules.
+ * Tokens (--fi-*) come from the Instrument `.screen` this sits inside.
+ */
+
+.page {
+  display: flex;
+  width: 100%;
+  max-width: 640px;
+  min-width: 0;
+  flex-direction: column;
+  gap: 48px;
+  margin: 0 auto;
+  padding: 56px 16px 72px;
+}
+
+.part {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.head {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.from {
+  margin: 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body-lg);
+}
+
+.from time {
+  color: var(--fi-ink);
+}
+
+/* The project's own picture, at the 20 radius the picture frame uses. */
+.picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 630;
+  border-radius: var(--fi-r-frame);
+  background: var(--fi-sunk);
+  object-fit: cover;
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+.name {
+  margin: 0;
+  color: var(--fi-ink);
+  font-size: clamp(32px, 9vw, 56px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.address {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+/* An anchor drawn as the one Move. */
+.open {
+  text-decoration: none;
+}
+
+.where {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.evidence {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence li {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  font-size: var(--fi-type-body-lg);
+  overflow-wrap: anywhere;
+}
+
+.question {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.copyField {
+  min-width: 0;
+}
+
+.note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ended {
+  display: flex;
+  min-height: 60vh;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+@media (min-width: 721px) {
+  .page {
+    padding-inline: 0;
+    padding-top: 96px;
+  }
+}

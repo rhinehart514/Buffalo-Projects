@@ -12,9 +12,11 @@ import {
 
 import { AddProject } from "./AddProject";
 import { Away } from "./Away";
+import { Find } from "./Find";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import { LanesView } from "./Lanes";
+import { plural } from "./modelShared";
 import {
   Bars,
   Check,
@@ -220,7 +222,10 @@ function Row({
       node.focus();
     }
   }, [cursor]);
-  const mine = opened?.row === row.id ? opened.part : null;
+  // On Tracks this table is kept offstage: what is open belongs to the track,
+  // so a second copy of it never opens here (two menus fight over focus).
+  const mine =
+    layout !== "tracks" && opened?.row === row.id ? opened.part : null;
   const toggle = (part: NonNullable<Opened>["part"]) =>
     onOpen(mine === part ? null : { row: row.id, part });
   const [fit] = row.fits;
@@ -272,6 +277,9 @@ function Row({
             {row.name}
           </span>
         )}
+        {row.applied > 0 ? (
+          <span className={styles["mono"]}>Applied to {row.applied}</span>
+        ) : null}
         {row.owner ? (
           <span
             className={styles["ownedBy"]}
@@ -347,7 +355,7 @@ function Row({
           <div className={styles["opensCell"]} role="cell">
             <Bars
               weeks={row.opens}
-              label={`${row.opensTotal} opens in twelve weeks`}
+              label={`${plural(row.opensTotal, "open", "opens", true)} in twelve weeks`}
             />
           </div>
           <div className={styles["peopleCell"]} role="cell">
@@ -355,7 +363,7 @@ function Row({
               <Link
                 href="/app?view=people"
                 className={styles["faces"]}
-                aria-label={`${row.people.length} people`}
+                aria-label={plural(row.people.length, "person", "people", true)}
               >
                 {row.people.slice(0, FACES_SHOWN).map((person) => (
                   <Face key={person.name} person={person} />
@@ -511,7 +519,6 @@ export function ProjectsScreen({
 }) {
   const router = useTransitionRouter();
   const say = useSay();
-  const search = useRef<HTMLInputElement>(null);
   const [opened, setOpened] = useState<Opened>(null);
   const [layout, setLayout] = useState<Layout>("tracks");
   // Projects, or the same days by person or by call.
@@ -521,21 +528,11 @@ export function ProjectsScreen({
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const [find, setFind] = useState("");
   const [changing, setChanging] = useState(false);
   const [adding, setAdding] = useState(false);
   const [working, setWorking] = useState<string | null>(null);
 
-  const needle = find.trim().toLowerCase();
-  const shown = model.rows.filter(
-    (row) =>
-      !needle ||
-      [
-        row.name,
-        ...row.people.map((person) => person.name),
-        ...row.fits.flatMap((fit) => [fit.name, fit.from]),
-      ].some((text) => text.toLowerCase().includes(needle)),
-  );
+  const shown = model.rows;
   const pickable = shown.filter((row) => row.projectId);
   // A column nobody has a value in isn't drawn (Work only; Results has its own).
   const noPeople =
@@ -667,11 +664,6 @@ export function ProjectsScreen({
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const now = keys.current;
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        search.current?.focus();
-        return;
-      }
       if (event.key === "Escape") {
         setOpened(null);
         now.clear();
@@ -679,7 +671,6 @@ export function ProjectsScreen({
         setAdding(false);
         setAddingCheck(false);
         setCursor(null);
-        search.current?.blur();
         return;
       }
       // A key on a focused control is that control's: Enter on a button
@@ -850,6 +841,11 @@ export function ProjectsScreen({
               <Said long="Put in This Week" short="This Week" />
             </button>
           ) : null}
+          {picked.length === 1 &&
+          picked[0]?.sharing.level !== "public" &&
+          picked[0]?.sharing.level !== "open" ? (
+            <span>Make it public first</span>
+          ) : null}
           <button
             type="button"
             data-primary="true"
@@ -921,22 +917,22 @@ export function ProjectsScreen({
           )}
         </div>
         <div className={styles["tools"]}>
-          <label className={styles["search"]}>
-            <Icon name="search" weight="regular" />
-            <input
-              ref={search}
-              type="search"
-              placeholder="Find a project, person or opportunity"
-              aria-label="Find a project, person or opportunity"
-              value={find}
-              onChange={(event) => setFind(event.target.value)}
-            />
-            <Key on="sunk">⌘K</Key>
-          </label>
+          <Find
+            model={model}
+            selection={picked.length > 0}
+            onAction={(action) => {
+              if (action === "new-project") {
+                setAdding(true);
+              } else {
+                void copyLinks();
+              }
+            }}
+          />
           <button
             type="button"
             className={`${styles["quiet"]} ${styles["newProject"]}`}
             aria-expanded={adding}
+            data-new-project=""
             onClick={() => setAdding((open) => !open)}
           >
             <Icon name="plus" />
@@ -998,7 +994,8 @@ export function ProjectsScreen({
         )}
         {!lanes && layout === "results" && model.results.length === 0 ? (
           <span className={styles["mono"]}>
-            nothing has posted a result yet · + asks your agent to run a skill
+            results are checks your agent or your scripts post about each
+            project · + asks your agent to run one
           </span>
         ) : null}
       </div>
@@ -1105,7 +1102,11 @@ export function ProjectsScreen({
                   data-size="small"
                   aria-label="Add a column"
                   aria-expanded={addingCheck}
-                  onClick={() => setAddingCheck((on) => !on)}
+                  onClick={() => {
+                    // One popover at a time: "Add a column" closes a result's.
+                    setOpened(null);
+                    setAddingCheck((on) => !on);
+                  }}
                 >
                   <Icon name="plus" size={14} />
                 </button>
@@ -1140,7 +1141,13 @@ export function ProjectsScreen({
               (shown.some((one) => one.id === cursor) ? cursor : shown[0]?.id)
             }
             onCursor={() => setCursor(row.id)}
-            onOpen={setOpened}
+            onOpen={(next) => {
+              // One popover at a time: a row's panel closes "Add a column".
+              if (next) {
+                setAddingCheck(false);
+              }
+              setOpened(next);
+            }}
             onSelect={() =>
               setSelected((current) =>
                 current.includes(row.id)

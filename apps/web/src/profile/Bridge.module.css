@@ -1,0 +1,95 @@
+/*
+ * The site's older controls (Button, Input, Switch, the settings and import
+ * pieces) read their colour and type from site-wide tokens. Inside a profile
+ * screen those tokens are the Instrument's own, so a control that is not
+ * built from parts.tsx still looks and reads like the rest of the profile.
+ * Hue triplets are the --fi-* values in Instrument.module.css, as HSL.
+ */
+.bridge {
+  --background: 210 33% 99%; /* plate */
+  --foreground: 210 17% 9%; /* ink */
+  --foreground-secondary: 210 8% 38%; /* muted */
+  --muted-foreground: 210 8% 38%;
+  --text-tertiary: 210 8% 38%;
+  --card: 210 33% 99%;
+  --popover: 210 33% 99%;
+  --secondary: 204 10% 90%; /* sunk */
+  --muted: 204 10% 90%;
+  --accent: 204 10% 90%;
+  --surface: 204 10% 90%;
+  --surface-elevated: 210 33% 99%;
+  --surface-hover: 214 10% 86%; /* sunk2 */
+  --border: 214 10% 86%;
+  --input: 210 6% 49%; /* edge */
+  --ring: 222 80% 51%; /* blue */
+  --primary: 222 80% 51%;
+  --primary-foreground: 210 33% 99%;
+  --success: 152 70% 25%;
+  --warning: 39 100% 25%;
+  --destructive: 4 64% 41%;
+  --font-inter: var(--font-geist);
+
+  --bp-text: var(--fi-ink);
+  --bp-text-muted: var(--fi-muted);
+  --bp-surface: var(--fi-sunk);
+  --bp-surface-pressed: var(--fi-sunk2);
+  --bp-field-secondary: var(--fi-sunk);
+  --bp-signal-active: var(--fi-blue);
+  --bp-signal-ink: var(--fi-blue-text);
+  --bp-on-signal: var(--fi-plate);
+  --bp-destructive: var(--fi-danger);
+  --bp-radius: var(--fi-r-control);
+  --ui-radius-control: var(--fi-r-control);
+}
+
+/* A control that is a pill in the profile is a pill here. */
+.bridge :is(button, a)[data-slot="button"][data-variant="primary"],
+.bridge :is(button, a)[data-slot="button"][data-variant="secondary"],
+.bridge :is(button, a)[data-slot="button"][data-variant="destructive"] {
+  border-radius: var(--fi-r-pill);
+}
+
+/* The import grid, carried over from its own dark surface to the field. */
+.importHost {
+  --project-grid-page-bg: var(--fi-field);
+  --project-grid-page-raise: var(--fi-plate);
+  --project-grid-page-line: var(--fi-sunk2);
+  --project-grid-page-ink: var(--fi-ink);
+  --project-grid-page-muted: var(--fi-muted);
+  --project-grid-page-faint: var(--fi-muted);
+  --project-grid-page-late: var(--fi-warn);
+  --project-grid-page-fail: var(--fi-danger);
+  --project-grid-page-good: var(--fi-good);
+  --project-grid-secondary-border: 1px solid var(--fi-edge);
+  --project-grid-cell-background: var(--fi-sunk);
+  --project-grid-empty-border: 1px solid var(--fi-sunk2);
+  --project-grid-cell-hover-background: var(--fi-sunk2);
+  --project-grid-track-background: var(--fi-sunk2);
+  --project-grid-active-track-background: rgb(251 252 253 / 0.3);
+}
+
+div.importHost > div {
+  min-height: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--fi-sans);
+}
+
+/* Inside the profile's column the import page keeps the title's own margin. */
+div.importHost > div > :first-child {
+  padding: 28px 0 0;
+}
+
+div.importHost > div > section:first-child {
+  padding: 28px 0 72px;
+}
+
+/* Older results fade their bar only; the words stay at full strength. */
+div.importHost [data-slot="button"] > i {
+  opacity: var(--fade, 1);
+}
+
+/* "Run" on a check that hasn't run is a plain word, not a faded one. */
+div.importHost [data-slot="button"] > span {
+  opacity: 1;
+}

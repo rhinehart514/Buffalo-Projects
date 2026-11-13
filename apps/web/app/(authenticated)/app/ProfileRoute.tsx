@@ -15,6 +15,24 @@ const STANDBY_WHAT = {
   project: "this project",
 } as const;
 
+/** The last read failed: say so in one line, over what was last read. */
+function Stale({
+  problem,
+  onRetry,
+}: {
+  problem: string | null;
+  onRetry: () => void;
+}) {
+  return problem ? (
+    <p className={styles["muted"]} role="status">
+      {problem} Showing what you had.{" "}
+      <button type="button" className={styles["quiet"]} onClick={onRetry}>
+        Try now
+      </button>
+    </p>
+  ) : null;
+}
+
 /**
  * /app and /app/project/owner/name: the screens of the profile, all drawn from
  * one read. People and Calls are views of /app (?view=people, ?view=calls).
@@ -34,7 +52,9 @@ export function ProfileRoute({
         <Standby
           status={profile.status}
           what={STANDBY_WHAT[screen]}
-          onRetry={profile.reload}
+          detail={profile.problem}
+          exits
+          onRetry={profile.retry}
         />
       </Screen>
     );
@@ -44,6 +64,7 @@ export function ProfileRoute({
     const row = model.rows.find((item) => item.projectId === projectId);
     return (
       <Screen you={model.you} crumb={row?.name ?? "Not found"}>
+        <Stale problem={profile.problem} onRetry={profile.retry} />
         {row ? (
           <ProjectScreen row={row} model={model} actions={actions} />
         ) : (
@@ -61,6 +82,7 @@ export function ProfileRoute({
   }
   return (
     <Screen you={model.you}>
+      <Stale problem={profile.problem} onRetry={profile.retry} />
       {/* The view is read from the address, which needs a boundary. */}
       <Suspense fallback={null}>
         <ProjectsScreen model={model} actions={actions} />

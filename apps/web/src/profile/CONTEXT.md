@@ -46,7 +46,7 @@ _Avoid_: Uptime, health, monitor
 
 ## Boundaries
 
-- A Profile has no storage and no route of its own. A new fact belongs to the context that owns its evidence; the Profile only projects it.
+- A Profile has no storage. Its one read route, `/api/builder/profile`, only composes what other contexts already hold for the owner. A new fact belongs to the context that owns its evidence; the Profile only projects it.
 - A Project and an Imported project are tied by the repository the Project names, never by having the same name.
 - The Profile never reads a private WorkEntry to show someone else.
 - Nothing on a Track is inferred. A mark exists because a source reported it on that day.

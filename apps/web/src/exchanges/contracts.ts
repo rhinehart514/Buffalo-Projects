@@ -126,6 +126,20 @@ export const exchangeSchema = z.object({
   wouldUseAt: z.string().datetime().optional(),
   /** For a share a reader passed on: the name of who passed it. */
   passedOnBy: z.string().trim().min(1).max(160).optional(),
+  /**
+   * For a share: what its reader asked from the page, oldest first, and the
+   * link each answer will appear at, so the page can say so after a reload.
+   */
+  asked: z
+    .array(
+      z.object({
+        question: z.string().trim().min(1).max(300),
+        at: z.string().datetime(),
+        token: z.string().min(1).max(80),
+      }),
+    )
+    .max(10)
+    .optional(),
   /** When the owner last looked. A later move by the other side is news. */
   seenAt: z.string().datetime().nullable(),
   createdAt: z.string().datetime(),
@@ -208,6 +222,8 @@ export const linkViewSchema = z.object({
       name: z.string(),
       sub: z.string(),
       liveUrl: z.string().nullable(),
+      /** Where Open goes: its live site, else its public repository. */
+      openUrl: z.string().nullable().default(null),
       /** True when the project has a picture this reader can load. */
       picture: z.boolean().default(false),
       facts: z.array(z.object({ says: z.string(), behind: z.string() })),
@@ -220,6 +236,18 @@ export const linkViewSchema = z.object({
   canPassOn: z.boolean().default(false),
   /** True once this reader has said they would use it. */
   saidWouldUse: z.boolean().default(false),
+  /** For a shared project that is no longer open: how it ended. */
+  ended: z.enum(["withdrawn", "expired"]).nullable().default(null),
+  /** For a shared project: what this reader asked, and where each answer is. */
+  asked: z
+    .array(
+      z.object({
+        question: z.string(),
+        at: z.string().datetime(),
+        path: z.string(),
+      }),
+    )
+    .default([]),
   /** For an agreement: which of the contents the state's law lists it states. */
   contents: z
     .object({ stated: z.array(z.string()), missing: z.array(z.string()) })

@@ -11,10 +11,11 @@ import {
 } from "react";
 
 import styles from "./Instrument.module.css";
-import { ago } from "./modelShared";
+import { ago, plural } from "./modelShared";
 import {
   Check,
   ConfirmButton,
+  CoverImage,
   Face,
   FLOAT,
   Move,
@@ -96,7 +97,7 @@ function trackWords(
   const opens = past.reduce((sum, count) => sum + count, 0);
   const commits = own.reduce((sum, count) => sum + count, 0);
   const parts = [
-    `${opens} ${opens === 1 ? "open" : "opens"} in ${past.length} days`,
+    `${plural(opens, "open", "opens", true)} in ${plural(past.length, "day", "days", true)}`,
   ];
   if (commits > 0) {
     parts.push(`${commits} ${commits === 1 ? "commit" : "commits"} of yours`);
@@ -475,6 +476,9 @@ function TrackRow({
               {row.sharing.word}
             </span>
           )}
+          {row.applied > 0 ? (
+            <span className={styles["mono"]}>Applied to {row.applied}</span>
+          ) : null}
         </span>
       </span>
       <span role="cell" className={styles["trackDays"]}>
@@ -771,7 +775,7 @@ export function TracksView({
           <span role="rowheader" className={styles["trackLabel"]}>
             <span className={styles["trackName"]}>Coming up</span>
             <span className={`${styles["mono"]} ${styles["trackWide"]}`}>
-              {model.ahead.length} events
+              {plural(model.ahead.length, "event", "events", true)}
             </span>
           </span>
           <span role="cell" className={styles["trackDays"]}>
@@ -801,7 +805,7 @@ export function TracksView({
                   }
                 >
                   <span className={styles["trackCover"]} aria-hidden>
-                    {first.image ? <img src={first.image} alt="" /> : null}
+                    <CoverImage src={first.image} host={first.host} />
                   </span>
                   {events.length > 1 ? (
                     <span className={styles["trackMore"]} aria-hidden>

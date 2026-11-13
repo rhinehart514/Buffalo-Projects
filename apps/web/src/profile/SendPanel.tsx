@@ -49,6 +49,8 @@ export function SendPanel({
       ? (rows[0]?.people.map((person) => person.name) ?? [])
       : [],
   );
+  // Sending lets a private project out as far as "link only"; say so first.
+  const opens = rows.filter((row) => row.sharing.level === "private").length;
   const offer = known
     .filter((person) => !person.anyone && !has.has(person.name))
     .slice(0, KNOWN_SHOWN);
@@ -181,7 +183,12 @@ export function SendPanel({
                 // Someone you already know needs no typing: one press makes their link.
                 onClick={() => {
                   setTo(person.name);
-                  void send(person.name);
+                  // Letting a private project out is read and agreed to first.
+                  if (opens === 0) {
+                    void send(person.name);
+                  } else {
+                    field.current?.focus();
+                  }
                 }}
               >
                 <Face person={person} size={18} />
@@ -212,6 +219,14 @@ export function SendPanel({
             onChange={(event) => setNote(event.target.value)}
           />
         </label>
+        {opens > 0 ? (
+          <p className={styles["note"]} role="note">
+            <Icon name="link" size={12} weight="regular" />
+            {opens === 1 && rows.length === 1
+              ? "Sending makes this link-only: anyone with the link can open it."
+              : "Sending makes private ones link-only: anyone with the link can open them."}
+          </p>
+        ) : null}
         <p className={styles["note"]}>
           <Icon name="eyeOff" size={12} weight="regular" />
           They see this project and what stands behind it, nothing else of

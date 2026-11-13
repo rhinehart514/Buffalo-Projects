@@ -33,6 +33,8 @@ export interface PersonModel extends PersonRef {
   readonly id: string;
   /** Where the tie comes from, in a few quiet words. */
   readonly sub: string;
+  /** The project their question is about, which stays what it was asked about. */
+  readonly askedAbout: string | null;
   /** Their question, when it is the person's to answer. */
   readonly question?: PendingQuestion | undefined;
   /** Everything between the two, newest first. */
@@ -40,6 +42,16 @@ export interface PersonModel extends PersonRef {
   readonly opens: readonly number[];
   readonly opensTotal: number;
   readonly lastOpen: string | null;
+}
+
+/** Where the tie comes from: one project, or the newest and how many more. */
+export function throughWords(names: readonly string[]): string {
+  const [first] = names;
+  return first === undefined
+    ? "not about one project"
+    : names.length === 1
+      ? `through ${first}`
+      : `through ${first} and ${names.length - 1} more`;
 }
 
 function personModel(
@@ -55,26 +67,26 @@ function personModel(
     (exchange) =>
       exchange.kind === "answer" && turn(exchange, nowMs) === "yours",
   );
-  const about = theirs
-    .map((exchange) => exchange.about?.projectId)
-    .map((id) => (id ? projects.get(id) : undefined))
-    .find(Boolean);
+  const askedId = asking?.about?.projectId;
   const lastOpen = opens.at(-1) ?? null;
+  const sent = [
+    ...new Set(
+      [...shares]
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map((share) => share.about?.projectId)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ].flatMap((id) => {
+    const name = projects.get(id);
+    return name ? [{ name, picture: pictures.get(id) ?? null }] : [];
+  });
   return {
     ...ref,
-    projects: [
-      ...new Set(
-        shares
-          .map((share) => share.about?.projectId)
-          .filter((id): id is string => Boolean(id)),
-      ),
-    ].flatMap((id) => {
-      const name = projects.get(id);
-      return name ? [{ name, picture: pictures.get(id) ?? null }] : [];
-    }),
+    projects: sent,
     id: personId(ref.name),
     unseen: unseenOf(theirs, nowMs),
-    sub: about ? `through ${about}` : "not about one project",
+    sub: throughWords(sent.map((project) => project.name)),
+    askedAbout: askedId ? (projects.get(askedId) ?? null) : null,
     question: asking
       ? (exchangeQuestion(asking, nowMs) ?? undefined)
       : undefined,

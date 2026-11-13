@@ -5,7 +5,8 @@ import { Link } from "next-view-transitions";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import styles from "./Instrument.module.css";
-import { FLOAT, Icon, Key, Move, useReturnFocus, useSay } from "./parts";
+import { FLOAT, Icon, Key, Move, useSay } from "./parts";
+import { projectPath } from "./paths";
 import type { ProfileActions } from "./useProfile";
 
 import { ClientRequestError } from "@/lib/http/clientRequest";
@@ -13,7 +14,21 @@ import { ClientRequestError } from "@/lib/http/clientRequest";
 /** The panel under New project. Closing it gives focus back to New project. */
 function FloatingPanel({ children }: { children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
-  useReturnFocus(panel);
+  // Closing gives focus back to what opened it. Opened by the n key, nothing
+  // had focus, so New project itself is where it goes.
+  useEffect(() => {
+    const from = document.activeElement;
+    const trigger =
+      from instanceof HTMLElement && from !== document.body
+        ? from
+        : document.querySelector<HTMLElement>("[data-new-project]");
+    return () => {
+      const now = document.activeElement;
+      if ((!now || now === document.body) && trigger?.isConnected) {
+        trigger.focus();
+      }
+    };
+  }, []);
   return (
     <m.div
       ref={panel}
@@ -47,6 +62,10 @@ export function AddProject({
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // The address was already one of the person's projects: open it instead.
+  const [already, setAlready] = useState<{ id: string; name: string } | null>(
+    null,
+  );
 
   useEffect(() => {
     if (floating) {
@@ -57,8 +76,13 @@ export function AddProject({
   async function add() {
     setBusy(true);
     setProblem(null);
+    setAlready(null);
     try {
       const added = await actions.addLink(url.trim());
+      if (added.existing) {
+        setAlready(added);
+        return;
+      }
       say({ text: `${added.name} added. Only you can see it.` });
       setUrl("");
       onClose?.();
@@ -89,10 +113,20 @@ export function AddProject({
           maxLength={500}
           placeholder="yourshop.com"
           value={url}
-          onChange={(event) => setUrl(event.target.value)}
+          onChange={(event) => {
+            setUrl(event.target.value);
+            setAlready(null);
+          }}
         />
       </label>
-      {problem ? (
+      {already ? (
+        <p className={styles["note"]} role="status">
+          Already in your projects.{" "}
+          <Link href={projectPath(already)} onClick={onClose}>
+            Open {already.name}
+          </Link>
+        </p>
+      ) : problem ? (
         <p className={styles["note"]} role="alert" data-tone="bad">
           {problem}
         </p>

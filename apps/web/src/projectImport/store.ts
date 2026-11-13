@@ -90,11 +90,26 @@ export async function addLinkedProject(
   uid: string,
   project: ImportedProject,
   db: Firestore = adminDb,
-): Promise<void> {
+  /** Other ids this same address could already be kept under (a GitHub repo). */
+  alsoKnownAs: readonly string[] = [],
+): Promise<{ existing: { id: string; name: string } | null }> {
   const ref = stateDoc(uid, db);
-  await db.runTransaction(async (transaction) => {
+  return db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const parsed = importStateSchema.safeParse(snapshot.data());
+    // The same address twice is the same project: nothing is written, so what
+    // the person chose to share about it stays as it was.
+    const ids = [project.fullName, ...alsoKnownAs].map((id) =>
+      id.toLowerCase(),
+    );
+    const there = parsed.success
+      ? [...parsed.data.linked, ...parsed.data.projects].find((item) =>
+          ids.includes(item.fullName.toLowerCase()),
+        )
+      : undefined;
+    if (there) {
+      return { existing: { id: there.fullName, name: there.name } };
+    }
     const linked = [
       ...(parsed.success ? parsed.data.linked : []).filter(
         (item) => item.fullName !== project.fullName,
@@ -117,6 +132,7 @@ export async function addLinkedProject(
       },
       { merge: true },
     );
+    return { existing: null };
   });
 }
 

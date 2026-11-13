@@ -4,7 +4,8 @@ import { Link, useTransitionRouter } from "next-view-transitions";
 import { useState } from "react";
 
 import styles from "@/profile/Instrument.module.css";
-import { Move, Screen } from "@/profile/parts";
+import { Move } from "@/profile/parts";
+import { ProfileShell } from "@/profile/ProfileShell";
 import { teamClient } from "@/teams/client";
 
 /** The link a teammate sent: one press joins, and the link is spent. */
@@ -27,9 +28,9 @@ export function JoinTeam({ token }: { token: string }) {
     }
   };
   return (
-    <Screen>
+    <ProfileShell>
       <div className={styles["teamPage"]}>
-        <h1 className={styles["display"]}>You were asked onto a team</h1>
+        <h1 className={styles["title"]}>You were asked onto a team</h1>
         <p className={styles["statement"]}>
           The team will see your projects shared at Team or wider. Private ones
           stay yours.
@@ -48,6 +49,6 @@ export function JoinTeam({ token }: { token: string }) {
           </p>
         ) : null}
       </div>
-    </Screen>
+    </ProfileShell>
   );
 }

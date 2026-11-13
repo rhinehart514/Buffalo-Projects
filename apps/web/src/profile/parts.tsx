@@ -145,12 +145,6 @@ export interface Said {
   readonly text: string;
   /** Puts back what was just done. Offered for a few seconds. */
   readonly undo?: (() => void) | undefined;
-  /**
-   * How long the capsule stays, exactly, whether or not it is pointed at. Set
-   * when something is held back until it closes: the Undo must end the moment
-   * the thing is done.
-   */
-  readonly forMs?: number | undefined;
 }
 
 const SayContext = createContext<(said: Said) => void>(() => undefined);
@@ -161,66 +155,7 @@ export function useSay(): (said: Said) => void {
 }
 
 const SAID_FOR_MS = 4200;
-/** How long an answer waits for an Undo before it goes. */
-const HOLD_FOR_MS = 8000;
-
-interface Held {
-  readonly run: () => void;
-}
-const holding = new Set<Held>();
-
-/** Let every held thing go now: the page is leaving, and nothing may be lost. */
-function flushHeld() {
-  for (const held of [...holding]) {
-    held.run();
-  }
-}
-
-/**
- * Hold a thing back for a few seconds, saying so with an Undo that lasts
- * exactly as long. When the window closes, or the page is left first, it goes;
- * Undo before then and it never does.
- */
-export function useHold(): (hold: {
-  readonly text: string;
-  readonly go: () => void;
-  readonly back: () => void;
-}) => void {
-  const say = useSay();
-  return useCallback(
-    ({ text, go, back }) => {
-      let over = false;
-      const held: Held = {
-        run: () => {
-          if (over) {
-            return;
-          }
-          over = true;
-          window.clearTimeout(timer);
-          holding.delete(held);
-          go();
-        },
-      };
-      const timer = window.setTimeout(held.run, HOLD_FOR_MS);
-      holding.add(held);
-      say({
-        text,
-        forMs: HOLD_FOR_MS,
-        undo: () => {
-          if (over) {
-            return;
-          }
-          over = true;
-          window.clearTimeout(timer);
-          holding.delete(held);
-          back();
-        },
-      });
-    },
-    [say],
-  );
-}
-/** An offer to undo stays long enough to reach, and waits while it is held. */
+/** An offer to undo stays long enough to reach. */
 const UNDO_FOR_MS = 20_000;
 
 /**
@@ -338,11 +273,11 @@ export function Screen({
     }
   }, []);
   const release = useCallback(
-    (undoable: boolean, exactly?: number) => {
+    (undoable: boolean) => {
       hold();
       timer.current = window.setTimeout(
         () => setSaid(null),
-        exactly ?? (undoable ? UNDO_FOR_MS : SAID_FOR_MS),
+        undoable ? UNDO_FOR_MS : SAID_FOR_MS,
       );
     },
     [hold],
@@ -365,19 +300,10 @@ export function Screen({
       const now = document.activeElement;
       const from = now && now !== document.body ? now : lastFocus.current;
       setSaid({ ...next, id: Date.now(), from });
-      release(Boolean(next.undo), next.forMs);
+      release(Boolean(next.undo));
     },
     [release],
   );
-  // Whatever is held back goes when the page is left, by closing it or by
-  // moving to another screen.
-  useEffect(() => {
-    window.addEventListener("pagehide", flushHeld);
-    return () => {
-      window.removeEventListener("pagehide", flushHeld);
-      flushHeld();
-    };
-  }, []);
   useEffect(() => {
     if (!said?.undo) {
       return undefined;
@@ -482,15 +408,10 @@ export function Screen({
               animate={{ opacity: 1, y: 0 }}
               exit={FLOAT.exit}
               transition={FLOAT.transition}
-              // A held thing goes when its time is up, pointed at or not.
-              onPointerEnter={said.forMs ? undefined : hold}
-              onPointerLeave={
-                said.forMs ? undefined : () => release(Boolean(said.undo))
-              }
-              onFocus={said.forMs ? undefined : hold}
-              onBlur={
-                said.forMs ? undefined : () => release(Boolean(said.undo))
-              }
+              onPointerEnter={hold}
+              onPointerLeave={() => release(Boolean(said.undo))}
+              onFocus={hold}
+              onBlur={() => release(Boolean(said.undo))}
             >
               <span style={{ color: "var(--fi-on-dark)" }}>{said.text}</span>
               {said.undo ? (
@@ -712,6 +633,28 @@ export function Thumb({
         </span>
       ) : null}
     </span>
+  );
+}
+
+/**
+ * An event's cover inside its frame. If the picture is missing or never loads,
+ * the host's first letter stays on the frame's sunk ground, never a dark block.
+ */
+export function CoverImage({
+  src,
+  host,
+}: {
+  src?: string | null | undefined;
+  host: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <>
+      {host.trim()[0]?.toUpperCase()}
+      {src && !failed ? (
+        <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} />
+      ) : null}
+    </>
   );
 }
 
@@ -946,11 +889,17 @@ export function DayBars({
 export function Standby({
   status,
   what = "your projects",
+  detail,
+  exits = false,
   onRetry,
 }: {
   status: "loading" | "error" | "no-profile";
   /** What this screen reads, as it is named when it fails: "your calls". */
   what?: string;
+  /** One line on what went wrong, when it is known. */
+  detail?: string | null | undefined;
+  /** Offer the screens that don't need this read, when it can't be had. */
+  exits?: boolean;
   onRetry: () => void;
 }) {
   return (
@@ -975,11 +924,23 @@ export function Standby({
           ) : (
             <>
               <h1 className={styles["statement"]}>Couldn’t load {what}.</h1>
-              <p className={styles["muted"]}>Nothing was lost.</p>
+              <p className={styles["muted"]}>
+                {detail ? `${detail} ` : ""}Nothing was lost.
+              </p>
             </>
           )}
           <div className={styles["actions"]}>
             <Move onClick={onRetry}>Try again</Move>
+            {exits ? (
+              <>
+                <Link href="/app/team" className={styles["quiet"]}>
+                  Team
+                </Link>
+                <Link href="/app/settings" className={styles["quiet"]}>
+                  Settings
+                </Link>
+              </>
+            ) : null}
           </div>
         </>
       ) : (
@@ -1013,44 +974,44 @@ export function Reply({
   onAnswer: ProfileActions["answer"];
 }) {
   const say = useSay();
-  const hold = useHold();
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
-  // Pressed, and waiting out the Undo before it goes.
-  const [held, setHeld] = useState(false);
   const [failed, setFailed] = useState(false);
   const writing = question.onYes?.kind === "reply";
+  const alive = useRef(true);
+  useEffect(
+    () => () => {
+      alive.current = false;
+    },
+    [],
+  );
 
-  async function send(choice: Answer, note: string) {
+  // An answer can't be taken back once it is made (the exchange closes), so
+  // it goes at once and says so plainly; the field is the step before it.
+  async function answer(choice: Answer) {
+    setFailed(false);
     setBusy(true);
     try {
-      await onAnswer(question, choice, note);
-      setReply("");
+      await onAnswer(question, choice, reply.trim());
+      say({
+        text:
+          choice === "decline"
+            ? "Declined. This can’t be taken back."
+            : writing
+              ? "Answer sent. It can’t be taken back."
+              : `${question.yes}.`,
+      });
+      if (alive.current) {
+        setReply("");
+      }
     } catch {
       setFailed(true);
       say({ text: "Couldn’t send your answer. It’s still here." });
     } finally {
-      setBusy(false);
-      setHeld(false);
+      if (alive.current) {
+        setBusy(false);
+      }
     }
-  }
-
-  // An answer can't be taken back once it is made, so it is not made until
-  // the Undo has gone. What you wrote stays in the field the whole time.
-  function answer(choice: Answer) {
-    setFailed(false);
-    setHeld(true);
-    const note = reply.trim();
-    hold({
-      text:
-        choice === "decline"
-          ? "Declined."
-          : writing
-            ? "Answer sent."
-            : `${question.yes}.`,
-      go: () => void send(choice, note),
-      back: () => setHeld(false),
-    });
   }
 
   return (
@@ -1063,7 +1024,7 @@ export function Reply({
           <textarea
             rows={2}
             maxLength={2000}
-            readOnly={held || busy}
+            readOnly={busy}
             value={reply}
             onChange={(event) => setReply(event.target.value)}
             onKeyDown={(event) => {
@@ -1071,10 +1032,9 @@ export function Reply({
                 event.key === "Enter" &&
                 (event.metaKey || event.ctrlKey) &&
                 reply.trim() &&
-                !held &&
                 !busy
               ) {
-                answer("yes");
+                void answer("yes");
               }
             }}
           />
@@ -1083,9 +1043,9 @@ export function Reply({
       <div className={styles["actions"]}>
         <Move
           hint={writing ? "⌘↵" : "↵"}
-          working={held || busy ? "Sending" : undefined}
-          disabled={(writing && !reply.trim()) || held || busy}
-          onClick={() => answer("yes")}
+          working={busy ? "Sending" : undefined}
+          disabled={(writing && !reply.trim()) || busy}
+          onClick={() => void answer("yes")}
         >
           {question.yes}
         </Move>
@@ -1093,8 +1053,8 @@ export function Reply({
           <button
             type="button"
             className={styles["quiet"]}
-            disabled={busy || held}
-            onClick={() => answer("decline")}
+            disabled={busy}
+            onClick={() => void answer("decline")}
           >
             Decline
           </button>

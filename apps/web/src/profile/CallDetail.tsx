@@ -110,35 +110,75 @@ export function CallDetail({
         ) : null}
         {call.bring ? (
           <ChipSelect
-            aria-label={`Bring a project to ${call.name}`}
-            value=""
+            aria-label={
+              call.going
+                ? `Going to ${call.name}: change the project, or say you’re not going`
+                : `Going to ${call.name}? Bring a project`
+            }
+            value={call.going ? (call.going.projectId ?? "none") : ""}
             disabled={noting}
             onChange={(event) => {
-              const { bring } = call;
+              const { bring, going } = call;
               const choice = event.target.value;
               if (!bring || !choice) {
                 return;
               }
+              const projectId =
+                choice === "none" || choice === "out" ? null : choice;
+              const project = model.projects.find(
+                (item) => item.id === projectId,
+              );
+              const failed = () =>
+                say({
+                  text: `Couldn’t save that for ${bring.event}. Try again.`,
+                });
+              const putBack = (back: () => Promise<void>) => () => {
+                back().catch(() =>
+                  say({ text: `Couldn’t put ${bring.event} back. Try again.` }),
+                );
+              };
               setNoting(true);
+              if (choice === "out" && going) {
+                actions
+                  .unbring(bring, going)
+                  .then(
+                    (back) =>
+                      say({
+                        text: `Not going to ${bring.event}.`,
+                        undo: putBack(back),
+                      }),
+                    failed,
+                  )
+                  .finally(() => setNoting(false));
+                return;
+              }
               actions
-                .bring(bring, choice === "none" ? null : choice)
+                .bring(bring, projectId, going)
                 .then(
-                  () => say({ text: `Noted. You’re going to ${bring.event}.` }),
-                  () =>
+                  (back) =>
                     say({
-                      text: `Couldn’t save that you’re going to ${bring.event}. Try again.`,
+                      text: going
+                        ? project
+                          ? `Bringing ${project.name} to ${bring.event}.`
+                          : `Going to ${bring.event} on your own.`
+                        : `You’re going to ${bring.event}${project ? ` with ${project.name}` : ""}.`,
+                      undo: putBack(back),
                     }),
+                  failed,
                 )
                 .finally(() => setNoting(false));
             }}
           >
-            <option value="">Going? Pick a project</option>
+            {call.going ? null : (
+              <option value="">Going? Pick a project</option>
+            )}
             {model.projects.map((project) => (
               <option key={project.id} value={project.id}>
                 {project.name}
               </option>
             ))}
             <option value="none">Just me</option>
+            {call.going ? <option value="out">Not going</option> : null}
           </ChipSelect>
         ) : null}
       </span>

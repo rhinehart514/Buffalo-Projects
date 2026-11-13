@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { AgreementPanel } from "./AgreementPanel";
 import styles from "./Instrument.module.css";
+import { plural } from "./modelShared";
 import { Bars, Icon, Lines, Readout, Reply, Thumb, useSay } from "./parts";
 import type { PersonModel, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
@@ -46,7 +47,11 @@ export function PersonDetail({
               <span className={styles["word"]} data-tone="yours">
                 Yours to answer
               </span>
-              <span className={styles["mono"]}>{person.sub}</span>
+              <span className={styles["mono"]}>
+                {person.askedAbout
+                  ? `through ${person.askedAbout}`
+                  : person.sub}
+              </span>
             </div>
             <p className={styles["title"]}>
               {person.question.question.replace(`${person.name} asks: `, "")}
@@ -158,13 +163,16 @@ export function PersonDetail({
           <span className={styles["label"]}>Opens, last 12 weeks</span>
           <Bars
             weeks={person.opens}
-            label={`${person.opensTotal} opens in twelve weeks`}
+            label={`${plural(person.opensTotal, "open", "opens", true)} in twelve weeks`}
           />
           {person.opensTotal === 0 ? (
             <span className={styles["mono"]}>not opened yet</span>
           ) : (
             <span className={styles["actions"]}>
-              <Readout value={person.opensTotal} unit="opens" />
+              <Readout
+                value={person.opensTotal}
+                unit={plural(person.opensTotal, "open")}
+              />
               <span className={styles["mono"]}>
                 last {person.lastOpen ?? ""}
               </span>

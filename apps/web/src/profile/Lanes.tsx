@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
 import styles from "./Instrument.module.css";
@@ -14,7 +14,7 @@ import {
   type LaneMark,
   type LaneView,
 } from "./lanesModel";
-import { Face, Thumb } from "./parts";
+import { CoverImage, Face, Thumb } from "./parts";
 import { PersonDetail } from "./PersonDetail";
 import { TRACK_DAYS, type TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
@@ -76,7 +76,7 @@ function Cover({ cover, nowMs }: { cover: LaneCover; nowMs: number }) {
       title={`${cover.name} · ${day}`}
     >
       <span className={styles["trackCover"]} aria-hidden>
-        {cover.image ? <img src={cover.image} alt="" /> : null}
+        <CoverImage src={cover.image} host={cover.host} />
       </span>
       <span className={styles["srOnly"]}>
         {cover.name}, {day}
@@ -87,6 +87,7 @@ function Cover({ cover, nowMs }: { cover: LaneCover; nowMs: number }) {
 
 /** One lane: its name opens what sits under it; the days are shared with Tracks. */
 function Lane({
+  id,
   open,
   onToggle,
   quiet,
@@ -98,6 +99,7 @@ function Lane({
   children,
   detail,
 }: {
+  id: string;
   open: boolean;
   onToggle: () => void;
   quiet: boolean;
@@ -111,7 +113,7 @@ function Lane({
   detail: ReactNode;
 }) {
   return (
-    <div className={styles["lane"]} role="rowgroup">
+    <div className={styles["lane"]} role="rowgroup" data-lane-id={id}>
       <div
         className={styles["track"]}
         role="row"
@@ -178,9 +180,21 @@ export function LanesView({
   model: TableModel;
   actions: ProfileActions;
 }) {
-  // A link can name the person to open: /app?view=people&person=<id>.
-  const named = useSearchParams().get("person");
+  // A link can name the person or call to open: /app?view=people&person=<id>,
+  // /app?view=calls&call=<id>. Finding one from ⌘K changes it in place.
+  const params = useSearchParams();
+  const named = params.get(view === "people" ? "person" : "call");
   const [open, setOpen] = useState<string | null>(named);
+  useEffect(() => {
+    if (!named) {
+      return;
+    }
+    setOpen(named);
+    const lane = [
+      ...document.querySelectorAll<HTMLElement>("[data-lane-id]"),
+    ].find((item) => item.dataset["laneId"] === named);
+    lane?.scrollIntoView({ block: "nearest" });
+  }, [named]);
   const toggle = (id: string) => setOpen((now) => (now === id ? null : id));
   const people = view === "people" ? personLanes(model) : [];
   const calls = view === "calls" ? callLanes(model) : [];
@@ -236,6 +250,7 @@ export function LanesView({
         return (
           <Lane
             key={lane.id}
+            id={lane.id}
             open={open === lane.id}
             onToggle={() => toggle(lane.id)}
             quiet={lane.marks.length === 0 && !lane.yourMove}
@@ -259,6 +274,7 @@ export function LanesView({
         return (
           <Lane
             key={lane.id}
+            id={lane.id}
             open={open === lane.id}
             onToggle={() => toggle(lane.id)}
             quiet={lane.marks.length === 0 && !lane.cover}

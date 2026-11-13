@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+
+import { findGroups, flat } from "./findModel";
+import { composeTable, type TableInput } from "./tableModel";
+
+import { openExchange } from "@/exchanges/core";
+import { NO_PAPERS } from "@/papers/contracts";
+import { NO_WANTS } from "@/wants/contracts";
+
+const NOW = Date.parse("2026-11-24T15:00:00Z");
+
+const model = composeTable({
+  name: "Jacob",
+  state: {
+    login: "me",
+    source: "oauth",
+    projects: [
+      {
+        fullName: "me/puckapi",
+        name: "puckapi",
+        owner: "me",
+        ownerIsOrg: false,
+        private: false,
+        description: null,
+        topics: [],
+        languages: [],
+        liveUrl: "https://puckapi.dev",
+        liveUrlSource: null,
+        liveStatus: 200,
+        lastDeploy: null,
+        deployHistory: [],
+        iconUrl: null,
+        lastCommit: null,
+        pushedAt: "2026-11-23T12:00:00Z",
+        commits30d: 0,
+        commitsCapped: false,
+        agentCommits30d: 0,
+        activeDays30d: 0,
+        people: ["me"],
+        agents: [],
+        stage: "live",
+        findings: [],
+        commitsByDay: [],
+      },
+    ],
+    importedAt: "2026-11-24T08:00:00.000Z",
+    choices: {},
+  },
+  checks: [],
+  handoffs: [],
+  exchanges: [
+    openExchange(
+      {
+        kind: "share",
+        subject: "puckapi",
+        with: { kind: "person", name: "Pat Doe" },
+        about: { projectId: "me/puckapi" },
+        sent: true,
+      },
+      "s1",
+      new Date(NOW),
+    ),
+  ],
+  events: [
+    {
+      id: "e1",
+      name: "Buffalo Open Coffee Club",
+      host: "Buffalo Open Coffee",
+      date: "2026-11-26",
+      href: "/events/e1",
+      image: null,
+    },
+  ],
+  wants: NO_WANTS,
+  papers: NO_PAPERS,
+  nowMs: NOW,
+} satisfies TableInput);
+
+describe("⌘K find", () => {
+  it("lists only the actions before anything is typed", () => {
+    const groups = findGroups(model, "", false);
+    expect(groups.map((group) => group.kind)).toEqual(["action"]);
+    expect(flat(groups).map((item) => item.label)).not.toContain(
+      "Copy link for selection",
+    );
+    expect(
+      flat(findGroups(model, "", true)).map((item) => item.label),
+    ).toContain("Copy link for selection");
+  });
+
+  it("finds a call by a word of its name, which the old filter could not", () => {
+    const [group] = findGroups(model, "coffee", false);
+    expect(group).toMatchObject({ kind: "call", label: "Calls" });
+    expect(group?.items[0]).toMatchObject({
+      label: "Buffalo Open Coffee Club",
+      href: "/app?view=calls&call=e1",
+    });
+  });
+
+  it("finds projects and people, and opens each in place", () => {
+    expect(flat(findGroups(model, "puck", false))[0]).toMatchObject({
+      kind: "project",
+      href: "/app/project/me/puckapi",
+    });
+    expect(flat(findGroups(model, "pat", false))[0]).toMatchObject({
+      kind: "person",
+      href: "/app?view=people&person=pat-doe",
+    });
+  });
+
+  it("finds an action by its plain label", () => {
+    expect(flat(findGroups(model, "team", false))[0]).toMatchObject({
+      kind: "action",
+      href: "/app/team",
+    });
+    expect(findGroups(model, "zzzz", false)).toEqual([]);
+  });
+});

@@ -216,4 +216,37 @@ describe("a shared project", () => {
     expect(recordOpen(back, later(2))).toBe(back);
     expect(linkView(back, "Jacob").canAsk).toBe(false);
   });
+
+  it("shows nothing of a project its sender stopped sharing", () => {
+    const sent = openExchange(share, "s1", T0);
+    expect(linkView(sent, "Jacob").ended).toBeNull();
+    const back = applyMove(sent, { did: "withdrawn" }, "owner", later(1));
+    expect(linkView(back, "Jacob")).toMatchObject({
+      ended: "withdrawn",
+      subject: "",
+      moves: [],
+      note: undefined,
+      asked: [],
+    });
+  });
+
+  it("gives back what the reader asked, with where each answer will be", () => {
+    const sent = {
+      ...openExchange(share, "s1", T0),
+      asked: [
+        {
+          question: "Does it run offline",
+          at: later(1).toISOString(),
+          token: "tok",
+        },
+      ],
+    };
+    expect(linkView(sent, "Jacob").asked).toEqual([
+      {
+        question: "Does it run offline",
+        at: later(1).toISOString(),
+        path: "/x/tok",
+      },
+    ]);
+  });
 });

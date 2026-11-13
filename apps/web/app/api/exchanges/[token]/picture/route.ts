@@ -1,3 +1,4 @@
+import { isClosed } from "@/exchanges/core";
 import { sharedPicture } from "@/exchanges/sharedProject";
 import { exchangeForLink } from "@/exchanges/store";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
@@ -23,7 +24,11 @@ export async function GET(
     return limited;
   }
   const linked = await exchangeForLink((await params).token);
-  if (!linked || linked.exchange.kind !== "share") {
+  if (
+    !linked ||
+    linked.exchange.kind !== "share" ||
+    isClosed(linked.exchange)
+  ) {
     return httpResponse(null, { status: 404 });
   }
   const picture = await sharedPicture(linked.uid, linked.exchange).catch(

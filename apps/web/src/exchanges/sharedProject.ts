@@ -3,6 +3,7 @@ import "server-only";
 import type { Exchange, LinkView } from "@/exchanges/contracts";
 import type { ImportedProject } from "@/projectImport/github";
 import {
+  LINKED_OWNER,
   choiceFor,
   findProject,
   sharingOf,
@@ -50,6 +51,21 @@ export function opensFor(
       sameName(member, reader.name) ||
       (reader.github !== undefined && sameName(member, reader.github)),
   );
+}
+
+/**
+ * Where a reader goes to open the project: its live site, else its repository
+ * when that is public. A private repository is never offered.
+ */
+export function openAddress(
+  project: Pick<ImportedProject, "liveUrl" | "private" | "owner" | "fullName">,
+): string | null {
+  if (project.liveUrl && /^https?:\/\//i.test(project.liveUrl)) {
+    return project.liveUrl;
+  }
+  return !project.private && project.owner !== LINKED_OWNER
+    ? `https://github.com/${project.fullName}`
+    : null;
 }
 
 async function sharedWith(
@@ -126,6 +142,7 @@ export async function sharedProject(
     name,
     sub: project.description ?? "",
     liveUrl: project.liveUrl ? hostOf(project.liveUrl) : null,
+    openUrl: openAddress(project),
     picture: Boolean(pictureOf(project, choiceFor(state, project))),
     facts,
   };
