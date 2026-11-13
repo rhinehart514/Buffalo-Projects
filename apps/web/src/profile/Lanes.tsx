@@ -244,7 +244,12 @@ export function LanesView({
         href="/app"
       />
     ) : (
-      <EmptyLine text="No jobs or events yet. Say what you’re after and what you’ve done, and they fill in here." />
+      <EmptyLine
+        text="No jobs or events yet. Say what you’re after and what you’ve done, and they fill in here."
+        action="Add what you’re making"
+        hint="n"
+        onAct={onNew}
+      />
     );
   }
 
