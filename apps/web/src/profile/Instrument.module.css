@@ -3296,8 +3296,11 @@ span.nextText {
 /* The switch is a plane, so it sits on the page edge with the row planes. */
 .layoutBar {
   display: flex;
+  /* On a phone the view switch and the layout switch don't fit one line:
+     the layout switch drops under it rather than off the edge. */
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px 16px;
   padding: 0 0 12px;
 }
 
