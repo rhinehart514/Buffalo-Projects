@@ -12,7 +12,7 @@
 | [Buffalo intelligence](intelligence/README.md) | Discovery search, judgments, private intentions and watches. |
 | [Projects and Organizations](design/project-organizations.md) | How an Organization asks for, supports, uses or confirms a builder's Project, and when that's credited publicly. |
 | [Project model and agent tasks](design/project-model-and-agent-tasks.md) | The internal, flag-gated Project model. |
-| [Private project encryption](security/private-project-encryption.md) · [Build privacy](architecture/build-privacy.md) | Security boundaries for private work. |
+| [Build privacy](architecture/build-privacy.md) | Security boundaries for private work. |
 
 ## Runbooks
 

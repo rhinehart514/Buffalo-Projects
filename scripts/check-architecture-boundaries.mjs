@@ -159,9 +159,6 @@ const CANONICAL_RECORD_ASSERTION_OWNERS = new Map([
 ]);
 
 const PROJECT_STORAGE_OWNERS = new Set([
-  // Owns builders/{uid}/encryptedSync/v1/projects, the separate encrypted
-  // aggregate. It never reads or writes the public Project collection.
-  "apps/web/src/projects/encryption/store.ts",
   "apps/web/src/projects/repository.ts",
   "apps/web/src/builders/deletion.ts",
   "apps/web/src/projects/invites.ts",
