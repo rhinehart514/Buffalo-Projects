@@ -62,7 +62,8 @@ export function SendPanel({
   async function send(name = to) {
     setBusy(true);
     setFailed(false);
-    // "@login" names someone by their GitHub login, which is where a face comes from.
+    // "@login" still names someone by their GitHub login (where a face comes
+    // from), but nobody is asked for one: a name is enough.
     const login = LOGIN.exec(name.trim())?.[1];
     try {
       const sent = await Promise.all(
@@ -204,7 +205,7 @@ export function SendPanel({
             required
             maxLength={160}
             autoComplete="off"
-            placeholder="Their name, or @their-github"
+            placeholder="Their name"
             value={to}
             onChange={(event) => setTo(event.target.value)}
           />

@@ -116,8 +116,8 @@ export function PublishPrompt({
       <ul>
         <li>
           Public: your name, handle, photo, introduction, skills, and the links
-          you added (with GitHub activity if connected), plus the projects and
-          updates you mark public and the vouches on them.
+          you added, plus the projects and updates you mark public and the
+          vouches on them. If you connected GitHub, its activity shows too.
         </li>
         <li>
           Still private: private projects, private updates, and your email.
