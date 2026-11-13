@@ -767,7 +767,11 @@ describe("the notices run", () => {
       ),
       201,
     );
-    expect(added).toEqual({ id: "link/ziggys.example.com", name: "Ziggy's" });
+    expect(added).toEqual({
+      id: "link/ziggys.example.com",
+      name: "Ziggy's",
+      walled: false,
+    });
     await json(
       links.POST(
         call("/api/project-import/links", {

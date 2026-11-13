@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { siteUrl } from "@/agentDelegation/repositoryTasks";
 import { askFromShare } from "@/exchanges/store";
 import { parseJsonBody } from "@/lib/http/body";
+import { linkOrigin } from "@/lib/http/linkOrigin";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 
@@ -41,7 +41,7 @@ export async function POST(
     );
   }
   return jsonResponse(
-    { url: `${siteUrl()}/x/${asked.returnToken}` },
+    { url: `${linkOrigin(request)}/x/${asked.returnToken}` },
     { status: 201 },
   );
 }
