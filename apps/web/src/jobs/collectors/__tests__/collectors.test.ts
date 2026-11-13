@@ -334,6 +334,24 @@ describe("public jobs collectors", () => {
     ).toHaveLength(1);
   });
 
+  it("reads iCIMS's blank-organization placeholder as no stated employer", () => {
+    const html = `<script type="application/ld+json">${JSON.stringify({
+      "@type": "JobPosting",
+      identifier: "employer-2",
+      title: "Blank employer",
+      url: "https://careers.example.test/jobs/employer-2",
+      hiringOrganization: { name: "UNAVAILABLE" },
+    })}</script>`;
+
+    const [posting] = extractJsonLdJobPostingsWithEvidence(
+      html,
+      "https://careers.example.test/jobs",
+      { organization: "Configured Employer" },
+    ).jobs;
+
+    expect(posting?.employer).toBeNull();
+  });
+
   it("bounds JSON-LD traversal depth iteratively", () => {
     const nested: Record<string, unknown> = {
       "@type": "JobPosting",
@@ -608,6 +626,43 @@ describe("public jobs collectors", () => {
     expect(result.jobs.map((job) => job.location)).toEqual([
       "8270 Transit Road, Williamsville, NY 14221",
       "8270 Transit Road, Williamsville, NY 14221",
+    ]);
+  });
+
+  it("identifies Workday postings by a REQ_ number listed after the site name", async () => {
+    const fetcher: CollectorFetcher = async (_url, init) => {
+      const { offset } = z
+        .object({ offset: z.number() })
+        .parse(JSON.parse(String(init?.body)));
+      return jsonResponse({
+        total: 2,
+        jobPostings:
+          offset === 0
+            ? ["REQ_101", "REQ_102"].map((id) => ({
+                title: `Nurse ${id}`,
+                externalPath: `/job/North-Campus/Nurse_${id}`,
+                bulletFields: ["North Campus", "14020", id, "Batavia"],
+                locationsText: "North Campus",
+              }))
+            : [],
+      });
+    };
+
+    const result = await collectWorkdayJobsResult(
+      {
+        host: "https://careers.example.test",
+        tenant: "example",
+        board: "External",
+        sourceId: "example-workday",
+        organization: "Example Employer",
+        includeDetails: false,
+      },
+      { fetcher },
+    );
+
+    expect(result.jobs.map((job) => job.externalId)).toEqual([
+      "REQ_101",
+      "REQ_102",
     ]);
   });
 

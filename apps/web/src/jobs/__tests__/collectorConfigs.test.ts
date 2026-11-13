@@ -263,6 +263,8 @@ describe("runtime job collector selection", () => {
       "bj-s-wholesale-club-bjswholesaleclub-wd1-myworkdayjobs-com-bjscareers",
       "ryder-system-ryder-wd5-myworkdayjobs-com-rydercareers",
       "wkbw-tv-scripps-scripps-wd115-myworkdayjobs-com-scripps-careers",
+      "rochester-regional-health-rrhs-wd5-myworkdayjobs-com-rrh",
+      "winland-foods-winlandfoods-wd1-myworkdayjobs-com-external",
     ]) {
       const config = workdayConfig(sourceId);
       const places = Object.values(config.siteLocations ?? {});
@@ -271,8 +273,10 @@ describe("runtime job collector selection", () => {
         expect(isWnyLocationText(place ?? "")).toBe(true);
         expect(normalizeLocation(place)).toMatchObject({ region: "NY" });
       }
-      // Read through store facets, so a national board stays a WNY read.
-      expect(Object.keys(config.appliedFacets ?? {})).toEqual(["locations"]);
+      // Read through one site or town facet, so a larger board stays a WNY read.
+      expect(Object.keys(config.appliedFacets ?? {})).toEqual([
+        expect.stringMatching(/^location(?:s|Hierarchy1)$/u),
+      ]);
     }
   });
 
@@ -281,17 +285,27 @@ describe("runtime job collector selection", () => {
       (config) => config.adapter === "paylocity-board",
     );
     expect(boards.map((config) => config.organization).sort()).toEqual([
+      "Buffalo City Mission",
       "Buffalo Pumps (ITT)",
       "CUBRC",
+      "Carrier Process Equipment Group",
+      "Christa Construction",
       "FeedMore WNY",
+      "Ferguson Electric",
+      "Gateway Longview",
       "Graham Corporation",
+      "Healthy Kids Programs",
       "Lactalis USA (Buffalo plant)",
+      "New Directions Youth & Family Services",
       "New View Alliance",
       "Planned Parenthood of Central & Western New York",
+      "Takeform",
+      "Venture Forthe",
     ]);
     for (const board of boards) {
       expect(board.adapter === "paylocity-board" && board.boardUrl).toMatch(
-        /^https:\/\/recruiting\.paylocity\.com\/recruiting\/jobs\/All\/[0-9a-f-]{36}\/[^/]+$/u,
+        // Paylocity's own canonical URL ends at the company id for some boards.
+        /^https:\/\/recruiting\.paylocity\.com\/recruiting\/jobs\/All\/[0-9a-f-]{36}(?:\/[^/]+)?$/u,
       );
     }
   });
