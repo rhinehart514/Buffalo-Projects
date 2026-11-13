@@ -140,7 +140,7 @@ export async function sharedProject(
     }));
   return {
     name,
-    sub: project.description ?? "",
+    sub: choiceFor(state, project).description ?? project.description ?? "",
     liveUrl: project.liveUrl ? hostOf(project.liveUrl) : null,
     openUrl: openAddress(project),
     picture: Boolean(pictureOf(project, choiceFor(state, project))),

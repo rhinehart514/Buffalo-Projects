@@ -2005,6 +2005,18 @@ span.nextText {
   padding-top: 24px;
 }
 
+/* The project's name, the owner's one line, and the way to change them. */
+.naming {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.naming .note {
+  max-width: 640px;
+}
+
 .heldLead .stateWord {
   font-size: var(--fi-type-title);
   font-weight: 500;
