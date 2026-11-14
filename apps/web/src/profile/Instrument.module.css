@@ -892,8 +892,8 @@ h1.statement {
 /* ── The table ──────────────────────────────────────────────────────── */
 
 .table {
-  --cols: 40px minmax(200px, 280px) 152px minmax(148px, 192px)
-    minmax(150px, 268px) 120px minmax(140px, 168px) minmax(220px, 1fr);
+  --cols: 32px minmax(200px, 280px) 120px minmax(148px, 192px) 120px 120px
+    minmax(140px, 168px) minmax(260px, 1fr);
 
   display: flex;
   flex-direction: column;
@@ -908,18 +908,18 @@ h1.statement {
  * model sets the flag), and Next takes its room.
  */
 .table[data-empty-people] {
-  --cols: 40px minmax(200px, 280px) 152px minmax(148px, 192px)
-    minmax(150px, 268px) minmax(140px, 168px) minmax(220px, 1fr);
+  --cols: 32px minmax(200px, 280px) 120px minmax(148px, 192px) 120px
+    minmax(140px, 168px) minmax(260px, 1fr);
 }
 
 .table[data-empty-fits] {
-  --cols: 40px minmax(200px, 280px) 152px minmax(148px, 192px)
-    minmax(150px, 268px) 120px minmax(220px, 1fr);
+  --cols: 32px minmax(200px, 280px) 120px minmax(148px, 192px) 120px 120px
+    minmax(260px, 1fr);
 }
 
 .table[data-empty-people][data-empty-fits] {
-  --cols: 40px minmax(200px, 280px) 152px minmax(148px, 192px)
-    minmax(150px, 268px) minmax(220px, 1fr);
+  --cols: 32px minmax(200px, 280px) 120px minmax(148px, 192px) 120px
+    minmax(260px, 1fr);
 }
 
 .table[data-empty-people] :is(.peopleCell, .peopleHead),
@@ -2035,11 +2035,23 @@ a.name:focus-visible,
   max-width: 640px;
 }
 
+/* Who can see it: a labelled line you press to change, not a headline. */
+.heldLead > .sharedCell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.heldLead > .sharedCell > .textMove {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .heldLead .stateWord {
-  font-size: var(--fi-type-title);
+  font-size: var(--fi-type-name);
   font-weight: var(--fi-w-name);
-  line-height: var(--fi-lh-title);
-  letter-spacing: -0.015em;
 }
 
 .moves {
@@ -2650,31 +2662,6 @@ a.name:focus-visible,
   outline-offset: 1px;
 }
 
-/* A lane with nothing on it says so where its days would be. */
-.laneEmpty {
-  z-index: 1;
-  align-self: center;
-  grid-row: 1;
-  margin-inline-start: 6px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  opacity: 0;
-  transition: opacity var(--fi-quick) ease-out;
-  white-space: nowrap;
-}
-
-/* Said when the lane is pointed at, focused or open: quiet lanes stay quiet. */
-.track:is(:hover, :focus-within, [data-open="true"], [data-cursor="true"])
-  .laneEmpty {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .laneEmpty {
-    opacity: 1;
-  }
-}
-
 /* Hints lead; the two controls trail, and stay trailing when the line wraps. */
 .footnote {
   display: flex;
@@ -2923,12 +2910,18 @@ a.name:focus-visible,
     display: flex;
   }
 
+  /* A phone has no hover to select with: the row is the project and its next move. */
+  .table:not(.callsTable) .columns,
+  .table:not(.callsTable) .row > .selectCell {
+    display: none;
+  }
+
   .table:not(.callsTable) .row {
-    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "select project shared"
-      ". next next";
-    padding: 6px 8px;
+      "project shared"
+      "next next";
+    padding: 6px 0;
   }
 
   .table:not(.callsTable)
@@ -2956,7 +2949,7 @@ a.name:focus-visible,
     grid-area: next;
     height: auto;
     min-height: 32px;
-    padding-inline-start: 8px;
+    padding-inline-start: 64px;
   }
 
   .row > .next:empty {
@@ -3893,7 +3886,7 @@ a.name:focus-visible,
 }
 
 /* A quiet project's marks sink back; its name stays readable. */
-.track[data-quiet="true"] .trackDays > :not(.laneEmpty, .trackDay) {
+.track[data-quiet="true"] .trackDays > :not(.trackDay) {
   opacity: 0.45;
 }
 
@@ -4538,175 +4531,8 @@ a.name:focus-visible,
   }
 }
 
-/*
- * Lanes: Tracks' days with a person or a call as the line. A lane's name
- * opens what is under it, in place; its marks are projects on their day.
- * A call's title is a sentence, so the name takes the room the days don't
- * need: most lanes have one or two marks across four weeks.
- */
-.lane {
-  position: relative;
-}
-
-.tracks[data-lanes] > .trackHead,
-.tracks[data-lanes] .lane > .track {
-  grid-template-columns: minmax(280px, 480px) minmax(0, 1fr);
-}
-
 .track[data-open="true"] {
   background: var(--fi-sunk);
-}
-
-.laneName {
-  /* A name takes two lines before it is cut, at every width. */
-  display: -webkit-box;
-  overflow: hidden;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--fi-ink);
-  cursor: pointer;
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
-  text-align: start;
-  text-overflow: ellipsis;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  letter-spacing: var(--fi-track-name);
-}
-
-@media (hover: hover) {
-  .laneName:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-}
-
-/* A call's title is read in full: it wraps, never cut. */
-.laneName[data-full="true"] {
-  display: block;
-  overflow: visible;
-  -webkit-line-clamp: unset;
-  line-clamp: unset;
-}
-
-/* A lane grows with its title, and keeps air above and below it. */
-.lane > .track {
-  padding-block: 8px;
-}
-
-/* Where it stands first (the word people scan for), then the day and place. */
-.laneMeta {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 8px;
-}
-
-/* A quiet lane is quiet all through: its line under the name too. */
-.track[data-quiet="true"] .laneMeta > .word:not([data-tone]) {
-  color: var(--fi-muted);
-}
-
-/* The day and the place, under the title. */
-.laneSub {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-label);
-  overflow-wrap: anywhere;
-}
-
-.laneName:active {
-  opacity: 0.7;
-}
-
-.laneName:focus-visible,
-.laneMark:focus-visible {
-  outline: 2px solid var(--fi-blue);
-  outline-offset: 2px;
-}
-
-.track[data-quiet="true"] .laneName {
-  color: var(--fi-muted);
-}
-
-.segmentCount {
-  margin-inline-start: 6px;
-  color: var(--fi-muted);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fi-type-label);
-}
-
-/* A project on the day it was opened, sent or applied. */
-.laneMark {
-  z-index: 1;
-  display: inline-flex;
-  grid-row: 1;
-  align-self: center;
-  justify-self: center;
-  border-radius: 6px;
-  transition: scale var(--fi-quick) ease-out;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .laneMark:hover {
-    scale: 1.1;
-  }
-}
-
-.laneMark:active {
-  scale: 0.96;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .laneMark {
-    transition: none;
-  }
-}
-
-/* An event's cover in the label: only where the days can't carry it. */
-.laneCover {
-  display: none;
-  width: 36px;
-  flex: none;
-  margin-inline-start: auto;
-  border-radius: 5px;
-}
-
-.laneCover:focus-visible {
-  outline: 2px solid var(--fi-blue);
-  outline-offset: 2px;
-}
-
-@container (max-width: 1040px) {
-  .laneCover {
-    display: block;
-  }
-}
-
-/* Narrow lanes: the label takes the room (names get two lines, not ten
-   letters), the days keep 140, and rows share one height. */
-@container (max-width: 860px) {
-  .tracks[data-lanes] > .trackHead,
-  .tracks[data-lanes] .lane > .track {
-    grid-template-columns: minmax(0, 1fr) 140px;
-  }
-
-  .tracks[data-lanes] .lane > .track {
-    min-height: 76px;
-  }
-
-  .tracks[data-lanes] .laneEmpty {
-    display: none;
-  }
-}
-
-.laneBody {
-  padding: 0 8px 32px 48px;
 }
 
 .laneDetail {
@@ -5095,4 +4921,27 @@ a.name:focus-visible,
   font-size: var(--fi-type-label);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/*
+ * Selecting is a second thing a row does: its box shows on hover, on focus,
+ * and on every row once anything is picked, the way a mail list does.
+ */
+@media (hover: hover) {
+  .table:not(:has(.check:is([data-state="on"], [data-state="some"])))
+    .checkHit:not(:focus-visible)
+    .check {
+    opacity: 0;
+    transition: opacity var(--fi-quick) ease-out;
+  }
+
+  .table .row:hover .checkHit .check,
+  .table .columns:hover .checkHit .check {
+    opacity: 1;
+  }
+}
+
+/* The opens line keeps air before the faces that follow it. */
+.row > .opensCell {
+  padding-inline-end: 20px;
 }

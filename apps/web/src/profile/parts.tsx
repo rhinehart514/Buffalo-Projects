@@ -755,10 +755,12 @@ export function DayBars({
     new Date(nowMs - (days.length - 1 - index) * 86_400_000);
   const months = days
     .map((_, index) => ({ index, date: dateOf(index) }))
-    .filter(
-      ({ date, index }) =>
-        index < days.length - 12 &&
-        MONTH_DAY.format(date).split(" ")[1] === "1",
+    .filter(({ date, index }) =>
+      // Five weeks or fewer: a mark a week back from today. Longer: each month's first.
+      days.length <= 35
+        ? index < days.length - 4 && (days.length - 1 - index) % 7 === 0
+        : index < days.length - 12 &&
+          MONTH_DAY.format(date).split(" ")[1] === "1",
     );
   return (
     <div>

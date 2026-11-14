@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
-import { plural } from "./modelShared";
+import { plural, recentDays } from "./modelShared";
 import {
   ConfirmButton,
   DayBars,
@@ -146,6 +146,8 @@ export function ProjectScreen({
     return () => window.removeEventListener("keydown", onKey);
   }, [router]);
 
+  const opensWindow = recentDays(row.opensDaily);
+
   return (
     <div className={styles["holder"]}>
       <article className={styles["held"]}>
@@ -181,6 +183,7 @@ export function ProjectScreen({
             )}
             {row.product ? <StageBlock product={row.product} /> : null}
             <div className={styles["sharedCell"]}>
+              <span className={styles["label"]}>Who can see</span>
               <button
                 type="button"
                 className={styles["textMove"]}
@@ -195,6 +198,7 @@ export function ProjectScreen({
                 >
                   {row.sharing.word}
                 </span>
+                <Icon name="chevronDown" size={14} />
               </button>
               <AnimatePresence>
                 {sharing ? (
@@ -392,10 +396,6 @@ export function ProjectScreen({
                 {flash ? "Copied" : working ? "Copying" : "Copy link"}
                 <Key on="dark">c</Key>
               </button>
-              <button type="button" onClick={() => setSending(true)}>
-                Send to someone
-                <Key on="dark">s</Key>
-              </button>
               {row.fits.length > 0 ? (
                 <Link href="/app?view=calls">
                   See {row.fits.length} {row.fits.length === 1 ? "fit" : "fits"}
@@ -451,14 +451,14 @@ export function ProjectScreen({
                 )}
               />
               <Readout
-                value={row.opensDaily.length}
-                unit={plural(row.opensDaily.length, "day")}
+                value={opensWindow.length}
+                unit={plural(opensWindow.length, "day")}
                 small
               />
             </div>
             <Readout value={today} unit="opened today" small />
           </div>
-          <DayBars days={row.opensDaily} nowMs={model.nowMs} />
+          <DayBars days={opensWindow} nowMs={model.nowMs} />
         </section>
 
         {went ? (

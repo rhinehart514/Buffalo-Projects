@@ -185,3 +185,15 @@ export function exchangeLine(exchange: Exchange, nowMs: number): PanelLine {
         : undefined,
   };
 }
+
+/**
+ * The days worth drawing: from a few days before the first open to today,
+ * never fewer than four weeks. Days before anyone opened it are all zero,
+ * so cutting them changes no count.
+ */
+export function recentDays(days: readonly number[]): readonly number[] {
+  const first = days.findIndex((count) => count > 0);
+  const start =
+    first === -1 ? days.length - 28 : Math.min(first - 3, days.length - 28);
+  return days.slice(Math.max(0, start));
+}

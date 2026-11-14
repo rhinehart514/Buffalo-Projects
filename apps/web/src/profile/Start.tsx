@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { Link } from "next-view-transitions";
 import { useId, useRef, useState, type FormEvent } from "react";
 
-import { DAY, KIND_WORD } from "./CallList";
 import styles from "./Instrument.module.css";
+import { DAY, KIND_WORD } from "./listsModel";
 import { FLOAT, Icon, Move, useSay } from "./parts";
 import start from "./Start.module.css";
 import type { CallRow, TableModel } from "./tableModel";

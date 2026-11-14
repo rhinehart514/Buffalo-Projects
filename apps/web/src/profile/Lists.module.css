@@ -1,0 +1,281 @@
+/*
+ * People and Calls as lists: a contacts list grouped by what is waiting, and
+ * an agenda grouped by day. Groups are made of space and a quiet heading,
+ * never a line or a box. A row is 52 tall, hovers sunk, opens in place.
+ */
+
+.lists {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding-top: 8px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 4px;
+  padding-inline: 8px;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-label);
+  font-weight: var(--fi-w-name);
+  line-height: var(--fi-lh-label);
+}
+
+.groupCount {
+  color: var(--fi-muted);
+  font-weight: var(--fi-w-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.rows,
+.days {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--fi-r-control);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(120px, auto);
+  column-gap: 16px;
+  transition:
+    background-color var(--fi-quick) ease-out,
+    scale var(--fi-quick) ease-out;
+}
+
+/* No middle column: the words take the room. */
+.row:not(:has(.middle)) {
+  grid-template-columns: auto minmax(0, 1fr) minmax(120px, auto);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+.row[aria-expanded="true"] {
+  background: var(--fi-sunk);
+}
+
+.row:active {
+  scale: 0.995;
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+.lead {
+  display: inline-flex;
+  min-width: 40px;
+  justify-content: center;
+}
+
+.text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  letter-spacing: var(--fi-track-name);
+  line-height: var(--fi-lh-body);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.sub {
+  overflow: hidden;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  line-height: var(--fi-lh-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row[data-quiet="true"] .name {
+  color: var(--fi-text-2);
+}
+
+.middle {
+  display: inline-flex;
+  align-items: center;
+}
+
+.thumbs {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.end {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.end[data-tone="yours"] {
+  color: var(--fi-blue-text);
+  font-weight: var(--fi-w-name);
+}
+
+.end[data-tone="good"] {
+  color: var(--fi-good);
+}
+
+.end[data-tone="new"] {
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+}
+
+.detail {
+  padding: 4px 8px 28px 64px;
+}
+
+/* An event's own picture, 4:3, where a person would have a face. */
+.cover {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  width: 48px;
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  border-radius: var(--fi-r-inner);
+  background: var(--fi-sunk2);
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+}
+
+.cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  outline: 1px solid var(--fi-image-edge);
+  outline-offset: -1px;
+}
+
+/* The agenda: the date sits beside its day's events, like a calendar's schedule. */
+.day {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 8px;
+  padding-block: 4px;
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 10px;
+}
+
+.dateNumber {
+  color: var(--fi-ink);
+  font-size: var(--fi-type-statement);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fi-w-name);
+  line-height: 1;
+}
+
+.dateWord {
+  margin-top: 4px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  white-space: nowrap;
+}
+
+.dayBody {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+/* A month starts: its name over the dates, once. */
+.month {
+  grid-column: 1 / -1;
+  padding: 8px 0 8px 8px;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+}
+
+.dateWord[data-soon="true"] {
+  color: var(--fi-blue-text);
+  font-weight: var(--fi-w-name);
+}
+
+.pastDay {
+  color: var(--fi-muted);
+  font-family: var(--fi-mono);
+  font-size: var(--fi-type-mono);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}
+
+/* A phone: the status drops under the words, the projects go. */
+@media (max-width: 560px) {
+  .row,
+  .row:not(:has(.middle)) {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 4px;
+  }
+
+  .middle {
+    display: none;
+  }
+
+  .end {
+    grid-column: 2;
+    text-align: start;
+  }
+
+  .day {
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 4px;
+  }
+
+  .detail {
+    padding-inline: 8px;
+  }
+}

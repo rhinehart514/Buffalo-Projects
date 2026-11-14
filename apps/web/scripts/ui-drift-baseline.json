@@ -855,13 +855,6 @@
         "count": 4
       },
       {
-        "file": "src/profile/CallList.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
         "file": "src/profile/chrome/ChromeMenu.tsx",
         "value": "button",
         "context": "<button",
@@ -911,11 +904,11 @@
         "count": 1
       },
       {
-        "file": "src/profile/Lanes.tsx",
+        "file": "src/profile/Lists.tsx",
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 2
+        "count": 1
       },
       {
         "file": "src/profile/PaperPanel.tsx",
@@ -1013,7 +1006,7 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 9
+        "count": 8
       },
       {
         "file": "src/profile/ProjectsScreen.tsx",

@@ -20,7 +20,7 @@ import { SelectionBar } from "./chrome/SelectionBar";
 import { Find } from "./Find";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
-import { LanesView } from "./Lanes";
+import { ListsView } from "./Lists";
 import { plural } from "./modelShared";
 import {
   AnswerPanel,
@@ -1021,7 +1021,7 @@ export function ProjectsScreen({
         </p>
       ) : null}
       {lanes ? (
-        <LanesView
+        <ListsView
           key={view}
           view={view}
           model={model}
@@ -1091,14 +1091,7 @@ export function ProjectsScreen({
           </span>
           {(layout === "results"
             ? ["Project", "Who can see", "Stage"]
-            : [
-                "Project",
-                "Who can see",
-                "Stage",
-                "Opens, last 12 weeks",
-                "People",
-                "Fits",
-              ]
+            : ["Project", "Who can see", "Stage", "Opens", "People", "Fits"]
           ).map((label) => (
             <span
               key={label}
