@@ -4945,3 +4945,45 @@ a.name:focus-visible,
 .row > .opensCell {
   padding-inline-end: 20px;
 }
+
+/*
+ * Wide: each Team section reads like settings people know, the section's
+ * name and what it is for on the left, what you act on to the right.
+ */
+@media (min-width: 1100px) {
+  .teamPage {
+    max-width: 1120px;
+    gap: 56px;
+  }
+
+  .teamGroup {
+    display: grid;
+    align-items: start;
+    grid-auto-flow: row dense;
+    grid-template-columns: 240px minmax(0, 1fr);
+    column-gap: 48px;
+  }
+
+  .teamGroup > * {
+    grid-column: 2;
+  }
+
+  .teamGroup > .groupLabel {
+    grid-row: 1;
+    grid-column: 1;
+    padding-top: 18px;
+    color: var(--fi-ink);
+    font-size: var(--fi-type-name);
+  }
+
+  /* Shares the label's cell, under it: the content beside can be any height. */
+  .teamGroup > .groupLabel + .mono {
+    grid-row: 1;
+    grid-column: 1;
+    padding-top: 46px;
+    color: var(--fi-muted);
+    font-family: var(--fi-sans);
+    font-size: var(--fi-type-label);
+    line-height: var(--fi-lh-label);
+  }
+}

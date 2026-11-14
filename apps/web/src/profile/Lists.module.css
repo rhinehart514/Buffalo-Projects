@@ -279,3 +279,151 @@
     padding-inline: 8px;
   }
 }
+
+/*
+ * Wide: the list on the field, the selected one on a raised sheet beside it,
+ * the way Mail and Contacts sit. The sheet stays in view as the list scrolls.
+ */
+.split {
+  display: flex;
+  flex-direction: column;
+}
+
+.split[data-wide="true"] {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(380px, 440px) minmax(0, 1fr);
+  column-gap: 32px;
+}
+
+.split[data-wide="true"] .row,
+.split[data-wide="true"] .row:not(:has(.middle)) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.row[aria-current="true"] {
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+}
+
+@media (hover: hover) {
+  .row[aria-current="true"]:hover {
+    background: var(--fi-plate);
+  }
+}
+
+.sheet {
+  position: sticky;
+  top: 24px;
+  overflow: auto;
+  max-height: calc(100dvh - 48px);
+  padding: 32px;
+  border-radius: var(--fi-r-sheet);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+  overscroll-behavior: contain;
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.sheetHead[data-call] {
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.sheetTitle {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sheetTitle > h2 {
+  margin: 0;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-title);
+  font-weight: var(--fi-w-name);
+  letter-spacing: -0.015em;
+  line-height: var(--fi-lh-title);
+  text-wrap: balance;
+}
+
+.sheetMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+  gap: 4px 12px;
+}
+
+.sheetMeta > .end {
+  text-align: start;
+}
+
+.sheetDay {
+  color: var(--fi-blue-text);
+  font-size: var(--fi-type-label);
+  font-weight: var(--fi-w-name);
+}
+
+/* An event's own picture across the top of its sheet, at a calm height. */
+.sheetCover {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  height: 200px;
+  margin-bottom: 24px;
+  place-items: center;
+  border-radius: var(--fi-r-frame);
+  background: var(--fi-sunk2);
+  color: var(--fi-muted);
+  font-size: var(--fi-type-title);
+}
+
+.sheetCover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  outline: 1px solid var(--fi-image-edge);
+  outline-offset: -1px;
+  border-radius: inherit;
+}
+
+/* Label and value in two aligned columns: the record, read plainly. */
+.facts {
+  display: grid;
+  margin: 0 0 24px;
+  grid-template-columns: 120px minmax(0, 1fr);
+  row-gap: 10px;
+}
+
+.facts > div {
+  display: contents;
+}
+
+.facts dt {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  line-height: var(--fi-lh-body);
+  padding-top: 1px;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+  overflow-wrap: anywhere;
+}
+
+.sheetActions > div {
+  padding-top: 0;
+}

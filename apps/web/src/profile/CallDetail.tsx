@@ -35,10 +35,13 @@ export function CallDetail({
   call,
   model,
   actions,
+  facts = true,
 }: {
   call: CallRow;
   model: TableModel;
   actions: ProfileActions;
+  /** Off where a sheet already says who, when and where. */
+  facts?: boolean;
 }) {
   const say = useSay();
   const [noting, setNoting] = useState(false);
@@ -102,15 +105,19 @@ export function CallDetail({
 
   return (
     <div className={`${styles["laneDetail"]} ${styles["swap"]}`}>
-      <span className={styles["laneFacts"]}>
-        <span className={styles["mono12"]}>{call.from}</span>
-        {call.score ? (
-          <span className={styles["mono12"]}>
-            {call.score.met} of {call.score.of} asks
-          </span>
-        ) : null}
-        {call.meta ? <span className={styles["mono"]}>{call.meta}</span> : null}
-      </span>
+      {facts ? (
+        <span className={styles["laneFacts"]}>
+          <span className={styles["mono12"]}>{call.from}</span>
+          {call.score ? (
+            <span className={styles["mono12"]}>
+              {call.score.met} of {call.score.of} asks
+            </span>
+          ) : null}
+          {call.meta ? (
+            <span className={styles["mono"]}>{call.meta}</span>
+          ) : null}
+        </span>
+      ) : null}
       <span className={styles["laneActions"]}>
         {call.external ? (
           <a
