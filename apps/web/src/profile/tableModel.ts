@@ -1000,7 +1000,7 @@ export function composeTable(input: TableInput): TableModel {
       ? [
           {
             id: NOT_A_PROJECT,
-            name: "Not about a project",
+            name: "Other conversations",
             line: null,
             domain: null,
             liveUrl: null,

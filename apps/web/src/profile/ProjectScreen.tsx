@@ -25,10 +25,19 @@ import { NamingForm } from "./ProjectNaming";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
 import { StageBlock } from "./StageParts";
-import { broughtWords, type ProjectRow, type TableModel } from "./tableModel";
+import type { ProjectRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 const OPENERS_SHOWN = 4;
+
+/** Where it was taken, in plain words: "Applied to 2 · at 3 events". */
+function takenTo(row: ProjectRow): string | null {
+  const parts = [
+    row.applied > 0 ? `Applied to ${row.applied}` : null,
+    row.going > 0 ? `at ${row.going} ${plural(row.going, "event")}` : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
 
 /**
  * One project, held. The plate is the project: its name, how far it is let
@@ -176,7 +185,7 @@ export function ProjectScreen({
                     className={styles["textMove"]}
                     onClick={() => setNaming(true)}
                   >
-                    {row.linked && !row.named ? "Name it" : "Rename"}
+                    Rename
                   </button>
                 ) : null}
               </div>
@@ -211,8 +220,8 @@ export function ProjectScreen({
                   />
                 ) : null}
               </AnimatePresence>
-              {broughtWords(row) ? (
-                <span className={styles["mono"]}>{broughtWords(row)}</span>
+              {takenTo(row) ? (
+                <span className={styles["label"]}>{takenTo(row)}</span>
               ) : null}
             </div>
             <div className={styles["moves"]}>
@@ -232,35 +241,19 @@ export function ProjectScreen({
                   Open the site
                 </a>
               ) : null}
-              {row.linked && row.projectId ? (
-                // Removing drops the project and what it gathered, so it is asked twice.
-                <ConfirmButton
-                  label="Remove"
-                  confirm={`Remove ${row.name}`}
-                  keep="Keep it"
-                  size="regular"
-                  busy={removing}
-                  onConfirm={() => {
-                    const id = row.projectId;
-                    if (!id) {
-                      return;
-                    }
-                    setRemoving(true);
-                    actions.removeLink(id).then(
-                      () => {
-                        say({ text: `${row.name} removed.` });
-                        router.push("/app");
-                      },
-                      () => {
-                        setRemoving(false);
-                        say({
-                          text: `Couldn’t remove ${row.name}. Try again.`,
-                          keep: true,
-                        });
-                      },
-                    );
-                  }}
-                />
+              <button
+                type="button"
+                className={styles["quiet"]}
+                disabled={working}
+                onClick={() => void copy()}
+              >
+                {flash ? "Copied" : working ? "Copying" : "Copy link"}
+                <Key>c</Key>
+              </button>
+              {row.fits.length > 0 ? (
+                <Link href="/app?view=calls" className={styles["quiet"]}>
+                  See {row.fits.length} {row.fits.length === 1 ? "fit" : "fits"}
+                </Link>
               ) : null}
               <AnimatePresence>
                 {sending ? (
@@ -274,6 +267,11 @@ export function ProjectScreen({
                 ) : null}
               </AnimatePresence>
             </div>
+            {copied ? (
+              <span className={`${styles["mono"]} ${styles["copied"]}`}>
+                {copied}
+              </span>
+            ) : null}
             <section className={styles["section"]} aria-label="Opened it">
               <span className={styles["label"]}>Opened it</span>
               {row.openers.length === 0 && row.waiting.length === 0 ? (
@@ -281,19 +279,16 @@ export function ProjectScreen({
               ) : (
                 <div className={styles["openers"]}>
                   {shown.map((opener) => (
-                    <div
-                      key={opener.person.name}
-                      className={styles["opener"]}
-                      title={opener.person.name}
-                    >
+                    <div key={opener.person.name} className={styles["opener"]}>
                       <Face
                         person={opener.person}
-                        size={56}
+                        size={28}
                         ring={opener.fresh}
                       />
                       <span>
-                        {opener.opens}
+                        <b>{opener.person.name}</b>
                         <span data-tone={opener.fresh ? "yours" : undefined}>
+                          {opener.opens} {plural(opener.opens, "open")} ·{" "}
                           {opener.last}
                         </span>
                       </span>
@@ -304,21 +299,25 @@ export function ProjectScreen({
                       key={person.name}
                       className={styles["opener"]}
                       data-waiting="true"
-                      title={`${person.name} has not opened it`}
                     >
-                      <Face person={person} size={56} />
+                      <Face person={person} size={28} />
                       <span>
+                        <b>{person.name}</b>
                         <span>not yet</span>
                       </span>
                     </div>
                   ))}
                   {rest.length > 0 ? (
                     <div className={styles["opener"]}>
-                      <span className={styles["face"]} data-size="56">
-                        <span className={styles["mono12"]}>+{rest.length}</span>
+                      <span className={styles["face"]} data-size="28">
+                        <span className={styles["mono10"]}>+{rest.length}</span>
                       </span>
                       <span>
-                        {rest.reduce((sum, opener) => sum + opener.opens, 0)}
+                        <b>{rest.length} more</b>
+                        <span>
+                          {rest.reduce((sum, opener) => sum + opener.opens, 0)}{" "}
+                          opens
+                        </span>
                       </span>
                     </div>
                   ) : null}
@@ -334,7 +333,7 @@ export function ProjectScreen({
             >
               <div style={{ position: "relative" }}>
                 <Thumb name={row.name} mark={row.icon} size="tile" />
-                <span className={styles["mono"]}>
+                <span className={styles["label"]}>
                   {row.picture
                     ? // Holds the line steady while the picture comes.
                       " "
@@ -382,33 +381,6 @@ export function ProjectScreen({
                   ? "Change picture"
                   : "Add a picture"}
             </label>
-            <div
-              className={styles["capsule"]}
-              data-size="small"
-              role="toolbar"
-              aria-label={`Share ${row.name}`}
-            >
-              <button
-                type="button"
-                disabled={working}
-                onClick={() => void copy()}
-              >
-                {flash ? "Copied" : working ? "Copying" : "Copy link"}
-                <Key on="dark">c</Key>
-              </button>
-              {row.fits.length > 0 ? (
-                <Link href="/app?view=calls">
-                  See {row.fits.length} {row.fits.length === 1 ? "fit" : "fits"}
-                </Link>
-              ) : null}
-            </div>
-            {copied ? (
-              <span
-                className={`${styles["mono"]} ${styles["swap"]} ${styles["copied"]}`}
-              >
-                {copied}
-              </span>
-            ) : null}
           </div>
         </div>
 
@@ -418,7 +390,7 @@ export function ProjectScreen({
           <section className={styles["section"]}>
             <div className={styles["sectionHead"]}>
               <span className={styles["label"]}>Fits</span>
-              <span className={styles["mono10"]}>
+              <span className={styles["label"]}>
                 matched to open roles by name and by the skills your work shows
               </span>
             </div>
@@ -465,7 +437,7 @@ export function ProjectScreen({
           <section className={styles["section"]} data-gap="loose">
             <div className={styles["sectionHead"]}>
               <span className={styles["label"]}>Where it went</span>
-              <span className={styles["mono10"]}>last 7 days</span>
+              <span className={styles["label"]}>last 7 days</span>
             </div>
             <div className={styles["week"]}>
               {row.week.map((day) => (
@@ -490,12 +462,44 @@ export function ProjectScreen({
                     >
                       {day.label || "\u00a0"}
                     </span>
-                    <span className={styles["mono10"]}>{day.day}</span>
+                    <span className={styles["label"]}>{day.day}</span>
                   </div>
                 </div>
               ))}
             </div>
           </section>
+        ) : null}
+        {row.linked && row.projectId ? (
+          // Removing drops the project and what it gathered, so it is asked twice.
+          <span className={styles["removeMove"]}>
+            <ConfirmButton
+              label="Remove this project"
+              confirm={`Remove ${row.name}`}
+              keep="Keep it"
+              size="regular"
+              busy={removing}
+              onConfirm={() => {
+                const id = row.projectId;
+                if (!id) {
+                  return;
+                }
+                setRemoving(true);
+                actions.removeLink(id).then(
+                  () => {
+                    say({ text: `${row.name} removed.` });
+                    router.push("/app");
+                  },
+                  () => {
+                    setRemoving(false);
+                    say({
+                      text: `Couldn’t remove ${row.name}. Try again.`,
+                      keep: true,
+                    });
+                  },
+                );
+              }}
+            />
+          </span>
         ) : null}
       </article>
     </div>

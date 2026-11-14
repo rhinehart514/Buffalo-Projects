@@ -42,7 +42,7 @@
 }
 
 .stage[data-size="title"] .word {
-  font-size: var(--fi-type-lead);
+  font-size: var(--fi-type-statement);
 }
 
 .stage[data-size="title"] .quiet {
@@ -154,28 +154,19 @@
 
 .bar {
   display: block;
-  height: 3px;
-  border-radius: 2px;
+  height: 2px;
+  border-radius: 1px;
   background: var(--fi-sunk2);
   transform-origin: left;
 }
 
-.step[data-state="reached"],
 .step[data-state="here"] {
-  color: var(--fi-ink);
-}
-
-.step[data-state="here"] {
-  font-weight: var(--fi-w-name);
+  color: var(--fi-text-2);
 }
 
 .step[data-state="reached"] .bar,
 .step[data-state="here"] .bar {
-  background: var(--fi-ink);
-}
-
-.step[data-state="next"] .bar {
-  background: var(--fi-faint);
+  background: var(--fi-text-2);
 }
 
 .nextLine {

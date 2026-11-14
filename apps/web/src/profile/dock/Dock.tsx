@@ -5,6 +5,7 @@
 // pointer, or when the keyboard is inside it, it opens over the page to
 // show each label and its key. On a phone it becomes a bar at the foot.
 
+import Image from "next/image";
 import { Link } from "next-view-transitions";
 import { useState } from "react";
 
@@ -77,6 +78,10 @@ export function Dock({ items, pathname, you }: DockProps) {
         <span>Buffalo</span> <span>Projects</span>
       </Link>
       <nav className={styles["dock"]} aria-label="Your profile">
+        {/* The site's own mark heads the dock, level with the page title. */}
+        <Link href="/" className={styles["logo"]} aria-label="Buffalo Projects">
+          <Image src="/logo.png" alt="" width={28} height={28} />
+        </Link>
         <ul className={styles["list"]}>
           {items.map((item) => {
             const current = isCurrent(item, pathname);

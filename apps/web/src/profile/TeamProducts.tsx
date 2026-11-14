@@ -54,12 +54,25 @@ function Line({ line }: { line: ProductLine }) {
   );
 }
 
-function Group({ group }: { group: ProductGroup }) {
+function Group({
+  group,
+  named,
+}: {
+  group: ProductGroup;
+  /** A lone group is already what the section's heading counts. */
+  named: boolean;
+}) {
   return (
-    <div className={stage["productGroup"]} role="rowgroup">
-      <h3 className={stage["productGroupLabel"]}>
-        {group.word} · {group.lines.length}
-      </h3>
+    <div
+      className={stage["productGroup"]}
+      role="rowgroup"
+      aria-label={named ? undefined : group.word}
+    >
+      {named ? (
+        <h3 className={stage["productGroupLabel"]}>
+          {group.word} · {group.lines.length}
+        </h3>
+      ) : null}
       {group.lines.map((line) => (
         <Line key={line.row.id} line={line} />
       ))}
@@ -89,12 +102,12 @@ export function TeamProducts() {
         </span>
       </h2>
       <div
-        className={stage["products"]}
+        className={`${stage["products"]} ${styles["teamProducts"]}`}
         role="table"
         aria-labelledby="team-products"
       >
         {groups.map((group) => (
-          <Group key={group.stage} group={group} />
+          <Group key={group.stage} group={group} named={groups.length > 1} />
         ))}
       </div>
     </section>

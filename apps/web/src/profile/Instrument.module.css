@@ -457,10 +457,11 @@ h1.statement {
 
 /* A person. In a table row a face is a rounded square; alone it is a circle.
    Initials scale with the face (about a third of it), never below 11 px. */
+/* A person is a circle at every size; a thing (a project, a host) is a square. */
 .face {
   width: 24px;
   height: 24px;
-  border-radius: var(--fi-r-inner);
+  border-radius: 50%;
   font-size: var(--fi-type-mono-sm);
   letter-spacing: 0;
 }
@@ -1992,7 +1993,7 @@ a.name:focus-visible,
 
 .holder {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   padding: 24px 0 48px;
 }
 
@@ -2032,7 +2033,11 @@ a.name:focus-visible,
 }
 
 .naming .note {
-  max-width: 640px;
+  max-width: 60ch;
+  padding: 0;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-lead);
+  line-height: var(--fi-lh-body);
 }
 
 /* Who can see it: a labelled line you press to change, not a headline. */
@@ -2059,8 +2064,22 @@ a.name:focus-visible,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   padding-top: 12px;
+}
+
+/* Remove sits at the far end of the row, muted: it is never the move. */
+/* Removing sits at the foot of the sheet, away from what you do every day. */
+.removeMove {
+  display: flex;
+  margin-top: 48px;
+  /* The button's own padding hangs out, so its word starts on the content edge. */
+  margin-inline-start: -12px;
+}
+
+.removeMove .quiet:not([data-tone="bad"]) {
+  color: var(--fi-muted);
+  font-weight: 400;
 }
 
 /* The focused move wears the ring even at rest: it is what Enter does. */
@@ -2105,30 +2124,36 @@ a.name:focus-visible,
 .openers {
   display: flex;
   flex-wrap: wrap;
-  gap: 28px;
+  gap: 12px 40px;
   padding-top: 0;
 }
 
 .opener {
   display: flex;
-  width: 56px;
-  flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .opener > span:last-child {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fi-type-name);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: var(--fi-type-label);
   white-space: nowrap;
 }
 
+.opener > span:last-child > b {
+  color: var(--fi-ink);
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+}
+
 .opener > span:last-child > span {
-  font-size: var(--fi-type-mono-sm);
   color: var(--fi-muted);
+}
+
+.opener > span:last-child > span[data-tone="yours"] {
+  color: var(--fi-blue-text);
 }
 
 .sees {
@@ -2160,11 +2185,6 @@ a.name:focus-visible,
   overflow: hidden;
   border-radius: var(--fi-r-control);
   background: var(--fi-sunk);
-}
-
-/* Under the picture with clear space, never on its edge. */
-.sees > .capsule {
-  margin-top: 20px;
 }
 
 .sees {
@@ -2407,7 +2427,7 @@ a.name:focus-visible,
   font-size: var(--fi-type-label);
 }
 
-.weekDay[data-today="true"] .mono10 {
+.weekDay[data-today="true"] .label {
   color: var(--fi-blue-text);
 }
 
@@ -2467,9 +2487,9 @@ a.name:focus-visible,
   max-width: 760px;
 }
 
-/* What passed between you, on the 24 px list inset. */
+/* What passed between you, on the same edge as the facts under it. */
 .linesInset {
-  padding-inline: 24px;
+  padding-inline: 0;
 }
 
 .block {
@@ -3046,11 +3066,6 @@ a.name:focus-visible,
   .days > span {
     padding: 0 0.5px;
   }
-
-  .sees > .capsule {
-    max-width: 100%;
-    overflow-x: auto;
-  }
 }
 
 @media (max-width: 720px) {
@@ -3578,7 +3593,7 @@ a.name:focus-visible,
 
 .teamRow {
   display: grid;
-  min-height: 56px;
+  min-height: 44px;
   align-items: center;
   padding: 0 8px;
   border-radius: var(--fi-r-control);
@@ -3625,7 +3640,7 @@ a.name:focus-visible,
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding: 16px 8px 0;
+  padding: 12px 8px 0;
 }
 
 /* The empty team's field is a plane: it sits on the heading's edge. */
@@ -3637,6 +3652,16 @@ a.name:focus-visible,
 .teamStart .field {
   min-width: min(280px, 100%);
   flex: 1;
+}
+
+.teamInvite .quiet {
+  padding-inline: 0;
+}
+
+/* Inviting is occasional: a quiet 40px field, no edge, no blue. */
+.teamInvite .field {
+  height: 40px;
+  box-shadow: none;
 }
 
 .teamInvite > .mono {
@@ -4817,7 +4842,7 @@ a.name:focus-visible,
    it, the column it fills, how its last run went. No boxes. */
 .skillRow {
   display: grid;
-  min-height: 56px;
+  min-height: 44px;
   align-items: center;
   padding: 0 8px;
   border-radius: var(--fi-r-control);
@@ -4968,22 +4993,140 @@ a.name:focus-visible,
     grid-column: 2;
   }
 
+  /* On the title's edge, level with the first row's text line. */
   .teamGroup > .groupLabel {
     grid-row: 1;
     grid-column: 1;
-    padding-top: 18px;
+    padding: 12px 0 0;
     color: var(--fi-ink);
     font-size: var(--fi-type-name);
+    line-height: 20px;
   }
 
   /* Shares the label's cell, under it: the content beside can be any height. */
   .teamGroup > .groupLabel + .mono {
     grid-row: 1;
     grid-column: 1;
-    padding-top: 46px;
+    padding: 36px 0 0;
     color: var(--fi-muted);
     font-family: var(--fi-sans);
     font-size: var(--fi-type-label);
     line-height: var(--fi-lh-label);
+  }
+
+  /* One text edge for every row in the right column. A row's face or picture
+     hangs in the gutter left of it; the hover plane reaches 8px past the edge. */
+  .teamRow,
+  .skillRow,
+  .teamProducts [role="row"] {
+    position: relative;
+    margin-inline: -8px;
+  }
+
+  .teamRow {
+    grid-template-columns: 200px minmax(120px, 0.6fr) minmax(0, 1fr) 184px;
+  }
+
+  .teamRules .teamRow,
+  .teamGroup:last-child .teamRow {
+    padding-inline-start: 8px;
+    grid-template-columns: 200px minmax(0, 1fr) 184px;
+  }
+
+  .teamRow > .face,
+  .teamProducts [role="row"] > :first-child {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 2px);
+    transform: translateY(-50%);
+  }
+
+  .teamProducts [role="row"] {
+    min-height: 44px;
+    padding-block: 4px;
+    grid-template-columns:
+      minmax(120px, 200px) minmax(148px, 1fr)
+      72px minmax(0, 1.2fr);
+  }
+
+  /* Skills: the description gets the room; the column it fills is small. */
+  .skillRow {
+    column-gap: 12px;
+    grid-template-columns:
+      minmax(120px, 176px) minmax(0, 1fr)
+      56px 80px minmax(150px, 210px);
+  }
+
+  .skillRun .resultTrend {
+    width: 40px;
+  }
+
+  .teamInvite,
+  .teamGroup > .mono,
+  .teamGroup > .emptyLine {
+    padding-inline: 0;
+  }
+}
+
+/*
+ * The Work table, read from outside: one left edge with the title above it,
+ * the move in ink (it is what is new), the settings-like cells quieter than
+ * the names, people as an overlapping stack of circles.
+ */
+.table:not(.callsTable) .row > .next > .nextText {
+  color: var(--fi-ink);
+}
+
+.table:not(.callsTable) .row > .next > .label {
+  grid-area: 2 / 1 / 3 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table:not(.callsTable) .row > .sharedCell .word {
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+}
+
+/* Stage is the word; its proof is the Opens column's job. */
+.table:not(.callsTable)
+  .row
+  > .stageCell
+  > span
+  > span:last-child:not(:first-child) {
+  display: none;
+}
+
+.opensCount {
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.peopleCell .faces > .label {
+  margin-inline-start: 2px;
+}
+
+.footnote {
+  justify-content: flex-start;
+}
+
+/* Wide, with a pointer: the select box hangs in the gutter so names start on the title's edge. */
+@media (hover: hover) and (min-width: 861px) {
+  .table:not(.callsTable) {
+    margin-inline-start: -48px;
+  }
+}
+
+.table:not(.callsTable) .row > .next:has(> .label) > .nextText {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+/* Narrow: the rows' own 8 px ground hangs outside, so names start on the title's edge. */
+@media (max-width: 860px) {
+  .table:not(.callsTable) {
+    margin-inline: -8px;
   }
 }

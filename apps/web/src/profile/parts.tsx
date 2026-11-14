@@ -647,24 +647,29 @@ export function Move({
   hint,
   working,
   size,
+  tone,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   hint?: string;
   /** What it is doing, in a word, while it does it: "Sending". */
   working?: string | undefined;
   size?: "small";
+  /** Quiet where the move is not the surface's one blue action. */
+  tone?: "quiet";
 }) {
   return (
     <button
       type="button"
       {...rest}
-      className={styles["primary"]}
+      className={tone === "quiet" ? styles["quiet"] : styles["primary"]}
       data-size={size}
       data-state={working ? "working" : undefined}
       disabled={rest.disabled === true || Boolean(working)}
     >
       {working ?? children}
-      {hint && !working ? <Key on="blue">{hint}</Key> : null}
+      {hint && !working ? (
+        <Key on={tone === "quiet" ? undefined : "blue"}>{hint}</Key>
+      ) : null}
     </button>
   );
 }

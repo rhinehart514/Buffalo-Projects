@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from "react";
 
 import { AgreementPanel } from "./AgreementPanel";
 import styles from "./Instrument.module.css";
+import list from "./Lists.module.css";
 import { plural } from "./modelShared";
-import { Bars, Icon, Lines, Readout, Reply, Thumb, useSay } from "./parts";
+import { Icon, Lines, Reply, Thumb, useSay } from "./parts";
 import type { PersonModel, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
@@ -43,6 +44,14 @@ export function PersonDetail({
     }
   }, [seen, unseen]);
 
+  // On their own sheet every line is with them: their name goes from each.
+  const ownLines = person.lines.map((line) => ({
+    ...line,
+    lead: line.lead.replace(`, sent to ${person.name}`, ""),
+    detail: line.detail
+      ?.replace(`${person.name} · `, "")
+      .replace(/^withdrawn/, "link taken back"),
+  }));
   const has = new Set(person.projects.map((project) => project.name));
   const more = model.rows.filter((row) => row.projectId && !has.has(row.name));
 
@@ -73,28 +82,42 @@ export function PersonDetail({
         ) : null}
         <div className={styles["linesInset"]}>
           <Lines
-            lines={person.lines}
+            lines={ownLines}
             actions={actions}
             label={`Between you and ${person.name}`}
           />
         </div>
       </div>
-      <div className={styles["readouts"]}>
+      <dl className={list["facts"]}>
         {person.projects.length > 0 ? (
-          <div className={styles["block"]}>
-            <span className={styles["label"]}>Has</span>
-            <div className={styles["sent"]}>
+          <div>
+            <dt>Has</dt>
+            <dd className={list["has"]}>
               {person.projects.map((project) => (
                 <span key={project.name}>
-                  <Thumb name={project.name} picture={project.picture} />
+                  <Thumb
+                    name={project.name}
+                    picture={project.picture}
+                    size="cover"
+                  />
                   {project.name}
                 </span>
               ))}
-            </div>
+            </dd>
           </div>
         ) : null}
+        <div>
+          <dt>Opens</dt>
+          <dd>
+            {person.opensTotal === 0
+              ? "Not opened yet"
+              : `${plural(person.opensTotal, "open", "opens", true)}, last ${person.lastOpen ?? ""}`}
+          </dd>
+        </div>
+      </dl>
+      <div className={list["personActions"]}>
         {more.length > 0 ? (
-          <div className={styles["block"]}>
+          <div className={list["sendRow"]}>
             <span className={styles["label"]}>
               Send {person.name.split(" ")[0]} a project
             </span>
@@ -168,26 +191,6 @@ export function PersonDetail({
               />
             ) : null}
           </AnimatePresence>
-        </div>
-        <div className={styles["block"]}>
-          <span className={styles["label"]}>Opens, last 12 weeks</span>
-          <Bars
-            weeks={person.opens}
-            label={`${plural(person.opensTotal, "open", "opens", true)} in twelve weeks`}
-          />
-          {person.opensTotal === 0 ? (
-            <span className={styles["mono"]}>not opened yet</span>
-          ) : (
-            <span className={styles["actions"]}>
-              <Readout
-                value={person.opensTotal}
-                unit={plural(person.opensTotal, "open")}
-              />
-              <span className={styles["mono"]}>
-                last {person.lastOpen ?? ""}
-              </span>
-            </span>
-          )}
         </div>
       </div>
     </div>

@@ -111,15 +111,13 @@ function SkillRow({ skill }: { skill: TeamAgentSkill }) {
       <span className={styles["mono"]}>
         {skill.column ? `fills ${skill.column.label}` : ""}
       </span>
-      <span className={styles["skillRun"]}>
+      <span className={styles["skillRun"]} title={ok || undefined}>
         {words ? (
           <>
             <span className={styles["word"]} data-tone={words.tone}>
               {words.how}
             </span>
-            <span className={styles["mono"]}>
-              {[words.when, ok].filter(Boolean).join(" · ")}
-            </span>
+            <span className={styles["mono"]}>· {words.when}</span>
             {path ? (
               <svg
                 className={styles["resultTrend"]}
@@ -132,7 +130,7 @@ function SkillRow({ skill }: { skill: TeamAgentSkill }) {
             ) : null}
           </>
         ) : (
-          <span className={styles["mono"]}>not run yet</span>
+          <span className={styles["mono"]}>Not run yet</span>
         )}
       </span>
     </div>

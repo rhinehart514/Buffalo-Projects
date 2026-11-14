@@ -75,7 +75,10 @@
   visibility: hidden;
 }
 
+/* The chosen view sits on a small raised plate, the way a segmented control does. */
 .tab[aria-pressed="true"] {
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
   color: var(--fi-ink);
   font-weight: var(--fi-w-name);
 }

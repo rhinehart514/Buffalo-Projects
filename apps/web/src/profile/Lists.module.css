@@ -4,10 +4,13 @@
  * never a line or a box. A row is 52 tall, hovers sunk, opens in place.
  */
 
+/* Rows keep 8 px of hover ground; the list hangs out by that much so its
+   words start on the page title's edge. */
 .lists {
   display: flex;
   flex-direction: column;
   gap: 40px;
+  margin-inline-start: -8px;
   padding-top: 8px;
 }
 
@@ -23,10 +26,10 @@
   gap: 8px;
   margin: 0 0 4px;
   padding-inline: 8px;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-label);
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
   font-weight: var(--fi-w-name);
-  line-height: var(--fi-lh-label);
+  line-height: var(--fi-lh-body);
 }
 
 .groupCount {
@@ -116,13 +119,16 @@
   text-wrap: pretty;
 }
 
+/* Two lines before it is cut, so a place is read, not guessed. */
 .sub {
+  display: -webkit-box;
   overflow: hidden;
   color: var(--fi-muted);
   font-size: var(--fi-type-label);
   line-height: var(--fi-lh-label);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .row[data-quiet="true"] .name {
@@ -140,7 +146,7 @@
 }
 
 .end {
-  color: var(--fi-muted);
+  color: var(--fi-text-2);
   font-size: var(--fi-type-body);
   text-align: end;
   white-space: nowrap;
@@ -229,9 +235,9 @@
 /* A month starts: its name over the dates, once. */
 .month {
   grid-column: 1 / -1;
-  padding: 8px 0 8px 8px;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-name);
+  padding: 12px 0 4px 8px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
   font-weight: var(--fi-w-name);
 }
 
@@ -346,7 +352,7 @@
 .sheetTitle > h2 {
   margin: 0;
   color: var(--fi-ink);
-  font-size: var(--fi-type-title);
+  font-size: var(--fi-type-statement);
   font-weight: var(--fi-w-name);
   letter-spacing: -0.015em;
   line-height: var(--fi-lh-title);
@@ -426,4 +432,40 @@
 
 .sheetActions > div {
   padding-top: 0;
+}
+
+/* An agenda row has no picture: the date beside it is its anchor. */
+.row:not(:has(.lead)),
+.split[data-wide="true"] .row:not(:has(.lead)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.day {
+  padding-inline-start: 8px;
+}
+
+/* What they have, inline: a small picture before each name. */
+.has {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.has > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.personActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.sendRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }

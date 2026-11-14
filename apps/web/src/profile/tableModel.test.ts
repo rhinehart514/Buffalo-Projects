@@ -472,7 +472,7 @@ describe("the projects table", () => {
       ],
     });
     expect(table.rows.map((row) => [row.name, row.needsYou])).toEqual([
-      ["Not about a project", true],
+      ["Other conversations", true],
       ["puckapi", false],
     ]);
   });

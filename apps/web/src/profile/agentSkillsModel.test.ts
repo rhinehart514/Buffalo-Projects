@@ -20,7 +20,7 @@ describe("agent skill runs in words", () => {
         },
         now,
       ),
-    ).toEqual({ when: "3 days ago", how: "done", tone: "good" });
+    ).toEqual({ when: "3 days ago", how: "Done", tone: "good" });
     expect(
       runWords(
         {
@@ -29,7 +29,7 @@ describe("agent skill runs in words", () => {
         },
         now,
       ),
-    ).toMatchObject({ how: "failed", tone: "bad" });
+    ).toMatchObject({ how: "Failed", tone: "bad" });
     expect(
       runWords(
         {
@@ -43,7 +43,27 @@ describe("agent skill runs in words", () => {
         },
         now,
       ),
-    ).toEqual({ when: "today", how: "81", tone: "good" });
+    ).toEqual({ when: "today", how: "Scored 81", tone: "good" });
+  });
+
+  it("says a verdict in the same shape as the others", () => {
+    const run = (verdict: string) =>
+      runWords(
+        {
+          lastRun: {
+            at: "2026-11-10T12:00:00.000Z",
+            outcome: "posted",
+            verdict,
+            tone: null,
+          },
+          handoffs,
+        },
+        now,
+      )?.how;
+    expect(run("Pass")).toBe("Passed");
+    expect(run("fail")).toBe("Failed");
+    expect(run("74")).toBe("Scored 74");
+    expect(run("needs work")).toBe("Needs work");
   });
 
   it("counts hand-offs once any have finished", () => {

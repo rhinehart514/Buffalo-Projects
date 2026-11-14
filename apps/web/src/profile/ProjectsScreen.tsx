@@ -21,6 +21,7 @@ import { Find } from "./Find";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import { ListsView } from "./Lists";
+import { buffaloDay } from "./listsModel";
 import { plural } from "./modelShared";
 import {
   AnswerPanel,
@@ -336,7 +337,13 @@ function Row({
           </span>
         )}
         {broughtWords(row) ? (
-          <span className={styles["mono"]}>{broughtWords(row)}</span>
+          <span className={styles["label"]}>
+            {broughtWords(row)?.replace(
+              /(G|g)oing to (\d+)/,
+              (_, g, n) =>
+                `${g === "G" ? "At" : "at"} ${n} ${n === "1" ? "event" : "events"}`,
+            )}
+          </span>
         ) : null}
         {row.owner ? (
           <span
@@ -419,10 +426,19 @@ function Row({
       ) : (
         <>
           <div className={styles["opensCell"]} role="cell">
-            <Bars
-              weeks={row.opens}
-              label={`${plural(row.opensTotal, "open", "opens", true)} in twelve weeks`}
-            />
+            {/* A line needs a few weeks to say anything; until then, the count. */}
+            {row.opens.filter((week) => week > 0).length >= 3 ? (
+              <Bars
+                weeks={row.opens}
+                label={`${plural(row.opensTotal, "open", "opens", true)} in twelve weeks`}
+              />
+            ) : row.opensTotal > 0 ? (
+              <span className={styles["opensCount"]}>
+                {plural(row.opensTotal, "open", "opens", true)}
+              </span>
+            ) : row.projectId ? (
+              <span className={styles["faint"]}>None yet</span>
+            ) : null}
           </div>
           <div className={styles["peopleCell"]} role="cell">
             {row.people.length > 0 ? (
@@ -435,7 +451,7 @@ function Row({
                   <Face key={person.name} person={person} />
                 ))}
                 {more > 0 ? (
-                  <span className={styles["mono"]}>+{more}</span>
+                  <span className={styles["label"]}>+{more}</span>
                 ) : null}
               </Link>
             ) : (
@@ -481,7 +497,7 @@ function Row({
               {row.next.text}
             </button>
             {row.next.meta ? (
-              <span className={styles["mono"]} title={row.next.meta}>
+              <span className={styles["label"]} title={row.next.meta}>
                 {row.next.meta}
               </span>
             ) : null}
@@ -499,7 +515,7 @@ function Row({
               {row.next.text}
             </Link>
             {row.next.meta ? (
-              <span className={styles["mono"]} title={row.next.meta}>
+              <span className={styles["label"]} title={row.next.meta}>
                 {row.next.meta}
               </span>
             ) : null}
@@ -514,7 +530,7 @@ function Row({
               {row.next.text}
             </span>
             {row.next.meta ? (
-              <span className={styles["mono"]} title={row.next.meta}>
+              <span className={styles["label"]} title={row.next.meta}>
                 {row.next.meta}
               </span>
             ) : null}
@@ -876,20 +892,35 @@ export function ProjectsScreen({
 
   // What the line under the title says: the projects' own readout, or how many
   // people and calls there are to look at.
+  const waitingOnYou = model.people.filter((person) => person.question).length;
+  const today = buffaloDay(model.nowMs);
+  const comingUp = model.calls.filter(
+    (call) => call.kind === "event" && (!call.closes || call.closes >= today),
+  ).length;
+  const goingTo = model.calls.filter((call) => call.going).length;
   const readout: TableModel["readout"] =
+    // Each view's line says what is in it and what is waiting, never a setting.
     view === "people"
       ? [
           {
             text: plural(model.people.length, "person", "people", true),
             tone: "quiet",
           },
+          ...(waitingOnYou > 0
+            ? [
+                {
+                  text: `${waitingOnYou} waiting on you`,
+                  tone: "yours" as const,
+                },
+              ]
+            : []),
         ]
       : view === "calls"
         ? [
-            {
-              text: plural(model.calls.length, "call", "calls", true),
-              tone: "quiet",
-            },
+            { text: `${comingUp} coming up`, tone: "quiet" as const },
+            ...(goingTo > 0
+              ? [{ text: `going to ${goingTo}`, tone: "quiet" as const }]
+              : []),
           ]
         : model.readout;
   // The send panel hangs under the last lifted row; the selection bar itself
@@ -937,7 +968,7 @@ export function ProjectsScreen({
             ))}
             {/* What you're after, once said; until then the plate below asks.
                 Emails about your projects are in Settings › Alerts. */}
-            {model.askWants || changing || !model.sentence ? null : (
+            {lanes || model.askWants || changing || !model.sentence ? null : (
               <>
                 <span aria-hidden>·</span>
                 <button type="button" onClick={() => setChanging(true)}>
@@ -959,22 +990,24 @@ export function ProjectsScreen({
               }
             }}
           />
-          <button
-            type="button"
-            className={`${styles["quiet"]} ${styles["newProject"]} ${chrome["hinted"]}`}
-            style={{ "--hint-gap": "8px" } as CSSProperties}
-            aria-expanded={adding}
-            aria-keyshortcuts="n"
-            title="New project (n)"
-            data-new-project=""
-            onClick={() => setAdding((open) => !open)}
-          >
-            <Icon name="plus" />
-            New project
-            <span className={chrome["hint"]}>
-              <Key>n</Key>
-            </span>
-          </button>
+          {lanes ? null : (
+            <button
+              type="button"
+              className={`${styles["quiet"]} ${styles["newProject"]} ${chrome["hinted"]}`}
+              style={{ "--hint-gap": "8px" } as CSSProperties}
+              aria-expanded={adding}
+              aria-keyshortcuts="n"
+              title="New project (n)"
+              data-new-project=""
+              onClick={() => setAdding((open) => !open)}
+            >
+              <Icon name="plus" />
+              New project
+              <span className={chrome["hint"]}>
+                <Key>n</Key>
+              </span>
+            </button>
+          )}
           <AnimatePresence>
             {adding ? (
               <AddProject

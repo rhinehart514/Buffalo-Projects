@@ -116,7 +116,7 @@ function Row({
         data-quiet={quiet ? "true" : undefined}
         onClick={onToggle}
       >
-        <span className={list["lead"]}>{lead}</span>
+        {lead ? <span className={list["lead"]}>{lead}</span> : null}
         <span className={list["text"]}>
           <span className={list["name"]}>{name}</span>
           {sub ? <span className={list["sub"]}>{sub}</span> : null}
@@ -201,18 +201,20 @@ function CallSheet({
         </div>
       ) : null}
       <header className={list["sheetHead"]} data-call>
-        {call.kind === "event" && call.image ? null : (
+        {call.kind !== "event" && call.mark ? (
           <Thumb name={call.from} picture={call.image} mark={call.mark} />
-        )}
+        ) : null}
         <div className={list["sheetTitle"]}>
           <span className={list["sheetDay"]}>{day}</span>
           <h2>{call.name}</h2>
-          <span className={list["sheetMeta"]}>
-            {callSub(call)}
-            <span className={list["end"]} data-tone={call.state.tone}>
-              {stateWord(call.state.word)}
+          {/* Who and where are in the facts below; here only where it stands. */}
+          {call.kind === "event" && !call.going ? null : (
+            <span className={list["sheetMeta"]}>
+              <span className={list["end"]} data-tone={call.state.tone}>
+                {stateWord(call.state.word)}
+              </span>
             </span>
-          </span>
+          )}
         </div>
       </header>
       <dl className={list["facts"]}>
@@ -242,7 +244,8 @@ function callFacts(call: CallRow, model: TableModel): [string, string][] {
       ? [
           ["Where", call.place],
           ["Host", host],
-          ["Bringing", bringing ?? (call.bring ? "Not going yet" : null)],
+          // With a picker below, it says what is brought; only without one is it a fact.
+          ["Bringing", call.bring ? null : bringing],
         ]
       : call.kind === "job"
         ? [
@@ -430,15 +433,13 @@ export function ListsView({
       lead={lead}
       name={call.name}
       sub={callSub(call)}
-      end={stateWord(call.state.word)}
+      // An event nobody said they're going to has nothing to scan for.
+      end={
+        call.kind === "event" && !call.going ? null : stateWord(call.state.word)
+      }
       tone={call.state.tone}
       detail={<CallDetail call={call} model={model} actions={actions} />}
     />
-  );
-  const cover = (call: CallRow) => (
-    <span className={list["cover"]} aria-hidden>
-      <CoverImage src={call.image} host={call.from} />
-    </span>
   );
   const mark = (call: CallRow) => (
     <Thumb name={call.from} picture={call.image} mark={call.mark} />
@@ -487,7 +488,7 @@ export function ListsView({
                   </span>
                   <div className={list["dayBody"]}>
                     <ul className={list["rows"]}>
-                      {day.calls.map((call) => callRow(call, cover(call)))}
+                      {day.calls.map((call) => callRow(call, null))}
                     </ul>
                   </div>
                 </li>

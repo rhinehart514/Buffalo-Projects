@@ -329,7 +329,7 @@ function Invite({ teamId }: { teamId: string }) {
           }}
         />
       </label>
-      <Move hint="↵" working={working} onClick={() => void make()}>
+      <Move tone="quiet" hint="↵" working={working} onClick={() => void make()}>
         Make an invite link
       </Move>
       {url ? (

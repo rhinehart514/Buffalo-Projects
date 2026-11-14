@@ -1,6 +1,6 @@
 "use client";
 
-import fi from "@/profile/Instrument.module.css";
+import chrome from "@/profile/chrome/Chrome.module.css";
 
 export const SETTINGS_SECTIONS = [
   { id: "account", label: "Account" },
@@ -18,7 +18,7 @@ export function SettingsNavigation({
   onSelect: (id: SettingsSectionId) => void;
 }) {
   return (
-    <nav className={fi["segmented"]} aria-label="Settings sections">
+    <nav className={chrome["tabs"]} aria-label="Settings sections">
       {SETTINGS_SECTIONS.map((section) => (
         <button
           key={section.id}
@@ -26,7 +26,7 @@ export function SettingsNavigation({
           onClick={() => onSelect(section.id)}
           aria-pressed={active === section.id}
           aria-current={active === section.id ? "page" : undefined}
-          className={fi["segment"]}
+          className={chrome["tab"]}
         >
           {section.label}
         </button>

@@ -67,7 +67,9 @@ export function personStatus(person: PersonModel): {
     return { word: "New", tone: "new" };
   }
   if (person.lastOpen) {
-    return { word: `Opened ${person.lastOpen}` };
+    return {
+      word: `${person.opensTotal} ${person.opensTotal === 1 ? "open" : "opens"} · ${person.lastOpen}`,
+    };
   }
   if (person.projects.length > 0) {
     return { word: "Not opened yet" };

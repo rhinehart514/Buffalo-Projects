@@ -272,3 +272,41 @@ svg.glyph {
     width: fit-content;
   }
 }
+
+/* The mark at the head of the dock: the cream rocket on blue, 28 on a 40 slot. */
+.logo {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 20px;
+  transition: scale 150ms ease-out;
+}
+
+.logo img {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.logo:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+.logo:active {
+  scale: 0.96;
+}
+
+/* Desktop: the mark lives in the dock, so the line above it goes. */
+@media (min-width: 721px) {
+  .mark {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .logo {
+    display: none;
+  }
+}
