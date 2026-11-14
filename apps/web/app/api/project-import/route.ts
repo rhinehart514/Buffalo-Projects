@@ -5,6 +5,7 @@ import {
   listPersonalAgents,
   siteUrl,
 } from "@/agentDelegation/repositoryTasks";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { readBuildBody } from "@/lib/http/body";
 import { buildJson } from "@/lib/http/response";
 import { projectImportRequest } from "@/projectImport/http";
@@ -35,9 +36,11 @@ export function GET(request: Request) {
       checks,
       handoffs,
       agents,
-      shareUrl: state?.shareToken
-        ? `${siteUrl()}/grid/${state.shareToken}`
-        : null,
+      shareUrl:
+        publicProfilesOpen() && state?.shareToken
+          ? `${siteUrl()}/grid/${state.shareToken}`
+          : null,
+      shareOpen: publicProfilesOpen(),
       siteUrl: siteUrl(),
     });
   });

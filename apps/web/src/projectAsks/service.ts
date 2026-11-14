@@ -8,6 +8,7 @@ import { askRecordSchema, type AskCommand } from "./contracts";
 import { askIsOpen, publicAsk, validateAskExpiry } from "./core";
 import { askSourceFingerprint } from "./sourceEvidence";
 
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import {
   currentPublicProject,
@@ -146,6 +147,9 @@ const MAX_SEARCH_PAGES = 5;
 const SEARCH_PAGE_TARGET = 50;
 
 export async function listPublicAsks(cursor: string | null, query = "") {
+  if (!publicProfilesOpen()) {
+    return { asks: [], nextCursor: null };
+  }
   const now = new Date();
   const words = query.trim().toLowerCase().split(/\s+/u).filter(Boolean);
   const candidates: Awaited<
@@ -192,6 +196,9 @@ export async function listPublicAsks(cursor: string | null, query = "") {
 }
 
 export async function getPublicAsk(id: string) {
+  if (!publicProfilesOpen()) {
+    return null;
+  }
   const ask = await askStore.get(id);
   if (
     !ask ||

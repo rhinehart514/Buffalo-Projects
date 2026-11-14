@@ -7,7 +7,7 @@ import styles from "@/projectImport/ui/ProjectGrid.module.css";
 export const metadata: Metadata = publicPageMetadata({
   title: "Your projects, read from GitHub and checked every night",
   description:
-    "Sign in, connect GitHub, and every project you build shows up with its live site, its deploys and what your agents found. Share it with one link.",
+    "Sign in, connect GitHub, and every project you build shows up with its live site, its deploys and what your agents found.",
   path: "/grid",
 });
 
@@ -15,7 +15,7 @@ const STEPS = [
   ["Sign in", "With Google, GitHub or email."],
   [
     "Connect GitHub",
-    "Read-only use: repos, deploys and commits. Nothing is public until you share it.",
+    "Read-only use: repos, deploys and commits. Nothing you add is public.",
   ],
   [
     "See what needs you",
@@ -24,10 +24,6 @@ const STEPS = [
   [
     "Hand work to your agent",
     "Claude Code on your machine, or OpenClaw, Claudia and others. They report back to the grid.",
-  ],
-  [
-    "Share one link",
-    "A read-only view for your team, a mentor, or Tuesday night.",
   ],
 ] as const;
 
@@ -41,7 +37,7 @@ export default function GridFrontDoor() {
         </h1>
         <p className={styles["lede"]}>
           Live sites, failed deploys, what shipped this week and how much your
-          agents wrote, on one grid you can share.
+          agents wrote, on one grid.
         </p>
         <Link
           className={styles["primary"]}

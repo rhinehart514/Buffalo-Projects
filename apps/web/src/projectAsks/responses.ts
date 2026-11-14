@@ -12,6 +12,7 @@ import { responseForParticipant } from "./responseProjection";
 import { askSourceFingerprint } from "./sourceEvidence";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import {
   BuildConflict,
   BuildForbidden,
@@ -58,7 +59,9 @@ async function mutateAskResponse(actorId: string, command: ResponseCommand) {
           adminDb.collection("projectAskPublications").doc(command.askId),
         );
         const ask = askRecordSchema.safeParse(source.data());
+        // While public pages are closed, an ask takes no new replies.
         if (
+          !publicProfilesOpen() ||
           !ask.success ||
           ask.data.id !== command.askId ||
           !askIsOpen(ask.data, now)

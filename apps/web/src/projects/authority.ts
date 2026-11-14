@@ -10,6 +10,7 @@ import {
 } from "./relationships";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { BuildForbidden } from "@/lib/operationErrors";
 import { projectDocument } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -66,6 +67,10 @@ export async function currentPublicProjects(
   if (entries.length === 0) {
     return [];
   }
+  // While public pages are closed, no Project is public to anyone.
+  if (!publicProfilesOpen()) {
+    return entries.map(() => false);
+  }
   const ownerRefs = new Map(
     entries.map(({ reference }) => [
       reference.ownerId,
@@ -111,6 +116,9 @@ export async function currentPublicProject(
   database: Firestore = adminDb,
   fingerprintFor: (project: ProjectAuthority) => string,
 ): Promise<boolean> {
+  if (!publicProfilesOpen()) {
+    return false;
+  }
   const [owner, document] = await Promise.all([
     database.collection("builders").doc(reference.ownerId).get(),
     projectDocument(reference.ownerId, reference.projectId, database).get(),

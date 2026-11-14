@@ -35,6 +35,8 @@ interface Loaded {
   handoffs: Handoff[];
   agents: PersonalAgent[];
   shareUrl: string | null;
+  /** False while public pages are closed: no shared link can be made. */
+  shareOpen: boolean;
 }
 
 /** Where the results of the nightly checks are: Projects, laid out as Results. */
@@ -162,6 +164,7 @@ export function ImportScreen() {
     handoffs: data.handoffs,
     agents: data.agents,
     shareUrl: data.shareUrl,
+    shareOpen: data.shareOpen,
     reload: () => void load(),
   };
   const connectMove = (
@@ -216,6 +219,7 @@ interface Extras {
   handoffs: Handoff[];
   agents: PersonalAgent[];
   shareUrl: string | null;
+  shareOpen: boolean;
   reload: () => void;
 }
 
@@ -565,7 +569,7 @@ function Ways(props: Extras & { state: ImportState | null }) {
   const [copied, setCopied] = useState(false);
   return (
     <>
-      {props.state ? (
+      {props.state && props.shareOpen ? (
         <ShareBar shareUrl={props.shareUrl} onChange={props.reload} />
       ) : null}
       <AgentsSection agents={props.agents} onChange={props.reload} />

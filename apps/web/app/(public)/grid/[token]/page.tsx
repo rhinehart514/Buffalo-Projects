@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { listChecksForLink } from "@/connections/linkChecks";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { checkOpacity, choiceFor, isPreviewUrl } from "@/projectImport/model";
 import { importedStage, stageWords } from "@/projectImport/productState";
@@ -27,7 +28,7 @@ export default async function SharedGrid({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  const uid = await ownerForShare(token);
+  const uid = publicProfilesOpen() ? await ownerForShare(token) : null;
   if (!uid) {
     notFound();
   }

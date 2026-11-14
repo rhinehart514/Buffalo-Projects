@@ -20,6 +20,7 @@ import {
 } from "@/domain/builderHydration";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import type { Project } from "@/domain/projectContract";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import {
   getBuilderProjects,
   isProjectVisibleOnBuilderPage,
@@ -641,7 +642,8 @@ async function loadCurrentDiscoveryProjection(
   orgType: DiscoveryOrgType,
 ): Promise<DiscoveryBuilderProjection | null> {
   const builderId = builder.uid;
-  if (!currentDiscoverySettings(builder, orgType)) {
+  // While public pages are closed, no builder is discoverable.
+  if (!publicProfilesOpen() || !currentDiscoverySettings(builder, orgType)) {
     return null;
   }
   try {
@@ -849,7 +851,7 @@ export async function getDiscoveryBuilderProfileByHandle(
   orgType: DiscoveryOrgType = "recruiter",
 ): Promise<DiscoveryBuilderSubject | null> {
   const normalizedHandle = handle.trim().toLowerCase();
-  if (!normalizedHandle) {
+  if (!normalizedHandle || !publicProfilesOpen()) {
     return null;
   }
 

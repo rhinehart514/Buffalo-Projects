@@ -69,7 +69,8 @@ export function ExposureSection({
               <p
                 className={`mt-1 text-foreground ${fi["mono"]} ${fi["setBody"]}`}
               >
-                Seen by {PAGE_WORDS[page].toLowerCase()}
+                Set to {PAGE_WORDS[page].toLowerCase()}. Closed to everyone for
+                now.
               </p>
             </div>
             <SettingsInlineAction
@@ -107,7 +108,7 @@ export function ExposureSection({
               <p
                 className={`mt-1 text-foreground ${fi["mono"]} ${fi["setBody"]}`}
               >
-                Approved organizations can search your profile
+                Turned on. No one can search while pages are closed.
               </p>
             </div>
             <SettingsInlineAction

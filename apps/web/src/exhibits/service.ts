@@ -9,6 +9,7 @@ import { exhibitRecordSchema, type ExhibitCommand } from "./contracts";
 import { publicExhibit } from "./core";
 import { exhibitSourceFingerprint } from "./sourceEvidence";
 
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { projectAskId, readAskLinkSource } from "@/projectAsks/service";
 import {
@@ -201,6 +202,9 @@ async function resolvePublicExhibit(
 }
 
 export async function getPublicExhibit(id: string) {
+  if (!publicProfilesOpen()) {
+    return null;
+  }
   const record = await store.get(id);
   return record ? resolvePublicExhibit(record) : null;
 }
@@ -209,6 +213,9 @@ export async function listPublicExhibits(
   cursor: string | null,
   scienceFairOnly = false,
 ) {
+  if (!publicProfilesOpen()) {
+    return { exhibits: [], nextCursor: null };
+  }
   const page = await store.listPublished(cursor);
   const exhibits = await Promise.all(
     page.records
