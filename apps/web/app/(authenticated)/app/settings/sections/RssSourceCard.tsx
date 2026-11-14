@@ -1,16 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { SettingsRow } from "../components/SettingsAtoms";
+import s from "../components/Settings.module.css";
+import { SourceRow } from "../components/SourceRow";
 
 import { sourceFetch } from "./sourceFetch";
 
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { AnimatedDisclosureIcon, Rss, Trash2 } from "@/icons";
-import fi from "@/profile/Instrument.module.css";
+import { Trash2 } from "@/icons";
 
 interface Feed {
   id: string;
@@ -30,8 +29,6 @@ export function RssSourceCard({
 } = {}) {
   const [feeds, setFeeds] = useState<Feed[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [open, setOpen] = useState(!collapsible);
-  const bodyId = useId();
 
   const load = useCallback(async () => {
     try {
@@ -68,91 +65,41 @@ export function RssSourceCard({
     }
   };
 
-  const header = (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <span className="text-foreground-secondary">
-        <Rss size={16} strokeWidth={1.7} />
-      </span>
-      <p className={`text-foreground ${fi["setName"]}`}>RSS / Atom</p>
-      <span className={`truncate text-foreground-secondary ${fi["setNote"]}`}>
-        {feeds.length} saved
-      </span>
-    </div>
-  );
-
   if (!loaded || feeds.length === 0) {
     return null;
   }
 
   return (
-    <SettingsRow>
-      <div className="flex flex-col gap-3">
-        {collapsible ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="content"
-            aria-expanded={open}
-            aria-controls={bodyId}
-            onClick={() => setOpen((v) => !v)}
-            className="focus-blue -mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-1 text-left hover:bg-transparent hover:text-inherit [&>span:first-child]:flex [&>span:first-child]:w-full [&>span:first-child]:items-center [&>span:first-child]:justify-between"
-          >
-            {header}
-            <span className="flex items-center gap-2">
-              <Badge variant="secondary" size="sm">
-                Import paused
-              </Badge>
-              <AnimatedDisclosureIcon
-                open={open}
-                size={16}
-                className="shrink-0 text-foreground-secondary"
-              />
-            </span>
-          </Button>
-        ) : (
-          header
-        )}
-
-        <div id={bodyId} hidden={!open} className="flex flex-col gap-3">
-          <p className={`text-foreground-secondary ${fi["setBody"]}`}>
-            Automatic RSS imports are paused. Saved feeds remain listed so you
-            can remove them safely.
-          </p>
-          <ul className="flex flex-col gap-1.5">
-            {feeds.map((feed) => (
-              <li
-                key={feed.id}
-                className="flex items-center gap-2 rounded-control border border-border bg-background px-3 py-2"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className={`truncate text-foreground ${fi["setBody"]}`}>
-                    {feed.title ?? feed.feedUrl}
-                  </p>
-                  {feed.title && (
-                    <p
-                      className={`truncate font-sans text-foreground-secondary ${fi["setNote"]}`}
-                    >
-                      {feed.feedUrl}
-                    </p>
-                  )}
-                </div>
-                <Badge variant="secondary" size="sm">
-                  saved
-                </Badge>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Remove ${feed.feedUrl}`}
-                  onClick={() => void removeFeed(feed.id)}
-                >
-                  <Trash2 size={14} strokeWidth={1.6} />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </SettingsRow>
+    <SourceRow
+      name="RSS / Atom"
+      detail={`${feeds.length} saved`}
+      status={{ word: "Import paused" }}
+      says="Feed imports are paused. Saved feeds stay listed so you can remove them."
+      collapsible={collapsible}
+    >
+      <ul className="flex flex-col">
+        {feeds.map((feed) => (
+          <li key={feed.id} className={s["bodyRow"]}>
+            <div className="min-w-0 flex-1">
+              <p className={`truncate ${s["name"]}`}>
+                {feed.title ?? feed.feedUrl}
+              </p>
+              {feed.title ? (
+                <p className={`truncate ${s["note"]}`}>{feed.feedUrl}</p>
+              ) : null}
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={`Remove ${feed.feedUrl}`}
+              onClick={() => void removeFeed(feed.id)}
+            >
+              <Trash2 size={14} strokeWidth={1.6} />
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </SourceRow>
   );
 }

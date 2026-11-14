@@ -5,7 +5,7 @@ import { Link } from "next-view-transitions";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import styles from "./Instrument.module.css";
-import { FLOAT, Icon, Key, Move, useSay } from "./parts";
+import { FLOAT, Icon, Move, useSay } from "./parts";
 import { projectPath } from "./paths";
 import { NamingForm } from "./ProjectNaming";
 import type { ProfileActions } from "./useProfile";
@@ -114,9 +114,7 @@ export function AddProject({
   const form = (
     <>
       <label className={styles["well"]}>
-        <span className={styles["mono"]}>
-          the address of something you made
-        </span>
+        <span className={styles["label"]}>Address</span>
         <input
           ref={field}
           required
@@ -125,7 +123,7 @@ export function AddProject({
           autoCapitalize="none"
           spellCheck={false}
           maxLength={500}
-          placeholder="yourshop.com"
+          placeholder="Something you made, like yourshop.com"
           value={url}
           onChange={(event) => {
             setUrl(event.target.value);
@@ -163,16 +161,6 @@ export function AddProject({
           <Icon name="plus" />
           From GitHub
         </Link>
-        {onClose ? (
-          <button
-            type="button"
-            className={`${styles["quiet"]} ${styles["trail"]}`}
-            aria-label="Close"
-            onClick={onClose}
-          >
-            <Key>esc</Key>
-          </button>
-        ) : null}
       </div>
     </>
   );

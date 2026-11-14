@@ -1,16 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { SettingsRow } from "../components/SettingsAtoms";
+import { SourceRow } from "../components/SourceRow";
 
 import { sourceFetch } from "./sourceFetch";
 
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { AnimatedDisclosureIcon, CheckSquare } from "@/icons";
-import fi from "@/profile/Instrument.module.css";
 
 interface LinearStatus {
   connected: boolean;
@@ -32,8 +29,6 @@ export function LinearSourceCard({
 } = {}) {
   const [status, setStatus] = useState<LinearStatus | null>(null);
   const [working, setWorking] = useState(false);
-  const [open, setOpen] = useState(!collapsible);
-  const bodyId = useId();
 
   const load = useCallback(async () => {
     try {
@@ -99,25 +94,6 @@ export function LinearSourceCard({
 
   const connected = Boolean(status?.connected);
 
-  const title = (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <span className="text-foreground-secondary">
-        <CheckSquare size={16} strokeWidth={1.7} />
-      </span>
-      <p className={`text-foreground ${fi["setName"]}`}>Linear</p>
-      <span className={`truncate text-foreground-secondary ${fi["setNote"]}`}>
-        {connected
-          ? (status?.workspaceName ?? "connected")
-          : "completed issues → record"}
-      </span>
-      {connected && (
-        <Badge variant="success" size="sm">
-          Connected
-        </Badge>
-      )}
-    </div>
-  );
-
   const action = (
     <Button
       type="button"
@@ -137,58 +113,24 @@ export function LinearSourceCard({
     </Button>
   );
 
-  const detail = (
-    <p className={`text-foreground-secondary ${fi["setBody"]}`}>
-      {connected
-        ? status?.webhookRegistered
-          ? "Completed issues aggregate onto your record automatically."
-          : "Connected, but the webhook didn't register — reconnect to finish setup."
-        : "Connect once and completed issues aggregate onto your record automatically."}
-    </p>
-  );
-
-  if (!collapsible) {
-    return (
-      <SettingsRow>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            {title}
-            <div className="mt-1">{detail}</div>
-          </div>
-          {action}
-        </div>
-      </SettingsRow>
-    );
-  }
-
   return (
-    <SettingsRow>
-      <div className="flex flex-col gap-3">
-        <Button
-          type="button"
-          variant="ghost"
-          size="content"
-          aria-expanded={open}
-          aria-controls={bodyId}
-          onClick={() => setOpen((v) => !v)}
-          className="focus-blue -mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-1 text-left hover:bg-transparent hover:text-inherit [&>span:first-child]:flex [&>span:first-child]:w-full [&>span:first-child]:items-center [&>span:first-child]:justify-between"
-        >
-          {title}
-          <AnimatedDisclosureIcon
-            open={open}
-            size={16}
-            className="shrink-0 text-foreground-secondary"
-          />
-        </Button>
-        <div
-          id={bodyId}
-          hidden={!open}
-          className="flex flex-wrap items-end justify-between gap-4"
-        >
-          <div className="min-w-0 flex-1">{detail}</div>
-          {action}
-        </div>
-      </div>
-    </SettingsRow>
+    <SourceRow
+      name="Linear"
+      detail={
+        connected
+          ? (status?.workspaceName ?? undefined)
+          : "completed issues become record"
+      }
+      status={connected ? { word: "Connected", good: true } : undefined}
+      says={
+        connected
+          ? status?.webhookRegistered
+            ? "Completed issues are added to your record automatically."
+            : "Connected, but the webhook didn’t register. Reconnect to finish."
+          : "Connect once and completed issues are added to your record automatically."
+      }
+      collapsible={collapsible}
+      action={action}
+    />
   );
 }

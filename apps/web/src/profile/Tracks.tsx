@@ -583,7 +583,7 @@ function TrackRow({
             )}
             {row.product ? <StageInline product={row.product} /> : null}
             {broughtWords(row) ? (
-              <span className={styles["mono"]}>{broughtWords(row)}</span>
+              <span className={styles["label"]}>{broughtWords(row)}</span>
             ) : null}
           </span>
         </span>
@@ -914,7 +914,7 @@ export function TracksView({
         >
           <span role="rowheader" className={styles["trackLabel"]}>
             <span className={styles["trackName"]}>Coming up</span>
-            <span className={`${styles["mono"]} ${styles["trackWide"]}`}>
+            <span className={`${styles["label"]} ${styles["trackWide"]}`}>
               {plural(model.ahead.length, "event", "events", true)}
             </span>
           </span>

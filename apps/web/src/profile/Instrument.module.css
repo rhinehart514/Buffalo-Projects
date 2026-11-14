@@ -763,6 +763,11 @@ h1.statement {
   resize: none;
 }
 
+/* A field's name: short, sentence case, one step above its placeholder. */
+.well > .label {
+  color: var(--fi-text-2);
+}
+
 .screen .well :is(input, textarea):focus-visible {
   outline: none;
 }
@@ -1484,14 +1489,15 @@ a.name:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 8px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-field);
-  box-shadow: var(--fi-shadow-well);
+  padding: 4px 0 0;
 }
 
 .preview > .label {
-  padding: 0 0 2px;
+  padding: 0 8px 4px;
+}
+
+.preview > .note {
+  padding: 6px 8px 0;
 }
 
 .member {
@@ -1499,7 +1505,7 @@ a.name:focus-visible,
   height: 32px;
   align-items: center;
   gap: 10px;
-  padding: 0 2px;
+  padding: 0 8px;
 }
 
 .member > span:nth-child(2) {
@@ -1528,11 +1534,11 @@ a.name:focus-visible,
   align-items: center;
   gap: 8px;
   padding: 0 8px;
+  margin-block: 4px;
   border: 1px solid transparent; /* the edge forced colours keep */
-  /* Sits 8 in from the r12 preview: 12 − 8 = 4. */
-  border-radius: var(--fi-r-micro);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-ring-edge), var(--fi-shadow-raise);
+  border-radius: var(--fi-r-control);
+  background: var(--fi-sunk);
+  box-shadow: var(--fi-ring-edge), var(--fi-shadow-well);
   color: var(--fi-muted);
 }
 
@@ -1542,7 +1548,7 @@ a.name:focus-visible,
   border: 0;
   padding: 0;
   background: none;
-  font-size: var(--fi-type-label);
+  font-size: var(--fi-type-body);
   color: var(--fi-ink);
 }
 
@@ -1551,9 +1557,8 @@ a.name:focus-visible,
 }
 
 .add:focus-within {
-  box-shadow:
-    var(--fi-shadow-raise),
-    0 0 0 2px var(--fi-blue);
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
 }
 
 .note {
@@ -3228,8 +3233,8 @@ a.name:focus-visible,
  * presses into the field on hover and opens its result under the row.
  */
 .resultsTable {
-  --cols: 40px minmax(180px, 280px) 112px minmax(148px, 192px)
-    repeat(var(--results, 0), minmax(104px, 148px)) 44px minmax(160px, 1fr);
+  --cols: 32px minmax(180px, 280px) 112px minmax(120px, 160px)
+    repeat(var(--results, 0), minmax(128px, 168px)) 44px minmax(240px, 1fr);
 }
 
 /* A result head is two lines (the check, who ran it): every head sits on the
@@ -4739,6 +4744,11 @@ a.name:focus-visible,
   color: var(--fi-muted);
 }
 
+.findNone > span {
+  display: block;
+  font-size: var(--fi-type-label);
+}
+
 /* Settings: one column on the same head as every screen, tabs, then the section. */
 .settingsPage {
   display: flex;
@@ -5128,5 +5138,64 @@ a.name:focus-visible,
 @media (max-width: 860px) {
   .table:not(.callsTable) {
     margin-inline: -8px;
+  }
+}
+
+/* Tracks: the select box hangs in the gutter as on Work, so names start on the title's edge. */
+@media (hover: hover) and (min-width: 861px) {
+  .tracks:not([data-lanes]) {
+    margin-inline-start: -56px;
+  }
+}
+
+/* The day axis is words ("Nov 7", "today"), set as labels, not mono figures. */
+.trackDay {
+  font-family: var(--fi-sans);
+  font-size: var(--fi-type-label);
+}
+
+/* A figure and its unit stay on one line ("4.1 s"); the delta's word is a word. */
+.resultValue {
+  white-space: nowrap;
+}
+
+.resultDelta {
+  font-family: var(--fi-sans);
+  font-size: var(--fi-type-label);
+}
+
+/* "Keys ?" is a button with its own 8 px: it hangs out so its word starts on the edge. */
+.footnote {
+  margin-inline-start: -8px;
+}
+
+/* Where it went: a small stack of faces on each day, the size of a row's. */
+.weekDay > div:first-child {
+  height: 28px;
+}
+
+.weekDay > div:first-child > * + * {
+  margin-inline-start: -6px;
+}
+
+.weekDay > div:first-child > .face:not([data-ring="true"]) {
+  box-shadow: 0 0 0 2px var(--fi-plate);
+}
+
+/* Results needs the name whole: where the project is going waits for Work. */
+.resultsTable .row > .project > .label {
+  display: none;
+}
+
+/* A phone can't hold seven days of faces: it shows the days someone was there, and today. */
+@media (max-width: 720px) {
+  .week {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+  }
+
+  .weekDay:not(:has(.face)):not([data-today="true"]) {
+    display: none;
   }
 }

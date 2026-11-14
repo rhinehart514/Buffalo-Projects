@@ -386,7 +386,7 @@ describe("the projects table", () => {
     const rowOf = (exchanges: typeof base.exchanges) =>
       composeTable({ ...base, events: [event], exchanges }).rows[0];
     expect(broughtWords(rowOf([going]) ?? { applied: 0, going: 0 })).toBe(
-      "Going to 1",
+      "At 1 event",
     );
     expect(rowOf([going])?.applied).toBe(0);
     expect(broughtWords(rowOf([applied]) ?? { applied: 0, going: 0 })).toBe(
@@ -394,7 +394,7 @@ describe("the projects table", () => {
     );
     expect(
       broughtWords(rowOf([going, applied]) ?? { applied: 0, going: 0 }),
-    ).toBe("Applied to 1 · going to 1");
+    ).toBe("Applied to 1 · at 1 event");
     expect(broughtWords({ applied: 2, going: 0 })).toBe("Applied to 2");
     expect(broughtWords({ applied: 0, going: 0 })).toBeNull();
     expect(rowOf([going, applied])?.sharing.word).toBe("Private");

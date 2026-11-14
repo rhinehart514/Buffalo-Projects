@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 
-import { SettingsRow } from "../components/SettingsAtoms";
+import s from "../components/Settings.module.css";
+import { SettingsInlineAction } from "../components/SettingsAtoms";
+import { SourceRow } from "../components/SourceRow";
 
 import { sourceFetch } from "./sourceFetch";
 
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { AnimatedDisclosureIcon, Check, Copy, Webhook } from "@/icons";
-import fi from "@/profile/Instrument.module.css";
+import { AnimatedDisclosureIcon, Copy } from "@/icons";
 
 const EXAMPLE_BODY = `{
   "title": "Shipped the v2 dashboard",
@@ -44,9 +44,7 @@ export function WebhookSourceCard({
   const [hasToken, setHasToken] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
   const [minting, setMinting] = useState(false);
-  const [open, setOpen] = useState(!collapsible);
   const [showConfig, setShowConfig] = useState(false);
-  const bodyId = useId();
   const configId = useId();
 
   const load = useCallback(async () => {
@@ -92,159 +90,81 @@ export function WebhookSourceCard({
     }
   };
 
-  const titleRow = (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <span className="text-foreground-secondary">
-        <Webhook size={16} strokeWidth={1.7} />
-      </span>
-      <p className={`text-foreground ${fi["setName"]}`}>Inbound webhook</p>
-      <span className={`truncate text-foreground-secondary ${fi["setNote"]}`}>
-        Zapier, n8n, scripts, any tool
-      </span>
-    </div>
-  );
-
-  const statusBadge = (
-    <Badge variant={hasToken ? "success" : "secondary"} size="sm">
-      {hasToken ? "URL active" : "No URL yet"}
-    </Badge>
-  );
-
   return (
-    <SettingsRow>
-      <div className="flex flex-col gap-3">
-        {collapsible ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="content"
-            aria-expanded={open}
-            aria-controls={bodyId}
-            onClick={() => setOpen((v) => !v)}
-            className="focus-blue -mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-1 text-left hover:bg-transparent hover:text-inherit [&>span:first-child]:flex [&>span:first-child]:w-full [&>span:first-child]:items-center [&>span:first-child]:justify-between"
-          >
-            {titleRow}
-            <span className="flex items-center gap-2">
-              {statusBadge}
-              <AnimatedDisclosureIcon
-                open={open}
-                size={16}
-                className="shrink-0 text-foreground-secondary"
-              />
-            </span>
-          </Button>
-        ) : (
-          <div className="flex items-center justify-between gap-3">
-            {titleRow}
-            {statusBadge}
-          </div>
-        )}
+    <SourceRow
+      name="Inbound webhook"
+      detail="Zapier, n8n, scripts, any tool"
+      status={
+        hasToken ? { word: "URL active", good: true } : { word: "No URL yet" }
+      }
+      says="Post a work item to your private URL from anything that can send an HTTP request. Items arrive as drafts you keep or discard. Anyone with the URL can post, so keep it secret."
+      collapsible={collapsible}
+      action={
+        <Button
+          type="button"
+          variant="secondary"
+          size="md"
+          disabled={minting}
+          status={minting ? "pending" : undefined}
+          onClick={() => void mint()}
+        >
+          {minting ? "Making…" : hasToken ? "Make a new URL" : "Make a URL"}
+        </Button>
+      }
+    >
+      {hasToken && !url && (
+        <p className={s["note"]}>
+          Your URL is on. It’s shown once when you make it. Make a new one if
+          you lose it; the old one stops working.
+        </p>
+      )}
 
-        <div id={bodyId} hidden={!open} className="flex flex-col gap-3">
-          <p className={`text-foreground-secondary ${fi["setBody"]}`}>
-            POST a work item to your private URL from anything that can fire an
-            HTTP request. Items arrive as drafts you keep or discard. The URL is
-            your secret — anyone who has it can post.
-          </p>
-
-          <div>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              disabled={minting}
-              status={minting ? "pending" : undefined}
-              onClick={() => void mint()}
-            >
-              {minting
-                ? "Generating…"
-                : hasToken
-                  ? "Regenerate URL"
-                  : "Generate URL"}
-            </Button>
-          </div>
-
-          {hasToken && !url && (
-            <p className={`text-foreground-secondary ${fi["setNote"]}`}>
-              A URL is active. It&rsquo;s shown only once at creation —
-              regenerate to get a new one (the old one stops working).
-            </p>
-          )}
-
-          {url && (
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-2 rounded-control border border-success/40 bg-success/10 px-3 py-2">
-                <Check
-                  size={14}
-                  strokeWidth={2}
-                  className="shrink-0 text-success"
-                />
-                <code
-                  className={`flex-1 truncate font-sans text-foreground ${fi["setNote"]}`}
-                >
-                  {url}
-                </code>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Copy webhook URL"
-                  onClick={() => copy(url, "Webhook URL")}
-                >
-                  <Copy size={14} strokeWidth={1.6} />
-                </Button>
-              </div>
-              <p className={`text-warning ${fi["setNote"]}`}>
-                Shown once — store it now. Regenerating replaces it.
-              </p>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-2">
+      {url && (
+        <div>
+          <div className={s["wellRow"]}>
+            <code className={s["secret"]}>{url}</code>
             <Button
               type="button"
               variant="ghost"
-              size="sm"
-              aria-expanded={showConfig}
-              aria-controls={configId}
-              onClick={() => setShowConfig((v) => !v)}
-              className={`focus-blue -mx-1 h-auto w-fit gap-1.5 px-1 py-1 text-foreground-secondary hover:bg-transparent hover:text-foreground ${fi["setNote"]}`}
+              size="icon"
+              aria-label="Copy webhook URL"
+              onClick={() => copy(url, "Webhook URL")}
+              className={s["wellCopy"] ?? ""}
             >
-              <AnimatedDisclosureIcon open={showConfig} size={14} />
-              {showConfig ? "Hide example body" : "Show example body"}
+              <Copy size={14} strokeWidth={1.6} />
             </Button>
-            <div
-              id={configId}
-              hidden={!showConfig}
-              className="flex flex-col gap-2"
-            >
-              <div className="relative">
-                <pre
-                  className={`overflow-x-auto rounded-control border border-border bg-background px-3 py-2.5 font-sans text-foreground-secondary ${fi["setNote"]}`}
-                >
-                  {EXAMPLE_BODY}
-                </pre>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Copy example body"
-                  onClick={() => copy(EXAMPLE_BODY, "Example body")}
-                  className="absolute right-1.5 top-1.5"
-                >
-                  <Copy size={14} strokeWidth={1.6} />
-                </Button>
-              </div>
-              <p className={`text-foreground-secondary ${fi["setNote"]}`}>
-                Only <span className="font-sans text-foreground">title</span> is
-                required. Repeat posts with the same{" "}
-                <span className="font-sans text-foreground">sourceRef</span> are
-                deduped.
-              </p>
-            </div>
           </div>
+          <p className={s["warn"]}>
+            Shown once. Copy it now. A new URL replaces this one.
+          </p>
+        </div>
+      )}
+
+      <div>
+        <SettingsInlineAction onClick={() => setShowConfig((v) => !v)}>
+          <AnimatedDisclosureIcon open={showConfig} size={14} />
+          {showConfig ? "Hide example body" : "Show example body"}
+        </SettingsInlineAction>
+        <div id={configId} hidden={!showConfig} className={s["body"]}>
+          <div className={s["wellRow"]}>
+            <pre className={s["well"]}>{EXAMPLE_BODY}</pre>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Copy example body"
+              onClick={() => copy(EXAMPLE_BODY, "Example body")}
+              className={s["wellCopy"] ?? ""}
+            >
+              <Copy size={14} strokeWidth={1.6} />
+            </Button>
+          </div>
+          <p className={s["note"]}>
+            Only title is required. Repeat posts with the same sourceRef are
+            ignored.
+          </p>
         </div>
       </div>
-    </SettingsRow>
+    </SourceRow>
   );
 }

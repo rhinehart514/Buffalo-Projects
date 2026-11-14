@@ -3,8 +3,9 @@
 import { m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
+import chrome from "./chrome/Chrome.module.css";
 import styles from "./Instrument.module.css";
-import { Face, FLOAT, Icon, Key, Move, useReturnFocus, useSay } from "./parts";
+import { Face, FLOAT, Icon, Move, useReturnFocus, useSay } from "./parts";
 import type { PersonRef, ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
@@ -67,12 +68,27 @@ export function SendPanel({
       return;
     }
     delete el.dataset["flip"];
-    const box = el.getBoundingClientRect();
+    // Its real size, not the scale it is mid-arrival at.
+    const box = {
+      top: el.getBoundingClientRect().top,
+      height: el.offsetHeight,
+      bottom: el.getBoundingClientRect().top + el.offsetHeight,
+    };
+    el.style.scrollMarginBottom = "24px";
     if (box.bottom <= window.innerHeight - 16) {
       return;
     }
+    // Under its move is where the eye expects it: scroll the page to make
+    // room when it can, and flip above only when the page cannot move.
+    const short = box.bottom - (window.innerHeight - 16);
+    const room =
+      document.documentElement.scrollHeight -
+      window.innerHeight -
+      window.scrollY;
     const host = el.offsetParent?.getBoundingClientRect();
-    if (host && host.top - 24 >= box.height) {
+    if (room >= short) {
+      el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    } else if (host && host.top - 24 >= box.height) {
       el.dataset["flip"] = "true";
     } else {
       el.scrollIntoView({ block: "nearest" });
@@ -196,49 +212,53 @@ export function SendPanel({
           void send();
         }}
       >
-        {offer.length > 0 ? (
-          <div className={styles["chips"]}>
-            {offer.map((person) => (
-              <button
-                key={person.name}
-                type="button"
-                className={styles["chip"]}
-                disabled={busy}
-                // Someone you already know needs no typing: one press makes their link.
-                onClick={() => {
-                  setTo(person.name);
-                  // Letting a private project out is read and agreed to first.
-                  if (opens === 0) {
-                    void send(person.name);
-                  } else {
-                    field.current?.focus();
-                  }
-                }}
-              >
-                <Face person={person} size={18} />
-                {person.name}
-              </button>
-            ))}
-          </div>
-        ) : null}
+        <p className={styles["lead"]}>Send {names}</p>
         <label className={styles["well"]}>
-          <span className={styles["mono"]}>send {names} to</span>
+          <span className={styles["label"]}>To</span>
           <input
             ref={field}
             required
             maxLength={160}
             autoComplete="off"
-            placeholder="Their name"
+            placeholder="Name or @github"
             value={to}
             onChange={(event) => setTo(event.target.value)}
           />
         </label>
+        {offer.length > 0 ? (
+          <div className={chrome["sentBefore"]}>
+            <span className={styles["label"]}>Sent before</span>
+            <div className={chrome["sentRow"]}>
+              {offer.map((person) => (
+                <button
+                  key={person.name}
+                  type="button"
+                  className={styles["chip"]}
+                  disabled={busy}
+                  // Someone you already know needs no typing: one press makes their link.
+                  onClick={() => {
+                    setTo(person.name);
+                    // Letting a private project out is read and agreed to first.
+                    if (opens === 0) {
+                      void send(person.name);
+                    } else {
+                      field.current?.focus();
+                    }
+                  }}
+                >
+                  <Face person={person} size={18} />
+                  <span className={chrome["chipName"]}>{person.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <label className={styles["well"]}>
-          <span className={styles["mono"]}>a line from you</span>
+          <span className={styles["label"]}>Note</span>
           <input
             maxLength={600}
             autoComplete="off"
-            placeholder="Optional"
+            placeholder="A line to go with it (optional)"
             value={note}
             onChange={(event) => setNote(event.target.value)}
           />
@@ -267,13 +287,14 @@ export function SendPanel({
               ? `Copy ${to.trim().replace(/^@/, "").split(" ")[0]}’s link`
               : "Copy their link"}
           </Move>
-          <button type="button" className={styles["quiet"]} onClick={onClose}>
-            Close
-            <Key>esc</Key>
-          </button>
+          <span className={chrome["end"]}>
+            <Move tone="quiet" hint="esc" onClick={onClose}>
+              Close
+            </Move>
+          </span>
           {failed ? (
-            <span className={styles["mono"]} role="alert">
-              that didn’t go through
+            <span className={chrome["bad"]} role="alert">
+              That didn’t go through. Try again.
             </span>
           ) : null}
         </div>

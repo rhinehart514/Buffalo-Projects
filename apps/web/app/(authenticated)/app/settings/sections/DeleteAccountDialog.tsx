@@ -2,6 +2,8 @@
 
 import { m, useReducedMotion } from "motion/react";
 
+import s from "../components/Settings.module.css";
+
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
@@ -47,7 +49,8 @@ export function DeleteAccountDialog({
         <Dialog.Popup
           render={
             <m.div
-              className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 font-sans focus:outline-hidden"
+              data-instrument=""
+              className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 font-sans focus:outline-hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: open ? 1 : 0 }}
               transition={
@@ -62,16 +65,17 @@ export function DeleteAccountDialog({
         >
           <Card variant="panel" radius="lg" padding="lg">
             <Dialog.Title className={`text-foreground ${fi["setLead"]}`}>
-              Delete account
+              Type your handle to delete everything
             </Dialog.Title>
             <Dialog.Description
               className={`mt-2 text-foreground-secondary ${fi["setBody"]}`}
             >
-              This is permanent. To confirm, type your handle{" "}
+              Your account and everything in it is erased for good. To confirm,
+              type{" "}
               <span className={`text-foreground ${fi["setStrong"]}`}>
                 {builderHandle}
-              </span>{" "}
-              below.
+              </span>
+              .
             </Dialog.Description>
             <Input
               type="text"
@@ -97,11 +101,9 @@ export function DeleteAccountDialog({
               <Button
                 type="button"
                 disabled={deleting || confirmText !== builderHandle}
-                status={deleting ? "pending" : undefined}
                 onClick={onConfirm}
-                variant="destructive"
-                size="md"
-                className={fi["setAction"]}
+                variant="surface"
+                className={`focus-blue ${s["erase"]}`}
               >
                 {deleting ? "Deleting…" : "Delete forever"}
               </Button>

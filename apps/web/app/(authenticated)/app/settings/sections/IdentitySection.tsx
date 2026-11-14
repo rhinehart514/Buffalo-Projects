@@ -4,13 +4,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { AvatarUpload } from "../components/AvatarUpload";
-import { SettingsInput, SettingsRow } from "../components/SettingsAtoms";
+import s from "../components/Settings.module.css";
+import { SettingsField, SettingsInput } from "../components/SettingsAtoms";
 
 import { Button } from "@/components/ui/Button";
 import type { Builder } from "@/domain/builderContract";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { emitBuilderChanged } from "@/lib/projectEvents";
-import fi from "@/profile/Instrument.module.css";
 
 const ONE_LINER_MAX = 280;
 
@@ -93,39 +93,29 @@ export function IdentitySection({
         void submit();
       }}
     >
-      <SettingsRow>
-        <AvatarUpload
-          userId={builder.uid}
-          currentAvatarUrl={picture}
-          onUploadComplete={setPicture}
-        />
-      </SettingsRow>
-      <SettingsRow>
-        <label htmlFor="settings-name" className={fi["mono"]}>
-          Name
-        </label>
+      <AvatarUpload
+        userId={builder.uid}
+        name={name || builder.name}
+        currentAvatarUrl={picture}
+        onUploadComplete={setPicture}
+      />
+      <SettingsField id="settings-name" label="Name">
         <SettingsInput
           id="settings-name"
           value={name}
           onChange={setName}
           disabled={busy}
         />
-      </SettingsRow>
-      <SettingsRow>
-        <label htmlFor="settings-handle" className={fi["mono"]}>
-          Handle
-        </label>
+      </SettingsField>
+      <SettingsField id="settings-handle" label="Handle">
         <SettingsInput
           id="settings-handle"
           value={handle}
           onChange={setHandle}
           disabled={busy}
         />
-      </SettingsRow>
-      <SettingsRow>
-        <label htmlFor="settings-line" className={fi["mono"]}>
-          In one line
-        </label>
+      </SettingsField>
+      <SettingsField id="settings-line" label="In one line">
         <SettingsInput
           id="settings-line"
           value={line}
@@ -133,16 +123,16 @@ export function IdentitySection({
           placeholder="What you make, know or are working toward"
           disabled={busy}
         />
-      </SettingsRow>
+      </SettingsField>
       {error ? (
-        <p role="alert" className={`text-destructive ${fi["setNote"]}`}>
+        <p role="alert" className={s["errorText"]}>
           {error}
         </p>
       ) : null}
-      <div className="flex gap-3 py-2">
+      <div className={s["formActions"]}>
         <Button
           type="submit"
-          variant="secondary"
+          variant={dirty && ready && !busy ? "primary" : "secondary"}
           size="md"
           disabled={busy || !dirty || !ready}
           status={busy ? "pending" : undefined}

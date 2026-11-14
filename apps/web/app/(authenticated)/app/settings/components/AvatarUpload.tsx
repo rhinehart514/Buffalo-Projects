@@ -4,9 +4,12 @@ import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 
+import s from "./Settings.module.css";
+import { SettingsInlineAction } from "./SettingsAtoms";
+
 import { Button } from "@/components/ui/Button";
-import { Camera } from "@/icons";
-import fi from "@/profile/Instrument.module.css";
+import { initials } from "@/profile/modelShared";
+import { Face } from "@/profile/parts";
 import { storage } from "@/services/firebase";
 import { logger } from "@/utils/logger";
 
@@ -15,12 +18,15 @@ const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 interface AvatarUploadProps {
   userId: string;
+  /** Their name, for the initials on the face when there is no picture. */
+  name: string;
   currentAvatarUrl: string;
   onUploadComplete: (url: string) => void;
 }
 
 export function AvatarUpload({
   userId,
+  name,
   currentAvatarUrl,
   onUploadComplete,
 }: AvatarUploadProps) {
@@ -38,7 +44,6 @@ export function AvatarUpload({
   }, [previewUrl]);
 
   const displayUrl = previewUrl || currentAvatarUrl;
-  const [failedUrl, setFailedUrl] = useState<string>();
 
   const handleFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -130,10 +135,7 @@ export function AvatarUpload({
   };
 
   return (
-    <div
-      className="flex flex-wrap items-center gap-4 font-sans"
-      aria-busy={uploading}
-    >
+    <div className={s["picture"]} aria-busy={uploading}>
       <input
         ref={inputRef}
         type="file"
@@ -145,64 +147,37 @@ export function AvatarUpload({
 
       <Button
         type="button"
-        variant="ghost"
+        variant="surface"
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
-        status={uploading ? "pending" : undefined}
-        className="focus-blue group relative size-20 shrink-0 overflow-hidden rounded-full border-2 border-border bg-background p-0 hover:border-border-hover hover:bg-background disabled:cursor-not-allowed"
         aria-label="Change picture"
+        className={`focus-blue ${s["faceButton"]}`}
       >
-        {displayUrl && failedUrl !== displayUrl ? (
-          <img
-            src={displayUrl}
-            onError={() => setFailedUrl(displayUrl)}
-            alt=""
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-muted/45">
-            <Camera
-              className="size-6 text-foreground-secondary"
-              strokeWidth={1.5}
-            />
-          </div>
-        )}
-
-        {!uploading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/70 opacity-0 transition-opacity group-hover:opacity-100">
-            <Camera className="size-5 text-foreground" strokeWidth={1.5} />
-          </div>
-        )}
-
-        {uploading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/75">
-            <div className="text-center">
-              <div
-                className={`text-foreground ${fi["setName"]}`}
-                role="status"
-                aria-live="polite"
-              >
-                {progress}%
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Their initials sit under the picture, so a missing or slow picture
+            still shows a face. */}
+        <Face
+          size={56}
+          person={{
+            name,
+            initials: initials(name) || "?",
+            photo: displayUrl || null,
+          }}
+        />
+        {uploading ? (
+          <span className={s["faceProgress"]} role="status" aria-live="polite">
+            {progress}%
+          </span>
+        ) : null}
       </Button>
 
       <div className="min-w-0 flex-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => inputRef.current?.click()}
+        <SettingsInlineAction
           disabled={uploading}
-          className={`min-h-8 px-1 py-0 hover:bg-transparent pointer-coarse:min-h-11 ${fi["setAction"]}`}
+          onClick={() => inputRef.current?.click()}
         >
-          {uploading ? "Uploading..." : "Upload new picture"}
-        </Button>
-        <p className={`mt-1 text-foreground-secondary ${fi["setNote"]}`}>
-          JPG, PNG, or WebP. Max 2MB.
-        </p>
+          {uploading ? "Uploading…" : "Upload new picture"}
+        </SettingsInlineAction>
+        <p className={s["note"]}>JPG, PNG or WebP, up to 2 MB.</p>
       </div>
     </div>
   );

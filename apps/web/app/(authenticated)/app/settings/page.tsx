@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { SettingsWaiting } from "./components/SettingsAtoms";
 import {
   SETTINGS_SECTIONS,
   SettingsNavigation,
@@ -39,6 +40,7 @@ const SourcesSection = dynamic(() =>
 
 export default function SettingsPage() {
   const user = useAuthStore((s) => s.user);
+  const uid = user?.uid;
   const authLoading = useAuthStore((s) => s.loading);
   const router = useRouter();
   const params = useSearchParams();
@@ -76,7 +78,7 @@ export default function SettingsPage() {
     if (authLoading) {
       return;
     }
-    if (!user) {
+    if (!uid) {
       setLoading(false);
       return;
     }
@@ -113,7 +115,7 @@ export default function SettingsPage() {
       activeRequest = false;
       controller.abort();
     };
-  }, [user, authLoading, attempt]);
+  }, [uid, authLoading, attempt]);
   const handleGitHubConnect = async () => {
     setConnectingGithub(true);
     try {
@@ -310,15 +312,18 @@ export default function SettingsPage() {
       <header className={fi["headerTitle"]}>
         <h1 className={fi["title"]}>Settings</h1>
       </header>
-      {loading || authLoading ? (
-        <p role="status" className={fi["mono"]}>
-          Loading settings…
-        </p>
+      {!originalBuilder && (loading || authLoading) ? (
+        <div className="w-full">
+          <SettingsNavigation active={active} onSelect={setActive} />
+          <div className="min-w-0">
+            <SettingsWaiting what="settings" rows={4} />
+          </div>
+        </div>
       ) : !user ? (
         <Link href="/signin?redirect=%2Fapp%2Fsettings" className={fi["quiet"]}>
           Sign in to open settings
         </Link>
-      ) : error ? (
+      ) : error && !originalBuilder ? (
         <div role="alert">
           <p>{error}</p>
           <Button variant="secondary" onClick={() => setAttempt((v) => v + 1)}>

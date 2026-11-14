@@ -11,6 +11,7 @@ import {
 import styles from "./Vouches.module.css";
 
 import { Button } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { copyText } from "@/lib/shareLink";
 import {
   type OwnerVouch,
@@ -104,8 +105,18 @@ export function VouchesPanel({
 
   if (state.status === "loading") {
     return (
-      <div className={styles["panel"]}>
-        <p role="status">Loading your vouches…</p>
+      // Rows of the shape that will arrive, so nothing moves when they do.
+      <div
+        className={styles["panel"]}
+        role="status"
+        aria-label="Loading your vouches"
+      >
+        {[0, 1].map((row) => (
+          <div key={row} className="flex flex-col gap-2 py-3">
+            <Skeleton className="h-3.5 w-44" />
+            <Skeleton className="h-3 w-80 max-w-full" />
+          </div>
+        ))}
       </div>
     );
   }

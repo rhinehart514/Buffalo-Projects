@@ -610,3 +610,64 @@
     scale: var(--fi-press);
   }
 }
+
+/* ── Panels: Send, New project ──────────────────────────────────────── */
+
+/* A named row of people the sender already has something with. */
+.sentBefore {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sentBefore > span {
+  padding-inline: 2px;
+}
+
+/* One line that scrolls sideways. */
+.sentRow {
+  display: flex;
+  gap: 6px;
+  margin-inline: -2px;
+  padding: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sentRow > * {
+  flex: none;
+}
+
+.sentRow::-webkit-scrollbar {
+  display: none;
+}
+
+.chipName {
+  overflow: hidden;
+  max-width: 150px;
+  text-overflow: ellipsis;
+}
+
+/* The close hint sits at the end of its row. */
+.end {
+  margin-inline-start: auto;
+}
+
+.bad {
+  color: var(--fi-danger);
+  font-size: var(--fi-type-label);
+}
+
+/* A phone: tabs that don't fit scroll sideways rather than being cut. */
+@media (max-width: 560px) {
+  .tabs {
+    overflow-x: auto;
+    padding-block: 2px;
+    scrollbar-width: none;
+  }
+
+  .tabs > .tab {
+    flex: none;
+  }
+}

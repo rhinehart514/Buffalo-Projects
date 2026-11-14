@@ -3,10 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import s from "../components/Settings.module.css";
 import {
   SectionCard,
   SettingsInlineAction,
+  SettingsLine,
   SettingsRow,
+  SettingsWaiting,
 } from "../components/SettingsAtoms";
 
 import { AlertEmailVerification } from "@/alerts/AlertEmailVerification";
@@ -15,7 +18,6 @@ import type { AlertsView, DigestFrequency } from "@/alerts/contracts";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
 import { clientRequest } from "@/lib/http/clientRequest";
-import fi from "@/profile/Instrument.module.css";
 import { useAuthStore } from "@/stores/authStore";
 
 const FREQUENCIES: ReadonlyArray<{ value: DigestFrequency; label: string }> = [
@@ -39,11 +41,14 @@ export function AlertsSection({
   const [saving, setSaving] = useState(false);
   // Emails about your own projects: a separate setting from saved searches.
   const [projectEmails, setProjectEmails] = useState<boolean | null>(null);
+  // Both reads settle before rows draw, so none appears late and moves the rest.
+  const [projectsSettled, setProjectsSettled] = useState(false);
 
   useEffect(() => {
     clientRequest<{ muted: boolean }>("/api/builder/notices")
       .then((setting) => setProjectEmails(!setting.muted))
-      .catch(() => setProjectEmails(null));
+      .catch(() => setProjectEmails(null))
+      .finally(() => setProjectsSettled(true));
   }, []);
 
   async function changeProjectEmails(on: boolean) {
@@ -90,16 +95,11 @@ export function AlertsSection({
   return (
     <SectionCard id="alerts" title="Alerts">
       {error ? (
-        <p role="alert" className={`text-destructive ${fi["setBody"]}`}>
+        <p role="alert" className={s["errorText"]}>
           {error}
         </p>
-      ) : !view ? (
-        <p
-          role="status"
-          className={`text-foreground-secondary ${fi["setBody"]}`}
-        >
-          Loading alerts…
-        </p>
+      ) : !view || !projectsSettled ? (
+        <SettingsWaiting what="alerts" rows={4} />
       ) : (
         <>
           {user && !user.emailVerified ? (
@@ -111,10 +111,8 @@ export function AlertsSection({
             </SettingsRow>
           ) : null}
           <SettingsRow>
-            <p className={`text-foreground ${fi["setName"]}`}>
-              New matches for saved searches
-            </p>
-            <p className={`mb-3 text-foreground-secondary ${fi["setBody"]}`}>
+            <p className={s["name"]}>New matches for saved searches</p>
+            <p className={`mb-3 ${s["says"]}`}>
               One email with new jobs and events that fit what you saved.
             </p>
             <SegmentedControl
@@ -131,32 +129,21 @@ export function AlertsSection({
             />
           </SettingsRow>
           {projectEmails === null ? null : (
-            <SettingsRow className="flex items-center justify-between gap-4">
-              <div>
-                <p className={`text-foreground ${fi["setName"]}`}>
-                  About your projects
-                </p>
-                <p className={`text-foreground-secondary ${fi["setBody"]}`}>
-                  Email when someone opens what you shared, passes it on, or
-                  asks you something.
-                </p>
-              </div>
+            <SettingsLine
+              name="About your projects"
+              says="Email when someone opens what you shared, passes it on, or asks you something."
+            >
               <Switch
                 label="Email me about my projects"
                 checked={projectEmails}
                 onChange={(on) => void changeProjectEmails(on)}
               />
-            </SettingsRow>
+            </SettingsLine>
           )}
-          <SettingsRow className="flex items-center justify-between gap-4">
-            <div>
-              <p className={`text-foreground ${fi["setName"]}`}>
-                Changes to events you saved
-              </p>
-              <p className={`text-foreground-secondary ${fi["setBody"]}`}>
-                Email when a saved event moves, changes venue, or is cancelled.
-              </p>
-            </div>
+          <SettingsLine
+            name="Changes to events you saved"
+            says="Email when a saved event moves, changes venue, or is cancelled."
+          >
             <Switch
               label="Email me about changes to events I saved"
               checked={view.preferences.savedEventAlerts}
@@ -169,25 +156,16 @@ export function AlertsSection({
                 })
               }
             />
-          </SettingsRow>
-          <SettingsRow>
-            <p className={`mb-2 text-foreground ${fi["setName"]}`}>
-              Saved searches
-            </p>
-            {view.searches.length ? (
-              <ul className="flex flex-col gap-3">
+          </SettingsLine>
+          {view.searches.length ? (
+            <SettingsRow>
+              <p className={s["name"]}>Saved searches</p>
+              <ul className="mt-1 flex flex-col">
                 {view.searches.map((search) => (
-                  <li
-                    key={search.id}
-                    className="flex items-start justify-between gap-4"
-                  >
+                  <li key={search.id} className={s["bodyRow"]}>
                     <div className="min-w-0">
-                      <p className={`text-foreground ${fi["setBody"]}`}>
-                        “{search.query}”
-                      </p>
-                      <p
-                        className={`text-foreground-secondary ${fi["setNote"]}`}
-                      >
+                      <p className={s["says"]}>“{search.query}”</p>
+                      <p className={s["note"]}>
                         {search.layers
                           .map((layer) => LAYER_LABELS[layer])
                           .join(" and ")}
@@ -206,12 +184,13 @@ export function AlertsSection({
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className={`text-foreground-secondary ${fi["setBody"]}`}>
-                Search the map, then choose “Save this search” to get alerts.
-              </p>
-            )}
-          </SettingsRow>
+            </SettingsRow>
+          ) : (
+            <SettingsLine
+              name="Saved searches"
+              says="None yet. Search the map, then choose “Save this search” to get alerts."
+            />
+          )}
         </>
       )}
     </SectionCard>

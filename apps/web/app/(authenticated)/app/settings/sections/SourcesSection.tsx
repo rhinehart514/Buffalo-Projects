@@ -1,27 +1,20 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 
-import { SectionCard, SettingsRow } from "../components/SettingsAtoms";
+import s from "../components/Settings.module.css";
+import { SectionCard, SettingsInlineAction } from "../components/SettingsAtoms";
+import { SourceRow } from "../components/SourceRow";
 
 import { CalendarSourceCard } from "./CalendarSourceCard";
 import { LinearSourceCard } from "./LinearSourceCard";
 import { RssSourceCard } from "./RssSourceCard";
 import { WebhookSourceCard } from "./WebhookSourceCard";
 
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ConnectionsPanel } from "@/connections/ui/ConnectionsPanel";
-import {
-  AnimatedDisclosureIcon,
-  Bot,
-  Check,
-  Copy,
-  Github,
-  Terminal,
-} from "@/icons";
-import fi from "@/profile/Instrument.module.css";
+import { AnimatedDisclosureIcon, Copy } from "@/icons";
 
 // Canonical connection snippets — mirror /developers so the in-app setup and
 // the public docs never diverge.
@@ -59,52 +52,18 @@ function copy(value: string, label: string) {
 
 function CodeBlock({ code, label }: { code: string; label: string }) {
   return (
-    <div className="relative">
-      <pre
-        className={`overflow-x-auto rounded-control border border-border bg-background px-3 py-2.5 font-sans text-foreground-secondary ${fi["setNote"]}`}
-      >
-        {code}
-      </pre>
+    <div className={s["wellRow"]}>
+      <pre className={s["well"]}>{code}</pre>
       <Button
         type="button"
         variant="ghost"
         size="icon"
         aria-label={`Copy ${label}`}
         onClick={() => copy(code, label)}
-        className="absolute right-1.5 top-1.5"
-        style={{ position: "absolute" }}
+        className={s["wellCopy"] ?? ""}
       >
         <Copy size={14} strokeWidth={1.6} />
       </Button>
-    </div>
-  );
-}
-
-function ConnectionHeader({
-  icon,
-  name,
-  detail,
-  status,
-}: {
-  icon: ReactNode;
-  name: string;
-  detail: string;
-  status?: { label: string; connected: boolean };
-}) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <span className="text-foreground-secondary">{icon}</span>
-        <p className={`text-foreground ${fi["setName"]}`}>{name}</p>
-        <span className={`text-foreground-secondary ${fi["setNote"]}`}>
-          {detail}
-        </span>
-      </div>
-      {status && (
-        <Badge variant={status.connected ? "success" : "secondary"} size="sm">
-          {status.label}
-        </Badge>
-      )}
     </div>
   );
 }
@@ -158,37 +117,18 @@ export function SourcesSection({
 
   return (
     <SectionCard id="sources" title="Connections">
-      <p className={`text-foreground-secondary ${fi["setBody"]}`}>
-        What’s connected to your account. Nothing is shared until you say so.
-      </p>
-
-      <SettingsRow>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <ConnectionHeader
-              icon={<Github size={16} strokeWidth={1.7} />}
-              name="GitHub"
-              detail={
-                githubConnected ? `@${githubUsername}` : "repository identity"
-              }
-              status={
-                githubConnected
-                  ? { label: "Connected", connected: true }
-                  : undefined
-              }
-            />
-            <p className={`mt-1 text-foreground-secondary ${fi["setBody"]}`}>
-              {githubConnected
-                ? "Repository identity imported. Reconnect to refresh its current metadata."
-                : "Connect GitHub to import repository identity and recent metadata."}
-            </p>
-          </div>
-          <Button
-            type="button"
-            variant={githubConnected ? "ghost" : "secondary"}
-            size="md"
+      <SourceRow
+        name="GitHub"
+        detail={githubConnected ? `@${githubUsername}` : undefined}
+        status={githubConnected ? { word: "Connected", good: true } : undefined}
+        says={
+          githubConnected
+            ? "Repository identity imported. Reconnect to refresh it."
+            : "Import your repositories and their recent activity."
+        }
+        action={
+          <SettingsInlineAction
             disabled={connectingGithub}
-            status={connectingGithub ? "pending" : undefined}
             onClick={onConnectGithub}
           >
             {connectingGithub
@@ -196,164 +136,115 @@ export function SourcesSection({
               : githubConnected
                 ? "Reconnect"
                 : "Connect"}
-          </Button>
-        </div>
-      </SettingsRow>
+          </SettingsInlineAction>
+        }
+      />
 
       {/* Vercel and Stripe post true numbers into Results. */}
       <ConnectionsPanel />
 
-      <SettingsRow>
-        <div className="flex flex-col gap-3">
-          <ConnectionHeader
-            icon={<Bot size={16} strokeWidth={1.7} />}
-            name="Your AI assistant"
-            detail="Claude, Cursor and others"
-            status={
-              keyActive
-                ? { label: "Connected", connected: true }
-                : { label: "Not set up", connected: false }
-            }
-          />
-          <p className={`text-foreground-secondary ${fi["setBody"]}`}>
-            Connect an AI assistant you already use, and it can read your
-            projects, keep a log of what you ship and ask for vouches for you.
-            You’ll make a key that lets it in.
+      <SourceRow
+        name="Your AI assistant"
+        detail="Claude, Cursor and others"
+        status={
+          keyActive ? { word: "Connected", good: true } : { word: "Not set up" }
+        }
+        says="It can read your projects, keep a log of what you ship and ask for vouches. You make a key that lets it in."
+        collapsible
+        action={
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            disabled={generating}
+            status={generating ? "pending" : undefined}
+            onClick={() => void generateKey()}
+          >
+            {generating
+              ? "Making…"
+              : keyActive
+                ? "Make a new key"
+                : "Make a key"}
+          </Button>
+        }
+      >
+        {keyActive && !apiKey && (
+          <p className={s["note"]}>
+            Your key is on. It’s shown once when you make it. Make a new one if
+            you lose it; the old one stops working.
           </p>
+        )}
 
+        {apiKey ? (
           <div>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              disabled={generating}
-              status={generating ? "pending" : undefined}
-              onClick={() => void generateKey()}
-            >
-              {generating
-                ? "Generating…"
-                : keyActive
-                  ? "Make a new key"
-                  : "Make a key"}
-            </Button>
-          </div>
-          {keyActive && !apiKey && (
-            <p className={`text-foreground-secondary ${fi["setNote"]}`}>
-              Your key is on. It’s shown once when you make it. Make a new one
-              if you lose it; the old one stops working.
-            </p>
-          )}
-
-          {apiKey ? (
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-2 rounded-control border border-success/40 bg-success/10 px-3 py-2">
-                <Check
-                  size={14}
-                  strokeWidth={2}
-                  className="shrink-0 text-success"
-                />
-                <code
-                  className={`flex-1 truncate font-sans text-foreground ${fi["setNote"]}`}
-                >
-                  {apiKey}
-                </code>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Copy API key"
-                  onClick={() => copy(apiKey, "Key")}
-                >
-                  <Copy size={14} strokeWidth={1.6} />
-                </Button>
-              </div>
-              <p className={`text-warning ${fi["setNote"]}`}>
-                Shown once. Copy it now. A new key replaces this one.
-              </p>
-            </div>
-          ) : null}
-
-          {/* Raw config stays behind a disclosure — not inline for a new user. */}
-          <div className="flex flex-col gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              aria-expanded={showMcpConfig}
-              aria-controls={mcpConfigId}
-              onClick={() => setShowMcpConfig((v) => !v)}
-              className={`focus-blue -mx-1 h-auto w-fit gap-1.5 px-1 py-1 text-foreground-secondary hover:bg-transparent hover:text-foreground ${fi["setNote"]}`}
-            >
-              <AnimatedDisclosureIcon open={showMcpConfig} size={14} />
-              {showMcpConfig
-                ? "Hide the technical details"
-                : "Show the technical details"}
-            </Button>
-            <div
-              id={mcpConfigId}
-              hidden={!showMcpConfig}
-              className="flex flex-col gap-2"
-            >
-              <CodeBlock code={MCP_CONFIG} label="MCP config" />
-              <p className={`text-foreground-secondary ${fi["setNote"]}`}>
-                Paste this into your assistant’s settings, with your key as{" "}
-                <span className="text-foreground">BUFFALO_TOKEN</span>. More in
-                the{" "}
-                <a
-                  href="/developers"
-                  className={`text-foreground underline underline-offset-2 ${fi["setStrong"]}`}
-                >
-                  developer reference
-                </a>
-                .
-              </p>
-            </div>
-          </div>
-        </div>
-      </SettingsRow>
-
-      {/* ── More sources — power-user / non-code self-fill, collapsed by
-          default so a new builder isn't faced with a flat wall of config. ── */}
-      <div className="mt-2 flex flex-col gap-3">
-        <p className={`text-foreground-secondary ${fi["setName"]}`}>
-          More sources
-        </p>
-
-        {/* CLI — secondary developer path. */}
-        <SettingsRow>
-          <div className="flex flex-col gap-3">
-            <ConnectionHeader
-              icon={<Terminal size={16} strokeWidth={1.7} />}
-              name="Terminal"
-              detail="for people who work there"
-              status={undefined}
-            />
-            <p className={`text-foreground-secondary ${fi["setBody"]}`}>
-              Log your work and scan your projects from the command line. Setup
-              is in the{" "}
-              <a
-                href="/developers"
-                className={`text-foreground underline underline-offset-2 ${fi["setStrong"]}`}
+            <div className={s["wellRow"]}>
+              <code className={s["secret"]}>{apiKey}</code>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Copy API key"
+                onClick={() => copy(apiKey, "Key")}
+                className={s["wellCopy"] ?? ""}
               >
+                <Copy size={14} strokeWidth={1.6} />
+              </Button>
+            </div>
+            <p className={s["warn"]}>
+              Shown once. Copy it now. A new key replaces this one.
+            </p>
+          </div>
+        ) : null}
+
+        {/* Raw config stays behind a disclosure, not inline for a new user. */}
+        <div>
+          <SettingsInlineAction onClick={() => setShowMcpConfig((v) => !v)}>
+            <AnimatedDisclosureIcon open={showMcpConfig} size={14} />
+            {showMcpConfig
+              ? "Hide the technical details"
+              : "Show the technical details"}
+          </SettingsInlineAction>
+          <div id={mcpConfigId} hidden={!showMcpConfig} className={s["body"]}>
+            <CodeBlock code={MCP_CONFIG} label="MCP config" />
+            <p className={s["note"]}>
+              Paste this into your assistant’s settings, with your key as
+              BUFFALO_TOKEN. More in the{" "}
+              <a href="/developers" className="underline underline-offset-2">
                 developer reference
               </a>
               .
             </p>
-            {showMcpConfig ? (
-              <CodeBlock
-                code="npx buffalo-projects@latest --help"
-                label="Terminal command"
-              />
-            ) : null}
           </div>
-        </SettingsRow>
+        </div>
+      </SourceRow>
 
-        {/* Non-code self-fill nets — compact, expand on demand. */}
-        <CalendarSourceCard collapsible />
-        <LinearSourceCard collapsible />
-        <RssSourceCard collapsible />
-        <WebhookSourceCard collapsible />
-      </div>
+      <SourceRow
+        name="Terminal"
+        detail="for people who work there"
+        says={
+          <>
+            Log your work and scan your projects from the command line. Setup is
+            in the{" "}
+            <a href="/developers" className="underline underline-offset-2">
+              developer reference
+            </a>
+            .
+          </>
+        }
+      >
+        {showMcpConfig ? (
+          <CodeBlock
+            code="npx buffalo-projects@latest --help"
+            label="Terminal command"
+          />
+        ) : null}
+      </SourceRow>
+
+      {/* Smaller sources open on their header line. */}
+      <CalendarSourceCard collapsible />
+      <LinearSourceCard collapsible />
+      <RssSourceCard collapsible />
+      <WebhookSourceCard collapsible />
     </SectionCard>
   );
 }

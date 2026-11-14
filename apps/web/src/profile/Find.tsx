@@ -195,7 +195,10 @@ export function Find({
             {...FLOAT}
           >
             {groups.length === 0 ? (
-              <p className={styles["findNone"]}>Nothing matches “{query}”.</p>
+              <p className={styles["findNone"]}>
+                Nothing matches “{query}”.
+                <span>Try a name, a domain or a call.</span>
+              </p>
             ) : (
               groups.map((group) => (
                 <div

@@ -105,7 +105,8 @@
   align-items: baseline;
   gap: 8px;
   margin: 0;
-  padding: 0 8px 8px;
+  /* On the title's edge, like every first word on the page. */
+  padding: 0 0 8px;
   color: var(--fi-muted);
   font-size: var(--fi-type-body);
   font-weight: var(--fi-w-name);

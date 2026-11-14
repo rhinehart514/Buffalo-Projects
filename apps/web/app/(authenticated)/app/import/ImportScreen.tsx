@@ -45,6 +45,10 @@ export const RESULTS_HREF = "/app?display=results";
 /** Repositories shown in "Not added" before "Show all". */
 const FIRST = 8;
 
+/** What a failed request says when it never reached us: never the browser's "Failed to fetch". */
+const OFFLINE =
+  "Couldn’t reach Buffalo Projects. Check your connection and try again.";
+
 export function ImportScreen() {
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -56,9 +60,11 @@ export function ImportScreen() {
       setError(null);
     } catch (problem) {
       setError(
-        problem instanceof Error
-          ? problem.message
-          : "Couldn't load your repositories",
+        problem instanceof TypeError
+          ? OFFLINE
+          : problem instanceof Error
+            ? problem.message
+            : "Couldn't load your repositories",
       );
     }
   }, []);
@@ -70,7 +76,11 @@ export function ImportScreen() {
       await load();
     } catch (problem) {
       setError(
-        problem instanceof Error ? problem.message : "GitHub didn't answer",
+        problem instanceof TypeError
+          ? OFFLINE
+          : problem instanceof Error
+            ? problem.message
+            : "GitHub didn't answer",
       );
     } finally {
       setReading(false);
@@ -99,7 +109,11 @@ export function ImportScreen() {
       await load();
     } catch (problem) {
       setError(
-        problem instanceof Error ? problem.message : "Couldn't disconnect",
+        problem instanceof TypeError
+          ? OFFLINE
+          : problem instanceof Error
+            ? problem.message
+            : "Couldn't disconnect",
       );
     }
   };
@@ -112,7 +126,11 @@ export function ImportScreen() {
       window.location.assign(url);
     } catch (problem) {
       setError(
-        problem instanceof Error ? problem.message : "GitHub isn't available",
+        problem instanceof TypeError
+          ? OFFLINE
+          : problem instanceof Error
+            ? problem.message
+            : "GitHub isn't available",
       );
     }
   };
@@ -135,7 +153,11 @@ export function ImportScreen() {
       });
     } catch (problem) {
       setError(
-        problem instanceof Error ? problem.message : "That change didn't save",
+        problem instanceof TypeError
+          ? OFFLINE
+          : problem instanceof Error
+            ? problem.message
+            : "That change didn't save",
       );
       void load();
     }
@@ -561,40 +583,14 @@ function DeployStrip({ history }: { history: DeployMark[] }) {
   );
 }
 
-const MACHINE_COMMAND =
-  "pnpm --filter @buffalo/web exec tsx scripts/project-import-preview.ts --push";
-
-/** Everything else this page reaches: the share link, your agents, your machine. */
+/** Everything else this page reaches: the share link and your agents. */
 function Ways(props: Extras & { state: ImportState | null }) {
-  const [copied, setCopied] = useState(false);
   return (
     <>
       {props.state && props.shareOpen ? (
         <ShareBar shareUrl={props.shareUrl} onChange={props.reload} />
       ) : null}
       <AgentsSection agents={props.agents} onChange={props.reload} />
-      {props.state ? null : (
-        <section className={styles["group"]} aria-labelledby="import-machine">
-          <h2 id="import-machine" className={styles["groupLabel"]}>
-            On your machine
-          </h2>
-          <div className={styles["line"]}>
-            <span className={styles["lineName"]}>Read it there</span>
-            <code className={styles["lineNote"]}>{MACHINE_COMMAND}</code>
-            <button
-              type="button"
-              className={fi["quiet"]}
-              data-size="small"
-              onClick={() => {
-                void navigator.clipboard?.writeText(MACHINE_COMMAND);
-                setCopied(true);
-              }}
-            >
-              {copied ? "Copied" : "Copy"}
-            </button>
-          </div>
-        </section>
-      )}
     </>
   );
 }

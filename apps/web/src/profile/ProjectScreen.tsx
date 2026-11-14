@@ -25,20 +25,12 @@ import { NamingForm } from "./ProjectNaming";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
 import { StageBlock } from "./StageParts";
-import type { ProjectRow, TableModel } from "./tableModel";
+import { broughtWords, type ProjectRow, type TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 const OPENERS_SHOWN = 4;
 
 /** Where it was taken, in plain words: "Applied to 2 · at 3 events". */
-function takenTo(row: ProjectRow): string | null {
-  const parts = [
-    row.applied > 0 ? `Applied to ${row.applied}` : null,
-    row.going > 0 ? `at ${row.going} ${plural(row.going, "event")}` : null,
-  ].filter(Boolean);
-  return parts.length > 0 ? parts.join(" · ") : null;
-}
-
 /**
  * One project, held. The plate is the project: its name, how far it is let
  * out, the one move (share it), who opened it, the picture they see, what it
@@ -220,8 +212,8 @@ export function ProjectScreen({
                   />
                 ) : null}
               </AnimatePresence>
-              {takenTo(row) ? (
-                <span className={styles["label"]}>{takenTo(row)}</span>
+              {broughtWords(row) ? (
+                <span className={styles["label"]}>{broughtWords(row)}</span>
               ) : null}
             </div>
             <div className={styles["moves"]}>
@@ -451,7 +443,7 @@ export function ProjectScreen({
                       <Face
                         key={person.name}
                         person={person}
-                        size={44}
+                        size={28}
                         ring={day.today}
                       />
                     ))}

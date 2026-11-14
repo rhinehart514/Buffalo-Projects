@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 
+import s from "../components/Settings.module.css";
 import {
   SectionCard,
   SettingsInlineAction,
   SettingsInput,
-  SettingsRow,
+  SettingsLine,
 } from "../components/SettingsAtoms";
 
 import { Button } from "@/components/ui/Button";
-import fi from "@/profile/Instrument.module.css";
 
 export interface EmailChangeRequest {
   newEmail: string;
@@ -122,134 +122,112 @@ export function AccountSection({
 
   return (
     <SectionCard id="account" title="Account">
-      <SettingsRow>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <p className={`text-foreground-secondary ${fi["setName"]}`}>
-              Email
-            </p>
-            <p className={`mt-1 break-all text-foreground ${fi["setBody"]}`}>
-              {userEmail ?? "—"}
-            </p>
-          </div>
-          <SettingsInlineAction onClick={() => setEmailEdit((value) => !value)}>
-            {emailEdit ? "Cancel" : "Change"}
-          </SettingsInlineAction>
-        </div>
-        {emailEdit ? (
-          <div className="mt-3 flex flex-col gap-2" aria-live="polite">
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-              <SettingsInput
-                id="settings-new-email"
-                ariaLabel="New email"
-                type="email"
-                value={newEmail}
-                onChange={setNewEmail}
-                placeholder="New email"
-              />
-              <SettingsInput
-                id="settings-confirm-email"
-                ariaLabel="Confirm new email"
-                type="email"
-                value={confirmEmail}
-                onChange={setConfirmEmail}
-                placeholder="Confirm new email"
-              />
-            </div>
+      <SettingsLine name="Email" says={userEmail ?? "—"}>
+        <SettingsInlineAction onClick={() => setEmailEdit((value) => !value)}>
+          {emailEdit ? "Cancel" : "Change"}
+        </SettingsInlineAction>
+      </SettingsLine>
+      {emailEdit ? (
+        <div className="flex flex-col gap-2 pb-4" aria-live="polite">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             <SettingsInput
-              id="settings-email-current-pwd"
-              ariaLabel="Current password for email change"
-              type="password"
-              value={emailCurrentPwd}
-              onChange={setEmailCurrentPwd}
-              placeholder="Current password"
+              id="settings-new-email"
+              ariaLabel="New email"
+              type="email"
+              value={newEmail}
+              onChange={setNewEmail}
+              placeholder="New email"
             />
-            {emailError ? (
-              <p role="alert" className={`text-destructive ${fi["setNote"]}`}>
-                {emailError}
-              </p>
-            ) : null}
-            <div className="flex justify-end">
-              <Button
-                type="button"
-                disabled={savingEmail}
-                status={savingEmail ? "pending" : undefined}
-                onClick={() => void submitEmail()}
-                variant="secondary"
-                size="md"
-              >
-                {savingEmail ? "Updating..." : "Update email"}
-              </Button>
-            </div>
+            <SettingsInput
+              id="settings-confirm-email"
+              ariaLabel="Confirm new email"
+              type="email"
+              value={confirmEmail}
+              onChange={setConfirmEmail}
+              placeholder="Confirm new email"
+            />
           </div>
-        ) : null}
-      </SettingsRow>
-
-      <SettingsRow>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <p className={`text-foreground-secondary ${fi["setName"]}`}>
-              Password
+          <SettingsInput
+            id="settings-email-current-pwd"
+            ariaLabel="Current password for email change"
+            type="password"
+            value={emailCurrentPwd}
+            onChange={setEmailCurrentPwd}
+            placeholder="Current password"
+          />
+          {emailError ? (
+            <p role="alert" className={s["errorText"]}>
+              {emailError}
             </p>
-            <p className={`mt-1 text-foreground ${fi["setBody"]}`}>
-              ••••••••••
-            </p>
+          ) : null}
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              disabled={savingEmail}
+              status={savingEmail ? "pending" : undefined}
+              onClick={() => void submitEmail()}
+              variant="secondary"
+              size="md"
+            >
+              {savingEmail ? "Updating…" : "Update email"}
+            </Button>
           </div>
-          <SettingsInlineAction onClick={() => setPwdEdit((value) => !value)}>
-            {pwdEdit ? "Cancel" : "Update password"}
-          </SettingsInlineAction>
         </div>
-        {pwdEdit ? (
-          <div className="mt-3 flex flex-col gap-2">
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
-              <SettingsInput
-                id="settings-current-pwd"
-                ariaLabel="Current password"
-                type="password"
-                value={currentPwd}
-                onChange={setCurrentPwd}
-                placeholder="Current"
-              />
-              <SettingsInput
-                id="settings-new-pwd"
-                ariaLabel="New password"
-                type="password"
-                value={newPwd}
-                onChange={setNewPwd}
-                placeholder="New"
-              />
-              <SettingsInput
-                id="settings-confirm-pwd"
-                ariaLabel="Confirm new password"
-                type="password"
-                value={confirmPwd}
-                onChange={setConfirmPwd}
-                placeholder="Confirm"
-              />
-            </div>
-            <p className={`text-foreground-secondary ${fi["setNote"]}`}>
-              8+ characters, 1 uppercase, 1 number.
-            </p>
-            {pwdError ? (
-              <p role="alert" className={`text-destructive ${fi["setNote"]}`}>
-                {pwdError}
-              </p>
-            ) : null}
-            <div className="flex justify-end">
-              <Button
-                type="button"
-                disabled={savingPwd}
-                status={savingPwd ? "pending" : undefined}
-                onClick={() => void submitPassword()}
-                variant="secondary"
-                size="md"
-              >
-                {savingPwd ? "Updating..." : "Update password"}
-              </Button>
-            </div>
+      ) : null}
+
+      <SettingsLine name="Password" says="••••••••••">
+        <SettingsInlineAction onClick={() => setPwdEdit((value) => !value)}>
+          {pwdEdit ? "Cancel" : "Update password"}
+        </SettingsInlineAction>
+      </SettingsLine>
+      {pwdEdit ? (
+        <div className="flex flex-col gap-2 pb-4">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+            <SettingsInput
+              id="settings-current-pwd"
+              ariaLabel="Current password"
+              type="password"
+              value={currentPwd}
+              onChange={setCurrentPwd}
+              placeholder="Current"
+            />
+            <SettingsInput
+              id="settings-new-pwd"
+              ariaLabel="New password"
+              type="password"
+              value={newPwd}
+              onChange={setNewPwd}
+              placeholder="New"
+            />
+            <SettingsInput
+              id="settings-confirm-pwd"
+              ariaLabel="Confirm new password"
+              type="password"
+              value={confirmPwd}
+              onChange={setConfirmPwd}
+              placeholder="Confirm"
+            />
           </div>
-        ) : null}
-      </SettingsRow>
+          <p className={s["note"]}>8+ characters, 1 uppercase, 1 number.</p>
+          {pwdError ? (
+            <p role="alert" className={s["errorText"]}>
+              {pwdError}
+            </p>
+          ) : null}
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              disabled={savingPwd}
+              status={savingPwd ? "pending" : undefined}
+              onClick={() => void submitPassword()}
+              variant="secondary"
+              size="md"
+            >
+              {savingPwd ? "Updating…" : "Update password"}
+            </Button>
+          </div>
+        </div>
+      ) : null}
     </SectionCard>
   );
 }

@@ -20,18 +20,18 @@ const LEVELS: readonly {
   {
     level: "private",
     word: "Private",
-    means: "Off your page and out of calls",
+    means: "Only you. Not on your page or in calls.",
   },
-  { level: "team", word: "Team", means: "Only you and your team can open it" },
+  { level: "team", word: "Team", means: "You and your team can open it." },
   {
     level: "link",
     word: "Link only",
-    means: "Anyone you give the link · off your page",
+    means: "Anyone with the link can open it. Not on your page.",
   },
   {
     level: "public",
     word: "Public",
-    means: "Shown on your public page",
+    means: "Anyone can open it, and it’s on your public page.",
   },
 ];
 
@@ -171,7 +171,7 @@ export function SharingMenu({
             size={22}
           />
           <span>You</span>
-          <span className={styles["mono10"]}>owner</span>
+          <span className={styles["label"]}>Owner</span>
         </div>
         {seesTeam
           ? row.sharing.team.map((member) => {
@@ -183,7 +183,7 @@ export function SharingMenu({
                   {named ? (
                     <button
                       type="button"
-                      className={styles["mono10"]}
+                      className={styles["label"]}
                       aria-label={`Take ${member.name} off ${row.name}`}
                       onClick={() =>
                         apply(
@@ -194,10 +194,10 @@ export function SharingMenu({
                         )
                       }
                     >
-                      remove
+                      Remove
                     </button>
                   ) : (
-                    <span className={styles["mono10"]}>contributor</span>
+                    <span className={styles["label"]}>Contributor</span>
                   )}
                 </div>
               );
@@ -215,8 +215,8 @@ export function SharingMenu({
               size={22}
             />
             <span>Anyone with the link</span>
-            <span className={styles["mono10"]}>
-              {current === "public" ? "public" : "can open"}
+            <span className={styles["label"]}>
+              {current === "public" ? "Public" : "Can open"}
             </span>
           </div>
         ) : null}

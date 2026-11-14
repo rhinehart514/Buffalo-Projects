@@ -113,7 +113,7 @@ it("only offers to pull back what is already let out", async () => {
     }),
   );
   render(<SettingsPage />);
-  expect(await screen.findByText("Public page")).toBeVisible();
+  expect(await screen.findByText("Your public page")).toBeVisible();
   expect(screen.getByRole("button", { name: "Make private" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Turn off" })).toBeVisible();
 });

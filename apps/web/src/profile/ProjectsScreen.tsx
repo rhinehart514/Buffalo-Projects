@@ -337,13 +337,7 @@ function Row({
           </span>
         )}
         {broughtWords(row) ? (
-          <span className={styles["label"]}>
-            {broughtWords(row)?.replace(
-              /(G|g)oing to (\d+)/,
-              (_, g, n) =>
-                `${g === "G" ? "At" : "at"} ${n} ${n === "1" ? "event" : "events"}`,
-            )}
-          </span>
+          <span className={styles["label"]}>{broughtWords(row)}</span>
         ) : null}
         {row.owner ? (
           <span

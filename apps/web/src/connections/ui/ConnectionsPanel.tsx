@@ -18,6 +18,7 @@ import {
 } from "./connectionsApi";
 
 import { Input } from "@/components/ui/Input";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { checkCredential } from "@/connections/credential";
 import { AnimatedDisclosureIcon } from "@/icons";
 import { ChromeMenu } from "@/profile/chrome/ChromeMenu";
@@ -555,7 +556,7 @@ function ProviderBlock({
   const [adding, setAdding] = useState(false);
   const name = CONNECTION_NAMES[provider];
   return (
-    <div className="flex flex-col gap-4 py-4">
+    <div className="flex flex-col gap-3 py-3">
       {connections.map((connection) => (
         <ConnectionRow
           key={connection.id}
@@ -660,22 +661,33 @@ export function ConnectionsPanel() {
   }
   if (!list) {
     return (
-      <p role="status" className={fi["mono"]}>
-        Loading connections
-      </p>
+      <div role="status" aria-label="Loading connections">
+        {[0, 1, 2].map((row) => (
+          <div key={row} className="flex flex-col gap-2 py-3">
+            <Skeleton className="h-3.5 w-44" />
+            <Skeleton className="h-3 w-80 max-w-full" />
+          </div>
+        ))}
+      </div>
     );
   }
   return (
     <div className="flex flex-col" data-connections>
-      <div className="flex flex-wrap items-baseline justify-between gap-3 py-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 py-3">
         <p className="text-sm text-foreground">
           GitHub projects{" "}
           <span className="text-foreground-secondary">
             {list.github?.login ? `@${list.github.login}` : "repositories"}
           </span>
         </p>
-        <p className={fi["mono"]}>
-          {list.github ? "Connected · read-only" : "Not connected"} ·{" "}
+        <p className="flex items-baseline gap-4 text-xs">
+          {list.github ? (
+            <span className={fi["word"]} data-tone="good">
+              Connected
+            </span>
+          ) : (
+            <span className="text-foreground-secondary">Not connected</span>
+          )}
           <Link href="/app/import" className={fi["quiet"]} data-size="small">
             From GitHub
           </Link>

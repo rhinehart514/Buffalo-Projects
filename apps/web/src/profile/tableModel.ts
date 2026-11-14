@@ -854,8 +854,11 @@ export function broughtWords(
   row: Pick<ProjectRow, "applied" | "going">,
 ): string | null {
   const applied = row.applied > 0 ? `Applied to ${row.applied}` : null;
+  // Where the project is going, said as events, never a bare "to 2".
   const going =
-    row.going > 0 ? `${applied ? "going" : "Going"} to ${row.going}` : null;
+    row.going > 0
+      ? `${applied ? "at" : "At"} ${row.going} ${row.going === 1 ? "event" : "events"}`
+      : null;
   return [applied, going].filter(Boolean).join(" · ") || null;
 }
 

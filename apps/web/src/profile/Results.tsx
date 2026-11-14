@@ -98,7 +98,10 @@ export function ResultCellView({
             className={styles["resultValue"]}
             data-word={/\d/.test(cell.value) ? undefined : "true"}
           >
-            {cell.value}
+            {/* A word reads as one ("Pass"); a figure stays as it came ("4.1 s"). */}
+            {/\d/.test(cell.value)
+              ? cell.value
+              : cell.value.charAt(0).toUpperCase() + cell.value.slice(1)}
           </span>
           {cell.delta ? (
             <span className={styles["resultDelta"]} data-tone={cell.delta.tone}>
