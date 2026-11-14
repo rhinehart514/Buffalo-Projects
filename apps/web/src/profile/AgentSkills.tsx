@@ -68,7 +68,7 @@ function NoAgentSkills() {
       await navigator.clipboard.writeText(SYNC_COMMAND);
       say({ text: "Copied. Run it in a terminal." });
     } catch {
-      say({ text: `Couldn’t copy. Run ${SYNC_COMMAND}.` });
+      say({ text: `Couldn’t copy. Run ${SYNC_COMMAND}.`, keep: true });
     }
   };
   return (

@@ -10,6 +10,7 @@ import { sourceFetch } from "./sourceFetch";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { AnimatedDisclosureIcon, Rss, Trash2 } from "@/icons";
+import fi from "@/profile/Instrument.module.css";
 
 interface Feed {
   id: string;
@@ -72,8 +73,8 @@ export function RssSourceCard({
       <span className="text-foreground-secondary">
         <Rss size={16} strokeWidth={1.7} />
       </span>
-      <p className="text-sm font-medium text-foreground">RSS / Atom</p>
-      <span className="truncate text-xs text-foreground-secondary">
+      <p className={`text-foreground ${fi["setName"]}`}>RSS / Atom</p>
+      <span className={`truncate text-foreground-secondary ${fi["setNote"]}`}>
         {feeds.length} saved
       </span>
     </div>
@@ -113,7 +114,7 @@ export function RssSourceCard({
         )}
 
         <div id={bodyId} hidden={!open} className="flex flex-col gap-3">
-          <p className="text-sm leading-6 text-foreground-secondary">
+          <p className={`text-foreground-secondary ${fi["setBody"]}`}>
             Automatic RSS imports are paused. Saved feeds remain listed so you
             can remove them safely.
           </p>
@@ -124,11 +125,13 @@ export function RssSourceCard({
                 className="flex items-center gap-2 rounded-control border border-border bg-background px-3 py-2"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm text-foreground">
+                  <p className={`truncate text-foreground ${fi["setBody"]}`}>
                     {feed.title ?? feed.feedUrl}
                   </p>
                   {feed.title && (
-                    <p className="truncate font-sans text-xs text-foreground-secondary">
+                    <p
+                      className={`truncate font-sans text-foreground-secondary ${fi["setNote"]}`}
+                    >
                       {feed.feedUrl}
                     </p>
                   )}

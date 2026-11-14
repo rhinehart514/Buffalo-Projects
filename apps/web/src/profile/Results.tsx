@@ -102,9 +102,10 @@ export function ResultCellView({
           </span>
           {cell.delta ? (
             <span className={styles["resultDelta"]} data-tone={cell.delta.tone}>
-              {/* The arrow is the sign; the colour is better or worse. */}
+              {/* The arrow is the sign; the word says better or worse, so colour is never alone. */}
               <span aria-hidden>{cell.delta.up ? "▲ " : "▼ "}</span>
-              {cell.delta.text}
+              {cell.delta.text}{" "}
+              {cell.delta.tone === "good" ? "better" : "worse"}
             </span>
           ) : null}
         </span>
@@ -121,12 +122,18 @@ export function ResultCellView({
         </svg>
       ) : cell.state === "none" ? (
         // Said again, in full, when it is pointed at or focused.
-        <span className={styles["resultSub"]} data-empty="">
+        <span
+          className={styles["resultSub"]}
+          data-empty=""
+          title={`${cell.sub}. ${EMPTY_CELL}`}
+        >
           <span data-idle="">{cell.sub}</span>
           <span data-hint="">{EMPTY_HINT}</span>
         </span>
       ) : (
-        <span className={styles["resultSub"]}>{cell.sub}</span>
+        <span className={styles["resultSub"]} title={cell.sub}>
+          {cell.sub}
+        </span>
       )}
     </button>
   );
@@ -183,6 +190,7 @@ export function ResultPanel({
           kind === "fix"
             ? "Couldn’t hand the fix to your agent. Try again."
             : "Couldn’t ask your agent for a run. Try again.",
+        keep: true,
       });
     } finally {
       setWorking(undefined);

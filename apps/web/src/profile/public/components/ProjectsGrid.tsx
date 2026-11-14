@@ -455,7 +455,7 @@ export function ProjectsGrid({
     });
     setMenu(null);
     if (!response.ok) {
-      flash("That didn't save. Try again.");
+      flash("Couldn’t save that change to the project. Try again.");
       return;
     }
     await loadOwner();
@@ -487,7 +487,9 @@ export function ProjectsGrid({
       body: JSON.stringify({ repo: row.repo }),
     });
     flash(
-      response.ok ? "Added to This Week in Buffalo" : "Make it public first",
+      response.ok
+        ? "Suggested for This Week in Buffalo"
+        : "Make it public first",
     );
     setMenu(null);
   };
@@ -556,7 +558,7 @@ export function ProjectsGrid({
                 disabled={!row.isPublic}
                 onClick={() => void suggest(row)}
               >
-                Add to This Week in Buffalo
+                Suggest for This Week in Buffalo
               </MenuItem>
             ) : null}
             <MenuItem icon={Mail} href={mail}>

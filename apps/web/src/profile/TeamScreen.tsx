@@ -136,7 +136,13 @@ export function TeamScreen() {
                 {member.role === "owner" ? "owner" : "member"} · {work.length}{" "}
                 shared
               </span>
-              <span className={styles["teamWork"]}>
+              <span
+                className={styles["teamWork"]}
+                title={
+                  work.map((project) => project.name).join(" · ") ||
+                  "nothing shared yet"
+                }
+              >
                 {work.map((project) => project.name).join(" · ") ||
                   "nothing shared yet"}
               </span>
@@ -159,7 +165,13 @@ export function TeamScreen() {
                         });
                         await read();
                       } catch {
-                        say({ text: "Couldn’t do that. Try again." });
+                        say({
+                          text:
+                            member.uid === me
+                              ? "Couldn’t leave the team. You’re still on it."
+                              : `Couldn’t remove ${member.name}. They’re still on the team.`,
+                          keep: true,
+                        });
                       }
                     })()
                   }
@@ -236,7 +248,7 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
       say({ text: `${name.trim()} started. Invite someone next.` });
       onStarted();
     } catch {
-      say({ text: "Couldn’t start the team. Try again." });
+      say({ text: "Couldn’t start the team. Try again.", keep: true });
     } finally {
       setWorking(undefined);
     }
@@ -245,7 +257,8 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
     <div className={styles["teamPage"]}>
       <h1 className={styles["title"]}>Start a team</h1>
       <p className={styles["statement"]}>
-        Your team sees what you share with Team. Private stays private.
+        Your team sees projects set to Team, Link only or Public. Private
+        projects stay private.
       </p>
       <div className={styles["teamStart"]}>
         <label className={styles["field"]}>
@@ -295,7 +308,7 @@ function Invite({ teamId }: { teamId: string }) {
         say({ text: "Link made. Copy it below." });
       }
     } catch {
-      say({ text: "Couldn’t make the invite link. Try again." });
+      say({ text: "Couldn’t make the invite link. Try again.", keep: true });
     } finally {
       setWorking(undefined);
     }
@@ -353,7 +366,14 @@ function Rules({
       </div>
       <div className={styles["teamRow"]}>
         <span className={styles["teamName"]}>Applies</span>
-        <span className={styles["teamWork"]}>
+        <span
+          className={styles["teamWork"]}
+          title={
+            rules.appliesAt === null
+              ? "Never applies for you"
+              : `Applies when a job fits ${rules.appliesAt} of 5 and asks nothing new`
+          }
+        >
           {rules.appliesAt === null
             ? "Never applies for you"
             : `Applies when a job fits ${rules.appliesAt} of 5 and asks nothing new`}
@@ -417,7 +437,9 @@ function AsksFirst({
           <Key>↵</Key>
         </label>
       ) : (
-        <span className={styles["teamWork"]}>{text}</span>
+        <span className={styles["teamWork"]} title={text}>
+          {text}
+        </span>
       )}
       {editable ? (
         <button

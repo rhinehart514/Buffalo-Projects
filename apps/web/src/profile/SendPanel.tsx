@@ -105,7 +105,10 @@ export function SendPanel({
         setLinks(null);
         setCopied(false);
         Promise.all(sent.map((one) => one.undo())).catch(() => {
-          say({ text: "Couldn’t take the link back. It still opens." });
+          say({
+            text: "Couldn’t take the link back. It still opens.",
+            keep: true,
+          });
         });
       };
       await navigator.clipboard.writeText(made.join("\n")).then(

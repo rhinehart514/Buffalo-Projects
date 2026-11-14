@@ -5,7 +5,7 @@ import { TeamRoute } from "./TeamRoute";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 
 export const metadata: Metadata = {
-  title: "Team | Buffalo Projects",
+  title: "Team",
   robots: { index: false, follow: false },
 };
 

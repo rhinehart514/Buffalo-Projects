@@ -307,8 +307,8 @@ export function AgreementPanel({
               </span>
             ) : null}
             <span className={styles["mono"]}>
-              New York’s list of five for freelance work · records what you both
-              agree, not legal advice
+              The five terms New York’s Freelance Isn’t Free Act asks you to put
+              in writing · records what you both agree, not legal advice
             </span>
           </div>
         ) : (

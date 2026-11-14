@@ -10,6 +10,7 @@ import { sourceFetch } from "./sourceFetch";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { AnimatedDisclosureIcon, Calendar } from "@/icons";
+import fi from "@/profile/Instrument.module.css";
 
 interface CalendarStatus {
   connected: boolean;
@@ -83,8 +84,8 @@ export function CalendarSourceCard({
       <span className="text-foreground-secondary">
         <Calendar size={16} strokeWidth={1.7} />
       </span>
-      <p className="text-sm font-medium text-foreground">Google Calendar</p>
-      <span className="truncate text-xs text-foreground-secondary">
+      <p className={`text-foreground ${fi["setName"]}`}>Google Calendar</p>
+      <span className={`truncate text-foreground-secondary ${fi["setNote"]}`}>
         {status?.email ?? "saved connection"}
       </span>
       <Badge variant="secondary" size="sm">
@@ -107,7 +108,7 @@ export function CalendarSourceCard({
   );
 
   const detail = (
-    <p className="text-sm leading-6 text-foreground-secondary">
+    <p className={`text-foreground-secondary ${fi["setBody"]}`}>
       This saved connection is retained so you can disconnect it safely.
       Automatic Calendar imports are paused.
     </p>

@@ -17,8 +17,8 @@
 
 .head {
   margin: 0;
-  font-size: var(--fi-type-label);
-  font-weight: 500;
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
   color: var(--fi-muted);
 }
 
@@ -89,7 +89,7 @@
 
 .when {
   font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono-sm);
+  font-size: var(--fi-type-mono);
   color: var(--fi-muted);
 }
 
@@ -102,12 +102,13 @@
 
 .what > span:first-child {
   overflow-wrap: anywhere;
-  font-weight: 500;
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  letter-spacing: var(--fi-track-name);
 }
 
 .state {
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono-sm);
+  font-size: var(--fi-type-body);
   color: var(--fi-muted);
   white-space: nowrap;
 }
@@ -139,5 +140,17 @@
   .gets {
     width: 100%;
     text-align: start;
+  }
+}
+
+/* A phone: the state word sits under the meta line, not in a trailing column. */
+@media (max-width: 480px) {
+  .call {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .state {
+    white-space: normal;
   }
 }

@@ -887,7 +887,7 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 1
+        "count": 2
       },
       {
         "file": "src/profile/chrome/SelectionBar.tsx",
@@ -1048,6 +1048,13 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Screen.tsx",
+        "value": "button",
+        "context": "<button type=\"button\" onClick={() => setSaid(null)}>",
+        "sample": "<button type=\"button\" onClick={() => setSaid(null)}>",
         "count": 1
       },
       {

@@ -33,5 +33,5 @@ export function visibleToPublic(checks: readonly StoredCheck[]): StoredCheck[] {
 /** The words for a column's setting, as the menu says them. */
 export const SHARING_WORDS = {
   team: "Team only",
-  link: "People I send it to",
+  link: "People you send it to",
 } as const;

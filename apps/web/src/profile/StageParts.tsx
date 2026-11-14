@@ -59,7 +59,9 @@ export function StageCell({ product }: { product: ProductState }) {
         </span>
         {product.quiet ? <span className={styles["quiet"]}>quiet</span> : null}
       </span>
-      <span className={styles["sub"]}>{product.proof}</span>
+      <span className={styles["sub"]} title={product.proof}>
+        {product.proof}
+      </span>
     </span>
   );
 }

@@ -1,43 +1,60 @@
 "use client";
 
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type KeyboardEvent,
+} from "react";
 
+import { onSingleKeys, setSingleKeys, singleKeysOn } from "../keys";
 import { Key } from "../parts";
 
 import styles from "./Chrome.module.css";
 
+interface Line {
+  readonly label: string;
+  readonly keys: readonly string[];
+  /** A bare key: it stops working when single-key shortcuts are off. */
+  readonly bare?: boolean;
+}
+
 const GROUPS: readonly {
   readonly title: string;
-  readonly lines: readonly (readonly [string, readonly string[]])[];
+  /** Only on Projects, where the list takes the arrows and a selection. */
+  readonly list?: boolean;
+  readonly lines: readonly Line[];
 }[] = [
   {
     title: "Anywhere",
     lines: [
-      ["Find", ["⌘K"]],
-      ["Views", ["1", "2", "3"]],
-      ["Team", ["4"]],
-      ["New project", ["n"]],
-      ["Display", ["b"]],
+      { label: "Find", keys: ["⌘K"] },
+      { label: "Views", keys: ["1", "2", "3"], bare: true },
+      { label: "Team", keys: ["4"], bare: true },
+      { label: "New project", keys: ["n"], bare: true },
+      { label: "Display", keys: ["b"], bare: true },
     ],
   },
   {
     title: "In the list",
+    list: true,
     lines: [
-      ["Move", ["↑", "↓"]],
-      ["Select", ["space"]],
-      ["Open", ["↵"]],
-      ["Share", ["s"]],
+      { label: "Move", keys: ["↑", "↓"] },
+      { label: "Select", keys: ["space"], bare: true },
+      { label: "Open", keys: ["↵"], bare: true },
+      { label: "Share", keys: ["s"], bare: true },
     ],
   },
   {
     title: "With a selection",
+    list: true,
     lines: [
-      ["Copy link", ["c"]],
-      ["Send", ["p"]],
-      ["Share with team", ["↵"]],
-      ["Make private", ["x"]],
-      ["Clear", ["esc"]],
+      { label: "Copy link", keys: ["c"], bare: true },
+      { label: "Send", keys: ["p"], bare: true },
+      { label: "Share with team", keys: ["↵"], bare: true },
+      { label: "Make private", keys: ["x"], bare: true },
+      { label: "Clear", keys: ["esc"] },
     ],
   },
 ];
@@ -49,10 +66,14 @@ const GROUPS: readonly {
 export function KeysSheet({
   open,
   onOpenChange,
+  list = true,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The screen has a list that takes the arrows and a selection. */
+  list?: boolean;
 }) {
+  const single = useSyncExternalStore(onSingleKeys, singleKeysOn, () => true);
   const still = useReducedMotion();
   const wrap = useRef<HTMLSpanElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -75,16 +96,54 @@ export function KeysSheet({
         onOpenChange(false);
       }
     }
+    // Escape closes it wherever focus has gone, and goes no further.
+    function onEscape(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        onOpenChange(false);
+        trigger.current?.focus();
+      }
+    }
+    // Tabbing on past the sheet closes it.
+    function onFocusIn(event: FocusEvent) {
+      if (
+        event.target instanceof Node &&
+        !wrap.current?.contains(event.target)
+      ) {
+        onOpenChange(false);
+      }
+    }
     document.addEventListener("pointerdown", onPointer);
-    return () => document.removeEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onEscape);
+    document.addEventListener("focusin", onFocusIn);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onEscape);
+      document.removeEventListener("focusin", onFocusIn);
+    };
   }, [open, onOpenChange]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape" || event.key === "?") {
+    if (event.key === "?") {
       event.nativeEvent.stopPropagation();
       event.preventDefault();
       onOpenChange(false);
       trigger.current?.focus();
+    } else if (
+      event.key === "Tab" &&
+      event.shiftKey &&
+      event.target === sheet.current
+    ) {
+      // Back from the sheet is the button that opened it: close, don't leave it open behind.
+      event.preventDefault();
+      onOpenChange(false);
+      trigger.current?.focus();
+    } else if (event.key === "Tab" && !event.shiftKey) {
+      // Forward from the sheet's last control leaves it: close as focus goes on.
+      const stops = sheet.current?.querySelectorAll<HTMLElement>("button");
+      if (stops && event.target === stops[stops.length - 1]) {
+        onOpenChange(false);
+      }
     }
   }
 
@@ -117,19 +176,36 @@ export function KeysSheet({
             exit={{ opacity: 0, transition: { duration: 0.12 } }}
             transition={{ type: "spring", duration: 0.25, bounce: 0 }}
           >
-            {GROUPS.map((group) => (
+            {GROUPS.filter((group) => list || !group.list).map((group) => (
               <dl key={group.title} className={styles["sheetGroup"]}>
                 <dt>{group.title}</dt>
-                {group.lines.map(([label, keys]) => (
-                  <dd key={label} className={styles["sheetLine"]}>
-                    <span>{label}</span>
-                    <span className={styles["sheetKeys"]}>
-                      {keys.map((one) => (
-                        <Key key={one}>{one}</Key>
-                      ))}
-                    </span>
+                {group.lines
+                  .filter((line) => single || !line.bare)
+                  .map((line) => (
+                    <dd key={line.label} className={styles["sheetLine"]}>
+                      <span>{line.label}</span>
+                      <span className={styles["sheetKeys"]}>
+                        {line.keys.map((one) => (
+                          <Key key={one}>{one}</Key>
+                        ))}
+                      </span>
+                    </dd>
+                  ))}
+                {group.title === "Anywhere" ? (
+                  <dd className={styles["sheetLine"]}>
+                    <span id="single-keys-label">Single-key shortcuts</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={single}
+                      aria-labelledby="single-keys-label"
+                      className={styles["keysTrigger"]}
+                      onClick={() => setSingleKeys(!single)}
+                    >
+                      {single ? "On" : "Off"}
+                    </button>
                   </dd>
-                ))}
+                ) : null}
               </dl>
             ))}
           </m.div>

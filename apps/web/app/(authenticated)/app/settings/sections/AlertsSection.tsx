@@ -14,6 +14,7 @@ import { alertsRequest } from "@/alerts/client";
 import type { AlertsView, DigestFrequency } from "@/alerts/contracts";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
+import fi from "@/profile/Instrument.module.css";
 import { useAuthStore } from "@/stores/authStore";
 
 const FREQUENCIES: ReadonlyArray<{ value: DigestFrequency; label: string }> = [
@@ -65,11 +66,14 @@ export function AlertsSection({
   return (
     <SectionCard id="alerts" title="Alerts">
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className={`text-destructive ${fi["setBody"]}`}>
           {error}
         </p>
       ) : !view ? (
-        <p role="status" className="text-sm text-foreground-secondary">
+        <p
+          role="status"
+          className={`text-foreground-secondary ${fi["setBody"]}`}
+        >
           Loading alerts…
         </p>
       ) : (
@@ -83,10 +87,10 @@ export function AlertsSection({
             </SettingsRow>
           ) : null}
           <SettingsRow>
-            <p className="text-sm font-medium text-foreground">
+            <p className={`text-foreground ${fi["setName"]}`}>
               New matches for saved searches
             </p>
-            <p className="mb-3 text-sm text-foreground-secondary">
+            <p className={`mb-3 text-foreground-secondary ${fi["setBody"]}`}>
               One email with new jobs and events that fit what you saved.
             </p>
             <SegmentedControl
@@ -104,10 +108,10 @@ export function AlertsSection({
           </SettingsRow>
           <SettingsRow className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-foreground">
+              <p className={`text-foreground ${fi["setName"]}`}>
                 Changes to events you saved
               </p>
-              <p className="text-sm text-foreground-secondary">
+              <p className={`text-foreground-secondary ${fi["setBody"]}`}>
                 Email when a saved event moves, changes venue, or is cancelled.
               </p>
             </div>
@@ -125,7 +129,7 @@ export function AlertsSection({
             />
           </SettingsRow>
           <SettingsRow>
-            <p className="mb-2 text-sm font-medium text-foreground">
+            <p className={`mb-2 text-foreground ${fi["setName"]}`}>
               Saved searches
             </p>
             {view.searches.length ? (
@@ -136,10 +140,12 @@ export function AlertsSection({
                     className="flex items-start justify-between gap-4"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm text-foreground">
+                      <p className={`text-foreground ${fi["setBody"]}`}>
                         “{search.query}”
                       </p>
-                      <p className="text-xs text-foreground-secondary">
+                      <p
+                        className={`text-foreground-secondary ${fi["setNote"]}`}
+                      >
                         {search.layers
                           .map((layer) => LAYER_LABELS[layer])
                           .join(" and ")}
@@ -159,7 +165,7 @@ export function AlertsSection({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-foreground-secondary">
+              <p className={`text-foreground-secondary ${fi["setBody"]}`}>
                 Search the map, then choose “Save this search” to get alerts.
               </p>
             )}

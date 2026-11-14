@@ -10,6 +10,7 @@ import { sourceFetch } from "./sourceFetch";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { AnimatedDisclosureIcon, Check, Copy, Webhook } from "@/icons";
+import fi from "@/profile/Instrument.module.css";
 
 const EXAMPLE_BODY = `{
   "title": "Shipped the v2 dashboard",
@@ -96,8 +97,8 @@ export function WebhookSourceCard({
       <span className="text-foreground-secondary">
         <Webhook size={16} strokeWidth={1.7} />
       </span>
-      <p className="text-sm font-medium text-foreground">Inbound webhook</p>
-      <span className="truncate text-xs text-foreground-secondary">
+      <p className={`text-foreground ${fi["setName"]}`}>Inbound webhook</p>
+      <span className={`truncate text-foreground-secondary ${fi["setNote"]}`}>
         Zapier, n8n, scripts, any tool
       </span>
     </div>
@@ -140,7 +141,7 @@ export function WebhookSourceCard({
         )}
 
         <div id={bodyId} hidden={!open} className="flex flex-col gap-3">
-          <p className="text-sm leading-6 text-foreground-secondary">
+          <p className={`text-foreground-secondary ${fi["setBody"]}`}>
             POST a work item to your private URL from anything that can fire an
             HTTP request. Items arrive as drafts you keep or discard. The URL is
             your secret — anyone who has it can post.
@@ -164,7 +165,7 @@ export function WebhookSourceCard({
           </div>
 
           {hasToken && !url && (
-            <p className="text-xs text-foreground-secondary">
+            <p className={`text-foreground-secondary ${fi["setNote"]}`}>
               A URL is active. It&rsquo;s shown only once at creation —
               regenerate to get a new one (the old one stops working).
             </p>
@@ -178,7 +179,9 @@ export function WebhookSourceCard({
                   strokeWidth={2}
                   className="shrink-0 text-success"
                 />
-                <code className="flex-1 truncate font-sans text-xs text-foreground">
+                <code
+                  className={`flex-1 truncate font-sans text-foreground ${fi["setNote"]}`}
+                >
                   {url}
                 </code>
                 <Button
@@ -191,7 +194,7 @@ export function WebhookSourceCard({
                   <Copy size={14} strokeWidth={1.6} />
                 </Button>
               </div>
-              <p className="text-xs text-warning">
+              <p className={`text-warning ${fi["setNote"]}`}>
                 Shown once — store it now. Regenerating replaces it.
               </p>
             </div>
@@ -205,7 +208,7 @@ export function WebhookSourceCard({
               aria-expanded={showConfig}
               aria-controls={configId}
               onClick={() => setShowConfig((v) => !v)}
-              className="focus-blue -mx-1 h-auto w-fit gap-1.5 px-1 py-1 text-xs text-foreground-secondary hover:bg-transparent hover:text-foreground"
+              className={`focus-blue -mx-1 h-auto w-fit gap-1.5 px-1 py-1 text-foreground-secondary hover:bg-transparent hover:text-foreground ${fi["setNote"]}`}
             >
               <AnimatedDisclosureIcon open={showConfig} size={14} />
               {showConfig ? "Hide example body" : "Show example body"}
@@ -216,7 +219,9 @@ export function WebhookSourceCard({
               className="flex flex-col gap-2"
             >
               <div className="relative">
-                <pre className="overflow-x-auto rounded-control border border-border bg-background px-3 py-2.5 font-sans text-xs leading-5 text-foreground-secondary">
+                <pre
+                  className={`overflow-x-auto rounded-control border border-border bg-background px-3 py-2.5 font-sans text-foreground-secondary ${fi["setNote"]}`}
+                >
                   {EXAMPLE_BODY}
                 </pre>
                 <Button
@@ -230,7 +235,7 @@ export function WebhookSourceCard({
                   <Copy size={14} strokeWidth={1.6} />
                 </Button>
               </div>
-              <p className="text-xs text-foreground-secondary">
+              <p className={`text-foreground-secondary ${fi["setNote"]}`}>
                 Only <span className="font-sans text-foreground">title</span> is
                 required. Repeat posts with the same{" "}
                 <span className="font-sans text-foreground">sourceRef</span> are

@@ -83,18 +83,19 @@ export function ProjectScreen({
               text: "Link copied. Anyone with it can open this now.",
               undo: () => {
                 if (row.projectId && was.level) {
-                  actions
-                    .share(row.projectId, was.level, was.named)
-                    .catch(() =>
-                      say({ text: "Couldn’t put it back. Try again." }),
-                    );
+                  actions.share(row.projectId, was.level, was.named).catch(() =>
+                    say({
+                      text: "Couldn’t restore who could see it. It stays as it is now.",
+                      keep: true,
+                    }),
+                  );
                 }
               },
             }
           : { text: "Link copied. Anyone you hand it to can open it." },
       );
     } catch {
-      say({ text: "The link couldn’t be copied." });
+      say({ text: "The link couldn’t be copied.", keep: true });
     } finally {
       setWorking(false);
     }
@@ -250,6 +251,7 @@ export function ProjectScreen({
                         setRemoving(false);
                         say({
                           text: `Couldn’t remove ${row.name}. Try again.`,
+                          keep: true,
                         });
                       },
                     );
@@ -364,6 +366,7 @@ export function ProjectScreen({
                       () =>
                         say({
                           text: "The picture didn’t go up. Use a PNG or JPEG under 10 MB.",
+                          keep: true,
                         }),
                     )
                     .finally(() => setUploading(false));

@@ -118,13 +118,16 @@ describe("OwnerPrivateGate", () => {
     );
 
     expect(
-      await screen.findByRole("heading", { name: "Your record is link-only." }),
+      await screen.findByRole("heading", {
+        name: "Your public page is link-only.",
+      }),
     ).toBeVisible();
     expect(screen.queryByText("Not found content")).not.toBeInTheDocument();
     expect(screen.getByText("Only you can see this")).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Open your work" }),
-    ).toHaveAttribute("href", "/app");
+    expect(screen.getByRole("link", { name: "Open Projects" })).toHaveAttribute(
+      "href",
+      "/app",
+    );
     expect(fetchMock).toHaveBeenCalledWith("/api/builder", {
       headers: { Authorization: "Bearer owner-token" },
     });
@@ -151,10 +154,14 @@ describe("OwnerPrivateGate", () => {
       name: "Your work is ready. Make it visible.",
     });
 
-    await user.click(screen.getByRole("button", { name: "Publish record" }));
+    await user.click(
+      screen.getByRole("button", { name: "Publish public page" }),
+    );
 
     await waitFor(() => expect(gateMocks.refresh).toHaveBeenCalledOnce());
-    expect(gateMocks.toastSuccess).toHaveBeenCalledWith("Your record is live.");
+    expect(gateMocks.toastSuccess).toHaveBeenCalledWith(
+      "Your public page is live.",
+    );
     expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/builder/me/privacy", {
       method: "POST",
       headers: {
@@ -192,7 +199,7 @@ describe("OwnerPrivateGate", () => {
     });
 
     const publishButton = screen.getByRole("button", {
-      name: "Publish record",
+      name: "Publish public page",
     });
     await user.click(publishButton);
 

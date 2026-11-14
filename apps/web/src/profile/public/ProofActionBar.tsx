@@ -48,7 +48,7 @@ export function ProofActionBar({
     if (ok) {
       toast.success("Profile link copied");
     } else {
-      toast.error("Couldn't copy link");
+      toast.error("Couldn’t copy the link");
     }
   }, [profileUrl]);
 
@@ -58,7 +58,7 @@ export function ProofActionBar({
     if (ok) {
       toast.success("Application snippet copied");
     } else {
-      toast.error("Couldn't copy snippet");
+      toast.error("Couldn’t copy the snippet");
     }
   }, [profileUrl]);
 

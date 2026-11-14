@@ -6,6 +6,7 @@
 // show each label and its key. On a phone it becomes a bar at the foot.
 
 import { Link } from "next-view-transitions";
+import { useState } from "react";
 
 import { Face, Key } from "../parts";
 
@@ -66,6 +67,8 @@ function isCurrent(item: DockItem, pathname: string): boolean {
 }
 
 export function Dock({ items, pathname, you }: DockProps) {
+  // A face that lands after the dock is drawn fades in; one that was there does not.
+  const [arrived] = useState(!you);
   const inSettings = pathname.startsWith("/app/settings");
   return (
     <header>
@@ -103,7 +106,7 @@ export function Dock({ items, pathname, you }: DockProps) {
         >
           <span className={`${styles["glyph"]} ${styles["you"]}`}>
             {you ? (
-              <Face person={you} size={28} />
+              <Face person={you} size={28} fade={arrived} />
             ) : (
               <span className={styles["blank"]} aria-hidden />
             )}

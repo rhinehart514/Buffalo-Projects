@@ -21,6 +21,7 @@ import {
   Github,
   Terminal,
 } from "@/icons";
+import fi from "@/profile/Instrument.module.css";
 
 // Canonical connection snippets — mirror /developers so the in-app setup and
 // the public docs never diverge.
@@ -59,7 +60,9 @@ function copy(value: string, label: string) {
 function CodeBlock({ code, label }: { code: string; label: string }) {
   return (
     <div className="relative">
-      <pre className="overflow-x-auto rounded-control border border-border bg-background px-3 py-2.5 font-sans text-xs leading-5 text-foreground-secondary">
+      <pre
+        className={`overflow-x-auto rounded-control border border-border bg-background px-3 py-2.5 font-sans text-foreground-secondary ${fi["setNote"]}`}
+      >
         {code}
       </pre>
       <Button
@@ -92,8 +95,10 @@ function ConnectionHeader({
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <span className="text-foreground-secondary">{icon}</span>
-        <p className="text-sm font-medium text-foreground">{name}</p>
-        <span className="text-xs text-foreground-secondary">{detail}</span>
+        <p className={`text-foreground ${fi["setName"]}`}>{name}</p>
+        <span className={`text-foreground-secondary ${fi["setNote"]}`}>
+          {detail}
+        </span>
       </div>
       {status && (
         <Badge variant={status.connected ? "success" : "secondary"} size="sm">
@@ -153,7 +158,7 @@ export function SourcesSection({
 
   return (
     <SectionCard id="sources" title="Connections">
-      <p className="text-sm leading-6 text-foreground-secondary">
+      <p className={`text-foreground-secondary ${fi["setBody"]}`}>
         What’s connected to your account. Nothing is shared until you say so.
       </p>
 
@@ -172,7 +177,7 @@ export function SourcesSection({
                   : undefined
               }
             />
-            <p className="mt-1 text-sm text-foreground-secondary">
+            <p className={`mt-1 text-foreground-secondary ${fi["setBody"]}`}>
               {githubConnected
                 ? "Repository identity imported. Reconnect to refresh its current metadata."
                 : "Connect GitHub to import repository identity and recent metadata."}
@@ -210,7 +215,7 @@ export function SourcesSection({
                 : { label: "Not set up", connected: false }
             }
           />
-          <p className="text-sm leading-6 text-foreground-secondary">
+          <p className={`text-foreground-secondary ${fi["setBody"]}`}>
             Connect an AI assistant you already use, and it can read your
             projects, keep a log of what you ship and ask for vouches for you.
             You’ll make a key that lets it in.
@@ -233,7 +238,7 @@ export function SourcesSection({
             </Button>
           </div>
           {keyActive && !apiKey && (
-            <p className="text-xs text-foreground-secondary">
+            <p className={`text-foreground-secondary ${fi["setNote"]}`}>
               Your key is on. It’s shown once when you make it. Make a new one
               if you lose it; the old one stops working.
             </p>
@@ -247,7 +252,9 @@ export function SourcesSection({
                   strokeWidth={2}
                   className="shrink-0 text-success"
                 />
-                <code className="flex-1 truncate font-sans text-xs text-foreground">
+                <code
+                  className={`flex-1 truncate font-sans text-foreground ${fi["setNote"]}`}
+                >
                   {apiKey}
                 </code>
                 <Button
@@ -260,7 +267,7 @@ export function SourcesSection({
                   <Copy size={14} strokeWidth={1.6} />
                 </Button>
               </div>
-              <p className="text-xs text-warning">
+              <p className={`text-warning ${fi["setNote"]}`}>
                 Shown once. Copy it now. A new key replaces this one.
               </p>
             </div>
@@ -275,7 +282,7 @@ export function SourcesSection({
               aria-expanded={showMcpConfig}
               aria-controls={mcpConfigId}
               onClick={() => setShowMcpConfig((v) => !v)}
-              className="focus-blue -mx-1 h-auto w-fit gap-1.5 px-1 py-1 text-xs text-foreground-secondary hover:bg-transparent hover:text-foreground"
+              className={`focus-blue -mx-1 h-auto w-fit gap-1.5 px-1 py-1 text-foreground-secondary hover:bg-transparent hover:text-foreground ${fi["setNote"]}`}
             >
               <AnimatedDisclosureIcon open={showMcpConfig} size={14} />
               {showMcpConfig
@@ -288,13 +295,13 @@ export function SourcesSection({
               className="flex flex-col gap-2"
             >
               <CodeBlock code={MCP_CONFIG} label="MCP config" />
-              <p className="text-xs text-foreground-secondary">
+              <p className={`text-foreground-secondary ${fi["setNote"]}`}>
                 Paste this into your assistant’s settings, with your key as{" "}
                 <span className="text-foreground">BUFFALO_TOKEN</span>. More in
                 the{" "}
                 <a
                   href="/developers"
-                  className="font-medium text-foreground underline underline-offset-2"
+                  className={`text-foreground underline underline-offset-2 ${fi["setStrong"]}`}
                 >
                   developer reference
                 </a>
@@ -308,7 +315,7 @@ export function SourcesSection({
       {/* ── More sources — power-user / non-code self-fill, collapsed by
           default so a new builder isn't faced with a flat wall of config. ── */}
       <div className="mt-2 flex flex-col gap-3">
-        <p className="text-sm font-medium text-foreground-secondary">
+        <p className={`text-foreground-secondary ${fi["setName"]}`}>
           More sources
         </p>
 
@@ -321,12 +328,12 @@ export function SourcesSection({
               detail="for people who work there"
               status={undefined}
             />
-            <p className="text-sm leading-6 text-foreground-secondary">
+            <p className={`text-foreground-secondary ${fi["setBody"]}`}>
               Log your work and scan your projects from the command line. Setup
               is in the{" "}
               <a
                 href="/developers"
-                className="font-medium text-foreground underline underline-offset-2"
+                className={`text-foreground underline underline-offset-2 ${fi["setStrong"]}`}
               >
                 developer reference
               </a>

@@ -120,8 +120,8 @@ export function SelectionBar({
         onClick={onSend}
       />
       <Act
-        full={sharing ? "Sharing" : "Share"}
-        brief={sharing ? "Sharing" : "Share"}
+        full={sharing ? "Sharing" : "Share with team"}
+        brief={sharing ? "Sharing" : "Team"}
         hint="↵"
         disabled={working}
         onClick={onShare}
@@ -141,7 +141,7 @@ export function SelectionBar({
             ? [
                 {
                   id: "this-week",
-                  label: "Put in This Week",
+                  label: "Suggest for This Week in Buffalo",
                   note: thisWeek.note,
                   disabled: working || !thisWeek.ready,
                   onSelect: onThisWeek,

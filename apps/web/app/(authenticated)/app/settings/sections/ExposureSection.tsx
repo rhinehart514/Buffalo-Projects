@@ -63,10 +63,12 @@ export function ExposureSection({
         <SettingsRow>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-foreground-secondary">
+              <p className={`text-foreground-secondary ${fi["setName"]}`}>
                 Public page
               </p>
-              <p className={`mt-1 text-sm text-foreground ${fi["mono"]}`}>
+              <p
+                className={`mt-1 text-foreground ${fi["mono"]} ${fi["setBody"]}`}
+              >
                 Seen by {PAGE_WORDS[page].toLowerCase()}
               </p>
             </div>
@@ -99,10 +101,12 @@ export function ExposureSection({
         <SettingsRow>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-foreground-secondary">
+              <p className={`text-foreground-secondary ${fi["setName"]}`}>
                 Organizations can find you
               </p>
-              <p className={`mt-1 text-sm text-foreground ${fi["mono"]}`}>
+              <p
+                className={`mt-1 text-foreground ${fi["mono"]} ${fi["setBody"]}`}
+              >
                 Approved organizations can search your profile
               </p>
             </div>

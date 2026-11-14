@@ -3,7 +3,7 @@
 import { AnimatePresence, m } from "motion/react";
 import { useRouter } from "next/navigation";
 import { Link } from "next-view-transitions";
-import { useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 
 import { DAY, KIND_WORD } from "./CallList";
 import styles from "./Instrument.module.css";
@@ -72,10 +72,19 @@ function PastStep({
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [empty, setEmpty] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const noteId = useId();
   const kept = model.background;
 
   async function keep(event: FormEvent) {
     event.preventDefault();
+    if (!text.trim()) {
+      // Pressed with nothing to read: say what it needs, where to type it.
+      setEmpty(true);
+      field.current?.focus();
+      return;
+    }
     setBusy(true);
     setProblem(null);
     try {
@@ -119,7 +128,7 @@ function PastStep({
                       ? "Your page no longer shows these."
                       : "Your page shows these roles. Never the rest of what you pasted.",
                   }),
-                () => say({ text: PROBLEM }),
+                () => say({ text: PROBLEM, keep: true }),
               );
             }}
           >
@@ -137,30 +146,37 @@ function PastStep({
             : "your resume, or a few lines about work you’ve done"}
         </span>
         <textarea
+          ref={field}
           rows={kept.saidAt ? 3 : 7}
           maxLength={20_000}
           placeholder={
-            "Medical Billing Coordinator, Kaleida Health\nJan 2019 – Oct 2026\nProcessed insurance claims in Epic"
+            "Office Assistant, Example Company\nJan 2019 – Oct 2026\nAnswered phones and kept the schedule"
           }
+          aria-describedby={noteId}
+          aria-invalid={empty}
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value);
+            setEmpty(false);
+          }}
         />
       </label>
       {problem ? (
-        <p className={styles["note"]} role="alert" data-tone="bad">
+        <p id={noteId} className={styles["note"]} role="alert" data-tone="bad">
           {problem}
         </p>
+      ) : empty ? (
+        <p id={noteId} className={styles["note"]} data-tone="bad">
+          Paste your resume, or a few lines about work you’ve done, then press
+          the button.
+        </p>
       ) : (
-        <p className={styles["note"]}>
+        <p id={noteId} className={styles["note"]}>
           Email, phone, address and links are left out. Only you see this.
         </p>
       )}
       <div className={styles["actions"]}>
-        <Move
-          type="submit"
-          working={busy ? "Reading" : undefined}
-          disabled={!text.trim()}
-        >
+        <Move type="submit" working={busy ? "Reading" : undefined}>
           {kept.saidAt ? "Replace" : "Find what fits"}
         </Move>
       </div>
@@ -333,7 +349,12 @@ export function Start({
     const rest = model.wants.wants.filter((item) => item !== next);
     void actions
       .saveWants({ wants: [next, ...rest], terms: model.wants.terms })
-      .catch(() => say({ text: "Couldn’t save that. Try again." }));
+      .catch(() =>
+        say({
+          text: "Couldn’t save what you’re after. Nothing changed.",
+          keep: true,
+        }),
+      );
   }
 
   return (

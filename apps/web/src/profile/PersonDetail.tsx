@@ -121,6 +121,7 @@ export function PersonDetail({
                               undo().catch(() =>
                                 say({
                                   text: `Couldn’t take the link back. It still opens.`,
+                                  keep: true,
                                 }),
                               );
                             },
@@ -128,6 +129,7 @@ export function PersonDetail({
                         () =>
                           say({
                             text: `Couldn’t make a link to ${row.name}. Try again.`,
+                            keep: true,
                           }),
                       )
                       .finally(() => setSending(null));

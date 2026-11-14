@@ -127,7 +127,7 @@ function trackWords(
     );
   }
   if (row.needsYou && row.next.text) {
-    parts.push(`your move: ${row.next.text}`);
+    parts.push(`yours to answer: ${row.next.text}`);
   }
   return `${parts.join("; ")}.`;
 }
@@ -278,7 +278,10 @@ function WorkPanel({
                     onClose();
                   },
                   () => {
-                    say({ text: "Couldn’t ask your agent again. Try again." });
+                    say({
+                      text: "Couldn’t ask your agent again. The run still shows as stopped.",
+                      keep: true,
+                    });
                     setAgain(false);
                   },
                 );
@@ -393,7 +396,11 @@ function FaceSheet({
                     });
                     onClose();
                   },
-                  () => say({ text: "Couldn’t take it back. Try again." }),
+                  () =>
+                    say({
+                      text: "Couldn’t take the link back. It still opens.",
+                      keep: true,
+                    }),
                 )
                 .finally(() => setBusy(false));
             }}
@@ -750,7 +757,7 @@ function TrackRow({
                   title={row.next.text}
                   onClick={() => toggle("reply")}
                 >
-                  your move
+                  Yours to answer
                 </button>
               ) : (
                 <Link
@@ -763,7 +770,7 @@ function TrackRow({
                   aria-label={moveWords}
                   title={row.next.text}
                 >
-                  your move
+                  Yours to answer
                 </Link>
               )
             ) : null}

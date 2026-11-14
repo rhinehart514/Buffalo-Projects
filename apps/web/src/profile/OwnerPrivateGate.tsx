@@ -70,15 +70,18 @@ export function OwnerPrivateGate({
         const data = (await res.json().catch(() => ({}))) as {
           error?: string;
         };
-        toast.error(data.error ?? "Couldn't publish. Try again.");
+        toast.error(
+          data.error ??
+            "Couldn’t publish your public page. It’s still private.",
+        );
         setPublishing(false);
         return;
       }
-      toast.success("Your record is live.");
+      toast.success("Your public page is live.");
       router.refresh();
     } catch (err) {
       logger.error("Publish from owner gate failed:", err);
-      toast.error("Couldn't publish. Try again.");
+      toast.error("Couldn’t publish your public page. It’s still private.");
       setPublishing(false);
     }
   };
@@ -102,13 +105,13 @@ export function OwnerPrivateGate({
         </p>
         <h1 className="mt-3 text-[26px] font-semibold leading-tight tracking-tight text-foreground sm:text-[30px]">
           {privacy === "link"
-            ? "Your record is link-only."
+            ? "Your public page is link-only."
             : "Your work is ready. Make it visible."}
         </h1>
         <p className="mt-2.5 text-[14px] leading-6 text-foreground-secondary [text-wrap:pretty]">
           {privacy === "link"
             ? "This page only opens with your share link. Without the token it returns a 404 — including for you, here."
-            : "Publishing reveals the record above — your identity and the projects you've set public. Private projects and work entries stay private either way."}
+            : "Publishing opens the public page above: your identity and the projects you’ve set public. Private projects and work entries stay private either way."}
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-2.5">
           <Button
@@ -118,10 +121,10 @@ export function OwnerPrivateGate({
             status={publishing ? "pending" : undefined}
             onClick={() => void publish()}
           >
-            Publish record
+            Publish public page
           </Button>
           <ButtonLink href="/app" variant="secondary" size="md">
-            Open your work
+            Open Projects
           </ButtonLink>
         </div>
       </Surface>

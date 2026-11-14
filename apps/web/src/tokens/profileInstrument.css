@@ -17,6 +17,7 @@
 [data-instrument] {
   --fi-field: #eef0f1;
   --fi-plate: #fbfcfd;
+  --fi-plate-glass: rgb(251 252 253 / 84%);
   --fi-sunk: #e4e7e9;
   --fi-sunk2: #d8dbdf;
   --fi-ink: #14181c;
@@ -60,6 +61,7 @@
   [data-instrument] {
     --fi-field: #0b0d10;
     --fi-plate: #15191d;
+    --fi-plate-glass: rgb(21 25 29 / 84%);
     --fi-sunk: #1b1f24;
     --fi-sunk2: #252a30;
     --fi-ink: #e6e9ec;

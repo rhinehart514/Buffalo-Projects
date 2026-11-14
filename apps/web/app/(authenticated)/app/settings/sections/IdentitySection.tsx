@@ -135,7 +135,7 @@ export function IdentitySection({
         />
       </SettingsRow>
       {error ? (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className={`text-destructive ${fi["setNote"]}`}>
           {error}
         </p>
       ) : null}

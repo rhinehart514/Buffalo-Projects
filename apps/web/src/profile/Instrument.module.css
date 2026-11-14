@@ -2541,7 +2541,8 @@ a.name:focus-visible,
   max-width: 640px;
   flex-direction: column;
   gap: 56px;
-  padding: 56px 0;
+  /* 28 on top, like every head, so the title hangs from the same 40 line. */
+  padding: 28px 0 56px;
 }
 
 .choices {
@@ -2614,7 +2615,7 @@ a.name:focus-visible,
 
 @container (max-width: 860px) {
   .emptyLine {
-    padding-inline-start: 8px;
+    padding-inline: 0;
   }
 }
 
@@ -3290,7 +3291,7 @@ a.name:focus-visible,
   font-size: var(--fi-type-lead);
   font-variant-numeric: tabular-nums slashed-zero;
   letter-spacing: 0;
-  line-height: 16px;
+  line-height: 1.05;
 }
 
 /* A value that is a word ("pass") is set as a word, on the figure's line. */
@@ -3302,12 +3303,11 @@ a.name:focus-visible,
 
 /* Never run: "not run yet" waits quietly until the cell is pointed at. */
 .result[data-state="none"] {
-  opacity: 0.6;
-  transition-property: scale, background-color, color, box-shadow, opacity;
+  color: var(--fi-muted);
 }
 
 .result[data-state="none"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
-  opacity: 1;
+  color: var(--fi-ink);
 }
 
 /* Never run, running and stale are not your move: neutral, carried by the
@@ -3382,7 +3382,7 @@ a.name:focus-visible,
 
 .result:is(:hover, :focus-visible) .resultSub[data-empty] [data-hint] {
   display: inline;
-  color: var(--fi-blue-4);
+  color: var(--fi-blue-text);
 }
 
 .result[data-state="failed"] .resultSub {
@@ -3893,7 +3893,7 @@ a.name:focus-visible,
 }
 
 /* A quiet project's marks sink back; its name stays readable. */
-.track[data-quiet="true"] .trackDays > :not(.laneEmpty) {
+.track[data-quiet="true"] .trackDays > :not(.laneEmpty, .trackDay) {
   opacity: 0.45;
 }
 
@@ -3968,14 +3968,14 @@ a.name:focus-visible,
   grid-row: 1;
   color: var(--fi-muted);
   font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono-sm);
+  font-size: var(--fi-type-mono);
   white-space: nowrap;
 }
 
 /* Quiet days stay quiet; today is the one label that is not. */
 .trackDay[data-today="true"] {
   color: var(--fi-blue-text);
-  font-weight: 600;
+  font-weight: var(--fi-w-name);
 }
 
 .trackToday {
@@ -4179,7 +4179,7 @@ a.name:focus-visible,
   color: var(--fi-muted);
   font-family: var(--fi-mono);
   font-size: var(--fi-type-mono-sm);
-  line-height: 12px;
+  line-height: var(--fi-lh-mono-sm);
   text-align: center;
 }
 
@@ -4882,6 +4882,77 @@ a.name:focus-visible,
   overflow-x: auto;
 }
 
+/* Narrow: the tabs wrap onto a second row, so every one is on screen. */
+@media (max-width: 560px) {
+  .settingsPage .segmented {
+    height: auto;
+    flex-wrap: wrap;
+    overflow: visible;
+    padding: 3px;
+  }
+}
+
+/*
+ * Settings speaks in the profile's ramp: a name or an action is 14 at 520, a
+ * sentence is 13, a note is 12. Colour stays with the row's own text-* class.
+ */
+.setName {
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  letter-spacing: var(--fi-track-name);
+  line-height: var(--fi-lh-body);
+}
+
+.setLead {
+  font-size: var(--fi-type-lead);
+  font-weight: var(--fi-w-name);
+  letter-spacing: var(--fi-track-name);
+  line-height: var(--fi-lh-title);
+}
+
+.setBody {
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+}
+
+.setNote {
+  font-size: var(--fi-type-label);
+  line-height: var(--fi-lh-label);
+}
+
+.setStrong {
+  font-weight: var(--fi-w-name);
+}
+
+/* An action is the profile's 14 at 520, and its disabled state is one fade:
+   a neutral fill and a muted word, never the site's second 50 %. */
+.settingsPage button:not(.segment),
+.setAction {
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  letter-spacing: var(--fi-track-name);
+}
+
+.settingsPage button:disabled:not(.segment),
+.setAction:disabled {
+  color: var(--fi-muted);
+  cursor: default;
+  opacity: 1;
+}
+
+.settingsPage
+  button[data-variant]:disabled:not(
+    [data-variant="ghost"],
+    [data-variant="link"],
+    .segment
+  ),
+.setAction[data-variant]:disabled:not(
+    [data-variant="ghost"],
+    [data-variant="link"]
+  ) {
+  background: var(--fi-sunk);
+}
+
 /* The team's name is its page title; renaming swaps it for a field. */
 .teamTitle {
   display: flex;
@@ -4977,40 +5048,13 @@ a.name:focus-visible,
   }
 }
 
-/* Add a column: the team's agent skills that post a result, above the free text. */
-.choices {
-  display: flex;
-  flex-direction: column;
-  padding-block-end: 8px;
-}
-
+/* Add a column: the team's agent skills that post a result, above the free
+   text. Two lines per row; the box, radius and press are the shared .choice. */
 .choice {
-  display: flex;
-  min-height: 48px;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
   gap: 2px;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: var(--fi-r-inner);
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  text-align: start;
-  transition:
-    background-color var(--fi-quick) ease-out,
-    scale var(--fi-quick) ease-out;
-}
-
-@media (hover: hover) {
-  .choice:hover {
-    background: var(--fi-sunk);
-  }
-}
-
-.choice:active {
-  scale: 0.99;
 }
 
 .choice:focus-visible {
@@ -5019,8 +5063,8 @@ a.name:focus-visible,
 }
 
 .choice:disabled {
+  color: var(--fi-muted);
   cursor: default;
-  opacity: 0.55;
 }
 
 .choiceWhat {

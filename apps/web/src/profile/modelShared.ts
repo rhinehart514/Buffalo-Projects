@@ -87,12 +87,18 @@ export function person(
   };
 }
 
-function initials(name: string): string {
+/**
+ * Up to two letters from a name: the first character of its first two words
+ * that start with a letter or number. A parenthetical, an emoji or a bare
+ * symbol never stands in for a word.
+ */
+export function initials(name: string): string {
   return name
+    .replace(/\([^)]*\)?/gu, " ")
     .split(/\s+/)
-    .filter(Boolean)
+    .filter((word) => /^[\p{L}\p{N}]/u.test(word))
     .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? "")
+    .map((word) => Array.from(word)[0]?.toUpperCase() ?? "")
     .join("");
 }
 

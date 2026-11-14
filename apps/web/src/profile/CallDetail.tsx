@@ -59,10 +59,16 @@ export function CallDetail({
     const projectId = choice === "none" || choice === "out" ? null : choice;
     const project = model.projects.find((item) => item.id === projectId);
     const failed = () =>
-      say({ text: `Couldn’t save that for ${bring.event}. Try again.` });
+      say({
+        text: `Couldn’t save that for ${bring.event}. Try again.`,
+        keep: true,
+      });
     const putBack = (back: () => Promise<void>) => () => {
       back().catch(() =>
-        say({ text: `Couldn’t put ${bring.event} back. Try again.` }),
+        say({
+          text: `Couldn’t put ${bring.event} back. Try again.`,
+          keep: true,
+        }),
       );
     };
     setNoting(true);
@@ -152,6 +158,7 @@ export function CallDetail({
                   () =>
                     say({
                       text: `Couldn’t mark ${apply.role} applied. Try again.`,
+                      keep: true,
                     }),
                 )
                 .finally(() => setNoting(false));
@@ -182,6 +189,7 @@ export function CallDetail({
                         back().catch(() =>
                           say({
                             text: `Couldn’t put ${bring.event} back. Try again.`,
+                            keep: true,
                           }),
                         );
                       },
@@ -189,6 +197,7 @@ export function CallDetail({
                   () =>
                     say({
                       text: `Couldn’t save that for ${bring.event}. Try again.`,
+                      keep: true,
                     }),
                 )
                 .finally(() => setNoting(false));

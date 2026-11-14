@@ -32,6 +32,7 @@ import {
   Key,
   Move,
   Thumb,
+  useReturnFocus,
   useSay,
 } from "./parts";
 import { pictureMorph, projectPath } from "./paths";
@@ -49,7 +50,7 @@ import {
 } from "./tableModel";
 import { TracksView, type TrackPart } from "./Tracks";
 import type { ProfileActions } from "./useProfile";
-import { useView } from "./view";
+import { useView, type View } from "./view";
 import { ViewSwitch } from "./ViewSwitch";
 
 import type { SharingLevel } from "@/projectImport/model";
@@ -98,16 +99,27 @@ function Wants({
   model,
   actions,
   onDone,
+  focusIn = false,
 }: {
   model: TableModel;
   actions: ProfileActions;
   onDone: () => void;
+  /** Opened by a control: focus its first choice, and give focus back on close. */
+  focusIn?: boolean;
 }) {
   const say = useSay();
+  const panel = useRef<HTMLElement>(null);
+  useReturnFocus(panel);
+  useEffect(() => {
+    if (focusIn) {
+      panel.current?.querySelector<HTMLElement>("button")?.focus();
+    }
+  }, [focusIn]);
   const [chosen, setChosen] = useState<readonly WantKind[]>(model.wants.wants);
   const [busy, setBusy] = useState(false);
   return (
     <m.section
+      ref={panel}
       className={styles["ask"]}
       aria-label="What you want"
       // Fades and rises; the table below moves at once, never frame by frame.
@@ -162,6 +174,7 @@ function Wants({
                   () =>
                     say({
                       text: "Couldn’t save what you’re looking for. Try again.",
+                      keep: true,
                     }),
                 )
                 .finally(() => setBusy(false));
@@ -521,6 +534,12 @@ function Row({
   );
 }
 
+const VIEW_TITLE: Record<View, string> = {
+  projects: "Projects",
+  people: "People",
+  calls: "Calls",
+};
+
 /**
  * Projects: the table at the centre of the profile. A row is something you
  * made, shown as its own picture. Reading across: how far you have let it
@@ -543,6 +562,16 @@ export function ProjectsScreen({
   // Projects, or the same days by person or by call.
   const view = useView();
   const lanes = view !== "projects";
+  // The tab's title and focus follow the view, which changes without a page load.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shownView = useRef(view);
+  useEffect(() => {
+    document.title = `${VIEW_TITLE[view]} | Buffalo Projects`;
+    if (shownView.current !== view) {
+      shownView.current = view;
+      heading.current?.focus({ preventScroll: true });
+    }
+  }, [view]);
   const [addingCheck, setAddingCheck] = useState(false);
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -598,6 +627,7 @@ export function ProjectsScreen({
     } catch {
       say({
         text: "Couldn’t change who can see it. Nothing changed. Try again.",
+        keep: true,
       });
     } finally {
       setWorking(null);
@@ -616,6 +646,7 @@ export function ProjectsScreen({
     } catch {
       say({
         text: "Couldn’t suggest it. Make it public first, then try again.",
+        keep: true,
       });
     } finally {
       setWorking(null);
@@ -651,18 +682,19 @@ export function ProjectsScreen({
             ? () => {
                 for (const was of widened) {
                   if (was.id && was.level) {
-                    actions
-                      .share(was.id, was.level, was.named)
-                      .catch(() =>
-                        say({ text: "Couldn’t put it back. Try again." }),
-                      );
+                    actions.share(was.id, was.level, was.named).catch(() =>
+                      say({
+                        text: "Couldn’t restore who could see it. It stays as it is now.",
+                        keep: true,
+                      }),
+                    );
                   }
                 }
               }
             : undefined,
       });
     } catch {
-      say({ text: "The link couldn’t be copied." });
+      say({ text: "The link couldn’t be copied.", keep: true });
     } finally {
       setWorking(null);
     }
@@ -858,12 +890,8 @@ export function ProjectsScreen({
     <>
       <div className={styles["header"]}>
         <div className={styles["headerTitle"]}>
-          <h1 className={styles["title"]}>
-            {view === "people"
-              ? "People"
-              : view === "calls"
-                ? "Calls"
-                : "Projects"}
+          <h1 ref={heading} tabIndex={-1} className={styles["title"]}>
+            {VIEW_TITLE[view]}
           </h1>
           {/* One line under every title, so the title never moves. */}
           <p className={styles["readout"]}>
@@ -900,14 +928,19 @@ export function ProjectsScreen({
                   () =>
                     say({
                       text: on
-                        ? "You’ll get an email when someone opens what you shared"
-                        : "Email about your projects is off",
+                        ? "Emails about your projects are on."
+                        : "Emails about your projects are off.",
                     }),
-                  () => say({ text: "Couldn’t change emails. Try again." }),
+                  () =>
+                    say({
+                      text: `Couldn’t change emails about your projects. They’re still ${on ? "off" : "on"}.`,
+                      keep: true,
+                    }),
                 );
               }}
             >
-              Emails {model.emails ? "on" : "off"}
+              Emails about your projects
+              <span aria-hidden> {model.emails ? "on" : "off"}</span>
             </button>
           </p>
         </div>
@@ -959,6 +992,7 @@ export function ProjectsScreen({
             model={model}
             actions={actions}
             onDone={() => setChanging(false)}
+            focusIn={changing}
           />
         ) : null}
       </AnimatePresence>
@@ -979,7 +1013,8 @@ export function ProjectsScreen({
       </div>
       {!lanes && layout === "results" && model.results.length === 0 ? (
         <p className={styles["mono"]}>
-          No checks yet · + has your agent run one
+          No checks yet. Press Add a column (+) in the table header and your
+          agent runs one.
         </p>
       ) : null}
       {lanes ? (
@@ -1178,7 +1213,7 @@ export function ProjectsScreen({
       ) : null}
 
       <div className={styles["footnote"]}>
-        <KeysSheet open={keysOpen} onOpenChange={setKeysOpen} />
+        <KeysSheet open={keysOpen} onOpenChange={setKeysOpen} list={!lanes} />
       </div>
 
       <AnimatePresence>

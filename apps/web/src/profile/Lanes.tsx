@@ -199,7 +199,7 @@ function Lane({
                 title={move}
                 onClick={onToggle}
               >
-                your move
+                Yours to answer
               </button>
             </span>
           ) : quiet ? (
@@ -280,7 +280,7 @@ export function LanesView({
       />
     ) : (
       <EmptyLine
-        text="No jobs or events yet. Say what you’re after and what you’ve done, and they fill in here."
+        text="No jobs or events fit yet. Add something you’re making and they show up here."
         action="Add what you’re making"
         hint="n"
         onAct={onNew}

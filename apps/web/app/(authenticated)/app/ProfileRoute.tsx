@@ -70,7 +70,10 @@ export function ProfileRoute({
           <ProjectScreen row={row} model={model} actions={actions} />
         ) : (
           <div className={styles["states"]}>
-            <p className={styles["statement"]}>Can’t find that project.</p>
+            <p className={styles["statement"]}>
+              That project isn’t here. It may have been removed, or the link is
+              wrong.
+            </p>
             <div className={styles["actions"]}>
               <Link href="/app" className={styles["primary"]}>
                 Back to projects

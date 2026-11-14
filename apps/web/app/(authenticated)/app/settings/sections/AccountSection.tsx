@@ -10,6 +10,7 @@ import {
 } from "../components/SettingsAtoms";
 
 import { Button } from "@/components/ui/Button";
+import fi from "@/profile/Instrument.module.css";
 
 export interface EmailChangeRequest {
   newEmail: string;
@@ -124,10 +125,10 @@ export function AccountSection({
       <SettingsRow>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-foreground-secondary">
+            <p className={`text-foreground-secondary ${fi["setName"]}`}>
               Email
             </p>
-            <p className="mt-1 break-all text-sm text-foreground">
+            <p className={`mt-1 break-all text-foreground ${fi["setBody"]}`}>
               {userEmail ?? "—"}
             </p>
           </div>
@@ -164,7 +165,7 @@ export function AccountSection({
               placeholder="Current password"
             />
             {emailError ? (
-              <p role="alert" className="text-xs text-destructive">
+              <p role="alert" className={`text-destructive ${fi["setNote"]}`}>
                 {emailError}
               </p>
             ) : null}
@@ -187,10 +188,12 @@ export function AccountSection({
       <SettingsRow>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-foreground-secondary">
+            <p className={`text-foreground-secondary ${fi["setName"]}`}>
               Password
             </p>
-            <p className="mt-1 text-sm text-foreground">••••••••••</p>
+            <p className={`mt-1 text-foreground ${fi["setBody"]}`}>
+              ••••••••••
+            </p>
           </div>
           <SettingsInlineAction onClick={() => setPwdEdit((value) => !value)}>
             {pwdEdit ? "Cancel" : "Update password"}
@@ -224,11 +227,11 @@ export function AccountSection({
                 placeholder="Confirm"
               />
             </div>
-            <p className="text-xs text-foreground-secondary">
+            <p className={`text-foreground-secondary ${fi["setNote"]}`}>
               8+ characters, 1 uppercase, 1 number.
             </p>
             {pwdError ? (
-              <p role="alert" className="text-xs text-destructive">
+              <p role="alert" className={`text-destructive ${fi["setNote"]}`}>
                 {pwdError}
               </p>
             ) : null}

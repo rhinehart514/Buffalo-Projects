@@ -34,7 +34,7 @@ test.describe("signed-in accessibility sweep", { tag: "@emulator" }, () => {
       await expect(page.locator("#main-content")).toBeVisible({
         timeout: 30_000,
       });
-      await expect(page.getByText("Loading your work…")).toBeHidden();
+      await expect(page.getByText("Loading your work")).toBeHidden();
       await page.evaluate(() => document.fonts.ready);
       await injectAxe(page);
       const violations = await getViolations(page, "#main-content", {

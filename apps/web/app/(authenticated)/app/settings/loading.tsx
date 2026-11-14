@@ -1,7 +1,6 @@
-import { FullPageLoader } from "@/components/status/FullPageLoader";
+import { Standby } from "@/profile/parts";
 
+// The settings layout already draws the profile's screen; this is its header.
 export default function Loading() {
-  return (
-    <FullPageLoader message="Loading account settings" fullHeight={false} />
-  );
+  return <Standby status="loading" what="your settings" />;
 }

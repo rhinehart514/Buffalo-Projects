@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/Button";
 import { Camera } from "@/icons";
+import fi from "@/profile/Instrument.module.css";
 import { storage } from "@/services/firebase";
 import { logger } from "@/utils/logger";
 
@@ -177,7 +178,7 @@ export function AvatarUpload({
           <div className="absolute inset-0 flex items-center justify-center bg-background/75">
             <div className="text-center">
               <div
-                className="text-sm font-medium text-foreground"
+                className={`text-foreground ${fi["setName"]}`}
                 role="status"
                 aria-live="polite"
               >
@@ -195,11 +196,11 @@ export function AvatarUpload({
           size="sm"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="min-h-8 px-1 py-0 text-sm hover:bg-transparent pointer-coarse:min-h-11"
+          className={`min-h-8 px-1 py-0 hover:bg-transparent pointer-coarse:min-h-11 ${fi["setAction"]}`}
         >
           {uploading ? "Uploading..." : "Upload new picture"}
         </Button>
-        <p className="mt-1 text-xs text-foreground-secondary">
+        <p className={`mt-1 text-foreground-secondary ${fi["setNote"]}`}>
           JPG, PNG, or WebP. Max 2MB.
         </p>
       </div>

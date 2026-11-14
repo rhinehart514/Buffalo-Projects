@@ -1,15 +1,13 @@
 /*
  * The floating dock. One small plate, 16 px off the leading edge, its top on
- * the page title's (40 px down), so the two read as one composition. Inset 4 (3 padding + 1 transparent border), items are
- * 40 px pills (r20), so the plate's radius is 20 + 4 = 24 and its resting
- * width 48. It opens by growing each item's second grid column from 0 to
- * 108 px; the plate is fixed and hugs its items, so it overlays the page and
- * never pushes it. Lighter than the page's plate: smaller, a softer shadow.
+ * the page title's (40 px down), so the two read as one composition. Inset 4
+ * (3 padding + 1 transparent border), items are 40 px pills (r20), so the
+ * plate's radius is 20 + 4 = 24 and its width is always 48: it never grows.
+ * The name of the item you point at or focus fades in under the plate, in the
+ * gutter (x 16 to 96), so nothing here ever reaches the content column.
  */
 
 .dock {
-  --dock-open: 108px;
-
   position: fixed;
   z-index: 40;
   inset-block-start: 40px;
@@ -23,9 +21,7 @@
   background: var(--fi-plate);
   box-shadow: var(--fi-shadow-plate);
   contain: layout style;
-  transition-property: box-shadow;
-  transition-duration: 240ms;
-  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  transition: box-shadow 150ms ease-out;
 }
 
 .list {
@@ -39,19 +35,18 @@
 
 .item {
   display: grid;
+  width: 40px;
   height: 40px;
   align-items: center;
-  grid-template-columns: 40px 0px;
+  grid-template-columns: 40px;
   border-radius: 20px;
   color: var(--fi-muted);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition-property: grid-template-columns, background-color, color, scale;
-  transition-duration: 240ms, 150ms, 150ms, 150ms;
-  transition-timing-function:
-    cubic-bezier(0.2, 0, 0, 1), ease-out, ease-out, ease-out;
-  /* Closing waits a beat, so a pointer brushing past doesn't flicker it. */
-  transition-delay: 80ms, 0ms, 0ms, 0ms;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    scale 150ms ease-out;
 }
 
 .glyph {
@@ -79,31 +74,37 @@ svg.glyph {
 }
 
 .more {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 4px;
   display: flex;
-  min-width: 0;
-  height: 40px;
   align-items: center;
-  gap: 8px;
-  overflow: hidden;
+  max-width: 76px;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
   opacity: 0;
-  transition: opacity 150ms ease-out;
+  pointer-events: none;
+  translate: -4px 0;
+  transition:
+    opacity 150ms ease-out,
+    translate 150ms ease-out;
 }
 
-.more::after {
-  width: 2px;
-  flex: none;
-  content: "";
+[dir="rtl"] .more {
+  translate: 4px 0;
 }
 
 .label {
-  width: 70px;
-  flex: none;
-  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+  letter-spacing: var(--fi-track-name);
   white-space: nowrap;
 }
 
+/* The shortcut hint lives in the keys sheet; the gutter has no room for it. */
 .more > kbd {
-  flex: none;
+  display: none;
 }
 
 /* Alone, a person is a circle. */
@@ -129,26 +130,25 @@ svg.glyph {
   font-weight: var(--fi-w-name);
 }
 
-.item[aria-current="page"] .glyph path {
-  stroke-width: 1.75px;
-}
-
 .item[aria-current="page"] .glyph .fill {
   fill-opacity: 0.14;
 }
 
-/* Open: under the pointer, or when the keyboard is inside. */
+/* Open: the pointer or the keyboard is on an item. Whatever the global hover
+   rule says, opening and closing take the same 150 ms. */
 .dock:has(:focus-visible) {
   box-shadow: var(--fi-shadow-float);
 }
 
-.dock:has(:focus-visible) .item {
-  grid-template-columns: 40px var(--dock-open);
-  transition-delay: 0ms;
+.item:focus-visible .more {
+  opacity: 1;
+  translate: 0 0;
 }
 
-.dock:has(:focus-visible) .more {
-  opacity: 1;
+.dock,
+.dock .item,
+.dock .more {
+  transition-duration: 150ms !important;
 }
 
 @media (hover: hover) {
@@ -156,14 +156,9 @@ svg.glyph {
     box-shadow: var(--fi-shadow-float);
   }
 
-  .dock:hover .item {
-    grid-template-columns: 40px var(--dock-open);
-    transition-delay: 0ms;
-  }
-
-  .dock:hover .more {
+  .item:hover .more {
     opacity: 1;
-    transition-delay: 40ms;
+    translate: 0 0;
   }
 
   .item:not([aria-current="page"]):hover {
@@ -191,7 +186,7 @@ svg.glyph {
   font-size: var(--fi-type-label);
   font-weight: var(--fi-w-name);
   letter-spacing: 0;
-  line-height: 16px;
+  line-height: 1.35;
   text-decoration: none;
   white-space: nowrap;
   transition: color 150ms ease-out;
@@ -208,10 +203,16 @@ svg.glyph {
   }
 }
 
-/* Reduced motion: the plate opens at once and the words cross-fade in. */
+/* Reduced motion: the name appears at once, nothing slides. */
 @media (prefers-reduced-motion: reduce) {
+  .dock,
+  .dock .item,
   .dock .more {
-    transition: opacity 150ms ease-out !important;
+    transition-duration: 0s !important;
+  }
+
+  .dock .more {
+    translate: 0 0 !important;
   }
 }
 
@@ -226,7 +227,8 @@ svg.glyph {
   }
 }
 
-/* A phone: the same plate becomes a bar at the foot, icons only. */
+/* A phone: the same plate becomes a bar at the foot, icons only. It floats
+   over scrolling rows, so it is frosted: the plate at 84 % over a blur. */
 @media (max-width: 720px) {
   .dock {
     inset-block: auto calc(12px + env(safe-area-inset-bottom));
@@ -234,6 +236,9 @@ svg.glyph {
     flex-direction: row;
     gap: 8px;
     border-radius: 26px;
+    background: var(--fi-plate-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
     translate: -50% 0;
   }
 
@@ -245,10 +250,9 @@ svg.glyph {
     flex-direction: row;
   }
 
-  .dock .item,
-  .dock:has(:focus-visible) .item {
+  .dock .item {
+    width: 44px;
     height: 44px;
-    grid-template-columns: 44px 0px;
     border-radius: 22px;
   }
 
@@ -257,9 +261,8 @@ svg.glyph {
     height: 44px;
   }
 
-  .dock .more,
-  .dock:has(:focus-visible) .more {
-    opacity: 0;
+  .dock .more {
+    display: none;
   }
 
   .mark {
@@ -267,15 +270,5 @@ svg.glyph {
     margin-block-end: 16px;
     font-size: var(--fi-type-body);
     width: fit-content;
-  }
-}
-
-@media (max-width: 720px) and (hover: hover) {
-  .dock:hover .item {
-    grid-template-columns: 44px 0px;
-  }
-
-  .dock:hover .more {
-    opacity: 0;
   }
 }

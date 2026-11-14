@@ -567,7 +567,7 @@ export function OwnerPublishPrompt({
       <p className="eyebrow">Only you can see this</p>
       <h2 className="mt-2 text-[20px] font-semibold tracking-tight text-foreground sm:text-[24px]">
         {hasAnyProof
-          ? "Choose which projects appear on your profile."
+          ? "Choose which projects appear on your public page."
           : "You haven’t shared a project here yet."}
       </h2>
       <p className="mt-2 max-w-[52ch] text-[14px] leading-6 text-foreground-secondary [text-wrap:pretty]">
@@ -576,7 +576,7 @@ export function OwnerPublishPrompt({
         projects or work entries.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-2.5">
-        <ButtonLink render={<Link href="/app" />}>Your work</ButtonLink>
+        <ButtonLink render={<Link href="/app" />}>Projects</ButtonLink>
       </div>
     </BentoTile>
   );

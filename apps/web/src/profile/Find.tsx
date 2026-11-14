@@ -219,9 +219,13 @@ export function Find({
                       onMouseMove={() => setAt(items.indexOf(item))}
                       onClick={() => choose(item)}
                     >
-                      <span className={styles["findLabel"]}>{item.label}</span>
+                      <span className={styles["findLabel"]} title={item.label}>
+                        {item.label}
+                      </span>
                       {item.hint ? (
-                        <span className={styles["findHint"]}>{item.hint}</span>
+                        <span className={styles["findHint"]} title={item.hint}>
+                          {item.hint}
+                        </span>
                       ) : null}
                       {item.key ? <Key>{item.key}</Key> : null}
                     </div>

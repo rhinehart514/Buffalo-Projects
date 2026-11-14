@@ -9,34 +9,25 @@
 
 .hint {
   display: inline-flex;
-  max-width: 0;
-  margin-inline-start: calc(
-    -1 * var(--hint-gap, 8px)
-  ); /* cancels the parent gap while closed */
-  overflow: hidden;
   opacity: 0;
-  transition-property: max-width, margin-inline-start, opacity;
-  transition-duration: 150ms;
-  transition-timing-function: ease-out;
+  transition: opacity 150ms ease-out;
 }
 
+/* Its width is reserved at rest, so opening it moves nothing beside it. */
 .hinted:focus-visible .hint {
-  max-width: 56px;
-  margin-inline-start: 0;
   opacity: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .hinted:hover .hint {
-    max-width: 56px;
-    margin-inline-start: 0;
     opacity: 1;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* No keyboard, no keys: a touch screen shows neither the hint nor its room. */
+@media (hover: none) {
   .hint {
-    transition-property: opacity;
+    display: none;
   }
 }
 
@@ -311,7 +302,7 @@
   align-items: center;
   gap: 2px;
   margin-inline: auto;
-  /* 3 + the transparent edge = 4 in: buttons (r20) nest, 20 + 4 = 24. */
+  /* 3 + the transparent edge = 4 in: buttons (r18) nest, 18 + 4 = 22. */
   padding: 3px;
   border: 1px solid transparent;
   border-radius: 22px;
@@ -454,6 +445,13 @@
   transition-property: color, background-color, scale;
   transition-duration: 120ms, 120ms, var(--fi-quick);
   transition-timing-function: ease-out;
+}
+
+/* No keyboard on a touch or narrow screen: the trigger has nothing to open. */
+@media (hover: none), (max-width: 720px) {
+  .keysTrigger {
+    display: none;
+  }
 }
 
 .keysTrigger:focus-visible {

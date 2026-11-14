@@ -22,7 +22,7 @@ const LEVELS: readonly {
     word: "Private",
     means: "Off your page and out of calls",
   },
-  { level: "team", word: "Team", means: "Only the people here can open it" },
+  { level: "team", word: "Team", means: "Only you and your team can open it" },
   {
     level: "link",
     word: "Link only",
@@ -197,7 +197,7 @@ export function SharingMenu({
                       remove
                     </button>
                   ) : (
-                    <span className={styles["mono10"]}>commits</span>
+                    <span className={styles["mono10"]}>contributor</span>
                   )}
                 </div>
               );
@@ -247,7 +247,11 @@ export function SharingMenu({
           {current === "private" ? (
             <Icon name="eyeOff" size={12} weight="regular" />
           ) : null}
-          {failed ? "Couldn’t change who can see it. Try again." : meaning}
+          {failed
+            ? "Couldn’t change who can see it. Try again."
+            : current === "private" && adding.trim()
+              ? "Adding someone makes this Team."
+              : meaning}
         </p>
       </div>
 

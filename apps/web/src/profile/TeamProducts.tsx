@@ -42,7 +42,11 @@ function Line({ line }: { line: ProductLine }) {
       <span className={stage["productLast"]} title="When it last moved">
         {product.last}
       </span>
-      <span className={stage["productMove"]} data-tone={line.tone}>
+      <span
+        className={stage["productMove"]}
+        data-tone={line.tone}
+        title={[line.who, line.text].filter(Boolean).join(" ")}
+      >
         {line.who ? <b>{line.who}</b> : null}
         {line.text ? <span>{line.text}</span> : null}
       </span>

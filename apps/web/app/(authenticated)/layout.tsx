@@ -6,10 +6,7 @@ import { z } from "zod";
 
 import { Providers } from "../providers";
 
-import WorkspaceLoading from "./loading";
-
 import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
-import { Button } from "@/components/ui/Button";
 import {
   ManagedResourcesProvider,
   useManagedResources,
@@ -24,6 +21,8 @@ import {
 } from "@/lib/builderProfileGuard";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { requiresVerifiedResourceAccess } from "@/lib/resourceAccessRedirect";
+import { LoadingScreen } from "@/profile/LoadingScreen";
+import { Standby } from "@/profile/parts";
 import { useAuthStore } from "@/stores/authStore";
 
 /** Only presence is read; the workspace loads the Builder itself. */
@@ -43,7 +42,7 @@ export default function AuthenticatedLayout({
       <div className="bp-system min-h-dvh font-sans" data-material="workspace">
         {/* The surface reads search params; without a boundary every
             statically rendered workspace page fails the production build. */}
-        <Suspense fallback={<WorkspaceLoading />}>
+        <Suspense fallback={<LoadingScreen />}>
           <AuthenticatedSurface>{children}</AuthenticatedSurface>
         </Suspense>
       </div>
@@ -94,44 +93,22 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   }, [user, loading, initialized, pathname, router, searchParams]);
 
   if (loading || !initialized) {
-    return (
-      <main
-        id="main-content"
-        className="flex min-h-dvh items-center justify-center bg-background px-6 text-foreground"
-        aria-busy="true"
-      >
-        {timedOut ? (
-          <div className="flex max-w-sm flex-col items-center gap-4 text-center">
-            <p role="alert" className="text-sm text-foreground-secondary">
-              Taking too long to load. Try refreshing.
-            </p>
-            <Button
-              type="button"
-              variant="primary"
-              size="lg"
-              onClick={() => window.location.reload()}
-              className="mt-4"
-            >
-              Refresh
-            </Button>
-          </div>
-        ) : (
-          <p role="status" className="text-sm text-foreground-secondary">
-            Loading your work…
-          </p>
-        )}
-      </main>
+    return timedOut ? (
+      <LoadingScreen>
+        <Standby
+          status="error"
+          what="your work"
+          detail="Taking too long."
+          onRetry={() => window.location.reload()}
+        />
+      </LoadingScreen>
+    ) : (
+      <LoadingScreen />
     );
   }
 
   if (!user) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center bg-background px-6 font-sans text-foreground">
-        <p role="status" className="text-sm text-foreground-secondary">
-          Opening sign in…
-        </p>
-      </div>
-    );
+    return <LoadingScreen what="sign in" />;
   }
 
   // Resource access remains grant-based; the shared shell requires no Builder.
@@ -264,17 +241,7 @@ function BuilderProfileGate({
   }, [redirectTo, router]);
 
   if (pending || redirectTo) {
-    return (
-      <main
-        id="main-content"
-        className="flex min-h-dvh items-center justify-center bg-background px-6 text-foreground"
-        aria-busy="true"
-      >
-        <p role="status" className="text-sm text-foreground-secondary">
-          {redirectTo ? "Setting up your profile…" : "Loading your work…"}
-        </p>
-      </main>
-    );
+    return <LoadingScreen what={redirectTo ? "your profile" : "your work"} />;
   }
   return children;
 }

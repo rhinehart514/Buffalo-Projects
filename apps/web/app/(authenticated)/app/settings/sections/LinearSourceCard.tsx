@@ -10,6 +10,7 @@ import { sourceFetch } from "./sourceFetch";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { AnimatedDisclosureIcon, CheckSquare } from "@/icons";
+import fi from "@/profile/Instrument.module.css";
 
 interface LinearStatus {
   connected: boolean;
@@ -103,8 +104,8 @@ export function LinearSourceCard({
       <span className="text-foreground-secondary">
         <CheckSquare size={16} strokeWidth={1.7} />
       </span>
-      <p className="text-sm font-medium text-foreground">Linear</p>
-      <span className="truncate text-xs text-foreground-secondary">
+      <p className={`text-foreground ${fi["setName"]}`}>Linear</p>
+      <span className={`truncate text-foreground-secondary ${fi["setNote"]}`}>
         {connected
           ? (status?.workspaceName ?? "connected")
           : "completed issues → record"}
@@ -137,7 +138,7 @@ export function LinearSourceCard({
   );
 
   const detail = (
-    <p className="text-sm leading-6 text-foreground-secondary">
+    <p className={`text-foreground-secondary ${fi["setBody"]}`}>
       {connected
         ? status?.webhookRegistered
           ? "Completed issues aggregate onto your record automatically."

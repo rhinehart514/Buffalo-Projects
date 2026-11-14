@@ -58,11 +58,11 @@ export function Screen({
     }
   }, []);
   const release = useCallback(
-    (undoable: boolean) => {
+    (long: boolean) => {
       hold();
       timer.current = window.setTimeout(
         () => setSaid(null),
-        undoable ? UNDO_FOR_MS : SAID_FOR_MS,
+        long ? UNDO_FOR_MS : SAID_FOR_MS,
       );
     },
     [hold],
@@ -85,7 +85,7 @@ export function Screen({
       const now = document.activeElement;
       const from = now && now !== document.body ? now : lastFocus.current;
       setSaid({ ...next, id: Date.now(), from });
-      release(Boolean(next.undo));
+      release(Boolean(next.undo ?? next.keep));
     },
     [release],
   );
@@ -195,9 +195,9 @@ export function Screen({
               exit={FLOAT.exit}
               transition={FLOAT.transition}
               onPointerEnter={hold}
-              onPointerLeave={() => release(Boolean(said.undo))}
+              onPointerLeave={() => release(Boolean(said.undo ?? said.keep))}
               onFocus={hold}
-              onBlur={() => release(Boolean(said.undo))}
+              onBlur={() => release(Boolean(said.undo ?? said.keep))}
             >
               <span style={{ color: "var(--fi-on-dark)" }}>{said.text}</span>
               {said.undo ? (
@@ -220,6 +220,11 @@ export function Screen({
                 >
                   Undo
                   <Key on="dark">z</Key>
+                </button>
+              ) : null}
+              {said.keep ? (
+                <button type="button" onClick={() => setSaid(null)}>
+                  Dismiss
                 </button>
               ) : null}
             </m.div>

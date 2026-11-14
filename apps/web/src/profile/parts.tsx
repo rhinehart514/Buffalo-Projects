@@ -112,6 +112,8 @@ export interface Said {
   readonly text: string;
   /** Puts back what was just done. Offered for a few seconds. */
   readonly undo?: (() => void) | undefined;
+  /** A failure: stays as long as an undo does, with a way to dismiss it. */
+  readonly keep?: boolean | undefined;
 }
 
 export const SayContext = createContext<(said: Said) => void>(() => undefined);
@@ -487,15 +489,18 @@ export function Face({
   person,
   size = 24,
   ring,
+  fade,
 }: {
   person: PersonRef;
   size?: 18 | 22 | 24 | 28 | 44 | 56 | 96;
   /** The blue ring: this one is live right now. */
   ring?: boolean;
+  /** Arrives by fading in, for a face that replaces a blank. */
+  fade?: boolean;
 }) {
   return (
     <span
-      className={styles["face"]}
+      className={fade ? `${styles["face"]} ${styles["swap"]}` : styles["face"]}
       data-size={size}
       data-ring={ring ? "true" : undefined}
       title={person.name}
@@ -602,7 +607,9 @@ export function Choice({
       onClick={onPick}
     >
       <span className={styles["teamName"]}>{name}</span>
-      <span className={styles["choiceWhat"]}>{what}</span>
+      <span className={styles["choiceWhat"]} title={what}>
+        {what}
+      </span>
     </button>
   );
 }
@@ -808,20 +815,29 @@ export function Standby({
   detail?: string | null | undefined;
   /** Offer the screens that don't need this read, when it can't be had. */
   exits?: boolean;
-  onRetry: () => void;
+  onRetry?: () => void;
 }) {
+  if (status === "loading") {
+    // The loaded screen's own header, so nothing moves when the read lands.
+    return (
+      <div
+        className={styles["header"]}
+        role="status"
+        aria-busy="true"
+        data-loading=""
+      >
+        <div className={styles["headerTitle"]}>
+          <h1 className={styles["title"]}>Loading {what}</h1>
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       className={styles["states"]}
       role={status === "error" ? "alert" : "status"}
-      aria-busy={status === "loading"}
     >
-      {status === "loading" ? (
-        <>
-          <h1 className={styles["statement"]}>Loading {what}</h1>
-          <p className={styles["mono"]}>projects · people · calls</p>
-        </>
-      ) : status === "error" ? (
+      {status === "error" ? (
         <>
           {/* Blame the connection only when the browser says it is offline. */}
           {typeof navigator !== "undefined" && !navigator.onLine ? (
@@ -838,7 +854,7 @@ export function Standby({
             </>
           )}
           <div className={styles["actions"]}>
-            <Move onClick={onRetry}>Try again</Move>
+            {onRetry ? <Move onClick={onRetry}>Try again</Move> : null}
             {exits ? (
               <>
                 <Link href="/app/team" className={styles["quiet"]}>
@@ -922,7 +938,7 @@ export function Reply({
       }
     } catch {
       setFailed(true);
-      say({ text: "Couldn’t send your answer. It’s still here." });
+      say({ text: "Couldn’t send your answer. It’s still here.", keep: true });
     } finally {
       if (alive.current) {
         setBusy(false);
@@ -1061,7 +1077,12 @@ function LineMove({
           setBusy(true);
           actions
             .answer(question, "yes")
-            .catch(() => say({ text: "Couldn’t save your answer. Try again." }))
+            .catch(() =>
+              say({
+                text: "Couldn’t save your answer. Try again.",
+                keep: true,
+              }),
+            )
             .finally(() => setBusy(false));
         }}
       >
@@ -1088,10 +1109,15 @@ function LineMove({
                   window.setTimeout(() => setCopied(false), 2000);
                   say({ text: "Their link is copied" });
                 },
-                () => say({ text: "Couldn’t copy the link. Try again." }),
+                () =>
+                  say({
+                    text: "Couldn’t copy the link. Try again.",
+                    keep: true,
+                  }),
               );
             },
-            () => say({ text: "Couldn’t make the link. Try again." }),
+            () =>
+              say({ text: "Couldn’t make the link. Try again.", keep: true }),
           );
         }}
       >
@@ -1111,7 +1137,11 @@ function LineMove({
               .takeBack(exchangeId)
               .then(
                 () => say({ text: "Link closed. They can no longer open it." }),
-                () => say({ text: "Couldn’t take it back. Try again." }),
+                () =>
+                  say({
+                    text: "Couldn’t take the link back. It still opens.",
+                    keep: true,
+                  }),
               )
               .finally(() => setBusy(false));
           }}

@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { ANIMATIONS } from "@/lib/animations";
+import fi from "@/profile/Instrument.module.css";
 
 interface DeleteAccountDialogProps {
   open: boolean;
@@ -60,12 +61,14 @@ export function DeleteAccountDialog({
           }
         >
           <Card variant="panel" radius="lg" padding="lg">
-            <Dialog.Title className="text-lg font-semibold text-foreground">
+            <Dialog.Title className={`text-foreground ${fi["setLead"]}`}>
               Delete account
             </Dialog.Title>
-            <Dialog.Description className="mt-2 text-sm leading-6 text-foreground-secondary">
+            <Dialog.Description
+              className={`mt-2 text-foreground-secondary ${fi["setBody"]}`}
+            >
               This is permanent. To confirm, type your handle{" "}
-              <span className="font-medium text-foreground">
+              <span className={`text-foreground ${fi["setStrong"]}`}>
                 {builderHandle}
               </span>{" "}
               below.
@@ -85,7 +88,7 @@ export function DeleteAccountDialog({
                     type="button"
                     variant="ghost"
                     size="md"
-                    className="text-foreground-secondary hover:text-foreground"
+                    className={`text-foreground-secondary hover:text-foreground ${fi["setAction"]}`}
                   >
                     Cancel
                   </Button>
@@ -98,6 +101,7 @@ export function DeleteAccountDialog({
                 onClick={onConfirm}
                 variant="destructive"
                 size="md"
+                className={fi["setAction"]}
               >
                 {deleting ? "Deleting…" : "Delete forever"}
               </Button>

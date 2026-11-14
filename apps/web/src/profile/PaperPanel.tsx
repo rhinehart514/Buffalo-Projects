@@ -119,11 +119,12 @@ export function PaperPanel({
       text,
       undo: () => void actions.hold(paper.kind, before).catch(() => undefined),
     });
-    actions
-      .hold(paper.kind, to)
-      .catch(() =>
-        say({ text: "Couldn’t save that paper. Nothing changed. Try again." }),
-      );
+    actions.hold(paper.kind, to).catch(() =>
+      say({
+        text: "Couldn’t save that paper. Nothing changed. Try again.",
+        keep: true,
+      }),
+    );
   }
 
   return (
@@ -186,6 +187,7 @@ export function PaperPanel({
                   void actions.hold(paper.kind, { goodUntil: day }).catch(() =>
                     say({
                       text: "Couldn’t save that date. Nothing changed. Try again.",
+                      keep: true,
                     }),
                   )
                 }

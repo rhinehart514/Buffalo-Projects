@@ -155,7 +155,10 @@ function ModelBody({ projectId }: { projectId: string }) {
               <li key={move.id} className={model["move"]}>
                 <span className={model["rank"]}>{index + 1}</span>
                 <span className={model["name"]}>{move.text}</span>
-                <span className={model["value"]}>
+                <span
+                  className={model["value"]}
+                  title={move.goalIds.map(goalName).filter(Boolean).join(" · ")}
+                >
                   {move.goalIds.map(goalName).filter(Boolean).join(" · ")}
                 </span>
               </li>
