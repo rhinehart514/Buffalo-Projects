@@ -201,8 +201,8 @@ describe("the projects table", () => {
     // An event is counted as an event, never as something that fits.
     const readout = composeTable({ ...base, events: [event] }).readout;
     expect(readout.map((item) => item.text)).toEqual([
+      // No opens yet says nothing, so it takes no place on the line.
       "1 project",
-      "0 opens this month",
       "1 event coming up",
     ]);
     expect(readout.at(-1)?.href).toBe("/app?view=calls");

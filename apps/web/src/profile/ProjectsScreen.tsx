@@ -69,15 +69,40 @@ type Opened = {
 type Layout = "tracks" | "work" | "results";
 const LAYOUTS: readonly Layout[] = ["tracks", "work", "results"];
 
-/** `?display=results` opens Projects laid out that way, so it can be linked. */
+/** Where this browser keeps the last layout someone picked. */
+const LAYOUT_KEY = "bp:projects-layout";
+
+/**
+ * `?display=results` opens Projects laid out that way, so it can be linked.
+ * Otherwise the layout last picked here, else Work: rows read at a glance,
+ * where Tracks is mostly empty days until a project is opened or sent.
+ */
 function layoutFromAddress(): Layout {
   if (typeof window === "undefined") {
-    return "tracks";
+    return "work";
   }
   const asked = new URLSearchParams(window.location.search)
     .get("display")
     ?.toLowerCase();
-  return LAYOUTS.find((layout) => layout === asked) ?? "tracks";
+  let kept: string | null = null;
+  try {
+    kept = window.localStorage.getItem(LAYOUT_KEY);
+  } catch {
+    kept = null;
+  }
+  return (
+    LAYOUTS.find((layout) => layout === asked) ??
+    LAYOUTS.find((layout) => layout === kept) ??
+    "work"
+  );
+}
+
+function keepLayout(layout: Layout): void {
+  try {
+    window.localStorage.setItem(LAYOUT_KEY, layout);
+  } catch {
+    // A private window keeps nothing; the next visit opens on Work.
+  }
 }
 
 /** Where a row sits in a run of selected rows, which decides how its plate is cut. */
@@ -559,6 +584,7 @@ export function ProjectsScreen({
   const say = useSay();
   const [opened, setOpened] = useState<Opened>(null);
   const [layout, setLayout] = useState<Layout>(layoutFromAddress);
+  useEffect(() => keepLayout(layout), [layout]);
   // Projects, or the same days by person or by call.
   const view = useView();
   const lanes = view !== "projects";
@@ -786,8 +812,7 @@ export function ProjectsScreen({
         setOpened(null);
         setLayout(
           (current) =>
-            LAYOUTS[(LAYOUTS.indexOf(current) + 1) % LAYOUTS.length] ??
-            "tracks",
+            LAYOUTS[(LAYOUTS.indexOf(current) + 1) % LAYOUTS.length] ?? "work",
         );
       } else if (event.key === "n" && !any) {
         event.preventDefault();
@@ -910,38 +935,16 @@ export function ProjectsScreen({
                 )}
               </span>
             ))}
-            <span aria-hidden>·</span>
-            <button type="button" onClick={() => setChanging(true)}>
-              {model.sentence.replace(/\.$/, "") ||
-                "Set what you’re looking for"}
-            </button>
-            <span aria-hidden>·</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={model.emails}
-              title="An email when someone opens what you shared, passes it on, or asks you something"
-              onClick={() => {
-                const on = !model.emails;
-                // Confirmed once it is saved, never before.
-                actions.setEmails(on).then(
-                  () =>
-                    say({
-                      text: on
-                        ? "Emails about your projects are on."
-                        : "Emails about your projects are off.",
-                    }),
-                  () =>
-                    say({
-                      text: `Couldn’t change emails about your projects. They’re still ${on ? "off" : "on"}.`,
-                      keep: true,
-                    }),
-                );
-              }}
-            >
-              Emails about your projects
-              <span aria-hidden> {model.emails ? "on" : "off"}</span>
-            </button>
+            {/* What you're after, once said; until then the plate below asks.
+                Emails about your projects are in Settings › Alerts. */}
+            {model.askWants || changing || !model.sentence ? null : (
+              <>
+                <span aria-hidden>·</span>
+                <button type="button" onClick={() => setChanging(true)}>
+                  {model.sentence.replace(/\.$/, "")}
+                </button>
+              </>
+            )}
           </p>
         </div>
         <div className={styles["tools"]}>

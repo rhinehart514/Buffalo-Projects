@@ -1107,10 +1107,15 @@ export function composeTable(input: TableInput): TableModel {
         text: `${projectRows.length} ${projectRows.length === 1 ? "project" : "projects"}`,
         tone: "quiet",
       },
-      {
-        text: `${opensThisMonth} ${opensThisMonth === 1 ? "open" : "opens"} this month`,
-        tone: "quiet",
-      },
+      // A zero says nothing worth a place on the line.
+      ...(opensThisMonth > 0
+        ? [
+            {
+              text: `${opensThisMonth} ${opensThisMonth === 1 ? "open" : "opens"} this month`,
+              tone: "quiet" as const,
+            },
+          ]
+        : []),
       // Only matched jobs count as fitting; events are counted as events.
       ...(jobsFit > 0
         ? [

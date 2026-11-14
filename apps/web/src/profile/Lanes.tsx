@@ -169,9 +169,12 @@ function Lane({
             >
               {name}
             </button>
-            {sub ? <span className={styles["laneSub"]}>{sub}</span> : null}
-            <span className={styles["word"]} data-tone={tone}>
-              {word}
+            {/* Where and when, then where it stands, on one line. */}
+            <span className={styles["laneMeta"]}>
+              <span className={styles["word"]} data-tone={tone}>
+                {word}
+              </span>
+              {sub ? <span className={styles["laneSub"]}>{sub}</span> : null}
             </span>
           </span>
           {cover}

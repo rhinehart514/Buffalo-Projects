@@ -4541,9 +4541,16 @@ a.name:focus-visible,
 /*
  * Lanes: Tracks' days with a person or a call as the line. A lane's name
  * opens what is under it, in place; its marks are projects on their day.
+ * A call's title is a sentence, so the name takes the room the days don't
+ * need: most lanes have one or two marks across four weeks.
  */
 .lane {
   position: relative;
+}
+
+.tracks[data-lanes] > .trackHead,
+.tracks[data-lanes] .lane > .track {
+  grid-template-columns: minmax(280px, 480px) minmax(0, 1fr);
 }
 
 .track[data-open="true"] {
@@ -4589,6 +4596,20 @@ a.name:focus-visible,
 /* A lane grows with its title, and keeps air above and below it. */
 .lane > .track {
   padding-block: 8px;
+}
+
+/* Where it stands first (the word people scan for), then the day and place. */
+.laneMeta {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+}
+
+/* A quiet lane is quiet all through: its line under the name too. */
+.track[data-quiet="true"] .laneMeta > .word:not([data-tone]) {
+  color: var(--fi-muted);
 }
 
 /* The day and the place, under the title. */

@@ -14,6 +14,7 @@ import { alertsRequest } from "@/alerts/client";
 import type { AlertsView, DigestFrequency } from "@/alerts/contracts";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
+import { clientRequest } from "@/lib/http/clientRequest";
 import fi from "@/profile/Instrument.module.css";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -36,6 +37,29 @@ export function AlertsSection({
   const [view, setView] = useState<AlertsView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // Emails about your own projects: a separate setting from saved searches.
+  const [projectEmails, setProjectEmails] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    clientRequest<{ muted: boolean }>("/api/builder/notices")
+      .then((setting) => setProjectEmails(!setting.muted))
+      .catch(() => setProjectEmails(null));
+  }, []);
+
+  async function changeProjectEmails(on: boolean) {
+    const before = projectEmails;
+    setProjectEmails(on);
+    try {
+      await clientRequest("/api/builder/notices", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ muted: !on }),
+      });
+    } catch {
+      setProjectEmails(before);
+      toast.error("Couldn’t change that. Try again.");
+    }
+  }
 
   useEffect(() => {
     request()
@@ -106,6 +130,24 @@ export function AlertsSection({
               }
             />
           </SettingsRow>
+          {projectEmails === null ? null : (
+            <SettingsRow className="flex items-center justify-between gap-4">
+              <div>
+                <p className={`text-foreground ${fi["setName"]}`}>
+                  About your projects
+                </p>
+                <p className={`text-foreground-secondary ${fi["setBody"]}`}>
+                  Email when someone opens what you shared, passes it on, or
+                  asks you something.
+                </p>
+              </div>
+              <Switch
+                label="Email me about my projects"
+                checked={projectEmails}
+                onChange={(on) => void changeProjectEmails(on)}
+              />
+            </SettingsRow>
+          )}
           <SettingsRow className="flex items-center justify-between gap-4">
             <div>
               <p className={`text-foreground ${fi["setName"]}`}>
