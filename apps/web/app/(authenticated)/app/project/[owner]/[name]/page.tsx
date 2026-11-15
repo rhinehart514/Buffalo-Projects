@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ProfileRoute } from "../../../ProfileRoute";
 
 export const metadata: Metadata = {
-  title: "Your project | Buffalo Projects",
+  title: "Your project",
   robots: { index: false, follow: false },
 };
 

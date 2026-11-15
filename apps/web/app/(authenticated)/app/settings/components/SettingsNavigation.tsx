@@ -25,7 +25,6 @@ export function SettingsNavigation({
           type="button"
           onClick={() => onSelect(section.id)}
           aria-pressed={active === section.id}
-          aria-current={active === section.id ? "page" : undefined}
           className={chrome["tab"]}
         >
           {section.label}

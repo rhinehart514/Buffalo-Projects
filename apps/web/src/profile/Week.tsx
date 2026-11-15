@@ -106,7 +106,7 @@ function Section({
   return (
     <section className={w["section"]} aria-label={title}>
       <h2 className={w["head"]}>
-        {title}
+        {title}{" "}
         {count !== undefined ? (
           <span className={w["count"]}>{count}</span>
         ) : null}
@@ -135,7 +135,7 @@ function EventOnDay({ call }: { call: CallRow }) {
           <CoverImage src={call.image} host={host} sizes="180px" />
         </span>
       ) : null}
-      <span className={w["chipTitle"]}>{call.name}</span>
+      <span className={w["chipTitle"]}>{call.name}</span>{" "}
       <span className={w["chipSub"]}>
         {call.going ? <b>Going · </b> : null}
         {[host, place === host ? "" : place].filter(Boolean).join(" · ")}
@@ -180,10 +180,9 @@ export function WeekView({ model }: { model: TableModel }) {
               data-empty={empty && !day.today ? "true" : undefined}
               aria-label={`${label} ${Number(day.day.slice(8))}`}
             >
-              <span className={w["dayHead"]}>
-                <span>{label}</span>
-                <b>{Number(day.day.slice(8))}</b>
-              </span>
+              <h3 className={w["dayHead"]}>
+                <span>{label}</span> <b>{Number(day.day.slice(8))}</b>
+              </h3>
               <div className={w["dayBody"]}>
                 {day.today
                   ? week.yours.map((item) => (
@@ -193,7 +192,7 @@ export function WeekView({ model }: { model: TableModel }) {
                         className={w["chip"]}
                         data-tone="yours"
                       >
-                        <span className={w["chipTitle"]}>{item.title}</span>
+                        <span className={w["chipTitle"]}>{item.title}</span>{" "}
                         <span className={w["chipSub"]}>{item.sub}</span>
                       </Link>
                     ))
@@ -250,7 +249,7 @@ export function WeekView({ model }: { model: TableModel }) {
                   />
                 </span>
                 <span className={w["text"]}>
-                  <span className={w["title"]}>{row.name}</span>
+                  <span className={w["title"]}>{row.name}</span>{" "}
                   {row.next.text ? (
                     <span className={w["sub"]}>{row.next.text}</span>
                   ) : null}
@@ -281,7 +280,7 @@ export function WeekView({ model }: { model: TableModel }) {
                     <Face person={person} size={28} />
                   </span>
                   <span className={w["text"]}>
-                    <span className={w["title"]}>{person.name}</span>
+                    <span className={w["title"]}>{person.name}</span>{" "}
                     <span className={w["sub"]}>{person.sub}</span>
                   </span>
                   <span className={w["word"]}>{personStatus(person).word}</span>
@@ -306,7 +305,7 @@ export function WeekView({ model }: { model: TableModel }) {
                   className={w["row"]}
                 >
                   <span className={w["text"]}>
-                    <span className={w["title"]}>{job.title}</span>
+                    <span className={w["title"]}>{job.title}</span>{" "}
                     <span className={w["sub"]}>
                       {[job.employer, job.place].filter(Boolean).join(" · ")}
                     </span>

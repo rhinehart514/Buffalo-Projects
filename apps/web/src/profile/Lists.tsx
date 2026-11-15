@@ -67,8 +67,7 @@ function Group({
   return (
     <section className={list["group"]} aria-label={title}>
       <h2 className={list["groupHead"]}>
-        {title}
-        <span className={list["groupCount"]}>{count}</span>
+        {title} <span className={list["groupCount"]}>{count}</span>
       </h2>
       {children}
     </section>
@@ -113,17 +112,19 @@ function Row({
         className={list["row"]}
         aria-expanded={wide ? undefined : open}
         aria-current={wide && open ? "true" : undefined}
+        // Beside a sheet the list is one Tab stop; the arrow keys walk it.
+        tabIndex={wide && !open ? -1 : undefined}
         data-quiet={quiet ? "true" : undefined}
         onClick={onToggle}
       >
         {lead ? <span className={list["lead"]}>{lead}</span> : null}
         <span className={list["text"]}>
-          <span className={list["name"]}>{name}</span>
+          <span className={list["name"]}>{name}</span>{" "}
           {sub ? <span className={list["sub"]}>{sub}</span> : null}
         </span>
         {middle && !wide ? (
           <span className={list["middle"]}>{middle}</span>
-        ) : null}
+        ) : null}{" "}
         <span className={list["end"]} data-tone={tone}>
           {end}
         </span>
@@ -326,18 +327,22 @@ export function ListsView({
   };
 
   const walk = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!wide || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) {
+    // Down/Up (or j/k) step, Home/End jump, as a mail list does.
+    const step =
+      event.key === "ArrowDown" || event.key === "j"
+        ? 1
+        : event.key === "ArrowUp" || event.key === "k"
+          ? -1
+          : 0;
+    const jump = event.key === "Home" || event.key === "End";
+    if (!wide || (step === 0 && !jump)) {
       return;
     }
     event.preventDefault();
     const at = order.indexOf(shown ?? "");
-    const next =
-      order[
-        Math.min(
-          order.length - 1,
-          Math.max(0, at + (event.key === "ArrowDown" ? 1 : -1)),
-        )
-      ];
+    const next = jump
+      ? order[event.key === "Home" ? 0 : order.length - 1]
+      : order[Math.min(order.length - 1, Math.max(0, at + step))];
     if (!next) {
       return;
     }

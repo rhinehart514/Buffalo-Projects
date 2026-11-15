@@ -36,6 +36,8 @@
 }
 
 .dayHead {
+  margin: 0;
+  font-weight: var(--fi-w-body);
   display: flex;
   align-items: baseline;
   justify-content: space-between;
