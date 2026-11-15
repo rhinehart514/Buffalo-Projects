@@ -10,8 +10,8 @@ import type { ProductStage, ProductState } from "@/projectImport/productState";
 const TONE: Record<ProductStage, "quiet" | "ink" | "good"> = {
   idea: "quiet",
   building: "ink",
-  live: "good",
-  used: "good",
+  live: "ink",
+  used: "ink",
   paid: "good",
 };
 
