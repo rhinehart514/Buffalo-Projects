@@ -44,6 +44,8 @@ export function CallDetail({
   facts?: boolean;
 }) {
   const say = useSay();
+  // The choice shows at once, while it saves, rather than a grey button.
+  const [picked, setPicked] = useState<string | null>(null);
   const [noting, setNoting] = useState(false);
   const [papers, setPapers] = useState(false);
   const goingProject = model.projects.find(
@@ -75,6 +77,11 @@ export function CallDetail({
       );
     };
     setNoting(true);
+    setPicked(choice === "out" ? "Not going" : (project?.name ?? "Just me"));
+    const settle = () => {
+      setNoting(false);
+      setPicked(null);
+    };
     if (choice === "out" && going) {
       actions
         .unbring(bring, going)
@@ -83,7 +90,7 @@ export function CallDetail({
             say({ text: `Not going to ${bring.event}.`, undo: putBack(back) }),
           failed,
         )
-        .finally(() => setNoting(false));
+        .finally(settle);
       return;
     }
     actions
@@ -100,7 +107,7 @@ export function CallDetail({
           }),
         failed,
       )
-      .finally(() => setNoting(false));
+      .finally(settle);
   }
 
   return (
@@ -252,9 +259,10 @@ export function CallDetail({
                 aria-expanded={open}
                 aria-controls={open ? menuId : undefined}
                 disabled={noting}
+                aria-busy={noting}
                 onClick={toggle}
               >
-                {goingWord}
+                {noting && picked ? picked : goingWord}
                 <Icon name="chevronDown" size={14} />
               </button>
             )}

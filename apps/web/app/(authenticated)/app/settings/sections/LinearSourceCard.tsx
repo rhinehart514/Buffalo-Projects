@@ -121,7 +121,11 @@ export function LinearSourceCard({
           ? (status?.workspaceName ?? undefined)
           : "turns finished issues into your record"
       }
-      status={connected ? { word: "Connected", good: true } : undefined}
+      status={
+        connected
+          ? { word: "Connected", good: true }
+          : { word: "Not connected" }
+      }
       says={
         connected
           ? status?.webhookRegistered
