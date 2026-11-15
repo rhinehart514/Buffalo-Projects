@@ -417,6 +417,7 @@ describe("the projects table", () => {
         last: "Mon",
         fresh: false,
         at: expect.any(String),
+        times: ["2026-11-12T15:00:00.000Z", "2026-11-23T15:00:00.000Z"],
         exchangeId: expect.any(String),
         live: true,
       },
