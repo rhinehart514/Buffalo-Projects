@@ -1,4 +1,8 @@
-import { MANAGE_ALERTS_PATH, type SavedSearch } from "./contracts";
+import {
+  MANAGE_ALERTS_PATH,
+  type AlertPreferences,
+  type SavedSearch,
+} from "./contracts";
 import type { DigestLinks } from "./email";
 import { emailSubscriberIdFromUid } from "./emailSubscriptions";
 import type { EmailAlertsStore } from "./emailSubscriptionStore";
@@ -36,7 +40,11 @@ export function digestAudience({
 }: {
   builders: Pick<
     AlertsStore,
-    "loadSubscribers" | "recipients" | "markChecked" | "updateSearchIntent"
+    | "loadSubscribers"
+    | "recipients"
+    | "markChecked"
+    | "updateSearchIntent"
+    | "readPreferences"
   >;
   email: Pick<
     EmailAlertsStore,
@@ -73,6 +81,24 @@ export function digestAudience({
         recipients.set(subscriber.uid, recipientIdentity(subscriber.uid));
       }
       return [...fromBuilders, ...fromEmail];
+    },
+
+    /** Alert settings of Builders, by uid; people who never chose are absent. */
+    async preferencesOf(
+      uids: readonly string[],
+    ): Promise<Map<string, AlertPreferences>> {
+      const found = await Promise.all(
+        uids
+          .filter((uid) => recipient(uid).kind === "builder")
+          .map(
+            async (uid) => [uid, await builders.readPreferences(uid)] as const,
+          ),
+      );
+      return new Map(
+        found.flatMap(([uid, preferences]) =>
+          preferences ? [[uid, preferences] as const] : [],
+        ),
+      );
     },
 
     async recipients(uids: readonly string[]): Promise<Map<string, string>> {

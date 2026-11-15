@@ -5,7 +5,6 @@ import {
   createConfirmToken,
   createEmailSubscriberToken,
   createUnsubscribeToken,
-  emailSubscriberId,
   verifyAlertsUnsubscribeToken,
   verifyConfirmToken,
   verifyEmailSubscriberToken,
@@ -16,19 +15,9 @@ const NOW = Date.parse("2026-10-19T12:00:00.000Z");
 beforeEach(() => vi.stubEnv("UNSUBSCRIBE_SECRET", "test-secret"));
 afterEach(() => vi.unstubAllEnvs());
 
-describe("email subscriber ids", () => {
-  it("are deterministic per address, case-insensitive, and hide the address", () => {
-    const id = emailSubscriberId("Person@Example.com ");
-    expect(id).toBe(emailSubscriberId("person@example.com"));
-    expect(id).toMatch(/^es_[0-9a-f]{40}$/u);
-    expect(id).not.toContain("example");
-    expect(id).not.toBe(emailSubscriberId("other@example.com"));
-  });
-});
-
 describe("email subscriber tokens", () => {
   it("round-trip and never pass as a Builder token", () => {
-    const id = emailSubscriberId("a@example.com");
+    const id = "es_abc123";
     const token = createEmailSubscriberToken(id);
     expect(verifyEmailSubscriberToken(token)).toBe(id);
     expect(verifyAlertsUnsubscribeToken(token)).toEqual({

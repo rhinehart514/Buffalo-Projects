@@ -327,6 +327,8 @@ describe("buildDigests", () => {
         uid: "owner",
         searches: [],
         eventAlerts: [alert],
+        interestMatches: [],
+        interestMark: null,
         checkedThrough: null,
       },
     ]);

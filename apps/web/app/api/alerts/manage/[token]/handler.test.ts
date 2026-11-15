@@ -6,30 +6,17 @@ import { createManageHandlers } from "./handler";
 import {
   confirmSearch,
   EMAIL_SUBSCRIPTIONS_COLLECTION,
-  requestSignup,
   type EmailSubscription,
 } from "@/alerts/emailSubscriptions";
 import { firestoreEmailAlertsStore } from "@/alerts/emailSubscriptionStore";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { createEmailSubscriberToken } from "@/alerts/unsubscribeToken";
-import { buildLocalSearchIntent } from "@/map/publicSearch";
+import { pendingEmailSubscription } from "@/test/pendingEmailSubscription";
 
 const NOW = new Date("2026-10-19T12:00:00.000Z");
 
 function active(): EmailSubscription {
-  const pending = requestSignup(
-    null,
-    {
-      email: "reader@example.com",
-      query: "nurse jobs",
-      intent: buildLocalSearchIntent("nurse jobs"),
-      mode: "local",
-      layers: ["job"],
-      frequency: "weekly",
-      newSearchId: "s1",
-    },
-    NOW,
-  ).next;
+  const pending = pendingEmailSubscription();
   const confirmed = confirmSearch(pending, "s1", NOW.getTime(), NOW).next;
   if (!confirmed) {
     throw new Error("expected a subscription");

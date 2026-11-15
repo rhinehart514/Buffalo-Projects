@@ -6,15 +6,12 @@ import {
   emailSubscriberIdFromUid,
   EmailSubscriptionSchema,
   removeEmailSearch,
-  requestSignup,
   setEmailFrequency,
   toDigestSubscriber,
   unsubscribeAll,
   type ConfirmOutcome,
   type EmailFrequency,
   type EmailSubscription,
-  type SignupOutcome,
-  type SignupRequest,
 } from "./emailSubscriptions";
 import type { Subscriber } from "./store";
 
@@ -25,11 +22,6 @@ import { logger } from "@/utils/logger";
 /** Email-only alert subscriptions; every write applies a pure transition. */
 export interface EmailAlertsStore {
   read(subscriberId: string): Promise<EmailSubscription | null>;
-  requestSignup(
-    subscriberId: string,
-    request: SignupRequest,
-    now: Date,
-  ): Promise<SignupOutcome>;
   confirm(
     subscriberId: string,
     searchId: string,
@@ -101,13 +93,6 @@ export function firestoreEmailAlertsStore(db: Firestore): EmailAlertsStore {
     async read(subscriberId) {
       const snapshot = await collection().doc(subscriberId).get();
       return parse(subscriberId, snapshot.data());
-    },
-
-    requestSignup(subscriberId, request, now) {
-      return update(subscriberId, (current) => {
-        const { next, outcome } = requestSignup(current, request, now);
-        return { next, result: outcome };
-      });
     },
 
     confirm(subscriberId, searchId, issuedAtMs, now) {

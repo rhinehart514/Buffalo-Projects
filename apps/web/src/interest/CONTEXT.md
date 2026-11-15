@@ -36,4 +36,4 @@ Ninety days after it was last said. Saying it again, or renewing, starts the nin
 - Organization teams see counts per target, split by level, and a name and note only where shared and not expired. No emails, no export, no contact.
 - The person's own list shows everything they said and lets them withdraw it. Withdrawing deletes the document.
 - Account deletion removes every interest the person made (`builders/deletion.ts`).
-- Interest tells; it sends nothing yet. Telling the person back (alerts) belongs to `alerts/`.
+- Interest tells, and the person is told back. A live `notify` interest is answered from what the index lists after it was said: an event from the same series, else the same host at the same place; a role from the same Organization with the same title (`matches.ts`). The person sees the matches on This week (`GET /api/interest/matches`), with no email needed. The alert digest (`alerts/`) emails the same matches, once each, to people with a verified address, at their alert cadence (weekly when they never chose one) and never after they unsubscribe. An expired interest matches nothing.

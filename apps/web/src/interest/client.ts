@@ -2,11 +2,13 @@
 
 import {
   interestListSchema,
+  interestMatchesSchema,
   interestStateSchema,
   interestStatesSchema,
   targetKey,
   type ExpressInterestInput,
   type Interest,
+  type InterestMatch,
   type InterestState,
   type InterestTarget,
 } from "./contracts";
@@ -32,6 +34,15 @@ export const interestClient = {
     return interestListSchema.parse(
       await clientRequest<unknown>("/api/interest", { cache: "no-store" }),
     ).interests;
+  },
+
+  /** New listings for what this person asked to hear about. */
+  async matches(): Promise<InterestMatch[]> {
+    return interestMatchesSchema.parse(
+      await clientRequest<unknown>("/api/interest/matches", {
+        cache: "no-store",
+      }),
+    ).matches;
   },
 
   async express(input: ExpressInterestInput): Promise<InterestState> {

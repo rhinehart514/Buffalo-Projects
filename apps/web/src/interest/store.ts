@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { DocumentData, Firestore } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import {
   INTEREST_DAYS,
@@ -185,4 +186,68 @@ export async function summarizeInterest(
     }),
   );
   return summary;
+}
+
+// builders/{uid}/privateContext/interestNotified   what the alert digest has already told this person about their "notify" interests
+
+const notifiedDoc = (uid: string, db: Firestore) =>
+  db
+    .collection("builders")
+    .doc(uid)
+    .collection("privateContext")
+    .doc("interestNotified");
+
+const NOTIFIED_IDS_MAX = 50;
+
+const notifiedSchema = z.object({
+  /** Listing ids already told, by `kind:id` of the interest. */
+  sent: z.record(z.string(), z.array(z.string())).default({}),
+  /** Ledger time the person's interests were last checked through. */
+  checkedThrough: z.iso.datetime().nullable().default(null),
+});
+export type InterestNotified = z.infer<typeof notifiedSchema>;
+
+export const NOTHING_NOTIFIED: InterestNotified = {
+  sent: {},
+  checkedThrough: null,
+};
+
+/** Everyone's live "notify" interests, for the alert digest. */
+export async function listNotifyInterests({
+  db = adminDb,
+  now = new Date(),
+}: Options = {}): Promise<Interest[]> {
+  const snapshot = await interests(db).where("level", "==", "notify").get();
+  return snapshot.docs.flatMap((doc) => {
+    const interest = parse(doc.data());
+    return interest && !interestExpired(interest, now) ? [interest] : [];
+  });
+}
+
+export async function readInterestNotified(
+  uid: string,
+  db: Firestore = adminDb,
+): Promise<InterestNotified> {
+  const parsed = notifiedSchema.safeParse(
+    (await notifiedDoc(uid, db).get()).data(),
+  );
+  return parsed.success ? parsed.data : NOTHING_NOTIFIED;
+}
+
+/** Remember what was told, only for interests still live, so the doc never outgrows them. */
+export async function markInterestNotified(
+  uid: string,
+  notified: InterestNotified,
+  liveKeys: ReadonlySet<string>,
+  db: Firestore = adminDb,
+): Promise<void> {
+  const sent = Object.fromEntries(
+    Object.entries(notified.sent)
+      .filter(([key]) => liveKeys.has(key))
+      .map(([key, ids]) => [key, ids.slice(-NOTIFIED_IDS_MAX)]),
+  );
+  await notifiedDoc(uid, db).set({
+    sent,
+    checkedThrough: notified.checkedThrough,
+  });
 }

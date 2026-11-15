@@ -2,6 +2,7 @@ import type { Digest, DigestEntry } from "./digest";
 import { escapeHtml } from "./html";
 
 import type { SavedEventAlert, SavedEventAlertKind } from "@/changes/alerts";
+import type { InterestMatch } from "@/interest/contracts";
 import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 
 // Every sentence in an alert email is fixed copy. Titles, names, dates, and
@@ -21,7 +22,14 @@ export interface DigestLinks {
   manage: string;
 }
 
-function subjectFor(hasMatches: boolean, hasAlerts: boolean): string {
+function subjectFor(
+  hasMatches: boolean,
+  hasAlerts: boolean,
+  hasAsked: boolean,
+): string {
+  if (hasAsked && !hasMatches && !hasAlerts) {
+    return "Something you asked to hear about is listed";
+  }
   if (hasMatches && hasAlerts) {
     return "New matches and an update on an event you saved";
   }
@@ -55,6 +63,22 @@ function absolute(site: string, path: string): string {
   return /^https?:\/\//.test(path) ? path : `${site}${path}`;
 }
 
+function askedText(site: string, match: InterestMatch): string {
+  return [
+    `- ${match.title} · ${match.organization}`,
+    `  ${match.because}`,
+    ...(match.details.length ? [`  ${match.details.join(" · ")}`] : []),
+    `  ${absolute(site, match.path)}`,
+  ].join("\n");
+}
+
+function askedHtml(site: string, match: InterestMatch): string {
+  const details = match.details.length
+    ? ` · ${escapeHtml(match.details.join(" · "))}`
+    : "";
+  return `<li style="margin:0 0 12px"><a href="${escapeHtml(absolute(site, match.path))}" style="color:${EMAIL.text.primary};font-weight:600">${escapeHtml(match.title)}</a> · ${escapeHtml(match.organization)}<br><span style="color:${EMAIL.text.secondary};font-size:14px">${escapeHtml(match.because)}${details}</span></li>`;
+}
+
 function entryText(site: string, entry: DigestEntry): string {
   return [
     `- ${entry.title} · ${entry.organization}`,
@@ -76,6 +100,11 @@ export function renderDigestEmail(
 ): RenderedEmail {
   const searches = digest.searches.filter((search) => search.entries.length);
   const alerts = digest.eventAlerts;
+  const asked = digest.interestMatches;
+  const reason =
+    asked.length > 0 && searches.length === 0 && alerts.length === 0
+      ? "You get this email because you asked Buffalo Projects to tell you when something was listed."
+      : "You get this email because you turned on alerts at Buffalo Projects.";
   const manage = links.manage;
 
   const text = [
@@ -86,6 +115,13 @@ export function renderDigestEmail(
       ...search.entries.map((entry) => entryText(links.site, entry)),
       "",
     ]),
+    ...(asked.length
+      ? [
+          "You asked to hear about these",
+          ...asked.map((match) => askedText(links.site, match)),
+          "",
+        ]
+      : []),
     ...(alerts.length
       ? [
           "Events you saved",
@@ -99,7 +135,7 @@ export function renderDigestEmail(
           "",
         ]
       : []),
-    "You get this email because you turned on alerts at Buffalo Projects.",
+    reason,
     `Change what you get: ${manage}`,
     `Unsubscribe from all alerts: ${links.unsubscribe}`,
   ].join("\n");
@@ -109,6 +145,11 @@ export function renderDigestEmail(
       (search) =>
         `<h2 style="margin:0 0 12px;font-size:17px">New for “${escapeHtml(search.query)}”</h2><ul style="margin:0 0 28px;padding-left:20px">${search.entries.map((entry) => entryHtml(links.site, entry)).join("")}</ul>`,
     ),
+    ...(asked.length
+      ? [
+          `<h2 style="margin:0 0 12px;font-size:17px">You asked to hear about these</h2><ul style="margin:0 0 28px;padding-left:20px">${asked.map((match) => askedHtml(links.site, match)).join("")}</ul>`,
+        ]
+      : []),
     ...(alerts.length
       ? [
           `<h2 style="margin:0 0 12px;font-size:17px">Events you saved</h2><ul style="margin:0 0 28px;padding-left:20px">${alerts
@@ -129,68 +170,18 @@ export function renderDigestEmail(
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px"><tr><td>
 <p style="margin:0 0 28px;font-weight:600;border-bottom:1px solid ${EMAIL.border};padding-bottom:16px">Buffalo Projects</p>
 ${sections}
-<p style="margin:0;padding-top:16px;border-top:1px solid ${EMAIL.border};color:${EMAIL.text.secondary};font-size:14px;line-height:20px">You get this email because you turned on alerts at Buffalo Projects. <a href="${escapeHtml(manage)}" style="color:${EMAIL.text.secondary}">Change what you get</a> or <a href="${escapeHtml(links.unsubscribe)}" style="color:${EMAIL.text.secondary}">unsubscribe from all alerts</a>.</p>
+<p style="margin:0;padding-top:16px;border-top:1px solid ${EMAIL.border};color:${EMAIL.text.secondary};font-size:14px;line-height:20px">${escapeHtml(reason)} <a href="${escapeHtml(manage)}" style="color:${EMAIL.text.secondary}">Change what you get</a> or <a href="${escapeHtml(links.unsubscribe)}" style="color:${EMAIL.text.secondary}">unsubscribe from all alerts</a>.</p>
 </td></tr></table>
 </td></tr></table>
 </body>
 </html>`;
 
   return {
-    subject: subjectFor(searches.length > 0, alerts.length > 0),
-    text,
-    html,
-  };
-}
-
-export interface ConfirmationLinks {
-  /** Absolute confirmation link; expires with the token. */
-  confirm: string;
-  unsubscribe: string;
-  manage: string;
-}
-
-/**
- * The only email an unconfirmed address ever gets. It says what was asked
- * for, that nothing more arrives without a click, and how to stop it.
- */
-export function renderConfirmationEmail(
-  request: { query: string; frequency: "daily" | "weekly" },
-  links: ConfirmationLinks,
-): RenderedEmail {
-  const cadence = request.frequency === "daily" ? "a daily" : "a weekly";
-  const asked = `Someone, probably you, asked Buffalo Projects to send this address ${cadence} email of new jobs and events matching “${request.query}”.`;
-  const ignore =
-    "If you did not ask for this, ignore this email. Nothing else is sent unless the link is clicked. The link works for 7 days.";
-  const text = [
-    "Buffalo Projects",
-    "",
-    asked,
-    "",
-    `Confirm to start: ${links.confirm}`,
-    "",
-    ignore,
-    "",
-    `See what this address is signed up for: ${links.manage}`,
-    `Never email this address about alerts: ${links.unsubscribe}`,
-  ].join("\n");
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light"><title>Confirm your Buffalo Projects alert</title></head>
-<body style="margin:0;padding:0;background:${EMAIL.background};color:${EMAIL.text.primary};font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:40px 24px">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px"><tr><td>
-<p style="margin:0 0 28px;font-weight:600;border-bottom:1px solid ${EMAIL.border};padding-bottom:16px">Buffalo Projects</p>
-<p style="margin:0 0 24px">${escapeHtml(asked)}</p>
-<p style="margin:0 0 24px"><a href="${escapeHtml(links.confirm)}" style="color:${EMAIL.text.primary};font-weight:600">Confirm and start alerts</a></p>
-<p style="margin:0 0 28px;color:${EMAIL.text.secondary};font-size:14px;line-height:20px">${ignore}</p>
-<p style="margin:0;padding-top:16px;border-top:1px solid ${EMAIL.border};color:${EMAIL.text.secondary};font-size:14px;line-height:20px"><a href="${escapeHtml(links.manage)}" style="color:${EMAIL.text.secondary}">See what this address is signed up for</a> or <a href="${escapeHtml(links.unsubscribe)}" style="color:${EMAIL.text.secondary}">never email this address about alerts</a>.</p>
-</td></tr></table>
-</td></tr></table>
-</body>
-</html>`;
-  return {
-    // Fixed subject: a stranger's words never headline someone's inbox.
-    subject: "Confirm your Buffalo Projects alert",
+    subject: subjectFor(
+      searches.length > 0,
+      alerts.length > 0,
+      asked.length > 0,
+    ),
     text,
     html,
   };

@@ -1,4 +1,4 @@
-import { hasContent, type Digest } from "./digest";
+import { hasContent, type Digest, type InterestMark } from "./digest";
 import { renderDigestEmail, type DigestLinks } from "./email";
 import type { AlertsStore } from "./store";
 
@@ -36,6 +36,7 @@ export interface DeliveryReport {
     /** The rendered body, in dry runs only: a real one holds a live unsubscribe link. */
     text: string | null;
     eventAlerts: number;
+    interestMatches: number;
   }>;
 }
 
@@ -47,6 +48,10 @@ export interface DeliveryReport {
 export async function deliverDigests(input: {
   digests: readonly Digest[];
   store: Pick<AlertsStore, "markChecked">;
+  /** Remembers what "tell me" interests were told; absent in tests that don't need it. */
+  interests?: {
+    markNotified(uid: string, mark: InterestMark): Promise<void>;
+  };
   addresses: ReadonlyMap<string, string>;
   site: string;
   /** Absolute unsubscribe and manage links for one recipient. */
@@ -90,6 +95,7 @@ export async function deliverDigests(input: {
         subject: email.subject,
         text: dryRun ? email.text : null,
         eventAlerts: digest.eventAlerts.length,
+        interestMatches: digest.interestMatches.length,
       });
       if (input.mailer) {
         try {
@@ -110,12 +116,13 @@ export async function deliverDigests(input: {
       }
     }
     // A failed send is retried on the next run: its window stays open.
-    if (
-      !dryRun &&
-      (outcome === "empty" || outcome === "sent") &&
-      digest.checkedThrough
-    ) {
-      await input.store.markChecked(digest.uid, digest.checkedThrough);
+    if (!dryRun && (outcome === "empty" || outcome === "sent")) {
+      if (digest.checkedThrough) {
+        await input.store.markChecked(digest.uid, digest.checkedThrough);
+      }
+      if (digest.interestMark) {
+        await input.interests?.markNotified(digest.uid, digest.interestMark);
+      }
     }
   }
   return report;

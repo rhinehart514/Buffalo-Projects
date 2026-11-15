@@ -160,6 +160,8 @@ describe("digestAudience", () => {
         },
       ],
       eventAlerts: [],
+      interestMatches: [],
+      interestMark: null,
       checkedThrough: AT,
     };
     const sent: Parameters<Mailer["send"]>[0][] = [];

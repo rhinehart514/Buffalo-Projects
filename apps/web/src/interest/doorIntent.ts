@@ -9,6 +9,7 @@ import {
   levelFits,
   targetKey,
 } from "./contracts";
+import { titleFromLabel } from "./matches";
 import { expressInterest, interestsFor } from "./store";
 
 import type { DoorIntentContext, DoorIntentHandler } from "@/emailDoor/intents";
@@ -31,10 +32,12 @@ export const interestDoorPayloadSchema = z
   });
 export type InterestDoorPayload = z.input<typeof interestDoorPayloadSchema>;
 
-function said(level: "notify" | "interested" | "follow"): string {
-  switch (level) {
+function said(payload: z.output<typeof interestDoorPayloadSchema>): string {
+  switch (payload.level) {
     case "notify":
-      return "Noted. You asked to hear about the next one.";
+      return payload.target.kind === "job"
+        ? `Noted. We’ll let you know when ${titleFromLabel(payload.label)?.employer ?? "this employer"} posts it again.`
+        : "Noted. We’ll let you know when the next one is listed.";
     case "interested":
       return "Noted. You're interested.";
     case "follow":
@@ -68,7 +71,7 @@ export async function finishInterestDoor(
     },
     options,
   );
-  return { said: said(payload.level) };
+  return { said: said(payload) };
 }
 
 /** The registered handler: validates the payload from the link, then finishes. */

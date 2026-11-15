@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { useNewJobs } from "./jobsFeed";
+import { useInterestMatches, useNewJobs } from "./jobsFeed";
 import { CallSheet } from "./Lists";
 import { personStatus } from "./listsModel";
 import { CoverImage, Face, Icon, Move, Thumb } from "./parts";
@@ -177,6 +177,7 @@ export function WeekView({
     }
   }, [openedId]);
   const jobs = useNewJobs();
+  const asked = useInterestMatches();
   const nextDay = week.band.find((day) => !day.today && day.events.length > 0);
   const nextCall = nextDay?.events[0];
   const nextUp =
@@ -335,6 +336,26 @@ export function WeekView({
                     </span>
                     <span className={w["word"]}>
                       {personStatus(person).word}
+                    </span>
+                  </Link>
+                ))}
+              </Section>
+            ) : null}
+            {asked.length > 0 ? (
+              <Section title="You asked to hear about these">
+                {asked.map((match) => (
+                  <Link
+                    key={`${match.interestKey}:${match.id}`}
+                    href={match.path}
+                    className={w["row"]}
+                  >
+                    <span className={w["text"]}>
+                      <span className={w["title"]}>{match.title}</span>{" "}
+                      <span className={w["sub"]}>
+                        {[match.organization, ...match.details]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
                     </span>
                   </Link>
                 ))}

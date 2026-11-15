@@ -31,6 +31,8 @@ const withMatch: Digest = {
       ],
     },
   ],
+  interestMatches: [],
+  interestMark: null,
   eventAlerts: [
     {
       kinds: ["moved", "cancelled"],
@@ -57,6 +59,8 @@ const empty: Digest = {
     },
   ],
   eventAlerts: [],
+  interestMatches: [],
+  interestMark: null,
   checkedThrough: "2026-09-25T17:00:00.000Z",
 };
 

@@ -44,7 +44,7 @@ export async function handleUnsubscribeGet(
     alertPage(
       "Stop alert emails?",
       subject.kind === "builder"
-        ? "This turns off saved-search digests and saved-event alerts. Your saved searches stay in your account."
+        ? "This turns off saved-search digests, saved-event alerts and emails about what you asked to hear about. Your saved searches stay in your account, and what you asked to hear about still shows on This week."
         : "This stops every alert email to this address and deletes the address and its saved searches from Buffalo Projects.",
       `<form method="post" action="/api/alerts/unsubscribe/${encodeURIComponent(token)}"><button type="submit">Unsubscribe</button></form>`,
     ),

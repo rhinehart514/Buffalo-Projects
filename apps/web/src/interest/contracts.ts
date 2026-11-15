@@ -148,3 +148,26 @@ export function interestExpired(
 ): boolean {
   return interest.expiresAt <= now.toISOString();
 }
+
+/** A new listing for something a person asked to hear about. */
+export const interestMatchSchema = z.object({
+  /** `kind:id` of the interest this answers. */
+  interestKey: z.string(),
+  kind: z.enum(["job", "event"]),
+  /** The listed record's id. */
+  id: z.string(),
+  /** What made it a match, in words the person can read. */
+  because: z.string(),
+  title: z.string(),
+  organization: z.string(),
+  details: z.array(z.string()),
+  /** Site-relative detail path. */
+  path: z.string(),
+  /** When Buffalo Projects first listed it. */
+  listedAt: z.string(),
+});
+export type InterestMatch = z.infer<typeof interestMatchSchema>;
+
+export const interestMatchesSchema = z.object({
+  matches: z.array(interestMatchSchema),
+});

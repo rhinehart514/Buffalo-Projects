@@ -15,7 +15,6 @@ import { CONFIRM_TOKEN_MAX_AGE_SECONDS } from "./confirmationLifetime";
 const PURPOSE = "alerts-unsubscribe";
 const EMAIL_SUBSCRIBER_PURPOSE = "alerts-email-subscriber";
 const CONFIRM_PURPOSE = "alerts-email-confirm";
-const SUBSCRIBER_ID_PURPOSE = "alerts-email-subscriber-id";
 
 const ID = /^[A-Za-z0-9_-]{1,128}$/u;
 
@@ -29,11 +28,6 @@ function secret(): string {
     throw new Error("UNSUBSCRIBE_SECRET is required to sign alert links.");
   }
   return value;
-}
-
-/** Whether alert links can be signed at all. */
-export function canSignAlertLinks(): boolean {
-  return configuredSecret() !== null;
 }
 
 function hmac(purpose: string, payload: string, key: string): string {
@@ -64,18 +58,6 @@ export function verifyUnsubscribeToken(token: string): string | null {
     return null;
   }
   return matches(hmac(PURPOSE, uid, key), provided) ? uid : null;
-}
-
-/**
- * The opaque document id for an email-only subscriber. Deterministic, so one
- * address has one record, and the address never appears in a document path.
- */
-export function emailSubscriberId(email: string): string {
-  const digest = crypto
-    .createHmac("sha256", secret())
-    .update(`${SUBSCRIBER_ID_PURPOSE}:${email.trim().toLowerCase()}`)
-    .digest("hex");
-  return `es_${digest.slice(0, 40)}`;
 }
 
 /** Unsubscribe and manage link for an email-only subscriber. */

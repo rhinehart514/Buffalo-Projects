@@ -1,25 +1,21 @@
 import { z } from "zod";
 
-import { CONFIRM_TOKEN_MAX_AGE_SECONDS } from "./confirmationLifetime";
 import {
   ALERT_LAYERS,
   MAX_SAVED_SEARCHES,
   SavedSearchSchema,
-  type AlertLayer,
   type SavedSearch,
 } from "./contracts";
-import { sameAlertQuery } from "./searchIdentity";
 import type { Subscriber } from "./store";
 
-import type { PublicSearchMode } from "@/map/publicSearch";
-import type { PublicSearchIntent } from "@/map/searchContract";
-
-// Firestore (server-owned; browsers go through /api/alerts/email):
+// Firestore (server-owned; the confirm, manage and unsubscribe links):
 //   alertEmailSubscriptions/{subscriberId}   EmailSubscription
-// The id is an HMAC of the address (`emailSubscriberId`). Double opt-in:
-// every search starts pending and is mailed only after its own confirmation
-// link is clicked, because the person asking has proven nothing about the
-// inbox. Unsubscribing removes the address and every search.
+// LEGACY. New alert sign-ups go through the email door (`doorIntent.ts`) and
+// live on the account. Nothing writes a new subscription here any more; this
+// reads and mails the ones already made, until they are unsubscribed. The id
+// was an HMAC of the address. Every search was pending
+// until its own confirmation link was clicked. Unsubscribing removes the
+// address and every search.
 
 export const EMAIL_SUBSCRIPTIONS_COLLECTION = "alertEmailSubscriptions";
 
@@ -28,16 +24,6 @@ export const EMAIL_SUBSCRIBER_PREFIX = "email:";
 
 export const EMAIL_FREQUENCIES = ["daily", "weekly"] as const;
 export type EmailFrequency = (typeof EMAIL_FREQUENCIES)[number];
-
-/** Confirmation emails one address can receive. */
-export const CONFIRMATION_LIMIT = {
-  perDay: 5,
-  minIntervalMs: 30_000,
-} as const;
-
-const DAY_MS = 86_400_000;
-/** Unconfirmed searches older than the confirmation link are dropped. */
-const PENDING_TTL_MS = CONFIRM_TOKEN_MAX_AGE_SECONDS * 1000;
 
 export const EmailSearchSchema = SavedSearchSchema.extend({
   /** The cadence chosen with this search; it becomes the address's on confirm. */
@@ -68,9 +54,8 @@ export type EmailSubscription = z.infer<typeof EmailSubscriptionSchema>;
 const LINK_LIKE = /https?:|www\.|@|\.[a-z]{2,}\/|[\u0000-\u001f\u007f]/iu;
 
 export const EmailSignupSchema = z.object({
-  email: z.email().max(254),
-  // The words are quoted in a confirmation email to an address nobody has
-  // proven yet, so they cannot carry links, addresses, or line breaks.
+  // The words are quoted back in email, so they cannot carry links,
+  // addresses, or line breaks.
   query: z
     .string()
     .trim()
@@ -83,109 +68,10 @@ export const EmailSignupSchema = z.object({
     .max(ALERT_LAYERS.length)
     .transform((layers) => [...new Set(layers)]),
   frequency: z.enum(EMAIL_FREQUENCIES).default("weekly"),
-  /** Honeypot: people never see it, so anything here is a bot. */
-  website: z.string().max(200).optional(),
 });
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
-}
-
-export interface SignupRequest {
-  email: string;
-  query: string;
-  intent: PublicSearchIntent;
-  mode: PublicSearchMode;
-  layers: AlertLayer[];
-  frequency: EmailFrequency;
-  /** Id for a new search; ignored when the same words are already pending. */
-  newSearchId: string;
-}
-
-export type SignupOutcome =
-  /** Send a confirmation for `searchId`. */
-  | { kind: "send"; searchId: string }
-  /** Already confirmed: nothing to send. */
-  | { kind: "already-active" }
-  | { kind: "full" }
-  /** The address has had enough confirmation email for now. */
-  | { kind: "throttled" };
-
-function recentSends(sends: readonly number[], nowMs: number): number[] {
-  return sends.filter((sentAt) => sentAt > nowMs - DAY_MS && sentAt <= nowMs);
-}
-
-/**
- * Records a request for a search and decides whether to email a
- * confirmation. Pure: the store runs it inside a transaction. `next` is null
- * when nothing should be written.
- */
-export function requestSignup(
-  current: EmailSubscription | null,
-  request: SignupRequest,
-  now: Date,
-): { next: EmailSubscription | null; outcome: SignupOutcome } {
-  const nowMs = now.getTime();
-  const nowIso = now.toISOString();
-  const base: EmailSubscription =
-    current && current.status !== "unsubscribed"
-      ? current
-      : {
-          email: null,
-          status: "pending",
-          frequency: request.frequency,
-          checkedThrough: null,
-          searches: [],
-          confirmationSends: current?.confirmationSends ?? [],
-          createdAt: current?.createdAt ?? nowIso,
-          updatedAt: nowIso,
-          unsubscribedAt: current?.unsubscribedAt ?? null,
-        };
-  const searches = base.searches.filter(
-    (search) =>
-      search.confirmedAt !== null ||
-      Date.parse(search.createdAt) > nowMs - PENDING_TTL_MS,
-  );
-  const existing = searches.find((search) =>
-    sameAlertQuery(search.query, request.query),
-  );
-  if (existing?.confirmedAt && base.status === "active") {
-    return { next: null, outcome: { kind: "already-active" } };
-  }
-  if (!existing && searches.length >= MAX_SAVED_SEARCHES) {
-    return { next: null, outcome: { kind: "full" } };
-  }
-  const sends = recentSends(base.confirmationSends, nowMs);
-  if (
-    sends.length >= CONFIRMATION_LIMIT.perDay ||
-    sends.some((sentAt) => sentAt > nowMs - CONFIRMATION_LIMIT.minIntervalMs)
-  ) {
-    return { next: null, outcome: { kind: "throttled" } };
-  }
-  const search: EmailSearch = existing
-    ? { ...existing, frequency: request.frequency }
-    : {
-        id: request.newSearchId,
-        query: request.query,
-        intent: request.intent,
-        mode: request.mode,
-        layers: request.layers,
-        createdAt: nowIso,
-        frequency: request.frequency,
-        confirmedAt: null,
-      };
-  return {
-    next: {
-      ...base,
-      email: normalizeEmail(request.email),
-      searches: existing
-        ? searches.map((item) => (item.id === search.id ? search : item))
-        : [...searches, search],
-      confirmationSends: [...sends, nowMs],
-      updatedAt: nowIso,
-    },
-    outcome: { kind: "send", searchId: search.id },
-  };
 }
 
 export type ConfirmOutcome =

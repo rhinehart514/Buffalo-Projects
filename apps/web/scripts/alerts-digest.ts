@@ -10,8 +10,11 @@
  *   pnpm alerts:digest --dry-run --subscribers=<file.json>
  *                                 sample subscribers instead of Firestore
  *
- * Recipients are Builders with saved searches (verified account address
- * only) and email-only subscribers who confirmed from their inbox.
+ * Recipients are Builders with saved searches or live "tell me" interests
+ * (verified account address only) and legacy email-only subscribers who
+ * confirmed from their inbox. People with an interest and no alert settings
+ * hear weekly. The same matches show in the app (/api/interest/matches),
+ * which needs no mail.
  *
  * Sending needs FIREBASE_SERVICE_ACCOUNT_BASE64, UNSUBSCRIBE_SECRET, and a
  * mail provider: RESEND_API_KEY (primary; RESEND_FROM optional), or
@@ -43,6 +46,12 @@ import {
   SavedEventAlertSchema,
   type SavedEventAlert,
 } from "../src/changes/alerts";
+import {
+  listNotifyInterests,
+  markInterestNotified,
+  readInterestNotified,
+  type InterestNotified,
+} from "../src/interest/store";
 import { FirstSeenLedgerSchema } from "../src/changes/firstSeen";
 import { buildLocalSearchIntent } from "../src/map/publicSearch";
 import { getBuffaloNowProjection } from "../src/queries/buffaloNow";
@@ -180,6 +189,24 @@ async function main(): Promise<void> {
       savedEventAlerts.map((alert) => alert.savedItemId),
     ));
 
+  // "Tell me" interests: live ones only, skipped in sample dry runs.
+  const interests = sample
+    ? []
+    : await listNotifyInterests({ now: new Date(now) });
+  const interestUids = [...new Set(interests.map((interest) => interest.uid))];
+  const interestState = new Map<string, InterestNotified>(
+    await Promise.all(
+      interestUids.map(
+        async (uid) => [uid, await readInterestNotified(uid)] as const,
+      ),
+    ),
+  );
+  const interestFrequency = new Map(
+    [...(await audience.preferencesOf(interestUids))].map(
+      ([uid, preferences]) => [uid, preferences.frequency] as const,
+    ),
+  );
+
   const live = jevRunner();
   const jev = live ? counted(rateLimited(live, 600)) : null;
   const started = Date.now();
@@ -190,6 +217,10 @@ async function main(): Promise<void> {
     savedEventAlerts,
     judge: jev ? jevRelevanceJudge(jev.run) : null,
     interpret: jev ? jevReinterpreter(jev.run) : null,
+    interests,
+    interestState,
+    interestFrequency,
+    now: new Date(now),
   });
   if (!dryRun) {
     for (const { uid, search } of reinterpreted) {
@@ -203,6 +234,14 @@ async function main(): Promise<void> {
   const report = await deliverDigests({
     digests,
     store: audience,
+    interests: {
+      markNotified: (uid, mark) =>
+        markInterestNotified(
+          uid,
+          { sent: mark.sent, checkedThrough: mark.checkedThrough },
+          new Set(mark.liveKeys),
+        ),
+    },
     addresses,
     site,
     links: audience.links,

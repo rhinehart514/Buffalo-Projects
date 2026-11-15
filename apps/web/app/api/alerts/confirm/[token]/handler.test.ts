@@ -6,32 +6,16 @@ import { createConfirmHandlers } from "./handler";
 
 import {
   confirmSearch,
-  requestSignup,
   type EmailSubscription,
 } from "@/alerts/emailSubscriptions";
 import { createConfirmToken } from "@/alerts/unsubscribeToken";
-import { buildLocalSearchIntent } from "@/map/publicSearch";
+import { pendingEmailSubscription } from "@/test/pendingEmailSubscription";
 
 const NOW = new Date("2026-10-19T12:00:00.000Z");
 
 function setup(now = NOW) {
-  const pending = requestSignup(
-    null,
-    {
-      email: "reader@example.com",
-      query: "nurse <jobs>",
-      intent: buildLocalSearchIntent("nurse jobs"),
-      mode: "local",
-      layers: ["job"],
-      frequency: "weekly",
-      newSearchId: "s1",
-    },
-    NOW,
-  ).next;
-  const docs = new Map<string, EmailSubscription>();
-  if (pending) {
-    docs.set("es_1", pending);
-  }
+  const pending = pendingEmailSubscription({ queries: ["nurse <jobs>"] });
+  const docs = new Map<string, EmailSubscription>([["es_1", pending]]);
   const confirm = vi.fn(
     async (id: string, searchId: string, issuedAtMs: number, when: Date) => {
       const { next, outcome } = confirmSearch(

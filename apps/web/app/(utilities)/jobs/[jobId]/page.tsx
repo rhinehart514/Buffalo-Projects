@@ -346,7 +346,7 @@ function PausedJobListing({
             organizationName={employerName(job)}
             signedOutDoor={{
               level: "notify",
-              sentNote: `Open the link and we’ll keep this on your list for 90 days. ${employerName(job)} sees a count of people, never your name.`,
+              sentNote: `Open the link and we’ll let you know on This week when ${employerName(job)} posts it again. We keep asking for 90 days. ${employerName(job)} sees a count of people, never your name.`,
             }}
             choices={[
               {

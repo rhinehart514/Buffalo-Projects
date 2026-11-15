@@ -1,8 +1,10 @@
-import type { SavedSearch } from "./contracts";
+import type { DigestFrequency, SavedSearch } from "./contracts";
 import type { Subscriber } from "./store";
 
 import type { SavedEventAlert } from "@/changes/alerts";
 import type { FirstSeenEntries, FirstSeenLedger } from "@/changes/firstSeen";
+import type { Interest, InterestMatch } from "@/interest/contracts";
+import { matchInterests } from "@/interest/matches";
 import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
 import {
   interpretPublicSearchQuery,
@@ -80,10 +82,24 @@ export interface SearchDigest {
   judged: boolean;
 }
 
+/** What an email must remember about "tell me" interests once it is out. */
+export interface InterestMark {
+  /** Listing ids told so far, by interest key, including this email's. */
+  sent: Record<string, string[]>;
+  /** Interest keys still live, so the record never outgrows them. */
+  liveKeys: string[];
+  /** Ledger time the interests were checked through. */
+  checkedThrough: string;
+}
+
 export interface Digest {
   uid: string;
   searches: SearchDigest[];
   eventAlerts: SavedEventAlert[];
+  /** New listings for what the person asked to be told about. */
+  interestMatches: InterestMatch[];
+  /** Set when this run checked the person's interests; null otherwise. */
+  interestMark: InterestMark | null;
   /** Ledger time the searches were checked through; null when not due. */
   checkedThrough: string | null;
 }
@@ -93,7 +109,19 @@ export function isDigestDue(
   ledgerUpdatedAt: string,
 ): boolean {
   const { frequency, checkedThrough } = subscriber.preferences;
-  if (frequency === "off" || subscriber.searches.length === 0) {
+  if (subscriber.searches.length === 0) {
+    return false;
+  }
+  return cadenceDue(frequency, checkedThrough, ledgerUpdatedAt);
+}
+
+/** Whether a check is owed: never checked, or the cadence has passed. */
+export function cadenceDue(
+  frequency: DigestFrequency,
+  checkedThrough: string | null,
+  ledgerUpdatedAt: string,
+): boolean {
+  if (frequency === "off") {
     return false;
   }
   if (checkedThrough === null) {
@@ -253,7 +281,23 @@ export interface DigestInput {
   judge: RelevanceJudge | null;
   /** Re-reads a search Jev could not interpret when it was saved. */
   interpret: InterpretSavedSearch | null;
+  /** Live "notify" interests of anyone; only people with a verified address get mail. */
+  interests?: readonly Interest[];
+  /** What each person was already told, and when they were last checked. */
+  interestState?: ReadonlyMap<
+    string,
+    { sent: Record<string, string[]>; checkedThrough: string | null }
+  >;
+  /**
+   * Alert settings of people who have no saved search. Someone with no alert
+   * settings at all hears weekly: the cadence the email door's alert uses.
+   */
+  interestFrequency?: ReadonlyMap<string, DigestFrequency>;
+  now?: Date;
 }
+
+/** The cadence for people who asked to be told and never set one. */
+export const INTEREST_DEFAULT_FREQUENCY: DigestFrequency = "weekly";
 
 export type InterpretSavedSearch = (
   search: SavedSearch,
@@ -295,6 +339,7 @@ export async function buildDigests(input: DigestInput): Promise<DigestRun> {
   );
   const through = input.ledger.updatedAt;
   const digests: Digest[] = [];
+  const byUid = new Map<string, Digest>();
   const reinterpreted: DigestRun["reinterpreted"] = [];
 
   for (const subscriber of input.subscribers) {
@@ -327,19 +372,99 @@ export async function buildDigests(input: DigestInput): Promise<DigestRun> {
         })
       : [];
     if (due || eventAlerts.length) {
-      digests.push({
+      const digest: Digest = {
         uid: subscriber.uid,
         searches,
         eventAlerts,
+        interestMatches: [],
+        interestMark: null,
         checkedThrough: due ? through : null,
-      });
+      };
+      digests.push(digest);
+      byUid.set(subscriber.uid, digest);
     }
   }
+  addInterestMatches(input, digests, byUid, through);
   return { digests, reinterpreted };
+}
+
+function addInterestMatches(
+  input: DigestInput,
+  digests: Digest[],
+  byUid: Map<string, Digest>,
+  through: string,
+): void {
+  const all = input.interests ?? [];
+  if (all.length === 0) {
+    return;
+  }
+  const now = input.now ?? new Date();
+  const preferenceOf = new Map(
+    input.subscribers.map((subscriber) => [
+      subscriber.uid,
+      subscriber.preferences.frequency,
+    ]),
+  );
+  const perPerson = new Map<string, Interest[]>();
+  for (const interest of all) {
+    perPerson.set(interest.uid, [
+      ...(perPerson.get(interest.uid) ?? []),
+      interest,
+    ]);
+  }
+  for (const [uid, interests] of perPerson) {
+    const state = input.interestState?.get(uid) ?? {
+      sent: {},
+      checkedThrough: null,
+    };
+    const frequency =
+      preferenceOf.get(uid) ??
+      input.interestFrequency?.get(uid) ??
+      INTEREST_DEFAULT_FREQUENCY;
+    if (!cadenceDue(frequency, state.checkedThrough, through)) {
+      continue;
+    }
+    const matches = matchInterests({
+      interests,
+      jobs: input.projection.data.jobs,
+      events: input.projection.data.events,
+      ledger: input.ledger,
+      now,
+      told: state.sent,
+    });
+    const sent = { ...state.sent };
+    for (const match of matches) {
+      sent[match.interestKey] = [...(sent[match.interestKey] ?? []), match.id];
+    }
+    const interestMark: InterestMark = {
+      sent,
+      liveKeys: interests.map(
+        (interest) => `${interest.target.kind}:${interest.target.id}`,
+      ),
+      checkedThrough: through,
+    };
+    const existing = byUid.get(uid);
+    if (existing) {
+      existing.interestMatches = matches;
+      existing.interestMark = interestMark;
+      continue;
+    }
+    const digest: Digest = {
+      uid,
+      searches: [],
+      eventAlerts: [],
+      interestMatches: matches,
+      interestMark,
+      checkedThrough: null,
+    };
+    digests.push(digest);
+    byUid.set(uid, digest);
+  }
 }
 
 export function hasContent(digest: Digest): boolean {
   return (
+    digest.interestMatches.length > 0 ||
     digest.eventAlerts.length > 0 ||
     digest.searches.some((search) => search.entries.length > 0)
   );
