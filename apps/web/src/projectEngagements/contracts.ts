@@ -31,15 +31,6 @@ export const engagementRoleLabels: Record<EngagementRole, string> = {
   attester: "Confirmed by",
 };
 
-/** Wording for each role, phrased from the Organization's point of view. */
-export const engagementRoleOrganizationLabels: Record<EngagementRole, string> =
-  {
-    requester: "We asked for this",
-    host: "We supported this",
-    user: "We use this",
-    attester: "We confirm this",
-  };
-
 const idSchema = z
   .string()
   .min(1)
@@ -236,12 +227,6 @@ export type EngagementCommand =
       readonly message: string;
       readonly showCredit: boolean;
     };
-
-/** A command on an engagement that already exists, as either side sends it. */
-export type ExistingEngagementCommand = Exclude<
-  EngagementCommand,
-  { action: "propose" }
->;
 
 /** A credit line safe to show on public pages. */
 export interface PublicEngagementCredit {

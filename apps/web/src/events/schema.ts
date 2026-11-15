@@ -79,9 +79,6 @@ export const EventOrganizationRecordSchema = z.strictObject({
   /** A source also lists this event; its link, kept as a fallback. */
   alsoListedAt: z.string().nullable(),
 });
-export type EventOrganizationRecord = z.infer<
-  typeof EventOrganizationRecordSchema
->;
 
 export const EventRelevanceSchema = z.strictObject({
   category: z.enum(RELEVANCE_CATEGORIES),
