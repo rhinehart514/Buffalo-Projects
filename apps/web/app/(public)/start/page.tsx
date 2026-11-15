@@ -8,7 +8,7 @@ import styles from "@/opportunityActions/ui/OpportunityActions.module.css";
 import { verifyOpportunity } from "@/opportunityActions/verification";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Make something from a local opportunity | Buffalo Projects",
+  title: "Make something from a local opportunity",
   description:
     "Find a source-backed opportunity in Western New York and start with a working tool, application workbook or project.",
 });

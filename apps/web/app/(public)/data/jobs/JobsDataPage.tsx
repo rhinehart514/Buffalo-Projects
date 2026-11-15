@@ -433,12 +433,10 @@ function Sidebar({
         <p className="mt-2 text-[12px] leading-5 text-[var(--bp-text-muted)]">
           JSON, no key. Filter by sector, workMode, seniority, occupation,
           skill, or q.{" "}
-          <Link
-            className="underline underline-offset-4"
-            href="/schemas/job.json"
-          >
+          {/* A static file, not a page: a plain link, so nothing prefetches it. */}
+          <a className="underline underline-offset-4" href="/schemas/job.json">
             Schema
-          </Link>{" "}
+          </a>{" "}
           ·{" "}
           <Link className="underline underline-offset-4" href="/chatgpt">
             Use in ChatGPT or Claude

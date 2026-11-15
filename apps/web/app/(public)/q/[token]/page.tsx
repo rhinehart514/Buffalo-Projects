@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { QuestionScreen } from "@/exchanges/ui/QuestionScreen";
 
 export const metadata: Metadata = {
-  title: "Ask a question | Buffalo Projects",
+  title: "Ask a question",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };

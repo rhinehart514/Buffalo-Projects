@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export const metadata: Metadata = {
-  title: "Your open roles | Buffalo Projects",
+  title: "Your open roles",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };

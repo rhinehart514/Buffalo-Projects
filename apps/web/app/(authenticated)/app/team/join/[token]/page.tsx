@@ -7,7 +7,7 @@ import { describeInvite } from "@/teams/view";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Join a team | Buffalo Projects",
+  title: "Join a team",
   robots: { index: false, follow: false },
 };
 

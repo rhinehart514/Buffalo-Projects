@@ -14,9 +14,7 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const opportunity = getOpportunity((await params).id);
   return publicPageMetadata({
-    title: opportunity
-      ? `${opportunity.title} | Buffalo Projects`
-      : "Opportunity unavailable | Buffalo Projects",
+    title: opportunity ? `${opportunity.title}` : "Opportunity unavailable",
   });
 }
 export default async function OpportunityPage({ params }: Props) {

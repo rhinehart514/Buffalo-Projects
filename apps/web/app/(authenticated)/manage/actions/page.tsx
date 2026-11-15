@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ActionScoreboard } from "@/opportunityActions/ui/ActionScoreboard";
 
 export const metadata: Metadata = {
-  title: "Opportunity outcomes | Buffalo Projects",
+  title: "Opportunity outcomes",
   robots: { index: false, follow: false },
 };
 export default function ActionScoreboardPage() {

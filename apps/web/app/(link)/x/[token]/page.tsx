@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Opened } from "./Opened";
 
 export const metadata: Metadata = {
-  title: "A question for you | Buffalo Projects",
+  title: "A question for you",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };
