@@ -18,6 +18,11 @@ const WEEKDAY = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+const WEEKDAY_LONG = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  timeZone: "UTC",
+});
+
 /** Only the parts of the public jobs read this page shows; anything else is ignored. */
 const jobsReadSchema = z.object({
   jobs: z
@@ -149,6 +154,15 @@ function EventOnDay({ call }: { call: CallRow }) {
 export function WeekView({ model }: { model: TableModel }) {
   const week = composeWeek(model);
   const jobs = useNewJobs();
+  const nextDay = week.days.find((day) => !day.today && day.events.length > 0);
+  const nextCall = nextDay?.events[0];
+  const nextUp =
+    nextDay && nextCall
+      ? {
+          call: nextCall,
+          when: WEEKDAY_LONG.format(new Date(`${nextDay.day}T12:00:00Z`)),
+        }
+      : null;
   return (
     <div className={w["page"]}>
       <ol className={w["days"]} aria-label="The next seven days">
@@ -187,7 +201,18 @@ export function WeekView({ model }: { model: TableModel }) {
                 {day.events.map((call) => (
                   <EventOnDay key={call.id} call={call} />
                 ))}
-                {empty ? (
+                {empty && day.today && nextUp ? (
+                  // A free today points at what's next, so the day still says something.
+                  <Link
+                    href={`/app?view=calls&call=${encodeURIComponent(nextUp.call.id)}`}
+                    className={w["chip"]}
+                  >
+                    <span className={w["chipSub"]}>
+                      Free today. Next, {nextUp.when}
+                    </span>
+                    <span className={w["chipTitle"]}>{nextUp.call.name}</span>
+                  </Link>
+                ) : empty ? (
                   <span className={w["free"]}>
                     {day.today ? "Nothing on today" : "Nothing yet"}
                   </span>

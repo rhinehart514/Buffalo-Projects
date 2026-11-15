@@ -5220,3 +5220,41 @@ a.name:focus-visible,
     padding-inline-end: 8px;
   }
 }
+
+/* ── Third pass ─────────────────────────────────────────────────────── */
+
+/* A project's sheet starts with its domain, not with a gap. */
+.held {
+  padding-top: 40px;
+}
+
+.heldLead {
+  padding-top: 0;
+}
+
+/* The picture sits on the sheet itself: one frame, not a frame in a frame. */
+.held .shot {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Rename is a quiet word under the name; the sheet's one blue is Send. */
+.naming > .textMove {
+  color: var(--fi-text-2);
+  font-weight: var(--fi-w-body);
+}
+
+@media (hover: hover) {
+  .naming > .textMove:hover {
+    color: var(--fi-ink);
+  }
+}
+
+/* A phone: the header's tools hang their own padding, so Find starts on the edge. */
+@media (max-width: 720px) {
+  .tools {
+    margin-inline-start: -12px;
+  }
+}
