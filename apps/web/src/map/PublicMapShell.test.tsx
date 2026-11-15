@@ -880,7 +880,9 @@ describe("PublicMapShell", () => {
     await user.click(
       screen.getByRole("button", { name: "Your account", exact: true }),
     );
-    expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Continue with email" }),
+    ).toBeVisible();
   });
 
   it("completes the search, save, and return loop without an account", async () => {
@@ -1279,7 +1281,9 @@ describe("PublicMapShell", () => {
     expect(
       screen.queryByRole("link", { name: "Your organizations" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Continue with email" }),
+    ).toBeVisible();
     await user.keyboard("{Escape}");
     expect(account).toHaveAttribute("aria-expanded", "false");
     await waitFor(() => expect(account).toHaveFocus());
@@ -1336,20 +1340,17 @@ describe("PublicMapShell", () => {
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect(
-      screen.getByRole("heading", { name: "Your organization. Coming soon." }),
+      screen.getByRole("heading", { name: "Keep what you find." }),
     ).toHaveFocus();
     expect(
-      screen.getByRole("link", { name: "Explore organizations" }),
-    ).toHaveAttribute("href", "/organizations");
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    expect(
-      screen.getByRole("link", { name: "Open your work" }),
-    ).toHaveAttribute("href", "/app");
+      screen.getByRole("button", { name: "Continue with email" }),
+    ).toBeVisible();
+    expect(screen.queryByText(/Coming soon/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Show Cohorts" }));
     expect(
       screen.getByRole("button", { name: "Sign up for cohorts" }),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Show Your work" }));
+    await user.click(screen.getByRole("button", { name: "Show Your account" }));
     await user.click(screen.getByRole("button", { name: "Done" }));
     expect(
       screen.queryByRole("region", { name: /A new chapter/ }),

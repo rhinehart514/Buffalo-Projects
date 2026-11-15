@@ -10,6 +10,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -115,14 +116,13 @@ export function AddOrganization() {
             ) : !user ? (
               <div className={styles["requestForm"]}>
                 <p>
-                  Sign in to submit a request and track the organizations you
-                  manage.
+                  Start with your email. You’ll come straight back here to send
+                  your request.
                 </p>
-                <ButtonLink
-                  href={`/signin?redirect=${encodeURIComponent(returnPath)}`}
-                >
-                  Sign in to continue →
-                </ButtonLink>
+                <EmailDoorField
+                  returnTo={returnPath}
+                  actionLabel="Continue with email"
+                />
               </div>
             ) : !user.emailVerified ? (
               <EmailVerificationPrompt
