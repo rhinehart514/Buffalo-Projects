@@ -26,7 +26,6 @@ import type { Answer, ProfileActions } from "./useProfile";
 
 import { builderProfileStartPath } from "@/lib/builderProfileGuard";
 import { authorizedRequest } from "@/lib/http/clientRequest";
-import { cn } from "@/lib/utils";
 
 /** Line icons on a 24 grid. Paths follow Lucide (ISC). */
 const ICONS = {
@@ -694,29 +693,6 @@ export function Move({
   );
 }
 
-/** A number with its unit beside it, both in mono. */
-export function Readout({
-  value,
-  unit,
-  small,
-}: {
-  value: number;
-  unit: string;
-  small?: boolean;
-}) {
-  return (
-    <span
-      className={styles["readoutPair"]}
-      data-size={small ? "small" : undefined}
-    >
-      <span>
-        <Count to={value} />
-      </span>
-      <span>{unit}</span>
-    </span>
-  );
-}
-
 function levelOf(count: number, most: number, levels: number): number {
   return count === 0
     ? 0
@@ -754,76 +730,6 @@ export function Bars({
         />
       ))}
     </span>
-  );
-}
-
-const MONTH_DAY = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "America/New_York",
-});
-
-/**
- * Every day for twelve weeks, today last. Resting on a day reads it out
- * (the stylesheet draws that from each day's `data-read`). The axis names
- * each month where it begins.
- */
-export function DayBars({
-  days,
-  nowMs,
-}: {
-  days: readonly number[];
-  nowMs: number;
-}) {
-  const most = Math.max(1, ...days);
-  const dateOf = (index: number) =>
-    new Date(nowMs - (days.length - 1 - index) * 86_400_000);
-  const months = days
-    .map((_, index) => ({ index, date: dateOf(index) }))
-    .filter(({ date, index }) =>
-      // Five weeks or fewer: a mark a week back from today. Longer: each month's first.
-      days.length <= 35
-        ? index < days.length - 4 && (days.length - 1 - index) % 7 === 0
-        : index < days.length - 12 &&
-          MONTH_DAY.format(date).split(" ")[1] === "1",
-    );
-  return (
-    <div>
-      <div
-        className={styles["days"]}
-        role="img"
-        aria-label={`Opens per day for ${days.length} days`}
-      >
-        {days.map((count, index) => (
-          <span
-            key={index}
-            data-level={levelOf(count, most, 4)}
-            data-now={index === days.length - 1}
-            data-read={`${MONTH_DAY.format(dateOf(index))} · ${count} ${count === 1 ? "open" : "opens"}`}
-          >
-            <i
-              style={at(
-                index,
-                count === 0
-                  ? undefined
-                  : Math.max(8, Math.round((count / most) * 64)),
-              )}
-            />
-          </span>
-        ))}
-      </div>
-      <div className={cn(styles["axis"], styles["mono"])} aria-hidden>
-        {months.map(({ index, date }) => (
-          <span
-            key={index}
-            style={{ left: `${((index + 0.5) / days.length) * 100}%` }}
-          >
-            {MONTH_DAY.format(date)}
-          </span>
-        ))}
-        <span>today</span>
-      </div>
-    </div>
   );
 }
 

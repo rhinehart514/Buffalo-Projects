@@ -1,7 +1,5 @@
 "use client";
 
-import { useId } from "react";
-
 import styles from "./Stage.module.css";
 
 import type { ProductStage, ProductState } from "@/projectImport/productState";
@@ -14,40 +12,6 @@ const TONE: Record<ProductStage, "quiet" | "ink" | "good"> = {
   used: "ink",
   paid: "good",
 };
-
-/**
- * A project's state as its coloured word. What proves it opens on hover and
- * on focus, so the word is never taken on trust; "quiet" trails it when
- * nothing has moved in a month.
- */
-export function StageWord({
-  product,
-  size = "body",
-}: {
-  product: ProductState;
-  size?: "body" | "title";
-}) {
-  const id = useId();
-  return (
-    <span
-      className={styles["stage"]}
-      data-size={size}
-      // The word is read with its proof, so a screen reader hears both.
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focus is how the proof opens without a pointer
-      tabIndex={0}
-      aria-describedby={id}
-    >
-      <span className={styles["word"]} data-tone={TONE[product.stage]}>
-        {product.word}
-      </span>
-      {product.quiet ? <span className={styles["quiet"]}>quiet</span> : null}
-      <span id={id} role="tooltip" className={styles["proof"]}>
-        {product.proof}
-        <span>last moved {product.last}</span>
-      </span>
-    </span>
-  );
-}
 
 /** The word with what proves it on the line beneath, for a table cell. */
 export function StageCell({ product }: { product: ProductState }) {
@@ -101,16 +65,6 @@ export function StagePath({ product }: { product: ProductState }) {
         <span className={styles["nextLine"]}>{product.next.line}</span>
       ) : null}
     </div>
-  );
-}
-
-/** What the project page says about where the product stands: the word, then the path. */
-export function StageBlock({ product }: { product: ProductState }) {
-  return (
-    <section className={styles["block"]} aria-label="Where it stands">
-      <StageWord product={product} size="title" />
-      <StagePath product={product} />
-    </section>
   );
 }
 
