@@ -1,3 +1,9 @@
+import {
+  findClosedEvent,
+  withOrganizationEvents,
+  type ClosedEvent,
+} from "./organizationRecord";
+
 import type { FirstSeenEntries } from "@/changes/firstSeen";
 import {
   EVENTS_SOURCE_GENERATED_AT,
@@ -29,7 +35,12 @@ export const BUNDLED_EVENT_RECORDS: EventRecordsVersion = {
 let current: EventRecordsVersion = BUNDLED_EVENT_RECORDS;
 
 export function currentEventRecords(): EventRecordsVersion {
-  return current;
+  return withOrganizationEvents(current);
+}
+
+/** An event its Organization closed, so its page can say so instead of 404ing. */
+export function findClosedEventRecord(id: string): ClosedEvent | null {
+  return findClosedEvent(id, current);
 }
 
 /**

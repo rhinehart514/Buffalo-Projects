@@ -18,7 +18,7 @@ export const ADMIN_EVENT_FIXED = {
 
 type FixedField = keyof typeof ADMIN_EVENT_FIXED;
 
-/** Set only by the refresh (Jev decisions, source reads), never by a person. */
+/** Set only by the refresh (Jev decisions, source reads) or by Organizations at read time, never by a person here. */
 const SYSTEM_FIELDS = [
   "relevance",
   "builderFit",
@@ -27,6 +27,7 @@ const SYSTEM_FIELDS = [
   "description",
   "sourceImageUrl",
   "ticketUrl",
+  "organizationRecord",
 ] as const;
 
 export const AdminEventRecordSchema = EventSourceRecordSchema.refine(
