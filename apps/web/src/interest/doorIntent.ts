@@ -30,7 +30,6 @@ export const interestDoorPayloadSchema = z
     message: "That isn't available for this kind of thing.",
     path: ["level"],
   });
-export type InterestDoorPayload = z.input<typeof interestDoorPayloadSchema>;
 
 function said(payload: z.output<typeof interestDoorPayloadSchema>): string {
   switch (payload.level) {

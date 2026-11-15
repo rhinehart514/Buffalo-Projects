@@ -21,7 +21,6 @@ export const jobAskDoorPayloadSchema = z.object({
   employer: counterpartySchema.shape.name,
   organizationSlug: counterpartySchema.shape.organizationSlug,
 });
-export type JobAskDoorPayload = z.input<typeof jobAskDoorPayloadSchema>;
 
 /**
  * Open the same ask the signed-in button opens (an ask exchange, joined to

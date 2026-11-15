@@ -21,7 +21,6 @@ export const alertDoorPayloadSchema = EmailSignupSchema.pick({
   layers: true,
   frequency: true,
 });
-export type AlertDoorPayload = z.input<typeof alertDoorPayloadSchema>;
 
 /**
  * Save the search to the signed-in account. Opening the link proved the

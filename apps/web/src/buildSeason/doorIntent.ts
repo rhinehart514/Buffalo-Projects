@@ -24,9 +24,6 @@ export const buildSeasonDoorPayloadSchema = z
       .optional(),
   })
   .strict();
-export type BuildSeasonDoorPayload = z.input<
-  typeof buildSeasonDoorPayloadSchema
->;
 
 /**
  * Finish a /vision sign-up after the person opened their link. Opening it is

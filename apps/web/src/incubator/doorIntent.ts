@@ -20,7 +20,6 @@ export const cohortDoorPayloadSchema = cohortInterestSubmissionSchema
   .extend({
     source: z.enum(["open_cohorts_landing", "map_search"]),
   });
-export type CohortDoorPayload = z.input<typeof cohortDoorPayloadSchema>;
 
 const DETAIL_FIELDS = [
   "exploration",
