@@ -165,20 +165,20 @@ export function TeamOrganizationWork({
   return (
     <>
       <section className={styles["teamGroup"]} aria-labelledby="team-roles">
-        <div className={o["head"]}>
-          <h2 id="team-roles" className={styles["groupLabel"]}>
-            Open roles{" "}
-            <span className={styles["mono"]}>
-              {organization.roleCount +
-                ownRoles.filter((role) => role.state === "published").length}
-            </span>
-          </h2>
-          {canEdit && !adding ? (
+        <h2 id="team-roles" className={styles["groupLabel"]}>
+          Open roles{" "}
+          <span className={styles["mono"]}>
+            {organization.roleCount +
+              ownRoles.filter((role) => role.state === "published").length}
+          </span>
+        </h2>
+        {canEdit && !adding ? (
+          <span className={o["add"]}>
             <Move tone="quiet" size="small" onClick={() => setAdding(true)}>
               Add a role
             </Move>
-          ) : null}
-        </div>
+          </span>
+        ) : null}
         {adding ? (
           <OfferingEditor
             teamId={teamId}
@@ -237,15 +237,15 @@ export function TeamOrganizationWork({
       </section>
 
       <section className={styles["teamGroup"]} aria-labelledby="team-events">
-        <div className={o["head"]}>
-          <h2 id="team-events" className={styles["groupLabel"]}>
-            Coming up{" "}
-            <span className={styles["mono"]}>
-              {organization.eventCount +
-                ownEvents.filter((item) => item.state === "published").length}
-            </span>
-          </h2>
-          {canEdit && !addingEvent ? (
+        <h2 id="team-events" className={styles["groupLabel"]}>
+          Coming up{" "}
+          <span className={styles["mono"]}>
+            {organization.eventCount +
+              ownEvents.filter((item) => item.state === "published").length}
+          </span>
+        </h2>
+        {canEdit && !addingEvent ? (
+          <span className={o["add"]}>
             <Move
               tone="quiet"
               size="small"
@@ -253,8 +253,8 @@ export function TeamOrganizationWork({
             >
               Add an event
             </Move>
-          ) : null}
-        </div>
+          </span>
+        ) : null}
         {addingEvent ? (
           <OfferingEditor
             teamId={teamId}

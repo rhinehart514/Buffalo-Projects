@@ -25,12 +25,23 @@
   border-radius: var(--fi-r-micro);
 }
 
-/* The section's name, with its one way to add on the same line. */
-.head {
+/* The one way to add sits under the section's name, on its edge. */
+.add {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
+  padding: 0 0 8px;
+}
+
+/* The word starts on the label's edge; the button's own inset hangs out. */
+.add > button {
+  margin-inline-start: -12px;
+}
+
+@media (min-width: 1100px) {
+  .add {
+    grid-row: 1;
+    grid-column: 1;
+    padding: 40px 0 0;
+  }
 }
 
 .rows {
