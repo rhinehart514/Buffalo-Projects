@@ -369,14 +369,6 @@
   gap: 8px;
 }
 
-/* A group with nothing in it yet says so in one line, on the rows' edge. */
-.none {
-  margin: 0;
-  padding: 4px 8px 8px;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-body);
-}
-
 .all {
   align-self: flex-start;
   margin: 8px 0 0;
@@ -416,4 +408,18 @@
 
 .lists > [data-empty-preview] {
   padding-inline-start: 8px;
+}
+
+.sheetCoverBlur {
+  position: absolute;
+  inset: -24px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(24px) saturate(1.2);
+  opacity: 0.85;
+}
+
+.sheetCover img {
+  z-index: 1;
+  object-fit: contain;
 }

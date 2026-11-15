@@ -44,6 +44,7 @@ export function EmptyPreview({
       <ul
         className={e["rows"]}
         data-outline={rows.length === 0 ? "" : undefined}
+        data-many={rows.length > 3 ? "" : undefined}
       >
         {rows.length > 0
           ? rows.map((row) => (

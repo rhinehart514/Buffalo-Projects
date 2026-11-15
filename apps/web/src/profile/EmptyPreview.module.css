@@ -66,6 +66,10 @@
   padding: 0;
   gap: 2px;
   list-style: none;
+}
+
+/* Only a long list, or the outline of one, fades at its foot. */
+.rows:is([data-many], [data-outline]) {
   -webkit-mask-image: linear-gradient(
     to bottom,
     var(--fi-ink) 55%,

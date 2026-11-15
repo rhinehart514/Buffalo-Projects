@@ -95,10 +95,11 @@ export function Dock({ items, pathname, you }: DockProps) {
                 <Link
                   href={item.href}
                   className={styles["item"]}
+                  aria-label={item.label}
                   aria-current={current ? "page" : undefined}
                 >
                   <Glyph href={item.href} />
-                  <span className={styles["more"]}>
+                  <span className={styles["more"]} aria-hidden>
                     <span className={styles["label"]}>{item.label}</span>
                     <Key on={current ? "sunk" : undefined}>{item.hint}</Key>
                   </span>

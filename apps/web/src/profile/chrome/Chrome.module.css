@@ -700,3 +700,27 @@
   background: var(--fi-plate);
   box-shadow: var(--fi-shadow-plate);
 }
+
+/* On a phone the tabs are a finger's height, and when they run past the edge
+   the edge fades, so it's plain there's more to scroll to. */
+@media (max-width: 560px) {
+  .tabs {
+    margin-inline-end: -16px;
+    padding-inline-end: 24px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      var(--fi-ink) calc(100% - 32px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      var(--fi-ink) calc(100% - 32px),
+      transparent
+    );
+  }
+
+  .tabs > .tab {
+    height: 40px;
+    padding-inline: 12px;
+  }
+}

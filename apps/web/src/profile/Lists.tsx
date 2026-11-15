@@ -190,6 +190,12 @@ export function CallSheet({
     <>
       {call.kind === "event" && call.image ? (
         <div className={list["sheetCover"]} aria-hidden>
+          {/* The picture shown whole, over a soft blur of itself: a logo is
+              never cropped, a photo still fills the frame. */}
+          <span
+            className={list["sheetCoverBlur"]}
+            style={{ backgroundImage: `url("${call.image}")` }}
+          />
           <CoverImage src={call.image} host={call.from} sizes="760px" />
         </div>
       ) : null}

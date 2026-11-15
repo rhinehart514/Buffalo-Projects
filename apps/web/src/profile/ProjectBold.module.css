@@ -336,8 +336,9 @@
   color: var(--fi-muted);
 }
 
-.who > li[data-waiting] {
-  opacity: 0.7;
+.who > li[data-waiting] b {
+  color: var(--fi-text-2);
+  font-weight: var(--fi-w-body);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -369,4 +370,27 @@
 
 .fan > li {
   width: 92px;
+}
+
+/* A phone keeps the last ten days, so a face has room on its day. */
+@media (max-width: 720px) {
+  .lane {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+
+  .lane > li:not(:nth-last-child(-n + 10)) {
+    display: none;
+  }
+
+  .laneAxis > span:not([data-today]) {
+    display: none;
+  }
+}
+
+/* Small text moves get a full finger's reach on touch. */
+@media (pointer: coarse) {
+  .more > button,
+  .more > a {
+    min-height: 44px;
+  }
 }

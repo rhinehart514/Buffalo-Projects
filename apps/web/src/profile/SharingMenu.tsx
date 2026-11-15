@@ -105,6 +105,24 @@ export function SharingMenu({
         ) {
           return;
         }
+        // Up and down walk the levels, as in any menu.
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          const options = [
+            ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
+              `.${styles["option"]}`,
+            ),
+          ];
+          const at = options.findIndex(
+            (option) => option === document.activeElement,
+          );
+          const step = event.key === "ArrowDown" ? 1 : -1;
+          const next =
+            options[(at + step + options.length) % options.length] ??
+            options[0];
+          event.preventDefault();
+          next?.focus();
+          return;
+        }
         const picked = LEVELS[Number(event.key) - 1];
         if (picked) {
           event.preventDefault();

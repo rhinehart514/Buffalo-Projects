@@ -124,6 +124,25 @@ export function WeekView({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [opened]);
+  // The sheet takes focus when it opens and hands it back to the event that
+  // opened it when it closes, so the keyboard never gets lost behind it.
+  const sheet = useRef<HTMLElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const openedId = opened?.id;
+  useEffect(() => {
+    if (openedId) {
+      if (!opener.current && document.activeElement instanceof HTMLElement) {
+        opener.current = document.activeElement;
+      }
+      sheet.current?.focus({ preventScroll: true });
+      return;
+    }
+    const back = opener.current;
+    opener.current = null;
+    if (back?.isConnected) {
+      back.focus({ preventScroll: true });
+    }
+  }, [openedId]);
   const jobs = useNewJobs();
   const nextDay = week.band.find((day) => !day.today && day.events.length > 0);
   const nextCall = nextDay?.events[0];
@@ -329,6 +348,10 @@ export function WeekView({
         {opened ? (
           <m.aside
             key={opened.id}
+            ref={sheet}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="false"
             className={w["sheet"]}
             aria-label={opened.name}
             initial={{ opacity: 0, x: 24 }}

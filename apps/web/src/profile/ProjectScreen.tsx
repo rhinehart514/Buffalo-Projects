@@ -200,6 +200,9 @@ export function ProjectScreen({
               <label className={styles["replace"]}>
                 <input
                   type="file"
+                  aria-label={
+                    row.picture ? "Change the picture" : "Add a picture"
+                  }
                   accept="image/png,image/jpeg,image/webp"
                   disabled={uploading}
                   onChange={(event) => {

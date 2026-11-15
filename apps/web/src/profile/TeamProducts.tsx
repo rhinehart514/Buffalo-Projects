@@ -26,7 +26,7 @@ function Line({ line }: { line: ProductLine }) {
     </span>
   );
   return (
-    <div className={stage["productRow"]} role="row">
+    <div className={stage["productRow"]}>
       <Thumb name={row.name} picture={row.picture} mark={row.icon} />
       <span className={stage["productWho"]}>
         {row.projectId && !owner ? (
@@ -65,7 +65,7 @@ function Group({
   return (
     <div
       className={stage["productGroup"]}
-      role="rowgroup"
+      role="group"
       aria-label={named ? undefined : group.word}
     >
       {named ? (
@@ -101,11 +101,7 @@ export function TeamProducts() {
           {groups.reduce((sum, group) => sum + group.lines.length, 0)}
         </span>
       </h2>
-      <div
-        className={`${stage["products"]} ${styles["teamProducts"]}`}
-        role="table"
-        aria-labelledby="team-products"
-      >
+      <div className={`${stage["products"]} ${styles["teamProducts"]}`}>
         {groups.map((group) => (
           <Group key={group.stage} group={group} named={groups.length > 1} />
         ))}

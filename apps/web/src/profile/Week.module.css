@@ -29,34 +29,6 @@
   gap: 56px;
 }
 
-.days {
-  display: grid;
-  margin: 0 -8px;
-  padding: 0;
-  gap: 6px;
-  grid-template-columns: var(--week-columns, repeat(7, minmax(0, 1fr)));
-  list-style: none;
-  transition: grid-template-columns var(--fi-slow, 320ms)
-    cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.day {
-  display: flex;
-  min-width: 0;
-  min-height: 260px;
-  flex-direction: column;
-  gap: 14px;
-  padding: 14px 8px;
-  border-radius: var(--fi-r-plate);
-}
-
-/* Today is the one raised plate, and the widest: the moment of the page. */
-.day[data-today="true"] {
-  padding: 18px 12px;
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
-}
-
 /* The date leads, the weekday sits over it, the way every calendar reads. */
 .dayHead {
   display: flex;
@@ -83,23 +55,6 @@
   font-variant-numeric: tabular-nums;
   font-weight: var(--fi-w-name);
   line-height: 1;
-}
-
-.day[data-today="true"] .dayHead > span {
-  color: var(--fi-ink);
-  font-weight: var(--fi-w-name);
-}
-
-/* Today's date wears the filled disc: ink, so blue stays the one action. */
-.day[data-today="true"] .dayHead b {
-  background: var(--fi-ink);
-  color: var(--fi-plate);
-}
-
-/* An empty day folds to its date and steps back. */
-.day[data-empty="true"] .dayHead b {
-  color: var(--fi-muted);
-  font-weight: var(--fi-w-body);
 }
 
 .freeToday {
@@ -214,12 +169,6 @@
   outline: 1px solid var(--fi-image-edge);
   outline-offset: -1px;
   border-radius: inherit;
-}
-
-.free {
-  padding: 8px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
 }
 
 .note {
@@ -353,7 +302,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .page,
-  .days,
   .chip,
   .row {
     transition: none;
@@ -362,16 +310,6 @@
 
 /* Narrower: the days keep their columns but the strip scrolls sideways. */
 @media (max-width: 1180px) {
-  .days {
-    grid-template-columns: repeat(7, minmax(148px, 1fr));
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-  }
-
-  .day {
-    scroll-snap-align: start;
-  }
-
   .under {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -379,24 +317,6 @@
 
 /* A phone: the week becomes an agenda, a day per line; empty days step aside. */
 @media (max-width: 720px) {
-  .days {
-    display: flex;
-    flex-direction: column;
-    overflow: visible;
-    gap: 4px;
-  }
-
-  .day {
-    min-height: 0;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .day[data-empty="true"] {
-    display: none;
-  }
-
   .dayHead {
     width: 44px;
     flex: none;
@@ -508,31 +428,6 @@
   from {
     opacity: 0;
     translate: 0 6px;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .day {
-    animation: view-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-
-  .day:nth-child(2) {
-    animation-delay: 30ms;
-  }
-  .day:nth-child(3) {
-    animation-delay: 60ms;
-  }
-  .day:nth-child(4) {
-    animation-delay: 90ms;
-  }
-  .day:nth-child(5) {
-    animation-delay: 120ms;
-  }
-  .day:nth-child(6) {
-    animation-delay: 150ms;
-  }
-  .day:nth-child(7) {
-    animation-delay: 180ms;
   }
 }
 
@@ -805,4 +700,17 @@
 
 .freeToday > .chipSub {
   padding-inline: 6px;
+}
+
+/* The sheet takes focus without a ring: it is a place, not a control. */
+.sheet:focus {
+  outline: none;
+}
+
+/* On a phone the sheet rests above the dock at the foot. */
+@media (max-width: 720px) {
+  .sheet {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 120px - env(safe-area-inset-bottom));
+  }
 }

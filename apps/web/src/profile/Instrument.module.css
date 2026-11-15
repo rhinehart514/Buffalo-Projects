@@ -5684,3 +5684,12 @@ details.heldRule > summary:focus-visible {
     transition: none;
   }
 }
+
+/* A switch keeps its drawn size but takes a finger's reach on touch. */
+@media (pointer: coarse) {
+  .switch::before {
+    position: absolute;
+    inset: -12px -6px;
+    content: "";
+  }
+}
