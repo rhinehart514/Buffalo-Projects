@@ -123,7 +123,10 @@ export function TeamScreen() {
 
       {/* A team that speaks for an Organization leads with what it has out. */}
       {view.organization ? (
-        <TeamOrganizationWork organization={view.organization} />
+        <TeamOrganizationWork
+          teamId={view.team.id}
+          organization={view.organization}
+        />
       ) : null}
 
       <section className={styles["teamGroup"]} aria-labelledby="team-people">

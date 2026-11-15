@@ -164,6 +164,7 @@ describe("an Organization's team", () => {
     ]);
     expect(view.organization?.events).toEqual([
       {
+        id: "series",
         name: "Engineering night",
         href: "/events/series",
         date: "2026-11-24",

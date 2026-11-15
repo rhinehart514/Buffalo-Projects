@@ -38,6 +38,7 @@ const teamViewSchema = z.object({
       pageHref: z.string(),
       roles: z.array(
         z.object({
+          id: z.string(),
           title: z.string(),
           href: z.string(),
           where: z.string(),
@@ -47,6 +48,7 @@ const teamViewSchema = z.object({
       roleCount: z.number(),
       events: z.array(
         z.object({
+          id: z.string(),
           name: z.string(),
           href: z.string(),
           date: z.string(),

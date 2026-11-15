@@ -58,8 +58,8 @@ const defaultReaders: TeamReaders = {
   },
 };
 
-const ROLES_SHOWN = 6;
-const EVENTS_SHOWN = 4;
+const ROLES_SHOWN = 25;
+const EVENTS_SHOWN = 12;
 
 /**
  * The Organization as its public record shows it, for the team that speaks for
@@ -88,6 +88,7 @@ export function organizationForTeam(
     stewardship: organization.stewardship,
     pageHref: `/organizations/${encodeURIComponent(organization.slug)}`,
     roles: roles.slice(0, ROLES_SHOWN).map((role) => ({
+      id: role.recordId,
       title: role.title,
       href: role.href,
       where: role.locationLabel,
@@ -95,6 +96,7 @@ export function organizationForTeam(
     })),
     roleCount: roles.length,
     events: events.slice(0, EVENTS_SHOWN).map(({ event, date }) => ({
+      id: event.recordId,
       name: event.name,
       href: event.href,
       date,

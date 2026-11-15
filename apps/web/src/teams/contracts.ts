@@ -81,6 +81,8 @@ export interface TeamPerson {
 
 /** An open role at the Organization, as its public record lists it. */
 export interface TeamOrganizationRole {
+  /** The opening's record id, which corrections are keyed by. */
+  id: string;
   title: string;
   href: string;
   where: string;
@@ -89,6 +91,8 @@ export interface TeamOrganizationRole {
 
 /** An event the Organization holds, at its next date. */
 export interface TeamOrganizationEvent {
+  /** The event's record id, which corrections are keyed by. */
+  id: string;
   name: string;
   href: string;
   date: string;

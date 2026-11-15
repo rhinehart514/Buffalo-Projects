@@ -1,7 +1,8 @@
 /*
  * An Organization's work on its team: dense rows, one per role or event, on
  * the same edges as the team's people. The date leads, because when a role
- * was seen or an event happens is what the team acts on.
+ * was seen or an event happens is what the team acts on. A correction opens
+ * under its row, in place, and closes back into it.
  */
 
 .speaks {
@@ -17,25 +18,19 @@
 }
 
 .orgLink:focus-visible,
-.row:focus-visible,
+.what:focus-visible,
 .more:focus-visible {
   outline: 2px solid var(--fi-blue);
   outline-offset: 2px;
+  border-radius: var(--fi-r-micro);
 }
 
-@media (hover: hover) {
-  .orgLink:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .row:hover {
-    background: var(--fi-sunk);
-  }
-
-  .more:hover {
-    color: var(--fi-ink);
-  }
+/* The section's name, with its one way to add on the same line. */
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .rows {
@@ -47,17 +42,38 @@
   list-style: none;
 }
 
+.item {
+  border-radius: var(--fi-r-control);
+  transition: background-color 150ms ease-out;
+}
+
+.item:has(.editor) {
+  background: var(--fi-sunk);
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: var(--fi-sunk);
+  }
+
+  .orgLink:hover,
+  .what:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .more:hover {
+    color: var(--fi-ink);
+  }
+}
+
 .row {
   display: grid;
   min-height: 44px;
   align-items: center;
   padding: 0 8px;
-  border-radius: var(--fi-r-control);
-  color: var(--fi-text-2);
   column-gap: 16px;
-  grid-template-columns: 96px minmax(0, 1fr) minmax(0, 0.6fr);
-  text-decoration: none;
-  transition: background-color 150ms ease-out;
+  grid-template-columns: 96px minmax(0, 1fr) minmax(0, 0.8fr) auto;
 }
 
 .when {
@@ -72,6 +88,7 @@
   color: var(--fi-ink);
   font-size: var(--fi-type-name);
   font-weight: var(--fi-w-name);
+  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -82,6 +99,59 @@
   font-size: var(--fi-type-body);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* What the Organization said over its source, in its own words. */
+.said {
+  color: var(--fi-text-2);
+}
+
+/* A record the Organization closed stays in its row, set back. */
+.item[data-closed] .what {
+  color: var(--fi-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--fi-muted);
+}
+
+.rowMoves {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 8px 16px 120px;
+}
+
+.toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.toggle > button[aria-pressed="true"] {
+  background: var(--fi-ink);
+  color: var(--fi-plate);
+}
+
+.hint {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+}
+
+.fields {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.error {
+  margin: 0;
+  color: var(--fi-danger-text, var(--fi-danger));
+  font-size: var(--fi-type-body);
 }
 
 .none {
@@ -99,21 +169,36 @@
   text-decoration: none;
 }
 
-/* A phone: the date sits over the name, and the place wraps under it. */
+/* A phone: the date sits over the name, the place under it, the move after. */
 @media (max-width: 640px) {
   .row {
     padding-block: 8px;
     row-gap: 2px;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .when,
+  .what,
+  .where {
+    grid-column: 1;
+  }
+
+  .row > :last-child {
+    grid-column: 2;
+    grid-row: 1 / span 3;
   }
 
   .what {
     white-space: normal;
   }
+
+  .editor {
+    padding-inline-start: 8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .row {
+  .item {
     transition: none;
   }
 }
