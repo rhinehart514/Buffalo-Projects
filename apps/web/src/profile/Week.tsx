@@ -221,7 +221,7 @@ export function WeekView({
                         <p className={w["freeWord"]}>Free today</p>
                         {nextUp ? (
                           <span className={w["chipSub"]}>
-                            Next, {nextUp.when}
+                            Next, {nextUp.when}: {nextUp.call.name}
                           </span>
                         ) : null}
                       </div>

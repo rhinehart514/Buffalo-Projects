@@ -3,6 +3,7 @@
 import { Link } from "next-view-transitions";
 import { Suspense } from "react";
 
+import { nowLine } from "@/profile/dock/nowModel";
 import styles from "@/profile/Instrument.module.css";
 import { Standby } from "@/profile/parts";
 import { ProjectScreen } from "@/profile/ProjectScreen";
@@ -64,7 +65,11 @@ export function ProfileRoute({
   if (screen === "project") {
     const row = model.rows.find((item) => item.projectId === projectId);
     return (
-      <Screen you={model.you} crumb={row?.name ?? "Not found"}>
+      <Screen
+        you={model.you}
+        crumb={row?.name ?? "Not found"}
+        now={nowLine(model)}
+      >
         <Stale problem={profile.problem} onRetry={profile.retry} />
         {row ? (
           <ProjectScreen row={row} model={model} actions={actions} />
@@ -85,7 +90,7 @@ export function ProfileRoute({
     );
   }
   return (
-    <Screen you={model.you}>
+    <Screen you={model.you} now={nowLine(model)}>
       <Stale problem={profile.problem} onRetry={profile.retry} />
       {/* The view is read from the address, which needs a boundary. */}
       <Suspense fallback={null}>

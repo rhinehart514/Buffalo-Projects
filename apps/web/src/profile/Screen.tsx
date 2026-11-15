@@ -15,6 +15,8 @@ import {
 
 import { DOCK_ITEMS, keyTarget } from "./dock/contract";
 import { Dock, DOCK_WIDTH } from "./dock/Dock";
+import { NowLine } from "./dock/NowLine";
+import type { NowLine as NowLineModel } from "./dock/nowModel";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import {
@@ -37,12 +39,15 @@ import { showView } from "./view";
 export function Screen({
   you,
   crumb,
+  now,
   children,
 }: {
   /** The signed-in person, for their face in the bar. */
   you?: PersonRef | undefined;
   /** Set on a screen one level in: the bar shows where you are instead of the nav. */
   crumb?: string | undefined;
+  /** The one live line at the dock's foot. */
+  now?: NowLineModel | null | undefined;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -169,6 +174,7 @@ export function Screen({
         Skip to content
       </a>
       <Dock items={DOCK_ITEMS} pathname={pathname} you={you} />
+      <NowLine now={now} />
       {crumb ? (
         <nav className={styles["bar"]} aria-label="Breadcrumb">
           <span className={styles["crumb"]}>
