@@ -38,15 +38,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.rows,
-.days {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .item {
   display: flex;
   flex-direction: column;
@@ -170,89 +161,6 @@
   padding: 4px 8px 28px 64px;
 }
 
-/* An event's own picture, 4:3, where a person would have a face. */
-.cover {
-  position: relative;
-  display: grid;
-  overflow: hidden;
-  width: 48px;
-  aspect-ratio: 4 / 3;
-  place-items: center;
-  border-radius: var(--fi-r-inner);
-  background: var(--fi-sunk2);
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
-}
-
-.cover img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
-  outline: 1px solid var(--fi-image-edge);
-  outline-offset: -1px;
-}
-
-/* The agenda: the date sits beside its day's events, like a calendar's schedule. */
-.day {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  column-gap: 8px;
-  padding-block: 4px;
-}
-
-.date {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 10px;
-}
-
-.dateNumber {
-  color: var(--fi-ink);
-  font-size: var(--fi-type-statement);
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--fi-w-name);
-  line-height: 1;
-}
-
-.dateWord {
-  margin-top: 4px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  white-space: nowrap;
-}
-
-.dayBody {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-}
-
-/* A month starts: its name over the dates, once. */
-.month {
-  grid-column: 1 / -1;
-  padding: 12px 0 4px 8px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  font-weight: var(--fi-w-name);
-}
-
-.dateWord[data-soon="true"] {
-  color: var(--fi-blue-text);
-  font-weight: var(--fi-w-name);
-}
-
-.pastDay {
-  color: var(--fi-muted);
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono);
-  white-space: nowrap;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .row {
     transition: none;
@@ -274,11 +182,6 @@
   .end {
     grid-column: 2;
     text-align: start;
-  }
-
-  .day {
-    grid-template-columns: 40px minmax(0, 1fr);
-    column-gap: 4px;
   }
 
   .detail {
@@ -440,10 +343,6 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.day {
-  padding-inline-start: 8px;
-}
-
 /* What they have, inline: a small picture before each name. */
 .has {
   display: flex;
@@ -468,4 +367,29 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* A group with nothing in it yet says so in one line, on the rows' edge. */
+.none {
+  margin: 0;
+  padding: 4px 8px 8px;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+}
+
+.all {
+  align-self: flex-start;
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  border-radius: var(--fi-r-inner);
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .all:hover {
+    background: var(--fi-sunk);
+    color: var(--fi-ink);
+  }
 }

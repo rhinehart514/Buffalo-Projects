@@ -111,8 +111,8 @@ export function Find({
       showView("projects");
     } else if (item.action === "view-people") {
       showView("people");
-    } else if (item.action === "view-calls") {
-      showView("calls");
+    } else if (item.action === "view-jobs") {
+      showView("jobs");
     } else if (item.action) {
       onAction(item.action);
     }

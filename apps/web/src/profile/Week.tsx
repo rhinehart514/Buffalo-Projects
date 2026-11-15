@@ -1,20 +1,28 @@
 "use client";
 
+import { AnimatePresence, m } from "motion/react";
+import { useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
-import { useEffect, useState, type ReactNode } from "react";
-import { z } from "zod";
+import { useEffect, type ReactNode } from "react";
 
+import { useNewJobs } from "./jobsFeed";
+import { CallSheet } from "./Lists";
 import { personStatus } from "./listsModel";
-import { CoverImage, Face, Thumb } from "./parts";
-import { projectPath } from "./paths";
+import { CoverImage, Face, Icon, Thumb } from "./parts";
+import { eventHref, projectPath } from "./paths";
 import type { CallRow, TableModel } from "./tableModel";
+import type { ProfileActions } from "./useProfile";
 import w from "./Week.module.css";
 import { composeWeek } from "./weekModel";
 
-import { clientRequest } from "@/lib/http/clientRequest";
-
 const WEEKDAY = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
+  timeZone: "UTC",
+});
+
+const LATER = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
   timeZone: "UTC",
 });
 
@@ -22,75 +30,6 @@ const WEEKDAY_LONG = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
   timeZone: "UTC",
 });
-
-/** Only the parts of the public jobs read this page shows; anything else is ignored. */
-const jobsReadSchema = z.object({
-  jobs: z
-    .array(
-      z.object({
-        id: z.string(),
-        title: z.string(),
-        employer: z
-          .object({ name: z.string().optional() })
-          .nullish()
-          .catch(null),
-        location: z
-          .object({ display: z.string().optional() })
-          .nullish()
-          .catch(null),
-        applicationUrl: z.string().nullish().catch(null),
-        url: z.string().nullish().catch(null),
-      }),
-    )
-    .catch([]),
-  pagination: z
-    .object({ totalMatching: z.number().optional() })
-    .optional()
-    .catch(undefined),
-});
-
-interface NewJob {
-  readonly id: string;
-  readonly title: string;
-  readonly employer: string;
-  readonly place: string;
-  readonly url: string;
-}
-
-/** The newest jobs in Buffalo, read from the public index. Quietly empty on failure. */
-function useNewJobs(): { jobs: readonly NewJob[]; total: number } | null {
-  const [read, setRead] = useState<{
-    jobs: readonly NewJob[];
-    total: number;
-  } | null>(null);
-  useEffect(() => {
-    let live = true;
-    clientRequest<unknown>("/api/jobs?limit=4")
-      .then((raw) => {
-        const body = jobsReadSchema.parse(raw);
-        if (!live) {
-          return;
-        }
-        setRead({
-          total: body.pagination?.totalMatching ?? 0,
-          jobs: body.jobs.map((job) => ({
-            id: job.id,
-            title: job.title,
-            employer: job.employer?.name ?? "",
-            place: (job.location?.display ?? "")
-              .replace(/, US$/, "")
-              .replace(/, NY$/, ""),
-            url: job.applicationUrl ?? job.url ?? "/jobs",
-          })),
-        });
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, []);
-  return read;
-}
 
 function Section({
   title,
@@ -126,7 +65,8 @@ function EventOnDay({ call }: { call: CallRow }) {
   const place = call.place?.split(",")[0]?.trim();
   return (
     <Link
-      href={`/app?view=calls&call=${encodeURIComponent(call.id)}`}
+      href={eventHref(call.id)}
+      scroll={false}
       className={w["chip"]}
       data-going={call.going ? "true" : undefined}
     >
@@ -151,8 +91,33 @@ function EventOnDay({ call }: { call: CallRow }) {
  * isn't on a day (your projects, who has your work, what's new in Buffalo)
  * sits underneath. On a phone the days stack into an agenda.
  */
-export function WeekView({ model }: { model: TableModel }) {
+export function WeekView({
+  model,
+  actions,
+}: {
+  model: TableModel;
+  actions: ProfileActions;
+}) {
   const week = composeWeek(model);
+  const params = useSearchParams();
+  // An event opens on a sheet over the days; /app?event=<id> names it (and the
+  // old /app?view=calls&call=<id> still does).
+  const eventId = params.get("event") ?? params.get("call");
+  const opened = eventId
+    ? model.calls.find((call) => call.id === eventId)
+    : undefined;
+  useEffect(() => {
+    if (!opened) {
+      return undefined;
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        window.history.pushState(null, "", "/app");
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [opened]);
   const jobs = useNewJobs();
   const nextDay = week.days.find((day) => !day.today && day.events.length > 0);
   const nextCall = nextDay?.events[0];
@@ -203,7 +168,8 @@ export function WeekView({ model }: { model: TableModel }) {
                 {empty && day.today && nextUp ? (
                   // A free today points at what's next, so the day still says something.
                   <Link
-                    href={`/app?view=calls&call=${encodeURIComponent(nextUp.call.id)}`}
+                    href={eventHref(nextUp.call.id)}
+                    scroll={false}
                     className={w["chip"]}
                   >
                     <span className={w["chipSub"]}>
@@ -221,11 +187,34 @@ export function WeekView({ model }: { model: TableModel }) {
           );
         })}
       </ol>
-      {week.eventCount === 0 ? (
-        <p className={w["note"]}>
-          No events this week.{" "}
-          <Link href="/app?view=calls">See what’s coming up</Link>
-        </p>
+      {week.later.length > 0 ? (
+        <Section title="Later" count={week.later.length}>
+          {week.later.map((call) => (
+            <Link
+              key={call.id}
+              href={eventHref(call.id)}
+              scroll={false}
+              className={w["row"]}
+            >
+              <span className={w["lead"]}>
+                <span className={w["when"]}>
+                  {LATER.format(new Date(`${call.closes ?? ""}T12:00:00Z`))}
+                </span>
+              </span>
+              <span className={w["text"]}>
+                <span className={w["title"]}>{call.name}</span>{" "}
+                <span className={w["sub"]}>{call.from.split(" · ")[0]}</span>
+              </span>
+              {call.going ? (
+                <span className={w["word"]} data-tone="good">
+                  Going
+                </span>
+              ) : null}
+            </Link>
+          ))}
+        </Section>
+      ) : week.eventCount === 0 ? (
+        <p className={w["note"]}>No events in the next weeks yet.</p>
       ) : null}
 
       <div className={w["under"]}>
@@ -316,6 +305,29 @@ export function WeekView({ model }: { model: TableModel }) {
           ) : null}
         </div>
       </div>
+      <AnimatePresence>
+        {opened ? (
+          <m.aside
+            key={opened.id}
+            className={w["sheet"]}
+            aria-label={opened.name}
+            initial={{ opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 12, transition: { duration: 0.12 } }}
+            transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
+          >
+            <Link
+              href="/app"
+              scroll={false}
+              className={w["close"]}
+              aria-label="Close"
+            >
+              <Icon name="x" size={16} />
+            </Link>
+            <CallSheet call={opened} model={model} actions={actions} />
+          </m.aside>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

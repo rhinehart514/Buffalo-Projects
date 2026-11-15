@@ -95,6 +95,8 @@ describe("this week", () => {
     expect(week.days[2]?.events.map((call) => call.id)).toEqual(["a", "c"]);
     expect(week.eventCount).toBe(2);
     expect(week.goingCount).toBe(0);
+    // What falls after the seven days is listed under them, soonest first.
+    expect(week.later.map((call) => call.id)).toEqual(["b"]);
   });
 
   it("puts a question waiting on you on today, and who has your work underneath", () => {

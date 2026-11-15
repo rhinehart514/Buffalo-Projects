@@ -1125,7 +1125,7 @@ export function composeTable(input: TableInput): TableModel {
             {
               text: `${jobsFit} ${jobsFit === 1 ? "job fits" : "jobs fit"}`,
               tone: "yours" as const,
-              href: "/app?view=calls",
+              href: "/app?view=jobs",
             },
           ]
         : []),
@@ -1134,7 +1134,7 @@ export function composeTable(input: TableInput): TableModel {
             {
               text: `${eventsAhead} ${eventsAhead === 1 ? "event" : "events"} coming up`,
               tone: "quiet" as const,
-              href: "/app?view=calls",
+              href: "/app",
             },
           ]
         : []),

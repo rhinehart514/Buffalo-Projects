@@ -5258,3 +5258,60 @@ a.name:focus-visible,
     margin-inline-start: -12px;
   }
 }
+
+/* A project's lists (jobs it fits, selling to government): rows, not tiles. */
+.heldRows {
+  display: flex;
+  flex-direction: column;
+  margin-inline: -8px;
+}
+
+.heldRow {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px;
+  border-radius: var(--fi-r-control);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.heldRow:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  a.heldRow:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+.heldRowName {
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  margin-inline-end: 8px;
+}
+
+.heldRowWord {
+  flex: none;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+}
+
+.heldRowWord[data-tone="good"] {
+  color: var(--fi-good);
+}
+
+.heldRule {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 12px;
+}
+
+.heldRule > :last-child {
+  padding-inline: 8px;
+}

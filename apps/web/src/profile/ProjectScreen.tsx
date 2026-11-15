@@ -4,6 +4,7 @@ import { AnimatePresence } from "motion/react";
 import { Link, useTransitionRouter } from "next-view-transitions";
 import { useEffect, useRef, useState } from "react";
 
+import { CallDetail, stateWord } from "./CallDetail";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import { plural, recentDays } from "./modelShared";
@@ -19,7 +20,7 @@ import {
   Thumb,
   useSay,
 } from "./parts";
-import { pictureMorph } from "./paths";
+import { jobHref, pictureMorph } from "./paths";
 import { ProjectModelSection } from "./ProjectModelSection";
 import { NamingForm } from "./ProjectNaming";
 import { SendPanel } from "./SendPanel";
@@ -148,6 +149,12 @@ export function ProjectScreen({
   }, [router]);
 
   const opensWindow = recentDays(row.opensDaily);
+  // Public buyers' rules are about selling what you made: they sit on your own
+  // projects, not on a teammate's.
+  const selling =
+    row.projectId && !row.owner
+      ? model.calls.filter((call) => call.kind === "rule")
+      : [];
 
   return (
     <div className={styles["holder"]}>
@@ -243,7 +250,7 @@ export function ProjectScreen({
                 <Key>c</Key>
               </button>
               {row.fits.length > 0 ? (
-                <Link href="/app?view=calls" className={styles["quiet"]}>
+                <Link href="/app?view=jobs" className={styles["quiet"]}>
                   See {row.fits.length} {row.fits.length === 1 ? "fit" : "fits"}
                 </Link>
               ) : null}
@@ -379,26 +386,71 @@ export function ProjectScreen({
         {row.projectId && !row.owner ? <ProjectModelSection row={row} /> : null}
 
         {row.fits.length > 0 ? (
-          <section className={styles["section"]}>
+          <section className={styles["section"]} aria-label="Jobs it fits">
             <div className={styles["sectionHead"]}>
-              <span className={styles["label"]}>Fits</span>
+              <span className={styles["label"]}>Jobs it fits</span>
               <span className={styles["label"]}>
-                matched to open roles by name and by the skills your work shows
+                matched by name and by the skills your work shows
               </span>
             </div>
-            <div className={styles["tiles"]}>
-              {row.fits.slice(0, 3).map((fit) => (
-                <Link key={fit.id} href={fit.href} className={styles["tile"]}>
-                  <div>
-                    <span className={styles["lead"]}>{fit.name}</span>
-                    {fit.score ? (
-                      <span className={styles["badge"]}>
-                        {fit.score.met}/{fit.score.of}
-                      </span>
-                    ) : null}
-                  </div>
-                  <span className={styles["mono10"]}>{fit.from}</span>
+            <div className={styles["heldRows"]}>
+              {row.fits.slice(0, 5).map((fit) => (
+                <Link
+                  key={fit.id}
+                  href={jobHref(fit.id)}
+                  className={styles["heldRow"]}
+                >
+                  <span>
+                    <span className={styles["heldRowName"]}>{fit.name}</span>{" "}
+                    <span className={styles["label"]}>{fit.from}</span>
+                  </span>
+                  {fit.score ? (
+                    <span className={styles["heldRowWord"]}>
+                      meets {fit.score.met} of {fit.score.of}
+                    </span>
+                  ) : null}
                 </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {selling.length > 0 ? (
+          <section
+            id="selling"
+            className={styles["section"]}
+            aria-label="Selling to government"
+          >
+            <div className={styles["sectionHead"]}>
+              <span className={styles["label"]}>Selling to government</span>
+              <span className={styles["label"]}>
+                how public buyers can buy {row.name}, and the papers you hold
+              </span>
+            </div>
+            <div className={styles["heldRows"]}>
+              {selling.map((call) => (
+                <div key={call.id} className={styles["heldRule"]}>
+                  <div className={styles["heldRow"]}>
+                    <span>
+                      <span className={styles["heldRowName"]}>{call.name}</span>{" "}
+                      <span className={styles["label"]}>
+                        {call.from.split(" · ")[0]}
+                      </span>
+                    </span>
+                    <span
+                      className={styles["heldRowWord"]}
+                      data-tone={call.state.tone}
+                    >
+                      {stateWord(call.state.word)}
+                    </span>
+                  </div>
+                  <CallDetail
+                    call={call}
+                    model={model}
+                    actions={actions}
+                    facts={false}
+                  />
+                </div>
               ))}
             </div>
           </section>

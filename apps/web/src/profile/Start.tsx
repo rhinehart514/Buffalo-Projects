@@ -217,7 +217,7 @@ function NamedStep({
           : `${added.name} added. Only you can see it.`,
       });
       // What it could go to is the point: show that next, not an empty table.
-      router.push("/app?view=calls");
+      router.push("/app");
     } catch (failure) {
       setProblem(
         failureText(failure instanceof Error ? failure : new Error(PROBLEM)),
@@ -402,7 +402,7 @@ export function Start({
               <CallLine key={call.id} call={call} />
             ))}
           </ol>
-          <Link href="/app?view=calls" className={styles["quiet"]}>
+          <Link href="/app" className={styles["quiet"]}>
             See all {model.calls.length}
           </Link>
         </section>

@@ -77,79 +77,9 @@ export function personStatus(person: PersonModel): {
   return { word: person.lines[0]?.state?.word ?? "" };
 }
 
-export interface AgendaDay {
-  /** YYYY-MM-DD, in Buffalo. */
-  readonly day: string;
-  readonly calls: readonly CallRow[];
-}
-
-export interface Agenda {
-  /** Events from today on, a group per day, soonest first. */
-  readonly upcoming: readonly AgendaDay[];
-  /** Roles matched to a project. */
-  readonly roles: readonly CallRow[];
-  /** Ways to sell to a public buyer, in the order that serves the person. */
-  readonly waysIn: readonly CallRow[];
-  /** Events whose day has passed, newest first. */
-  readonly past: readonly CallRow[];
-}
-
 /** Today's date in Buffalo, as YYYY-MM-DD. */
 export function buffaloDay(nowMs: number): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/New_York",
   }).format(new Date(nowMs));
-}
-
-/**
- * Calls as an agenda: what is coming up by day, then roles and ways in, then
- * what already happened. An event without a day is kept with what is coming,
- * after the dated ones.
- */
-export function agenda(calls: readonly CallRow[], nowMs: number): Agenda {
-  const today = buffaloDay(nowMs);
-  const events = calls.filter((call) => call.kind === "event");
-  const ahead = events
-    .filter((call) => !call.closes || call.closes >= today)
-    .map((call, index) => ({ call, index }))
-    .sort(
-      (a, b) =>
-        (a.call.closes ?? "9999").localeCompare(b.call.closes ?? "9999") ||
-        a.index - b.index,
-    )
-    .map(({ call }) => call);
-  const upcoming: AgendaDay[] = [];
-  for (const call of ahead) {
-    const day = call.closes ?? "";
-    const last = upcoming.at(-1);
-    if (last && last.day === day) {
-      upcoming[upcoming.length - 1] = { day, calls: [...last.calls, call] };
-    } else {
-      upcoming.push({ day, calls: [call] });
-    }
-  }
-  return {
-    upcoming,
-    roles: calls.filter((call) => call.kind === "job"),
-    waysIn: calls.filter((call) => call.kind === "rule"),
-    past: events
-      .filter((call) => call.closes && call.closes < today)
-      .sort((a, b) => (b.closes ?? "").localeCompare(a.closes ?? "")),
-  };
-}
-
-/** "Today", "Tomorrow", or the weekday, for the head of an agenda day. */
-export function dayWord(day: string, nowMs: number): string {
-  const today = buffaloDay(nowMs);
-  const tomorrow = buffaloDay(nowMs + 86_400_000);
-  if (day === today) {
-    return "Today";
-  }
-  if (day === tomorrow) {
-    return "Tomorrow";
-  }
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    timeZone: "UTC",
-  }).format(new Date(`${day}T12:00:00Z`));
 }

@@ -23,8 +23,8 @@ describe("the dock", () => {
       href: "/app?view=people",
     });
     expect(keyTarget("4")).toEqual({
-      view: "calls",
-      href: "/app?view=calls",
+      view: "jobs",
+      href: "/app?view=jobs",
     });
     expect(keyTarget("5")).toEqual({ href: "/app/team" });
     expect(keyTarget("6")).toBeNull();

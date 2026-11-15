@@ -36,7 +36,7 @@ function Stale({
 
 /**
  * /app and /app/project/owner/name: the screens of the profile, all drawn from
- * one read. People and Calls are views of /app (?view=people, ?view=calls).
+ * one read. This week, Projects, People and Jobs are views of /app (?view=projects, ?view=people, ?view=jobs).
  */
 export function ProfileRoute({
   screen = "projects",

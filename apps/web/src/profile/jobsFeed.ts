@@ -1,0 +1,80 @@
+"use client";
+
+// The newest jobs in Buffalo, read from the public index for the signed-in
+// screens (This week, Jobs). Quietly empty when the read fails.
+
+import { useEffect, useState } from "react";
+import { z } from "zod";
+
+import { clientRequest } from "@/lib/http/clientRequest";
+
+/** Only the parts of the public jobs read this page shows; anything else is ignored. */
+const jobsReadSchema = z.object({
+  jobs: z
+    .array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        employer: z
+          .object({ name: z.string().optional() })
+          .nullish()
+          .catch(null),
+        location: z
+          .object({ display: z.string().optional() })
+          .nullish()
+          .catch(null),
+        applicationUrl: z.string().nullish().catch(null),
+        url: z.string().nullish().catch(null),
+      }),
+    )
+    .catch([]),
+  pagination: z
+    .object({ totalMatching: z.number().optional() })
+    .optional()
+    .catch(undefined),
+});
+
+export interface NewJob {
+  readonly id: string;
+  readonly title: string;
+  readonly employer: string;
+  readonly place: string;
+  readonly url: string;
+}
+
+/** The newest jobs in Buffalo, read from the public index. Quietly empty on failure. */
+export function useNewJobs(
+  limit = 4,
+): { jobs: readonly NewJob[]; total: number } | null {
+  const [read, setRead] = useState<{
+    jobs: readonly NewJob[];
+    total: number;
+  } | null>(null);
+  useEffect(() => {
+    let live = true;
+    clientRequest<unknown>(`/api/jobs?limit=${limit}`)
+      .then((raw) => {
+        const body = jobsReadSchema.parse(raw);
+        if (!live) {
+          return;
+        }
+        setRead({
+          total: body.pagination?.totalMatching ?? 0,
+          jobs: body.jobs.map((job) => ({
+            id: job.id,
+            title: job.title,
+            employer: job.employer?.name ?? "",
+            place: (job.location?.display ?? "")
+              .replace(/, US$/, "")
+              .replace(/, NY$/, ""),
+            url: job.applicationUrl ?? job.url ?? "/jobs",
+          })),
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [limit]);
+  return read;
+}

@@ -1,12 +1,12 @@
 "use client";
 
 // Which way of looking at the same days /app shows: This week (the home),
-// Projects, People or Calls. It lives in the address (?view=people) so it can
+// Projects, People or Jobs. It lives in the address (?view=people) so it can
 // be linked, and changes without leaving the page.
 
 import { useSearchParams } from "next/navigation";
 
-export const VIEWS = ["week", "projects", "people", "calls"] as const;
+export const VIEWS = ["week", "projects", "people", "jobs"] as const;
 export type View = (typeof VIEWS)[number];
 
 /** The key that shows each view, as the control's hint says. */
@@ -14,7 +14,7 @@ export const VIEW_KEYS: Readonly<Record<View, string>> = {
   week: "1",
   projects: "2",
   people: "3",
-  calls: "4",
+  jobs: "4",
 };
 
 export function parseView(value: string | null | undefined): View {
@@ -47,5 +47,9 @@ export function showView(view: View): void {
 export function useView(): View {
   const params = useSearchParams();
   const named = params.get("view");
+  // Calls was split on 14 Nov 2026: its events live on the week, its roles on Jobs.
+  if (named === "calls") {
+    return "week";
+  }
   return named || !params.get("display") ? parseView(named) : "projects";
 }

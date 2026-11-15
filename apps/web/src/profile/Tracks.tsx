@@ -931,11 +931,11 @@ export function TracksView({
               }
               const day = dayLabel(first.days, model.nowMs);
               const names = events.map((event) => event.name).join(", ");
-              // One cover per day; a day with more than one opens Calls.
+              // One cover per day; a day with more than one opens the week.
               return (
                 <Link
                   key={first.id}
-                  href={events.length > 1 ? "/app?view=calls" : first.href}
+                  href={events.length > 1 ? "/app" : first.href}
                   className={styles["trackEvent"]}
                   style={column(first.days)}
                   title={
@@ -958,8 +958,8 @@ export function TracksView({
                 </Link>
               );
             })}
-            {/* Too narrow for a cover a finger can hit: the count, to Calls. */}
-            <Link href="/app?view=calls" className={styles["trackAll"]}>
+            {/* Too narrow for a cover a finger can hit: the count, to the week. */}
+            <Link href="/app" className={styles["trackAll"]}>
               {model.ahead.length}{" "}
               {model.ahead.length === 1 ? "event" : "events"} in two weeks
             </Link>

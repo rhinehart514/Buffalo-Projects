@@ -1,7 +1,7 @@
 // What ⌘K finds: projects, people, calls, and a few actions, matched on plain
 // words. Pure: everything comes from the TableModel.
 
-import { projectPath } from "./paths";
+import { callHref, projectPath } from "./paths";
 import type { TableModel } from "./tableModel";
 
 export type FindKind = "project" | "person" | "call" | "action";
@@ -13,7 +13,7 @@ export type FindAction =
   | "view-week"
   | "view-projects"
   | "view-people"
-  | "view-calls";
+  | "view-jobs";
 
 export interface FindItem {
   readonly id: string;
@@ -37,15 +37,12 @@ export interface FindGroup {
 const GROUP_LABELS: Record<FindKind, string> = {
   project: "Projects",
   person: "People",
-  call: "Calls",
+  call: "Events and jobs",
   action: "Actions",
 };
 
 /** Most of one kind shown at once: the list stays a glance, not a table. */
 export const PER_GROUP = 5;
-
-export const callHref = (id: string): string =>
-  `/app?view=calls&call=${encodeURIComponent(id)}`;
 
 export const personHref = (id: string): string =>
   `/app?view=people&person=${encodeURIComponent(id)}`;
@@ -94,9 +91,9 @@ function actions(selection: boolean): FindItem[] {
     {
       id: "v3",
       kind: "action",
-      label: "Show calls",
+      label: "Show jobs",
       key: "4",
-      action: "view-calls",
+      action: "view-jobs",
     },
     { id: "team", kind: "action", label: "Team", key: "5", href: "/app/team" },
     {
@@ -173,7 +170,10 @@ export function findGroups(
             kind: "call",
             label: call.name,
             hint: call.from,
-            href: callHref(call.id),
+            href: callHref(
+              call,
+              model.rows.find((row) => row.projectId && !row.owner),
+            ),
           }),
         ),
     },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { agenda, dayWord, peopleGroups, personStatus } from "./listsModel";
+import { peopleGroups, personStatus } from "./listsModel";
 import { plural } from "./modelShared";
 import { composeTable, type TableInput } from "./tableModel";
 
@@ -123,7 +123,7 @@ describe("people, grouped by what is waiting", () => {
   });
 });
 
-describe("calls as an agenda", () => {
+describe("an event's state", () => {
   const event = {
     id: "e1",
     name: "Build Night",
@@ -152,49 +152,6 @@ describe("calls as an agenda", () => {
     expect(
       word([applyMove(going, { did: "withdrawn" }, "owner", at(23))]),
     ).toBe("Going?");
-  });
-
-  it("groups events by day, soonest first, and moves a past one to the end", () => {
-    const same = { ...event, id: "e3", name: "After Hours" };
-    const later = { ...event, id: "e2", name: "Later", date: "2027-02-01" };
-    const plan = agenda(
-      composeTable({ ...base, events: [later, event, same] }).calls,
-      NOW,
-    );
-    expect(
-      plan.upcoming.map((day) => [day.day, day.calls.map((c) => c.id)]),
-    ).toEqual([
-      ["2026-11-26", ["e1", "e3"]],
-      ["2027-02-01", ["e2"]],
-    ]);
-    const past = agenda(
-      composeTable({ ...base, events: [event] }).calls,
-      Date.parse("2026-11-28T15:00:00Z"),
-    );
-    expect(past.upcoming).toEqual([]);
-    expect(past.past.map((call) => call.id)).toEqual(["e1"]);
-  });
-
-  it("keeps ways in apart from what is dated", () => {
-    const plan = agenda(
-      composeTable({
-        ...base,
-        events: [event],
-        wants: { wants: ["clients"], terms: {}, saidAt: at(20).toISOString() },
-      }).calls,
-      NOW,
-    );
-    expect(plan.waysIn.length).toBeGreaterThan(0);
-    expect(plan.waysIn.every((call) => call.kind === "rule")).toBe(true);
-    expect(plan.upcoming.flatMap((day) => day.calls.map((c) => c.id))).toEqual([
-      "e1",
-    ]);
-  });
-
-  it("names today and tomorrow, then the weekday", () => {
-    expect(dayWord("2026-11-24", NOW)).toBe("Today");
-    expect(dayWord("2026-11-25", NOW)).toBe("Tomorrow");
-    expect(dayWord("2026-11-26", NOW)).toBe("Thursday");
   });
 });
 

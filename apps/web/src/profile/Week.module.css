@@ -341,3 +341,68 @@
     display: none;
   }
 }
+
+/* An event opens on a sheet at the edge of the week, over the days, and
+   closes with Escape or the ×. */
+.sheet {
+  position: fixed;
+  z-index: 30;
+  top: 24px;
+  right: 24px;
+  bottom: 24px;
+  overflow: auto;
+  width: min(460px, calc(100vw - 48px));
+  padding: 32px;
+  border-radius: var(--fi-r-sheet);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-float);
+  overscroll-behavior: contain;
+}
+
+.close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--fi-text-2);
+}
+
+@media (hover: hover) {
+  .close:hover {
+    background: var(--fi-sunk);
+    color: var(--fi-ink);
+  }
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+.when {
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .sheet {
+    top: auto;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    width: auto;
+    max-height: 80dvh;
+  }
+}
+
+/* Later's dates sit in one left-aligned column, so the titles line up. */
+.lead:has(> .when) {
+  min-width: 52px;
+  justify-content: flex-start;
+}

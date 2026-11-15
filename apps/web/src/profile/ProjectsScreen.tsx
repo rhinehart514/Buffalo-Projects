@@ -575,7 +575,7 @@ const VIEW_TITLE: Record<View, string> = {
   week: "This week",
   projects: "Projects",
   people: "People",
-  calls: "Calls",
+  jobs: "Jobs",
 };
 
 /**
@@ -906,10 +906,9 @@ export function ProjectsScreen({
   // people and calls there are to look at.
   const waitingOnYou = model.people.filter((person) => person.question).length;
   const today = buffaloDay(model.nowMs);
-  const comingUp = model.calls.filter(
-    (call) => call.kind === "event" && (!call.closes || call.closes >= today),
-  ).length;
-  const goingTo = model.calls.filter((call) => call.going).length;
+  const roles = model.calls.filter((call) => call.kind === "job");
+  const jobsFit = roles.filter((call) => call.apply).length;
+  const jobsApplied = roles.length - jobsFit;
   const weekEnd = new Date(Date.parse(`${today}T12:00:00Z`) + 6 * 86_400_000)
     .toISOString()
     .slice(0, 10);
@@ -957,11 +956,21 @@ export function ProjectsScreen({
               ? [{ text: `going to ${goingThisWeek}`, tone: "quiet" as const }]
               : []),
           ]
-        : view === "calls"
+        : view === "jobs"
           ? [
-              { text: `${comingUp} coming up`, tone: "quiet" as const },
-              ...(goingTo > 0
-                ? [{ text: `going to ${goingTo}`, tone: "quiet" as const }]
+              jobsFit > 0
+                ? {
+                    text: `${jobsFit} ${jobsFit === 1 ? "fits" : "fit"} your projects`,
+                    tone: "yours" as const,
+                  }
+                : { text: "Nothing fits yet", tone: "quiet" as const },
+              ...(jobsApplied > 0
+                ? [
+                    {
+                      text: `applied to ${jobsApplied}`,
+                      tone: "quiet" as const,
+                    },
+                  ]
                 : []),
             ]
           : model.readout;
@@ -1032,7 +1041,7 @@ export function ProjectsScreen({
               }
             }}
           />
-          {view === "people" || view === "calls" ? null : (
+          {view === "people" || view === "jobs" ? null : (
             <button
               type="button"
               className={`${styles["quiet"]} ${styles["newProject"]} ${chrome["hinted"]}`}
@@ -1095,15 +1104,9 @@ export function ProjectsScreen({
           agent runs one.
         </p>
       ) : null}
-      {view === "week" ? <WeekView model={model} /> : null}
-      {view === "people" || view === "calls" ? (
-        <ListsView
-          key={view}
-          view={view}
-          model={model}
-          actions={actions}
-          onNew={() => setAdding(true)}
-        />
+      {view === "week" ? <WeekView model={model} actions={actions} /> : null}
+      {view === "people" || view === "jobs" ? (
+        <ListsView key={view} view={view} model={model} actions={actions} />
       ) : null}
       {!lanes && layout === "tracks" ? (
         <TracksView

@@ -8,11 +8,11 @@ const LABELS: Record<View, string> = {
   week: "This week",
   projects: "Projects",
   people: "People",
-  calls: "Calls",
+  jobs: "Jobs",
 };
 
 /**
- * Projects · People · Calls: three ways to look at the same days, as three
+ * This week · Projects · People · Jobs: four ways to look at the same days, as four
  * words. The chosen one is ink and heavier. Keys 1 2 3 open on hover and on
  * keyboard focus, never as chips at rest.
  */

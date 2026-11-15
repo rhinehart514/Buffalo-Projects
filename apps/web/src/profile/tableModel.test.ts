@@ -205,7 +205,7 @@ describe("the projects table", () => {
       "1 project",
       "1 event coming up",
     ]);
-    expect(readout.at(-1)?.href).toBe("/app?view=calls");
+    expect(readout.at(-1)?.href).toBe("/app");
   });
 
   it("puts someone waiting on an answer ahead of news of an open", () => {

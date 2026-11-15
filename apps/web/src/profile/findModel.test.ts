@@ -90,10 +90,10 @@ describe("⌘K find", () => {
 
   it("finds a call by a word of its name, which the old filter could not", () => {
     const [group] = findGroups(model, "coffee", false);
-    expect(group).toMatchObject({ kind: "call", label: "Calls" });
+    expect(group).toMatchObject({ kind: "call", label: "Events and jobs" });
     expect(group?.items[0]).toMatchObject({
       label: "Buffalo Open Coffee Club",
-      href: "/app?view=calls&call=e1",
+      href: "/app?event=e1",
     });
   });
 

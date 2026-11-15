@@ -35,7 +35,12 @@ export interface Week {
   /** Events in the week, and how many of them the person is going to. */
   readonly eventCount: number;
   readonly goingCount: number;
+  /** The next events after the seven days, soonest first. */
+  readonly later: readonly CallRow[];
 }
+
+/** How many events past the week are worth listing under it. */
+export const LATER_SHOWN = 6;
 
 /** The seven days from today, as YYYY-MM-DD. */
 export function daysFrom(today: string, count = WEEK_DAYS): string[] {
@@ -84,5 +89,14 @@ export function composeWeek(model: TableModel): Week {
     ),
     eventCount: events.length,
     goingCount: events.filter((call) => call.going).length,
+    later: model.calls
+      .filter(
+        (call) =>
+          call.kind === "event" &&
+          call.closes !== undefined &&
+          call.closes > (days.at(-1)?.day ?? today),
+      )
+      .sort((a, b) => (a.closes ?? "").localeCompare(b.closes ?? ""))
+      .slice(0, LATER_SHOWN),
   };
 }

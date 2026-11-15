@@ -11,26 +11,15 @@ import {
 } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
+import { useNewJobs } from "./jobsFeed";
 import list from "./Lists.module.css";
-import {
-  agenda,
-  DAY,
-  dayWord,
-  KIND_WORD,
-  peopleGroups,
-  personStatus,
-} from "./listsModel";
+import { KIND_WORD, peopleGroups, personStatus } from "./listsModel";
 import { CoverImage, EmptyLine, Face, FLOAT, Thumb } from "./parts";
 import { PersonDetail } from "./PersonDetail";
 import type { CallRow, PersonModel, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
-export type ListView = "people" | "calls";
-
-const MONTH = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  timeZone: "UTC",
-});
+export type ListView = "people" | "jobs";
 
 const LONG_DAY = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -182,7 +171,7 @@ function PersonSheet({
 }
 
 /** The sheet beside the agenda: the event's own picture, its day, and what to do. */
-function CallSheet({
+export function CallSheet({
   call,
   model,
   actions,
@@ -269,25 +258,23 @@ function callFacts(call: CallRow, model: TableModel): [string, string][] {
 }
 
 /**
- * People as a contacts list and Calls as an agenda. On a wide screen the list
+ * People as a contacts list, and Jobs: the roles that fit your projects, the
+ * ones you applied to, then what's new in Buffalo. On a wide screen the list
  * sits beside a sheet that shows the one selected, like Mail; narrower, a row
  * opens in place. A link can name the one to show:
- * /app?view=people&person=<id>, /app?view=calls&call=<id>.
+ * /app?view=people&person=<id>, /app?view=jobs&job=<id>.
  */
 export function ListsView({
   view,
   model,
   actions,
-  onNew,
 }: {
   view: ListView;
   model: TableModel;
   actions: ProfileActions;
-  /** Starts a new project, for a view with nothing to show. */
-  onNew: () => void;
 }) {
   const params = useSearchParams();
-  const key = view === "people" ? "person" : "call";
+  const key = view === "people" ? "person" : "job";
   const named = params.get(key);
   const wide = useWide();
   const [open, setOpen] = useState<string | null>(named);
@@ -303,17 +290,17 @@ export function ListsView({
   }, [named]);
 
   const groups = view === "people" ? peopleGroups(model.people) : [];
-  const plan = agenda(view === "calls" ? model.calls : [], model.nowMs);
+  const roles =
+    view === "jobs" ? model.calls.filter((call) => call.kind === "job") : [];
+  // A role still to apply to carries what to record when you do.
+  const fits = roles.filter((call) => call.apply);
+  const applied = roles.filter((call) => !call.apply);
+  const feed = useNewJobs(view === "jobs" ? 12 : 0);
   // Every row in the order it is drawn, so the arrow keys walk the list.
   const order: string[] =
     view === "people"
       ? groups.flatMap((group) => group.people.map((person) => person.id))
-      : [
-          ...plan.upcoming.flatMap((day) => day.calls.map((call) => call.id)),
-          ...plan.roles.map((call) => call.id),
-          ...plan.waysIn.map((call) => call.id),
-          ...plan.past.map((call) => call.id),
-        ];
+      : [...fits, ...applied].map((call) => call.id);
   // Beside a sheet something is always shown: what the link named, else the first.
   const shown = wide ? (open && order.includes(open) ? open : order[0]) : open;
 
@@ -363,17 +350,6 @@ export function ListsView({
       />
     );
   }
-  if (view === "calls" && model.calls.length === 0) {
-    return (
-      <EmptyLine
-        text="No jobs or events fit yet. Add something you’re making and they show up here."
-        action="Add what you’re making"
-        hint="n"
-        onAct={onNew}
-      />
-    );
-  }
-
   const personSheet = (person: PersonModel) => (
     <PersonSheet person={person} model={model} actions={actions} />
   );
@@ -427,110 +403,63 @@ export function ListsView({
     </Group>
   ));
 
-  const callRow = (call: CallRow, lead: ReactNode, quiet?: boolean) => (
+  const callRow = (call: CallRow) => (
     <Row
       key={call.id}
       id={call.id}
       open={shown === call.id}
       wide={wide}
       onToggle={() => select(call.id)}
-      quiet={quiet}
-      lead={lead}
+      lead={<Thumb name={call.from} picture={call.image} mark={call.mark} />}
       name={call.name}
       sub={callSub(call)}
-      // An event nobody said they're going to has nothing to scan for.
-      end={
-        call.kind === "event" && !call.going ? null : stateWord(call.state.word)
-      }
+      end={stateWord(call.state.word)}
       tone={call.state.tone}
       detail={<CallDetail call={call} model={model} actions={actions} />}
     />
   );
-  const mark = (call: CallRow) => (
-    <Thumb name={call.from} picture={call.image} mark={call.mark} />
-  );
-  const upcomingCount = plan.upcoming.reduce(
-    (sum, day) => sum + day.calls.length,
-    0,
-  );
 
-  const calls = (
+  const jobs = (
     <>
-      {plan.upcoming.length > 0 ? (
-        <Group title="Coming up" count={upcomingCount}>
-          <ol className={list["days"]}>
-            {plan.upcoming.map((day, index) => {
-              const month = day.day
-                ? MONTH.format(new Date(`${day.day}T12:00:00Z`))
-                : "";
-              const before = plan.upcoming[index - 1]?.day;
-              const newMonth =
-                Boolean(day.day) &&
-                (!before || before.slice(0, 7) !== day.day.slice(0, 7));
-              const word = day.day ? dayWord(day.day, model.nowMs) : "";
-              const soon = word === "Today" || word === "Tomorrow";
-              return (
-                <li key={day.day || "undated"} className={list["day"]}>
-                  {newMonth ? (
-                    <span className={list["month"]}>{month}</span>
-                  ) : null}
-                  <span className={list["date"]}>
-                    {day.day ? (
-                      <>
-                        <span className={list["dateNumber"]}>
-                          {Number(day.day.slice(8, 10))}
-                        </span>
-                        <span
-                          className={list["dateWord"]}
-                          data-soon={soon ? "true" : undefined}
-                        >
-                          {soon ? word : word.slice(0, 3)}
-                        </span>
-                      </>
-                    ) : (
-                      <span className={list["dateWord"]}>No date</span>
-                    )}
+      <Group title="Fits your projects" count={fits.length}>
+        {fits.length > 0 ? (
+          <ul className={list["rows"]}>{fits.map(callRow)}</ul>
+        ) : (
+          <p className={list["none"]}>
+            Nothing fits yet. When a role in Buffalo asks for what your projects
+            show, it lands here.
+          </p>
+        )}
+      </Group>
+      {applied.length > 0 ? (
+        <Group title="You applied" count={applied.length}>
+          <ul className={list["rows"]}>{applied.map(callRow)}</ul>
+        </Group>
+      ) : null}
+      {feed && feed.jobs.length > 0 ? (
+        <Group title="New in Buffalo" count={feed.total}>
+          <ul className={list["rows"]}>
+            {feed.jobs.map((job) => (
+              <li key={job.id} className={list["item"]}>
+                <a
+                  href={job.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={list["row"]}
+                >
+                  <span className={list["text"]}>
+                    <span className={list["name"]}>{job.title}</span>{" "}
+                    <span className={list["sub"]}>
+                      {[job.employer, job.place].filter(Boolean).join(" · ")}
+                    </span>
                   </span>
-                  <div className={list["dayBody"]}>
-                    <ul className={list["rows"]}>
-                      {day.calls.map((call) => callRow(call, null))}
-                    </ul>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </Group>
-      ) : null}
-      {plan.roles.length > 0 ? (
-        <Group title="Roles" count={plan.roles.length}>
-          <ul className={list["rows"]}>
-            {plan.roles.map((call) => callRow(call, mark(call)))}
+                </a>
+              </li>
+            ))}
           </ul>
-        </Group>
-      ) : null}
-      {plan.waysIn.length > 0 ? (
-        <Group title="Ways in" count={plan.waysIn.length}>
-          <ul className={list["rows"]}>
-            {plan.waysIn.map((call) => callRow(call, mark(call)))}
-          </ul>
-        </Group>
-      ) : null}
-      {plan.past.length > 0 ? (
-        <Group title="Already happened" count={plan.past.length}>
-          <ul className={list["rows"]}>
-            {plan.past.map((call) =>
-              callRow(
-                call,
-                <span className={list["pastDay"]}>
-                  {call.closes
-                    ? DAY.format(new Date(`${call.closes}T17:00:00Z`))
-                    : KIND_WORD[call.kind]}
-                </span>,
-                true,
-              ),
-            )}
-          </ul>
+          <a href="/jobs" className={list["all"]}>
+            All {feed.total.toLocaleString()} jobs in Buffalo
+          </a>
         </Group>
       ) : null}
     </>
@@ -541,15 +470,17 @@ export function ListsView({
       ? model.people.find((person) => person.id === shown)
       : undefined;
   const shownCall =
-    view === "calls"
-      ? model.calls.find((call) => call.id === shown)
-      : undefined;
+    view === "jobs" ? roles.find((call) => call.id === shown) : undefined;
 
   return (
-    <div className={list["split"]} data-wide={wide ? "true" : undefined}>
+    <div
+      className={list["split"]}
+      // With nothing to select there is no sheet, so the list takes the page.
+      data-wide={wide && order.length > 0 ? "true" : undefined}
+    >
       {/* The arrow keys walk the list while the sheet follows. */}
       <div className={list["lists"]} onKeyDown={walk} role="presentation">
-        {view === "people" ? people : calls}
+        {view === "people" ? people : jobs}
       </div>
       {wide && (shownPerson || shownCall) ? (
         <aside
