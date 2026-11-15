@@ -5342,9 +5342,8 @@ a.heldRow:focus-visible {
 
 /* The picture is the project's own: shown whole, at its own shape. */
 .held .sees {
-  width: 460px;
-  position: sticky;
-  top: 24px;
+  position: static;
+  width: 100%;
 }
 
 .held .shot > div {

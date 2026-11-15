@@ -1,0 +1,372 @@
+/*
+ * One project, composed: the picture you can pick up, and beside it the name
+ * with its stage running under it, the one move, and who it's with. Then
+ * every open as a face on its day.
+ */
+
+.head {
+  display: grid;
+  align-items: start;
+  column-gap: 56px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+}
+
+.title {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 8px;
+}
+
+.domain {
+  margin-bottom: 14px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  margin: 0;
+  color: var(--fi-ink);
+  font-size: clamp(40px, 4.4vw, 60px);
+  font-weight: var(--fi-w-name);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* The stage runs directly under the name, as its underline. */
+.stage {
+  width: 100%;
+  max-width: 440px;
+  margin-top: 20px;
+}
+
+.stage > * {
+  width: 100%;
+}
+
+.line {
+  max-width: 52ch;
+  margin: 28px 0 0;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-lead);
+  line-height: var(--fi-lh-body);
+  text-wrap: pretty;
+}
+
+.act {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 36px;
+}
+
+.sharing {
+  position: relative;
+  display: inline-flex;
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: 20px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+}
+
+.more > button,
+.more > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fi-text-2);
+  font-weight: var(--fi-w-body);
+}
+
+@media (max-width: 1000px) {
+  .head {
+    row-gap: 32px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Drag to send ─────────────────────────────────────────────────── */
+
+.dragWrap {
+  position: relative;
+  min-width: 0;
+}
+
+.dragSource {
+  cursor: grab;
+  touch-action: none;
+  transition:
+    scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 200ms ease-out;
+  user-select: none;
+}
+
+.dragSource[data-held] {
+  cursor: grabbing;
+  opacity: 0.55;
+  scale: 0.985;
+}
+
+.dragSource img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.fan {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 0;
+  top: calc(100% + 16px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: var(--fi-r-frame);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-float);
+  list-style: none;
+}
+
+.fan > li {
+  display: flex;
+  width: 76px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px 8px;
+  border-radius: var(--fi-r-control);
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-label);
+  transition: background-color var(--fi-quick) ease-out;
+}
+
+.fan > li[data-over] {
+  background: var(--fi-blue-soft);
+  color: var(--fi-blue-text);
+  font-weight: var(--fi-w-name);
+}
+
+.inHand {
+  position: fixed;
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--fi-r-pill);
+  background: var(--fi-dark);
+  box-shadow: var(--fi-shadow-float);
+  color: var(--fi-on-dark);
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+  pointer-events: none;
+  rotate: -2deg;
+  translate: 12px 12px;
+  white-space: nowrap;
+}
+
+.inHand[data-over] {
+  background: var(--fi-blue);
+  rotate: 0deg;
+}
+
+/* ── Opened it: faces on days ──────────────────────────────────────── */
+
+.opened {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.openedHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.openedHead > h2 {
+  margin: 0;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+}
+
+.openedHead > span {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.openedNone {
+  margin: 0;
+  color: var(--fi-text-2);
+}
+
+.lane {
+  display: grid;
+  min-height: 112px;
+  align-items: end;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  list-style: none;
+}
+
+.lane > li {
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-height: 112px;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  padding-bottom: 10px;
+}
+
+/* Every day sits on the line; a day with nobody is only its tick. */
+.lane > li::after {
+  position: absolute;
+  inset: auto 2px 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--fi-sunk2);
+  content: "";
+}
+
+.lane > li:not([data-empty])::after {
+  background: var(--fi-ink);
+}
+
+.lane > li[data-today]::after {
+  background: var(--fi-blue);
+}
+
+.laneFace {
+  position: relative;
+  display: inline-flex;
+  animation: face-lands 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  animation-delay: calc(var(--at, 0) * 60ms + 120ms);
+}
+
+.laneFace > i {
+  position: absolute;
+  inset-inline-end: -8px;
+  bottom: -4px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--fi-ink);
+  color: var(--fi-plate);
+  font-family: var(--fi-mono);
+  font-size: 9.5px;
+  font-style: normal;
+  line-height: 15px;
+  text-align: center;
+}
+
+@keyframes face-lands {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+
+.laneAxis {
+  position: relative;
+  height: 16px;
+  margin-top: -8px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.laneAxis > span {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.laneAxis > span[data-today] {
+  inset-inline-end: 0;
+  color: var(--fi-blue-text);
+  translate: 0 0;
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.who > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fi-type-body);
+}
+
+.who b {
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+}
+
+.who span {
+  color: var(--fi-muted);
+}
+
+.who > li[data-waiting] {
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laneFace {
+    animation: none;
+  }
+
+  .dragSource {
+    transition: none;
+  }
+}
+
+.sharing > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.fan > li > span {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 100%;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.fan > li {
+  width: 92px;
+}

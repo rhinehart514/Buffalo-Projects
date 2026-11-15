@@ -5,13 +5,13 @@ import { Link, useTransitionRouter } from "next-view-transitions";
 import { useEffect, useRef, useState } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
+import { DragToSend } from "./DragToSend";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
-import { plural, recentDays } from "./modelShared";
+import { recentDays } from "./modelShared";
+import { OpensTimeline } from "./OpensTimeline";
 import {
   ConfirmButton,
-  DayBars,
-  Face,
   Icon,
   Key,
   Move,
@@ -20,15 +20,14 @@ import {
   useSay,
 } from "./parts";
 import { jobHref, pictureMorph } from "./paths";
+import bold from "./ProjectBold.module.css";
 import { ProjectModelSection } from "./ProjectModelSection";
 import { NamingForm } from "./ProjectNaming";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
-import { StageBlock } from "./StageParts";
+import { StagePath } from "./StageParts";
 import { broughtWords, type ProjectRow, type TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
-
-const OPENERS_SHOWN = 4;
 
 /** Where it was taken, in plain words: "Applied to 2 · at 3 events". */
 /**
@@ -54,9 +53,13 @@ export function ProjectScreen({
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [naming, setNaming] = useState(false);
-  const shown = row.openers.slice(0, OPENERS_SHOWN);
-  const rest = row.openers.slice(OPENERS_SHOWN);
-  const today = row.opensDaily.at(-1) ?? 0;
+  const [sendTo, setSendTo] = useState("");
+  // Who it can go to by hand: people you know who don't have it yet.
+  const sendable = model.people.filter(
+    (person) =>
+      !row.people.some((has) => has.name === person.name) &&
+      !row.waiting.some((has) => has.name === person.name),
+  );
   // "Copied" is a moment: the button goes back to "Copy link" after it.
   const [flash, setFlash] = useState(false);
   useEffect(() => {
@@ -147,7 +150,6 @@ export function ProjectScreen({
   }, [router]);
 
   const opensWindow = recentDays(row.opensDaily);
-  const totalOpens = row.opensDaily.reduce((sum, count) => sum + count, 0);
   // Public buyers' rules are about selling what you made: they sit on your own
   // projects, not on a teammate's.
   const selling =
@@ -161,12 +163,78 @@ export function ProjectScreen({
   return (
     <div className={styles["holder"]}>
       <article className={styles["held"]}>
-        <div className={styles["heldTop"]}>
-          <div className={styles["heldLead"]}>
+        <header className={bold["head"]}>
+          <DragToSend
+            name={row.name}
+            picture={row.picture}
+            mark={row.icon}
+            people={sendable}
+            onDrop={(person) => {
+              setSendTo(person.name);
+              setSending(true);
+            }}
+          >
+            <div className={styles["sees"]}>
+              <div
+                className={styles["shot"]}
+                style={{ viewTransitionName: pictureMorph(row) }}
+              >
+                <div style={{ position: "relative" }}>
+                  <Thumb name={row.name} mark={row.icon} size="tile" />
+                  <span className={styles["label"]}>
+                    {row.picture
+                      ? // Holds the line steady while the picture comes.
+                        " "
+                      : row.domain
+                        ? "its page names no picture of itself"
+                        : "it has no live page yet"}
+                  </span>
+                  {row.picture ? (
+                    <OwnPicture
+                      path={row.picture}
+                      alt={`${row.name}, as its page shows it`}
+                    />
+                  ) : null}
+                </div>
+              </div>
+              <label className={styles["replace"]}>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  disabled={uploading}
+                  onChange={(event) => {
+                    const [file] = event.target.files ?? [];
+                    event.target.value = "";
+                    if (!file) {
+                      return;
+                    }
+                    setUploading(true);
+                    actions
+                      .setPicture(row, file)
+                      .then(
+                        () =>
+                          say({ text: "That’s the picture people will see." }),
+                        () =>
+                          say({
+                            text: "The picture didn’t go up. Use a PNG or JPEG under 10 MB.",
+                            keep: true,
+                          }),
+                      )
+                      .finally(() => setUploading(false));
+                  }}
+                />
+                {uploading
+                  ? "Putting it up"
+                  : row.picture
+                    ? "Change picture"
+                    : "Add a picture"}
+              </label>
+            </div>
+          </DragToSend>
+
+          <div className={bold["title"]}>
             {row.domain ? (
-              <span className={styles["mono"]} data-tone="quiet">
-                {row.domain}
-              </span>
+              <span className={bold["domain"]}>{row.domain}</span>
             ) : null}
             {naming && row.projectId ? (
               <NamingForm
@@ -177,96 +245,104 @@ export function ProjectScreen({
                 onDone={() => setNaming(false)}
               />
             ) : (
-              <div className={styles["naming"]}>
-                <h1 className={styles["hero"]}>{row.name}</h1>
-                {row.line ? <p className={styles["note"]}>{row.line}</p> : null}
-                {row.projectId ? (
-                  <button
-                    type="button"
-                    className={styles["textMove"]}
-                    onClick={() => setNaming(true)}
-                  >
-                    Rename
-                  </button>
-                ) : null}
-              </div>
+              <h1 className={bold["name"]}>{row.name}</h1>
             )}
-            {row.product ? <StageBlock product={row.product} /> : null}
-            <div className={styles["sharedCell"]}>
-              <span className={styles["label"]}>Who can see</span>
-              <button
-                type="button"
-                className={styles["textMove"]}
-                aria-haspopup="dialog"
-                aria-expanded={sharing}
-                aria-label={`Sharing: ${row.sharing.word}. Change`}
-                onClick={() => setSharing((open) => !open)}
-              >
-                <span
-                  className={styles["stateWord"]}
-                  data-tone={row.sharing.tone}
-                >
-                  {row.sharing.word}
-                </span>
-                <Icon name="chevronDown" size={14} />
-              </button>
-              <AnimatePresence>
-                {sharing ? (
-                  <SharingMenu
-                    key="menu"
-                    row={row}
-                    actions={actions}
-                    you={model.you}
-                    onClose={() => setSharing(false)}
-                  />
-                ) : null}
-              </AnimatePresence>
-              {broughtWords(row) ? (
-                <span className={styles["label"]}>{broughtWords(row)}</span>
-              ) : null}
-            </div>
-            <div className={styles["moves"]}>
+            {row.product ? (
+              <div className={bold["stage"]}>
+                <StagePath product={row.product} />
+              </div>
+            ) : null}
+            {row.line && !naming ? (
+              <p className={bold["line"]}>{row.line}</p>
+            ) : null}
+            <div className={bold["act"]}>
               <span className={styles["ring"]}>
                 <Move hint="↵" onClick={() => setSending(true)}>
                   Send to someone
                 </Move>
               </span>
-              {row.liveUrl ? (
-                <a
-                  href={row.liveUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles["quiet"]}
+              <span className={bold["sharing"]}>
+                <button
+                  type="button"
+                  className={styles["textMove"]}
+                  aria-haspopup="dialog"
+                  aria-expanded={sharing}
+                  aria-label={`Sharing: ${row.sharing.word}. Change`}
+                  onClick={() => setSharing((open) => !open)}
                 >
-                  <Icon name="external" />
-                  Open the site
-                </a>
-              ) : null}
-              <button
-                type="button"
-                className={styles["quiet"]}
-                disabled={working}
-                onClick={() => void copy()}
-              >
-                {flash ? "Copied" : working ? "Copying" : "Copy link"}
-                <Key>c</Key>
-              </button>
-              {row.fits.length > 0 ? (
-                <Link href="/app?view=jobs" className={styles["quiet"]}>
-                  See {row.fits.length} {row.fits.length === 1 ? "fit" : "fits"}
-                </Link>
-              ) : null}
+                  <span
+                    className={styles["stateWord"]}
+                    data-tone={row.sharing.tone}
+                  >
+                    {row.sharing.word}
+                  </span>
+                  <Icon name="chevronDown" size={14} />
+                </button>
+                <AnimatePresence>
+                  {sharing ? (
+                    <SharingMenu
+                      key="menu"
+                      row={row}
+                      actions={actions}
+                      you={model.you}
+                      onClose={() => setSharing(false)}
+                    />
+                  ) : null}
+                </AnimatePresence>
+              </span>
               <AnimatePresence>
                 {sending ? (
                   <SendPanel
                     key="send"
                     rows={[row]}
                     known={model.people}
+                    to={sendTo}
                     actions={actions}
-                    onClose={() => setSending(false)}
+                    onClose={() => {
+                      setSending(false);
+                      setSendTo("");
+                    }}
                   />
                 ) : null}
               </AnimatePresence>
+            </div>
+            <div className={bold["more"]}>
+              <button
+                type="button"
+                className={styles["textMove"]}
+                disabled={working}
+                onClick={() => void copy()}
+              >
+                {flash ? "Copied" : working ? "Copying" : "Copy link"}
+                <Key>c</Key>
+              </button>
+              {row.liveUrl ? (
+                <a
+                  href={row.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles["textMove"]}
+                >
+                  Open the site
+                  <Icon name="external" size={14} />
+                </a>
+              ) : null}
+              {row.fits.length > 0 ? (
+                <Link href="/app?view=jobs" className={styles["textMove"]}>
+                  {row.fits.length}{" "}
+                  {row.fits.length === 1 ? "job fits" : "jobs fit"}
+                </Link>
+              ) : null}
+              {row.projectId && !naming ? (
+                <button
+                  type="button"
+                  className={styles["textMove"]}
+                  onClick={() => setNaming(true)}
+                >
+                  Rename
+                </button>
+              ) : null}
+              {broughtWords(row) ? <span>{broughtWords(row)}</span> : null}
             </div>
             {copied ? (
               <span className={`${styles["mono"]} ${styles["copied"]}`}>
@@ -274,125 +350,16 @@ export function ProjectScreen({
               </span>
             ) : null}
           </div>
-
-          <div className={styles["sees"]}>
-            <div
-              className={styles["shot"]}
-              style={{ viewTransitionName: pictureMorph(row) }}
-            >
-              <div style={{ position: "relative" }}>
-                <Thumb name={row.name} mark={row.icon} size="tile" />
-                <span className={styles["label"]}>
-                  {row.picture
-                    ? // Holds the line steady while the picture comes.
-                      " "
-                    : row.domain
-                      ? "its page names no picture of itself"
-                      : "it has no live page yet"}
-                </span>
-                {row.picture ? (
-                  <OwnPicture
-                    path={row.picture}
-                    alt={`${row.name}, as its page shows it`}
-                  />
-                ) : null}
-              </div>
-            </div>
-            <label className={styles["replace"]}>
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                disabled={uploading}
-                onChange={(event) => {
-                  const [file] = event.target.files ?? [];
-                  event.target.value = "";
-                  if (!file) {
-                    return;
-                  }
-                  setUploading(true);
-                  actions
-                    .setPicture(row, file)
-                    .then(
-                      () =>
-                        say({ text: "That’s the picture people will see." }),
-                      () =>
-                        say({
-                          text: "The picture didn’t go up. Use a PNG or JPEG under 10 MB.",
-                          keep: true,
-                        }),
-                    )
-                    .finally(() => setUploading(false));
-                }}
-              />
-              {uploading
-                ? "Putting it up"
-                : row.picture
-                  ? "Change picture"
-                  : "Add a picture"}
-            </label>
-          </div>
-        </div>
+        </header>
 
         {row.projectId && !row.owner ? <ProjectModelSection row={row} /> : null}
 
-        <section className={styles["section"]} aria-label="Opened it">
-          <div className={styles["sectionHead"]}>
-            <span className={styles["label"]}>Opened it</span>
-            <span className={styles["label"]}>
-              {totalOpens} {plural(totalOpens, "open")} in {opensWindow.length}{" "}
-              {plural(opensWindow.length, "day")}
-              {today > 0 ? `, ${today} today` : ""}
-            </span>
-          </div>
-          {row.openers.length === 0 && row.waiting.length === 0 ? (
-            <p className={styles["muted"]}>Nobody yet.</p>
-          ) : (
-            <div className={styles["openers"]}>
-              {shown.map((opener) => (
-                <div key={opener.person.name} className={styles["opener"]}>
-                  <Face person={opener.person} size={28} ring={opener.fresh} />
-                  <span>
-                    <b>{opener.person.name}</b>
-                    <span data-tone={opener.fresh ? "yours" : undefined}>
-                      {opener.opens} {plural(opener.opens, "open")} ·{" "}
-                      {opener.last}
-                    </span>
-                  </span>
-                </div>
-              ))}
-              {row.waiting.slice(0, 3).map((person) => (
-                <div
-                  key={person.name}
-                  className={styles["opener"]}
-                  data-waiting="true"
-                >
-                  <Face person={person} size={28} />
-                  <span>
-                    <b>{person.name}</b>
-                    <span>not yet</span>
-                  </span>
-                </div>
-              ))}
-              {rest.length > 0 ? (
-                <div className={styles["opener"]}>
-                  <span className={styles["face"]} data-size="28">
-                    <span className={styles["mono10"]}>+{rest.length}</span>
-                  </span>
-                  <span>
-                    <b>{rest.length} more</b>
-                    <span>
-                      {rest.reduce((sum, opener) => sum + opener.opens, 0)}{" "}
-                      opens
-                    </span>
-                  </span>
-                </div>
-              ) : null}
-            </div>
-          )}
-          {totalOpens > 0 ? (
-            <DayBars days={opensWindow} nowMs={model.nowMs} />
-          ) : null}
-        </section>
+        <OpensTimeline
+          openers={row.openers}
+          waiting={row.waiting}
+          days={opensWindow.length}
+          nowMs={model.nowMs}
+        />
 
         {row.fits.length > 0 ? (
           <section className={styles["section"]} aria-label="Jobs it fits">

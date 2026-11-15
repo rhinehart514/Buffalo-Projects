@@ -75,6 +75,8 @@ export interface Opener {
   readonly opens: number;
   /** The instant of their latest open. */
   readonly at: string;
+  /** Every instant they opened it, oldest first. */
+  readonly times: readonly string[];
   /** When they last did, short: "3 min", "mon". */
   readonly last: string;
   /** True when that was within the hour. */
@@ -371,6 +373,7 @@ function openersOf(
         last: shortAgo(last, nowMs),
         fresh: nowMs - Date.parse(last) < 3_600_000,
         at: last,
+        times: share.opens,
         exchangeId: share.id,
         live: !isClosed(share),
       };
