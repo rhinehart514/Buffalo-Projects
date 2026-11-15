@@ -172,7 +172,7 @@ export function Screen({
       {crumb ? (
         <nav className={styles["bar"]} aria-label="Breadcrumb">
           <span className={styles["crumb"]}>
-            <Link href="/app">Projects</Link>
+            <Link href="/app?view=projects">Projects</Link>
             <Icon name="chevronRight" size={14} />
             <span aria-current="page">{crumb}</span>
           </span>

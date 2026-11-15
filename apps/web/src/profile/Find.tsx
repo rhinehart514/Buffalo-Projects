@@ -105,6 +105,8 @@ export function Find({
     close(false);
     if (item.href) {
       router.push(item.href);
+    } else if (item.action === "view-week") {
+      showView("week");
     } else if (item.action === "view-projects") {
       showView("projects");
     } else if (item.action === "view-people") {

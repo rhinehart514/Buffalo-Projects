@@ -131,7 +131,7 @@ export function ProjectScreen({
           setSending(false);
           setSharing(false);
         } else if (shortcutAllowed(event)) {
-          router.push("/app");
+          router.push("/app?view=projects");
         }
       } else if (!shortcutAllowed(event)) {
         // A key on a focused control is that control's: Enter on a link follows it.

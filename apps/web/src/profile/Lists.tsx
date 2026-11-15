@@ -197,7 +197,7 @@ function CallSheet({
     <>
       {call.kind === "event" && call.image ? (
         <div className={list["sheetCover"]} aria-hidden>
-          <CoverImage src={call.image} host={call.from} />
+          <CoverImage src={call.image} host={call.from} sizes="760px" />
         </div>
       ) : null}
       <header className={list["sheetHead"]} data-call>

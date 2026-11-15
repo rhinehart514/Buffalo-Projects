@@ -23,10 +23,10 @@ export const DOCK_WIDTH = 64;
  * marked `fill` takes a soft fill when the destination is current.
  */
 const GLYPHS: Record<DockHref, { fill: string; rest: readonly string[] }> = {
-  // Projects: four rounded squares, a set of things you made.
+  // Home: a calendar, because home opens on the week.
   "/app": {
-    fill: "M4.5 3h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5zM15.5 3h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5zM15.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5zM4.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z",
-    rest: [],
+    fill: "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+    rest: ["M16 2v4", "M8 2v4", "M3 10h18"],
   },
   "/app/team": {
     fill: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",

@@ -5,7 +5,7 @@ One person's place on Buffalo Projects. It starts from the person: what they are
 ## Language
 
 **Profile**:
-The pages a signed-in person works from (Projects, one project, Team, Settings), together with the controls over what others see. One thing, with one owner. Projects is one place with three views of the same days: by project, by Person (People) and by Call (Calls). The view is in the address (`/app?view=people`).
+The pages a signed-in person works from (Projects, one project, Team, Settings), together with the controls over what others see. One thing, with one owner. Home is one place with four views of the same days: This week (the default), by project (Projects), by Person (People) and by Call (Calls). The view is in the address (`/app?view=people`; the bare `/app` is This week).
 _Avoid_: Home, dashboard, workspace, owner page, account (that is the sign-in)
 
 **Public page**:

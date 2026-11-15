@@ -53,6 +53,7 @@ import { TracksView, type TrackPart } from "./Tracks";
 import type { ProfileActions } from "./useProfile";
 import { useView, type View } from "./view";
 import { ViewSwitch } from "./ViewSwitch";
+import { WeekView } from "./Week";
 
 import type { SharingLevel } from "@/projectImport/model";
 import { WANT_WORDS, wantKindSchema, type WantKind } from "@/wants/contracts";
@@ -570,6 +571,7 @@ function Row({
 }
 
 const VIEW_TITLE: Record<View, string> = {
+  week: "This week",
   projects: "Projects",
   people: "People",
   calls: "Calls",
@@ -852,7 +854,11 @@ export function ProjectsScreen({
 
   // Someone with nothing of their own still sees what their team shares.
   // Everyone else starts from what they're after, not from what they made.
-  if (!lanes && !model.connected && !model.rows.some((row) => row.owner)) {
+  if (
+    (view === "projects" || view === "week") &&
+    !model.connected &&
+    !model.rows.some((row) => row.owner)
+  ) {
     return <Start model={model} actions={actions} />;
   }
 
@@ -892,6 +898,18 @@ export function ProjectsScreen({
     (call) => call.kind === "event" && (!call.closes || call.closes >= today),
   ).length;
   const goingTo = model.calls.filter((call) => call.going).length;
+  const weekEnd = new Date(Date.parse(`${today}T12:00:00Z`) + 6 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const inWeek = model.calls.filter(
+    (call) =>
+      call.kind === "event" &&
+      call.closes !== undefined &&
+      call.closes >= today &&
+      call.closes <= weekEnd,
+  );
+  const eventsThisWeek = inWeek.length;
+  const goingThisWeek = inWeek.filter((call) => call.going).length;
   const readout: TableModel["readout"] =
     // Each view's line says what is in it and what is waiting, never a setting.
     view === "people"
@@ -909,14 +927,32 @@ export function ProjectsScreen({
               ]
             : []),
         ]
-      : view === "calls"
+      : view === "week"
         ? [
-            { text: `${comingUp} coming up`, tone: "quiet" as const },
-            ...(goingTo > 0
-              ? [{ text: `going to ${goingTo}`, tone: "quiet" as const }]
+            ...(waitingOnYou > 0
+              ? [
+                  {
+                    text: `${waitingOnYou} waiting on you`,
+                    tone: "yours" as const,
+                  },
+                ]
+              : [{ text: "Nothing waiting on you", tone: "quiet" as const }]),
+            {
+              text: `${eventsThisWeek} events this week`,
+              tone: "quiet" as const,
+            },
+            ...(goingThisWeek > 0
+              ? [{ text: `going to ${goingThisWeek}`, tone: "quiet" as const }]
               : []),
           ]
-        : model.readout;
+        : view === "calls"
+          ? [
+              { text: `${comingUp} coming up`, tone: "quiet" as const },
+              ...(goingTo > 0
+                ? [{ text: `going to ${goingTo}`, tone: "quiet" as const }]
+                : []),
+            ]
+          : model.readout;
   // The send panel hangs under the last lifted row; the selection bar itself
   // floats at the foot of the window, so it is drawn once, below.
   const capsuleFor = (row: ProjectRow): ReactNode => (
@@ -984,7 +1020,7 @@ export function ProjectsScreen({
               }
             }}
           />
-          {lanes ? null : (
+          {view === "people" || view === "calls" ? null : (
             <button
               type="button"
               className={`${styles["quiet"]} ${styles["newProject"]} ${chrome["hinted"]}`}
@@ -1047,7 +1083,8 @@ export function ProjectsScreen({
           agent runs one.
         </p>
       ) : null}
-      {lanes ? (
+      {view === "week" ? <WeekView model={model} /> : null}
+      {view === "people" || view === "calls" ? (
         <ListsView
           key={view}
           view={view}

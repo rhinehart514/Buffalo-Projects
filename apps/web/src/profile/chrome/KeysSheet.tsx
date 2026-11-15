@@ -30,8 +30,8 @@ const GROUPS: readonly {
     title: "Anywhere",
     lines: [
       { label: "Find", keys: ["⌘K"] },
-      { label: "Views", keys: ["1", "2", "3"], bare: true },
-      { label: "Team", keys: ["4"], bare: true },
+      { label: "Views", keys: ["1", "2", "3", "4"], bare: true },
+      { label: "Team", keys: ["5"], bare: true },
       { label: "New project", keys: ["n"], bare: true },
       { label: "Display", keys: ["b"], bare: true },
     ],

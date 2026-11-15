@@ -10,6 +10,7 @@ export type FindKind = "project" | "person" | "call" | "action";
 export type FindAction =
   | "new-project"
   | "copy-links"
+  | "view-week"
   | "view-projects"
   | "view-people"
   | "view-calls";
@@ -70,27 +71,34 @@ function actions(selection: boolean): FindItem[] {
         ]
       : []),
     {
+      id: "v0",
+      kind: "action",
+      label: "Show this week",
+      key: "1",
+      action: "view-week",
+    },
+    {
       id: "v1",
       kind: "action",
       label: "Show projects",
-      key: "1",
+      key: "2",
       action: "view-projects",
     },
     {
       id: "v2",
       kind: "action",
       label: "Show people",
-      key: "2",
+      key: "3",
       action: "view-people",
     },
     {
       id: "v3",
       kind: "action",
       label: "Show calls",
-      key: "3",
+      key: "4",
       action: "view-calls",
     },
-    { id: "team", kind: "action", label: "Team", key: "4", href: "/app/team" },
+    { id: "team", kind: "action", label: "Team", key: "5", href: "/app/team" },
     {
       id: "settings",
       kind: "action",

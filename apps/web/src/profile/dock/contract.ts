@@ -5,8 +5,9 @@ import { VIEWS, VIEW_KEYS, viewHref, type View } from "../view";
 export type DockHref = "/app" | "/app/team";
 
 /**
- * Two places: Projects and Team. People and Calls are ways of looking at the
- * same days on Projects (keys 1 2 3 there), so the dock has no place for them.
+ * Two places: Home and Team. Home opens on This week; Projects, People and
+ * Calls are other ways of looking at the same days there (keys 1–4), so the
+ * dock has no place for them.
  */
 export interface DockItem {
   readonly href: DockHref;
@@ -16,13 +17,14 @@ export interface DockItem {
 }
 
 export const DOCK_ITEMS: readonly DockItem[] = [
-  { href: "/app", label: "Projects", hint: "1" },
-  { href: "/app/team", label: "Team", hint: "4" },
+  { href: "/app", label: "Home", hint: "1" },
+  { href: "/app/team", label: "Team", hint: "5" },
 ];
 
 /**
- * Where a number key goes. 1 2 3 are the views of Projects, 4 is Team; on
- * Projects a view switches in place, anywhere else it opens /app on that view.
+ * Where a number key goes. 1–4 are the views of Home (This week, Projects,
+ * People, Calls), 5 is Team; on Home a view switches in place, anywhere else
+ * it opens /app on that view.
  */
 export function keyTarget(
   key: string,

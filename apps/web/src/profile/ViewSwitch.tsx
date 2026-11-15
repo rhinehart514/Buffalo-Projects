@@ -5,6 +5,7 @@ import { Key } from "./parts";
 import { showView, VIEWS, VIEW_KEYS, type View } from "./view";
 
 const LABELS: Record<View, string> = {
+  week: "This week",
   projects: "Projects",
   people: "People",
   calls: "Calls",
