@@ -26,13 +26,18 @@ interface AccountSectionProps {
   userEmail: string | null | undefined;
   onChangeEmail: (request: EmailChangeRequest) => Promise<string | null>;
   onChangePassword: (request: PasswordChangeRequest) => Promise<string | null>;
+  /** Signs this browser out; rejects when it couldn't. */
+  onSignOut?: () => Promise<void>;
 }
 
 export function AccountSection({
   userEmail,
   onChangeEmail,
   onChangePassword,
+  onSignOut,
 }: AccountSectionProps) {
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const [emailEdit, setEmailEdit] = useState(false);
   const [newEmail, setNewEmail] = useState("");
   const [confirmEmail, setConfirmEmail] = useState("");
@@ -227,6 +232,31 @@ export function AccountSection({
             </Button>
           </div>
         </div>
+      ) : null}
+
+      {onSignOut ? (
+        <>
+          <SettingsLine name="This browser" says="Signed in">
+            <SettingsInlineAction
+              disabled={signingOut}
+              onClick={() => {
+                setSigningOut(true);
+                setSignOutFailed(false);
+                onSignOut().catch(() => {
+                  setSigningOut(false);
+                  setSignOutFailed(true);
+                });
+              }}
+            >
+              {signingOut ? "Signing out…" : "Sign out"}
+            </SettingsInlineAction>
+          </SettingsLine>
+          {signOutFailed ? (
+            <p role="alert" className={s["errorText"]}>
+              Couldn&rsquo;t sign out. Check your connection and try again.
+            </p>
+          ) : null}
+        </>
       ) : null}
     </SectionCard>
   );

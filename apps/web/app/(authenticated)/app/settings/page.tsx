@@ -42,6 +42,7 @@ export default function SettingsPage() {
   const user = useAuthStore((s) => s.user);
   const uid = user?.uid;
   const authLoading = useAuthStore((s) => s.loading);
+  const signOut = useAuthStore((s) => s.signOut);
   const router = useRouter();
   const params = useSearchParams();
   const [active, setActive] = useState<SettingsSectionId>("account");
@@ -358,6 +359,10 @@ export default function SettingsPage() {
                     userEmail={originalBuilder.email ?? user.email}
                     onChangeEmail={handleChangeEmail}
                     onChangePassword={handleChangePassword}
+                    onSignOut={async () => {
+                      await signOut();
+                      router.replace("/");
+                    }}
                   />
                   <ExposureSection
                     builder={originalBuilder}

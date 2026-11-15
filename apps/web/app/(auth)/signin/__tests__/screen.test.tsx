@@ -7,6 +7,7 @@ import { SignInScreen } from "../screen";
 
 const navigationMocks = vi.hoisted(() => ({
   push: vi.fn(),
+  replace: vi.fn(),
   query: "",
 }));
 
@@ -25,6 +26,7 @@ const authMocks = vi.hoisted<{
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
     push: navigationMocks.push,
+    replace: navigationMocks.replace,
   }),
   useSearchParams: () => new URLSearchParams(navigationMocks.query),
 }));
@@ -77,7 +79,12 @@ describe("SignInScreen", () => {
     authMocks.listeners.clear();
     authMocks.signIn.mockClear();
     navigationMocks.push.mockClear();
+    navigationMocks.replace.mockClear();
     navigationMocks.query = "";
+    // The navigation cookie is set before a signed-in person is forwarded.
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(null, { status: 200 }),
+    );
   });
 
   it("preserves organization invitation tokens across the middleware sign-in redirect without putting them in a query", async () => {
@@ -121,6 +128,7 @@ describe("SignInScreen", () => {
       screen.getByRole("heading", { name: "Verify your email to continue" }),
     ).toBeInTheDocument();
     expect(navigationMocks.push).not.toHaveBeenCalled();
+    expect(navigationMocks.replace).not.toHaveBeenCalled();
   });
 
   it("returns an unverified member to the grant-authorized organization workspace", async () => {
@@ -131,7 +139,7 @@ describe("SignInScreen", () => {
     authMocks.user = { email: "avery@example.org", emailVerified: false };
     render(<SignInScreen />);
     await waitFor(() =>
-      expect(navigationMocks.push).toHaveBeenCalledWith(destination),
+      expect(navigationMocks.replace).toHaveBeenCalledWith(destination),
     );
     expect(
       screen.queryByRole("heading", { name: "Verify your email to continue" }),
@@ -143,7 +151,7 @@ describe("SignInScreen", () => {
     authMocks.user = { email: "avery@example.org", emailVerified: true };
     render(<SignInScreen />);
     await waitFor(() =>
-      expect(navigationMocks.push).toHaveBeenCalledWith(
+      expect(navigationMocks.replace).toHaveBeenCalledWith(
         "/manage?view=organizations",
       ),
     );
@@ -155,7 +163,7 @@ describe("SignInScreen", () => {
     authMocks.user = { email: "avery@example.org", emailVerified: true };
     render(<SignInScreen />);
     await waitFor(() =>
-      expect(navigationMocks.push).toHaveBeenCalledWith(destination),
+      expect(navigationMocks.replace).toHaveBeenCalledWith(destination),
     );
   });
 
@@ -165,7 +173,7 @@ describe("SignInScreen", () => {
     render(<SignInScreen />);
 
     await waitFor(() =>
-      expect(navigationMocks.push).toHaveBeenCalledWith("/app"),
+      expect(navigationMocks.replace).toHaveBeenCalledWith("/app"),
     );
   });
 
@@ -177,10 +185,28 @@ describe("SignInScreen", () => {
       render(<SignInScreen />);
 
       await waitFor(() =>
-        expect(navigationMocks.push).toHaveBeenCalledWith("/app"),
+        expect(navigationMocks.replace).toHaveBeenCalledWith("/app"),
       );
     },
   );
+
+  it("sets the navigation cookie before forwarding, and stays put when it can't", async () => {
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("offline"));
+    authMocks.user = { email: "avery@example.org", emailVerified: true };
+    render(<SignInScreen />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "open your work",
+    );
+    expect(navigationMocks.replace).not.toHaveBeenCalled();
+  });
+
+  it("says where a signed-in person is going instead of showing the form", () => {
+    authMocks.user = { email: "avery@example.org", emailVerified: true };
+    render(<SignInScreen />);
+    expect(screen.getByRole("status")).toHaveTextContent("Opening your work");
+    expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
+  });
 
   it("keeps the account handoff in the sign-in column", () => {
     render(<SignInScreen />);

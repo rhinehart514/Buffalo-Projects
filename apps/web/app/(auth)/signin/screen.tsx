@@ -19,6 +19,7 @@ import {
 import { LinkedInButton } from "@/components/auth/LinkedInButton";
 import { authContext } from "@/lib/authContext";
 import { authReturnPath } from "@/lib/authReturnPath";
+import { setSessionCookie } from "@/lib/http/sessionCookie";
 import {
   isResourceAccessRedirect,
   requiresVerifiedResourceAccess,
@@ -73,17 +74,36 @@ export function SignInScreen() {
     }
   }, [oauthError]);
 
+  const [forwardFailed, setForwardFailed] = useState(false);
+  const redirectParam = searchParams.get("redirect");
   useEffect(() => {
-    if (user && !authLoading) {
-      // With nowhere to return to, a signed-in person lands on their profile.
-      const destination =
-        authReturnPath(searchParams.get("redirect")) ?? "/app";
-      if (requiresVerifiedResourceAccess(destination) && !user.emailVerified) {
-        return;
-      }
-      router.push(destination);
+    if (!user || authLoading) {
+      return undefined;
     }
-  }, [user, authLoading, searchParams, router]);
+    // With nowhere to return to, a signed-in person lands on their profile.
+    const destination = authReturnPath(redirectParam) ?? "/app";
+    if (requiresVerifiedResourceAccess(destination) && !user.emailVerified) {
+      return undefined;
+    }
+    // The middleware lets /app through on the navigation cookie, which can be
+    // missing while Firebase still has the person (expired, cleared, or a
+    // write that failed). Set it before going, or /app sends them back here.
+    let cancelled = false;
+    setSessionCookie(true)
+      .then(() => {
+        if (!cancelled) {
+          router.replace(destination);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setForwardFailed(true);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, authLoading, redirectParam, router]);
 
   useEffect(() => {
     if (submitting && hasSubmitted) {
@@ -197,8 +217,25 @@ export function SignInScreen() {
     );
   }
 
+  // Already signed in: say where they're going instead of flashing the form.
+  if (user && !forwardFailed) {
+    return (
+      <FocusShell>
+        <p role="status" className="text-sm text-foreground-secondary">
+          Opening your work…
+        </p>
+      </FocusShell>
+    );
+  }
+
   return (
     <FocusShell>
+      {user && forwardFailed ? (
+        <AuthAlert>
+          Couldn&rsquo;t open your work. Check your connection, then reload this
+          page.
+        </AuthAlert>
+      ) : null}
       <AuthHeader
         eyebrow={context.eyebrow}
         title={context.title}

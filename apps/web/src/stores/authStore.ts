@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { StateCreator } from "zustand";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -59,6 +60,11 @@ async function requireAuthService() {
   }
   return authService;
 }
+
+/** What another tab wrote: only whether it still holds a user matters. */
+const storedAuthSchema = z.object({
+  state: z.object({ user: z.unknown() }),
+});
 
 const createAuthStore = () => {
   let initializePromise: Promise<void> | null = null;
@@ -130,8 +136,13 @@ const createAuthStore = () => {
           } else {
             // If user has a persisted session (IndexedDB), ensure the middleware
             // cookie exists BEFORE setting loading=false (which triggers redirects).
+            // A failed write must not abort init: the person is still signed
+            // in, and the listener below must still attach. The sign-in screen
+            // retries the cookie before it forwards.
             if (user && typeof document !== "undefined") {
-              await setSessionCookie(true);
+              await setSessionCookie(true).catch(() => {
+                logger.warn("Navigation cookie not set");
+              });
             }
             set({ user, loading: false, initialized: true });
           }
@@ -262,7 +273,7 @@ const createAuthStore = () => {
     return create<AuthState>()(baseStore);
   }
 
-  return create<AuthState>()(
+  const store = create<AuthState>()(
     persist(baseStore, {
       name: "auth-storage",
       partialize: (state) => ({
@@ -272,6 +283,26 @@ const createAuthStore = () => {
       }),
     }),
   );
+  // Signing out in one tab clears the stored user; every other tab drops its
+  // private screens at once instead of waiting on Firebase to notice.
+  window.addEventListener("storage", (event) => {
+    if (event.key !== "auth-storage" || !store.getState().user) {
+      return;
+    }
+    let signedOut = event.newValue === null;
+    try {
+      const stored = storedAuthSchema.safeParse(
+        JSON.parse(event.newValue ?? "null"),
+      );
+      signedOut ||= stored.success && stored.data.state.user === null;
+    } catch {
+      // Not ours to read; the Firebase listener still settles it.
+    }
+    if (signedOut) {
+      store.setState({ user: null, builderHandle: null, builderMode: null });
+    }
+  });
+  return store;
 };
 
 export const useAuthStore = createAuthStore();
