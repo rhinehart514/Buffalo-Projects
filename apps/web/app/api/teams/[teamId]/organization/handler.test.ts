@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createTeamOrganizationHandlers } from "./handler";
 
+import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { OrganizationTeamError } from "@/organizations/managementErrors";
 
 const subject = {
@@ -92,5 +93,56 @@ describe("an Organization's team working on its record", () => {
   it("turns a malformed correction into a plain 400", async () => {
     const response = await handlers().adjust(put('{"recordId":""}'), "t");
     expect(response.status).toBe(400);
+  });
+
+  it("posts one of the Organization's own roles with the caller's identity", async () => {
+    const mutate = vi.fn().mockResolvedValue({ id: "role", revision: 1 });
+    const command = {
+      action: "save",
+      expectedRevision: 0,
+      fields: {
+        title: "Makerspace Assistant",
+        kind: "job",
+        description: "Help patrons with the printers.",
+        audience: "",
+        action: "Apply",
+        url: "https://library.example/jobs/makerspace",
+        deadline: null,
+        maintainerId: null,
+      },
+    };
+    const response = await handlers({
+      offerings: { list: vi.fn(), mutate },
+    }).offering(
+      new Request("https://bp.test/api/teams/t/organization/offerings", {
+        method: "POST",
+        body: JSON.stringify(command),
+      }),
+      "t",
+    );
+    expect(response.status).toBe(200);
+    expect(mutate).toHaveBeenCalledWith("organization:moog", subject, command);
+  });
+
+  it("holds back someone writing too fast", async () => {
+    const response = await handlers({
+      rateLimit: () =>
+        // SAFETY: the handlers read only `allowed` and `response`.
+        Promise.resolve({ allowed: false, response: null }) as never,
+    }).adjust(put("{}"), "t");
+    expect(response.status).toBe(429);
+  });
+
+  it("names who may do what when the team or the grant says no", async () => {
+    const response = await handlers({
+      organizationOf: () =>
+        Promise.reject(new BuildForbidden("You're not on this team.")),
+    }).read(get(), "t");
+    expect(response.status).toBe(403);
+    const missing = await handlers({
+      organizationOf: () =>
+        Promise.reject(new BuildInvalid("That team doesn't exist.")),
+    }).read(get(), "t");
+    expect(missing.status).toBe(404);
   });
 });
