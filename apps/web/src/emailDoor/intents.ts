@@ -5,6 +5,12 @@ import "server-only";
 
 import type { DoorIntent } from "./contracts";
 
+import { alertDoor } from "@/alerts/doorIntent";
+import { buildSeasonDoor } from "@/buildSeason/doorIntent";
+import { cohortDoor } from "@/incubator/doorIntent";
+import { interestDoor } from "@/interest/doorIntent";
+import { jobAskDoor } from "@/organizations/doorIntent";
+
 export interface DoorIntentContext {
   uid: string;
   email: string;
@@ -12,14 +18,21 @@ export interface DoorIntentContext {
 
 /** Validate `payload` with the owning module's schema, then act. Idempotent. */
 export type DoorIntentHandler = (
-  payload: unknown,
+  payload: DoorIntent["payload"],
   context: DoorIntentContext,
 ) => Promise<{ said: string } | void>;
 
-export const DOOR_INTENT_HANDLERS: Record<string, DoorIntentHandler> = {
-  account: async () => undefined,
-};
+export const DOOR_INTENT_HANDLERS = {
+  account: () => Promise.resolve(),
+  interest: interestDoor,
+  jobAsk: jobAskDoor,
+  alert: alertDoor,
+  cohortInterest: cohortDoor,
+  buildSeason: buildSeasonDoor,
+} satisfies Record<string, DoorIntentHandler>;
 
 export function handlerFor(intent: DoorIntent): DoorIntentHandler | null {
-  return DOOR_INTENT_HANDLERS[intent.kind] ?? null;
+  return Object.hasOwn(DOOR_INTENT_HANDLERS, intent.kind)
+    ? DOOR_INTENT_HANDLERS[intent.kind as keyof typeof DOOR_INTENT_HANDLERS]
+    : null;
 }
