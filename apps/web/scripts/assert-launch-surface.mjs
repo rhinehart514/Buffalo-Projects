@@ -142,8 +142,8 @@ const deferredProgramBackendPaths = [
   "src/services/programParserService.ts",
   "src/types/program.ts",
 ];
-const joinAccountStep = readFileSync(
-  join(appRoot, "app/(auth)/join/JoinAccountStep.tsx"),
+const joinScreen = readFileSync(
+  join(appRoot, "app/(auth)/join/screen.tsx"),
   "utf8",
 );
 const joinTokenInvite = readFileSync(
@@ -266,7 +266,7 @@ for (const path of deferredProgramBackendPaths) {
   }
 }
 
-if (joinAccountStep.includes('href="/signup"')) {
+if (joinScreen.includes('href="/signup"')) {
   failures.push("/join must not send account-first users to legacy signup.");
 }
 
