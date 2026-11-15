@@ -143,6 +143,8 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   // itself stays with the people still on it.
   { collection: "teamMembers", fields: ["uid"] },
   { collection: "teamInvites", fields: ["invitedBy"] },
+  // Every Organization, role or event the account followed or said it cared about.
+  { collection: "interests", fields: ["uid"] },
   { collection: "workspaces", fields: ["ownerId", "userId", "creatorUid"] },
   { collection: "groups", fields: ["ownerId"] },
   { collection: "edWorkspaces", fields: ["educatorId"] },

@@ -14,6 +14,11 @@ import { readInvite, readTeam, requireMember } from "./store";
 
 import { listHandoffs } from "@/agentDelegation/repositoryTasks";
 import { getBuilder } from "@/builders/service";
+import {
+  EMPTY_INTEREST,
+  type OrganizationInterest,
+} from "@/interest/contracts";
+import { summarizeInterest } from "@/interest/store";
 import { findPublicOrganization } from "@/organizations/capabilities";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import type { ImportedProject } from "@/projectImport/github";
@@ -45,6 +50,8 @@ export interface TeamReaders {
   organization: (
     organizationId: string,
   ) => Promise<OrganizationPublicProjectionV1 | null>;
+  /** Who followed the Organization or asked about its roles and events. */
+  interest: (organizationId: string) => Promise<OrganizationInterest>;
 }
 
 const defaultReaders: TeamReaders = {
@@ -56,6 +63,11 @@ const defaultReaders: TeamReaders = {
     const found = await findPublicOrganization({ idOrSlug: organizationId });
     return found.found ? found.projection : null;
   },
+  interest: (organizationId) =>
+    summarizeInterest(
+      organizationId,
+      async (uid) => (await getBuilder(uid))?.name?.trim() ?? "",
+    ),
 };
 
 const ROLES_SHOWN = 25;
@@ -68,6 +80,7 @@ const EVENTS_SHOWN = 12;
 export function organizationForTeam(
   projection: OrganizationPublicProjectionV1,
   today: string,
+  interest: OrganizationInterest = EMPTY_INTEREST,
 ): TeamOrganization {
   const roles = [...projection.jobs].sort((a, b) =>
     b.observedAt.localeCompare(a.observedAt),
@@ -103,6 +116,7 @@ export function organizationForTeam(
       where: event.venueLabel,
     })),
     eventCount: events.length,
+    interest,
   };
 }
 
@@ -164,12 +178,17 @@ export async function teamView(
   const projection = team.organizationId
     ? await readers.organization(team.organizationId).catch(() => null)
     : null;
+  const interest = projection
+    ? await readers
+        .interest(projection.organization.id)
+        .catch(() => EMPTY_INTEREST)
+    : EMPTY_INTEREST;
   return {
     team,
     members: people,
     you: you.role,
     organization: projection
-      ? organizationForTeam(projection, todayIso())
+      ? organizationForTeam(projection, todayIso(), interest)
       : null,
   };
 }

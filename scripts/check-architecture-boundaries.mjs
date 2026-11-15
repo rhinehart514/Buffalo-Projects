@@ -123,6 +123,7 @@ const WEB_DOMAIN_OWNERS = new Set([
   "weeklyProduction",
   "exchanges",
   "teams",
+  "interest",
   "wants",
   "background",
   "papers",

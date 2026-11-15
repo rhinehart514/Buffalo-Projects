@@ -10,6 +10,7 @@ import {
   type TeamView,
 } from "./contracts";
 
+import { organizationInterestSchema } from "@/interest/contracts";
 import { clientRequest } from "@/lib/http/clientRequest";
 
 const JSON_HEADERS = { "content-type": "application/json" };
@@ -56,6 +57,10 @@ const teamViewSchema = z.object({
         }),
       ),
       eventCount: z.number(),
+      interest: organizationInterestSchema.default({
+        followers: 0,
+        perTarget: {},
+      }),
     })
     .nullable()
     .default(null),

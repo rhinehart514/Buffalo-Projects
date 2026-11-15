@@ -35,6 +35,8 @@ import {
 } from "@/events/topics";
 import { venueForEvent, venuePath } from "@/events/venuePages";
 import { eventVenueLabel } from "@/events/venues";
+import { targetIdFromHref } from "@/interest/contracts";
+import { InterestControl } from "@/interest/InterestControl";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import {
@@ -376,6 +378,39 @@ export default async function EventDetailPage({ params }: Props) {
               dateLabel={longEventDate(upcomingDate)}
             />
           ) : null}
+          <InterestControl
+            className="pb-5"
+            target={{
+              kind: "event",
+              id: targetIdFromHref(view.detailPath),
+              organizationId: record.organization.id,
+            }}
+            label={view.name}
+            href={view.detailPath}
+            organizationName={host?.displayName ?? view.host}
+            choices={
+              upcomingDate
+                ? [
+                    {
+                      level: "interested",
+                      label: "I’d come",
+                      pressed: "Coming",
+                    },
+                    {
+                      level: "notify",
+                      label: "Tell me about the next one",
+                      pressed: "Telling you",
+                    },
+                  ]
+                : [
+                    {
+                      level: "notify",
+                      label: "Tell me about the next one",
+                      pressed: "Telling you",
+                    },
+                  ]
+            }
+          />
           <h2 className={styles["asideTitle"]}>Plan your visit</h2>
           <p className={styles["trust"]}>
             The organizer’s page has registration and the latest details.

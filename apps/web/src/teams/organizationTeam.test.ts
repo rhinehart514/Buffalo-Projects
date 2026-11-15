@@ -12,6 +12,7 @@ import {
 import { organizationForTeam, teamView, type TeamReaders } from "./view";
 
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import { EMPTY_INTEREST } from "@/interest/contracts";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 const now = new Date("2026-11-15T12:00:00.000Z");
@@ -154,6 +155,7 @@ describe("an Organization's team", () => {
       handoffs: async () => [],
       organization: async (id) =>
         id === moog.organizationId ? projection() : null,
+      interest: async () => EMPTY_INTEREST,
     };
     const view = await teamView(teamId, "avery", readers, db);
     expect(view.organization?.name).toBe("Moog");
@@ -192,6 +194,7 @@ describe("an Organization's team", () => {
         organization: async () => {
           throw new Error("record store down");
         },
+        interest: async () => EMPTY_INTEREST,
       },
       db,
     );
