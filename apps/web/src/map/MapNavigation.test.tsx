@@ -16,7 +16,7 @@ const auth = vi.hoisted(() => {
     email?: string | null;
     photoURL?: string | null;
   } = null;
-  return { user, signOut: vi.fn() };
+  return { user, signOut: vi.fn(), initialized: true, initialize: vi.fn() };
 });
 const membership = vi.hoisted(() => ({ joined: false as boolean | null }));
 const toast = vi.hoisted(() => ({ error: vi.fn() }));
@@ -82,18 +82,20 @@ describe("MapNavigation account", () => {
     vi.useRealTimers();
   });
 
-  it("offers sign-in and the next night while signed out, and restores focus on Escape", async () => {
+  it("is the email door while signed out, and restores focus on Escape", async () => {
     renderNavigation();
     const user = await openAccount();
-    expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
+    expect(screen.getByText("Keep what you find")).toBeVisible();
     expect(
-      screen.getByRole("link", { name: /Join the cohort/u }),
-    ).toHaveAttribute("href", "/cohorts/interest");
-    expect(
-      screen.getByRole("region", {
-        name: "Next night: Tuesday, October 13, 6–9 pm at 469 Franklin",
-      }),
+      screen.getByRole("button", { name: "Continue with email" }),
     ).toBeVisible();
+    // The next night lives beside You, not inside the signed-out door.
+    expect(
+      screen.queryByRole("link", { name: /Join the cohort/u }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Home" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Sign out" }),
     ).not.toBeInTheDocument();
@@ -120,7 +122,7 @@ describe("MapNavigation account", () => {
       "/app",
     );
     expect(
-      screen.getByRole("link", { name: /Organizations & spaces/u }),
+      screen.getByRole("link", { name: "Organizations" }),
     ).toHaveAttribute("href", "/organizations");
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();

@@ -5,6 +5,7 @@ import { SurfaceProviders } from "../surface-providers";
 import { PublicUtilityNav } from "./PublicUtilityNav";
 
 import { PublicMeasurement } from "@/components/common/PublicMeasurement";
+import { PublicShellFooter } from "@/components/public/PublicShellFooter";
 
 /**
  * Standalone public utilities own their full viewport without inheriting the
@@ -18,10 +19,13 @@ export default function PublicUtilitiesLayout({
 }) {
   return (
     <SurfaceProviders>
-      <div className="bp-system min-h-screen bg-[var(--bp-field)] text-[var(--bp-text)]">
+      <div className="bp-system flex min-h-screen flex-col bg-[var(--bp-field)] text-[var(--bp-text)]">
         <PublicMeasurement />
         <PublicUtilityNav />
-        <div id="main-content">{children}</div>
+        <div id="main-content" className="flex-1">
+          {children}
+        </div>
+        <PublicShellFooter />
       </div>
     </SurfaceProviders>
   );

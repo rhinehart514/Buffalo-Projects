@@ -1701,7 +1701,7 @@ export function PublicMapShell({
           aria-label="Buffalo Projects map home"
         >
           <BuffaloProjectsMark />
-          <span>BUFFALO PROJECTS</span>
+          <span>Buffalo Projects</span>
         </Link>
 
         <form

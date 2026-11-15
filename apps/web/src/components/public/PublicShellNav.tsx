@@ -11,10 +11,9 @@ import {
   PUBLIC_UTILITY_LINKS,
 } from "./publicNavigation";
 import styles from "./PublicShellNav.module.css";
-import { YouMenu } from "./YouMenu";
+import { YouMenu, YouTrigger } from "./YouMenu";
 
 import { Button } from "@/components/ui/Button";
-import { ChevronDown } from "@/icons";
 
 export function PublicShellNav({
   position = "fixed",
@@ -55,7 +54,7 @@ export function PublicShellNav({
           aria-label="Buffalo Projects home"
           className={styles["brand"]}
         >
-          <BuffaloProjectsMark className="size-7" />
+          <BuffaloProjectsMark />
           <span>Buffalo Projects</span>
         </Link>
         <div className={styles["links"]}>
@@ -90,8 +89,7 @@ export function PublicShellNav({
               />
             }
           >
-            You
-            <ChevronDown size={14} aria-hidden />
+            <YouTrigger />
           </YouMenu>
         </div>
       </nav>

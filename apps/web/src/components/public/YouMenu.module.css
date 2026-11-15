@@ -2,7 +2,6 @@
   display: grid;
   width: min(23rem, calc(100vw - 2rem));
   padding: 8px;
-  border: 1px solid var(--bp-border);
   border-radius: 20px;
   background: var(--bp-field);
   box-shadow: var(--bp-shadow-floating);
@@ -88,6 +87,39 @@
   color: var(--bp-text);
 }
 
+.door {
+  display: grid;
+  gap: 8px;
+  padding: 12px 12px 8px;
+}
+
+.door .doorTitle {
+  margin: 0;
+  color: var(--bp-text);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.door .doorLine {
+  margin: 0 0 8px;
+  color: var(--bp-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.doorField {
+  min-height: 44px;
+}
+
+.triggerAvatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .places {
   display: grid;
   padding-block: 8px;
@@ -118,20 +150,10 @@
   flex: 1;
 }
 
-.places small {
-  padding: 2px 8px;
-  border: 1px solid var(--bp-border);
-  border-radius: 8px;
-  color: var(--bp-text-muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-
 .footer {
   display: flex;
   justify-content: space-between;
-  padding: 12px 12px 4px;
-  border-top: 1px solid var(--bp-border);
+  padding: 4px 12px;
 }
 
 .footer a,

@@ -8,12 +8,13 @@ import type { RefObject } from "react";
 
 import { CohortsIllustration } from "./CohortsIllustration";
 import styles from "./MapIntroduction.module.css";
-import { OrganizationIllustration } from "./OrganizationIllustration";
 
 import { NextNightDate } from "@/components/public/cohort/NextNightDate";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
+import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { ArrowRight, X } from "@/icons";
+import { useAuthStore } from "@/stores/authStore";
 
 const CohortInterestForm = dynamic(
   () =>
@@ -33,19 +34,11 @@ const updates = [
     action: "Explore cohorts",
   },
   {
-    title: "Your organization. Coming soon.",
+    title: "Keep what you find.",
     description:
-      "An easy way to share job openings and events, and connect your opportunities with cohorts and spaces.",
-    href: "/organizations",
-    label: "Organizations",
-    action: "Explore organizations",
-  },
-  {
-    title: "Bring your Project.",
-    description:
-      "An idea, a side project, or something already underway. Start with what you have. Choose what you share.",
+      "Save jobs and events, hear back on what you ask, and get told when something new opens. Just your email.",
     href: "/app",
-    label: "Your work",
+    label: "Your account",
     action: "Open your work",
   },
 ] as const;
@@ -53,9 +46,6 @@ const updates = [
 function UpdatePreview({ step }: { step: number }) {
   if (step === 0) {
     return <CohortsIllustration />;
-  }
-  if (step === 1) {
-    return <OrganizationIllustration />;
   }
   return (
     <div className={styles["project"]}>
@@ -87,6 +77,7 @@ export function MapIntroduction({
   const cohortHeadingRef = useRef<HTMLHeadingElement>(null);
   const [moved, setMoved] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const user = useAuthStore((state) => state.user);
   const update = updates[step] ?? updates[0];
   const last = step === updates.length - 1;
   useEffect(() => {
@@ -200,19 +191,7 @@ export function MapIntroduction({
                 className={styles["update"]}
                 data-arrive={animate || moved || undefined}
               >
-                <Link
-                  href={update.href}
-                  onClick={(event) => {
-                    if (step === 0) {
-                      event.preventDefault();
-                      onCohorts();
-                    } else {
-                      onDismiss();
-                    }
-                  }}
-                  className={styles["destination"]}
-                  aria-label={update.action}
-                >
+                <div className={styles["destination"]}>
                   <div
                     className={styles["preview"]}
                     data-step={step}
@@ -222,11 +201,30 @@ export function MapIntroduction({
                   </div>
                   <div className={styles["copy"]}>
                     <h2 ref={headingRef} tabIndex={-1}>
-                      {update.title}
+                      {user ? "Bring your Project." : update.title}
                     </h2>
-                    <p>{update.description}</p>
+                    <p>
+                      {user
+                        ? "An idea, a side project, or something already underway. Start with what you have. Choose what you share."
+                        : update.description}
+                    </p>
+                    {user ? (
+                      <Link
+                        href={update.href}
+                        onClick={onDismiss}
+                        className={styles["door"]}
+                      >
+                        Open your work <ArrowRight aria-hidden />
+                      </Link>
+                    ) : (
+                      <EmailDoorField
+                        returnTo="/"
+                        actionLabel="Continue with email"
+                        className={styles["door"]}
+                      />
+                    )}
                   </div>
-                </Link>
+                </div>
               </div>
             ) : null}
             <footer className={styles["footer"]}>

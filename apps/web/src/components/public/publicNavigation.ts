@@ -35,7 +35,6 @@ export function isPublicNavigationCurrent(
 // orphan and leave it unindexed. These links are the only path to several.
 export const PUBLIC_FOOTER_LINKS = [
   { href: "/start", label: "Opportunities to act on" },
-  { href: "/app?view=projects", label: "Your projects" },
   { href: "/spaces", label: "Spaces" },
   { href: "/organizations", label: "Organizations" },
   // Builders returns to this list when builder profiles reopen.

@@ -88,6 +88,26 @@
   line-height: 1.5;
   color: var(--bp-text-muted);
 }
+.door {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1rem;
+  color: var(--bp-signal-ink, var(--bp-text));
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity var(--bp-motion-micro) var(--bp-ease-enter);
+}
+a.door:hover {
+  opacity: 0.75;
+}
+a.door:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
 .destination {
   display: block;
   border-radius: 1rem;

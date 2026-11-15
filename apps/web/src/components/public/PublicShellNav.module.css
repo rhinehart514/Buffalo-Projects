@@ -3,8 +3,7 @@
   z-index: 50;
   inset: 0 0 auto;
   height: var(--bp-public-nav-height);
-  border-bottom: 1px solid var(--bp-border);
-  background: var(--bp-field);
+  background: var(--bp-surface-raised);
   color: var(--bp-text);
 }
 
@@ -46,16 +45,23 @@
   min-height: 2.75rem;
   flex-shrink: 0;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.75rem;
+  color: var(--bp-text);
   font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
   text-decoration: none;
+  transition: opacity var(--bp-motion-micro) var(--bp-ease-enter);
+}
+
+.brand:hover {
+  opacity: 0.8;
 }
 
 .brand svg {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
 }
 
 .links {
@@ -94,14 +100,6 @@
   transform: scaleX(1);
 }
 
-.manage svg {
-  transition: rotate var(--bp-motion-exit) var(--bp-ease-enter);
-}
-
-.manage[data-popup-open] svg {
-  rotate: 180deg;
-}
-
 .link[aria-current="page"] {
   color: var(--bp-text);
   font-weight: 600;
@@ -112,18 +110,46 @@
 }
 
 .manage {
-  flex-shrink: 0;
-  white-space: nowrap;
   display: inline-flex;
-  min-height: 2.75rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
   align-items: center;
-  color: var(--bp-text-muted);
+  justify-content: center;
+  gap: 0.5rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--bp-radius-control);
+  color: var(--bp-text);
   font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
   text-decoration: none;
+  transition:
+    background-color var(--bp-motion-micro) var(--bp-ease-enter),
+    scale 150ms var(--bp-ease-enter);
 }
 
-.link:hover,
-.manage:hover {
+.manage svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.manage:hover,
+.manage[data-popup-open] {
+  background: var(--bp-field-secondary);
+}
+
+.manage:active {
+  scale: 0.96;
+}
+
+.manage:has(img) {
+  width: 2.5rem;
+  padding: 0;
+  border-radius: 9999px;
+}
+
+.link:hover {
   color: var(--bp-text);
   text-decoration: none;
 }
@@ -190,8 +216,7 @@
     gap: 0.75rem;
   }
 
-  .link,
-  .manage {
+  .link {
     font-size: 0.75rem;
   }
 }
@@ -199,7 +224,7 @@
 @media (prefers-reduced-motion: reduce) {
   .link,
   .link::after,
-  .manage svg {
+  .manage {
     transition: none;
   }
 }
@@ -213,36 +238,12 @@
   }
 }
 
-/* The chevron goes before anything else does on the narrowest phones. */
-@media (max-width: 30rem) {
-  .manage svg {
-    display: none;
-  }
-}
-
-@media (max-width: 24rem) {
-  .manage {
-    min-width: 40px;
-    min-height: 44px;
-    padding: 8px;
-  }
-}
-
-.manage {
-  gap: 4px;
-}
-.manage svg {
-  transition: transform 200ms ease;
-}
-.manage[aria-expanded="true"] svg {
-  transform: rotate(180deg);
-}
 .link::after {
   transition: transform 200ms var(--bp-ease-enter);
   transform-origin: left;
 }
 @media (prefers-reduced-motion: reduce) {
-  .manage svg,
+  .manage,
   .link::after {
     transition: none;
   }
