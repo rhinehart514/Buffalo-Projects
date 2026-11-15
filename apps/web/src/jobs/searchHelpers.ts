@@ -232,9 +232,11 @@ function publicLocation(posting: PublishedJob) {
   const { city, region, country } = posting.location;
   return {
     display:
-      [city, region, country]
+      posting.organizationRecord?.location ??
+      ([city, region, country]
         .filter((value): value is string => Boolean(value))
-        .join(", ") || null,
+        .join(", ") ||
+        null),
     city: city ?? null,
     region: region ?? null,
     country: country ?? null,
@@ -300,6 +302,17 @@ export function toPublicJob(
     facts: publicFacts(posting.facts),
     attributes: publicAttributes(posting),
     image: publicImage(posting),
+    organizationRecord: posting.organizationRecord
+      ? {
+          organizationName: posting.organizationRecord.organizationName,
+          posted: posting.organizationRecord.posted,
+          statedAt: posting.organizationRecord.statedAt,
+          payStated: posting.organizationRecord.payStated,
+          location: posting.organizationRecord.location,
+          note: posting.organizationRecord.note,
+          alsoListedAt: posting.organizationRecord.alsoListedAt,
+        }
+      : undefined,
     source: {
       id: posting.sourceId,
       sourceId: source.sourceId,

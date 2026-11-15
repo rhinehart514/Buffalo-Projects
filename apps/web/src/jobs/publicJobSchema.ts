@@ -121,6 +121,33 @@ export const PublicJobSourceSchema = z.object({
   verifiedAt: JobSourceSchema.shape.verifiedAt,
 });
 
+export const PublicJobOrganizationRecordSchema = z
+  .object({
+    organizationName: z.string(),
+    posted: z
+      .boolean()
+      .describe(
+        "True when the Organization's own team posted this opening; no source listed it.",
+      ),
+    statedAt: z
+      .string()
+      .describe("When the Organization last said this about the opening."),
+    payStated: z
+      .boolean()
+      .describe(
+        "True when `compensation` is the Organization's own statement, shown as it typed it.",
+      ),
+    location: z.string().nullable(),
+    note: z.string().nullable(),
+    alsoListedAt: z
+      .string()
+      .nullable()
+      .describe("A source also lists this role; its link, kept as a fallback."),
+  })
+  .describe(
+    "What the employer itself said about this opening on Buffalo Projects: it posted the role, or corrected its pay or place, or added a note. Absent when only a source speaks.",
+  );
+
 export const PublicJobSchema = z
   .object({
     id: z.string().nullable(),
@@ -160,6 +187,7 @@ export const PublicJobSchema = z
     attributes: PublicJobAttributesSchema,
     image: PublicImageSchema.nullable(),
     source: PublicJobSourceSchema,
+    organizationRecord: PublicJobOrganizationRecordSchema.optional(),
   })
   .meta({
     title: "Buffalo Projects published job",

@@ -1,4 +1,5 @@
 import { isJobEvidenceCurrent } from "./activeEvidence";
+import { currentJobsSnapshot } from "./organizationRecord";
 import {
   buildJobCollections,
   employerName,
@@ -6,11 +7,7 @@ import {
   jobSlug,
   publicCityName,
 } from "./publicPresentation";
-import {
-  PUBLISHED_JOBS_SNAPSHOT,
-  type PublishedJob,
-  type PublishedJobsSnapshot,
-} from "./publishedSnapshot";
+import type { PublishedJob, PublishedJobsSnapshot } from "./publishedSnapshot";
 import { getPublicJobs, isKnownPublicJob, readPublicJobs } from "./read";
 
 export const PUBLIC_JOBS = getPublicJobs();
@@ -18,21 +15,34 @@ export const PUBLIC_JOBS = getPublicJobs();
 /** Safely admitted slugs, including listings whose source evidence has aged. */
 export function getKnownJobSlugs(
   now: Date | string = new Date(),
-  snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+  snapshot: PublishedJobsSnapshot = currentJobsSnapshot(),
 ): string[] {
   return snapshot.jobs.filter((job) => isKnownPublicJob(job, now)).map(jobSlug);
 }
 
-const JOBS_BY_SLUG = new Map(
-  PUBLISHED_JOBS_SNAPSHOT.jobs.map((job) => [jobSlug(job), job]),
-);
+let slugIndex: {
+  snapshot: PublishedJobsSnapshot;
+  bySlug: ReadonlyMap<string, PublishedJob>;
+} | null = null;
+
+/** One slug lookup per snapshot, rebuilt only when Organizations change what is listed. */
+function jobsBySlug(): ReadonlyMap<string, PublishedJob> {
+  const snapshot = currentJobsSnapshot();
+  if (slugIndex?.snapshot !== snapshot) {
+    slugIndex = {
+      snapshot,
+      bySlug: new Map(snapshot.jobs.map((job) => [jobSlug(job), job])),
+    };
+  }
+  return slugIndex.bySlug;
+}
 
 /** A safely admitted job, even when its source evidence has aged out. */
 export function findKnownJob(
   slug: string,
   now: Date | string = new Date(),
 ): PublishedJob | null {
-  const job = JOBS_BY_SLUG.get(slug);
+  const job = jobsBySlug().get(slug);
   return job && isKnownPublicJob(job, now) ? job : null;
 }
 
@@ -68,7 +78,7 @@ export const INDEXABLE_SECTOR_COLLECTIONS = SECTOR_COLLECTIONS.filter(
 
 export function readJobCollections(
   now: Date | string = new Date(),
-  snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+  snapshot: PublishedJobsSnapshot = currentJobsSnapshot(),
 ) {
   const jobs = readPublicJobs(now, snapshot).jobs;
   const employers = buildJobCollections(jobs, employerName);

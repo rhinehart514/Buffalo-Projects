@@ -1,0 +1,463 @@
+import { afterEach, describe, expect, it } from "vitest";
+
+import {
+  PUBLIC_JOBS_READ_AT,
+  publicJobFixture,
+  publicSnapshotFixture,
+} from "../__fixtures__/publicJobs";
+import { isEmployerOwnTier } from "../sourceTier";
+
+import { employerPostedPayRange } from "@/jobs/trust";
+import {
+  adoptOrganizationJobRecord,
+  composeOrganizationJobs,
+  currentJobsSnapshot,
+  EMPTY_ORGANIZATION_JOB_RECORD,
+  findClosedJob,
+  resetOrganizationJobRecordForTests,
+  type OrganizationJobParty,
+  type OrganizationJobRecord,
+  type OrganizationPostedJob,
+} from "@/jobs/organizationRecord";
+import {
+  organizationNote,
+  payLabel,
+  payWithDate,
+  postedByLine,
+} from "@/jobs/organizationPresentation";
+import {
+  JOB_SEARCH_DEFAULT_LIMIT,
+  searchJobs,
+  type JobSearchQuery,
+} from "@/jobs/jobSearchService";
+import { getPublicJobs, readPublicJobs } from "@/jobs/read";
+import { jobSlug, publicLocationName } from "@/jobs/publicPresentation";
+import { employerStatedPay } from "@/jobs/trust";
+import { organizationIdentity } from "@/publicData/identity";
+
+const NOW = PUBLIC_JOBS_READ_AT;
+const READ_AT = PUBLIC_JOBS_READ_AT.toISOString();
+
+const fixtureId = organizationIdentity("Fixture Employer").id;
+const fixtureParty: OrganizationJobParty = {
+  id: fixtureId,
+  name: "Fixture Employer",
+  identityIds: [fixtureId],
+};
+const otherParty: OrganizationJobParty = {
+  id: "organization:other",
+  name: "Other Employer",
+  identityIds: [organizationIdentity("Other Employer").id],
+};
+
+function record(
+  overrides: Partial<OrganizationJobRecord> = {},
+): OrganizationJobRecord {
+  return {
+    readAt: READ_AT,
+    organizations: [fixtureParty, otherParty],
+    postings: [],
+    adjustments: [],
+    ...overrides,
+  };
+}
+
+function posting(
+  overrides: Partial<OrganizationPostedJob> = {},
+): OrganizationPostedJob {
+  return {
+    organizationId: fixtureId,
+    offeringId: "offering-1",
+    title: "Welding Apprentice",
+    description: "Learn to weld on the floor of our Buffalo plant.",
+    url: "https://fixture.example/apply/welding",
+    deadline: null,
+    pay: null,
+    location: null,
+    publishedAt: "2026-10-20T15:00:00.000Z",
+    updatedAt: "2026-10-20T15:00:00.000Z",
+    ...overrides,
+  };
+}
+
+function query(): JobSearchQuery {
+  return {
+    search: null,
+    location: null,
+    opportunityKind: null,
+    sector: null,
+    workMode: null,
+    sourceTier: null,
+    minPay: null,
+    compensationPeriod: null,
+    minAnnualPay: null,
+    payDisclosed: false,
+    noDegreeRequired: false,
+    seniority: null,
+    skill: null,
+    occupation: null,
+    techOnly: false,
+    newSince: null,
+    sort: "newest",
+    cursor: null,
+    limit: JOB_SEARCH_DEFAULT_LIMIT,
+  };
+}
+
+const sourceJob = publicJobFixture();
+const base = publicSnapshotFixture([sourceJob]);
+
+afterEach(() => resetOrganizationJobRecordForTests());
+
+describe("with nothing from Organizations", () => {
+  it("reads exactly the source snapshot", () => {
+    expect(currentJobsSnapshot(base)).toBe(base);
+    adoptOrganizationJobRecord(EMPTY_ORGANIZATION_JOB_RECORD);
+    expect(currentJobsSnapshot(base)).toBe(base);
+    expect(findClosedJob("anything", base)).toBeNull();
+  });
+});
+
+describe("a job Offering posted by an Organization", () => {
+  it("becomes an opening attributed to it, applied for at its own link", () => {
+    const { snapshot } = composeOrganizationJobs(
+      base,
+      record({ postings: [posting()] }),
+    );
+    const opening = readPublicJobs(NOW, snapshot).jobs.find(
+      (job) => job.title === "Welding Apprentice",
+    );
+    expect(opening).toMatchObject({
+      employer: "Fixture Employer",
+      sourceTier: "organization-posted",
+      sourceId: `organization:${fixtureId}`,
+      applicationUrl: "https://fixture.example/apply/welding",
+      description: "Learn to weld on the floor of our Buffalo plant.",
+      organizationRecord: {
+        organizationId: fixtureId,
+        organizationName: "Fixture Employer",
+        posted: true,
+        payStated: false,
+      },
+    });
+    expect(postedByLine(opening!)).toBe("Posted by Fixture Employer");
+    expect(isEmployerOwnTier(opening!.sourceTier)).toBe(true);
+    expect(isEmployerOwnTier("secondary")).toBe(false);
+  });
+
+  it("counts its source and keeps the source jobs it does not replace", () => {
+    const { snapshot } = composeOrganizationJobs(
+      base,
+      record({ postings: [posting()] }),
+    );
+    expect(snapshot.jobs).toHaveLength(2);
+    expect(snapshot.sourceRuns.at(-1)).toMatchObject({
+      sourceId: `organization:${fixtureId}`,
+      status: "healthy",
+      published: 1,
+    });
+    expect(snapshot.coverage.activePostingCount).toBe(
+      base.coverage.activePostingCount + 1,
+    );
+  });
+
+  it("leaves out an opening whose deadline has passed", () => {
+    const { snapshot } = composeOrganizationJobs(
+      base,
+      record({ postings: [posting({ deadline: "2026-10-01T00:00:00.000Z" })] }),
+    );
+    expect(readPublicJobs(NOW, snapshot).jobs.map((job) => job.title)).toEqual([
+      sourceJob.title,
+    ]);
+  });
+
+  it("shows no pay when the Organization stated none", () => {
+    const { snapshot } = composeOrganizationJobs(
+      base,
+      record({ postings: [posting()] }),
+    );
+    const opening = snapshot.jobs.find(
+      (job) => job.organizationRecord?.posted,
+    )!;
+    expect(employerStatedPay(opening)).toBeNull();
+    expect(payLabel(opening)).toBe("Pay");
+  });
+
+  it("shows the pay it typed, as its own statement and a rate others can compare", () => {
+    const { snapshot } = composeOrganizationJobs(
+      base,
+      record({ postings: [posting({ pay: "$24 - $28 per hour" })] }),
+    );
+    const opening = snapshot.jobs.find(
+      (job) => job.organizationRecord?.posted,
+    )!;
+    expect(employerStatedPay(opening)).toBe("$24 - $28 per hour");
+    expect(payLabel(opening)).toBe("Pay, as Fixture Employer states it");
+    expect(
+      payWithDate(opening, "$24 - $28 per hour", (value) => value.slice(0, 10)),
+    ).toBe("$24 - $28 per hour (stated 2026-10-20)");
+    expect(employerPostedPayRange(opening)).toMatchObject({
+      min: 24,
+      max: 28,
+    });
+  });
+
+  it("keeps wording such as 'anticipated' as the employer's own pay, as typed", () => {
+    const { snapshot } = composeOrganizationJobs(
+      base,
+      record({ postings: [posting({ pay: "Anticipated $60,000 a year" })] }),
+    );
+    const opening = snapshot.jobs.find(
+      (job) => job.organizationRecord?.posted,
+    )!;
+    expect(employerStatedPay(opening)).toContain("Anticipated");
+    expect(opening.compensation?.provenance).toBe("disclosed");
+  });
+
+  it("is a list entry without a pin when it names no place, and pins when a known place names it", () => {
+    const { snapshot } = composeOrganizationJobs(
+      base,
+      record({
+        postings: [
+          posting(),
+          posting({
+            offeringId: "offering-2",
+            title: "Line Cook",
+            location: "Buffalo, NY",
+          }),
+        ],
+      }),
+    );
+    const bare = snapshot.jobs.find(
+      (job) => job.title === "Welding Apprentice",
+    )!;
+    const placed = snapshot.jobs.find((job) => job.title === "Line Cook")!;
+    expect(bare.location.city).toBeNull();
+    expect(readPublicJobs(NOW, snapshot).jobs).toContain(bare);
+    expect(placed.location.city).toBe("Buffalo");
+    expect(publicLocationName(placed)).toBe("Buffalo, NY");
+  });
+
+  it("ignores a posting for an Organization it was not read for", () => {
+    const { snapshot } = composeOrganizationJobs(
+      base,
+      record({
+        postings: [posting({ organizationId: "organization:nobody" })],
+      }),
+    );
+    expect(snapshot.jobs).toEqual(base.jobs);
+  });
+});
+
+describe("the same role from a source and from the Organization", () => {
+  it("shows the Organization's version and keeps the source's link as a fallback", () => {
+    const { snapshot } = composeOrganizationJobs(
+      base,
+      record({
+        postings: [
+          posting({
+            title: "  production technician! ",
+            url: "https://fixture.example/apply/production",
+          }),
+        ],
+      }),
+    );
+    expect(snapshot.jobs).toHaveLength(1);
+    expect(snapshot.jobs[0]).toMatchObject({
+      sourceTier: "organization-posted",
+      applicationUrl: "https://fixture.example/apply/production",
+      organizationRecord: {
+        posted: true,
+        alsoListedAt: "https://employer.example/jobs/opening-1",
+      },
+    });
+  });
+
+  it("keeps every source row when several share the title, since it cannot say which is the same", () => {
+    const second = publicJobFixture({
+      id: "fixture-employer:second",
+      externalId: "opening-2",
+    });
+    const { snapshot } = composeOrganizationJobs(
+      publicSnapshotFixture([sourceJob, second]),
+      record({ postings: [posting({ title: sourceJob.title ?? "" })] }),
+    );
+    expect(snapshot.jobs).toHaveLength(3);
+    expect(
+      snapshot.jobs.filter((job) => job.organizationRecord?.posted)[0]
+        ?.organizationRecord?.alsoListedAt,
+    ).toBeNull();
+  });
+
+  it("does not match a role of a different employer", () => {
+    const { snapshot } = composeOrganizationJobs(
+      base,
+      record({
+        postings: [
+          posting({
+            organizationId: otherParty.id,
+            title: sourceJob.title ?? "",
+          }),
+        ],
+      }),
+    );
+    expect(snapshot.jobs).toHaveLength(2);
+  });
+});
+
+describe("an Adjustment to a role a source listed", () => {
+  const recordId = sourceJob.id ?? "";
+  const adjustment = {
+    organizationId: fixtureId,
+    recordId,
+    closed: false,
+    pay: null,
+    location: null,
+    note: null,
+    updatedAt: "2026-11-01T14:00:00.000Z",
+  };
+
+  it("closes the role: it leaves current listings, search and the API set, and its page can say so", () => {
+    const composed = composeOrganizationJobs(
+      base,
+      record({ adjustments: [{ ...adjustment, closed: true }] }),
+    );
+    expect(composed.snapshot.jobs).toHaveLength(0);
+    expect(readPublicJobs(NOW, composed.snapshot).jobs).toHaveLength(0);
+    expect(
+      searchJobs(query(), { snapshot: composed.snapshot, now: NOW }).jobs,
+    ).toHaveLength(0);
+    // Found at the address it always had.
+    const closed = composed.closed.get(jobSlug(sourceJob));
+    expect(closed).toMatchObject({
+      closedAt: "2026-11-01T14:00:00.000Z",
+      organizationName: "Fixture Employer",
+    });
+    expect(closed?.job.organizationRecord?.closedAt).toBe(
+      "2026-11-01T14:00:00.000Z",
+    );
+  });
+
+  it("serves the closed role through the adopted record, and nothing once it is gone", () => {
+    adoptOrganizationJobRecord(
+      record({ adjustments: [{ ...adjustment, closed: true }] }),
+    );
+    expect(currentJobsSnapshot(base).jobs).toHaveLength(0);
+    expect(findClosedJob(jobSlug(sourceJob), base)?.organizationName).toBe(
+      "Fixture Employer",
+    );
+    expect(getPublicJobs(NOW)).not.toContain(sourceJob);
+    adoptOrganizationJobRecord(EMPTY_ORGANIZATION_JOB_RECORD);
+    expect(currentJobsSnapshot(base)).toBe(base);
+    expect(findClosedJob(jobSlug(sourceJob), base)).toBeNull();
+  });
+
+  it("applies only to roles of the Organization that made it", () => {
+    const { snapshot, closed } = composeOrganizationJobs(
+      base,
+      record({
+        adjustments: [
+          { ...adjustment, organizationId: otherParty.id, closed: true },
+        ],
+      }),
+    );
+    expect(snapshot.jobs).toEqual(base.jobs);
+    expect(closed.size).toBe(0);
+  });
+
+  it("replaces the pay with what the Organization states, dated", () => {
+    const stated = publicJobFixture({
+      compensation: {
+        original: "$15 per hour",
+        currency: "USD",
+        min: 15,
+        max: 15,
+        period: "hour",
+        provenance: "disclosed",
+        annualMin: 31_200,
+        annualMax: 31_200,
+        annualization: "estimated",
+      },
+    });
+    const { snapshot } = composeOrganizationJobs(
+      publicSnapshotFixture([stated]),
+      record({
+        adjustments: [
+          { ...adjustment, recordId: stated.id ?? "", pay: "$19 per hour" },
+        ],
+      }),
+    );
+    const job = snapshot.jobs[0]!;
+    expect(employerStatedPay(job)).toBe("$19 per hour");
+    expect(job.facts.pay).toBeNull();
+    expect(payLabel(job)).toBe("Pay, as Fixture Employer states it");
+    expect(job.organizationRecord).toMatchObject({
+      payStated: true,
+      statedAt: "2026-11-01T14:00:00.000Z",
+      posted: false,
+    });
+  });
+
+  it("leaves a source's own pay alone when the Organization states none", () => {
+    const { snapshot } = composeOrganizationJobs(
+      base,
+      record({ adjustments: [{ ...adjustment, note: "Hiring two" }] }),
+    );
+    expect(snapshot.jobs[0]?.compensation).toEqual(sourceJob.compensation);
+    expect(payLabel(snapshot.jobs[0]!)).toBe("Pay");
+  });
+
+  it("replaces the location label, and re-pins only where a known place resolves", () => {
+    const placed = composeOrganizationJobs(
+      base,
+      record({ adjustments: [{ ...adjustment, location: "Lackawanna, NY" }] }),
+    ).snapshot.jobs[0]!;
+    expect(publicLocationName(placed)).toBe("Lackawanna, NY");
+    expect(placed.location.city).toBe("Lackawanna");
+
+    const unplaced = composeOrganizationJobs(
+      base,
+      record({
+        adjustments: [{ ...adjustment, location: "Floor 3, Annex B" }],
+      }),
+    ).snapshot.jobs[0]!;
+    expect(publicLocationName(unplaced)).toBe("Floor 3, Annex B");
+    // Nothing is guessed: the source's place stays where it was.
+    expect(unplaced.location.city).toBe(sourceJob.location.city);
+    expect(unplaced.location.latitude).toBeNull();
+  });
+
+  it("carries a note beside the role, credited to the Organization", () => {
+    const job = composeOrganizationJobs(
+      base,
+      record({
+        adjustments: [{ ...adjustment, note: "Hiring two for spring" }],
+      }),
+    ).snapshot.jobs[0]!;
+    expect(organizationNote(job)).toBe(
+      "Fixture Employer: Hiring two for spring",
+    );
+  });
+
+  it("reaches search and the agent record", () => {
+    const { snapshot } = composeOrganizationJobs(
+      base,
+      record({
+        postings: [posting({ pay: "$24 an hour" })],
+        adjustments: [{ ...adjustment, note: "Hiring two" }],
+      }),
+    );
+    const result = searchJobs(query(), { snapshot, now: NOW });
+    const posted = result.jobs.find(
+      (job) => job.title === "Welding Apprentice",
+    );
+    expect(posted).toMatchObject({
+      sourceTier: "organization-posted",
+      organizationRecord: { posted: true, payStated: true },
+    });
+    expect(
+      result.jobs.find((job) => job.title === sourceJob.title)
+        ?.organizationRecord,
+    ).toMatchObject({ posted: false, note: "Hiring two" });
+  });
+});

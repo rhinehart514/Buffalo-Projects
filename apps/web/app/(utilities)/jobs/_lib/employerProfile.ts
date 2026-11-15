@@ -1,6 +1,7 @@
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { jobImageOrganizationKey } from "@/jobs/sourceImages";
+import { isEmployerOwnTier } from "@/jobs/sourceTier";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 
 // Audited images of the employer's own mark. An ATS vendor's logo or a
@@ -40,7 +41,7 @@ export function employerSameAs(
   }
   const { organization, careersUrl, sourceUrl } = job.source;
   const ownSource =
-    job.sourceTier === "canonical-employer" &&
+    isEmployerOwnTier(job.sourceTier) &&
     Boolean(job.employer && organization) &&
     jobImageOrganizationKey(job.employer!) ===
       jobImageOrganizationKey(organization!);

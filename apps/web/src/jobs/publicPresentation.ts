@@ -65,7 +65,11 @@ export function hasIndexableJobPage(
   job: PublishedJob,
   descriptions: { has(id: string): boolean },
 ): boolean {
-  return (job.id !== null && descriptions.has(job.id)) || isIndexableJob(job);
+  return (
+    (job.id !== null && descriptions.has(job.id)) ||
+    Boolean(job.organizationRecord?.posted && job.description) ||
+    isIndexableJob(job)
+  );
 }
 
 export function employerName(job: PublishedJob): string {
@@ -73,7 +77,12 @@ export function employerName(job: PublishedJob): string {
 }
 
 export function locationName(job: PublishedJob): string {
-  return job.location.display ?? job.location.original ?? "Location not listed";
+  return (
+    job.organizationRecord?.location ??
+    job.location.display ??
+    job.location.original ??
+    "Location not listed"
+  );
 }
 
 /** How every surface labels a US-remote opening at a WNY company. */
@@ -84,6 +93,10 @@ export const REMOTE_US_LABEL = "Remote (US)";
  * Street addresses and postal codes remain outside compiled public payloads.
  */
 export function publicLocationName(job: PublishedJob): string {
+  // Where the Organization says it is wins over what a source listed.
+  if (job.organizationRecord?.location) {
+    return job.organizationRecord.location;
+  }
   if (jobScope(job) === "remote-us") {
     return REMOTE_US_LABEL;
   }

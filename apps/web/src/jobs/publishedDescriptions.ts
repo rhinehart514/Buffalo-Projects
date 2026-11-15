@@ -46,7 +46,13 @@ export function isIndexableJobPage(job: PublishedJob): boolean {
 }
 
 /** The posting's full text as safe HTML, or null when the source sent none. */
-export function jobDescriptionHtml(jobId: string | null): string | null {
+export function jobDescriptionHtml(
+  jobId: string | null,
+  job?: Pick<PublishedJob, "description" | "organizationRecord">,
+): string | null {
+  if (job?.organizationRecord?.posted && job.description) {
+    return descriptionHtml(job.description);
+  }
   const text = jobId ? PUBLISHED_JOB_DESCRIPTIONS.get(jobId) : undefined;
   return text ? descriptionHtml(text) : null;
 }

@@ -11,6 +11,7 @@ import {
   type PublishedJobsSnapshot,
 } from "./schema";
 import { FORTY_THREE_NORTH_SOURCE_ID } from "./sourceRegistry";
+import { isEmployerOwnTier } from "./sourceTier";
 import { canonicalListingKey } from "./urlIdentity";
 
 import { jobKey, type JobRemoval, type JobRemovalReason } from "@/changes/jobs";
@@ -120,8 +121,8 @@ function preferredJob(left: PublishedJob, right: PublishedJob): PublishedJob {
   if (leftChecked !== rightChecked) {
     return leftChecked > rightChecked ? left : right;
   }
-  const leftTier = left.sourceTier === "canonical-employer" ? 1 : 0;
-  const rightTier = right.sourceTier === "canonical-employer" ? 1 : 0;
+  const leftTier = isEmployerOwnTier(left.sourceTier) ? 1 : 0;
+  const rightTier = isEmployerOwnTier(right.sourceTier) ? 1 : 0;
   if (leftTier !== rightTier) {
     return leftTier > rightTier ? left : right;
   }

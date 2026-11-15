@@ -34,6 +34,8 @@ export const SECTORS = [
 
 export const SOURCE_TIERS = [
   "canonical-employer",
+  /** Posted on Buffalo Projects by the Organization's own team; trusted as the employer's own record. */
+  "organization-posted",
   "official-public",
   "official-program",
   "staffing-agency",

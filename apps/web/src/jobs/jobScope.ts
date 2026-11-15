@@ -7,6 +7,7 @@ import {
 } from "./geography";
 import {
   isRegisteredWnyCompany,
+  ORGANIZATION_SOURCE_PREFIX,
   WNY_PORTFOLIO_BOARD_PREFIX,
 } from "./sourceRegistry";
 
@@ -47,6 +48,7 @@ export interface ScopedListing {
 export function isWnyCompanySource(sourceId: string): boolean {
   return (
     sourceId.startsWith(WNY_PORTFOLIO_BOARD_PREFIX) ||
+    sourceId.startsWith(ORGANIZATION_SOURCE_PREFIX) ||
     isRegisteredWnyCompany(sourceId)
   );
 }
