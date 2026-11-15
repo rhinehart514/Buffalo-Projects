@@ -8,7 +8,7 @@ Open `/chat` (or the original `/intelligence` entry), describe an objective, and
 
 Through `/api/intelligence/workspace` (the signed-in page was retired in November 2026; the data and routes remain), a person can explicitly save a private intention, edit, pause, resume, remove or check it. Match receipts retain identities and versions rather than copies of other owners' content. Results are re-read before display; unavailable or changed source material is not reconstructed. Record an outcome, export retained data, or clear the workspace. Deletion of an account recursively removes this nested state through the existing deletion service. Confirmations are in-page and keyboard-accessible.
 
-At `/manage/intelligence`, authenticated operators inspect coverage, versions and source health, preview or commit public index changes, and run a bounded private-watch check. This page does not expose other people's intentions. Existing home/navigation and all production behavior remain unchanged while the feature is disabled.
+At `/admin/intelligence`, authenticated operators inspect coverage, versions and source health, preview or commit public index changes, and run a bounded private-watch check. This page does not expose other people's intentions. Existing home/navigation and all production behavior remain unchanged while the feature is disabled.
 
 ## Code boundaries
 

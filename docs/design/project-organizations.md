@@ -70,7 +70,7 @@ Accepted work is final. Either side can still hide its public credit.
 
 - **Domain:** `apps/web/src/projectEngagements/`, with `contracts.ts`, a pure state machine in `core.ts`, and Firestore transactions in `service.ts`.
 - **Builder API:** `GET`/`POST /api/building/engagements`. `GET` with `ownerId` and `projectId` lists one Project's engagements.
-- **Organization API:** `GET`/`POST /api/manage/organizations/[id]/engagements`.
+- **Organization API:** `GET`/`POST /api/manage/organizations/[id]/engagements` was deleted with `/manage` on November 15, 2026 (ADR 0006); the organization side returns as a team-scoped route.
 - **Screens:**
   - Builder: the Organizations panel in the Project workspace, and `/app/connect/[organization]`.
   - Organization: the Projects tab in the workspace.
