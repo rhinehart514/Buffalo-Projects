@@ -75,6 +75,8 @@ const WEB_APPLICATION_LAYERS = new Set([
   "intelligence",
   "next-steps",
   "alerts",
+  // The email door composes auth with every module's intent handler.
+  "emailDoor",
 ]);
 const WEB_DOMAIN_OWNERS = new Set([
   "domain",
@@ -128,7 +130,6 @@ const WEB_DOMAIN_OWNERS = new Set([
   "background",
   "papers",
   "doors",
-  "emailDoor",
   "notices",
   "calls",
 ]);

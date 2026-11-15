@@ -20,6 +20,11 @@
   display: none;
 }
 
+/* While the strip shows, floating controls on the page lift by its height. */
+:global(html:not([data-analytics-consent])):has(.bar) {
+  --bp-consent-offset: 48px;
+}
+
 .ask {
   display: flex;
   min-width: 0;

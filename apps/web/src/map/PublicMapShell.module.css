@@ -982,7 +982,9 @@
 .shell[data-display="map"] .mobileViewToggle {
   position: absolute;
   z-index: 30;
-  bottom: 32px;
+  /* Rises above the consent strip while it is on screen. */
+  bottom: calc(32px + var(--bp-consent-offset, 0px));
+  transition: bottom var(--bp-motion-enter, 200ms) ease-out;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -1138,7 +1140,7 @@
   .shell[data-display="map"] .mobileViewToggle {
     position: absolute;
     z-index: 30;
-    bottom: max(24px, env(safe-area-inset-bottom));
+    bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--bp-consent-offset, 0px));
     left: 50%;
     display: flex;
     gap: 8px;

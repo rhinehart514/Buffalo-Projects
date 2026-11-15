@@ -10,6 +10,12 @@
   --field: var(--build-season-page-field);
   --mono: var(--font-bs-mono), ui-monospace, monospace;
 
+  /* The email door draws with the Instrument roles; on this night page its
+     words and links read in paper and the logo blue. */
+  --fi-ink: var(--paper);
+  --fi-muted: var(--muted);
+  --fi-blue-text: var(--blue);
+
   position: relative;
   margin-top: calc(-1 * var(--bp-public-nav-height));
   background: var(--night);

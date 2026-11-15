@@ -3,7 +3,7 @@
 // The one interaction for getting in, used wherever a signed-out person acts:
 // a role or event page, the alerts bell, cohort and vision forms, the You
 // menu, /signin and /join. Rest pill, opens in place into the field, then one
-// line saying where the link went. See DESIGN-BRIEF.md.
+// line saying where the link went. See "Getting in" in apps/web/DESIGN.md.
 
 import {
   useCallback,
@@ -199,7 +199,7 @@ export function EmailDoorField({
           </p>
           <p className={styles["next"]}>
             {sentNote ??
-              "Open it on this device to finish. It works for an hour."}
+              "Open it to finish, on any device. It works for an hour."}
           </p>
         </div>
         <div className={styles["actions"]}>
