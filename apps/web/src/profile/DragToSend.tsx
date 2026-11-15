@@ -52,7 +52,11 @@ export function DragToSend({
         data-held={held ? "" : undefined}
         title="Drag onto someone to send it"
         onPointerDown={(event) => {
-          if (event.button !== 0 || event.target instanceof HTMLInputElement) {
+          if (
+            event.button !== 0 ||
+            event.pointerType === "touch" ||
+            event.target instanceof HTMLInputElement
+          ) {
             return;
           }
           start.current = { x: event.clientX, y: event.clientY };

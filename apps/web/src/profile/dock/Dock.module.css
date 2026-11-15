@@ -310,3 +310,16 @@ svg.glyph {
     display: none;
   }
 }
+
+/* On a phone the name is the way home: a finger's reach around the word. */
+@media (max-width: 720px) and (pointer: coarse) {
+  .mark {
+    position: relative;
+  }
+
+  .mark::after {
+    position: absolute;
+    inset: -12px -8px;
+    content: "";
+  }
+}

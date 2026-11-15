@@ -1,6 +1,7 @@
 "use client";
 
 import { m } from "motion/react";
+import { useLayoutEffect, useRef } from "react";
 
 import chrome from "./chrome/Chrome.module.css";
 import { Key } from "./parts";
@@ -19,8 +20,27 @@ const LABELS: Record<View, string> = {
  * keyboard focus, never as chips at rest.
  */
 export function ViewSwitch({ view }: { view: View }) {
+  const group = useRef<HTMLDivElement>(null);
+  // On a phone the row scrolls: the chosen tab is always brought fully in,
+  // never left half under the edge's fade.
+  useLayoutEffect(() => {
+    const row = group.current;
+    const chosen = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!row || !chosen || row.scrollWidth <= row.clientWidth) {
+      return;
+    }
+    const edge = row.getBoundingClientRect();
+    const tab = chosen.getBoundingClientRect();
+    // 32 is the fade at the row's end.
+    if (tab.right > edge.right - 32) {
+      row.scrollLeft += tab.right - (edge.right - 32);
+    } else if (tab.left < edge.left) {
+      row.scrollLeft -= edge.left - tab.left;
+    }
+  }, [view]);
   return (
     <div
+      ref={group}
       className={chrome["tabs"]}
       role="group"
       aria-label="Look at"

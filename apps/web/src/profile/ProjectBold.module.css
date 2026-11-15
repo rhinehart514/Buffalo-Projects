@@ -118,6 +118,15 @@
   scale: 0.985;
 }
 
+/* On touch the picture scrolls the page like everything else; Send sends. */
+@media (pointer: coarse) {
+  .dragSource {
+    cursor: auto;
+    touch-action: auto;
+    user-select: auto;
+  }
+}
+
 .dragSource img {
   -webkit-user-drag: none;
   pointer-events: none;

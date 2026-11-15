@@ -4542,10 +4542,16 @@ a.name:focus-visible,
   }
 }
 
-/* No keyboard: no key hints. The capsule's clear shows its icon instead. */
+/* No keyboard: no key hints. The capsule's clear shows its icon instead, and
+   a menu's foot, which only lists keys, goes with them. */
 @media (hover: none) and (pointer: coarse) {
-  .screen .key {
+  .key,
+  .foot {
     display: none;
+  }
+
+  .primary:has(.key) {
+    padding: 0 16px;
   }
 }
 
@@ -5348,7 +5354,6 @@ a.heldRow:focus-visible {
 
 .held .shot > div {
   height: auto;
-  min-height: 200px;
   aspect-ratio: 1200 / 750;
   background: var(--fi-sunk);
   box-shadow: inset 0 0 0 1px var(--fi-image-edge);
@@ -5710,4 +5715,35 @@ details.heldRule > summary:focus-visible {
    so blue stays the one move on a screen. */
 .screen :global(.ui-switch)[data-checked] {
   background: var(--fi-ink);
+}
+
+/* A phone has no room beside a move: a panel rises as a sheet above the
+   dock, the width of the screen, and scrolls inside itself. */
+@media (max-width: 640px) {
+  .panel,
+  .floats > .panel,
+  .panel[data-flip="true"] {
+    position: fixed;
+    z-index: 40;
+    inset-inline: 8px;
+    top: auto;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    width: auto;
+    max-height: calc(100dvh - 120px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* A word that acts keeps its drawn size but takes a finger's reach on touch. */
+@media (pointer: coarse) {
+  .textMove {
+    position: relative;
+  }
+
+  .textMove::after {
+    position: absolute;
+    inset: -12px -6px;
+    content: "";
+  }
 }

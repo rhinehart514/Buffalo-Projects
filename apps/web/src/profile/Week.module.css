@@ -655,10 +655,13 @@
     display: none;
   }
 
+  /* The date heads its day: it sits beside the day's first event, not
+     pushed down to its last. */
   .bday .dayHead {
     width: 44px;
     flex: none;
     flex-direction: column-reverse;
+    align-self: flex-start;
     align-items: center;
   }
 
@@ -712,5 +715,18 @@
   .sheet {
     bottom: calc(80px + env(safe-area-inset-bottom));
     max-height: calc(100dvh - 120px - env(safe-area-inset-bottom));
+  }
+}
+
+/* A section's way onward takes a finger's reach on touch. */
+@media (pointer: coarse) {
+  .more {
+    position: relative;
+  }
+
+  .more::after {
+    position: absolute;
+    inset: -12px -8px;
+    content: "";
   }
 }
