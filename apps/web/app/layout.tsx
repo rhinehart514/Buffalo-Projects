@@ -10,6 +10,7 @@ import "@/styles/tokens.generated.css";
 import "@/styles/globals.css";
 import "@/styles/buffalo-foundation.css";
 import "@/styles/component-foundation.css";
+import { DoorSaid } from "@/emailDoor/DoorSaid";
 import { franklin } from "@/fonts/franklin";
 import { inter } from "@/fonts/inter";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
@@ -106,6 +107,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 })();`}
           </Script>
           {children}
+          <DoorSaid />
         </ViewTransitions>
       </body>
     </html>

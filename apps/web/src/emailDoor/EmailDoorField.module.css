@@ -1,0 +1,352 @@
+/*
+ * The email door. One pill that opens in place into a field, then says where
+ * the link went. Colours come from the Frontier Instrument roles
+ * (src/tokens/profileInstrument.css, set by data-instrument on the root), so
+ * the door looks the same on a job page, the You menu and /signin.
+ */
+
+.door {
+  --door-r-control: 12px;
+  --door-r-pill: 999px;
+  --door-quick: 150ms;
+  --door-open: 260ms;
+  --door-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --door-sans: var(--font-inter), system-ui, sans-serif;
+  --door-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  width: 100%;
+  max-width: 440px;
+  font-family: var(--door-sans);
+  color: var(--fi-ink);
+}
+
+/* The height is reserved, so nothing below the door moves when it opens. */
+.stage {
+  position: relative;
+  display: flex;
+  height: 44px;
+  align-items: center;
+}
+
+.shape {
+  position: relative;
+  display: flex;
+  height: 100%;
+  max-width: 100%;
+  align-items: center;
+  overflow: hidden;
+  border-radius: var(--door-r-pill);
+  transition:
+    width var(--door-open) var(--door-ease),
+    border-radius var(--door-open) var(--door-ease),
+    background-color var(--door-quick) ease-out;
+}
+
+.shape[data-open="false"] {
+  background: var(--fi-blue);
+}
+
+.shape[data-open="true"] {
+  border-radius: var(--door-r-control);
+  background: var(--fi-sunk);
+  box-shadow:
+    inset 0 0 0 1px var(--fi-edge),
+    var(--fi-shadow-well);
+}
+
+.shape[data-open="true"]:focus-within {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .shape[data-open="false"]:hover {
+    background: var(--fi-blue-text);
+  }
+}
+
+/* The resting pill and the field are two layers that trade places. */
+.rest,
+.fieldLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  transition: opacity var(--door-quick) ease-out;
+}
+
+.rest {
+  justify-content: center;
+  padding: 0 20px;
+  border: 0;
+  background: none;
+  color: var(--fi-on-blue);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 520;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rest:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+  border-radius: var(--door-r-pill);
+}
+
+.shape[data-open="true"] .rest,
+.shape[data-open="false"] .fieldLayer {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fieldLayer {
+  gap: 8px;
+  padding: 0 6px 0 14px;
+}
+
+.input {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--fi-ink);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--fi-muted);
+}
+
+.send {
+  display: inline-flex;
+  height: 32px;
+  flex: none;
+  align-items: center;
+  border: 0;
+  border-radius: var(--door-r-pill);
+  padding: 0 14px;
+  background: var(--fi-blue);
+  color: var(--fi-on-blue);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 520;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--door-quick) ease-out,
+    transform var(--door-quick) ease-out;
+}
+
+@media (hover: hover) {
+  .send:hover:not(:disabled) {
+    background: var(--fi-blue-text);
+  }
+}
+
+.send:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.send:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--fi-sunk);
+}
+
+.send[data-working="true"] {
+  background: var(--fi-blue-soft);
+  color: var(--fi-blue-text);
+  cursor: progress;
+}
+
+.working {
+  font-family: var(--door-mono);
+  font-size: 12px;
+}
+
+.rest:active {
+  transform: scale(0.96);
+}
+
+.error {
+  margin: 8px 0 0;
+  color: var(--fi-danger);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Sent: the field fades into one line and what to do next. */
+.sent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: door-in var(--door-open) var(--door-ease) backwards;
+  outline: none;
+}
+
+.sentLine {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.sentLine strong {
+  font-weight: 520;
+  overflow-wrap: anywhere;
+}
+
+.next {
+  margin: 0;
+  color: var(--fi-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 4px;
+  margin: 12px 0 0 -8px;
+}
+
+.text {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 8px;
+  background: none;
+  color: var(--fi-blue-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 520;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--door-quick) ease-out,
+    transform var(--door-quick) ease-out;
+}
+
+@media (hover: hover) {
+  .text:hover:not(:disabled) {
+    background: var(--fi-sunk);
+  }
+}
+
+.text:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.text:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 1px;
+}
+
+.text:disabled {
+  color: var(--fi-muted);
+  cursor: default;
+}
+
+.muted {
+  color: var(--fi-muted);
+}
+
+.clock {
+  font-family: var(--door-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes door-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (max-width: 720px) {
+  .input {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shape,
+  .rest,
+  .fieldLayer,
+  .send,
+  .text {
+    transition-property: opacity, background-color;
+  }
+
+  .rest:active,
+  .send:active:not(:disabled),
+  .text:active:not(:disabled) {
+    transform: none;
+  }
+
+  .sent {
+    animation-name: door-fade;
+  }
+
+  @keyframes door-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* Holds the resting label's width so the pill can open from its own size. */
+.ghost {
+  position: absolute;
+  height: 0;
+  padding: 0 20px;
+  overflow: hidden;
+  visibility: hidden;
+  font-size: 14px;
+  font-weight: 520;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* A plain full-width move, for a place that already has the person's address. */
+.wide {
+  display: inline-flex;
+  width: 100%;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--door-r-pill);
+  background: var(--fi-blue);
+  color: var(--fi-on-blue);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 520;
+  cursor: pointer;
+  transition:
+    background-color var(--door-quick) ease-out,
+    transform var(--door-quick) ease-out;
+}
+
+@media (hover: hover) {
+  .wide:hover {
+    background: var(--fi-blue-text);
+  }
+}
+
+.wide:active {
+  transform: scale(0.96);
+}
+
+.wide:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
