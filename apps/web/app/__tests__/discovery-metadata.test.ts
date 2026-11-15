@@ -154,16 +154,15 @@ describe("public discovery metadata", () => {
       false,
     );
 
-    // ADR 0012 permits the personal profile entry in navigation. Private
-    // account routes still do not belong in the public discovery sitemap.
+    // The footer's account slot is the email door when signed out, so no
+    // public link points at a private account route, and none belongs in the
+    // public discovery sitemap.
     const publicHrefs = [...PUBLIC_UTILITY_LINKS, ...PUBLIC_FOOTER_LINKS].map(
       ({ href }) => href,
     );
     const inheritedRoute =
       /^\/(?:app|join|b(?:\/|$)|api(?:\/|$)|mcp(?:\/|$)|targets(?:\/|$)|opportunities(?:\/|$))/;
-    expect(publicHrefs.filter((href) => inheritedRoute.test(href))).toEqual([
-      "/app?view=projects",
-    ]);
+    expect(publicHrefs.filter((href) => inheritedRoute.test(href))).toEqual([]);
     expect(
       entries.some((entry) => inheritedRoute.test(new URL(entry.url).pathname)),
     ).toBe(false);
