@@ -3,9 +3,8 @@ import { z } from "zod";
 import {
   BUILD_SEASON_NOTIFY_WHEN,
   BUILD_SEASON_PIECE_IDS,
-  type BuildSeasonNotifyWhen,
-  type BuildSeasonPieceId,
 } from "@/buildSeason/pieces";
+import type { BuildSeasonRole, BuildSeasonSignup } from "@/buildSeason/signup";
 import { readTextWithinLimit } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { isTrustedSiteOrigin } from "@/lib/http/origin";
@@ -33,13 +32,7 @@ const inputSchema = z
   })
   .strict();
 
-export type BuildSeasonRole = z.infer<typeof inputSchema>["role"];
-
-export interface BuildSeasonSignup {
-  email: string;
-  role: BuildSeasonRole;
-  notify?: { piece: BuildSeasonPieceId; when: BuildSeasonNotifyWhen };
-}
+export type { BuildSeasonRole, BuildSeasonSignup };
 
 export interface BuildSeasonSignupDeps {
   /** The public site origin, e.g. https://buffaloprojects.com. */

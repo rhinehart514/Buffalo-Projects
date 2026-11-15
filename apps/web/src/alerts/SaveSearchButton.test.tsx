@@ -189,63 +189,31 @@ it("tells unverified people emails need a verified address and resends verificat
   expect(sendVerification).toHaveBeenCalledTimes(1);
 });
 
-it("lets a signed-out visitor ask for email alerts with just an address", async () => {
-  const requestEmail = vi.fn(async () => undefined);
+it("offers a signed-out visitor the email door, which saves nothing until the link is opened", async () => {
   const deps = dependencies({ viewer: null, signedOut: true });
   render(
     <SaveSearchCardContent
       query=" nurse jobs "
       layers={["job", "place"]}
-      requestEmail={requestEmail}
       {...deps}
     />,
   );
-  await userEvent.type(
-    screen.getByRole("textbox", { name: "Email address" }),
-    "reader@example.com",
-  );
-  await userEvent.click(screen.getByRole("radio", { name: "Daily" }));
-  await userEvent.click(screen.getByRole("button", { name: "Email me" }));
-  expect(requestEmail).toHaveBeenCalledWith({
-    email: "reader@example.com",
-    query: "nurse jobs",
-    layers: ["job"],
-    frequency: "daily",
-    website: "",
-  });
-  expect(await screen.findByRole("status")).toHaveTextContent(
-    "Check reader@example.com for a confirmation link. Alerts start only after you click it.",
-  );
+  expect(
+    screen.getByRole("button", { name: "Email me", exact: true }),
+  ).toBeVisible();
+  expect(screen.getByRole("radio", { name: "Weekly" })).toBeChecked();
   expect(deps.request).not.toHaveBeenCalled();
   expect(deps.navigate).not.toHaveBeenCalled();
 });
 
-it("sends signed-out visitors to sign in when email-only alerts are off", async () => {
-  const requestEmail = vi.fn(async () => {
-    throw new AlertsRequestError(
-      "Email-only alerts are not switched on yet. Sign in to save this search.",
-      503,
-    );
-  });
+it("asks for a few words before offering email alerts", () => {
   const deps = dependencies({ viewer: null, signedOut: true });
-  render(
-    <SaveSearchCardContent
-      query="nurse jobs"
-      layers={["job"]}
-      requestEmail={requestEmail}
-      {...deps}
-    />,
-  );
-  await userEvent.type(
-    screen.getByRole("textbox", { name: "Email address" }),
-    "reader@example.com",
-  );
-  await userEvent.click(screen.getByRole("button", { name: "Email me" }));
-  await userEvent.click(
-    await screen.findByRole("button", { name: "Sign in to save this search" }),
-  );
-  expect(deps.navigate).toHaveBeenCalledWith(
-    "/signin?redirect=%2Fjobs%3Fq%3Dmaker",
+  render(<SaveSearchCardContent query=" " layers={["job"]} {...deps} />);
+  expect(
+    screen.queryByRole("button", { name: "Email me", exact: true }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "Search for a few words first",
   );
 });
 
@@ -258,7 +226,7 @@ it("opens the email form from the bell for signed-out visitors", async () => {
     screen.getByRole("button", { name: "Get email alerts for this search" }),
   );
   expect(
-    await screen.findByRole("textbox", { name: "Email address" }),
+    await screen.findByRole("button", { name: "Email me", exact: true }),
   ).toBeVisible();
   expect(deps.navigate).not.toHaveBeenCalled();
 });

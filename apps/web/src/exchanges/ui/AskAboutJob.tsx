@@ -11,6 +11,7 @@ import styles from "./AskAboutJob.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { ClientRequestError, clientRequest } from "@/lib/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -48,7 +49,10 @@ function standing(exchange: Exchange, employer: string): string {
  * still open, and note that you applied. Both land on your profile. When the
  * employer has a page here, the question joins everyone else's and is put to
  * them; otherwise the person gets a link to pass on themselves.
- * A signed-out visitor makes no request and sees one line.
+ * A signed-out visitor makes no request: the ask is the front door. They type
+ * their email where the button was, and opening the link signs them in and
+ * puts the same ask: pooled to the employer when they have a page here,
+ * otherwise saved, with a link to send them.
  */
 export function AskAboutJob({
   jobId,
@@ -95,10 +99,20 @@ export function AskAboutJob({
 
   if (!signedIn) {
     return (
-      <p className={styles["line"]}>
-        <Link href="/signin">Sign in</Link> to ask {employer} if this is still
-        open, and keep track of where you applied.
-      </p>
+      <div className={styles["door"]}>
+        <EmailDoorField
+          actionLabel="Ask if it’s still open"
+          intent={{
+            kind: "jobAsk",
+            payload: { jobId, title, employer, organizationSlug },
+          }}
+          sentNote={
+            organizationSlug
+              ? `Open the link and we’ll ask ${employer}, along with everyone else who wondered. Their answer lands on your profile.`
+              : `Open the link and we’ll save your question to ${employer}, with a link you can send them. They answer on one screen, with no account.`
+          }
+        />
+      </div>
     );
   }
   if (mine === null) {
@@ -107,6 +121,29 @@ export function AskAboutJob({
 
   const asked = mine.find((exchange) => exchange.kind === "ask");
   const applied = mine.find((exchange) => exchange.kind === "application");
+
+  async function makeLink(exchangeId: string): Promise<string> {
+    const made = linkSchema.parse(
+      await clientRequest<unknown>(
+        `/api/builder/exchanges/${encodeURIComponent(exchangeId)}/link`,
+        { method: "POST" },
+      ),
+    );
+    return made.url;
+  }
+
+  /** An ask made while signed out, about an employer with no page here, has no link yet. */
+  async function getLink(exchangeId: string) {
+    setBusy(true);
+    setFailed(null);
+    try {
+      setLink(await makeLink(exchangeId));
+    } catch {
+      setFailed("That didn’t go through. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function open(kind: "ask" | "application") {
     const input: OpenExchange = {
@@ -130,13 +167,7 @@ export function AskAboutJob({
       if (kind === "ask" && pooled) {
         setPooledAsk(true);
       } else if (kind === "ask") {
-        const made = linkSchema.parse(
-          await clientRequest<unknown>(
-            `/api/builder/exchanges/${encodeURIComponent(exchange.id)}/link`,
-            { method: "POST" },
-          ),
-        );
-        setLink(made.url);
+        setLink(await makeLink(exchange.id));
       }
     } catch (error) {
       setFailed(
@@ -163,6 +194,19 @@ export function AskAboutJob({
           Ask {employer} if it’s still open
         </Button>
       )}
+      {asked &&
+      !link &&
+      !asked.with.organizationSlug &&
+      asked.moves.at(-1)?.did !== "answered" ? (
+        <Button
+          variant="surface"
+          className={styles["act"]}
+          disabled={busy}
+          onClick={() => void getLink(asked.id)}
+        >
+          Get a link to send {employer}
+        </Button>
+      ) : null}
       {pooledAsk ? (
         <p className={styles["line"]}>
           We’ll put it to {employer} along with everyone else who asked. Their

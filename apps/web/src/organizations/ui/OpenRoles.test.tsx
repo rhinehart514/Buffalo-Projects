@@ -149,7 +149,7 @@ describe("the open roles", () => {
       within(sheet).getByRole("link", { name: "Apply on Moog’s site" }),
     ).toHaveAttribute("href", "/go/job/a");
     expect(
-      within(sheet).getByRole("link", { name: "Sign in" }),
+      within(sheet).getByRole("button", { name: "Ask if it’s still open" }),
     ).toBeInTheDocument();
   });
 

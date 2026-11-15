@@ -51,11 +51,7 @@ export function SaveSearchButtonContent({
           <Popover.Description className="text-xs text-foreground-secondary">
             {`New jobs and events for “${query.trim()}”, sent to your inbox.`}
           </Popover.Description>
-          <EmailAlertForm
-            query={query}
-            layers={layers}
-            onSignIn={() => void save({ toasts: true })}
-          />
+          <EmailAlertForm query={query} layers={layers} />
         </Popover.Content>
       </Popover.Root>
     );

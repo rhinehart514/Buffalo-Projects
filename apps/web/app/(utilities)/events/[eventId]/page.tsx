@@ -465,6 +465,10 @@ export default async function EventDetailPage({ params }: Props) {
             label={view.name}
             href={view.detailPath}
             organizationName={host?.displayName ?? view.host}
+            signedOutDoor={{
+              level: "notify",
+              sentNote: `Open the link and we’ll keep this on your list for 90 days. ${host?.displayName ?? view.host} sees a count of people, never your name.`,
+            }}
             choices={
               upcomingDate
                 ? [

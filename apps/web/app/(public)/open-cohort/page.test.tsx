@@ -30,6 +30,8 @@ describe("Open Cohort availability", () => {
         name: "Which cohort interests you?",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Email" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Sign up with email" }),
+    ).toBeInTheDocument();
   });
 });

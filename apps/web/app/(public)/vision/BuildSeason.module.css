@@ -86,72 +86,10 @@
   font-size: 15px;
 }
 
-.barForm {
-  display: flex;
-  flex: 0 1 460px;
-  flex-wrap: wrap;
-  gap: var(--bp-grid);
-}
-
-.barForm .input {
-  flex: 1 1 160px;
-}
-
-.barDone {
-  color: var(--paper);
-  font-size: 15px;
-}
-
-.input {
+/* The email door in the hero bar. It sizes itself; the bar only gives it room. */
+.barDoor {
+  flex: 0 1 440px;
   min-width: 0;
-  height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--field);
-  color: var(--paper);
-  font-size: 15px;
-}
-
-.input::placeholder {
-  color: var(--build-season-input-placeholder-color);
-}
-
-.input:focus-visible,
-.button:focus-visible,
-.role:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-}
-
-.button {
-  height: 44px;
-  flex: none;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition-property: scale, opacity;
-  transition-duration: 150ms;
-}
-
-.button:active {
-  scale: 0.96;
-}
-
-.button[aria-busy="true"] {
-  opacity: 0.7;
-  cursor: progress;
-}
-
-.error {
-  flex-basis: 100%;
-  color: var(--build-season-error-color);
-  font-size: 13px;
 }
 
 /* Every section background fades into the shared night at its edges, so the
@@ -567,20 +505,6 @@
   outline-offset: 2px;
 }
 
-.sheetDone {
-  display: flex;
-  color: var(--paper);
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 24px;
-  font-size: 19px;
-  font-weight: 500;
-}
-
-.sheetDone > p:first-child {
-  color: var(--paper);
-}
-
 .alsoWant {
   color: var(--muted);
   font-size: 16px;
@@ -596,11 +520,6 @@
 .alsoWant button:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
-}
-
-.sheetFine {
-  color: var(--faint);
-  font-size: 13px;
 }
 
 .jobPay {
@@ -678,105 +597,12 @@
 }
 
 .listRow {
-  display: flex;
   width: 100%;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.listRow .input {
-  height: 52px;
-  flex: 1 1 150px;
-  font-size: 16px;
-}
-
-.listRow .button {
-  height: 52px;
-  padding: 0 22px;
-  font-size: 16px;
 }
 
 .fine {
   color: var(--faint);
   font-size: 13px;
-}
-
-/* After joining: the builder's card flips in. */
-.joined {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--bp-padding);
-  margin-top: 28px;
-  perspective: 900px;
-}
-
-.memberCard {
-  display: flex;
-  width: 300px;
-  height: 390px;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: var(--bp-padding);
-  border-radius: 6px;
-  background: var(--blue);
-  box-shadow: var(--build-season-memberCard-box-shadow);
-  color: var(--paper);
-  text-align: start;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .memberCard {
-    animation: card-flip 700ms cubic-bezier(0.2, 0, 0, 1) both;
-  }
-}
-
-@keyframes card-flip {
-  from {
-    opacity: 0;
-    transform: rotateY(-100deg);
-  }
-
-  40% {
-    opacity: 1;
-  }
-}
-
-.memberTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
-
-.memberRocket {
-  width: 26px;
-  height: 28px;
-}
-
-.memberTitle {
-  font-size: 40px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-}
-
-.memberMeta {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: var(--build-season-memberMeta-color);
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-}
-
-.joinedLine {
-  color: var(--muted);
-  font-size: 16px;
 }
 
 @media (width < 1040px) {
