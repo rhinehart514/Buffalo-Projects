@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { LakeContours } from "./LakeContours";
 import styles from "./OrganizationRecord.module.css";
 
+import { InterestControl } from "@/interest/InterestControl";
 import { managedResourceHref } from "@/lib/managedResourceRoutes";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
@@ -423,6 +424,19 @@ export function OrganizationPublicView({
                 events={sinceEvents}
                 className={styles["since"]}
                 listClassName={styles["sinceList"]}
+              />
+              <InterestControl
+                className="mt-4"
+                target={{
+                  kind: "organization",
+                  id: organization.id,
+                  organizationId: organization.id,
+                }}
+                label={organization.displayName}
+                href={`/organizations/${encodeURIComponent(organization.slug)}`}
+                choices={[
+                  { level: "follow", label: "Follow", pressed: "Following" },
+                ]}
               />
               {officialWebsite || additionalLinks.length > 0 ? (
                 <div className={styles["actions"]}>

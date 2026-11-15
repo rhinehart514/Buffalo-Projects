@@ -22,6 +22,8 @@ import {
   findComposedOrganization,
 } from "@/composition/runtime";
 import { AskAboutJob } from "@/exchanges/ui/AskAboutJob";
+import { targetIdFromHref } from "@/interest/contracts";
+import { InterestControl } from "@/interest/InterestControl";
 import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
 import { jobOccupation } from "@/jobs/facts";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
@@ -270,6 +272,23 @@ function PausedJobListing({
           <Link href="/jobs" className={styles["primary"]}>
             View current jobs
           </Link>
+          <InterestControl
+            target={{
+              kind: "job",
+              id: slug,
+              organizationId: jobOrganizationId(employerName(job)),
+            }}
+            label={`${job.title ?? "Job listing"} at ${employerName(job)}`}
+            href={`/jobs/${encodeURIComponent(slug)}`}
+            organizationName={employerName(job)}
+            choices={[
+              {
+                level: "notify",
+                label: "Tell me when it opens",
+                pressed: "Telling you",
+              },
+            ]}
+          />
           <JobReportButton jobId={slug} />
         </aside>
       }
@@ -515,6 +534,23 @@ export default async function JobDetailPage({ params }: Props) {
           {employerSaid ? (
             <p className={styles["destination"]}>{employerSaid}</p>
           ) : null}
+          <InterestControl
+            target={{
+              kind: "job",
+              id: targetIdFromHref(compiledJob.detailPath),
+              organizationId: organization?.id ?? jobOrganizationId(employer),
+            }}
+            label={`${compiledJob.title} at ${employer}`}
+            href={compiledJob.detailPath}
+            organizationName={organization?.displayName ?? employer}
+            choices={[
+              {
+                level: "interested",
+                label: "I’m interested",
+                pressed: "Interested",
+              },
+            ]}
+          />
           <AskAboutJob
             jobId={jobId}
             title={compiledJob.title}

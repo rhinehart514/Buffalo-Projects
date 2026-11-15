@@ -12,6 +12,8 @@ import {
   SettingsWaiting,
 } from "../components/SettingsAtoms";
 
+import { InterestList } from "./InterestList";
+
 import { AlertEmailVerification } from "@/alerts/AlertEmailVerification";
 import { alertsRequest } from "@/alerts/client";
 import type { AlertsView, DigestFrequency } from "@/alerts/contracts";
@@ -191,6 +193,7 @@ export function AlertsSection({
               says="None yet. Search the map, then choose “Save this search” to get alerts."
             />
           )}
+          <InterestList />
         </>
       )}
     </SectionCard>
