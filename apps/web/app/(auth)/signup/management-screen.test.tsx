@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import type * as ReactTypes from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -7,11 +6,9 @@ import { ManagementSignUpScreen } from "./management-screen";
 
 const mocks = vi.hoisted<{
   push: ReturnType<typeof vi.fn>;
-  signUp: ReturnType<typeof vi.fn>;
   user: { email: string; emailVerified: boolean } | null;
 }>(() => ({
   push: vi.fn(),
-  signUp: vi.fn(),
   user: null,
 }));
 
@@ -25,9 +22,6 @@ vi.mock("@/stores/authStore", async () => {
     get user() {
       return mocks.user;
     },
-    signUp: mocks.signUp,
-    error: null,
-    clearError: vi.fn(),
   };
   return {
     useAuthStore: <T,>(selector: (value: typeof state) => T) =>
@@ -43,7 +37,6 @@ describe("ManagementSignUpScreen", () => {
   beforeEach(() => {
     mocks.push.mockReset();
     mocks.user = null;
-    mocks.signUp.mockReset().mockResolvedValue(undefined);
   });
 
   it("restores verification for an existing unverified account after reload", () => {
@@ -54,34 +47,25 @@ describe("ManagementSignUpScreen", () => {
     expect(
       screen.getByRole("heading", { name: "Verify your email to continue" }),
     ).toBeInTheDocument();
-    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
     expect(mocks.push).not.toHaveBeenCalled();
   });
 
-  it("creates private auth identity without asking for a Builder handle", async () => {
-    const user = userEvent.setup();
+  it("asks only for an email, with no Builder handle or password", () => {
     render(
       <ManagementSignUpScreen destination="/organizations/example/claim" />,
     );
-
-    expect(screen.queryByLabelText(/handle/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Email address")).toBeInTheDocument();
+    expect(screen.queryByLabelText(/handle|password/i)).not.toBeInTheDocument();
     expect(
       screen.getByText(/request stewardship of this organization/i),
     ).toBeInTheDocument();
+  });
 
-    await user.type(screen.getByLabelText("Your name"), "Avery Operator");
-    await user.type(screen.getByLabelText("Email"), "avery@example.org");
-    await user.type(screen.getByLabelText("Password"), "Strongpass1");
-    await user.click(screen.getByRole("button", { name: "Create account" }));
-
-    expect(mocks.signUp).toHaveBeenCalledWith(
-      "avery@example.org",
-      "Strongpass1",
-      { firstName: "Avery Operator" },
+  it("goes straight to the destination once verified", () => {
+    mocks.user = { email: "avery@example.org", emailVerified: true };
+    render(
+      <ManagementSignUpScreen destination="/organizations/example/claim" />,
     );
-    expect(mocks.push).not.toHaveBeenCalled();
-    expect(
-      screen.getByRole("heading", { name: "Verify your email to continue" }),
-    ).toBeInTheDocument();
+    expect(mocks.push).toHaveBeenCalledWith("/organizations/example/claim");
   });
 });

@@ -82,14 +82,6 @@ export function FocusShell({
   );
 }
 
-export function AuthDivider({ label = "or" }: { label?: string }) {
-  return (
-    <p className="my-5 text-center text-[13px] text-[var(--bp-text-muted)]">
-      {label}
-    </p>
-  );
-}
-
 /** Sentence-case context line above the title; no tracked caps. */
 function AuthEyebrow({
   children,

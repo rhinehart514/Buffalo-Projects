@@ -91,6 +91,7 @@ describe("SignInScreen", () => {
     const user = userEvent.setup();
 
     render(<SignInScreen />);
+    await user.click(screen.getByRole("button", { name: "Use a password" }));
 
     const submitButton = screen.getByRole("button", { name: "Sign in" });
 
@@ -176,18 +177,20 @@ describe("SignInScreen", () => {
     expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
   });
 
-  it("keeps the account handoff in the sign-in column", () => {
+  it("opens on the email door, with LinkedIn and a password as alternatives", () => {
     render(<SignInScreen />);
 
-    const column = screen
-      .getByRole("heading", {
-        name: "Pick up where you left off.",
-      })
-      .closest('[data-slot="auth-column"]');
-
-    expect(column).toContainElement(
-      screen.getByRole("link", { name: "Create account" }),
-    );
+    expect(
+      screen.getByRole("heading", { name: "Get in with your email." }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Email address")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Continue with LinkedIn" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Create account" }),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps Organization stewardship requests out of Builder onboarding", () => {
@@ -201,12 +204,10 @@ describe("SignInScreen", () => {
         name: "Sign in to manage.",
       }),
     ).toBeInTheDocument();
+    expect(screen.getByLabelText("Email address")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Create account" }),
-    ).toHaveAttribute(
-      "href",
-      "/signup?redirect=%2Forganizations%2Ftest-organization%2Fclaim",
-    );
+      screen.queryByRole("link", { name: "Continue with LinkedIn" }),
+    ).not.toBeInTheDocument();
   });
 
   it("clears submitted credential feedback when the password changes", async () => {
@@ -214,6 +215,7 @@ describe("SignInScreen", () => {
 
     render(<SignInScreen />);
 
+    await user.click(screen.getByRole("button", { name: "Use a password" }));
     await user.type(screen.getByLabelText("Email"), "qa@example.com");
     await user.type(screen.getByLabelText("Password"), "wrong-password");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
