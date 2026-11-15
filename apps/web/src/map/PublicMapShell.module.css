@@ -30,7 +30,6 @@
   align-items: center;
   gap: 24px;
   padding: 16px 24px;
-  border-bottom: 1px solid var(--bp-border-soft);
   background: var(--bp-surface-raised);
 }
 .brand {
@@ -39,12 +38,16 @@
   gap: 12px;
   color: var(--bp-text);
   text-decoration: none;
+  transition: opacity var(--bp-motion-micro) var(--bp-ease-enter);
+}
+.brand:hover {
+  opacity: 0.8;
 }
 .brand span {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 16px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: -0.01em;
 }
 .brand svg,
 .brand img {

@@ -35,11 +35,16 @@
   background: var(--bp-field-secondary);
 }
 .menu .profileTrigger[data-slot="button"] {
+  flex: none;
+  background: var(--bp-signal-faint);
+}
+.menu .profileTrigger[data-slot="button"]:has(img) {
   width: var(--bp-control-height);
   padding: 0;
-  flex: none;
   border-radius: 9999px;
-  background: var(--bp-signal-faint);
+}
+.menu .trigger[data-slot="button"]:active {
+  scale: 0.97;
 }
 /* Space, not a rule, separates the two groups. */
 .divider {
@@ -105,12 +110,6 @@
   outline-offset: 2px;
 }
 
-.avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 9999px;
-  object-fit: cover;
-}
 
 @media (pointer: coarse) {
   .menu .trigger[data-slot="button"] {
@@ -118,7 +117,7 @@
     height: 44px;
     min-height: 44px;
   }
-  .menu .profileTrigger[data-slot="button"] {
+  .menu .profileTrigger[data-slot="button"]:has(img) {
     width: 44px;
   }
 }

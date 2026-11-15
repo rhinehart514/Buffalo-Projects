@@ -1,16 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { useState, type ReactNode } from "react";
 
 import styles from "./MapNavigation.module.css";
 
 import { NextNightChip } from "@/components/public/cohort/NextNightChip";
 import { FirstSpacePopover } from "@/components/public/FirstSpacePopover";
-import { YouMenu } from "@/components/public/YouMenu";
+import { YouMenu, YouTrigger } from "@/components/public/YouMenu";
 import { Button } from "@/components/ui/Button";
-import { UserRound, Compass } from "@/icons";
-import { useAuthStore } from "@/stores/authStore";
+import { Compass } from "@/icons";
 
 /** Discovery menus and personal destinations stay reachable above the map. */
 export function MapNavigation({
@@ -22,8 +20,6 @@ export function MapNavigation({
   onCohorts?: () => void;
   savedAction?: ReactNode;
 }) {
-  const user = useAuthStore((state) => state.user);
-  const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
   return (
     <nav className={styles["menu"]} aria-label="Explore Buffalo Projects">
@@ -67,19 +63,7 @@ export function MapNavigation({
           />
         }
       >
-        {user?.photoURL && failedAvatar !== user.photoURL ? (
-          <Image
-            src={user.photoURL}
-            alt=""
-            width={32}
-            height={32}
-            unoptimized
-            className={styles["avatar"]}
-            onError={() => setFailedAvatar(user.photoURL ?? null)}
-          />
-        ) : (
-          <UserRound aria-hidden />
-        )}
+        <YouTrigger />
       </YouMenu>
     </nav>
   );
