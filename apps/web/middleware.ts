@@ -126,6 +126,19 @@ export function middleware(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(vision, 308));
   }
 
+  // The /manage workspace was retired on November 15, 2026 (ADR 0006). Its two
+  // operator pages moved under /admin; everything else lands on the team page.
+  if (pathname === "/manage" || pathname.startsWith("/manage/")) {
+    const operatorPage = /^\/manage\/(intelligence|actions)\/?$/u.exec(
+      pathname,
+    );
+    const destination = new URL(
+      operatorPage ? `/admin/${operatorPage[1]}` : "/app/team",
+      request.url,
+    );
+    return applySecurityHeaders(NextResponse.redirect(destination, 308));
+  }
+
   if (pathname === "/cohorts") {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/?cohorts=1", request.url), 307),
@@ -135,7 +148,7 @@ export function middleware(request: NextRequest) {
   // ============================================
   // NORMAL AUTH MIDDLEWARE
   // ============================================
-  const PROTECTED_PATHS = ["/app", "/manage", "/admin"] as const;
+  const PROTECTED_PATHS = ["/app", "/admin"] as const;
   const isProtectedPath = (path: string): boolean =>
     PROTECTED_PATHS.some(
       (prefix) => path === prefix || path.startsWith(`${prefix}/`),
