@@ -3,24 +3,13 @@
 
 import "server-only";
 
-import type { DoorIntent } from "./contracts";
+import type { DoorIntent, DoorIntentHandler } from "./contracts";
 
 import { alertDoor } from "@/alerts/doorIntent";
 import { buildSeasonDoor } from "@/buildSeason/doorIntent";
 import { cohortDoor } from "@/incubator/doorIntent";
 import { interestDoor } from "@/interest/doorIntent";
 import { jobAskDoor } from "@/organizations/doorIntent";
-
-export interface DoorIntentContext {
-  uid: string;
-  email: string;
-}
-
-/** Validate `payload` with the owning module's schema, then act. Idempotent. */
-export type DoorIntentHandler = (
-  payload: DoorIntent["payload"],
-  context: DoorIntentContext,
-) => Promise<{ said: string } | void>;
 
 export const DOOR_INTENT_HANDLERS = {
   account: () => Promise.resolve(),

@@ -9,7 +9,10 @@ import {
 } from "./pieces";
 import { saveBuildSeasonSignup, type BuildSeasonSignup } from "./signup";
 
-import type { DoorIntentContext, DoorIntentHandler } from "@/emailDoor/intents";
+import type {
+  DoorIntentContext,
+  DoorIntentHandler,
+} from "@/emailDoor/contracts";
 
 /** What someone asked for on /vision: the list, or one piece when it is ready. */
 export const buildSeasonDoorPayloadSchema = z

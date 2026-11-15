@@ -12,7 +12,10 @@ import {
 import { titleFromLabel } from "./matches";
 import { expressInterest, interestsFor } from "./store";
 
-import type { DoorIntentContext, DoorIntentHandler } from "@/emailDoor/intents";
+import type {
+  DoorIntentContext,
+  DoorIntentHandler,
+} from "@/emailDoor/contracts";
 
 /**
  * What a signed-out visitor asked for through the email door on a role or

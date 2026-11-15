@@ -62,3 +62,19 @@ export const DOOR_LINK_LIFETIME_MS = 60 * 60 * 1000;
 
 /** sessionStorage key carrying the Say line across the redirect to returnTo. */
 export const DOOR_SAID_STORAGE_KEY = "bp.door.said";
+
+/** Who opened the link: the signed-in person a door intent finishes for. */
+export interface DoorIntentContext {
+  uid: string;
+  email: string;
+}
+
+/**
+ * What finishing one intent does, run server-side by the registry in
+ * `intents.ts`. Validate `payload` with the owning module's schema, then act.
+ * Idempotent.
+ */
+export type DoorIntentHandler = (
+  payload: DoorIntent["payload"],
+  context: DoorIntentContext,
+) => Promise<{ said: string } | void>;

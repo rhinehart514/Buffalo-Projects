@@ -8,7 +8,10 @@ import { mutateAlerts } from "./ownerWorkflow";
 import { sameAlertQuery } from "./searchIdentity";
 import { firestoreAlertsStore, type AlertsStore } from "./store";
 
-import type { DoorIntentContext, DoorIntentHandler } from "@/emailDoor/intents";
+import type {
+  DoorIntentContext,
+  DoorIntentHandler,
+} from "@/emailDoor/contracts";
 import { buildLocalSearchIntent } from "@/map/publicSearch";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 

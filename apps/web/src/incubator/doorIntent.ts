@@ -6,7 +6,10 @@ import { z } from "zod";
 
 import { cohortInterestId } from "./interest";
 
-import type { DoorIntentContext, DoorIntentHandler } from "@/emailDoor/intents";
+import type {
+  DoorIntentContext,
+  DoorIntentHandler,
+} from "@/emailDoor/contracts";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /**

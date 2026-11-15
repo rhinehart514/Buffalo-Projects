@@ -4,7 +4,10 @@ import { z } from "zod";
 
 import { openExchangeAndAsk, type AskAboutRoleResult } from "./askAboutRole";
 
-import type { DoorIntentContext, DoorIntentHandler } from "@/emailDoor/intents";
+import type {
+  DoorIntentContext,
+  DoorIntentHandler,
+} from "@/emailDoor/contracts";
 import { counterpartySchema, openExchangeSchema } from "@/exchanges/contracts";
 import { listExchanges } from "@/exchanges/store";
 
