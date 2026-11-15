@@ -16,7 +16,6 @@ import {
   Key,
   Move,
   OwnPicture,
-  Readout,
   Thumb,
   useSay,
 } from "./parts";
@@ -35,7 +34,7 @@ const OPENERS_SHOWN = 4;
 /**
  * One project, held. The plate is the project: its name, how far it is let
  * out, the one move (share it), who opened it, the picture they see, what it
- * fits, every day it was opened, and where it went this week.
+ * fits, every day it was opened.
  */
 export function ProjectScreen({
   row,
@@ -58,7 +57,6 @@ export function ProjectScreen({
   const shown = row.openers.slice(0, OPENERS_SHOWN);
   const rest = row.openers.slice(OPENERS_SHOWN);
   const today = row.opensDaily.at(-1) ?? 0;
-  const went = row.week.some((day) => day.label);
   // "Copied" is a moment: the button goes back to "Copy link" after it.
   const [flash, setFlash] = useState(false);
   useEffect(() => {
@@ -149,12 +147,16 @@ export function ProjectScreen({
   }, [router]);
 
   const opensWindow = recentDays(row.opensDaily);
+  const totalOpens = row.opensDaily.reduce((sum, count) => sum + count, 0);
   // Public buyers' rules are about selling what you made: they sit on your own
   // projects, not on a teammate's.
   const selling =
     row.projectId && !row.owner
       ? model.calls.filter((call) => call.kind === "rule")
       : [];
+  const sellingReady = selling.filter(
+    (call) => call.state.tone === "good",
+  ).length;
 
   return (
     <div className={styles["holder"]}>
@@ -271,58 +273,6 @@ export function ProjectScreen({
                 {copied}
               </span>
             ) : null}
-            <section className={styles["section"]} aria-label="Opened it">
-              <span className={styles["label"]}>Opened it</span>
-              {row.openers.length === 0 && row.waiting.length === 0 ? (
-                <p className={styles["muted"]}>Nobody yet.</p>
-              ) : (
-                <div className={styles["openers"]}>
-                  {shown.map((opener) => (
-                    <div key={opener.person.name} className={styles["opener"]}>
-                      <Face
-                        person={opener.person}
-                        size={28}
-                        ring={opener.fresh}
-                      />
-                      <span>
-                        <b>{opener.person.name}</b>
-                        <span data-tone={opener.fresh ? "yours" : undefined}>
-                          {opener.opens} {plural(opener.opens, "open")} ·{" "}
-                          {opener.last}
-                        </span>
-                      </span>
-                    </div>
-                  ))}
-                  {row.waiting.slice(0, 3).map((person) => (
-                    <div
-                      key={person.name}
-                      className={styles["opener"]}
-                      data-waiting="true"
-                    >
-                      <Face person={person} size={28} />
-                      <span>
-                        <b>{person.name}</b>
-                        <span>not yet</span>
-                      </span>
-                    </div>
-                  ))}
-                  {rest.length > 0 ? (
-                    <div className={styles["opener"]}>
-                      <span className={styles["face"]} data-size="28">
-                        <span className={styles["mono10"]}>+{rest.length}</span>
-                      </span>
-                      <span>
-                        <b>{rest.length} more</b>
-                        <span>
-                          {rest.reduce((sum, opener) => sum + opener.opens, 0)}{" "}
-                          opens
-                        </span>
-                      </span>
-                    </div>
-                  ) : null}
-                </div>
-              )}
-            </section>
           </div>
 
           <div className={styles["sees"]}>
@@ -385,6 +335,65 @@ export function ProjectScreen({
 
         {row.projectId && !row.owner ? <ProjectModelSection row={row} /> : null}
 
+        <section className={styles["section"]} aria-label="Opened it">
+          <div className={styles["sectionHead"]}>
+            <span className={styles["label"]}>Opened it</span>
+            <span className={styles["label"]}>
+              {totalOpens} {plural(totalOpens, "open")} in {opensWindow.length}{" "}
+              {plural(opensWindow.length, "day")}
+              {today > 0 ? `, ${today} today` : ""}
+            </span>
+          </div>
+          {row.openers.length === 0 && row.waiting.length === 0 ? (
+            <p className={styles["muted"]}>Nobody yet.</p>
+          ) : (
+            <div className={styles["openers"]}>
+              {shown.map((opener) => (
+                <div key={opener.person.name} className={styles["opener"]}>
+                  <Face person={opener.person} size={28} ring={opener.fresh} />
+                  <span>
+                    <b>{opener.person.name}</b>
+                    <span data-tone={opener.fresh ? "yours" : undefined}>
+                      {opener.opens} {plural(opener.opens, "open")} ·{" "}
+                      {opener.last}
+                    </span>
+                  </span>
+                </div>
+              ))}
+              {row.waiting.slice(0, 3).map((person) => (
+                <div
+                  key={person.name}
+                  className={styles["opener"]}
+                  data-waiting="true"
+                >
+                  <Face person={person} size={28} />
+                  <span>
+                    <b>{person.name}</b>
+                    <span>not yet</span>
+                  </span>
+                </div>
+              ))}
+              {rest.length > 0 ? (
+                <div className={styles["opener"]}>
+                  <span className={styles["face"]} data-size="28">
+                    <span className={styles["mono10"]}>+{rest.length}</span>
+                  </span>
+                  <span>
+                    <b>{rest.length} more</b>
+                    <span>
+                      {rest.reduce((sum, opener) => sum + opener.opens, 0)}{" "}
+                      opens
+                    </span>
+                  </span>
+                </div>
+              ) : null}
+            </div>
+          )}
+          {totalOpens > 0 ? (
+            <DayBars days={opensWindow} nowMs={model.nowMs} />
+          ) : null}
+        </section>
+
         {row.fits.length > 0 ? (
           <section className={styles["section"]} aria-label="Jobs it fits">
             <div className={styles["sectionHead"]}>
@@ -424,13 +433,13 @@ export function ProjectScreen({
             <div className={styles["sectionHead"]}>
               <span className={styles["label"]}>Selling to government</span>
               <span className={styles["label"]}>
-                how public buyers can buy {row.name}, and the papers you hold
+                {sellingReady} of {selling.length} ready
               </span>
             </div>
             <div className={styles["heldRows"]}>
               {selling.map((call) => (
-                <div key={call.id} className={styles["heldRule"]}>
-                  <div className={styles["heldRow"]}>
+                <details key={call.id} className={styles["heldRule"]}>
+                  <summary className={styles["heldRow"]}>
                     <span>
                       <span className={styles["heldRowName"]}>{call.name}</span>{" "}
                       <span className={styles["label"]}>
@@ -442,77 +451,21 @@ export function ProjectScreen({
                       data-tone={call.state.tone}
                     >
                       {stateWord(call.state.word)}
+                      <Icon name="chevronDown" size={14} />
                     </span>
-                  </div>
+                  </summary>
                   <CallDetail
                     call={call}
                     model={model}
                     actions={actions}
                     facts={false}
                   />
-                </div>
+                </details>
               ))}
             </div>
           </section>
         ) : null}
 
-        <section className={styles["section"]} data-gap="tight">
-          <div className={styles["opensHead"]}>
-            <div>
-              <Readout
-                value={row.opensDaily.reduce((sum, count) => sum + count, 0)}
-                unit={plural(
-                  row.opensDaily.reduce((sum, count) => sum + count, 0),
-                  "open",
-                )}
-              />
-              <Readout
-                value={opensWindow.length}
-                unit={plural(opensWindow.length, "day")}
-                small
-              />
-            </div>
-            <Readout value={today} unit="opened today" small />
-          </div>
-          <DayBars days={opensWindow} nowMs={model.nowMs} />
-        </section>
-
-        {went ? (
-          <section className={styles["section"]} data-gap="loose">
-            <div className={styles["sectionHead"]}>
-              <span className={styles["label"]}>Where it went</span>
-              <span className={styles["label"]}>last 7 days</span>
-            </div>
-            <div className={styles["week"]}>
-              {row.week.map((day) => (
-                <div
-                  key={day.day}
-                  className={styles["weekDay"]}
-                  data-today={day.today}
-                >
-                  <div>
-                    {day.people.map((person) => (
-                      <Face
-                        key={person.name}
-                        person={person}
-                        size={28}
-                        ring={day.today}
-                      />
-                    ))}
-                  </div>
-                  <div>
-                    <span
-                      data-tone={day.today && day.label ? "yours" : undefined}
-                    >
-                      {day.label || "\u00a0"}
-                    </span>
-                    <span className={styles["label"]}>{day.day}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
         {row.linked && row.projectId ? (
           // Removing drops the project and what it gathered, so it is asked twice.
           <span className={styles["removeMove"]}>

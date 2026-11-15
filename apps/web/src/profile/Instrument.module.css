@@ -5315,3 +5315,106 @@ a.heldRow:focus-visible {
 .heldRule > :last-child {
   padding-inline: 8px;
 }
+
+/* ── Project page, beauty pass ──────────────────────────────────────── */
+
+/* The project sits on the field like the rest of the app: no sheet around
+   the whole page. The picture and the name carry it. */
+.held {
+  max-width: 1120px;
+  gap: 80px;
+  padding: 16px 0 64px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.heldTop {
+  gap: 72px;
+  align-items: flex-start;
+}
+
+.held .hero {
+  font-size: clamp(40px, 4.2vw, 56px);
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+
+/* The picture is the project's own: shown whole, at its own shape. */
+.held .sees {
+  width: 460px;
+  position: sticky;
+  top: 24px;
+}
+
+.held .shot > div {
+  height: auto;
+  min-height: 200px;
+  aspect-ratio: 1200 / 750;
+  background: var(--fi-sunk);
+  box-shadow: inset 0 0 0 1px var(--fi-image-edge);
+}
+
+/* Section names read as names, a step under the project's own. */
+.held .sectionHead > .label:first-child {
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+}
+
+/* Each public buyer is one line; its papers open under it. */
+details.heldRule {
+  padding-bottom: 0;
+}
+
+details.heldRule > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+details.heldRule > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.heldRule > summary .heldRowWord {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+details.heldRule > summary .heldRowWord > svg {
+  color: var(--fi-muted);
+  transition: rotate var(--fi-quick) ease-out;
+}
+
+details.heldRule[open] > summary .heldRowWord > svg {
+  rotate: 180deg;
+}
+
+details.heldRule[open] {
+  padding-bottom: 16px;
+}
+
+details.heldRule > summary:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  details.heldRule > summary:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+@media (max-width: 1000px) {
+  .held .sees {
+    position: static;
+    width: 100%;
+  }
+}
+
+.held > .section > .label:first-child {
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+}
