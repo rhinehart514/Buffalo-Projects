@@ -344,7 +344,8 @@ export function ListsView({
   if (view === "people" && groups.length === 0) {
     return (
       <EmptyLine
-        text="No people yet. Send a project and they show up here."
+        title="No one yet"
+        text="Send a project, and the people who open it show up here with what they opened and when."
         action="Send a project"
         href="/app?view=projects"
       />
@@ -421,16 +422,18 @@ export function ListsView({
 
   const jobs = (
     <>
-      <Group title="Fits your projects" count={fits.length}>
-        {fits.length > 0 ? (
+      {fits.length > 0 ? (
+        <Group title="Fits your projects" count={fits.length}>
           <ul className={list["rows"]}>{fits.map(callRow)}</ul>
-        ) : (
-          <p className={list["none"]}>
-            Nothing fits yet. When a role in Buffalo asks for what your projects
-            show, it lands here.
-          </p>
-        )}
-      </Group>
+        </Group>
+      ) : (
+        <EmptyLine
+          title="Nothing fits yet"
+          text="When a role in Buffalo asks for what your projects show, it lands here. Until then, every open job is one step away."
+          action="See every job in Buffalo"
+          href="/jobs"
+        />
+      )}
       {applied.length > 0 ? (
         <Group title="You applied" count={applied.length}>
           <ul className={list["rows"]}>{applied.map(callRow)}</ul>

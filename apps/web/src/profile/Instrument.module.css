@@ -5418,3 +5418,74 @@ details.heldRule > summary:focus-visible {
   font-size: var(--fi-type-name);
   font-weight: var(--fi-w-name);
 }
+
+/* Switching views: the new one settles in from just below, quick enough to
+   read as the same place changing, not a page load. */
+@media (prefers-reduced-motion: no-preference) {
+  .table:not([data-offstage]),
+  .tracks {
+    animation: view-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* ── Empty states: a named moment, one line, one way forward ─────────── */
+
+.emptyLine[data-titled] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 560px;
+  padding: 48px 0 96px;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-lead);
+  line-height: var(--fi-lh-body);
+}
+
+.emptyTitle {
+  color: var(--fi-ink);
+  font-size: var(--fi-type-statement);
+  font-weight: var(--fi-w-name);
+  letter-spacing: var(--fi-track-name);
+  line-height: 1.15;
+}
+
+.emptyLine[data-titled] > .emptyAction {
+  margin-top: 6px;
+  margin-inline-start: -8px;
+}
+
+/* What you're after, asked as a line of the page, not a card above it. */
+.askInner {
+  margin: 0 0 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.askInner .chip {
+  background: none;
+  box-shadow: none;
+  color: var(--fi-text-2);
+  font-weight: var(--fi-w-body);
+}
+
+@media (hover: hover) {
+  .askInner .chip:hover {
+    background: var(--fi-sunk);
+    color: var(--fi-ink);
+  }
+}
+
+.askInner .chip[aria-pressed="true"] {
+  background: var(--fi-ink);
+  color: var(--fi-plate);
+  font-weight: var(--fi-w-name);
+}

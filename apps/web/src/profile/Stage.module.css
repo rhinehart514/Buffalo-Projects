@@ -331,3 +331,24 @@
     display: none;
   }
 }
+
+/* The path reads at a glance: thick bars, ink where it has been, the step
+   it is on named in ink. */
+.bar {
+  height: 4px;
+  border-radius: 2px;
+}
+
+.step[data-state="reached"] .bar,
+.step[data-state="here"] .bar {
+  background: var(--fi-ink);
+}
+
+.step[data-state="here"] {
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+}
+
+.step[data-state="reached"] {
+  color: var(--fi-text-2);
+}

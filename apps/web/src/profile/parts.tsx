@@ -555,12 +555,15 @@ export function AgentFace({
  * The action is a link when it goes somewhere and a button when it acts here.
  */
 export function EmptyLine({
+  title,
   text,
   action,
   hint,
   href,
   onAct,
 }: {
+  /** The empty state's own name, said large: "No one yet". */
+  title?: string;
   text: string;
   action?: string;
   /** The key that does it from anywhere on the screen. */
@@ -575,7 +578,8 @@ export function EmptyLine({
     </>
   ) : null;
   return (
-    <p className={styles["emptyLine"]}>
+    <p className={styles["emptyLine"]} data-titled={title ? "" : undefined}>
+      {title ? <strong className={styles["emptyTitle"]}>{title}</strong> : null}
       <span>{text}</span>
       {inside && href ? (
         <Link href={href} className={styles["emptyAction"]}>
