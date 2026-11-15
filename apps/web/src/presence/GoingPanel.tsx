@@ -14,6 +14,7 @@ import {
 } from "./model";
 
 import styles from "@/components/public/PublicDetail.module.css";
+import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 
 const mineSchema = presenceOwnerSchema.pick({ upcoming: true, projects: true });
 
@@ -176,9 +177,8 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
 
   const going = presence?.going ?? 0;
   const people = presence?.people ?? [];
-  const signInHref = `/signin?redirect=${encodeURIComponent(
-    `${typeof window === "undefined" ? "" : window.location.pathname}?going=1`,
-  )}`;
+  /** Back to this page with the panel open, once the emailed link is used. */
+  const goingPath = `${typeof window === "undefined" ? "/" : window.location.pathname}?going=1`;
 
   return (
     <section
@@ -241,9 +241,11 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
       ) : null}
 
       {signedIn === false ? (
-        <a href={signInHref} className={styles["primary"]}>
-          I’m going
-        </a>
+        <EmailDoorField
+          actionLabel="I’m going"
+          returnTo={goingPath}
+          sentNote="Open the link and you’ll land back here to say what you’re bringing."
+        />
       ) : null}
 
       {signedIn && !open ? (

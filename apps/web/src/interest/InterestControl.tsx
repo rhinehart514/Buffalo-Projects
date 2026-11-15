@@ -1,8 +1,10 @@
 "use client";
 
 // A quiet control on a public page: follow an Organization, or say you're
-// interested in a role or event. Signed-out visitors are sent to sign in and
-// back. It only ever writes when the person presses it.
+// interested in a role or event. Signed-out visitors either get the email door
+// in place of the button (`signedOutDoor`), nothing at all (`null`, when the
+// page already offers a door of its own), or are sent to sign in and back.
+// It only ever writes when the person presses it.
 
 import { useCallback, useEffect, useState } from "react";
 
@@ -19,6 +21,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
 import { Textarea } from "@/components/ui/Textarea";
+import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { Check } from "@/icons";
 import { watchSignedIn } from "@/presence/clientAuth";
 
@@ -40,6 +43,15 @@ interface Props {
   /** Offered with a note on roles and events; follow has nothing to add. */
   organizationName?: string;
   className?: string;
+  /**
+   * What a signed-out visitor sees. Unset sends the button to /signin (an
+   * Organization's follow). An object opens the email door on the choice with
+   * that level, and `sentNote` says what opening the link will do. `null`
+   * shows nothing, for a page whose own door already asks.
+   */
+  signedOutDoor?: { level: InterestLevel; sentNote: string } | null;
+  /** Who is signed in; the page's own Firebase session unless a test supplies one. */
+  watchAuth?: typeof watchSignedIn;
 }
 
 export function InterestControl({
@@ -49,6 +61,8 @@ export function InterestControl({
   choices,
   organizationName,
   className,
+  signedOutDoor,
+  watchAuth = watchSignedIn,
 }: Props) {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [state, setState] = useState<InterestState | null>(null);
@@ -62,7 +76,7 @@ export function InterestControl({
 
   useEffect(
     () =>
-      watchSignedIn((user) => {
+      watchAuth((user) => {
         setSignedIn(Boolean(user));
         setState(null);
         if (!user) {
@@ -78,7 +92,7 @@ export function InterestControl({
           })
           .catch(() => undefined);
       }),
-    [key, target],
+    [key, target, watchAuth],
   );
 
   const save = useCallback(
@@ -132,6 +146,22 @@ export function InterestControl({
 
   const signInHref = `/signin?redirect=${encodeURIComponent(href)}`;
   const canAdd = Boolean(state) && target.kind !== "organization";
+
+  if (signedIn === false && signedOutDoor !== undefined) {
+    const choice = choices.find((item) => item.level === signedOutDoor?.level);
+    return signedOutDoor && choice ? (
+      <div className={className}>
+        <EmailDoorField
+          actionLabel={choice.label}
+          intent={{
+            kind: "interest",
+            payload: { target, level: choice.level, label, href },
+          }}
+          sentNote={signedOutDoor.sentNote}
+        />
+      </div>
+    ) : null;
+  }
 
   return (
     <div className={className}>

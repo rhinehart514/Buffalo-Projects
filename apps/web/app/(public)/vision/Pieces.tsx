@@ -5,7 +5,6 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import styles from "./BuildSeason.module.css";
 import GlassFolder from "./GlassFolder";
-import { Honeypot, useSignup } from "./Waitlist";
 
 import {
   BUILD_SEASON_ORG_ASKS,
@@ -16,6 +15,7 @@ import {
 } from "@/buildSeason/pieces";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import AnalyticsService from "@/services/analyticsService";
 import "@/tokens/buildSeasonSurfaces.css";
 
@@ -103,7 +103,8 @@ function Toggle<Value extends string>({
 
 /**
  * "Email me when it’s [in testing | live]", the choice inside the sentence.
- * Pieces an organization can act on first ask who it’s for.
+ * Pieces an organization can act on first ask who it’s for. The address goes
+ * through the email door: opening the link is what puts them on the list.
  */
 function NotifyForm({
   piece,
@@ -114,59 +115,17 @@ function NotifyForm({
   others: Piece[];
   onPick: (piece: Piece) => void;
 }) {
-  const id = useId();
   const orgAsk = BUILD_SEASON_ORG_ASKS[piece.id];
   const [who, setWho] = useState<Who>("builder");
   const [when, setWhen] = useState<BuildSeasonNotifyWhen>(
     piece.stage === "live" ? "live" : "testing",
   );
-  const { status, error, submit } = useSignup();
+  const [sent, setSent] = useState(false);
   const subject = piece.stage === "live" ? "the next part is" : "it’s";
-
-  if (status === "success") {
-    const next = others.slice(0, 3);
-    return (
-      <div className={styles["sheetDone"]} role="status">
-        <p>
-          Done. Check your inbox: we&rsquo;ll email you when {subject}{" "}
-          {when === "live" ? "live" : "in testing"}.
-        </p>
-        {next.length > 0 ? (
-          <p className={styles["alsoWant"]}>
-            Also want{" "}
-            {next.map((other, index) => (
-              <span key={other.id}>
-                <Button
-                  variant="surface"
-                  type="button"
-                  onClick={() => onPick(other)}
-                >
-                  {other.title}
-                </Button>
-                {index < next.length - 2
-                  ? ", "
-                  : index === next.length - 2
-                    ? " or "
-                    : "?"}
-              </span>
-            ))}
-          </p>
-        ) : null}
-      </div>
-    );
-  }
+  const next = others.slice(0, 3);
 
   return (
-    <form
-      className={styles["sheetForm"]}
-      onSubmit={(event) =>
-        void submit(event, who, { piece: piece.id, when }).then((saved) => {
-          if (saved) {
-            AnalyticsService.track("bs_notify", { piece: piece.id, when, who });
-          }
-        })
-      }
-    >
+    <div className={styles["sheetForm"]}>
       {orgAsk ? (
         <div className={styles["sheetAsk"]}>
           <span>This is</span>
@@ -192,39 +151,41 @@ function NotifyForm({
           onChange={setWhen}
         />
       </div>
-      <div className={styles["listRow"]}>
-        <label className="sr-only" htmlFor={id}>
-          Email
-        </label>
-        <Input
-          variant="surface"
-          id={id}
-          className={styles["input"]}
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          placeholder={who === "organization" ? "you@org.com" : "you@email.com"}
-        />
-        <Honeypot />
-        <Button
-          variant="surface"
-          type="submit"
-          className={styles["button"]}
-          aria-busy={status === "pending"}
-        >
-          {status === "pending" ? "Adding you…" : "Notify me"}
-        </Button>
-      </div>
-      <p className={styles["sheetFine"]}>
-        One email now, one when it&rsquo;s ready. Unsubscribe anytime.
-      </p>
-      {error ? (
-        <p role="alert" className={styles["error"]}>
-          {error}
+      <EmailDoorField
+        className={styles["listRow"]}
+        actionLabel="Notify me"
+        intent={{
+          kind: "buildSeason",
+          payload: { role: who, notify: { piece: piece.id, when } },
+        }}
+        sentNote={`Open the link and we’ll email you when ${subject} ${when === "live" ? "live" : "in testing"}. Unsubscribe anytime.`}
+        onSent={() => {
+          setSent(true);
+          AnalyticsService.track("bs_notify", { piece: piece.id, when, who });
+        }}
+      />
+      {sent && next.length > 0 ? (
+        <p className={styles["alsoWant"]}>
+          Also want{" "}
+          {next.map((other, index) => (
+            <span key={other.id}>
+              <Button
+                variant="surface"
+                type="button"
+                onClick={() => onPick(other)}
+              >
+                {other.title}
+              </Button>
+              {index < next.length - 2
+                ? ", "
+                : index === next.length - 2
+                  ? " or "
+                  : "?"}
+            </span>
+          ))}
         </p>
       ) : null}
-    </form>
+    </div>
   );
 }
 

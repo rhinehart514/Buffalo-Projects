@@ -1,21 +1,18 @@
 "use client";
 
 import type { CohortAvailability, CohortGroup } from "@buffalo/schema";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { forgetCohortMembership } from "@/components/public/cohort/useCohortMembership";
-import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 import AnalyticsService from "@/services/analyticsService";
-
-type SubmissionStatus = "idle" | "submitting" | "error";
-type IntakeStage = "registration" | "planning" | "planning-saved";
 
 const EVENING_OPTIONS = [
   { value: "tuesday_evening", label: "Tuesday evenings" },
@@ -34,28 +31,58 @@ interface CohortInterestFormProps {
   cohortGroups?: CohortGroup[];
 }
 
-interface CohortInterestPostBody {
-  accessNeeds?: string;
-  availability?: CohortAvailability[];
-  communicationConsent: boolean;
-  company?: string;
-  email: string;
-  exploration?: string;
-  name?: string;
+interface CohortDoorChoices {
+  communicationConsent: true;
+  source: "map_search" | "open_cohorts_landing";
+  groups?: readonly CohortGroup[];
   participation?: "in_person";
-  planningToken?: string;
-  groups?: CohortGroup[];
+  name?: string;
+  exploration?: string;
+  accessNeeds?: string;
+  availability?: readonly CohortAvailability[];
 }
 
-function endpointFor(source: CohortInterestFormProps["source"]): string {
-  if (source === "map") {
-    return "/api/cohort-interest/map";
+/** What the email door carries to the link: the choices, never the address. */
+export function cohortDoorPayload(input: {
+  source: "landing" | "map";
+  groups?: readonly CohortGroup[] | undefined;
+  name: string;
+  exploration: string;
+  accessNeeds: string;
+  availability: readonly CohortAvailability[];
+}) {
+  const payload: CohortDoorChoices = {
+    communicationConsent: true,
+    source: input.source === "map" ? "map_search" : "open_cohorts_landing",
+  };
+  if (input.groups) {
+    payload.groups = input.groups;
+    payload.participation = "in_person";
   }
-  return "/api/cohort-interest";
+  const name = input.name.trim();
+  const exploration = input.exploration.trim();
+  const accessNeeds = input.accessNeeds.trim();
+  if (name) {
+    payload.name = name;
+  }
+  if (exploration) {
+    payload.exploration = exploration;
+  }
+  if (accessNeeds) {
+    payload.accessNeeds = accessNeeds;
+  }
+  if (input.availability.length > 0) {
+    payload.availability = input.availability;
+  }
+  return payload;
 }
 
 /**
- * Register interest immediately, then offer optional room-planning questions.
+ * Sign up for the open cohorts with one email. The choices come first (which
+ * cohorts, an optional name, the consent tick); then the email door sends one
+ * link. Opening it signs the person in and records them as confirmed, the
+ * same state the old confirmation email reached. Nothing is stored before.
+ * Optional planning answers ride along in the same link.
  */
 export function CohortInterestForm({
   source = "landing",
@@ -67,122 +94,12 @@ export function CohortInterestForm({
   const [groups, setGroups] = useState<CohortGroup[]>(cohortGroups ?? []);
   const isCohortSignup = cohortGroups !== undefined;
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [communicationConsent, setCommunicationConsent] = useState(false);
-  const [company, setCompany] = useState("");
   const [exploration, setExploration] = useState(
     initialExploration.trim().slice(0, 280),
   );
   const [accessNeeds, setAccessNeeds] = useState("");
   const [availability, setAvailability] = useState<CohortAvailability[]>([]);
-  const [stage, setStage] = useState<IntakeStage>("registration");
-  const [status, setStatus] = useState<SubmissionStatus>("idle");
-  const [planningToken, setPlanningToken] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const receiptRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    if (stage !== "registration") {
-      receiptRef.current?.focus();
-    }
-  }, [stage]);
-
-  async function postInterest(body: CohortInterestPostBody) {
-    const response = await fetch(endpointFor(source), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-
-    if (!response.ok) {
-      throw new Error("request_failed");
-    }
-    return (await response.json()) as { planningToken: string };
-  }
-
-  async function handleRegistration(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    if (isCohortSignup && groups.length === 0) {
-      setError("Choose at least one cohort.");
-      return;
-    }
-    setStatus("submitting");
-
-    try {
-      const receipt = await postInterest({
-        email,
-        communicationConsent,
-        company,
-        ...(isCohortSignup
-          ? { groups, participation: "in_person" as const }
-          : {}),
-        ...(name.trim() ? { name } : {}),
-      });
-      setPlanningToken(receipt.planningToken);
-      forgetCohortMembership();
-      setStatus("idle");
-      setStage("planning");
-      if (AnalyticsService.getConsentState() === "granted") {
-        AnalyticsService.trackConversion(
-          "cohort_interest_registered",
-          undefined,
-          {
-            source,
-          },
-        );
-      }
-    } catch {
-      setStatus("error");
-      setError(
-        "We couldn’t save your signup. Your answers are still here. Try again.",
-      );
-    }
-  }
-
-  async function handlePlanning(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-
-    if (
-      !exploration.trim() &&
-      !accessNeeds.trim() &&
-      availability.length === 0
-    ) {
-      setStatus("error");
-      setError(
-        "Add at least one planning detail, or leave this part for later.",
-      );
-      return;
-    }
-
-    setStatus("submitting");
-    try {
-      await postInterest({
-        email,
-        communicationConsent: true,
-        planningToken,
-        participation: "in_person",
-        ...(isCohortSignup ? { groups } : {}),
-        ...(name.trim() ? { name } : {}),
-        ...(exploration.trim() ? { exploration } : {}),
-        ...(accessNeeds.trim() ? { accessNeeds } : {}),
-        ...(availability.length > 0 ? { availability } : {}),
-      });
-      setStatus("idle");
-      setStage("planning-saved");
-      if (AnalyticsService.getConsentState() === "granted") {
-        AnalyticsService.trackConversion("cohort_planning_saved", undefined, {
-          source,
-        });
-      }
-    } catch {
-      setStatus("error");
-      setError(
-        "You’re signed up, but we couldn’t save these planning details. Your answers are still here. Try again.",
-      );
-    }
-  }
 
   function toggleAvailability(value: CohortAvailability) {
     setAvailability((current) =>
@@ -192,198 +109,22 @@ export function CohortInterestForm({
     );
   }
 
-  if (stage !== "registration") {
-    return (
-      <div className={compact ? "space-y-4" : "space-y-8"}>
-        <div
-          role="status"
-          className={compact ? "py-2" : "border-y border-border py-6"}
-          aria-live="polite"
-        >
-          <h3
-            ref={receiptRef}
-            tabIndex={-1}
-            className="text-xl font-semibold text-foreground focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]"
-          >
-            You’re signed up.
-          </h3>
-          <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-foreground-secondary">
-            We’ll send updates to {email}. Cohorts meet {WEEKLY_MEETING_TIME};
-            participation will be confirmed separately.
-          </p>
-        </div>
-
-        {stage === "planning-saved" ? (
-          <div role="status" aria-live="polite">
-            <h3 className="text-lg font-semibold text-foreground">
-              Planning details saved.
-            </h3>
-            <p className="mt-2 max-w-[54ch] text-sm leading-relaxed text-foreground-secondary">
-              Thanks. These details are saved with your interest while we plan.
-              They do not reserve a place or confirm participation.
-            </p>
-          </div>
-        ) : (
-          <div>
-            {compact ? (
-              <Button
-                type="button"
-                variant="ghost"
-                aria-expanded={planningExpanded}
-                onClick={() => setPlanningExpanded(!planningExpanded)}
-              >
-                {planningExpanded
-                  ? "Hide planning questions"
-                  : "Add planning details (optional)"}
-              </Button>
-            ) : null}
-            <form
-              hidden={compact && !planningExpanded}
-              onSubmit={(event) => void handlePlanning(event)}
-            >
-              <div>
-                <h3 className="text-lg font-semibold text-foreground">
-                  Share optional planning details.
-                </h3>
-                <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-foreground-secondary">
-                  These answers are optional and private. They help us plan
-                  groups and meeting times.
-                </p>
-              </div>
-
-              <div className="mt-6 space-y-6">
-                <Field.Root>
-                  <Field.Label htmlFor="cohort-exploration">
-                    What would you like to learn or build?
-                  </Field.Label>
-                  <Textarea
-                    id="cohort-exploration"
-                    name="exploration"
-                    rows={3}
-                    maxLength={280}
-                    value={exploration}
-                    onChange={(event) => setExploration(event.target.value)}
-                    placeholder="You can be unsure or just getting started"
-                    className="min-h-24 resize-y"
-                  />
-                  <Field.Description>
-                    {exploration.length}/280
-                  </Field.Description>
-                </Field.Root>
-                {initialExploration.trim() ? (
-                  <p className="text-xs leading-relaxed text-foreground-secondary">
-                    Brought from your Map search. Edit or remove it before
-                    saving; Buffalo Projects will not store it unless you choose
-                    Save planning details.
-                  </p>
-                ) : null}
-
-                <fieldset>
-                  <legend className="text-sm font-medium text-foreground">
-                    {isCohortSignup
-                      ? "When could you meet?"
-                      : "Which weekday evenings usually work?"}
-                  </legend>
-                  <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">
-                    {isCohortSignup
-                      ? `Choose any that may work. The first cohorts meet ${WEEKLY_MEETING_TIME}; this helps us plan groups on other days.`
-                      : "Choose any that may work. It helps us plan groups on other evenings."}
-                  </p>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {(isCohortSignup
-                      ? [
-                          ...EVENING_OPTIONS,
-                          {
-                            value: "weekday_morning" as const,
-                            label: "Weekday mornings",
-                          },
-                        ]
-                      : EVENING_OPTIONS
-                    ).map((option) => (
-                      <Checkbox
-                        key={option.value}
-                        name="availability"
-                        value={option.value}
-                        checked={availability.includes(option.value)}
-                        onCheckedChange={() => toggleAvailability(option.value)}
-                        label={option.label}
-                        className="rounded-input border border-border px-3 py-2.5 hover:bg-muted/30"
-                      />
-                    ))}
-                  </div>
-                </fieldset>
-
-                <Field.Root>
-                  <Field.Label htmlFor="cohort-access-needs">
-                    Anything that would make it easier to attend?
-                  </Field.Label>
-                  <Textarea
-                    id="cohort-access-needs"
-                    name="accessNeeds"
-                    rows={3}
-                    maxLength={280}
-                    value={accessNeeds}
-                    onChange={(event) => setAccessNeeds(event.target.value)}
-                    placeholder="Access needs, arrival questions, or anything else that would help us plan"
-                    className="min-h-24 resize-y"
-                  />
-                  <Field.Description>
-                    {accessNeeds.length}/280
-                  </Field.Description>
-                </Field.Root>
-
-                {error ? (
-                  <Alert role="alert" variant="destructive">
-                    {error}
-                  </Alert>
-                ) : null}
-
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="min-h-11"
-                  status={status === "submitting" ? "pending" : "idle"}
-                >
-                  <span>Save planning details</span>
-                </Button>
-              </div>
-            </form>
-          </div>
-        )}
-      </div>
-    );
-  }
+  const ready = communicationConsent && (!isCohortSignup || groups.length > 0);
+  const payload = cohortDoorPayload({
+    source,
+    groups: isCohortSignup ? groups : undefined,
+    name,
+    exploration,
+    accessNeeds,
+    availability,
+  });
 
   return (
-    <form onSubmit={(event) => void handleRegistration(event)}>
+    <div>
       {isCohortSignup && !compact ? (
         <p className="mb-6 max-w-prose text-sm leading-relaxed text-foreground-secondary">
           {OPEN_COHORT_INTEREST.otherDays}
         </p>
-      ) : null}
-      {initialExploration.trim() ? (
-        <div className="mb-6 space-y-2 border-y border-border py-5">
-          <Field.Root>
-            <Field.Label htmlFor="cohort-exploration">
-              What would you like to learn or build?
-            </Field.Label>
-            <Textarea
-              id="cohort-exploration"
-              name="exploration"
-              rows={3}
-              maxLength={280}
-              value={exploration}
-              onChange={(event) => setExploration(event.target.value)}
-              className="min-h-24 resize-y"
-            />
-            <Field.Description>{exploration.length}/280</Field.Description>
-          </Field.Root>
-          <p className="text-xs leading-relaxed text-foreground-secondary">
-            Brought from your Map search. Edit or remove it. These words are not
-            saved when you sign up; they are saved only if you later choose Save
-            planning details.
-          </p>
-        </div>
       ) : null}
 
       {isCohortSignup && (
@@ -422,38 +163,142 @@ export function CohortInterestForm({
           </div>
         </fieldset>
       )}
-      <div className={compact ? "grid gap-3" : "grid gap-4 sm:grid-cols-2"}>
-        {!compact ? (
-          <Field.Root>
-            <Field.Label>Name (optional)</Field.Label>
-            <Input
-              name="name"
-              autoComplete="name"
-              maxLength={100}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Your name"
-            />
-          </Field.Root>
-        ) : null}
-        <Field.Root>
-          <Field.Label>Email</Field.Label>
+
+      {!compact ? (
+        <Field.Root className="max-w-sm">
+          <Field.Label>Name (optional)</Field.Label>
           <Input
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            maxLength={254}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="you@example.com"
+            name="name"
+            autoComplete="name"
+            maxLength={100}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Your name"
           />
         </Field.Root>
+      ) : null}
+
+      {initialExploration.trim() ? (
+        <div className="mt-6 space-y-2">
+          <Field.Root>
+            <Field.Label htmlFor="cohort-exploration">
+              What would you like to learn or build?
+            </Field.Label>
+            <Textarea
+              id="cohort-exploration"
+              name="exploration"
+              rows={3}
+              maxLength={280}
+              value={exploration}
+              onChange={(event) => setExploration(event.target.value)}
+              className="min-h-24 resize-y"
+            />
+            <Field.Description>{exploration.length}/280</Field.Description>
+          </Field.Root>
+          <p className="text-xs leading-relaxed text-foreground-secondary">
+            Brought from your Map search. Edit or remove it. It is saved with
+            your signup only if you leave it here.
+          </p>
+        </div>
+      ) : null}
+
+      <div className={compact ? "mt-3" : "mt-5"}>
+        <Button
+          type="button"
+          variant="ghost"
+          className="-ms-4"
+          aria-expanded={planningExpanded}
+          aria-controls="cohort-planning"
+          onClick={() => setPlanningExpanded(!planningExpanded)}
+        >
+          {planningExpanded
+            ? "Hide planning questions"
+            : "Add planning details (optional)"}
+        </Button>
+        <div
+          id="cohort-planning"
+          hidden={!planningExpanded}
+          className="mt-4 space-y-6"
+        >
+          <p className="max-w-[56ch] text-sm leading-relaxed text-foreground-secondary">
+            These answers are optional and private. They help us plan groups and
+            meeting times.
+          </p>
+          {!initialExploration.trim() ? (
+            <Field.Root>
+              <Field.Label htmlFor="cohort-exploration">
+                What would you like to learn or build?
+              </Field.Label>
+              <Textarea
+                id="cohort-exploration"
+                name="exploration"
+                rows={3}
+                maxLength={280}
+                value={exploration}
+                onChange={(event) => setExploration(event.target.value)}
+                placeholder="You can be unsure or just getting started"
+                className="min-h-24 resize-y"
+              />
+              <Field.Description>{exploration.length}/280</Field.Description>
+            </Field.Root>
+          ) : null}
+
+          <fieldset>
+            <legend className="text-sm font-medium text-foreground">
+              {isCohortSignup
+                ? "When could you meet?"
+                : "Which weekday evenings usually work?"}
+            </legend>
+            <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">
+              {isCohortSignup
+                ? `Choose any that may work. The first cohorts meet ${WEEKLY_MEETING_TIME}; this helps us plan groups on other days.`
+                : "Choose any that may work. It helps us plan groups on other evenings."}
+            </p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {(isCohortSignup
+                ? [
+                    ...EVENING_OPTIONS,
+                    {
+                      value: "weekday_morning" as const,
+                      label: "Weekday mornings",
+                    },
+                  ]
+                : EVENING_OPTIONS
+              ).map((option) => (
+                <Checkbox
+                  key={option.value}
+                  name="availability"
+                  value={option.value}
+                  checked={availability.includes(option.value)}
+                  onCheckedChange={() => toggleAvailability(option.value)}
+                  label={option.label}
+                  className="min-h-11 items-center"
+                />
+              ))}
+            </div>
+          </fieldset>
+
+          <Field.Root>
+            <Field.Label htmlFor="cohort-access-needs">
+              Anything that would make it easier to attend?
+            </Field.Label>
+            <Textarea
+              id="cohort-access-needs"
+              name="accessNeeds"
+              rows={3}
+              maxLength={280}
+              value={accessNeeds}
+              onChange={(event) => setAccessNeeds(event.target.value)}
+              placeholder="Access needs, arrival questions, or anything else that would help us plan"
+              className="min-h-24 resize-y"
+            />
+            <Field.Description>{accessNeeds.length}/280</Field.Description>
+          </Field.Root>
+        </div>
       </div>
 
       <Checkbox
         name="communicationConsent"
-        required
         checked={communicationConsent}
         onCheckedChange={setCommunicationConsent}
         label={
@@ -475,47 +320,39 @@ export function CohortInterestForm({
         </p>
       )}
 
-      <div className="sr-only" aria-hidden="true">
-        <label htmlFor="cohort-company">Company</label>
-        <input
-          data-native-control="honeypot"
-          id="cohort-company"
-          name="company"
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          value={company}
-          onChange={(event) => setCompany(event.target.value)}
-        />
+      <div className={compact ? "mt-4" : "mt-5"}>
+        {ready ? (
+          <EmailDoorField
+            actionLabel="Sign up with email"
+            intent={{ kind: "cohortInterest", payload }}
+            sentNote={`Open the link and you’re signed up for the cohorts. Cohorts meet ${WEEKLY_MEETING_TIME}; participation is confirmed separately.`}
+            onSent={() => {
+              forgetCohortMembership();
+              if (AnalyticsService.getConsentState() === "granted") {
+                AnalyticsService.trackConversion(
+                  "cohort_interest_registered",
+                  undefined,
+                  { source },
+                );
+              }
+            }}
+          />
+        ) : (
+          <>
+            <Button type="button" variant="secondary" size="lg" disabled>
+              Sign up with email
+            </Button>
+            <p
+              className="mt-2 text-xs leading-relaxed text-foreground-tertiary"
+              role="status"
+            >
+              {isCohortSignup && groups.length === 0
+                ? "Choose a cohort, then tick the box to continue."
+                : "Tick the box to continue."}
+            </p>
+          </>
+        )}
       </div>
-
-      {error ? (
-        <Alert role="alert" variant="destructive" className="mt-4">
-          {error}
-        </Alert>
-      ) : null}
-
-      <div
-        className={
-          isCohortSignup
-            ? "mt-5 flex flex-col items-start gap-3"
-            : "mt-5 flex flex-col gap-3 sm:flex-row sm:items-center"
-        }
-      >
-        <Button
-          type="submit"
-          size="lg"
-          className={compact ? "min-h-11 w-full" : "min-h-11"}
-          status={status === "submitting" ? "pending" : "idle"}
-        >
-          <span>Sign up</span>
-        </Button>
-        <p className="text-xs leading-relaxed text-foreground-tertiary">
-          {compact
-            ? "You’re signed up as soon as you submit."
-            : "You’re signed up as soon as you submit. Unsubscribe anytime."}
-        </p>
-      </div>
-    </form>
+    </div>
   );
 }

@@ -1,11 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { z } from "zod";
 
 import { OPEN_COHORT_INTEREST } from "../src/incubator/openCohort";
-
-const cohortInterestSubmissionSchema = z
-  .object({ exploration: z.string().optional() })
-  .passthrough();
 
 test.describe("Buffalo Projects public journey", () => {
   test.setTimeout(60_000);
@@ -56,9 +51,8 @@ test.describe("Buffalo Projects public journey", () => {
     ).toContain("FAQPage");
     await expect(page.locator("#interest")).toBeVisible();
     await expect(
-      page.getByRole("textbox", { name: "Email", exact: true }),
+      page.getByRole("button", { name: "Sign up with email" }),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Sign up" })).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Explore the Buffalo map" }),
     ).toHaveAttribute("href", "/");
@@ -87,21 +81,13 @@ test.describe("Buffalo Projects public journey", () => {
     ).toHaveValue("prototype a neighborhood tool");
   });
 
-  test("keeps carried Map context editable and unsaved until explicit approval", async ({
+  test("keeps carried Map context editable and sends nothing until the email link is requested", async ({
     page,
   }) => {
-    const submissions: z.infer<typeof cohortInterestSubmissionSchema>[] = [];
-    await page.route("**/api/cohort-interest/map", async (route) => {
-      const submission = cohortInterestSubmissionSchema.safeParse(
-        route.request().postDataJSON(),
-      );
-      expect(submission.success).toBe(true);
-      if (submission.success) submissions.push(submission.data);
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: "{}",
-      });
+    const stored: string[] = [];
+    await page.route("**/api/cohort-interest**", async (route) => {
+      stored.push(route.request().url());
+      await route.abort();
     });
     await page.goto(
       "/open-cohort?from=map&q=prototype%20a%20neighborhood%20tool#interest",
@@ -111,39 +97,23 @@ test.describe("Buffalo Projects public journey", () => {
       },
     );
 
-    await page
-      .getByRole("textbox", { name: "Email", exact: true })
-      .fill("map@example.com");
-    await page
-      .getByRole("checkbox", { name: "Startup people", exact: true })
-      .check();
-    await page
-      .getByRole("checkbox", {
-        name: /Email me about these cohorts/,
-      })
-      .check();
-    await page.getByRole("button", { name: "Sign up" }).click();
-
-    await expect(
-      page.getByRole("heading", { name: "You’re signed up." }),
-    ).toBeVisible();
-    expect(submissions).toHaveLength(1);
-    expect(submissions[0]).not.toHaveProperty("exploration");
-
     const exploration = page.getByRole("textbox", {
       name: "What would you like to learn or build?",
     });
     await expect(exploration).toHaveValue("prototype a neighborhood tool");
     await exploration.fill("test a neighborhood resource finder");
-    await page.getByRole("button", { name: "Save planning details" }).click();
-
-    await expect(
-      page.getByRole("heading", { name: "Planning details saved." }),
-    ).toBeVisible();
-    expect(submissions).toHaveLength(2);
-    expect(submissions[1]).toMatchObject({
-      exploration: "test a neighborhood resource finder",
-    });
+    await page
+      .getByRole("checkbox", { name: "Startup people", exact: true })
+      .check();
+    const signUp = page.getByRole("button", { name: "Sign up with email" });
+    await expect(signUp).toBeDisabled();
+    await page
+      .getByRole("checkbox", {
+        name: /Email me about these cohorts/,
+      })
+      .check();
+    await expect(signUp).toBeEnabled();
+    expect(stored).toEqual([]);
   });
 
   test("serves current machine-readable discovery and social metadata", async ({
@@ -223,11 +193,13 @@ test.describe("In-person Open Cohort entry on mobile", () => {
       timeout: 45_000,
     });
     const primaryAction = page.getByRole("button", {
-      name: "Sign up",
+      name: "Sign up with email",
     });
     await primaryAction.scrollIntoViewIfNeeded();
     await expect(primaryAction).toBeInViewport();
-    await expect(page.getByRole("button", { name: "Sign up" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Sign up with email" }),
+    ).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,

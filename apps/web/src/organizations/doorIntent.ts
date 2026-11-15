@@ -11,14 +11,15 @@ import { listExchanges } from "@/exchanges/store";
 /**
  * "Is this still open?" asked from a role's page by someone who was not
  * signed in. The page names the role and the employer, exactly as the
- * signed-in button does; the employer's own page is what makes the ask
- * reach them, so it is required here.
+ * signed-in button does. With the employer's page here the ask joins the
+ * role's pool and reaches them; without one it is saved for the person, who
+ * gets a link to send the employer themselves.
  */
 export const jobAskDoorPayloadSchema = z.object({
   jobId: z.string().trim().min(1).max(200),
   title: z.string().trim().min(1).max(200),
   employer: counterpartySchema.shape.name,
-  organizationSlug: counterpartySchema.shape.organizationSlug.unwrap(),
+  organizationSlug: counterpartySchema.shape.organizationSlug,
 });
 export type JobAskDoorPayload = z.input<typeof jobAskDoorPayloadSchema>;
 
@@ -61,7 +62,7 @@ export async function finishJobAskDoor(
   return {
     said: result.pooled
       ? `Asked ${employer}, along with everyone else who wondered. Their answer lands on your profile.`
-      : `Saved your question to ${employer}. It's on your profile.`,
+      : `Saved your question to ${employer}. Open the role to get a link you can send them.`,
   };
 }
 

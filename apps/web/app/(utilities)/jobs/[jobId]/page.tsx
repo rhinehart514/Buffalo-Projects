@@ -344,6 +344,10 @@ function PausedJobListing({
             label={`${job.title ?? "Job listing"} at ${employerName(job)}`}
             href={`/jobs/${encodeURIComponent(slug)}`}
             organizationName={employerName(job)}
+            signedOutDoor={{
+              level: "notify",
+              sentNote: `Open the link and we’ll keep this on your list for 90 days. ${employerName(job)} sees a count of people, never your name.`,
+            }}
             choices={[
               {
                 level: "notify",
@@ -650,6 +654,7 @@ export default async function JobDetailPage({ params }: Props) {
             label={`${compiledJob.title} at ${employer}`}
             href={compiledJob.detailPath}
             organizationName={organization?.displayName ?? employer}
+            signedOutDoor={null}
             choices={[
               {
                 level: "interested",

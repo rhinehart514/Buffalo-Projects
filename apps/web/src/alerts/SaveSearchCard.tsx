@@ -3,7 +3,6 @@
 import Link from "next/link";
 
 import { AlertEmailVerification } from "./AlertEmailVerification";
-import type { requestEmailAlert } from "./client";
 import { MANAGE_ALERTS_PATH } from "./contracts";
 import { EmailAlertForm } from "./EmailAlertForm";
 import styles from "./SaveSearchCard.module.css";
@@ -22,13 +21,11 @@ export function SaveSearchCardContent({
   query,
   layers,
   sendVerification,
-  requestEmail,
   ...dependencies
 }: {
   query: string;
   layers: readonly PublicMapLayer[];
   sendVerification?: () => Promise<void>;
-  requestEmail?: typeof requestEmailAlert;
 } & SaveSearchDependencies) {
   const { outcome, save } = useSaveSearchState(query, layers, dependencies);
   const saved = outcome.status === "saved";
@@ -43,12 +40,7 @@ export function SaveSearchCardContent({
           <span className={styles["meta"]}>
             Get an email when a match for this search is posted.
           </span>
-          <EmailAlertForm
-            query={query}
-            layers={layers}
-            onSignIn={() => void save({ toasts: false })}
-            {...(requestEmail ? { request: requestEmail } : {})}
-          />
+          <EmailAlertForm query={query} layers={layers} />
         </span>
       </div>
     );

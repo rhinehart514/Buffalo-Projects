@@ -75,13 +75,27 @@ describe("job ask door intent", () => {
     expect(result.said).toMatch(/Saved your question/u);
   });
 
-  it("needs the employer's page, a role and a title", () => {
-    expect(
-      jobAskDoorPayloadSchema.safeParse({
-        ...payload,
-        organizationSlug: undefined,
-      }).success,
-    ).toBe(false);
+  it("asks without an employer page too, and says it only saved the question", async () => {
+    const { open, list } = setup({
+      kind: "asked",
+      exchange: {} as Exchange,
+      pooled: false,
+    });
+    const { organizationSlug: _slug, ...withoutPage } = payload;
+    const result = await finishJobAskDoor(
+      jobAskDoorPayloadSchema.parse(withoutPage),
+      context,
+      open,
+      list,
+    );
+    expect(open.mock.calls[0]?.[1].with).toEqual({
+      kind: "organization",
+      name: "Kaleida Health",
+    });
+    expect(result.said).toMatch(/link you can send/u);
+  });
+
+  it("needs a role and a title", () => {
     expect(
       jobAskDoorPayloadSchema.safeParse({ ...payload, jobId: "" }).success,
     ).toBe(false);
