@@ -11,10 +11,12 @@ import {
 } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
+import { EmptyPreview } from "./EmptyPreview";
 import { useNewJobs } from "./jobsFeed";
 import list from "./Lists.module.css";
 import { KIND_WORD, peopleGroups, personStatus } from "./listsModel";
-import { CoverImage, EmptyLine, Face, FLOAT, Thumb } from "./parts";
+import { CoverImage, Face, FLOAT, Thumb } from "./parts";
+import { projectPath } from "./paths";
 import { PeopleMap } from "./PeopleMap";
 import { PersonDetail } from "./PersonDetail";
 import type { CallRow, PersonModel, TableModel } from "./tableModel";
@@ -291,6 +293,8 @@ export function ListsView({
   }, [named]);
 
   const groups = view === "people" ? peopleGroups(model.people) : [];
+  // An empty view previews itself with your own projects.
+  const ownProjects = model.rows.filter((row) => row.projectId && !row.owner);
   const roles =
     view === "jobs" ? model.calls.filter((call) => call.kind === "job") : [];
   // A role still to apply to carries what to record when you do.
@@ -344,11 +348,18 @@ export function ListsView({
 
   if (view === "people" && groups.length === 0) {
     return (
-      <EmptyLine
+      <EmptyPreview
         title="No one yet"
         text="Send a project, and the people who open it show up here with what they opened and when."
-        action="Send a project"
-        href="/app?view=projects"
+        action={{ label: "Send a project", href: "/app?view=projects" }}
+        rows={ownProjects.map((row) => ({
+          key: row.id,
+          lead: <Thumb name={row.name} picture={row.picture} mark={row.icon} />,
+          name: row.name,
+          sub: "Not sent to anyone yet",
+          word: "Send",
+          href: projectPath(row),
+        }))}
       />
     );
   }
@@ -428,11 +439,23 @@ export function ListsView({
           <ul className={list["rows"]}>{fits.map(callRow)}</ul>
         </Group>
       ) : (
-        <EmptyLine
+        <EmptyPreview
           title="Nothing fits yet"
-          text="When a role in Buffalo asks for what your projects show, it lands here. Until then, every open job is one step away."
-          action="See every job in Buffalo"
-          href="/jobs"
+          text="Roles in Buffalo are matched against what your projects show. A private project isn't matched, so let one out to be found."
+          action={{ label: "See every job in Buffalo", href: "/jobs" }}
+          rows={ownProjects.map((row) => ({
+            key: row.id,
+            lead: (
+              <Thumb name={row.name} picture={row.picture} mark={row.icon} />
+            ),
+            name: row.name,
+            sub: row.sharing.word,
+            word:
+              row.sharing.level === "private"
+                ? "Not matched while private"
+                : "Matched, nothing yet",
+            href: projectPath(row),
+          }))}
         />
       )}
       {applied.length > 0 ? (

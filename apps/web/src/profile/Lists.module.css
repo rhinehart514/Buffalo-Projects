@@ -413,3 +413,7 @@
 .lists > [data-titled] {
   padding-inline-start: 8px;
 }
+
+.lists > [data-empty-preview] {
+  padding-inline-start: 8px;
+}
