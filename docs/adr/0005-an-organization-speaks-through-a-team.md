@@ -10,4 +10,4 @@ Being on the Team grants nothing over the Organization's record. The Team sees t
 - When the last person leaves, the Team ends and the link goes with it, so the next granted claim starts a new Team.
 - Grant holders who were never on the Team aren't added until a grant is next issued to them. Keeping the two in step is left open.
 
-Accepted November 15, 2026.
+Accepted November 15, 2026. Amended by ADR 0006 the same day: team membership now issues a steward grant, so the people on an Organization's team can work on its record.
