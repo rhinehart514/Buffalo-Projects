@@ -80,6 +80,37 @@ describe("eventTimePresentation", () => {
   });
 });
 
+describe("multi-week runs", () => {
+  // now = Tue 2026-08-18 4:22 PM Buffalo
+  function run(endDate: string, startDate = "2026-08-14"): PublicMapItem {
+    const item = event("run", startDate, 19 * 60 + 30, 16 * 60);
+    item.eventTiming = {
+      startDate,
+      endDate,
+      startMinutes: 19 * 60 + 30,
+      endMinutes: 16 * 60,
+    };
+    return item;
+  }
+
+  it("is never happening now, and says how long it runs", () => {
+    const item = run("2026-09-13");
+    expect(eventTimePresentation(item, now)).toMatchObject({
+      state: "week",
+      exactLabel: "Runs through Sun, Sep 13",
+      relativeLabel: null,
+    });
+    expect(matchesEventTimeScope(item, "now", now)).toBe(false);
+    expect(matchesEventTimeScope(item, "week", now)).toBe(true);
+    expect(matchesEventTimeScope(item, "upcoming", now)).toBe(true);
+  });
+
+  it("still treats a weekend-length event under way as happening now", () => {
+    const item = run("2026-08-20", "2026-08-17");
+    expect(eventTimePresentation(item, now).state).toBe("happening");
+  });
+});
+
 describe("event time scopes and groups", () => {
   const live = event("live", "2026-08-18", 16 * 60, 17 * 60);
   const soon = event("soon", "2026-08-18", 17 * 60, 18 * 60);

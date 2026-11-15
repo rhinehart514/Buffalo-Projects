@@ -128,6 +128,18 @@ describe("this weekend", () => {
     ]);
   });
 
+  it("does not say 'from Sunday to Sunday' on the last day of the weekend", () => {
+    const page = buildWeekendPage(
+      [event("sun", "2026-11-01")],
+      "2026-11-01",
+      "2026-11-01T11:00:00.000Z",
+      noHosts,
+    );
+    const answer = page.answers[0]!.answer;
+    expect(answer).toContain(" on Sunday, November 1,");
+    expect(answer).not.toMatch(/from Sunday.*to Sunday/);
+  });
+
   it("labels date ranges within and across months", () => {
     expect(dateRangeLabel("2026-11-06", "2026-11-08")).toBe("Nov 6–8");
     expect(dateRangeLabel("2026-10-30", "2026-11-01")).toBe("Oct 30–Nov 1");

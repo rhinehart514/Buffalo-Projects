@@ -112,6 +112,9 @@ function formatDate(date: string, today: string): string {
   return EVENT_DATE_FORMATTER.format(new Date(`${date}T12:00:00Z`));
 }
 
+/** Longest span still read as one continuous event, such as a weekend festival. */
+const MAX_CONTINUOUS_DAYS = 3;
+
 function relativeMinutes(minutes: number): string {
   if (minutes < 60) {
     return `in ${Math.max(minutes, 1)} min`;
@@ -161,10 +164,25 @@ export function eventTimePresentation(
       ? formatDate(timing.startDate, clock.date)
       : `${formatDate(timing.startDate, clock.date)} · ${formatTime(startMinutes)}`;
 
+  // A run of weeks (a play's season) is not one session: its published span
+  // says nothing about which nights are performances, so it is never "now".
+  const run =
+    dateDistance(timing.endDate, timing.startDate) > MAX_CONTINUOUS_DAYS;
+  if (run && startValue <= nowValue && timing.endDate >= clock.date) {
+    return {
+      state: "week",
+      exactLabel: `Runs through ${formatDate(timing.endDate, clock.date)}`,
+      relativeLabel: null,
+      markerLabel: null,
+      startValue,
+      countdownProgress: 0,
+    };
+  }
+
   const happening =
     startMinutes !== null &&
     startValue <= nowValue &&
-    (timing.endDate !== timing.startDate || endValue > nowValue);
+    (timing.endDate !== timing.startDate ? !run : endValue > nowValue);
   if (happening) {
     return {
       state: "happening",

@@ -557,7 +557,7 @@ export function buildWeekendPage(
   if (dated.length > 0) {
     answers.push({
       question: "What is there to do in Buffalo this weekend?",
-      answer: `${plural(dated.length, "public event")} from ${longDay(range.from)} to ${longDay(range.sunday)}, including ${listOf(
+      answer: `${plural(dated.length, "public event")} ${range.from === range.sunday ? `on ${longDay(range.sunday)}` : `from ${longDay(range.from)} to ${longDay(range.sunday)}`}, including ${listOf(
         [...new Set(dated.map(({ event }) => event.name))].slice(0, 3),
       )}. Each listing links to its host for times, tickets, and registration.`,
     });

@@ -1,8 +1,9 @@
 import { parseLocalEventTiming, statesEndTime } from "./eventTiming";
+import { spansDays } from "./feedFormatting";
 import { nextOccurrenceDate } from "./occurrence";
 import type { EventRelevance, PublishedEvent } from "./schema";
 
-import { addDays, weekStart } from "@/time/buffaloDate";
+import { addDays, dayNumber, weekStart } from "@/time/buffaloDate";
 
 /**
  * A small, curated set of event topics with real search demand ("tech events
@@ -423,8 +424,24 @@ export function eventTimeLabel(
   if (!timing || timing.startMinutes === null) {
     return null;
   }
+  // A run listed after its opening night has no published time for that day.
+  if (timing.startDate < date) {
+    return null;
+  }
   const start = clock(timing.startMinutes);
-  return statesEndTime(dateOrCadence) && timing.endMinutes !== null
+  const days = dayNumber(timing.endDate) - dayNumber(timing.startDate);
+  const endsAnotherDay =
+    timing.endMinutes !== null &&
+    spansDays(
+      timing.startDate,
+      timing.endDate,
+      (days * 1440 + timing.endMinutes - timing.startMinutes) * 60_000,
+      timing.startMinutes,
+      timing.endMinutes,
+    );
+  return !endsAnotherDay &&
+    statesEndTime(dateOrCadence) &&
+    timing.endMinutes !== null
     ? `${start} to ${clock(timing.endMinutes)}`
     : start;
 }
@@ -443,6 +460,19 @@ function byDateThenName(a: DatedTopicEvent, b: DatedTopicEvent): number {
   );
 }
 
+/**
+ * The day a list row sits under: the next occurrence, or today for a run
+ * already under way, never a day that has passed.
+ */
+function nextListingDate(event: PublishedEvent, today: string): string | null {
+  const date = nextOccurrenceDate(
+    event.occurrenceDates,
+    event.rangeEndDate,
+    today,
+  );
+  return date && date < today ? today : date;
+}
+
 /** Upcoming events in a topic, one row per event at its next occurrence. */
 export function upcomingTopicEvents(
   topic: EventTopic,
@@ -452,11 +482,7 @@ export function upcomingTopicEvents(
   return events
     .filter((event) => topic.matches(event))
     .flatMap((event) => {
-      const date = nextOccurrenceDate(
-        event.occurrenceDates,
-        event.rangeEndDate,
-        today,
-      );
+      const date = nextListingDate(event, today);
       return date ? [{ event, date }] : [];
     })
     .sort(byDateThenName);
@@ -470,11 +496,7 @@ export function thisWeekEvents(
   const { end } = nextSevenDays(today);
   return events
     .flatMap((event) => {
-      const date = nextOccurrenceDate(
-        event.occurrenceDates,
-        event.rangeEndDate,
-        today,
-      );
+      const date = nextListingDate(event, today);
       return date && date <= end ? [{ event, date }] : [];
     })
     .sort(byDateThenName);

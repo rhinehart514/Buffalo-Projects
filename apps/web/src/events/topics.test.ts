@@ -187,6 +187,19 @@ describe("eventTimeLabel", () => {
     expect(eventTimeLabel("2026-10-20 6 PM", "2026-10-20")).toBe("6:00 PM");
     expect(eventTimeLabel("2026-10-20", "2026-10-20")).toBeNull();
   });
+
+  it("never ends a range on a different day than it starts", () => {
+    const run = "2026-11-13 7:30 PM to 2026-12-13 4:00 PM";
+    expect(eventTimeLabel(run, "2026-11-13")).toBe("7:30 PM");
+    expect(eventTimeLabel("2026-10-20 7:00 PM to 1:00 AM", "2026-10-20")).toBe(
+      "7:00 PM to 1:00 AM",
+    );
+  });
+
+  it("gives a run listed after its opening night no time", () => {
+    const run = "2026-11-13 7:30 PM to 2026-12-13 4:00 PM";
+    expect(eventTimeLabel(run, "2026-11-15")).toBeNull();
+  });
 });
 
 describe("topic listings", () => {
@@ -240,6 +253,19 @@ describe("topic listings", () => {
     expect(thisWeekEvents(rows, today).map((row) => row.event.id)).toEqual([
       "a",
     ]);
+  });
+
+  it("lists a run under way today, never under a day that has passed", () => {
+    const run = event({
+      id: "run",
+      name: "Uncle Vanya",
+      type: "theater",
+      occurrenceDates: ["2026-10-13"],
+      rangeEndDate: "2026-11-13",
+    });
+    expect(
+      thisWeekEvents([run], today).map((row) => [row.event.id, row.date]),
+    ).toEqual([["run", today]]);
   });
 
   it("ranks hosts by how many listings they post", () => {
