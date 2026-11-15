@@ -15,6 +15,7 @@ import { useNewJobs } from "./jobsFeed";
 import list from "./Lists.module.css";
 import { KIND_WORD, peopleGroups, personStatus } from "./listsModel";
 import { CoverImage, EmptyLine, Face, FLOAT, Thumb } from "./parts";
+import { PeopleMap } from "./PeopleMap";
 import { PersonDetail } from "./PersonDetail";
 import type { CallRow, PersonModel, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
@@ -476,37 +477,53 @@ export function ListsView({
     view === "jobs" ? roles.find((call) => call.id === shown) : undefined;
 
   return (
-    <div
-      className={list["split"]}
-      // With nothing to select there is no sheet, so the list takes the page.
-      data-wide={wide && order.length > 0 ? "true" : undefined}
-    >
-      {/* The arrow keys walk the list while the sheet follows. */}
-      <div className={list["lists"]} onKeyDown={walk} role="presentation">
-        {view === "people" ? people : jobs}
-      </div>
-      {wide && (shownPerson || shownCall) ? (
-        <aside
-          className={list["sheet"]}
-          aria-label={shownPerson?.name ?? shownCall?.name}
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <m.div
-              key={shown ?? "none"}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.14, ease: [0.2, 0.8, 0.2, 1] }}
-            >
-              {shownPerson
-                ? personSheet(shownPerson)
-                : shownCall
-                  ? callSheet(shownCall)
-                  : null}
-            </m.div>
-          </AnimatePresence>
-        </aside>
+    <>
+      {view === "people" && wide ? (
+        <PeopleMap
+          people={model.people}
+          projects={model.rows
+            .filter((row) => row.projectId)
+            .map((row) => ({
+              name: row.name,
+              picture: row.picture,
+              icon: row.icon,
+            }))}
+          selected={shown}
+          onSelect={select}
+        />
       ) : null}
-    </div>
+      <div
+        className={list["split"]}
+        // With nothing to select there is no sheet, so the list takes the page.
+        data-wide={wide && order.length > 0 ? "true" : undefined}
+      >
+        {/* The arrow keys walk the list while the sheet follows. */}
+        <div className={list["lists"]} onKeyDown={walk} role="presentation">
+          {view === "people" ? people : jobs}
+        </div>
+        {wide && (shownPerson || shownCall) ? (
+          <aside
+            className={list["sheet"]}
+            aria-label={shownPerson?.name ?? shownCall?.name}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <m.div
+                key={shown ?? "none"}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.14, ease: [0.2, 0.8, 0.2, 1] }}
+              >
+                {shownPerson
+                  ? personSheet(shownPerson)
+                  : shownCall
+                    ? callSheet(shownCall)
+                    : null}
+              </m.div>
+            </AnimatePresence>
+          </aside>
+        ) : null}
+      </div>
+    </>
   );
 }

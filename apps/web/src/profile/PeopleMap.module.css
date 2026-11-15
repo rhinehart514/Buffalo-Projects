@@ -1,0 +1,161 @@
+/* Who holds what: people either side, your projects between, thin ties. */
+
+.map {
+  position: relative;
+  display: grid;
+  align-items: center;
+  margin: 8px 0 56px;
+  max-width: 1100px;
+  padding: 8px 0 16px;
+  column-gap: 96px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.ties {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ties path {
+  fill: none;
+  stroke: color-mix(in oklch, var(--fi-ink) 22%, transparent);
+  stroke-width: 1.25;
+  transition:
+    stroke 160ms ease-out,
+    stroke-width 160ms ease-out,
+    opacity 160ms ease-out;
+}
+
+.ties path[data-lit="on"] {
+  stroke: var(--fi-ink);
+  stroke-width: 1.5;
+}
+
+.ties path[data-lit="off"] {
+  opacity: 0.35;
+}
+
+.side {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.side[data-side="right"] {
+  align-items: flex-end;
+  text-align: end;
+}
+
+.side > h3 {
+  margin: 0;
+  padding-inline: 8px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  font-weight: var(--fi-w-body);
+}
+
+.side > p {
+  margin: 0;
+  padding-inline: 8px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+}
+
+.side > ul,
+.projects {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  gap: 2px;
+  list-style: none;
+}
+
+.side[data-side="right"] > ul {
+  align-items: flex-end;
+}
+
+.map [data-map-person] {
+  position: relative;
+  height: auto;
+  font-weight: var(--fi-w-body);
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
+  border: 0;
+  border-radius: var(--fi-r-pill);
+  background: none;
+  color: var(--fi-text-2);
+  cursor: pointer;
+  font-size: var(--fi-type-body);
+  transition:
+    background-color var(--fi-quick) ease-out,
+    color var(--fi-quick) ease-out;
+}
+
+.map [data-map-person][data-side="right"] {
+  flex-direction: row-reverse;
+  padding: 6px 6px 6px 10px;
+}
+
+.map [data-map-person] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map [data-map-person][data-lit],
+.map [data-map-person][aria-pressed="true"] {
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+}
+
+.map [data-map-person]:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+.projects {
+  position: relative;
+  gap: 14px;
+}
+
+.projects > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 8px;
+  border-radius: var(--fi-r-control);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+  color: var(--fi-ink);
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+  transition: scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.projects > li[data-lit] {
+  scale: 1.04;
+}
+
+@media (max-width: 1100px) {
+  .map {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ties path,
+  .projects > li,
+  .map [data-map-person] {
+    transition: none;
+  }
+}
