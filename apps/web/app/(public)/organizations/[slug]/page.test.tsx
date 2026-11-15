@@ -112,7 +112,7 @@ describe("OrganizationPage", () => {
       screen.getByRole("link", { name: "test.example.org ↗" }),
     ).toHaveAttribute("href", "https://test.example.org/careers");
     expect(
-      screen.getByRole("link", { name: /Request access/ }),
+      screen.getByRole("link", { name: /Confirm this page/ }),
     ).toHaveAttribute("href", "/organizations/test-organization/claim");
   });
 
@@ -313,7 +313,14 @@ describe("OrganizationPage", () => {
         name: /Take this on with a Buffalo Projects project/,
       }),
     ).toHaveAttribute("href", "/app/connect/test-organization?offering=brief");
-    expect(screen.getByText(/No projects are credited/)).toBeInTheDocument();
+    // With nothing credited yet, connecting is offered beside the page, not
+    // as an empty Projects section.
+    expect(
+      screen.getByRole("link", { name: /Connect your project/ }),
+    ).toHaveAttribute("href", "/app/connect/test-organization");
+    expect(
+      screen.queryByRole("heading", { name: "Projects" }),
+    ).not.toBeInTheDocument();
   });
 
   it("says what is true now and who stands behind the page", () => {

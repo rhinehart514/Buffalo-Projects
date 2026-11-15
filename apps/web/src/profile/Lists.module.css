@@ -38,6 +38,36 @@
   font-variant-numeric: tabular-nums;
 }
 
+.note {
+  max-width: 640px;
+  margin: 0 0 16px;
+  padding: 0 8px;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-lead);
+  line-height: 1.5;
+}
+
+.noteAction {
+  border-radius: var(--fi-r-micro);
+  color: var(--fi-blue-text);
+  font-weight: var(--fi-w-name);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--fi-quick) ease-out;
+}
+
+@media (hover: hover) {
+  .noteAction:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.noteAction:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
 .item {
   display: flex;
   flex-direction: column;

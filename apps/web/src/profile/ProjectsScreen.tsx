@@ -963,7 +963,10 @@ export function ProjectsScreen({
                     text: `${jobsFit} ${jobsFit === 1 ? "fits" : "fit"} your projects`,
                     tone: "yours" as const,
                   }
-                : { text: "Nothing fits yet", tone: "quiet" as const },
+                : {
+                    text: "Roles in Buffalo, newest first",
+                    tone: "quiet" as const,
+                  },
               ...(jobsApplied > 0
                 ? [
                     {

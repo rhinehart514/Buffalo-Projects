@@ -695,16 +695,19 @@ h1.statement {
   padding: 0 6px 0 12px;
 }
 
+/* A quiet move still reads as a control at rest: a sunk pill, never bare
+   words that look like a label beside the text they act on. */
 .quiet {
   gap: 10px;
   padding: 0 12px;
-  background: none;
+  background: var(--fi-sunk);
   color: var(--fi-ink);
+  transition: background-color var(--fi-quick) ease-out;
 }
 
 @media (hover: hover) {
   .quiet:hover {
-    background: var(--fi-sunk);
+    background: var(--fi-sunk2);
   }
 }
 
@@ -3659,8 +3662,20 @@ a.name:focus-visible,
   flex: 1;
 }
 
-.teamInvite .quiet {
-  padding-inline: 0;
+/* The link once made: the address, then the one way to take it. */
+.inviteMade {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.inviteMade > .mono {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: all;
 }
 
 /* Inviting is occasional: a quiet 40px field, no edge, no blue. */

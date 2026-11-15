@@ -1,8 +1,113 @@
 /* Where a Profile starts for someone with nothing on it yet. Built on the
    Instrument tokens: rows, not cards; the one blue is a fit that is yours. */
 
+/* Two columns once both fit: the question on the leading side, what it
+   brings beside it, so the first screen is Buffalo, not an empty field. */
 .start {
+  display: grid;
+  grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+  align-items: start;
+  gap: 48px 64px;
+  max-width: 1200px;
+  padding: 28px 0 56px;
+}
+
+.ask {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
   gap: 48px;
+}
+
+.lede {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-lead);
+  line-height: 1.5;
+}
+
+.preview {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0;
+  /* Level with the first choice, under the title and its line. */
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--fi-plate-edge, transparent);
+  border-radius: var(--fi-r-plate);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+  position: sticky;
+  top: 24px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.group + .group {
+  margin-top: 16px;
+}
+
+.previewHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 8px 4px;
+}
+
+.count {
+  font-family: var(--fi-mono);
+  font-size: var(--fi-type-mono);
+  color: var(--fi-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lead {
+  display: flex;
+}
+
+.all {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--fi-r-inner);
+  color: var(--fi-blue-text);
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+  text-decoration: none;
+  transition: background-color var(--fi-quick) var(--fi-ease);
+}
+
+@media (hover: hover) {
+  .all:hover {
+    background: var(--fi-blue-soft);
+  }
+}
+
+.all:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+  .start {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 640px;
+  }
+
+  .preview {
+    position: static;
+    margin-top: 0;
+  }
 }
 
 .choice {
@@ -55,7 +160,7 @@
   background: none;
   font: inherit;
   text-align: start;
-  grid-template-columns: 88px minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
   min-height: 56px;
@@ -87,12 +192,6 @@
   outline-offset: 2px;
 }
 
-.when {
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono);
-  color: var(--fi-muted);
-}
-
 .what {
   display: flex;
   min-width: 0;
@@ -108,27 +207,17 @@
 }
 
 .state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: var(--fi-type-body);
   color: var(--fi-muted);
   white-space: nowrap;
 }
 
-.state[data-tone="yours"] {
-  color: var(--fi-blue-text);
-}
-
-.state[data-tone="good"] {
-  color: var(--fi-good);
-}
-
 @media (max-width: 560px) {
   .call {
-    grid-template-columns: minmax(0, 1fr) auto;
     gap: 4px 12px;
-  }
-
-  .when {
-    grid-column: 1 / -1;
   }
 
   .choice {
@@ -146,11 +235,12 @@
 /* A phone: the state word sits under the meta line, not in a trailing column. */
 @media (max-width: 480px) {
   .call {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 12px;
   }
 
   .state {
+    grid-column: 2;
     white-space: normal;
   }
 }

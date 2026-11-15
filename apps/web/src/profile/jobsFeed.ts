@@ -17,8 +17,24 @@ const jobsReadSchema = z.object({
       z.object({
         id: z.string(),
         title: z.string(),
+        // The index names the employer as a plain string; older reads sent
+        // an object with a name.
         employer: z
-          .object({ name: z.string().optional() })
+          .union([
+            z.string(),
+            z
+              .object({ name: z.string().optional() })
+              .transform((named) => named.name ?? ""),
+          ])
+          .nullish()
+          .catch(null),
+        compensation: z
+          .object({
+            min: z.number().nullish(),
+            max: z.number().nullish(),
+            period: z.string().nullish(),
+            provenance: z.string().nullish(),
+          })
           .nullish()
           .catch(null),
         location: z
@@ -42,6 +58,40 @@ export interface NewJob {
   readonly employer: string;
   readonly place: string;
   readonly url: string;
+  /** Pay only as the employer posted it; nothing estimated. */
+  readonly pay: string | null;
+}
+
+const money = (value: number, hourly: boolean): string =>
+  hourly
+    ? `$${Number.isInteger(value) ? value : value.toFixed(2)}`
+    : value >= 1000
+      ? `$${Math.round(value / 1000)}k`
+      : `$${value}`;
+
+/** "$18–$23 an hour", "$86k–$143k": the posted range, or nothing. */
+export function postedPay(
+  compensation:
+    | {
+        min?: number | null | undefined;
+        max?: number | null | undefined;
+        period?: string | null | undefined;
+        provenance?: string | null | undefined;
+      }
+    | null
+    | undefined,
+): string | null {
+  if (!compensation || compensation.provenance !== "disclosed") {
+    return null;
+  }
+  const { min, max, period } = compensation;
+  const hourly = period === "hour";
+  const unit = hourly ? " an hour" : period === "year" ? " a year" : "";
+  if (min && max && min !== max) {
+    return `${money(min, hourly)}–${money(max, hourly)}${unit}`;
+  }
+  const one = min ?? max;
+  return one ? `${money(one, hourly)}${unit}` : null;
 }
 
 /** The newest jobs in Buffalo, read from the public index. Quietly empty on failure. */
@@ -69,7 +119,8 @@ export function useNewJobs(
           jobs: body.jobs.map((job) => ({
             id: job.id,
             title: job.title,
-            employer: job.employer?.name ?? "",
+            employer: job.employer ?? "",
+            pay: postedPay(job.compensation),
             place: (job.location?.display ?? "")
               .replace(/, US$/, "")
               .replace(/, NY$/, ""),
@@ -77,7 +128,12 @@ export function useNewJobs(
           })),
         });
       })
-      .catch(() => undefined);
+      // A failed read is an empty one, so a screen waiting on it moves on.
+      .catch(() => {
+        if (live) {
+          setRead({ jobs: [], total: 0 });
+        }
+      });
     return () => {
       live = false;
     };

@@ -345,8 +345,24 @@ function Invite({ teamId }: { teamId: string }) {
         Make an invite link
       </Move>
       {url ? (
-        <p className={styles["mono"]} aria-live="polite">
-          {url}
+        <p className={styles["inviteMade"]} aria-live="polite">
+          <span className={styles["mono"]}>{url}</span>
+          <Move
+            tone="quiet"
+            size="small"
+            onClick={() =>
+              void navigator.clipboard.writeText(url).then(
+                () => say({ text: "Copied. It works once, for 14 days." }),
+                () =>
+                  say({
+                    text: "Your browser didn’t allow copying. Select the link and copy it.",
+                    keep: true,
+                  }),
+              )
+            }
+          >
+            Copy link
+          </Move>
         </p>
       ) : null}
     </div>

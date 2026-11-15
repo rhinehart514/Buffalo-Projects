@@ -261,6 +261,13 @@
   --bp-signal-active: hsl(var(--primary));
   --bp-on-signal: #ffffff;
   --bp-signal-selected: var(--color-blue-400);
+  --bp-space-1: 0.5rem;
+  --bp-space-2: 0.5rem;
+  --bp-space-3: 1rem;
+  --bp-space-4: 1rem;
+  --bp-space-5: 1.5rem;
+  --bp-space-6: 2rem;
+  --bp-space-7: 3rem;
   --bp-motion-micro: var(--duration-settleMicro);
   --bp-motion-exit: var(--duration-settleExit);
   --bp-motion-move: var(--duration-settleMove);

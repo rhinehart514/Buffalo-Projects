@@ -6,12 +6,14 @@ import { Link } from "next-view-transitions";
 import { useId, useRef, useState, type FormEvent } from "react";
 
 import styles from "./Instrument.module.css";
+import { useNewJobs, type NewJob } from "./jobsFeed";
 import { DAY, KIND_WORD } from "./listsModel";
-import { FLOAT, Icon, Move, useSay } from "./parts";
+import { FLOAT, Icon, Move, Thumb, useSay } from "./parts";
 import start from "./Start.module.css";
 import type { CallRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { kindOrder } from "@/calls/model";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 import { WANT_WORDS, type WantKind } from "@/wants/contracts";
 
@@ -301,11 +303,65 @@ function NamedStep({
   );
 }
 
-/** One call as a dated line: what, who and where, and where it stands. */
-export function CallLine({ call }: { call: CallRow }) {
+/** What each answer puts first, said above the preview. */
+const SEES: Record<WantKind, string> = {
+  job: "New roles in Buffalo",
+  internship: "New roles in Buffalo",
+  clients: "Ways to sell here first",
+  collaborator: "Where people build next",
+  money: "Money and ways in first",
+  users: "Where to show it next",
+  skill: "Where to learn next",
+};
+
+/**
+ * The calls an answer would put first: ways to sell for clients, events for
+ * most others. Nothing is invented; these are the person's own calls,
+ * reordered.
+ */
+function callsFor(calls: readonly CallRow[], want: WantKind | null): CallRow[] {
+  const order = kindOrder(want ? [want] : []);
+  return [...calls]
+    .sort(
+      (a, b) =>
+        order.indexOf(a.kind) - order.indexOf(b.kind) ||
+        (a.closes ?? "9999").localeCompare(b.closes ?? "9999"),
+    )
+    .slice(0, 5);
+}
+
+/** A public role from the jobs index, in the same line as a call. */
+function JobLine({ job }: { job: NewJob }) {
+  return (
+    <li>
+      <a
+        href={job.url}
+        className={start["call"]}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <span className={start["lead"]}>
+          <Thumb name={job.employer || job.title} />
+        </span>
+        <span className={start["what"]}>
+          <span>{job.title}</span>
+          <span className={start["quiet"]}>
+            {[job.employer, job.place, job.pay].filter(Boolean).join(" · ")}
+          </span>
+        </span>
+        <span className={start["state"]}>
+          Apply <Icon name="external" size={12} />
+        </span>
+      </a>
+    </li>
+  );
+}
+
+/** An event or a way in, with its own picture where it has one. */
+function PreviewLine({ call }: { call: CallRow }) {
   const when = call.closes
     ? DAY.format(new Date(`${call.closes}T17:00:00Z`))
-    : null;
+    : KIND_WORD[call.kind];
   const from = call.kind === "event" ? call.from.split(" · ")[0] : call.from;
   return (
     <li>
@@ -314,18 +370,16 @@ export function CallLine({ call }: { call: CallRow }) {
         className={start["call"]}
         {...(call.external ? { target: "_blank", rel: "noreferrer" } : {})}
       >
-        <span className={start["when"]}>{when ?? KIND_WORD[call.kind]}</span>
+        <span className={start["lead"]}>
+          <Thumb name={call.name} picture={call.image} mark={call.mark} />
+        </span>
         <span className={start["what"]}>
           <span>{call.name}</span>
           <span className={start["quiet"]}>
             {[from, call.place].filter(Boolean).join(" · ")}
           </span>
         </span>
-        <span className={start["state"]} data-tone={call.state.tone}>
-          {call.score
-            ? `${call.score.met} of ${call.score.of}`
-            : call.state.word}
-        </span>
+        <span className={start["state"]}>{when}</span>
       </Link>
     </li>
   );
@@ -341,10 +395,43 @@ export function Start({
   const say = useSay();
   const first = model.wants.wants[0] ?? null;
   const [want, setWant] = useState<WantKind | null>(first);
+  // Pointing at an answer shows what it brings before choosing it.
+  const [peek, setPeek] = useState<WantKind | null>(null);
   // Someone who already made something can say so straight away.
   const [adding, setAdding] = useState(false);
   const step = adding ? "shop" : want ? stepFor(want) : null;
-  const calls = model.calls.slice(0, 6);
+  const shown = peek ?? want;
+  const jobs = useNewJobs(6);
+  const roles = shown === "job" || shown === "internship";
+  const preview = callsFor(model.calls, shown);
+  const seeing = shown ? SEES[shown] : "Coming up in Buffalo";
+  const roleGroup = {
+    key: "roles",
+    title: "New roles in Buffalo",
+    count: jobs ? `${jobs.total.toLocaleString()} open` : null,
+    rows:
+      jobs && jobs.jobs.length > 0
+        ? jobs.jobs
+            .slice(0, roles ? 6 : 3)
+            .map((job) => <JobLine key={job.id} job={job} />)
+        : null,
+    all: {
+      href: "/jobs",
+      label: jobs
+        ? `All ${jobs.total.toLocaleString()} jobs in Buffalo`
+        : "All jobs in Buffalo",
+    },
+  };
+  const callGroup = {
+    key: "calls",
+    title: roles ? "Coming up in Buffalo" : seeing,
+    count: null,
+    rows:
+      preview.length > 0
+        ? preview.map((call) => <PreviewLine key={call.id} call={call} />)
+        : null,
+    all: { href: "/events", label: "Everything coming up in Buffalo" },
+  };
 
   function choose(next: WantKind) {
     setAdding(false);
@@ -361,61 +448,82 @@ export function Start({
   }
 
   return (
-    <div className={`${styles["column"]} ${start["start"]}`}>
-      <div className={styles["block"]}>
-        <h1 className={styles["display"]}>What are you after?</h1>
-        <ul className={styles["choices"]}>
-          {ORDER.map((kind) => (
-            <li key={kind}>
-              <button
-                type="button"
-                className={`${styles["choice"]} ${start["choice"]}`}
-                aria-pressed={want === kind}
-                onClick={() => choose(kind)}
-              >
-                <span>{WANT_WORDS[kind].choice}</span>
-                <span className={start["gets"]}>{GETS[kind]}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {adding ? null : (
-          <Move tone="quiet" onClick={() => setAdding(true)}>
-            <Icon name="plus" />
-            Add something you’ve made
-          </Move>
-        )}
+    <div className={start["start"]}>
+      <div className={start["ask"]}>
+        <div className={styles["block"]}>
+          <h1 className={styles["display"]}>What are you after?</h1>
+          <p className={start["lede"]}>
+            Pick one. Buffalo’s roles, events and ways in line up behind it.
+            Change it any time.
+          </p>
+          <ul
+            className={styles["choices"]}
+            onPointerLeave={() => setPeek(null)}
+          >
+            {ORDER.map((kind) => (
+              <li key={kind}>
+                <button
+                  type="button"
+                  className={`${styles["choice"]} ${start["choice"]}`}
+                  aria-pressed={want === kind}
+                  onClick={() => choose(kind)}
+                  onPointerEnter={() => setPeek(kind)}
+                  onFocus={() => setPeek(kind)}
+                  onBlur={() => setPeek(null)}
+                >
+                  <span>{WANT_WORDS[kind].choice}</span>
+                  <span className={start["gets"]}>{GETS[kind]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {adding ? null : (
+            <Move tone="quiet" onClick={() => setAdding(true)}>
+              <Icon name="plus" />
+              Add something you’ve made
+            </Move>
+          )}
+        </div>
+
+        <AnimatePresence mode="wait" initial={false}>
+          {step ? (
+            <m.section key={step} aria-label="What it needs" {...FLOAT}>
+              {step === "past" ? (
+                <PastStep model={model} actions={actions} />
+              ) : (
+                <NamedStep actions={actions} step={step} />
+              )}
+            </m.section>
+          ) : null}
+        </AnimatePresence>
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        {step ? (
-          <m.section key={step} aria-label="What it needs" {...FLOAT}>
-            {step === "past" ? (
-              <PastStep model={model} actions={actions} />
-            ) : (
-              <NamedStep actions={actions} step={step} />
-            )}
-          </m.section>
+      <section className={start["preview"]} aria-label={seeing}>
+        {(roles ? [roleGroup, callGroup] : [callGroup, roleGroup]).map(
+          (group) =>
+            group.rows ? (
+              <div key={group.key} className={start["group"]}>
+                <div className={start["previewHead"]}>
+                  <h2 className={start["head"]}>{group.title}</h2>
+                  {group.count ? (
+                    <span className={start["count"]}>{group.count}</span>
+                  ) : null}
+                </div>
+                <ol className={start["calls"]}>{group.rows}</ol>
+                <Link href={group.all.href} className={start["all"]}>
+                  {group.all.label}
+                  <Icon name="chevronRight" size={14} />
+                </Link>
+              </div>
+            ) : null,
+        )}
+        {!roleGroup.rows && !callGroup.rows ? (
+          <p className={start["quiet"]}>
+            Nothing is listed for this yet. Pick it anyway, and what turns up
+            lands here first.
+          </p>
         ) : null}
-      </AnimatePresence>
-
-      {want && calls.length > 0 ? (
-        <section className={styles["block"]} aria-label="What fits">
-          <h2 className={start["head"]}>
-            {model.background.saidAt || step !== "past"
-              ? "Open to you now"
-              : "Coming up in Buffalo"}
-          </h2>
-          <ol className={start["calls"]}>
-            {calls.map((call) => (
-              <CallLine key={call.id} call={call} />
-            ))}
-          </ol>
-          <Link href="/app" className={styles["quiet"]}>
-            See all {model.calls.length}
-          </Link>
-        </section>
-      ) : null}
+      </section>
     </div>
   );
 }

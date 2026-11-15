@@ -10,7 +10,7 @@ import {
 } from "react";
 
 import styles from "./Instrument.module.css";
-import { Move, useSay } from "./parts";
+import { Icon, Move, useSay } from "./parts";
 import o from "./TeamOrganization.module.css";
 
 import { Input } from "@/components/ui/Input";
@@ -121,17 +121,20 @@ function problem(failure: Error | string): string {
 /** The team's own roles and events, its corrections, and whether it may edit. */
 function useWork(teamId: string) {
   const [work, setWork] = useState<OrganizationWork | null>(null);
+  const [failed, setFailed] = useState(false);
   const read = useCallback(async () => {
     try {
       setWork(await organizationWorkClient.read(teamId));
+      setFailed(false);
     } catch {
-      setWork({ offerings: [], canEdit: false, adjustments: [] });
+      // Never show a failed read as "nothing posted": say so, and offer again.
+      setFailed(true);
     }
   }, [teamId]);
   useEffect(() => {
     void read();
   }, [read]);
-  return { work, read };
+  return { work, read, failed };
 }
 
 /**
@@ -147,7 +150,7 @@ export function TeamOrganizationWork({
   teamId: string;
   organization: TeamOrganization;
 }) {
-  const { work, read } = useWork(teamId);
+  const { work, read, failed } = useWork(teamId);
   const canEdit = work?.canEdit ?? false;
   const corrected = (type: AdjustedRecordType, id: string) =>
     work?.adjustments.find(
@@ -157,13 +160,29 @@ export function TeamOrganizationWork({
   const own = (kind: "job" | "event") =>
     (work?.offerings ?? []).filter((offering) => offering.kind === kind);
   const moreRoles = organization.roleCount - organization.roles.length;
-  const [adding, setAdding] = useState(false);
+  // null: closed; a string: open, with what was typed to start it.
+  const [adding, setAdding] = useState<string | null>(null);
   const ownRoles = own("job");
   const ownEvents = own("event");
-  const [addingEvent, setAddingEvent] = useState(false);
+  const [addingEvent, setAddingEvent] = useState<string | null>(null);
+  // Until the team's own work is read, "nothing here" isn't known yet.
+  const reading = work === null && !failed;
+  const noRoles = !reading && ownRoles.length + organization.roles.length === 0;
+  const noEvents =
+    !reading && organization.events.length + ownEvents.length === 0;
 
   return (
     <>
+      {failed ? (
+        <div role="alert" className={o["failed"]}>
+          <p className={o["error"]}>
+            We couldn’t load what {organization.name} has posted.
+          </p>
+          <Move tone="quiet" size="small" onClick={() => void read()}>
+            Try again
+          </Move>
+        </div>
+      ) : null}
       <section className={styles["teamGroup"]} aria-labelledby="team-roles">
         <h2 id="team-roles" className={styles["groupLabel"]}>
           Open roles{" "}
@@ -172,28 +191,36 @@ export function TeamOrganizationWork({
               ownRoles.filter((role) => role.state === "published").length}
           </span>
         </h2>
-        {canEdit && !adding ? (
+        {canEdit && adding === null && !noRoles ? (
           <span className={o["add"]}>
-            <Move tone="quiet" size="small" onClick={() => setAdding(true)}>
+            <Move tone="quiet" size="small" onClick={() => setAdding("")}>
               Add a role
             </Move>
           </span>
         ) : null}
-        {adding ? (
+        {adding !== null ? (
           <OfferingEditor
             teamId={teamId}
             kind="job"
+            title={adding}
             onDone={async () => {
-              setAdding(false);
+              setAdding(null);
               await read();
             }}
           />
         ) : null}
-        {ownRoles.length + organization.roles.length === 0 && !adding ? (
-          <p className={o["none"]}>
-            No open roles on {organization.name}’s page right now.
-            {canEdit ? " Add one, and it shows wherever Buffalo jobs do." : ""}
-          </p>
+        {noRoles && adding === null ? (
+          canEdit ? (
+            <QuickAdd
+              kind="job"
+              note={`Nothing open on ${organization.name}’s page. A role you post shows wherever Buffalo jobs do.`}
+              onStart={setAdding}
+            />
+          ) : (
+            <p className={o["none"]}>
+              No open roles on {organization.name}’s page right now.
+            </p>
+          )
         ) : (
           <ul className={o["rows"]}>
             {ownRoles.map((offering) => (
@@ -244,34 +271,34 @@ export function TeamOrganizationWork({
               ownEvents.filter((item) => item.state === "published").length}
           </span>
         </h2>
-        {canEdit && !addingEvent ? (
+        {canEdit && addingEvent === null && !noEvents ? (
           <span className={o["add"]}>
-            <Move
-              tone="quiet"
-              size="small"
-              onClick={() => setAddingEvent(true)}
-            >
+            <Move tone="quiet" size="small" onClick={() => setAddingEvent("")}>
               Add an event
             </Move>
           </span>
         ) : null}
-        {addingEvent ? (
+        {addingEvent !== null ? (
           <OfferingEditor
             teamId={teamId}
             kind="event"
+            title={addingEvent}
             onDone={async () => {
-              setAddingEvent(false);
+              setAddingEvent(null);
               await read();
             }}
           />
         ) : null}
-        {organization.events.length + ownEvents.length === 0 && !addingEvent ? (
-          <p className={o["none"]}>
-            Nothing on its calendar yet.
-            {canEdit
-              ? " Add an event, and it shows on Buffalo’s calendar."
-              : ""}
-          </p>
+        {noEvents && addingEvent === null ? (
+          canEdit ? (
+            <QuickAdd
+              kind="event"
+              note="Nothing on its calendar. An event you post shows on Buffalo’s calendar and on This week."
+              onStart={setAddingEvent}
+            />
+          ) : (
+            <p className={o["none"]}>Nothing on its calendar yet.</p>
+          )
         ) : (
           <ul className={o["rows"]}>
             {ownEvents.map((offering) => (
@@ -373,7 +400,7 @@ function ListedRow({
             aria-label={`Change ${what}`}
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? "Close" : "Change"}
+            {open ? "Cancel" : "Change"}
           </Move>
         ) : (
           <span />
@@ -592,12 +619,37 @@ function OwnRow({
                   void (async () => {
                     setWorking("Closing");
                     try {
-                      await organizationWorkClient.offering(teamId, {
-                        action: "close",
-                        id: offering.id,
-                        expectedRevision: offering.revision,
+                      const closed = await organizationWorkClient.offering(
+                        teamId,
+                        {
+                          action: "close",
+                          id: offering.id,
+                          expectedRevision: offering.revision,
+                        },
+                      );
+                      say({
+                        text: `${offering.title} is closed.`,
+                        undo: () =>
+                          void (async () => {
+                            try {
+                              await organizationWorkClient.offering(teamId, {
+                                action: "publish",
+                                id: closed.id,
+                                expectedRevision: closed.revision,
+                              });
+                              await onChanged();
+                            } catch (failure) {
+                              say({
+                                text: problem(
+                                  failure instanceof Error
+                                    ? failure
+                                    : String(failure),
+                                ),
+                                keep: true,
+                              });
+                            }
+                          })(),
                       });
-                      say({ text: `${offering.title} is closed.` });
                       await onChanged();
                     } catch (failure) {
                       say({
@@ -644,20 +696,71 @@ function OwnRow({
   );
 }
 
+/**
+ * An empty list that can be filled from right here: one field for the name,
+ * and Enter (or Add) opens the rest with the name already in it.
+ */
+function QuickAdd({
+  kind,
+  note,
+  onStart,
+}: {
+  kind: "job" | "event";
+  note: string;
+  onStart: (title: string) => void;
+}) {
+  const [name, setName] = useState("");
+  const label = kind === "job" ? "Add a role" : "Add an event";
+  return (
+    <form
+      className={o["quick"]}
+      onSubmit={(event) => {
+        event.preventDefault();
+        onStart(name.trim());
+      }}
+    >
+      <p className={o["quickNote"]}>{note}</p>
+      <div className={o["quickRow"]}>
+        <label className={o["quickField"]}>
+          <span className="sr-only">
+            {kind === "job" ? "The role’s title" : "The event’s name"}
+          </span>
+          <Input
+            variant="surface"
+            value={name}
+            maxLength={160}
+            placeholder={
+              kind === "job" ? "Controls Engineer" : "Open house, Thursday"
+            }
+            onChange={(event) => setName(event.target.value)}
+          />
+        </label>
+        <Move type="submit" tone="quiet">
+          <Icon name="plus" />
+          {label}
+        </Move>
+      </div>
+    </form>
+  );
+}
+
 /** Post a role (or event) of its own: a title, where to apply, what it is. */
 function OfferingEditor({
   teamId,
   kind,
   offering,
+  title: started,
   onDone,
 }: {
   teamId: string;
   kind: "job" | "event";
   offering?: OrganizationOffering;
+  /** What was typed to open it, before the rest is asked. */
+  title?: string;
   onDone: () => Promise<void>;
 }) {
   const say = useSay();
-  const [title, setTitle] = useState(offering?.title ?? "");
+  const [title, setTitle] = useState(offering?.title ?? started ?? "");
   const [url, setUrl] = useState(offering?.url ?? "");
   const [description, setDescription] = useState(offering?.description ?? "");
   const [pay, setPay] = useState(offering?.pay ?? "");
@@ -670,6 +773,11 @@ function OfferingEditor({
   );
   const [working, setWorking] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
+  // A draft saved by an attempt whose posting failed: trying again posts
+  // that same draft instead of saving a second one.
+  const [draft, setDraft] = useState<{ id: string; revision: number } | null>(
+    null,
+  );
 
   async function post(event: FormEvent) {
     event.preventDefault();
@@ -678,8 +786,8 @@ function OfferingEditor({
     try {
       const saved = await organizationWorkClient.offering(teamId, {
         action: "save",
-        id: offering?.id,
-        expectedRevision: offering?.revision ?? 0,
+        id: draft?.id ?? offering?.id,
+        expectedRevision: draft?.revision ?? offering?.revision ?? 0,
         fields: {
           title,
           kind,
@@ -697,6 +805,7 @@ function OfferingEditor({
               }),
         },
       });
+      setDraft({ id: saved.id, revision: saved.revision });
       await organizationWorkClient.offering(teamId, {
         action: "publish",
         id: saved.id,

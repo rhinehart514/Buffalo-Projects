@@ -76,9 +76,10 @@
 .sectionHeading {
   max-width: 40rem;
   margin: 0.8rem 0 0;
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  /* A section is often one or two rows: its name stays a label, not a poster. */
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
   font-weight: 620;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.03em;
   line-height: 1.1;
   text-wrap: balance;
 }
@@ -386,6 +387,11 @@
   gap: var(--bp-space-7);
   scroll-margin-top: 6rem;
 }
+/* A section's "see all" sits under its rows, not back under its name. */
+.section > .sectionLink {
+  grid-column: 2;
+  margin-top: calc(-1 * var(--bp-space-5));
+}
 .sectionIntro {
   font-size: 0.875rem;
 }
@@ -435,6 +441,10 @@
   .section {
     grid-template-columns: 1fr;
     gap: var(--bp-space-5);
+  }
+  .section > .sectionLink {
+    grid-column: 1;
+    margin-top: 0;
   }
   .recordFrame {
     width: calc(100% - 3rem);

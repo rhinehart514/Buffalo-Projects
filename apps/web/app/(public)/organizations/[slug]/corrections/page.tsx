@@ -46,63 +46,64 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
   const subject = encodeURIComponent(
     `Correction for ${organization.displayName} on Buffalo Projects`,
   );
-  const organizationActionHref =
-    organization.stewardship === "stewarded"
-      ? "/app/team"
-      : `/organizations/${encodeURIComponent(organization.slug)}/claim`;
-  const organizationActionLabel =
-    organization.stewardship === "unclaimed"
-      ? "Request early access"
-      : organization.stewardship === "pending"
-        ? "Review access request"
-        : "Open your team";
+  const page = `/organizations/${encodeURIComponent(organization.slug)}`;
+  const kept = organization.stewardship === "stewarded";
+  const team = kept
+    ? {
+        heading: "Work there?",
+        body: `${organization.displayName}’s team changes its page and closes or corrects its roles and events from Team.`,
+        href: "/app/team",
+        label: "Open your team",
+      }
+    : {
+        heading: "Work there?",
+        body: "Confirm the page, and you can post roles and events and correct what listings get wrong yourself.",
+        href: `${page}/claim`,
+        label: "Confirm this page",
+      };
 
   return (
     <PageShell contentClassName="max-w-reading py-16 font-sans sm:py-24">
       <PageHeader
-        eyebrow="Organization record"
-        title={`Correct ${organization.displayName}`}
-        description="Use the route that matches what needs to change. Source-owned Jobs and Events remain with their credited publishers; an authorized steward can maintain Organization-owned information."
+        eyebrow="Corrections"
+        title={`Fix something on ${organization.displayName}’s page`}
+        description="Roles and events come from the sites that posted them. Tell us what’s wrong and where it’s right, and we fix it and keep the credit with that source."
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Surface className="flex flex-col items-start gap-4 p-5">
           <div>
-            <h2 className="font-semibold text-foreground">
-              Organization information
+            <h2 className="text-base font-semibold text-foreground">
+              Something listed is wrong
             </h2>
             <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-              Request early access or sign in if this Organization has already
-              granted you access.
+              Send the page or role that’s wrong and a link that shows it right.
+              We reply from hi@buffaloprojects.com.
             </p>
           </div>
-          <ButtonLink render={<Link href={organizationActionHref} />}>
-            {organizationActionLabel}
+          <ButtonLink href={`mailto:hi@buffaloprojects.com?subject=${subject}`}>
+            Email a correction
           </ButtonLink>
         </Surface>
 
         <Surface className="flex flex-col items-start gap-4 p-5">
           <div>
-            <h2 className="font-semibold text-foreground">
-              Source-backed activity
+            <h2 className="text-base font-semibold text-foreground">
+              {team.heading}
             </h2>
             <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-              Send the affected URL and the authoritative source. Buffalo
-              Projects will preserve attribution while reviewing it.
+              {team.body}
             </p>
           </div>
-          <ButtonLink
-            href={`mailto:hi@buffaloprojects.com?subject=${subject}`}
-            variant="secondary"
-          >
-            Suggest a correction
+          <ButtonLink render={<Link href={team.href} />} variant="secondary">
+            {team.label}
           </ButtonLink>
         </Surface>
       </div>
 
       <Link
         className="mt-8 inline-block text-sm font-medium text-success underline-offset-4 hover:underline"
-        href={`/organizations/${encodeURIComponent(organization.slug)}`}
+        href={page}
       >
         Back to {organization.displayName}
       </Link>

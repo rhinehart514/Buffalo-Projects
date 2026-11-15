@@ -29,9 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   return publicPageMetadata({
     title: {
-      absolute: `Early access for ${organization.displayName} | Buffalo Projects`,
+      absolute: `Keep ${organization.displayName}’s page | Buffalo Projects`,
     },
-    description: `Request early access to manage organization information for ${organization.displayName}.`,
+    description: `Ask to keep ${organization.displayName}’s page on Buffalo Projects.`,
     robots: { index: false, follow: true },
   });
 }
@@ -48,9 +48,9 @@ export default async function ClaimOrganizationPage({ params }: Props) {
       contentClassName="max-w-3xl py-14 font-sans sm:py-20"
       header={
         <PageHeader
-          eyebrow="Organization early access"
-          title={`Request early access for ${organization.displayName}`}
-          description="Organization management is in early access. We’ll review your connection to this organization before granting editing access."
+          eyebrow={organization.displayName}
+          title="Keep this organization’s page"
+          description="Say how you’re connected. Once we confirm it, you and your team post roles and events and correct what listings get wrong."
         />
       }
     >

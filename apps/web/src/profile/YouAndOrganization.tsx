@@ -17,7 +17,7 @@ import {
 } from "@/jobs/projectMatchContract";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
-import { useAuthStore } from "@/stores/authStore";
+import { watchSignedIn } from "@/presence/clientAuth";
 
 const exchangesSchema = z.object({ exchanges: z.array(exchangeSchema) });
 
@@ -65,7 +65,9 @@ export function YouAndOrganization({
   slug: string;
   name: string;
 }) {
-  const signedIn = useAuthStore((state) => Boolean(state.user));
+  // Public pages don't fill the signed-in store; ask Firebase directly.
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => watchSignedIn((user) => setSignedIn(Boolean(user))), []);
   const [between, setBetween] = useState<Between | null>(null);
 
   useEffect(() => {
@@ -119,7 +121,10 @@ export function YouAndOrganization({
             "Nothing more is needed."),
     };
   });
-  const nothing = lines.length === 0 && between.roles.length === 0;
+  // Nothing between you is not worth a panel: the page says the rest.
+  if (lines.length === 0 && between.roles.length === 0) {
+    return null;
+  }
 
   return (
     <Plate
@@ -128,12 +133,6 @@ export function YouAndOrganization({
       className={cn(styles["side"], styles["youAnd"])}
     >
       <p className={cn(styles["label"], styles["muted"])}>You and {name}</p>
-      {nothing ? (
-        <p className={styles["statement"]}>
-          Nothing between you yet. Open one of their roles to ask if it’s still
-          open.
-        </p>
-      ) : null}
       {lines.length > 0 ? (
         <Rows label={`Between you and ${name}`}>
           {lines.map((line) => (
@@ -169,7 +168,10 @@ export function YouAndOrganization({
         </Rows>
       ) : null}
       <p className={cn(styles["meta"], styles["muted"])}>
-        Only you see this. <Link href="/app">Your profile</Link>
+        Only you see this.{" "}
+        <Link href="/app" className={styles["inlineLink"]}>
+          Open your home
+        </Link>
       </p>
     </Plate>
   );

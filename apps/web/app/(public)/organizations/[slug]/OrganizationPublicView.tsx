@@ -23,6 +23,7 @@ import {
   nextOccurrence,
 } from "@/organizations/summary";
 import { OpenRoles } from "@/organizations/ui/OpenRoles";
+import { StewardshipPrompt } from "@/organizations/ui/StewardshipPrompt";
 import { YouAndOrganization } from "@/profile/YouAndOrganization";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import type { RecordEvent } from "@/record/personPulse";
@@ -251,45 +252,14 @@ function monogram(name: string): string {
   ).toUpperCase();
 }
 
-function stewardshipHref(
-  organization: OrganizationPublicProjectionV1["organization"],
-): string {
-  return organization.stewardship === "stewarded"
-    ? "/app/team"
-    : `/organizations/${encodeURIComponent(organization.slug)}/claim`;
-}
-
-function stewardshipLabel(
-  organization: OrganizationPublicProjectionV1["organization"],
-): string {
-  if (organization.stewardship === "unclaimed") {
-    return "Request access";
-  }
-  if (organization.stewardship === "pending") {
-    return "Review access request";
-  }
-  return "Open your team";
-}
-
-function stewardshipPrompt(
-  organization: OrganizationPublicProjectionV1["organization"],
-): { readonly heading: string; readonly body: string } {
-  if (organization.stewardship === "pending") {
-    return {
-      heading: "Access requested",
-      body: "A request to manage this page is being reviewed.",
-    };
-  }
-  if (organization.stewardship === "stewarded") {
-    return {
-      heading: "Managed by its team",
-      body: `${organization.displayName} keeps this page and its listings up to date.`,
-    };
-  }
-  return {
-    heading: `Is this ${organization.displayName}?`,
-    body: "Confirm the page, then add what listings can’t say: who you are and what you need help with. Editing is in early access.",
-  };
+/** An event elsewhere in Buffalo, for a page with little of its own. */
+export interface AlsoComing {
+  readonly name: string;
+  readonly host: string;
+  /** YYYY-MM-DD. */
+  readonly date: string;
+  readonly venue: string | null;
+  readonly href: string;
 }
 
 /** The single production renderer used by both the public route and draft preview. */
@@ -307,7 +277,10 @@ export function OrganizationPublicView({
   sinceEvents = [],
   nowMs = Date.now(),
   aroundTheReader = false,
+  alsoComing = [],
 }: {
+  /** Events elsewhere in Buffalo, shown when this page has little of its own. */
+  readonly alsoComing?: readonly AlsoComing[];
   /** On the public page only: show a signed-in reader what is between them and this Organization. */
   readonly aroundTheReader?: boolean;
   readonly projection: OrganizationPublicProjectionV1;
@@ -361,7 +334,6 @@ export function OrganizationPublicView({
     },
     { href: "#organization-spaces", label: "Spaces", count: spaces.length },
   ].filter((item) => item.count > 0);
-  const prompt = stewardshipPrompt(organization);
   const sites = sourceSites(sources);
   const checked = lastChecked(sources);
 
@@ -481,16 +453,29 @@ export function OrganizationPublicView({
                 </nav>
               ) : null}
               <div className={styles["representative"]}>
-                <h2>{prompt.heading}</h2>
-                <p>{prompt.body}</p>
-                <Link
-                  className={styles["stewardshipLink"]}
-                  href={stewardshipHref(organization)}
-                >
-                  {stewardshipLabel(organization)}{" "}
-                  <span aria-hidden="true">→</span>
-                </Link>
+                <StewardshipPrompt
+                  organizationId={organization.id}
+                  slug={organization.slug}
+                  name={organization.displayName}
+                  stewardship={organization.stewardship}
+                  classNames={{ link: styles["stewardshipLink"] ?? "" }}
+                />
               </div>
+              {connectHref && credits.length === 0 ? (
+                <div className={styles["representative"]}>
+                  <h2>Built something with them?</h2>
+                  <p>
+                    Ask {organization.displayName} to confirm it, and it shows
+                    here and on your project.
+                  </p>
+                  <Link
+                    className={styles["stewardshipLink"]}
+                    href={connectHref}
+                  >
+                    Connect your project <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              ) : null}
             </aside>
           </div>
         </div>
@@ -552,7 +537,7 @@ export function OrganizationPublicView({
           </section>
         )}
 
-        {credits.length > 0 || connectHref ? (
+        {credits.length > 0 ? (
           <section
             className={styles["section"]}
             aria-labelledby="organization-projects"
@@ -585,11 +570,7 @@ export function OrganizationPublicView({
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className={styles["relationMeta"]}>
-                No projects are credited to {organization.displayName} yet.
-              </p>
-            )}
+            ) : null}
             {connectHref ? (
               <a className={styles["relationLink"]} href={connectHref}>
                 Built something with {organization.displayName}? Connect your
@@ -670,6 +651,44 @@ export function OrganizationPublicView({
             name={organization.displayName}
             benchmarks={benchmarks}
           />
+        ) : null}
+
+        {alsoComing.length > 0 ? (
+          <section
+            className={styles["section"]}
+            aria-labelledby="organization-also"
+          >
+            <div className={styles["sectionHeader"]}>
+              <h2 id="organization-also" className={styles["sectionHeading"]}>
+                Also coming up in Buffalo
+              </h2>
+              <p className={styles["sectionIntro"]}>
+                Events from other hosts this month, soonest first.
+              </p>
+            </div>
+            <ul className={styles["relationList"]}>
+              {alsoComing.map((event, index) => (
+                <li
+                  key={event.href}
+                  className={styles["relationRow"]}
+                  style={rowStyle(index)}
+                >
+                  <Link className={styles["relationLink"]} href={event.href}>
+                    {event.name}
+                  </Link>
+                  <p className={styles["relationMeta"]}>
+                    {eventDateLabel(event.date)} · {event.host}
+                    {event.venue
+                      ? ` · ${venueLabel(event.venue) ?? event.venue}`
+                      : ""}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <Link className={styles["sectionLink"]} href="/events">
+              Everything coming up in Buffalo →
+            </Link>
+          </section>
         ) : null}
 
         <footer className={styles["recordFooter"]}>

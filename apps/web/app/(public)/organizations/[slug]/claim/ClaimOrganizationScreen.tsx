@@ -136,12 +136,17 @@ export function ClaimOrganizationFlow({
         );
         const payload = await readClaimResponse(response);
         if (!response.ok) {
-          setFeedback(payload.error ?? "Stewardship status is unavailable.");
+          setFeedback(
+            payload.error ??
+              "We couldn’t check your access. Reload the page to try again.",
+          );
           setClaimState("error");
           return;
         }
         if (!payload.status) {
-          setFeedback("Stewardship status is unavailable.");
+          setFeedback(
+            "We couldn’t check your access. Reload the page to try again.",
+          );
           setClaimState("error");
           return;
         }
@@ -150,7 +155,9 @@ export function ClaimOrganizationFlow({
         if (error instanceof Error && error.name === "AbortError") {
           return;
         }
-        setFeedback("Stewardship status is unavailable. Nothing was changed.");
+        setFeedback(
+          "We couldn’t check your access, and nothing changed. Reload the page to try again.",
+        );
         setClaimState("error");
       }
     })();
@@ -193,7 +200,10 @@ export function ClaimOrganizationFlow({
       );
       const payload = await readClaimResponse(response);
       if (!response.ok) {
-        setFeedback(payload.error ?? "The request could not be saved.");
+        setFeedback(
+          payload.error ??
+            "Your request didn’t send. Check your connection and send it again.",
+        );
         setClaimState("error");
         return;
       }
@@ -203,7 +213,9 @@ export function ClaimOrganizationFlow({
       );
       setClaimState("pending");
     } catch {
-      setFeedback("The request could not be saved. Nothing was changed.");
+      setFeedback(
+        "Your request didn’t send, and nothing changed. Check your connection and send it again.",
+      );
       setClaimState("error");
     }
   }
@@ -248,7 +260,7 @@ export function ClaimOrganizationFlow({
       <Surface className="border-success/35 p-6" role="status">
         <p className="eyebrow-strong text-success">Pending review</p>
         <h2 className="mt-3 text-xl font-semibold">
-          Your early access request is pending review.
+          We’re checking you’re with this organization.
         </h2>
         <p className="mt-2 max-w-xl text-sm leading-6 text-foreground-secondary">
           {feedback ??
@@ -418,9 +430,8 @@ export function ClaimOrganizationFlow({
           <Button
             type="submit"
             status={claimState === "submitting" ? "pending" : undefined}
-            disabled={!reason.trim()}
           >
-            Request early access
+            Ask to keep this page
           </Button>
           <ButtonLink render={<Link href={recordHref} />} variant="secondary">
             Cancel

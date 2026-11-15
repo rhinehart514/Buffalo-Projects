@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
-import { OrganizationPublicView } from "./OrganizationPublicView";
+import {
+  OrganizationPublicView,
+  type AlsoComing,
+} from "./OrganizationPublicView";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import type { JobHistory } from "@/changes/jobHistory";
 import { jobHistory } from "@/changes/jobHistoryLedger";
 import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
-import { getIndexableEvents } from "@/events/publicIndex";
+import { eventPath, getIndexableEvents } from "@/events/publicIndex";
 import { getPublicJobs } from "@/jobs/read";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
@@ -95,6 +98,43 @@ type ReadRoleAnswers = (
 
 const readPublishedAnswers: ReadRoleAnswers = (organizationId) =>
   createEmployerReadStore().publicAnswers(organizationId);
+
+/**
+ * A page with little of its own still leaves the reader somewhere to go: the
+ * next few events in Buffalo from other hosts, soonest first.
+ */
+function alsoComingUp(
+  projection: OrganizationPublicProjectionV1,
+): AlsoComing[] {
+  if (projection.jobs.length + projection.events.length >= 3) {
+    return [];
+  }
+  const own = projection.organization.displayName.trim().toLowerCase();
+  const seen = new Set<string>();
+  return getIndexableEvents()
+    .flatMap((event) =>
+      event.startDate && event.host.trim().toLowerCase() !== own
+        ? [{ event, date: event.startDate }]
+        : [],
+    )
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .filter(({ event }) => {
+      // One line per host, so the list is four places, not one host four times.
+      if (seen.has(event.host)) {
+        return false;
+      }
+      seen.add(event.host);
+      return true;
+    })
+    .slice(0, 4)
+    .map(({ event, date }) => ({
+      name: event.name,
+      host: event.host,
+      date,
+      venue: event.venue ?? null,
+      href: eventPath(event),
+    }));
+}
 
 export function createOrganizationPage(
   readCredits: typeof listOrganizationCredits = listOrganizationCredits,
@@ -217,6 +257,7 @@ export function createOrganizationPage(
         />
         <OrganizationPublicView
           aroundTheReader
+          alsoComing={alsoComingUp(projection)}
           projection={projection}
           spaces={spaces}
           offerings={offerings.map(publicOrganizationOffering)}

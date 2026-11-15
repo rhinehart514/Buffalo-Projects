@@ -82,7 +82,7 @@ describe("ClaimOrganizationScreen", () => {
       "https://example.org/team",
     );
     await user.click(
-      screen.getByRole("button", { name: "Request early access" }),
+      screen.getByRole("button", { name: "Ask to keep this page" }),
     );
 
     await waitFor(() => expect(mocks.fetch).toHaveBeenCalledTimes(2));
@@ -134,7 +134,7 @@ describe("ClaimOrganizationScreen", () => {
       }),
     ).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Request early access" }),
+      screen.queryByRole("button", { name: "Ask to keep this page" }),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Correct a public fact" }),
@@ -163,7 +163,7 @@ describe("ClaimOrganizationScreen", () => {
       }),
     ).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Request early access" }),
+      screen.queryByRole("button", { name: "Ask to keep this page" }),
     ).not.toBeInTheDocument();
   });
 });

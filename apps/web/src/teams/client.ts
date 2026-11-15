@@ -79,13 +79,37 @@ const joinedSchema = z.object({ team: teamSchema });
 export type MyTeam = z.infer<typeof myTeamsSchema>["teams"][number];
 export type SharedWork = z.infer<typeof sharedSchema>["members"];
 
+// The shell, the Team screen, agent skills and settings all ask which teams
+// you are on as a page opens. One read answers them all for a few seconds, so
+// a page never spends its request budget asking the same thing four times.
+const MINE_FRESH_MS = 5_000;
+let mineRead: { at: number; teams: Promise<MyTeam[]> } | null = null;
+
+/** Anything that changes your teams makes the next read go to the server. */
+function forgetMine(): void {
+  mineRead = null;
+}
+
 export const teamClient = {
-  async mine(): Promise<MyTeam[]> {
-    return myTeamsSchema.parse(
-      await clientRequest<unknown>("/api/teams", { cache: "no-store" }),
-    ).teams;
+  mine(): Promise<MyTeam[]> {
+    if (mineRead && Date.now() - mineRead.at < MINE_FRESH_MS) {
+      return mineRead.teams;
+    }
+    const teams = clientRequest<unknown>("/api/teams", {
+      cache: "no-store",
+    }).then((raw) => myTeamsSchema.parse(raw).teams);
+    const read = { at: Date.now(), teams };
+    mineRead = read;
+    // A failed read is never handed to the next caller.
+    teams.catch(() => {
+      if (mineRead === read) {
+        forgetMine();
+      }
+    });
+    return teams;
   },
   async start(name: string): Promise<void> {
+    forgetMine();
     await clientRequest("/api/teams", {
       method: "POST",
       headers: JSON_HEADERS,
@@ -110,6 +134,7 @@ export const teamClient = {
     ).members;
   },
   async rename(teamId: string, name: string): Promise<void> {
+    forgetMine();
     await clientRequest(`/api/teams/${encodeURIComponent(teamId)}`, {
       method: "PATCH",
       headers: JSON_HEADERS,
@@ -136,12 +161,14 @@ export const teamClient = {
     ).url;
   },
   async remove(teamId: string, uid: string): Promise<void> {
+    forgetMine();
     await clientRequest(
       `/api/teams/${encodeURIComponent(teamId)}/members/${encodeURIComponent(uid)}`,
       { method: "DELETE" },
     );
   },
   async join(token: string): Promise<string> {
+    forgetMine();
     return joinedSchema.parse(
       await clientRequest<unknown>(
         `/api/teams/join/${encodeURIComponent(token)}`,

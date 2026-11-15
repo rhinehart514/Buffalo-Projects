@@ -641,6 +641,27 @@
       "bp-signal-selected": {
         "$value": "var(--color-blue-400)"
       },
+      "bp-space-1": {
+        "$value": "0.5rem"
+      },
+      "bp-space-2": {
+        "$value": "0.5rem"
+      },
+      "bp-space-3": {
+        "$value": "1rem"
+      },
+      "bp-space-4": {
+        "$value": "1rem"
+      },
+      "bp-space-5": {
+        "$value": "1.5rem"
+      },
+      "bp-space-6": {
+        "$value": "2rem"
+      },
+      "bp-space-7": {
+        "$value": "3rem"
+      },
       "bp-motion-micro": {
         "$value": "var(--duration-settleMicro)"
       },

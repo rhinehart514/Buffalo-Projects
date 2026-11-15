@@ -2,6 +2,7 @@
 
 import { AnimatePresence, m } from "motion/react";
 import { useSearchParams } from "next/navigation";
+import { Link } from "next-view-transitions";
 import {
   useEffect,
   useRef,
@@ -15,7 +16,7 @@ import { EmptyPreview } from "./EmptyPreview";
 import { useNewJobs } from "./jobsFeed";
 import { shortcutAllowed } from "./keys";
 import list from "./Lists.module.css";
-import { KIND_WORD, peopleGroups, personStatus } from "./listsModel";
+import { DAY, KIND_WORD, peopleGroups, personStatus } from "./listsModel";
 import { CoverImage, Face, FLOAT, Thumb } from "./parts";
 import { projectPath } from "./paths";
 import { PeopleMap } from "./PeopleMap";
@@ -45,6 +46,69 @@ function useWide(): boolean {
     () => window.matchMedia(WIDE).matches,
     () => false,
   );
+}
+
+/**
+ * One line above a list that is Buffalo's, not yet yours: what would make it
+ * yours, and the move that does it.
+ */
+function Note({
+  text,
+  action,
+  href,
+}: {
+  text: string;
+  action?: string | undefined;
+  href?: string | undefined;
+}) {
+  return (
+    <p className={list["note"]}>
+      {text}
+      {action && href ? (
+        <>
+          {" "}
+          <Link href={href} className={list["noteAction"]}>
+            {action}
+          </Link>
+        </>
+      ) : null}
+    </p>
+  );
+}
+
+interface Host {
+  readonly name: string;
+  readonly event: string;
+  readonly when: string;
+  readonly href: string;
+  readonly image: string | null;
+  /** Further events of theirs after the next one. */
+  readonly more: number;
+}
+
+/** Who hosts what's coming up, soonest first, each once with their next event. */
+function upcomingHosts(calls: readonly CallRow[]): Host[] {
+  const events = calls
+    .filter((call) => call.kind === "event" && call.bring?.host)
+    .sort((a, b) => (a.closes ?? "").localeCompare(b.closes ?? ""));
+  const hosts = new Map<string, Host>();
+  for (const call of events) {
+    const name = call.bring!.host;
+    const known = hosts.get(name);
+    if (known) {
+      hosts.set(name, { ...known, more: known.more + 1 });
+      continue;
+    }
+    hosts.set(name, {
+      name,
+      event: call.name,
+      when: call.closes ? DAY.format(new Date(`${call.closes}T17:00:00Z`)) : "",
+      href: call.href,
+      image: call.image ?? null,
+      more: 0,
+    });
+  }
+  return [...hosts.values()].slice(0, 10);
 }
 
 /** A group of rows under a quiet heading with its count, the way a list app groups. */
@@ -311,6 +375,7 @@ export function ListsView({
   const fits = roles.filter((call) => call.apply);
   const applied = roles.filter((call) => !call.apply);
   const feed = useNewJobs(view === "jobs" ? 12 : 0);
+  const hosts = view === "people" ? upcomingHosts(model.calls) : [];
   // Every row in the order it is drawn, so the arrow keys walk the list.
   const order: string[] =
     view === "people"
@@ -375,6 +440,51 @@ export function ListsView({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  if (view === "people" && groups.length === 0 && hosts.length > 0) {
+    // No one has opened your work yet: the people you can meet this month
+    // are the hosts of what's coming up, each with their next event.
+    return (
+      <>
+        <Note
+          text={
+            ownProjects[0]
+              ? `No one has opened your work yet. Send ${ownProjects[0].name}, and who opens it shows here.`
+              : "No one has opened your work yet. Add something you’ve made, then send it."
+          }
+          action={
+            ownProjects[0]
+              ? `Send ${ownProjects[0].name}`
+              : "Add something you’ve made"
+          }
+          href={ownProjects[0] ? projectPath(ownProjects[0]) : NEW_PROJECT}
+        />
+        <Group title="Hosting in Buffalo soon" count={hosts.length}>
+          <ul className={list["rows"]}>
+            {hosts.map((host) => (
+              <li key={host.name} className={list["item"]}>
+                <Link href={host.href} className={list["row"]}>
+                  <span className={list["lead"]}>
+                    <Thumb name={host.name} picture={host.image} />
+                  </span>
+                  <span className={list["text"]}>
+                    <span className={list["name"]}>{host.name}</span>{" "}
+                    <span className={list["sub"]}>
+                      {host.event}
+                      {host.more > 0 ? ` and ${host.more} more` : ""}
+                    </span>
+                  </span>
+                  <span className={list["end"]}>{host.when}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/events" className={list["all"]}>
+            Everything coming up in Buffalo
+          </Link>
+        </Group>
+      </>
+    );
+  }
   if (view === "people" && groups.length === 0) {
     return (
       <EmptyPreview
@@ -474,6 +584,19 @@ export function ListsView({
         <Group title="Fits your projects" count={fits.length}>
           <ul className={list["rows"]}>{fits.map(callRow)}</ul>
         </Group>
+      ) : feed === null ? null : feed.jobs.length > 0 ? (
+        // Buffalo's roles are the page; what would make them fit you is a line.
+        <Note
+          text={
+            ownProjects.length === 0
+              ? "Add something you’ve made, and roles that fit it are marked first."
+              : "Nothing matches your projects yet. A private project isn’t matched."
+          }
+          action={
+            ownProjects.length === 0 ? "Add something you’ve made" : undefined
+          }
+          href={ownProjects.length === 0 ? NEW_PROJECT : undefined}
+        />
       ) : (
         <EmptyPreview
           title="Nothing fits yet"
@@ -518,10 +641,15 @@ export function ListsView({
                   rel="noreferrer"
                   className={list["row"]}
                 >
+                  <span className={list["lead"]}>
+                    <Thumb name={job.employer || job.title} />
+                  </span>
                   <span className={list["text"]}>
                     <span className={list["name"]}>{job.title}</span>{" "}
                     <span className={list["sub"]}>
-                      {[job.employer, job.place].filter(Boolean).join(" · ")}
+                      {[job.employer, job.place, job.pay]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
                   </span>
                 </a>

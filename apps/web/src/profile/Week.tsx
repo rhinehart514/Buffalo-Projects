@@ -380,7 +380,9 @@ export function WeekView({
                     <span className={w["text"]}>
                       <span className={w["title"]}>{job.title}</span>{" "}
                       <span className={w["sub"]}>
-                        {[job.employer, job.place].filter(Boolean).join(" · ")}
+                        {[job.employer, job.place, job.pay]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </span>
                     </span>
                   </a>
