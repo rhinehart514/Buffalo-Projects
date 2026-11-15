@@ -1,0 +1,102 @@
+import { completeDoorInputSchema, type CompleteDoorResult } from "./contracts";
+import { handlerFor } from "./intents";
+import type { DoorStore } from "./store";
+
+import { readTextWithinLimit } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import type { NetworkSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
+import { logger } from "@/utils/logger";
+
+function json(body: CompleteDoorResult | { error: string }, status: number) {
+  return jsonResponse(body, {
+    status,
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
+  });
+}
+
+export interface DoorCompleteDependencies {
+  verify: (request: Request) => Promise<NetworkSubject | null>;
+  limit: (uid: string) => Promise<Response | null>;
+  store: Pick<DoorStore, "claim" | "release">;
+  /** Makes sure the person has an account record; no forms. */
+  ensureAccount: (
+    subject: NetworkSubject,
+    returnTo: string,
+  ) => Promise<boolean>;
+  now: () => Date;
+}
+
+/**
+ * POST /api/auth/door/complete { door }. The person opened their link and is
+ * signed in. Their verified address must be the one the link was sent to.
+ */
+export function createDoorCompleteHandler(deps: DoorCompleteDependencies) {
+  return async function POST(request: Request): Promise<Response> {
+    const subject = await deps.verify(request);
+    if (!subject?.email || !subject.emailVerified) {
+      return json({ error: "Unauthorized" }, 401);
+    }
+    const limited = await deps.limit(subject.uid);
+    if (limited) {
+      return limited;
+    }
+    const raw = await readTextWithinLimit(request, 1_000);
+    let body: unknown = null;
+    try {
+      body = raw === null ? null : JSON.parse(raw);
+    } catch {
+      body = null;
+    }
+    const parsed = completeDoorInputSchema.safeParse(body);
+    if (!parsed.success) {
+      return json({ status: "expired" }, 410);
+    }
+    const claim = await deps.store.claim(
+      parsed.data.door,
+      subject.email,
+      subject.uid,
+      deps.now(),
+    );
+    if (claim.kind === "gone") {
+      return json({ status: "expired" }, 410);
+    }
+    const { request: door } = claim;
+    if (claim.kind === "again") {
+      return json({ status: "done", returnTo: door.returnTo, said: null }, 200);
+    }
+    try {
+      if (!(await deps.ensureAccount(subject, door.returnTo))) {
+        throw new Error("account_not_created");
+      }
+      const handler = handlerFor(door.intent);
+      const outcome = handler
+        ? await handler(door.intent.payload, {
+            uid: subject.uid,
+            email: subject.email,
+          })
+        : undefined;
+      return json(
+        {
+          status: "done",
+          returnTo: door.returnTo,
+          said: outcome?.said ?? null,
+        },
+        200,
+      );
+    } catch (error) {
+      logger.error("Email door could not finish", {
+        kind: door.intent.kind,
+        error: error instanceof Error ? error.message : "failed",
+      });
+      await deps.store.release(door.id, subject.uid).catch(() => undefined);
+      return json(
+        {
+          status: "error",
+          message: "That didn't go through. Try the link again.",
+        },
+        500,
+      );
+    }
+  };
+}

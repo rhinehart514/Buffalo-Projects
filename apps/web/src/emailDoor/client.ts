@@ -1,16 +1,96 @@
-// Browser side of the door: ask for a link. Stub until the door owner wires
-// it to POST /api/auth/door.
+// Browser side of the door: ask for a link, and finish it once opened.
 
-import type { RequestDoorInput, RequestDoorResult } from "./contracts";
+import {
+  DOOR_EMAIL_STORAGE_KEY,
+  DOOR_SAID_STORAGE_KEY,
+  type CompleteDoorResult,
+  type RequestDoorInput,
+  type RequestDoorResult,
+} from "./contracts";
 
-export async function requestDoor(input: RequestDoorInput): Promise<RequestDoorResult> {
-  const response = await fetch("/api/auth/door", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-  });
-  if (!response.ok) {
-    return { status: "error", message: "That didn't send. Try again in a moment." };
+export async function requestDoor(
+  input: RequestDoorInput,
+): Promise<RequestDoorResult> {
+  let response: Response;
+  try {
+    response = await fetch("/api/auth/door", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    return {
+      status: "error",
+      message: "That didn't send. Check your connection and try again.",
+    };
   }
-  return (await response.json()) as RequestDoorResult;
+  const body = (await response.json().catch(() => null)) as
+    | (RequestDoorResult & { error?: string })
+    | null;
+  if (response.ok && body?.status === "sent") {
+    return body;
+  }
+  if (response.status === 429) {
+    return {
+      status: "error",
+      message: "Too many tries. Wait a little, then try again.",
+    };
+  }
+  if (response.status === 400 && typeof body?.error === "string") {
+    return { status: "error", message: body.error };
+  }
+  return {
+    status: "error",
+    message: "That didn't send. Try again in a moment.",
+  };
+}
+
+export function rememberDoorEmail(email: string): void {
+  try {
+    window.localStorage.setItem(DOOR_EMAIL_STORAGE_KEY, email);
+  } catch {
+    /* private window or blocked storage: the field still works */
+  }
+}
+
+export function recallDoorEmail(): string {
+  try {
+    return window.localStorage.getItem(DOOR_EMAIL_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export async function completeDoor(
+  idToken: string,
+  door: string,
+): Promise<CompleteDoorResult> {
+  try {
+    const response = await fetch("/api/auth/door/complete", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify({ door }),
+    });
+    if (response.status === 410) {
+      return { status: "expired" };
+    }
+    return (await response.json()) as CompleteDoorResult;
+  } catch {
+    return {
+      status: "error",
+      message: "That didn't go through. Try the link again.",
+    };
+  }
+}
+
+/** Hand the confirmation line to the page the person lands on. */
+export function stashDoorSaid(said: string): void {
+  try {
+    window.sessionStorage.setItem(DOOR_SAID_STORAGE_KEY, said);
+  } catch {
+    /* the confirmation is a courtesy; the action already happened */
+  }
 }
