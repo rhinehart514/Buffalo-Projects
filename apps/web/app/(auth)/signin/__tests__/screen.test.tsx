@@ -87,25 +87,6 @@ describe("SignInScreen", () => {
     );
   });
 
-  it("preserves organization invitation tokens across the middleware sign-in redirect without putting them in a query", async () => {
-    const destination =
-      "/manage/organizations/organization%3Atest/invitation?invitation=one";
-    navigationMocks.query = new URLSearchParams({
-      redirect: destination,
-    }).toString();
-    window.history.replaceState({}, "", "/signin#invitation-secret");
-    render(<SignInScreen />);
-    await waitFor(() =>
-      expect(
-        sessionStorage.getItem(`organization-invitation:${destination}`),
-      ).toBe("invitation-secret"),
-    );
-    expect(window.location.hash).toBe("");
-    expect(window.location.search).not.toContain("invitation-secret");
-    sessionStorage.clear();
-    window.history.replaceState({}, "", "/");
-  });
-
   it("keeps the submit button clickable before fields are filled", async () => {
     const user = userEvent.setup();
 
@@ -120,8 +101,9 @@ describe("SignInScreen", () => {
     expect(authMocks.signIn).not.toHaveBeenCalled();
   });
 
-  it("keeps an unverified management account at verification", () => {
-    navigationMocks.query = "redirect=%2Fmanage%3Fview%3Dorganizations";
+  it("keeps an unverified claimant at verification", () => {
+    navigationMocks.query =
+      "redirect=%2Forganizations%2Ftest-organization%2Fclaim";
     authMocks.user = { email: "avery@example.org", emailVerified: false };
     render(<SignInScreen />);
     expect(
@@ -131,28 +113,14 @@ describe("SignInScreen", () => {
     expect(navigationMocks.replace).not.toHaveBeenCalled();
   });
 
-  it("returns an unverified member to the grant-authorized organization workspace", async () => {
-    const destination = "/manage/organizations/organization%3Aexample";
-    navigationMocks.query = new URLSearchParams({
-      redirect: destination,
-    }).toString();
-    authMocks.user = { email: "avery@example.org", emailVerified: false };
-    render(<SignInScreen />);
-    await waitFor(() =>
-      expect(navigationMocks.replace).toHaveBeenCalledWith(destination),
-    );
-    expect(
-      screen.queryByRole("heading", { name: "Verify your email to continue" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("returns a verified management account to its exact destination", async () => {
-    navigationMocks.query = "redirect=%2Fmanage%3Fview%3Dorganizations";
+  it("returns a verified claimant to the claim page", async () => {
+    navigationMocks.query =
+      "redirect=%2Forganizations%2Ftest-organization%2Fclaim";
     authMocks.user = { email: "avery@example.org", emailVerified: true };
     render(<SignInScreen />);
     await waitFor(() =>
       expect(navigationMocks.replace).toHaveBeenCalledWith(
-        "/manage?view=organizations",
+        "/organizations/test-organization/claim",
       ),
     );
   });
@@ -219,28 +187,6 @@ describe("SignInScreen", () => {
 
     expect(column).toContainElement(
       screen.getByRole("link", { name: "Create account" }),
-    );
-  });
-
-  it("keeps resource-management signup out of Builder onboarding", () => {
-    navigationMocks.query =
-      "redirect=%2Fmanage%2Forganizations%2Forganization%253Aexample";
-
-    render(<SignInScreen />);
-
-    expect(
-      screen.getByRole("heading", {
-        name: "Sign in to manage.",
-      }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText("Continue with LinkedIn"),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Create account" }),
-    ).toHaveAttribute(
-      "href",
-      "/signup?redirect=%2Fmanage%2Forganizations%2Forganization%253Aexample",
     );
   });
 

@@ -97,12 +97,10 @@ export function AddOrganization() {
               not public, and editing access has not been granted.
             </p>
             <p>
-              Once approved, it will appear in your organizations. You can then
-              prepare and publish its page.
+              Once approved, your team opens. You can then add its open roles
+              and events.
             </p>
-            <ButtonLink href="/manage/organizations">
-              Your organizations →
-            </ButtonLink>
+            <ButtonLink href="/app/team">Your team →</ButtonLink>
           </section>
         ) : (
           <section className={styles["requestBody"]}>

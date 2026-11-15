@@ -4,7 +4,6 @@ import type { CSSProperties } from "react";
 import { LakeContours } from "./LakeContours";
 import styles from "./OrganizationRecord.module.css";
 
-import { managedResourceHref } from "@/lib/managedResourceRoutes";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
@@ -255,7 +254,7 @@ function stewardshipHref(
   organization: OrganizationPublicProjectionV1["organization"],
 ): string {
   return organization.stewardship === "stewarded"
-    ? managedResourceHref("organization", organization.id)
+    ? "/app/team"
     : `/organizations/${encodeURIComponent(organization.slug)}/claim`;
 }
 
@@ -268,7 +267,7 @@ function stewardshipLabel(
   if (organization.stewardship === "pending") {
     return "Review access request";
   }
-  return "Manage this organization";
+  return "Open your team";
 }
 
 function stewardshipPrompt(

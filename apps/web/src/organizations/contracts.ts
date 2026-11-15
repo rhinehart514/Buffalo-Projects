@@ -30,6 +30,7 @@ export type OrganizationRecordV1 = Omit<
   readonly authoredLinks: readonly OrganizationLinkV1[];
 };
 export type OrganizationAuthoredFieldsV1 = OrganizationAuthoredFields;
+/** @public Named by `organizations/manifest.ts` as a string reference. */
 export type OrganizationUpdateInputV1 = OrganizationUpdateInput;
 export type OrganizationGrantV1 = OrganizationGrant;
 export type OrganizationInvitationV1 = OrganizationInvitation;

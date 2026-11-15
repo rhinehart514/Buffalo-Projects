@@ -3,15 +3,7 @@ import { getViolations, injectAxe } from "axe-playwright";
 
 const WCAG_RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
-const surfaces = [
-  "/app",
-  "/app/dev-proj-public",
-  "/app/settings",
-  "/manage",
-  "/manage/organizations/organization%3Abuffalo-test",
-  "/manage/cohorts/cohort%3Abuffalo-test",
-  "/manage/spaces/space%3Abuffalo-test",
-] as const;
+const surfaces = ["/app", "/app/dev-proj-public", "/app/settings"] as const;
 
 test.describe("signed-in accessibility sweep", { tag: "@emulator" }, () => {
   test.setTimeout(180_000);

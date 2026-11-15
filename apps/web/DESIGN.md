@@ -49,7 +49,7 @@ The signed-in profile, the public builder page, shared links, org pages and the 
 | Builder page   | `/b/[handle]`                                                      | `/b/[handle]/[project]`, `/grid/[token]`                                                                  |
 | Shared link    | `/x/[token]`                                                       | —                                                                                                         |
 | Org page       | `/organizations/[slug]`                                            | `/jobs/employer/[slug]`                                                                                   |
-| Reply          | `/ask/[token]`                                                     | `/organizations/add`, `/manage/organizations`, `/manage/organizations/[id]`                               |
+| Reply          | `/ask/[token]`                                                     | `/organizations/add`, `/app/team`                                                                         |
 | Sent           | a moment, no route                                                 | the toast after a send                                                                                    |
 | Agent answered | a moment, no route                                                 | —                                                                                                         |
 | Agents         | no page: `/api/agents/[team]`                                      | contact rows on People and Team, ask on org, builder and shared pages, takeover on Reply                  |

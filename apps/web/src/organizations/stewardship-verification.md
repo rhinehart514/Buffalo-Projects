@@ -1,5 +1,7 @@
 # Organization stewardship verification
 
+> **History, not current layout.** The `/manage` workspace and `/api/manage/organizations/**` routes named below, `team.ts` and the team and workspace tests were deleted on November 15, 2026 (ADR 0006). What still holds: claim approval and its ownership rule (`claimRequests.ts`), the verified-email helper (`managementErrors.ts`), and the claim journey test, which now ends at the owner grant. The people on an Organization's team work its record through grants from `/app/team`.
+
 Prepared on `fix/org-ownership`, October 7, 2026. This is local implementation and verification evidence, not a deployment receipt.
 
 ## Result and authority

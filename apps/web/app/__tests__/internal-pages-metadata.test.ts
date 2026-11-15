@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { metadata as auth } from "../(auth)/layout";
 import { metadata as admin } from "../(authenticated)/admin/page";
 import { metadata as app } from "../(authenticated)/app/layout";
-import { metadata as manage } from "../(authenticated)/manage/layout";
 import { metadata as cli } from "../cli/layout";
 import { metadata as about } from "../(public)/about/page";
 import { buildSeasonMetadata as buildSeason } from "../(public)/vision/metadata";
@@ -20,7 +19,6 @@ describe("internal pages", () => {
     ["account access", auth],
     ["administration", admin],
     ["personal workspace", app],
-    ["management workspace", manage],
     ["CLI authorization", cli],
   ])("keeps %s out of search", (_name, metadata) => {
     expect(metadata?.robots).toEqual(NOINDEX);

@@ -15,8 +15,6 @@ export const EventSourceScreeningSchema = z.strictObject({
   spam: probability,
 });
 
-export type EventSourceScreening = z.infer<typeof EventSourceScreeningSchema>;
-
 /**
  * Organizer-submitted event sources. The feed itself is an EventFeed, the same
  * contract as the reviewed feeds in feeds.ts; the rest is review bookkeeping.
@@ -42,31 +40,6 @@ export const EventSourceSubmissionSchema = z.object({
 });
 
 export type EventSourceSubmission = z.infer<typeof EventSourceSubmissionSchema>;
-
-const sourceUrl = z
-  .string()
-  .trim()
-  .pipe(z.url({ protocol: /^https$/, error: "Enter a full https:// link" }));
-
-export const EventSourcePreviewCommandSchema = z
-  .object({ url: sourceUrl })
-  .strict();
-
-export type EventSourcePreviewCommand = z.infer<
-  typeof EventSourcePreviewCommandSchema
->;
-
-export const EventSourceSubmitCommandSchema = z
-  .object({
-    url: sourceUrl,
-    type: z.string().trim().max(120),
-    audience: z.string().trim().max(240),
-  })
-  .strict();
-
-export type EventSourceSubmitCommand = z.infer<
-  typeof EventSourceSubmitCommandSchema
->;
 
 export const EventSourceReviewCommandSchema = z
   .object({

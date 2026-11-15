@@ -35,12 +35,9 @@ describe("connected public navigation", () => {
     expect(isPublicNavigationCurrent("/", "/spaces")).toBe(false);
     expect(isPublicNavigationCurrent("/", "/jobs-report")).toBe(false);
     expect(isPublicNavigationCurrent("/spaces", "/spaceship")).toBe(false);
-    expect(
-      isPublicNavigationCurrent(
-        "/organizations",
-        "/manage/organizations/example",
-      ),
-    ).toBe(false);
+    expect(isPublicNavigationCurrent("/organizations", "/app/team")).toBe(
+      false,
+    );
   });
 
   it("puts the ship log and ask, exhibit and output pages under Build", () => {

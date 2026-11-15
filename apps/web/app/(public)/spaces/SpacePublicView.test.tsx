@@ -50,7 +50,7 @@ describe("Space decision composition", () => {
       screen.getByText("About this Space record").closest("details"),
     ).not.toHaveAttribute("open");
   });
-  it("carries the chosen Space into Cohort selection when group requests are open", () => {
+  it("links nowhere into a retired workspace when group requests are open", () => {
     const space = { ...preview("active"), cohortRequests: "open" as const };
     render(
       <SpacePublicView
@@ -59,11 +59,11 @@ describe("Space decision composition", () => {
       />,
     );
     expect(
-      screen.getByRole("link", { name: "Choose your Cohort →" }),
-    ).toHaveAttribute(
-      "href",
-      `/manage/cohorts?space=${encodeURIComponent(space.id)}`,
-    );
+      screen.queryByRole("link", { name: "Choose your Cohort →" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Operator management →" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: "Ask to use this Space" }),
     ).not.toBeInTheDocument();

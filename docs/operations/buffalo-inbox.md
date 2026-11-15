@@ -68,7 +68,7 @@ Unset `BUFFALO_INBOX_ENABLED` (or set anything other than `1`) and redeploy. Web
 | Webhook flow                                | `apps/web/src/inbox/intake.ts`, `app/api/inbox/email/route.ts`          |
 | Firestore (`inboxMessages`, `inboxOptOuts`) | `apps/web/src/inbox/store.ts`                                           |
 | Admin review API and UI                     | `app/api/admin/inbox/`, `app/(authenticated)/admin/tabs/InboxQueue.tsx` |
-| Organization address card                   | `app/(authenticated)/manage/organizations/[id]/OrganizationInbox.tsx`   |
+| Organization address card                   | retired with `/manage` (ADR 0006); the inbox store and admin review stay |
 
 ## Known limits
 

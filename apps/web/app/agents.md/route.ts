@@ -50,7 +50,7 @@ Cohorts are private-first groups whose participants choose to continue together.
 
 ## Accounts, management, MCP, and embeds
 
-People authenticate individually when they need account recovery, repeated private access, or authority to manage a resource. Organizations, Spaces, and Cohorts are not account types and do not share logins. /manage shows only resources covered by a current grant. Creating a management identity does not create a Builder, handle, profile, or Project.
+People authenticate individually when they need account recovery, repeated private access, or authority to work on an Organization's record. Organizations, Spaces, and Cohorts are not account types and do not share logins. An Organization's team at /app/team works its record through grants. Creating that account does not create a Builder, handle, profile, or Project.
 
 The accountless /mcp endpoint provides rate-limited, read-only access to source-backed Organizations, operator-approved Spaces, and public Cohort summaries. It never returns grants, invitations, participant identities, private Cohort context, meeting links, Firebase UIDs, or unpublished fields. /network-mcp is a separate management endpoint. No OAuth provider is configured, so it fails closed and is not currently available.
 

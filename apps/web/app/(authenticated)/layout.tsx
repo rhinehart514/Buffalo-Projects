@@ -1,31 +1,26 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 
 import { Providers } from "../providers";
 
-import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
-import {
-  ManagedResourcesProvider,
-  useManagedResources,
-} from "@/components/workspace/ManagedResources";
-import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
+import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import {
   type BuilderPresence,
-  type ManagedAccess,
+  type OrganizationTeamAccess,
   builderProfileDecisionPending,
   builderProfileRedirect,
   requiresBuilderProfile,
 } from "@/lib/builderProfileGuard";
 import { getIdToken } from "@/lib/http/getIdToken";
-import { requiresVerifiedResourceAccess } from "@/lib/resourceAccessRedirect";
 import { LoadingScreen } from "@/profile/LoadingScreen";
 import { Standby } from "@/profile/parts";
 import { useAuthStore } from "@/stores/authStore";
+import { teamClient } from "@/teams/client";
 
-/** Only presence is read; the workspace loads the Builder itself. */
 /** /app, /app/team, /app/settings, /app/import and one project: Home, which draws its own navigation. */
 const PROFILE_SCREEN =
   /^\/app(?:\/(?:people|calls|settings|import|team(?:\/join\/[\w-]+)?|project\/[\w.-]+\/[\w.-]+))?\/?$/u;
@@ -76,15 +71,6 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
       try {
         const query = searchParams.toString();
         const destination = query ? `${pathname}?${query}` : pathname;
-        if (
-          /^\/manage\/organizations\/[^/]+\/invitation$/.test(pathname) &&
-          window.location.hash
-        ) {
-          sessionStorage.setItem(
-            `organization-invitation:${destination}`,
-            window.location.hash.slice(1),
-          );
-        }
         router.replace(`/signin?redirect=${encodeURIComponent(destination)}`);
       } catch (_err) {
         // Suppress navigation error during unmount
@@ -111,33 +97,32 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
     return <LoadingScreen what="sign in" />;
   }
 
-  // Resource access remains grant-based; the shared shell requires no Builder.
-  const requiresVerification = requiresVerifiedResourceAccess(pathname);
   return (
-    <ManagedResourcesProvider>
-      <BuilderProfileGate
-        builder={builderPresence}
-        emailVerified={user.emailVerified}
-      >
-        {/* The profile's own screens carry their own bar; they take the whole page. */}
-        {PROFILE_SCREEN.test(pathname) ? (
-          children
-        ) : (
-          <WorkspaceShell>
-            {requiresVerification && !user.emailVerified ? (
-              <div className="mx-auto max-w-xl px-6 py-16">
-                <EmailVerificationPrompt
-                  email={user.email}
-                  onVerified={() => router.refresh()}
-                />
-              </div>
-            ) : (
-              children
-            )}
-          </WorkspaceShell>
-        )}
-      </BuilderProfileGate>
-    </ManagedResourcesProvider>
+    <BuilderProfileGate
+      builder={builderPresence}
+      emailVerified={user.emailVerified}
+    >
+      {/* The profile's own screens carry their own bar; they take the whole page. */}
+      {PROFILE_SCREEN.test(pathname) ? (
+        children
+      ) : (
+        <StandaloneFrame>{children}</StandaloneFrame>
+      )}
+    </BuilderProfileGate>
+  );
+}
+
+/** The few signed-in pages outside the profile app (/admin, connecting a project) get a bare bar home. */
+function StandaloneFrame({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <header className="flex h-14 items-center px-6">
+        <Link href="/app" prefetch={false} aria-label="Buffalo Projects home">
+          <BuffaloProjectsMark />
+        </Link>
+      </header>
+      {children}
+    </>
   );
 }
 
@@ -202,8 +187,8 @@ function useBuilderPresence(pathname: string): BuilderPresence {
 
 /**
  * Personal workspace routes open Builder onboarding for an account with no
- * Builder. Stewards of an Organization, Space, or cohort are not forced;
- * Home keeps its explicit "Add your builder profile" path for them.
+ * Builder. A person on an Organization's team is not forced; Home keeps its
+ * explicit "Add your builder profile" path for them.
  */
 function BuilderProfileGate({
   builder,
@@ -217,20 +202,10 @@ function BuilderProfileGate({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const resources = useManagedResources();
+  const organizationTeam = useOrganizationTeamAccess(emailVerified);
   const query = searchParams.toString();
   const destination = query ? `${pathname}?${query}` : pathname;
-  // Managed resources load only for verified identities; an unverified
-  // account cannot hold a stewardship grant yet. A failed resource read
-  // counts as stewardship so a request error never forces onboarding.
-  const managed: ManagedAccess = !emailVerified
-    ? "none"
-    : resources.status === "loading"
-      ? "checking"
-      : resources.status === "error" || resources.resources.length > 0
-        ? "some"
-        : "none";
-  const decision = { destination, builder, managed };
+  const decision = { destination, builder, organizationTeam };
   const redirectTo = builderProfileRedirect(decision);
   const pending = builderProfileDecisionPending(decision);
 
@@ -244,4 +219,46 @@ function BuilderProfileGate({
     return <LoadingScreen what={redirectTo ? "your profile" : "your work"} />;
   }
   return children;
+}
+
+/**
+ * Whether the account is on a Team that speaks for an Organization. An
+ * unverified account cannot hold a grant yet, and a failed read counts as
+ * being on one so a request error never forces onboarding.
+ */
+function useOrganizationTeamAccess(
+  emailVerified: boolean,
+): OrganizationTeamAccess {
+  const uid = useAuthStore((state) => state.user?.uid);
+  const [result, setResult] = useState<{
+    uid: string;
+    access: Exclude<OrganizationTeamAccess, "checking">;
+  } | null>(null);
+  const settled = Boolean(uid && result?.uid === uid);
+
+  useEffect(() => {
+    if (!uid || !emailVerified || settled) {
+      return;
+    }
+    let active = true;
+    void teamClient
+      .mine()
+      .then((teams) =>
+        teams.some((team) => team.organizationId) ? "some" : "none",
+      )
+      .catch(() => "some" as const)
+      .then((access) => {
+        if (active) {
+          setResult({ uid, access });
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [uid, emailVerified, settled]);
+
+  if (!emailVerified) {
+    return "none";
+  }
+  return uid && result?.uid === uid ? result.access : "checking";
 }

@@ -22,7 +22,7 @@ const PUBLIC_FACTS = {
     open_cohort:
       "Free, in-person startup and business leader cohorts meet every Tuesday, 6–9 pm, at 469 Franklin Makerspace, a separate initiative. No registration is needed to attend. The /open-cohort form records interest for updates; it does not create a Cohort, membership, application, selection decision, or confirmed seat.",
     accounts_and_management:
-      "People authenticate individually when they need account recovery, repeated private access, or authority to manage a resource. /manage shows only resources covered by a current grant. Organizations, Spaces, and Cohorts are not account types or shared logins. A management identity does not create a Builder, handle, profile, or Project.",
+      "People authenticate individually when they need account recovery, repeated private access, or authority to work on an Organization's record. An Organization's team at /app/team works its record through grants. Organizations, Spaces, and Cohorts are not account types or shared logins. An account used to work on an Organization does not create a Builder, handle, profile, or Project.",
     public_mcp:
       "The accountless /mcp endpoint provides rate-limited, read-only access to source-backed Organizations, operator-approved Spaces, and public Cohort summaries. It does not expose private or management data.",
     authenticated_network_mcp:

@@ -120,35 +120,6 @@ const OPERATION_PERMISSION: Readonly<
   withdraw: SPACE_PERMISSIONS.withdraw,
 };
 
-const MANAGEMENT_OPERATIONS: readonly SpaceOperation[] = [
-  "read",
-  "edit",
-  "publish",
-  "manage-grants",
-  "manage-requests",
-  "export",
-  "withdraw",
-];
-
-export function spaceManagementPermissions(
-  role: string,
-): readonly SpaceOperation[] {
-  if (role !== "owner" && role !== "manager" && role !== "service") {
-    return [];
-  }
-  return MANAGEMENT_OPERATIONS.filter((operation) => {
-    const permission = OPERATION_PERMISSION[operation];
-    return (
-      permission !== undefined &&
-      SPACE_ROLE_PERMISSIONS[role].includes(permission)
-    );
-  });
-}
-
-export function canManageSpaceRole(role: string): boolean {
-  return spaceManagementPermissions(role).includes("edit");
-}
-
 const LIFECYCLE_TRANSITIONS: Readonly<
   Record<SpaceLifecycle, readonly SpaceLifecycle[]>
 > = {

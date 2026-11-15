@@ -6,7 +6,6 @@ import { requireCohortAuthority } from "./authority";
 import { cohortIdSchema, cohortMeetingSchema } from "./contracts";
 import { CohortCapabilityError } from "./errors";
 import { isPublicCohortSummary } from "./policy";
-import { cohortDocument } from "./repository";
 import {
   sessionPublicationSchema,
   sessionPublications,
@@ -89,14 +88,4 @@ export async function publishCohortSession(
     }
     transaction.set(target, publication);
   });
-}
-
-export async function listSessionPublications(
-  cohortId: string,
-  db: Firestore = adminDb,
-): Promise<SessionPublication[]> {
-  const snapshot = await sessionPublications(
-    cohortDocument(cohortId, db),
-  ).get();
-  return snapshot.docs.map((doc) => sessionPublicationSchema.parse(doc.data()));
 }

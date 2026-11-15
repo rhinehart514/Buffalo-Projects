@@ -4,7 +4,6 @@ import { formatTimestamp } from "../components/AdminAtoms";
 
 import type { CohortInterestWire } from "./cohortTypes";
 
-import { InterestInvitation } from "@/cohorts/InterestInvitation";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -99,7 +98,6 @@ export function InterestsSection({
               <table className="w-full min-w-max text-left text-sm">
                 <thead className="whitespace-nowrap">
                   <tr className="text-xs font-semibold uppercase tracking-wide text-foreground-secondary">
-                    <th className="py-2 pr-4">Placement</th>
                     <th className="py-2 pr-4">Name</th>
                     <th className="py-2 pr-4">Email</th>
                     <th className="py-2 pr-4">Cohorts</th>
@@ -116,13 +114,6 @@ export function InterestsSection({
                 <tbody>
                   {interests.map((interest) => (
                     <tr key={interest.id} className="border-t border-border/60">
-                      <td className="py-3 pr-4 align-top">
-                        {interest.status === "active" ? (
-                          <InterestInvitation email={interest.email} />
-                        ) : (
-                          "Confirm email first"
-                        )}
-                      </td>
                       <td className="py-3 pr-4 text-sm font-medium text-foreground">
                         {interest.status !== "unsubscribed"
                           ? interest.name || "—"

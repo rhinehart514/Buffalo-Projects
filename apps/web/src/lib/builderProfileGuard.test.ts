@@ -11,8 +11,6 @@ describe("builder profile guard", () => {
   it("requires a Builder only on personal workspace routes", () => {
     expect(requiresBuilderProfile("/app")).toBe(true);
     expect(requiresBuilderProfile("/app/team?tab=1")).toBe(true);
-    expect(requiresBuilderProfile("/manage")).toBe(false);
-    expect(requiresBuilderProfile("/manage/organizations/x")).toBe(false);
     expect(requiresBuilderProfile("/organizations/x/claim")).toBe(false);
     expect(requiresBuilderProfile("/admin")).toBe(false);
     expect(requiresBuilderProfile("/app/settings")).toBe(false);
@@ -25,30 +23,38 @@ describe("builder profile guard", () => {
     );
   });
 
-  it("redirects only a confirmed Builder-less account with nothing managed", () => {
+  it("redirects only a confirmed Builder-less account with no Organization team", () => {
     const destination = "/app";
     expect(
       builderProfileRedirect({
         destination,
         builder: "absent",
-        managed: "none",
+        organizationTeam: "none",
       }),
     ).toBe("/join?start=account&redirect=%2Fapp");
     for (const builder of ["present", "unknown", "checking"] as const) {
       expect(
-        builderProfileRedirect({ destination, builder, managed: "none" }),
+        builderProfileRedirect({
+          destination,
+          builder,
+          organizationTeam: "none",
+        }),
       ).toBeNull();
     }
-    for (const managed of ["some", "checking"] as const) {
+    for (const organizationTeam of ["some", "checking"] as const) {
       expect(
-        builderProfileRedirect({ destination, builder: "absent", managed }),
+        builderProfileRedirect({
+          destination,
+          builder: "absent",
+          organizationTeam,
+        }),
       ).toBeNull();
     }
     expect(
       builderProfileRedirect({
-        destination: "/manage/cohorts",
+        destination: "/organizations/x/claim",
         builder: "absent",
-        managed: "none",
+        organizationTeam: "none",
       }),
     ).toBeNull();
   });
@@ -58,28 +64,28 @@ describe("builder profile guard", () => {
       builderProfileDecisionPending({
         destination: "/app",
         builder: "checking",
-        managed: "none",
+        organizationTeam: "none",
       }),
     ).toBe(true);
     expect(
       builderProfileDecisionPending({
         destination: "/app",
         builder: "absent",
-        managed: "checking",
+        organizationTeam: "checking",
       }),
     ).toBe(true);
     expect(
       builderProfileDecisionPending({
         destination: "/app",
         builder: "present",
-        managed: "checking",
+        organizationTeam: "checking",
       }),
     ).toBe(false);
     expect(
       builderProfileDecisionPending({
-        destination: "/manage",
+        destination: "/admin",
         builder: "checking",
-        managed: "checking",
+        organizationTeam: "checking",
       }),
     ).toBe(false);
   });

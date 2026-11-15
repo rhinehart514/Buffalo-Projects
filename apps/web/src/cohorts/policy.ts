@@ -1,4 +1,3 @@
-import { cohortGrantRoleSchema } from "./contracts";
 import type {
   CohortGrantRole,
   CohortGrantV1,
@@ -56,39 +55,6 @@ const ROLE_OPERATIONS: Readonly<
     "export-own",
   ],
 };
-
-const MANAGEMENT_OPERATIONS: readonly CohortOperation[] = [
-  "read-private",
-  "manage-participants",
-  "manage-invitations",
-  "manage-meetings",
-  "request-space",
-  "cancel-space-request",
-  "close",
-  "manage-own-participation",
-  "leave",
-  "export-own",
-  "export-full",
-];
-
-export function cohortManagementPermissions(
-  role: string,
-): readonly CohortOperation[] {
-  const parsed = cohortGrantRoleSchema.safeParse(role);
-  if (!parsed.success) {
-    return [];
-  }
-  return MANAGEMENT_OPERATIONS.filter(
-    (operation) =>
-      canRolePerform(parsed.data, operation) &&
-      (parsed.data === "participant" ||
-        (operation !== "manage-own-participation" && operation !== "leave")),
-  );
-}
-
-export function canManageCohortRole(role: string): boolean {
-  return cohortManagementPermissions(role).includes("manage-meetings");
-}
 
 export type CohortPolicyErrorCode =
   | "invalid-transition"

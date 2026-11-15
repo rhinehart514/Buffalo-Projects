@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import styles from "./SpaceRecord.module.css";
 
 import type { PublishedEventRead } from "@/composition/publicReads";
-import { managedResourceHref } from "@/lib/managedResourceRoutes";
 import type { PublicSpaceProjection } from "@/spaces/projections";
 
 export interface SpaceOperatorLink {
@@ -100,19 +99,11 @@ export function SpacePublicView({
               <p className={styles["eyebrow"]}>Coming with a group?</p>
               <p>
                 {space.cohortRequests === "open"
-                  ? "Bring your Cohort’s work, group size, and intended dates to the operator. Requests start from your managed Cohort."
+                  ? "The operator takes group requests. Contact them with your group’s work, size, and intended dates."
                   : space.cohortRequests === "invited"
                     ? "The operator accepts group requests by invitation. Contact them before planning a group visit."
                     : "Group requests are closed. Check the operator’s site for other ways to take part."}
               </p>
-              {space.cohortRequests === "open" ? (
-                <Link
-                  className={styles["textLink"]}
-                  href={`/manage/cohorts?space=${encodeURIComponent(space.id)}`}
-                >
-                  Choose your Cohort →
-                </Link>
-              ) : null}
             </div>
           </header>
 
@@ -279,14 +270,6 @@ export function SpacePublicView({
             <Link className={styles["textLink"]} href="/spaces">
               All Spaces
             </Link>
-            {!preview ? (
-              <Link
-                className={styles["textLink"]}
-                href={managedResourceHref("space", space.id)}
-              >
-                Operator management →
-              </Link>
-            ) : null}
           </div>
         </footer>
       </div>

@@ -11,11 +11,11 @@ function request(headers?: HeadersInit): NextRequest {
 }
 
 describe("GET /api/auth/linkedin", () => {
-  it("keeps management sign-in in the account-only email flow", () => {
+  it("keeps organization-claim sign-in in the account-only email flow", () => {
     vi.stubEnv("LINKEDIN_CLIENT_ID", "client-123");
     const response = GET(
       new NextRequest(
-        "https://buffalo.example/api/auth/linkedin?redirect=%2Fmanage%2Fspaces%2Fexample",
+        "https://buffalo.example/api/auth/linkedin?redirect=%2Forganizations%2Fexample%2Fclaim",
       ),
     );
     const location = new URL(response.headers.get("location") ?? "");
@@ -23,7 +23,7 @@ describe("GET /api/auth/linkedin", () => {
     expect(location.origin).toBe("https://buffalo.example");
     expect(location.pathname).toBe("/signin");
     expect(location.searchParams.get("redirect")).toBe(
-      "/manage/spaces/example",
+      "/organizations/example/claim",
     );
     expect(response.cookies.get("linkedin_oauth_state")).toBeUndefined();
   });

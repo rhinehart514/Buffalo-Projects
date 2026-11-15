@@ -1,5 +1,7 @@
 # Cohorts inside Buffalo Projects
 
+> **Retired November 15, 2026 (ADR 0006).** The `/manage/cohorts` workspace, joining a Cohort, invitation acceptance and `scripts/verify-cohort-integration.ts` were deleted with `/manage`. Public Cohort pages stay read-only, and the Cohort domain code still feeds public pages, the calendar and the MCP. Everything below describes the system as deployed on September 10, 2026; a Cohort will run through a Team if it returns.
+
 Deployed to https://buffaloprojects.com on September 10, 2026. Vercel deployment: `dpl_3ZJYJsgP1vujku5Z1RwzcUk8cm2K`. The production build and staged launch checks passed before promotion. No outbound messages were sent or scheduled by this work.
 
 ## Product architecture

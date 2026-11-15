@@ -1,5 +1,4 @@
 const ORGANIZATION_CLAIM_PATH = /^\/organizations\/[^/?#]+\/claim(?:[/?#]|$)/u;
-const MANAGEMENT_PATH = /^\/manage(?:[/?#]|$)/u;
 
 /** Routes that require an account identity but must not create a Builder. */
 export function isResourceAccessRedirect(
@@ -8,20 +7,12 @@ export function isResourceAccessRedirect(
   if (!destination) {
     return false;
   }
-  return (
-    MANAGEMENT_PATH.test(destination) ||
-    ORGANIZATION_CLAIM_PATH.test(destination)
-  );
+  return ORGANIZATION_CLAIM_PATH.test(destination);
 }
 
-/** Organization workspaces permit grant-authorized reads before email verification. */
+/** An Organization claim needs a verified email before it can be filed. */
 export function requiresVerifiedResourceAccess(
   destination: string | null | undefined,
 ): boolean {
-  if (!isResourceAccessRedirect(destination)) {
-    return false;
-  }
-  return !/^\/manage\/organizations\/[^/?#]+\/?(?:[?#].*)?$/u.test(
-    destination ?? "",
-  );
+  return isResourceAccessRedirect(destination);
 }

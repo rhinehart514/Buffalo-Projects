@@ -26,7 +26,26 @@ describe("middleware", () => {
       ),
     ).toBe(false);
   });
-  it.each(["/app", "/app/settings", "/manage/organizations/example", "/admin"])(
+  it.each([
+    ["/manage", "/app/team"],
+    ["/manage/", "/app/team"],
+    ["/manage/organizations/organization%3Aexample", "/app/team"],
+    ["/manage/organizations/example/invitation?invitation=one", "/app/team"],
+    ["/manage/spaces/example", "/app/team"],
+    ["/manage/cohorts/example", "/app/team"],
+    ["/manage/intelligence", "/admin/intelligence"],
+    ["/manage/actions", "/admin/actions"],
+  ])("sends the retired workspace address %s to %s for good", (path, to) => {
+    const response = middleware(request(path));
+    expect(response.status).toBe(308);
+    expect(new URL(response.headers.get("location")!).pathname).toBe(to);
+  });
+  it("does not capture addresses that only start like /manage", () => {
+    for (const path of ["/management", "/manage-other"]) {
+      expect(middleware(request(path)).headers.has("location")).toBe(false);
+    }
+  });
+  it.each(["/app", "/app/settings", "/admin", "/admin/intelligence"])(
     "requires sign in for %s",
     (path) => {
       const response = middleware(request(path));

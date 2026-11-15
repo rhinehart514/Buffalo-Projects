@@ -1,16 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { act, render, screen } from "@testing-library/react";
 import { deleteApp, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { describe, expect, it } from "vitest";
 
-import OrganizationPage from "../../../(public)/organizations/[slug]/page";
 import { POST as REVIEW } from "../../admin/organization-claims/[requestId]/route";
-import { POST as ACTIVATE } from "../../manage/organizations/[id]/activate/route";
-import { POST as PREVIEW } from "../../manage/organizations/[id]/preview/route";
-import { POST as PUBLISH } from "../../manage/organizations/[id]/publish/route";
-import { GET as PUBLIC_READ } from "../[idOrSlug]/route";
 import { createOrganizationRequestHandler } from "./handler";
 import { findPublicOrganization } from "@/organizations/capabilities";
 import { createOrganizationClaimRequestStore } from "@/organizations/claimRequests";
@@ -38,12 +32,6 @@ async function journey(
       | {
           decision: "approve";
           reason: string;
-        }
-      | {
-          schemaVersion: number;
-          expectedRevision: number;
-          reason: string;
-          authoredDescription: string;
         },
     token = ownerToken,
   ) =>
@@ -104,64 +92,11 @@ async function journey(
       changed: true,
     });
     expect((await repository.get(organizationId))?.revision).toBe(2);
-    const context = { params: Promise.resolve({ id: organizationId }) };
-    const draft = {
-      schemaVersion: 1,
-      expectedRevision: 2,
-      reason: "Review organization page",
-      authoredDescription: "Local workshops for Buffalo makers.",
-    };
-    const preview = await PREVIEW(request(draft), context);
-    expect(preview.status).toBe(200);
-    expect(await preview.json()).toMatchObject({
-      publicImpact: "none",
-      projection: { organization: { lifecycle: "active", revision: 3 } },
-    });
-    expect((await repository.get(organizationId))?.lifecycle).toBe("inactive");
-    const activation = await ACTIVATE(request(draft), context);
-    expect(activation.status).toBe(200);
-    expect((await repository.get(organizationId))?.lifecycle).toBe("active");
-    const published = await PUBLISH(
-      request({
-        ...draft,
-        expectedRevision: 3,
-        authoredDescription: "Published workshops for Buffalo makers.",
-      }),
-      context,
-    );
-    expect(published.status).toBe(200);
-    expect(await published.json()).toMatchObject({
-      revision: 4,
-      projection: {
-        organization: {
-          authoredDescription: "Published workshops for Buffalo makers.",
-        },
-      },
-    });
-    const publicResult = await findPublicOrganization(
-      { idOrSlug: slug },
-      repository,
-    );
-    expect(publicResult.found).toBe(true);
-    for (const idOrSlug of [organizationId, slug]) {
-      const response = await PUBLIC_READ(
-        new Request("http://localhost/api/organizations"),
-        { params: Promise.resolve({ idOrSlug }) },
-      );
-      expect(response.status).toBe(200);
-      expect(await response.json()).toMatchObject({
-        organization: { id: organizationId, revision: 4 },
-      });
-    }
-    await act(async () => {
-      render(
-        await OrganizationPage({ params: Promise.resolve({ slug: slug! }) }),
-      );
-    });
-    expect(screen.getByRole("heading", { name })).toBeVisible();
+    // Approval grants the claimant ownership; it does not publish the page.
+    expect(await repository.listGrants(organizationId)).toHaveLength(1);
     expect(
-      screen.getByText("Published workshops for Buffalo makers."),
-    ).toBeVisible();
+      (await findPublicOrganization({ idOrSlug: slug }, repository)).found,
+    ).toBe(false);
   } finally {
     // Scope emulator cleanup to the records this journey created; never clear shared fixtures.
     if (cleanup) {
@@ -183,7 +118,7 @@ async function journey(
   }
 }
 
-describe("add → approve → preview → activate → publish → public page", () => {
+describe("add → approve → owner grant", () => {
   it("completes the journey using real handlers and the in-memory Firestore fixture", async () => {
     const fixture = organizationRouteFixture();
     fixture.verify.mockImplementation(async (token: string) => ({

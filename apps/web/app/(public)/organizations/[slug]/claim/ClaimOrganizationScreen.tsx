@@ -273,12 +273,12 @@ export function ClaimOrganizationFlow({
           Your relationship was verified.
         </h2>
         <p className="mt-2 max-w-xl text-sm leading-6 text-foreground-secondary">
-          Approval records the review result. Organization management appears
+          Approval records the review result. Your organization’s team appears
           only after an active, revocable role grant is in place.
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <ButtonLink render={<Link href="/manage" />}>
-            Check management access
+          <ButtonLink render={<Link href="/app/team" />}>
+            Open your team
           </ButtonLink>
           <ButtonLink render={<Link href={recordHref} />} variant="secondary">
             View public record
