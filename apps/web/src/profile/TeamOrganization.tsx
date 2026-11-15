@@ -721,7 +721,7 @@ function QuickAdd({
     >
       <p className={o["quickNote"]}>{note}</p>
       <div className={o["quickRow"]}>
-        <label className={o["quickField"]}>
+        <label className={`${styles["well"]} ${o["quickField"]}`}>
           <span className="sr-only">
             {kind === "job" ? "The role’s title" : "The event’s name"}
           </span>
