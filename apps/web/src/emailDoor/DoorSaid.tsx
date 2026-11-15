@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react";
 
+import { DOOR_SAID_EVENT } from "./client";
 import { DOOR_SAID_STORAGE_KEY } from "./contracts";
 import styles from "./DoorSaid.module.css";
 
@@ -16,19 +17,39 @@ export function DoorSaid() {
   const [said, setSaid] = useState<string | null>(null);
 
   useEffect(() => {
-    let text: string | null = null;
+    let timer: number | undefined;
+    const show = (text: string) => {
+      try {
+        window.sessionStorage.removeItem(DOOR_SAID_STORAGE_KEY);
+      } catch {
+        /* nothing stored to clear */
+      }
+      setSaid(text);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setSaid(null), SAID_FOR_MS);
+    };
+
+    let stored: string | null = null;
     try {
-      text = window.sessionStorage.getItem(DOOR_SAID_STORAGE_KEY);
-      window.sessionStorage.removeItem(DOOR_SAID_STORAGE_KEY);
+      stored = window.sessionStorage.getItem(DOOR_SAID_STORAGE_KEY);
     } catch {
-      text = null;
+      stored = null;
     }
-    if (!text) {
-      return undefined;
+    if (stored) {
+      show(stored);
     }
-    setSaid(text);
-    const timer = window.setTimeout(() => setSaid(null), SAID_FOR_MS);
-    return () => window.clearTimeout(timer);
+
+    const onSaid = (event: Event) => {
+      const text = (event as CustomEvent<unknown>).detail;
+      if (typeof text === "string" && text) {
+        show(text);
+      }
+    };
+    window.addEventListener(DOOR_SAID_EVENT, onSaid);
+    return () => {
+      window.removeEventListener(DOOR_SAID_EVENT, onSaid);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   if (!said) {

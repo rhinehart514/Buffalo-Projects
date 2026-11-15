@@ -93,4 +93,10 @@ export function stashDoorSaid(said: string): void {
   } catch {
     /* the confirmation is a courtesy; the action already happened */
   }
+  // The root layout stays mounted across client navigation, so tell the
+  // mounted DoorSaid directly as well as leaving it for a full load.
+  window.dispatchEvent(new CustomEvent(DOOR_SAID_EVENT, { detail: said }));
 }
+
+/** Fired on window when a door finishes; detail is the line to say. */
+export const DOOR_SAID_EVENT = "buffalo:door-said";
