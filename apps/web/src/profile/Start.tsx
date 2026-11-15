@@ -341,7 +341,7 @@ function JobLine({ job }: { job: NewJob }) {
         rel="noreferrer"
       >
         <span className={start["lead"]}>
-          <Thumb name={job.employer || job.title} />
+          <Thumb name={job.employer || job.title} mark={job.mark} />
         </span>
         <span className={start["what"]}>
           <span>{job.title}</span>
@@ -385,26 +385,26 @@ function PreviewLine({ call }: { call: CallRow }) {
   );
 }
 
-export function Start({
-  model,
-  actions,
+/**
+ * What is live in Buffalo, for a screen with little of the person's own on
+ * it: what's coming up, and the newest roles with pay as posted. An answer
+ * to "what are you after" decides which leads. Beside a column it stacks;
+ * across a page it sits in two columns.
+ */
+export function BuffaloNow({
+  calls,
+  want,
+  across = false,
 }: {
-  model: TableModel;
-  actions: ProfileActions;
+  calls: readonly CallRow[];
+  want: WantKind | null;
+  /** Two columns across the page, not a stack beside something. */
+  across?: boolean;
 }) {
-  const say = useSay();
-  const first = model.wants.wants[0] ?? null;
-  const [want, setWant] = useState<WantKind | null>(first);
-  // Pointing at an answer shows what it brings before choosing it.
-  const [peek, setPeek] = useState<WantKind | null>(null);
-  // Someone who already made something can say so straight away.
-  const [adding, setAdding] = useState(false);
-  const step = adding ? "shop" : want ? stepFor(want) : null;
-  const shown = peek ?? want;
   const jobs = useNewJobs(6);
-  const roles = shown === "job" || shown === "internship";
-  const preview = callsFor(model.calls, shown);
-  const seeing = shown ? SEES[shown] : "Coming up in Buffalo";
+  const roles = want === "job" || want === "internship";
+  const preview = callsFor(calls, want);
+  const seeing = want ? SEES[want] : "Coming up in Buffalo";
   const roleGroup = {
     key: "roles",
     title: "New roles in Buffalo",
@@ -412,7 +412,7 @@ export function Start({
     rows:
       jobs && jobs.jobs.length > 0
         ? jobs.jobs
-            .slice(0, roles ? 6 : 3)
+            .slice(0, roles || across ? 5 : 3)
             .map((job) => <JobLine key={job.id} job={job} />)
         : null,
     all: {
@@ -432,6 +432,55 @@ export function Start({
         : null,
     all: { href: "/events", label: "Everything coming up in Buffalo" },
   };
+  return (
+    <section
+      className={start["preview"]}
+      data-across={across ? "" : undefined}
+      aria-label={seeing}
+    >
+      {(roles ? [roleGroup, callGroup] : [callGroup, roleGroup]).map((group) =>
+        group.rows ? (
+          <div key={group.key} className={start["group"]}>
+            <div className={start["previewHead"]}>
+              <h2 className={start["head"]}>{group.title}</h2>
+              {group.count ? (
+                <span className={start["count"]}>{group.count}</span>
+              ) : null}
+            </div>
+            <ol className={start["calls"]}>{group.rows}</ol>
+            <Link href={group.all.href} className={start["all"]}>
+              {group.all.label}
+              <Icon name="chevronRight" size={14} />
+            </Link>
+          </div>
+        ) : null,
+      )}
+      {!roleGroup.rows && !callGroup.rows ? (
+        <p className={start["quiet"]}>
+          Nothing is listed for this yet. Pick it anyway, and what turns up
+          lands here first.
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+export function Start({
+  model,
+  actions,
+}: {
+  model: TableModel;
+  actions: ProfileActions;
+}) {
+  const say = useSay();
+  const first = model.wants.wants[0] ?? null;
+  const [want, setWant] = useState<WantKind | null>(first);
+  // Pointing at an answer shows what it brings before choosing it.
+  const [peek, setPeek] = useState<WantKind | null>(null);
+  // Someone who already made something can say so straight away.
+  const [adding, setAdding] = useState(false);
+  const step = adding ? "shop" : want ? stepFor(want) : null;
+  const shown = peek ?? want;
 
   function choose(next: WantKind) {
     setAdding(false);
@@ -498,32 +547,7 @@ export function Start({
         </AnimatePresence>
       </div>
 
-      <section className={start["preview"]} aria-label={seeing}>
-        {(roles ? [roleGroup, callGroup] : [callGroup, roleGroup]).map(
-          (group) =>
-            group.rows ? (
-              <div key={group.key} className={start["group"]}>
-                <div className={start["previewHead"]}>
-                  <h2 className={start["head"]}>{group.title}</h2>
-                  {group.count ? (
-                    <span className={start["count"]}>{group.count}</span>
-                  ) : null}
-                </div>
-                <ol className={start["calls"]}>{group.rows}</ol>
-                <Link href={group.all.href} className={start["all"]}>
-                  {group.all.label}
-                  <Icon name="chevronRight" size={14} />
-                </Link>
-              </div>
-            ) : null,
-        )}
-        {!roleGroup.rows && !callGroup.rows ? (
-          <p className={start["quiet"]}>
-            Nothing is listed for this yet. Pick it anyway, and what turns up
-            lands here first.
-          </p>
-        ) : null}
-      </section>
+      <BuffaloNow calls={model.calls} want={shown} />
     </div>
   );
 }

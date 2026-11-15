@@ -417,3 +417,10 @@
   max-width: 560px;
   align-self: stretch;
 }
+
+/* A section's name, a step above its rows. */
+.openedHead > h2 {
+  font-size: var(--fi-type-section);
+  font-weight: var(--fi-w-title);
+  letter-spacing: -0.015em;
+}

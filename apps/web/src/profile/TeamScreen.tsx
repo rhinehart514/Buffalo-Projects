@@ -152,11 +152,11 @@ export function TeamScreen() {
                 className={styles["teamWork"]}
                 title={
                   work.map((project) => project.name).join(" · ") ||
-                  "nothing shared yet"
+                  "No projects shared with the team yet"
                 }
               >
                 {work.map((project) => project.name).join(" · ") ||
-                  "nothing shared yet"}
+                  "No projects shared with the team yet"}
               </span>
               {rowMove(owner, member.role, member.uid, me) ? (
                 <ConfirmButton
@@ -383,7 +383,7 @@ function Rules({
       <div className={styles["teamRow"]}>
         <span className={styles["teamName"]}>Replies</span>
         <span className={styles["teamWork"]}>
-          Replies from what your projects say
+          Answers questions using what your projects say
         </span>
         <Toggle
           on={rules.answers}
@@ -399,12 +399,12 @@ function Rules({
           title={
             rules.appliesAt === null
               ? "Never applies for you"
-              : `Applies when a job fits ${rules.appliesAt} of 5 and asks nothing new`
+              : `Applies for you when a job is a ${rules.appliesAt} out of 5 match and needs no new answers`
           }
         >
           {rules.appliesAt === null
             ? "Never applies for you"
-            : `Applies when a job fits ${rules.appliesAt} of 5 and asks nothing new`}
+            : `Applies for you when a job is a ${rules.appliesAt} out of 5 match and needs no new answers`}
         </span>
         <Toggle
           on={rules.appliesAt !== null}
@@ -443,7 +443,7 @@ function AsksFirst({
   };
   return (
     <div className={styles["teamRow"]}>
-      <span className={styles["teamName"]}>Asks first</span>
+      <span className={styles["teamName"]}>Always asks you about</span>
       {editing ? (
         <label className={styles["field"]}>
           <input

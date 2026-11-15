@@ -16,6 +16,7 @@ const jobsReadSchema = z.object({
     .array(
       z.object({
         id: z.string(),
+        sourceId: z.string().nullish().catch(null),
         title: z.string(),
         // The index names the employer as a plain string; older reads sent
         // an object with a name.
@@ -41,6 +42,16 @@ const jobsReadSchema = z.object({
           .object({ display: z.string().optional() })
           .nullish()
           .catch(null),
+        employmentType: z.string().nullish().catch(null),
+        postedAt: z.string().nullish().catch(null),
+        deadline: z.string().nullish().catch(null),
+        facts: z
+          .object({
+            pay: z.object({ quote: z.string().nullish() }).nullish(),
+            experience: z.object({ quote: z.string().nullish() }).nullish(),
+          })
+          .nullish()
+          .catch(null),
         applicationUrl: z.string().nullish().catch(null),
         url: z.string().nullish().catch(null),
       }),
@@ -58,8 +69,27 @@ export interface NewJob {
   readonly employer: string;
   readonly place: string;
   readonly url: string;
+  /** The employer's own mark from its careers site, served from our origin. */
+  readonly mark: string | null;
   /** Pay only as the employer posted it; nothing estimated. */
   readonly pay: string | null;
+  /** The posting's own words about pay and experience, when it has them. */
+  readonly payQuote: string | null;
+  readonly experienceQuote: string | null;
+  /** "Full time", as the posting says. */
+  readonly type: string | null;
+  /** YYYY-MM-DD. */
+  readonly posted: string | null;
+  readonly deadline: string | null;
+}
+
+/** A quoted line from a posting, without its list marks. */
+function clean(quote: string | null | undefined): string | null {
+  const text = quote
+    ?.replace(/^[\s*•-]+/gm, "")
+    .replace(/\s*\n\s*/g, " · ")
+    .trim();
+  return text ? text : null;
 }
 
 const money = (value: number, hourly: boolean): string =>
@@ -108,8 +138,22 @@ export function useNewJobs(
       return undefined;
     }
     let live = true;
-    clientRequest<unknown>(`/api/jobs?limit=${limit}`)
-      .then((raw) => {
+    // The marks manifest is its own chunk: it loads beside the read, not
+    // with the page.
+    Promise.all([
+      clientRequest<unknown>(`/api/jobs?limit=${limit}`),
+      import("@/data/job-source-images").then(
+        (marks) =>
+          new Map<string, string>(
+            marks.JOB_SOURCE_IMAGES.map((entry) => [
+              entry.sourceId,
+              entry.localPath,
+            ]),
+          ),
+        () => new Map<string, string>(),
+      ),
+    ])
+      .then(([raw, marks]) => {
         const body = jobsReadSchema.parse(raw);
         if (!live) {
           return;
@@ -120,7 +164,15 @@ export function useNewJobs(
             id: job.id,
             title: job.title,
             employer: job.employer ?? "",
+            mark: (job.sourceId && marks.get(job.sourceId)) || null,
             pay: postedPay(job.compensation),
+            payQuote: clean(job.facts?.pay?.quote),
+            experienceQuote: clean(job.facts?.experience?.quote),
+            type: job.employmentType
+              ? job.employmentType.replace(/_/g, " ")
+              : null,
+            posted: job.postedAt?.slice(0, 10) ?? null,
+            deadline: job.deadline?.slice(0, 10) ?? null,
             place: (job.location?.display ?? "")
               .replace(/, US$/, "")
               .replace(/, NY$/, ""),

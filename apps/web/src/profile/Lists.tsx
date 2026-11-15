@@ -13,7 +13,8 @@ import {
 
 import { CallDetail, stateWord } from "./CallDetail";
 import { EmptyPreview } from "./EmptyPreview";
-import { useNewJobs } from "./jobsFeed";
+import styles from "./Instrument.module.css";
+import { useNewJobs, type NewJob } from "./jobsFeed";
 import { shortcutAllowed } from "./keys";
 import list from "./Lists.module.css";
 import { DAY, KIND_WORD, peopleGroups, personStatus } from "./listsModel";
@@ -76,11 +77,88 @@ function Note({
   );
 }
 
+/** A public role's place in the list's order, apart from a matched call's. */
+const feedId = (job: NewJob) => `feed:${job.id}`;
+
+const POSTED = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+const dated = (day: string) => POSTED.format(new Date(`${day}T12:00:00Z`));
+
+/**
+ * A role from Buffalo's public index, in the posting's own words: what it
+ * pays, what it asks, when it went up and when it closes, and the way to
+ * apply. Nothing here is inferred.
+ */
+function FeedJob({ job, sheet = false }: { job: NewJob; sheet?: boolean }) {
+  const facts: [string, string | null][] = [
+    ["Pay", job.pay],
+    ["In their words", job.payQuote],
+    ["Asks for", job.experienceQuote],
+    ["Hours", job.type],
+    ["Posted", job.posted ? dated(job.posted) : null],
+    ["Apply by", job.deadline ? dated(job.deadline) : null],
+  ];
+  const shown = facts.filter((fact): fact is [string, string] =>
+    Boolean(fact[1]),
+  );
+  return (
+    <>
+      {sheet ? (
+        <header className={list["sheetHead"]} data-call>
+          <Thumb name={job.employer || job.title} mark={job.mark} />
+          <div className={list["sheetTitle"]}>
+            <span className={list["sheetDay"]}>
+              {[job.employer, job.place].filter(Boolean).join(" · ")}
+            </span>
+            <h2>{job.title}</h2>
+          </div>
+        </header>
+      ) : null}
+      {shown.length > 0 ? (
+        <dl className={list["facts"]}>
+          {shown.map(([term, value]) => (
+            <div key={term}>
+              <dt>{term}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className={list["sub"]}>
+          The posting states no pay or requirements. Its page has the rest.
+        </p>
+      )}
+      <div className={list["feedMoves"]}>
+        <a
+          href={job.url}
+          target="_blank"
+          rel="noreferrer"
+          className={styles["primary"]}
+        >
+          Apply at {job.employer || "the employer"}
+        </a>
+        {job.employer ? (
+          <Link
+            href={`/jobs?q=${encodeURIComponent(job.employer)}`}
+            className={styles["quiet"]}
+          >
+            More from {job.employer}
+          </Link>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
 interface Host {
   readonly name: string;
   readonly event: string;
   readonly when: string;
-  readonly href: string;
+  /** The call for their next event: what the sheet beside the list shows. */
+  readonly callId: string;
   readonly image: string | null;
   /** Further events of theirs after the next one. */
   readonly more: number;
@@ -103,7 +181,7 @@ function upcomingHosts(calls: readonly CallRow[]): Host[] {
       name,
       event: call.name,
       when: call.closes ? DAY.format(new Date(`${call.closes}T17:00:00Z`)) : "",
-      href: call.href,
+      callId: call.id,
       image: call.image ?? null,
       more: 0,
     });
@@ -379,8 +457,13 @@ export function ListsView({
   // Every row in the order it is drawn, so the arrow keys walk the list.
   const order: string[] =
     view === "people"
-      ? groups.flatMap((group) => group.people.map((person) => person.id))
-      : [...fits, ...applied].map((call) => call.id);
+      ? groups.length > 0
+        ? groups.flatMap((group) => group.people.map((person) => person.id))
+        : hosts.map((host) => host.callId)
+      : [
+          ...[...fits, ...applied].map((call) => call.id),
+          ...(feed?.jobs ?? []).map(feedId),
+        ];
   // Beside a sheet something is always shown: what the link named, else the first.
   const shown = wide ? (open && order.includes(open) ? open : order[0]) : open;
 
@@ -440,10 +523,10 @@ export function ListsView({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  if (view === "people" && groups.length === 0 && hosts.length > 0) {
-    // No one has opened your work yet: the people you can meet this month
-    // are the hosts of what's coming up, each with their next event.
-    return (
+  // No one has opened your work yet: the people you can meet this month are
+  // the hosts of what's coming up. Choosing one shows their next event.
+  const hosting =
+    view === "people" && groups.length === 0 && hosts.length > 0 ? (
       <>
         <Note
           text={
@@ -460,32 +543,35 @@ export function ListsView({
         />
         <Group title="Hosting in Buffalo soon" count={hosts.length}>
           <ul className={list["rows"]}>
-            {hosts.map((host) => (
-              <li key={host.name} className={list["item"]}>
-                <Link href={host.href} className={list["row"]}>
-                  <span className={list["lead"]}>
-                    <Thumb name={host.name} picture={host.image} />
-                  </span>
-                  <span className={list["text"]}>
-                    <span className={list["name"]}>{host.name}</span>{" "}
-                    <span className={list["sub"]}>
-                      {host.event}
-                      {host.more > 0 ? ` and ${host.more} more` : ""}
-                    </span>
-                  </span>
-                  <span className={list["end"]}>{host.when}</span>
-                </Link>
-              </li>
-            ))}
+            {hosts.map((host) => {
+              const call = model.calls.find((item) => item.id === host.callId);
+              return (
+                <Row
+                  key={host.callId}
+                  id={host.callId}
+                  open={shown === host.callId}
+                  wide={wide}
+                  onToggle={() => select(host.callId)}
+                  lead={<Thumb name={host.name} picture={host.image} />}
+                  name={host.name}
+                  sub={`${host.event}${host.more > 0 ? ` and ${host.more} more` : ""}`}
+                  end={host.when}
+                  detail={
+                    call ? (
+                      <CallDetail call={call} model={model} actions={actions} />
+                    ) : null
+                  }
+                />
+              );
+            })}
           </ul>
           <Link href="/events" className={list["all"]}>
             Everything coming up in Buffalo
           </Link>
         </Group>
       </>
-    );
-  }
-  if (view === "people" && groups.length === 0) {
+    ) : null;
+  if (view === "people" && groups.length === 0 && !hosting) {
     return (
       <EmptyPreview
         title="No one yet"
@@ -634,26 +720,20 @@ export function ListsView({
         <Group title="New in Buffalo" count={feed.total}>
           <ul className={list["rows"]}>
             {feed.jobs.map((job) => (
-              <li key={job.id} className={list["item"]}>
-                <a
-                  href={job.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={list["row"]}
-                >
-                  <span className={list["lead"]}>
-                    <Thumb name={job.employer || job.title} />
-                  </span>
-                  <span className={list["text"]}>
-                    <span className={list["name"]}>{job.title}</span>{" "}
-                    <span className={list["sub"]}>
-                      {[job.employer, job.place, job.pay]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  </span>
-                </a>
-              </li>
+              <Row
+                key={job.id}
+                id={feedId(job)}
+                open={shown === feedId(job)}
+                wide={wide}
+                onToggle={() => select(feedId(job))}
+                lead={
+                  <Thumb name={job.employer || job.title} mark={job.mark} />
+                }
+                name={job.title}
+                sub={[job.employer, job.place].filter(Boolean).join(" · ")}
+                end={job.pay ?? ""}
+                detail={<FeedJob job={job} />}
+              />
             ))}
           </ul>
           <a href="/jobs" className={list["all"]}>
@@ -669,7 +749,15 @@ export function ListsView({
       ? model.people.find((person) => person.id === shown)
       : undefined;
   const shownCall =
-    view === "jobs" ? roles.find((call) => call.id === shown) : undefined;
+    view === "jobs"
+      ? roles.find((call) => call.id === shown)
+      : hosting
+        ? model.calls.find((call) => call.id === shown)
+        : undefined;
+  const shownFeed =
+    view === "jobs"
+      ? feed?.jobs.find((job) => feedId(job) === shown)
+      : undefined;
 
   return (
     <>
@@ -693,11 +781,15 @@ export function ListsView({
         data-wide={wide && order.length > 0 ? "true" : undefined}
       >
         {/* The arrow keys walk the list while the sheet follows. */}
-        <div className={list["lists"]}>{view === "people" ? people : jobs}</div>
-        {wide && (shownPerson || shownCall) ? (
+        <div className={list["lists"]}>
+          {view === "people" ? (hosting ?? people) : jobs}
+        </div>
+        {wide && (shownPerson || shownCall || shownFeed) ? (
           <aside
             className={list["sheet"]}
-            aria-label={shownPerson?.name ?? shownCall?.name}
+            aria-label={
+              shownPerson?.name ?? shownCall?.name ?? shownFeed?.title
+            }
           >
             <AnimatePresence mode="wait" initial={false}>
               <m.div
@@ -707,11 +799,13 @@ export function ListsView({
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.14, ease: [0.2, 0.8, 0.2, 1] }}
               >
-                {shownPerson
-                  ? personSheet(shownPerson)
-                  : shownCall
-                    ? callSheet(shownCall)
-                    : null}
+                {shownPerson ? (
+                  personSheet(shownPerson)
+                ) : shownCall ? (
+                  callSheet(shownCall)
+                ) : shownFeed ? (
+                  <FeedJob job={shownFeed} sheet />
+                ) : null}
               </m.div>
             </AnimatePresence>
           </aside>

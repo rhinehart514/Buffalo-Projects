@@ -212,11 +212,13 @@
   margin: 0 0 4px;
   padding-inline: 8px;
   color: var(--fi-ink);
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  font-size: var(--fi-type-section);
+  font-weight: var(--fi-w-title);
+  letter-spacing: -0.015em;
 }
 
 .count {
+  font-size: var(--fi-type-body);
   color: var(--fi-muted);
   font-weight: var(--fi-w-body);
   font-variant-numeric: tabular-nums;

@@ -122,9 +122,10 @@
 
 .head {
   margin: 0;
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
-  color: var(--fi-muted);
+  font-size: var(--fi-type-section);
+  font-weight: var(--fi-w-title);
+  letter-spacing: -0.015em;
+  color: var(--fi-ink);
 }
 
 .quiet {
@@ -255,4 +256,27 @@
 .choice[aria-pressed="true"] > span:first-child {
   color: var(--fi-ink);
   font-weight: var(--fi-w-name);
+}
+
+/* Across a page: its two groups side by side, each on its own plate edge. */
+.preview[data-across] {
+  position: static;
+  display: grid;
+  margin-top: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+.preview[data-across] .group + .group {
+  margin-top: 0;
+}
+
+@media (max-width: 1100px) {
+  .preview[data-across] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview[data-across] .group + .group {
+    margin-top: 16px;
+  }
 }

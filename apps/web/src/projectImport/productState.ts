@@ -60,7 +60,7 @@ function hostWords(address: string): string {
 const NEEDS: Record<ProductStage, string> = {
   idea: "a name",
   building: "a repo with commits, an address, or a photo of it",
-  live: "a site that answers",
+  live: "a working link to it",
   used: "someone opening it, or a visitor count",
   paid: "revenue from a connection",
 };
@@ -119,7 +119,7 @@ export interface ProductState {
     readonly stage: ProductStage;
     readonly word: string;
     readonly needs: string;
-    /** "Live next: a site that answers" */
+    /** "Live next: a working link to it" */
     readonly line: string;
   } | null;
   /** The last time anything moved; null when nothing ever did. */

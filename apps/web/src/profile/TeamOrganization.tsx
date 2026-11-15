@@ -40,9 +40,9 @@ const day = (iso: string) =>
 
 /** Who stands behind the public page, in a word. */
 const STANDING: Record<TeamOrganization["stewardship"], string> = {
-  unclaimed: "its page isn’t confirmed yet",
-  pending: "confirming its page",
-  stewarded: "its page is confirmed",
+  unclaimed: "not confirmed yet",
+  pending: "being confirmed",
+  stewarded: "confirmed",
   disputed: "its page is under review",
 };
 
@@ -54,7 +54,7 @@ export function SpeaksFor({
 }) {
   return (
     <p className={o["speaks"]}>
-      Speaks for{" "}
+      This team runs the page for{" "}
       <Link href={organization.pageHref} className={o["orgLink"]}>
         {organization.name}
       </Link>{" "}
@@ -209,7 +209,11 @@ export function TeamOrganizationWork({
             }}
           />
         ) : null}
-        {noRoles && adding === null ? (
+        {reading ? (
+          <p className={o["none"]} role="status">
+            Reading its open roles…
+          </p>
+        ) : noRoles && adding === null ? (
           canEdit ? (
             <QuickAdd
               kind="job"
@@ -289,7 +293,11 @@ export function TeamOrganizationWork({
             }}
           />
         ) : null}
-        {noEvents && addingEvent === null ? (
+        {reading ? (
+          <p className={o["none"]} role="status">
+            Reading its calendar…
+          </p>
+        ) : noEvents && addingEvent === null ? (
           canEdit ? (
             <QuickAdd
               kind="event"

@@ -65,9 +65,9 @@ export function OpensTimeline({
     .map((_, index) => index)
     .filter((index) => index < days - 4 && (days - 1 - index) % 7 === 0);
   return (
-    <section className={b["opened"]} aria-label="Opened it">
+    <section className={b["opened"]} aria-label="Who opened it">
       <div className={b["openedHead"]}>
-        <h2>Opened it</h2>
+        <h2>Who opened it</h2>
         <span>
           {total} {plural(total, "open")} in {days} {plural(days, "day")}
         </span>

@@ -285,7 +285,7 @@ export function WeekView({
           <Section
             title="Your projects"
             count={week.projects.length}
-            more={{ label: "Open the table", href: "/app?view=projects" }}
+            more={{ label: "All projects", href: "/app?view=projects" }}
           >
             {week.projects.length === 0 ? (
               <p className={w["note"]}>
@@ -377,6 +377,9 @@ export function WeekView({
                     rel="noreferrer"
                     className={w["row"]}
                   >
+                    <span className={w["lead"]}>
+                      <Thumb name={job.employer || job.title} mark={job.mark} />
+                    </span>
                     <span className={w["text"]}>
                       <span className={w["title"]}>{job.title}</span>{" "}
                       <span className={w["sub"]}>

@@ -43,7 +43,7 @@ import { useRovingStops } from "./roving";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
 import { StageCell } from "./StageParts";
-import { Start } from "./Start";
+import { BuffaloNow, Start } from "./Start";
 import {
   broughtWords,
   type PersonRef,
@@ -926,7 +926,10 @@ export function ProjectsScreen({
     view === "people"
       ? [
           {
-            text: plural(model.people.length, "person", "people", true),
+            text:
+              model.people.length > 0
+                ? plural(model.people.length, "person", "people", true)
+                : "Who's hosting in Buffalo soon",
             tone: "quiet",
           },
           ...(waitingOnYou > 0
@@ -1047,7 +1050,7 @@ export function ProjectsScreen({
           {view === "people" || view === "jobs" ? null : (
             <button
               type="button"
-              className={`${styles["quiet"]} ${styles["newProject"]} ${chrome["hinted"]}`}
+              className={`${styles["primary"]} ${styles["newProject"]} ${chrome["hinted"]}`}
               style={{ "--hint-gap": "8px" } as CSSProperties}
               aria-expanded={adding}
               aria-keyshortcuts="n"
@@ -1293,6 +1296,18 @@ export function ProjectsScreen({
       <div className={styles["footnote"]}>
         <KeysSheet open={keysOpen} onOpenChange={setKeysOpen} list={!lanes} />
       </div>
+
+      {/* A short table leaves the page to Buffalo: what is coming up and the
+          newest roles, across the room the rows don't need. */}
+      {!lanes && view === "projects" && model.rows.length < 6 ? (
+        <div className={styles["belowTable"]}>
+          <BuffaloNow
+            calls={model.calls}
+            want={model.wants.wants[0] ?? null}
+            across
+          />
+        </div>
+      ) : null}
 
       <AnimatePresence>
         {picked.length > 0 && !sending && !lanes ? (

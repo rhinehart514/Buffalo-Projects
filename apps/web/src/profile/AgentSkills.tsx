@@ -73,7 +73,7 @@ function NoAgentSkills() {
   };
   return (
     <EmptyLine
-      text={`No agent skills yet. Run ${SYNC_COMMAND}`}
+      text={`No agent skills yet. To add them, run ${SYNC_COMMAND} in your terminal.`}
       action="Copy"
       onAct={() => void copy()}
     />

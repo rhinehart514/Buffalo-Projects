@@ -94,7 +94,7 @@ describe("productState", () => {
       lastCommitAt: hoursAgo(5),
     });
     expect(state.line).toBe("Building · 12 commits in 30 days");
-    expect(state.next?.line).toBe("Live next: a site that answers");
+    expect(state.next?.line).toBe("Live next: a working link to it");
   });
 
   it("is still Building, and Quiet, when the repo's last commit is old", () => {

@@ -184,8 +184,8 @@ export function ProjectScreen({
                       ? // Holds the line steady while the picture comes.
                         " "
                       : row.domain
-                        ? "its page names no picture of itself"
-                        : "it has no live page yet"}
+                        ? "We found no picture on its site. Add one."
+                        : "Add a picture, or a link to pull one from."}
                   </span>
                   {row.picture ? (
                     <OwnPicture
