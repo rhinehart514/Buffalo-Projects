@@ -47,7 +47,6 @@ beforeEach(() => {
 });
 
 describe("authStore", () => {
-
   it("has correct initial state", () => {
     const state = useAuthStore.getState();
     expect(state.user).toBeNull();
@@ -105,12 +104,57 @@ describe("authStore", () => {
       return () => undefined;
     });
 
+    let setCookie: ((response: Response) => void) | undefined;
+    const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          setCookie = resolve;
+        }),
+    );
+
     await useAuthStore.getState().initialize();
     authHandler?.(mockUser);
 
-    expect(useAuthStore.getState().user?.uid).toBe("user-abc");
+    // A fresh sign-in waits for the navigation cookie, or the sign-in screen
+    // would send the person into /app before the middleware can see them.
+    await vi.waitFor(() =>
+      expect(fetcher).toHaveBeenCalledWith("/api/auth/session", {
+        method: "POST",
+      }),
+    );
+    expect(useAuthStore.getState().user).toBeNull();
+
+    setCookie?.(new Response(null, { status: 200 }));
+    await vi.waitFor(() =>
+      expect(useAuthStore.getState().user?.uid).toBe("user-abc"),
+    );
     expect(useAuthStore.getState().initialized).toBe(true);
     expect(useAuthStore.getState().loading).toBe(false);
+    fetcher.mockRestore();
+  });
+
+  it("drops a sign-in whose cookie lands after a sign-out", async () => {
+    let authHandler: ((user: typeof mockUser | null) => void) | undefined;
+    mocks.waitForAuthInit.mockResolvedValueOnce({
+      user: null,
+      timedOut: false,
+    });
+    mocks.onAuthStateChange.mockImplementationOnce((handler) => {
+      authHandler = handler as (user: typeof mockUser | null) => void;
+      return () => undefined;
+    });
+    const fetcher = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(null, { status: 200 }));
+
+    await useAuthStore.getState().initialize();
+    authHandler?.(mockUser);
+    authHandler?.(null);
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(useAuthStore.getState().user).toBeNull();
+    fetcher.mockRestore();
   });
 
   it("shares one auth initialization across route provider mounts", async () => {

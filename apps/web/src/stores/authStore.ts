@@ -63,6 +63,8 @@ async function requireAuthService() {
 const createAuthStore = () => {
   let initializePromise: Promise<void> | null = null;
   let unsubscribeAuth: (() => void) | null = null;
+  // Each auth change takes a turn; a late cookie write never overrides a newer one.
+  let authTurn = 0;
   const baseStore: StateCreator<AuthState> = (set, get) => ({
     user: null,
     loading: true,
@@ -150,6 +152,7 @@ const createAuthStore = () => {
 
             // A passive sign-out (token expiry mid-session) must also drop the
             // cached handle/mode, or the nav keeps linking to a stale public page.
+            const turn = ++authTurn;
             if (!freshUser) {
               set({
                 user: null,
@@ -158,6 +161,20 @@ const createAuthStore = () => {
                 builderHandle: null,
                 builderMode: null,
               });
+            } else if (!currentState.user && typeof document !== "undefined") {
+              // A fresh sign-in: Firebase reports the user before the server
+              // has set the navigation cookie. Publishing the user first lets
+              // the sign-in screen navigate into /app, where the middleware
+              // still sees no cookie and bounces back to /signin. Hold the
+              // user until the cookie is set; the request is shared with the
+              // one signIn() makes.
+              void setSessionCookie(true)
+                .catch(() => undefined)
+                .then(() => {
+                  if (turn === authTurn) {
+                    set({ user: freshUser, loading: false, initialized: true });
+                  }
+                });
             } else {
               set({ user: freshUser, loading: false, initialized: true });
             }
