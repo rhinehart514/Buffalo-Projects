@@ -22,6 +22,7 @@ import {
   type ImportState,
   type SharingLevel,
 } from "@/projectImport/model";
+import { EMPTY_INTEREST } from "@/interest/contracts";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 const now = new Date("2026-11-12T12:00:00.000Z");
@@ -214,6 +215,7 @@ describe("teams", () => {
         uid === "tasha" ? [check("tokafor/erie"), check("tokafor/diary")] : [],
       handoffs: async (uid) => (uid === "tasha" ? [handoff] : []),
       organization: async () => null,
+      interest: async () => EMPTY_INTEREST,
     };
     const { view, members } = await teamProjects(team.id, "jacob", readers, db);
     expect(view.you).toBe("owner");

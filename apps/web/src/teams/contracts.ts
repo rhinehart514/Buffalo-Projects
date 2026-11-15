@@ -4,6 +4,8 @@
 
 import { z } from "zod";
 
+import type { OrganizationInterest } from "@/interest/contracts";
+
 export const TEAM_INVITE_DAYS = 14;
 export const TEAM_LIMIT = 20;
 
@@ -111,6 +113,8 @@ export interface TeamOrganization {
   roleCount: number;
   events: TeamOrganizationEvent[];
   eventCount: number;
+  /** Who followed it and who asked about its roles and events (interest/). */
+  interest: OrganizationInterest;
 }
 
 export interface TeamView {

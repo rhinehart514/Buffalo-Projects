@@ -5,6 +5,7 @@ import { Link } from "next-view-transitions";
 import styles from "./Instrument.module.css";
 import o from "./TeamOrganization.module.css";
 
+import { targetIdFromHref } from "@/interest/contracts";
 import type { TeamOrganization } from "@/teams/contracts";
 
 const MONTH_DAY = new Intl.DateTimeFormat("en-US", {
@@ -37,6 +38,41 @@ export function SpeaksFor({
         {organization.name}
       </Link>{" "}
       · {STANDING[organization.stewardship]}
+      {organization.interest.followers > 0
+        ? ` · ${organization.interest.followers} following`
+        : ""}
+    </p>
+  );
+}
+
+/** "3 interested · 2 want to hear", or nothing; plus whoever chose to be named. */
+function InterestLine({
+  organization,
+  kind,
+  href,
+}: {
+  organization: TeamOrganization;
+  kind: "job" | "event";
+  href: string;
+}) {
+  const said =
+    organization.interest.perTarget[`${kind}:${targetIdFromHref(href)}`];
+  if (!said || said.notify + said.interested === 0) {
+    return null;
+  }
+  const counts = [
+    said.interested > 0 ? `${said.interested} interested` : null,
+    said.notify > 0 ? `${said.notify} want to hear` : null,
+  ].filter(Boolean);
+  return (
+    <p className={o["said"]}>
+      {counts.join(" · ")}
+      {said.named.map((person, index) => (
+        <span key={`${person.name}-${index}`} className={o["person"]}>
+          {person.name}
+          {person.note ? `: ${person.note}` : ""}
+        </span>
+      ))}
     </p>
   );
 }
@@ -72,6 +108,11 @@ export function TeamOrganizationWork({
                   <span className={o["what"]}>{role.title}</span>
                   <span className={o["where"]}>{role.where}</span>
                 </Link>
+                <InterestLine
+                  organization={organization}
+                  kind="job"
+                  href={role.href}
+                />
               </li>
             ))}
           </ul>
@@ -99,6 +140,11 @@ export function TeamOrganizationWork({
                   <span className={o["what"]}>{event.name}</span>
                   <span className={o["where"]}>{event.where ?? ""}</span>
                 </Link>
+                <InterestLine
+                  organization={organization}
+                  kind="event"
+                  href={event.href}
+                />
               </li>
             ))}
           </ul>
