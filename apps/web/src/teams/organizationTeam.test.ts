@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  acceptInvite,
   createInvite,
   joinOrganizationTeam,
   readTeam,
@@ -194,5 +195,74 @@ describe("an Organization's team", () => {
       db,
     );
     expect(view.organization).toBeNull();
+  });
+});
+
+describe("an Organization's team and its grants", () => {
+  async function grantsOf(db: ReturnType<typeof createFirestoreFixture>["db"]) {
+    const snapshot = await db
+      .collection("organizationsV2")
+      .doc(moog.organizationId)
+      .collection("grants")
+      .get();
+    return snapshot.docs.map((doc) => doc.data());
+  }
+
+  it("gives whoever joins by the owner's link a steward grant, and takes it back when they leave", async () => {
+    const { db } = createFirestoreFixture();
+    const { teamId } = await joinOrganizationTeam(
+      { ...moog, uid: "avery" },
+      { db, now },
+    );
+    const invite = await createInvite(teamId, "avery", "Blake", { db, now });
+    await acceptInvite(invite.token, "blake", { db, now });
+    expect(await grantsOf(db)).toEqual([
+      expect.objectContaining({
+        subjectId: "blake",
+        role: "steward",
+        status: "active",
+        issuerId: `team:${teamId}`,
+      }),
+    ]);
+    await removeMember(teamId, "avery", "blake", db);
+    expect(await grantsOf(db)).toEqual([
+      expect.objectContaining({ subjectId: "blake", status: "revoked" }),
+    ]);
+  });
+
+  it("never takes back a grant the team didn't give", async () => {
+    const { db } = createFirestoreFixture();
+    await db
+      .collection("organizationsV2")
+      .doc(moog.organizationId)
+      .collection("grants")
+      .doc("grant:claim")
+      .set({
+        schemaVersion: 1,
+        id: "grant:claim",
+        organizationId: moog.organizationId,
+        subjectId: "avery",
+        subjectKind: "person",
+        role: "owner",
+        issuerId: "reply-link",
+        status: "active",
+        effectiveAt: now.toISOString(),
+        expiresAt: null,
+        revokedAt: null,
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+        revision: 0,
+      });
+    const { teamId } = await joinOrganizationTeam(
+      { ...moog, uid: "avery" },
+      { db, now },
+    );
+    const invite = await createInvite(teamId, "avery", "", { db, now });
+    await acceptInvite(invite.token, "blake", { db, now });
+    await removeMember(teamId, "avery", "avery", db).catch(() => undefined);
+    const grants = await grantsOf(db);
+    expect(grants).toContainEqual(
+      expect.objectContaining({ subjectId: "avery", status: "active" }),
+    );
   });
 });

@@ -24,6 +24,7 @@ import {
   BuildForbidden,
   BuildInvalid,
 } from "@/lib/operationErrors";
+import { issueTeamGrant, revokeTeamGrant } from "@/organizations/teamGrants";
 import { adminDb } from "@/services/firebaseAdmin";
 
 // teams/{teamId}                 name and the agent's rules
@@ -213,6 +214,13 @@ export async function acceptInvite(
       joinedAt: now.toISOString(),
     });
   }
+  // Joining an Organization's team lets them work on its record (ADR 0006).
+  if (team.organizationId) {
+    await issueTeamGrant(
+      { organizationId: team.organizationId, teamId: team.id, uid },
+      { db, now },
+    );
+  }
   await invites(db).doc(token).delete();
   return team;
 }
@@ -232,6 +240,13 @@ export async function removeMember(
     throw new BuildInvalid("They're not on this team.");
   }
   await members(db).doc(memberId(teamId, target)).delete();
+  // Leaving an Organization's team takes back the grant the team gave.
+  if (team.organizationId) {
+    await revokeTeamGrant(
+      { organizationId: team.organizationId, teamId, uid: target },
+      { db },
+    );
+  }
   if (all.length === 1) {
     const batch = db.batch();
     batch.delete(teams(db).doc(teamId));

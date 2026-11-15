@@ -4,8 +4,8 @@ ADR 0005 put an Organization's work on one Team but left that Team powerless ove
 
 ## Authority: membership and grants move together
 
-- Joining an Organization's team (by its invite link, or by a granted claim) issues the person an active `steward` grant on that Organization, issued by whoever invited them (`team:{teamId}` when a claim started it). The claimant keeps the grant the claim gave (owner or steward).
-- Leaving or being removed from the team revokes the grant that the team issued. A grant issued some other way (an owner's own claim) is left alone.
+- Joining an Organization's team (by its invite link, or by a granted claim) issues the person an active `steward` grant on that Organization, signed `team:{teamId}`, unless they already hold an active grant. The claimant keeps the grant the claim gave (owner or steward).
+- Leaving or being removed from the team revokes the grant signed `team:{teamId}`. A grant issued some other way (an owner's own claim) is left alone.
 - Edits are always checked against grants (`readOrganizationAuthority`), never against team membership, so the two can drift without granting anything.
 - Grant invitation emails and `organizations/team.ts`'s invitation flow go; the team's invite link replaces them.
 
