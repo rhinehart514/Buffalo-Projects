@@ -576,7 +576,9 @@ export function OwnerPublishPrompt({
         projects or work entries.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-2.5">
-        <ButtonLink render={<Link href="/app" />}>Projects</ButtonLink>
+        <ButtonLink render={<Link href="/app?view=projects" />}>
+          Projects
+        </ButtonLink>
       </div>
     </BentoTile>
   );

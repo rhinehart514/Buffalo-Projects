@@ -1,7 +1,7 @@
 import type { ManagedResourceRouteType } from "@/lib/managedResourceRoutes";
 
 export const WORKSPACE_LINKS = {
-  projects: { href: "/app", label: "Projects" },
+  projects: { href: "/app?view=projects", label: "Projects" },
   grid: { href: "/app/import", label: "Grid" },
   work: { href: "/app", label: "Home" },
   overview: { href: "/manage", label: "Overview" },

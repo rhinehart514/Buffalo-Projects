@@ -354,7 +354,7 @@ export function ListsView({
       <EmptyLine
         text="No people yet. Send a project and they show up here."
         action="Send a project"
-        href="/app"
+        href="/app?view=projects"
       />
     );
   }

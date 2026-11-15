@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
+import { useSearchParams } from "next/navigation";
 import { Link, useTransitionRouter } from "next-view-transitions";
 import {
   useEffect,
@@ -615,7 +616,9 @@ export function ProjectsScreen({
   const [cursor, setCursor] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [changing, setChanging] = useState(false);
-  const [adding, setAdding] = useState(false);
+  // /app?new=1 (where /app/projects/new and sign-in returns land) opens New project.
+  const askedNew = useSearchParams().get("new") === "1";
+  const [adding, setAdding] = useState(askedNew);
   const [working, setWorking] = useState<string | null>(null);
   const [keysOpen, setKeysOpen] = useState(false);
 
@@ -739,7 +742,15 @@ export function ProjectsScreen({
   }
 
   // The key handler is bound once; it reaches this render's values through here.
-  const keys = useRef({ picked, shown, cursor, toAll, copyLinks, clear });
+  const keys = useRef({
+    picked,
+    shown,
+    cursor,
+    toAll,
+    copyLinks,
+    clear,
+    table: !lanes,
+  });
   useEffect(() => {
     // People and Calls have no rows to move over.
     keys.current = {
@@ -749,6 +760,7 @@ export function ProjectsScreen({
       toAll,
       copyLinks,
       clear,
+      table: !lanes,
     };
   });
   useEffect(() => {
@@ -810,7 +822,7 @@ export function ProjectsScreen({
       } else if (event.key === "?") {
         event.preventDefault();
         setKeysOpen((now) => !now);
-      } else if (event.key === "b" && !any) {
+      } else if (event.key === "b" && !any && now.table) {
         event.preventDefault();
         // Display gave focus back after a click; this key is not a press of
         // it, so it must not light a keyboard ring on the button.

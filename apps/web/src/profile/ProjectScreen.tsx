@@ -479,7 +479,7 @@ export function ProjectScreen({
                 actions.removeLink(id).then(
                   () => {
                     say({ text: `${row.name} removed.` });
-                    router.push("/app");
+                    router.push("/app?view=projects");
                   },
                   () => {
                     setRemoving(false);

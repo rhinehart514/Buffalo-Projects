@@ -479,7 +479,8 @@
   position: absolute;
   z-index: 30;
   inset-block-end: calc(100% + 8px);
-  inset-inline-end: 0;
+  /* "Keys ?" sits on the content's leading edge, so the sheet opens from there. */
+  inset-inline-start: 0;
   display: grid;
   /* Three groups side by side: short enough to sit above its trigger
      without reaching the header's controls. */
@@ -669,5 +670,12 @@
 
   .tabs > .tab {
     flex: none;
+  }
+}
+
+/* When Display wraps under the tabs on a phone, its word starts on the edge too. */
+@media (max-width: 720px) {
+  .display {
+    margin-inline-start: -10px;
   }
 }

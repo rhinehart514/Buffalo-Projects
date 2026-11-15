@@ -39,7 +39,13 @@ export function showView(view: View): void {
   window.history.pushState(null, "", viewHref(view));
 }
 
-/** The view the address names. Needs a Suspense boundary above it. */
+/**
+ * The view the address names. An address that names a Display layout
+ * (`/app?display=results`) is about the table, so it opens Projects. Needs a
+ * Suspense boundary above it.
+ */
 export function useView(): View {
-  return parseView(useSearchParams().get("view"));
+  const params = useSearchParams();
+  const named = params.get("view");
+  return named || !params.get("display") ? parseView(named) : "projects";
 }

@@ -5199,3 +5199,24 @@ a.name:focus-visible,
     display: none;
   }
 }
+
+/* Switching views moves focus to the title so a screen reader hears where it
+   is; the title is not a control, so it wears no ring for it. */
+.title[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* Narrow Team: rows hang their 8 px hover ground outside, so labels, faces
+   and names start on the title's edge. */
+@media (max-width: 1099px) {
+  .teamGroup {
+    margin-inline: -8px;
+  }
+}
+
+/* A phone row's "who can see" never runs past the edge the rest end on. */
+@media (max-width: 860px) {
+  .table:not(.callsTable) .row > .sharedCell {
+    padding-inline-end: 8px;
+  }
+}

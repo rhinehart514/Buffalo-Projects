@@ -62,7 +62,12 @@ function Glyph({ href }: { href: DockHref }) {
 
 function isCurrent(item: DockItem, pathname: string): boolean {
   if (item.href === "/app") {
-    return pathname === "/app" || pathname.startsWith("/app/project/");
+    // Home holds the projects, one project, and adding them from GitHub.
+    return (
+      pathname === "/app" ||
+      pathname.startsWith("/app/project/") ||
+      pathname === "/app/import"
+    );
   }
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
