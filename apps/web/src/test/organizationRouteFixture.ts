@@ -84,37 +84,3 @@ export function organizationRouteFixture() {
     },
   };
 }
-
-export const organizationRouteContext = () => ({
-  params: Promise.resolve({ id: "organization:one" }),
-});
-export const organizationRouteCommand = (expectedRevision = 2) => ({
-  schemaVersion: 1,
-  expectedRevision,
-  reason: "Publish reviewed organization information",
-  authoredDescription: "Workshops and equipment for Buffalo makers.",
-});
-export function organizationRouteRequest(
-  body: {
-    schemaVersion?: number;
-    expectedRevision?: number;
-    reason?: string;
-    authoredDescription?: string;
-    lifecycle?: string;
-    stewardship?: string;
-  } = organizationRouteCommand(),
-  authenticated = true,
-) {
-  const headers = new Headers({ "Content-Type": "application/json" });
-  if (authenticated) {
-    headers.set("Authorization", "Bearer token");
-  }
-  return new Request(
-    "https://example.org/api/manage/organizations/organization:one",
-    {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body),
-    },
-  );
-}

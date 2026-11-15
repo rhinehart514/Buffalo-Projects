@@ -58,9 +58,6 @@ export default async function SpacesPage() {
           <a href={spaces.length ? "#current-spaces" : "#planned-space"}>
             Find a place <span aria-hidden="true">↓</span>
           </a>
-          <Link href="/manage/cohorts">
-            Bring a group <span aria-hidden="true">→</span>
-          </Link>
           <Link href="/spaces/register">
             Register your space <span aria-hidden="true">→</span>
           </Link>

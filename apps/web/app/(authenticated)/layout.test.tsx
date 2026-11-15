@@ -8,9 +8,9 @@ import {
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as providers from "../providers";
-import * as managed from "@/components/workspace/ManagedResources";
-import * as workspace from "@/components/workspace/WorkspaceShell";
 import { useAuthStore } from "@/stores/authStore";
+import { teamClient, type MyTeam } from "@/teams/client";
+import { agentRulesSchema } from "@/teams/contracts";
 import AuthenticatedLayout from "./layout";
 
 function renderAt(
@@ -42,12 +42,6 @@ beforeEach(() => {
   vi.spyOn(providers, "Providers").mockImplementation(
     ({ children }) => children,
   );
-  vi.spyOn(managed, "ManagedResourcesProvider").mockImplementation(
-    ({ children }) => children,
-  );
-  vi.spyOn(workspace, "WorkspaceShell").mockImplementation(
-    ({ children }) => children,
-  );
   const user = getAuth().currentUser;
   if (!user) {
     throw new Error("The test Auth fixture must supply a user");
@@ -72,57 +66,32 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-describe("organization workspace email access", () => {
-  it("mounts an unverified member's workspace so its grant-authorized reads can load", () => {
-    renderAt(
-      "/manage/organizations/organization%3Aexample",
-      <p>Organization workspace</p>,
-    );
-    expect(screen.getByText("Organization workspace")).toBeVisible();
-    expect(
-      screen.queryByRole("heading", { name: "Verify your email to continue" }),
-    ).not.toBeInTheDocument();
-  });
-  it.each([
-    "/manage/spaces/example",
-    "/manage/organizations/example/invitation",
-  ])("keeps the verification boundary at %s", (path) => {
-    renderAt(path, <p>Management workspace</p>);
-    expect(
-      screen.getByRole("heading", { name: "Verify your email to continue" }),
-    ).toBeVisible();
-    expect(screen.queryByText("Management workspace")).not.toBeInTheDocument();
-  });
-});
-
 function stubBuilderRead(response: Response) {
   const fetchMock = vi.fn(async () => response);
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
 
-function stubManagedResources(count: number) {
-  vi.spyOn(managed, "useManagedResources").mockReturnValue({
-    resources: Array.from({ length: count }, (_, index) => ({
-      type: "organization",
-      id: `organization-${index}`,
-      slug: null,
-      name: "Example",
-      role: "steward",
-      lifecycle: "active",
-      href: "/manage/organizations/example",
-      permissions: [],
-      canManage: true,
-    })) as ReturnType<typeof managed.useManagedResources>["resources"],
-    status: "ready",
-    refresh: vi.fn(),
-  });
+function stubTeams(organizationTeams: number) {
+  vi.spyOn(teamClient, "mine").mockResolvedValue(
+    Array.from(
+      { length: organizationTeams },
+      (_, index): MyTeam => ({
+        id: `team-${index}`,
+        name: "Example",
+        createdAt: "2026-11-15T00:00:00.000Z",
+        agent: agentRulesSchema.parse({}),
+        organizationId: `organization-${index}`,
+        role: "owner",
+      }),
+    ),
+  );
 }
 
 describe("builder profile path", () => {
   it("sends an account with no Builder to profile setup and returns it here", async () => {
     stubBuilderRead(Response.json({ builder: null }));
-    stubManagedResources(0);
+    stubTeams(0);
     const replace = vi.fn();
     renderAt("/app", <p>Personal workspace</p>, replace);
     await waitFor(() =>
@@ -135,17 +104,17 @@ describe("builder profile path", () => {
 
   it("opens the workspace for an account with a Builder", async () => {
     stubBuilderRead(Response.json({ builder: { handle: "mara" } }));
-    stubManagedResources(0);
+    stubTeams(0);
     const replace = vi.fn();
     renderAt("/app", <p>Personal workspace</p>, replace);
     expect(await screen.findByText("Personal workspace")).toBeVisible();
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("does not force a steward with no Builder through onboarding", async () => {
+  it("does not force a person on an Organization\u2019s team through onboarding", async () => {
     Object.assign(getAuth().currentUser!, { emailVerified: true });
     stubBuilderRead(Response.json({ builder: null }));
-    stubManagedResources(1);
+    stubTeams(1);
     const replace = vi.fn();
     renderAt("/app", <p>Personal workspace</p>, replace);
     expect(await screen.findByText("Personal workspace")).toBeVisible();
@@ -154,24 +123,43 @@ describe("builder profile path", () => {
 
   it("keeps the workspace open when the Builder read fails", async () => {
     stubBuilderRead(Response.json({ error: "down" }, { status: 500 }));
-    stubManagedResources(0);
+    stubTeams(0);
     const replace = vi.fn();
     renderAt("/app", <p>Personal workspace</p>, replace);
     expect(await screen.findByText("Personal workspace")).toBeVisible();
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("never reads or requires a Builder on management routes", () => {
+  it("never reads or requires a Builder at /admin, and gives it a way home", () => {
+    Object.assign(getAuth().currentUser!, { emailVerified: true });
     const fetchMock = stubBuilderRead(Response.json({ builder: null }));
-    stubManagedResources(0);
-    const replace = vi.fn();
-    renderAt(
-      "/manage/organizations/organization%3Aexample",
-      <p>Organization workspace</p>,
-      replace,
+    stubTeams(0);
+    // restoreAllMocks() in the previous test emptied the shared observer mock.
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
     );
-    expect(screen.getByText("Organization workspace")).toBeVisible();
+    const replace = vi.fn();
+    renderAt("/admin", <p>Operator tools</p>, replace);
+    expect(screen.getByText("Operator tools")).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Buffalo Projects home" }),
+    ).toHaveAttribute("href", "/app");
     expect(fetchMock).not.toHaveBeenCalled();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("leaves the profile's own screens without the standalone bar", async () => {
+    stubBuilderRead(Response.json({ builder: { handle: "mara" } }));
+    stubTeams(0);
+    renderAt("/app/team", <p>Team</p>);
+    expect(await screen.findByText("Team")).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: "Buffalo Projects home" }),
+    ).not.toBeInTheDocument();
   });
 });

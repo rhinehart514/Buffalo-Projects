@@ -11,13 +11,15 @@ import styles from "./YouMenu.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
-import { WORKSPACE_LINKS } from "@/components/workspace/navigation";
 import { Home, Plus, Settings, Users } from "@/icons";
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
+const WORK_HREF = "/app";
+const SETTINGS_HREF = "/app/settings";
+
 const PLACES = [
-  { href: WORKSPACE_LINKS.work.href, label: "Home", icon: Home },
+  { href: WORK_HREF, label: "Home", icon: Home },
   {
     href: "/organizations",
     label: "Organizations & spaces",
@@ -115,7 +117,7 @@ function Identity({
         </span>
       </Link>
       <Link
-        href={`${WORKSPACE_LINKS.settings.href}#account`}
+        href={`${SETTINGS_HREF}#account`}
         onClick={onNavigate}
         className={styles["settings"]}
         aria-label="Account settings"
@@ -154,10 +156,7 @@ function Footer({ onNavigate }: { onNavigate: () => void }) {
   const [signingOut, setSigningOut] = useState(false);
   return (
     <footer className={styles["footer"]}>
-      <Link
-        href={`${WORKSPACE_LINKS.settings.href}#account`}
-        onClick={onNavigate}
-      >
+      <Link href={`${SETTINGS_HREF}#account`} onClick={onNavigate}>
         Account settings
       </Link>
       <Button

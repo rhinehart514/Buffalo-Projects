@@ -649,7 +649,7 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 5
+        "count": 4
       },
       {
         "file": "app/(authenticated)/app/import/ImportScreen.tsx",
@@ -677,34 +677,6 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "app/(authenticated)/manage/organizations/[id]/OrganizationOfferings.tsx",
-        "value": "select",
-        "context": "<select",
-        "sample": "<select",
-        "count": 4
-      },
-      {
-        "file": "app/(authenticated)/manage/organizations/[id]/OrganizationTeam.tsx",
-        "value": "select",
-        "context": "<select",
-        "sample": "<select",
-        "count": 2
-      },
-      {
-        "file": "app/(authenticated)/manage/organizations/[id]/OrganizationWorkspace.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "app/(authenticated)/manage/organizations/[id]/OrganizationWorkspace.tsx",
-        "value": "select",
-        "context": "<select",
-        "sample": "<select",
         "count": 1
       },
       {
@@ -757,13 +729,6 @@
         "count": 3
       },
       {
-        "file": "src/components/workspace/WorkspaceShell.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
         "file": "src/connections/ui/ConnectionsPanel.tsx",
         "value": "button",
         "context": "<button",
@@ -789,13 +754,6 @@
         "value": "select",
         "context": "<select",
         "sample": "<select",
-        "count": 1
-      },
-      {
-        "file": "src/profile/AddProject.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
         "count": 1
       },
       {
@@ -995,13 +953,6 @@
         "count": 3
       },
       {
-        "file": "src/profile/ProjectScreen.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" onClick={() => setSending(true)}>",
-        "sample": "<button type=\"button\" onClick={() => setSending(true)}>",
-        "count": 1
-      },
-      {
         "file": "src/profile/ProjectsScreen.tsx",
         "value": "button",
         "context": "<button",
@@ -1056,13 +1007,6 @@
         "context": "<button",
         "sample": "<button",
         "count": 2
-      },
-      {
-        "file": "src/profile/SendPanel.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onClose}>",
-        "sample": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onClose}>",
-        "count": 1
       },
       {
         "file": "src/profile/SendPanel.tsx",

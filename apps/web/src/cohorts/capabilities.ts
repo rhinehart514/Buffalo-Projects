@@ -6,9 +6,6 @@ import {
   cohortCreateCommandSchema,
   cohortIdSchema,
   cohortMeetingCreateCommandSchema,
-  cohortMeetingUpdateSchema,
-  type CohortMeetingUpdate,
-  cohortParticipantUpdateCommandSchema,
   cohortSpaceRequestCreateCommandSchema,
   cohortUpdateCommandSchema,
   type CohortCreateCommandV1,
@@ -16,8 +13,6 @@ import {
   type CohortInvitationV1,
   type CohortMeetingCreateCommandV1,
   type CohortMeetingV1,
-  type CohortParticipantUpdateCommandV1,
-  type CohortParticipantV1,
   type CohortRecordV1,
   type CohortSpaceRequestCreateCommandV1,
   type CohortUpdateCommandV1,
@@ -337,19 +332,6 @@ export async function inviteParticipant(
   return { invitation, token };
 }
 
-export async function revokeInvitation(
-  context: CohortCapabilityMutationContext,
-  cohortId: string,
-  invitationId: string,
-): Promise<CohortInvitationV1> {
-  await authorize(context, cohortId, "manage-invitations");
-  return context.repository.revokeInvitation(
-    cohortId,
-    invitationId,
-    mutationContext(context, "Revoke Cohort invitation"),
-  );
-}
-
 export async function acceptInvitation(
   context: CohortCapabilityMutationContext,
   cohortId: string,
@@ -376,102 +358,6 @@ export async function acceptInvitation(
   );
 }
 
-export async function updateParticipant(
-  context: CohortCapabilityMutationContext,
-  cohortId: string,
-  participantId: string,
-  input: CohortParticipantUpdateCommandV1,
-): Promise<CohortParticipantV1> {
-  const parsed = cohortParticipantUpdateCommandSchema.parse(input);
-  const cohort = await authorize(context, cohortId, "read-private");
-  const participant = await context.repository.getParticipant(
-    cohort.id,
-    participantId,
-  );
-  if (!participant) {
-    throw new CohortCapabilityError(
-      "unavailable",
-      "Participant is unavailable",
-    );
-  }
-  if (participant.subjectId === context.subjectId) {
-    if (parsed.role !== undefined || parsed.status !== undefined) {
-      throw new CohortCapabilityError(
-        "forbidden",
-        "Participants can control their visibility and notifications only",
-      );
-    }
-    await authorize(context, cohort.id, "manage-own-participation");
-  } else {
-    await authorize(context, cohort.id, "manage-participants");
-  }
-  return context.repository.updateParticipant(
-    cohort.id,
-    participantId,
-    parsed,
-    mutationContext(context, "Update Cohort participant"),
-  );
-}
-
-export async function leaveCohort(
-  context: CohortCapabilityMutationContext,
-  cohortId: string,
-): Promise<CohortParticipantV1> {
-  const cohort = await authorize(context, cohortId, "leave");
-  const participant = await context.repository.getParticipantForSubject(
-    cohort.id,
-    context.subjectId,
-  );
-  if (!participant) {
-    throw new CohortCapabilityError(
-      "unavailable",
-      "Participant is unavailable",
-    );
-  }
-  return context.repository.leaveParticipant(
-    cohort.id,
-    participant.id,
-    mutationContext(context, "Leave Cohort"),
-  );
-}
-
-export async function closeCohort(
-  context: CohortCapabilityMutationContext,
-  cohortId: string,
-): Promise<CohortRecordV1> {
-  const cohort = await authorize(context, cohortId, "close");
-  return context.repository.updateCohort(
-    cohort.id,
-    {
-      schemaVersion: 1,
-      expectedRevision: context.expectedRevision,
-      lifecycle: "closed",
-    },
-    mutationContext(context, "Close Cohort"),
-  );
-}
-
-export async function updateMeeting(
-  context: CohortCapabilityMutationContext,
-  cohortId: string,
-  meetingId: string,
-  input: CohortMeetingUpdate,
-) {
-  const cohort = await authorize(context, cohortId, "manage-meetings");
-  if (!context.repository.updateMeeting) {
-    throw new CohortCapabilityError(
-      "unavailable",
-      "Session editing is unavailable",
-    );
-  }
-  return context.repository.updateMeeting(
-    cohort.id,
-    meetingId,
-    cohortMeetingUpdateSchema.parse(input),
-    mutationContext(context, "Update session"),
-  );
-}
-
 export async function createMeeting(
   context: CohortCapabilityMutationContext,
   cohortId: string,
@@ -483,21 +369,6 @@ export async function createMeeting(
     cohort.id,
     parsed,
     mutationContext(context, "Create Cohort meeting"),
-  );
-}
-
-export async function updateMeetingStatus(
-  context: CohortCapabilityMutationContext,
-  cohortId: string,
-  meetingId: string,
-  status: CohortMeetingV1["status"],
-): Promise<CohortMeetingV1> {
-  const cohort = await authorize(context, cohortId, "manage-meetings");
-  return context.repository.updateMeetingStatus(
-    cohort.id,
-    meetingId,
-    status,
-    mutationContext(context, "Update Cohort meeting"),
   );
 }
 

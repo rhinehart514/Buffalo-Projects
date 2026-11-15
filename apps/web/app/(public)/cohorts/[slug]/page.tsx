@@ -5,7 +5,6 @@ import { cache } from "react";
 import styles from "../../spaces/Spaces.module.css";
 
 import { getPublicCohortProjection } from "@/cohorts/capabilities";
-import { JoinCohort } from "@/cohorts/JoinCohort";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublishedCohortSessions } from "@/composition/publicCohortSessions";
 import { serializeJsonLd } from "@/lib/jsonLd";
@@ -140,7 +139,6 @@ export default async function PublicCohortPage({ params }: Params) {
               </a>
             </section>
           ))}
-          <JoinCohort cohortId={summary.id} slug={summary.slug ?? slug} />
           <dl className={styles["featureMeta"]}>
             <div className={styles["fact"]}>
               <dt>Cadence</dt>

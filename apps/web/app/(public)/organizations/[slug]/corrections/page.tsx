@@ -48,14 +48,14 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
   );
   const organizationActionHref =
     organization.stewardship === "stewarded"
-      ? `/manage/organizations/${encodeURIComponent(organization.id)}`
+      ? "/app/team"
       : `/organizations/${encodeURIComponent(organization.slug)}/claim`;
   const organizationActionLabel =
     organization.stewardship === "unclaimed"
       ? "Request early access"
       : organization.stewardship === "pending"
         ? "Review access request"
-        : "Manage this Organization";
+        : "Open your team";
 
   return (
     <PageShell contentClassName="max-w-reading py-16 font-sans sm:py-24">

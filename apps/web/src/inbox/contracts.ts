@@ -32,6 +32,7 @@ export const RESERVED_LOCAL_PARTS: ReadonlySet<string> = new Set([
 /** Raw email content is held this long for review and re-extraction. */
 export const INBOX_CONTENT_RETENTION_DAYS = 30;
 
+/** @public Kept for the Organization team's inbox address; no screen shows it since `/manage` was retired. */
 export function inboxAddress(slug: string): string {
   return `${slug}@${INBOX_DOMAIN}`;
 }

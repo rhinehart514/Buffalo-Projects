@@ -47,23 +47,7 @@ export function SignInScreen() {
 
   useEffect(() => {
     setMounted(true);
-    const destination = authReturnPath(searchParams.get("redirect"));
-    if (
-      destination &&
-      /^\/manage\/organizations\/[^/]+\/invitation\?/.test(destination) &&
-      window.location.hash
-    ) {
-      sessionStorage.setItem(
-        `organization-invitation:${destination}`,
-        window.location.hash.slice(1),
-      );
-      window.history.replaceState(
-        window.history.state,
-        "",
-        window.location.pathname + window.location.search,
-      );
-    }
-  }, [searchParams]);
+  }, []);
 
   // Show sign-in errors (LinkedIn OAuth, re-auth prompts) via toast. Only
   // fixed messages for known codes are shown; query text is never rendered.

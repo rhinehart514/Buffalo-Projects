@@ -102,24 +102,6 @@ function roleOperations(
       : VIEWER_OPERATIONS;
 }
 
-const MANAGEMENT_OPERATIONS: readonly OrganizationOperation[] = [
-  "read",
-  "edit-authored-fields",
-  "connect-source",
-  "publish",
-  "manage-grants",
-  "withdraw",
-  "export",
-];
-
-export function permissionsForOrganizationRole(
-  role: OrganizationGrantV1["role"],
-): readonly OrganizationOperation[] {
-  return MANAGEMENT_OPERATIONS.filter((operation) =>
-    roleOperations(role).has(operation),
-  );
-}
-
 const ADMIN_OPERATIONS: ReadonlySet<OrganizationOperation> = new Set([
   "review-projection",
   "resolve-identity",

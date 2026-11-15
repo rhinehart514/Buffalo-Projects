@@ -6,7 +6,7 @@ import {
 } from "@/lib/http/networkAuth";
 
 function request(authorization?: string): Request {
-  return new Request("https://buffaloprojects.com/api/manage/organizations/x", {
+  return new Request("https://buffaloprojects.com/api/organizations/x", {
     headers: authorization ? { Authorization: authorization } : undefined,
   });
 }

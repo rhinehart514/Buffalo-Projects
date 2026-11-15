@@ -48,7 +48,9 @@ describe("ManagementSignUpScreen", () => {
 
   it("restores verification for an existing unverified account after reload", () => {
     mocks.user = { email: "avery@example.org", emailVerified: false };
-    render(<ManagementSignUpScreen destination="/manage" />);
+    render(
+      <ManagementSignUpScreen destination="/organizations/example/claim" />,
+    );
     expect(
       screen.getByRole("heading", { name: "Verify your email to continue" }),
     ).toBeInTheDocument();
@@ -59,12 +61,12 @@ describe("ManagementSignUpScreen", () => {
   it("creates private auth identity without asking for a Builder handle", async () => {
     const user = userEvent.setup();
     render(
-      <ManagementSignUpScreen destination="/manage/organizations/example" />,
+      <ManagementSignUpScreen destination="/organizations/example/claim" />,
     );
 
     expect(screen.queryByLabelText(/handle/i)).not.toBeInTheDocument();
     expect(
-      screen.getByText(/An owner invites you and chooses your access/i),
+      screen.getByText(/request stewardship of this organization/i),
     ).toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Your name"), "Avery Operator");
