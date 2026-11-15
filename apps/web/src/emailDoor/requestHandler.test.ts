@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { RequestDoorInput } from "./contracts";
 import { DOOR_INTENT_HANDLERS } from "./intents";
 import {
   createDoorRequestHandler,
@@ -7,11 +8,13 @@ import {
   type DoorRequestDependencies,
 } from "./requestHandler";
 
+import type { Mailer } from "@/services/mailer";
+
 const FIREBASE_LINK =
   "https://x.firebaseapp.com/__/auth/links?apiKey=K&oobCode=CODE&mode=signIn&lang=en&continueUrl=ignored";
 
 function setup(over: Partial<DoorRequestDependencies> = {}) {
-  const sent: Array<{ to: unknown; subject: string; text: string }> = [];
+  const sent: Parameters<Mailer["send"]>[0][] = [];
   const created: unknown[] = [];
   const deps: DoorRequestDependencies = {
     isTrustedOrigin: () => true,
@@ -33,14 +36,14 @@ function setup(over: Partial<DoorRequestDependencies> = {}) {
     },
     generateLink: async () => FIREBASE_LINK,
     mailer: async () => ({
-      send: async (email) => void sent.push(email as never),
+      send: async (email) => void sent.push(email),
     }),
     origin: () => "https://buffaloprojects.com",
     production: true,
     now: () => new Date("2026-11-15T12:00:00Z"),
     ...over,
   };
-  const post = (body: unknown) =>
+  const post = (body: RequestDoorInput) =>
     createDoorRequestHandler(deps)(
       new Request("https://buffaloprojects.com/api/auth/door", {
         method: "POST",

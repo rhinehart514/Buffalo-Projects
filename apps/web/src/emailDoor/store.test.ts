@@ -1,14 +1,40 @@
-import type { Firestore } from "firebase-admin/firestore";
+import type { DocumentData, Firestore } from "firebase-admin/firestore";
 import { describe, expect, it } from "vitest";
 
 import { DOOR_LINK_LIFETIME_MS } from "./contracts";
 import { firestoreDoorStore } from "./store";
 
+interface FakeSnapshot {
+  exists: boolean;
+  data(): DocumentData | undefined;
+}
+
+interface FakeRef {
+  create(data: DocumentData): Promise<void>;
+  get(): Promise<FakeSnapshot>;
+  update(data: DocumentData): Promise<void>;
+}
+
+interface FakeTransaction {
+  get(ref: FakeRef): Promise<FakeSnapshot>;
+  update(ref: FakeRef, data: DocumentData): Promise<void>;
+}
+
+/** Firestore hands dates back as Timestamps; the store reads them with toDate. */
+function asTimestamps(data: DocumentData): DocumentData {
+  return Object.fromEntries(
+    Object.entries(data).map(([key, value]) => [
+      key,
+      value instanceof Date ? { toDate: () => value } : value,
+    ]),
+  );
+}
+
 // Just enough Firestore for one collection: documents, transactions, updates.
 function fakeDb(): Firestore {
-  const docs = new Map<string, Record<string, unknown>>();
-  const ref = (id: string) => ({
-    async create(data: Record<string, unknown>) {
+  const docs = new Map<string, DocumentData>();
+  const doc = (id: string): FakeRef => ({
+    async create(data) {
       if (docs.has(id)) {
         throw new Error("exists");
       }
@@ -16,40 +42,23 @@ function fakeDb(): Firestore {
     },
     async get() {
       const data = docs.get(id);
-      return { exists: Boolean(data), data: () => data };
+      return { exists: Boolean(data), data: () => data && asTimestamps(data) };
     },
-    async update(data: Record<string, unknown>) {
+    async update(data) {
       docs.set(id, { ...docs.get(id), ...data });
     },
   });
-  const wrap = (data: Record<string, unknown>) =>
-    Object.fromEntries(
-      Object.entries(data).map(([k, v]) => [
-        k,
-        v instanceof Date ? { toDate: () => v } : v,
-      ]),
-    );
-  const collection = {
-    doc: (id: string) => {
-      const base = ref(id);
-      return {
-        ...base,
-        async get() {
-          const data = docs.get(id);
-          return { exists: Boolean(data), data: () => data && wrap(data) };
-        },
-      };
-    },
-  };
-  return {
+  const collection = { doc };
+  const db = {
     collection: () => collection,
-    runTransaction: async (run: (t: unknown) => unknown) =>
+    runTransaction: async <T>(run: (t: FakeTransaction) => Promise<T>) =>
       run({
-        get: (r: { get: () => unknown }) => r.get(),
-        update: (r: { update: (d: unknown) => void }, d: unknown) =>
-          r.update(d),
+        get: (ref) => ref.get(),
+        update: (ref, data) => ref.update(data),
       }),
-  } as unknown as Firestore;
+  };
+  // SAFETY: only the collection, document and transaction calls the store makes are faked.
+  return db as Firestore;
 }
 
 const NOW = new Date("2026-11-15T12:00:00Z");

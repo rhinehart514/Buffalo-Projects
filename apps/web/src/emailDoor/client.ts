@@ -1,5 +1,7 @@
 // Browser side of the door: ask for a link, and finish it once opened.
 
+import { z } from "zod";
+
 import {
   DOOR_EMAIL_STORAGE_KEY,
   DOOR_SAID_STORAGE_KEY,
@@ -7,6 +9,9 @@ import {
   type RequestDoorInput,
   type RequestDoorResult,
 } from "./contracts";
+
+const sentSchema = z.object({ status: z.literal("sent"), email: z.string() });
+const refusedSchema = z.object({ error: z.string() });
 
 export async function requestDoor(
   input: RequestDoorInput,
@@ -24,11 +29,10 @@ export async function requestDoor(
       message: "That didn't send. Check your connection and try again.",
     };
   }
-  const body = (await response.json().catch(() => null)) as
-    | (RequestDoorResult & { error?: string })
-    | null;
-  if (response.ok && body?.status === "sent") {
-    return body;
+  const body: unknown = await response.json().catch(() => null);
+  const sent = sentSchema.safeParse(body);
+  if (response.ok && sent.success) {
+    return sent.data;
   }
   if (response.status === 429) {
     return {
@@ -36,8 +40,9 @@ export async function requestDoor(
       message: "Too many tries. Wait a little, then try again.",
     };
   }
-  if (response.status === 400 && typeof body?.error === "string") {
-    return { status: "error", message: body.error };
+  const refused = refusedSchema.safeParse(body);
+  if (response.status === 400 && refused.success) {
+    return { status: "error", message: refused.data.error };
   }
   return {
     status: "error",

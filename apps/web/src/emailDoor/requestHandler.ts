@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 
+import { z } from "zod";
+
 import { requestDoorInputSchema, type RequestDoorResult } from "./contracts";
 import { renderDoorEmail } from "./email";
 import { handlerFor, phraseFor } from "./intents";
@@ -12,6 +14,12 @@ import type { Mailer } from "@/services/mailer";
 import { logger } from "@/utils/logger";
 
 const MAX_BODY_BYTES = 4_000;
+
+/** A body that filled the hidden field: only a bot does. */
+const honeypotSchema = z.object({
+  website: z.string().min(1),
+  email: z.string().catch(""),
+});
 
 type Body = RequestDoorResult | { error: string; code?: string };
 
@@ -64,13 +72,9 @@ export function createDoorRequestHandler(deps: DoorRequestDependencies) {
       return json({ error: "Check the email and try again." }, 400);
     }
     // Bots that fill the hidden field get the answer people get.
-    const trap = (body as { website?: unknown } | null)?.website;
-    if (typeof trap === "string" && trap.length > 0) {
-      const email = (body as { email?: unknown }).email;
-      return json(
-        { status: "sent", email: typeof email === "string" ? email : "" },
-        200,
-      );
+    const trap = honeypotSchema.safeParse(body);
+    if (trap.success) {
+      return json({ status: "sent", email: trap.data.email }, 200);
     }
     const parsed = requestDoorInputSchema.safeParse(body);
     if (!parsed.success) {

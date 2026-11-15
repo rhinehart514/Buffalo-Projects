@@ -4,12 +4,13 @@ import {
   createDoorCompleteHandler,
   type DoorCompleteDependencies,
 } from "./complete";
+import type { DoorIntent } from "./contracts";
 import { DOOR_INTENT_HANDLERS } from "./intents";
 import type { DoorRequest } from "./store";
 
 const DOOR = "A".repeat(24);
 const request = (
-  intent = { kind: "account", payload: null as unknown },
+  intent: DoorIntent = { kind: "account", payload: null },
 ): DoorRequest => ({
   id: DOOR,
   email: "a@b.co",
@@ -41,7 +42,7 @@ function setup(over: Partial<DoorCompleteDependencies> = {}) {
     now: () => new Date(),
     ...over,
   };
-  const post = (body: unknown = { door: DOOR }) =>
+  const post = (body: { door: string } = { door: DOOR }) =>
     createDoorCompleteHandler(deps)(
       new Request("https://x.test/api/auth/door/complete", {
         method: "POST",

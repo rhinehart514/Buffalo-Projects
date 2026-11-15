@@ -4,6 +4,7 @@
 // person lands on after opening their link. Mounted once, in the root layout.
 
 import { useEffect, useState } from "react";
+import { z } from "zod";
 
 import { DOOR_SAID_EVENT } from "./client";
 import { DOOR_SAID_STORAGE_KEY } from "./contracts";
@@ -12,6 +13,7 @@ import styles from "./DoorSaid.module.css";
 import "@/tokens/profileInstrument.css";
 
 const SAID_FOR_MS = 4200;
+const lineSchema = z.string().min(1);
 
 export function DoorSaid() {
   const [said, setSaid] = useState<string | null>(null);
@@ -40,9 +42,11 @@ export function DoorSaid() {
     }
 
     const onSaid = (event: Event) => {
-      const text = (event as CustomEvent<unknown>).detail;
-      if (typeof text === "string" && text) {
-        show(text);
+      const line = lineSchema.safeParse(
+        event instanceof CustomEvent ? event.detail : null,
+      );
+      if (line.success) {
+        show(line.data);
       }
     };
     window.addEventListener(DOOR_SAID_EVENT, onSaid);

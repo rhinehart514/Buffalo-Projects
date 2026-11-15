@@ -27,6 +27,18 @@ export interface DoorCompleteDependencies {
   now: () => Date;
 }
 
+/** The request's door id, or a failed parse when the body is missing or not JSON. */
+function parseDoorBody(raw: string | null) {
+  if (raw === null) {
+    return completeDoorInputSchema.safeParse(null);
+  }
+  try {
+    return completeDoorInputSchema.safeParse(JSON.parse(raw));
+  } catch {
+    return completeDoorInputSchema.safeParse(null);
+  }
+}
+
 /**
  * POST /api/auth/door/complete { door }. The person opened their link and is
  * signed in. Their verified address must be the one the link was sent to.
@@ -42,13 +54,7 @@ export function createDoorCompleteHandler(deps: DoorCompleteDependencies) {
       return limited;
     }
     const raw = await readTextWithinLimit(request, 1_000);
-    let body: unknown = null;
-    try {
-      body = raw === null ? null : JSON.parse(raw);
-    } catch {
-      body = null;
-    }
-    const parsed = completeDoorInputSchema.safeParse(body);
+    const parsed = parseDoorBody(raw);
     if (!parsed.success) {
       return json({ status: "expired" }, 410);
     }

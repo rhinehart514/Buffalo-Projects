@@ -1,19 +1,15 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { PublicShellFooter } from "./PublicShellFooter";
 
-const auth = vi.hoisted(() => ({
-  user: null as null | { uid: string },
-  initialized: true,
-}));
-vi.mock("@/stores/authStore", () => ({
-  useAuthStore: <T,>(selector: (state: typeof auth) => T): T => selector(auth),
-}));
+import { useAuthStore } from "@/stores/authStore";
 
 describe("PublicShellFooter account", () => {
+  afterEach(() => useAuthStore.setState({ user: null }));
+
   it("gives a signed-out visitor the door, never a link that bounces to sign-in", () => {
-    auth.user = null;
+    useAuthStore.setState({ user: null, initialized: true });
     render(<PublicShellFooter />);
     expect(
       screen.getByRole("button", { name: "Continue with email" }),
@@ -24,7 +20,16 @@ describe("PublicShellFooter account", () => {
   });
 
   it("leads a signed-in visitor back to their work", () => {
-    auth.user = { uid: "u1" };
+    useAuthStore.setState({
+      user: {
+        uid: "u1",
+        email: "a@b.co",
+        displayName: null,
+        photoURL: null,
+        emailVerified: true,
+      },
+      initialized: true,
+    });
     render(<PublicShellFooter />);
     expect(
       screen.getByRole("link", { name: /Your projects/u }),

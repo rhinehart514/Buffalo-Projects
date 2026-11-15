@@ -42,14 +42,14 @@ export function handlerFor(intent: DoorIntent): DoorIntentHandler | null {
  * built from visitor input: a stranger's words must not headline an inbox.
  * A kind with no phrase gets the plain subject.
  */
-export const DOOR_INTENT_PHRASES: Record<string, string> = {
-  jobAsk: "ask if a role is still open",
-  interest: "keep this on your list",
-  alert: "get new matches by email",
-  cohortInterest: "join the cohort list",
-  buildSeason: "hear when it's ready",
-};
+const DOOR_INTENT_PHRASES = new Map([
+  ["jobAsk", "ask if a role is still open"],
+  ["interest", "keep this on your list"],
+  ["alert", "get new matches by email"],
+  ["cohortInterest", "join the cohort list"],
+  ["buildSeason", "hear when it's ready"],
+]);
 
 export function phraseFor(intent: DoorIntent): string | null {
-  return DOOR_INTENT_PHRASES[intent.kind] ?? null;
+  return DOOR_INTENT_PHRASES.get(intent.kind) ?? null;
 }

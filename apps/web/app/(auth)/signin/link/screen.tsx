@@ -72,9 +72,7 @@ export function LinkScreen() {
         }
       } catch (error) {
         const code =
-          typeof error === "object" && error && "code" in error
-            ? String((error as { code: unknown }).code)
-            : "";
+          error instanceof Error && "code" in error ? String(error.code) : "";
         if (code === "auth/invalid-email") {
           setAskError("That isn't the address this link was sent to.");
           setStage("ask");
