@@ -92,11 +92,13 @@ async function journey(
       changed: true,
     });
     expect((await repository.get(organizationId))?.revision).toBe(2);
-    // Approval grants the claimant ownership; it does not publish the page.
+    // Approval grants the claimant ownership and, for a requested page that
+    // was never live, publishes it: a person's review is the gate (ADR 0006).
     expect(await repository.listGrants(organizationId)).toHaveLength(1);
+    expect((await repository.get(organizationId))?.lifecycle).toBe("active");
     expect(
       (await findPublicOrganization({ idOrSlug: slug }, repository)).found,
-    ).toBe(false);
+    ).toBe(true);
   } finally {
     // Scope emulator cleanup to the records this journey created; never clear shared fixtures.
     if (cleanup) {

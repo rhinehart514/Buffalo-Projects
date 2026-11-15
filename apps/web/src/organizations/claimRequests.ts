@@ -1,6 +1,5 @@
 import "server-only";
 
-
 import { createHash } from "node:crypto";
 
 import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
@@ -280,6 +279,17 @@ function revisionDocumentData(
     sourceReferences: [],
     occurredAt,
   });
+}
+
+/** Asked for through Add an organization and never public since. */
+function neverPublished(organization: OrganizationRecordV1): boolean {
+  return (
+    organization.lifecycle === "inactive" &&
+    organization.identityState === "provisional" &&
+    organization.stewardship !== "stewarded" &&
+    organization.stewardship !== "disputed" &&
+    organization.revision <= 1
+  );
 }
 
 function grantDocumentData(grant: OrganizationGrantV1): OrganizationGrantV1 {
@@ -644,6 +654,13 @@ export function createOrganizationClaimRequestStore(
             const nextOrganization = freezeOrganizationRecord(
               parseOrganizationRecord({
                 ...organization,
+                // A requested Organization that was never live goes live when
+                // a person approves it: that review is the gate (ADR 0006).
+                // A page its owner withdrew stays withdrawn.
+                lifecycle:
+                  input.decision === "approve" && neverPublished(organization)
+                    ? "active"
+                    : organization.lifecycle,
                 stewardship:
                   input.decision === "approve"
                     ? "stewarded"

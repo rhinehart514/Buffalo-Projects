@@ -98,6 +98,13 @@ function InterestLine({
   );
 }
 
+/** An instant as a datetime-local value, in the browser's own time. */
+function localInput(iso: string): string {
+  const at = new Date(iso);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
+}
+
 const NOTHING: AdjustmentFields = {
   closed: false,
   pay: null,
@@ -152,6 +159,8 @@ export function TeamOrganizationWork({
   const moreRoles = organization.roleCount - organization.roles.length;
   const [adding, setAdding] = useState(false);
   const ownRoles = own("job");
+  const ownEvents = own("event");
+  const [addingEvent, setAddingEvent] = useState(false);
 
   return (
     <>
@@ -228,14 +237,52 @@ export function TeamOrganizationWork({
       </section>
 
       <section className={styles["teamGroup"]} aria-labelledby="team-events">
-        <h2 id="team-events" className={styles["groupLabel"]}>
-          Coming up{" "}
-          <span className={styles["mono"]}>{organization.eventCount}</span>
-        </h2>
-        {organization.events.length === 0 ? (
-          <p className={o["none"]}>Nothing on its calendar yet.</p>
+        <div className={o["head"]}>
+          <h2 id="team-events" className={styles["groupLabel"]}>
+            Coming up{" "}
+            <span className={styles["mono"]}>
+              {organization.eventCount +
+                ownEvents.filter((item) => item.state === "published").length}
+            </span>
+          </h2>
+          {canEdit && !addingEvent ? (
+            <Move
+              tone="quiet"
+              size="small"
+              onClick={() => setAddingEvent(true)}
+            >
+              Add an event
+            </Move>
+          ) : null}
+        </div>
+        {addingEvent ? (
+          <OfferingEditor
+            teamId={teamId}
+            kind="event"
+            onDone={async () => {
+              setAddingEvent(false);
+              await read();
+            }}
+          />
+        ) : null}
+        {organization.events.length + ownEvents.length === 0 && !addingEvent ? (
+          <p className={o["none"]}>
+            Nothing on its calendar yet.
+            {canEdit
+              ? " Add an event, and it shows on Buffalo’s calendar."
+              : ""}
+          </p>
         ) : (
           <ul className={o["rows"]}>
+            {ownEvents.map((offering) => (
+              <OwnRow
+                key={offering.id}
+                teamId={teamId}
+                offering={offering}
+                canEdit={canEdit}
+                onChanged={read}
+              />
+            ))}
             {organization.events.map((event) => (
               <ListedRow
                 key={`${event.id}-${event.date}`}
@@ -368,7 +415,17 @@ function AdjustmentEditor({
 }) {
   const say = useSay();
   const role = recordType === "jobs.opening";
-  const [fields, setFields] = useState<AdjustmentFields>(adjustment ?? NOTHING);
+  // Only what the Organization said, never the record's own bookkeeping.
+  const [fields, setFields] = useState<AdjustmentFields>(
+    adjustment
+      ? {
+          closed: adjustment.closed,
+          pay: adjustment.pay,
+          location: adjustment.location,
+          note: adjustment.note,
+        }
+      : NOTHING,
+  );
   const [working, setWorking] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
   const text = (value: string) => (value.trim() ? value : null);
@@ -517,7 +574,9 @@ function OwnRow({
       data-closed={offering.state === "closed" ? "" : undefined}
     >
       <div className={o["row"]}>
-        <span className={o["when"]}>{day(offering.updatedAt)}</span>
+        <span className={o["when"]}>
+          {day(offering.startsAt ?? offering.updatedAt)}
+        </span>
         <a href={offering.url} className={o["what"]}>
           {offering.title}
         </a>
@@ -601,6 +660,14 @@ function OfferingEditor({
   const [title, setTitle] = useState(offering?.title ?? "");
   const [url, setUrl] = useState(offering?.url ?? "");
   const [description, setDescription] = useState(offering?.description ?? "");
+  const [pay, setPay] = useState(offering?.pay ?? "");
+  const [place, setPlace] = useState(
+    (kind === "job" ? offering?.location : offering?.venue) ?? "",
+  );
+  // The browser's local time in, an instant out.
+  const [starts, setStarts] = useState(
+    offering?.startsAt ? localInput(offering.startsAt) : "",
+  );
   const [working, setWorking] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
 
@@ -622,6 +689,12 @@ function OfferingEditor({
           url,
           deadline: offering?.deadline ?? null,
           maintainerId: offering?.maintainerId ?? null,
+          ...(kind === "job"
+            ? { pay: pay.trim() || null, location: place.trim() || null }
+            : {
+                startsAt: starts ? new Date(starts).toISOString() : null,
+                venue: place.trim() || null,
+              }),
         },
       });
       await organizationWorkClient.offering(teamId, {
@@ -667,6 +740,43 @@ function OfferingEditor({
             placeholder="https://"
             value={url}
             onChange={(event) => setUrl(event.target.value)}
+          />
+        </label>
+      </div>
+      <div className={o["fields"]}>
+        {kind === "job" ? (
+          <label className={styles["well"]}>
+            <span className={styles["label"]}>Pay, as you state it</span>
+            <Input
+              variant="surface"
+              maxLength={120}
+              placeholder="$62,000–$70,000 a year"
+              value={pay}
+              onChange={(event) => setPay(event.target.value)}
+            />
+          </label>
+        ) : (
+          <label className={styles["well"]}>
+            <span className={styles["label"]}>When it starts</span>
+            <Input
+              variant="surface"
+              required
+              type="datetime-local"
+              value={starts}
+              onChange={(event) => setStarts(event.target.value)}
+            />
+          </label>
+        )}
+        <label className={styles["well"]}>
+          <span className={styles["label"]}>
+            {kind === "job" ? "Where the work is" : "Where it happens"}
+          </span>
+          <Input
+            variant="surface"
+            maxLength={160}
+            placeholder={kind === "job" ? "East Aurora, NY" : "Central Library"}
+            value={place}
+            onChange={(event) => setPlace(event.target.value)}
           />
         </label>
       </div>
