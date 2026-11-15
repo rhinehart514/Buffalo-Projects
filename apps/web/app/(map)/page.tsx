@@ -5,6 +5,7 @@ import { holidayBrowseLinks } from "@/events/holidayPages";
 import { readEventContext } from "@/events/readContext";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import {
   PUBLIC_SITE_URL as SITE_URL,
   publicPageMetadata,
@@ -118,6 +119,7 @@ export const metadata: Metadata = publicPageMetadata({
 });
 
 export default async function PublicMapLandingPage() {
+  await ensureOrganizationRecord();
   const eventContext = await readEventContext();
   const context = await loadPublishedMapContext(
     eventContext.today,

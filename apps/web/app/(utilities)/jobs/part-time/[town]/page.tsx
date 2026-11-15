@@ -9,6 +9,7 @@ import {
   indexableFacetLinks,
 } from "../../_facets/FacetJobsPage";
 
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobCollectionSlugs } from "@/queries/jobCollections";
@@ -28,6 +29,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await ensureOrganizationRecord();
   const { town } = await params;
   const page = getPartTimeTown(town);
   return page
@@ -36,6 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PartTimeTownJobsPage({ params }: Props) {
+  await ensureOrganizationRecord();
   const { town } = await params;
   const page = getPartTimeTown(town);
   if (!page) {

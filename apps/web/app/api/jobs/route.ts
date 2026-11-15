@@ -5,6 +5,7 @@ import {
 } from "@/jobs/restSearch";
 import { CACHE_CONTROL as HTTP_CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -19,7 +20,8 @@ function errorResponse(message: string, status = 400) {
   );
 }
 
-export function GET(request: Request) {
+export async function GET(request: Request) {
+  await ensureOrganizationRecord();
   const now = new Date();
   let query: ReturnType<typeof parseJobsQuery>;
   try {

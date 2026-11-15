@@ -10,6 +10,7 @@ import {
 } from "../../_components/EmployerHiring";
 
 import { possessive } from "@/jobs/listingTrust";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import {
   PUBLIC_SITE_URL as SITE_URL,
   publicPageMetadata,
@@ -46,6 +47,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await ensureOrganizationRecord();
   const { employer, location } = await params;
   const found = getCollection(employer, location);
   if (!found) {
@@ -62,6 +64,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EmployerLocationJobsPage({ params }: Props) {
+  await ensureOrganizationRecord();
   const { employer, location } = await params;
   const found = getCollection(employer, location);
   if (!found) {

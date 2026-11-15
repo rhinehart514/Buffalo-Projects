@@ -7,6 +7,7 @@ import { findCredential } from "@/jobs/credentials";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getPublicJobs } from "@/jobs/read";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
@@ -53,6 +54,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function EntryLevelItJobsPage({ searchParams }: Props) {
+  await ensureOrganizationRecord();
   const { credential } = await searchParams;
   // A repeated parameter joins to a slug that matches nothing.
   const selected = credential ? findCredential(String(credential)) : null;

@@ -14,6 +14,7 @@ import {
   jobCollectionMetadata,
 } from "../../_lib/collections";
 
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import {
   type BuffaloNowProjection,
@@ -56,6 +57,7 @@ function placeName(projection: JobCollectionProjection): string {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await ensureOrganizationRecord();
   const { location } = await params;
   const projection = getJobCollection("location", location);
   if (!projection) {
@@ -67,6 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function LocationJobsPage({ params }: Props) {
+  await ensureOrganizationRecord();
   const { location } = await params;
   const projection = getJobCollection("location", location);
   if (!projection) {

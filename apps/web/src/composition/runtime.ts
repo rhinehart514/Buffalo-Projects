@@ -18,6 +18,7 @@ import { findPublishedOpening } from "@/jobs/capabilities";
 import { JOBS_MODULE_MANIFEST } from "@/jobs/module";
 import { jobSlug } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { findPublicOrganization } from "@/organizations/capabilities";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import { ORGANIZATIONS_MODULE_MANIFEST } from "@/organizations/manifest";
@@ -344,6 +345,8 @@ export interface ComposedOrganizationObject {
 export async function findComposedOrganization(
   idOrSlug: string,
 ): Promise<ComposedOrganizationObject | null> {
+  // An Organization's page lists its jobs and events, with what it said of them.
+  await ensureOrganizationRecord();
   const found = await findPublicOrganization({ idOrSlug });
   if (!found.found) {
     return null;

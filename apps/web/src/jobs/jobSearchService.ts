@@ -30,6 +30,7 @@ import {
   type CursorKey,
   type JobSort,
 } from "@/jobs/searchHelpers";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { matchesWords } from "@/lib/wordMatch";
 import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
 import { buildSourceScorecard } from "@/reports/sourceScorecard";
@@ -245,12 +246,12 @@ export function searchJobs(
   };
 }
 
-// Keep rejected-promise errors for callers even though snapshot reads are synchronous.
-// eslint-disable-next-line @typescript-eslint/require-await
+/** The async read: it first brings in what Organizations have said (a no-op in a moment). */
 export async function searchPublishedJobs(
   query: JobSearchQuery,
   options: SnapshotOptions & { now?: Date } = {},
 ) {
+  await ensureOrganizationRecord();
   return searchJobs(query, options);
 }
 

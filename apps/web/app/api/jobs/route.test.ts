@@ -16,7 +16,7 @@ afterEach(() => vi.useRealTimers());
 
 describe("GET /api/jobs", () => {
   it("serves the published inventory with provenance and public cache headers", async () => {
-    const response = GET(request("?limit=1"));
+    const response = await GET(request("?limit=1"));
     const body = await response.json();
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe(
@@ -48,7 +48,7 @@ describe("GET /api/jobs", () => {
 
   it("withholds an aged corpus while explaining its evidence state", async () => {
     vi.setSystemTime(new Date(READ_AT.getTime() + MAX_JOB_EVIDENCE_AGE_MS + 1));
-    const response = GET(request());
+    const response = await GET(request());
     const body = await response.json();
     expect(response.status).toBe(200);
     expect(body.jobs).toEqual([]);
@@ -60,14 +60,16 @@ describe("GET /api/jobs", () => {
   });
 
   it("caps page sizes and follows cursors without repeating any returned ID", async () => {
-    const first = await GET(request("?limit=999")).json();
+    const first = await (await GET(request("?limit=999"))).json();
     expect(first.pagination.limit).toBe(50);
     expect(first.jobs).toHaveLength(50);
     expect(first.pagination.hasMore).toBe(true);
-    const next = await GET(
-      request(
-        `?limit=50&cursor=${encodeURIComponent(first.pagination.nextCursor)}`,
-      ),
+    const next = await (
+      await GET(
+        request(
+          `?limit=50&cursor=${encodeURIComponent(first.pagination.nextCursor)}`,
+        ),
+      )
     ).json();
     expect(next.jobs.length).toBeGreaterThan(0);
     const previousIds = new Set(
@@ -90,7 +92,7 @@ describe("GET /api/jobs", () => {
     "?seniority=wizard",
     "?q=nurse&search=engineer",
   ])("rejects invalid query %s with a noncacheable error", async (query) => {
-    const response = GET(request(query));
+    const response = await GET(request(query));
     expect(response.status).toBe(400);
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(await response.json()).toEqual({ error: expect.any(String) });

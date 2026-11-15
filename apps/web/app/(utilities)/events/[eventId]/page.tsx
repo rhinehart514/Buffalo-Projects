@@ -23,6 +23,8 @@ import {
 import { eventStructuredData } from "@/events/eventStructuredData";
 import { eventDateRange } from "@/events/eventTiming";
 import { collectPastEventEntries } from "@/events/history";
+import { findClosedEventRecord } from "@/events/liveRecords";
+import type { ClosedEvent } from "@/events/organizationRecord";
 import { resolvePastEventRedirect } from "@/events/pastEventRedirect";
 import { eventUpcomingDate } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
@@ -142,6 +144,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     context.events.find((event) => event.id === eventId),
   );
   if (!composed) {
+    const closed = findClosedEventRecord(eventId);
+    if (closed) {
+      return {
+        title: `${closed.record.name} — closed by ${closed.organizationName}`,
+        robots: { index: false, follow: true },
+      };
+    }
     return {
       title: "Event not found",
       robots: { index: false, follow: false },
@@ -179,6 +188,47 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+/** An event its organizer closed: say so, dated, never offer registration. */
+function ClosedEventListing({ closed }: { closed: ClosedEvent }) {
+  const { record, closedAt, organizationName } = closed;
+  const closedOn = formatBuffaloDate(closedAt);
+  const note = record.organizationRecord?.note ?? null;
+  return (
+    <PublicDetail
+      structuredData={[]}
+      backHref="/events"
+      kind="event"
+      backLabel="All events"
+      eyebrow="Closed by the organizer"
+      title={record.name}
+      subtitle={`Hosted by ${record.host}`}
+      summary={`${organizationName} closed this event on ${closedOn}.`}
+      media={{ monogram: record.host.slice(0, 2).toUpperCase() }}
+      section={{
+        id: "event-details",
+        title: "Not happening",
+        lead: `${organizationName} told Buffalo Projects this event is off.`,
+        facts: [["Closed", closedOn]],
+        notices: note
+          ? [
+              <span key="note">
+                <strong>Note from the organizer.</strong> {note}
+              </span>,
+            ]
+          : [],
+      }}
+      aside={
+        <aside className={`${styles["card"]} ${styles["aside"]}`}>
+          <h2 className={styles["asideTitle"]}>Keep looking</h2>
+          <Link href="/events" className={styles["primary"]}>
+            Browse all events
+          </Link>
+        </aside>
+      }
+    />
+  );
+}
+
 export default async function EventDetailPage({ params }: Props) {
   const { eventId } = await params;
   const context = await readEventContext();
@@ -186,6 +236,10 @@ export default async function EventDetailPage({ params }: Props) {
     context.events.find((event) => event.id === eventId),
   );
   if (!composed) {
+    const closed = findClosedEventRecord(eventId);
+    if (closed) {
+      return <ClosedEventListing closed={closed} />;
+    }
     // A past event keeps its rankings by moving to its series or topic.
     const target = resolvePastEventRedirect(eventId, {
       today: context.today,
@@ -319,7 +373,11 @@ export default async function EventDetailPage({ params }: Props) {
       backHref="/events"
       kind="event"
       backLabel="All events"
-      eyebrow="Independently hosted event"
+      eyebrow={
+        record.organizationRecord?.posted
+          ? `Posted by ${record.organizationRecord.organizationName}`
+          : "Independently hosted event"
+      }
       title={view.name}
       subtitle={`Hosted by ${view.host} · ${readableSchedule(view.dateOrCadence)}`}
       summary={`${view.type.charAt(0).toUpperCase()}${view.type.slice(1)} for ${view.audience}.${venueSentence(venue)}`}
@@ -336,6 +394,25 @@ export default async function EventDetailPage({ params }: Props) {
         facts,
         notices: [
           "Check the time, cost, and available places with the organizer before going.",
+          ...(record.organizationRecord?.note
+            ? [
+                `Note from ${record.organizationRecord.organizationName}: ${record.organizationRecord.note}`,
+              ]
+            : []),
+          ...(record.organizationRecord?.alsoListedAt
+            ? [
+                <span key="also-listed">
+                  A source also lists this event:{" "}
+                  <a
+                    href={record.organizationRecord.alsoListedAt}
+                    rel="noopener noreferrer nofollow"
+                  >
+                    {new URL(record.organizationRecord.alsoListedAt).hostname}
+                  </a>
+                  .
+                </span>,
+              ]
+            : []),
         ],
         details: (
           <>

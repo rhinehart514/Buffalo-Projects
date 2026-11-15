@@ -14,6 +14,7 @@ import {
   type SnapshotBackend,
   type SnapshotSource,
 } from "@/data/snapshotPointer";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 
 /** Invalidated by POST /api/snapshots/revalidate after a store publish. */
 export const LIVE_EVENTS_TAG = "snapshots:events";
@@ -115,6 +116,8 @@ async function cachedLoad(
 export async function syncLiveEvents(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<void> {
+  // What Organizations say about events (and jobs) comes in with the feeds.
+  await ensureOrganizationRecord();
   let source: SnapshotSource;
   try {
     source = snapshotSource(env);
