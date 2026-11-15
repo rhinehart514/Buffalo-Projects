@@ -4,7 +4,9 @@ import { randomUUID } from "node:crypto";
 import type { Firestore } from "firebase-admin/firestore";
 import type { z } from "zod";
 
+import { invalidateOrganizationProjection } from "./invalidation";
 import {
+  offeringIsPublishable,
   offeringSchema,
   type offeringCommandSchema,
 } from "./offeringContracts";
@@ -83,7 +85,7 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
     const root = ref(id);
     const offeringId = command.id ?? randomUUID();
     const target = root.collection("offerings").doc(offeringId);
-    return db.runTransaction(async (tx) => {
+    const result = await db.runTransaction(async (tx) => {
       const { organization, grants, decision } =
         await readOrganizationAuthority(
           tx,
@@ -115,6 +117,16 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
       ) {
         throw new OrganizationTeamError(
           "The organization must be public and the deadline must be in the future before publishing.",
+          422,
+        );
+      }
+      if (
+        command.action === "publish" &&
+        current &&
+        !offeringIsPublishable(current)
+      ) {
+        throw new OrganizationTeamError(
+          "An event needs a start time before it can be published.",
           422,
         );
       }
@@ -163,13 +175,20 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
                 url: current.url,
                 deadline: current.deadline,
                 maintainerId: current.maintainerId,
+                pay: current.pay ?? null,
+                location: current.location ?? null,
+                startsAt: current.startsAt ?? null,
+                endsAt: current.endsAt ?? null,
+                venue: current.venue ?? null,
               }
             : (current?.publishedFields ?? null),
         clicks: current?.clicks ?? 0,
       });
       tx.set(target, offering);
-      return offering;
+      return { organization, offering };
     });
+    invalidateOrganizationProjection(result.organization);
+    return result.offering;
   }
   async function follow(id: string, offeringId: string) {
     if (!/^[a-zA-Z0-9-]+$/.test(offeringId)) {

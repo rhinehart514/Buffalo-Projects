@@ -11,6 +11,8 @@ import { createSharedLoads } from "./sharedLoad";
  */
 export const PUBLIC_READ_MODEL_TAGS = {
   organizations: "public-read-model:organizations",
+  /** What Organizations say about jobs and events; read by the jobs and events indexes. */
+  organizationRecord: "public-read-model:organization-record",
   spaces: "public-read-model:spaces",
   cohortSessions: "public-read-model:cohort-sessions",
 } as const;

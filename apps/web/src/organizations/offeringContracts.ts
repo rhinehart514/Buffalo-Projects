@@ -1,5 +1,5 @@
 import { z } from "zod";
-export const offeringFieldsSchema = z
+const offeringBaseFields = z
   .object({
     title: z.string().trim().min(1).max(160),
     kind: z.enum([
@@ -27,9 +27,65 @@ export const offeringFieldsSchema = z
       }, "Use an HTTP or HTTPS link without credentials."),
     deadline: z.string().datetime().nullable(),
     maintainerId: z.string().max(200).nullable(),
+    /** Job: pay exactly as the Organization states it. Never estimated. */
+    pay: z.string().trim().min(1).max(120).nullable().optional(),
+    /** Job: where the work is, in the Organization's words. */
+    location: z.string().trim().min(1).max(160).nullable().optional(),
+    /** Event: when it starts. An instant with its offset, shown in Buffalo time. */
+    startsAt: z.string().datetime({ offset: true }).nullable().optional(),
+    /** Event: when it ends, if the Organization says. */
+    endsAt: z.string().datetime({ offset: true }).nullable().optional(),
+    /** Event: where it happens, in the Organization's words. */
+    venue: z.string().trim().min(1).max(160).nullable().optional(),
   })
   .strict();
-export const offeringSchema = offeringFieldsSchema.extend({
+
+/**
+ * What an Organization may say about each kind. Pay and location belong to a
+ * job, a start, end and venue to an event, so a role never carries a date and
+ * an event never carries pay. An event needs a start to be published (see
+ * `offeringIsPublishable`), but an older draft without one stays valid.
+ */
+export const offeringFieldsSchema = offeringBaseFields.superRefine(
+  (fields, context) => {
+    const misplaced = (names: readonly (keyof typeof fields)[], kind: string) =>
+      names
+        .filter((name) => fields[name] != null)
+        .forEach((name) =>
+          context.addIssue({
+            code: "custom",
+            path: [name],
+            message: `Only ${kind} can state this.`,
+          }),
+        );
+    if (fields.kind !== "job") {
+      misplaced(["pay", "location"], "a job");
+    }
+    if (fields.kind !== "event") {
+      misplaced(["startsAt", "endsAt", "venue"], "an event");
+    }
+    if (
+      fields.endsAt &&
+      (!fields.startsAt ||
+        Date.parse(fields.endsAt) <= Date.parse(fields.startsAt))
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["endsAt"],
+        message: "An event ends after it starts.",
+      });
+    }
+  },
+);
+
+/** An event with no start can't be placed on a calendar, so it can't go public. */
+export function offeringIsPublishable(
+  fields: Pick<z.infer<typeof offeringBaseFields>, "kind" | "startsAt">,
+): boolean {
+  return fields.kind !== "event" || Boolean(fields.startsAt);
+}
+
+export const offeringSchema = offeringBaseFields.extend({
   id: z.string(),
   organizationId: z.string(),
   state: z.enum(["draft", "published", "closed"]),
@@ -37,7 +93,7 @@ export const offeringSchema = offeringFieldsSchema.extend({
   createdAt: z.string(),
   updatedAt: z.string(),
   publishedAt: z.string().nullable(),
-  publishedFields: offeringFieldsSchema.nullable().default(null),
+  publishedFields: offeringBaseFields.nullable().default(null),
   clicks: z.number().int().nonnegative(),
 });
 export type OrganizationOffering = z.infer<typeof offeringSchema>;

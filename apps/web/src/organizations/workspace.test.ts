@@ -71,6 +71,7 @@ const fields = {
   url: "https://example.org/register",
   deadline: null,
   maintainerId: null,
+  startsAt: "2026-12-10T18:00:00-05:00",
 };
 
 describe("organization team access", () => {
