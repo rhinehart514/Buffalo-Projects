@@ -3,12 +3,12 @@
 import { AnimatePresence, m } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
-import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { useNewJobs } from "./jobsFeed";
 import { CallSheet } from "./Lists";
 import { personStatus } from "./listsModel";
-import { CoverImage, Face, Icon, Thumb } from "./parts";
+import { CoverImage, Face, Icon, Move, Thumb } from "./parts";
 import { eventHref, projectPath } from "./paths";
 import type { CallRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
@@ -23,6 +23,11 @@ const WEEKDAY = new Intl.DateTimeFormat("en-US", {
 const LATER = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
+  timeZone: "UTC",
+});
+
+const MONTH = new Intl.DateTimeFormat("en-US", {
+  month: "long",
   timeZone: "UTC",
 });
 
@@ -120,7 +125,7 @@ export function WeekView({
     return () => window.removeEventListener("keydown", onKey);
   }, [opened]);
   const jobs = useNewJobs();
-  const nextDay = week.days.find((day) => !day.today && day.events.length > 0);
+  const nextDay = week.band.find((day) => !day.today && day.events.length > 0);
   const nextCall = nextDay?.events[0];
   const nextUp =
     nextDay && nextCall
@@ -129,114 +134,105 @@ export function WeekView({
           when: WEEKDAY_LONG.format(new Date(`${nextDay.day}T12:00:00Z`)),
         }
       : null;
-  // Room follows what's on: today is widest, an empty day folds to its date.
-  const columns = week.days
-    .map((day) => {
-      if (day.today) {
-        return opened ? "minmax(0, 1fr)" : "minmax(0, 1.6fr)";
-      }
-      return day.events.length > 0 ? "minmax(0, 1fr)" : "minmax(0, 0.45fr)";
-    })
-    .join(" ");
+  const band = useRef<HTMLOListElement>(null);
   return (
     <div className={w["page"]} data-open={opened ? "true" : undefined}>
       <div className={w["main"]}>
-        <ol
-          className={w["days"]}
-          aria-label="The next seven days"
-          style={{ "--week-columns": columns } as CSSProperties}
-        >
-          {week.days.map((day) => {
-            const label = day.today
-              ? "Today"
-              : WEEKDAY.format(new Date(`${day.day}T12:00:00Z`));
-            const empty =
-              day.events.length === 0 && !(day.today && week.yours.length > 0);
-            return (
-              <li
-                key={day.day}
-                className={w["day"]}
-                data-today={day.today ? "true" : undefined}
-                data-empty={empty && !day.today ? "true" : undefined}
-                aria-label={`${label} ${Number(day.day.slice(8))}`}
-              >
-                <h3 className={w["dayHead"]}>
-                  <span>{label}</span> <b>{Number(day.day.slice(8))}</b>
-                </h3>
-                <div className={w["dayBody"]}>
-                  {day.today
-                    ? week.yours.map((item) => (
-                        <Link
-                          key={item.id}
-                          href={item.href}
-                          className={w["chip"]}
-                          data-tone="yours"
-                        >
-                          <span className={w["chipTitle"]}>{item.title}</span>{" "}
-                          <span className={w["chipSub"]}>{item.sub}</span>
-                        </Link>
-                      ))
-                    : null}
-                  {day.events.map((call) => (
-                    <EventOnDay
-                      key={call.id}
-                      call={call}
-                      selected={call.id === opened?.id}
-                    />
-                  ))}
-                  {empty && day.today && nextUp ? (
-                    // A free today points at what's next, so the day still says something.
-                    <div className={w["freeToday"]}>
-                      <p className={w["freeWord"]}>Free today</p>
-                      <Link
-                        href={eventHref(nextUp.call.id)}
-                        scroll={false}
-                        className={w["chip"]}
-                        data-next="true"
-                      >
-                        <span className={w["chipSub"]}>
-                          Next, {nextUp.when}
-                        </span>
-                        <span className={w["chipTitle"]}>
-                          {nextUp.call.name}
-                        </span>
-                      </Link>
-                    </div>
-                  ) : empty && day.today ? (
-                    <p className={w["freeWord"]}>Free today</p>
+        <div className={w["bandWrap"]}>
+          <div className={w["bandTools"]}>
+            <Move
+              tone="quiet"
+              size="small"
+              aria-label="Earlier days"
+              onClick={() =>
+                band.current?.scrollBy({ left: -560, behavior: "smooth" })
+              }
+            >
+              <Icon name="chevronLeft" size={14} />
+            </Move>
+            <Move
+              tone="quiet"
+              size="small"
+              aria-label="Later days"
+              onClick={() =>
+                band.current?.scrollBy({ left: 560, behavior: "smooth" })
+              }
+            >
+              <Icon name="chevronRight" size={14} />
+            </Move>
+          </div>
+          <ol
+            ref={band}
+            className={w["band"]}
+            aria-label="Today and the weeks ahead"
+          >
+            {week.band.map((day, index) => {
+              const date = new Date(`${day.day}T12:00:00Z`);
+              const label = day.today ? "Today" : WEEKDAY.format(date);
+              const empty =
+                day.events.length === 0 &&
+                !(day.today && week.yours.length > 0);
+              const monthStart = day.day.endsWith("-01");
+              const weekStart = index > 0 && date.getUTCDay() === 1;
+              return (
+                <li
+                  key={day.day}
+                  className={w["bday"]}
+                  data-today={day.today ? "true" : undefined}
+                  data-empty={empty && !day.today ? "true" : undefined}
+                  data-turn={weekStart || monthStart ? "true" : undefined}
+                  aria-label={`${label} ${Number(day.day.slice(8))}`}
+                >
+                  {weekStart || monthStart ? (
+                    <span className={w["turn"]}>
+                      {monthStart
+                        ? MONTH.format(date)
+                        : index < 7
+                          ? "Next week"
+                          : `Week of ${LATER.format(date)}`}
+                    </span>
                   ) : null}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-        {week.later.length > 0 ? (
-          <Section title="Later" count={week.later.length}>
-            {week.later.map((call) => (
-              <Link
-                key={call.id}
-                href={eventHref(call.id)}
-                scroll={false}
-                className={w["row"]}
-              >
-                <span className={w["lead"]}>
-                  <span className={w["when"]}>
-                    {LATER.format(new Date(`${call.closes ?? ""}T12:00:00Z`))}
-                  </span>
-                </span>
-                <span className={w["text"]}>
-                  <span className={w["title"]}>{call.name}</span>{" "}
-                  <span className={w["sub"]}>{call.from.split(" · ")[0]}</span>
-                </span>
-                {call.going ? (
-                  <span className={w["word"]} data-tone="good">
-                    Going
-                  </span>
-                ) : null}
-              </Link>
-            ))}
-          </Section>
-        ) : week.eventCount === 0 ? (
+                  <h3 className={w["dayHead"]}>
+                    <span>{label}</span> <b>{Number(day.day.slice(8))}</b>
+                  </h3>
+                  <div className={w["dayBody"]}>
+                    {day.today
+                      ? week.yours.map((item) => (
+                          <Link
+                            key={item.id}
+                            href={item.href}
+                            className={w["chip"]}
+                            data-tone="yours"
+                          >
+                            <span className={w["chipTitle"]}>{item.title}</span>{" "}
+                            <span className={w["chipSub"]}>{item.sub}</span>
+                          </Link>
+                        ))
+                      : null}
+                    {day.events.map((call) => (
+                      <EventOnDay
+                        key={call.id}
+                        call={call}
+                        selected={call.id === opened?.id}
+                      />
+                    ))}
+                    {empty && day.today ? (
+                      <div className={w["freeToday"]}>
+                        <p className={w["freeWord"]}>Free today</p>
+                        {nextUp ? (
+                          <span className={w["chipSub"]}>
+                            Next, {nextUp.when}
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        {week.eventCount === 0 && week.later.length === 0 ? (
           <p className={w["note"]}>No events in the next weeks yet.</p>
         ) : null}
 

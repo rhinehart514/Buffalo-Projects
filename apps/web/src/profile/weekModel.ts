@@ -37,7 +37,14 @@ export interface Week {
   readonly goingCount: number;
   /** The next events after the seven days, soonest first. */
   readonly later: readonly CallRow[];
+  /** One unbroken run of days from today through the last event ahead
+   * (two weeks at least, six at most): the week and what's later, as one. */
+  readonly band: readonly WeekDay[];
 }
+
+/** The fewest and the most days the band runs. */
+export const BAND_MIN = 14;
+export const BAND_MAX = 42;
 
 /** How many events past the week are worth listing under it. */
 export const LATER_SHOWN = 6;
@@ -80,6 +87,31 @@ export function composeWeek(model: TableModel): Week {
       })),
   ];
   const events = days.flatMap((day) => day.events);
+  const lastEvent = model.calls
+    .filter((call) => call.kind === "event" && call.closes !== undefined)
+    .map((call) => call.closes ?? "")
+    .filter((day) => day >= today)
+    .sort()
+    .at(-1);
+  const reach = lastEvent
+    ? Math.round(
+        (Date.parse(`${lastEvent}T12:00:00Z`) -
+          Date.parse(`${today}T12:00:00Z`)) /
+          86_400_000,
+      ) + 1
+    : 0;
+  const band = daysFrom(
+    today,
+    Math.min(BAND_MAX, Math.max(BAND_MIN, reach)),
+  ).map(
+    (day): WeekDay => ({
+      day,
+      today: day === today,
+      events: model.calls
+        .filter((call) => call.kind === "event" && call.closes === day)
+        .sort((a, b) => Number(Boolean(b.going)) - Number(Boolean(a.going))),
+    }),
+  );
   return {
     days,
     yours,
@@ -98,5 +130,6 @@ export function composeWeek(model: TableModel): Week {
       )
       .sort((a, b) => (a.closes ?? "").localeCompare(b.closes ?? ""))
       .slice(0, LATER_SHOWN),
+    band,
   };
 }

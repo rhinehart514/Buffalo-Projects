@@ -601,3 +601,208 @@
     transition: none;
   }
 }
+
+/* ── The band: today and the weeks ahead as one run of days ─────────── */
+
+.bandWrap {
+  position: relative;
+  margin: 0 -8px;
+}
+
+/* Two quiet arrows over the band's right end; a trackpad scrolls it too. */
+.bandTools {
+  position: absolute;
+  z-index: 2;
+  top: -44px;
+  inset-inline-end: 8px;
+  display: flex;
+  gap: 4px;
+}
+
+.band {
+  display: flex;
+  overflow-x: auto;
+  align-items: stretch;
+  margin: 0;
+  padding: 0 8px 8px;
+  gap: 4px;
+  list-style: none;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  /* The days run on past the edge: the band fades there instead of cutting. */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    var(--fi-ink) calc(100% - 72px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    var(--fi-ink) calc(100% - 72px),
+    transparent
+  );
+}
+
+.band::-webkit-scrollbar {
+  display: none;
+}
+
+.bday {
+  position: relative;
+  display: flex;
+  width: 208px;
+  min-height: 300px;
+  flex: none;
+  flex-direction: column;
+  gap: 14px;
+  padding: 36px 8px 14px;
+  border-radius: var(--fi-r-plate);
+  scroll-snap-align: start;
+}
+
+/* Today is a column of light, not a box: it fades into the field below. */
+.bday[data-today="true"] {
+  width: 248px;
+  background: linear-gradient(
+    to bottom,
+    var(--fi-plate) 0,
+    var(--fi-plate) 55%,
+    transparent 100%
+  );
+}
+
+/* A day with nothing on is only its date, upright and quiet. */
+.bday[data-empty="true"] {
+  width: 44px;
+  padding-inline: 2px;
+}
+
+.bday[data-empty="true"] .dayHead {
+  align-items: center;
+  padding: 0;
+}
+
+.bday[data-empty="true"] .dayHead b {
+  margin: 0;
+  font-size: var(--fi-type-name);
+}
+
+/* Where a week or a month turns, the band says so above the day. */
+.turn {
+  position: absolute;
+  top: 6px;
+  inset-inline-start: 8px;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-label);
+  font-weight: var(--fi-w-name);
+  white-space: nowrap;
+}
+
+/* What you're not going to is a line; what you are going to leads with its picture. */
+.bday .chip:not([data-going="true"]) .chipCover {
+  display: none;
+}
+
+.bday .chip[data-going="true"] {
+  padding: 6px 6px 10px;
+}
+
+.bday .chip[data-going="true"] .chipCover {
+  margin: 0 0 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bday {
+    animation: view-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .bday:nth-child(n + 2) {
+    animation-delay: 40ms;
+  }
+
+  .bday:nth-child(n + 4) {
+    animation-delay: 80ms;
+  }
+
+  .bday:nth-child(n + 7) {
+    animation-delay: 120ms;
+  }
+}
+
+/* A phone: the band becomes the agenda, a day per line, empty days gone. */
+@media (max-width: 720px) {
+  .bandTools {
+    display: none;
+  }
+
+  .band {
+    flex-direction: column;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .bday,
+  .bday[data-today="true"] {
+    width: auto;
+    min-height: 0;
+    flex-direction: row;
+    padding: 12px 8px;
+    background: none;
+  }
+
+  .bday[data-today="true"] {
+    background: var(--fi-plate);
+  }
+
+  .bday[data-empty="true"] {
+    display: none;
+  }
+
+  .bday .dayHead {
+    width: 44px;
+    flex: none;
+    flex-direction: column-reverse;
+    align-items: center;
+  }
+
+  .bday .dayBody {
+    flex: 1;
+  }
+
+  .turn {
+    position: static;
+  }
+
+  .bday[data-turn="true"] {
+    flex-wrap: wrap;
+  }
+
+  .bday[data-turn="true"] > .turn {
+    width: 100%;
+  }
+
+  .bday[data-turn="true"]::before {
+    display: none;
+  }
+}
+
+.bday[data-today="true"] .dayHead > span {
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+}
+
+.bday[data-today="true"] .dayHead b {
+  background: var(--fi-ink);
+  color: var(--fi-plate);
+}
+
+.bday[data-empty="true"] .dayHead b {
+  color: var(--fi-muted);
+  font-weight: var(--fi-w-body);
+}
+
+.freeToday > .chipSub {
+  padding-inline: 6px;
+}

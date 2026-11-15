@@ -99,6 +99,20 @@ describe("this week", () => {
     expect(week.later.map((call) => call.id)).toEqual(["b"]);
   });
 
+  it("runs the band from today through the last event, two weeks at least and six at most", () => {
+    expect(composeWeek(composeTable(base)).band).toHaveLength(14);
+    const week = composeWeek(
+      composeTable({ ...base, events: [event("far", "2026-12-24")] }),
+    );
+    expect(week.band).toHaveLength(31);
+    expect(week.band[0]).toMatchObject({ day: "2026-11-24", today: true });
+    expect(week.band.at(-1)?.events.map((call) => call.id)).toEqual(["far"]);
+    const farther = composeWeek(
+      composeTable({ ...base, events: [event("year", "2027-03-01")] }),
+    );
+    expect(farther.band).toHaveLength(42);
+  });
+
   it("puts a question waiting on you on today, and who has your work underneath", () => {
     const sent = openExchange(
       {

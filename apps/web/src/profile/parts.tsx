@@ -40,6 +40,7 @@ const ICONS = {
   ],
   chevronDown: ["m6 9 6 6 6-6"],
   chevronRight: ["m9 18 6-6-6-6"],
+  chevronLeft: ["m15 18-6-6 6-6"],
   external: [
     "M15 3h6v6",
     "M10 14 21 3",
