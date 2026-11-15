@@ -679,3 +679,24 @@
     margin-inline-start: -10px;
   }
 }
+
+/* The view tabs carry one plate from tab to tab; the label rides above it. */
+.tabs[data-sliding] .tab {
+  position: relative;
+  isolation: isolate;
+}
+
+.tabs[data-sliding] .tab[aria-pressed="true"] {
+  background: none;
+  box-shadow: none;
+}
+
+.tabPlate {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  border-radius: inherit;
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+}

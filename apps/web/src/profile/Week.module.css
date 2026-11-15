@@ -535,3 +535,69 @@
     animation-delay: 180ms;
   }
 }
+
+/* An event's picture leans in when pointed at; titles stop at three lines. */
+.chipCover img {
+  transition: scale 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .chip:hover .chipCover img {
+    scale: 1.04;
+  }
+}
+
+.chipTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: break-word;
+}
+
+.chipCover {
+  box-shadow:
+    inset 0 1px 0 var(--fi-image-light),
+    inset 0 -1px 0 var(--fi-image-shade);
+}
+
+.chipCover img {
+  outline: 0;
+}
+
+.chipCover::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 var(--fi-image-light),
+    inset 0 -1px 0 var(--fi-image-shade),
+    inset 0 0 0 1px var(--fi-image-edge);
+  content: "";
+  pointer-events: none;
+}
+
+/* The sheet opens with its picture to the edges, the close on the picture. */
+.sheet:has(> :nth-child(2):is([class*="sheetCover"])) {
+  padding-top: 0;
+}
+
+.sheet > [class*="sheetCover"] {
+  height: 220px;
+  margin: 0 -32px 24px;
+  border-radius: var(--fi-r-sheet) var(--fi-r-sheet) 0 0;
+}
+
+.sheet:has(> [class*="sheetCover"]) > .close {
+  z-index: 2;
+  background: var(--fi-plate-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--fi-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chipCover img {
+    transition: none;
+  }
+}

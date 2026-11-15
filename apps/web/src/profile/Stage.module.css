@@ -352,3 +352,13 @@
 .step[data-state="reached"] {
   color: var(--fi-text-2);
 }
+
+/* The step it can reach next is drawn, not filled: it's there to take. */
+.step[data-state="next"] .bar {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--fi-muted);
+}
+
+.step[data-state="next"] {
+  color: var(--fi-text-2);
+}

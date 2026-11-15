@@ -190,6 +190,12 @@ export function Screen({
               key={said.id}
               className={styles["capsule"]}
               data-size="small"
+              data-said=""
+              style={
+                {
+                  "--said-for": `${said.undo || said.keep ? UNDO_FOR_MS : SAID_FOR_MS}ms`,
+                } as CSSProperties
+              }
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={FLOAT.exit}

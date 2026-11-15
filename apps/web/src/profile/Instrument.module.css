@@ -5489,3 +5489,199 @@ details.heldRule > summary:focus-visible {
   color: var(--fi-plate);
   font-weight: var(--fi-w-name);
 }
+
+/* ── Component craft ────────────────────────────────────────────────── */
+
+/* Move: pressed in, not shrunk. The key sits in its own well. */
+.primary {
+  transition-property: scale, background-color, box-shadow, color;
+  transition-duration: var(--fi-quick);
+  transition-timing-function: ease-out;
+}
+
+.primary:not(:disabled):active {
+  scale: 0.97;
+  box-shadow: inset 0 1px 2px var(--fi-press-in);
+}
+
+.primary .key {
+  box-shadow: inset 0 1px 0 var(--fi-press-lip);
+}
+
+/* Keys are keycaps: a lip at the foot, the glyph lifted to its optical centre. */
+.key {
+  height: 18px;
+  min-width: 18px;
+  padding: 0 5px 1px;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 -1px 0 var(--fi-sunk2),
+    0 0 0 0.5px var(--fi-plate-edge);
+  font-size: 11px;
+}
+
+:is(.primary, .quiet) .key {
+  height: 22px;
+}
+
+/* A person without a photo stands on one of six quiet grounds, theirs. */
+.face[data-tint="0"] {
+  background: color-mix(in oklch, var(--fi-sunk2), var(--fi-blue) 16%);
+}
+.face[data-tint="1"] {
+  background: color-mix(in oklch, var(--fi-sunk2), var(--fi-good) 16%);
+}
+.face[data-tint="2"] {
+  background: color-mix(in oklch, var(--fi-sunk2), var(--fi-warn) 18%);
+}
+.face[data-tint="3"] {
+  background: color-mix(in oklch, var(--fi-sunk2), var(--fi-danger) 12%);
+}
+.face[data-tint="4"] {
+  background: color-mix(in oklch, var(--fi-sunk2), var(--fi-blue-3) 22%);
+}
+.face[data-tint="5"] {
+  background: color-mix(in oklch, var(--fi-sunk2), var(--fi-ink) 8%);
+}
+
+/* Stacked faces overlap by a third and cut out of the page, not out of white. */
+.faces[data-stack="true"] > * + * {
+  margin-inline-start: -8px;
+}
+
+.faces[data-stack="true"] > .face {
+  box-shadow: 0 0 0 2px var(--fi-field);
+}
+
+/* Pictures are set into their plate: light along the top, shade at the foot. */
+.thumb:not([data-mark="true"]) img,
+.shot img {
+  outline: 0;
+}
+
+.thumb:not([data-mark="true"])::after,
+.held .shot > div::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 var(--fi-image-light),
+    inset 0 -1px 0 var(--fi-image-shade),
+    inset 0 0 0 1px var(--fi-image-edge);
+  content: "";
+  pointer-events: none;
+}
+
+.held .shot > div {
+  position: relative;
+}
+
+/* A picture that failed or is coming fades its initial in, never pops. */
+.thumb,
+.face {
+  animation: fi-fade 180ms ease-out both;
+}
+
+@keyframes fi-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Opens per day: a zero day is a tick, a live day a bar with a rounded top;
+   today is the blue one, the rest ink at 40 %, lifted to full on hover. */
+.days > span > i {
+  height: 2px;
+  border-radius: 1px;
+}
+
+.days > [data-level="1"] > i,
+.days > [data-level="2"] > i,
+.days > [data-level="3"] > i,
+.days > [data-level="4"] > i {
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in oklch, var(--fi-ink) 70%, transparent);
+}
+
+.days > [data-now="true"]:not([data-level="0"]) > i {
+  background: var(--fi-blue);
+}
+
+@media (hover: hover) {
+  .days > span:hover {
+    background: none;
+  }
+
+  .days > span:hover > i {
+    background: var(--fi-ink);
+  }
+}
+
+/* Switches: ink when on (blue stays the one move); the knob lands with a
+   small overshoot. */
+.switch[aria-checked="true"] {
+  background: var(--fi-ink);
+}
+
+.switch > span {
+  width: 14px;
+  height: 14px;
+  margin: 1px;
+  box-shadow: var(--fi-knob);
+  transition: translate 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Fields are a line you write on: an edge at the foot that thickens to ink. */
+.teamInvite .field {
+  height: 44px;
+  padding: 0 4px;
+  border-radius: 0;
+  background: none;
+  box-shadow: inset 0 -1px 0 var(--fi-sunk2);
+  transition: box-shadow var(--fi-quick) ease-out;
+}
+
+.teamInvite .field:focus-within {
+  outline: none;
+  box-shadow: inset 0 -2px 0 var(--fi-ink);
+}
+
+/* What just happened: an ink capsule with its time running out along the foot. */
+.capsule[data-said] {
+  position: relative;
+  overflow: hidden;
+}
+
+.capsule[data-said]::after {
+  position: absolute;
+  inset: auto 12px 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--fi-on-dark-muted);
+  content: "";
+  opacity: 0.5;
+  transform-origin: left;
+  animation: said-runs var(--said-for, 4200ms) linear both;
+}
+
+.capsule[data-said]:is(:hover, :focus-within)::after {
+  animation-play-state: paused;
+}
+
+@keyframes said-runs {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb,
+  .face,
+  .capsule[data-said]::after {
+    animation: none;
+  }
+
+  .switch > span {
+    transition: none;
+  }
+}

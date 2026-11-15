@@ -488,6 +488,15 @@ export function ChipSelect({
 }
 
 /** A person: their own picture when their login is known, else their initials. */
+/** One of six quiet grounds, the same one for a name every time. */
+function tintOf(name: string): number {
+  let sum = 0;
+  for (const char of name) {
+    sum = (sum * 31 + (char.codePointAt(0) ?? 0)) % 9973;
+  }
+  return sum % 6;
+}
+
 export function Face({
   person,
   size = 24,
@@ -506,6 +515,9 @@ export function Face({
       className={fade ? `${styles["face"]} ${styles["swap"]}` : styles["face"]}
       data-size={size}
       data-ring={ring ? "true" : undefined}
+      data-tint={
+        person.anyone || person.photo ? undefined : tintOf(person.name)
+      }
       title={person.name}
       aria-hidden
     >

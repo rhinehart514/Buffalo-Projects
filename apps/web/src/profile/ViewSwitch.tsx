@@ -1,5 +1,7 @@
 "use client";
 
+import { m } from "motion/react";
+
 import chrome from "./chrome/Chrome.module.css";
 import { Key } from "./parts";
 import { showView, VIEWS, VIEW_KEYS, type View } from "./view";
@@ -18,7 +20,12 @@ const LABELS: Record<View, string> = {
  */
 export function ViewSwitch({ view }: { view: View }) {
   return (
-    <div className={chrome["tabs"]} role="group" aria-label="Look at">
+    <div
+      className={chrome["tabs"]}
+      role="group"
+      aria-label="Look at"
+      data-sliding=""
+    >
       {VIEWS.map((value) => (
         <button
           key={value}
@@ -29,6 +36,15 @@ export function ViewSwitch({ view }: { view: View }) {
           className={`${chrome["tab"]} ${chrome["hinted"]}`}
           onClick={() => showView(value)}
         >
+          {view === value ? (
+            // One plate, carried from tab to tab rather than redrawn.
+            <m.span
+              layoutId="view-plate"
+              className={chrome["tabPlate"]}
+              aria-hidden
+              transition={{ type: "spring", duration: 0.32, bounce: 0.12 }}
+            />
+          ) : null}
           <span className={chrome["tabLabel"]} data-label={LABELS[value]}>
             {LABELS[value]}
           </span>
