@@ -213,6 +213,7 @@ describe("teams", () => {
       checks: async (uid) =>
         uid === "tasha" ? [check("tokafor/erie"), check("tokafor/diary")] : [],
       handoffs: async (uid) => (uid === "tasha" ? [handoff] : []),
+      organization: async () => null,
     };
     const { view, members } = await teamProjects(team.id, "jacob", readers, db);
     expect(view.you).toBe("owner");

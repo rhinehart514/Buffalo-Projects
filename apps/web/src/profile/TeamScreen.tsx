@@ -9,6 +9,7 @@ import { person } from "./modelShared";
 import { ConfirmButton, Face, Icon, Key, Move, Standby, useSay } from "./parts";
 import { usePublicPage } from "./PublicPageLink";
 import { rowMove, teamTitle, yourTeamName } from "./teamName";
+import { SpeaksFor, TeamOrganizationWork } from "./TeamOrganization";
 import { TeamProducts } from "./TeamProducts";
 
 import { useAuthStore } from "@/stores/authStore";
@@ -95,6 +96,9 @@ export function TeamScreen() {
             the team can see · you’re{" "}
             {view.you === "owner" ? "the owner" : "a member"}
           </p>
+          {view.organization ? (
+            <SpeaksFor organization={view.organization} />
+          ) : null}
         </div>
         {teams.length > 1 ? (
           <div
@@ -116,6 +120,11 @@ export function TeamScreen() {
           </div>
         ) : null}
       </header>
+
+      {/* A team that speaks for an Organization leads with what it has out. */}
+      {view.organization ? (
+        <TeamOrganizationWork organization={view.organization} />
+      ) : null}
 
       <section className={styles["teamGroup"]} aria-labelledby="team-people">
         <h2 id="team-people" className={styles["groupLabel"]}>

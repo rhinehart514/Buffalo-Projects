@@ -1,0 +1,119 @@
+/*
+ * An Organization's work on its team: dense rows, one per role or event, on
+ * the same edges as the team's people. The date leads, because when a role
+ * was seen or an event happens is what the team acts on.
+ */
+
+.speaks {
+  margin: 6px 0 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+}
+
+.orgLink {
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+  text-decoration: none;
+}
+
+.orgLink:focus-visible,
+.row:focus-visible,
+.more:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .orgLink:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .row:hover {
+    background: var(--fi-sunk);
+  }
+
+  .more:hover {
+    color: var(--fi-ink);
+  }
+}
+
+.rows {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: var(--fi-r-control);
+  color: var(--fi-text-2);
+  column-gap: 16px;
+  grid-template-columns: 96px minmax(0, 1fr) minmax(0, 0.6fr);
+  text-decoration: none;
+  transition: background-color 150ms ease-out;
+}
+
+.when {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.what {
+  overflow: hidden;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.where {
+  overflow: hidden;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.none {
+  margin: 0;
+  padding: 8px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+}
+
+.more {
+  align-self: flex-start;
+  padding: 8px;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  text-decoration: none;
+}
+
+/* A phone: the date sits over the name, and the place wraps under it. */
+@media (max-width: 640px) {
+  .row {
+    padding-block: 8px;
+    row-gap: 2px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .what {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}

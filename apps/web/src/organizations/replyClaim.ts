@@ -41,7 +41,12 @@ export type ReplyClaimOutcome =
   /** Someone already holds the page. */
   | { readonly kind: "held" }
   /** The page is now theirs. */
-  | { readonly kind: "granted"; readonly organizationSlug: string }
+  | {
+      readonly kind: "granted";
+      readonly organizationSlug: string;
+      readonly organizationId: string;
+      readonly organizationName: string;
+    }
   /** Their name is on it, waiting on a person to confirm. */
   | { readonly kind: "pending"; readonly organizationSlug: string };
 
@@ -120,7 +125,12 @@ export async function claimFromReply(
         "Answered from the reply link sent to this verified address, on the organization's own website domain.",
       now,
     });
-    return { kind: "granted", organizationSlug: organization.slug };
+    return {
+      kind: "granted",
+      organizationSlug: organization.slug,
+      organizationId: organization.id,
+      organizationName: organization.displayName,
+    };
   } catch (error) {
     if (
       error instanceof OrganizationClaimRequestError &&

@@ -6,6 +6,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import {
   ownerOf,
   sharedWithTeam,
+  type TeamOrganization,
   type TeamPerson,
   type TeamView,
 } from "./contracts";
@@ -13,6 +14,8 @@ import { readInvite, readTeam, requireMember } from "./store";
 
 import { listHandoffs } from "@/agentDelegation/repositoryTasks";
 import { getBuilder } from "@/builders/service";
+import { findPublicOrganization } from "@/organizations/capabilities";
+import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import type { ImportedProject } from "@/projectImport/github";
 import {
   choiceFor,
@@ -21,6 +24,7 @@ import {
 } from "@/projectImport/model";
 import { listChecks, readImportState } from "@/projectImport/store";
 import { adminDb } from "@/services/firebaseAdmin";
+import { todayIso } from "@/time/buffaloDate";
 
 /** One member's part of the team's view: what they've let the team see. */
 export interface MemberProjects {
@@ -37,6 +41,10 @@ export interface TeamReaders {
   state: typeof readImportState;
   checks: typeof listChecks;
   handoffs: (uid: string) => Promise<Handoff[]>;
+  /** The public record of the Organization a team speaks for. */
+  organization: (
+    organizationId: string,
+  ) => Promise<OrganizationPublicProjectionV1 | null>;
 }
 
 const defaultReaders: TeamReaders = {
@@ -44,7 +52,57 @@ const defaultReaders: TeamReaders = {
   state: readImportState,
   checks: listChecks,
   handoffs: (uid) => listHandoffs(uid),
+  organization: async (organizationId) => {
+    const found = await findPublicOrganization({ idOrSlug: organizationId });
+    return found.found ? found.projection : null;
+  },
 };
+
+const ROLES_SHOWN = 6;
+const EVENTS_SHOWN = 4;
+
+/**
+ * The Organization as its public record shows it, for the team that speaks for
+ * it: newest roles first, and its events at their next date from today.
+ */
+export function organizationForTeam(
+  projection: OrganizationPublicProjectionV1,
+  today: string,
+): TeamOrganization {
+  const roles = [...projection.jobs].sort((a, b) =>
+    b.observedAt.localeCompare(a.observedAt),
+  );
+  const events = projection.events
+    .flatMap((event) => {
+      const date = [...event.occurrenceDates]
+        .sort()
+        .find((day) => day >= today);
+      return date ? [{ event, date }] : [];
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const { organization } = projection;
+  return {
+    id: organization.id,
+    slug: organization.slug,
+    name: organization.displayName,
+    stewardship: organization.stewardship,
+    pageHref: `/organizations/${encodeURIComponent(organization.slug)}`,
+    roles: roles.slice(0, ROLES_SHOWN).map((role) => ({
+      title: role.title,
+      href: role.href,
+      where: role.locationLabel,
+      seenAt: role.observedAt,
+    })),
+    roleCount: roles.length,
+    events: events.slice(0, EVENTS_SHOWN).map(({ event, date }) => ({
+      name: event.name,
+      href: event.href,
+      date,
+      where: event.venueLabel,
+    })),
+    eventCount: events.length,
+  };
+}
 
 /** What a link someone sent says before it is spent: whose team, and who asked. */
 export interface InviteFrom {
@@ -101,7 +159,17 @@ export async function teamView(
       };
     }),
   );
-  return { team, members: people, you: you.role };
+  const projection = team.organizationId
+    ? await readers.organization(team.organizationId).catch(() => null)
+    : null;
+  return {
+    team,
+    members: people,
+    you: you.role,
+    organization: projection
+      ? organizationForTeam(projection, todayIso())
+      : null,
+  };
 }
 
 /**

@@ -30,6 +30,8 @@ export const teamSchema = z.object({
   name: z.string().trim().min(1).max(60),
   createdAt: z.string().datetime(),
   agent: agentRulesSchema.default(agentRulesSchema.parse({})),
+  /** The one Organization this team speaks for, if any. */
+  organizationId: z.string().min(1).nullable().default(null),
 });
 export type Team = z.infer<typeof teamSchema>;
 
@@ -77,10 +79,45 @@ export interface TeamPerson {
   login: string | null;
 }
 
+/** An open role at the Organization, as its public record lists it. */
+export interface TeamOrganizationRole {
+  title: string;
+  href: string;
+  where: string;
+  seenAt: string;
+}
+
+/** An event the Organization holds, at its next date. */
+export interface TeamOrganizationEvent {
+  name: string;
+  href: string;
+  date: string;
+  where: string | null;
+}
+
+/**
+ * The Organization a team speaks for, as the public record shows it: the team
+ * sees what anyone could, gathered in one place, and gains no authority over
+ * the record by being on the team.
+ */
+export interface TeamOrganization {
+  id: string;
+  slug: string;
+  name: string;
+  /** Who stands behind the public page: nobody yet, someone asking, or confirmed. */
+  stewardship: "unclaimed" | "pending" | "stewarded" | "disputed";
+  pageHref: string;
+  roles: TeamOrganizationRole[];
+  roleCount: number;
+  events: TeamOrganizationEvent[];
+  eventCount: number;
+}
+
 export interface TeamView {
   team: Team;
   members: TeamPerson[];
   you: TeamRole;
+  organization: TeamOrganization | null;
 }
 
 /** The owner is whoever holds the role; with none left, the earliest member. */

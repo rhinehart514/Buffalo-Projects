@@ -98,6 +98,8 @@ describe("answering is the claim", () => {
     expect(await claimFromReply("t", jane, dependencies)).toEqual({
       kind: "granted",
       organizationSlug: "acme",
+      organizationId: "org:acme",
+      organizationName: "Acme",
     });
     expect(calls.pending[0]).toMatchObject({
       claimantSubjectId: "u1",

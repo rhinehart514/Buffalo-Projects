@@ -29,6 +29,34 @@ const teamViewSchema = z.object({
     }),
   ),
   you: teamRoleSchema,
+  organization: z
+    .object({
+      id: z.string(),
+      slug: z.string(),
+      name: z.string(),
+      stewardship: z.enum(["unclaimed", "pending", "stewarded", "disputed"]),
+      pageHref: z.string(),
+      roles: z.array(
+        z.object({
+          title: z.string(),
+          href: z.string(),
+          where: z.string(),
+          seenAt: z.string(),
+        }),
+      ),
+      roleCount: z.number(),
+      events: z.array(
+        z.object({
+          name: z.string(),
+          href: z.string(),
+          date: z.string(),
+          where: z.string().nullable(),
+        }),
+      ),
+      eventCount: z.number(),
+    })
+    .nullable()
+    .default(null),
 });
 const sharedSchema = z.object({
   members: z.array(

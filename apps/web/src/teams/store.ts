@@ -3,6 +3,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 
 import type { Firestore } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import {
   TEAM_INVITE_DAYS,
@@ -28,6 +29,7 @@ import { adminDb } from "@/services/firebaseAdmin";
 // teams/{teamId}                 name and the agent's rules
 // teamMembers/{teamId}_{uid}     one document per member (account deletion: uid)
 // teamInvites/{token}            a link a member copies and sends themselves
+// organizationTeams/{orgId}      the one team that speaks for an Organization
 
 export class TeamNotFound extends BuildInvalid {
   constructor() {
@@ -38,7 +40,9 @@ export class TeamNotFound extends BuildInvalid {
 const teams = (db: Firestore) => db.collection("teams");
 const members = (db: Firestore) => db.collection("teamMembers");
 const invites = (db: Firestore) => db.collection("teamInvites");
+const organizationTeams = (db: Firestore) => db.collection("organizationTeams");
 const memberId = (teamId: string, uid: string) => `${teamId}_${uid}`;
+const organizationTeamSchema = z.object({ teamId: z.string().min(1) });
 
 interface Options {
   db?: Firestore;
@@ -126,6 +130,7 @@ export async function createTeam(
     name: team.name,
     createdAt: team.createdAt,
     agent: team.agent,
+    organizationId: null,
   });
   batch.set(members(db).doc(memberId(ref.id, uid)), member);
   await batch.commit();
@@ -219,7 +224,7 @@ export async function removeMember(
   target: string,
   db: Firestore = adminDb,
 ): Promise<void> {
-  const { you, members: all } = await requireMember(teamId, actor, db);
+  const { team, you, members: all } = await requireMember(teamId, actor, db);
   if (actor !== target && you.role !== "owner") {
     throw new BuildForbidden("Only the team's owner can remove someone.");
   }
@@ -228,6 +233,76 @@ export async function removeMember(
   }
   await members(db).doc(memberId(teamId, target)).delete();
   if (all.length === 1) {
-    await teams(db).doc(teamId).delete();
+    const batch = db.batch();
+    batch.delete(teams(db).doc(teamId));
+    // An Organization's team ending frees the Organization for the next claim.
+    if (team.organizationId) {
+      batch.delete(organizationTeams(db).doc(team.organizationId));
+    }
+    await batch.commit();
   }
+}
+
+/** The team that speaks for an Organization, if one does. */
+export async function teamForOrganization(
+  organizationId: string,
+  db: Firestore = adminDb,
+): Promise<string | null> {
+  const parsed = organizationTeamSchema.safeParse(
+    (await organizationTeams(db).doc(organizationId).get()).data(),
+  );
+  return parsed.success ? parsed.data.teamId : null;
+}
+
+/**
+ * Someone the Organization's record now names (a claim granted, by reply or
+ * by review) joins the team that speaks for it, which starts with them when
+ * there is none. One team per Organization: the link is written in the same
+ * transaction that makes the team, so two grants never make two teams.
+ * Joining says nothing about the record itself; grants stay its authority.
+ */
+export async function joinOrganizationTeam(
+  {
+    organizationId,
+    name,
+    uid,
+  }: { organizationId: string; name: string; uid: string },
+  { db = adminDb, now = new Date() }: Options = {},
+): Promise<{ teamId: string; started: boolean }> {
+  const link = organizationTeams(db).doc(organizationId);
+  return db.runTransaction(async (tx) => {
+    const linked = organizationTeamSchema.safeParse(
+      (await tx.get(link)).data(),
+    );
+    const teamId = linked.success ? linked.data.teamId : null;
+    const joinedAt = now.toISOString();
+    if (teamId && (await tx.get(teams(db).doc(teamId))).exists) {
+      const mine = members(db).doc(memberId(teamId, uid));
+      if (!(await tx.get(mine)).exists) {
+        tx.set(mine, { teamId, uid, role: "member", joinedAt });
+      }
+      return { teamId, started: false };
+    }
+    const ref = teams(db).doc(randomBytes(10).toString("hex"));
+    const team = teamSchema.parse({
+      id: ref.id,
+      name: name.trim().slice(0, 60) || "Organization",
+      createdAt: joinedAt,
+      organizationId,
+    });
+    tx.set(ref, {
+      name: team.name,
+      createdAt: team.createdAt,
+      agent: team.agent,
+      organizationId,
+    });
+    tx.set(members(db).doc(memberId(ref.id, uid)), {
+      teamId: ref.id,
+      uid,
+      role: "owner",
+      joinedAt,
+    });
+    tx.set(link, { teamId: ref.id, linkedAt: joinedAt });
+    return { teamId: ref.id, started: true };
+  });
 }

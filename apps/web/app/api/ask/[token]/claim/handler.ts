@@ -12,10 +12,14 @@ import {
   type ReplyClaimDependencies,
   type ReplyClaimOutcome,
 } from "@/organizations/replyClaim";
+import { joinOrganizationTeam } from "@/teams/store";
+import { logger } from "@/utils/logger";
 
 export interface ReplyClaimRouteDependencies extends ReplyClaimDependencies {
   readonly authenticate: (request: Request) => Promise<NetworkSubject | null>;
   readonly rateLimit: typeof enforceApiRateLimit;
+  /** Puts whoever was granted the page on the team that speaks for it. */
+  readonly joinTeam: typeof joinOrganizationTeam;
 }
 
 const defaults = (): ReplyClaimRouteDependencies => {
@@ -23,6 +27,7 @@ const defaults = (): ReplyClaimRouteDependencies => {
   return {
     authenticate: verifyNetworkSubject,
     rateLimit: enforceApiRateLimit,
+    joinTeam: joinOrganizationTeam,
     openLink: (token) => reads.open(token),
     findOrganization: (slug) => findPublicOrganization({ idOrSlug: slug }),
     store: createOrganizationClaimRequestStore(),
@@ -79,12 +84,30 @@ export function createReplyClaimHandler(
       },
       resolved,
     );
+    // The page is theirs: they land on its team, where its roles and events
+    // already are. A failure here never takes the grant back.
+    let teamHref: string | null = null;
+    if (outcome.kind === "granted") {
+      try {
+        await resolved.joinTeam({
+          organizationId: outcome.organizationId,
+          name: outcome.organizationName,
+          uid: subject.uid,
+        });
+        teamHref = "/app/team";
+      } catch (error) {
+        logger.warn("Organization team not joined after a granted claim", {
+          organizationId: outcome.organizationId,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
     const body =
       outcome.kind === "granted" || outcome.kind === "pending"
         ? {
             status: outcome.kind,
             message: MESSAGE[outcome.kind],
-            href: `/organizations/${outcome.organizationSlug}`,
+            href: teamHref ?? `/organizations/${outcome.organizationSlug}`,
           }
         : { error: MESSAGE[outcome.kind] };
     return privateJson(body, STATUS[outcome.kind]);

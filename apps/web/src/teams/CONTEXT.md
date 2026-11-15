@@ -6,7 +6,11 @@ A small group of people who let each other see their work. A team owns no projec
 
 **Team**:
 Up to twenty people who see each other's shared projects, results and calls, and the rules their agent works by.
-_Avoid_: Organization (a public body with its own page), workspace, company
+_Avoid_: workspace, company
+
+**Organization's team**:
+The one Team that speaks for an Organization. Whoever the Organization's page is granted to joins it, and it starts with the first of them. It sees the Organization's open roles and events where it works.
+_Avoid_: Organization (the public body itself), staff, org account
 
 **Member**:
 One person's place on one team. It leaves with the person's account and never takes the team with it.
@@ -32,4 +36,6 @@ _Avoid_: Permissions, settings, policy
 
 - A teammate sees an Imported project only at Sharing level team or wider. Private is never read for a team.
 - Only a project's owner acts on it. A teammate's project is shown, not changed.
-- A team is not an Organization and has no public page.
+- A team has no public page of its own. A team that speaks for an Organization shows that Organization's public record; it never writes it.
+- An Organization has at most one team, and a team speaks for at most one Organization.
+- Being on an Organization's team grants nothing over its record. Only the Organization's grants do.

@@ -5747,3 +5747,23 @@ details.heldRule > summary:focus-visible {
     content: "";
   }
 }
+
+/* A phone: the team switcher goes under the team's name, the screen's width,
+   and scrolls sideways when the teams' names run past it. */
+@media (max-width: 640px) {
+  .teamHead {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .teamHead > .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .teamHead > .segmented > .segment {
+    flex: none;
+    white-space: nowrap;
+  }
+}

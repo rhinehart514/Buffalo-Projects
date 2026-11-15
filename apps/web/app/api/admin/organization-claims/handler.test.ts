@@ -86,10 +86,14 @@ describe("Organization claim admin handlers", () => {
 
   it("attributes approval to the authenticated admin and requires a reason", async () => {
     const claims = store();
+    const joinTeam = vi
+      .fn()
+      .mockResolvedValue({ teamId: "team:one", started: true });
     const review = createReviewOrganizationClaimHandler({
       authenticate: vi.fn().mockResolvedValue({ uid: "admin:one" }),
       store: claims,
       now: () => new Date("2026-09-03T14:00:00.000Z"),
+      joinTeam,
     });
 
     const invalid = await review(
@@ -125,6 +129,15 @@ describe("Organization claim admin handlers", () => {
       ok: true,
       grant: { role: "steward", status: "active" },
       organization: { stewardship: "stewarded" },
+    });
+    // The person the approval names lands on the Organization's team.
+    const organization = organizationRecordFixture({
+      stewardship: "stewarded",
+    });
+    expect(joinTeam).toHaveBeenCalledWith({
+      organizationId: organization.id,
+      name: organization.displayName,
+      uid: claim.claimantSubjectId,
     });
   });
 });
