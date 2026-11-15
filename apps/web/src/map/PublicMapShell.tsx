@@ -37,6 +37,7 @@ import { OpeningPreview } from "./OpeningPreview";
 import {
   filterPublicMapFieldItems,
   isPublicMapObjectInspectorProjection,
+  narrowFieldItemToOpenings,
   type PublicMapFieldProjection,
   type PublicMapObjectInspectorProjection,
 } from "./projections";
@@ -1159,6 +1160,21 @@ export function PublicMapShell({
     setHydrated(true);
   }, []);
 
+  // A shared /jobs?q= link answers the way typing and asking does. The server
+  // renders the unfiltered board, so the first browser pass asks once.
+  const askedFromLinkRef = useRef(false);
+  const searchAsk = search.ask;
+  useEffect(() => {
+    if (!hydrated || askedFromLinkRef.current) {
+      return;
+    }
+    askedFromLinkRef.current = true;
+    if (query.trim() && !savedOnly && !cohortsOpen) {
+      setSuggestionsDismissed(true);
+      searchAsk(query, layers);
+    }
+  }, [cohortsOpen, hydrated, layers, query, savedOnly, searchAsk]);
+
   useEffect(() => {
     const focusComposer = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -1277,10 +1293,17 @@ export function PublicMapShell({
     !askedThis &&
     suggestions.length > 0;
   const activeSuggestion = Math.min(suggestionIndex, suggestions.length - 1);
+  // id -> openings the answer matched (0 for events), so the map counts what
+  // the list counts.
   const answeredIds = useMemo(
     () =>
       answer?.status === "ready"
-        ? new Set(answer.response.results.map((result) => result.id))
+        ? new Map(
+            answer.response.results.map((result) => [
+              result.id,
+              result.kind === "organization" ? result.matchingOpenings : 0,
+            ]),
+          )
         : null,
     [answer],
   );
@@ -1296,7 +1319,11 @@ export function PublicMapShell({
       },
     );
     if (answeredIds) {
-      return matches.filter((item) => answeredIds.has(item.id));
+      return matches
+        .filter((item) => answeredIds.has(item.id))
+        .map((item) =>
+          narrowFieldItemToOpenings(item, answeredIds.get(item.id) ?? 0),
+        );
     }
     return savedOnly ? matches.filter((item) => saved.has(item.id)) : matches;
   }, [answeredIds, deferredQuery, items, layers, saved, savedOnly]);
@@ -1414,23 +1441,27 @@ export function PublicMapShell({
       ? answeredCountLabel(answer.response.results)
       : answer
         ? ""
-        : layers.length === 1 && layers[0] === "job"
-          ? `${openingCount.toLocaleString("en-US")} openings · ${resultItems.length.toLocaleString("en-US")} ${resultItems.length === 1 ? "organization" : "organizations"}`
-          : layers.length === 1 && layers[0] === "event"
-            ? `${eventCount.toLocaleString("en-US")} events`
-            : layers.length === 1 && layers[0] === "place"
-              ? `${placeCount.toLocaleString("en-US")} verified ${placeCount === 1 ? "place" : "places"}`
-              : [
-                  openingCount
-                    ? `${openingCount.toLocaleString("en-US")} jobs`
-                    : null,
-                  eventCount
-                    ? `${eventCount.toLocaleString("en-US")} events`
-                    : null,
-                  "2 cohorts",
-                ]
-                  .filter((value): value is string => Boolean(value))
-                  .join(" · ");
+        : layers.length === 1 && layers[0] === "job" && query.trim()
+          ? // Matching is by employer until the question is asked, so an
+            // opening count would claim every opening an employer has.
+            `${resultItems.length.toLocaleString("en-US")} ${resultItems.length === 1 ? "organization" : "organizations"} match`
+          : layers.length === 1 && layers[0] === "job"
+            ? `${openingCount.toLocaleString("en-US")} openings · ${resultItems.length.toLocaleString("en-US")} ${resultItems.length === 1 ? "organization" : "organizations"}`
+            : layers.length === 1 && layers[0] === "event"
+              ? `${eventCount.toLocaleString("en-US")} events`
+              : layers.length === 1 && layers[0] === "place"
+                ? `${placeCount.toLocaleString("en-US")} verified ${placeCount === 1 ? "place" : "places"}`
+                : [
+                    openingCount
+                      ? `${openingCount.toLocaleString("en-US")} jobs`
+                      : null,
+                    eventCount
+                      ? `${eventCount.toLocaleString("en-US")} events`
+                      : null,
+                    "2 cohorts",
+                  ]
+                    .filter((value): value is string => Boolean(value))
+                    .join(" · ");
 
   const syncUrl = useCallback(
     (next: {

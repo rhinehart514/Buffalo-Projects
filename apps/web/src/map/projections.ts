@@ -163,6 +163,40 @@ export function filterPublicMapFieldItems(
   });
 }
 
+/**
+ * An answered search matches some of an employer's openings, not all of them.
+ * Narrow the marker to the matches so the map counts what the list counts.
+ * A marker split across places cannot say where each match is, so no place
+ * claims more than the matches.
+ */
+export function narrowFieldItemToOpenings(
+  item: PublicMapFieldItem,
+  matchingOpenings: number,
+): PublicMapFieldItem {
+  if (
+    item.kind !== "job" ||
+    matchingOpenings < 1 ||
+    matchingOpenings >= item.recordCount
+  ) {
+    return item;
+  }
+  const narrowed: PublicMapFieldItem = {
+    ...item,
+    recordCount: matchingOpenings,
+  };
+  const placements = item.mapPlacements;
+  if (!placements) {
+    return narrowed;
+  }
+  return {
+    ...narrowed,
+    mapPlacements: placements.map((placement) => ({
+      ...placement,
+      count: Math.min(placement.count, matchingOpenings),
+    })),
+  };
+}
+
 export function isPublicMapObjectInspectorProjection(
   value: Parameters<typeof validateQueryProjection>[0],
 ): value is PublicMapObjectInspectorProjection {

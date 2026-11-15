@@ -1589,4 +1589,72 @@ describe("PublicMapShell opening night", () => {
       screen.queryByRole("article", { name: "Opening night at 469 Franklin" }),
     ).not.toBeInTheDocument();
   });
+
+  it("answers a shared /jobs?q= link on first load, as asking would", async () => {
+    pathname = "/jobs";
+    window.history.replaceState(null, "", "/jobs?q=civic");
+    const bodies: PublicSearchRequest[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input) !== "/api/map/search") {
+          return new Response(null, { status: 204 });
+        }
+        bodies.push(
+          PublicSearchRequestSchema.parse(JSON.parse(String(init?.body))),
+        );
+        const response: PublicSearchResponse = {
+          query: "civic",
+          goal: "find",
+          layers: ["job"],
+          mode: "jev",
+          interpretation: "Searching civic",
+          criteria: [],
+          filters: {
+            goal: "find",
+            resultTypes: [],
+            words: ["civic"],
+            locations: [],
+            sectors: [],
+            workModes: [],
+            employmentTypes: [],
+            minimumAnnualPay: null,
+            noDegree: false,
+            entryLevel: false,
+            beginnerFriendly: false,
+            excluded: [],
+          },
+          clarification: null,
+          results: [
+            {
+              kind: "organization",
+              id: "job:1",
+              title: "City studio",
+              path: "/organizations/city-studio",
+              location: "Buffalo area",
+              logo: null,
+              score: 80,
+              relevance: { score: 0.75, confidence: 0.9 },
+              totalOpenings: 4,
+              matchingOpenings: 1,
+              postings: [],
+            },
+          ],
+          relaxations: [],
+        };
+        return Response.json(response);
+      }),
+    );
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole("region", { name: "Search results" }),
+      ).toHaveAttribute("data-state", "ready"),
+    );
+    expect(await screen.findByText("City studio")).toBeVisible();
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toMatchObject({ query: "civic", layers: ["job"] });
+    pathname = "/";
+  });
 });
