@@ -119,7 +119,7 @@ export function LinearSourceCard({
       detail={
         connected
           ? (status?.workspaceName ?? undefined)
-          : "completed issues become record"
+          : "turns finished issues into your record"
       }
       status={connected ? { word: "Connected", good: true } : undefined}
       says={

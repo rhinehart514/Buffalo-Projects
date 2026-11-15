@@ -341,10 +341,13 @@ export function Start({
   const say = useSay();
   const first = model.wants.wants[0] ?? null;
   const [want, setWant] = useState<WantKind | null>(first);
-  const step = want ? stepFor(want) : null;
+  // Someone who already made something can say so straight away.
+  const [adding, setAdding] = useState(false);
+  const step = adding ? "shop" : want ? stepFor(want) : null;
   const calls = model.calls.slice(0, 6);
 
   function choose(next: WantKind) {
+    setAdding(false);
     setWant(next);
     const rest = model.wants.wants.filter((item) => item !== next);
     void actions
@@ -376,6 +379,12 @@ export function Start({
             </li>
           ))}
         </ul>
+        {adding ? null : (
+          <Move tone="quiet" onClick={() => setAdding(true)}>
+            <Icon name="plus" />
+            Add something you’ve made
+          </Move>
+        )}
       </div>
 
       <AnimatePresence mode="wait" initial={false}>

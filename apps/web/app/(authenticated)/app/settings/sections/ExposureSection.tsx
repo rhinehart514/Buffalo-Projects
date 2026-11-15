@@ -65,7 +65,7 @@ export function ExposureSection({
       {page === "private" ? null : (
         <SettingsLine
           name="Your public page"
-          says={`Off for everyone right now, because public pages are closed. Your choice: ${PAGE_CHOICE[page]}, once they open.`}
+          says={`Closed for now, like every public page. When they open, yours shows to ${PAGE_CHOICE[page]}.`}
         >
           <SettingsInlineAction
             disabled={busy !== null}
@@ -87,7 +87,7 @@ export function ExposureSection({
               )
             }
           >
-            {busy === "page" ? "Changing…" : "Make private"}
+            {busy === "page" ? "Changing…" : "Keep it private"}
           </SettingsInlineAction>
         </SettingsLine>
       )}

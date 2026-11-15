@@ -139,7 +139,8 @@ export function OpensTimeline({
               <Face person={opener.person} size={22} ring={opener.fresh} />
               <b>{opener.person.name}</b>
               <span>
-                {opener.opens} {plural(opener.opens, "open")} · {opener.last}
+                {opener.opens} {plural(opener.opens, "open")} ·{" "}
+                {MONTH_DAY.format(new Date(opener.at))}
               </span>
             </li>
           ))}

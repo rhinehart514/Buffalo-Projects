@@ -220,7 +220,7 @@ export function SourcesSection({
 
       <SourceRow
         name="Terminal"
-        detail="for people who work there"
+        detail="for working from the command line"
         says={
           <>
             Log your work and scan your projects from the command line. Setup is

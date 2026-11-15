@@ -37,7 +37,7 @@ export interface FindGroup {
 const GROUP_LABELS: Record<FindKind, string> = {
   project: "Projects",
   person: "People",
-  call: "Events and jobs",
+  call: "Events, jobs and public buyers",
   action: "Actions",
 };
 

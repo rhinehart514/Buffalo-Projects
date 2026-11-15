@@ -724,3 +724,24 @@
     padding-inline: 12px;
   }
 }
+
+/* Who it went to before wraps onto a second line rather than running off the
+   panel's edge. */
+.sentRow {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+/* The keys sheet opens in view wherever the page is scrolled: fixed at the
+   foot, on the content's leading edge. */
+.sheet {
+  position: fixed;
+  inset-block-end: 24px;
+  inset-inline-start: 104px;
+}
+
+@media (max-width: 1180px) {
+  .sheet {
+    inset-inline-start: 96px;
+  }
+}

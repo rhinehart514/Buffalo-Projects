@@ -358,7 +358,7 @@
   white-space: nowrap;
 }
 
-.fan > li > span {
+.fan > li > span:last-child {
   display: -webkit-box;
   overflow: hidden;
   max-width: 100%;
@@ -393,4 +393,18 @@
   .more > a {
     min-height: 44px;
   }
+}
+
+/* Renaming takes the title's own width, so the fields are as wide as the name. */
+.title > form {
+  width: 100%;
+  max-width: 560px;
+  align-self: stretch;
+}
+
+/* The naming form lays its fields straight into the title column. */
+.title > label {
+  width: 100%;
+  max-width: 560px;
+  align-self: stretch;
 }

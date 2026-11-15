@@ -91,11 +91,44 @@ function EventOnDay({ call, selected }: { call: CallRow; selected: boolean }) {
 }
 
 /**
- * This week, the home: seven days across, so where a thing sits says when it
- * happens. Today is raised and holds what is waiting on you; events sit on
- * their day with their own pictures, the ones you're going to filled in. What
- * isn't on a day (your projects, who has your work, what's new in Buffalo)
- * sits underneath. On a phone the days stack into an agenda.
+ * Where the band says a week or a month turns. A month wins over a week that
+ * turns within three days of it, so two labels never sit on top of each other.
+ */
+function turnsOf(days: readonly string[]): (string | null)[] {
+  const raw = days.map((day, index) => {
+    const date = new Date(`${day}T12:00:00Z`);
+    if (day.endsWith("-01")) {
+      return { kind: "month" as const, text: MONTH.format(date) };
+    }
+    if (index > 0 && date.getUTCDay() === 1) {
+      return {
+        kind: "week" as const,
+        text: index < 7 ? "Next week" : `Week of ${LATER.format(date)}`,
+      };
+    }
+    return null;
+  });
+  return raw.map((turn, index) => {
+    if (!turn) {
+      return null;
+    }
+    const crowded =
+      turn.kind === "week" &&
+      raw.some(
+        (other, at) =>
+          other?.kind === "month" && Math.abs(at - index) <= 3 && at !== index,
+      );
+    return crowded ? null : turn.text;
+  });
+}
+
+/**
+ * This week, the home: one band of days from today through the last event
+ * ahead, so where a thing sits says when it happens. Today is a column of
+ * light holding what's waiting on you; events sit on their day, the ones
+ * you're going to leading with their picture. What isn't on a day (your
+ * projects, who has your work, what's new in Buffalo) sits underneath. On a
+ * phone the band is an agenda.
  */
 export function WeekView({
   model,
@@ -154,6 +187,7 @@ export function WeekView({
         }
       : null;
   const band = useRef<HTMLOListElement>(null);
+  const turns = turnsOf(week.band.map((day) => day.day));
   return (
     <div className={w["page"]} data-open={opened ? "true" : undefined}>
       <div className={w["main"]}>
@@ -191,26 +225,17 @@ export function WeekView({
               const empty =
                 day.events.length === 0 &&
                 !(day.today && week.yours.length > 0);
-              const monthStart = day.day.endsWith("-01");
-              const weekStart = index > 0 && date.getUTCDay() === 1;
+              const turn = turns[index];
               return (
                 <li
                   key={day.day}
                   className={w["bday"]}
                   data-today={day.today ? "true" : undefined}
                   data-empty={empty && !day.today ? "true" : undefined}
-                  data-turn={weekStart || monthStart ? "true" : undefined}
+                  data-turn={turn ? "true" : undefined}
                   aria-label={`${label} ${Number(day.day.slice(8))}`}
                 >
-                  {weekStart || monthStart ? (
-                    <span className={w["turn"]}>
-                      {monthStart
-                        ? MONTH.format(date)
-                        : index < 7
-                          ? "Next week"
-                          : `Week of ${LATER.format(date)}`}
-                    </span>
-                  ) : null}
+                  {turn ? <span className={w["turn"]}>{turn}</span> : null}
                   <h3 className={w["dayHead"]}>
                     <span>{label}</span> <b>{Number(day.day.slice(8))}</b>
                   </h3>

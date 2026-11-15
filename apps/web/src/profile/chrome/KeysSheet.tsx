@@ -29,11 +29,23 @@ const GROUPS: readonly {
   {
     title: "Anywhere",
     lines: [
-      { label: "Find", keys: ["⌘K"] },
+      { label: "Find", keys: ["/", "⌘K"] },
       { label: "Views", keys: ["1", "2", "3", "4"], bare: true },
       { label: "Team", keys: ["5"], bare: true },
       { label: "New project", keys: ["n"], bare: true },
       { label: "Display", keys: ["b"], bare: true },
+      { label: "Close, or go back", keys: ["esc"] },
+    ],
+  },
+  {
+    title: "People and Jobs",
+    lines: [{ label: "Move", keys: ["j", "k", "↑", "↓"] }],
+  },
+  {
+    title: "On a project",
+    lines: [
+      { label: "Send to someone", keys: ["↵", "s"], bare: true },
+      { label: "Copy link", keys: ["c"], bare: true },
     ],
   },
   {
@@ -81,7 +93,7 @@ export function KeysSheet({
 
   useEffect(() => {
     if (open) {
-      sheet.current?.focus();
+      sheet.current?.focus({ preventScroll: true });
     }
   }, [open]);
   useEffect(() => {
@@ -101,7 +113,7 @@ export function KeysSheet({
       if (event.key === "Escape") {
         event.stopPropagation();
         onOpenChange(false);
-        trigger.current?.focus();
+        trigger.current?.focus({ preventScroll: true });
       }
     }
     // Tabbing on past the sheet closes it.
@@ -128,7 +140,7 @@ export function KeysSheet({
       event.nativeEvent.stopPropagation();
       event.preventDefault();
       onOpenChange(false);
-      trigger.current?.focus();
+      trigger.current?.focus({ preventScroll: true });
     } else if (
       event.key === "Tab" &&
       event.shiftKey &&
@@ -137,7 +149,7 @@ export function KeysSheet({
       // Back from the sheet is the button that opened it: close, don't leave it open behind.
       event.preventDefault();
       onOpenChange(false);
-      trigger.current?.focus();
+      trigger.current?.focus({ preventScroll: true });
     } else if (event.key === "Tab" && !event.shiftKey) {
       // Forward from the sheet's last control leaves it: close as focus goes on.
       const stops = sheet.current?.querySelectorAll<HTMLElement>("button");

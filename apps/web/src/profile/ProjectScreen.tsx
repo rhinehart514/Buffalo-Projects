@@ -48,7 +48,6 @@ export function ProjectScreen({
   const say = useSay();
   const [sending, setSending] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const [copied, setCopied] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -77,7 +76,6 @@ export function ProjectScreen({
     const widened = was.level === "private" || was.level === "team";
     try {
       const url = await actions.copyLink(row);
-      setCopied(url);
       setFlash(true);
       await navigator.clipboard.writeText(url);
       say(
@@ -347,11 +345,6 @@ export function ProjectScreen({
               ) : null}
               {broughtWords(row) ? <span>{broughtWords(row)}</span> : null}
             </div>
-            {copied ? (
-              <span className={`${styles["mono"]} ${styles["copied"]}`}>
-                {copied}
-              </span>
-            ) : null}
           </div>
         </header>
 

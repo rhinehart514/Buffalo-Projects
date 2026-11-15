@@ -215,7 +215,9 @@ export function CallDetail({
         ) : call.bring ? (
           <ChromeMenu
             label={`Going to ${call.name}`}
-            placement="below"
+            // It sits at the foot of a sheet that scrolls: opening upward
+            // keeps every project in view.
+            placement="above"
             align="start"
             rows={[
               ...model.projects.map((project) => ({

@@ -5705,3 +5705,9 @@ details.heldRule > summary:focus-visible {
     display: none;
   }
 }
+
+/* Settings' shared switches wear the instrument's on-colour: ink, as on Team,
+   so blue stays the one move on a screen. */
+.screen :global(.ui-switch)[data-checked] {
+  background: var(--fi-ink);
+}

@@ -154,3 +154,15 @@
     white-space: normal;
   }
 }
+
+/* The answer you gave stays marked: raised, with an ink edge where it starts. */
+.choice[aria-pressed="true"] {
+  box-shadow:
+    var(--fi-shadow-plate),
+    inset 3px 0 0 var(--fi-ink);
+}
+
+.choice[aria-pressed="true"] > span:first-child {
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+}

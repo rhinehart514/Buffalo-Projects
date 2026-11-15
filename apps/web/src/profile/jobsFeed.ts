@@ -51,6 +51,10 @@ export function useNewJobs(
     total: number;
   } | null>(null);
   useEffect(() => {
+    // A view that shows no feed asks for none.
+    if (limit <= 0) {
+      return undefined;
+    }
     let live = true;
     clientRequest<unknown>(`/api/jobs?limit=${limit}`)
       .then((raw) => {

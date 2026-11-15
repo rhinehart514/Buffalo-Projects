@@ -4,15 +4,16 @@ import { AnimatePresence, m } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import {
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
-  type KeyboardEvent,
   type ReactNode,
 } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
 import { EmptyPreview } from "./EmptyPreview";
 import { useNewJobs } from "./jobsFeed";
+import { shortcutAllowed } from "./keys";
 import list from "./Lists.module.css";
 import { KIND_WORD, peopleGroups, personStatus } from "./listsModel";
 import { CoverImage, Face, FLOAT, Thumb } from "./parts";
@@ -266,6 +267,9 @@ function callFacts(call: CallRow, model: TableModel): [string, string][] {
   return rows.filter((row): row is [string, string] => Boolean(row[1]));
 }
 
+/** Opens Projects with the add form up. */
+const NEW_PROJECT = "/app?view=projects&new=1";
+
 /**
  * People as a contacts list, and Jobs: the roles that fit your projects, the
  * ones you applied to, then what's new in Buffalo. On a wide screen the list
@@ -324,7 +328,10 @@ export function ListsView({
     }
   };
 
-  const walk = (event: KeyboardEvent<HTMLDivElement>) => {
+  const walk = (event: {
+    readonly key: string;
+    preventDefault: () => void;
+  }) => {
     // Down/Up (or j/k) step, Home/End jump, as a mail list does.
     const step =
       event.key === "ArrowDown" || event.key === "j"
@@ -351,13 +358,36 @@ export function ListsView({
     row?.querySelector("button")?.focus();
     row?.scrollIntoView({ block: "nearest" });
   };
+  // The keys walk the list from anywhere on the page, not only once a row
+  // has focus: the selected one is already showing beside it.
+  const walkNow = useRef(walk);
+  useEffect(() => {
+    walkNow.current = walk;
+  });
+  useEffect(() => {
+    function onKey(event: globalThis.KeyboardEvent) {
+      if (event.defaultPrevented || !shortcutAllowed(event)) {
+        return;
+      }
+      walkNow.current(event);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   if (view === "people" && groups.length === 0) {
     return (
       <EmptyPreview
         title="No one yet"
         text="Send a project, and the people who open it show up here with what they opened and when."
-        action={{ label: "Send a project", href: "/app?view=projects" }}
+        action={
+          ownProjects[0]
+            ? {
+                label: `Send ${ownProjects[0].name}`,
+                href: projectPath(ownProjects[0]),
+              }
+            : { label: "Add your first project", href: NEW_PROJECT }
+        }
         rows={ownProjects.map((row) => ({
           key: row.id,
           lead: <Thumb name={row.name} picture={row.picture} mark={row.icon} />,
@@ -447,8 +477,16 @@ export function ListsView({
       ) : (
         <EmptyPreview
           title="Nothing fits yet"
-          text="Roles in Buffalo are matched against what your projects show. A private project isn't matched, so let one out to be found."
-          action={{ label: "See every job in Buffalo", href: "/jobs" }}
+          text={
+            ownProjects.length === 0
+              ? "Roles in Buffalo are matched against what your projects show. Add one and the roles that fit it land here."
+              : "Roles in Buffalo are matched against what your projects show. A private project isn't matched, so let one out to be found."
+          }
+          action={
+            ownProjects.length === 0
+              ? { label: "Add your first project", href: NEW_PROJECT }
+              : { label: "See every job in Buffalo", href: "/jobs" }
+          }
           rows={ownProjects.map((row) => ({
             key: row.id,
             lead: (
@@ -527,9 +565,7 @@ export function ListsView({
         data-wide={wide && order.length > 0 ? "true" : undefined}
       >
         {/* The arrow keys walk the list while the sheet follows. */}
-        <div className={list["lists"]} onKeyDown={walk} role="presentation">
-          {view === "people" ? people : jobs}
-        </div>
+        <div className={list["lists"]}>{view === "people" ? people : jobs}</div>
         {wide && (shownPerson || shownCall) ? (
           <aside
             className={list["sheet"]}

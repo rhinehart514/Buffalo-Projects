@@ -15,6 +15,7 @@ import {
 import chrome from "./chrome/Chrome.module.css";
 import { findGroups, flat, type FindAction, type FindItem } from "./findModel";
 import styles from "./Instrument.module.css";
+import { shortcutAllowed } from "./keys";
 import { FLOAT, Icon, Key } from "./parts";
 import type { TableModel } from "./tableModel";
 import { showView } from "./view";
@@ -66,7 +67,16 @@ export function Find({
 
   useEffect(() => {
     function onKey(event: globalThis.KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      const slash =
+        event.key === "/" &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        shortcutAllowed(event);
+      if (
+        slash ||
+        ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")
+      ) {
         event.preventDefault();
         const from = document.activeElement;
         if (from instanceof HTMLElement && from !== input.current) {

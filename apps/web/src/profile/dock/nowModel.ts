@@ -3,7 +3,7 @@
 
 import { buffaloDay } from "../listsModel";
 import { eventHref, projectPath } from "../paths";
-import type { CallRow, ProjectRow, TableModel } from "../tableModel";
+import type { CallRow, PersonRef, ProjectRow, TableModel } from "../tableModel";
 
 export interface NowLine {
   /** Who or when, said first: "Tasha Okafor", "Tomorrow". */
@@ -13,12 +13,22 @@ export interface NowLine {
   /** How long ago, when it is something that happened. */
   readonly ago?: string | undefined;
   readonly href: string;
+  /** What the line wears folded: the person's face, or the day's date. */
+  readonly face?: PersonRef | undefined;
+  readonly date?:
+    | { readonly day: string; readonly weekday: string }
+    | undefined;
 }
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const WEEKDAY = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
+  timeZone: "UTC",
+});
+
+const SHORT = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
   timeZone: "UTC",
 });
 
@@ -64,6 +74,7 @@ export function nowLine(model: NowInput): NowLine | null {
           what: `opened ${latest.row.name}`,
           ago: agoWords(model.nowMs - latest.ms),
           href: projectPath(latest.row),
+          face: latest.opener.person,
         }
       : null;
   if (latest && model.nowMs - latest.ms < DAY) {
@@ -92,6 +103,10 @@ export function nowLine(model: NowInput): NowLine | null {
             : WEEKDAY.format(new Date(`${next.closes}T12:00:00Z`)),
       what: next.name,
       href: eventHref(next.id),
+      date: {
+        day: String(Number(next.closes.slice(8))),
+        weekday: SHORT.format(new Date(`${next.closes}T12:00:00Z`)),
+      },
     };
   }
   if (latest && model.nowMs - latest.ms < 7 * DAY) {
