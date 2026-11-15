@@ -128,6 +128,7 @@ const WEB_DOMAIN_OWNERS = new Set([
   "background",
   "papers",
   "doors",
+  "emailDoor",
   "notices",
   "calls",
 ]);

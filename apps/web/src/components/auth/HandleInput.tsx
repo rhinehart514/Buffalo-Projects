@@ -26,7 +26,7 @@ interface HandleInputProps {
   autoFocus?: boolean;
 }
 
-/** Compact handle field; shares debounced availability checks with HandleClaimer. */
+/** Compact handle field; debounced availability check. */
 export function HandleInput({
   value,
   onChange,

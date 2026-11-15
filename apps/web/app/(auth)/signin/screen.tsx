@@ -8,15 +8,13 @@ import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationProm
 import {
   AuthAlert,
   AuthAlertPresence,
-  AuthDivider,
-  AuthHeader,
   AuthInput,
   AuthInlineButton,
   AuthSubmitButton,
-  AuthTextLink,
   FocusShell,
 } from "@/components/auth/FocusShell";
-import { LinkedInButton } from "@/components/auth/LinkedInButton";
+import { DoorMoment } from "@/emailDoor/DoorMoment";
+import { DoorTextAction, EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { authContext } from "@/lib/authContext";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { setSessionCookie } from "@/lib/http/sessionCookie";
@@ -177,12 +175,11 @@ export function SignInScreen() {
   const redirect = authReturnPath(searchParams.get("redirect"));
   const isManagementAccess = isResourceAccessRedirect(redirect);
   const context = authContext(redirect);
-  const signUpHref = redirect
-    ? `${isManagementAccess ? "/signup" : "/join?start=account"}${
-        isManagementAccess ? "?" : "&"
-      }redirect=${encodeURIComponent(redirect)}`
-    : "/join?start=account";
-  const signUpLabel = "Create account";
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
+  const linkedInHref = redirect
+    ? `/api/auth/linkedin?redirect=${encodeURIComponent(redirect)}`
+    : "/api/auth/linkedin";
 
   if (
     user &&
@@ -213,89 +210,105 @@ export function SignInScreen() {
   }
 
   return (
-    <FocusShell>
+    <DoorMoment
+      title={isManagementAccess ? context.title : "Get in with your email."}
+      lead={
+        isManagementAccess
+          ? context.description
+          : "One link to your inbox. No password to make or forget."
+      }
+      aside={
+        linkSent ? null : (
+          <>
+            {!isManagementAccess ? (
+              <DoorTextAction href={linkedInHref}>
+                Continue with LinkedIn
+              </DoorTextAction>
+            ) : null}
+            <DoorTextAction
+              expanded={passwordOpen}
+              onClick={() => setPasswordOpen((open) => !open)}
+            >
+              Use a password
+            </DoorTextAction>
+          </>
+        )
+      }
+      below={
+        passwordOpen && !linkSent ? (
+          <form
+            onSubmit={(event) => {
+              void handleSubmit(event);
+            }}
+            className="flex flex-col gap-4"
+          >
+            <AuthAlertPresence>
+              {formError && (
+                <AuthAlert>
+                  <p>{formError}</p>
+                </AuthAlert>
+              )}
+            </AuthAlertPresence>
+
+            <AuthInput
+              id="email"
+              type="email"
+              label="Email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => handleEmailChange(e.target.value)}
+              required
+              autoComplete="email"
+              disabled={!mounted || submitting}
+            />
+
+            <AuthInput
+              id="password"
+              type="password"
+              label="Password"
+              labelRightSlot={
+                <AuthInlineButton onClick={() => void handleForgot()}>
+                  {resetSent ? "Reset email sent" : "Forgot password?"}
+                </AuthInlineButton>
+              }
+              placeholder="Password"
+              value={password}
+              onChange={(e) => handlePasswordChange(e.target.value)}
+              required
+              autoComplete="current-password"
+              disabled={!mounted || submitting}
+              error={passwordError}
+            />
+
+            {/* Visually-hidden live region for screen readers */}
+            <div aria-live="polite" className="sr-only">
+              {liveMessage ?? ""}
+            </div>
+
+            <AuthSubmitButton
+              aria-label={submitting ? "Signing in" : "Sign in"}
+              disabled={!mounted || submitting}
+              isLoading={submitting}
+              loadingLabel="Signing in"
+            >
+              Sign in
+            </AuthSubmitButton>
+          </form>
+        ) : null
+      }
+    >
       {user && forwardFailed ? (
         <AuthAlert>
           Couldn&rsquo;t open your work. Check your connection, then reload this
           page.
         </AuthAlert>
       ) : null}
-      <AuthHeader
-        eyebrow={context.eyebrow}
-        title={context.title}
-        description={context.description}
+      <EmailDoorField
+        startOpen
+        returnTo={redirect ?? "/app"}
+        actionLabel="Continue with email"
+        onSent={() => setLinkSent(true)}
       />
-
-      {!isManagementAccess ? (
-        <>
-          <LinkedInButton returnTo={redirect} />
-          <AuthDivider />
-        </>
-      ) : null}
-
-      <form
-        onSubmit={(event) => {
-          void handleSubmit(event);
-        }}
-        className="flex flex-col gap-4"
-      >
-        <AuthAlertPresence>
-          {formError && (
-            <AuthAlert>
-              <p>{formError}</p>
-            </AuthAlert>
-          )}
-        </AuthAlertPresence>
-
-        <AuthInput
-          id="email"
-          type="email"
-          label="Email"
-          placeholder="you@example.com"
-          value={email}
-          onChange={(e) => handleEmailChange(e.target.value)}
-          required
-          autoComplete="email"
-          disabled={!mounted || submitting}
-        />
-
-        <AuthInput
-          id="password"
-          type="password"
-          label="Password"
-          labelRightSlot={
-            <AuthInlineButton onClick={() => void handleForgot()}>
-              {resetSent ? "Reset email sent" : "Forgot password?"}
-            </AuthInlineButton>
-          }
-          placeholder="Password"
-          value={password}
-          onChange={(e) => handlePasswordChange(e.target.value)}
-          required
-          autoComplete="current-password"
-          disabled={!mounted || submitting}
-          error={passwordError}
-        />
-
-        {/* Visually-hidden live region for screen readers */}
-        <div aria-live="polite" className="sr-only">
-          {liveMessage ?? ""}
-        </div>
-
-        <AuthSubmitButton
-          aria-label={submitting ? "Signing in" : "Sign in"}
-          disabled={!mounted || submitting}
-          isLoading={submitting}
-          loadingLabel="Signing in"
-        >
-          Sign in
-        </AuthSubmitButton>
-      </form>
-
-      <p className="mt-8 text-center text-[13px] text-[var(--bp-text-muted)]">
-        Don&apos;t have an account?{" "}
-        <AuthTextLink href={signUpHref}>{signUpLabel}</AuthTextLink>
-      </p>
-    </FocusShell>
+    </DoorMoment>
   );
 }

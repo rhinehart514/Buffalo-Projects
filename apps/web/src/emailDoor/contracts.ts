@@ -39,3 +39,26 @@ export type RequestDoorInput = z.input<typeof requestDoorInputSchema>;
 export type RequestDoorResult =
   | { status: "sent"; email: string }
   | { status: "error"; message: string };
+
+/** Request ids are 24 url-safe characters; anything else is not ours. */
+export const doorIdSchema = z.string().regex(/^[A-Za-z0-9_-]{20,64}$/u);
+
+export const completeDoorInputSchema = z.object({ door: doorIdSchema });
+
+export type CompleteDoorResult =
+  | {
+      status: "done";
+      returnTo: string;
+      /** One line for the dark Say, or null when the door only signed in. */
+      said: string | null;
+    }
+  | { status: "expired" }
+  | { status: "error"; message: string };
+
+/** localStorage key holding the address a link was requested for. */
+export const DOOR_EMAIL_STORAGE_KEY = "bp.door.email";
+/** How long a sign-in link works. */
+export const DOOR_LINK_LIFETIME_MS = 60 * 60 * 1000;
+
+/** sessionStorage key carrying the Say line across the redirect to returnTo. */
+export const DOOR_SAID_STORAGE_KEY = "bp.door.said";

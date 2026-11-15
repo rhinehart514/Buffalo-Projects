@@ -43,6 +43,8 @@ export type RateLimitClass =
   | "api.shipped-public" // 60/hour per IP (ship log posts)
   | "api.job-report-public" // 20/hour per IP (wrong-listing reports)
   | "api.alerts-email-public" // 10/hour per IP (email-only alert sign-ups)
+  | "api.email-door-public" // 10/hour per IP (sign-in links to unproven addresses)
+  | "api.email-door-address" // 5/hour per address
   | "api.cli-exchange" // 10/min per IP (one-time browser-to-CLI exchange)
   | "api.webhook-inbound" // 60/min per IP (inbound work writes)
   | "api.admin" //         60/min per uid
@@ -52,6 +54,7 @@ export type RateLimitClass =
   | "api.shipped-global-week" // ship log posts, all visitors
   | "api.shipped-feedback-global-week" // ship log replies, all visitors
   | "api.alerts-email-global-day" // alert confirmation emails, all visitors
+  | "api.email-door-global-day" // sign-in link emails, all visitors
   | "api.vouch-issue" // 20/day per Builder
   | "api.cohort-create" // 10/day per subject
   | "api.offering-click" // 60/hour per IP
@@ -89,6 +92,11 @@ export const SHIP_LOG_GLOBAL_WEEKLY_LIMIT = envLimit(
 export const ALERT_EMAIL_GLOBAL_DAILY_LIMIT = envLimit(
   "ALERT_EMAIL_GLOBAL_DAILY_LIMIT",
   300,
+);
+/** Sign-in link emails go to unproven addresses; the sender's reputation is the budget. */
+export const EMAIL_DOOR_GLOBAL_DAILY_LIMIT = envLimit(
+  "EMAIL_DOOR_GLOBAL_DAILY_LIMIT",
+  1_000,
 );
 export const SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT = envLimit(
   "SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT",
@@ -250,6 +258,18 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "3600 s",
     windowSeconds: 3600,
   },
+  "api.email-door-public": {
+    backend: "firestore",
+    limit: 10,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
+  "api.email-door-address": {
+    backend: "firestore",
+    limit: 5,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
   "api.cli-exchange": {
     backend: "firestore",
     limit: 10,
@@ -295,6 +315,12 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.alerts-email-global-day": {
     backend: "firestore",
     limit: ALERT_EMAIL_GLOBAL_DAILY_LIMIT,
+    window: "86400 s",
+    windowSeconds: 86400,
+  },
+  "api.email-door-global-day": {
+    backend: "firestore",
+    limit: EMAIL_DOOR_GLOBAL_DAILY_LIMIT,
     window: "86400 s",
     windowSeconds: 86400,
   },

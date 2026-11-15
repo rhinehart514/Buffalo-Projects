@@ -25,8 +25,7 @@ export interface HandleAvailability {
  * and external sets — e.g. a suggestion chip. Local format errors short-circuit
  * the network call. In-flight requests are aborted when the value changes.
  *
- * Single source of truth for the check; rendered by both the compact
- * HandleInput and the join-flow HandleClaimer.
+ * Single source of truth for the check, used by HandleInput.
  */
 export function useHandleAvailability(value: string): HandleAvailability {
   const [status, setStatus] = useState<HandleStatus>("idle");

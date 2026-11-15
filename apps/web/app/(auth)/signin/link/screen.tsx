@@ -1,0 +1,145 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import {
+  completeDoor,
+  recallDoorEmail,
+  rememberDoorEmail,
+  stashDoorSaid,
+} from "@/emailDoor/client";
+import { DoorMoment } from "@/emailDoor/DoorMoment";
+import {
+  DoorAddressForm,
+  DoorMove,
+  EmailDoorField,
+} from "@/emailDoor/EmailDoorField";
+import { setSessionCookie } from "@/lib/http/sessionCookie";
+import { requireFirebaseAuth } from "@/services/firebaseAuthClient";
+
+type Stage = "signing" | "ask" | "expired" | "failed";
+
+const EXPIRED_CODES = new Set([
+  "auth/invalid-action-code",
+  "auth/expired-action-code",
+]);
+
+/** Opening the emailed link: sign in, create the account if new, finish, go. */
+export function LinkScreen() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const door = params.get("door");
+  const [stage, setStage] = useState<Stage>("signing");
+  const [askError, setAskError] = useState<string | null>(null);
+  const started = useRef(false);
+  const address = useRef("");
+
+  const finish = useCallback(
+    async (email: string) => {
+      address.current = email;
+      const { isSignInWithEmailLink, signInWithEmailLink } =
+        await import("firebase/auth");
+      const auth = requireFirebaseAuth();
+      const href = window.location.href;
+      if (!door || !isSignInWithEmailLink(auth, href)) {
+        setStage("expired");
+        return;
+      }
+      setStage("signing");
+      try {
+        // A link's code works once. After a failed finish the person is already
+        // in, so a retry goes straight to the second half.
+        await auth.authStateReady();
+        const current = auth.currentUser;
+        const user =
+          current?.email?.toLowerCase() === email
+            ? current
+            : (await signInWithEmailLink(auth, email, href)).user;
+        rememberDoorEmail(email);
+        await setSessionCookie(true);
+        const idToken = await user.getIdToken();
+        const result = await completeDoor(idToken, door);
+        if (result.status === "done") {
+          if (result.said) {
+            stashDoorSaid(result.said);
+          }
+          router.replace(result.returnTo);
+        } else if (result.status === "expired") {
+          setStage("expired");
+        } else {
+          setStage("failed");
+        }
+      } catch (error) {
+        const code =
+          typeof error === "object" && error && "code" in error
+            ? String((error as { code: unknown }).code)
+            : "";
+        if (code === "auth/invalid-email") {
+          setAskError("That isn't the address this link was sent to.");
+          setStage("ask");
+        } else if (EXPIRED_CODES.has(code)) {
+          setStage("expired");
+        } else {
+          setStage("failed");
+        }
+      }
+    },
+    [door, router],
+  );
+
+  useEffect(() => {
+    if (started.current) {
+      return;
+    }
+    started.current = true;
+    const remembered = recallDoorEmail().trim().toLowerCase();
+    if (remembered) {
+      void finish(remembered);
+    } else {
+      setStage("ask");
+    }
+  }, [finish]);
+
+  const onAsk = (typed: string) => {
+    setAskError(null);
+    void finish(typed);
+  };
+
+  if (stage === "signing") {
+    return <DoorMoment role="status" title="Signing you in…" />;
+  }
+
+  if (stage === "ask") {
+    return (
+      <DoorMoment
+        title="Which email did you use?"
+        lead="This link was opened somewhere new, so we need it once."
+      >
+        <DoorAddressForm onSubmit={onAsk} error={askError} />
+      </DoorMoment>
+    );
+  }
+
+  if (stage === "expired") {
+    return (
+      <DoorMoment
+        title="That link has run out."
+        lead="A link works once, for an hour. Get a fresh one."
+      >
+        <EmailDoorField startOpen defaultEmail={recallDoorEmail()} />
+      </DoorMoment>
+    );
+  }
+
+  return (
+    <DoorMoment
+      title="That didn't go through."
+      lead="Your link is still good. Try it again."
+    >
+      <DoorMove onClick={() => void finish(address.current)}>
+        Try again
+      </DoorMove>
+    </DoorMoment>
+  );
+}
