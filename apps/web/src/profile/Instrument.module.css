@@ -5028,7 +5028,7 @@ a.name:focus-visible,
      hangs in the gutter left of it; the hover plane reaches 8px past the edge. */
   .teamRow,
   .skillRow,
-  .teamProducts [role="row"] {
+  .teamProducts [role="group"] > div {
     position: relative;
     margin-inline: -8px;
   }
@@ -5044,14 +5044,14 @@ a.name:focus-visible,
   }
 
   .teamRow > .face,
-  .teamProducts [role="row"] > :first-child {
+  .teamProducts [role="group"] > div > :first-child {
     position: absolute;
     top: 50%;
     right: calc(100% + 2px);
     transform: translateY(-50%);
   }
 
-  .teamProducts [role="row"] {
+  .teamProducts [role="group"] > div {
     min-height: 44px;
     padding-block: 4px;
     grid-template-columns:
@@ -5691,5 +5691,17 @@ details.heldRule > summary:focus-visible {
     position: absolute;
     inset: -12px -6px;
     content: "";
+  }
+}
+
+/* Narrow: a skill's run sits at the end of its name line, the column it fills
+   under it at the end; the trend line waits for a wider screen. */
+@container (max-width: 760px) {
+  .skillRow > .mono {
+    justify-self: end;
+  }
+
+  .skillRun .resultTrend {
+    display: none;
   }
 }
