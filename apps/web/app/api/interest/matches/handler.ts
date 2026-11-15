@@ -35,7 +35,7 @@ export function createInterestMatchHandlers(
     run: recordRequest,
     db: adminDb,
     ledger: FIRST_SEEN_LEDGER,
-    published: (today: string) => readPublishedBuffalo(today),
+    published: readPublishedBuffalo,
     now: () => new Date(),
     ...overrides,
   };

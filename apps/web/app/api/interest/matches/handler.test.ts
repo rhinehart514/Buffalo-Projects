@@ -61,4 +61,22 @@ describe("GET /api/interest/matches", () => {
       { kind: "job", id: "moog-2", path: "/jobs/moog-2" },
     ]);
   });
+
+  it("reads the live index and the clock when nothing overrides them", async () => {
+    const { db } = createFirestoreFixture();
+    const { read } = createInterestMatchHandlers({
+      run: (_request, operation) => operation("ana"),
+      db,
+      ledger: {
+        updatedAt: now.toISOString(),
+        jobs: {},
+        events: {},
+        liveness: {},
+      },
+    });
+    const response = await read(
+      new Request("https://bp.test/api/interest/matches"),
+    );
+    expect(await response.json()).toEqual({ matches: [] });
+  });
 });
