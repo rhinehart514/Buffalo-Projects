@@ -1,0 +1,410 @@
+import { publishedJob } from "./facts";
+import {
+  normalizeCompensation,
+  normalizeJobPosting,
+  normalizeLocation,
+} from "./normalize";
+import { jobSlug, publicCityName } from "./publicPresentation";
+import {
+  PUBLISHED_JOBS_SNAPSHOT,
+  type PublishedJob,
+  type PublishedJobsSnapshot,
+} from "./publishedSnapshot";
+import type { JobOrganizationRecord, JobSourceRun } from "./schema";
+import { ORGANIZATION_SOURCE_PREFIX } from "./sourceRegistry";
+import { findWnyMunicipality } from "./wnyMunicipalities";
+
+import { organizationIdentity } from "@/publicData/identity";
+
+/**
+ * What Organizations say about jobs (ADR 0006), applied when the jobs index is
+ * read. A published job Offering is an opening the Organization posted itself;
+ * an Adjustment corrects, closes or annotates a role a source listed. Neither
+ * is ever copied into a source snapshot: the Organization stays the author and
+ * the base snapshot stays exactly what the sources said.
+ *
+ * Organizations owns the records and Composition reads them, so this module
+ * takes them as plain input (`OrganizationJobRecord`) and holds the one
+ * version this instance serves, the way `events/liveRecords` does.
+ */
+
+/** An Organization whose record is being applied, as the jobs index knows it. */
+export interface OrganizationJobParty {
+  readonly id: string;
+  readonly name: string;
+  /** Every identity id an opening's employer name may resolve to for it. */
+  readonly identityIds: readonly string[];
+}
+
+/** A published, unexpired job Offering. */
+export interface OrganizationPostedJob {
+  readonly organizationId: string;
+  readonly offeringId: string;
+  readonly title: string;
+  readonly description: string;
+  /** Where to apply. */
+  readonly url: string;
+  readonly deadline: string | null;
+  /** Pay exactly as the Organization typed it. */
+  readonly pay: string | null;
+  readonly location: string | null;
+  readonly publishedAt: string | null;
+  readonly updatedAt: string;
+}
+
+/** An Organization's correction to a role a source listed. */
+export interface OrganizationJobAdjustment {
+  readonly organizationId: string;
+  /** The source opening's record id: `job.id`, as Organizations lists it. */
+  readonly recordId: string;
+  readonly closed: boolean;
+  readonly pay: string | null;
+  readonly location: string | null;
+  readonly note: string | null;
+  readonly updatedAt: string;
+}
+
+export interface OrganizationJobRecord {
+  /** When Organizations was read; the postings were last confirmed then. */
+  readonly readAt: string;
+  readonly organizations: readonly OrganizationJobParty[];
+  readonly postings: readonly OrganizationPostedJob[];
+  readonly adjustments: readonly OrganizationJobAdjustment[];
+}
+
+export const EMPTY_ORGANIZATION_JOB_RECORD: OrganizationJobRecord = {
+  readAt: "1970-01-01T00:00:00.000Z",
+  organizations: [],
+  postings: [],
+  adjustments: [],
+};
+
+export interface ClosedJob {
+  /** The opening as its source listed it, marked closed by the Organization. */
+  readonly job: PublishedJob;
+  readonly closedAt: string;
+  readonly organizationName: string;
+}
+
+export interface ComposedJobs {
+  readonly snapshot: PublishedJobsSnapshot;
+  /** Openings an Organization closed, by job slug. They are not in `snapshot`. */
+  readonly closed: ReadonlyMap<string, ClosedJob>;
+}
+
+function trim(value: string | null | undefined): string {
+  return (value ?? "").trim();
+}
+
+/** The same role: same words once case, punctuation and spacing are gone. */
+export function normalizedRoleTitle(title: string | null): string {
+  return trim(title)
+    .toLowerCase()
+    .replace(/&/gu, " and ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/** The job's own record id, which is what an Adjustment names. */
+export function adjustmentRecordId(
+  job: Pick<PublishedJob, "id" | "externalId" | "applicationUrl" | "url">,
+): string {
+  return job.id ?? job.externalId ?? job.applicationUrl ?? job.url ?? "";
+}
+
+/**
+ * Pay the Organization typed is the employer's own statement, so wording such
+ * as "anticipated" does not turn it into an estimate; a source's pay keeps
+ * that rule. The words stay as typed, and amounts are read only when they read
+ * as a rate (see `normalizeCompensation`).
+ */
+function statedCompensation(pay: string): PublishedJob["compensation"] {
+  const parsed = normalizeCompensation(pay);
+  if (!parsed) {
+    return null;
+  }
+  return {
+    ...parsed,
+    provenance: parsed.provenance === "unknown" ? "unknown" : "disclosed",
+  };
+}
+
+/** A job Offering as an opening, attributed to the Organization that posted it. */
+export function postedJob(
+  party: OrganizationJobParty,
+  posting: OrganizationPostedJob,
+  record: Pick<OrganizationJobRecord, "readAt">,
+  alsoListedAt: string | null = null,
+): PublishedJob {
+  const sourceId = `${ORGANIZATION_SOURCE_PREFIX}${party.id}`;
+  const base = publishedJob(
+    normalizeJobPosting({
+      source: {
+        sourceId,
+        organization: party.name,
+        sourceUrl: posting.url,
+        sourceTier: "organization-posted",
+        sector: "unknown",
+        verifiedAt: record.readAt,
+      },
+      externalId: posting.offeringId,
+      title: posting.title,
+      employer: party.name,
+      url: posting.url,
+      applicationUrl: posting.url,
+      description: posting.description,
+      location: posting.location,
+      deadline: posting.deadline,
+      postedAt: posting.publishedAt,
+      freshness: "current",
+      opportunityKind: "job",
+    }),
+    record.readAt,
+    "source-reported",
+  );
+  const pay = posting.pay ? statedCompensation(posting.pay) : null;
+  return {
+    ...base,
+    compensation: pay,
+    organizationRecord: {
+      organizationId: party.id,
+      organizationName: party.name,
+      posted: true,
+      statedAt: posting.updatedAt,
+      payStated: pay !== null,
+      location: posting.location,
+      note: null,
+      closedAt: null,
+      alsoListedAt,
+    },
+  };
+}
+
+/** Where an Organization says a role is, re-pinned only if a known place names it. */
+function correctedLocation(
+  job: PublishedJob,
+  said: string,
+): PublishedJob["location"] {
+  const named = normalizeLocation(said);
+  const candidate = { ...named, workMode: job.location.workMode };
+  const resolves =
+    named.city !== null &&
+    findWnyMunicipality(named.city) !== null &&
+    publicCityName({ ...job, location: candidate }) !== null;
+  return resolves ? candidate : job.location;
+}
+
+function adjustedJob(
+  job: PublishedJob,
+  party: OrganizationJobParty,
+  adjustment: OrganizationJobAdjustment,
+): PublishedJob {
+  const pay = adjustment.pay ? statedCompensation(adjustment.pay) : null;
+  const record: JobOrganizationRecord = {
+    organizationId: party.id,
+    organizationName: party.name,
+    posted: false,
+    statedAt: adjustment.updatedAt,
+    payStated: pay !== null,
+    location: adjustment.location,
+    note: adjustment.note,
+    closedAt: adjustment.closed ? adjustment.updatedAt : null,
+    alsoListedAt: null,
+  };
+  return {
+    ...job,
+    // What the Organization states replaces what the source posted.
+    compensation: pay ?? job.compensation,
+    facts: pay ? { ...job.facts, pay: null } : job.facts,
+    location: adjustment.location
+      ? correctedLocation(job, adjustment.location)
+      : job.location,
+    organizationRecord: record,
+  };
+}
+
+/**
+ * Apply an Organization's record to the jobs a source snapshot lists.
+ *
+ * - An Adjustment applies only to a role of the Organization that made it, so
+ *   one team can never close or correct another employer's openings.
+ * - A closed role leaves `jobs` and is kept in `closed` so its page can say so.
+ * - A posted opening replaces the source's copy of the same role (same
+ *   Organization, same normalized title) when exactly one source row matches:
+ *   the Organization's fields win and the source's link stays as a fallback.
+ *   With several matches it cannot say which is the same role, so all stay.
+ */
+export function composeOrganizationJobs(
+  base: PublishedJobsSnapshot,
+  record: OrganizationJobRecord,
+): ComposedJobs {
+  const parties = new Map<string, OrganizationJobParty>();
+  for (const party of record.organizations) {
+    for (const id of [party.id, ...party.identityIds]) {
+      parties.set(id, party);
+    }
+  }
+  const employerParty = new Map<string, OrganizationJobParty | null>();
+  const partyOf = (job: PublishedJob): OrganizationJobParty | null => {
+    const name = trim(job.employer ?? job.source.organization);
+    if (!name) {
+      return null;
+    }
+    if (!employerParty.has(name)) {
+      employerParty.set(
+        name,
+        parties.get(organizationIdentity(name).id) ?? null,
+      );
+    }
+    return employerParty.get(name) ?? null;
+  };
+  const adjustments = new Map(
+    record.adjustments.map((entry) => [
+      `${entry.organizationId}\u0000${entry.recordId}`,
+      entry,
+    ]),
+  );
+
+  const closed = new Map<string, ClosedJob>();
+  const kept: PublishedJob[] = [];
+  for (const job of base.jobs) {
+    const party = partyOf(job);
+    const adjustment = party
+      ? adjustments.get(`${party.id}\u0000${adjustmentRecordId(job)}`)
+      : undefined;
+    if (!party || !adjustment) {
+      kept.push(job);
+      continue;
+    }
+    const adjusted = adjustedJob(job, party, adjustment);
+    if (adjustment.closed) {
+      // Keyed by the address the source listing already has, so its page
+      // finds this and says it is closed.
+      closed.set(jobSlug(job), {
+        job: adjusted,
+        closedAt: adjustment.updatedAt,
+        organizationName: party.name,
+      });
+    } else {
+      kept.push(adjusted);
+    }
+  }
+
+  const sourceRuns: JobSourceRun[] = [];
+  const posted: PublishedJob[] = [];
+  const replaced = new Set<PublishedJob>();
+  for (const party of record.organizations) {
+    const own = record.postings.filter(
+      (posting) => posting.organizationId === party.id,
+    );
+    if (own.length === 0) {
+      continue;
+    }
+    for (const posting of own) {
+      const title = normalizedRoleTitle(posting.title);
+      const same = kept.filter(
+        (job) =>
+          !replaced.has(job) &&
+          partyOf(job)?.id === party.id &&
+          normalizedRoleTitle(job.title) === title,
+      );
+      const source = same.length === 1 ? same[0] : undefined;
+      if (source) {
+        replaced.add(source);
+      }
+      posted.push(
+        postedJob(
+          party,
+          posting,
+          record,
+          source ? (source.applicationUrl ?? source.url) : null,
+        ),
+      );
+    }
+    sourceRuns.push({
+      sourceId: `${ORGANIZATION_SOURCE_PREFIX}${party.id}`,
+      organization: party.name,
+      collector: "organization-offerings",
+      status: "healthy",
+      attemptedAt: record.readAt,
+      lastSuccessfulAt: record.readAt,
+      observed: own.length,
+      published: own.length,
+      previous: 0,
+      reason: null,
+    });
+  }
+
+  const jobs = [...kept.filter((job) => !replaced.has(job)), ...posted];
+  const orgSources = sourceRuns.length;
+  return {
+    snapshot: {
+      ...base,
+      jobs,
+      sourceRuns: [...base.sourceRuns, ...sourceRuns],
+      coverage: {
+        ...base.coverage,
+        activePostingCount:
+          base.coverage.activePostingCount + jobs.length - base.jobs.length,
+        sourceReportedPostingCount:
+          base.coverage.sourceReportedPostingCount + posted.length,
+        sourceCount: base.coverage.sourceCount + orgSources,
+        healthySourceCount: base.coverage.healthySourceCount + orgSources,
+      },
+    },
+    closed,
+  };
+}
+
+let current: OrganizationJobRecord = EMPTY_ORGANIZATION_JOB_RECORD;
+let composed: {
+  base: PublishedJobsSnapshot;
+  record: OrganizationJobRecord;
+  value: ComposedJobs;
+} | null = null;
+
+/** Serve `next` from now on. Called by Composition after it reads Organizations. */
+export function adoptOrganizationJobRecord(next: OrganizationJobRecord): void {
+  current = next;
+}
+
+export function resetOrganizationJobRecordForTests(): void {
+  current = EMPTY_ORGANIZATION_JOB_RECORD;
+  composed = null;
+}
+
+function currentComposed(
+  base: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+): ComposedJobs | null {
+  if (current.postings.length === 0 && current.adjustments.length === 0) {
+    return null;
+  }
+  if (composed?.base !== base || composed.record !== current) {
+    composed = {
+      base,
+      record: current,
+      value: composeOrganizationJobs(base, current),
+    };
+  }
+  return composed.value;
+}
+
+/**
+ * The jobs snapshot every reader uses by default: the sources' snapshot, with
+ * what Organizations have said applied. With nothing said it is the source
+ * snapshot itself, so a deployment without Organizations reads exactly as
+ * before.
+ */
+export function currentJobsSnapshot(
+  base: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+): PublishedJobsSnapshot {
+  return currentComposed(base)?.snapshot ?? base;
+}
+
+/** An opening an Organization closed, found by its job slug. */
+export function findClosedJob(
+  slug: string,
+  base: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+): ClosedJob | null {
+  return currentComposed(base)?.closed.get(slug) ?? null;
+}

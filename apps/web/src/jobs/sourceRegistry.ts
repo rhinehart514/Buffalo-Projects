@@ -31,6 +31,8 @@ export const FORTY_THREE_NORTH_SOURCE = z
   .parse(portfolioDefinition.source);
 export const FORTY_THREE_NORTH_SOURCE_ID = FORTY_THREE_NORTH_SOURCE.sourceId;
 export const WNY_PORTFOLIO_BOARD_PREFIX = "43north-jobs-";
+/** Source ids of openings an Organization's own team posted on Buffalo Projects. */
+export const ORGANIZATION_SOURCE_PREFIX = "organization:";
 
 export function jobSourcePolicy(sourceId: string) {
   return byId.get(sourceId)?.policy;

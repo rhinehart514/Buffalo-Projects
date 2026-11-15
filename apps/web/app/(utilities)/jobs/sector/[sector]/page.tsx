@@ -9,6 +9,7 @@ import {
   topEmployers,
 } from "../../_lib/collections";
 
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { collectionAnswers } from "@/queries/collectionAnswers";
@@ -28,6 +29,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await ensureOrganizationRecord();
   const { sector } = await params;
   const projection = getJobCollection("sector", sector);
   if (!projection) {
@@ -49,6 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SectorJobsPage({ params }: Props) {
+  await ensureOrganizationRecord();
   const { sector } = await params;
   const projection = getJobCollection("sector", sector);
   if (!projection) {

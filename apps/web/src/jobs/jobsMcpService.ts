@@ -31,6 +31,7 @@ import {
   type JobReportSubmitDependencies,
 } from "@/jobs/reports/submit";
 import { JobsSnapshotCoverageSchema } from "@/jobs/schema";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { describeIntent } from "@/map/publicSearch";
 import {
   interpretPublicSearchQuery,
@@ -547,7 +548,8 @@ export function registerJobsMcpTools(
         openWorldHint: true,
       },
     },
-    ({ id }) => {
+    async ({ id }) => {
+      await ensureOrganizationRecord();
       const job = getPublishedJobById(id);
       if (!job) {
         return {
@@ -578,7 +580,8 @@ export function registerJobsMcpTools(
         openWorldHint: true,
       },
     },
-    () => {
+    async () => {
+      await ensureOrganizationRecord();
       const result = listPublishedJobSources();
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],

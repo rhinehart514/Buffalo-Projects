@@ -4,7 +4,7 @@ import {
   JOB_SEARCH_MAX_LIMIT,
   type JobSearchQuery,
 } from "./jobSearchService";
-import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
+import { currentJobsSnapshot } from "./organizationRecord";
 import {
   OPPORTUNITY_KINDS,
   SECTORS,
@@ -251,20 +251,19 @@ export function searchRestJobs(query: JobsQuery, now: Date) {
     },
     { now, transport: "rest" },
   );
+  const snapshot = currentJobsSnapshot();
   return {
     ...result,
     coverage: {
       ...result.coverage,
       dataSource: "published-snapshot" as const,
-      snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
-      sourceCount: PUBLISHED_JOBS_SNAPSHOT.coverage.sourceCount,
-      retainedSourceCount: PUBLISHED_JOBS_SNAPSHOT.coverage.retainedSourceCount,
-      sourceReportedPostingCount:
-        PUBLISHED_JOBS_SNAPSHOT.coverage.sourceReportedPostingCount,
-      checkedPostingCount: PUBLISHED_JOBS_SNAPSHOT.coverage.checkedPostingCount,
-      retainedPostingCount:
-        PUBLISHED_JOBS_SNAPSHOT.coverage.retainedPostingCount,
-      snapshotPostingCount: PUBLISHED_JOBS_SNAPSHOT.coverage.activePostingCount,
+      snapshotGeneratedAt: snapshot.generatedAt,
+      sourceCount: snapshot.coverage.sourceCount,
+      retainedSourceCount: snapshot.coverage.retainedSourceCount,
+      sourceReportedPostingCount: snapshot.coverage.sourceReportedPostingCount,
+      checkedPostingCount: snapshot.coverage.checkedPostingCount,
+      retainedPostingCount: snapshot.coverage.retainedPostingCount,
+      snapshotPostingCount: snapshot.coverage.activePostingCount,
       quality: publishedSourceScorecard().corpus,
     },
   };

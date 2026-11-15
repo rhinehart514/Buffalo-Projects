@@ -32,6 +32,17 @@ import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
 import { isAlwaysHiring } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import {
+  organizationNote,
+  payLabel,
+  payWithDate,
+  postedByLine,
+} from "@/jobs/organizationPresentation";
+import {
+  currentJobsSnapshot,
+  findClosedJob,
+  type ClosedJob,
+} from "@/jobs/organizationRecord";
+import {
   distinctionPhrase,
   distinctionSentence,
   type PostingDistinction,
@@ -50,12 +61,12 @@ import {
   isIndexableJobPage,
   jobDescriptionHtml,
 } from "@/jobs/publishedDescriptions";
-import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { nextInRing } from "@/jobs/relatedJobs";
 import { JobReportButton } from "@/jobs/reports/JobReportButton";
 import { rolePath } from "@/jobs/roles";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { breadcrumbList } from "@/lib/jsonLd";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import {
   PUBLIC_SITE_URL as SITE_URL,
@@ -176,9 +187,17 @@ export function generateStaticParams(): Array<{ jobId: string }> {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await ensureOrganizationRecord();
   const { jobId } = await params;
   const composed = findComposedJob(jobId);
   if (!composed) {
+    const closed = findClosedJob(jobId);
+    if (closed) {
+      return publicPageMetadata({
+        title: `${closed.job.title ?? "Job listing"} — closed by ${closed.organizationName}`,
+        robots: { index: false, follow: true },
+      });
+    }
     const known = findKnownJob(jobId);
     if (known && !isJobEvidenceCurrent(known.checkedAt)) {
       return publicPageMetadata({
@@ -229,6 +248,50 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: [SITE_SHARE_IMAGE.url],
     },
   });
+}
+
+/** An opening its employer closed: say so, dated, never offer apply. */
+function ClosedJobListing({ closed }: { closed: ClosedJob }) {
+  const { job, closedAt, organizationName } = closed;
+  const closedOn = formatDate(closedAt);
+  const note = organizationNote(job);
+  return (
+    <PublicDetail
+      structuredData={[]}
+      backHref="/jobs"
+      kind="job"
+      backLabel="All jobs"
+      eyebrow="Closed by the employer"
+      title={job.title ?? "Job listing"}
+      subtitle={employerName(job)}
+      summary={`${organizationName} closed this opening on ${closedOn}.`}
+      media={{ monogram: employerName(job).slice(0, 2).toUpperCase() }}
+      section={{
+        id: "listing-status",
+        title: "No longer open",
+        lead: `${organizationName} told Buffalo Projects this role is filled or withdrawn.`,
+        facts: [["Closed", closedOn]],
+        notices: note
+          ? [
+              <span key="note">
+                <strong>Note from the employer.</strong> {note}
+              </span>,
+            ]
+          : [],
+      }}
+      aside={
+        <aside className={`${styles["card"]} ${styles["aside"]}`}>
+          <h2 className={styles["asideTitle"]}>Keep looking</h2>
+          <p className={styles["trust"]}>
+            Browse openings employers still list.
+          </p>
+          <Link href="/jobs" className={styles["primary"]}>
+            View current jobs
+          </Link>
+        </aside>
+      }
+    />
+  );
 }
 
 /** A known route whose source evidence aged out: explain it, never offer apply. */
@@ -297,9 +360,14 @@ function PausedJobListing({
 }
 
 export default async function JobDetailPage({ params }: Props) {
+  await ensureOrganizationRecord();
   const { jobId } = await params;
   const composed = findComposedJob(jobId);
   if (!composed) {
+    const closed = findClosedJob(jobId);
+    if (closed) {
+      return <ClosedJobListing closed={closed} />;
+    }
     const known = findKnownJob(jobId);
     if (known && !isJobEvidenceCurrent(known.checkedAt)) {
       return <PausedJobListing job={known} slug={jobId} />;
@@ -372,9 +440,13 @@ export default async function JobDetailPage({ params }: Props) {
       { name: compiledJob.title, url: pageUrl },
     ]),
   };
-  const descriptionHtml = jobDescriptionHtml(composed.record.id);
+  const descriptionHtml = jobDescriptionHtml(
+    composed.record.id,
+    composed.record,
+  );
   const record = composed.record;
-  const generatedAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt;
+  const jobsSnapshot = currentJobsSnapshot();
+  const generatedAt = jobsSnapshot.generatedAt;
   const firstSeenAt = jobFirstSeenAt(record, generatedAt);
   const jobPostingSchema = jobPostingStructuredData(
     record,
@@ -396,7 +468,7 @@ export default async function JobDetailPage({ params }: Props) {
     },
   );
 
-  const confirmation = jobSourceConfirmation(record, PUBLISHED_JOBS_SNAPSHOT);
+  const confirmation = jobSourceConfirmation(record, jobsSnapshot);
   const pay = employerStatedPay(record);
   const alwaysHiring = isAlwaysHiring(record.postedAt, generatedAt);
   const occupation = jobOccupation(record);
@@ -409,7 +481,10 @@ export default async function JobDetailPage({ params }: Props) {
     ...jobStatedDistinctions(record).map(
       (fact) => [fact.label, fact.value] as const,
     ),
-    ["Pay", pay ?? PAY_NOT_POSTED],
+    [
+      payLabel(record),
+      pay ? payWithDate(record, pay, formatDate) : PAY_NOT_POSTED,
+    ],
     [
       "Employment type",
       compiledJob.employmentType === "Unknown"
@@ -435,6 +510,9 @@ export default async function JobDetailPage({ params }: Props) {
     .filter(([, value]) => value === "Not listed")
     .map(([label]) => label.toLowerCase());
   const sourceImage = sourceImageFor(compiledJob.sourceId, employer);
+  const postedBy = postedByLine(record);
+  const note = organizationNote(record);
+  const alsoListedAt = record.organizationRecord?.alsoListedAt ?? null;
 
   return (
     <PublicDetail
@@ -484,6 +562,35 @@ export default async function JobDetailPage({ params }: Props) {
           </>
         ),
         notices: [
+          ...(postedBy
+            ? [
+                <span key="posted-by">
+                  <strong>{postedBy}</strong>
+                  {record.organizationRecord
+                    ? `, ${formatDate(record.organizationRecord.statedAt)}`
+                    : ""}
+                  . The employer wrote this listing itself.
+                </span>,
+              ]
+            : []),
+          ...(note
+            ? [
+                <span key="organization-note">
+                  <strong>Note from the employer.</strong> {note}
+                </span>,
+              ]
+            : []),
+          ...(alsoListedAt
+            ? [
+                <span key="also-listed">
+                  A source also lists this role:{" "}
+                  <a href={alsoListedAt} rel="noopener noreferrer nofollow">
+                    {hostname(alsoListedAt)}
+                  </a>
+                  .
+                </span>,
+              ]
+            : []),
           ...(alwaysHiring
             ? [
                 <span key="always-hiring">

@@ -58,6 +58,31 @@ export const RELEVANCE_CATEGORY_LABELS: Record<RelevanceCategory, string> = {
   "talks-learning": "Talks, classes, and learning",
 };
 
+/**
+ * What an Organization itself said about an event (ADR 0006): that its own
+ * team posted it, or corrected the place or added a note to one a source
+ * listed. Read from Organizations at read time; never stored in a source feed.
+ */
+export const EventOrganizationRecordSchema = z.strictObject({
+  organizationId: z.string().min(1),
+  organizationName: z.string().min(1),
+  /** The Organization's own team posted this event; no source listed it. */
+  posted: z.boolean(),
+  /** When the Organization last said it. */
+  statedAt: z.string(),
+  /** Where the Organization says it is, in its words. */
+  location: z.string().nullable(),
+  /** A line the Organization put beside the event. */
+  note: z.string().nullable(),
+  /** The Organization closed the event; set only on a closed record. */
+  closedAt: z.string().nullable(),
+  /** A source also lists this event; its link, kept as a fallback. */
+  alsoListedAt: z.string().nullable(),
+});
+export type EventOrganizationRecord = z.infer<
+  typeof EventOrganizationRecordSchema
+>;
+
 export const EventRelevanceSchema = z.strictObject({
   category: z.enum(RELEVANCE_CATEGORIES),
   /** Jev's probability that the event is public; it passed RELEVANCE_GATE. */
@@ -182,6 +207,11 @@ export const EventSourceRecordSchema = z
       title: "Builder fit",
       description:
         "How useful the event is to Buffalo builders, 0 to 3, scored by Jev; used to rank, never shown as a fact.",
+    }),
+    organizationRecord: EventOrganizationRecordSchema.optional().meta({
+      title: "Organization record",
+      description:
+        "What the hosting Organization itself said on Buffalo Projects: that it posted the event, or a corrected place or a note. Never written by a feed.",
     }),
   })
   .refine(

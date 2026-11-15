@@ -13,6 +13,7 @@ import {
 } from "../_components/EmployerHiring";
 
 import { employerDaysListed } from "@/changes/jobHistoryLedger";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
@@ -38,6 +39,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await ensureOrganizationRecord();
   const { employer } = await params;
   const projection = getJobCollection("employer", employer);
   if (!projection) {
@@ -52,6 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EmployerJobsPage({ params }: Props) {
+  await ensureOrganizationRecord();
   const { employer } = await params;
   const projection = getJobCollection("employer", employer);
   if (!projection) {

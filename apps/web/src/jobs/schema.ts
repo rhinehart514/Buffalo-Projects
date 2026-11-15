@@ -191,7 +191,6 @@ export const JobPostingSchema = z.strictObject({
 export type JobPosting = z.infer<typeof JobPostingSchema>;
 export type NormalizedJobPosting = JobPosting;
 
-
 export const DEGREE_REQUIREMENTS = [
   "required",
   "preferred",
@@ -267,7 +266,6 @@ export const JobFactsSchema = z.strictObject({
 });
 export type JobFacts = z.infer<typeof JobFactsSchema>;
 
-
 /**
  * Labels Jev chooses between: each fact enum plus "unstated", which is also
  * what a decision below its confidence gate publishes as.
@@ -313,7 +311,6 @@ export const JobClassificationsSchema = z.strictObject({
 });
 export type JobClassifications = z.infer<typeof JobClassificationsSchema>;
 
-
 export const JOBS_SNAPSHOT_SCHEMA_VERSION = 4 as const;
 
 export const JobEvidenceBasisSchema = z.enum([
@@ -321,11 +318,37 @@ export const JobEvidenceBasisSchema = z.enum([
   "checked-at-source",
   "retained-after-failure",
 ]);
+/**
+ * What an Organization itself said about an opening (ADR 0006): that its own
+ * team posted it, or corrected pay, place or a note on a role a source listed.
+ * Read from Organizations at read time and never stored in a source snapshot.
+ */
+export const JobOrganizationRecordSchema = z.strictObject({
+  organizationId: z.string().min(1),
+  organizationName: z.string().min(1),
+  /** The Organization's own team posted this opening; no source listed it. */
+  posted: z.boolean(),
+  /** When the Organization last said it. */
+  statedAt: z.string(),
+  /** The pay shown is the Organization's own statement, not the source's. */
+  payStated: z.boolean(),
+  /** Where the Organization says it is, in its words. */
+  location: z.string().nullable(),
+  /** A line the Organization put beside the opening. */
+  note: z.string().nullable(),
+  /** The Organization closed the opening; set only on a closed record. */
+  closedAt: z.string().nullable(),
+  /** A source also lists this role; its link, kept as a fallback. */
+  alsoListedAt: z.string().nullable(),
+});
+export type JobOrganizationRecord = z.infer<typeof JobOrganizationRecordSchema>;
+
 export const PublishedJobSchema = JobPostingSchema.extend({
   checkedAt: z.string(),
   evidenceBasis: JobEvidenceBasisSchema,
   facts: JobFactsSchema,
   classified: JobClassificationsSchema,
+  organizationRecord: JobOrganizationRecordSchema.optional(),
 });
 export type PublishedJob = z.infer<typeof PublishedJobSchema>;
 

@@ -1,10 +1,7 @@
 import { isJobEvidenceCurrent, isPostingActiveAtRead } from "./activeEvidence";
 import { isInCoverage } from "./jobScope";
-import {
-  PUBLISHED_JOBS_SNAPSHOT,
-  type PublishedJob,
-  type PublishedJobsSnapshot,
-} from "./publishedSnapshot";
+import { currentJobsSnapshot } from "./organizationRecord";
+import type { PublishedJob, PublishedJobsSnapshot } from "./publishedSnapshot";
 import { isPublishableActive } from "./searchHelpers";
 
 /**
@@ -59,7 +56,7 @@ export interface PublicJobsRead {
  */
 export function readPublicJobs(
   now: Date | string = new Date(),
-  snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+  snapshot: PublishedJobsSnapshot = currentJobsSnapshot(),
 ): PublicJobsRead {
   const known = snapshot.jobs.filter((job) => isKnownPublicJob(job, now));
   const jobs = known.filter((job) => isJobEvidenceCurrent(job.checkedAt, now));
@@ -107,7 +104,7 @@ export function getPublicJobs(now: Date | string = new Date()): PublishedJob[] {
 /** Read-time evidence state for surfaces that must explain an expired corpus. */
 export function getPublicJobsEvidenceStatus(
   now: Date | string = new Date(),
-  snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+  snapshot: PublishedJobsSnapshot = currentJobsSnapshot(),
 ): PublicJobsEvidenceStatus {
   return readPublicJobs(now, snapshot).evidence;
 }

@@ -41,7 +41,7 @@ export const JOBS_PARAMETERS: readonly { name: string; values: string }[] = [
   {
     name: "sourceTier",
     values:
-      "canonical-employer, official-public, official-program, staffing-agency, local-board, secondary, unknown.",
+      "canonical-employer, organization-posted, official-public, official-program, staffing-agency, local-board, secondary, unknown.",
   },
   {
     name: "newSince",

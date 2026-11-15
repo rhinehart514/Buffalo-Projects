@@ -54,6 +54,10 @@ function sourceIdForJob(job: PublishedJob): string {
 }
 
 function observedJobOrganizationId(job: PublishedJob): string | null {
+  // An opening the Organization posted or corrected names the Organization.
+  if (job.organizationRecord) {
+    return job.organizationRecord.organizationId;
+  }
   const name = job.employer?.trim();
   return name ? organizationIdentity(name).id : null;
 }
@@ -206,8 +210,10 @@ function organizationProjection(
     .listEvents()
     .filter(
       (event) =>
-        resolveOrganizationIdentityId(event.organization.id, resolutions) ===
-        canonicalId,
+        resolveOrganizationIdentityId(
+          event.organizationRecord?.organizationId ?? event.organization.id,
+          resolutions,
+        ) === canonicalId,
     )
     .map(publicEventReference)
     .sort((left, right) => {

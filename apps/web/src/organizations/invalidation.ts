@@ -22,5 +22,5 @@ export function invalidateOrganizationProjection(
 }
 
 export function invalidateOrganizationPublicReads(): void {
-  invalidatePublicReadModel("organizations");
+  invalidatePublicReadModel("organizations", "organizationRecord");
 }

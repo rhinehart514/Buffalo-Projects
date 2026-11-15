@@ -13,6 +13,7 @@ import {
   skillTags,
 } from "./facts";
 import { isAlwaysHiring, type JobSourceConfirmation } from "./listingTrust";
+import { currentJobsSnapshot } from "./organizationRecord";
 import type { PublicJobAttributesSchema } from "./publicJobSchema";
 import {
   applicationUrl,
@@ -22,12 +23,9 @@ import {
   publicCityName,
   publicLocationName,
 } from "./publicPresentation";
-import {
-  PUBLISHED_JOBS_SNAPSHOT,
-  type PublishedJobsSnapshot,
-  type PublishedJob,
-} from "./publishedSnapshot";
+import type { PublishedJobsSnapshot, PublishedJob } from "./publishedSnapshot";
 import { isPublicJobActive, readPublicJobs } from "./read";
+import type { JobOrganizationRecord } from "./schema";
 import {
   employerPostedPayRange,
   employerStatedPay,
@@ -82,6 +80,8 @@ export interface PublishedOpeningRead {
   readonly occupation?: PublishedOccupationRead | null;
   /** `pay` as comparable amounts; null when it is not a posted rate. */
   readonly postedPay?: JobPay | null;
+  /** What the employer itself said on Buffalo Projects, when it said something. */
+  readonly organizationRecord?: JobOrganizationRecord | null;
 }
 
 export interface PublishedOccupationRead {
@@ -107,7 +107,7 @@ function occupationRead(
 
 export function readPublishedJobs(
   now: Date | string = new Date(),
-  snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+  snapshot: PublishedJobsSnapshot = currentJobsSnapshot(),
 ) {
   const publicJobs = readPublicJobs(now, snapshot);
   const jobs = publicJobs.jobs.map((job) => publishedOpening(job, snapshot));
@@ -117,7 +117,7 @@ export function readPublishedJobs(
 export function readPublishedJob(
   id: string,
   now: Date | string = new Date(),
-  snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+  snapshot: PublishedJobsSnapshot = currentJobsSnapshot(),
 ): PublishedOpeningRead | null {
   const job = snapshot.jobs.find(
     (candidate) =>
@@ -138,7 +138,8 @@ function publishedOpening(
     title: job.title ?? "Untitled opening",
     description: job.description,
     employer,
-    organizationId: jobOrganizationId(employer),
+    organizationId:
+      job.organizationRecord?.organizationId ?? jobOrganizationId(employer),
     location: publicLocationName(job),
     city,
     pay: employerStatedPay(job),
@@ -170,5 +171,6 @@ function publishedOpening(
     sourceConfirmation: jobSourceConfirmation(job, snapshot),
     occupation: occupationRead(job),
     postedPay: employerPostedPayRange(job),
+    organizationRecord: job.organizationRecord ?? null,
   };
 }

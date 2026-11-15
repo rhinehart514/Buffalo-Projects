@@ -5,10 +5,10 @@ import {
   matchesFactFilters,
   type SeniorityLevel,
 } from "@/jobs/facts";
-import {
-  PUBLISHED_JOBS_SNAPSHOT,
-  type PublishedJob,
-  type PublishedJobsSnapshot,
+import { currentJobsSnapshot } from "@/jobs/organizationRecord";
+import type {
+  PublishedJob,
+  PublishedJobsSnapshot,
 } from "@/jobs/publishedSnapshot";
 import { type PublicJobsEvidenceStatus, readSearchJobs } from "@/jobs/read";
 import {
@@ -30,6 +30,7 @@ import {
   type CursorKey,
   type JobSort,
 } from "@/jobs/searchHelpers";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { matchesWords } from "@/lib/wordMatch";
 import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
 import { buildSourceScorecard } from "@/reports/sourceScorecard";
@@ -201,7 +202,7 @@ export function searchJobs(
   options: SnapshotOptions & { now?: Date; transport?: "rest" | "mcp" } = {},
 ) {
   const now = options.now ?? new Date();
-  const snapshot = options.snapshot ?? PUBLISHED_JOBS_SNAPSHOT;
+  const snapshot = options.snapshot ?? currentJobsSnapshot();
   const ledger = options.ledger ?? FIRST_SEEN_LEDGER;
   const cursor = decodeCursor(query.cursor);
   const publicRead = readSearchJobs(now, snapshot, options.transport ?? "mcp");
@@ -245,12 +246,12 @@ export function searchJobs(
   };
 }
 
-// Keep rejected-promise errors for callers even though snapshot reads are synchronous.
-// eslint-disable-next-line @typescript-eslint/require-await
+/** The async read: it first brings in what Organizations have said (a no-op in a moment). */
 export async function searchPublishedJobs(
   query: JobSearchQuery,
   options: SnapshotOptions & { now?: Date } = {},
 ) {
+  await ensureOrganizationRecord();
   return searchJobs(query, options);
 }
 
@@ -259,7 +260,7 @@ export function getPublishedJobById(
   options: SnapshotOptions & { now?: Date } = {},
 ) {
   const now = options.now ?? new Date();
-  const snapshot = options.snapshot ?? PUBLISHED_JOBS_SNAPSHOT;
+  const snapshot = options.snapshot ?? currentJobsSnapshot();
   const posting = snapshot.jobs.find(
     (candidate) => candidate.id === id && isPublishableActive(candidate, now),
   );
@@ -279,7 +280,7 @@ export function getPublishedJobById(
 export function listPublishedJobSources(
   options: { snapshot?: PublishedJobsSnapshot } = {},
 ) {
-  const snapshot = options.snapshot ?? PUBLISHED_JOBS_SNAPSHOT;
+  const snapshot = options.snapshot ?? currentJobsSnapshot();
   const scorecard = options.snapshot
     ? buildSourceScorecard(options.snapshot, JOBS_ACCURACY_HISTORY)
     : publishedSourceScorecard();

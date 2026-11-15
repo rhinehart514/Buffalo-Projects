@@ -8,6 +8,7 @@ import { searchEvents } from "@/events/search";
 import { getPublishedJobById } from "@/jobs/jobSearchService";
 import { AgentJobSchema, toAgentJob } from "@/jobs/jobsMcpService";
 import type { PublicJob } from "@/jobs/publicJobSchema";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { todayIso } from "@/time/buffaloDate";
 
 export const discoveryAppResourceUri =
@@ -120,6 +121,7 @@ export function registerDiscoveryAppTools(
       },
     },
     async (input) => {
+      await ensureOrganizationRecord();
       const getJob = options.getJob ?? getPublishedJobById;
       const jobs = await Promise.all(
         input.jobs.map(async (id) => {

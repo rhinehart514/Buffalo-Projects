@@ -8,6 +8,7 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import {
   PUBLIC_SITE_URL as SITE_URL,
   publicPageMetadata,
@@ -72,6 +73,7 @@ const DATASET = {
 };
 
 export default async function JobsMapPage() {
+  await ensureOrganizationRecord();
   const context = await loadPublishedMapContext();
   const jobsProjection = context.sourceProjection;
   const ITEM_LIST = {

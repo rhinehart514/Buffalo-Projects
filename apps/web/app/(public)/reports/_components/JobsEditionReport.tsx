@@ -57,6 +57,7 @@ const SECTOR_LABELS: Record<Sector, string> = {
 const SOURCE_TIER_LABELS = new Map(
   Object.entries({
     "canonical-employer": "Employer career sites",
+    "organization-posted": "Posted by the employer on Buffalo Projects",
     "official-public": "Public-sector job boards",
     "local-board": "Local job boards",
     "official-program": "Program listings",
