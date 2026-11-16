@@ -16,10 +16,10 @@ import { Line, PayField, PlaceField, WhenPicker } from "./OfferingComposer";
 import composer from "./OfferingComposer.module.css";
 import { tidyLink } from "./offeringInput";
 import { Icon, Move, useSay } from "./parts";
+import { Sheet } from "./Sheet";
 import o from "./TeamOrganization.module.css";
 import { useProfile } from "./useProfile";
 
-import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { targetIdFromHref } from "@/interest/contracts";
 import { ClientRequestError } from "@/lib/http/clientRequest";
@@ -877,8 +877,6 @@ function OfferingEditor({
   const [gaps, setGaps] = useState<Gaps>(NO_GAPS);
   // Opened by pressing Add: the name is what gets typed first.
   const nameField = useRef<HTMLInputElement>(null);
-  const [anchor, setAnchor] = useState<HTMLSpanElement | null>(null);
-  const screen = anchor?.closest<HTMLElement>("[data-instrument]") ?? null;
   // A draft saved by an attempt whose posting failed: trying again posts
   // that same draft instead of saving a second one.
   const [draft, setDraft] = useState<{ id: string; revision: number } | null>(
@@ -1093,42 +1091,21 @@ function OfferingEditor({
   );
 
   return (
-    <Dialog.Root
-      open
-      onOpenChange={(open) => {
-        if (!open && !working) {
-          void onDone();
-        }
-      }}
+    <Sheet
+      title={
+        offering
+          ? job
+            ? "Edit role"
+            : "Edit event"
+          : job
+            ? "New role"
+            : "New event"
+      }
+      locked={Boolean(working)}
+      initialFocus={offering ? undefined : nameField}
+      onClose={() => void onDone()}
     >
-      {/* Where the dialog is mounted from: it opens inside the profile
-          screen, so it reads the screen's own colours in light and dark. */}
-      <span ref={setAnchor} hidden />
-      {screen ? (
-        <Dialog.Portal container={screen}>
-          <Dialog.Backdrop className={composer["backdrop"]} />
-          <Dialog.Popup
-            className={composer["modal"]}
-            initialFocus={offering ? undefined : nameField}
-          >
-            <div className={composer["modalHead"]}>
-              <Dialog.Title className={composer["modalTitle"]}>
-                {offering
-                  ? job
-                    ? "Edit role"
-                    : "Edit event"
-                  : job
-                    ? "New role"
-                    : "New event"}
-              </Dialog.Title>
-              <Dialog.Close className={composer["close"]} aria-label="Close">
-                <Icon name="x" size={16} />
-              </Dialog.Close>
-            </div>
-            {form}
-          </Dialog.Popup>
-        </Dialog.Portal>
-      ) : null}
-    </Dialog.Root>
+      {form}
+    </Sheet>
   );
 }
