@@ -43,6 +43,7 @@ The earlier rules for these screens were removed on 15 Nov 2026 (they are in git
 - **The ground is near-white and a plate is white.** Depth is a plate's edge and shadow, never a grey field. Anything you type into is a white field with one edge: no grey fill, no inner shadow.
 - **A plate is an object, and plates stack 16 apart.** Home has one: the week. Team is two columns of them from 1320px, each headed by its own name with its one way to add at the far end. Settings is its sections down the leading side and the one in view on a plate.
 - **No hairlines.** Rows and sections are set apart by room and a hover ground, on the public organization page too.
+- **Making something opens a sheet over the page, never a form inside it.** Posting a role or an event is `OfferingComposer` in a dialog: the sheet's title, the name typed as the largest thing on it, then sections with a small name over one control, all on one edge, and the actions in a band at the foot with the one blue move at its far end. A day is a tile from the week ahead, a time a pressed chip or typed as said ("6:30"), pay a figure and its unit read back as the posting will say it, a place offered from where Buffalo already meets. What is missing is said under its own section in our words, never in a browser bubble.
 - **Nothing of your own yet is never an empty screen.** A view with nothing personal to show leads with what is live in Buffalo for that person: real roles, events and organizations, never outlines or invented rows.
 
 ## Getting in: the email door

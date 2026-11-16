@@ -4,17 +4,23 @@ import { Link } from "next-view-transitions";
 import {
   useCallback,
   useEffect,
+  useMemo,
+  useRef,
   useState,
   type FormEvent,
   type ReactNode,
 } from "react";
 
 import styles from "./Instrument.module.css";
+import { Line, PayField, PlaceField, WhenPicker } from "./OfferingComposer";
+import composer from "./OfferingComposer.module.css";
+import { tidyLink } from "./offeringInput";
 import { Icon, Move, useSay } from "./parts";
 import o from "./TeamOrganization.module.css";
+import { useProfile } from "./useProfile";
 
+import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
-import { Textarea } from "@/components/ui/Textarea";
 import { targetIdFromHref } from "@/interest/contracts";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 import type {
@@ -216,7 +222,7 @@ export function TeamOrganizationWork({
               ownRoles.filter((role) => role.state === "published").length}
           </span>
         </h2>
-        {canEdit && adding === null && !noRoles ? (
+        {canEdit && !noRoles ? (
           <span className={o["add"]}>
             <Move tone="quiet" size="small" onClick={() => setAdding("")}>
               Add a role
@@ -301,7 +307,7 @@ export function TeamOrganizationWork({
               ownEvents.filter((item) => item.state === "published").length}
           </span>
         </h2>
-        {canEdit && addingEvent === null && !noEvents ? (
+        {canEdit && !noEvents ? (
           <span className={o["add"]}>
             <Move tone="quiet" size="small" onClick={() => setAddingEvent("")}>
               Add an event
@@ -778,7 +784,53 @@ function QuickAdd({
   );
 }
 
-/** Post a role (or event) of its own: a title, where to apply, what it is. */
+/** The places Buffalo's events already name, most used first, then Online. */
+function usePlaces(kind: "job" | "event"): readonly string[] {
+  const profile = useProfile();
+  return useMemo(() => {
+    if (kind === "job") {
+      return ["Buffalo, NY", "Amherst, NY", "Cheektowaga, NY", "Remote"];
+    }
+    const counts = new Map<string, number>();
+    const calls = profile.status === "ready" ? profile.model.calls : [];
+    for (const call of calls) {
+      const place = call.kind === "event" ? call.place?.split(",")[0] : null;
+      const name = place?.trim();
+      if (name && name.length <= 48 && name.toLowerCase() !== "online") {
+        counts.set(name, (counts.get(name) ?? 0) + 1);
+      }
+    }
+    return [
+      ...[...counts.entries()]
+        .sort((one, other) => other[1] - one[1])
+        .map(([name]) => name)
+        .slice(0, 12),
+      "Online",
+    ];
+  }, [kind, profile]);
+}
+
+type Gaps = {
+  name: string | null;
+  about: string | null;
+  when: string | null;
+  pay: string | null;
+  link: string | null;
+};
+
+const NO_GAPS: Gaps = {
+  name: null,
+  about: null,
+  when: null,
+  pay: null,
+  link: null,
+};
+
+/**
+ * Post a role (or event) of its own. The composer is the thing being made:
+ * its name typed as the headline, what it is as a sentence, then one line
+ * per fact. What is missing is said on its own line, in the product's words.
+ */
 function OfferingEditor({
   teamId,
   kind,
@@ -794,12 +846,15 @@ function OfferingEditor({
   onDone: () => Promise<void>;
 }) {
   const say = useSay();
+  const job = kind === "job";
+  const places = usePlaces(kind);
   const [title, setTitle] = useState(offering?.title ?? started ?? "");
   const [url, setUrl] = useState(offering?.url ?? "");
   const [description, setDescription] = useState(offering?.description ?? "");
-  const [pay, setPay] = useState(offering?.pay ?? "");
+  // null: figures that can't be read as pay yet.
+  const [pay, setPay] = useState<string | null>(offering?.pay ?? "");
   const [place, setPlace] = useState(
-    (kind === "job" ? offering?.location : offering?.venue) ?? "",
+    (job ? offering?.location : offering?.venue) ?? "",
   );
   // The browser's local time in, an instant out.
   const [starts, setStarts] = useState(
@@ -807,14 +862,51 @@ function OfferingEditor({
   );
   const [working, setWorking] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
+  const [gaps, setGaps] = useState<Gaps>(NO_GAPS);
+  // Opened by pressing Add: the name is what gets typed first.
+  const nameField = useRef<HTMLInputElement>(null);
+  const [anchor, setAnchor] = useState<HTMLSpanElement | null>(null);
+  const screen = anchor?.closest<HTMLElement>("[data-instrument]") ?? null;
   // A draft saved by an attempt whose posting failed: trying again posts
   // that same draft instead of saving a second one.
   const [draft, setDraft] = useState<{ id: string; revision: number } | null>(
     null,
   );
 
-  async function post(event: FormEvent) {
+  async function post(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const link = tidyLink(url);
+    const found: Gaps = {
+      name: title.trim() ? null : job ? "Name the role." : "Name the event.",
+      about: description.trim()
+        ? null
+        : job
+          ? "Say what the person will do, in a sentence or two."
+          : "Say what happens, in a sentence or two.",
+      when: !job && !starts ? "Pick a day and a time." : null,
+      pay:
+        pay === null
+          ? "Use figures, like 19 to 21. A higher figure goes second."
+          : null,
+      link: link
+        ? null
+        : url.trim()
+          ? "That isn’t a web link. Paste the page’s address."
+          : job
+            ? "Paste the page people apply on."
+            : "Paste the page people sign up on.",
+    };
+    setGaps(found);
+    const first = (["name", "about", "when", "pay", "link"] as const).find(
+      (key) => found[key],
+    );
+    if (first || !link) {
+      // The cursor goes to the first thing still needed.
+      event.currentTarget
+        .querySelector<HTMLElement>(`[data-part="${first ?? "link"}"]`)
+        ?.focus();
+      return;
+    }
     setWorking("Posting");
     setError(null);
     try {
@@ -827,12 +919,12 @@ function OfferingEditor({
           kind,
           description,
           audience: offering?.audience ?? "",
-          action: kind === "job" ? "Apply" : "Register",
-          url,
+          action: job ? "Apply" : "Register",
+          url: link,
           deadline: offering?.deadline ?? null,
           maintainerId: offering?.maintainerId ?? null,
-          ...(kind === "job"
-            ? { pay: pay.trim() || null, location: place.trim() || null }
+          ...(job
+            ? { pay: pay?.trim() || null, location: place.trim() || null }
             : {
                 startsAt: starts ? new Date(starts).toISOString() : null,
                 venue: place.trim() || null,
@@ -854,99 +946,126 @@ function OfferingEditor({
     }
   }
 
-  return (
-    <form className={o["editor"]} onSubmit={(event) => void post(event)}>
-      <div className={o["fields"]}>
-        <label className={styles["well"]}>
-          <span className={styles["label"]}>
-            {kind === "job" ? "Role" : "Event"}
-          </span>
+  const form = (
+    <form
+      className={composer["composer"]}
+      noValidate
+      aria-label={job ? "Post a role" : "Post an event"}
+      onSubmit={(event) => void post(event)}
+    >
+      <div className={composer["body"]}>
+        <div className={composer["lead"]}>
           <Input
             variant="surface"
-            required
+            ref={nameField}
+            className={composer["name"]}
+            data-part="name"
+            aria-label={job ? "Role" : "Event"}
+            aria-invalid={Boolean(gaps.name)}
             maxLength={160}
-            placeholder={kind === "job" ? "Controls Engineer" : "Open house"}
+            autoComplete="off"
+            placeholder={job ? "Name the role" : "Name the event"}
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={(event) => {
+              setTitle(event.target.value);
+              setGaps((now) => ({ ...now, name: null }));
+            }}
           />
-        </label>
-        <label className={styles["well"]}>
-          <span className={styles["label"]}>
-            {kind === "job" ? "Where to apply" : "Where to sign up"}
-          </span>
-          <Input
-            variant="surface"
-            required
-            type="url"
-            inputMode="url"
+          {gaps.name ? (
+            <p className={composer["problem"]} role="alert">
+              {gaps.name}
+            </p>
+          ) : null}
+          <textarea
+            className={composer["about"]}
+            data-part="about"
+            aria-label="What it is"
+            aria-invalid={Boolean(gaps.about)}
+            rows={2}
             maxLength={2000}
-            placeholder="https://"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
+            placeholder={
+              job
+                ? "What the person will do, and who you hope applies"
+                : "What happens, and who it’s for"
+            }
+            value={description}
+            onChange={(event) => {
+              setDescription(event.target.value);
+              setGaps((now) => ({ ...now, about: null }));
+            }}
           />
-        </label>
-      </div>
-      <div className={o["fields"]}>
-        {kind === "job" ? (
-          <label className={styles["well"]}>
-            <span className={styles["label"]}>Pay, as you state it</span>
-            <Input
-              variant="surface"
-              maxLength={120}
-              placeholder="$62,000–$70,000 a year"
-              value={pay}
-              onChange={(event) => setPay(event.target.value)}
+          {gaps.about ? (
+            <p className={composer["problem"]} role="alert">
+              {gaps.about}
+            </p>
+          ) : null}
+        </div>
+
+        {job ? (
+          <Line label="Pay" problem={gaps.pay}>
+            <PayField
+              value={pay ?? ""}
+              onChange={(next) => {
+                setPay(next);
+                setGaps((now) => ({ ...now, pay: null }));
+              }}
             />
-          </label>
+          </Line>
         ) : (
-          <label className={styles["well"]}>
-            <span className={styles["label"]}>When it starts</span>
-            <Input
-              variant="surface"
-              required
-              type="datetime-local"
-              value={starts}
-              onChange={(event) => setStarts(event.target.value)}
-            />
-          </label>
+          <WhenPicker
+            value={starts}
+            problem={gaps.when}
+            onChange={(next) => {
+              setStarts(next);
+              setGaps((now) => ({ ...now, when: null }));
+            }}
+          />
         )}
-        <label className={styles["well"]}>
-          <span className={styles["label"]}>
-            {kind === "job" ? "Where the work is" : "Where it happens"}
-          </span>
+        <Line label={job ? "Where the work is" : "Where it happens"}>
+          <PlaceField
+            label={job ? "Where the work is" : "Where it happens"}
+            placeholder={job ? "Town, or Remote" : "The room or the building"}
+            places={places}
+            value={place}
+            onChange={setPlace}
+          />
+        </Line>
+        <Line
+          label={job ? "Where to apply" : "Where to sign up"}
+          problem={gaps.link}
+        >
           <Input
             variant="surface"
-            maxLength={160}
-            placeholder={kind === "job" ? "East Aurora, NY" : "Central Library"}
-            value={place}
-            onChange={(event) => setPlace(event.target.value)}
+            className={composer["text"]}
+            data-part="link"
+            aria-label={job ? "Where to apply" : "Where to sign up"}
+            aria-invalid={Boolean(gaps.link)}
+            inputMode="url"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={2000}
+            autoComplete="off"
+            placeholder="Paste a link"
+            value={url}
+            onChange={(event) => {
+              setUrl(event.target.value);
+              setGaps((now) => ({ ...now, link: null }));
+            }}
           />
-        </label>
+        </Line>
+        {error ? (
+          <p role="alert" className={composer["failed"]}>
+            {error}
+          </p>
+        ) : null}
       </div>
-      <label className={styles["well"]}>
-        <span className={styles["label"]}>What it is</span>
-        <Textarea
-          required
-          rows={3}
-          maxLength={2000}
-          placeholder={
-            kind === "job"
-              ? "What the person will do, and who you hope applies"
-              : "What happens, and who it's for"
-          }
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-      </label>
-      {error ? (
-        <p role="alert" className={o["error"]}>
-          {error}
+
+      <div className={composer["foot"]}>
+        <p className={composer["promise"]}>
+          {job
+            ? "Shows wherever Buffalo jobs do."
+            : "Shows on Buffalo’s calendar and This week."}
         </p>
-      ) : null}
-      <div className={styles["actions"]}>
-        <Move type="submit" working={working}>
-          {offering ? "Save and post" : "Post it"}
-        </Move>
         <Move
           tone="quiet"
           disabled={Boolean(working)}
@@ -954,7 +1073,50 @@ function OfferingEditor({
         >
           Cancel
         </Move>
+        <Move type="submit" working={working}>
+          {offering ? "Save and post" : "Post it"}
+        </Move>
       </div>
     </form>
+  );
+
+  return (
+    <Dialog.Root
+      open
+      onOpenChange={(open) => {
+        if (!open && !working) {
+          void onDone();
+        }
+      }}
+    >
+      {/* Where the dialog is mounted from: it opens inside the profile
+          screen, so it reads the screen's own colours in light and dark. */}
+      <span ref={setAnchor} hidden />
+      {screen ? (
+        <Dialog.Portal container={screen}>
+          <Dialog.Backdrop className={composer["backdrop"]} />
+          <Dialog.Popup
+            className={composer["modal"]}
+            initialFocus={offering ? undefined : nameField}
+          >
+            <div className={composer["modalHead"]}>
+              <Dialog.Title className={composer["modalTitle"]}>
+                {offering
+                  ? job
+                    ? "Edit role"
+                    : "Edit event"
+                  : job
+                    ? "New role"
+                    : "New event"}
+              </Dialog.Title>
+              <Dialog.Close className={composer["close"]} aria-label="Close">
+                <Icon name="x" size={16} />
+              </Dialog.Close>
+            </div>
+            {form}
+          </Dialog.Popup>
+        </Dialog.Portal>
+      ) : null}
+    </Dialog.Root>
   );
 }

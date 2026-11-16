@@ -719,14 +719,7 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 3
-      },
-      {
-        "file": "app/(public)/vision/Waitlist.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 3
+        "count": 1
       },
       {
         "file": "src/connections/ui/ConnectionsPanel.tsx",
@@ -869,6 +862,13 @@
         "count": 1
       },
       {
+        "file": "src/profile/OfferingComposer.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 6
+      },
+      {
         "file": "src/profile/PaperPanel.tsx",
         "value": "button",
         "context": "<button",
@@ -934,8 +934,8 @@
       {
         "file": "src/profile/ProjectNaming.tsx",
         "value": "button",
-        "context": "<button",
-        "sample": "<button",
+        "context": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onDone}>",
+        "sample": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onDone}>",
         "count": 1
       },
       {
@@ -1066,6 +1066,13 @@
       },
       {
         "file": "src/profile/Start.tsx",
+        "value": "textarea",
+        "context": "<textarea",
+        "sample": "<textarea",
+        "count": 1
+      },
+      {
+        "file": "src/profile/TeamOrganization.tsx",
         "value": "textarea",
         "context": "<textarea",
         "sample": "<textarea",
