@@ -23,8 +23,11 @@ Buffalo Projects helps people in Buffalo and WNY find opportunities (jobs, event
 
 When the maintainer corrects you, fix the mistake and then make it impossible: change the structure first, then types, then a lint or check whose error names the fix, then a test. Add a row here only once something fails when the rule is broken. A rule that needs judgment stays in Rules above.
 
+`scripts/check` is the fast gate (about ten seconds): the lint ratchets, the architecture boundaries and the script tests. Run it before calling work done. `scripts/check --full` adds `pnpm verify:quick`.
+
 | Rule | Enforced by |
 | --- | --- |
+| Checks run on the pinned Node version | `scripts/check` stops and names the `mise exec` command |
 | Lint debt only goes down | `pnpm lint:anti-slop` and `pnpm lint:workspace` (pre-commit, pre-push) |
 | Modules import only what their layer allows | `scripts/check-architecture-boundaries.mjs` through `pnpm lint:workspace` |
 | Colors come from tokens, not literals | ESLint `no-restricted-syntax` in `apps/web/eslint.config.mjs` and `pnpm --filter @buffalo/web verify:design-system` |
