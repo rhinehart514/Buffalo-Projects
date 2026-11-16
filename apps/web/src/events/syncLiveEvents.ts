@@ -12,6 +12,7 @@ import {
   readPointer,
   snapshotSource,
   type SnapshotBackend,
+  type SnapshotPointer,
   type SnapshotSource,
 } from "@/data/snapshotPointer";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
@@ -21,7 +22,7 @@ export const LIVE_EVENTS_TAG = "snapshots:events";
 
 /**
  * Safety net if a publish never reaches the revalidate route: pages pick up a
- * new version within the hour anyway. One small read per hour per cache.
+ * new version within the hour anyway. One pointer read per hour per cache.
  */
 const LIVE_EVENTS_REVALIDATE_SECONDS = 3600;
 
@@ -34,8 +35,9 @@ type StorageSource = Extract<SnapshotSource, { kind: "storage" }>;
  */
 export async function loadPublishedEvents(
   backend: SnapshotBackend,
+  named?: SnapshotPointer,
 ): Promise<EventRecordsVersion | null> {
-  const pointer = await readPointer(backend);
+  const pointer = named ?? (await readPointer(backend));
   if (!pointer) {
     return null;
   }
@@ -72,12 +74,28 @@ export async function loadPublishedEvents(
   };
 }
 
-async function loadFromStorage(
-  source: StorageSource,
+/** The store version this instance last read, whether or not it was adopted. */
+let readVersion: string | null = null;
+
+export function resetLiveEventsForTests(): void {
+  readVersion = null;
+}
+
+/**
+ * The published events, or null when this instance already read the version
+ * the pointer names. The events file is a few megabytes, so it is downloaded
+ * and validated once per version per instance, never once per request.
+ */
+export async function loadUnreadEvents(
+  backend: SnapshotBackend,
+  pointer: SnapshotPointer | null,
 ): Promise<EventRecordsVersion | null> {
-  const { firebaseSnapshotBackend } =
-    await import("@/data/snapshotStoreFirebase");
-  return loadPublishedEvents(await firebaseSnapshotBackend(source));
+  if (!pointer || pointer.version === readVersion) {
+    return null;
+  }
+  const published = await loadPublishedEvents(backend, pointer);
+  readVersion = pointer.version;
+  return published;
 }
 
 function isMissingCacheContext(error: Error): boolean {
@@ -86,27 +104,40 @@ function isMissingCacheContext(error: Error): boolean {
   );
 }
 
-let inflight: Promise<EventRecordsVersion | null> | null = null;
-
-async function cachedLoad(
+/**
+ * Only the pointer goes through the data cache. The events file itself is
+ * over the cache's 2 MB item limit, so caching it failed on every call and
+ * each request downloaded and parsed the whole file again.
+ */
+async function cachedPointer(
   source: StorageSource,
-): Promise<EventRecordsVersion | null> {
-  // Cache the validated version so requests share storage reads until
-  // publication invalidates it or the hourly safety net expires.
+  backend: SnapshotBackend,
+): Promise<SnapshotPointer | null> {
   const read = unstable_cache(
-    () => loadFromStorage(source),
-    [LIVE_EVENTS_TAG, source.bucket, source.prefix, "v1"],
+    () => readPointer(backend),
+    [LIVE_EVENTS_TAG, source.bucket, source.prefix, "pointer"],
     { tags: [LIVE_EVENTS_TAG], revalidate: LIVE_EVENTS_REVALIDATE_SECONDS },
   );
   try {
     return await read();
   } catch (error) {
     if (error instanceof Error && isMissingCacheContext(error)) {
-      return loadFromStorage(source);
+      return readPointer(backend);
     }
     throw error;
   }
 }
+
+async function loadFromStorage(
+  source: StorageSource,
+): Promise<EventRecordsVersion | null> {
+  const { firebaseSnapshotBackend } =
+    await import("@/data/snapshotStoreFirebase");
+  const backend = await firebaseSnapshotBackend(source);
+  return loadUnreadEvents(backend, await cachedPointer(source, backend));
+}
+
+let inflight: Promise<EventRecordsVersion | null> | null = null;
 
 /**
  * Loader used by readEventContext to adopt newer published versions.
@@ -129,7 +160,7 @@ export async function syncLiveEvents(
     return;
   }
   // Concurrent requests in one instance share one load.
-  inflight ??= cachedLoad(source).finally(() => {
+  inflight ??= loadFromStorage(source).finally(() => {
     inflight = null;
   });
   try {

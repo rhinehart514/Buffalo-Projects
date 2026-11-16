@@ -11,7 +11,12 @@ import {
   resetEventRecordsForTests,
 } from "./liveRecords";
 import { getPublicEvents } from "./publicIndex";
-import { loadPublishedEvents, syncLiveEvents } from "./syncLiveEvents";
+import {
+  loadPublishedEvents,
+  loadUnreadEvents,
+  resetLiveEventsForTests,
+  syncLiveEvents,
+} from "./syncLiveEvents";
 
 import {
   directoryBackend,
@@ -32,6 +37,7 @@ function tempDir(): string {
 
 afterEach(() => {
   resetEventRecordsForTests();
+  resetLiveEventsForTests();
   vi.restoreAllMocks();
   for (const dir of temporary.splice(0)) {
     rmSync(dir, { recursive: true, force: true });
@@ -143,6 +149,40 @@ describe("loadPublishedEvents", () => {
     const file = readdirSync(versionDir).find((name) => key.endsWith(name))!;
     writeFileSync(join(versionDir, file), '{"generatedAt":"x","records":[]}');
     await expect(loadPublishedEvents(store)).rejects.toThrow(/checksum/u);
+  });
+});
+
+describe("loadUnreadEvents", () => {
+  it("downloads a published version once, then only when the pointer moves", async () => {
+    const { store, pointer } = await publishedStore(LATER);
+    const reads: string[] = [];
+    const counted = {
+      ...store,
+      read: (key: string) => {
+        reads.push(key);
+        return store.read(key);
+      },
+    };
+
+    const first = await loadUnreadEvents(counted, pointer);
+    const again = await loadUnreadEvents(counted, pointer);
+    expect(first?.version).toBe(pointer.version);
+    expect(again).toBeNull();
+    expect(reads).toEqual([
+      pointer.files.events.key,
+      pointer.files.firstSeen.key,
+    ]);
+
+    const moved = await loadUnreadEvents(counted, {
+      ...pointer,
+      version: `${pointer.version}-next`,
+    });
+    expect(moved?.version).toBe(`${pointer.version}-next`);
+  });
+
+  it("reads nothing before anything is published", async () => {
+    const { store } = await publishedStore(LATER);
+    expect(await loadUnreadEvents(store, null)).toBeNull();
   });
 });
 
