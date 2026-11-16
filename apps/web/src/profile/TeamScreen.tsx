@@ -86,16 +86,18 @@ export function TeamScreen() {
               await read();
             }}
           />
-          <p className={styles["mono"]}>
-            {view.members.length}{" "}
-            {view.members.length === 1 ? "person" : "people"} ·{" "}
-            {plural(
-              shared.reduce((sum, part) => sum + part.projects.length, 0),
-              "project",
-            )}{" "}
-            the team can see · you’re{" "}
-            {view.you === "owner" ? "the owner" : "a member"}
-          </p>
+          {view.organization ? null : (
+            <p className={styles["mono"]}>
+              {view.members.length}{" "}
+              {view.members.length === 1 ? "person" : "people"} ·{" "}
+              {plural(
+                shared.reduce((sum, part) => sum + part.projects.length, 0),
+                "project",
+              )}{" "}
+              the team can see · you’re{" "}
+              {view.you === "owner" ? "the owner" : "a member"}
+            </p>
+          )}
           {view.organization ? (
             <SpeaksFor organization={view.organization} />
           ) : null}
@@ -223,21 +225,7 @@ export function TeamScreen() {
 
       <AgentSkillsSection teamId={view.team.id} />
 
-      <section className={styles["teamGroup"]} aria-labelledby="team-you">
-        <h2 id="team-you" className={styles["groupLabel"]}>
-          You
-        </h2>
-        <div className={styles["teamRow"]}>
-          <span className={styles["teamName"]}>Account</span>
-          <span className={styles["teamWork"]}>
-            Email, password, alerts and connections
-          </span>
-          <Link href="/app/settings" className={styles["quiet"]}>
-            Open
-          </Link>
-        </div>
-        <YourPage />
-      </section>
+      <YourPage />
     </div>
   );
 }
@@ -588,24 +576,29 @@ function Title({
   );
 }
 
-/** The way to the owner's public page, or the plain fact that they are off. */
+/**
+ * The way to the owner's public page, while public pages are open. Account
+ * settings are one press away on the dock, so they are not repeated here.
+ */
 function YourPage() {
   const { open, href } = usePublicPage();
+  if (!open || !href) {
+    return null;
+  }
   return (
-    <div className={styles["teamRow"]}>
-      <span className={styles["teamName"]}>Your page</span>
-      <span className={styles["teamWork"]}>
-        {open
-          ? "What you’ve let the public see"
-          : "Public pages are off for now"}
-      </span>
-      {href ? (
+    <section className={styles["teamGroup"]} aria-labelledby="team-you">
+      <h2 id="team-you" className={styles["groupLabel"]}>
+        Your page
+      </h2>
+      <div className={styles["teamRow"]}>
+        <span className={styles["teamName"]}>Public</span>
+        <span className={styles["teamWork"]}>
+          What you’ve let the public see
+        </span>
         <Link href={href} className={styles["quiet"]}>
           Open
         </Link>
-      ) : (
-        <span />
-      )}
-    </div>
+      </div>
+    </section>
   );
 }

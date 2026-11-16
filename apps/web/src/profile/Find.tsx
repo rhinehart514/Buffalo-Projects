@@ -13,8 +13,15 @@ import {
 } from "react";
 
 import chrome from "./chrome/Chrome.module.css";
-import { findGroups, flat, type FindAction, type FindItem } from "./findModel";
+import {
+  findGroups,
+  flat,
+  withRoles,
+  type FindAction,
+  type FindItem,
+} from "./findModel";
 import styles from "./Instrument.module.css";
+import { useRoleSearch } from "./jobsFeed";
 import { shortcutAllowed } from "./keys";
 import { FLOAT, Icon, Key } from "./parts";
 import type { TableModel } from "./tableModel";
@@ -46,9 +53,11 @@ export function Find({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
+  // What is yours comes from the page; Buffalo's open roles are read as you type.
+  const roles = useRoleSearch(open ? query : "");
   const groups = useMemo(
-    () => findGroups(model, query, selection),
-    [model, query, selection],
+    () => withRoles(findGroups(model, query, selection), roles),
+    [model, query, selection, roles],
   );
   const items = useMemo(() => flat(groups), [groups]);
   const current = items[Math.min(at, items.length - 1)];
@@ -113,7 +122,9 @@ export function Find({
     // Let go of focus first, so what opens (a panel, a page) takes it cleanly.
     back.current = null;
     close(false);
-    if (item.href) {
+    if (item.href && item.external) {
+      window.open(item.href, "_blank", "noopener,noreferrer");
+    } else if (item.href) {
       router.push(item.href);
     } else if (item.action === "view-week") {
       showView("week");
@@ -161,7 +172,7 @@ export function Find({
             }
             autoComplete="off"
             spellCheck={false}
-            placeholder="Find a project, person or opportunity"
+            placeholder="Find a project, person, event or job"
             aria-label="Find a project, person or opportunity"
             value={query}
             onChange={(event) => {
@@ -209,7 +220,9 @@ export function Find({
             {groups.length === 0 ? (
               <p className={styles["findNone"]}>
                 Nothing matches “{query}”.
-                <span>Try a name, a domain or a call.</span>
+                <span>
+                  Try a project, a person, an event or a kind of work.
+                </span>
               </p>
             ) : (
               groups.map((group) => (

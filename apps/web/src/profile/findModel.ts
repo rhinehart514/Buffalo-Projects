@@ -4,7 +4,7 @@
 import { callHref, projectPath } from "./paths";
 import type { TableModel } from "./tableModel";
 
-export type FindKind = "project" | "person" | "call" | "action";
+export type FindKind = "project" | "person" | "call" | "role" | "action";
 
 /** The actions the screen carries out itself; the rest are addresses. */
 export type FindAction =
@@ -25,6 +25,8 @@ export interface FindItem {
   readonly key?: string | undefined;
   /** Where it opens, when it is a place. */
   readonly href?: string | undefined;
+  /** The place is another site: it opens beside this one. */
+  readonly external?: boolean | undefined;
   readonly action?: FindAction | undefined;
 }
 
@@ -38,6 +40,7 @@ const GROUP_LABELS: Record<FindKind, string> = {
   project: "Projects",
   person: "People",
   call: "Events, jobs and public buyers",
+  role: "Open roles in Buffalo",
   action: "Actions",
 };
 
@@ -186,6 +189,53 @@ export function findGroups(
   return found
     .map((group) => ({ ...group, items: group.items.slice(0, PER_GROUP) }))
     .filter((group) => group.items.length > 0);
+}
+
+/**
+ * Buffalo's open roles for what was typed, as a group that sits above the
+ * actions: each opens the employer's own posting, and the last line carries
+ * the whole search to the jobs board when there are more than shown.
+ */
+export function withRoles(
+  groups: readonly FindGroup[],
+  found: {
+    readonly roles: readonly {
+      readonly id: string;
+      readonly title: string;
+      readonly employer: string;
+      readonly pay: string | null;
+      readonly url: string;
+    }[];
+    readonly total: number;
+    readonly query: string;
+  },
+): FindGroup[] {
+  if (found.roles.length === 0) {
+    return [...groups];
+  }
+  const shown = found.roles.slice(0, PER_GROUP - 1);
+  const items: FindItem[] = shown.map((role) => ({
+    id: `role:${role.id}`,
+    kind: "role",
+    label: role.title,
+    // Pay leads: it is the first thing cut when the line runs out of room.
+    hint: [role.pay, role.employer].filter(Boolean).join(" · ") || undefined,
+    href: role.url,
+    external: /^https?:/.test(role.url),
+  }));
+  if (found.total > shown.length) {
+    items.push({
+      id: "role:all",
+      kind: "role",
+      label: `All ${found.total.toLocaleString("en-US")} roles for “${found.query}”`,
+      href: `/jobs?q=${encodeURIComponent(found.query)}`,
+    });
+  }
+  const group: FindGroup = { kind: "role", label: GROUP_LABELS.role, items };
+  const actionsAt = groups.findIndex((each) => each.kind === "action");
+  return actionsAt === -1
+    ? [...groups, group]
+    : [...groups.slice(0, actionsAt), group, ...groups.slice(actionsAt)];
 }
 
 /** The items in the order the arrow keys walk them. */

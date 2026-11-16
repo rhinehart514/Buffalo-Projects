@@ -193,6 +193,67 @@ export function useNewJobs(
   return read;
 }
 
+export interface FoundRole {
+  readonly id: string;
+  readonly title: string;
+  readonly employer: string;
+  readonly pay: string | null;
+  readonly url: string;
+}
+
+/**
+ * Buffalo's open roles matching what was typed, from the public index. Waits
+ * for a pause in typing; empty for fewer than two letters or a failed read.
+ */
+export function useRoleSearch(query: string): {
+  roles: readonly FoundRole[];
+  total: number;
+  /** What the roles answer: a read that lags the typing isn't shown as its match. */
+  query: string;
+} {
+  const term = query.trim();
+  const [found, setFound] = useState<{
+    roles: readonly FoundRole[];
+    total: number;
+    query: string;
+  }>({ roles: [], total: 0, query: "" });
+  useEffect(() => {
+    if (term.length < 2) {
+      return undefined;
+    }
+    let live = true;
+    const wait = window.setTimeout(() => {
+      clientRequest<unknown>(`/api/jobs?limit=5&q=${encodeURIComponent(term)}`)
+        .then((raw) => {
+          const body = jobsReadSchema.parse(raw);
+          if (live) {
+            setFound({
+              query: term,
+              total: body.pagination?.totalMatching ?? body.jobs.length,
+              roles: body.jobs.map((job) => ({
+                id: job.id,
+                title: job.title,
+                employer: job.employer ?? "",
+                pay: postedPay(job.compensation),
+                url: job.applicationUrl ?? job.url ?? "/jobs",
+              })),
+            });
+          }
+        })
+        .catch(() => {
+          if (live) {
+            setFound({ roles: [], total: 0, query: term });
+          }
+        });
+    }, 180);
+    return () => {
+      live = false;
+      window.clearTimeout(wait);
+    };
+  }, [term]);
+  return found.query === term ? found : { roles: [], total: 0, query: term };
+}
+
 /**
  * New listings for what the person asked to be told about ("Tell me about the
  * next one", "Tell me when it opens"). Answered in the app, so it holds with

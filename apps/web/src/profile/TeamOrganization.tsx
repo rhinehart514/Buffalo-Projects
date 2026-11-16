@@ -629,9 +629,12 @@ function OwnRow({
   const say = useSay();
   const [open, setOpen] = useState(false);
   const [working, setWorking] = useState<string | undefined>();
+  // What it did, once anyone has acted on it; until then, that it is out.
   const state =
     offering.state === "published"
-      ? "posted by you"
+      ? offering.clicks > 0
+        ? `${offering.clicks.toLocaleString("en-US")} opened the link`
+        : "no opens yet"
       : offering.state === "closed"
         ? "closed"
         : "not posted yet";
@@ -647,7 +650,16 @@ function OwnRow({
         <a href={offering.url} className={o["what"]}>
           {offering.title}
         </a>
-        <span className={o["where"]}>{state}</span>
+        <span
+          className={o["where"]}
+          data-live={
+            offering.state === "published" && offering.clicks > 0
+              ? ""
+              : undefined
+          }
+        >
+          {state}
+        </span>
         {canEdit ? (
           <span className={o["rowMoves"]}>
             {offering.state === "published" ? (

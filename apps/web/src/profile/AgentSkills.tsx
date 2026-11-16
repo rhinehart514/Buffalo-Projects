@@ -5,7 +5,7 @@ import { useState } from "react";
 import { handoffWords, runWords } from "./agentSkillsModel";
 import styles from "./Instrument.module.css";
 import { person } from "./modelShared";
-import { EmptyLine, Face, useSay } from "./parts";
+import { EmptyLine, Face } from "./parts";
 import { trendPath } from "./Results";
 
 import type { TeamAgentSkill } from "@/agentSkills/contracts";
@@ -33,50 +33,27 @@ export function AgentSkillsSection({ teamId }: { teamId: string }) {
     return null;
   }
   const { skills } = read;
+  if (skills.length === 0) {
+    // A team with none synced sees no empty section; how to add them is in
+    // Settings, under Connections.
+    return null;
+  }
   return (
     <section className={styles["teamGroup"]} aria-labelledby="team-skills">
       <h2 id="team-skills" className={styles["groupLabel"]}>
-        Agent skills{" "}
-        {skills.length > 0 ? (
-          <span className={styles["mono"]}>{skills.length}</span>
-        ) : null}
+        Agent skills <span className={styles["mono"]}>{skills.length}</span>
       </h2>
-      {skills.length === 0 ? (
-        <NoAgentSkills />
-      ) : (
-        <>
-          {(all ? skills : skills.slice(0, SHOWN)).map((skill) => (
-            <SkillRow key={skill.name} skill={skill} />
-          ))}
-          {!all && skills.length > SHOWN ? (
-            <EmptyLine
-              text={`${skills.length - SHOWN} more`}
-              action="Show all"
-              onAct={() => setAll(true)}
-            />
-          ) : null}
-        </>
-      )}
+      {(all ? skills : skills.slice(0, SHOWN)).map((skill) => (
+        <SkillRow key={skill.name} skill={skill} />
+      ))}
+      {!all && skills.length > SHOWN ? (
+        <EmptyLine
+          text={`${skills.length - SHOWN} more`}
+          action="Show all"
+          onAct={() => setAll(true)}
+        />
+      ) : null}
     </section>
-  );
-}
-
-function NoAgentSkills() {
-  const say = useSay();
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(SYNC_COMMAND);
-      say({ text: "Copied. Run it in a terminal." });
-    } catch {
-      say({ text: `Couldn’t copy. Run ${SYNC_COMMAND}.`, keep: true });
-    }
-  };
-  return (
-    <EmptyLine
-      text={`No agent skills yet. To add them, run ${SYNC_COMMAND} in your terminal.`}
-      action="Copy"
-      onAct={() => void copy()}
-    />
   );
 }
 

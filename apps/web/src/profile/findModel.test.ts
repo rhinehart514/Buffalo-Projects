@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { findGroups, flat } from "./findModel";
+import { findGroups, flat, withRoles } from "./findModel";
 import { composeTable, type TableInput } from "./tableModel";
 
 import { openExchange } from "@/exchanges/core";
@@ -117,5 +117,45 @@ describe("⌘K find", () => {
       href: "/app/team",
     });
     expect(findGroups(model, "zzzz", false)).toEqual([]);
+  });
+
+  it("puts Buffalo's open roles above the actions, each on the employer's posting", () => {
+    const groups = withRoles(findGroups(model, "show", false), {
+      query: "show",
+      total: 12,
+      roles: [
+        {
+          id: "r1",
+          title: "Show Runner",
+          employer: "Example Theatre",
+          pay: "$21 an hour",
+          url: "https://example.org/apply",
+        },
+      ],
+    });
+    expect(groups.map((group) => group.kind)).toEqual(["role", "action"]);
+    expect(groups[0]?.items).toEqual([
+      {
+        id: "role:r1",
+        kind: "role",
+        label: "Show Runner",
+        hint: "$21 an hour · Example Theatre",
+        href: "https://example.org/apply",
+        external: true,
+      },
+      {
+        id: "role:all",
+        kind: "role",
+        label: "All 12 roles for “show”",
+        href: "/jobs?q=show",
+      },
+    ]);
+  });
+
+  it("adds no group when no role matches", () => {
+    const base = findGroups(model, "coffee", false);
+    expect(withRoles(base, { query: "coffee", total: 0, roles: [] })).toEqual(
+      base,
+    );
   });
 });

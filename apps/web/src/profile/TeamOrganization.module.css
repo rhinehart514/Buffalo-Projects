@@ -342,3 +342,9 @@
     margin-top: 4px;
   }
 }
+
+/* People acted on it: the count is the row's news, so it is said in ink. */
+.where[data-live] {
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+}

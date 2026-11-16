@@ -2,6 +2,7 @@ import "server-only";
 
 import type { CallEvent } from "./eventContract";
 
+import { isPostedEventId } from "@/events/organizationRecord";
 import { getEventsSnapshot } from "@/events/publicIndex";
 import { searchEvents } from "@/events/search";
 import { todayIso } from "@/time/buffaloDate";
@@ -15,6 +16,8 @@ import type { WantKind } from "@/wants/contracts";
  */
 const WINDOW_DAYS = 30;
 const MOST = 10;
+/** Events an Organization posted here are kept beside those, up to this many. */
+const MOST_POSTED = 5;
 
 /** Words in an event's own name, type or audience that serve a want. */
 const SERVES: Partial<Record<WantKind, RegExp>> = {
@@ -54,7 +57,7 @@ export function upcomingCallEvents(
   });
   // Something that repeats is one call, at its next date.
   const seen = new Set<string>();
-  return matches
+  const ranked = matches
     .sort((a, b) => a.nextDate.localeCompare(b.nextDate))
     .filter(({ event }) => {
       const key = `${event.name}\n${event.host}`.toLowerCase();
@@ -65,23 +68,36 @@ export function upcomingCallEvents(
       const served = patterns.findIndex(({ pattern }) => pattern.test(words));
       return { event, nextDate, served };
     })
-    .filter(({ event, served }) => served >= 0 || (event.builderFit ?? 0) >= 2)
+    // An Organization that posts an event here is told it shows on This
+    // week, so its event is kept whatever the calendar's rank says of it.
+    .filter(
+      ({ event, served }) =>
+        served >= 0 ||
+        (event.builderFit ?? 0) >= 2 ||
+        isPostedEventId(event.id),
+    )
     .sort(
       (a, b) =>
         // Served first, in the order the person ranked their wants.
         (a.served < 0 ? 99 : a.served) - (b.served < 0 ? 99 : b.served) ||
         (b.event.builderFit ?? 0) - (a.event.builderFit ?? 0) ||
         a.nextDate.localeCompare(b.nextDate),
-    )
-    .slice(0, MOST)
-    .map(({ event, nextDate, served }) => ({
-      id: event.id,
-      name: event.name,
-      host: event.host,
-      date: nextDate,
-      href: `/events/${event.id}`,
-      image: event.imagePath ?? null,
-      place: event.venue || null,
-      serves: served >= 0 ? (patterns[served]?.want ?? null) : null,
-    }));
+    );
+  const posted = ranked
+    .filter(({ event }) => isPostedEventId(event.id))
+    .sort((a, b) => a.nextDate.localeCompare(b.nextDate))
+    .slice(0, MOST_POSTED);
+  return [
+    ...ranked.filter(({ event }) => !isPostedEventId(event.id)).slice(0, MOST),
+    ...posted,
+  ].map(({ event, nextDate, served }) => ({
+    id: event.id,
+    name: event.name,
+    host: event.host,
+    date: nextDate,
+    href: `/events/${event.id}`,
+    image: event.imagePath ?? null,
+    place: event.venue || null,
+    serves: served >= 0 ? (patterns[served]?.want ?? null) : null,
+  }));
 }
