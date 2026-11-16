@@ -288,3 +288,57 @@
 .row {
   grid-template-columns: 96px minmax(0, 1.4fr) minmax(0, 0.8fr) auto;
 }
+
+/* Two columns of plates: the way to add sits at the head's far end, and a
+   correction opens on the row's own edge. */
+@media (min-width: 1320px) {
+  .add {
+    position: absolute;
+    top: 16px;
+    inset-inline-end: 20px;
+    padding: 0;
+  }
+
+  .editor {
+    padding-inline-start: 8px;
+  }
+
+  .interest {
+    padding-inline-start: 120px;
+  }
+}
+
+/* What the team closed is set back as a whole row, not only its name. */
+.item[data-closed] .when,
+.item[data-closed] .where {
+  color: var(--fi-faint);
+}
+
+/* Rows hang their 8 px hover ground outside, so a date starts on the
+   section name's edge. */
+@media (min-width: 1100px) {
+  .rows,
+  .more {
+    margin-inline: -8px;
+  }
+}
+
+@media (min-width: 1320px) {
+  .editor {
+    padding-inline: 0;
+  }
+}
+
+/* A phone: the name keeps the row's width; its moves sit under it. */
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row > :last-child {
+    justify-self: start;
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 4px;
+  }
+}

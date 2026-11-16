@@ -803,3 +803,97 @@ a.pulseLead:focus-visible {
   color: var(--record-muted);
   list-style: none;
 }
+
+/* ── Fourth pass: structure from space, not rules ───────────────────── */
+
+/* Sections and rows are set apart by room and a hover ground. The page
+   keeps no hairlines: not under the hero, between rows, or over the foot. */
+.hero,
+.section,
+.recordFooter,
+.details,
+.relationRow,
+.offeringRow,
+.benchmark {
+  border: 0;
+}
+
+.section {
+  padding-block: clamp(2rem, 4vw, 3.5rem) 0;
+}
+
+.recordFooter {
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.relationRow,
+.offeringRow {
+  margin-inline: -1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  transition:
+    background-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+
+.relationRow .relationLink {
+  min-height: 2rem;
+}
+
+@media (hover: hover) {
+  .relationRow:has(a:hover),
+  .offeringRow:has(a:hover) {
+    background: var(--bp-surface-raised);
+    box-shadow: var(--bp-shadow-control);
+  }
+}
+
+.benchmark {
+  padding-block: var(--bp-space-3);
+}
+
+/* Where it comes from: a quiet line at the foot, opened on request. */
+.details summary {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  margin-inline-start: -0.75rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  color: var(--record-muted);
+  font-weight: 500;
+  list-style: none;
+}
+
+.details summary::-webkit-details-marker {
+  display: none;
+}
+
+.details summary::after {
+  margin-inline-start: 0.4rem;
+  content: "+";
+}
+
+.details[open] summary::after {
+  content: "–";
+}
+
+@media (hover: hover) {
+  .details summary:hover {
+    background: var(--bp-surface-raised);
+    color: var(--record-ink);
+  }
+}
+
+.detailsBody,
+.sourceList,
+.sourceList > * {
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relationRow,
+  .offeringRow {
+    transition: none;
+  }
+}

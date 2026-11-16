@@ -112,12 +112,8 @@ export function NamingForm({
         >
           Save
         </Move>
-        <button
-          type="button"
-          className={styles["quiet"]}
-          aria-label="Keep it as it was"
-          onClick={onDone}
-        >
+        <button type="button" className={styles["quiet"]} onClick={onDone}>
+          Not now
           <Key>esc</Key>
         </button>
       </div>

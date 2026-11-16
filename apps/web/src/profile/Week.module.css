@@ -732,3 +732,70 @@
     content: "";
   }
 }
+
+/* ── Fourth pass: the week is one sheet ─────────────────────────────── */
+
+/* The days sit on a single white sheet, the one object on the home. Today
+   is pressed into it, and the sheet is only as tall as its fullest day. */
+@media (min-width: 721px) {
+  .main {
+    gap: 48px;
+  }
+
+  .bandWrap {
+    margin: 0;
+    padding: 8px;
+    border: 1px solid var(--fi-plate-edge, transparent);
+    border-radius: var(--fi-r-sheet);
+    background: var(--fi-plate);
+    box-shadow: var(--fi-shadow-plate);
+  }
+
+  .bandTools {
+    top: -48px;
+    inset-inline-end: 0;
+  }
+
+  .band {
+    padding: 0;
+    gap: 2px;
+  }
+
+  .bday {
+    min-height: 188px;
+    padding: 40px 8px 12px;
+    border-radius: var(--fi-r-frame);
+  }
+
+  .bday[data-today="true"] {
+    width: 232px;
+    background: var(--fi-field);
+  }
+
+  .turn {
+    top: 12px;
+    inset-inline-start: 14px;
+    color: var(--fi-muted);
+    font-weight: var(--fi-w-body);
+  }
+
+  .bday .chip {
+    padding: 8px 6px;
+  }
+}
+
+/* "Free today" is a fact about the day, not a headline. */
+.freeWord {
+  font-size: var(--fi-type-lead);
+  line-height: 1.3;
+}
+
+/* A section's name, then how many, then the way onward at the far end. */
+.head {
+  margin-bottom: 8px;
+}
+
+.more {
+  font-size: var(--fi-type-label);
+  color: var(--fi-muted);
+}

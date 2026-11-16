@@ -5892,3 +5892,288 @@ details.heldRule > summary:focus-visible {
     font-size: var(--fi-type-section);
   }
 }
+
+/* ── Fourth pass: composition ───────────────────────────────────────── */
+
+/* The question above the views reads as a control: its answers are pills
+   you press, kept together, and Save shows up once there is one to save. */
+.askInner {
+  gap: 8px 12px;
+  margin: 4px 0 24px;
+}
+
+.askInner > .chips {
+  flex: 0 1 auto;
+}
+
+.askInner .chip {
+  border-radius: var(--fi-r-pill);
+  background: var(--fi-plate);
+  box-shadow: inset 0 0 0 1px var(--fi-plate-edge);
+  color: var(--fi-text-2);
+}
+
+.askInner .chip[aria-pressed="true"] {
+  box-shadow: none;
+}
+
+.askInner > .actions > :disabled {
+  display: none;
+}
+
+/* Team: its sections are one stack of plates, 16 apart, filling the page. */
+.teamPage {
+  gap: 16px;
+}
+
+.teamPage > .teamHead {
+  margin-bottom: 16px;
+}
+
+.teamGroup {
+  position: relative;
+}
+
+@media (min-width: 1100px) {
+  .teamPage {
+    max-width: none;
+    gap: 16px;
+  }
+
+  .teamGroup {
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 32px;
+  }
+}
+
+/* Room for two: the Organization's work and people on the leading side,
+   products and settings beside them. A section's name heads its own plate,
+   and every row keeps its face or picture inside it. */
+@media (min-width: 1320px) {
+  .teamPage {
+    display: block;
+    columns: 2;
+    column-gap: 16px;
+  }
+
+  .teamPage > * {
+    break-inside: avoid;
+    margin-bottom: 16px;
+  }
+
+  .teamPage > .teamHead {
+    column-span: all;
+    margin-bottom: 28px;
+  }
+
+  .teamPage > .teamGroup:has(.teamProducts) {
+    column-span: none;
+    margin-top: 0;
+  }
+
+  .teamGroup {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .teamGroup > .groupLabel {
+    padding: 0 0 8px;
+    white-space: normal;
+  }
+
+  .teamGroup > .groupLabel + .mono {
+    margin-top: -6px;
+    padding: 0 0 10px;
+  }
+
+  .teamRow > .face,
+  .teamProducts [role="group"] > div > :first-child {
+    position: relative;
+    top: auto;
+    right: auto;
+    transform: none;
+  }
+
+  .teamRow:has(> .face) {
+    grid-template-columns:
+      28px minmax(96px, 0.7fr) max-content
+      minmax(0, 1fr) auto;
+  }
+
+  .teamRow,
+  .teamRules .teamRow,
+  .teamGroup:last-child .teamRow {
+    grid-template-columns: 148px minmax(0, 1fr) auto;
+  }
+
+  .teamProducts [role="group"] > div {
+    column-gap: 12px;
+    grid-template-columns:
+      40px minmax(110px, 1.1fr) minmax(128px, 1fr)
+      56px minmax(0, 0.9fr);
+  }
+
+  /* The people row: who they are and their place lead; what they share
+     takes the rest, on one line. */
+  .teamRow:has(> .face) > .teamWork {
+    overflow: hidden;
+    padding-block: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Anything you type into is a white field with one edge: no grey fill, no
+   inner shadow. The edge alone holds 3:1 on the field and on a plate. */
+.well,
+.field,
+.search {
+  background: var(--fi-plate);
+  box-shadow: var(--fi-ring-edge);
+}
+
+/* Inviting stays the quiet line it was. */
+.teamInvite .field {
+  background: none;
+  box-shadow: none;
+}
+
+/* A setting's name keeps one line beside what it does. */
+@media (min-width: 1320px) {
+  .teamRow,
+  .teamRules .teamRow,
+  .teamGroup:last-child .teamRow {
+    grid-template-columns: 176px minmax(0, 1fr) auto;
+  }
+}
+
+/*
+ * Settings sits on the title's edge like every screen: its sections down
+ * the leading side, the one in view on a plate beside them. Narrow, the
+ * sections go back to a row of tabs above it.
+ */
+.settingsPage {
+  max-width: none;
+  margin-inline: 0;
+}
+
+.settingsPage > div:has(> nav) > nav + div {
+  max-width: 760px;
+  padding: 24px 28px 28px;
+  border: 1px solid var(--fi-plate-edge, transparent);
+  border-radius: var(--fi-r-frame);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+}
+
+.settingsPage > div:has(> nav) > nav {
+  margin-bottom: 16px;
+}
+
+@media (min-width: 960px) {
+  .settingsPage > div:has(> nav) {
+    display: grid;
+    align-items: start;
+    column-gap: 32px;
+    grid-template-columns: 184px minmax(0, 760px);
+  }
+
+  .settingsPage > div:has(> nav) > nav {
+    position: sticky;
+    top: 24px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    margin-bottom: 0;
+  }
+
+  .settingsPage > div:has(> nav) > nav > button {
+    height: 36px;
+    justify-items: start;
+  }
+}
+
+@media (max-width: 560px) {
+  .settingsPage > div:has(> nav) > nav + div {
+    padding: 16px;
+  }
+}
+
+/* The site's inputs, inside Settings, are the same white field. */
+.settingsPage
+  :is(input, textarea, select):not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="file"]
+  ) {
+  background: var(--fi-plate);
+  box-shadow: none;
+}
+
+/* A thing with no picture is a quiet initial: flat, one tone, no bevel. The
+   set-in edge is kept for real pictures. */
+.thumb:not(:has(img)) {
+  background: var(--fi-sunk);
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-label);
+}
+
+.thumb:not(:has(img))::after {
+  box-shadow: inset 0 0 0 1px var(--fi-plate-edge);
+}
+
+/* Waiting: a sheet and three rows where the page will be, breathing once
+   every two seconds. Still when motion is reduced. */
+.waitRows {
+  display: flex;
+  max-width: 880px;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 40px;
+}
+
+.waitRows > span {
+  height: 44px;
+  border-radius: var(--fi-r-control);
+  background: var(--fi-sunk);
+}
+
+.waitRows > span:first-child {
+  height: 168px;
+  margin-bottom: 20px;
+  border-radius: var(--fi-r-sheet);
+}
+
+.waitRows > span:nth-child(3) {
+  width: 82%;
+}
+
+.waitRows > span:nth-child(4) {
+  width: 64%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .waitRows > span {
+    animation: wait-breathe 2s ease-in-out infinite;
+  }
+
+  .waitRows > span:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .waitRows > span:nth-child(3) {
+    animation-delay: 240ms;
+  }
+
+  .waitRows > span:nth-child(4) {
+    animation-delay: 360ms;
+  }
+}
+
+@keyframes wait-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}

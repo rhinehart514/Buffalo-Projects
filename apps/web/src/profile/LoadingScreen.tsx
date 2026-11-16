@@ -25,7 +25,18 @@ export function LoadingScreen({
       style={{ "--fi-dock-w": `${DOCK_WIDTH}px` } as CSSProperties}
     >
       <main id="fi-main">
-        {children ?? <Standby status="loading" what={what} />}
+        {children ?? (
+          <>
+            <Standby status="loading" what={what} />
+            {/* The shape of what is coming, so the wait is never a blank field. */}
+            <div className={styles["waitRows"]} aria-hidden>
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+          </>
+        )}
       </main>
     </div>
   );

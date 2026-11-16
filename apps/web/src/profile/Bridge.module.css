@@ -6,24 +6,24 @@
  * Hue triplets are the --fi-* values in Instrument.module.css, as HSL.
  */
 .bridge {
-  --background: 210 33% 99%; /* plate */
+  --background: 0 0% 100%; /* plate */
   --foreground: 210 17% 9%; /* ink */
   --foreground-secondary: 210 8% 38%; /* muted */
   --muted-foreground: 210 8% 38%;
   --text-tertiary: 210 8% 38%;
-  --card: 210 33% 99%;
-  --popover: 210 33% 99%;
-  --secondary: 204 10% 90%; /* sunk */
-  --muted: 204 10% 90%;
-  --accent: 204 10% 90%;
-  --surface: 204 10% 90%;
-  --surface-elevated: 210 33% 99%;
-  --surface-hover: 214 10% 86%; /* sunk2 */
-  --border: 214 10% 86%;
+  --card: 0 0% 100%;
+  --popover: 0 0% 100%;
+  --secondary: 210 12% 93%; /* sunk */
+  --muted: 210 12% 93%;
+  --accent: 210 12% 93%;
+  --surface: 210 12% 93%;
+  --surface-elevated: 0 0% 100%;
+  --surface-hover: 210 11% 89%; /* sunk2 */
+  --border: 210 11% 89%;
   --input: 210 6% 49%; /* edge */
   --ring: 222 80% 51%; /* blue */
   --primary: 222 80% 51%;
-  --primary-foreground: 210 33% 99%;
+  --primary-foreground: 0 0% 100%;
   --success: 152 70% 25%;
   --warning: 56 100% 18%;
   --destructive: 4 64% 41%;

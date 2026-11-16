@@ -157,13 +157,37 @@ export function TeamOrganizationWork({
       (adjustment) =>
         adjustment.recordType === type && adjustment.recordId === id,
     ) ?? null;
+  // What is out leads; what the team closed sinks to the foot of its list.
   const own = (kind: "job" | "event") =>
-    (work?.offerings ?? []).filter((offering) => offering.kind === kind);
+    (work?.offerings ?? [])
+      .filter((offering) => offering.kind === kind)
+      .sort(
+        (one, other) =>
+          Number(one.state === "closed") - Number(other.state === "closed"),
+      );
   const moreRoles = organization.roleCount - organization.roles.length;
   // null: closed; a string: open, with what was typed to start it.
   const [adding, setAdding] = useState<string | null>(null);
   const ownRoles = own("job");
   const ownEvents = own("event");
+  // A role or event the team posted is also read back from the public index.
+  // It is one thing: the team's own row stands for it, never a second row.
+  const postedHere = (listed: { href: string; name: string }) =>
+    [...ownRoles, ...ownEvents].some(
+      (offering) =>
+        offering.state === "published" &&
+        (offering.url === listed.href ||
+          offering.title.trim().toLowerCase() ===
+            listed.name.trim().toLowerCase()),
+    );
+  const listedRoles = organization.roles.filter(
+    (role) => !postedHere({ href: role.href, name: role.title }),
+  );
+  const listedEvents = organization.events.filter(
+    (event) => !postedHere({ href: event.href, name: event.name }),
+  );
+  const repeatedRoles = organization.roles.length - listedRoles.length;
+  const repeatedEvents = organization.events.length - listedEvents.length;
   const [addingEvent, setAddingEvent] = useState<string | null>(null);
   // Until the team's own work is read, "nothing here" isn't known yet.
   const reading = work === null && !failed;
@@ -187,7 +211,8 @@ export function TeamOrganizationWork({
         <h2 id="team-roles" className={styles["groupLabel"]}>
           Open roles{" "}
           <span className={styles["mono"]}>
-            {organization.roleCount +
+            {organization.roleCount -
+              repeatedRoles +
               ownRoles.filter((role) => role.state === "published").length}
           </span>
         </h2>
@@ -236,7 +261,7 @@ export function TeamOrganizationWork({
                 onChanged={read}
               />
             ))}
-            {organization.roles.map((role) => (
+            {listedRoles.map((role) => (
               <ListedRow
                 key={role.id}
                 teamId={teamId}
@@ -271,7 +296,8 @@ export function TeamOrganizationWork({
         <h2 id="team-events" className={styles["groupLabel"]}>
           Coming up{" "}
           <span className={styles["mono"]}>
-            {organization.eventCount +
+            {organization.eventCount -
+              repeatedEvents +
               ownEvents.filter((item) => item.state === "published").length}
           </span>
         </h2>
@@ -318,7 +344,7 @@ export function TeamOrganizationWork({
                 onChanged={read}
               />
             ))}
-            {organization.events.map((event) => (
+            {listedEvents.map((event) => (
               <ListedRow
                 key={`${event.id}-${event.date}`}
                 teamId={teamId}

@@ -40,6 +40,9 @@ Run `pnpm --filter @buffalo/web verify:design-system` and `pnpm lint:workspace`.
 The earlier rules for these screens were removed on 15 Nov 2026 (they are in git history before this change). They produced narrow, empty, hard-to-read screens. Two rules stand:
 
 - **A page has no width of its own.** No screen sets a page-level `max-width`. A wider window gets more beside what is there (a second list, the detail pane always open), never wider rows and never empty margin. Check every screen at 390, 1440, 1920 and 2560.
+- **The ground is near-white and a plate is white.** Depth is a plate's edge and shadow, never a grey field. Anything you type into is a white field with one edge: no grey fill, no inner shadow.
+- **A plate is an object, and plates stack 16 apart.** Home has one: the week. Team is two columns of them from 1320px, each headed by its own name with its one way to add at the far end. Settings is its sections down the leading side and the one in view on a plate.
+- **No hairlines.** Rows and sections are set apart by room and a hover ground, on the public organization page too.
 - **Nothing of your own yet is never an empty screen.** A view with nothing personal to show leads with what is live in Buffalo for that person: real roles, events and organizations, never outlines or invented rows.
 
 ## Getting in: the email door
