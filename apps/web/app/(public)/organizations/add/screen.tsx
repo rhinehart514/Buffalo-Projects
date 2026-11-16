@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
 
 import styles from "../OrganizationForms.module.css";
@@ -64,7 +64,12 @@ export function registerProblems(draft: Draft): Problems {
   return problems;
 }
 
-export function AddOrganization() {
+export function AddOrganization({
+  aside = null,
+}: {
+  /** What a listed page shows, beside the form. */
+  readonly aside?: ReactNode;
+} = {}) {
   const user = useAuthStore((s) => s.user);
   const initialized = useAuthStore((s) => s.initialized);
   const initialize = useAuthStore((s) => s.initialize);
@@ -163,15 +168,14 @@ export function AddOrganization() {
                 <h2>What happens next</h2>
                 <p>
                   Nothing is public yet, and nobody can edit it until we approve
-                  it. Once we do, your team opens and you can post its open
+                  it. Then its page goes up and your team opens, ready to post
                   roles and events.
                 </p>
               </div>
               <div className={styles["actions"]}>
-                <ButtonLink href="/app/team">Go to your team</ButtonLink>
-                <Link className={styles["textLink"]} href="/organizations">
+                <ButtonLink href="/organizations">
                   Back to organizations
-                </Link>
+                </ButtonLink>
               </div>
             </section>
           </>
@@ -306,6 +310,7 @@ export function AddOrganization() {
             )}
           </>
         )}
+        {aside}
       </div>
     </article>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { findGroups, flat, withRoles } from "./findModel";
+import { findGroups, flat, withElsewhere, withRoles } from "./findModel";
 import { composeTable, type TableInput } from "./tableModel";
 
 import { openExchange } from "@/exchanges/core";
@@ -157,5 +157,23 @@ describe("⌘K find", () => {
     expect(withRoles(base, { query: "coffee", total: 0, roles: [] })).toEqual(
       base,
     );
+  });
+});
+
+describe("when nothing matches", () => {
+  it("offers Buffalo's jobs and events searched for the same words", () => {
+    const groups = withElsewhere(findGroups(model, "cook", false), "cook");
+    expect(groups.map((group) => group.kind)).toEqual(["elsewhere"]);
+    expect(groups[0]?.items.map((item) => [item.label, item.href])).toEqual([
+      ["Search Buffalo jobs for “cook”", "/jobs?q=cook"],
+      ["Search events for “cook”", "/events?q=cook"],
+    ]);
+  });
+
+  it("stays out of the way when something matches or nothing was typed", () => {
+    const found = findGroups(model, "coffee", false);
+    expect(withElsewhere(found, "coffee")).toEqual(found);
+    const empty = findGroups(model, "", false);
+    expect(withElsewhere(empty, "")).toEqual(empty);
   });
 });

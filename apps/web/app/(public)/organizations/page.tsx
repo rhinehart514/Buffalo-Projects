@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { directoryItem } from "./directoryItems";
 import { OrganizationIndex } from "./OrganizationIndex";
 import styles from "./Organizations.module.css";
+import { organizationPictures } from "./pictures";
 import {
   ORGANIZATIONS_PAGE_URL,
   organizationsCollectionJsonLd,
 } from "./structuredData";
 
+import { ButtonLink } from "@/components/ui/Button";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
@@ -36,8 +37,9 @@ export default async function OrganizationsPage() {
   await ensureOrganizationRecord();
   const projections = await listPublicOrganizationProjections();
   const today = todayIso();
+  const pictures = organizationPictures();
   const organizations = projections.map((projection) =>
-    directoryItem(projection, today),
+    directoryItem(projection, today, pictures),
   );
 
   const structuredData = organizationsCollectionJsonLd(
@@ -59,110 +61,53 @@ export default async function OrganizationsPage() {
       >
         <DirectorySwitch current="organizations" />
         <header className={styles["head"]}>
-          <div>
-            <h1 id="directory-title" className={styles["title"]}>
-              Organizations
-            </h1>
-            <p className={styles["lede"]}>
-              Buffalo employers, nonprofits and groups, with the roles and
-              events they have open right now.
-            </p>
-          </div>
-          <Link className={styles["quietLink"]} href="/organizations/add">
-            Not listed? Register an organization
-          </Link>
+          <h1 id="directory-title" className={styles["title"]}>
+            Organizations
+          </h1>
+          <p className={styles["lede"]}>
+            Buffalo employers, nonprofits and groups, with the roles and events
+            they have open right now.
+          </p>
         </header>
         <OrganizationIndex organizations={organizations} />
-        <p className={styles["sourceNote"]}>
-          Information comes from organizations and credited public sources. Each
-          page shows where its information came from.
-        </p>
       </section>
 
       <section
-        className={`${styles["frame"]} ${styles["foundation"]}`}
-        aria-labelledby="foundation-title"
+        className={`${styles["frame"]} ${styles["yours"]}`}
+        aria-labelledby="yours-title"
       >
-        <div className={styles["foundationHeading"]}>
-          <p className={styles["eyebrow"]}>The foundation</p>
-          <h2 id="foundation-title">
-            Jobs and events today.
-            <br />
-            More ways to participate next.
-          </h2>
-        </div>
-        <div className={styles["offeringColumns"]}>
-          <div>
-            <p className={styles["eyebrow"]}>Available today</p>
-            <h3>A job to apply for. An event to attend.</h3>
-            <p>
-              People can find your public jobs and events, see the organization
-              behind them, and follow the original source to apply or attend.
-            </p>
-            <div className={styles["offeringLinks"]}>
-              <Link href="/jobs">
-                Explore jobs <span aria-hidden="true">→</span>
-              </Link>
-              <Link href="/events">
-                Explore events <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </div>
-          <div>
-            <p className={styles["eyebrow"]}>What we’re building toward</p>
-            <h3>More of what your organization makes possible.</h3>
-            <p>
-              A space someone can use. A program they can join. Expertise they
-              can learn from. A project you can take on together. We want
-              organizations to make these possibilities easier to find and act
-              on, while keeping control of what they offer.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section
-        className={`${styles["frame"]} ${styles["ownership"]}`}
-        aria-labelledby="ownership-title"
-      >
-        <div className={styles["ownershipIntro"]}>
-          <p className={styles["eyebrow"]}>Your organization. Your say.</p>
-          <h2 id="ownership-title">You know your work best.</h2>
+        <div className={styles["yoursHead"]}>
+          <h2 id="yours-title">Run one of these?</h2>
           <p>
-            Shape how people meet your organization. You choose what to say and
-            when it goes live.
+            Each page is built from public listings, and each role and event
+            links back to where it was posted. Once we confirm you work there,
+            the page is yours to keep.
           </p>
         </div>
-        <ol className={styles["steps"]}>
+        <ol className={styles["yoursSteps"]}>
           <li>
-            <span className={styles["stepNumber"]}>01</span>
-            <div>
-              <h3>Find your page</h3>
-              <p>
-                We bring together public information from credited sources. Your
-                organization may already be here.
-              </p>
-            </div>
+            <h3>Confirm your page</h3>
+            <p>
+              Open it from the list and choose Confirm this page. We check that
+              you work there before anything changes.
+            </p>
           </li>
           <li>
-            <span className={styles["stepNumber"]}>02</span>
-            <div>
-              <h3>Ask to manage it</h3>
-              <p>
-                We check your connection to the organization before you can
-                change anything.
-              </p>
-            </div>
+            <h3>Post roles and events yourself</h3>
+            <p>
+              Your team posts them once. They show on your page and with
+              Buffalo’s jobs and events.
+            </p>
           </li>
           <li>
-            <span className={styles["stepNumber"]}>03</span>
-            <div>
-              <h3>Make it yours</h3>
-              <p>
-                Edit your introduction and information, preview your page, and
-                publish when you’re ready.
-              </p>
-            </div>
+            <h3>Not listed yet?</h3>
+            <p>Register it. We check every request before it goes public.</p>
+            <ButtonLink
+              className={styles["yoursLink"]}
+              href="/organizations/add"
+            >
+              Register an organization
+            </ButtonLink>
           </li>
         </ol>
       </section>

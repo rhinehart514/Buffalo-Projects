@@ -1,20 +1,117 @@
 "use client";
 
-import { AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import { AgreementPanel } from "./AgreementPanel";
 import styles from "./Instrument.module.css";
 import list from "./Lists.module.css";
-import { plural } from "./modelShared";
-import { Icon, Lines, Reply, Thumb, useSay } from "./parts";
-import type { PersonModel, TableModel } from "./tableModel";
+import { personLinks, type PersonLink } from "./listsModel";
+import {
+  ConfirmButton,
+  Icon,
+  Lines,
+  Move,
+  Reply,
+  Thumb,
+  useSay,
+} from "./parts";
+import { SendPick } from "./SendPick";
+import type { PersonModel, ProjectRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 /**
- * Everything between you and one person, opened under their lane. Their
- * question is the plate, because it is yours to answer. Looking at it is what
- * marks their news as seen.
+ * One project's link to one person, and what it has seen: sent, opened,
+ * opened again, what they said. Sending it to someone else and taking it back
+ * sit quietly beside its name.
+ */
+function LinkHistory({
+  link,
+  row,
+  onSendElse,
+  actions,
+}: {
+  link: PersonLink;
+  row: ProjectRow | undefined;
+  onSendElse: (row: ProjectRow) => void;
+  actions: ProfileActions;
+}) {
+  const say = useSay();
+  const [busy, setBusy] = useState(false);
+  return (
+    <section className={list["link"]} aria-label={link.project}>
+      <header className={list["linkHead"]}>
+        <Thumb
+          name={link.project}
+          picture={row?.picture ?? null}
+          mark={row?.icon ?? null}
+          size="cover"
+        />
+        <h3>{link.project}</h3>
+        <span className={list["linkMoves"]}>
+          {row ? (
+            <button
+              type="button"
+              className={styles["quiet"]}
+              data-size="small"
+              onClick={() => onSendElse(row)}
+            >
+              Send to someone else
+            </button>
+          ) : null}
+          {link.takeBack ? (
+            <ConfirmButton
+              label="Take back"
+              confirm="Take back the link"
+              keep="Keep it"
+              busy={busy}
+              onConfirm={() => {
+                const id = link.takeBack;
+                if (!id) {
+                  return;
+                }
+                setBusy(true);
+                actions
+                  .takeBack(id)
+                  .then(
+                    () =>
+                      say({ text: "Link closed. They can no longer open it." }),
+                    () =>
+                      say({
+                        text: "Couldn’t take the link back. It still opens.",
+                        keep: true,
+                      }),
+                  )
+                  .finally(() => setBusy(false));
+              }}
+            />
+          ) : null}
+        </span>
+      </header>
+      {link.steps.length > 0 ? (
+        <ol className={list["steps"]}>
+          {link.steps.map((step, index) => (
+            <li key={`${step.what}-${index}`}>
+              <span className={list["stepWhen"]}>{step.when}</span>
+              <span className={list["stepWhat"]}>
+                {step.what}
+                {step.quote ? (
+                  <q className={list["stepQuote"]}>{step.quote}</q>
+                ) : null}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </section>
+  );
+}
+
+/**
+ * Everything between you and one person. One thing to do leads: their
+ * question when they asked one, else their link again while they haven't
+ * opened it. Under it, each project they were sent with its own history, and
+ * last, quietly, sending them something more or writing an agreement.
+ * Looking at it is what marks their news as seen.
  */
 export function PersonDetail({
   person,
@@ -26,8 +123,12 @@ export function PersonDetail({
   actions: ProfileActions;
 }) {
   const say = useSay();
-  const [sending, setSending] = useState<string | null>(null);
   const [agreeing, setAgreeing] = useState(false);
+  const [sending, setSending] = useState<{
+    rows: readonly ProjectRow[];
+    to?: string;
+  } | null>(null);
+  const [copying, setCopying] = useState(false);
   const unseen = person.unseen.join(" ");
   const { seen } = actions;
   // Said once per exchange, however often the effect runs.
@@ -44,155 +145,138 @@ export function PersonDetail({
     }
   }, [seen, unseen]);
 
-  // On their own sheet every line is with them: their name goes from each.
-  const ownLines = person.lines.map((line) => ({
-    ...line,
-    lead: line.lead.replace(`, sent to ${person.name}`, ""),
-    detail: line.detail
-      ?.replace(`${person.name} · `, "")
-      .replace(/^withdrawn/, "link taken back"),
-  }));
-  const has = new Set(person.projects.map((project) => project.name));
-  const more = model.rows.filter((row) => row.projectId && !has.has(row.name));
+  const links = personLinks(person, model.rows, model.away);
+  const shareIds = new Set(links.map((link) => link.exchangeId));
+  // What isn't a project sent to them (an agreement, an answered question)
+  // keeps its own lines.
+  const others = person.lines
+    .filter((line) => !shareIds.has(line.id))
+    .map((line) => ({
+      ...line,
+      detail: line.detail?.replace(`${person.name} · `, ""),
+    }));
+  const first = person.name.split(" ")[0] ?? person.name;
+  const own = model.rows.filter((row) => row.projectId && !row.owner);
+  const has = new Set(links.filter((link) => link.live).map((l) => l.project));
+  const more = own.filter((row) => !has.has(row.name));
+  const unopened = links.find(
+    (link) => link.live && link.opens === 0 && link.linkFor,
+  );
+  const rowOf = (name: string) => own.find((row) => row.name === name);
+
+  function copyAgain(link: PersonLink) {
+    const id = link.linkFor;
+    if (!id) {
+      return;
+    }
+    setCopying(true);
+    actions
+      .link(id)
+      .then((url) => navigator.clipboard.writeText(url))
+      .then(
+        () =>
+          say({
+            text: `Copied. Paste it to ${first} wherever you talk.`,
+          }),
+        () =>
+          say({
+            text: `Couldn’t copy the link to ${link.project}. Try again.`,
+            keep: true,
+          }),
+      )
+      .finally(() => setCopying(false));
+  }
 
   return (
-    <div className={`${styles["split"]} ${styles["swap"]}`}>
-      <div className={styles["block"]}>
-        {person.question ? (
-          <div className={styles["card"]}>
-            <div className={styles["spread"]}>
-              <span className={styles["word"]} data-tone="yours">
-                Yours to answer
-              </span>
-              <span className={styles["mono"]}>
-                {person.askedAbout
-                  ? `through ${person.askedAbout}`
-                  : person.sub}
-              </span>
-            </div>
-            <p className={styles["title"]}>
-              {person.question.question.replace(`${person.name} asks: `, "")}
-            </p>
-            <Reply
-              key={person.question.id}
-              question={person.question}
-              onAnswer={actions.answer}
-            />
+    <div className={list["person"]}>
+      {person.question ? (
+        <div className={list["ask"]}>
+          <span className={list["askWho"]}>
+            {first} asks
+            {person.askedAbout ? ` about ${person.askedAbout}` : ""}
+          </span>
+          <p className={list["askText"]}>
+            {person.question.question.replace(`${person.name} asks: `, "")}
+          </p>
+          <Reply
+            key={person.question.id}
+            question={person.question}
+            onAnswer={actions.answer}
+          />
+        </div>
+      ) : unopened ? (
+        <div className={list["ask"]}>
+          <p className={list["askText"]}>
+            {first} hasn’t opened {unopened.project} yet.
+          </p>
+          <p className={list["askSub"]}>
+            The link still works. Send it again wherever you talk.
+          </p>
+          <div>
+            <Move
+              onClick={() => copyAgain(unopened)}
+              working={copying ? "Copying" : undefined}
+            >
+              <Icon name="link" />
+              Copy their link again
+            </Move>
           </div>
-        ) : null}
+        </div>
+      ) : null}
+
+      {links.map((link) => (
+        <LinkHistory
+          key={link.exchangeId}
+          link={link}
+          row={rowOf(link.project)}
+          actions={actions}
+          onSendElse={(row) => setSending({ rows: [row] })}
+        />
+      ))}
+
+      {others.length > 0 ? (
         <div className={styles["linesInset"]}>
           <Lines
-            lines={ownLines}
+            lines={others}
             actions={actions}
             label={`Between you and ${person.name}`}
           />
         </div>
-      </div>
-      <dl className={list["facts"]}>
-        {person.projects.length > 0 ? (
-          <div>
-            <dt>Has</dt>
-            <dd className={list["has"]}>
-              {person.projects.map((project) => (
-                <span key={project.name}>
-                  <Thumb
-                    name={project.name}
-                    picture={project.picture}
-                    size="cover"
-                  />
-                  {project.name}
-                </span>
-              ))}
-            </dd>
-          </div>
-        ) : null}
-        <div>
-          <dt>Opens</dt>
-          <dd>
-            {person.opensTotal === 0
-              ? "Not opened yet"
-              : `${plural(person.opensTotal, "open", "opens", true)}, last ${person.lastOpen ?? ""}`}
-          </dd>
-        </div>
-      </dl>
-      <div className={list["personActions"]}>
+      ) : null}
+
+      <div className={list["personMoves"]}>
         {more.length > 0 ? (
-          <div className={list["sendRow"]}>
-            <span className={styles["label"]}>
-              Send {person.name.split(" ")[0]} a project
-            </span>
-            <div className={styles["chips"]}>
-              {more.map((row) => (
-                <button
-                  key={row.id}
-                  type="button"
-                  className={styles["chip"]}
-                  disabled={sending !== null}
-                  onClick={() => {
-                    setSending(row.id);
-                    actions
-                      .send({ row, to: person.name, note: "" })
-                      .then(async ({ url, undo }) => {
-                        await navigator.clipboard.writeText(url);
-                        return undo;
-                      })
-                      .then(
-                        (undo) =>
-                          say({
-                            text: `Link to ${row.name} copied for ${person.name}. Undo stops it opening.`,
-                            undo: () => {
-                              undo().catch(() =>
-                                say({
-                                  text: `Couldn’t take the link back. It still opens.`,
-                                  keep: true,
-                                }),
-                              );
-                            },
-                          }),
-                        () =>
-                          say({
-                            text: `Couldn’t make a link to ${row.name}. Try again.`,
-                            keep: true,
-                          }),
-                      )
-                      .finally(() => setSending(null));
-                  }}
-                >
-                  <Thumb
-                    name={row.name}
-                    picture={row.picture}
-                    mark={row.icon}
-                    size="cover"
-                  />
-                  {sending === row.id ? "Making the link" : row.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : null}
-        <div className={styles["anchor"]}>
-          <button
-            type="button"
-            className={styles["quiet"]}
-            aria-expanded={agreeing}
-            onClick={() => setAgreeing((open) => !open)}
+          <Move
+            tone="quiet"
+            onClick={() => setSending({ rows: more, to: person.name })}
           >
             <Icon name="plus" />
-            Write an agreement
-          </button>
-          <AnimatePresence>
-            {agreeing ? (
-              <AgreementPanel
-                key={person.id}
-                to={person.name}
-                projects={model.projects}
-                actions={actions}
-                onClose={() => setAgreeing(false)}
-              />
-            ) : null}
-          </AnimatePresence>
-        </div>
+            Send {first} a project
+          </Move>
+        ) : null}
+        <Move tone="quiet" onClick={() => setAgreeing(true)}>
+          <Icon name="plus" />
+          Write an agreement
+        </Move>
       </div>
+
+      {sending ? (
+        <SendPick
+          rows={sending.rows}
+          to={sending.to}
+          known={model.people}
+          actions={actions}
+          onClose={() => setSending(null)}
+        />
+      ) : null}
+      {agreeing ? (
+        <AgreementPanel
+          to={person.name}
+          projects={model.projects}
+          actions={actions}
+          onClose={() => setAgreeing(false)}
+        />
+      ) : null}
     </div>
   );
 }

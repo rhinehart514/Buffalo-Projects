@@ -12,17 +12,30 @@ import {
 } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
-import { EmptyPreview } from "./EmptyPreview";
 import styles from "./Instrument.module.css";
 import { useNewJobs, type NewJob } from "./jobsFeed";
 import { shortcutAllowed } from "./keys";
 import list from "./Lists.module.css";
-import { DAY, KIND_WORD, peopleGroups, personStatus } from "./listsModel";
-import { CoverImage, Face, FLOAT, Thumb } from "./parts";
-import { projectPath } from "./paths";
-import { PeopleMap } from "./PeopleMap";
+import {
+  DAY,
+  fitReason,
+  KIND_WORD,
+  matchableRoles,
+  matchState,
+  peopleGroups,
+  personLinks,
+  personWord,
+  type ReasonPart,
+} from "./listsModel";
+import { CoverImage, Face, FLOAT, Icon, Move, Thumb, useSay } from "./parts";
 import { PersonDetail } from "./PersonDetail";
-import type { CallRow, PersonModel, TableModel } from "./tableModel";
+import { SendPick } from "./SendPick";
+import type {
+  CallRow,
+  PersonModel,
+  ProjectRow,
+  TableModel,
+} from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 export type ListView = "people" | "jobs";
@@ -46,34 +59,6 @@ function useWide(): boolean {
     },
     () => window.matchMedia(WIDE).matches,
     () => false,
-  );
-}
-
-/**
- * One line above a list that is Buffalo's, not yet yours: what would make it
- * yours, and the move that does it.
- */
-function Note({
-  text,
-  action,
-  href,
-}: {
-  text: string;
-  action?: string | undefined;
-  href?: string | undefined;
-}) {
-  return (
-    <p className={list["note"]}>
-      {text}
-      {action && href ? (
-        <>
-          {" "}
-          <Link href={href} className={list["noteAction"]}>
-            {action}
-          </Link>
-        </>
-      ) : null}
-    </p>
   );
 }
 
@@ -196,16 +181,36 @@ function Group({
   children,
 }: {
   title: string;
-  count: number;
+  count?: number | undefined;
   children: ReactNode;
 }) {
   return (
     <section className={list["group"]} aria-label={title}>
       <h2 className={list["groupHead"]}>
-        {title} <span className={list["groupCount"]}>{count}</span>
+        {title}{" "}
+        {count !== undefined ? (
+          <span className={list["groupCount"]}>{count}</span>
+        ) : null}
       </h2>
       {children}
     </section>
+  );
+}
+
+/** Why a role fits, with the words it was matched on marked. */
+function Reason({ parts }: { parts: readonly ReasonPart[] }) {
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.mark ? (
+          <mark key={index} className={list["mark"]}>
+            {part.text}
+          </mark>
+        ) : (
+          <span key={index}>{part.text}</span>
+        ),
+      )}
+    </>
   );
 }
 
@@ -221,10 +226,9 @@ function Row({
   lead,
   name,
   sub,
-  middle,
+  why,
   end,
   tone,
-  quiet,
   detail,
 }: {
   id: string;
@@ -234,10 +238,10 @@ function Row({
   lead: ReactNode;
   name: string;
   sub?: string | undefined;
-  middle?: ReactNode;
+  /** A line under the sub that says why the row is here. */
+  why?: ReactNode;
   end: ReactNode;
   tone?: string | undefined;
-  quiet?: boolean | undefined;
   detail: ReactNode;
 }) {
   return (
@@ -249,17 +253,14 @@ function Row({
         aria-current={wide && open ? "true" : undefined}
         // Beside a sheet the list is one Tab stop; the arrow keys walk it.
         tabIndex={wide && !open ? -1 : undefined}
-        data-quiet={quiet ? "true" : undefined}
         onClick={onToggle}
       >
         {lead ? <span className={list["lead"]}>{lead}</span> : null}
         <span className={list["text"]}>
           <span className={list["name"]}>{name}</span>{" "}
           {sub ? <span className={list["sub"]}>{sub}</span> : null}
-        </span>
-        {middle && !wide ? (
-          <span className={list["middle"]}>{middle}</span>
-        ) : null}{" "}
+          {why ? <span className={list["why"]}>{why}</span> : null}
+        </span>{" "}
         <span className={list["end"]} data-tone={tone}>
           {end}
         </span>
@@ -294,21 +295,12 @@ function PersonSheet({
   model: TableModel;
   actions: ProfileActions;
 }) {
-  const status = personStatus(person);
   return (
     <>
       <header className={list["sheetHead"]}>
         <Face person={person} size={56} />
         <div className={list["sheetTitle"]}>
           <h2>{person.name}</h2>
-          <span className={list["sheetMeta"]}>
-            {person.sub}
-            {status.word ? (
-              <span className={list["end"]} data-tone={status.tone}>
-                {status.word}
-              </span>
-            ) : null}
-          </span>
         </div>
       </header>
       <PersonDetail person={person} model={model} actions={actions} />
@@ -329,6 +321,7 @@ export function CallSheet({
   const day = call.closes
     ? LONG_DAY.format(new Date(`${call.closes}T12:00:00Z`))
     : KIND_WORD[call.kind];
+  const reason = call.kind === "job" ? fitReason(call) : null;
   return (
     <>
       {call.kind === "event" && call.image ? (
@@ -359,8 +352,13 @@ export function CallSheet({
           )}
         </div>
       </header>
+      {reason ? (
+        <p className={list["sheetWhy"]}>
+          <Reason parts={reason} />
+        </p>
+      ) : null}
       <dl className={list["facts"]}>
-        {callFacts(call, model).map(([term, value]) => (
+        {callFacts(call, model, reason !== null).map(([term, value]) => (
           <div key={term}>
             <dt>{term}</dt>
             <dd>{value}</dd>
@@ -375,7 +373,12 @@ export function CallSheet({
 }
 
 /** What a call's record says, as label and value, leaving out what it lacks. */
-function callFacts(call: CallRow, model: TableModel): [string, string][] {
+function callFacts(
+  call: CallRow,
+  model: TableModel,
+  /** A role whose reason is already said above names its project there. */
+  reasoned: boolean,
+): [string, string][] {
   const [host = call.from, ...rest] = call.from.split(" · ");
   const bringing = call.going
     ? (model.projects.find((item) => item.id === call.going?.projectId)?.name ??
@@ -391,12 +394,9 @@ function callFacts(call: CallRow, model: TableModel): [string, string][] {
         ]
       : call.kind === "job"
         ? [
-            ["Employer", call.from],
-            ["Your project", call.withProject],
-            [
-              "Asks you meet",
-              call.score ? `${call.score.met} of ${call.score.of}` : null,
-            ],
+            ["Employer", host],
+            ["Where", rest.join(" · ")],
+            ["Your project", reasoned ? null : call.withProject],
           ]
         : [
             ["Source", host],
@@ -411,6 +411,75 @@ function callFacts(call: CallRow, model: TableModel): [string, string][] {
 
 /** Opens Projects with the add form up. */
 const NEW_PROJECT = "/app?view=projects&new=1";
+
+/**
+ * One of your projects as matching sees it: private ones say so and offer the
+ * one move that lets roles be matched to them; the rest say what fits.
+ */
+function MatchRow({
+  row,
+  fitting,
+  actions,
+}: {
+  row: ProjectRow;
+  fitting: number;
+  actions: ProfileActions;
+}) {
+  const say = useSay();
+  const [working, setWorking] = useState(false);
+  const state = matchState(row, fitting);
+  const projectId = row.projectId;
+
+  function letOut() {
+    if (!projectId) {
+      return;
+    }
+    const before = row.sharing.level ?? "private";
+    setWorking(true);
+    actions
+      .share(projectId, "link", row.sharing.named)
+      .then(
+        () =>
+          say({
+            text: `${row.name} is matched to roles now. Anyone you give its link can open it.`,
+            undo: () => {
+              actions.share(projectId, before, row.sharing.named).catch(() =>
+                say({
+                  text: `Couldn’t make ${row.name} private again. Try again.`,
+                  keep: true,
+                }),
+              );
+            },
+          }),
+        () =>
+          say({
+            text: `Couldn’t change ${row.name}. Try again.`,
+            keep: true,
+          }),
+      )
+      .finally(() => setWorking(false));
+  }
+
+  return (
+    <li className={list["match"]} data-kept={state.kept ? "" : undefined}>
+      <Thumb name={row.name} picture={row.picture} mark={row.icon} />
+      <span className={list["text"]}>
+        <span className={list["name"]}>{row.name}</span>
+        <span className={list["sub"]}>{state.text}</span>
+      </span>
+      {state.kept ? (
+        <Move
+          tone="quiet"
+          size="small"
+          working={working ? "Letting it out" : undefined}
+          onClick={letOut}
+        >
+          Let it be matched
+        </Move>
+      ) : null}
+    </li>
+  );
+}
 
 /**
  * People as a contacts list, and Jobs: the roles that fit your projects, the
@@ -433,6 +502,7 @@ export function ListsView({
   const named = params.get(key);
   const wide = useWide();
   const [open, setOpen] = useState<string | null>(named);
+  const [sending, setSending] = useState(false);
   useEffect(() => {
     if (!named) {
       return;
@@ -445,15 +515,14 @@ export function ListsView({
   }, [named]);
 
   const groups = view === "people" ? peopleGroups(model.people) : [];
-  // An empty view previews itself with your own projects.
   const ownProjects = model.rows.filter((row) => row.projectId && !row.owner);
-  const roles =
-    view === "jobs" ? model.calls.filter((call) => call.kind === "job") : [];
+  const roles = view === "jobs" ? matchableRoles(model.calls, model.rows) : [];
   // A role still to apply to carries what to record when you do.
   const fits = roles.filter((call) => call.apply);
   const applied = roles.filter((call) => !call.apply);
   const feed = useNewJobs(view === "jobs" ? 12 : 0);
-  const hosts = view === "people" ? upcomingHosts(model.calls) : [];
+  const hosts =
+    view === "people" && groups.length === 0 ? upcomingHosts(model.calls) : [];
   // Every row in the order it is drawn, so the arrow keys walk the list.
   const order: string[] =
     view === "people"
@@ -523,90 +592,71 @@ export function ListsView({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // No one has opened your work yet: the people you can meet this month are
-  // the hosts of what's coming up. Choosing one shows their next event.
-  const hosting =
-    view === "people" && groups.length === 0 && hosts.length > 0 ? (
-      <>
-        <Note
-          text={
-            ownProjects[0]
-              ? `No one has opened your work yet. Send ${ownProjects[0].name}, and who opens it shows here.`
-              : "No one has opened your work yet. Add something you’ve made, then send it."
-          }
-          action={
-            ownProjects[0]
-              ? `Send ${ownProjects[0].name}`
-              : "Add something you’ve made"
-          }
-          href={ownProjects[0] ? projectPath(ownProjects[0]) : NEW_PROJECT}
-        />
-        <Group title="Hosting in Buffalo soon" count={hosts.length}>
-          <ul className={list["rows"]}>
-            {hosts.map((host) => {
-              const call = model.calls.find((item) => item.id === host.callId);
-              return (
-                <Row
-                  key={host.callId}
-                  id={host.callId}
-                  open={shown === host.callId}
-                  wide={wide}
-                  onToggle={() => select(host.callId)}
-                  lead={<Thumb name={host.name} picture={host.image} />}
-                  name={host.name}
-                  sub={`${host.event}${host.more > 0 ? ` and ${host.more} more` : ""}`}
-                  end={host.when}
-                  detail={
-                    call ? (
-                      <CallDetail call={call} model={model} actions={actions} />
-                    ) : null
-                  }
-                />
-              );
-            })}
-          </ul>
-          <Link href="/events" className={list["all"]}>
-            Everything coming up in Buffalo
+  // Nobody has been sent anything yet: the one move is to send something,
+  // and the people to meet meanwhile are the hosts of what's coming up.
+  const firstSend =
+    view === "people" && groups.length === 0 ? (
+      <div className={list["intro"]}>
+        <p className={list["introText"]}>
+          {ownProjects.length > 0
+            ? "Send a project to someone. When they open it, you see it here."
+            : "Add something you’ve made, then send it to someone. When they open it, you see it here."}
+        </p>
+        {ownProjects.length > 0 ? (
+          <Move onClick={() => setSending(true)}>
+            <Icon name="link" />
+            {ownProjects.length === 1
+              ? `Send ${ownProjects[0]!.name}`
+              : "Send a project"}
+          </Move>
+        ) : (
+          <Link href={NEW_PROJECT} className={styles["primary"]}>
+            Add something you’ve made
           </Link>
-        </Group>
-      </>
+        )}
+      </div>
     ) : null;
-  if (view === "people" && groups.length === 0 && !hosting) {
-    return (
-      <EmptyPreview
-        title="No one yet"
-        text="Send a project, and the people who open it show up here with what they opened and when."
-        action={
-          ownProjects[0]
-            ? {
-                label: `Send ${ownProjects[0].name}`,
-                href: projectPath(ownProjects[0]),
-              }
-            : { label: "Add your first project", href: NEW_PROJECT }
-        }
-        rows={ownProjects.map((row) => ({
-          key: row.id,
-          lead: <Thumb name={row.name} picture={row.picture} mark={row.icon} />,
-          name: row.name,
-          sub: "Not sent to anyone yet",
-          word: "Send",
-          href: projectPath(row),
-        }))}
-      />
-    );
-  }
-  const personSheet = (person: PersonModel) => (
-    <PersonSheet person={person} model={model} actions={actions} />
-  );
-  const callSheet = (call: CallRow) => (
-    <CallSheet call={call} model={model} actions={actions} />
-  );
+
+  const hosting =
+    hosts.length > 0 ? (
+      <Group title="Hosting in Buffalo soon" count={hosts.length}>
+        <ul className={list["rows"]}>
+          {hosts.map((host) => {
+            const call = model.calls.find((item) => item.id === host.callId);
+            return (
+              <Row
+                key={host.callId}
+                id={host.callId}
+                open={shown === host.callId}
+                wide={wide}
+                onToggle={() => select(host.callId)}
+                lead={<Thumb name={host.name} picture={host.image} />}
+                name={host.name}
+                sub={`${host.event}${host.more > 0 ? ` and ${host.more} more` : ""}`}
+                end={host.when}
+                detail={
+                  call ? (
+                    <CallDetail call={call} model={model} actions={actions} />
+                  ) : null
+                }
+              />
+            );
+          })}
+        </ul>
+        <Link href="/events" className={list["all"]}>
+          Everything coming up in Buffalo
+        </Link>
+      </Group>
+    ) : null;
 
   const people = groups.map((group) => (
     <Group key={group.key} title={group.title} count={group.people.length}>
       <ul className={list["rows"]}>
         {group.people.map((person) => {
-          const status = personStatus(person);
+          const status = personWord(
+            person,
+            personLinks(person, model.rows, model.away),
+          );
           return (
             <Row
               key={person.id}
@@ -614,27 +664,12 @@ export function ListsView({
               open={shown === person.id}
               wide={wide}
               onToggle={() => select(person.id)}
-              quiet={group.key === "rest"}
               lead={<Face person={person} size={28} />}
               name={person.name}
               sub={
                 person.projects.length > 0
-                  ? person.sub
+                  ? person.projects.map((project) => project.name).join(", ")
                   : (person.lines[0]?.lead ?? person.sub)
-              }
-              middle={
-                person.projects.length > 0 ? (
-                  <span className={list["thumbs"]}>
-                    {person.projects.slice(0, 3).map((project) => (
-                      <Thumb
-                        key={project.name}
-                        name={project.name}
-                        picture={project.picture}
-                        size="cover"
-                      />
-                    ))}
-                  </span>
-                ) : null
               }
               end={status.word}
               tone={status.tone}
@@ -648,101 +683,117 @@ export function ListsView({
     </Group>
   ));
 
-  const callRow = (call: CallRow) => (
-    <Row
-      key={call.id}
-      id={call.id}
-      open={shown === call.id}
-      wide={wide}
-      onToggle={() => select(call.id)}
-      lead={<Thumb name={call.from} picture={call.image} mark={call.mark} />}
-      name={call.name}
-      sub={callSub(call)}
-      end={stateWord(call.state.word)}
-      tone={call.state.tone}
-      detail={<CallDetail call={call} model={model} actions={actions} />}
-    />
-  );
+  const callRow = (call: CallRow) => {
+    const reason = fitReason(call);
+    return (
+      <Row
+        key={call.id}
+        id={call.id}
+        open={shown === call.id}
+        wide={wide}
+        onToggle={() => select(call.id)}
+        lead={<Thumb name={call.from} picture={call.image} mark={call.mark} />}
+        name={call.name}
+        sub={callSub(call)}
+        why={reason ? <Reason parts={reason} /> : undefined}
+        end={stateWord(call.state.word)}
+        tone={call.state.tone}
+        detail={<CallDetail call={call} model={model} actions={actions} />}
+      />
+    );
+  };
 
-  const jobs = (
-    <>
-      {fits.length > 0 ? (
+  const fittingFor = (row: ProjectRow) =>
+    fits.filter((call) => call.withProject === row.name).length;
+  const kept = ownProjects.filter((row) => row.sharing.level === "private");
+  const matching =
+    ownProjects.length > 0 ? (
+      <Group title="Your projects in matching">
+        <ul className={list["matches"]}>
+          {ownProjects.map((row) => (
+            <MatchRow
+              key={row.id}
+              row={row}
+              fitting={fittingFor(row)}
+              actions={actions}
+            />
+          ))}
+        </ul>
+      </Group>
+    ) : null;
+  const feedRows = feed?.jobs.length ? (
+    <Group title="New in Buffalo" count={feed.total}>
+      <ul className={list["rows"]}>
+        {feed.jobs.map((job) => (
+          <Row
+            key={job.id}
+            id={feedId(job)}
+            open={shown === feedId(job)}
+            wide={wide}
+            onToggle={() => select(feedId(job))}
+            lead={<Thumb name={job.employer || job.title} mark={job.mark} />}
+            name={job.title}
+            sub={[job.employer, job.place].filter(Boolean).join(" · ")}
+            end={job.pay ?? ""}
+            detail={<FeedJob job={job} />}
+          />
+        ))}
+      </ul>
+      <a href="/jobs" className={list["all"]}>
+        All {feed.total.toLocaleString()} jobs in Buffalo
+      </a>
+    </Group>
+  ) : null;
+
+  const jobs =
+    fits.length > 0 ? (
+      <>
         <Group title="Fits your projects" count={fits.length}>
           <ul className={list["rows"]}>{fits.map(callRow)}</ul>
         </Group>
-      ) : feed === null ? null : feed.jobs.length > 0 ? (
-        // Buffalo's roles are the page; what would make them fit you is a line.
-        <Note
-          text={
-            ownProjects.length === 0
-              ? "Add something you’ve made, and roles that fit it are marked first."
-              : "Nothing matches your projects yet. A private project isn’t matched."
-          }
-          action={
-            ownProjects.length === 0 ? "Add something you’ve made" : undefined
-          }
-          href={ownProjects.length === 0 ? NEW_PROJECT : undefined}
-        />
-      ) : (
-        <EmptyPreview
-          title="Nothing fits yet"
-          text={
-            ownProjects.length === 0
-              ? "Roles in Buffalo are matched against what your projects show. Add one and the roles that fit it land here."
-              : "Roles in Buffalo are matched against what your projects show. A private project isn't matched, so let one out to be found."
-          }
-          action={
-            ownProjects.length === 0
-              ? { label: "Add your first project", href: NEW_PROJECT }
-              : { label: "See every job in Buffalo", href: "/jobs" }
-          }
-          rows={ownProjects.map((row) => ({
-            key: row.id,
-            lead: (
-              <Thumb name={row.name} picture={row.picture} mark={row.icon} />
-            ),
-            name: row.name,
-            sub: row.sharing.word,
-            word:
-              row.sharing.level === "private"
-                ? "Not matched while private"
-                : "Matched, nothing yet",
-            href: projectPath(row),
-          }))}
-        />
-      )}
-      {applied.length > 0 ? (
-        <Group title="You applied" count={applied.length}>
-          <ul className={list["rows"]}>{applied.map(callRow)}</ul>
-        </Group>
-      ) : null}
-      {feed && feed.jobs.length > 0 ? (
-        <Group title="New in Buffalo" count={feed.total}>
-          <ul className={list["rows"]}>
-            {feed.jobs.map((job) => (
-              <Row
-                key={job.id}
-                id={feedId(job)}
-                open={shown === feedId(job)}
-                wide={wide}
-                onToggle={() => select(feedId(job))}
-                lead={
-                  <Thumb name={job.employer || job.title} mark={job.mark} />
-                }
-                name={job.title}
-                sub={[job.employer, job.place].filter(Boolean).join(" · ")}
-                end={job.pay ?? ""}
-                detail={<FeedJob job={job} />}
-              />
-            ))}
-          </ul>
-          <a href="/jobs" className={list["all"]}>
-            All {feed.total.toLocaleString()} jobs in Buffalo
-          </a>
-        </Group>
-      ) : null}
-    </>
-  );
+        {applied.length > 0 ? (
+          <Group title="You applied" count={applied.length}>
+            <ul className={list["rows"]}>{applied.map(callRow)}</ul>
+          </Group>
+        ) : null}
+        {feedRows}
+        {kept.length > 0 ? matching : null}
+      </>
+    ) : (
+      <>
+        <div className={list["intro"]}>
+          <p className={list["introText"]}>
+            {ownProjects.length === 0
+              ? "Add something you’ve made, and the roles in Buffalo that fit it show here first."
+              : kept.length > 0
+                ? `Nothing fits your projects yet. Roles are only matched to a project you let out, and ${kept.length === ownProjects.length ? "yours are all private" : `${kept.length} of yours ${kept.length === 1 ? "is" : "are"} private`}.`
+                : "Nothing fits your projects yet. New roles are matched to them every day."}
+          </p>
+          {ownProjects.length === 0 ? (
+            <Link href={NEW_PROJECT} className={styles["primary"]}>
+              Add something you’ve made
+            </Link>
+          ) : null}
+        </div>
+        {matching}
+        {applied.length > 0 ? (
+          <Group title="You applied" count={applied.length}>
+            <ul className={list["rows"]}>{applied.map(callRow)}</ul>
+          </Group>
+        ) : null}
+        {feedRows ??
+          (feed ? (
+            <Group title="New in Buffalo">
+              <p className={list["quietLine"]}>
+                No new roles came in from Buffalo’s job boards just now.
+              </p>
+              <a href="/jobs" className={list["all"]}>
+                See every job in Buffalo
+              </a>
+            </Group>
+          ) : null)}
+      </>
+    );
 
   const shownPerson =
     view === "people"
@@ -751,40 +802,35 @@ export function ListsView({
   const shownCall =
     view === "jobs"
       ? roles.find((call) => call.id === shown)
-      : hosting
+      : hosts.length > 0
         ? model.calls.find((call) => call.id === shown)
         : undefined;
   const shownFeed =
     view === "jobs"
       ? feed?.jobs.find((job) => feedId(job) === shown)
       : undefined;
+  const sheetShown = wide && Boolean(shownPerson || shownCall || shownFeed);
 
   return (
     <>
-      {view === "people" && wide ? (
-        <PeopleMap
-          people={model.people}
-          projects={model.rows
-            .filter((row) => row.projectId)
-            .map((row) => ({
-              name: row.name,
-              picture: row.picture,
-              icon: row.icon,
-            }))}
-          selected={shown}
-          onSelect={select}
-        />
-      ) : null}
       <div
         className={list["split"]}
         // With nothing to select there is no sheet, so the list takes the page.
-        data-wide={wide && order.length > 0 ? "true" : undefined}
+        data-wide={sheetShown ? "true" : undefined}
       >
         {/* The arrow keys walk the list while the sheet follows. */}
         <div className={list["lists"]}>
-          {view === "people" ? (hosting ?? people) : jobs}
+          {view === "people" ? (
+            <>
+              {firstSend}
+              {hosting}
+              {people}
+            </>
+          ) : (
+            jobs
+          )}
         </div>
-        {wide && (shownPerson || shownCall || shownFeed) ? (
+        {sheetShown ? (
           <aside
             className={list["sheet"]}
             aria-label={
@@ -800,9 +846,13 @@ export function ListsView({
                 transition={{ duration: 0.14, ease: [0.2, 0.8, 0.2, 1] }}
               >
                 {shownPerson ? (
-                  personSheet(shownPerson)
+                  <PersonSheet
+                    person={shownPerson}
+                    model={model}
+                    actions={actions}
+                  />
                 ) : shownCall ? (
-                  callSheet(shownCall)
+                  <CallSheet call={shownCall} model={model} actions={actions} />
                 ) : shownFeed ? (
                   <FeedJob job={shownFeed} sheet />
                 ) : null}
@@ -811,6 +861,14 @@ export function ListsView({
           </aside>
         ) : null}
       </div>
+      {sending ? (
+        <SendPick
+          rows={ownProjects}
+          known={model.people}
+          actions={actions}
+          onClose={() => setSending(false)}
+        />
+      ) : null}
     </>
   );
 }

@@ -15,16 +15,20 @@ import { jobHref, pictureMorph } from "./paths";
 import bold from "./ProjectBold.module.css";
 import { ProjectModelSection } from "./ProjectModelSection";
 import { RenameSheet } from "./ProjectNaming";
+import { hostsToSend, projectSends } from "./projectSends";
 import { ProjectStage } from "./ProjectStage";
 import { SendPanel } from "./SendPanel";
+import { SendToHosts } from "./SendToHosts";
 import { SharingMenu } from "./SharingMenu";
 import { broughtWords, type ProjectRow, type TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { todayIso } from "@/time/buffaloDate";
+
 /**
  * One project, held. The plate is the project: its name, how far it is let
- * out, the one move (share it), who opened it, the picture they see, what it
- * fits, every day it was opened.
+ * out, the one move (share it) and the picture they see. Below it, who it
+ * went to and who opened it, who to send it to next, and what it fits.
  */
 export function ProjectScreen({
   row,
@@ -151,6 +155,25 @@ export function ProjectScreen({
   ).length;
 
   const opened = row.openers.length > 0 || row.waiting.length > 0;
+  const sends = projectSends(row);
+  // Your own project goes out; a teammate's is theirs to send.
+  const hosts = row.owner
+    ? []
+    : hostsToSend(
+        model.calls,
+        todayIso(new Date(model.nowMs)),
+        [...row.people, ...row.waiting].map((person) => person.name),
+      );
+  async function copyTheirs(exchangeId: string) {
+    try {
+      const url = await actions.link(exchangeId);
+      await navigator.clipboard.writeText(url);
+      say({ text: "Their link is copied. It opens for them as before." });
+    } catch (failure) {
+      say({ text: "Their link couldn’t be copied. Try again.", keep: true });
+      throw failure;
+    }
+  }
   const brought = broughtWords(row);
   const pictureField = (
     <input
@@ -315,13 +338,30 @@ export function ProjectScreen({
           )}
         </header>
 
-        {opened ? (
-          <OpensTimeline
-            openers={row.openers}
-            waiting={row.waiting}
-            days={opensWindow.length}
-            nowMs={model.nowMs}
-          />
+        {opened || hosts.length > 0 ? (
+          <div
+            className={bold["lower"]}
+            data-pair={opened && hosts.length > 0 ? "" : undefined}
+          >
+            {opened ? (
+              <OpensTimeline
+                openers={row.openers}
+                sends={sends}
+                days={opensWindow.length}
+                nowMs={model.nowMs}
+                onCopy={copyTheirs}
+              />
+            ) : null}
+            {hosts.length > 0 ? (
+              <SendToHosts
+                hosts={hosts}
+                onSend={(host) => {
+                  setSendTo(host);
+                  setSending(true);
+                }}
+              />
+            ) : null}
+          </div>
         ) : null}
 
         {row.projectId && !row.owner ? <ProjectModelSection row={row} /> : null}

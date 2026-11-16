@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { CorrectionsPreview } from "../../FormPreview";
 import styles from "../../OrganizationForms.module.css";
+import { organizationPictures } from "../../pictures";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { publicPageMetadata } from "@/lib/publicPages";
@@ -41,10 +43,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function OrganizationCorrectionsPage({ params }: Props) {
   const { slug } = await params;
-  const organization = await loadOrganization(slug);
-  if (!organization) {
+  const projection = await loadOrganizationPage(slug);
+  if (!projection) {
     notFound();
   }
+  const { organization } = projection;
 
   // There is no corrections API: a correction is an email to us.
   const subject = encodeURIComponent(
@@ -109,6 +112,10 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
             </div>
           </div>
         </section>
+        <CorrectionsPreview
+          projection={projection}
+          picture={organizationPictures().mark(projection)}
+        />
       </div>
     </article>
   );

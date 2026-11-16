@@ -3,15 +3,19 @@
 import { AnimatePresence, m } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { forYou, type ForYouItem } from "./forYou";
+import ui from "./Instrument.module.css";
 import { useInterestMatches, useNewJobs } from "./jobsFeed";
 import { CallSheet } from "./Lists";
 import { personStatus } from "./listsModel";
-import { CoverImage, Face, Icon, Move, Thumb } from "./parts";
+import { onwardStep } from "./onwardStep";
+import { CoverImage, Face, Icon, Move, Thumb, useSay } from "./parts";
 import { eventHref, projectPath } from "./paths";
 import { RadarGround } from "./radar/RadarGround";
-import type { CallRow, TableModel } from "./tableModel";
+import { StageCell } from "./StageParts";
+import type { CallRow, ProjectRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 import w from "./Week.module.css";
 import { composeWeek } from "./weekModel";
@@ -91,6 +95,129 @@ function EventOnDay({ call, selected }: { call: CallRow; selected: boolean }) {
   );
 }
 
+/** One thing to do now, with its one move. */
+function ForYouMove({
+  item,
+  actions,
+}: {
+  item: ForYouItem;
+  actions: ProfileActions;
+}) {
+  const say = useSay();
+  const [copied, setCopied] = useState(false);
+  const move = item.move;
+  if (move.kind === "open") {
+    return (
+      <Link href={move.href} className={ui["quiet"]} data-size="small">
+        {move.label}
+      </Link>
+    );
+  }
+  return (
+    <Move
+      tone="quiet"
+      size="small"
+      onClick={() => {
+        void actions
+          .link(move.exchangeId)
+          .then((url) => navigator.clipboard.writeText(url))
+          .then(
+            () => {
+              setCopied(true);
+              window.setTimeout(() => setCopied(false), 2000);
+              say({
+                text: "Their link is copied. Paste it where they’ll see it.",
+              });
+            },
+            () =>
+              say({ text: "Couldn’t copy the link. Try again.", keep: true }),
+          );
+      }}
+    >
+      <Icon name={copied ? "check" : "link"} size={14} />
+      {copied ? "Copied" : move.label}
+    </Move>
+  );
+}
+
+/** For you: at most three things to do now. Not drawn when there are none. */
+function ForYou({
+  items,
+  actions,
+}: {
+  items: readonly ForYouItem[];
+  actions: ProfileActions;
+}) {
+  if (items.length === 0) {
+    return null;
+  }
+  return (
+    <section className={w["forYou"]} aria-labelledby="for-you">
+      <h2 id="for-you" className={w["head"]}>
+        For you <span className={w["count"]}>{items.length}</span>
+      </h2>
+      <ul className={w["todos"]}>
+        {items.map((item) => (
+          <li key={item.id} className={w["todo"]}>
+            <span className={w["text"]}>
+              <span className={w["title"]}>{item.title}</span>
+              <span className={w["sub"]} title={item.sub}>
+                {item.sub}
+              </span>
+            </span>
+            <ForYouMove item={item} actions={actions} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * A project on the home reads as it does on Projects: its stage as five marks,
+ * then what is next. A wait already named in For you gives way to the step on.
+ */
+function ProjectLine({
+  row,
+  waitShown,
+}: {
+  row: ProjectRow;
+  waitShown: boolean;
+}) {
+  const href = projectPath(row);
+  const said =
+    row.next.text && !(row.next.tone === "waiting" && waitShown)
+      ? { text: row.next.text, meta: row.next.meta, href: row.next.href }
+      : null;
+  const onward = said ? null : onwardStep(row);
+  const next = said ?? onward;
+  return (
+    <div className={w["prow"]}>
+      <Link href={href} className={w["pname"]}>
+        <span className={w["lead"]}>
+          <Thumb name={row.name} picture={row.picture} mark={row.icon} />
+        </span>
+        <span className={w["title"]}>{row.name}</span>
+      </Link>
+      <span className={w["pstage"]}>
+        {row.product ? <StageCell product={row.product} /> : null}
+      </span>
+      {next ? (
+        <Link
+          href={said?.href ?? href}
+          className={w["pnext"]}
+          data-tone={row.next.tone === "yours" && said ? "yours" : undefined}
+        >
+          <span className={w["pnextText"]}>{next.text}</span>
+          {next.meta ? <span className={w["sub"]}>{next.meta}</span> : null}
+        </Link>
+      ) : (
+        <span />
+      )}
+    </div>
+  );
+}
+
 /**
  * Where the band says a week or a month turns. A month wins over a week that
  * turns within three days of it, so two labels never sit on top of each other.
@@ -124,12 +251,11 @@ function turnsOf(days: readonly string[]): (string | null)[] {
 }
 
 /**
- * This week, the home: one band of days from today through the last event
- * ahead, so where a thing sits says when it happens. Today is a column of
- * light holding what's waiting on you; events sit on their day, the ones
- * you're going to leading with their picture. What isn't on a day (your
- * projects, who has your work, what's new in Buffalo) sits underneath. On a
- * phone the band is an agenda.
+ * This week, the home. For you leads: the few things to do now. Then one band
+ * of days from today through the last event ahead, seven to a sheet, so where
+ * a thing sits says when it happens; events you're going to lead with their
+ * picture. What isn't on a day (your projects, who has your work, what's new
+ * in Buffalo) sits underneath. On a phone the band is an agenda.
  */
 export function WeekView({
   model,
@@ -190,18 +316,28 @@ export function WeekView({
       : null;
   const band = useRef<HTMLOListElement>(null);
   const turns = turnsOf(week.band.map((day) => day.day));
+  const todo = forYou(model);
+  const waitsShown = new Set(
+    todo.flatMap((item) => (item.waitingOn ? [item.waitingOn] : [])),
+  );
+  const waiting = week.waiting.filter((person) => !waitsShown.has(person.name));
+  // The arrows turn the band a week at a time: one sheet's width.
+  const turnBand = (way: 1 | -1) =>
+    band.current?.scrollBy({
+      left: way * band.current.clientWidth,
+      behavior: "smooth",
+    });
   return (
     <div className={w["page"]} data-open={opened ? "true" : undefined}>
       <div className={w["main"]}>
+        <ForYou items={todo} actions={actions} />
         <div className={w["bandWrap"]}>
           <div className={w["bandTools"]}>
             <Move
               tone="quiet"
               size="small"
               aria-label="Earlier days"
-              onClick={() =>
-                band.current?.scrollBy({ left: -560, behavior: "smooth" })
-              }
+              onClick={() => turnBand(-1)}
             >
               <Icon name="chevronLeft" size={14} />
             </Move>
@@ -209,9 +345,7 @@ export function WeekView({
               tone="quiet"
               size="small"
               aria-label="Later days"
-              onClick={() =>
-                band.current?.scrollBy({ left: 560, behavior: "smooth" })
-              }
+              onClick={() => turnBand(1)}
             >
               <Icon name="chevronRight" size={14} />
             </Move>
@@ -224,9 +358,7 @@ export function WeekView({
             {week.band.map((day, index) => {
               const date = new Date(`${day.day}T12:00:00Z`);
               const label = day.today ? "Today" : WEEKDAY.format(date);
-              const empty =
-                day.events.length === 0 &&
-                !(day.today && week.yours.length > 0);
+              const empty = day.events.length === 0;
               const turn = turns[index];
               return (
                 <li
@@ -241,20 +373,13 @@ export function WeekView({
                   <h3 className={w["dayHead"]}>
                     <span>{label}</span> <b>{Number(day.day.slice(8))}</b>
                   </h3>
+                  {day.today ? (
+                    // Today's column is a window on the lake, under its words.
+                    <div className={w["radar"]}>
+                      <RadarGround />
+                    </div>
+                  ) : null}
                   <div className={w["dayBody"]}>
-                    {day.today
-                      ? week.yours.map((item) => (
-                          <Link
-                            key={item.id}
-                            href={item.href}
-                            className={w["chip"]}
-                            data-tone="yours"
-                          >
-                            <span className={w["chipTitle"]}>{item.title}</span>{" "}
-                            <span className={w["chipSub"]}>{item.sub}</span>
-                          </Link>
-                        ))
-                      : null}
                     {day.events.map((call) => (
                       <EventOnDay
                         key={call.id}
@@ -273,12 +398,6 @@ export function WeekView({
                       </div>
                     ) : null}
                   </div>
-                  {day.today ? (
-                    // What is left of today's column is a window on the lake.
-                    <div className={w["radar"]}>
-                      <RadarGround />
-                    </div>
-                  ) : null}
                 </li>
               );
             })}
@@ -288,118 +407,104 @@ export function WeekView({
           <p className={w["note"]}>No events in the next weeks yet.</p>
         ) : null}
 
+        <Section
+          title="Your projects"
+          count={week.projects.length}
+          more={{ label: "All projects", href: "/app?view=projects" }}
+        >
+          {week.projects.length === 0 ? (
+            <p className={w["note"]}>
+              Nothing yet. Press n to add something you made.
+            </p>
+          ) : (
+            week.projects.map((row) => (
+              <ProjectLine
+                key={row.id}
+                row={row}
+                waitShown={row.waiting.some((person) =>
+                  waitsShown.has(person.name),
+                )}
+              />
+            ))
+          )}
+        </Section>
+
         <div className={w["under"]}>
-          <Section
-            title="Your projects"
-            count={week.projects.length}
-            more={{ label: "All projects", href: "/app?view=projects" }}
-          >
-            {week.projects.length === 0 ? (
-              <p className={w["note"]}>
-                Nothing yet. Press n to add something you made.
-              </p>
-            ) : (
-              week.projects.map((row) => (
-                <Link key={row.id} href={projectPath(row)} className={w["row"]}>
+          {waiting.length > 0 ? (
+            <Section
+              title="Waiting on them"
+              count={waiting.length}
+              more={{ label: "People", href: "/app?view=people" }}
+            >
+              {waiting.map((person) => (
+                <Link
+                  key={person.id}
+                  href={`/app?view=people&person=${encodeURIComponent(person.id)}`}
+                  className={w["row"]}
+                >
                   <span className={w["lead"]}>
-                    <Thumb
-                      name={row.name}
-                      picture={row.picture}
-                      mark={row.icon}
-                    />
+                    <Face person={person} size={28} />
                   </span>
                   <span className={w["text"]}>
-                    <span className={w["title"]}>{row.name}</span>{" "}
-                    {row.next.text ? (
-                      <span className={w["sub"]}>{row.next.text}</span>
-                    ) : null}
+                    <span className={w["title"]}>{person.name}</span>{" "}
+                    <span className={w["sub"]}>{person.sub}</span>
                   </span>
-                  {row.product ? (
-                    <span className={w["word"]}>{row.product.word}</span>
-                  ) : null}
+                  <span className={w["word"]}>{personStatus(person).word}</span>
                 </Link>
-              ))
-            )}
-          </Section>
-          <div className={w["side"]}>
-            {week.waiting.length > 0 ? (
-              <Section
-                title="Waiting on them"
-                count={week.waiting.length}
-                more={{ label: "People", href: "/app?view=people" }}
-              >
-                {week.waiting.map((person) => (
-                  <Link
-                    key={person.id}
-                    href={`/app?view=people&person=${encodeURIComponent(person.id)}`}
-                    className={w["row"]}
-                  >
-                    <span className={w["lead"]}>
-                      <Face person={person} size={28} />
+              ))}
+            </Section>
+          ) : null}
+          {asked.length > 0 ? (
+            <Section title="You asked to hear about these">
+              {asked.map((match) => (
+                <Link
+                  key={`${match.interestKey}:${match.id}`}
+                  href={match.path}
+                  className={w["row"]}
+                >
+                  <span className={w["text"]}>
+                    <span className={w["title"]}>{match.title}</span>{" "}
+                    <span className={w["sub"]}>
+                      {[match.organization, ...match.details]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
-                    <span className={w["text"]}>
-                      <span className={w["title"]}>{person.name}</span>{" "}
-                      <span className={w["sub"]}>{person.sub}</span>
+                  </span>
+                </Link>
+              ))}
+            </Section>
+          ) : null}
+          {jobs && jobs.jobs.length > 0 ? (
+            <Section
+              title="New in Buffalo"
+              more={{
+                label: `All ${jobs.total.toLocaleString()} jobs`,
+                href: "/jobs",
+              }}
+            >
+              {jobs.jobs.map((job) => (
+                <a
+                  key={job.id}
+                  href={job.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={w["row"]}
+                >
+                  <span className={w["lead"]}>
+                    <Thumb name={job.employer || job.title} mark={job.mark} />
+                  </span>
+                  <span className={w["text"]}>
+                    <span className={w["title"]}>{job.title}</span>{" "}
+                    <span className={w["sub"]}>
+                      {[job.employer, job.place, job.pay]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
-                    <span className={w["word"]}>
-                      {personStatus(person).word}
-                    </span>
-                  </Link>
-                ))}
-              </Section>
-            ) : null}
-            {asked.length > 0 ? (
-              <Section title="You asked to hear about these">
-                {asked.map((match) => (
-                  <Link
-                    key={`${match.interestKey}:${match.id}`}
-                    href={match.path}
-                    className={w["row"]}
-                  >
-                    <span className={w["text"]}>
-                      <span className={w["title"]}>{match.title}</span>{" "}
-                      <span className={w["sub"]}>
-                        {[match.organization, ...match.details]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
-                    </span>
-                  </Link>
-                ))}
-              </Section>
-            ) : null}
-            {jobs && jobs.jobs.length > 0 ? (
-              <Section
-                title="New in Buffalo"
-                more={{
-                  label: `All ${jobs.total.toLocaleString()} jobs`,
-                  href: "/jobs",
-                }}
-              >
-                {jobs.jobs.map((job) => (
-                  <a
-                    key={job.id}
-                    href={job.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={w["row"]}
-                  >
-                    <span className={w["lead"]}>
-                      <Thumb name={job.employer || job.title} mark={job.mark} />
-                    </span>
-                    <span className={w["text"]}>
-                      <span className={w["title"]}>{job.title}</span>{" "}
-                      <span className={w["sub"]}>
-                        {[job.employer, job.place, job.pay]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
-                    </span>
-                  </a>
-                ))}
-              </Section>
-            ) : null}
-          </div>
+                  </span>
+                </a>
+              ))}
+            </Section>
+          ) : null}
         </div>
       </div>
       <AnimatePresence>

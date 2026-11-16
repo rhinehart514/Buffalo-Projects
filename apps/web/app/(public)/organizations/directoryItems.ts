@@ -1,4 +1,5 @@
 import type { OrganizationIndexItem } from "./OrganizationIndex";
+import { NO_PICTURES, type OrganizationPictures } from "./pictures";
 
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 
@@ -17,17 +18,22 @@ export function websiteHost(website: string | null): string | null {
 /**
  * One directory row from a public projection: only what the projection says.
  * `today` is a Buffalo calendar date (YYYY-MM-DD); the next event is the
- * earliest occurrence on or after it.
+ * earliest occurrence on or after it. The picture is the organization's own
+ * mark, else the picture its next event's organizer published, else none.
  */
 export function directoryItem(
   projection: OrganizationPublicProjectionV1,
   today: string,
+  pictures: OrganizationPictures = NO_PICTURES,
 ): OrganizationIndexItem {
-  const nextEventDate =
+  const next =
     projection.events
-      .flatMap((event) => event.occurrenceDates)
-      .filter((date) => date >= today)
-      .sort()[0] ?? null;
+      .flatMap((event) =>
+        event.occurrenceDates
+          .filter((date) => date >= today)
+          .map((date) => ({ event, date })),
+      )
+      .sort((a, b) => a.date.localeCompare(b.date))[0] ?? null;
   return {
     identityState: projection.organization.identityState,
     name: projection.organization.displayName,
@@ -37,7 +43,11 @@ export function directoryItem(
     eventCount: projection.events.length,
     location: projection.observedLocations[0] ?? null,
     website: websiteHost(projection.organization.canonicalWebsite),
-    nextEventDate,
+    nextEvent: next ? { name: next.event.name, date: next.date } : null,
+    firstRole: projection.jobs[0]?.title ?? null,
+    picture:
+      pictures.mark(projection) ??
+      (next ? pictures.event(next.event.href) : null),
     managed: projection.organization.stewardship === "stewarded",
   };
 }

@@ -24,6 +24,7 @@ import { shortcutAllowed } from "./keys";
 import { ListsView } from "./Lists";
 import { buffaloDay } from "./listsModel";
 import { plural } from "./modelShared";
+import { onwardStep } from "./onwardStep";
 import {
   AnswerPanel,
   Bars,
@@ -293,6 +294,7 @@ function Row({
   const [fit] = row.fits;
   const more = row.people.length - FACES_SHOWN;
   const href = row.projectId ? projectPath(row) : "/app?view=people";
+  const onward = onwardStep(row);
   return (
     <div
       ref={self}
@@ -534,35 +536,26 @@ function Row({
               </span>
             ) : null}
           </>
-        ) : row.projectId && !row.owner && row.product?.next ? (
+        ) : onward ? (
           // Nothing is waiting: the row says what would move it a step on.
-          row.product.stage === "live" || row.product.stage === "used" ? (
-            <>
+          <>
+            {onward.send ? (
               <button
                 type="button"
                 className={styles["nextText"]}
                 onClick={onSend}
               >
-                Send it to someone
+                {onward.text}
               </button>
-              {row.product.stage === "live" ? (
-                <span className={styles["label"]}>
-                  Moves to Used when they open it
-                </span>
-              ) : null}
-            </>
-          ) : (
-            <>
+            ) : (
               <Link href={href} className={styles["nextText"]}>
-                {row.product.stage === "idea"
-                  ? "Add an address or a picture"
-                  : "Add a working link"}
+                {onward.text}
               </Link>
-              <span className={styles["label"]}>
-                Moves to {row.product.next.word}
-              </span>
-            </>
-          )
+            )}
+            {onward.meta ? (
+              <span className={styles["label"]}>{onward.meta}</span>
+            ) : null}
+          </>
         ) : (
           <span className={styles["faint"]}>—</span>
         )}

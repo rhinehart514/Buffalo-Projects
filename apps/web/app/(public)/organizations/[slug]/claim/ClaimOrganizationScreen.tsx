@@ -325,9 +325,9 @@ export function ClaimOrganizationFlow({
             <p className={styles["state"]}>Waiting for review</p>
             <h2>What happens next</h2>
             <p>
-              Nothing changes on the page until we approve it. Once we do, you
-              and your team can post roles and events and fix what listings get
-              wrong.
+              Nothing changes on the page until we approve it. Then the three
+              things under “Once we confirm you” are yours to do, from your
+              team.
             </p>
           </div>
           <div className={styles["actions"]}>

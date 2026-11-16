@@ -1,9 +1,13 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
+import { OrganizationMark } from "../OrganizationMark";
+import type { OrganizationPicture } from "../pictures";
+
 import { LakeContours } from "./LakeContours";
 import styles from "./OrganizationRecord.module.css";
 
+import { ButtonLink } from "@/components/ui/Button";
 import { InterestControl } from "@/interest/InterestControl";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
@@ -59,6 +63,45 @@ function sourceDateLabel(
   value: string,
 ): string {
   return `${status === "connected" ? "Updated" : "Checked"} ${dateLabel(value)}`;
+}
+
+/** "ub.edu" from a source address, or null when it isn't one. */
+function sourceHost(url: string | null): string | null {
+  if (!url) {
+    return null;
+  }
+  try {
+    return new URL(url).hostname.replace(/^www\./u, "");
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * "Nov", "19" and "Thursday" for an event's day tile and line, read without a
+ * zone shift, so the date is said once.
+ */
+export function calendarTile(date: string | undefined): {
+  readonly month: string;
+  readonly day: string;
+  readonly weekday: string;
+} {
+  const at = date ? Date.parse(`${date}T12:00:00Z`) : Number.NaN;
+  if (!Number.isFinite(at)) {
+    return { month: "", day: "TBA", weekday: "Date to be announced" };
+  }
+  const when = new Date(at);
+  return {
+    month: when.toLocaleDateString("en-US", {
+      month: "short",
+      timeZone: "UTC",
+    }),
+    day: String(when.getUTCDate()),
+    weekday: when.toLocaleDateString("en-US", {
+      weekday: "long",
+      timeZone: "UTC",
+    }),
+  };
 }
 
 interface SourceSite {
@@ -123,27 +166,6 @@ export function lastChecked(
           timeZone: BUFFALO_TIME_ZONE,
         }).format(at);
   return { label, fresh: now.getTime() - newest < DAY_MS };
-}
-
-/** A count as split-flap tiles; the plain number stays for assistive tech. */
-function FlapCount({ value }: { readonly value: number }) {
-  const text = value.toLocaleString("en-US");
-  return (
-    <strong className={styles["flapCount"]}>
-      <span className="sr-only">{text}</span>
-      <span className={styles["flaps"]} aria-hidden="true">
-        {[...text].map((digit, index) => (
-          <span
-            className={styles["flap"]}
-            key={index}
-            style={{ "--flap-index": index } as CSSProperties}
-          >
-            {digit}
-          </span>
-        ))}
-      </span>
-    </strong>
-  );
 }
 
 function ShareBars({
@@ -241,17 +263,6 @@ function BenchmarkSection({
   );
 }
 
-/** Two letters for the page's mark: "Kaleida Health" is KH, "Wegmans" is WE. */
-function monogram(name: string): string {
-  const words = name.split(/[\s/&-]+/u).filter((word) => /^\p{L}/u.test(word));
-  const first = words[0] ?? name;
-  return (
-    words.length > 1
-      ? `${first.slice(0, 1)}${words[1]!.slice(0, 1)}`
-      : first.slice(0, 2)
-  ).toUpperCase();
-}
-
 /** An event elsewhere in Buffalo, for a page with little of its own. */
 export interface AlsoComing {
   readonly name: string;
@@ -278,7 +289,10 @@ export function OrganizationPublicView({
   nowMs = Date.now(),
   aroundTheReader = false,
   alsoComing = [],
+  picture = null,
 }: {
+  /** The organization's own mark, when we hold one. */
+  readonly picture?: OrganizationPicture | null;
   /** Events elsewhere in Buffalo, shown when this page has little of its own. */
   readonly alsoComing?: readonly AlsoComing[];
   /** On the public page only: show a signed-in reader what is between them and this Organization. */
@@ -320,20 +334,16 @@ export function OrganizationPublicView({
   const additionalLinks = organization.authoredLinks.filter(
     (link) => link.url !== officialWebsite,
   );
-  const activity = [
-    {
-      href: "#organization-offerings",
-      label: "Offerings",
-      count: offerings.length,
-    },
-    { href: "#organization-jobs", label: "Open roles", count: jobs.length },
-    {
-      href: "#organization-events",
-      label: "Upcoming events",
-      count: events.length,
-    },
-    { href: "#organization-spaces", label: "Spaces", count: spaces.length },
-  ].filter((item) => item.count > 0);
+  const nextEvent =
+    [...events]
+      .map((event) => ({ event, date: nextOccurrence(event) ?? "" }))
+      .sort((a, b) => a.date.localeCompare(b.date))[0]?.event ?? null;
+  const primary =
+    jobs.length > 0
+      ? { href: "#organization-jobs", label: "See open roles" }
+      : nextEvent
+        ? { href: nextEvent.href, label: "See the next event" }
+        : null;
   const sites = sourceSites(sources);
   const checked = lastChecked(sources);
 
@@ -350,9 +360,11 @@ export function OrganizationPublicView({
           <div className={styles["identityLayout"]}>
             <header className={styles["recordHeader"]}>
               <p className={styles["kind"]}>
-                <span className={styles["mark"]} aria-hidden="true">
-                  {monogram(organization.displayName)}
-                </span>
+                <OrganizationMark
+                  name={organization.displayName}
+                  picture={picture}
+                  size="page"
+                />
                 Organization
               </p>
               <h1 className={styles["title"]}>{organization.displayName}</h1>
@@ -396,62 +408,54 @@ export function OrganizationPublicView({
                 className={styles["since"]}
                 listClassName={styles["sinceList"]}
               />
-              <InterestControl
-                className="mt-4"
-                target={{
-                  kind: "organization",
-                  id: organization.id,
-                  organizationId: organization.id,
-                }}
-                label={organization.displayName}
-                href={`/organizations/${encodeURIComponent(organization.slug)}`}
-                choices={[
-                  { level: "follow", label: "Follow", pressed: "Following" },
-                ]}
-              />
-              {officialWebsite || additionalLinks.length > 0 ? (
-                <div className={styles["actions"]}>
-                  {officialWebsite ? (
-                    <a
-                      className={styles["action"]}
-                      href={officialWebsite}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Visit the official site ↗
-                    </a>
-                  ) : null}
-                  {additionalLinks.map((link) => (
-                    <a
-                      className={styles["action"]}
-                      href={link.url}
-                      key={link.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {link.label} ↗
-                    </a>
-                  ))}
-                </div>
-              ) : null}
             </header>
             <aside
               className={styles["participation"]}
-              aria-label="Organization actions"
+              aria-label={`What you can do with ${organization.displayName}`}
             >
-              {activity.length > 0 ? (
-                <nav
-                  className={styles["activityNav"]}
-                  aria-label="On this page"
+              {primary ? (
+                <ButtonLink
+                  className={styles["primary"]}
+                  render={<Link href={primary.href} />}
                 >
-                  {activity.map((item) => (
-                    <a href={item.href} key={item.href}>
-                      <span>{item.label}</span>
-                      <FlapCount value={item.count} />
-                    </a>
-                  ))}
-                </nav>
+                  {primary.label}
+                </ButtonLink>
               ) : null}
+              <div className={styles["quietActions"]}>
+                <InterestControl
+                  target={{
+                    kind: "organization",
+                    id: organization.id,
+                    organizationId: organization.id,
+                  }}
+                  label={organization.displayName}
+                  href={`/organizations/${encodeURIComponent(organization.slug)}`}
+                  choices={[
+                    { level: "follow", label: "Follow", pressed: "Following" },
+                  ]}
+                />
+                {officialWebsite ? (
+                  <a
+                    className={styles["action"]}
+                    href={officialWebsite}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Their website <span aria-hidden="true">↗</span>
+                  </a>
+                ) : null}
+                {additionalLinks.map((link) => (
+                  <a
+                    className={styles["action"]}
+                    href={link.url}
+                    key={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {link.label} <span aria-hidden="true">↗</span>
+                  </a>
+                ))}
+              </div>
               <div className={styles["representative"]}>
                 <StewardshipPrompt
                   organizationId={organization.id}
@@ -461,21 +465,6 @@ export function OrganizationPublicView({
                   classNames={{ link: styles["stewardshipLink"] ?? "" }}
                 />
               </div>
-              {connectHref && credits.length === 0 ? (
-                <div className={styles["representative"]}>
-                  <h2>Built something with them?</h2>
-                  <p>
-                    Ask {organization.displayName} to confirm it, and it shows
-                    here and on your project.
-                  </p>
-                  <Link
-                    className={styles["stewardshipLink"]}
-                    href={connectHref}
-                  >
-                    Connect your project <span aria-hidden="true">→</span>
-                  </Link>
-                </div>
-              ) : null}
             </aside>
           </div>
         </div>
@@ -597,25 +586,46 @@ export function OrganizationPublicView({
                 Upcoming events
               </h2>
             </div>
-            <ul className={styles["relationList"]}>
-              {events.map((event, index) => {
-                const venue = venueLabel(event.venueLabel);
-                return (
-                  <li
-                    key={`${event.sourceId}:${event.recordId}`}
-                    className={styles["relationRow"]}
-                    style={rowStyle(index)}
-                  >
-                    <Link className={styles["relationLink"]} href={event.href}>
-                      {event.name}
-                    </Link>
-                    <p className={styles["relationMeta"]}>
-                      {eventDateLabel(nextOccurrence(event))}
-                      {venue ? ` · ${venue}` : ""}
-                    </p>
-                  </li>
-                );
-              })}
+            <ul className={styles["eventPlates"]}>
+              {[...events]
+                .map((event) => ({ event, date: nextOccurrence(event) }))
+                .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""))
+                .map(({ event, date }, index) => {
+                  const venue = venueLabel(event.venueLabel);
+                  const host = sourceHost(event.sourceUrl);
+                  const day = calendarTile(date);
+                  return (
+                    <li
+                      key={`${event.sourceId}:${event.recordId}`}
+                      className={styles["eventPlate"]}
+                      style={rowStyle(index)}
+                    >
+                      <span className={styles["dayTile"]} aria-hidden="true">
+                        <span>{day.month}</span>
+                        <strong>{day.day}</strong>
+                      </span>
+                      <div className={styles["eventBody"]}>
+                        <Link className={styles["eventName"]} href={event.href}>
+                          {event.name}
+                        </Link>
+                        <p className={styles["relationMeta"]}>
+                          {day.weekday}
+                          {venue ? ` · ${venue}` : ""}
+                        </p>
+                        {host && event.sourceUrl ? (
+                          <a
+                            className={styles["sourceOut"]}
+                            href={event.sourceUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Listed on {host} <span aria-hidden="true">↗</span>
+                          </a>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
             </ul>
           </section>
         ) : null}
@@ -655,7 +665,7 @@ export function OrganizationPublicView({
 
         {alsoComing.length > 0 ? (
           <section
-            className={styles["section"]}
+            className={`${styles["section"]} ${styles["also"]}`}
             aria-labelledby="organization-also"
           >
             <div className={styles["sectionHeader"]}>
@@ -666,7 +676,7 @@ export function OrganizationPublicView({
                 Events from other hosts this month, soonest first.
               </p>
             </div>
-            <ul className={styles["relationList"]}>
+            <ul className={styles["alsoList"]}>
               {alsoComing.map((event, index) => (
                 <li
                   key={event.href}
@@ -707,6 +717,12 @@ export function OrganizationPublicView({
                 >
                   Suggest a correction
                 </Link>
+                {connectHref && credits.length === 0 ? (
+                  <Link className={styles["correctionLink"]} href={connectHref}>
+                    Built something with {organization.displayName}? Connect
+                    your project
+                  </Link>
+                ) : null}
               </div>
               {sites.length > 0 ? (
                 <div className={styles["detailsColumn"]}>

@@ -1,26 +1,42 @@
 "use client";
 
 import { Link } from "next-view-transitions";
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 
 import { AgentSkillsSection } from "./AgentSkills";
 import styles from "./Instrument.module.css";
 import { person } from "./modelShared";
-import { ConfirmButton, Face, Icon, Key, Move, Standby, useSay } from "./parts";
+import {
+  ConfirmButton,
+  Face,
+  Icon,
+  Move,
+  Standby,
+  Thumb,
+  useSay,
+} from "./parts";
 import { usePublicPage } from "./PublicPageLink";
+import { sheet } from "./Sheet";
+import type { TableModel } from "./tableModel";
 import { rowMove, teamTitle, yourTeamName } from "./teamName";
 import { SpeaksFor, TeamOrganizationWork } from "./TeamOrganization";
 import { TeamProducts } from "./TeamProducts";
 import own from "./TeamScreen.module.css";
 import { AsksFirstSheet, InviteSheet, RenameSheet } from "./TeamSheets";
+import { TeamWeek } from "./TeamWeek";
+import { fewNames } from "./teamWeekModel";
+import { useProfile } from "./useProfile";
 
+import { Input } from "@/components/ui/Input";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam, type SharedWork } from "@/teams/client";
 import type { AgentRules, TeamView } from "@/teams/contracts";
-
-function plural(count: number, word: string): string {
-  return `${count} ${count === 1 ? word : `${word}s`}`;
-}
 
 type Load =
   | { status: "loading" | "error" }
@@ -88,18 +104,7 @@ export function TeamScreen() {
               await read();
             }}
           />
-          {view.organization ? null : (
-            <p className={styles["mono"]}>
-              {view.members.length}{" "}
-              {view.members.length === 1 ? "person" : "people"} ·{" "}
-              {plural(
-                shared.reduce((sum, part) => sum + part.projects.length, 0),
-                "project",
-              )}{" "}
-              the team can see · you’re{" "}
-              {view.you === "owner" ? "the owner" : "a member"}
-            </p>
-          )}
+          <TeamAbout owner={owner} />
           {view.organization ? (
             <SpeaksFor organization={view.organization} />
           ) : null}
@@ -124,6 +129,8 @@ export function TeamScreen() {
           </div>
         ) : null}
       </header>
+
+      <TeamWeek />
 
       {/* A team that speaks for an Organization leads with what it has out. */}
       {view.organization ? (
@@ -151,18 +158,13 @@ export function TeamScreen() {
                 />
                 <span className={styles["teamName"]}>{member.name}</span>
                 <span className={styles["mono"]}>
-                  {member.role === "owner" ? "owner" : "member"} · {work.length}{" "}
-                  shared
+                  {member.role === "owner" ? "owner" : "member"}
                 </span>
                 <span
-                  className={styles["teamWork"]}
-                  title={
-                    work.map((project) => project.name).join(" · ") ||
-                    "No projects shared with the team yet"
-                  }
+                  className={`${styles["teamWork"]} ${own["work"]}`}
+                  title={work.map((project) => project.name).join(", ")}
                 >
-                  {work.map((project) => project.name).join(" · ") ||
-                    "No projects shared with the team yet"}
+                  {fewNames(work.map((project) => project.name))}
                 </span>
                 {rowMove(owner, member.role, member.uid, me) ? (
                   <ConfirmButton
@@ -225,11 +227,12 @@ export function TeamScreen() {
         {owner ? null : (
           <p className={styles["mono"]}>Only the owner can change these.</p>
         )}
+        <p className={own["record"]}>
+          No answers or applications on record yet.
+        </p>
       </section>
 
       <AgentSkillsSection teamId={view.team.id} />
-
-      <YourPage />
     </div>
   );
 }
@@ -237,13 +240,18 @@ export function TeamScreen() {
 function StartTeam({ onStarted }: { onStarted: () => void }) {
   const say = useSay();
   const user = useAuthStore((state) => state.user);
+  const profile = useProfile();
   // The name starts from the signed-in person's own, and can be changed.
   const [typed, setTyped] = useState<string | null>(null);
   const name = typed ?? yourTeamName(user?.displayName, user?.email);
-  const setName = setTyped;
   const [working, setWorking] = useState<string | undefined>();
-  const start = async () => {
+  const [problem, setProblem] = useState<string | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const start = async (event: FormEvent) => {
+    event.preventDefault();
     if (!name.trim()) {
+      setProblem("Give the team a name first.");
+      field.current?.focus();
       return;
     }
     setWorking("Starting");
@@ -252,44 +260,130 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
       say({ text: `${name.trim()} started. Invite someone next.` });
       onStarted();
     } catch {
-      say({ text: "Couldn’t start the team. Try again.", keep: true });
+      setProblem("Couldn’t start the team. Try again.");
     } finally {
       setWorking(undefined);
     }
   };
   return (
-    <div className={styles["teamPage"]}>
-      <h1 className={styles["title"]}>Start a team</h1>
-      <p className={styles["statement"]}>
-        Your team sees projects set to Team, Link only or Public. Private
-        projects stay private.
-      </p>
-      <div className={styles["teamStart"]}>
-        <label className={styles["field"]}>
-          <Icon name="plus" size={16} />
-          <input
+    <div className={own["start"]}>
+      <div className={own["startAsk"]}>
+        <h1 className={styles["title"]}>Start a team</h1>
+        <p className={own["startLine"]}>
+          Bring in the people you work with. They see what you let the team see,
+          and you see theirs.
+        </p>
+        <form
+          className={own["startForm"]}
+          noValidate
+          onSubmit={(event) => void start(event)}
+        >
+          <label className={own["startLabel"]} htmlFor="team-start-name">
+            The team’s name
+          </label>
+          <Input
+            variant="surface"
+            ref={field}
+            id="team-start-name"
+            className={`${sheet["text"]} ${own["startField"]}`}
+            aria-invalid={Boolean(problem)}
+            aria-describedby={problem ? "team-start-problem" : undefined}
+            maxLength={60}
+            autoComplete="off"
+            placeholder="Like Elmwood Candle Co"
             value={name}
-            placeholder="The team’s name"
-            aria-label="The team’s name"
-            onChange={(event) => setName(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                void start();
-              }
+            onChange={(event) => {
+              setTyped(event.target.value);
+              setProblem(null);
             }}
           />
-          <Key>↵</Key>
-        </label>
-        <Move
-          hint="↵"
-          working={working}
-          disabled={!name.trim()}
-          onClick={() => void start()}
-        >
-          Start team
-        </Move>
+          {problem ? (
+            <p id="team-start-problem" className={own["problem"]}>
+              {problem}
+            </p>
+          ) : null}
+          <Move type="submit" working={working}>
+            Start the team
+          </Move>
+        </form>
       </div>
+      <TeamPreview
+        name={name.trim() || "Your team"}
+        model={profile.status === "ready" ? profile.model : null}
+      />
     </div>
+  );
+}
+
+const PREVIEW_ROWS = 4;
+
+/**
+ * The picture of what a team gets: their own team page as it would read the
+ * moment it starts, with their own projects and who would see each.
+ */
+function TeamPreview({
+  name,
+  model,
+}: {
+  name: string;
+  model: TableModel | null;
+}) {
+  const projects =
+    model?.rows.filter((row) => row.projectId && !row.owner) ?? [];
+  const shown = projects.slice(0, PREVIEW_ROWS);
+  return (
+    <figure
+      className={own["preview"]}
+      aria-label="Your team page, once it starts"
+    >
+      <figcaption className={own["previewCaption"]}>
+        Your team page, once it starts
+      </figcaption>
+      <p className={own["previewName"]}>{name}</p>
+      <div className={own["previewGroup"]}>
+        <span className={own["previewLabel"]}>People</span>
+        {model ? (
+          <span className={own["previewRow"]}>
+            <Face person={model.you} size={28} />
+            <b>{model.you.name}</b>
+            <span>owner</span>
+          </span>
+        ) : null}
+        <span className={own["previewRow"]} data-slot="">
+          <span className={own["previewSlot"]}>
+            <Icon name="plus" size={14} />
+          </span>
+          <b>Whoever you invite</b>
+          <span>member</span>
+        </span>
+      </div>
+      <div className={own["previewGroup"]}>
+        <span className={own["previewLabel"]}>What the team sees</span>
+        {shown.length > 0 ? (
+          shown.map((row) => (
+            <span key={row.id} className={own["previewRow"]}>
+              <Thumb name={row.name} picture={row.picture} mark={row.icon} />
+              <b>{row.name}</b>
+              <span
+                data-shared={row.sharing.level !== "private" ? "" : undefined}
+              >
+                {row.sharing.level === "private" ? "Only you" : "Team sees it"}
+              </span>
+            </span>
+          ))
+        ) : (
+          <span className={own["previewEmpty"]}>
+            What you make and share with the team shows here, for everyone on
+            it.
+          </span>
+        )}
+        {projects.length > shown.length ? (
+          <span className={own["previewEmpty"]}>
+            and {projects.length - shown.length} more
+          </span>
+        ) : null}
+      </div>
+    </figure>
   );
 }
 
@@ -454,28 +548,22 @@ function Title({
 }
 
 /**
- * The way to the owner's public page, while public pages are open. Account
- * settings are one press away on the dock, so they are not repeated here.
+ * Who you are on the team, and the way to your public page while public pages
+ * are open. Account settings are one press away on the dock.
  */
-function YourPage() {
-  const { open, href } = usePublicPage();
-  if (!open || !href) {
-    return null;
-  }
+function TeamAbout({ owner }: { owner: boolean }) {
+  const { href } = usePublicPage();
   return (
-    <section className={styles["teamGroup"]} aria-labelledby="team-you">
-      <h2 id="team-you" className={styles["groupLabel"]}>
-        Your page
-      </h2>
-      <div className={`${styles["teamRow"]} ${own["edge"]}`}>
-        <span className={styles["teamName"]}>Public</span>
-        <span className={styles["teamWork"]}>
-          What you’ve let the public see
-        </span>
-        <Link href={href} className={styles["quiet"]}>
-          Open
-        </Link>
-      </div>
-    </section>
+    <p className={own["about"]}>
+      {owner ? "You’re the owner" : "You’re a member"}
+      {href ? (
+        <>
+          {" · "}
+          <Link href={href} className={own["page"]}>
+            Your public page
+          </Link>
+        </>
+      ) : null}
+    </p>
   );
 }

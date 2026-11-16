@@ -122,14 +122,55 @@ describe("OrganizationsPage", () => {
       jobCount: 0,
       eventCount: 2,
       website: "hiring.example.org",
-      nextEventDate: "2026-11-20",
+      nextEvent: { name: "Clinic", date: "2026-11-20" },
+      picture: null,
       managed: true,
     });
     expect(directoryItem(projection, "2026-11-15")).toMatchObject({
       website: null,
-      nextEventDate: null,
+      nextEvent: null,
+      firstRole: null,
       managed: false,
     });
+    expect(websiteHost("not a url")).toBeNull();
+  });
+
+  it("takes the organization's own mark first, then its next event's picture", () => {
+    const projection = organization("hiring", []);
+    const event = {
+      recordType: "events.event",
+      recordId: "clinic",
+      name: "Clinic",
+      href: "/events/clinic",
+      venueLabel: null,
+      sourceId: "source",
+      sourceUrl: null,
+      observedAt: "2026-10-18T12:00:00.000Z",
+      occurrenceDates: ["2026-11-20"],
+    } as const;
+    const photo = {
+      src: "/events/clinic.jpg",
+      alt: "Clinic",
+      kind: "photo",
+    } as const;
+    const logo = {
+      src: "/jobs/sources/a.png",
+      alt: "HIRING mark",
+      kind: "logo",
+    } as const;
+    const withEvent = { ...projection, events: [event] };
+    expect(
+      directoryItem(withEvent, "2026-11-15", {
+        mark: () => null,
+        event: (href) => (href === "/events/clinic" ? photo : null),
+      }).picture,
+    ).toBe(photo);
+    expect(
+      directoryItem(withEvent, "2026-11-15", {
+        mark: () => logo,
+        event: () => photo,
+      }).picture,
+    ).toBe(logo);
     expect(websiteHost("not a url")).toBeNull();
   });
 });

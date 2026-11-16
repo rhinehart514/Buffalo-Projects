@@ -40,8 +40,9 @@ function Line({ line }: { line: ProductLine }) {
         {owner ? <Face person={owner} size={18} /> : null}
       </span>
       <StageCell product={product} />
+      {/* When it last moved, unless its proof already says that very time. */}
       <span className={stage["productLast"]} title="When it last moved">
-        {product.last}
+        {product.proof.includes(product.last) ? null : product.last}
       </span>
       <span
         className={stage["productMove"]}

@@ -2,8 +2,8 @@
  * One project, composed. The name leads, with what it is under it, then its
  * steps and one row of moves: Send, the one blue, then the quiet tools on
  * the same line. Its picture sits beside, at its own shape, when it has one;
- * without one, a small tile asks for it. Then who opened it, when anyone
- * has, as faces on their days.
+ * without one, a small tile asks for it. Below, side by side: who it went to
+ * and who opened it, and who to send it to next.
  */
 
 .head {
@@ -258,14 +258,26 @@
   line-height: var(--fi-lh-body);
 }
 
-/* Removing sits at the foot, quiet: it is never the move. */
+/* Removing sits at the foot as a quiet line of text: it is never the move. */
 .foot {
   display: flex;
+  margin-top: -40px;
 }
 
 .foot :is(button:not([data-tone="bad"])) {
+  padding-inline: 0;
+  background: none;
   color: var(--fi-muted);
   font-weight: var(--fi-w-body);
+}
+
+@media (hover: hover) {
+  .foot :is(button:not([data-tone="bad"])):hover {
+    background: none;
+    color: var(--fi-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 @media (max-width: 1000px) {
@@ -389,6 +401,181 @@
   rotate: 0deg;
 }
 
+/* ── Below the head: who it went to, and who to send it to next ───────── */
+
+/* Two plates side by side when there are both; one fills the width alone. */
+.lower {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1100px) {
+  .lower[data-pair] {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+
+.lower > section {
+  padding: 24px 24px 20px;
+  border: 1px solid var(--fi-plate-edge, transparent);
+  border-radius: var(--fi-r-plate);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+}
+
+@media (max-width: 640px) {
+  .lower > section {
+    padding: 20px 16px 16px;
+  }
+}
+
+/* One line per person: face, who and when, whether they opened it, their link. */
+.sends,
+.hosts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.sends > li,
+.hosts > li {
+  display: grid;
+  min-height: 56px;
+  align-items: center;
+  padding: 8px;
+  border-radius: var(--fi-r-control);
+  column-gap: 12px;
+  grid-template-columns: 28px minmax(0, 1fr) auto auto;
+  transition: background-color var(--fi-quick) ease-out;
+}
+
+.hosts > li {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+}
+
+@media (hover: hover) {
+  .sends > li:hover,
+  .hosts > li:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+.sendWho {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sendWho > b {
+  overflow: hidden;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sendWho > :is(span, a) {
+  overflow: hidden;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sendWho > a:hover {
+  color: var(--fi-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sendWho > a:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+.sendState {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sendState[data-opened] {
+  color: var(--fi-ink);
+}
+
+.sends .tool,
+.hosts .tool {
+  height: 32px;
+  font-size: var(--fi-type-label);
+}
+
+/* A phone: what they did goes under who they are; the link stays at the end. */
+@media (max-width: 640px) {
+  .sends > li {
+    row-gap: 2px;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+  }
+
+  .sends > li > :first-child {
+    grid-row: 1 / span 2;
+  }
+
+  .sends .sendState {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: var(--fi-type-label);
+    white-space: normal;
+  }
+
+  .sends > li > :last-child {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  /* A host and their event wrap whole rather than lose their ends. */
+  .hosts .sendWho > :is(b, a) {
+    white-space: normal;
+  }
+
+  .lower .openedHead {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.all {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+  text-decoration: none;
+}
+
+.all:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.all:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
 /* ── Opened it: faces on days ──────────────────────────────────────── */
 
 .opened {
@@ -510,36 +697,6 @@
   translate: 0 0;
 }
 
-.who {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 28px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.who > li {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fi-type-body);
-}
-
-.who b {
-  color: var(--fi-ink);
-  font-weight: var(--fi-w-name);
-}
-
-.who span {
-  color: var(--fi-muted);
-}
-
-.who > li[data-waiting] b {
-  color: var(--fi-text-2);
-  font-weight: var(--fi-w-body);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .laneFace {
     animation: none;
@@ -548,13 +705,6 @@
   .dragSource {
     transition: none;
   }
-}
-
-.sharing > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
 }
 
 .fan > li > span:last-child {

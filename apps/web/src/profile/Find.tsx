@@ -16,6 +16,7 @@ import chrome from "./chrome/Chrome.module.css";
 import {
   findGroups,
   flat,
+  withElsewhere,
   withRoles,
   type FindAction,
   type FindItem,
@@ -56,7 +57,11 @@ export function Find({
   // What is yours comes from the page; Buffalo's open roles are read as you type.
   const roles = useRoleSearch(open ? query : "");
   const groups = useMemo(
-    () => withRoles(findGroups(model, query, selection), roles),
+    () =>
+      withElsewhere(
+        withRoles(findGroups(model, query, selection), roles),
+        query,
+      ),
     [model, query, selection, roles],
   );
   const items = useMemo(() => flat(groups), [groups]);
@@ -217,50 +222,41 @@ export function Find({
             onMouseDown={(event) => event.preventDefault()}
             {...FLOAT}
           >
-            {groups.length === 0 ? (
-              <p className={styles["findNone"]}>
-                Nothing matches “{query}”.
-                <span>
-                  Try a project, a person, an event or a kind of work.
+            {groups.map((group) => (
+              <div
+                key={group.kind}
+                role="group"
+                aria-label={group.label}
+                className={styles["findGroup"]}
+              >
+                <span className={styles["label"]} aria-hidden>
+                  {group.label}
                 </span>
-              </p>
-            ) : (
-              groups.map((group) => (
-                <div
-                  key={group.kind}
-                  role="group"
-                  aria-label={group.label}
-                  className={styles["findGroup"]}
-                >
-                  <span className={styles["label"]} aria-hidden>
-                    {group.label}
-                  </span>
-                  {group.items.map((item) => (
-                    <div
-                      key={item.id}
-                      id={`${list}-${item.id}`}
-                      role="option"
-                      aria-selected={item.id === current?.id}
-                      className={styles["findItem"]}
-                      tabIndex={-1}
-                      onKeyDown={onInputKey}
-                      onMouseMove={() => setAt(items.indexOf(item))}
-                      onClick={() => choose(item)}
-                    >
-                      <span className={styles["findLabel"]} title={item.label}>
-                        {item.label}
+                {group.items.map((item) => (
+                  <div
+                    key={item.id}
+                    id={`${list}-${item.id}`}
+                    role="option"
+                    aria-selected={item.id === current?.id}
+                    className={styles["findItem"]}
+                    tabIndex={-1}
+                    onKeyDown={onInputKey}
+                    onMouseMove={() => setAt(items.indexOf(item))}
+                    onClick={() => choose(item)}
+                  >
+                    <span className={styles["findLabel"]} title={item.label}>
+                      {item.label}
+                    </span>
+                    {item.hint ? (
+                      <span className={styles["findHint"]} title={item.hint}>
+                        {item.hint}
                       </span>
-                      {item.hint ? (
-                        <span className={styles["findHint"]} title={item.hint}>
-                          {item.hint}
-                        </span>
-                      ) : null}
-                      {item.key ? <Key>{item.key}</Key> : null}
-                    </div>
-                  ))}
-                </div>
-              ))
-            )}
+                    ) : null}
+                    {item.key ? <Key>{item.key}</Key> : null}
+                  </div>
+                ))}
+              </div>
+            ))}
           </m.div>
         ) : null}
       </AnimatePresence>

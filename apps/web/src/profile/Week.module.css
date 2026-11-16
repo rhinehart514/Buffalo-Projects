@@ -73,10 +73,6 @@
   line-height: 1.15;
 }
 
-.chip[data-next="true"] {
-  background: var(--fi-sunk);
-}
-
 .dayBody {
   display: flex;
   min-width: 0;
@@ -121,7 +117,9 @@
 }
 
 .chip:focus-visible,
-.row:focus-visible {
+.row:focus-visible,
+.pname:focus-visible,
+.pnext:focus-visible {
   outline: 2px solid var(--fi-blue);
   outline-offset: 2px;
 }
@@ -131,10 +129,6 @@
   font-weight: var(--fi-w-name);
   line-height: var(--fi-lh-body);
   overflow-wrap: anywhere;
-}
-
-.chip[data-tone="yours"] .chipTitle {
-  color: var(--fi-blue-text);
 }
 
 .chipSub {
@@ -184,18 +178,132 @@
 
 /* ── Underneath ────────────────────────────────────────────────────── */
 
+/* Who has your work and what's new in Buffalo, side by side as room allows. */
 .under {
   display: grid;
-  margin-inline-start: -8px;
-  gap: 48px;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  margin-inline: -8px;
+  gap: 40px 48px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
 }
 
-.side {
+.under:empty {
+  display: none;
+}
+
+/* Your projects runs the full width, rows on the field's own edge. */
+.main > .section {
+  margin-inline: -8px;
+}
+
+/* A project reads as it does on Projects: name, stage marks, what's next. */
+.prow {
+  display: grid;
+  min-height: 60px;
+  align-items: center;
+  padding: 8px;
+  border-radius: var(--fi-r-control);
+  column-gap: 32px;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.3fr);
+  transition: background-color var(--fi-quick) ease-out;
+}
+
+@media (hover: hover) {
+  .prow:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+.pname {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  border-radius: var(--fi-r-inner);
+  color: inherit;
+  column-gap: 14px;
+  text-decoration: none;
+}
+
+.pname .title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pstage {
+  min-width: 0;
+}
+
+.pnext {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 40px;
+  gap: 2px;
+  border-radius: var(--fi-r-inner);
+  color: var(--fi-ink);
+  text-decoration: none;
+}
+
+.pnextText {
+  overflow: hidden;
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+  line-height: var(--fi-lh-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pnext[data-tone="yours"] .pnextText {
+  color: var(--fi-blue-text);
+}
+
+@media (hover: hover) {
+  .pnext:hover .pnextText {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* For you: the few things to do now, each a plate with one quiet move. */
+.forYou {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.forYou .head {
+  padding-inline: 0;
+}
+
+.todos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  list-style: none;
+}
+
+.todo {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 14px 14px 20px;
+  border: 1px solid var(--fi-plate-edge, transparent);
+  border-radius: var(--fi-r-plate);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+}
+
+.todo > .text {
+  flex: 1;
+}
+
+.todo > a,
+.todo > button {
+  flex: none;
+  text-decoration: none;
 }
 
 .section {
@@ -305,15 +413,9 @@
 @media (prefers-reduced-motion: reduce) {
   .page,
   .chip,
-  .row {
+  .row,
+  .prow {
     transition: none;
-  }
-}
-
-/* Narrower: the days keep their columns but the strip scrolls sideways. */
-@media (max-width: 1180px) {
-  .under {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -335,6 +437,35 @@
   .chipCover {
     display: none;
   }
+
+  /* A project on a phone: its name, then its stage and next step under it. */
+  .prow {
+    row-gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pstage,
+  .pnext {
+    padding-inline-start: 54px;
+  }
+
+  .pnextText {
+    white-space: normal;
+  }
+
+  /* A thing to do on a phone: its words, then its move under them. */
+  .todo {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+
+  .todo > .text {
+    flex-basis: 100%;
+  }
+}
+
+.todo .sub {
+  white-space: normal;
 }
 
 /* An event opens on a sheet at the edge of the week, over the days, and
@@ -528,17 +659,6 @@
   scroll-padding-inline: 8px;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
-  /* The days run on past the edge: the band fades there instead of cutting. */
-  -webkit-mask-image: linear-gradient(
-    to right,
-    var(--fi-ink) calc(100% - 72px),
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    var(--fi-ink) calc(100% - 72px),
-    transparent
-  );
 }
 
 .band::-webkit-scrollbar {
@@ -567,22 +687,6 @@
     var(--fi-plate) 55%,
     transparent 100%
   );
-}
-
-/* A day with nothing on is only its date, upright and quiet. */
-.bday[data-empty="true"] {
-  width: 44px;
-  padding-inline: 2px;
-}
-
-.bday[data-empty="true"] .dayHead {
-  align-items: center;
-  padding: 0;
-}
-
-.bday[data-empty="true"] .dayHead b {
-  margin: 0;
-  font-size: var(--fi-type-name);
 }
 
 /* Where a week or a month turns, the band says so above the day. */
@@ -636,8 +740,6 @@
   .band {
     flex-direction: column;
     overflow: visible;
-    -webkit-mask-image: none;
-    mask-image: none;
   }
 
   .bday,
@@ -751,25 +853,39 @@
     box-shadow: var(--fi-shadow-plate);
   }
 
+  /* The arrows sit in the sheet's top corner, over the turn lane. */
   .bandTools {
-    top: -48px;
-    inset-inline-end: 0;
+    top: 10px;
+    inset-inline-end: 10px;
   }
 
   .band {
     padding: 0;
     gap: 2px;
+    scroll-padding-inline: 0;
+    scroll-snap-type: x mandatory;
   }
 
-  .bday {
-    min-height: 188px;
+  /* Seven even days to a sheet, today among them; the arrows turn a week. */
+  .bday,
+  .bday[data-today="true"] {
+    width: calc((100% - 6 * 2px) / 7);
+    min-width: 136px;
+    min-height: 220px;
     padding: 40px 8px 12px;
     border-radius: var(--fi-r-frame);
   }
 
   .bday[data-today="true"] {
-    width: 232px;
     background: var(--fi-field);
+  }
+
+  .bday:nth-child(7n + 1) {
+    scroll-snap-align: start;
+  }
+
+  .bday:not(:nth-child(7n + 1)) {
+    scroll-snap-align: none;
   }
 
   .turn {
@@ -802,22 +918,37 @@
 
 /* ── Fifth pass: the radar ground ───────────────────────────────────── */
 
-/* What is left of today's column is a window on the lake: the band as radar
-   gates, under the words and never behind them. It fades in from the top so
-   the day's own lines stay on a clear ground. */
+/* Today's whole column is a window on the lake: the band as radar gates,
+   behind the day's words at low contrast. It is faintest where the words are
+   and fullest at the foot, so they always read on a clear ground. */
 .radar {
-  position: relative;
+  position: absolute;
+  z-index: 0;
   overflow: hidden;
-  min-height: 96px;
-  flex: 1;
-  margin: 0 -8px -12px;
-  border-radius: 0 0 var(--fi-r-frame) var(--fi-r-frame);
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
   -webkit-mask-image: linear-gradient(
     to bottom,
-    transparent,
-    var(--fi-ink) 44px
+    color-mix(in srgb, var(--fi-ink) 12%, transparent),
+    color-mix(in srgb, var(--fi-ink) 55%, transparent) 45%,
+    var(--fi-ink) 80%
   );
-  mask-image: linear-gradient(to bottom, transparent, var(--fi-ink) 44px);
+  mask-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--fi-ink) 12%, transparent),
+    color-mix(in srgb, var(--fi-ink) 55%, transparent) 45%,
+    var(--fi-ink) 80%
+  );
+}
+
+.bday[data-today="true"] > :not(.radar, .turn) {
+  position: relative;
+  z-index: 1;
+}
+
+.bday[data-today="true"] > .turn {
+  z-index: 1;
 }
 
 @media (max-width: 720px) {

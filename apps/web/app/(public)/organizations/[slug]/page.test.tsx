@@ -105,7 +105,15 @@ describe("OrganizationPage", () => {
       "href",
       "/events/open-studio",
     );
-    expect(screen.getByText("Thu, Sep 10 · Buffalo, NY")).toBeInTheDocument();
+    // The day tile says the date; the line under the name says the weekday.
+    expect(screen.getByText("Thursday · Buffalo, NY")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Listed on test.example.org" }),
+    ).toHaveAttribute("href", "https://test.example.org/events");
+    // With roles open, the one blue move goes to them.
+    expect(
+      screen.getByRole("link", { name: "See open roles" }),
+    ).toHaveAttribute("href", "#organization-jobs");
     expect(screen.queryByText(/jobs-source/)).not.toBeInTheDocument();
     expect(screen.getByText("Where this comes from")).toBeInTheDocument();
     expect(
@@ -147,9 +155,10 @@ describe("OrganizationPage", () => {
     expect(
       screen.queryByRole("link", { name: /Open roles/ }),
     ).not.toBeInTheDocument();
+    // With no roles, the one blue move opens the next event itself.
     expect(
-      screen.getByRole("link", { name: /Upcoming events/ }),
-    ).toHaveAttribute("href", "#organization-events");
+      screen.getByRole("link", { name: "See the next event" }),
+    ).toHaveAttribute("href", "/events/open-studio");
   });
 
   it("shows benchmarks only when there is enough evidence", () => {

@@ -14,8 +14,9 @@
   clip-path: inset(0 -100vmax);
 }
 
+/* No width of its own: a wider window gets more columns, not margin. */
 .recordFrame {
-  width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
+  width: calc(100% - 96px);
   margin-inline: auto;
 }
 
@@ -250,7 +251,7 @@
 
 @container (max-width: 46rem) {
   .recordFrame {
-    width: min(100% - 2rem, 74rem);
+    width: calc(100% - 2rem);
   }
 
   .relationRow,
@@ -327,40 +328,29 @@
 .recordHeader {
   padding-block: var(--bp-space-7);
 }
+/* What a visitor can do here: one blue move, then quiet ones, then the team's. */
 .participation {
-  border: 1px solid var(--record-line);
-  border-radius: 1.5rem;
-  padding: var(--bp-space-5);
+  display: grid;
+  gap: 16px;
+  align-self: center;
+  padding: 24px;
   margin-block: var(--bp-space-6);
+  border-radius: var(--bp-radius-frame);
   background: var(--bp-surface);
+  box-shadow: var(--bp-shadow-control);
 }
-.activityNav {
-  margin-top: var(--bp-space-4);
+.primary {
+  width: 100%;
+  justify-content: center;
 }
-.activityNav a {
+.quietActions {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--bp-space-4);
-  min-height: 3.5rem;
-  border-bottom: 1px solid var(--record-line);
-  font-size: 0.875rem;
-  color: var(--record-ink);
-  text-decoration: none;
-  transition:
-    color 200ms,
-    padding 200ms;
-}
-.activityNav a:hover {
-  color: var(--bp-signal-ink);
-  padding-left: 0.25rem;
-}
-.activityNav strong {
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  gap: 8px;
 }
 .representative {
-  padding-top: var(--bp-space-5);
+  padding-top: 8px;
 }
 .representative h2 {
   margin: 0;
@@ -383,7 +373,7 @@
 }
 .section {
   display: grid;
-  grid-template-columns: minmax(12rem, 0.6fr) minmax(0, 1.4fr);
+  grid-template-columns: minmax(14rem, 0.45fr) minmax(0, 1.55fr);
   gap: var(--bp-space-7);
   scroll-margin-top: 6rem;
 }
@@ -416,17 +406,24 @@
 .action {
   display: inline-flex;
   align-items: center;
-  min-height: 3rem;
-  padding: var(--bp-space-1) var(--bp-space-4);
-  border: 1px solid var(--record-line);
-  border-radius: 0.75rem;
+  gap: 4px;
+  min-height: var(--bp-control-height);
+  padding-inline: 14px;
+  border-radius: var(--bp-radius-control);
+  background: var(--record-field);
+  color: var(--record-ink);
   font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.action:hover {
+  background: var(--bp-surface-pressed);
+  color: var(--record-ink);
 }
 .title {
   overflow-wrap: anywhere;
 }
-.breadcrumb a:focus-visible,
-.activityNav a:focus-visible {
+.breadcrumb a:focus-visible {
   outline: 2px solid var(--bp-focus);
   outline-offset: 4px;
 }
@@ -447,12 +444,7 @@
     margin-top: 0;
   }
   .recordFrame {
-    width: calc(100% - 3rem);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .activityNav a {
-    transition: none;
+    width: calc(100% - 2rem);
   }
 }
 
@@ -577,38 +569,6 @@
   content: "";
 }
 
-.participation {
-  backdrop-filter: blur(6px);
-}
-
-.flapCount {
-  display: inline-flex;
-}
-
-.flaps {
-  display: inline-flex;
-  gap: 2px;
-  perspective: 12rem;
-}
-
-.flap {
-  display: inline-grid;
-  min-width: 1.15rem;
-  height: 1.6rem;
-  place-items: center;
-  border-radius: 0.25rem;
-  background: var(--record-ink);
-  color: var(--record-field);
-  font-family: var(--font-franklin), var(--font-inter), sans-serif;
-  font-size: 0.85rem;
-  font-weight: 700;
-  transform-origin: 50% 50%;
-  animation: flap-in 280ms cubic-bezier(0.3, 0, 0.2, 1) both;
-  animation-delay: calc(360ms + var(--flap-index, 0) * 40ms);
-  box-shadow: inset 0 -0.8rem 0
-    color-mix(in srgb, var(--record-field) 6%, transparent);
-}
-
 .title,
 .lede,
 .actions {
@@ -665,18 +625,6 @@
   }
 }
 
-@keyframes flap-in {
-  from {
-    opacity: 0;
-    transform: rotateX(-90deg);
-  }
-
-  to {
-    opacity: 1;
-    transform: rotateX(0);
-  }
-}
-
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -696,7 +644,6 @@
   }
 
   .liveDot[data-fresh="true"]::after,
-  .flap,
   .title,
   .lede,
   .actions,
@@ -720,21 +667,6 @@
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.3;
-}
-
-/* Organizations get a square mark; people get a round photo. */
-.mark {
-  display: inline-grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  border: 1px solid var(--record-line);
-  border-radius: 0.5rem;
-  background: var(--bp-surface);
-  color: var(--record-ink);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0;
 }
 
 .pulse {
@@ -896,4 +828,126 @@ a.pulseLead:focus-visible {
   .offeringRow {
     transition: none;
   }
+}
+
+/* The organization's own events: plates with a day tile, 16 apart. */
+.eventPlates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.eventPlate {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--bp-radius-frame);
+  background: var(--bp-surface);
+  box-shadow: var(--bp-shadow-control);
+  transition: box-shadow 150ms ease-out;
+  animation: rise-in 420ms var(--bp-ease-settle) both;
+  animation-delay: calc(var(--row-index, 0) * 30ms);
+}
+.dayTile {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--record-field);
+  font-variant-numeric: tabular-nums;
+}
+.dayTile span {
+  color: var(--record-muted);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.dayTile strong {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 650;
+}
+.eventBody {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.eventName {
+  color: var(--record-ink);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25em;
+}
+/* The whole plate opens the event. */
+.eventName::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+@media (hover: hover) {
+  .eventPlate:has(.eventName:hover) {
+    box-shadow: var(--bp-shadow-hover);
+  }
+  .eventName:hover {
+    text-decoration-color: var(--record-signal);
+  }
+}
+.sourceOut {
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+  margin-top: 4px;
+  color: var(--bp-signal-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--bp-border-signal);
+  text-underline-offset: 0.25em;
+}
+.eventName:focus-visible,
+.sourceOut:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 4px;
+}
+
+/* Others' events: a quieter list after the page's own. */
+.also .sectionHeading {
+  color: var(--record-muted);
+  font-size: 1.125rem;
+}
+.alsoList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 0 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.also .relationLink {
+  font-size: 1rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eventPlate {
+    animation: none;
+    transition: none;
+  }
+}
+/* Follow's status line takes no room until it has something to say. */
+.quietActions [role="status"]:empty {
+  min-height: 0;
+  margin: 0;
 }

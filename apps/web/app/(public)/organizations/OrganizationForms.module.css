@@ -1,13 +1,34 @@
-/* Register, claim and corrections: a title, one line, one plate, one blue action. */
+/* Register, claim and corrections: a title, one line, the form on a plate,
+   and beside it (stacked on phones) a quiet look at the real page it is about. */
 .page {
   min-height: 100%;
   background: var(--bp-field);
   color: var(--bp-text);
 }
 .shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   width: min(640px, calc(100% - 32px));
   margin-inline: auto;
   padding-block: 32px 96px;
+}
+.shell > .back {
+  justify-self: start;
+}
+@media (min-width: 1100px) {
+  .shell {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: 48px;
+    width: calc(100% - 96px);
+  }
+  .shell > :not(.preview) {
+    grid-column: 1;
+  }
+  .shell > .preview {
+    grid-column: 2;
+    grid-row: 3 / span 4;
+  }
 }
 .back {
   display: inline-flex;
@@ -176,6 +197,138 @@
   outline: 2px solid var(--bp-focus);
   outline-offset: 2px;
 }
+/* The preview: quiet, on the field, never a second form. */
+.preview {
+  display: grid;
+  gap: 32px;
+  margin-top: 32px;
+  padding: 8px 0;
+}
+.previewSection {
+  display: grid;
+  gap: 12px;
+}
+.previewSection > h2 {
+  margin: 0;
+  color: var(--bp-text-muted);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.previewSection > p {
+  margin: 0;
+  color: var(--bp-text);
+  font-size: 14px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+.pageCard {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--bp-radius-frame);
+  background: var(--bp-surface);
+  box-shadow: var(--bp-shadow-control);
+}
+.pageCardHead {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+.pageCardHead p {
+  margin: 2px 0 0;
+  color: var(--bp-text-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.pageCardName {
+  color: var(--bp-text);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.pageCardName:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.listed {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.listed li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 12px;
+  margin-inline: -12px;
+  border-radius: var(--bp-radius-control);
+}
+.listed li:hover {
+  background: var(--bp-field);
+}
+.listed a {
+  overflow: hidden;
+  color: var(--bp-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.listed span {
+  color: var(--bp-text-muted);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.gets {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: gets;
+}
+.gets li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 2px 12px;
+  counter-increment: gets;
+}
+.gets li::before {
+  grid-row: span 2;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--bp-surface);
+  box-shadow: var(--bp-shadow-control);
+  color: var(--bp-text);
+  font-size: 13px;
+  font-weight: 600;
+  content: counter(gets);
+}
+.gets strong {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.gets span {
+  color: var(--bp-text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
 @media (max-width: 767px) {
   .shell {
     padding-block: 16px 64px;

@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { OrganizationMark } from "./OrganizationMark";
 import styles from "./Organizations.module.css";
+import type { OrganizationPicture } from "./pictures";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -20,8 +23,12 @@ export interface OrganizationIndexItem {
   readonly location: string | null;
   /** The website's host, e.g. "43north.org". */
   readonly website?: string | null;
-  /** The earliest upcoming occurrence, YYYY-MM-DD. */
-  readonly nextEventDate?: string | null;
+  /** The earliest upcoming occurrence; its date is YYYY-MM-DD. */
+  readonly nextEvent?: { readonly name: string; readonly date: string } | null;
+  /** The title of one open role, to name what it hires for. */
+  readonly firstRole?: string | null;
+  /** Its own mark, or its next event's picture; null shows its letters. */
+  readonly picture?: OrganizationPicture | null;
   /** Its own team keeps the page. */
   readonly managed?: boolean;
 }
@@ -38,31 +45,64 @@ function plural(count: number, one: string, many: string): string {
   return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 }
 
-/** What an organization has open right now, in words. */
-export function activityWords(organization: OrganizationIndexItem): string {
-  const parts = [];
-  if (organization.jobCount > 0) {
-    parts.push(plural(organization.jobCount, "open role", "open roles"));
-  }
-  if (organization.eventCount > 0) {
-    parts.push(
-      plural(organization.eventCount, "upcoming event", "upcoming events"),
-    );
-  }
-  return parts.join(", ") || "Nothing open right now";
-}
-
-/** "Next event Nov 18" from a calendar date, without shifting the day. */
-export function nextEventWords(date: string | null | undefined): string | null {
-  if (!date || !/^\d{4}-\d{2}-\d{2}$/u.test(date)) {
+/** "Thu, Nov 19" from a calendar date, without shifting the day. */
+export function eventDay(date: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) {
     return null;
   }
-  const day = new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
+    weekday: "short",
     month: "short",
     day: "numeric",
     timeZone: "UTC",
   });
-  return `Next event ${day}`;
+}
+
+/**
+ * What a row says: the next real thing first ("Next: Bulls Launch"), then its
+ * day and how much more there is, each said once.
+ */
+export function rowWords(organization: OrganizationIndexItem): {
+  readonly lead: string;
+  readonly open: boolean;
+  readonly more: string | null;
+} {
+  const { jobCount, eventCount, nextEvent, firstRole } = organization;
+  const roles =
+    jobCount > (nextEvent || !firstRole ? 0 : 1)
+      ? plural(jobCount, "open role", "open roles")
+      : null;
+  if (nextEvent) {
+    const more = [
+      eventDay(nextEvent.date),
+      eventCount > 1
+        ? plural(eventCount, "upcoming event", "upcoming events")
+        : null,
+      roles,
+    ].filter(Boolean);
+    return {
+      lead: `Next: ${nextEvent.name}`,
+      open: true,
+      more: more.join(" · ") || null,
+    };
+  }
+  if (jobCount > 0) {
+    return {
+      lead: firstRole ? `Hiring: ${firstRole}` : "Hiring",
+      open: true,
+      more: roles,
+    };
+  }
+  return {
+    lead: "Nothing open right now",
+    open: false,
+    more: organization.managed ? "Kept by its team" : null,
+  };
+}
+
+function registerHref(query: string): string {
+  const name = query.trim();
+  return `/organizations/add${name ? `?name=${encodeURIComponent(name)}` : ""}`;
 }
 
 export function OrganizationIndex({
@@ -119,61 +159,64 @@ export function OrganizationIndex({
             </Button>
           ))}
         </div>
+        <p className={styles["count"]} aria-live="polite">
+          {plural(filtered.length, "organization", "organizations")}
+        </p>
       </div>
-      <p className={styles["count"]} aria-live="polite">
-        {plural(filtered.length, "organization", "organizations")}
-      </p>
       {filtered.length > 0 ? (
-        <ol className={styles["list"]} key={activity}>
-          {filtered.map((organization) => {
-            const details = [organization.location, organization.website]
-              .filter(Boolean)
-              .join(" · ");
-            const next = nextEventWords(organization.nextEventDate);
-            const open =
-              organization.jobCount > 0 || organization.eventCount > 0;
-            return (
-              <li key={organization.slug}>
-                <a
-                  className={styles["row"]}
-                  href={`/organizations/${encodeURIComponent(organization.slug)}`}
-                >
-                  <span className={styles["identity"]}>
-                    <strong>{organization.name}</strong>
-                    {details ? <span>{details}</span> : null}
-                    {organization.identityState === "contested" ? (
-                      <span>Identity under review</span>
-                    ) : null}
-                  </span>
-                  <span className={styles["now"]}>
-                    <span data-open={open ? "true" : "false"}>
-                      {activityWords(organization)}
+        <>
+          <ol className={styles["list"]} key={activity}>
+            {filtered.map((organization) => {
+              const words = rowWords(organization);
+              return (
+                <li key={organization.slug}>
+                  <a
+                    className={styles["row"]}
+                    href={`/organizations/${encodeURIComponent(organization.slug)}`}
+                  >
+                    <OrganizationMark
+                      name={organization.name}
+                      picture={organization.picture ?? null}
+                    />
+                    <span className={styles["identity"]}>
+                      <strong>{organization.name}</strong>
+                      <span className={styles["place"]}>
+                        {organization.identityState === "contested"
+                          ? "Identity under review"
+                          : (organization.location ?? organization.website)}
+                      </span>
                     </span>
-                    {next ? <span>{next}</span> : null}
-                    {organization.managed ? (
-                      <span>Managed by its team</span>
-                    ) : null}
-                  </span>
-                  <span className={styles["chevron"]} aria-hidden="true">
-                    →
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ol>
+                    <span className={styles["now"]}>
+                      <span data-open={words.open}>{words.lead}</span>
+                      {words.more ? <span>{words.more}</span> : null}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+          <p className={styles["notListed"]}>
+            Don’t see yours?{" "}
+            <Link href={registerHref(query)}>
+              Register {query.trim() ? `“${query.trim()}”` : "an organization"}
+              <span aria-hidden="true"> →</span>
+            </Link>
+          </p>
+        </>
       ) : (
         <div className={styles["empty"]} role="status">
-          <h2>No organizations found</h2>
+          <h2>
+            {query.trim()
+              ? `No organization called “${query.trim()}” yet`
+              : "No organizations here yet"}
+          </h2>
           <p>
-            Try a shorter name, or register the organization if it isn’t here
-            yet.
+            Check the spelling or try a shorter name. If it isn’t listed, you
+            can register it, and we check it before it goes public.
           </p>
           <div className={styles["emptyActions"]}>
-            <ButtonLink
-              href={`/organizations/add${query.trim() ? `?name=${encodeURIComponent(query.trim())}` : ""}`}
-            >
-              Register an organization
+            <ButtonLink href={registerHref(query)}>
+              Register {query.trim() ? `“${query.trim()}”` : "an organization"}
             </ButtonLink>
             {query || activity !== "all" ? (
               <Button
@@ -186,6 +229,9 @@ export function OrganizationIndex({
                 Clear search
               </Button>
             ) : null}
+            <Link className={styles["emptyLink"]} href="/events">
+              Or see everything coming up in Buffalo
+            </Link>
           </div>
         </div>
       )}

@@ -1,0 +1,33 @@
+/* An organization's square tile: its picture, or its two letters. */
+.mark {
+  display: inline-grid;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--bp-surface);
+  box-shadow: var(--bp-shadow-control);
+  color: var(--bp-text);
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.mark[data-size="page"] {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  font-size: 20px;
+}
+.mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mark[data-kind="logo"] img {
+  width: 62%;
+  height: 62%;
+  object-fit: contain;
+}

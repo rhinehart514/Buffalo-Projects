@@ -4,7 +4,13 @@
 import { callHref, projectPath } from "./paths";
 import type { TableModel } from "./tableModel";
 
-export type FindKind = "project" | "person" | "call" | "role" | "action";
+export type FindKind =
+  | "project"
+  | "person"
+  | "call"
+  | "role"
+  | "elsewhere"
+  | "action";
 
 /** The actions the screen carries out itself; the rest are addresses. */
 export type FindAction =
@@ -41,6 +47,7 @@ const GROUP_LABELS: Record<FindKind, string> = {
   person: "People",
   call: "Events, jobs and public buyers",
   role: "Open roles in Buffalo",
+  elsewhere: "Nothing of yours matches. Look in Buffalo",
   action: "Actions",
 };
 
@@ -236,6 +243,44 @@ export function withRoles(
   return actionsAt === -1
     ? [...groups, group]
     : [...groups.slice(0, actionsAt), group, ...groups.slice(actionsAt)];
+}
+
+/**
+ * Find never dead-ends: when nothing of the person's and no open role matches
+ * what was typed, it offers Buffalo's jobs and events searched for the same
+ * words, as the last group.
+ */
+export function withElsewhere(
+  groups: readonly FindGroup[],
+  query: string,
+): FindGroup[] {
+  const words = query.trim();
+  const found = groups.some((group) => group.kind !== "action");
+  if (!words || found) {
+    return [...groups];
+  }
+  const q = encodeURIComponent(words);
+  return [
+    ...groups,
+    {
+      kind: "elsewhere",
+      label: GROUP_LABELS.elsewhere,
+      items: [
+        {
+          id: "elsewhere:jobs",
+          kind: "elsewhere",
+          label: `Search Buffalo jobs for “${words}”`,
+          href: `/jobs?q=${q}`,
+        },
+        {
+          id: "elsewhere:events",
+          kind: "elsewhere",
+          label: `Search events for “${words}”`,
+          href: `/events?q=${q}`,
+        },
+      ],
+    },
+  ];
 }
 
 /** The items in the order the arrow keys walk them. */

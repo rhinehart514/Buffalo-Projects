@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { organizationPictures } from "../pictures";
+
 import {
   OrganizationPublicView,
   type AlsoComing,
@@ -258,6 +260,7 @@ export function createOrganizationPage(
         <OrganizationPublicView
           aroundTheReader
           alsoComing={alsoComingUp(projection)}
+          picture={organizationPictures().mark(projection)}
           projection={projection}
           spaces={spaces}
           offerings={offerings.map(publicOrganizationOffering)}

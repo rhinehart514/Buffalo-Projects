@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ClaimPreview } from "../../FormPreview";
 import styles from "../../OrganizationForms.module.css";
+import { organizationPictures } from "../../pictures";
 
 import { ClaimOrganizationScreen } from "./ClaimOrganizationScreen";
 
@@ -40,10 +42,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ClaimOrganizationPage({ params }: Props) {
   const { slug } = await params;
-  const organization = await loadOrganization(slug);
-  if (!organization) {
+  const projection = await loadOrganizationPage(slug);
+  if (!projection) {
     notFound();
   }
+  const { organization } = projection;
 
   return (
     <article className={`${styles["page"]} bp-system`}>
@@ -60,6 +63,10 @@ export default async function ClaimOrganizationPage({ params }: Props) {
             revision: organization.revision,
             slug: organization.slug,
           }}
+        />
+        <ClaimPreview
+          projection={projection}
+          picture={organizationPictures().mark(projection)}
         />
       </div>
     </article>

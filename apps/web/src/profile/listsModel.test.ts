@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { peopleGroups, personStatus } from "./listsModel";
+import {
+  fitReason,
+  matchableRoles,
+  matchState,
+  peopleGroups,
+  personLinks,
+  personStatus,
+  personWord,
+} from "./listsModel";
 import { plural } from "./modelShared";
 import { composeTable, type TableInput } from "./tableModel";
 
@@ -94,7 +102,7 @@ describe("people, grouped by what is waiting", () => {
     ).toEqual([
       ["yours", ["Mika Laine"]],
       ["opened", ["Tasha Okafor"]],
-      ["rest", ["Sam Friend"]],
+      ["sent", ["Sam Friend"]],
     ]);
   });
 
@@ -120,6 +128,117 @@ describe("people, grouped by what is waiting", () => {
 
   it("leaves out groups with nobody in them", () => {
     expect(peopleGroups([])).toEqual([]);
+  });
+});
+
+describe("a person's links", () => {
+  it("tells what happened to each link, in order, from the records", () => {
+    let sent = share("Tasha Okafor", 20);
+    sent = recordOpen(sent, at(21, 14));
+    sent = recordOpen(sent, at(22, 16));
+    // Looked at since: the record's line says when it went.
+    const looked = { ...sent, seenAt: at(23).toISOString() };
+    const table = composeTable({ ...base, exchanges: [looked] });
+    const tasha = table.people[0]!;
+    const [link] = personLinks(tasha, table.rows, table.away);
+    expect(link).toMatchObject({
+      project: "puckapi",
+      sentOn: "Nov 20",
+      opens: 2,
+      live: true,
+    });
+    expect(link!.steps.map((step) => step.what)).toEqual([
+      "Sent",
+      "Opened",
+      "Opened again",
+    ]);
+    expect(link!.steps[1]!.when).toBe("Nov 21, 9:00 AM");
+  });
+
+  it("folds many opens into the first, a count, and the last", () => {
+    let sent = share("Tasha Okafor", 10);
+    for (const day of [11, 12, 13, 14, 15, 16]) {
+      sent = recordOpen(sent, at(day));
+    }
+    // Opens nobody has looked at yet: the line doesn't carry the day it went,
+    // so the history starts at the first open rather than guess it.
+    const table = composeTable({ ...base, exchanges: [sent] });
+    const [link] = personLinks(table.people[0]!, table.rows, table.away);
+    expect(link!.sentOn).toBeNull();
+    expect(link!.steps.map((step) => step.what)).toEqual([
+      "Opened",
+      "Opened 4 more times",
+      "Last opened",
+    ]);
+    expect(link!.steps[1]!.when).toBe("Nov 12 to Nov 15");
+  });
+
+  it("says a link was taken back, and the row says when it went", () => {
+    const fresh = share("Sam Friend", 21);
+    const back = applyMove(fresh, { did: "withdrawn" }, "owner", at(23));
+    const open = composeTable({ ...base, exchanges: [fresh] });
+    const sam = open.people[0]!;
+    expect(personWord(sam, personLinks(sam, open.rows, open.away)).word).toBe(
+      "Sent Nov 21",
+    );
+    const closed = composeTable({ ...base, exchanges: [back] });
+    const [link] = personLinks(closed.people[0]!, closed.rows, closed.away);
+    expect(link!.live).toBe(false);
+    expect(link!.steps.at(-1)).toEqual({
+      when: "Nov 23",
+      what: "Link taken back",
+    });
+  });
+});
+
+describe("why a role fits", () => {
+  const role = {
+    id: "/jobs/1",
+    kind: "job",
+    name: "Bike mechanic",
+    from: "Campus Wheelworks · Buffalo",
+    withProject: "Grant Street Bike Repair",
+    state: { word: "Fits", tone: "yours" },
+    score: null,
+    mark: null,
+    apply: { role: "Bike mechanic", employer: "Campus Wheelworks" },
+    next: "Open the role",
+    meta: "shares bike, repair",
+    href: "/jobs/1",
+    external: false,
+  } as const;
+
+  it("marks the words the project and the title share, and what the work shows", () => {
+    const parts = fitReason({ ...role, score: { met: 3, of: 5 } });
+    expect(parts?.map((part) => part.text).join("")).toBe(
+      "Grant Street Bike Repair and the title both say bike and repair. Your work shows 3 of the 5 things it asks for.",
+    );
+    expect(parts?.filter((part) => part.mark).map((part) => part.text)).toEqual(
+      ["bike", "repair", "3 of the 5"],
+    );
+  });
+
+  it("gives no reason when the match holds none", () => {
+    expect(fitReason({ ...role, meta: undefined })).toBeNull();
+  });
+
+  it("keeps a private project's roles out until it is let out", () => {
+    const table = composeTable(base);
+    const row = table.rows.find((one) => one.projectId)!;
+    const mine = { ...role, withProject: row.name };
+    const privateRow = {
+      ...row,
+      sharing: { ...row.sharing, level: "private" as const },
+    };
+    const linkRow = {
+      ...row,
+      sharing: { ...row.sharing, level: "link" as const },
+    };
+    expect(matchableRoles([mine], [privateRow])).toEqual([]);
+    expect(matchableRoles([mine], [linkRow])).toEqual([mine]);
+    expect(matchState(privateRow, 0).kept).toBe(true);
+    expect(matchState(linkRow, 2).text).toBe("2 roles fit");
+    expect(matchState(linkRow, 0).text).toBe("Matched. Nothing fits it yet");
   });
 });
 
