@@ -3,7 +3,7 @@
 import { Link } from "next-view-transitions";
 
 import { DAY } from "./listsModel";
-import { Icon, Thumb } from "./parts";
+import { Icon, Move, Thumb } from "./parts";
 import b from "./ProjectBold.module.css";
 import type { SendHost } from "./projectSends";
 
@@ -42,14 +42,14 @@ export function SendToHosts({
                   : ""}
               </Link>
             </span>
-            <button
-              type="button"
-              className={b["tool"]}
+            <Move
+              tone="quiet"
+              size="small"
               aria-label={`Send to ${host}`}
               onClick={() => onSend(host)}
             >
               Send
-            </button>
+            </Move>
           </li>
         ))}
       </ul>

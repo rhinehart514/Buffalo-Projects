@@ -761,35 +761,14 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/AgreementPanel.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onClose}>",
-        "sample": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onClose}>",
-        "count": 1
-      },
-      {
-        "file": "src/profile/AgreementPanel.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 6
-      },
-      {
-        "file": "src/profile/AgreementPanel.tsx",
-        "value": "input",
-        "context": "<input type=\"date\" value={fields.payBy} onChange={set(\"payBy\")} />",
-        "sample": "<input type=\"date\" value={fields.payBy} onChange={set(\"payBy\")} />",
-        "count": 1
+        "count": 2
       },
       {
         "file": "src/profile/AgreementPanel.tsx",
         "value": "textarea",
         "context": "<textarea",
         "sample": "<textarea",
-        "count": 2
+        "count": 1
       },
       {
         "file": "src/profile/Away.tsx",
@@ -922,7 +901,7 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 2
+        "count": 1
       },
       {
         "file": "src/profile/ProjectModelSection.tsx",
@@ -943,7 +922,7 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 8
+        "count": 9
       },
       {
         "file": "src/profile/ProjectsScreen.tsx",
@@ -995,6 +974,13 @@
         "count": 1
       },
       {
+        "file": "src/profile/SendPick.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
         "file": "src/profile/SharedProject.tsx",
         "value": "button",
         "context": "<button",
@@ -1031,20 +1017,6 @@
       },
       {
         "file": "src/profile/TeamScreen.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 2
-      },
-      {
-        "file": "src/profile/TeamScreen.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 1
-      },
-      {
-        "file": "src/profile/TeamSheets.tsx",
         "value": "button",
         "context": "<button",
         "sample": "<button",

@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 
 import { plural } from "./modelShared";
-import { Face, Icon } from "./parts";
+import { Face, Icon, Move } from "./parts";
 import b from "./ProjectBold.module.css";
 import type { ProjectSend } from "./projectSends";
 import type { Opener, PersonRef } from "./tableModel";
@@ -180,9 +180,9 @@ function SendLine({
           : "Not opened yet"}
       </span>
       {link ? (
-        <button
-          type="button"
-          className={b["tool"]}
+        <Move
+          tone="quiet"
+          size="small"
           disabled={state === "copying"}
           aria-label={`Copy ${send.person.name}’s link again`}
           onClick={() => {
@@ -195,7 +195,7 @@ function SendLine({
         >
           <Icon name={state === "copied" ? "check" : "link"} size={14} />
           {state === "copied" ? "Copied" : "Copy their link"}
-        </button>
+        </Move>
       ) : (
         <span />
       )}

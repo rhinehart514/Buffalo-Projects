@@ -4,7 +4,7 @@ import { Link } from "next-view-transitions";
 import { useState } from "react";
 
 import styles from "./Instrument.module.css";
-import { Face } from "./parts";
+import { Face, Move } from "./parts";
 import { projectPath } from "./paths";
 import own from "./TeamScreen.module.css";
 import { teamWeek, WEEK_SHOWN } from "./teamWeekModel";
@@ -69,13 +69,9 @@ export function TeamWeek() {
           ))}
           {!all && entries.length > WEEK_SHOWN ? (
             <li>
-              <button
-                type="button"
-                className={own["weekMore"]}
-                onClick={() => setAll(true)}
-              >
+              <Move tone="quiet" size="small" onClick={() => setAll(true)}>
                 {entries.length - WEEK_SHOWN} more this week
-              </button>
+              </Move>
             </li>
           ) : null}
         </ol>
