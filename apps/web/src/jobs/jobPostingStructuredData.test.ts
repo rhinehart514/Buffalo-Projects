@@ -162,7 +162,7 @@ describe("JobPosting jobLocation", () => {
 
 describe("JobPosting postalCode", () => {
   const address = (structured: ReturnType<typeof jobPostingStructuredData>) =>
-    structured?.jobLocation?.address as Record<string, unknown> | undefined;
+    structured?.jobLocation?.address;
 
   it("keeps a ZIP the source states", () => {
     expect(

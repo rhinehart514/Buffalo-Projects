@@ -21,48 +21,50 @@
  * GeoNames-derived `zipcodes` npm dataset (8.0.0): each town is the primary
  * city of exactly this ZIP, apart from a PO-box-only ZIP noted beside it.
  */
-const SINGLE_ZIP_TOWNS: Readonly<Record<string, string>> = {
-  akron: "14001",
-  alden: "14004",
-  angola: "14006",
-  batavia: "14020", // 14021 is PO boxes only
-  boston: "14025",
-  clarence: "14031",
-  "clarence center": "14032",
-  corfu: "14036",
-  depew: "14043",
-  derby: "14047",
-  dunkirk: "14048",
-  "east aurora": "14052",
-  eden: "14057",
-  elma: "14059",
-  fredonia: "14063",
-  getzville: "14068",
-  gowanda: "14070",
-  "grand island": "14072",
-  hamburg: "14075",
-  holland: "14080",
-  jamestown: "14701", // 14702 is PO boxes only
-  "lake view": "14085",
-  lakewood: "14750",
-  lancaster: "14086",
-  "le roy": "14482",
-  lewiston: "14092",
-  lockport: "14094", // 14095 is PO boxes only
-  marilla: "14102",
-  medina: "14103",
-  newfane: "14108",
-  "north tonawanda": "14120",
-  olean: "14760",
-  "orchard park": "14127",
-  ransomville: "14131",
-  salamanca: "14779",
-  sanborn: "14132",
-  springville: "14141",
-  wellsville: "14895",
-  wilson: "14172",
-  youngstown: "14174",
-};
+const SINGLE_ZIP_TOWNS = new Map(
+  Object.entries({
+    akron: "14001",
+    alden: "14004",
+    angola: "14006",
+    batavia: "14020", // 14021 is PO boxes only
+    boston: "14025",
+    clarence: "14031",
+    "clarence center": "14032",
+    corfu: "14036",
+    depew: "14043",
+    derby: "14047",
+    dunkirk: "14048",
+    "east aurora": "14052",
+    eden: "14057",
+    elma: "14059",
+    fredonia: "14063",
+    getzville: "14068",
+    gowanda: "14070",
+    "grand island": "14072",
+    hamburg: "14075",
+    holland: "14080",
+    jamestown: "14701", // 14702 is PO boxes only
+    "lake view": "14085",
+    lakewood: "14750",
+    lancaster: "14086",
+    "le roy": "14482",
+    lewiston: "14092",
+    lockport: "14094", // 14095 is PO boxes only
+    marilla: "14102",
+    medina: "14103",
+    newfane: "14108",
+    "north tonawanda": "14120",
+    olean: "14760",
+    "orchard park": "14127",
+    ransomville: "14131",
+    salamanca: "14779",
+    sanborn: "14132",
+    springville: "14141",
+    wellsville: "14895",
+    wilson: "14172",
+    youngstown: "14174",
+  }),
+);
 
 function townKey(town: string): string {
   return town.trim().replace(/\s+/gu, " ").toLowerCase();
@@ -105,7 +107,7 @@ export function statedPostalCode(
 
 /** The ZIP of a New York town that USPS delivers under one street ZIP. */
 export function singleZipTownPostalCode(town: string): string | null {
-  return SINGLE_ZIP_TOWNS[townKey(town)] ?? null;
+  return SINGLE_ZIP_TOWNS.get(townKey(town)) ?? null;
 }
 
 /**
