@@ -15,7 +15,6 @@ import {
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
-  type SelectHTMLAttributes,
 } from "react";
 
 import type { PendingQuestion } from "./contracts";
@@ -469,21 +468,6 @@ export function CoverImage({
         <img {...props} alt="" src={src} loading="lazy" />
       )}
     </>
-  );
-}
-
-/** A native select dressed as a chip, with the instrument's own chevron. */
-export function ChipSelect({
-  children,
-  ...rest
-}: SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <span className={styles["chipSelect"]}>
-      <select {...rest} className={styles["chip"]}>
-        {children}
-      </select>
-      <Icon name="chevronDown" size={14} />
-    </span>
   );
 }
 

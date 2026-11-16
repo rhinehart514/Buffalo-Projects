@@ -40,44 +40,6 @@ export function StageCell({ product }: { product: ProductState }) {
   );
 }
 
-/**
- * The five steps as one short line. Reached steps are ink, the next is named
- * with what would prove it, and the rest wait.
- */
-export function StagePath({ product }: { product: ProductState }) {
-  return (
-    <div className={styles["path"]}>
-      <ol
-        className={styles["steps"]}
-        aria-label={`${product.line}. ${product.next?.line ?? "Every step reached."}`}
-      >
-        {product.path.map((step) => (
-          <li
-            key={step.stage}
-            className={styles["step"]}
-            data-state={
-              step.stage === product.stage
-                ? "here"
-                : step.reached
-                  ? "reached"
-                  : step.stage === product.next?.stage
-                    ? "next"
-                    : "ahead"
-            }
-            aria-current={step.stage === product.stage ? "step" : undefined}
-          >
-            <span aria-hidden className={styles["bar"]} />
-            <span>{step.word}</span>
-          </li>
-        ))}
-      </ol>
-      {product.next ? (
-        <span className={styles["nextLine"]}>{product.next.line}</span>
-      ) : null}
-    </div>
-  );
-}
-
 /** The word alone, in a line that has no room for its proof: the proof is its title. */
 export function StageInline({ product }: { product: ProductState }) {
   return (

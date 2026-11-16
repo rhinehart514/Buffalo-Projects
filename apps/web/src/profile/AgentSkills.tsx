@@ -12,7 +12,6 @@ import type { TeamAgentSkill } from "@/agentSkills/contracts";
 import { useTeamAgentSkills } from "@/agentSkills/useTeamAgentSkills";
 
 /** What a person types to put their agents' skills here. */
-export const SYNC_COMMAND = "buffalo skills sync";
 
 const FACES_SHOWN = 3;
 /** Rows before "Show all": the ones that fill a column come first. */
