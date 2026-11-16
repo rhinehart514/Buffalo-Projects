@@ -70,17 +70,15 @@ test.describe("Buffalo Projects experience architecture", () => {
     ).toBeVisible();
     await introduction.getByRole("button", { name: "Next" }).click();
     await expect(
-      introduction.getByRole("heading", {
-        name: "Your organization. Coming soon.",
-      }),
+      introduction.getByRole("heading", { name: "Keep what you find." }),
     ).toBeFocused();
+    // Signed out, the last slide is the email door, not a link into an account.
+    await expect(
+      introduction.getByRole("button", { name: "Continue with email" }),
+    ).toBeVisible();
     await expect(
       introduction.getByRole("link", { name: "Explore organizations" }),
-    ).toHaveAttribute("href", "/organizations");
-    await introduction.getByRole("button", { name: "Next" }).click();
-    await expect(
-      introduction.getByRole("link", { name: "Open your work" }),
-    ).toHaveAttribute("href", "/app");
+    ).toHaveCount(0);
     await expect(
       introduction.getByRole("button", { name: "Done" }),
     ).toBeVisible();
