@@ -1,14 +1,21 @@
 /*
- * One project, composed: the picture you can pick up, and beside it the name
- * with its stage running under it, the one move, and who it's with. Then
- * every open as a face on its day.
+ * One project, composed. The name leads, with what it is under it, then its
+ * steps and one row of moves: Send, the one blue, then the quiet tools on
+ * the same line. Its picture sits beside, at its own shape, when it has one;
+ * without one, a small tile asks for it. Then who opened it, when anyone
+ * has, as faces on their days.
  */
 
 .head {
   display: grid;
   align-items: start;
-  column-gap: 56px;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  column-gap: 64px;
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+
+/* With a picture, the picture earns its half. */
+.head[data-picture] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
 }
 
 .title {
@@ -16,11 +23,10 @@
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  padding-top: 8px;
 }
 
 .domain {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   color: var(--fi-muted);
   font-size: var(--fi-type-label);
   font-variant-numeric: tabular-nums;
@@ -29,70 +35,258 @@
 .name {
   margin: 0;
   color: var(--fi-ink);
-  font-size: clamp(40px, 4.4vw, 60px);
+  font-size: clamp(36px, 4vw, 56px);
   font-weight: var(--fi-w-name);
   letter-spacing: -0.03em;
-  line-height: 1;
+  line-height: 1.02;
+  overflow-wrap: anywhere;
   text-wrap: balance;
-}
-
-/* The stage runs directly under the name, as its underline. */
-.stage {
-  width: 100%;
-  max-width: 440px;
-  margin-top: 20px;
-}
-
-.stage > * {
-  width: 100%;
 }
 
 .line {
   max-width: 52ch;
-  margin: 28px 0 0;
+  margin: 16px 0 0;
   color: var(--fi-text-2);
   font-size: var(--fi-type-lead);
   line-height: var(--fi-lh-body);
   text-wrap: pretty;
 }
 
+.brought {
+  margin: 8px 0 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+}
+
+/* Send, then the quiet tools on its line, all one height. */
 .act {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 20px;
-  margin-top: 36px;
+  gap: 8px 4px;
+  margin-top: 32px;
 }
 
-.sharing {
-  position: relative;
+.act > :first-child {
+  margin-inline-end: 8px;
+}
+
+.tool {
   display: inline-flex;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--fi-r-pill);
+  background: none;
+  color: var(--fi-text-2);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--fi-quick) ease-out,
+    color var(--fi-quick) ease-out;
 }
 
-.more {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 20px;
-  margin-top: 20px;
+.tool > svg {
+  color: var(--fi-muted);
+}
+
+@media (hover: hover) {
+  .tool:hover {
+    background: var(--fi-sunk);
+    color: var(--fi-ink);
+  }
+}
+
+.tool[aria-expanded="true"] {
+  background: var(--fi-sunk);
+}
+
+@media (pointer: coarse) {
+  .tool {
+    height: 44px;
+  }
+}
+
+.tool:disabled {
+  cursor: default;
+}
+
+.tool:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+/* Nobody opened it yet: one quiet line under Send, not a section. */
+.nobody {
+  margin: 14px 0 0;
   color: var(--fi-muted);
   font-size: var(--fi-type-body);
 }
 
-.more > button,
-.more > a {
+/* ── Its picture ──────────────────────────────────────────────────── */
+
+.picture {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1200 / 750;
+  border-radius: var(--fi-r-frame);
+  background: var(--fi-sunk);
+  box-shadow: inset 0 0 0 1px var(--fi-image-edge);
+}
+
+.picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Changing it is quiet until the picture is pointed at. */
+.replace {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  inset-inline-end: 12px;
   display: inline-flex;
+  height: 32px;
   align-items: center;
-  gap: 6px;
-  color: var(--fi-text-2);
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--fi-r-pill);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+  color: var(--fi-ink);
+  cursor: pointer;
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+  opacity: 0;
+  transition: opacity var(--fi-quick) ease-out;
+}
+
+@media (hover: hover) {
+  .picture:hover .replace {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .replace {
+    opacity: 1;
+  }
+}
+
+.replace:focus-within {
+  opacity: 1;
+}
+
+.replace input,
+.addPicture input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.replace:has(input:focus-visible),
+.addPicture:has(input:focus-visible) {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+/* No picture yet: a small tile that asks for one, never an empty frame. */
+.addPicture {
+  position: relative;
+  display: flex;
+  aspect-ratio: 1200 / 750;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--fi-r-frame);
+  background: var(--fi-sunk);
+  cursor: pointer;
+  transition: background-color var(--fi-quick) ease-out;
+}
+
+@media (hover: hover) {
+  .addPicture:hover {
+    background: var(--fi-sunk2);
+  }
+}
+
+.addPicture[data-busy] {
+  cursor: progress;
+}
+
+.addIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  margin-bottom: auto;
+  border-radius: 50%;
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+  color: var(--fi-ink);
+}
+
+.addPicture > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.addPicture b {
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+}
+
+.addPicture b + span {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  line-height: var(--fi-lh-body);
+}
+
+/* Removing sits at the foot, quiet: it is never the move. */
+.foot {
+  display: flex;
+}
+
+.foot :is(button:not([data-tone="bad"])) {
+  color: var(--fi-muted);
   font-weight: var(--fi-w-body);
 }
 
 @media (max-width: 1000px) {
-  .head {
+  .head,
+  .head[data-picture] {
     row-gap: 32px;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The picture comes after the moves, so the name leads. */
+  .addPicture {
+    width: 100%;
+    max-width: 520px;
+    aspect-ratio: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 12px;
+  }
+
+  .addIcon {
+    margin-bottom: 0;
   }
 }
 
@@ -220,11 +414,6 @@
   color: var(--fi-muted);
   font-size: var(--fi-type-label);
   font-variant-numeric: tabular-nums;
-}
-
-.openedNone {
-  margin: 0;
-  color: var(--fi-text-2);
 }
 
 .lane {
@@ -394,28 +583,6 @@
   .laneAxis > span:not([data-today]) {
     display: none;
   }
-}
-
-/* Small text moves get a full finger's reach on touch. */
-@media (pointer: coarse) {
-  .more > button,
-  .more > a {
-    min-height: 44px;
-  }
-}
-
-/* Renaming takes the title's own width, so the fields are as wide as the name. */
-.title > form {
-  width: 100%;
-  max-width: 560px;
-  align-self: stretch;
-}
-
-/* The naming form lays its fields straight into the title column. */
-.title > label {
-  width: 100%;
-  max-width: 560px;
-  align-self: stretch;
 }
 
 /* A section's name, a step above its rows. */

@@ -1,0 +1,129 @@
+/* Team: the People head's one way to add, and what its sheets hold. */
+
+/* Under the section's name, on its edge; at the head's far end in two
+   columns, where Open roles keeps its own. */
+.add.add {
+  display: flex;
+  padding: 0 0 8px;
+}
+
+@media (min-width: 1100px) {
+  .add.add {
+    grid-row: 1;
+    grid-column: 1;
+    padding: 40px 0 0;
+  }
+}
+
+@media (min-width: 1320px) {
+  .add.add {
+    position: absolute;
+    top: 16px;
+    inset-inline-end: 20px;
+    padding: 0;
+  }
+}
+
+/* A setting a member can see but not change: its state, said quietly. */
+.state {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+}
+
+/* ── Sheets ─────────────────────────────────────────────────────────── */
+
+.lede {
+  margin: 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.choices > button {
+  padding: 0 14px;
+}
+
+/* The sentence the choices make, as it will be saved. */
+.readBack {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--fi-r-control);
+  background: var(--fi-field);
+  color: var(--fi-ink);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+}
+
+.link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Products ───────────────────────────────────────────────────────── */
+
+/* Half the page: a row takes two lines instead of cutting its words. The
+   name with whose move it is under it, then where it stands, then when it
+   last moved. */
+@media (min-width: 1320px) {
+  .products.products [role="group"] > div {
+    align-items: start;
+    padding-block: 10px;
+    column-gap: 16px;
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 64px;
+    row-gap: 2px;
+  }
+
+  .products.products [role="group"] > div > :nth-child(1) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .products.products [role="group"] > div > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .products.products [role="group"] > div > :nth-child(3) {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .products.products [role="group"] > div > :nth-child(4) {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .products.products [role="group"] > div > :nth-child(5) {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: var(--fi-type-label);
+  }
+
+  .products.products [role="group"] > div :is(span, b) {
+    overflow: visible;
+    white-space: normal;
+  }
+}
+
+/* The people, one list beside the head's way to add. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Below two columns, a setting's name starts on the section name's edge. */
+@media (max-width: 1099px) {
+  .rules.rules.rules > div,
+  .edge.edge.edge {
+    padding-inline-start: 8px;
+  }
+}

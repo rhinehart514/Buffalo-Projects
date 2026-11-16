@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+
+import styles from "../../OrganizationForms.module.css";
 
 import { ClaimOrganizationScreen } from "./ClaimOrganizationScreen";
 
-import { PageHeader, PageShell } from "@/components/ui/Surface";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 
@@ -44,23 +46,22 @@ export default async function ClaimOrganizationPage({ params }: Props) {
   }
 
   return (
-    <PageShell
-      contentClassName="max-w-3xl py-14 font-sans sm:py-20"
-      header={
-        <PageHeader
-          eyebrow={organization.displayName}
-          title="Keep this organization’s page"
-          description="Say how you’re connected. Once we confirm it, you and your team post roles and events and correct what listings get wrong."
+    <article className={`${styles["page"]} bp-system`}>
+      <div className={styles["shell"]}>
+        <Link
+          className={styles["back"]}
+          href={`/organizations/${encodeURIComponent(organization.slug)}`}
+        >
+          <span aria-hidden="true">←</span> {organization.displayName}
+        </Link>
+        <ClaimOrganizationScreen
+          organization={{
+            displayName: organization.displayName,
+            revision: organization.revision,
+            slug: organization.slug,
+          }}
         />
-      }
-    >
-      <ClaimOrganizationScreen
-        organization={{
-          displayName: organization.displayName,
-          revision: organization.revision,
-          slug: organization.slug,
-        }}
-      />
-    </PageShell>
+      </div>
+    </article>
   );
 }

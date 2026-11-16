@@ -1,16 +1,19 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 
 import "@/tokens/profileInstrument.css";
 import styles from "./Instrument.module.css";
-import { Key } from "./parts";
+import { initials } from "./modelShared";
+import { Line } from "./OfferingComposer";
+import { Face, Icon, Move } from "./parts";
 import local from "./SharedProject.module.css";
-import { addressLabel, sentOn } from "./sharedProjectWords";
+import { addressLabel, firstOf, sentOn } from "./sharedProjectWords";
+import { Sheet, sheet } from "./Sheet";
 
+import { Input } from "@/components/ui/Input";
 import type { LinkView } from "@/exchanges/contracts";
-import { cn } from "@/lib/utils";
 
 const askedSchema = z.object({ url: z.string().url() });
 const refusalSchema = z.object({ error: z.string() });
@@ -20,8 +23,9 @@ const SEEN_AFTER_MS = 3000;
 
 /**
  * What someone opens when a project is shared with them. No account and no
- * app around it: the project, who stands behind each line, and one field to
- * ask the sender something. It shows nothing else of the sender's.
+ * app around it. Read top to bottom: who sent it and what they said, the
+ * project and the one move that opens it, what stands behind it, then a way
+ * to answer the sender. It shows nothing else of the sender's.
  */
 export function SharedProject({
   view,
@@ -30,6 +34,10 @@ export function SharedProject({
   view: LinkView;
   token: string;
 }) {
+  const base = `/api/exchanges/${encodeURIComponent(token)}`;
+  const sent = view.moves.find((move) => move.did === "sent");
+  const project = view.project;
+  const first = firstOf(view.from) || view.from;
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -48,58 +56,6 @@ export function SharedProject({
   const [askingMore, setAskingMore] = useState(false);
   const [wouldUse, setWouldUse] = useState(view.saidWouldUse);
   const [passing, setPassing] = useState(false);
-  const [passTo, setPassTo] = useState("");
-  const [passed, setPassed] = useState<{ to: string; url: string } | null>(
-    null,
-  );
-  const [copied, setCopied] = useState(false);
-
-  function sayWouldUse() {
-    setWouldUse(true);
-    void fetch(`${base}/would-use`, { method: "POST" }).then(
-      (response) => setWouldUse(response.ok),
-      () => setWouldUse(false),
-    );
-  }
-
-  async function passOn(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setProblem(null);
-    try {
-      const response = await fetch(`${base}/pass-on`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ to: passTo.trim() }),
-      });
-      const body: unknown = await response.json().catch(() => null);
-      if (!response.ok) {
-        const refused = refusalSchema.safeParse(body);
-        setProblem(
-          refused.success
-            ? refused.data.error
-            : "Couldn’t make their link. Try again.",
-        );
-        return;
-      }
-      const { url } = askedSchema.parse(body);
-      setPassed({ to: passTo.trim(), url });
-      setPassing(false);
-      setPassTo("");
-      await navigator.clipboard.writeText(url).then(
-        () => setCopied(true),
-        () => setCopied(false),
-      );
-    } catch {
-      setProblem("Couldn’t make their link. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  const base = `/api/exchanges/${encodeURIComponent(token)}`;
-  const sent = view.moves.find((move) => move.did === "sent");
-  const project = view.project;
-  const first = view.from.split(" ")[0] ?? view.from;
 
   useEffect(() => {
     if (view.ended) {
@@ -115,8 +71,20 @@ export function SharedProject({
     return () => window.clearTimeout(timer);
   }, [base, view.ended]);
 
+  function sayWouldUse() {
+    setWouldUse(true);
+    void fetch(`${base}/would-use`, { method: "POST" }).then(
+      (response) => setWouldUse(response.ok),
+      () => setWouldUse(false),
+    );
+  }
+
   async function ask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!question.trim()) {
+      setProblem(`Write what you’d like to ask ${first}.`);
+      return;
+    }
     setBusy(true);
     setProblem(null);
     try {
@@ -148,216 +116,353 @@ export function SharedProject({
   if (view.ended) {
     return (
       <div className={styles["screen"]} data-instrument="">
-        <div className={cn(local["page"], local["ended"])}>
-          <h1 className={styles["statement"]}>
+        <main className={`${local["page"]} ${local["ended"]}`}>
+          <h1 className={local["endedTitle"]}>
             {view.from} stopped sharing this.
           </h1>
-          <p className={styles["muted"]}>
+          <p className={local["sub"]}>
             {view.ended === "expired"
-              ? "The link ran out. Ask for a new one if you still want to see it."
+              ? "The link ran out. Ask them for a new one if you still want to see it."
               : "Ask them for a new link if you still want to see it."}
           </p>
-        </div>
+        </main>
       </div>
     );
   }
 
   const where = project?.openUrl ? addressLabel(project.openUrl) : null;
+  const opens = Boolean(project?.openUrl && where);
   const showForm = view.canAsk && (!asked || askingMore);
 
   return (
     <div className={styles["screen"]} data-instrument="">
-      <div className={local["page"]}>
-        <header className={local["head"]}>
-          <p className={local["from"]}>
-            {view.from} sent you this
-            {sent ? (
-              <>
-                {" · "}
-                <time dateTime={sent.at}>{sentOn(sent.at)}</time>
-              </>
-            ) : null}
-          </p>
-          <h1 className={local["name"]}>{project?.name ?? view.subject}</h1>
-          {project?.sub ? (
-            <p className={cn(styles["statement"], styles["muted"])}>
-              {project.sub}
+      <main className={local["page"]}>
+        <div className={local["message"]}>
+          <div className={local["from"]}>
+            <Face
+              person={{
+                name: view.from,
+                initials: initials(view.from),
+                photo: null,
+              }}
+              size={44}
+            />
+            <p className={local["fromWords"]}>
+              <span className={local["sender"]}>{view.from}</span> sent you a
+              project
+              {sent ? (
+                <span className={local["when"]}>
+                  <time dateTime={sent.at}>{sentOn(sent.at)}</time>
+                </span>
+              ) : null}
             </p>
-          ) : null}
-          {view.note ? (
-            <p className={cn(styles["lead"], local["note"])}>“{view.note}”</p>
-          ) : null}
-        </header>
-
-        {project?.picture ? (
-          <ProjectPicture src={`${base}/picture`} name={project.name} />
-        ) : null}
-
-        {project?.openUrl && where ? (
-          <div className={local["address"]}>
-            <a
-              href={project.openUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={cn(styles["primary"], local["open"])}
-            >
-              Open
-              <span className={styles["srOnly"]}> {where} in a new tab</span>
-            </a>
-            <span className={cn(styles["mono"], local["where"])}>{where}</span>
           </div>
-        ) : null}
+
+          {view.note ? (
+            <blockquote className={local["note"]}>
+              <p>{view.note}</p>
+            </blockquote>
+          ) : null}
+        </div>
+
+        <article className={local["project"]}>
+          <header className={local["head"]}>
+            <h1 className={local["name"]}>{project?.name ?? view.subject}</h1>
+            {project?.sub ? (
+              <p className={local["sub"]}>{project.sub}</p>
+            ) : null}
+          </header>
+          {project?.picture ? (
+            <ProjectPicture src={`${base}/picture`} name={project.name} />
+          ) : null}
+          {opens && project?.openUrl ? (
+            <div className={local["open"]}>
+              <a
+                href={project.openUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={`${styles["primary"]} ${local["openMove"]}`}
+              >
+                Open {project.name}
+                <Icon name="external" size={14} />
+                <span className={styles["srOnly"]}> in a new tab</span>
+              </a>
+              <span className={local["where"]}>{where}</span>
+            </div>
+          ) : null}
+        </article>
 
         {project && project.facts.length > 0 ? (
           <section className={local["part"]}>
-            <h2 className={cn(styles["label"], styles["muted"])}>
-              What stands behind it
-            </h2>
-            <ul className={local["evidence"]}>
+            <h2 className={local["label"]}>What stands behind it</h2>
+            <ul className={local["facts"]}>
               {project.facts.map((fact) => (
                 <li key={fact.says}>
                   <span>{fact.says}</span>
-                  <span className={styles["mono"]}>{fact.behind}</span>
+                  <span className={local["behind"]}>{fact.behind}</span>
                 </li>
               ))}
             </ul>
           </section>
         ) : null}
 
-        {asked && !askingMore ? (
+        {view.canAsk ? (
           <section className={local["part"]}>
-            <p className={styles["muted"]}>You asked {first}</p>
-            <p className={cn(styles["lead"], local["question"])}>
-              “{asked.question}”
-            </p>
-            <p className={styles["muted"]}>
-              Keep this link. {first}’s answer appears there.
-            </p>
-            <span className={cn(styles["well"], local["copyField"])}>
-              <input
-                readOnly
-                value={asked.url}
-                aria-label="Your link to the answer"
-                className={styles["linkField"]}
-                onFocus={(event) => event.currentTarget.select()}
-              />
-            </span>
-            {view.canAsk ? (
-              <div className={styles["actions"]}>
+            <h2 className={local["label"]}>Reply to {first}</h2>
+            {asked && !askingMore ? (
+              <div className={local["asked"]}>
+                <p className={local["question"]}>{asked.question}</p>
+                <p className={local["quiet"]}>
+                  {first} has your question. Keep this link: the answer appears
+                  there.
+                </p>
+                <Input
+                  variant="surface"
+                  readOnly
+                  value={asked.url}
+                  aria-label="Your link to the answer"
+                  className={`${sheet["text"]} ${local["linkText"]}`}
+                  onFocus={(event) => event.currentTarget.select()}
+                />
                 <button
                   type="button"
-                  className={styles["quiet"]}
+                  className={local["textMove"]}
                   onClick={() => setAskingMore(true)}
                 >
                   Ask something else
                 </button>
               </div>
             ) : null}
-          </section>
-        ) : null}
-
-        {showForm ? (
-          <form className={local["part"]} onSubmit={(event) => void ask(event)}>
-            <label className={styles["field"]}>
-              <input
-                required
-                maxLength={300}
-                placeholder={`Ask ${first} something`}
-                aria-label={`Ask ${first} something`}
-                value={question}
-                onChange={(event) => setQuestion(event.target.value)}
-              />
-              <Key>↵</Key>
-            </label>
-            <div className={styles["actions"]}>
-              <button
-                type="submit"
-                className={styles["quiet"]}
-                disabled={busy || !question.trim()}
+            {showForm ? (
+              <form
+                className={local["askForm"]}
+                noValidate
+                onSubmit={(event) => void ask(event)}
               >
-                {busy ? "Asking" : "Ask"}
-              </button>
-              {problem ? (
-                <span className={styles["mono"]} role="alert">
-                  {problem}
-                </span>
-              ) : null}
-            </div>
-          </form>
-        ) : null}
-
-        {view.canAsk ? (
-          <div className={local["part"]}>
-            <div className={styles["actions"]}>
+                <div className={local["askRow"]}>
+                  <Input
+                    variant="surface"
+                    className={sheet["text"]}
+                    maxLength={300}
+                    autoComplete="off"
+                    placeholder={`Ask ${first} a question`}
+                    aria-label={`Ask ${first} a question`}
+                    aria-invalid={Boolean(problem)}
+                    value={question}
+                    onChange={(event) => {
+                      setQuestion(event.target.value);
+                      setProblem(null);
+                    }}
+                  />
+                  <Move
+                    type="submit"
+                    tone={opens ? "quiet" : undefined}
+                    working={busy ? "Sending" : undefined}
+                  >
+                    Ask
+                  </Move>
+                </div>
+                {problem ? (
+                  <p className={local["problem"]} role="alert">
+                    {problem}
+                  </p>
+                ) : null}
+              </form>
+            ) : null}
+            <div className={local["moves"]}>
               {wouldUse ? (
-                <span className={`${styles["done"]} ${styles["swap"]}`}>
+                <span className={local["said"]}>
+                  <Icon name="check" size={14} />
                   {first} knows you’d use this
                 </span>
               ) : (
-                <button
-                  type="button"
-                  className={styles["quiet"]}
-                  onClick={sayWouldUse}
-                >
+                <Move tone="quiet" size="small" onClick={sayWouldUse}>
                   I’d use this
-                </button>
+                </Move>
               )}
-              {view.canPassOn && !passing ? (
-                <button
-                  type="button"
-                  className={styles["quiet"]}
+              {view.canPassOn ? (
+                <Move
+                  tone="quiet"
+                  size="small"
                   onClick={() => setPassing(true)}
                 >
                   Pass it on
-                </button>
+                </Move>
               ) : null}
             </div>
-            {passing ? (
-              <form
-                className={`${local["part"]} ${styles["swap"]}`}
-                onSubmit={(event) => void passOn(event)}
-              >
-                <label className={styles["field"]}>
-                  <input
-                    required
-                    maxLength={160}
-                    autoComplete="off"
-                    placeholder="Who should see it? Their name"
-                    aria-label="Who should see it"
-                    value={passTo}
-                    onChange={(event) => setPassTo(event.target.value)}
-                  />
-                  <Key>↵</Key>
-                </label>
-                <span className={styles["mono"]}>
-                  they get their own link · {first} sees that you passed it on
-                </span>
-              </form>
-            ) : null}
-            {passed ? (
-              <div className={`${local["part"]} ${styles["swap"]}`}>
-                <p className={styles["lead"]}>
-                  {copied ? "Copied. " : ""}Send {passed.to} this link.
-                </p>
-                <span className={cn(styles["well"], local["copyField"])}>
-                  <input
-                    readOnly
-                    value={passed.url}
-                    aria-label={`Link for ${passed.to}`}
-                    className={styles["linkField"]}
-                    onFocus={(event) => event.currentTarget.select()}
-                  />
-                </span>
-              </div>
-            ) : null}
-          </div>
+          </section>
         ) : null}
 
-        <p className={cn(styles["mono"], local["note"])}>
-          No account needed · {first} sees when you open this
+        <p className={local["foot"]}>
+          Shared through <a href="/">Buffalo Projects</a>. No account needed.{" "}
+          {first} sees when you open this page.
         </p>
-      </div>
+      </main>
+      {passing ? (
+        <PassOn
+          base={base}
+          first={first}
+          name={project?.name ?? view.subject}
+          onClose={() => setPassing(false)}
+        />
+      ) : null}
     </div>
+  );
+}
+
+/** Pass the project to someone else: they get their own link, made here. */
+function PassOn({
+  base,
+  first,
+  name,
+  onClose,
+}: {
+  base: string;
+  first: string;
+  name: string;
+  onClose: () => void;
+}) {
+  const field = useRef<HTMLInputElement>(null);
+  const linkField = useRef<HTMLInputElement>(null);
+  const [to, setTo] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [passed, setPassed] = useState<{ to: string; url: string } | null>(
+    null,
+  );
+  const [copied, setCopied] = useState(false);
+
+  async function copy(url: string) {
+    await navigator.clipboard.writeText(url).then(
+      () => setCopied(true),
+      () => setCopied(false),
+    );
+  }
+
+  async function pass(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!to.trim()) {
+      setProblem("Write their name.");
+      field.current?.focus();
+      return;
+    }
+    setBusy(true);
+    setProblem(null);
+    try {
+      const response = await fetch(`${base}/pass-on`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ to: to.trim() }),
+      });
+      const body: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const refused = refusalSchema.safeParse(body);
+        setProblem(
+          refused.success
+            ? refused.data.error
+            : "Couldn’t make their link. Try again.",
+        );
+        return;
+      }
+      const { url } = askedSchema.parse(body);
+      setPassed({ to: to.trim(), url });
+      await copy(url);
+    } catch {
+      setProblem("Couldn’t make their link. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (passed) {
+    return (
+      <Sheet
+        title={`${passed.to}’s link is ${copied ? "copied" : "ready"}`}
+        initialFocus={linkField}
+        onClose={onClose}
+      >
+        <div className={sheet["composer"]}>
+          <div className={sheet["body"]}>
+            <Line label="Their link">
+              <div className={local["linkRow"]}>
+                <Input
+                  variant="surface"
+                  ref={linkField}
+                  readOnly
+                  value={passed.url}
+                  aria-label={`Link for ${passed.to}`}
+                  className={`${sheet["text"]} ${local["linkText"]}`}
+                  onFocus={(event) => event.currentTarget.select()}
+                />
+                <Move tone="quiet" onClick={() => void copy(passed.url)}>
+                  <Icon name={copied ? "check" : "link"} size={14} />
+                  {copied ? "Copied" : "Copy"}
+                </Move>
+              </div>
+            </Line>
+            <p className={local["quiet"]}>
+              Paste it to {firstOf(passed.to)} in a text, an email or a message.{" "}
+              {first} sees that you passed it on.
+            </p>
+          </div>
+          <div className={sheet["foot"]}>
+            <span className={sheet["promise"]} />
+            <Move onClick={onClose}>Done</Move>
+          </div>
+        </div>
+      </Sheet>
+    );
+  }
+
+  return (
+    <Sheet
+      title={`Pass ${name} on`}
+      locked={busy}
+      initialFocus={field}
+      onClose={onClose}
+    >
+      <form
+        className={sheet["composer"]}
+        noValidate
+        onSubmit={(event) => void pass(event)}
+      >
+        <div className={sheet["body"]}>
+          <Line label="Who should see it" problem={problem}>
+            <Input
+              variant="surface"
+              ref={field}
+              className={sheet["text"]}
+              maxLength={160}
+              autoComplete="off"
+              placeholder="Their name"
+              aria-label="Who should see it"
+              aria-invalid={Boolean(problem)}
+              value={to}
+              onChange={(event) => {
+                setTo(event.target.value);
+                setProblem(null);
+              }}
+            />
+          </Line>
+          <p className={local["quiet"]}>
+            They get their own link, and {first} sees that you passed it on.
+          </p>
+        </div>
+        <div className={sheet["foot"]}>
+          <span className={sheet["promise"]} />
+          <Move tone="quiet" disabled={busy} onClick={onClose}>
+            Cancel
+          </Move>
+          <Move
+            type="submit"
+            hint="↵"
+            working={busy ? "Making the link" : undefined}
+          >
+            Copy their link
+          </Move>
+        </div>
+      </form>
+    </Sheet>
   );
 }
 

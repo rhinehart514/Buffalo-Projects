@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { directoryItem } from "./directoryItems";
 import { OrganizationIndex } from "./OrganizationIndex";
 import styles from "./Organizations.module.css";
 import {
@@ -8,12 +9,12 @@ import {
   organizationsCollectionJsonLd,
 } from "./structuredData";
 
-import { ButtonLink } from "@/components/ui/Button";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
-import { OrganizationIllustration } from "@/map/OrganizationIllustration";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import { DirectorySwitch } from "@/record/DirectorySwitch";
+import { todayIso } from "@/time/buffaloDate";
 
 const DESCRIPTION =
   "Start with jobs and events. Build a foundation for more of what your organization can offer through Buffalo Projects.";
@@ -29,16 +30,15 @@ export const revalidate = 0;
 export const runtime = "nodejs";
 
 export default async function OrganizationsPage() {
+  // Roles and events a team posted reach the jobs and events indexes only
+  // once this instance has loaded what Organizations say (ADR 0006). Without
+  // it, "Hiring" missed every role a team posted itself.
+  await ensureOrganizationRecord();
   const projections = await listPublicOrganizationProjections();
-  const organizations = projections.map((projection) => ({
-    identityState: projection.organization.identityState,
-    name: projection.organization.displayName,
-    aliases: projection.organization.aliases,
-    slug: projection.organization.slug,
-    jobCount: projection.jobs.length,
-    eventCount: projection.events.length,
-    location: projection.observedLocations[0] ?? null,
-  }));
+  const today = todayIso();
+  const organizations = projections.map((projection) =>
+    directoryItem(projection, today),
+  );
 
   const structuredData = organizationsCollectionJsonLd(
     projections,
@@ -51,40 +51,27 @@ export default async function OrganizationsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <header className={`${styles["frame"]} ${styles["hero"]}`}>
-        <div className={styles["heroCopy"]}>
-          <DirectorySwitch current="organizations" />
-          <h1 className={styles["title"]}>Organizations</h1>
-          <p className={styles["heroHeading"]}>
-            Help people find what you offer.
-          </p>
-          <p className={styles["lede"]}>
-            Request early access to manage your organization’s page, starting
-            with public jobs and events.
-          </p>
-          <div className={styles["actions"]}>
-            <ButtonLink href="#directory">
-              Find your organization <span aria-hidden="true">↓</span>
-            </ButtonLink>
-          </div>
-        </div>
-        <div className={styles["heroArt"]}>
-          <OrganizationIllustration composition="expanded" />
-        </div>
-      </header>
-
       <section
         id="directory"
         className={`${styles["frame"]} ${styles["directory"]}`}
         aria-labelledby="directory-title"
         tabIndex={-1}
       >
-        <div className={styles["directoryHeading"]}>
-          <h2 id="directory-title">Find your organization</h2>
-          <ButtonLink variant="outline" href="/organizations/add">
-            Organization not listed? <span aria-hidden="true">+</span>
-          </ButtonLink>
-        </div>
+        <DirectorySwitch current="organizations" />
+        <header className={styles["head"]}>
+          <div>
+            <h1 id="directory-title" className={styles["title"]}>
+              Organizations
+            </h1>
+            <p className={styles["lede"]}>
+              Buffalo employers, nonprofits and groups, with the roles and
+              events they have open right now.
+            </p>
+          </div>
+          <Link className={styles["quietLink"]} href="/organizations/add">
+            Not listed? Register an organization
+          </Link>
+        </header>
         <OrganizationIndex organizations={organizations} />
         <p className={styles["sourceNote"]}>
           Information comes from organizations and credited public sources. Each
@@ -160,10 +147,10 @@ export default async function OrganizationsPage() {
           <li>
             <span className={styles["stepNumber"]}>02</span>
             <div>
-              <h3>Request early access</h3>
+              <h3>Ask to manage it</h3>
               <p>
-                We review your connection to the organization before granting
-                editing access.
+                We check your connection to the organization before you can
+                change anything.
               </p>
             </div>
           </li>

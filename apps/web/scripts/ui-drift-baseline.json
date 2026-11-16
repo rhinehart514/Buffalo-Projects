@@ -751,10 +751,10 @@
       },
       {
         "file": "src/profile/AddProject.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 1
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 3
       },
       {
         "file": "src/profile/AgreementPanel.tsx",
@@ -932,20 +932,6 @@
         "count": 1
       },
       {
-        "file": "src/profile/ProjectNaming.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onDone}>",
-        "sample": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onDone}>",
-        "count": 1
-      },
-      {
-        "file": "src/profile/ProjectNaming.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 2
-      },
-      {
         "file": "src/profile/ProjectScreen.tsx",
         "value": "button",
         "context": "<button",
@@ -1006,20 +992,6 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 2
-      },
-      {
-        "file": "src/profile/SendPanel.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 2
-      },
-      {
-        "file": "src/profile/SendPanel.tsx",
-        "value": "textarea",
-        "context": "<textarea",
-        "sample": "<textarea",
         "count": 1
       },
       {
@@ -1027,14 +999,7 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 4
-      },
-      {
-        "file": "src/profile/SharedProject.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 4
+        "count": 1
       },
       {
         "file": "src/profile/SharingMenu.tsx",
@@ -1044,25 +1009,11 @@
         "count": 2
       },
       {
-        "file": "src/profile/SharingMenu.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 1
-      },
-      {
         "file": "src/profile/Start.tsx",
         "value": "button",
         "context": "<button",
         "sample": "<button",
         "count": 2
-      },
-      {
-        "file": "src/profile/Start.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 3
       },
       {
         "file": "src/profile/Start.tsx",
@@ -1083,14 +1034,21 @@
         "value": "button",
         "context": "<button",
         "sample": "<button",
-        "count": 5
+        "count": 2
       },
       {
         "file": "src/profile/TeamScreen.tsx",
         "value": "input",
         "context": "<input",
         "sample": "<input",
-        "count": 4
+        "count": 1
+      },
+      {
+        "file": "src/profile/TeamSheets.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
       },
       {
         "file": "src/profile/Tracks.tsx",

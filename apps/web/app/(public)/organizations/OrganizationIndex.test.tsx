@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  activityWords,
+  nextEventWords,
   OrganizationIndex,
   type OrganizationIndexItem,
 } from "./OrganizationIndex";
@@ -30,7 +32,9 @@ describe("Organization directory", () => {
   it("shows published activity and retains identity uncertainty where it matters", () => {
     render(<OrganizationIndex organizations={organizations} />);
     expect(
-      screen.getByRole("link", { name: /Example Workshop.*2 jobs · 1 event/ }),
+      screen.getByRole("link", {
+        name: /Example Workshop.*2 open roles, 1 upcoming event/,
+      }),
     ).toHaveAttribute("href", "/organizations/example-workshop");
     expect(
       screen.getByRole("link", {
@@ -38,6 +42,7 @@ describe("Organization directory", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Reviewed identity")).not.toBeInTheDocument();
+    expect(screen.getByText("Nothing open right now")).toBeVisible();
   });
 
   it("recovers from a search with no results without losing the directory", () => {
@@ -74,9 +79,10 @@ describe("Organization directory", () => {
     ).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(screen.getAllByRole("link")).toHaveLength(2);
-    expect(
-      screen.getByRole("button", { name: "All organizations" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
   it("finds an existing alias and carries an unmatched name into an addition request", () => {
     render(<OrganizationIndex organizations={organizations} />);
@@ -89,7 +95,37 @@ describe("Organization directory", () => {
     ).toHaveAttribute("href", "/organizations/example-workshop");
     fireEvent.change(search, { target: { value: "New & Local" } });
     expect(
-      screen.getByRole("link", { name: "Request early access" }),
+      screen.getByRole("link", { name: "Register an organization" }),
     ).toHaveAttribute("href", "/organizations/add?name=New%20%26%20Local");
+  });
+
+  it("says what an organization has open in words, and the next event day", () => {
+    const base = organizations[1]!;
+    expect(activityWords({ ...base, jobCount: 1 })).toBe("1 open role");
+    expect(activityWords({ ...base, jobCount: 3, eventCount: 4 })).toBe(
+      "3 open roles, 4 upcoming events",
+    );
+    expect(nextEventWords("2026-11-18")).toBe("Next event Nov 18");
+    expect(nextEventWords(null)).toBeNull();
+    expect(nextEventWords("soon")).toBeNull();
+  });
+  it("shows the website, next event and a team-kept page on the row", () => {
+    render(
+      <OrganizationIndex
+        organizations={[
+          {
+            ...organizations[0]!,
+            website: "workshop.example.org",
+            nextEventDate: "2026-11-18",
+            managed: true,
+          },
+        ]}
+      />,
+    );
+    expect(
+      screen.getByRole("link", {
+        name: /Buffalo · workshop\.example\.org.*Next event Nov 18.*Managed by its team/,
+      }),
+    ).toBeInTheDocument();
   });
 });

@@ -1,14 +1,15 @@
 "use client";
 
-import { AnimatePresence, m } from "motion/react";
-import { useRouter } from "next/navigation";
 import { Link } from "next-view-transitions";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
+import { AddProject } from "./AddProject";
 import styles from "./Instrument.module.css";
 import { useNewJobs, type NewJob } from "./jobsFeed";
 import { DAY, KIND_WORD } from "./listsModel";
-import { FLOAT, Icon, Move, Thumb, useSay } from "./parts";
+import { Line } from "./OfferingComposer";
+import { Icon, Move, Thumb, useSay } from "./parts";
+import { Sheet, sheet } from "./Sheet";
 import start from "./Start.module.css";
 import type { CallRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
@@ -19,9 +20,10 @@ import { WANT_WORDS, type WantKind } from "@/wants/contracts";
 
 /**
  * Where a Profile starts for someone with nothing on it yet. It asks what they
- * are after first, then only the one thing that answer needs: their resume
- * for a job, their shop for clients, their idea for anything they want to
- * make. What fits shows underneath as soon as there is something to fit.
+ * are after first, then offers the one thing that answer needs, on a sheet:
+ * their resume for a job, their shop for clients, their idea for anything
+ * they want to make. What fits shows beside it as soon as there is
+ * something to fit.
  */
 
 const ORDER: readonly WantKind[] = [
@@ -56,34 +58,52 @@ function stepFor(want: WantKind): Step {
       : "idea";
 }
 
+/** What each step asks for, and the move that opens it. */
+const STEP: Record<Step, { line: string; move: string }> = {
+  past: {
+    line: "Paste your resume, or a few lines about work you’ve done, and roles that fit come first.",
+    move: "Paste your resume",
+  },
+  shop: {
+    line: "Add what you sell, with its web address if it has one, and ways to sell it here come first.",
+    move: "Add your shop or service",
+  },
+  idea: {
+    line: "Name what you want to make. Only you see it until you share it.",
+    move: "Add your idea",
+  },
+};
+
 const PROBLEM = "That didn’t save. Try again.";
 
 function failureText(failure: Error): string {
   return failure instanceof ClientRequestError ? failure.message : PROBLEM;
 }
 
-/** Paste a resume, or a few lines about the work they've done. */
-function PastStep({
+/** Paste a resume, or a few lines about the work they've done, on a sheet. */
+function PastSheet({
   model,
   actions,
+  onClose,
 }: {
   model: TableModel;
   actions: ProfileActions;
+  onClose: () => void;
 }) {
   const say = useSay();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [empty, setEmpty] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
-  const noteId = useId();
   const kept = model.background;
 
   async function keep(event: FormEvent) {
     event.preventDefault();
     if (!text.trim()) {
       // Pressed with nothing to read: say what it needs, where to type it.
-      setEmpty(true);
+      setProblem(
+        "Paste your resume, or a few lines about work you’ve done, then press the button.",
+      );
       field.current?.focus();
       return;
     }
@@ -91,8 +111,8 @@ function PastStep({
     setProblem(null);
     try {
       await actions.saveBackground({ text });
-      setText("");
       say({ text: "Kept. Only you can see it." });
+      onClose();
     } catch (failure) {
       setProblem(
         failureText(failure instanceof Error ? failure : new Error(PROBLEM)),
@@ -103,203 +123,104 @@ function PastStep({
   }
 
   return (
-    <form className={styles["block"]} onSubmit={(event) => void keep(event)}>
-      {kept.roles.length > 0 ? (
-        <ol className={start["roles"]} aria-label="What you’ve done">
-          {kept.roles.map((role) => (
-            <li key={`${role.title}\n${role.when ?? ""}`}>
-              <span>{role.title}</span>
-              <span className={start["quiet"]}>
-                {[role.at, role.when].filter(Boolean).join(" · ")}
-              </span>
-            </li>
-          ))}
-        </ol>
-      ) : null}
-      {kept.roles.length > 0 ? (
-        <div className={styles["choices"]}>
-          <button
-            type="button"
-            className={`${styles["choice"]} ${start["choice"]}`}
-            aria-pressed={kept.shown}
-            onClick={() => {
-              void actions.saveBackground({ shown: !kept.shown }).then(
-                () =>
-                  say({
-                    text: kept.shown
-                      ? "Your page no longer shows these."
-                      : "Your page shows these roles. Never the rest of what you pasted.",
-                  }),
-                () => say({ text: PROBLEM, keep: true }),
-              );
-            }}
+    <Sheet
+      title={kept.saidAt ? "Replace your work so far" : "Your work so far"}
+      locked={busy}
+      initialFocus={field}
+      onClose={onClose}
+    >
+      <form
+        className={sheet["composer"]}
+        noValidate
+        onSubmit={(event) => void keep(event)}
+      >
+        <div className={sheet["body"]}>
+          <Line
+            label="Your resume, or a few lines about work you’ve done"
+            problem={problem}
           >
-            <span>Show these roles on your page</span>
-            <span className={start["gets"]}>
-              {kept.shown ? "Shown" : "Only you see them"}
-            </span>
-          </button>
+            <textarea
+              ref={field}
+              className={start["resume"]}
+              aria-label="Your resume, or a few lines about work you’ve done"
+              aria-invalid={Boolean(problem)}
+              rows={8}
+              maxLength={20_000}
+              placeholder={
+                "Office Assistant, Example Company\nJan 2019 to Oct 2026\nAnswered phones and kept the schedule"
+              }
+              value={text}
+              onChange={(event) => {
+                setText(event.target.value);
+                setProblem(null);
+              }}
+            />
+          </Line>
         </div>
-      ) : null}
-      <label className={styles["well"]}>
-        <span className={styles["mono"]}>
-          {kept.saidAt
-            ? "paste it again to replace it"
-            : "your resume, or a few lines about work you’ve done"}
-        </span>
-        <textarea
-          ref={field}
-          rows={kept.saidAt ? 3 : 7}
-          maxLength={20_000}
-          placeholder={
-            "Office Assistant, Example Company\nJan 2019 – Oct 2026\nAnswered phones and kept the schedule"
-          }
-          aria-describedby={noteId}
-          aria-invalid={empty}
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-            setEmpty(false);
-          }}
-        />
-      </label>
-      {problem ? (
-        <p id={noteId} className={styles["note"]} role="alert" data-tone="bad">
-          {problem}
-        </p>
-      ) : empty ? (
-        <p id={noteId} className={styles["note"]} data-tone="bad">
-          Paste your resume, or a few lines about work you’ve done, then press
-          the button.
-        </p>
-      ) : (
-        <p id={noteId} className={styles["note"]}>
-          Email, phone, address and links are left out. Only you see this.
-        </p>
-      )}
-      <div className={styles["actions"]}>
-        <Move type="submit" working={busy ? "Reading" : undefined}>
-          {kept.saidAt ? "Replace" : "Find what fits"}
-        </Move>
-      </div>
-    </form>
+        <div className={sheet["foot"]}>
+          <p className={sheet["promise"]}>
+            Email, phone, address and links are left out. Only you see this.
+          </p>
+          <Move tone="quiet" disabled={busy} onClick={onClose}>
+            Cancel
+          </Move>
+          <Move type="submit" working={busy ? "Reading" : undefined}>
+            {kept.saidAt ? "Replace" : "Find what fits"}
+          </Move>
+        </div>
+      </form>
+    </Sheet>
   );
 }
 
-/** Name the thing: a shop, a service, an idea. An address is optional. */
-function NamedStep({
+/** The roles read from what they pasted, and whether their page shows them. */
+function KeptRoles({
+  model,
   actions,
-  step,
 }: {
+  model: TableModel;
   actions: ProfileActions;
-  step: "shop" | "idea";
 }) {
   const say = useSay();
-  const [name, setName] = useState("");
-  const [line, setLine] = useState("");
-  const [address, setAddress] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const shop = step === "shop";
-  const router = useRouter();
-
-  async function add(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setProblem(null);
-    try {
-      const added = await actions.addNamed({
-        name: name.trim(),
-        line: line.trim() || undefined,
-        address: address.trim() || undefined,
-      });
-      say({
-        text: added.existing
-          ? `${added.name} is already yours.`
-          : `${added.name} added. Only you can see it.`,
-      });
-      // What it could go to is the point: show that next, not an empty table.
-      router.push("/app");
-    } catch (failure) {
-      setProblem(
-        failureText(failure instanceof Error ? failure : new Error(PROBLEM)),
-      );
-    } finally {
-      setBusy(false);
-    }
+  const kept = model.background;
+  if (kept.roles.length === 0) {
+    return null;
   }
-
   return (
-    <form className={styles["block"]} onSubmit={(event) => void add(event)}>
-      <label className={styles["well"]}>
-        <span className={styles["mono"]}>
-          {shop ? "what it’s called" : "what you want to make, in a few words"}
+    <section className={start["kept"]} aria-label="What you’ve done">
+      <h2 className={start["head"]}>What you’ve done</h2>
+      <ol className={start["roles"]}>
+        {kept.roles.map((role) => (
+          <li key={`${role.title}\n${role.when ?? ""}`}>
+            <span>{role.title}</span>
+            <span className={start["quiet"]}>
+              {[role.at, role.when].filter(Boolean).join(" · ")}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <button
+        type="button"
+        className={`${styles["choice"]} ${start["choice"]}`}
+        aria-pressed={kept.shown}
+        onClick={() => {
+          void actions.saveBackground({ shown: !kept.shown }).then(
+            () =>
+              say({
+                text: kept.shown
+                  ? "Your page no longer shows these."
+                  : "Your page shows these roles. Never the rest of what you pasted.",
+              }),
+            () => say({ text: PROBLEM, keep: true }),
+          );
+        }}
+      >
+        <span>Show these roles on your page</span>
+        <span className={start["gets"]}>
+          {kept.shown ? "Shown" : "Only you see them"}
         </span>
-        <input
-          required
-          maxLength={120}
-          autoComplete="off"
-          placeholder={shop ? "West Side Screen Print" : "Campus Plate"}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-      </label>
-      <label className={styles["well"]}>
-        <span className={styles["mono"]}>
-          {shop ? "what you sell, in a line" : "what it does, in a line"}
-        </span>
-        <input
-          maxLength={500}
-          autoComplete="off"
-          placeholder={
-            shop
-              ? "Shirts and totes for teams, shops and events"
-              : "Leftover dining-hall food, shared before it’s thrown out"
-          }
-          value={line}
-          onChange={(event) => setLine(event.target.value)}
-        />
-      </label>
-      {shop ? (
-        <label className={styles["well"]}>
-          <span className={styles["mono"]}>
-            where people find it, if anywhere
-          </span>
-          <input
-            inputMode="url"
-            autoCapitalize="none"
-            spellCheck={false}
-            maxLength={500}
-            autoComplete="off"
-            placeholder="etsy.com/shop/yourshop"
-            value={address}
-            onChange={(event) => setAddress(event.target.value)}
-          />
-        </label>
-      ) : null}
-      {problem ? (
-        <p className={styles["note"]} role="alert" data-tone="bad">
-          {problem}
-        </p>
-      ) : (
-        <p className={styles["note"]}>
-          Nobody else sees it until you send it or share it.
-        </p>
-      )}
-      <div className={styles["actions"]}>
-        <Move
-          type="submit"
-          working={busy ? "Adding" : undefined}
-          disabled={!name.trim()}
-        >
-          Add it
-        </Move>
-        <Link href="/app/import" className={styles["quiet"]}>
-          <Icon name="plus" />
-          From GitHub
-        </Link>
-      </div>
-    </form>
+      </button>
+    </section>
   );
 }
 
@@ -477,13 +398,13 @@ export function Start({
   const [want, setWant] = useState<WantKind | null>(first);
   // Pointing at an answer shows what it brings before choosing it.
   const [peek, setPeek] = useState<WantKind | null>(null);
-  // Someone who already made something can say so straight away.
-  const [adding, setAdding] = useState(false);
-  const step = adding ? "shop" : want ? stepFor(want) : null;
+  // The sheet the next step opens, or someone who made something already.
+  const [open, setOpen] = useState<Step | null>(null);
+  const step = want ? stepFor(want) : null;
   const shown = peek ?? want;
+  const kept = model.background;
 
   function choose(next: WantKind) {
-    setAdding(false);
     setWant(next);
     const rest = model.wants.wants.filter((item) => item !== next);
     void actions
@@ -499,55 +420,69 @@ export function Start({
   return (
     <div className={start["start"]}>
       <div className={start["ask"]}>
-        <div className={styles["block"]}>
+        <div className={start["question"]}>
           <h1 className={styles["display"]}>What are you after?</h1>
           <p className={start["lede"]}>
             Pick one. Buffalo’s roles, events and ways in line up behind it.
             Change it any time.
           </p>
-          <ul
-            className={styles["choices"]}
-            onPointerLeave={() => setPeek(null)}
-          >
-            {ORDER.map((kind) => (
-              <li key={kind}>
-                <button
-                  type="button"
-                  className={`${styles["choice"]} ${start["choice"]}`}
-                  aria-pressed={want === kind}
-                  onClick={() => choose(kind)}
-                  onPointerEnter={() => setPeek(kind)}
-                  onFocus={() => setPeek(kind)}
-                  onBlur={() => setPeek(null)}
-                >
-                  <span>{WANT_WORDS[kind].choice}</span>
-                  <span className={start["gets"]}>{GETS[kind]}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          {adding ? null : (
-            <Move tone="quiet" onClick={() => setAdding(true)}>
+        </div>
+        <ul className={styles["choices"]} onPointerLeave={() => setPeek(null)}>
+          {ORDER.map((kind) => (
+            <li key={kind}>
+              <button
+                type="button"
+                className={`${styles["choice"]} ${start["choice"]}`}
+                aria-pressed={want === kind}
+                onClick={() => choose(kind)}
+                onPointerEnter={() => setPeek(kind)}
+                onFocus={() => setPeek(kind)}
+                onBlur={() => setPeek(null)}
+              >
+                <span>{WANT_WORDS[kind].choice}</span>
+                <span className={start["gets"]}>{GETS[kind]}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div className={start["next"]}>
+          {step ? (
+            <>
+              <p>{STEP[step].line}</p>
+              <Move onClick={() => setOpen(step)}>
+                {step === "past" && kept.saidAt
+                  ? "Paste it again"
+                  : STEP[step].move}
+              </Move>
+            </>
+          ) : (
+            <Move tone="quiet" onClick={() => setOpen("shop")}>
               <Icon name="plus" />
               Add something you’ve made
             </Move>
           )}
         </div>
 
-        <AnimatePresence mode="wait" initial={false}>
-          {step ? (
-            <m.section key={step} aria-label="What it needs" {...FLOAT}>
-              {step === "past" ? (
-                <PastStep model={model} actions={actions} />
-              ) : (
-                <NamedStep actions={actions} step={step} />
-              )}
-            </m.section>
-          ) : null}
-        </AnimatePresence>
+        {step === "past" ? <KeptRoles model={model} actions={actions} /> : null}
       </div>
 
       <BuffaloNow calls={model.calls} want={shown} />
+
+      {open === "past" ? (
+        <PastSheet
+          model={model}
+          actions={actions}
+          onClose={() => setOpen(null)}
+        />
+      ) : open ? (
+        <AddProject
+          actions={actions}
+          rows={model.rows}
+          start={open === "idea" ? "name" : "address"}
+          onClose={() => setOpen(null)}
+        />
+      ) : null}
     </div>
   );
 }

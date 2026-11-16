@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import styles from "../../OrganizationForms.module.css";
+
 import { ButtonLink } from "@/components/ui/Button";
-import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 
@@ -17,6 +18,8 @@ interface Props {
 
 const loadOrganization = async (slug: string) =>
   (await loadOrganizationPage(slug))?.organization ?? null;
+
+const CORRECTIONS_EMAIL = "hi@buffaloprojects.com";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -43,6 +46,7 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
     notFound();
   }
 
+  // There is no corrections API: a correction is an email to us.
   const subject = encodeURIComponent(
     `Correction for ${organization.displayName} on Buffalo Projects`,
   );
@@ -50,63 +54,62 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
   const kept = organization.stewardship === "stewarded";
   const team = kept
     ? {
-        heading: "Work there?",
         body: `${organization.displayName}’s team changes its page and closes or corrects its roles and events from Team.`,
         href: "/app/team",
         label: "Open your team",
       }
     : {
-        heading: "Work there?",
         body: "Confirm the page, and you can post roles and events and correct what listings get wrong yourself.",
         href: `${page}/claim`,
         label: "Confirm this page",
       };
 
   return (
-    <PageShell contentClassName="max-w-reading py-16 font-sans sm:py-24">
-      <PageHeader
-        eyebrow="Corrections"
-        title={`Fix something on ${organization.displayName}’s page`}
-        description="Roles and events come from the sites that posted them. Tell us what’s wrong and where it’s right, and we fix it and keep the credit with that source."
-      />
+    <article className={`${styles["page"]} bp-system`}>
+      <div className={styles["shell"]}>
+        <Link className={styles["back"]} href={page}>
+          <span aria-hidden="true">←</span> {organization.displayName}
+        </Link>
+        <header className={styles["head"]}>
+          <p className={styles["eyebrow"]}>Corrections</p>
+          <h1 className={styles["title"]}>
+            Fix something on {organization.displayName}’s page
+          </h1>
+          <p className={styles["lede"]}>
+            Roles and events come from the sites that posted them. Tell us
+            what’s wrong and where it’s right, and we fix it and keep the credit
+            with that source.
+          </p>
+        </header>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Surface className="flex flex-col items-start gap-4 p-5">
-          <div>
-            <h2 className="text-base font-semibold text-foreground">
-              Something listed is wrong
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+        <section className={styles["plate"]} aria-label="Ways to fix it">
+          <div className={styles["section"]}>
+            <h2>Something listed is wrong</h2>
+            <p>
               Send the page or role that’s wrong and a link that shows it right.
-              We reply from hi@buffaloprojects.com.
+              This opens your email app, addressed to {CORRECTIONS_EMAIL}. We
+              reply from the same address.
             </p>
+            <div className={styles["actions"]}>
+              <ButtonLink
+                href={`mailto:${CORRECTIONS_EMAIL}?subject=${subject}`}
+              >
+                Email a correction
+              </ButtonLink>
+            </div>
           </div>
-          <ButtonLink href={`mailto:hi@buffaloprojects.com?subject=${subject}`}>
-            Email a correction
-          </ButtonLink>
-        </Surface>
 
-        <Surface className="flex flex-col items-start gap-4 p-5">
-          <div>
-            <h2 className="text-base font-semibold text-foreground">
-              {team.heading}
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-              {team.body}
-            </p>
+          <div className={styles["section"]}>
+            <h2>Work there?</h2>
+            <p>{team.body}</p>
+            <div className={styles["actions"]}>
+              <Link className={styles["textLink"]} href={team.href}>
+                {team.label} <span aria-hidden="true">→</span>
+              </Link>
+            </div>
           </div>
-          <ButtonLink render={<Link href={team.href} />} variant="secondary">
-            {team.label}
-          </ButtonLink>
-        </Surface>
+        </section>
       </div>
-
-      <Link
-        className="mt-8 inline-block text-sm font-medium text-success underline-offset-4 hover:underline"
-        href={page}
-      >
-        Back to {organization.displayName}
-      </Link>
-    </PageShell>
+    </article>
   );
 }

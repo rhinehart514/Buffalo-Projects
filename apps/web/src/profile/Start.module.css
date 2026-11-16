@@ -16,7 +16,71 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 48px;
+  gap: 32px;
+}
+
+/* The title, then the one line under it. */
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* What the answer needs next: one line, then the one blue move. */
+.next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.next > p {
+  max-width: 44ch;
+  margin: 0;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+}
+
+.kept {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* A resume pasted on its sheet: a field with a visible edge, tall enough to read. */
+.resume {
+  width: 100%;
+  min-height: 180px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--fi-r-control);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-ring-edge);
+  color: var(--fi-ink);
+  font: inherit;
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+  resize: vertical;
+}
+
+.resume::placeholder {
+  color: var(--fi-faint);
+}
+
+.resume:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 1px;
+}
+
+.resume[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--fi-danger);
+}
+
+@media (max-width: 640px) {
+  .resume {
+    font-size: 16px;
+  }
 }
 
 .lede {
@@ -62,9 +126,8 @@
 }
 
 .count {
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono);
   color: var(--fi-muted);
+  font-size: var(--fi-type-label);
   font-variant-numeric: tabular-nums;
 }
 

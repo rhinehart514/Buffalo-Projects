@@ -10,26 +10,17 @@ import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import { recentDays } from "./modelShared";
 import { OpensTimeline } from "./OpensTimeline";
-import {
-  ConfirmButton,
-  Icon,
-  Key,
-  Move,
-  OwnPicture,
-  Thumb,
-  useSay,
-} from "./parts";
+import { ConfirmButton, Icon, Key, Move, OwnPicture, useSay } from "./parts";
 import { jobHref, pictureMorph } from "./paths";
 import bold from "./ProjectBold.module.css";
 import { ProjectModelSection } from "./ProjectModelSection";
-import { NamingForm } from "./ProjectNaming";
+import { RenameSheet } from "./ProjectNaming";
+import { ProjectStage } from "./ProjectStage";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
-import { StagePath } from "./StageParts";
 import { broughtWords, type ProjectRow, type TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
-/** Where it was taken, in plain words: "Applied to 2 · at 3 events". */
 /**
  * One project, held. The plate is the project: its name, how far it is let
  * out, the one move (share it), who opened it, the picture they see, what it
@@ -130,6 +121,7 @@ export function ProjectScreen({
         if (keys.current.open) {
           setSending(false);
           setSharing(false);
+          setNaming(false);
         } else if (shortcutAllowed(event)) {
           router.push("/app?view=projects");
         }
@@ -158,139 +150,101 @@ export function ProjectScreen({
     (call) => call.state.tone === "good",
   ).length;
 
+  const opened = row.openers.length > 0 || row.waiting.length > 0;
+  const brought = broughtWords(row);
+  const pictureField = (
+    <input
+      type="file"
+      aria-label={row.picture ? "Change the picture" : "Add a picture"}
+      accept="image/png,image/jpeg,image/webp"
+      disabled={uploading}
+      onChange={(event) => {
+        const [file] = event.target.files ?? [];
+        event.target.value = "";
+        if (!file) {
+          return;
+        }
+        setUploading(true);
+        actions
+          .setPicture(row, file)
+          .then(
+            () => say({ text: "That’s the picture people will see." }),
+            () =>
+              say({
+                text: "The picture didn’t go up. Use a PNG or JPEG under 10 MB.",
+                keep: true,
+              }),
+          )
+          .finally(() => setUploading(false));
+      }}
+    />
+  );
+
   return (
     <div className={styles["holder"]}>
       <article className={styles["held"]}>
-        <header className={bold["head"]}>
-          <DragToSend
-            name={row.name}
-            picture={row.picture}
-            mark={row.icon}
-            people={sendable}
-            onDrop={(person) => {
-              setSendTo(person.name);
-              setSending(true);
-            }}
-          >
-            <div className={styles["sees"]}>
-              <div
-                className={styles["shot"]}
-                style={{ viewTransitionName: pictureMorph(row) }}
-              >
-                <div style={{ position: "relative" }}>
-                  <Thumb name={row.name} mark={row.icon} size="tile" />
-                  <span className={styles["label"]}>
-                    {row.picture
-                      ? // Holds the line steady while the picture comes.
-                        " "
-                      : row.domain
-                        ? "We found no picture on its site. Add one."
-                        : "Add a picture, or a link to pull one from."}
-                  </span>
-                  {row.picture ? (
-                    <OwnPicture
-                      path={row.picture}
-                      alt={`${row.name}, as its page shows it`}
-                    />
-                  ) : null}
-                </div>
-              </div>
-              <label className={styles["replace"]}>
-                <input
-                  type="file"
-                  aria-label={
-                    row.picture ? "Change the picture" : "Add a picture"
-                  }
-                  accept="image/png,image/jpeg,image/webp"
-                  disabled={uploading}
-                  onChange={(event) => {
-                    const [file] = event.target.files ?? [];
-                    event.target.value = "";
-                    if (!file) {
-                      return;
-                    }
-                    setUploading(true);
-                    actions
-                      .setPicture(row, file)
-                      .then(
-                        () =>
-                          say({ text: "That’s the picture people will see." }),
-                        () =>
-                          say({
-                            text: "The picture didn’t go up. Use a PNG or JPEG under 10 MB.",
-                            keep: true,
-                          }),
-                      )
-                      .finally(() => setUploading(false));
-                  }}
-                />
-                {uploading
-                  ? "Putting it up"
-                  : row.picture
-                    ? "Change picture"
-                    : "Add a picture"}
-              </label>
-            </div>
-          </DragToSend>
-
+        <header
+          className={bold["head"]}
+          data-picture={row.picture ? "" : undefined}
+        >
           <div className={bold["title"]}>
             {row.domain ? (
               <span className={bold["domain"]}>{row.domain}</span>
             ) : null}
-            {naming && row.projectId ? (
-              <NamingForm
-                projectId={row.projectId}
-                name={row.name}
-                line={row.line}
-                actions={actions}
-                onDone={() => setNaming(false)}
-              />
-            ) : (
-              <h1 className={bold["name"]}>{row.name}</h1>
-            )}
-            {row.product ? (
-              <div className={bold["stage"]}>
-                <StagePath product={row.product} />
-              </div>
-            ) : null}
-            {row.line && !naming ? (
-              <p className={bold["line"]}>{row.line}</p>
-            ) : null}
+            <h1 className={bold["name"]}>{row.name}</h1>
+            {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
+            {brought ? <p className={bold["brought"]}>{brought}</p> : null}
+            {row.product ? <ProjectStage product={row.product} /> : null}
             <div className={bold["act"]}>
-              <span className={styles["ring"]}>
-                <Move hint="↵" onClick={() => setSending(true)}>
-                  Send to someone
-                </Move>
-              </span>
-              <span className={bold["sharing"]}>
+              <Move hint="↵" onClick={() => setSending(true)}>
+                Send to someone
+              </Move>
+              {row.projectId && row.sharing.level ? (
                 <button
                   type="button"
-                  className={styles["textMove"]}
+                  className={bold["tool"]}
                   aria-haspopup="dialog"
                   aria-expanded={sharing}
-                  aria-label={`Sharing: ${row.sharing.word}. Change`}
-                  onClick={() => setSharing((open) => !open)}
+                  aria-label={`Who can see it: ${row.sharing.word}. Change`}
+                  onClick={() => setSharing(true)}
                 >
-                  <span
-                    className={styles["stateWord"]}
-                    data-tone={row.sharing.tone}
-                  >
-                    {row.sharing.word}
-                  </span>
+                  {row.sharing.level === "private" ? (
+                    <Icon name="lock" size={14} />
+                  ) : null}
+                  {row.sharing.word}
                   <Icon name="chevronDown" size={14} />
                 </button>
-                <AnimatePresence>
-                  {sharing ? (
-                    <SharingMenu
-                      key="menu"
-                      row={row}
-                      actions={actions}
-                      you={model.you}
-                      onClose={() => setSharing(false)}
-                    />
-                  ) : null}
-                </AnimatePresence>
-              </span>
+              ) : null}
+              <button
+                type="button"
+                className={bold["tool"]}
+                disabled={working}
+                onClick={() => void copy()}
+              >
+                <Icon name="link" size={14} />
+                {flash ? "Copied" : working ? "Copying" : "Copy link"}
+                <Key>c</Key>
+              </button>
+              {row.liveUrl ? (
+                <a
+                  href={row.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={bold["tool"]}
+                >
+                  <Icon name="external" size={14} />
+                  Open the site
+                </a>
+              ) : null}
+              {row.projectId ? (
+                <button
+                  type="button"
+                  className={bold["tool"]}
+                  onClick={() => setNaming(true)}
+                >
+                  Rename
+                </button>
+              ) : null}
               <AnimatePresence>
                 {sending ? (
                   <SendPanel
@@ -307,55 +261,70 @@ export function ProjectScreen({
                 ) : null}
               </AnimatePresence>
             </div>
-            <div className={bold["more"]}>
-              <button
-                type="button"
-                className={styles["textMove"]}
-                disabled={working}
-                onClick={() => void copy()}
-              >
-                {flash ? "Copied" : working ? "Copying" : "Copy link"}
-                <Key>c</Key>
-              </button>
-              {row.liveUrl ? (
-                <a
-                  href={row.liveUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles["textMove"]}
-                >
-                  Open the site
-                  <Icon name="external" size={14} />
-                </a>
-              ) : null}
-              {row.fits.length > 0 ? (
-                <Link href="/app?view=jobs" className={styles["textMove"]}>
-                  {row.fits.length}{" "}
-                  {row.fits.length === 1 ? "job fits" : "jobs fit"}
-                </Link>
-              ) : null}
-              {row.projectId && !naming ? (
-                <button
-                  type="button"
-                  className={styles["textMove"]}
-                  onClick={() => setNaming(true)}
-                >
-                  Rename
-                </button>
-              ) : null}
-              {broughtWords(row) ? <span>{broughtWords(row)}</span> : null}
-            </div>
+            {opened ? null : (
+              <p className={bold["nobody"]}>
+                Nobody has opened it yet. Send it, and you’ll see here who does.
+              </p>
+            )}
           </div>
+
+          {row.picture ? (
+            <DragToSend
+              name={row.name}
+              picture={row.picture}
+              mark={row.icon}
+              people={sendable}
+              onDrop={(person) => {
+                setSendTo(person.name);
+                setSending(true);
+              }}
+            >
+              <div
+                className={bold["picture"]}
+                style={{ viewTransitionName: pictureMorph(row) }}
+              >
+                <OwnPicture
+                  path={row.picture}
+                  alt={`${row.name}, as its page shows it`}
+                />
+                <label className={bold["replace"]}>
+                  {pictureField}
+                  {uploading ? "Putting it up" : "Change picture"}
+                </label>
+              </div>
+            </DragToSend>
+          ) : (
+            <label
+              className={bold["addPicture"]}
+              style={{ viewTransitionName: pictureMorph(row) }}
+              data-busy={uploading ? "" : undefined}
+            >
+              {pictureField}
+              <span className={bold["addIcon"]}>
+                <Icon name="plus" size={18} />
+              </span>
+              <span>
+                <b>{uploading ? "Putting it up" : "Add a picture"}</b>
+                <span>
+                  {row.domain
+                    ? "Its site has none. People see it when you send it."
+                    : "People see it when you send it."}
+                </span>
+              </span>
+            </label>
+          )}
         </header>
 
-        {row.projectId && !row.owner ? <ProjectModelSection row={row} /> : null}
+        {opened ? (
+          <OpensTimeline
+            openers={row.openers}
+            waiting={row.waiting}
+            days={opensWindow.length}
+            nowMs={model.nowMs}
+          />
+        ) : null}
 
-        <OpensTimeline
-          openers={row.openers}
-          waiting={row.waiting}
-          days={opensWindow.length}
-          nowMs={model.nowMs}
-        />
+        {row.projectId && !row.owner ? <ProjectModelSection row={row} /> : null}
 
         {row.fits.length > 0 ? (
           <section className={styles["section"]} aria-label="Jobs it fits">
@@ -431,12 +400,11 @@ export function ProjectScreen({
 
         {row.linked && row.projectId ? (
           // Removing drops the project and what it gathered, so it is asked twice.
-          <span className={styles["removeMove"]}>
+          <div className={bold["foot"]}>
             <ConfirmButton
               label="Remove this project"
               confirm={`Remove ${row.name}`}
               keep="Keep it"
-              size="regular"
               busy={removing}
               onConfirm={() => {
                 const id = row.projectId;
@@ -459,7 +427,25 @@ export function ProjectScreen({
                 );
               }}
             />
-          </span>
+          </div>
+        ) : null}
+
+        {sharing ? (
+          <SharingMenu
+            row={row}
+            actions={actions}
+            you={model.you}
+            onClose={() => setSharing(false)}
+          />
+        ) : null}
+        {naming && row.projectId ? (
+          <RenameSheet
+            projectId={row.projectId}
+            name={row.name}
+            line={row.line}
+            actions={actions}
+            onDone={() => setNaming(false)}
+          />
         ) : null}
       </article>
     </div>

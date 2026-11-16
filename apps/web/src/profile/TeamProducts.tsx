@@ -12,6 +12,7 @@ import {
 } from "./productsModel";
 import stage from "./Stage.module.css";
 import { StageCell } from "./StageParts";
+import own from "./TeamScreen.module.css";
 import { useProfile } from "./useProfile";
 
 function Line({ line }: { line: ProductLine }) {
@@ -101,7 +102,9 @@ export function TeamProducts() {
           {groups.reduce((sum, group) => sum + group.lines.length, 0)}
         </span>
       </h2>
-      <div className={`${stage["products"]} ${styles["teamProducts"]}`}>
+      <div
+        className={`${stage["products"]} ${styles["teamProducts"]} ${own["products"]}`}
+      >
         {groups.map((group) => (
           <Group key={group.stage} group={group} named={groups.length > 1} />
         ))}

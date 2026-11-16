@@ -1,0 +1,61 @@
+/*
+ * A project's five steps as one bar, filled in ink up to the step it is on,
+ * their names under it, then the one line that moves it on.
+ */
+
+.stage {
+  display: flex;
+  width: 100%;
+  max-width: 520px;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.steps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+}
+
+.steps > li {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--fi-faint);
+  font-size: var(--fi-type-label);
+}
+
+.bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fi-sunk2);
+}
+
+.steps > li[data-state="reached"] {
+  color: var(--fi-text-2);
+}
+
+.steps > li[data-state="reached"] > .bar {
+  background: var(--fi-ink);
+}
+
+.steps > li[data-state="here"] {
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+}
+
+.steps > li[data-state="here"] > .bar {
+  background: var(--fi-ink);
+}
+
+.next {
+  margin: 2px 0 0;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+}

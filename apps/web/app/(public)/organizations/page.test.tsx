@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { directoryItem, websiteHost } from "./directoryItems";
 import { OrganizationIndex } from "./OrganizationIndex";
 import { metadata } from "./page";
 import { organizationsCollectionJsonLd } from "./structuredData";
@@ -56,7 +57,7 @@ describe("OrganizationsPage", () => {
       "href",
       "/organizations/arca",
     );
-    expect(screen.getByText("1 Organization")).toBeVisible();
+    expect(screen.getByText("1 organization")).toBeVisible();
     expect(screen.queryByText(/Observed/)).not.toBeInTheDocument();
   });
 
@@ -87,5 +88,48 @@ describe("OrganizationsPage", () => {
       "@id": "https://buffaloprojects.com/organizations/hiring#organization",
       url: "https://buffaloprojects.com/organizations/hiring",
     });
+  });
+
+  it("builds a row from only what the projection says", () => {
+    const projection = organization("hiring", []);
+    const event = {
+      recordType: "events.event",
+      recordId: "clinic",
+      name: "Clinic",
+      href: "/events/clinic",
+      venueLabel: null,
+      sourceId: "source",
+      sourceUrl: null,
+      observedAt: "2026-10-18T12:00:00.000Z",
+    } as const;
+    const item = directoryItem(
+      {
+        ...projection,
+        organization: {
+          ...projection.organization,
+          canonicalWebsite: "https://www.hiring.example.org/about",
+          stewardship: "stewarded",
+        },
+        events: [
+          { ...event, occurrenceDates: ["2026-11-01", "2026-12-02"] },
+          { ...event, recordId: "b", occurrenceDates: ["2026-11-20"] },
+        ],
+      },
+      "2026-11-15",
+    );
+    expect(item).toMatchObject({
+      slug: "hiring",
+      jobCount: 0,
+      eventCount: 2,
+      website: "hiring.example.org",
+      nextEventDate: "2026-11-20",
+      managed: true,
+    });
+    expect(directoryItem(projection, "2026-11-15")).toMatchObject({
+      website: null,
+      nextEventDate: null,
+      managed: false,
+    });
+    expect(websiteHost("not a url")).toBeNull();
   });
 });

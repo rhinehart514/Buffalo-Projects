@@ -254,11 +254,11 @@ test.describe("Public Pages — Organizations", () => {
     await stewardship.click();
 
     await expect(
-      page.getByRole("heading", { name: "Identify yourself first" }),
+      page.getByRole("heading", { name: "Start with your email" }),
     ).toBeVisible();
     await expect(
       page.getByText(
-        /does not create a public profile or grant Organization access/i,
+        /doesn’t make a public profile or give you access to this organization’s page/i,
       ),
     ).toBeVisible();
 

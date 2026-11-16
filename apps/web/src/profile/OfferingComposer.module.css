@@ -60,7 +60,7 @@
 .modalTitle {
   margin: 0;
   color: var(--fi-ink);
-  font-size: var(--fi-type-name);
+  font-size: var(--fi-type-section);
   font-weight: var(--fi-w-title);
   letter-spacing: var(--fi-track-name);
 }
@@ -544,6 +544,7 @@
 
   .foot {
     flex-wrap: wrap;
+    justify-content: flex-end;
     padding-inline-start: 16px;
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
   }

@@ -1,41 +1,115 @@
 /*
- * The shared link page, laid out with space and type: no plate, no rules.
- * Tokens (--fi-*) come from the Instrument `.screen` this sits inside.
+ * The page someone opens from a shared link. One column, one left edge.
+ * Three levels a glance can tell apart: the project's name, the largest
+ * thing; the sender's note and the move that opens the project; then small
+ * named sections. Space separates, never rules. Tokens (--fi-*) come from
+ * the Instrument `.screen` this sits inside.
  */
 
 .page {
   display: flex;
   width: 100%;
-  max-width: 640px;
+  max-width: 600px;
   min-width: 0;
+  box-sizing: border-box;
   flex-direction: column;
-  gap: 48px;
+  gap: 40px;
   margin: 0 auto;
-  padding: 56px 16px 72px;
+  padding: 40px 16px 64px;
 }
 
-.part {
+/* ── Who sent it, and what they said ────────────────────────────────── */
+
+.message {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 16px;
 }
 
+.from {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.fromWords {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.3em;
+  margin: 0;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-lead);
+  line-height: 1.4;
+}
+
+.sender {
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+}
+
+.when {
+  flex-basis: 100%;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+}
+
+/* Their words, set on a plate so they read as a message, not as the page. */
+.note {
+  position: relative;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: var(--fi-r-micro) var(--fi-r-plate) var(--fi-r-plate);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+  color: var(--fi-ink);
+  font-size: var(--fi-type-lead);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.note > p {
+  margin: 0;
+  color: var(--fi-ink);
+  white-space: pre-line;
+}
+
+/* ── The project ────────────────────────────────────────────────────── */
+
+.project {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 24px;
+}
+
 .head {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
-.from {
+.name {
   margin: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-lead);
+  color: var(--fi-ink);
+  font-size: clamp(var(--fi-type-title), 9vw, var(--fi-type-display));
+  font-weight: var(--fi-w-title);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-.from time {
-  color: var(--fi-ink);
+.sub {
+  margin: 0;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-section);
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
 /* The project's own picture, at the 20 radius the picture frame uses. */
@@ -50,78 +124,212 @@
   outline-offset: -1px;
 }
 
-.name {
-  margin: 0;
-  color: var(--fi-ink);
-  font-size: clamp(var(--fi-type-title), 9vw, var(--fi-type-display));
-  font-weight: var(--fi-w-name);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-
-.address {
+.open {
   display: flex;
   min-width: 0;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
+  gap: 8px 16px;
 }
 
 /* An anchor drawn as the one Move. */
-.open {
+.openMove {
+  gap: 8px;
   text-decoration: none;
 }
 
 .where {
   min-width: 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
   overflow-wrap: anywhere;
 }
 
-.evidence {
+/* ── A named section ────────────────────────────────────────────────── */
+
+.part {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.label {
+  margin: 0;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+}
+
+.facts {
   display: flex;
   flex-direction: column;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.evidence li {
+.facts li {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 0;
-  font-size: var(--fi-type-lead);
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
   overflow-wrap: anywhere;
+}
+
+.behind {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+}
+
+/* ── Reply ──────────────────────────────────────────────────────────── */
+
+.askForm {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.askRow,
+.linkRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.askRow > input,
+.linkRow > input {
+  min-width: 0;
+  flex: 1;
+}
+
+.problem {
+  margin: 0;
+  color: var(--fi-danger);
+  font-size: var(--fi-type-label);
+}
+
+.asked {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .question {
   margin: 0;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-lead);
   overflow-wrap: anywhere;
 }
 
-.copyField {
-  min-width: 0;
-}
-
-.note {
+.quiet {
   margin: 0;
-  overflow-wrap: anywhere;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
+
+.linkText {
+  color: var(--fi-text-2);
+  font-family: var(--fi-mono);
+  font-size: var(--fi-type-label);
+  text-overflow: ellipsis;
+}
+
+.textMove {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fi-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fi-type-label);
+  text-decoration: underline;
+  text-decoration-color: var(--fi-sunk2);
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .textMove:hover {
+    color: var(--fi-ink);
+  }
+}
+
+.textMove:focus-visible {
+  border-radius: var(--fi-r-micro);
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.said {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 6px;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-label);
+}
+
+.foot {
+  margin: 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  line-height: 1.5;
+}
+
+.foot a {
+  color: var(--fi-text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--fi-sunk2);
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .foot a:hover {
+    color: var(--fi-ink);
+  }
+}
+
+/* ── Ended ──────────────────────────────────────────────────────────── */
 
 .ended {
-  display: flex;
   min-height: 60vh;
-  flex-direction: column;
   justify-content: center;
   gap: 12px;
 }
 
+.endedTitle {
+  margin: 0;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-title);
+  font-weight: var(--fi-w-title);
+  letter-spacing: -0.02em;
+}
+
 @media (min-width: 721px) {
   .page {
-    padding-inline: 0;
     padding-top: 96px;
+  }
+}
+
+@media (max-width: 640px) {
+  .linkText,
+  .askRow > input {
+    font-size: 16px;
   }
 }

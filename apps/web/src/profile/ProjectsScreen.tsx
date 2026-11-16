@@ -1069,8 +1069,8 @@ export function ProjectsScreen({
             {adding ? (
               <AddProject
                 key="add"
-                floating
                 actions={actions}
+                rows={model.rows}
                 onClose={() => setAdding(false)}
               />
             ) : null}

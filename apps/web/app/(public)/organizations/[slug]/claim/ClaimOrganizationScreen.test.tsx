@@ -24,7 +24,7 @@ describe("ClaimOrganizationScreen", () => {
     vi.stubGlobal("fetch", mocks.fetch);
   });
 
-  it("routes a signed-out requester through private account creation", async () => {
+  it("leads a signed-out requester with the email door and says what comes after", async () => {
     render(
       <ClaimOrganizationFlow
         organization={organization}
@@ -37,12 +37,17 @@ describe("ClaimOrganizationScreen", () => {
     );
 
     expect(
-      await screen.findByRole("link", { name: "Create private account" }),
-    ).toHaveAttribute(
-      "href",
-      "/signup?redirect=%2Forganizations%2Ftest-organization%2Fclaim",
-    );
-    expect(screen.getByText(/does not create a public profile/i)).toBeVisible();
+      await screen.findByRole("button", { name: "Continue with email" }),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Then you’ll say how you’re connected to Test Organization/,
+      ),
+    ).toBeVisible();
+    expect(screen.getByText(/doesn’t make a public profile/i)).toBeVisible();
+    expect(
+      screen.queryByLabelText(/How you’re connected/),
+    ).not.toBeInTheDocument();
   });
 
   it("submits a pending request without presenting access as granted", async () => {
@@ -74,16 +79,14 @@ describe("ClaimOrganizationScreen", () => {
       />,
     );
     await user.type(
-      await screen.findByLabelText("Your connection to the organization"),
+      await screen.findByLabelText("How you’re connected"),
       "I maintain the official Organization site.",
     );
     await user.type(
-      screen.getByLabelText("Authoritative page (optional)"),
+      screen.getByLabelText(/A page that shows it/),
       "https://example.org/team",
     );
-    await user.click(
-      screen.getByRole("button", { name: "Ask to keep this page" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Send request" }));
 
     await waitFor(() => expect(mocks.fetch).toHaveBeenCalledTimes(2));
     expect(mocks.fetch).toHaveBeenLastCalledWith(
@@ -99,10 +102,10 @@ describe("ClaimOrganizationScreen", () => {
       }),
     );
     expect(
-      await screen.findByText(/No Organization access was granted/i),
+      await screen.findByRole("heading", { name: "Request sent" }),
     ).toBeVisible();
     expect(
-      screen.getByText(/Public stewardship now shows pending/i),
+      screen.getByText(/Nothing changes on the page until we approve it/),
     ).toBeVisible();
   });
 
@@ -130,11 +133,11 @@ describe("ClaimOrganizationScreen", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Stewardship was not granted.",
+        name: "The request is closed.",
       }),
     ).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Ask to keep this page" }),
+      screen.queryByRole("button", { name: "Send request" }),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Correct a public fact" }),
@@ -159,11 +162,73 @@ describe("ClaimOrganizationScreen", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "This record is not accepting another request.",
+        name: "This page isn’t taking requests.",
       }),
     ).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Ask to keep this page" }),
+      screen.queryByRole("button", { name: "Send request" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("says what is missing in plain words and keeps the form without sending", async () => {
+    const user = userEvent.setup();
+    mocks.fetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ ok: true, status: "available" })),
+    );
+    render(
+      <ClaimOrganizationFlow
+        organization={organization}
+        authLoading={false}
+        getToken={mocks.getIdToken}
+        initialize={mocks.initialize}
+        initialized
+        userAvailable
+      />,
+    );
+    await user.type(
+      await screen.findByLabelText(/A page that shows it/),
+      "staff page",
+    );
+    await user.click(screen.getByRole("button", { name: "Send request" }));
+    expect(
+      screen.getByText("Say how you’re connected, so we can check it."),
+    ).toBeVisible();
+    expect(screen.getByText(/That isn’t a full web address/)).toBeVisible();
+    expect(mocks.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps what was typed when the request does not send", async () => {
+    const user = userEvent.setup();
+    mocks.fetch
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true, status: "available" })),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ error: "Claim request could not be saved" }),
+          {
+            status: 503,
+          },
+        ),
+      );
+    render(
+      <ClaimOrganizationFlow
+        organization={organization}
+        authLoading={false}
+        getToken={mocks.getIdToken}
+        initialize={mocks.initialize}
+        initialized
+        userAvailable
+      />,
+    );
+    const reason = await screen.findByLabelText("How you’re connected");
+    await user.type(reason, "I run the front desk.");
+    await user.click(screen.getByRole("button", { name: "Send request" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Your request didn’t send.",
+    );
+    expect(screen.getByLabelText("How you’re connected")).toHaveValue(
+      "I run the front desk.",
+    );
   });
 });

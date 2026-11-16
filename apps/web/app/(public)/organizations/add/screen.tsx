@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 
-import styles from "../Organizations.module.css";
+import styles from "../OrganizationForms.module.css";
 
 import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -14,6 +15,55 @@ import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
+interface Draft {
+  readonly name: string;
+  readonly website: string;
+  readonly reason: string;
+}
+
+type Problems = Partial<Record<keyof Draft, string>>;
+
+/** "example.org" becomes "https://example.org"; anything not http(s) is null. */
+export function websiteUrl(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+  const candidate = /^[a-z][a-z\d+.-]*:/iu.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+  try {
+    const url = new URL(candidate);
+    return ["http:", "https:"].includes(url.protocol) &&
+      url.hostname.includes(".") &&
+      !url.username &&
+      !url.password
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** What is missing, said in plain words under each field. */
+export function registerProblems(draft: Draft): Problems {
+  const problems: Problems = {};
+  if (draft.name.trim().length < 2) {
+    problems.name = "Enter the organization’s name.";
+  }
+  if (!websiteUrl(draft.website)) {
+    problems.website = draft.website.trim()
+      ? "That doesn’t look like a website. Try something like example.org."
+      : "Enter the organization’s website.";
+  }
+  if (draft.reason.trim().length < 10) {
+    problems.reason = draft.reason.trim()
+      ? "Say a little more, like your role and who can vouch for it."
+      : "Say how you’re connected, so we can check it.";
+  }
+  return problems;
+}
+
 export function AddOrganization() {
   const user = useAuthStore((s) => s.user);
   const initialized = useAuthStore((s) => s.initialized);
@@ -23,6 +73,7 @@ export function AddOrganization() {
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [problems, setProblems] = useState<Problems>({});
   const [error, setError] = useState("");
   const [existingHref, setExistingHref] = useState("");
   useEffect(() => {
@@ -35,13 +86,18 @@ export function AddOrganization() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    setPending(true);
+    const found = registerProblems({ name, website, reason });
+    setProblems(found);
     setError("");
     setExistingHref("");
+    if (Object.keys(found).length > 0) {
+      return;
+    }
+    setPending(true);
     try {
       const token = await getIdToken();
       if (!token) {
-        setError("Your session expired. Sign in again before submitting.");
+        setError("You were signed out. Sign in again, then send this.");
         return;
       }
       const response = await fetch("/api/organizations/requests", {
@@ -50,7 +106,11 @@ export function AddOrganization() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ name, website, reason }),
+        body: JSON.stringify({
+          name: name.trim(),
+          website: websiteUrl(website),
+          reason: reason.trim(),
+        }),
       });
       const data = z
         .object({
@@ -63,7 +123,7 @@ export function AddOrganization() {
         setError(
           typeof data.error === "string"
             ? data.error
-            : "Your request could not be saved. Try again.",
+            : "Your request didn’t send. Try again.",
         );
         if (
           typeof data.href === "string" &&
@@ -76,7 +136,7 @@ export function AddOrganization() {
       setSubmitted(true);
     } catch {
       setError(
-        "Your request could not be saved. Your details are still here; please try again.",
+        "Your request didn’t send. Everything you typed is still here; try again.",
       );
     } finally {
       setPending(false);
@@ -86,110 +146,165 @@ export function AddOrganization() {
   const returnPath = `/organizations/add${name ? `?name=${encodeURIComponent(name)}` : ""}`;
   return (
     <article className={`${styles["page"]} bp-system`}>
-      <div className={styles["requestPage"]}>
-        <ButtonLink variant="ghost" href="/organizations#directory">
-          ← Organizations
-        </ButtonLink>
+      <div className={styles["shell"]}>
+        <Link className={styles["back"]} href="/organizations#directory">
+          <span aria-hidden="true">←</span> Organizations
+        </Link>
         {submitted ? (
-          <section role="status" className={styles["requestBody"]}>
-            <h1>Early access requested</h1>
-            <p>
-              We’ll review {name} and your connection to it. The organization is
-              not public, and editing access has not been granted.
-            </p>
-            <p>
-              Once approved, your team opens. You can then add its open roles
-              and events.
-            </p>
-            <ButtonLink href="/app/team">Your team →</ButtonLink>
-          </section>
-        ) : (
-          <section className={styles["requestBody"]}>
-            <h1>Register your organization</h1>
-            <p>
-              Organization management is in early access. Send your
-              organization’s details for review. We’ll check for an existing
-              page and confirm your connection before granting access.
-            </p>
-            {!initialized ? (
-              <p role="status">Checking your account…</p>
-            ) : !user ? (
-              <div className={styles["requestForm"]}>
+          <>
+            <header className={styles["head"]}>
+              <h1 className={styles["title"]}>Request sent</h1>
+              <p className={styles["lede"]}>
+                We’ll check {name.trim()} and your connection to it.
+              </p>
+            </header>
+            <section role="status" className={styles["plate"]}>
+              <div className={styles["section"]}>
+                <h2>What happens next</h2>
                 <p>
-                  Start with your email. You’ll come straight back here to send
-                  your request.
+                  Nothing is public yet, and nobody can edit it until we approve
+                  it. Once we do, your team opens and you can post its open
+                  roles and events.
                 </p>
+              </div>
+              <div className={styles["actions"]}>
+                <ButtonLink href="/app/team">Go to your team</ButtonLink>
+                <Link className={styles["textLink"]} href="/organizations">
+                  Back to organizations
+                </Link>
+              </div>
+            </section>
+          </>
+        ) : (
+          <>
+            <header className={styles["head"]}>
+              <h1 className={styles["title"]}>Register an organization</h1>
+              <p className={styles["lede"]}>
+                Add one that isn’t listed yet. We check every request before
+                anything goes public.
+              </p>
+            </header>
+            {!initialized ? (
+              <section className={styles["plate"]} aria-busy="true">
+                <p role="status">Checking your account…</p>
+              </section>
+            ) : !user ? (
+              <section className={styles["plate"]}>
+                <div className={styles["section"]}>
+                  <h2>Start with your email</h2>
+                  <p>
+                    We’ll send you a link. It brings you back here to fill in
+                    three short details.
+                  </p>
+                </div>
                 <EmailDoorField
                   returnTo={returnPath}
                   actionLabel="Continue with email"
                 />
-              </div>
+              </section>
             ) : !user.emailVerified ? (
-              <EmailVerificationPrompt
-                email={user.email}
-                onVerified={() => window.location.reload()}
-              />
+              <section className={styles["plate"]}>
+                <EmailVerificationPrompt
+                  email={user.email}
+                  onVerified={() => window.location.reload()}
+                />
+              </section>
             ) : (
               <form
+                noValidate
                 onSubmit={(event) => void submit(event)}
-                className={styles["requestForm"]}
+                className={styles["plate"]}
               >
-                <Field.Root>
-                  <Field.Label>Organization name</Field.Label>
-                  <Input
-                    required
-                    minLength={2}
-                    maxLength={240}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    autoComplete="organization"
-                  />
-                </Field.Root>
-                <Field.Root>
-                  <Field.Label>Organization website</Field.Label>
-                  <Input
-                    required
-                    type="url"
-                    maxLength={2000}
-                    placeholder="https://example.org"
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
-                    autoComplete="url"
-                  />
-                </Field.Root>
-                <Field.Root>
-                  <Field.Label>Your connection to the organization</Field.Label>
-                  <Textarea
-                    required
-                    minLength={10}
-                    maxLength={1600}
-                    rows={4}
-                    value={reason}
-                    onChange={(e) => setReason(e.target.value)}
-                  />
-                  <Field.Description>
-                    Tell us your role and how we can confirm it.
-                  </Field.Description>
-                </Field.Root>
-                {error ? <p role="alert">{error}</p> : null}
-                {existingHref ? (
-                  <ButtonLink variant="outline" href={existingHref}>
-                    Open existing organization →
-                  </ButtonLink>
+                <div className={styles["fields"]}>
+                  <Field.Root className={styles["field"]}>
+                    <Field.Label className={styles["label"]}>
+                      Organization name
+                    </Field.Label>
+                    <Input
+                      maxLength={240}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      autoComplete="organization"
+                      aria-invalid={problems.name ? true : undefined}
+                      aria-describedby={
+                        problems.name ? "add-name-problem" : undefined
+                      }
+                    />
+                    {problems.name ? (
+                      <p id="add-name-problem" className={styles["problem"]}>
+                        {problems.name}
+                      </p>
+                    ) : null}
+                  </Field.Root>
+                  <Field.Root className={styles["field"]}>
+                    <Field.Label className={styles["label"]}>
+                      Website
+                    </Field.Label>
+                    <Input
+                      inputMode="url"
+                      maxLength={2000}
+                      placeholder="example.org"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                      autoComplete="url"
+                      aria-invalid={problems.website ? true : undefined}
+                      aria-describedby={
+                        problems.website ? "add-website-problem" : undefined
+                      }
+                    />
+                    {problems.website ? (
+                      <p id="add-website-problem" className={styles["problem"]}>
+                        {problems.website}
+                      </p>
+                    ) : null}
+                  </Field.Root>
+                  <Field.Root className={styles["field"]}>
+                    <Field.Label className={styles["label"]}>
+                      How you’re connected
+                    </Field.Label>
+                    <Textarea
+                      maxLength={1600}
+                      rows={4}
+                      placeholder="Your role there, and who can confirm it"
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      aria-invalid={problems.reason ? true : undefined}
+                      aria-describedby={
+                        problems.reason ? "add-reason-problem" : undefined
+                      }
+                    />
+                    {problems.reason ? (
+                      <p id="add-reason-problem" className={styles["problem"]}>
+                        {problems.reason}
+                      </p>
+                    ) : null}
+                  </Field.Root>
+                </div>
+                {error ? (
+                  <div className={styles["alert"]} role="alert">
+                    <span>{error}</span>
+                    {existingHref ? (
+                      <Link className={styles["textLink"]} href={existingHref}>
+                        Open its page <span aria-hidden="true">→</span>
+                      </Link>
+                    ) : null}
+                  </div>
                 ) : null}
-                <Button
-                  type="submit"
-                  status={pending ? "pending" : "idle"}
-                  disabled={pending}
-                >
-                  Request early access
-                </Button>
-                <p className={styles["sourceNote"]}>
-                  Submitting does not publish a page or grant editing access.
-                </p>
+                <div className={styles["foot"]}>
+                  <p className={styles["promise"]}>
+                    Sending doesn’t publish anything.
+                  </p>
+                  <Button
+                    type="submit"
+                    status={pending ? "pending" : "idle"}
+                    disabled={pending}
+                  >
+                    Send request
+                  </Button>
+                </div>
               </form>
             )}
-          </section>
+          </>
         )}
       </div>
     </article>

@@ -46,7 +46,8 @@ export function opensByDay(
 /**
  * Opened it, as people on a line of days: every open is a face on the day it
  * happened, stacked when several land together. Who, when and how many in one
- * picture; the people sent it who haven't looked yet wait at the end.
+ * picture; the people sent it who haven't looked yet wait at the end. The
+ * project page draws it only once someone was sent it or opened it.
  */
 export function OpensTimeline({
   openers,
@@ -69,15 +70,12 @@ export function OpensTimeline({
       <div className={b["openedHead"]}>
         <h2>Who opened it</h2>
         <span>
-          {total} {plural(total, "open")} in {days} {plural(days, "day")}
+          {total > 0
+            ? `${total} ${plural(total, "open")} in ${days} ${plural(days, "day")}`
+            : `Sent to ${waiting.length}, not opened yet`}
         </span>
       </div>
-      {total === 0 ? (
-        <p className={b["openedNone"]}>
-          Nobody has opened it yet. Send it, and each open lands here on its
-          day.
-        </p>
-      ) : (
+      {total === 0 ? null : (
         <>
           <ol
             className={b["lane"]}
@@ -134,8 +132,8 @@ export function OpensTimeline({
       )}
       {openers.length > 0 || waiting.length > 0 ? (
         <ul className={b["who"]}>
-          {openers.map((opener) => (
-            <li key={opener.person.name}>
+          {openers.map((opener, index) => (
+            <li key={`${opener.person.name}:${index}`}>
               <Face person={opener.person} size={22} ring={opener.fresh} />
               <b>{opener.person.name}</b>
               <span>
@@ -144,8 +142,8 @@ export function OpensTimeline({
               </span>
             </li>
           ))}
-          {waiting.map((person) => (
-            <li key={person.name} data-waiting="">
+          {waiting.map((person, index) => (
+            <li key={`${person.name}:${index}`} data-waiting="">
               <Face person={person} size={22} />
               <b>{person.name}</b>
               <span>not yet</span>
