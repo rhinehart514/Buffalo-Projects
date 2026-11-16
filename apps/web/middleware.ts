@@ -139,6 +139,13 @@ export function middleware(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(destination, 308));
   }
 
+  // Directory forms and app submissions ask for the short policy addresses.
+  if (pathname === "/terms" || pathname === "/privacy") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL(`/legal${pathname}`, request.url), 308),
+    );
+  }
+
   if (pathname === "/cohorts") {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/?cohorts=1", request.url), 307),

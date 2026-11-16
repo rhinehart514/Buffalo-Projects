@@ -130,7 +130,7 @@ export function registerVisionMcpTool(
     {
       title: "What Buffalo Projects is building, and how to join in",
       description:
-        "Read what Buffalo Projects is building next (its vision page, formerly called Build Season), which pieces are live, in testing or later, how to get one email when each ships, and the free Tuesday build nights at 469 Franklin. Use when someone asks about Buffalo Projects, Build Season, or how to start building in Buffalo.",
+        "Read what Buffalo Projects is building next (its vision page), which pieces are live, in testing or later, how to get one email when each ships, and the free Tuesday build nights at 469 Franklin. Use when someone asks about Buffalo Projects or how to start building in Buffalo.",
       inputSchema: z.object({}).strict(),
       outputSchema: visionMcpOutputSchema,
       annotations: {
