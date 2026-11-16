@@ -159,3 +159,90 @@ describe("JobPosting jobLocation", () => {
     });
   });
 });
+
+describe("JobPosting postalCode", () => {
+  const address = (structured: ReturnType<typeof jobPostingStructuredData>) =>
+    structured?.jobLocation?.address;
+
+  it("keeps a ZIP the source states", () => {
+    expect(
+      address(
+        jobPostingStructuredData(
+          job({ location: "Buffalo, NY 14203" }),
+          PAGE_URL,
+          HTML,
+          null,
+        ),
+      )?.["postalCode"],
+    ).toBe("14203");
+  });
+
+  it("fills the one ZIP of a town USPS delivers under a single ZIP", () => {
+    expect(
+      address(
+        jobPostingStructuredData(
+          job({ location: "Alden, NY" }),
+          PAGE_URL,
+          HTML,
+          null,
+        ),
+      ),
+    ).toEqual({
+      "@type": "PostalAddress",
+      addressLocality: "Alden",
+      addressRegion: "NY",
+      postalCode: "14004",
+      addressCountry: "US",
+    });
+  });
+
+  it("leaves it out for a town that spans several ZIPs", () => {
+    expect(
+      address(jobPostingStructuredData(job(), PAGE_URL, HTML, null))?.[
+        "postalCode"
+      ],
+    ).toBeUndefined();
+  });
+
+  it("takes the ZIP the posting's own text gives for its town", () => {
+    const html =
+      "<p>Location: 50 Fountain Plaza, Buffalo, New York 14202-2200</p>";
+    expect(
+      address(jobPostingStructuredData(job(), PAGE_URL, html, null))?.[
+        "postalCode"
+      ],
+    ).toBe("14202");
+  });
+
+  it("leaves it out when the text gives two ZIPs for the town", () => {
+    const html =
+      "<p>Buffalo, NY 14202 or Buffalo, NY 14203. Apply by mail.</p>";
+    expect(
+      address(jobPostingStructuredData(job(), PAGE_URL, html, null))?.[
+        "postalCode"
+      ],
+    ).toBeUndefined();
+  });
+
+  it("ignores a ZIP the text gives for another town", () => {
+    const html = "<p>Headquartered in East Aurora, NY 14052.</p>";
+    expect(
+      address(jobPostingStructuredData(job(), PAGE_URL, html, null))?.[
+        "postalCode"
+      ],
+    ).toBeUndefined();
+  });
+
+  it("fills nothing for a town outside New York", () => {
+    expect(
+      address(
+        jobPostingStructuredData(
+          job({ location: "Hamburg, PA" }),
+          PAGE_URL,
+          HTML,
+          null,
+        ),
+      )?.["postalCode"],
+    ).toBeUndefined();
+  });
+});

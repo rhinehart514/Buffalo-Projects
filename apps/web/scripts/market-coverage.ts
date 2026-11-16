@@ -6,7 +6,8 @@
  *   pnpm jobs:coverage
  *
  * Reads the committed job history (corrected, so board ID re-issues are
- * merged) and src/data/labor-benchmarks.json (`pnpm jobs:benchmarks`).
+ * merged), src/data/labor-benchmarks.json (`pnpm jobs:benchmarks`) and
+ * src/data/employer-filings.json (`pnpm jobs:employers`).
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -21,6 +22,9 @@ import {
   type RepostSummary,
 } from "../src/changes/reposts";
 import type { Sector } from "../src/jobs/schema";
+import { readEmployerNames } from "../src/jobs/sourceRegistry";
+import { EmployerFilingsSchema } from "../src/organizations/employerFilings";
+import { employerCoverage } from "../src/reports/employerCoverage";
 import {
   LaborBenchmarksSchema,
   marketCoverage,
@@ -86,5 +90,35 @@ console.log(
     ...repost.bySector.map((row) => shareLine(row.sector, row)),
     "",
     `Collector misses joined (same ID back within ${MIN_ABSENCE_DAYS} days): ${repost.total.joinedMisses}.`,
+  ].join("\n"),
+);
+
+const employers = employerCoverage(
+  EmployerFilingsSchema.parse(JSON.parse(dataFile("employer-filings.json"))),
+  readEmployerNames(),
+);
+const UNREAD_SHOWN = 40;
+console.log(
+  [
+    "",
+    `## Employer coverage, Form 5500 filings for plan year ${employers.planYear}`,
+    "",
+    "Employers whose benefit plan is filed from a WNY town. Read: a registered Job Source names the employer. Participant counts are plan-wide, not local headcount.",
+    "",
+    "| Active participants | Employers | Read | Share |",
+    "| --- | ---: | ---: | ---: |",
+    ...[employers.total, ...employers.bands].map(
+      (band) =>
+        `| ${band.label} | ${number(band.employers)} | ${number(band.read)} | ${percent(band.employers ? band.read / band.employers : null, 0)} |`,
+    ),
+    "",
+    `Largest unread (${UNREAD_SHOWN} of ${number(employers.unread.length)}):`,
+    "",
+    ...employers.unread
+      .slice(0, UNREAD_SHOWN)
+      .map(
+        (filing) =>
+          `- ${filing.name}, ${filing.city} (${number(filing.activeParticipants)})`,
+      ),
   ].join("\n"),
 );

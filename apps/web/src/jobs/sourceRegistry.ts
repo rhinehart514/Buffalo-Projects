@@ -46,6 +46,33 @@ export function isRegisteredWnyCompany(sourceId: string): boolean {
   return jobSourcePolicy(sourceId)?.wnyCompany === true;
 }
 
+/**
+ * Every name an employer read by an automatic Job Source goes by: the
+ * registered organization, its aliases, and each part of a combined label
+ * ("Delaware North / Patina Group", "Lactalis USA (Buffalo plant)").
+ */
+export function readEmployerNames(): string[] {
+  const names = new Set<string>();
+  for (const { source, collector, policy } of definitions) {
+    if (!collector || !policy.automatic || !("organization" in source)) {
+      continue;
+    }
+    const aliases: readonly string[] =
+      ("organizationAliases" in collector
+        ? collector.organizationAliases
+        : null) ?? [];
+    for (const label of [source.organization, ...aliases]) {
+      const plain = label.replace(/\s*\([^)]*\)/gu, "");
+      for (const part of [plain, ...plain.split(/\s+\/\s+/u)]) {
+        if (part.trim()) {
+          names.add(part.trim());
+        }
+      }
+    }
+  }
+  return [...names].sort((left, right) => left.localeCompare(right));
+}
+
 export const PAUSED_JOB_SOURCES = definitions.flatMap(({ source, paused }) =>
   paused ? [{ sourceId: source.sourceId, ...paused }] : [],
 );

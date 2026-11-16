@@ -1,0 +1,7499 @@
+{
+  "retrievedAt": "2026-11-09T20:09:41.324Z",
+  "wages": {
+    "source": "New York State Department of Labor, Occupational Employment and Wage Statistics",
+    "period": "1Qtr 2025 – 1Qtr 2026",
+    "updatedAt": "2026-07-07T16:42:22.000Z"
+  },
+  "projections": {
+    "source": "New York State Department of Labor, Long-Term Occupational Projections",
+    "baseYear": 2022,
+    "projectedYear": 2032,
+    "updatedAt": "2026-08-13T15:17:50.000Z"
+  },
+  "occupations": {
+    "11-1011": {
+      "title": "Chief Executives",
+      "employment": 540,
+      "medianWage": 221940,
+      "entryWage": 138848,
+      "experiencedWage": 415995,
+      "projection": {
+        "base": 510,
+        "projected": 510,
+        "changePercent": 0,
+        "annualOpenings": 40
+      }
+    },
+    "11-1021": {
+      "title": "General and Operations Managers",
+      "employment": 12600,
+      "medianWage": 103641,
+      "entryWage": 61288,
+      "experiencedWage": 165563,
+      "projection": {
+        "base": 13420,
+        "projected": 14450,
+        "changePercent": 7.68,
+        "annualOpenings": 1203
+      }
+    },
+    "11-2011": {
+      "title": "Advertising and Promotions Managers",
+      "employment": null,
+      "medianWage": 159120,
+      "entryWage": 61814,
+      "experiencedWage": 250649,
+      "projection": {
+        "base": 90,
+        "projected": 100,
+        "changePercent": 11.11,
+        "annualOpenings": 11
+      }
+    },
+    "11-2021": {
+      "title": "Marketing Managers",
+      "employment": 1360,
+      "medianWage": 147049,
+      "entryWage": 91097,
+      "experiencedWage": 193267,
+      "projection": {
+        "base": 640,
+        "projected": 710,
+        "changePercent": 10.94,
+        "annualOpenings": 67
+      }
+    },
+    "11-2022": {
+      "title": "Sales Managers",
+      "employment": 1330,
+      "medianWage": 163608,
+      "entryWage": 101672,
+      "experiencedWage": 214925,
+      "projection": {
+        "base": 1380,
+        "projected": 1450,
+        "changePercent": 5.07,
+        "annualOpenings": 107
+      }
+    },
+    "11-2032": {
+      "title": "Public Relations Managers",
+      "employment": 160,
+      "medianWage": 136689,
+      "entryWage": 92554,
+      "experiencedWage": 183049,
+      "projection": null
+    },
+    "11-2033": {
+      "title": "Fundraising Managers",
+      "employment": 140,
+      "medianWage": 129037,
+      "entryWage": 91086,
+      "experiencedWage": 176521,
+      "projection": null
+    },
+    "11-3012": {
+      "title": "Administrative Services Managers",
+      "employment": 670,
+      "medianWage": 123599,
+      "entryWage": 78882,
+      "experiencedWage": 167414,
+      "projection": null
+    },
+    "11-3013": {
+      "title": "Facilities Managers",
+      "employment": 630,
+      "medianWage": 107129,
+      "entryWage": 79056,
+      "experiencedWage": 139828,
+      "projection": null
+    },
+    "11-3021": {
+      "title": "Computer and Information Systems Managers",
+      "employment": 1700,
+      "medianWage": 175388,
+      "entryWage": 123325,
+      "experiencedWage": 208409,
+      "projection": {
+        "base": 1090,
+        "projected": 1290,
+        "changePercent": 18.35,
+        "annualOpenings": 90
+      }
+    },
+    "11-3031": {
+      "title": "Financial Managers",
+      "employment": 2910,
+      "medianWage": 166933,
+      "entryWage": 107767,
+      "experiencedWage": 218104,
+      "projection": {
+        "base": 2210,
+        "projected": 2710,
+        "changePercent": 22.62,
+        "annualOpenings": 210
+      }
+    },
+    "11-3051": {
+      "title": "Industrial Production Managers",
+      "employment": 1020,
+      "medianWage": 124307,
+      "entryWage": 88438,
+      "experiencedWage": 149997,
+      "projection": {
+        "base": 810,
+        "projected": 730,
+        "changePercent": -9.88,
+        "annualOpenings": 42
+      }
+    },
+    "11-3061": {
+      "title": "Purchasing Managers",
+      "employment": 280,
+      "medianWage": 139890,
+      "entryWage": 101050,
+      "experiencedWage": 178812,
+      "projection": {
+        "base": 190,
+        "projected": 210,
+        "changePercent": 10.53,
+        "annualOpenings": 22
+      }
+    },
+    "11-3071": {
+      "title": "Transportation, Storage, and Distribution Managers",
+      "employment": 400,
+      "medianWage": 104071,
+      "entryWage": 79494,
+      "experiencedWage": 138788,
+      "projection": {
+        "base": 350,
+        "projected": 370,
+        "changePercent": 5.71,
+        "annualOpenings": 32
+      }
+    },
+    "11-3111": {
+      "title": "Compensation and Benefits Managers",
+      "employment": 80,
+      "medianWage": 146929,
+      "entryWage": 105767,
+      "experiencedWage": 180108,
+      "projection": {
+        "base": 80,
+        "projected": 90,
+        "changePercent": 12.5,
+        "annualOpenings": 1
+      }
+    },
+    "11-3121": {
+      "title": "Human Resources Managers",
+      "employment": 650,
+      "medianWage": 148326,
+      "entryWage": 98492,
+      "experiencedWage": 189043,
+      "projection": {
+        "base": 420,
+        "projected": 480,
+        "changePercent": 14.29,
+        "annualOpenings": 36
+      }
+    },
+    "11-3131": {
+      "title": "Training and Development Managers",
+      "employment": 140,
+      "medianWage": 132428,
+      "entryWage": 92158,
+      "experiencedWage": 169406,
+      "projection": {
+        "base": 130,
+        "projected": 150,
+        "changePercent": 15.38,
+        "annualOpenings": 12
+      }
+    },
+    "11-9013": {
+      "title": "Farmers, Ranchers, and Other Agricultural Managers",
+      "employment": null,
+      "medianWage": 55556,
+      "entryWage": 54686,
+      "experiencedWage": 80329,
+      "projection": null
+    },
+    "11-9021": {
+      "title": "Construction Managers",
+      "employment": 450,
+      "medianWage": 127169,
+      "entryWage": 85447,
+      "experiencedWage": 153526,
+      "projection": {
+        "base": 1130,
+        "projected": 1250,
+        "changePercent": 10.62,
+        "annualOpenings": 92
+      }
+    },
+    "11-9031": {
+      "title": "Education Administrators, Preschool and Childcare Center/Program",
+      "employment": 200,
+      "medianWage": 64953,
+      "entryWage": 55089,
+      "experiencedWage": 83514,
+      "projection": {
+        "base": 350,
+        "projected": 400,
+        "changePercent": 14.29,
+        "annualOpenings": 25
+      }
+    },
+    "11-9032": {
+      "title": "Education Administrators, Elementary and Secondary School",
+      "employment": 1180,
+      "medianWage": 124613,
+      "entryWage": 88899,
+      "experiencedWage": 137564,
+      "projection": {
+        "base": 1180,
+        "projected": 1400,
+        "changePercent": 18.64,
+        "annualOpenings": 112
+      }
+    },
+    "11-9033": {
+      "title": "Education Administrators, Postsecondary",
+      "employment": 470,
+      "medianWage": 131379,
+      "entryWage": 79391,
+      "experiencedWage": 166203,
+      "projection": {
+        "base": 280,
+        "projected": 330,
+        "changePercent": 17.86,
+        "annualOpenings": 25
+      }
+    },
+    "11-9039": {
+      "title": "Education Administrators, All Other",
+      "employment": 110,
+      "medianWage": 80657,
+      "entryWage": 63255,
+      "experiencedWage": 100198,
+      "projection": {
+        "base": 120,
+        "projected": 140,
+        "changePercent": 16.67,
+        "annualOpenings": 12
+      }
+    },
+    "11-9041": {
+      "title": "Architectural and Engineering Managers",
+      "employment": 700,
+      "medianWage": 164383,
+      "entryWage": 122370,
+      "experiencedWage": 190350,
+      "projection": {
+        "base": 460,
+        "projected": 460,
+        "changePercent": 0,
+        "annualOpenings": 30
+      }
+    },
+    "11-9051": {
+      "title": "Food Service Managers",
+      "employment": 480,
+      "medianWage": 76520,
+      "entryWage": 62028,
+      "experiencedWage": 93308,
+      "projection": null
+    },
+    "11-9072": {
+      "title": "Entertainment and Recreation Managers, Except Gambling",
+      "employment": 110,
+      "medianWage": 80323,
+      "entryWage": 61054,
+      "experiencedWage": 109715,
+      "projection": null
+    },
+    "11-9081": {
+      "title": "Lodging Managers",
+      "employment": 180,
+      "medianWage": 76226,
+      "entryWage": 47979,
+      "experiencedWage": 96504,
+      "projection": {
+        "base": 330,
+        "projected": 460,
+        "changePercent": 39.39,
+        "annualOpenings": 53
+      }
+    },
+    "11-9111": {
+      "title": "Medical and Health Services Managers",
+      "employment": 1570,
+      "medianWage": 133973,
+      "entryWage": 90780,
+      "experiencedWage": 189188,
+      "projection": {
+        "base": 1380,
+        "projected": 2010,
+        "changePercent": 45.65,
+        "annualOpenings": 183
+      }
+    },
+    "11-9121": {
+      "title": "Natural Sciences Managers",
+      "employment": 220,
+      "medianWage": 139953,
+      "entryWage": 96489,
+      "experiencedWage": 194307,
+      "projection": {
+        "base": 140,
+        "projected": 160,
+        "changePercent": 14.29,
+        "annualOpenings": 12
+      }
+    },
+    "11-9131": {
+      "title": "Postmasters and Mail Superintendents",
+      "employment": 80,
+      "medianWage": 99421,
+      "entryWage": 91579,
+      "experiencedWage": 106321,
+      "projection": {
+        "base": 80,
+        "projected": 90,
+        "changePercent": 12.5,
+        "annualOpenings": 1
+      }
+    },
+    "11-9141": {
+      "title": "Property, Real Estate, and Community Association Managers",
+      "employment": 510,
+      "medianWage": 80156,
+      "entryWage": 52973,
+      "experiencedWage": 118213,
+      "projection": {
+        "base": 860,
+        "projected": 890,
+        "changePercent": 3.49,
+        "annualOpenings": 73
+      }
+    },
+    "11-9151": {
+      "title": "Social and Community Service Managers",
+      "employment": 1350,
+      "medianWage": 77917,
+      "entryWage": 61408,
+      "experiencedWage": 98318,
+      "projection": {
+        "base": 860,
+        "projected": 1070,
+        "changePercent": 24.42,
+        "annualOpenings": 91
+      }
+    },
+    "11-9161": {
+      "title": "Emergency Management Directors",
+      "employment": 80,
+      "medianWage": 94385,
+      "entryWage": 77775,
+      "experiencedWage": 153406,
+      "projection": null
+    },
+    "11-9179": {
+      "title": "Personal Service Managers, All Other",
+      "employment": null,
+      "medianWage": 39597,
+      "entryWage": 33510,
+      "experiencedWage": 59363,
+      "projection": null
+    },
+    "11-9199": {
+      "title": "Managers, All Other",
+      "employment": 980,
+      "medianWage": 136812,
+      "entryWage": 89084,
+      "experiencedWage": 169803,
+      "projection": null
+    },
+    "13-1020": {
+      "title": "Buyers and Purchasing Agents",
+      "employment": 1880,
+      "medianWage": 75997,
+      "entryWage": 53907,
+      "experiencedWage": 93894,
+      "projection": {
+        "base": 1870,
+        "projected": 2030,
+        "changePercent": 8.56,
+        "annualOpenings": 186
+      }
+    },
+    "13-1031": {
+      "title": "Claims Adjusters, Examiners, and Investigators",
+      "employment": 2080,
+      "medianWage": 80133,
+      "entryWage": 60871,
+      "experiencedWage": 93736,
+      "projection": {
+        "base": 1950,
+        "projected": 1990,
+        "changePercent": 2.05,
+        "annualOpenings": 134
+      }
+    },
+    "13-1041": {
+      "title": "Compliance Officers",
+      "employment": 2360,
+      "medianWage": 81444,
+      "entryWage": 53349,
+      "experiencedWage": 103587,
+      "projection": {
+        "base": 2210,
+        "projected": 2610,
+        "changePercent": 18.1,
+        "annualOpenings": 220
+      }
+    },
+    "13-1051": {
+      "title": "Cost Estimators",
+      "employment": 750,
+      "medianWage": 76273,
+      "entryWage": 53348,
+      "experiencedWage": 94601,
+      "projection": {
+        "base": 970,
+        "projected": 920,
+        "changePercent": -5.15,
+        "annualOpenings": 75
+      }
+    },
+    "13-1071": {
+      "title": "Human Resources Specialists",
+      "employment": 3070,
+      "medianWage": 75523,
+      "entryWage": 53730,
+      "experiencedWage": 93527,
+      "projection": {
+        "base": 3060,
+        "projected": 3580,
+        "changePercent": 16.99,
+        "annualOpenings": 322
+      }
+    },
+    "13-1075": {
+      "title": "Labor Relations Specialists",
+      "employment": 560,
+      "medianWage": 96570,
+      "entryWage": 54186,
+      "experiencedWage": 120961,
+      "projection": {
+        "base": 990,
+        "projected": 1120,
+        "changePercent": 13.13,
+        "annualOpenings": 103
+      }
+    },
+    "13-1081": {
+      "title": "Logisticians",
+      "employment": 540,
+      "medianWage": 80875,
+      "entryWage": 59908,
+      "experiencedWage": 98420,
+      "projection": {
+        "base": 340,
+        "projected": 390,
+        "changePercent": 14.71,
+        "annualOpenings": 35
+      }
+    },
+    "13-1082": {
+      "title": "Project Management Specialists",
+      "employment": 3320,
+      "medianWage": 102285,
+      "entryWage": 65979,
+      "experiencedWage": 127433,
+      "projection": null
+    },
+    "13-1111": {
+      "title": "Management Analysts",
+      "employment": 2810,
+      "medianWage": 86135,
+      "entryWage": 64623,
+      "experiencedWage": 113340,
+      "projection": {
+        "base": 2950,
+        "projected": 3390,
+        "changePercent": 14.92,
+        "annualOpenings": 304
+      }
+    },
+    "13-1121": {
+      "title": "Meeting, Convention, and Event Planners",
+      "employment": 460,
+      "medianWage": 62018,
+      "entryWage": 42427,
+      "experiencedWage": 78821,
+      "projection": {
+        "base": 420,
+        "projected": 480,
+        "changePercent": 14.29,
+        "annualOpenings": 56
+      }
+    },
+    "13-1131": {
+      "title": "Fundraisers",
+      "employment": 550,
+      "medianWage": 74787,
+      "entryWage": 51438,
+      "experiencedWage": 90838,
+      "projection": {
+        "base": 590,
+        "projected": 720,
+        "changePercent": 22.03,
+        "annualOpenings": 63
+      }
+    },
+    "13-1141": {
+      "title": "Compensation, Benefits, and Job Analysis Specialists",
+      "employment": 510,
+      "medianWage": 75638,
+      "entryWage": 55831,
+      "experiencedWage": 90165,
+      "projection": {
+        "base": 380,
+        "projected": 450,
+        "changePercent": 18.42,
+        "annualOpenings": 37
+      }
+    },
+    "13-1151": {
+      "title": "Training and Development Specialists",
+      "employment": 1850,
+      "medianWage": 66093,
+      "entryWage": 44180,
+      "experiencedWage": 85747,
+      "projection": {
+        "base": 1590,
+        "projected": 1930,
+        "changePercent": 21.38,
+        "annualOpenings": 174
+      }
+    },
+    "13-1161": {
+      "title": "Market Research Analysts and Marketing Specialists",
+      "employment": 2750,
+      "medianWage": 75917,
+      "entryWage": 49372,
+      "experiencedWage": 99997,
+      "projection": {
+        "base": 3370,
+        "projected": 3720,
+        "changePercent": 10.39,
+        "annualOpenings": 355
+      }
+    },
+    "13-1199": {
+      "title": "Business Operations Specialists, All Other",
+      "employment": 1880,
+      "medianWage": 73175,
+      "entryWage": 46840,
+      "experiencedWage": 94301,
+      "projection": null
+    },
+    "13-2011": {
+      "title": "Accountants and Auditors",
+      "employment": 5420,
+      "medianWage": 83308,
+      "entryWage": 60618,
+      "experiencedWage": 108056,
+      "projection": {
+        "base": 6680,
+        "projected": 7530,
+        "changePercent": 12.72,
+        "annualOpenings": 625
+      }
+    },
+    "13-2020": {
+      "title": "Appraisers and Assessors of Real Estate",
+      "employment": 220,
+      "medianWage": 79556,
+      "entryWage": 56742,
+      "experiencedWage": 98730,
+      "projection": {
+        "base": 380,
+        "projected": 420,
+        "changePercent": 10.53,
+        "annualOpenings": 34
+      }
+    },
+    "13-2031": {
+      "title": "Budget Analysts",
+      "employment": 80,
+      "medianWage": 89080,
+      "entryWage": 67692,
+      "experiencedWage": 107859,
+      "projection": {
+        "base": 150,
+        "projected": 180,
+        "changePercent": 20,
+        "annualOpenings": 23
+      }
+    },
+    "13-2041": {
+      "title": "Credit Analysts",
+      "employment": 470,
+      "medianWage": 101315,
+      "entryWage": 69840,
+      "experiencedWage": 132988,
+      "projection": {
+        "base": 490,
+        "projected": 490,
+        "changePercent": 0,
+        "annualOpenings": 30
+      }
+    },
+    "13-2051": {
+      "title": "Financial Analysts",
+      "employment": 1110,
+      "medianWage": 98108,
+      "entryWage": 69732,
+      "experiencedWage": 124641,
+      "projection": null
+    },
+    "13-2052": {
+      "title": "Personal Financial Advisors",
+      "employment": 730,
+      "medianWage": 105387,
+      "entryWage": 63575,
+      "experiencedWage": 205528,
+      "projection": {
+        "base": 920,
+        "projected": 1030,
+        "changePercent": 11.96,
+        "annualOpenings": 71
+      }
+    },
+    "13-2053": {
+      "title": "Insurance Underwriters",
+      "employment": 220,
+      "medianWage": 95262,
+      "entryWage": 64908,
+      "experiencedWage": 113859,
+      "projection": {
+        "base": 420,
+        "projected": 420,
+        "changePercent": 0,
+        "annualOpenings": 30
+      }
+    },
+    "13-2054": {
+      "title": "Financial Risk Specialists",
+      "employment": 480,
+      "medianWage": 98603,
+      "entryWage": 68736,
+      "experiencedWage": 120047,
+      "projection": null
+    },
+    "13-2061": {
+      "title": "Financial Examiners",
+      "employment": 660,
+      "medianWage": 78387,
+      "entryWage": 59181,
+      "experiencedWage": 94940,
+      "projection": null
+    },
+    "13-2071": {
+      "title": "Credit Counselors",
+      "employment": 150,
+      "medianWage": 58195,
+      "entryWage": 48017,
+      "experiencedWage": 67292,
+      "projection": {
+        "base": 150,
+        "projected": 180,
+        "changePercent": 20,
+        "annualOpenings": 13
+      }
+    },
+    "13-2072": {
+      "title": "Loan Officers",
+      "employment": 990,
+      "medianWage": 76066,
+      "entryWage": 50545,
+      "experiencedWage": 113398,
+      "projection": {
+        "base": 1390,
+        "projected": 1460,
+        "changePercent": 5.04,
+        "annualOpenings": 107
+      }
+    },
+    "13-2081": {
+      "title": "Tax Examiners and Collectors, and Revenue Agents",
+      "employment": 110,
+      "medianWage": 94219,
+      "entryWage": 64674,
+      "experiencedWage": 110311,
+      "projection": {
+        "base": 140,
+        "projected": 160,
+        "changePercent": 14.29,
+        "annualOpenings": 22
+      }
+    },
+    "13-2082": {
+      "title": "Tax Preparers",
+      "employment": 380,
+      "medianWage": 60329,
+      "entryWage": 40193,
+      "experiencedWage": 77778,
+      "projection": {
+        "base": 460,
+        "projected": 490,
+        "changePercent": 6.52,
+        "annualOpenings": 63
+      }
+    },
+    "13-2099": {
+      "title": "Financial Specialists, All Other",
+      "employment": 320,
+      "medianWage": 77445,
+      "entryWage": 52608,
+      "experiencedWage": 99798,
+      "projection": null
+    },
+    "15-1211": {
+      "title": "Computer Systems Analysts",
+      "employment": 1240,
+      "medianWage": 103790,
+      "entryWage": 74509,
+      "experiencedWage": 127468,
+      "projection": {
+        "base": 1530,
+        "projected": 1720,
+        "changePercent": 12.42,
+        "annualOpenings": 109
+      }
+    },
+    "15-1212": {
+      "title": "Information Security Analysts",
+      "employment": 420,
+      "medianWage": 118603,
+      "entryWage": 81965,
+      "experiencedWage": 145933,
+      "projection": {
+        "base": 350,
+        "projected": 490,
+        "changePercent": 40,
+        "annualOpenings": 44
+      }
+    },
+    "15-1221": {
+      "title": "Computer and Information Research Scientists",
+      "employment": null,
+      "medianWage": 184019,
+      "entryWage": 112194,
+      "experiencedWage": 240775,
+      "projection": null
+    },
+    "15-1231": {
+      "title": "Computer Network Support Specialists",
+      "employment": 570,
+      "medianWage": 79568,
+      "entryWage": 54893,
+      "experiencedWage": 90590,
+      "projection": {
+        "base": 700,
+        "projected": 790,
+        "changePercent": 12.86,
+        "annualOpenings": 59
+      }
+    },
+    "15-1232": {
+      "title": "Computer User Support Specialists",
+      "employment": 2640,
+      "medianWage": 61939,
+      "entryWage": 46345,
+      "experiencedWage": 77523,
+      "projection": {
+        "base": 2720,
+        "projected": 2920,
+        "changePercent": 7.35,
+        "annualOpenings": 210
+      }
+    },
+    "15-1241": {
+      "title": "Computer Network Architects",
+      "employment": 640,
+      "medianWage": 133447,
+      "entryWage": 88681,
+      "experiencedWage": 147357,
+      "projection": {
+        "base": 630,
+        "projected": 770,
+        "changePercent": 22.22,
+        "annualOpenings": 44
+      }
+    },
+    "15-1242": {
+      "title": "Database Administrators",
+      "employment": 230,
+      "medianWage": 78969,
+      "entryWage": 56437,
+      "experiencedWage": 109576,
+      "projection": null
+    },
+    "15-1243": {
+      "title": "Database Architects",
+      "employment": 110,
+      "medianWage": 130188,
+      "entryWage": 80950,
+      "experiencedWage": 143344,
+      "projection": null
+    },
+    "15-1244": {
+      "title": "Network and Computer Systems Administrators",
+      "employment": 1130,
+      "medianWage": 94243,
+      "entryWage": 68671,
+      "experiencedWage": 112471,
+      "projection": {
+        "base": 1390,
+        "projected": 1430,
+        "changePercent": 2.88,
+        "annualOpenings": 84
+      }
+    },
+    "15-1251": {
+      "title": "Computer Programmers",
+      "employment": 460,
+      "medianWage": 95343,
+      "entryWage": 75396,
+      "experiencedWage": 111552,
+      "projection": {
+        "base": 960,
+        "projected": 960,
+        "changePercent": 0,
+        "annualOpenings": 50
+      }
+    },
+    "15-1252": {
+      "title": "Software Developers",
+      "employment": 4090,
+      "medianWage": 131081,
+      "entryWage": 87235,
+      "experiencedWage": 154656,
+      "projection": null
+    },
+    "15-1253": {
+      "title": "Software Quality Assurance Analysts and Testers",
+      "employment": 350,
+      "medianWage": 104729,
+      "entryWage": 63666,
+      "experiencedWage": 126328,
+      "projection": null
+    },
+    "15-1254": {
+      "title": "Web Developers",
+      "employment": 120,
+      "medianWage": 80793,
+      "entryWage": 47542,
+      "experiencedWage": 115238,
+      "projection": null
+    },
+    "15-1255": {
+      "title": "Web and Digital Interface Designers",
+      "employment": 480,
+      "medianWage": 101124,
+      "entryWage": 60817,
+      "experiencedWage": 129763,
+      "projection": null
+    },
+    "15-1299": {
+      "title": "Computer Occupations, All Other",
+      "employment": 750,
+      "medianWage": 107632,
+      "entryWage": 69802,
+      "experiencedWage": 132825,
+      "projection": {
+        "base": 500,
+        "projected": 600,
+        "changePercent": 20,
+        "annualOpenings": 40
+      }
+    },
+    "15-2011": {
+      "title": "Actuaries",
+      "employment": 90,
+      "medianWage": 110717,
+      "entryWage": 80324,
+      "experiencedWage": 138972,
+      "projection": {
+        "base": 110,
+        "projected": 140,
+        "changePercent": 27.27,
+        "annualOpenings": 3
+      }
+    },
+    "15-2031": {
+      "title": "Operations Research Analysts",
+      "employment": 240,
+      "medianWage": 102346,
+      "entryWage": 72127,
+      "experiencedWage": 130840,
+      "projection": {
+        "base": 350,
+        "projected": 460,
+        "changePercent": 31.43,
+        "annualOpenings": 31
+      }
+    },
+    "15-2041": {
+      "title": "Statisticians",
+      "employment": 50,
+      "medianWage": 107162,
+      "entryWage": 77349,
+      "experiencedWage": 122490,
+      "projection": {
+        "base": 100,
+        "projected": 120,
+        "changePercent": 20,
+        "annualOpenings": 2
+      }
+    },
+    "15-2051": {
+      "title": "Data Scientists",
+      "employment": 870,
+      "medianWage": 104713,
+      "entryWage": 66008,
+      "experiencedWage": 133292,
+      "projection": null
+    },
+    "17-1011": {
+      "title": "Architects, Except Landscape and Naval",
+      "employment": 360,
+      "medianWage": 97793,
+      "entryWage": 70292,
+      "experiencedWage": 127222,
+      "projection": {
+        "base": 440,
+        "projected": 440,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "17-1012": {
+      "title": "Landscape Architects",
+      "employment": 50,
+      "medianWage": 77086,
+      "entryWage": 63164,
+      "experiencedWage": 97175,
+      "projection": null
+    },
+    "17-1021": {
+      "title": "Cartographers and Photogrammetrists",
+      "employment": null,
+      "medianWage": 91424,
+      "entryWage": 52513,
+      "experiencedWage": 104990,
+      "projection": null
+    },
+    "17-1022": {
+      "title": "Surveyors",
+      "employment": 80,
+      "medianWage": 78953,
+      "entryWage": 56600,
+      "experiencedWage": 97864,
+      "projection": null
+    },
+    "17-2011": {
+      "title": "Aerospace Engineers",
+      "employment": null,
+      "medianWage": 108454,
+      "entryWage": 84715,
+      "experiencedWage": 136973,
+      "projection": {
+        "base": 50,
+        "projected": 60,
+        "changePercent": 20,
+        "annualOpenings": 1
+      }
+    },
+    "17-2031": {
+      "title": "Biomedical Engineers",
+      "employment": 50,
+      "medianWage": 109071,
+      "entryWage": 83625,
+      "experiencedWage": 138443,
+      "projection": {
+        "base": 80,
+        "projected": 90,
+        "changePercent": 12.5,
+        "annualOpenings": 1
+      }
+    },
+    "17-2041": {
+      "title": "Chemical Engineers",
+      "employment": 70,
+      "medianWage": 115928,
+      "entryWage": 85085,
+      "experiencedWage": 139839,
+      "projection": null
+    },
+    "17-2051": {
+      "title": "Civil Engineers",
+      "employment": 1000,
+      "medianWage": 99393,
+      "entryWage": 76457,
+      "experiencedWage": 124641,
+      "projection": {
+        "base": 1030,
+        "projected": 1070,
+        "changePercent": 3.88,
+        "annualOpenings": 64
+      }
+    },
+    "17-2061": {
+      "title": "Computer Hardware Engineers",
+      "employment": 110,
+      "medianWage": 133692,
+      "entryWage": 91517,
+      "experiencedWage": 156612,
+      "projection": null
+    },
+    "17-2071": {
+      "title": "Electrical Engineers",
+      "employment": 600,
+      "medianWage": 101023,
+      "entryWage": 73043,
+      "experiencedWage": 127413,
+      "projection": {
+        "base": 590,
+        "projected": 590,
+        "changePercent": 0,
+        "annualOpenings": 30
+      }
+    },
+    "17-2072": {
+      "title": "Electronics Engineers, Except Computer",
+      "employment": 170,
+      "medianWage": 105448,
+      "entryWage": 80001,
+      "experiencedWage": 134306,
+      "projection": {
+        "base": 190,
+        "projected": 200,
+        "changePercent": 5.26,
+        "annualOpenings": 11
+      }
+    },
+    "17-2081": {
+      "title": "Environmental Engineers",
+      "employment": 280,
+      "medianWage": 98540,
+      "entryWage": 71101,
+      "experiencedWage": 121273,
+      "projection": {
+        "base": 240,
+        "projected": 260,
+        "changePercent": 8.33,
+        "annualOpenings": 22
+      }
+    },
+    "17-2111": {
+      "title": "Health and Safety Engineers, Except Mining Safety Engineers and Inspectors",
+      "employment": 80,
+      "medianWage": 122415,
+      "entryWage": 67652,
+      "experiencedWage": 144240,
+      "projection": {
+        "base": 130,
+        "projected": 140,
+        "changePercent": 7.69,
+        "annualOpenings": 1
+      }
+    },
+    "17-2112": {
+      "title": "Industrial Engineers",
+      "employment": 1820,
+      "medianWage": 103286,
+      "entryWage": 78449,
+      "experiencedWage": 122412,
+      "projection": {
+        "base": 2040,
+        "projected": 2110,
+        "changePercent": 3.43,
+        "annualOpenings": 117
+      }
+    },
+    "17-2131": {
+      "title": "Materials Engineers",
+      "employment": 90,
+      "medianWage": 102013,
+      "entryWage": 78852,
+      "experiencedWage": 125271,
+      "projection": {
+        "base": 60,
+        "projected": 70,
+        "changePercent": 16.67,
+        "annualOpenings": 1
+      }
+    },
+    "17-2141": {
+      "title": "Mechanical Engineers",
+      "employment": 890,
+      "medianWage": 99986,
+      "entryWage": 72986,
+      "experiencedWage": 117545,
+      "projection": {
+        "base": 940,
+        "projected": 950,
+        "changePercent": 1.06,
+        "annualOpenings": 51
+      }
+    },
+    "17-2199": {
+      "title": "Engineers, All Other",
+      "employment": 460,
+      "medianWage": 103084,
+      "entryWage": 69926,
+      "experiencedWage": 129109,
+      "projection": {
+        "base": 350,
+        "projected": 370,
+        "changePercent": 5.71,
+        "annualOpenings": 22
+      }
+    },
+    "17-3011": {
+      "title": "Architectural and Civil Drafters",
+      "employment": 350,
+      "medianWage": 64736,
+      "entryWage": 52007,
+      "experiencedWage": 79746,
+      "projection": {
+        "base": 350,
+        "projected": 340,
+        "changePercent": -2.86,
+        "annualOpenings": 29
+      }
+    },
+    "17-3012": {
+      "title": "Electrical and Electronics Drafters",
+      "employment": 70,
+      "medianWage": 71263,
+      "entryWage": 52564,
+      "experiencedWage": 96706,
+      "projection": null
+    },
+    "17-3013": {
+      "title": "Mechanical Drafters",
+      "employment": 230,
+      "medianWage": 71701,
+      "entryWage": 52412,
+      "experiencedWage": 83587,
+      "projection": {
+        "base": 320,
+        "projected": 270,
+        "changePercent": -15.63,
+        "annualOpenings": 15
+      }
+    },
+    "17-3019": {
+      "title": "Drafters, All Other",
+      "employment": 100,
+      "medianWage": 62654,
+      "entryWage": 52162,
+      "experiencedWage": 73483,
+      "projection": null
+    },
+    "17-3022": {
+      "title": "Civil Engineering Technicians",
+      "employment": 170,
+      "medianWage": 65209,
+      "entryWage": 49318,
+      "experiencedWage": 78824,
+      "projection": {
+        "base": 150,
+        "projected": 150,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "17-3023": {
+      "title": "Electrical and Electronic Engineering Technicians",
+      "employment": 380,
+      "medianWage": 68509,
+      "entryWage": 53853,
+      "experiencedWage": 83915,
+      "projection": {
+        "base": 460,
+        "projected": 460,
+        "changePercent": 0,
+        "annualOpenings": 40
+      }
+    },
+    "17-3024": {
+      "title": "Electro-Mechanical Technicians",
+      "employment": 110,
+      "medianWage": 64220,
+      "entryWage": 53353,
+      "experiencedWage": 73760,
+      "projection": null
+    },
+    "17-3025": {
+      "title": "Environmental Engineering Technicians",
+      "employment": null,
+      "medianWage": 57317,
+      "entryWage": 43778,
+      "experiencedWage": 69166,
+      "projection": null
+    },
+    "17-3026": {
+      "title": "Industrial Engineering Technicians",
+      "employment": 1310,
+      "medianWage": 80290,
+      "entryWage": 57316,
+      "experiencedWage": 79821,
+      "projection": {
+        "base": 400,
+        "projected": 370,
+        "changePercent": -7.5,
+        "annualOpenings": 37
+      }
+    },
+    "17-3027": {
+      "title": "Mechanical Engineering Technicians",
+      "employment": 380,
+      "medianWage": 80402,
+      "entryWage": 62830,
+      "experiencedWage": 82604,
+      "projection": {
+        "base": 320,
+        "projected": 290,
+        "changePercent": -9.38,
+        "annualOpenings": 27
+      }
+    },
+    "17-3028": {
+      "title": "Calibration Technologists and Technicians",
+      "employment": 150,
+      "medianWage": 60582,
+      "entryWage": 42063,
+      "experiencedWage": 73610,
+      "projection": null
+    },
+    "17-3029": {
+      "title": "Engineering Technicians, Except Drafters, All Other",
+      "employment": 250,
+      "medianWage": 67392,
+      "entryWage": 55594,
+      "experiencedWage": 78627,
+      "projection": null
+    },
+    "17-3031": {
+      "title": "Surveying and Mapping Technicians",
+      "employment": 140,
+      "medianWage": 53618,
+      "entryWage": 41899,
+      "experiencedWage": 67308,
+      "projection": {
+        "base": 160,
+        "projected": 160,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "19-1012": {
+      "title": "Food Scientists and Technologists",
+      "employment": 120,
+      "medianWage": 95467,
+      "entryWage": 69748,
+      "experiencedWage": 119428,
+      "projection": {
+        "base": 110,
+        "projected": 100,
+        "changePercent": -9.09,
+        "annualOpenings": 9
+      }
+    },
+    "19-1021": {
+      "title": "Biochemists and Biophysicists",
+      "employment": 80,
+      "medianWage": 83757,
+      "entryWage": 62443,
+      "experiencedWage": 126094,
+      "projection": {
+        "base": 170,
+        "projected": 190,
+        "changePercent": 11.76,
+        "annualOpenings": 12
+      }
+    },
+    "19-1022": {
+      "title": "Microbiologists",
+      "employment": 70,
+      "medianWage": 82144,
+      "entryWage": 64018,
+      "experiencedWage": 104851,
+      "projection": null
+    },
+    "19-1023": {
+      "title": "Zoologists and Wildlife Biologists",
+      "employment": null,
+      "medianWage": 79478,
+      "entryWage": 63927,
+      "experiencedWage": 92377,
+      "projection": null
+    },
+    "19-1029": {
+      "title": "Biological Scientists, All Other",
+      "employment": 210,
+      "medianWage": 103319,
+      "entryWage": 70370,
+      "experiencedWage": 128828,
+      "projection": {
+        "base": 120,
+        "projected": 140,
+        "changePercent": 16.67,
+        "annualOpenings": 12
+      }
+    },
+    "19-1031": {
+      "title": "Conservation Scientists",
+      "employment": null,
+      "medianWage": 79715,
+      "entryWage": 61569,
+      "experiencedWage": 97382,
+      "projection": null
+    },
+    "19-1032": {
+      "title": "Foresters",
+      "employment": null,
+      "medianWage": 80662,
+      "entryWage": 59486,
+      "experiencedWage": 90823,
+      "projection": null
+    },
+    "19-1041": {
+      "title": "Epidemiologists",
+      "employment": null,
+      "medianWage": 149800,
+      "entryWage": 72755,
+      "experiencedWage": 179589,
+      "projection": null
+    },
+    "19-1042": {
+      "title": "Medical Scientists, Except Epidemiologists",
+      "employment": 360,
+      "medianWage": 104223,
+      "entryWage": 76812,
+      "experiencedWage": 129965,
+      "projection": {
+        "base": 460,
+        "projected": 540,
+        "changePercent": 17.39,
+        "annualOpenings": 38
+      }
+    },
+    "19-2012": {
+      "title": "Physicists",
+      "employment": null,
+      "medianWage": 179960,
+      "entryWage": 101222,
+      "experiencedWage": 226855,
+      "projection": null
+    },
+    "19-2021": {
+      "title": "Atmospheric and Space Scientists",
+      "employment": null,
+      "medianWage": 111145,
+      "entryWage": 59693,
+      "experiencedWage": 127396,
+      "projection": null
+    },
+    "19-2031": {
+      "title": "Chemists",
+      "employment": 330,
+      "medianWage": 86874,
+      "entryWage": 64729,
+      "experiencedWage": 112938,
+      "projection": {
+        "base": 340,
+        "projected": 350,
+        "changePercent": 2.94,
+        "annualOpenings": 31
+      }
+    },
+    "19-2041": {
+      "title": "Environmental Scientists and Specialists, Including Health",
+      "employment": 270,
+      "medianWage": 79558,
+      "entryWage": 60613,
+      "experiencedWage": 97099,
+      "projection": {
+        "base": 290,
+        "projected": 340,
+        "changePercent": 17.24,
+        "annualOpenings": 35
+      }
+    },
+    "19-2042": {
+      "title": "Geoscientists, Except Hydrologists and Geographers",
+      "employment": 60,
+      "medianWage": 83996,
+      "entryWage": 66859,
+      "experiencedWage": 115615,
+      "projection": null
+    },
+    "19-3011": {
+      "title": "Economists",
+      "employment": null,
+      "medianWage": 117046,
+      "entryWage": 91544,
+      "experiencedWage": 139229,
+      "projection": null
+    },
+    "19-3033": {
+      "title": "Clinical and Counseling Psychologists",
+      "employment": 360,
+      "medianWage": 109424,
+      "entryWage": 72245,
+      "experiencedWage": 132755,
+      "projection": null
+    },
+    "19-3034": {
+      "title": "School Psychologists",
+      "employment": 480,
+      "medianWage": 85632,
+      "entryWage": 59958,
+      "experiencedWage": 106241,
+      "projection": null
+    },
+    "19-3051": {
+      "title": "Urban and Regional Planners",
+      "employment": 230,
+      "medianWage": 77875,
+      "entryWage": 56233,
+      "experiencedWage": 101461,
+      "projection": {
+        "base": 170,
+        "projected": 200,
+        "changePercent": 17.65,
+        "annualOpenings": 13
+      }
+    },
+    "19-3099": {
+      "title": "Social Scientists and Related Workers, All Other",
+      "employment": 90,
+      "medianWage": 101609,
+      "entryWage": 71247,
+      "experiencedWage": 133479,
+      "projection": {
+        "base": 90,
+        "projected": 110,
+        "changePercent": 22.22,
+        "annualOpenings": 12
+      }
+    },
+    "19-4013": {
+      "title": "Food Science Technicians",
+      "employment": 110,
+      "medianWage": 59179,
+      "entryWage": 49825,
+      "experiencedWage": 64692,
+      "projection": null
+    },
+    "19-4031": {
+      "title": "Chemical Technicians",
+      "employment": 310,
+      "medianWage": 61711,
+      "entryWage": 49981,
+      "experiencedWage": 68327,
+      "projection": {
+        "base": 320,
+        "projected": 320,
+        "changePercent": 0,
+        "annualOpenings": 40
+      }
+    },
+    "19-4042": {
+      "title": "Environmental Science and Protection Technicians, Including Health",
+      "employment": 140,
+      "medianWage": 49892,
+      "entryWage": 40108,
+      "experiencedWage": 67378,
+      "projection": {
+        "base": 140,
+        "projected": 160,
+        "changePercent": 14.29,
+        "annualOpenings": 12
+      }
+    },
+    "19-4071": {
+      "title": "Forest and Conservation Technicians",
+      "employment": null,
+      "medianWage": 65324,
+      "entryWage": 50436,
+      "experiencedWage": 71486,
+      "projection": null
+    },
+    "19-4092": {
+      "title": "Forensic Science Technicians",
+      "employment": 50,
+      "medianWage": 84340,
+      "entryWage": 60126,
+      "experiencedWage": 93096,
+      "projection": null
+    },
+    "19-4099": {
+      "title": "Life, Physical, and Social Science Technicians, All Other",
+      "employment": 380,
+      "medianWage": 61831,
+      "entryWage": 40393,
+      "experiencedWage": 67109,
+      "projection": {
+        "base": 330,
+        "projected": 380,
+        "changePercent": 15.15,
+        "annualOpenings": 45
+      }
+    },
+    "19-5011": {
+      "title": "Occupational Health and Safety Specialists",
+      "employment": 520,
+      "medianWage": 95258,
+      "entryWage": 67557,
+      "experiencedWage": 110685,
+      "projection": {
+        "base": 380,
+        "projected": 440,
+        "changePercent": 15.79,
+        "annualOpenings": 46
+      }
+    },
+    "19-5012": {
+      "title": "Occupational Health and Safety Technicians",
+      "employment": 110,
+      "medianWage": 64881,
+      "entryWage": 47723,
+      "experiencedWage": 76782,
+      "projection": null
+    },
+    "21-1012": {
+      "title": "Educational, Guidance, School, and Vocational Counselors",
+      "employment": 1860,
+      "medianWage": 63732,
+      "entryWage": 47084,
+      "experiencedWage": 79027,
+      "projection": {
+        "base": 2010,
+        "projected": 2420,
+        "changePercent": 20.4,
+        "annualOpenings": 201
+      }
+    },
+    "21-1015": {
+      "title": "Rehabilitation Counselors",
+      "employment": 360,
+      "medianWage": 45456,
+      "entryWage": 38198,
+      "experiencedWage": 54438,
+      "projection": {
+        "base": 360,
+        "projected": 420,
+        "changePercent": 16.67,
+        "annualOpenings": 36
+      }
+    },
+    "21-1018": {
+      "title": "Substance abuse, behavioral disorder, and mental health counselors?(OES-specific code and title)",
+      "employment": 1750,
+      "medianWage": 57064,
+      "entryWage": 44079,
+      "experiencedWage": 71851,
+      "projection": {
+        "base": 1920,
+        "projected": 2460,
+        "changePercent": 28.13,
+        "annualOpenings": 234
+      }
+    },
+    "21-1019": {
+      "title": "Counselors, All Other",
+      "employment": null,
+      "medianWage": 48337,
+      "entryWage": 35189,
+      "experiencedWage": 72772,
+      "projection": null
+    },
+    "21-1021": {
+      "title": "Child, Family, and School Social Workers",
+      "employment": 1990,
+      "medianWage": 67260,
+      "entryWage": 49942,
+      "experiencedWage": 76920,
+      "projection": {
+        "base": 2070,
+        "projected": 2520,
+        "changePercent": 21.74,
+        "annualOpenings": 215
+      }
+    },
+    "21-1022": {
+      "title": "Healthcare Social Workers",
+      "employment": 1030,
+      "medianWage": 65478,
+      "entryWage": 49132,
+      "experiencedWage": 75690,
+      "projection": {
+        "base": 1370,
+        "projected": 1730,
+        "changePercent": 26.28,
+        "annualOpenings": 166
+      }
+    },
+    "21-1023": {
+      "title": "Mental Health and Substance Abuse Social Workers",
+      "employment": 820,
+      "medianWage": 70081,
+      "entryWage": 53683,
+      "experiencedWage": 82062,
+      "projection": {
+        "base": 750,
+        "projected": 950,
+        "changePercent": 26.67,
+        "annualOpenings": 80
+      }
+    },
+    "21-1029": {
+      "title": "Social Workers, All Other",
+      "employment": 250,
+      "medianWage": 84759,
+      "entryWage": 58967,
+      "experiencedWage": 92681,
+      "projection": {
+        "base": 190,
+        "projected": 220,
+        "changePercent": 15.79,
+        "annualOpenings": 23
+      }
+    },
+    "21-1091": {
+      "title": "Health Educators",
+      "employment": 210,
+      "medianWage": 53622,
+      "entryWage": 40291,
+      "experiencedWage": 70863,
+      "projection": {
+        "base": 170,
+        "projected": 200,
+        "changePercent": 17.65,
+        "annualOpenings": 23
+      }
+    },
+    "21-1092": {
+      "title": "Probation Officers and Correctional Treatment Specialists",
+      "employment": 460,
+      "medianWage": 85350,
+      "entryWage": 61403,
+      "experiencedWage": 90564,
+      "projection": {
+        "base": 580,
+        "projected": 700,
+        "changePercent": 20.69,
+        "annualOpenings": 62
+      }
+    },
+    "21-1093": {
+      "title": "Social and Human Service Assistants",
+      "employment": 2770,
+      "medianWage": 45809,
+      "entryWage": 35943,
+      "experiencedWage": 52675,
+      "projection": {
+        "base": 2810,
+        "projected": 3510,
+        "changePercent": 24.91,
+        "annualOpenings": 390
+      }
+    },
+    "21-1094": {
+      "title": "Community Health Workers",
+      "employment": 360,
+      "medianWage": 54379,
+      "entryWage": 43343,
+      "experiencedWage": 63237,
+      "projection": {
+        "base": 690,
+        "projected": 900,
+        "changePercent": 30.43,
+        "annualOpenings": 101
+      }
+    },
+    "21-1099": {
+      "title": "Community and Social Service Specialists, All Other",
+      "employment": 590,
+      "medianWage": 62945,
+      "entryWage": 52489,
+      "experiencedWage": 73250,
+      "projection": {
+        "base": 240,
+        "projected": 290,
+        "changePercent": 20.83,
+        "annualOpenings": 35
+      }
+    },
+    "21-2011": {
+      "title": "Clergy",
+      "employment": 680,
+      "medianWage": 53975,
+      "entryWage": 43541,
+      "experiencedWage": 70972,
+      "projection": {
+        "base": 1300,
+        "projected": 1520,
+        "changePercent": 16.92,
+        "annualOpenings": 142
+      }
+    },
+    "21-2021": {
+      "title": "Directors, Religious Activities and Education",
+      "employment": 220,
+      "medianWage": 47361,
+      "entryWage": 36348,
+      "experiencedWage": 60516,
+      "projection": {
+        "base": 630,
+        "projected": 740,
+        "changePercent": 17.46,
+        "annualOpenings": 81
+      }
+    },
+    "21-2099": {
+      "title": "Religious Workers, All Other",
+      "employment": 100,
+      "medianWage": 48646,
+      "entryWage": 35295,
+      "experiencedWage": 72858,
+      "projection": {
+        "base": 210,
+        "projected": 240,
+        "changePercent": 14.29,
+        "annualOpenings": 33
+      }
+    },
+    "23-1011": {
+      "title": "Lawyers",
+      "employment": 3150,
+      "medianWage": 132993,
+      "entryWage": 80612,
+      "experiencedWage": 179860,
+      "projection": {
+        "base": 4170,
+        "projected": 4610,
+        "changePercent": 10.55,
+        "annualOpenings": 214
+      }
+    },
+    "23-1021": {
+      "title": "Administrative Law Judges, Adjudicators, and Hearing Officers",
+      "employment": 70,
+      "medianWage": 120831,
+      "entryWage": 97479,
+      "experiencedWage": 141538,
+      "projection": {
+        "base": 60,
+        "projected": 70,
+        "changePercent": 16.67,
+        "annualOpenings": 1
+      }
+    },
+    "23-1022": {
+      "title": "Arbitrators, Mediators, and Conciliators",
+      "employment": 80,
+      "medianWage": 70574,
+      "entryWage": 57625,
+      "experiencedWage": 92690,
+      "projection": null
+    },
+    "23-1023": {
+      "title": "Judges, Magistrate Judges, and Magistrates",
+      "employment": 220,
+      "medianWage": 179127,
+      "entryWage": 158126,
+      "experiencedWage": 201919,
+      "projection": {
+        "base": 370,
+        "projected": 450,
+        "changePercent": 21.62,
+        "annualOpenings": 28
+      }
+    },
+    "23-2011": {
+      "title": "Paralegals and Legal Assistants",
+      "employment": 2210,
+      "medianWage": 59147,
+      "entryWage": 47012,
+      "experiencedWage": 68428,
+      "projection": {
+        "base": 2000,
+        "projected": 2090,
+        "changePercent": 4.5,
+        "annualOpenings": 219
+      }
+    },
+    "23-2093": {
+      "title": "Title Examiners, Abstractors, and Searchers",
+      "employment": 140,
+      "medianWage": 59723,
+      "entryWage": 47220,
+      "experiencedWage": 71018,
+      "projection": {
+        "base": 120,
+        "projected": 120,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "23-2099": {
+      "title": "Legal Support Workers, All Other",
+      "employment": 120,
+      "medianWage": 64420,
+      "entryWage": 52595,
+      "experiencedWage": 98922,
+      "projection": {
+        "base": 90,
+        "projected": 110,
+        "changePercent": 22.22,
+        "annualOpenings": 12
+      }
+    },
+    "25-1011": {
+      "title": "Business Teachers, Postsecondary",
+      "employment": 540,
+      "medianWage": 87837,
+      "entryWage": 53324,
+      "experiencedWage": 143283,
+      "projection": {
+        "base": 650,
+        "projected": 790,
+        "changePercent": 21.54,
+        "annualOpenings": 64
+      }
+    },
+    "25-1021": {
+      "title": "Computer Science Teachers, Postsecondary",
+      "employment": 210,
+      "medianWage": 96981,
+      "entryWage": 55707,
+      "experiencedWage": 125145,
+      "projection": {
+        "base": 240,
+        "projected": 300,
+        "changePercent": 25,
+        "annualOpenings": 26
+      }
+    },
+    "25-1022": {
+      "title": "Mathematical Science Teachers, Postsecondary",
+      "employment": 410,
+      "medianWage": 81937,
+      "entryWage": 55366,
+      "experiencedWage": 103824,
+      "projection": {
+        "base": 380,
+        "projected": 450,
+        "changePercent": 18.42,
+        "annualOpenings": 37
+      }
+    },
+    "25-1041": {
+      "title": "Agricultural Sciences Teachers, Postsecondary",
+      "employment": null,
+      "medianWage": 50264,
+      "entryWage": 50261,
+      "experiencedWage": 64252,
+      "projection": null
+    },
+    "25-1042": {
+      "title": "Biological Science Teachers, Postsecondary",
+      "employment": 300,
+      "medianWage": 77793,
+      "entryWage": 54532,
+      "experiencedWage": 117498,
+      "projection": {
+        "base": 360,
+        "projected": 450,
+        "changePercent": 25,
+        "annualOpenings": 39
+      }
+    },
+    "25-1051": {
+      "title": "Atmospheric, Earth, Marine, and Space Sciences Teachers, Postsecondary",
+      "employment": 80,
+      "medianWage": 78783,
+      "entryWage": 61939,
+      "experiencedWage": 104931,
+      "projection": {
+        "base": 70,
+        "projected": 90,
+        "changePercent": 28.57,
+        "annualOpenings": 2
+      }
+    },
+    "25-1052": {
+      "title": "Chemistry Teachers, Postsecondary",
+      "employment": 140,
+      "medianWage": 85112,
+      "entryWage": 56737,
+      "experiencedWage": 129624,
+      "projection": {
+        "base": 150,
+        "projected": 180,
+        "changePercent": 20,
+        "annualOpenings": 23
+      }
+    },
+    "25-1061": {
+      "title": "Anthropology and Archeology Teachers, Postsecondary",
+      "employment": null,
+      "medianWage": 99449,
+      "entryWage": 56890,
+      "experiencedWage": 125370,
+      "projection": null
+    },
+    "25-1062": {
+      "title": "Area, Ethnic, and Cultural Studies Teachers, Postsecondary",
+      "employment": 60,
+      "medianWage": 79893,
+      "entryWage": 58278,
+      "experiencedWage": 122513,
+      "projection": null
+    },
+    "25-1063": {
+      "title": "Economics Teachers, Postsecondary",
+      "employment": 70,
+      "medianWage": 104264,
+      "entryWage": 75769,
+      "experiencedWage": 124782,
+      "projection": {
+        "base": 80,
+        "projected": 100,
+        "changePercent": 25,
+        "annualOpenings": 2
+      }
+    },
+    "25-1065": {
+      "title": "Political Science Teachers, Postsecondary",
+      "employment": 80,
+      "medianWage": 84526,
+      "entryWage": 56436,
+      "experiencedWage": 123050,
+      "projection": {
+        "base": 80,
+        "projected": 100,
+        "changePercent": 25,
+        "annualOpenings": 2
+      }
+    },
+    "25-1066": {
+      "title": "Psychology Teachers, Postsecondary",
+      "employment": 270,
+      "medianWage": 79717,
+      "entryWage": 59075,
+      "experiencedWage": 112163,
+      "projection": {
+        "base": 300,
+        "projected": 360,
+        "changePercent": 20,
+        "annualOpenings": 26
+      }
+    },
+    "25-1067": {
+      "title": "Sociology Teachers, Postsecondary",
+      "employment": 140,
+      "medianWage": 68184,
+      "entryWage": 54559,
+      "experiencedWage": 92532,
+      "projection": {
+        "base": 90,
+        "projected": 110,
+        "changePercent": 22.22,
+        "annualOpenings": 2
+      }
+    },
+    "25-1069": {
+      "title": "Social Sciences Teachers, Postsecondary, All Other",
+      "employment": 120,
+      "medianWage": 68585,
+      "entryWage": 51752,
+      "experiencedWage": 97234,
+      "projection": {
+        "base": 300,
+        "projected": 360,
+        "changePercent": 20,
+        "annualOpenings": 36
+      }
+    },
+    "25-1071": {
+      "title": "Health Specialties Teachers, Postsecondary",
+      "employment": 1240,
+      "medianWage": 86635,
+      "entryWage": 57058,
+      "experiencedWage": 142498,
+      "projection": {
+        "base": 1180,
+        "projected": 1620,
+        "changePercent": 37.29,
+        "annualOpenings": 154
+      }
+    },
+    "25-1072": {
+      "title": "Nursing Instructors and Teachers, Postsecondary",
+      "employment": 430,
+      "medianWage": 66882,
+      "entryWage": 51668,
+      "experiencedWage": 111387,
+      "projection": {
+        "base": 370,
+        "projected": 510,
+        "changePercent": 37.84,
+        "annualOpenings": 54
+      }
+    },
+    "25-1081": {
+      "title": "Education Teachers, Postsecondary",
+      "employment": 600,
+      "medianWage": 77199,
+      "entryWage": 56461,
+      "experiencedWage": 112018,
+      "projection": {
+        "base": 430,
+        "projected": 510,
+        "changePercent": 18.6,
+        "annualOpenings": 48
+      }
+    },
+    "25-1111": {
+      "title": "Criminal Justice and Law Enforcement Teachers, Postsecondary",
+      "employment": 90,
+      "medianWage": 60741,
+      "entryWage": 49287,
+      "experiencedWage": 82880,
+      "projection": {
+        "base": 130,
+        "projected": 160,
+        "changePercent": 23.08,
+        "annualOpenings": 23
+      }
+    },
+    "25-1112": {
+      "title": "Law Teachers, Postsecondary",
+      "employment": 120,
+      "medianWage": 134862,
+      "entryWage": 64392,
+      "experiencedWage": 162054,
+      "projection": {
+        "base": 90,
+        "projected": 100,
+        "changePercent": 11.11,
+        "annualOpenings": 1
+      }
+    },
+    "25-1113": {
+      "title": "Social Work Teachers, Postsecondary",
+      "employment": 130,
+      "medianWage": 107229,
+      "entryWage": 73469,
+      "experiencedWage": 159047,
+      "projection": {
+        "base": 140,
+        "projected": 160,
+        "changePercent": 14.29,
+        "annualOpenings": 22
+      }
+    },
+    "25-1121": {
+      "title": "Art, Drama, and Music Teachers, Postsecondary",
+      "employment": 730,
+      "medianWage": 70844,
+      "entryWage": 53908,
+      "experiencedWage": 103625,
+      "projection": {
+        "base": 710,
+        "projected": 840,
+        "changePercent": 18.31,
+        "annualOpenings": 73
+      }
+    },
+    "25-1122": {
+      "title": "Communications Teachers, Postsecondary",
+      "employment": 260,
+      "medianWage": 79838,
+      "entryWage": 53029,
+      "experiencedWage": 104030,
+      "projection": {
+        "base": 260,
+        "projected": 320,
+        "changePercent": 23.08,
+        "annualOpenings": 26
+      }
+    },
+    "25-1123": {
+      "title": "English Language and Literature Teachers, Postsecondary",
+      "employment": 460,
+      "medianWage": 77077,
+      "entryWage": 53666,
+      "experiencedWage": 104546,
+      "projection": {
+        "base": 630,
+        "projected": 730,
+        "changePercent": 15.87,
+        "annualOpenings": 60
+      }
+    },
+    "25-1124": {
+      "title": "Foreign Language and Literature Teachers, Postsecondary",
+      "employment": 50,
+      "medianWage": 66435,
+      "entryWage": 50345,
+      "experiencedWage": 82109,
+      "projection": {
+        "base": 70,
+        "projected": 80,
+        "changePercent": 14.29,
+        "annualOpenings": 1
+      }
+    },
+    "25-1125": {
+      "title": "History Teachers, Postsecondary",
+      "employment": 150,
+      "medianWage": 85325,
+      "entryWage": 56635,
+      "experiencedWage": 119969,
+      "projection": {
+        "base": 130,
+        "projected": 150,
+        "changePercent": 15.38,
+        "annualOpenings": 22
+      }
+    },
+    "25-1126": {
+      "title": "Philosophy and Religion Teachers, Postsecondary",
+      "employment": 150,
+      "medianWage": 74817,
+      "entryWage": 54521,
+      "experiencedWage": 98267,
+      "projection": {
+        "base": 140,
+        "projected": 170,
+        "changePercent": 21.43,
+        "annualOpenings": 23
+      }
+    },
+    "25-1193": {
+      "title": "Recreation and Fitness Studies Teachers, Postsecondary",
+      "employment": 50,
+      "medianWage": 63748,
+      "entryWage": 50402,
+      "experiencedWage": 77626,
+      "projection": null
+    },
+    "25-1194": {
+      "title": "Vocational Education Teachers, Postsecondary",
+      "employment": 480,
+      "medianWage": 58337,
+      "entryWage": 50216,
+      "experiencedWage": 79804,
+      "projection": {
+        "base": 480,
+        "projected": 560,
+        "changePercent": 16.67,
+        "annualOpenings": 48
+      }
+    },
+    "25-1199": {
+      "title": "Postsecondary Teachers, All Other",
+      "employment": 130,
+      "medianWage": 54153,
+      "entryWage": 50330,
+      "experiencedWage": 85745,
+      "projection": {
+        "base": 270,
+        "projected": 320,
+        "changePercent": 18.52,
+        "annualOpenings": 25
+      }
+    },
+    "25-2011": {
+      "title": "Preschool Teachers, Except Special Education",
+      "employment": 1670,
+      "medianWage": 39095,
+      "entryWage": 36573,
+      "experiencedWage": 52167,
+      "projection": {
+        "base": 1560,
+        "projected": 1870,
+        "changePercent": 19.87,
+        "annualOpenings": 211
+      }
+    },
+    "25-2012": {
+      "title": "Kindergarten Teachers, Except Special Education",
+      "employment": 570,
+      "medianWage": 71775,
+      "entryWage": 50210,
+      "experiencedWage": 89181,
+      "projection": {
+        "base": 510,
+        "projected": 600,
+        "changePercent": 17.65,
+        "annualOpenings": 69
+      }
+    },
+    "25-2021": {
+      "title": "Elementary School Teachers, Except Special Education",
+      "employment": 7400,
+      "medianWage": 77547,
+      "entryWage": 52217,
+      "experiencedWage": 89249,
+      "projection": {
+        "base": 7660,
+        "projected": 9100,
+        "changePercent": 18.8,
+        "annualOpenings": 704
+      }
+    },
+    "25-2022": {
+      "title": "Middle School Teachers, Except Special and Career/Technical Education",
+      "employment": 3270,
+      "medianWage": 83376,
+      "entryWage": 55462,
+      "experiencedWage": 99279,
+      "projection": {
+        "base": 1830,
+        "projected": 2170,
+        "changePercent": 18.58,
+        "annualOpenings": 174
+      }
+    },
+    "25-2023": {
+      "title": "Career/Technical  Education Teachers, Middle School",
+      "employment": 170,
+      "medianWage": 72133,
+      "entryWage": 53523,
+      "experiencedWage": 89056,
+      "projection": {
+        "base": 80,
+        "projected": 100,
+        "changePercent": 25,
+        "annualOpenings": 2
+      }
+    },
+    "25-2031": {
+      "title": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "employment": 4100,
+      "medianWage": 79430,
+      "entryWage": 53518,
+      "experiencedWage": 94693,
+      "projection": {
+        "base": 4870,
+        "projected": 5790,
+        "changePercent": 18.89,
+        "annualOpenings": 422
+      }
+    },
+    "25-2032": {
+      "title": "Career/Technical Education Teachers, Secondary School",
+      "employment": 670,
+      "medianWage": 80906,
+      "entryWage": 55383,
+      "experiencedWage": 90119,
+      "projection": {
+        "base": 490,
+        "projected": 580,
+        "changePercent": 18.37,
+        "annualOpenings": 49
+      }
+    },
+    "25-2051": {
+      "title": "Special Education Teachers, Preschool",
+      "employment": 240,
+      "medianWage": 60118,
+      "entryWage": 47296,
+      "experiencedWage": 80866,
+      "projection": {
+        "base": 140,
+        "projected": 170,
+        "changePercent": 21.43,
+        "annualOpenings": 23
+      }
+    },
+    "25-2052": {
+      "title": "Special Education Teachers, Kindergarten and Elementary School",
+      "employment": 1650,
+      "medianWage": 66687,
+      "entryWage": 53871,
+      "experiencedWage": 83961,
+      "projection": {
+        "base": 1430,
+        "projected": 1700,
+        "changePercent": 18.88,
+        "annualOpenings": 127
+      }
+    },
+    "25-2057": {
+      "title": "Special Education Teachers, Middle School",
+      "employment": 770,
+      "medianWage": 75886,
+      "entryWage": 56266,
+      "experiencedWage": 89736,
+      "projection": {
+        "base": 340,
+        "projected": 410,
+        "changePercent": 20.59,
+        "annualOpenings": 27
+      }
+    },
+    "25-2058": {
+      "title": "Special Education Teachers, Secondary School",
+      "employment": 940,
+      "medianWage": 76785,
+      "entryWage": 55004,
+      "experiencedWage": 88788,
+      "projection": {
+        "base": 1990,
+        "projected": 2360,
+        "changePercent": 18.59,
+        "annualOpenings": 177
+      }
+    },
+    "25-2059": {
+      "title": "Special Education Teachers, All Other",
+      "employment": 100,
+      "medianWage": 47706,
+      "entryWage": 41014,
+      "experiencedWage": 72361,
+      "projection": {
+        "base": 60,
+        "projected": 70,
+        "changePercent": 16.67,
+        "annualOpenings": 1
+      }
+    },
+    "25-3011": {
+      "title": "Adult Basic and Secondary Education and Literacy Teachers and Instructors",
+      "employment": 110,
+      "medianWage": 60856,
+      "entryWage": 44772,
+      "experiencedWage": 64116,
+      "projection": {
+        "base": 240,
+        "projected": 240,
+        "changePercent": 0,
+        "annualOpenings": 30
+      }
+    },
+    "25-3021": {
+      "title": "Self-Enrichment Education Teachers",
+      "employment": 1460,
+      "medianWage": 46416,
+      "entryWage": 35872,
+      "experiencedWage": 63984,
+      "projection": {
+        "base": 1910,
+        "projected": 2230,
+        "changePercent": 16.75,
+        "annualOpenings": 282
+      }
+    },
+    "25-3031": {
+      "title": "Substitute Teachers, Short-Term",
+      "employment": 4140,
+      "medianWage": 43940,
+      "entryWage": 35794,
+      "experiencedWage": 50923,
+      "projection": {
+        "base": 3420,
+        "projected": 4210,
+        "changePercent": 23.1,
+        "annualOpenings": 539
+      }
+    },
+    "25-3041": {
+      "title": "Tutors",
+      "employment": 490,
+      "medianWage": 46855,
+      "entryWage": 33406,
+      "experiencedWage": 62253,
+      "projection": null
+    },
+    "25-3099": {
+      "title": "Teachers and Instructors, All Other",
+      "employment": 110,
+      "medianWage": 77853,
+      "entryWage": 51407,
+      "experiencedWage": 98870,
+      "projection": null
+    },
+    "25-4011": {
+      "title": "Archivists",
+      "employment": null,
+      "medianWage": 55568,
+      "entryWage": 45617,
+      "experiencedWage": 77080,
+      "projection": null
+    },
+    "25-4012": {
+      "title": "Curators",
+      "employment": 70,
+      "medianWage": 56841,
+      "entryWage": 43039,
+      "experiencedWage": 76856,
+      "projection": {
+        "base": 80,
+        "projected": 100,
+        "changePercent": 25,
+        "annualOpenings": 22
+      }
+    },
+    "25-4013": {
+      "title": "Museum Technicians and Conservators",
+      "employment": null,
+      "medianWage": 47500,
+      "entryWage": 34820,
+      "experiencedWage": 60806,
+      "projection": null
+    },
+    "25-4022": {
+      "title": "Librarians and Media Collections Specialists",
+      "employment": 640,
+      "medianWage": 63682,
+      "entryWage": 47495,
+      "experiencedWage": 84940,
+      "projection": {
+        "base": 750,
+        "projected": 890,
+        "changePercent": 18.67,
+        "annualOpenings": 94
+      }
+    },
+    "25-4031": {
+      "title": "Library Technicians",
+      "employment": 120,
+      "medianWage": 49231,
+      "entryWage": 34717,
+      "experiencedWage": 58741,
+      "projection": {
+        "base": 170,
+        "projected": 180,
+        "changePercent": 5.88,
+        "annualOpenings": 31
+      }
+    },
+    "25-9031": {
+      "title": "Instructional Coordinators",
+      "employment": 810,
+      "medianWage": 75783,
+      "entryWage": 49050,
+      "experiencedWage": 90337,
+      "projection": {
+        "base": 1140,
+        "projected": 1350,
+        "changePercent": 18.42,
+        "annualOpenings": 131
+      }
+    },
+    "25-9044": {
+      "title": "Teaching Assistants, Postsecondary",
+      "employment": 440,
+      "medianWage": 61550,
+      "entryWage": 41262,
+      "experiencedWage": 65800,
+      "projection": {
+        "base": 850,
+        "projected": 1020,
+        "changePercent": 20,
+        "annualOpenings": 127
+      }
+    },
+    "25-9045": {
+      "title": "Teaching Assistants, Except Postsecondary",
+      "employment": 9610,
+      "medianWage": 36605,
+      "entryWage": 33616,
+      "experiencedWage": 41544,
+      "projection": {
+        "base": 7840,
+        "projected": 9230,
+        "changePercent": 17.73,
+        "annualOpenings": 1129
+      }
+    },
+    "25-9099": {
+      "title": "Education, Training, and Library Workers, All Other",
+      "employment": 50,
+      "medianWage": 51833,
+      "entryWage": 39471,
+      "experiencedWage": 67769,
+      "projection": null
+    },
+    "27-1011": {
+      "title": "Art Directors",
+      "employment": 150,
+      "medianWage": 98342,
+      "entryWage": 57241,
+      "experiencedWage": 130898,
+      "projection": {
+        "base": 350,
+        "projected": 380,
+        "changePercent": 8.57,
+        "annualOpenings": 43
+      }
+    },
+    "27-1013": {
+      "title": "Fine Artists, Including Painters, Sculptors, and Illustrators",
+      "employment": 60,
+      "medianWage": 56564,
+      "entryWage": 43319,
+      "experiencedWage": 67744,
+      "projection": {
+        "base": 90,
+        "projected": 100,
+        "changePercent": 11.11,
+        "annualOpenings": 11
+      }
+    },
+    "27-1014": {
+      "title": "Multimedia Artists and Animators",
+      "employment": null,
+      "medianWage": 73400,
+      "entryWage": 62351,
+      "experiencedWage": 108432,
+      "projection": null
+    },
+    "27-1021": {
+      "title": "Commercial and Industrial Designers",
+      "employment": 170,
+      "medianWage": 79346,
+      "entryWage": 53676,
+      "experiencedWage": 105400,
+      "projection": {
+        "base": 180,
+        "projected": 180,
+        "changePercent": 0,
+        "annualOpenings": 10
+      }
+    },
+    "27-1023": {
+      "title": "Floral Designers",
+      "employment": 150,
+      "medianWage": 37726,
+      "entryWage": 35381,
+      "experiencedWage": 43865,
+      "projection": {
+        "base": 170,
+        "projected": 150,
+        "changePercent": -11.76,
+        "annualOpenings": 18
+      }
+    },
+    "27-1024": {
+      "title": "Graphic Designers",
+      "employment": 600,
+      "medianWage": 61625,
+      "entryWage": 44547,
+      "experiencedWage": 76905,
+      "projection": {
+        "base": 1070,
+        "projected": 1080,
+        "changePercent": 0.93,
+        "annualOpenings": 91
+      }
+    },
+    "27-1025": {
+      "title": "Interior Designers",
+      "employment": 170,
+      "medianWage": 56211,
+      "entryWage": 42171,
+      "experiencedWage": 75517,
+      "projection": {
+        "base": 350,
+        "projected": 330,
+        "changePercent": -5.71,
+        "annualOpenings": 28
+      }
+    },
+    "27-1026": {
+      "title": "Merchandise Displayers and Window Trimmers",
+      "employment": 600,
+      "medianWage": 43430,
+      "entryWage": 37203,
+      "experiencedWage": 53149,
+      "projection": {
+        "base": 720,
+        "projected": 710,
+        "changePercent": -1.39,
+        "annualOpenings": 79
+      }
+    },
+    "27-1027": {
+      "title": "Set and Exhibit Designers",
+      "employment": null,
+      "medianWage": 81966,
+      "entryWage": 52904,
+      "experiencedWage": 130480,
+      "projection": null
+    },
+    "27-1029": {
+      "title": "Designers, All Other",
+      "employment": null,
+      "medianWage": 77453,
+      "entryWage": 57108,
+      "experiencedWage": 114676,
+      "projection": null
+    },
+    "27-2012": {
+      "title": "Producers and Directors",
+      "employment": 370,
+      "medianWage": 81713,
+      "entryWage": 52045,
+      "experiencedWage": 130279,
+      "projection": {
+        "base": 570,
+        "projected": 570,
+        "changePercent": 0,
+        "annualOpenings": 50
+      }
+    },
+    "27-2022": {
+      "title": "Coaches and Scouts",
+      "employment": 1060,
+      "medianWage": 52960,
+      "entryWage": 37716,
+      "experiencedWage": 80172,
+      "projection": {
+        "base": 1370,
+        "projected": 1720,
+        "changePercent": 25.55,
+        "annualOpenings": 235
+      }
+    },
+    "27-2023": {
+      "title": "Umpires, Referees, and Other Sports Officials",
+      "employment": null,
+      "medianWage": 35037,
+      "entryWage": 34492,
+      "experiencedWage": 74970,
+      "projection": null
+    },
+    "27-2041": {
+      "title": "Music Directors and Composers",
+      "employment": 160,
+      "medianWage": 63704,
+      "entryWage": 42765,
+      "experiencedWage": 102644,
+      "projection": {
+        "base": 330,
+        "projected": 380,
+        "changePercent": 15.15,
+        "annualOpenings": 45
+      }
+    },
+    "27-3011": {
+      "title": "Radio and Television Announcers",
+      "employment": 100,
+      "medianWage": 56830,
+      "entryWage": 34660,
+      "experiencedWage": 104924,
+      "projection": {
+        "base": 130,
+        "projected": 130,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "27-3023": {
+      "title": "News Analysts, Reporters, and Journalist",
+      "employment": 120,
+      "medianWage": 62464,
+      "entryWage": 41585,
+      "experiencedWage": 107688,
+      "projection": {
+        "base": 170,
+        "projected": 140,
+        "changePercent": -17.65,
+        "annualOpenings": 17
+      }
+    },
+    "27-3031": {
+      "title": "Public Relations Specialists",
+      "employment": 920,
+      "medianWage": 69452,
+      "entryWage": 48740,
+      "experiencedWage": 92639,
+      "projection": {
+        "base": 1070,
+        "projected": 1280,
+        "changePercent": 19.63,
+        "annualOpenings": 111
+      }
+    },
+    "27-3041": {
+      "title": "Editors",
+      "employment": 220,
+      "medianWage": 73527,
+      "entryWage": 48794,
+      "experiencedWage": 99136,
+      "projection": {
+        "base": 310,
+        "projected": 280,
+        "changePercent": -9.68,
+        "annualOpenings": 27
+      }
+    },
+    "27-3042": {
+      "title": "Technical Writers",
+      "employment": 90,
+      "medianWage": 80494,
+      "entryWage": 62470,
+      "experiencedWage": 103744,
+      "projection": {
+        "base": 140,
+        "projected": 140,
+        "changePercent": 0,
+        "annualOpenings": 10
+      }
+    },
+    "27-3043": {
+      "title": "Writers and Authors",
+      "employment": 100,
+      "medianWage": 67305,
+      "entryWage": 51973,
+      "experiencedWage": 91556,
+      "projection": {
+        "base": 460,
+        "projected": 490,
+        "changePercent": 6.52,
+        "annualOpenings": 53
+      }
+    },
+    "27-3091": {
+      "title": "Interpreters and Translators",
+      "employment": 170,
+      "medianWage": 49281,
+      "entryWage": 46595,
+      "experiencedWage": 62814,
+      "projection": {
+        "base": 190,
+        "projected": 220,
+        "changePercent": 15.79,
+        "annualOpenings": 23
+      }
+    },
+    "27-3092": {
+      "title": "Court Reporters and Simultaneous Captioners",
+      "employment": 70,
+      "medianWage": 102411,
+      "entryWage": 64940,
+      "experiencedWage": 113390,
+      "projection": {
+        "base": 70,
+        "projected": 80,
+        "changePercent": 14.29,
+        "annualOpenings": 1
+      }
+    },
+    "27-4011": {
+      "title": "Audio and Video Equipment Technicians",
+      "employment": 270,
+      "medianWage": 58077,
+      "entryWage": 41434,
+      "experiencedWage": 78107,
+      "projection": {
+        "base": 200,
+        "projected": 220,
+        "changePercent": 10,
+        "annualOpenings": 22
+      }
+    },
+    "27-4012": {
+      "title": "Broadcast Technicians",
+      "employment": 80,
+      "medianWage": 79455,
+      "entryWage": 34231,
+      "experiencedWage": 96853,
+      "projection": {
+        "base": 170,
+        "projected": 170,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "27-4014": {
+      "title": "Sound Engineering Technicians",
+      "employment": 50,
+      "medianWage": 78391,
+      "entryWage": 59598,
+      "experiencedWage": 103605,
+      "projection": null
+    },
+    "27-4015": {
+      "title": "Lighting Technicians",
+      "employment": 50,
+      "medianWage": 68954,
+      "entryWage": 45609,
+      "experiencedWage": 78682,
+      "projection": null
+    },
+    "27-4021": {
+      "title": "Photographers",
+      "employment": 140,
+      "medianWage": 40346,
+      "entryWage": 36941,
+      "experiencedWage": 58934,
+      "projection": {
+        "base": 510,
+        "projected": 520,
+        "changePercent": 1.96,
+        "annualOpenings": 51
+      }
+    },
+    "27-4031": {
+      "title": "Camera Operators, Television, Video, and Motion Picture",
+      "employment": 90,
+      "medianWage": 98244,
+      "entryWage": 55668,
+      "experiencedWage": 138127,
+      "projection": null
+    },
+    "27-4032": {
+      "title": "Film and Video Editors",
+      "employment": 80,
+      "medianWage": 75179,
+      "entryWage": 46808,
+      "experiencedWage": 114901,
+      "projection": null
+    },
+    "27-4099": {
+      "title": "Media and Communication Equipment Workers, All Other",
+      "employment": null,
+      "medianWage": 98422,
+      "entryWage": 70663,
+      "experiencedWage": 106963,
+      "projection": null
+    },
+    "29-1011": {
+      "title": "Chiropractors",
+      "employment": 160,
+      "medianWage": 85404,
+      "entryWage": 49041,
+      "experiencedWage": 139969,
+      "projection": null
+    },
+    "29-1021": {
+      "title": "Dentists, General",
+      "employment": 360,
+      "medianWage": 183248,
+      "entryWage": 75382,
+      "experiencedWage": 259729,
+      "projection": {
+        "base": 510,
+        "projected": 600,
+        "changePercent": 17.65,
+        "annualOpenings": 19
+      }
+    },
+    "29-1029": {
+      "title": "Dentists, All Other Specialists",
+      "employment": null,
+      "medianWage": 181534,
+      "entryWage": 74809,
+      "experiencedWage": 244693,
+      "projection": null
+    },
+    "29-1031": {
+      "title": "Dietitians and Nutritionists",
+      "employment": 410,
+      "medianWage": 80045,
+      "entryWage": 60974,
+      "experiencedWage": 88593,
+      "projection": {
+        "base": 400,
+        "projected": 480,
+        "changePercent": 20,
+        "annualOpenings": 38
+      }
+    },
+    "29-1041": {
+      "title": "Optometrists",
+      "employment": 200,
+      "medianWage": 170223,
+      "entryWage": 111817,
+      "experiencedWage": 179913,
+      "projection": {
+        "base": 100,
+        "projected": 110,
+        "changePercent": 10,
+        "annualOpenings": 1
+      }
+    },
+    "29-1051": {
+      "title": "Pharmacists",
+      "employment": 1510,
+      "medianWage": 141557,
+      "entryWage": 101317,
+      "experiencedWage": 159654,
+      "projection": {
+        "base": 1510,
+        "projected": 1640,
+        "changePercent": 8.61,
+        "annualOpenings": 73
+      }
+    },
+    "29-1071": {
+      "title": "Physician Assistants",
+      "employment": 1150,
+      "medianWage": 129646,
+      "entryWage": 101969,
+      "experiencedWage": 145835,
+      "projection": {
+        "base": 810,
+        "projected": 1230,
+        "changePercent": 51.85,
+        "annualOpenings": 92
+      }
+    },
+    "29-1081": {
+      "title": "Podiatrists",
+      "employment": 90,
+      "medianWage": 133282,
+      "entryWage": 74604,
+      "experiencedWage": 163783,
+      "projection": null
+    },
+    "29-1122": {
+      "title": "Occupational Therapists",
+      "employment": 1110,
+      "medianWage": 83842,
+      "entryWage": 63682,
+      "experiencedWage": 97596,
+      "projection": {
+        "base": 620,
+        "projected": 760,
+        "changePercent": 22.58,
+        "annualOpenings": 54
+      }
+    },
+    "29-1123": {
+      "title": "Physical Therapists",
+      "employment": 1580,
+      "medianWage": 97878,
+      "entryWage": 72520,
+      "experiencedWage": 106088,
+      "projection": {
+        "base": 980,
+        "projected": 1210,
+        "changePercent": 23.47,
+        "annualOpenings": 73
+      }
+    },
+    "29-1124": {
+      "title": "Radiation Therapists",
+      "employment": null,
+      "medianWage": 79408,
+      "entryWage": 79175,
+      "experiencedWage": 95180,
+      "projection": null
+    },
+    "29-1125": {
+      "title": "Recreational Therapists",
+      "employment": 70,
+      "medianWage": 66905,
+      "entryWage": 58356,
+      "experiencedWage": 78020,
+      "projection": {
+        "base": 70,
+        "projected": 90,
+        "changePercent": 28.57,
+        "annualOpenings": 2
+      }
+    },
+    "29-1126": {
+      "title": "Respiratory Therapists",
+      "employment": 550,
+      "medianWage": 89151,
+      "entryWage": 76434,
+      "experiencedWage": 98162,
+      "projection": {
+        "base": 530,
+        "projected": 700,
+        "changePercent": 32.08,
+        "annualOpenings": 47
+      }
+    },
+    "29-1127": {
+      "title": "Speech-Language Pathologists",
+      "employment": 990,
+      "medianWage": 84958,
+      "entryWage": 59393,
+      "experiencedWage": 101572,
+      "projection": {
+        "base": 790,
+        "projected": 1060,
+        "changePercent": 34.18,
+        "annualOpenings": 77
+      }
+    },
+    "29-1128": {
+      "title": "Exercise Physiologists",
+      "employment": null,
+      "medianWage": 63766,
+      "entryWage": 51239,
+      "experiencedWage": 85026,
+      "projection": null
+    },
+    "29-1129": {
+      "title": "Therapists, All Other",
+      "employment": 50,
+      "medianWage": 75659,
+      "entryWage": 56630,
+      "experiencedWage": 97550,
+      "projection": {
+        "base": 110,
+        "projected": 130,
+        "changePercent": 18.18,
+        "annualOpenings": 2
+      }
+    },
+    "29-1131": {
+      "title": "Veterinarians",
+      "employment": 260,
+      "medianWage": 131071,
+      "entryWage": 93897,
+      "experiencedWage": 157175,
+      "projection": {
+        "base": 410,
+        "projected": 510,
+        "changePercent": 24.39,
+        "annualOpenings": 20
+      }
+    },
+    "29-1141": {
+      "title": "Registered Nurses",
+      "employment": 15330,
+      "medianWage": 100040,
+      "entryWage": 78608,
+      "experiencedWage": 111280,
+      "projection": {
+        "base": 15350,
+        "projected": 18730,
+        "changePercent": 22.02,
+        "annualOpenings": 1258
+      }
+    },
+    "29-1151": {
+      "title": "Nurse Anesthetists",
+      "employment": 60,
+      "medianWage": 254911,
+      "entryWage": 149805,
+      "experiencedWage": null,
+      "projection": {
+        "base": 210,
+        "projected": 260,
+        "changePercent": 23.81,
+        "annualOpenings": 15
+      }
+    },
+    "29-1161": {
+      "title": "Nurse Midwives",
+      "employment": null,
+      "medianWage": 151674,
+      "entryWage": 128121,
+      "experiencedWage": 160557,
+      "projection": null
+    },
+    "29-1171": {
+      "title": "Nurse Practitioners",
+      "employment": 1340,
+      "medianWage": 135434,
+      "entryWage": 106191,
+      "experiencedWage": 153731,
+      "projection": {
+        "base": 1310,
+        "projected": 2250,
+        "changePercent": 71.76,
+        "annualOpenings": 174
+      }
+    },
+    "29-1181": {
+      "title": "Audiologists",
+      "employment": 80,
+      "medianWage": 79093,
+      "entryWage": 70614,
+      "experiencedWage": 93364,
+      "projection": {
+        "base": 70,
+        "projected": 80,
+        "changePercent": 14.29,
+        "annualOpenings": 1
+      }
+    },
+    "29-1212": {
+      "title": "Cardiologists",
+      "employment": 150,
+      "medianWage": 464440,
+      "entryWage": 191299,
+      "experiencedWage": null,
+      "projection": null
+    },
+    "29-1214": {
+      "title": "Emergency Medicine Physicians",
+      "employment": 230,
+      "medianWage": 311676,
+      "entryWage": 218563,
+      "experiencedWage": null,
+      "projection": null
+    },
+    "29-1215": {
+      "title": "Family Medicine Physicians",
+      "employment": 190,
+      "medianWage": 245279,
+      "entryWage": 166110,
+      "experiencedWage": 313577,
+      "projection": {
+        "base": 320,
+        "projected": 380,
+        "changePercent": 18.75,
+        "annualOpenings": 16
+      }
+    },
+    "29-1216": {
+      "title": "General Internal Medicine Physicians",
+      "employment": 380,
+      "medianWage": 191822,
+      "entryWage": 117366,
+      "experiencedWage": 283724,
+      "projection": {
+        "base": 400,
+        "projected": 490,
+        "changePercent": 22.5,
+        "annualOpenings": 19
+      }
+    },
+    "29-1218": {
+      "title": "Obstetricians and Gynecologists",
+      "employment": 140,
+      "medianWage": 265998,
+      "entryWage": 227709,
+      "experiencedWage": null,
+      "projection": {
+        "base": 100,
+        "projected": 120,
+        "changePercent": 20,
+        "annualOpenings": 2
+      }
+    },
+    "29-1221": {
+      "title": "Pediatricians, General",
+      "employment": 150,
+      "medianWage": 220474,
+      "entryWage": 137986,
+      "experiencedWage": 289456,
+      "projection": {
+        "base": 170,
+        "projected": 200,
+        "changePercent": 17.65,
+        "annualOpenings": 3
+      }
+    },
+    "29-1222": {
+      "title": "Physicians, Pathologists",
+      "employment": null,
+      "medianWage": 314153,
+      "entryWage": 242384,
+      "experiencedWage": null,
+      "projection": null
+    },
+    "29-1223": {
+      "title": "Psychiatrists",
+      "employment": 80,
+      "medianWage": 302388,
+      "entryWage": 134953,
+      "experiencedWage": 314766,
+      "projection": {
+        "base": 110,
+        "projected": 140,
+        "changePercent": 27.27,
+        "annualOpenings": 3
+      }
+    },
+    "29-1224": {
+      "title": "Radiologists",
+      "employment": 140,
+      "medianWage": 257427,
+      "entryWage": 90473,
+      "experiencedWage": 394886,
+      "projection": null
+    },
+    "29-1229": {
+      "title": "Physicians, All Other",
+      "employment": 1910,
+      "medianWage": 126946,
+      "entryWage": 68075,
+      "experiencedWage": 225946,
+      "projection": null
+    },
+    "29-1241": {
+      "title": "Ophthalmologists, Except Pediatric",
+      "employment": 60,
+      "medianWage": 277252,
+      "entryWage": 176848,
+      "experiencedWage": null,
+      "projection": null
+    },
+    "29-1243": {
+      "title": "Pediatric Surgeons",
+      "employment": null,
+      "medianWage": 388684,
+      "entryWage": 232515,
+      "experiencedWage": null,
+      "projection": null
+    },
+    "29-1249": {
+      "title": "Surgeons, All Other",
+      "employment": 160,
+      "medianWage": 422927,
+      "entryWage": 174865,
+      "experiencedWage": null,
+      "projection": null
+    },
+    "29-1292": {
+      "title": "Dental Hygienists",
+      "employment": 910,
+      "medianWage": 84499,
+      "entryWage": 71796,
+      "experiencedWage": 93767,
+      "projection": {
+        "base": 1060,
+        "projected": 1330,
+        "changePercent": 25.47,
+        "annualOpenings": 107
+      }
+    },
+    "29-1299": {
+      "title": "Healthcare Diagnosing or Treating Practitioners, All Other",
+      "employment": 80,
+      "medianWage": 92777,
+      "entryWage": 67486,
+      "experiencedWage": 117390,
+      "projection": null
+    },
+    "29-2010": {
+      "title": "Clinical Laboratory Technologists and Technicians",
+      "employment": 840,
+      "medianWage": 80237,
+      "entryWage": 51514,
+      "experiencedWage": 88805,
+      "projection": {
+        "base": 1000,
+        "projected": 1210,
+        "changePercent": 21,
+        "annualOpenings": 91
+      }
+    },
+    "29-2031": {
+      "title": "Cardiovascular Technologists and Technicians",
+      "employment": 180,
+      "medianWage": 84630,
+      "entryWage": 47527,
+      "experiencedWage": 91443,
+      "projection": {
+        "base": 240,
+        "projected": 300,
+        "changePercent": 25,
+        "annualOpenings": 26
+      }
+    },
+    "29-2032": {
+      "title": "Diagnostic Medical Sonographers",
+      "employment": 390,
+      "medianWage": 99120,
+      "entryWage": 79530,
+      "experiencedWage": 101963,
+      "projection": {
+        "base": 350,
+        "projected": 480,
+        "changePercent": 37.14,
+        "annualOpenings": 33
+      }
+    },
+    "29-2033": {
+      "title": "Nuclear Medicine Technologists",
+      "employment": 80,
+      "medianWage": 106473,
+      "entryWage": 86211,
+      "experiencedWage": 109188,
+      "projection": {
+        "base": 80,
+        "projected": 90,
+        "changePercent": 12.5,
+        "annualOpenings": 1
+      }
+    },
+    "29-2034": {
+      "title": "Radiologic Technologists",
+      "employment": 1130,
+      "medianWage": 84984,
+      "entryWage": 65780,
+      "experiencedWage": 92035,
+      "projection": {
+        "base": 1070,
+        "projected": 1320,
+        "changePercent": 23.36,
+        "annualOpenings": 95
+      }
+    },
+    "29-2035": {
+      "title": "Magnetic Resonance Imaging Technologists",
+      "employment": 210,
+      "medianWage": 92662,
+      "entryWage": 73988,
+      "experiencedWage": 101169,
+      "projection": {
+        "base": 160,
+        "projected": 210,
+        "changePercent": 31.25,
+        "annualOpenings": 15
+      }
+    },
+    "29-2042": {
+      "title": "Emergency Medical Technicians",
+      "employment": 650,
+      "medianWage": 43913,
+      "entryWage": 40114,
+      "experiencedWage": 47581,
+      "projection": null
+    },
+    "29-2043": {
+      "title": "Paramedics",
+      "employment": 360,
+      "medianWage": 62527,
+      "entryWage": 53652,
+      "experiencedWage": 70945,
+      "projection": null
+    },
+    "29-2051": {
+      "title": "Dietetic Technicians",
+      "employment": 180,
+      "medianWage": 40901,
+      "entryWage": 37473,
+      "experiencedWage": 50283,
+      "projection": {
+        "base": 140,
+        "projected": 170,
+        "changePercent": 21.43,
+        "annualOpenings": 23
+      }
+    },
+    "29-2052": {
+      "title": "Pharmacy Technicians",
+      "employment": 1950,
+      "medianWage": 41213,
+      "entryWage": 36292,
+      "experiencedWage": 47357,
+      "projection": {
+        "base": 1700,
+        "projected": 1710,
+        "changePercent": 0.59,
+        "annualOpenings": 161
+      }
+    },
+    "29-2053": {
+      "title": "Psychiatric Technicians",
+      "employment": 70,
+      "medianWage": 49670,
+      "entryWage": 39509,
+      "experiencedWage": 63482,
+      "projection": null
+    },
+    "29-2055": {
+      "title": "Surgical Technologists",
+      "employment": 580,
+      "medianWage": 79605,
+      "entryWage": 63273,
+      "experiencedWage": 97932,
+      "projection": {
+        "base": 460,
+        "projected": 570,
+        "changePercent": 23.91,
+        "annualOpenings": 51
+      }
+    },
+    "29-2056": {
+      "title": "Veterinary Technologists and Technicians",
+      "employment": 440,
+      "medianWage": 51767,
+      "entryWage": 47268,
+      "experiencedWage": 58799,
+      "projection": {
+        "base": 550,
+        "projected": 670,
+        "changePercent": 21.82,
+        "annualOpenings": 62
+      }
+    },
+    "29-2057": {
+      "title": "Ophthalmic Medical Technicians",
+      "employment": 490,
+      "medianWage": 44796,
+      "entryWage": 39543,
+      "experiencedWage": 48409,
+      "projection": {
+        "base": 430,
+        "projected": 570,
+        "changePercent": 32.56,
+        "annualOpenings": 74
+      }
+    },
+    "29-2061": {
+      "title": "Licensed Practical and Licensed Vocational Nurses",
+      "employment": 3890,
+      "medianWage": 64332,
+      "entryWage": 54713,
+      "experiencedWage": 69937,
+      "projection": {
+        "base": 4410,
+        "projected": 5110,
+        "changePercent": 15.87,
+        "annualOpenings": 430
+      }
+    },
+    "29-2072": {
+      "title": "Medical Records Specialists",
+      "employment": 880,
+      "medianWage": 60255,
+      "entryWage": 43843,
+      "experiencedWage": 70198,
+      "projection": null
+    },
+    "29-2081": {
+      "title": "Opticians, Dispensing",
+      "employment": 350,
+      "medianWage": 61911,
+      "entryWage": 48914,
+      "experiencedWage": 73303,
+      "projection": {
+        "base": 580,
+        "projected": 640,
+        "changePercent": 10.34,
+        "annualOpenings": 66
+      }
+    },
+    "29-2091": {
+      "title": "Orthotists and Prosthetists",
+      "employment": null,
+      "medianWage": 77451,
+      "entryWage": 55789,
+      "experiencedWage": 102339,
+      "projection": null
+    },
+    "29-2092": {
+      "title": "Hearing Aid Specialists",
+      "employment": null,
+      "medianWage": 82064,
+      "entryWage": 46476,
+      "experiencedWage": 96885,
+      "projection": null
+    },
+    "29-2099": {
+      "title": "Health Technologists and Technicians, All Other",
+      "employment": 770,
+      "medianWage": 51263,
+      "entryWage": 41717,
+      "experiencedWage": 64142,
+      "projection": null
+    },
+    "29-9021": {
+      "title": "Health Information Technologists and Medical Registrars",
+      "employment": 130,
+      "medianWage": 75801,
+      "entryWage": 47521,
+      "experiencedWage": 89707,
+      "projection": null
+    },
+    "29-9091": {
+      "title": "Athletic Trainers",
+      "employment": 150,
+      "medianWage": 57987,
+      "entryWage": 49244,
+      "experiencedWage": 81575,
+      "projection": {
+        "base": 130,
+        "projected": 160,
+        "changePercent": 23.08,
+        "annualOpenings": 13
+      }
+    },
+    "29-9099": {
+      "title": "Healthcare Practitioners and Technical Workers, All Other",
+      "employment": 80,
+      "medianWage": 97568,
+      "entryWage": 58320,
+      "experiencedWage": 116882,
+      "projection": null
+    },
+    "31-1120": {
+      "title": "Home Health & Personal Care Aides",
+      "employment": 20590,
+      "medianWage": 38792,
+      "entryWage": 38792,
+      "experiencedWage": 41991,
+      "projection": {
+        "base": 16010,
+        "projected": 21290,
+        "changePercent": 32.98,
+        "annualOpenings": 3258
+      }
+    },
+    "31-1131": {
+      "title": "Nursing Assistants",
+      "employment": 6080,
+      "medianWage": 40795,
+      "entryWage": 38243,
+      "experiencedWage": 45168,
+      "projection": {
+        "base": 6080,
+        "projected": 7260,
+        "changePercent": 19.41,
+        "annualOpenings": 1058
+      }
+    },
+    "31-1132": {
+      "title": "Orderlies",
+      "employment": 240,
+      "medianWage": 38495,
+      "entryWage": 35676,
+      "experiencedWage": 41167,
+      "projection": {
+        "base": 130,
+        "projected": 160,
+        "changePercent": 23.08,
+        "annualOpenings": 23
+      }
+    },
+    "31-1133": {
+      "title": "Psychiatric Aides",
+      "employment": 300,
+      "medianWage": 51408,
+      "entryWage": 40746,
+      "experiencedWage": 52620,
+      "projection": {
+        "base": 250,
+        "projected": 290,
+        "changePercent": 16,
+        "annualOpenings": 44
+      }
+    },
+    "31-2011": {
+      "title": "Occupational Therapy Assistants",
+      "employment": 230,
+      "medianWage": 52438,
+      "entryWage": 45595,
+      "experiencedWage": 63221,
+      "projection": {
+        "base": 240,
+        "projected": 290,
+        "changePercent": 20.83,
+        "annualOpenings": 35
+      }
+    },
+    "31-2012": {
+      "title": "Occupational Therapy Aides",
+      "employment": null,
+      "medianWage": 46268,
+      "entryWage": 39261,
+      "experiencedWage": 55042,
+      "projection": null
+    },
+    "31-2021": {
+      "title": "Physical Therapist Assistants",
+      "employment": 400,
+      "medianWage": 58322,
+      "entryWage": 48294,
+      "experiencedWage": 63883,
+      "projection": {
+        "base": 210,
+        "projected": 270,
+        "changePercent": 28.57,
+        "annualOpenings": 36
+      }
+    },
+    "31-2022": {
+      "title": "Physical Therapist Aides",
+      "employment": 200,
+      "medianWage": 36782,
+      "entryWage": 33463,
+      "experiencedWage": 41144,
+      "projection": null
+    },
+    "31-9011": {
+      "title": "Massage Therapists",
+      "employment": 240,
+      "medianWage": 62678,
+      "entryWage": 33810,
+      "experiencedWage": 79644,
+      "projection": {
+        "base": 440,
+        "projected": 540,
+        "changePercent": 22.73,
+        "annualOpenings": 70
+      }
+    },
+    "31-9091": {
+      "title": "Dental Assistants",
+      "employment": 1430,
+      "medianWage": 48730,
+      "entryWage": 43519,
+      "experiencedWage": 52046,
+      "projection": {
+        "base": 1300,
+        "projected": 1620,
+        "changePercent": 24.62,
+        "annualOpenings": 232
+      }
+    },
+    "31-9092": {
+      "title": "Medical Assistants",
+      "employment": 2510,
+      "medianWage": 45198,
+      "entryWage": 37344,
+      "experiencedWage": 49637,
+      "projection": {
+        "base": 1990,
+        "projected": 2680,
+        "changePercent": 34.67,
+        "annualOpenings": 369
+      }
+    },
+    "31-9093": {
+      "title": "Medical Equipment Preparers",
+      "employment": 440,
+      "medianWage": 48237,
+      "entryWage": 39061,
+      "experiencedWage": 52203,
+      "projection": {
+        "base": 420,
+        "projected": 520,
+        "changePercent": 23.81,
+        "annualOpenings": 80
+      }
+    },
+    "31-9094": {
+      "title": "Medical Transcriptionists",
+      "employment": 250,
+      "medianWage": 39922,
+      "entryWage": 34554,
+      "experiencedWage": 45108,
+      "projection": {
+        "base": 160,
+        "projected": 160,
+        "changePercent": 0,
+        "annualOpenings": 30
+      }
+    },
+    "31-9095": {
+      "title": "Pharmacy Aides",
+      "employment": 200,
+      "medianWage": 36643,
+      "entryWage": 34130,
+      "experiencedWage": 38068,
+      "projection": {
+        "base": 430,
+        "projected": 400,
+        "changePercent": -6.98,
+        "annualOpenings": 77
+      }
+    },
+    "31-9096": {
+      "title": "Veterinary Assistants and Laboratory Animal Caretakers",
+      "employment": 460,
+      "medianWage": 39010,
+      "entryWage": 36265,
+      "experiencedWage": 43186,
+      "projection": {
+        "base": 390,
+        "projected": 480,
+        "changePercent": 23.08,
+        "annualOpenings": 99
+      }
+    },
+    "31-9097": {
+      "title": "Phlebotomists",
+      "employment": 460,
+      "medianWage": 46598,
+      "entryWage": 36567,
+      "experiencedWage": 50066,
+      "projection": {
+        "base": 540,
+        "projected": 680,
+        "changePercent": 25.93,
+        "annualOpenings": 94
+      }
+    },
+    "31-9099": {
+      "title": "Healthcare Support Workers, All Other",
+      "employment": 390,
+      "medianWage": 53317,
+      "entryWage": 42730,
+      "experiencedWage": 58631,
+      "projection": {
+        "base": 330,
+        "projected": 390,
+        "changePercent": 18.18,
+        "annualOpenings": 56
+      }
+    },
+    "33-1011": {
+      "title": "First-Line Supervisors of Correctional Officers",
+      "employment": 240,
+      "medianWage": 95717,
+      "entryWage": 83249,
+      "experiencedWage": 100673,
+      "projection": {
+        "base": 310,
+        "projected": 360,
+        "changePercent": 16.13,
+        "annualOpenings": 35
+      }
+    },
+    "33-1012": {
+      "title": "First-Line Supervisors of Police and Detectives",
+      "employment": 650,
+      "medianWage": 103651,
+      "entryWage": 88803,
+      "experiencedWage": 120318,
+      "projection": {
+        "base": 480,
+        "projected": 580,
+        "changePercent": 20.83,
+        "annualOpenings": 50
+      }
+    },
+    "33-1021": {
+      "title": "First-Line Supervisors of Fire Fighting and Prevention Workers",
+      "employment": 360,
+      "medianWage": 101773,
+      "entryWage": 87285,
+      "experiencedWage": 102703,
+      "projection": {
+        "base": 150,
+        "projected": 180,
+        "changePercent": 20,
+        "annualOpenings": 13
+      }
+    },
+    "33-1091": {
+      "title": "First-Line Supervisors of Security Workers",
+      "employment": 220,
+      "medianWage": 59746,
+      "entryWage": 43745,
+      "experiencedWage": 70531,
+      "projection": null
+    },
+    "33-1099": {
+      "title": "First-Line Supervisors of Protective Service Workers, All Other",
+      "employment": 90,
+      "medianWage": 84539,
+      "entryWage": 52873,
+      "experiencedWage": 96327,
+      "projection": null
+    },
+    "33-2011": {
+      "title": "Firefighters",
+      "employment": 970,
+      "medianWage": 72485,
+      "entryWage": 53430,
+      "experiencedWage": 76744,
+      "projection": {
+        "base": 410,
+        "projected": 500,
+        "changePercent": 21.95,
+        "annualOpenings": 39
+      }
+    },
+    "33-2021": {
+      "title": "Fire Inspectors and Investigators",
+      "employment": null,
+      "medianWage": 80125,
+      "entryWage": 50608,
+      "experiencedWage": 83233,
+      "projection": null
+    },
+    "33-3011": {
+      "title": "Bailiffs",
+      "employment": 200,
+      "medianWage": 72970,
+      "entryWage": 45129,
+      "experiencedWage": 82310,
+      "projection": {
+        "base": 210,
+        "projected": 250,
+        "changePercent": 19.05,
+        "annualOpenings": 34
+      }
+    },
+    "33-3012": {
+      "title": "Correctional Officers and Jailers",
+      "employment": 2110,
+      "medianWage": 78099,
+      "entryWage": 61703,
+      "experiencedWage": 79920,
+      "projection": {
+        "base": 2830,
+        "projected": 3090,
+        "changePercent": 9.19,
+        "annualOpenings": 276
+      }
+    },
+    "33-3021": {
+      "title": "Detectives and Criminal Investigators",
+      "employment": 960,
+      "medianWage": 95946,
+      "entryWage": 72543,
+      "experiencedWage": 116464,
+      "projection": {
+        "base": 850,
+        "projected": 1020,
+        "changePercent": 20,
+        "annualOpenings": 87
+      }
+    },
+    "33-3031": {
+      "title": "Fish and Game Wardens",
+      "employment": null,
+      "medianWage": 89184,
+      "entryWage": 79954,
+      "experiencedWage": 95774,
+      "projection": null
+    },
+    "33-3041": {
+      "title": "Parking Enforcement Workers",
+      "employment": null,
+      "medianWage": 39008,
+      "entryWage": 37487,
+      "experiencedWage": 43696,
+      "projection": null
+    },
+    "33-3051": {
+      "title": "Police and Sheriff's Patrol Officers",
+      "employment": 2790,
+      "medianWage": 82997,
+      "entryWage": 60749,
+      "experiencedWage": 90614,
+      "projection": {
+        "base": 2280,
+        "projected": 2770,
+        "changePercent": 21.49,
+        "annualOpenings": 239
+      }
+    },
+    "33-9011": {
+      "title": "Animal Control Workers",
+      "employment": 120,
+      "medianWage": 46792,
+      "entryWage": 36164,
+      "experiencedWage": 59700,
+      "projection": {
+        "base": 130,
+        "projected": 160,
+        "changePercent": 23.08,
+        "annualOpenings": 23
+      }
+    },
+    "33-9021": {
+      "title": "Private Detectives and Investigators",
+      "employment": 80,
+      "medianWage": 51611,
+      "entryWage": 41004,
+      "experiencedWage": 66833,
+      "projection": {
+        "base": 150,
+        "projected": 180,
+        "changePercent": 20,
+        "annualOpenings": 23
+      }
+    },
+    "33-9032": {
+      "title": "Security Guards",
+      "employment": 4230,
+      "medianWage": 38940,
+      "entryWage": 35433,
+      "experiencedWage": 48807,
+      "projection": {
+        "base": 4770,
+        "projected": 5460,
+        "changePercent": 14.47,
+        "annualOpenings": 749
+      }
+    },
+    "33-9091": {
+      "title": "Crossing Guards",
+      "employment": 420,
+      "medianWage": 38557,
+      "entryWage": 33280,
+      "experiencedWage": 46282,
+      "projection": {
+        "base": 250,
+        "projected": 290,
+        "changePercent": 16,
+        "annualOpenings": 64
+      }
+    },
+    "33-9092": {
+      "title": "Lifeguards, Ski Patrol, and Other Recreational Protective Service",
+      "employment": 570,
+      "medianWage": 35756,
+      "entryWage": 33280,
+      "experiencedWage": 37813,
+      "projection": {
+        "base": 380,
+        "projected": 470,
+        "changePercent": 23.68,
+        "annualOpenings": 139
+      }
+    },
+    "33-9093": {
+      "title": "Transportation Security Screeners",
+      "employment": 250,
+      "medianWage": 65517,
+      "entryWage": 49035,
+      "experiencedWage": 69387,
+      "projection": {
+        "base": 210,
+        "projected": 250,
+        "changePercent": 19.05,
+        "annualOpenings": 24
+      }
+    },
+    "33-9094": {
+      "title": "School Bus Monitors",
+      "employment": 1530,
+      "medianWage": 35152,
+      "entryWage": 33280,
+      "experiencedWage": 37612,
+      "projection": null
+    },
+    "33-9099": {
+      "title": "Protective Service Workers, All Other",
+      "employment": 70,
+      "medianWage": 46536,
+      "entryWage": 38228,
+      "experiencedWage": 55949,
+      "projection": null
+    },
+    "35-1011": {
+      "title": "Chefs and Head Cooks",
+      "employment": 740,
+      "medianWage": 75951,
+      "entryWage": 52865,
+      "experiencedWage": 89096,
+      "projection": {
+        "base": 780,
+        "projected": 960,
+        "changePercent": 23.08,
+        "annualOpenings": 118
+      }
+    },
+    "35-1012": {
+      "title": "First-Line Supervisors of Food Preparation and Serving Workers",
+      "employment": 5570,
+      "medianWage": 45854,
+      "entryWage": 37416,
+      "experiencedWage": 52728,
+      "projection": {
+        "base": 4780,
+        "projected": 5720,
+        "changePercent": 19.67,
+        "annualOpenings": 854
+      }
+    },
+    "35-2011": {
+      "title": "Cooks, Fast Food",
+      "employment": 750,
+      "medianWage": 35098,
+      "entryWage": 33583,
+      "experiencedWage": 37932,
+      "projection": {
+        "base": 980,
+        "projected": 1050,
+        "changePercent": 7.14,
+        "annualOpenings": 157
+      }
+    },
+    "35-2012": {
+      "title": "Cooks, Institution and Cafeteria",
+      "employment": 1400,
+      "medianWage": 41892,
+      "entryWage": 37075,
+      "experiencedWage": 47459,
+      "projection": {
+        "base": 1360,
+        "projected": 1640,
+        "changePercent": 20.59,
+        "annualOpenings": 248
+      }
+    },
+    "35-2014": {
+      "title": "Cooks, Restaurant",
+      "employment": 4840,
+      "medianWage": 39017,
+      "entryWage": 36070,
+      "experiencedWage": 44170,
+      "projection": {
+        "base": 6050,
+        "projected": 7880,
+        "changePercent": 30.25,
+        "annualOpenings": 1233
+      }
+    },
+    "35-2015": {
+      "title": "Cooks, Short Order",
+      "employment": 1680,
+      "medianWage": 35757,
+      "entryWage": 33285,
+      "experiencedWage": 39998,
+      "projection": {
+        "base": 1120,
+        "projected": 1190,
+        "changePercent": 6.25,
+        "annualOpenings": 177
+      }
+    },
+    "35-2019": {
+      "title": "Cooks, All Other",
+      "employment": 120,
+      "medianWage": 39647,
+      "entryWage": 36050,
+      "experiencedWage": 45459,
+      "projection": null
+    },
+    "35-2021": {
+      "title": "Food Preparation Workers",
+      "employment": 3720,
+      "medianWage": 35575,
+      "entryWage": 33280,
+      "experiencedWage": 38425,
+      "projection": {
+        "base": 3700,
+        "projected": 3850,
+        "changePercent": 4.05,
+        "annualOpenings": 695
+      }
+    },
+    "35-3011": {
+      "title": "Bartenders",
+      "employment": 3710,
+      "medianWage": 45853,
+      "entryWage": 33715,
+      "experiencedWage": 63189,
+      "projection": {
+        "base": 3080,
+        "projected": 3710,
+        "changePercent": 20.45,
+        "annualOpenings": 643
+      }
+    },
+    "35-3023": {
+      "title": "Fast Food and Counter Workers",
+      "employment": 16370,
+      "medianWage": 35312,
+      "entryWage": 33298,
+      "experiencedWage": 37089,
+      "projection": {
+        "base": 17370,
+        "projected": 20290,
+        "changePercent": 16.81,
+        "annualOpenings": 4592
+      }
+    },
+    "35-3031": {
+      "title": "Waiters and Waitresses",
+      "employment": 9580,
+      "medianWage": 47364,
+      "entryWage": 34389,
+      "experiencedWage": 64888,
+      "projection": {
+        "base": 8120,
+        "projected": 9270,
+        "changePercent": 14.16,
+        "annualOpenings": 1915
+      }
+    },
+    "35-3041": {
+      "title": "Food Servers, Nonrestaurant",
+      "employment": 1590,
+      "medianWage": 35056,
+      "entryWage": 33280,
+      "experiencedWage": 38330,
+      "projection": {
+        "base": 1480,
+        "projected": 1830,
+        "changePercent": 23.65,
+        "annualOpenings": 315
+      }
+    },
+    "35-9011": {
+      "title": "Dining Room and Cafeteria Attendants and Bartender Helpers",
+      "employment": 3050,
+      "medianWage": 35914,
+      "entryWage": 33414,
+      "experiencedWage": 41652,
+      "projection": {
+        "base": 2750,
+        "projected": 3360,
+        "changePercent": 22.18,
+        "annualOpenings": 631
+      }
+    },
+    "35-9021": {
+      "title": "Dishwashers",
+      "employment": 2120,
+      "medianWage": 35448,
+      "entryWage": 33280,
+      "experiencedWage": 37780,
+      "projection": {
+        "base": 2820,
+        "projected": 3220,
+        "changePercent": 14.18,
+        "annualOpenings": 560
+      }
+    },
+    "35-9031": {
+      "title": "Hosts and Hostesses, Restaurant, Lounge, and Coffee Shop",
+      "employment": 1470,
+      "medianWage": 34753,
+      "entryWage": 33280,
+      "experiencedWage": 41626,
+      "projection": {
+        "base": 1260,
+        "projected": 1410,
+        "changePercent": 11.9,
+        "annualOpenings": 355
+      }
+    },
+    "37-1011": {
+      "title": "First-Line Supervisors of Housekeeping and Janitorial Workers",
+      "employment": 690,
+      "medianWage": 56452,
+      "entryWage": 41283,
+      "experiencedWage": 63617,
+      "projection": {
+        "base": 910,
+        "projected": 1030,
+        "changePercent": 13.19,
+        "annualOpenings": 122
+      }
+    },
+    "37-1012": {
+      "title": "First-Line Supervisors of Landscaping, Lawn Service, and Groundskeeping Workers",
+      "employment": 340,
+      "medianWage": 63366,
+      "entryWage": 51851,
+      "experiencedWage": 70954,
+      "projection": {
+        "base": 950,
+        "projected": 1050,
+        "changePercent": 10.53,
+        "annualOpenings": 110
+      }
+    },
+    "37-2011": {
+      "title": "Janitors and Cleaners, Except Maids and Housekeeping Cleaners",
+      "employment": 11570,
+      "medianWage": 38065,
+      "entryWage": 34229,
+      "experiencedWage": 43424,
+      "projection": {
+        "base": 11620,
+        "projected": 13240,
+        "changePercent": 13.94,
+        "annualOpenings": 1892
+      }
+    },
+    "37-2012": {
+      "title": "Maids and Housekeeping Cleaners",
+      "employment": 3250,
+      "medianWage": 35680,
+      "entryWage": 33656,
+      "experiencedWage": 43348,
+      "projection": {
+        "base": 3840,
+        "projected": 4530,
+        "changePercent": 17.97,
+        "annualOpenings": 659
+      }
+    },
+    "37-2021": {
+      "title": "Pest Control Workers",
+      "employment": 170,
+      "medianWage": 47579,
+      "entryWage": 38487,
+      "experiencedWage": 56880,
+      "projection": null
+    },
+    "37-3011": {
+      "title": "Landscaping and Groundskeeping Workers",
+      "employment": 3480,
+      "medianWage": 40632,
+      "entryWage": 35786,
+      "experiencedWage": 49027,
+      "projection": {
+        "base": 5620,
+        "projected": 6440,
+        "changePercent": 14.59,
+        "annualOpenings": 852
+      }
+    },
+    "37-3012": {
+      "title": "Pesticide Handlers, Sprayers, and Applicators, Vegetation",
+      "employment": null,
+      "medianWage": 46919,
+      "entryWage": 43531,
+      "experiencedWage": 57594,
+      "projection": null
+    },
+    "37-3019": {
+      "title": "Grounds Maintenance Workers, All Other",
+      "employment": null,
+      "medianWage": 76713,
+      "entryWage": 45988,
+      "experiencedWage": 80067,
+      "projection": null
+    },
+    "39-1013": {
+      "title": "First-line Supervisors of Gambling Services Workers",
+      "employment": 80,
+      "medianWage": 77332,
+      "entryWage": 64406,
+      "experiencedWage": 82732,
+      "projection": {
+        "base": 120,
+        "projected": 160,
+        "changePercent": 33.33,
+        "annualOpenings": 24
+      }
+    },
+    "39-1014": {
+      "title": "First-Line Supervisors of Entertainment and Recreation Workers, Except Gambling Services",
+      "employment": 320,
+      "medianWage": 48119,
+      "entryWage": 39610,
+      "experiencedWage": 57874,
+      "projection": null
+    },
+    "39-1022": {
+      "title": "First-Line Supervisors of Personal Service Workers",
+      "employment": 600,
+      "medianWage": 49650,
+      "entryWage": 37394,
+      "experiencedWage": 60693,
+      "projection": null
+    },
+    "39-2011": {
+      "title": "Animal Trainers",
+      "employment": 60,
+      "medianWage": 38542,
+      "entryWage": 34275,
+      "experiencedWage": 50152,
+      "projection": {
+        "base": 150,
+        "projected": 170,
+        "changePercent": 13.33,
+        "annualOpenings": 32
+      }
+    },
+    "39-2021": {
+      "title": "Nonfarm Animal Caretakers",
+      "employment": 900,
+      "medianWage": 35696,
+      "entryWage": 33921,
+      "experiencedWage": 40342,
+      "projection": {
+        "base": 1260,
+        "projected": 1570,
+        "changePercent": 24.6,
+        "annualOpenings": 281
+      }
+    },
+    "39-3011": {
+      "title": "Gaming Dealers",
+      "employment": 460,
+      "medianWage": 58807,
+      "entryWage": 53984,
+      "experiencedWage": 59746,
+      "projection": null
+    },
+    "39-3012": {
+      "title": "Gaming and Sports Book Writers and Runners",
+      "employment": null,
+      "medianWage": 41730,
+      "entryWage": 39134,
+      "experiencedWage": 49138,
+      "projection": null
+    },
+    "39-3031": {
+      "title": "Ushers, Lobby Attendants, and Ticket Takers",
+      "employment": 450,
+      "medianWage": 34109,
+      "entryWage": 33704,
+      "experiencedWage": 35567,
+      "projection": {
+        "base": 210,
+        "projected": 180,
+        "changePercent": -14.29,
+        "annualOpenings": 57
+      }
+    },
+    "39-3091": {
+      "title": "Amusement and Recreation Attendants",
+      "employment": 1400,
+      "medianWage": 34502,
+      "entryWage": 33280,
+      "experiencedWage": 38755,
+      "projection": {
+        "base": 1220,
+        "projected": 1520,
+        "changePercent": 24.59,
+        "annualOpenings": 410
+      }
+    },
+    "39-3092": {
+      "title": "Costume Attendants",
+      "employment": null,
+      "medianWage": 59342,
+      "entryWage": 43600,
+      "experiencedWage": 72585,
+      "projection": null
+    },
+    "39-3093": {
+      "title": "Locker Room, Coatroom, and Dressing Room Attendants",
+      "employment": 130,
+      "medianWage": 33336,
+      "entryWage": 33280,
+      "experiencedWage": 38870,
+      "projection": null
+    },
+    "39-4021": {
+      "title": "Funeral Attendants",
+      "employment": 120,
+      "medianWage": 38488,
+      "entryWage": 36164,
+      "experiencedWage": 43318,
+      "projection": {
+        "base": 90,
+        "projected": 100,
+        "changePercent": 11.11,
+        "annualOpenings": 11
+      }
+    },
+    "39-4031": {
+      "title": "Morticians, Undertakers, and Funeral Directors",
+      "employment": 110,
+      "medianWage": 62340,
+      "entryWage": 48641,
+      "experiencedWage": 72074,
+      "projection": {
+        "base": 140,
+        "projected": 160,
+        "changePercent": 14.29,
+        "annualOpenings": 22
+      }
+    },
+    "39-5011": {
+      "title": "Barbers",
+      "employment": 70,
+      "medianWage": 39558,
+      "entryWage": 36482,
+      "experiencedWage": 42083,
+      "projection": null
+    },
+    "39-5012": {
+      "title": "Hairdressers, Hairstylists, and Cosmetologists",
+      "employment": 900,
+      "medianWage": 33779,
+      "entryWage": 33280,
+      "experiencedWage": 60518,
+      "projection": {
+        "base": 2900,
+        "projected": 3350,
+        "changePercent": 15.52,
+        "annualOpenings": 475
+      }
+    },
+    "39-5092": {
+      "title": "Manicurists and Pedicurists",
+      "employment": 750,
+      "medianWage": 33280,
+      "entryWage": 33280,
+      "experiencedWage": 37238,
+      "projection": {
+        "base": 900,
+        "projected": 1110,
+        "changePercent": 23.33,
+        "annualOpenings": 141
+      }
+    },
+    "39-5093": {
+      "title": "Shampooers",
+      "employment": 60,
+      "medianWage": 33280,
+      "entryWage": 33280,
+      "experiencedWage": 33280,
+      "projection": null
+    },
+    "39-5094": {
+      "title": "Skincare Specialists",
+      "employment": 310,
+      "medianWage": 35649,
+      "entryWage": 34107,
+      "experiencedWage": 47797,
+      "projection": {
+        "base": 220,
+        "projected": 270,
+        "changePercent": 22.73,
+        "annualOpenings": 35
+      }
+    },
+    "39-6011": {
+      "title": "Baggage Porters and Bellhops",
+      "employment": 100,
+      "medianWage": 46223,
+      "entryWage": 34757,
+      "experiencedWage": 49757,
+      "projection": {
+        "base": 110,
+        "projected": 130,
+        "changePercent": 18.18,
+        "annualOpenings": 22
+      }
+    },
+    "39-6012": {
+      "title": "Concierges",
+      "employment": 140,
+      "medianWage": 41976,
+      "entryWage": 33704,
+      "experiencedWage": 47102,
+      "projection": {
+        "base": 120,
+        "projected": 140,
+        "changePercent": 16.67,
+        "annualOpenings": 22
+      }
+    },
+    "39-7010": {
+      "title": "Tour and Travel Guides",
+      "employment": 150,
+      "medianWage": 41235,
+      "entryWage": 33953,
+      "experiencedWage": 49957,
+      "projection": {
+        "base": 120,
+        "projected": 140,
+        "changePercent": 16.67,
+        "annualOpenings": 32
+      }
+    },
+    "39-9011": {
+      "title": "Childcare Workers",
+      "employment": 2540,
+      "medianWage": 36204,
+      "entryWage": 33280,
+      "experiencedWage": 39352,
+      "projection": {
+        "base": 4590,
+        "projected": 5080,
+        "changePercent": 10.68,
+        "annualOpenings": 849
+      }
+    },
+    "39-9031": {
+      "title": "Fitness Trainers and Aerobics Instructors",
+      "employment": 940,
+      "medianWage": 47213,
+      "entryWage": 34440,
+      "experiencedWage": 62122,
+      "projection": {
+        "base": 1170,
+        "projected": 1500,
+        "changePercent": 28.21,
+        "annualOpenings": 273
+      }
+    },
+    "39-9032": {
+      "title": "Recreation Workers",
+      "employment": 2150,
+      "medianWage": 34745,
+      "entryWage": 33495,
+      "experiencedWage": 39297,
+      "projection": {
+        "base": 1290,
+        "projected": 1570,
+        "changePercent": 21.71,
+        "annualOpenings": 328
+      }
+    },
+    "39-9041": {
+      "title": "Residential Advisors",
+      "employment": 270,
+      "medianWage": 45418,
+      "entryWage": 38854,
+      "experiencedWage": 55445,
+      "projection": {
+        "base": 430,
+        "projected": 530,
+        "changePercent": 23.26,
+        "annualOpenings": 100
+      }
+    },
+    "39-9099": {
+      "title": "Personal Care and Service Workers, All Other",
+      "employment": 50,
+      "medianWage": 34172,
+      "entryWage": 33350,
+      "experiencedWage": 41577,
+      "projection": null
+    },
+    "41-1011": {
+      "title": "First-Line Supervisors of Retail Sales Workers",
+      "employment": 4000,
+      "medianWage": 51631,
+      "entryWage": 39445,
+      "experiencedWage": 65811,
+      "projection": {
+        "base": 6280,
+        "projected": 5600,
+        "changePercent": -10.83,
+        "annualOpenings": 512
+      }
+    },
+    "41-1012": {
+      "title": "First-Line Supervisors of Non-Retail Sales Workers",
+      "employment": 920,
+      "medianWage": 102823,
+      "entryWage": 69696,
+      "experiencedWage": 137334,
+      "projection": {
+        "base": 1850,
+        "projected": 1820,
+        "changePercent": -1.62,
+        "annualOpenings": 147
+      }
+    },
+    "41-2011": {
+      "title": "Cashiers",
+      "employment": 12870,
+      "medianWage": 34204,
+      "entryWage": 33280,
+      "experiencedWage": 36475,
+      "projection": {
+        "base": 15340,
+        "projected": 13320,
+        "changePercent": -13.17,
+        "annualOpenings": 2568
+      }
+    },
+    "41-2021": {
+      "title": "Counter and Rental Clerks",
+      "employment": 1540,
+      "medianWage": 43989,
+      "entryWage": 34669,
+      "experiencedWage": 55839,
+      "projection": {
+        "base": 1260,
+        "projected": 1330,
+        "changePercent": 5.56,
+        "annualOpenings": 157
+      }
+    },
+    "41-2022": {
+      "title": "Parts Salespersons",
+      "employment": 830,
+      "medianWage": 43652,
+      "entryWage": 34770,
+      "experiencedWage": 51682,
+      "projection": {
+        "base": 1330,
+        "projected": 1250,
+        "changePercent": -6.02,
+        "annualOpenings": 142
+      }
+    },
+    "41-2031": {
+      "title": "Retail Salespersons",
+      "employment": 17620,
+      "medianWage": 35242,
+      "entryWage": 33280,
+      "experiencedWage": 42829,
+      "projection": {
+        "base": 16330,
+        "projected": 15250,
+        "changePercent": -6.61,
+        "annualOpenings": 2182
+      }
+    },
+    "41-3011": {
+      "title": "Advertising Sales Agents",
+      "employment": 270,
+      "medianWage": 66899,
+      "entryWage": 45091,
+      "experiencedWage": 98831,
+      "projection": {
+        "base": 340,
+        "projected": 310,
+        "changePercent": -8.82,
+        "annualOpenings": 27
+      }
+    },
+    "41-3021": {
+      "title": "Insurance Sales Agents",
+      "employment": 1480,
+      "medianWage": 60989,
+      "entryWage": 41526,
+      "experiencedWage": 96663,
+      "projection": {
+        "base": 1830,
+        "projected": 1930,
+        "changePercent": 5.46,
+        "annualOpenings": 160
+      }
+    },
+    "41-3031": {
+      "title": "Securities, Commodities, and Financial Services Sales Agents",
+      "employment": 1610,
+      "medianWage": 74569,
+      "entryWage": 49857,
+      "experiencedWage": 113211,
+      "projection": {
+        "base": 2300,
+        "projected": 2440,
+        "changePercent": 6.09,
+        "annualOpenings": 194
+      }
+    },
+    "41-3041": {
+      "title": "Travel Agents",
+      "employment": 150,
+      "medianWage": 50287,
+      "entryWage": 35226,
+      "experiencedWage": 66587,
+      "projection": {
+        "base": 170,
+        "projected": 190,
+        "changePercent": 11.76,
+        "annualOpenings": 22
+      }
+    },
+    "41-3091": {
+      "title": "Sales Representatives of Services, Except Advertising, Insurance, Financial Services, and Travel",
+      "employment": 3590,
+      "medianWage": 72854,
+      "entryWage": 44389,
+      "experiencedWage": 101503,
+      "projection": {
+        "base": 4310,
+        "projected": 4490,
+        "changePercent": 4.18,
+        "annualOpenings": 428
+      }
+    },
+    "41-4011": {
+      "title": "Sales Representatives, Wholesale and Manufacturing, Technical and Scientific Products",
+      "employment": 470,
+      "medianWage": 83242,
+      "entryWage": 63970,
+      "experiencedWage": 127077,
+      "projection": {
+        "base": 810,
+        "projected": 760,
+        "changePercent": -6.17,
+        "annualOpenings": 65
+      }
+    },
+    "41-4012": {
+      "title": "Sales Representatives, Wholesale and Manufacturing, Except Technical and Scientific Products",
+      "employment": 4230,
+      "medianWage": 74701,
+      "entryWage": 49051,
+      "experiencedWage": 99595,
+      "projection": {
+        "base": 5320,
+        "projected": 4920,
+        "changePercent": -7.52,
+        "annualOpenings": 410
+      }
+    },
+    "41-9012": {
+      "title": "Models",
+      "employment": null,
+      "medianWage": 93094,
+      "entryWage": 45918,
+      "experiencedWage": 146346,
+      "projection": null
+    },
+    "41-9022": {
+      "title": "Real Estate Sales Agents",
+      "employment": 150,
+      "medianWage": 100263,
+      "entryWage": 52945,
+      "experiencedWage": 137285,
+      "projection": {
+        "base": 1220,
+        "projected": 1230,
+        "changePercent": 0.82,
+        "annualOpenings": 101
+      }
+    },
+    "41-9031": {
+      "title": "Sales Engineers",
+      "employment": 180,
+      "medianWage": 98842,
+      "entryWage": 73405,
+      "experiencedWage": 130473,
+      "projection": {
+        "base": 210,
+        "projected": 210,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "41-9041": {
+      "title": "Telemarketers",
+      "employment": 150,
+      "medianWage": 35560,
+      "entryWage": 33280,
+      "experiencedWage": 41501,
+      "projection": {
+        "base": 470,
+        "projected": 400,
+        "changePercent": -14.89,
+        "annualOpenings": 53
+      }
+    },
+    "41-9099": {
+      "title": "Sales and Related Workers, All Other",
+      "employment": 70,
+      "medianWage": 54218,
+      "entryWage": 36277,
+      "experiencedWage": 70584,
+      "projection": null
+    },
+    "43-1011": {
+      "title": "First-Line Supervisors of Office and Administrative Support Workers",
+      "employment": 4970,
+      "medianWage": 70624,
+      "entryWage": 53612,
+      "experiencedWage": 85790,
+      "projection": {
+        "base": 6090,
+        "projected": 6170,
+        "changePercent": 1.31,
+        "annualOpenings": 598
+      }
+    },
+    "43-2011": {
+      "title": "Switchboard Operators, Including Answering Service",
+      "employment": 180,
+      "medianWage": 42306,
+      "entryWage": 37581,
+      "experiencedWage": 48133,
+      "projection": {
+        "base": 230,
+        "projected": 230,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "43-2021": {
+      "title": "Telephone Operators",
+      "employment": null,
+      "medianWage": 39531,
+      "entryWage": 36265,
+      "experiencedWage": 48445,
+      "projection": null
+    },
+    "43-3011": {
+      "title": "Bill and Account Collectors",
+      "employment": 2570,
+      "medianWage": 42027,
+      "entryWage": 35885,
+      "experiencedWage": 49702,
+      "projection": {
+        "base": 4040,
+        "projected": 3940,
+        "changePercent": -2.48,
+        "annualOpenings": 410
+      }
+    },
+    "43-3021": {
+      "title": "Billing and Posting Clerks",
+      "employment": 2200,
+      "medianWage": 48865,
+      "entryWage": 40620,
+      "experiencedWage": 56142,
+      "projection": {
+        "base": 2110,
+        "projected": 2310,
+        "changePercent": 9.48,
+        "annualOpenings": 240
+      }
+    },
+    "43-3031": {
+      "title": "Bookkeeping, Accounting, and Auditing Clerks",
+      "employment": 6900,
+      "medianWage": 52809,
+      "entryWage": 41832,
+      "experiencedWage": 61385,
+      "projection": {
+        "base": 7840,
+        "projected": 7820,
+        "changePercent": -0.26,
+        "annualOpenings": 908
+      }
+    },
+    "43-3051": {
+      "title": "Payroll and Timekeeping Clerks",
+      "employment": 710,
+      "medianWage": 57000,
+      "entryWage": 44768,
+      "experiencedWage": 65417,
+      "projection": {
+        "base": 860,
+        "projected": 860,
+        "changePercent": 0,
+        "annualOpenings": 90
+      }
+    },
+    "43-3061": {
+      "title": "Procurement Clerks",
+      "employment": 230,
+      "medianWage": 51704,
+      "entryWage": 41285,
+      "experiencedWage": 58442,
+      "projection": {
+        "base": 220,
+        "projected": 230,
+        "changePercent": 4.55,
+        "annualOpenings": 21
+      }
+    },
+    "43-3071": {
+      "title": "Tellers",
+      "employment": 1140,
+      "medianWage": 43903,
+      "entryWage": 38420,
+      "experiencedWage": 45065,
+      "projection": {
+        "base": 1720,
+        "projected": 1490,
+        "changePercent": -13.37,
+        "annualOpenings": 137
+      }
+    },
+    "43-3099": {
+      "title": "Financial Clerks, All Other",
+      "employment": 110,
+      "medianWage": 46913,
+      "entryWage": 40959,
+      "experiencedWage": 54634,
+      "projection": {
+        "base": 300,
+        "projected": 350,
+        "changePercent": 16.67,
+        "annualOpenings": 35
+      }
+    },
+    "43-4011": {
+      "title": "Brokerage Clerks",
+      "employment": 250,
+      "medianWage": 61968,
+      "entryWage": 53836,
+      "experiencedWage": 71268,
+      "projection": {
+        "base": 480,
+        "projected": 480,
+        "changePercent": 0,
+        "annualOpenings": 60
+      }
+    },
+    "43-4021": {
+      "title": "Correspondence Clerks",
+      "employment": 60,
+      "medianWage": 48038,
+      "entryWage": 35343,
+      "experiencedWage": 54172,
+      "projection": null
+    },
+    "43-4031": {
+      "title": "Court, Municipal, and License Clerks",
+      "employment": 980,
+      "medianWage": 51958,
+      "entryWage": 40694,
+      "experiencedWage": 65061,
+      "projection": {
+        "base": 1070,
+        "projected": 1290,
+        "changePercent": 20.56,
+        "annualOpenings": 142
+      }
+    },
+    "43-4041": {
+      "title": "Credit Authorizers, Checkers, and Clerks",
+      "employment": 170,
+      "medianWage": 49947,
+      "entryWage": 43451,
+      "experiencedWage": 61047,
+      "projection": {
+        "base": 250,
+        "projected": 250,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "43-4051": {
+      "title": "Customer Service Representatives",
+      "employment": 10700,
+      "medianWage": 46345,
+      "entryWage": 36993,
+      "experiencedWage": 55272,
+      "projection": {
+        "base": 13540,
+        "projected": 13130,
+        "changePercent": -3.03,
+        "annualOpenings": 1759
+      }
+    },
+    "43-4061": {
+      "title": "Eligibility Interviewers, Government Programs",
+      "employment": 1270,
+      "medianWage": 62617,
+      "entryWage": 48130,
+      "experiencedWage": 67320,
+      "projection": {
+        "base": 1410,
+        "projected": 1690,
+        "changePercent": 19.86,
+        "annualOpenings": 158
+      }
+    },
+    "43-4071": {
+      "title": "File Clerks",
+      "employment": 170,
+      "medianWage": 46048,
+      "entryWage": 35272,
+      "experiencedWage": 52063,
+      "projection": {
+        "base": 240,
+        "projected": 240,
+        "changePercent": 0,
+        "annualOpenings": 40
+      }
+    },
+    "43-4081": {
+      "title": "Hotel, Motel, and Resort Desk Clerks",
+      "employment": 850,
+      "medianWage": 37030,
+      "entryWage": 34485,
+      "experiencedWage": 42872,
+      "projection": {
+        "base": 880,
+        "projected": 1230,
+        "changePercent": 39.77,
+        "annualOpenings": 205
+      }
+    },
+    "43-4111": {
+      "title": "Interviewers, Except Eligibility and Loan",
+      "employment": 530,
+      "medianWage": 47285,
+      "entryWage": 41169,
+      "experiencedWage": 53581,
+      "projection": {
+        "base": 680,
+        "projected": 700,
+        "changePercent": 2.94,
+        "annualOpenings": 92
+      }
+    },
+    "43-4121": {
+      "title": "Library Assistants, Clerical",
+      "employment": 450,
+      "medianWage": 33467,
+      "entryWage": 33299,
+      "experiencedWage": 40698,
+      "projection": {
+        "base": 590,
+        "projected": 630,
+        "changePercent": 6.78,
+        "annualOpenings": 114
+      }
+    },
+    "43-4131": {
+      "title": "Loan Interviewers and Clerks",
+      "employment": 540,
+      "medianWage": 49558,
+      "entryWage": 46138,
+      "experiencedWage": 56453,
+      "projection": {
+        "base": 460,
+        "projected": 470,
+        "changePercent": 2.17,
+        "annualOpenings": 41
+      }
+    },
+    "43-4141": {
+      "title": "New Accounts Clerks",
+      "employment": 370,
+      "medianWage": 47801,
+      "entryWage": 44911,
+      "experiencedWage": 52384,
+      "projection": {
+        "base": 300,
+        "projected": 300,
+        "changePercent": 0,
+        "annualOpenings": 30
+      }
+    },
+    "43-4151": {
+      "title": "Order Clerks",
+      "employment": 290,
+      "medianWage": 48137,
+      "entryWage": 39045,
+      "experiencedWage": 55607,
+      "projection": {
+        "base": 270,
+        "projected": 230,
+        "changePercent": -14.81,
+        "annualOpenings": 26
+      }
+    },
+    "43-4161": {
+      "title": "Human Resources Assistants, Except Payroll and Timekeeping",
+      "employment": 640,
+      "medianWage": 50060,
+      "entryWage": 38467,
+      "experiencedWage": 57024,
+      "projection": {
+        "base": 530,
+        "projected": 530,
+        "changePercent": 0,
+        "annualOpenings": 60
+      }
+    },
+    "43-4171": {
+      "title": "Receptionists and Information Clerks",
+      "employment": 4480,
+      "medianWage": 39705,
+      "entryWage": 34853,
+      "experiencedWage": 45404,
+      "projection": {
+        "base": 5170,
+        "projected": 5690,
+        "changePercent": 10.06,
+        "annualOpenings": 772
+      }
+    },
+    "43-4181": {
+      "title": "Reservation and Transportation Ticket Agents and Travel Clerks",
+      "employment": 70,
+      "medianWage": 46725,
+      "entryWage": 36422,
+      "experiencedWage": 60096,
+      "projection": {
+        "base": 160,
+        "projected": 180,
+        "changePercent": 12.5,
+        "annualOpenings": 22
+      }
+    },
+    "43-4199": {
+      "title": "Information and Record Clerks, All Other",
+      "employment": 470,
+      "medianWage": 50673,
+      "entryWage": 34463,
+      "experiencedWage": 54372,
+      "projection": {
+        "base": 360,
+        "projected": 420,
+        "changePercent": 16.67,
+        "annualOpenings": 46
+      }
+    },
+    "43-5011": {
+      "title": "Cargo and Freight Agents",
+      "employment": 990,
+      "medianWage": 47924,
+      "entryWage": 40393,
+      "experiencedWage": 56712,
+      "projection": {
+        "base": 1040,
+        "projected": 1070,
+        "changePercent": 2.88,
+        "annualOpenings": 103
+      }
+    },
+    "43-5021": {
+      "title": "Couriers and Messengers",
+      "employment": 670,
+      "medianWage": 37611,
+      "entryWage": 34950,
+      "experiencedWage": 41119,
+      "projection": {
+        "base": 440,
+        "projected": 490,
+        "changePercent": 11.36,
+        "annualOpenings": 55
+      }
+    },
+    "43-5031": {
+      "title": "Police, Fire, and Ambulance Dispatchers",
+      "employment": 500,
+      "medianWage": 59489,
+      "entryWage": 44798,
+      "experiencedWage": 66464,
+      "projection": {
+        "base": 520,
+        "projected": 630,
+        "changePercent": 21.15,
+        "annualOpenings": 71
+      }
+    },
+    "43-5032": {
+      "title": "Dispatchers, Except Police, Fire, and Ambulance",
+      "employment": 560,
+      "medianWage": 49756,
+      "entryWage": 37831,
+      "experiencedWage": 59368,
+      "projection": {
+        "base": 640,
+        "projected": 640,
+        "changePercent": 0,
+        "annualOpenings": 60
+      }
+    },
+    "43-5041": {
+      "title": "Meter Readers, Utilities",
+      "employment": 70,
+      "medianWage": 50348,
+      "entryWage": 39802,
+      "experiencedWage": 59671,
+      "projection": null
+    },
+    "43-5051": {
+      "title": "Postal Service Clerks",
+      "employment": 390,
+      "medianWage": 64089,
+      "entryWage": 51950,
+      "experiencedWage": 69364,
+      "projection": {
+        "base": 430,
+        "projected": 470,
+        "changePercent": 9.3,
+        "annualOpenings": 44
+      }
+    },
+    "43-5052": {
+      "title": "Postal Service Mail Carriers",
+      "employment": 1670,
+      "medianWage": 63536,
+      "entryWage": 47348,
+      "experiencedWage": 73168,
+      "projection": {
+        "base": 1730,
+        "projected": 1900,
+        "changePercent": 9.83,
+        "annualOpenings": 147
+      }
+    },
+    "43-5053": {
+      "title": "Postal Service Mail Sorters, Processors, and Processing Machine Operators",
+      "employment": 340,
+      "medianWage": 56659,
+      "entryWage": 48246,
+      "experiencedWage": 64225,
+      "projection": {
+        "base": 400,
+        "projected": 420,
+        "changePercent": 5,
+        "annualOpenings": 32
+      }
+    },
+    "43-5061": {
+      "title": "Production, Planning, and Expediting Clerks",
+      "employment": 2460,
+      "medianWage": 56487,
+      "entryWage": 43184,
+      "experiencedWage": 66605,
+      "projection": {
+        "base": 3550,
+        "projected": 3920,
+        "changePercent": 10.42,
+        "annualOpenings": 417
+      }
+    },
+    "43-5071": {
+      "title": "Shipping, Receiving, and Traffic Clerks",
+      "employment": 2750,
+      "medianWage": 46509,
+      "entryWage": 37096,
+      "experiencedWage": 53259,
+      "projection": {
+        "base": 2710,
+        "projected": 2420,
+        "changePercent": -10.7,
+        "annualOpenings": 231
+      }
+    },
+    "43-5111": {
+      "title": "Weighers, Measurers, Checkers, and Samplers, Recordkeeping",
+      "employment": 210,
+      "medianWage": 45430,
+      "entryWage": 35412,
+      "experiencedWage": 52269,
+      "projection": {
+        "base": 150,
+        "projected": 150,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "43-6011": {
+      "title": "Executive Secretaries and Executive Administrative Assistants",
+      "employment": 3190,
+      "medianWage": 75965,
+      "entryWage": 59181,
+      "experiencedWage": 86836,
+      "projection": {
+        "base": 3700,
+        "projected": 4010,
+        "changePercent": 8.38,
+        "annualOpenings": 421
+      }
+    },
+    "43-6012": {
+      "title": "Legal Secretaries",
+      "employment": 630,
+      "medianWage": 51101,
+      "entryWage": 38609,
+      "experiencedWage": 63044,
+      "projection": {
+        "base": 710,
+        "projected": 720,
+        "changePercent": 1.41,
+        "annualOpenings": 81
+      }
+    },
+    "43-6013": {
+      "title": "Medical Secretaries",
+      "employment": 3490,
+      "medianWage": 46596,
+      "entryWage": 38877,
+      "experiencedWage": 51015,
+      "projection": {
+        "base": 3070,
+        "projected": 3730,
+        "changePercent": 21.5,
+        "annualOpenings": 416
+      }
+    },
+    "43-6014": {
+      "title": "Secretaries and Administrative Assistants, Except Legal, Medical, and Executive",
+      "employment": 7800,
+      "medianWage": 47672,
+      "entryWage": 37914,
+      "experiencedWage": 54269,
+      "projection": {
+        "base": 11630,
+        "projected": 12590,
+        "changePercent": 8.25,
+        "annualOpenings": 1446
+      }
+    },
+    "43-9021": {
+      "title": "Data Entry Keyers",
+      "employment": 460,
+      "medianWage": 42058,
+      "entryWage": 35429,
+      "experiencedWage": 47541,
+      "projection": {
+        "base": 540,
+        "projected": 430,
+        "changePercent": -20.37,
+        "annualOpenings": 39
+      }
+    },
+    "43-9022": {
+      "title": "Word Processors and Typists",
+      "employment": 1640,
+      "medianWage": 48123,
+      "entryWage": 39295,
+      "experiencedWage": 53051,
+      "projection": {
+        "base": 1720,
+        "projected": 1230,
+        "changePercent": -28.49,
+        "annualOpenings": 151
+      }
+    },
+    "43-9041": {
+      "title": "Insurance Claims and Policy Processing Clerks",
+      "employment": 500,
+      "medianWage": 51069,
+      "entryWage": 42478,
+      "experiencedWage": 60732,
+      "projection": {
+        "base": 770,
+        "projected": 770,
+        "changePercent": 0,
+        "annualOpenings": 70
+      }
+    },
+    "43-9051": {
+      "title": "Mail Clerks and Mail Machine Operators, Except Postal Service",
+      "employment": 340,
+      "medianWage": 40447,
+      "entryWage": 34852,
+      "experiencedWage": 44990,
+      "projection": {
+        "base": 430,
+        "projected": 430,
+        "changePercent": 0,
+        "annualOpenings": 60
+      }
+    },
+    "43-9061": {
+      "title": "Office Clerks, General",
+      "employment": 7490,
+      "medianWage": 45871,
+      "entryWage": 35194,
+      "experiencedWage": 52444,
+      "projection": {
+        "base": 9320,
+        "projected": 9360,
+        "changePercent": 0.43,
+        "annualOpenings": 1114
+      }
+    },
+    "43-9071": {
+      "title": "Office Machine Operators, Except Computer",
+      "employment": 240,
+      "medianWage": 40583,
+      "entryWage": 36819,
+      "experiencedWage": 45912,
+      "projection": {
+        "base": 170,
+        "projected": 160,
+        "changePercent": -5.88,
+        "annualOpenings": 19
+      }
+    },
+    "43-9081": {
+      "title": "Proofreaders and Copy Markers",
+      "employment": null,
+      "medianWage": 50147,
+      "entryWage": 40200,
+      "experiencedWage": 55382,
+      "projection": null
+    },
+    "43-9199": {
+      "title": "Office and Administrative Support Workers, All Other",
+      "employment": 70,
+      "medianWage": 64600,
+      "entryWage": 41355,
+      "experiencedWage": 87080,
+      "projection": {
+        "base": 230,
+        "projected": 250,
+        "changePercent": 8.7,
+        "annualOpenings": 32
+      }
+    },
+    "45-1011": {
+      "title": "First-Line Supervisors of Farming, Fishing, and Forestry Workers",
+      "employment": null,
+      "medianWage": 61957,
+      "entryWage": 52587,
+      "experiencedWage": 68487,
+      "projection": null
+    },
+    "45-2011": {
+      "title": "Agricultural Inspectors",
+      "employment": null,
+      "medianWage": 71335,
+      "entryWage": 45790,
+      "experiencedWage": 78443,
+      "projection": null
+    },
+    "45-2092": {
+      "title": "Farmworkers and Laborers, Crop, Nursery, and Greenhouse",
+      "employment": 290,
+      "medianWage": 37386,
+      "entryWage": 34803,
+      "experiencedWage": 42834,
+      "projection": {
+        "base": 1020,
+        "projected": 950,
+        "changePercent": -6.86,
+        "annualOpenings": 143
+      }
+    },
+    "45-2093": {
+      "title": "Farmworkers, Farm, Ranch, and Aquacultural Animals",
+      "employment": 70,
+      "medianWage": 36896,
+      "entryWage": 33342,
+      "experiencedWage": 41012,
+      "projection": {
+        "base": 580,
+        "projected": 550,
+        "changePercent": -5.17,
+        "annualOpenings": 77
+      }
+    },
+    "47-1011": {
+      "title": "Supervisors of Construction and Extraction Workers",
+      "employment": 2080,
+      "medianWage": 83044,
+      "entryWage": 62274,
+      "experiencedWage": 101741,
+      "projection": {
+        "base": 2000,
+        "projected": 2100,
+        "changePercent": 5,
+        "annualOpenings": 170
+      }
+    },
+    "47-2021": {
+      "title": "Brickmasons and Blockmasons",
+      "employment": 300,
+      "medianWage": 78877,
+      "entryWage": 58140,
+      "experiencedWage": 85003,
+      "projection": {
+        "base": 450,
+        "projected": 460,
+        "changePercent": 2.22,
+        "annualOpenings": 41
+      }
+    },
+    "47-2022": {
+      "title": "Stonemasons",
+      "employment": 60,
+      "medianWage": 38044,
+      "entryWage": 36393,
+      "experiencedWage": 55569,
+      "projection": null
+    },
+    "47-2031": {
+      "title": "Carpenters",
+      "employment": 2820,
+      "medianWage": 63552,
+      "entryWage": 46142,
+      "experiencedWage": 74848,
+      "projection": {
+        "base": 3240,
+        "projected": 3300,
+        "changePercent": 1.85,
+        "annualOpenings": 266
+      }
+    },
+    "47-2041": {
+      "title": "Carpet Installers",
+      "employment": 60,
+      "medianWage": 41414,
+      "entryWage": 33280,
+      "experiencedWage": 54530,
+      "projection": null
+    },
+    "47-2042": {
+      "title": "Floor Layers, Except Carpet, Wood, and Hard Tiles",
+      "employment": null,
+      "medianWage": 48830,
+      "entryWage": 41075,
+      "experiencedWage": 60241,
+      "projection": null
+    },
+    "47-2044": {
+      "title": "Tile and Marble Setters",
+      "employment": 110,
+      "medianWage": 58759,
+      "entryWage": 41992,
+      "experiencedWage": 73429,
+      "projection": {
+        "base": 290,
+        "projected": 300,
+        "changePercent": 3.45,
+        "annualOpenings": 21
+      }
+    },
+    "47-2051": {
+      "title": "Cement Masons and Concrete Finishers",
+      "employment": 510,
+      "medianWage": 64336,
+      "entryWage": 49488,
+      "experiencedWage": 70134,
+      "projection": {
+        "base": 430,
+        "projected": 430,
+        "changePercent": 0,
+        "annualOpenings": 30
+      }
+    },
+    "47-2061": {
+      "title": "Construction Laborers",
+      "employment": 3270,
+      "medianWage": 51496,
+      "entryWage": 41727,
+      "experiencedWage": 67313,
+      "projection": {
+        "base": 5070,
+        "projected": 5390,
+        "changePercent": 6.31,
+        "annualOpenings": 472
+      }
+    },
+    "47-2071": {
+      "title": "Paving, Surfacing, and Tamping Equipment Operators",
+      "employment": 280,
+      "medianWage": 59920,
+      "entryWage": 47070,
+      "experiencedWage": 71441,
+      "projection": {
+        "base": 220,
+        "projected": 230,
+        "changePercent": 4.55,
+        "annualOpenings": 21
+      }
+    },
+    "47-2073": {
+      "title": "Operating Engineers and Other Construction Equipment Operators",
+      "employment": 1220,
+      "medianWage": 73308,
+      "entryWage": 51835,
+      "experiencedWage": 91263,
+      "projection": {
+        "base": 1260,
+        "projected": 1320,
+        "changePercent": 4.76,
+        "annualOpenings": 116
+      }
+    },
+    "47-2081": {
+      "title": "Drywall and Ceiling Tile Installers",
+      "employment": 150,
+      "medianWage": 60743,
+      "entryWage": 45300,
+      "experiencedWage": 78553,
+      "projection": {
+        "base": 330,
+        "projected": 330,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "47-2111": {
+      "title": "Electricians",
+      "employment": 2580,
+      "medianWage": 78766,
+      "entryWage": 48418,
+      "experiencedWage": 90979,
+      "projection": {
+        "base": 2660,
+        "projected": 2870,
+        "changePercent": 7.89,
+        "annualOpenings": 261
+      }
+    },
+    "47-2121": {
+      "title": "Glaziers",
+      "employment": 170,
+      "medianWage": 61828,
+      "entryWage": 46902,
+      "experiencedWage": 71550,
+      "projection": {
+        "base": 240,
+        "projected": 250,
+        "changePercent": 4.17,
+        "annualOpenings": 21
+      }
+    },
+    "47-2131": {
+      "title": "Insulation Workers, Floor, Ceiling, and Wall",
+      "employment": 150,
+      "medianWage": 49615,
+      "entryWage": 41729,
+      "experiencedWage": 65427,
+      "projection": null
+    },
+    "47-2132": {
+      "title": "Insulation Workers, Mechanical",
+      "employment": 110,
+      "medianWage": 59893,
+      "entryWage": 45132,
+      "experiencedWage": 68628,
+      "projection": null
+    },
+    "47-2141": {
+      "title": "Painters, Construction and Maintenance",
+      "employment": 870,
+      "medianWage": 54781,
+      "entryWage": 43951,
+      "experiencedWage": 67693,
+      "projection": {
+        "base": 1410,
+        "projected": 1470,
+        "changePercent": 4.26,
+        "annualOpenings": 116
+      }
+    },
+    "47-2151": {
+      "title": "Pipelayers",
+      "employment": null,
+      "medianWage": 78525,
+      "entryWage": 61252,
+      "experiencedWage": 86613,
+      "projection": null
+    },
+    "47-2152": {
+      "title": "Plumbers, Pipefitters, and Steamfitters",
+      "employment": 1610,
+      "medianWage": 70694,
+      "entryWage": 46889,
+      "experiencedWage": 88852,
+      "projection": {
+        "base": 1860,
+        "projected": 1940,
+        "changePercent": 4.3,
+        "annualOpenings": 168
+      }
+    },
+    "47-2161": {
+      "title": "Plasterers and Stucco Masons",
+      "employment": null,
+      "medianWage": 61348,
+      "entryWage": 51347,
+      "experiencedWage": 74221,
+      "projection": null
+    },
+    "47-2171": {
+      "title": "Reinforcing Iron and Rebar Workers",
+      "employment": null,
+      "medianWage": 84230,
+      "entryWage": 65764,
+      "experiencedWage": 98545,
+      "projection": null
+    },
+    "47-2181": {
+      "title": "Roofers",
+      "employment": 670,
+      "medianWage": 64351,
+      "entryWage": 51003,
+      "experiencedWage": 75281,
+      "projection": {
+        "base": 950,
+        "projected": 980,
+        "changePercent": 3.16,
+        "annualOpenings": 83
+      }
+    },
+    "47-2211": {
+      "title": "Sheet Metal Workers",
+      "employment": 520,
+      "medianWage": 66549,
+      "entryWage": 45879,
+      "experiencedWage": 83719,
+      "projection": {
+        "base": 530,
+        "projected": 520,
+        "changePercent": -1.89,
+        "annualOpenings": 49
+      }
+    },
+    "47-2221": {
+      "title": "Structural Iron and Steel Workers",
+      "employment": 220,
+      "medianWage": 78488,
+      "entryWage": 55926,
+      "experiencedWage": 89826,
+      "projection": {
+        "base": 190,
+        "projected": 190,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "47-3012": {
+      "title": "Helpers--Carpenters",
+      "employment": 50,
+      "medianWage": 45669,
+      "entryWage": 39659,
+      "experiencedWage": 46448,
+      "projection": null
+    },
+    "47-3013": {
+      "title": "Helpers--Electricians",
+      "employment": 130,
+      "medianWage": 46394,
+      "entryWage": 36109,
+      "experiencedWage": 47822,
+      "projection": {
+        "base": 170,
+        "projected": 170,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "47-3014": {
+      "title": "Helpers--Painters, Paperhangers, Plasterers, and Stucco Masons",
+      "employment": null,
+      "medianWage": 45928,
+      "entryWage": 44158,
+      "experiencedWage": 46055,
+      "projection": null
+    },
+    "47-3015": {
+      "title": "Helpers--Pipelayers, Plumbers, Pipefitters, and Steamfitters",
+      "employment": 230,
+      "medianWage": 44980,
+      "entryWage": 35351,
+      "experiencedWage": 51714,
+      "projection": {
+        "base": 110,
+        "projected": 110,
+        "changePercent": 0,
+        "annualOpenings": 10
+      }
+    },
+    "47-4011": {
+      "title": "Construction and Building Inspectors",
+      "employment": 800,
+      "medianWage": 76255,
+      "entryWage": 54459,
+      "experiencedWage": 89137,
+      "projection": {
+        "base": 630,
+        "projected": 640,
+        "changePercent": 1.59,
+        "annualOpenings": 71
+      }
+    },
+    "47-4041": {
+      "title": "Hazardous Materials Removal Workers",
+      "employment": 470,
+      "medianWage": 75066,
+      "entryWage": 49588,
+      "experiencedWage": 83477,
+      "projection": {
+        "base": 230,
+        "projected": 230,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "47-4051": {
+      "title": "Highway Maintenance Workers",
+      "employment": 1950,
+      "medianWage": 54072,
+      "entryWage": 45352,
+      "experiencedWage": 60790,
+      "projection": {
+        "base": 1980,
+        "projected": 2400,
+        "changePercent": 21.21,
+        "annualOpenings": 242
+      }
+    },
+    "47-4071": {
+      "title": "Septic Tank Servicers and Sewer Pipe Cleaners",
+      "employment": 150,
+      "medianWage": 51267,
+      "entryWage": 43683,
+      "experiencedWage": 61884,
+      "projection": {
+        "base": 190,
+        "projected": 220,
+        "changePercent": 15.79,
+        "annualOpenings": 23
+      }
+    },
+    "47-5022": {
+      "title": "Excavating and Loading Machine and Dragline Operators, Surface Mining",
+      "employment": 140,
+      "medianWage": 53914,
+      "entryWage": 44319,
+      "experiencedWage": 68553,
+      "projection": {
+        "base": 110,
+        "projected": 90,
+        "changePercent": -18.18,
+        "annualOpenings": 18
+      }
+    },
+    "47-5023": {
+      "title": "Earth Drillers, Except Oil and Gas",
+      "employment": 80,
+      "medianWage": 59818,
+      "entryWage": 51254,
+      "experiencedWage": 73186,
+      "projection": null
+    },
+    "49-1011": {
+      "title": "First-Line Supervisors of Mechanics, Installers, and Repairers",
+      "employment": 2160,
+      "medianWage": 81785,
+      "entryWage": 59985,
+      "experiencedWage": 100840,
+      "projection": {
+        "base": 2330,
+        "projected": 2530,
+        "changePercent": 8.58,
+        "annualOpenings": 220
+      }
+    },
+    "49-2011": {
+      "title": "Computer, Automated Teller, and Office Machine Repairers",
+      "employment": 320,
+      "medianWage": 48066,
+      "entryWage": 38161,
+      "experiencedWage": 60967,
+      "projection": {
+        "base": 370,
+        "projected": 370,
+        "changePercent": 0,
+        "annualOpenings": 30
+      }
+    },
+    "49-2022": {
+      "title": "Telecommunications Equipment Installers and Repairers, Except Line Installers",
+      "employment": 250,
+      "medianWage": 63002,
+      "entryWage": 49151,
+      "experiencedWage": 78875,
+      "projection": {
+        "base": 320,
+        "projected": 320,
+        "changePercent": 0,
+        "annualOpenings": 30
+      }
+    },
+    "49-2092": {
+      "title": "Electric Motor, Power Tool, and Related Repairers",
+      "employment": 50,
+      "medianWage": 65746,
+      "entryWage": 52555,
+      "experiencedWage": 72863,
+      "projection": null
+    },
+    "49-2093": {
+      "title": "Electrical and Electronics Installers and Repairers, Transportation Equipment",
+      "employment": null,
+      "medianWage": 47219,
+      "entryWage": 45660,
+      "experiencedWage": 56993,
+      "projection": null
+    },
+    "49-2094": {
+      "title": "Electrical and Electronics Repairers, Commercial and Industrial Equipment",
+      "employment": 160,
+      "medianWage": 66135,
+      "entryWage": 46398,
+      "experiencedWage": 82484,
+      "projection": {
+        "base": 150,
+        "projected": 150,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "49-2095": {
+      "title": "Electrical and Electronics Repairers, Powerhouse, Substation, and Relay",
+      "employment": 80,
+      "medianWage": 120868,
+      "entryWage": 99982,
+      "experiencedWage": 122337,
+      "projection": null
+    },
+    "49-2097": {
+      "title": "Electronic Home Entertainment Equipment Installers and Repairers",
+      "employment": 70,
+      "medianWage": 62030,
+      "entryWage": 47277,
+      "experiencedWage": 69971,
+      "projection": null
+    },
+    "49-2098": {
+      "title": "Security and Fire Alarm Systems Installers",
+      "employment": 250,
+      "medianWage": 62638,
+      "entryWage": 44999,
+      "experiencedWage": 70684,
+      "projection": {
+        "base": 310,
+        "projected": 360,
+        "changePercent": 16.13,
+        "annualOpenings": 35
+      }
+    },
+    "49-3011": {
+      "title": "Aircraft Mechanics and Service Technicians",
+      "employment": 90,
+      "medianWage": 79725,
+      "entryWage": 58607,
+      "experiencedWage": 89512,
+      "projection": {
+        "base": 150,
+        "projected": 170,
+        "changePercent": 13.33,
+        "annualOpenings": 22
+      }
+    },
+    "49-3021": {
+      "title": "Automotive Body and Related Repairers",
+      "employment": 640,
+      "medianWage": 48929,
+      "entryWage": 39614,
+      "experiencedWage": 60119,
+      "projection": {
+        "base": 730,
+        "projected": 820,
+        "changePercent": 12.33,
+        "annualOpenings": 69
+      }
+    },
+    "49-3022": {
+      "title": "Automotive Glass Installers and Repairers",
+      "employment": 80,
+      "medianWage": 47487,
+      "entryWage": 40161,
+      "experiencedWage": 55834,
+      "projection": {
+        "base": 90,
+        "projected": 100,
+        "changePercent": 11.11,
+        "annualOpenings": 11
+      }
+    },
+    "49-3023": {
+      "title": "Automotive Service Technicians and Mechanics",
+      "employment": 3090,
+      "medianWage": 49920,
+      "entryWage": 39075,
+      "experiencedWage": 61413,
+      "projection": {
+        "base": 3580,
+        "projected": 3810,
+        "changePercent": 6.42,
+        "annualOpenings": 333
+      }
+    },
+    "49-3031": {
+      "title": "Bus and Truck Mechanics and Diesel Engine Specialists",
+      "employment": 1220,
+      "medianWage": 64248,
+      "entryWage": 50470,
+      "experiencedWage": 74137,
+      "projection": {
+        "base": 1390,
+        "projected": 1420,
+        "changePercent": 2.16,
+        "annualOpenings": 123
+      }
+    },
+    "49-3042": {
+      "title": "Mobile Heavy Equipment Mechanics, Except Engines",
+      "employment": 580,
+      "medianWage": 62576,
+      "entryWage": 53845,
+      "experiencedWage": 72801,
+      "projection": {
+        "base": 320,
+        "projected": 340,
+        "changePercent": 6.25,
+        "annualOpenings": 32
+      }
+    },
+    "49-3051": {
+      "title": "Motorboat Mechanics and Service Technicians",
+      "employment": 140,
+      "medianWage": 58570,
+      "entryWage": 49678,
+      "experiencedWage": 67421,
+      "projection": {
+        "base": 160,
+        "projected": 180,
+        "changePercent": 12.5,
+        "annualOpenings": 22
+      }
+    },
+    "49-3052": {
+      "title": "Motorcycle Mechanics",
+      "employment": null,
+      "medianWage": 51067,
+      "entryWage": 42697,
+      "experiencedWage": 59996,
+      "projection": null
+    },
+    "49-3053": {
+      "title": "Outdoor Power Equipment and Other Small Engine Mechanics",
+      "employment": 180,
+      "medianWage": 51711,
+      "entryWage": 40541,
+      "experiencedWage": 58950,
+      "projection": {
+        "base": 200,
+        "projected": 200,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "49-3091": {
+      "title": "Bicycle Repairers",
+      "employment": 70,
+      "medianWage": 34782,
+      "entryWage": 33750,
+      "experiencedWage": 43777,
+      "projection": null
+    },
+    "49-3093": {
+      "title": "Tire Repairers and Changers",
+      "employment": 190,
+      "medianWage": 39698,
+      "entryWage": 36966,
+      "experiencedWage": 46602,
+      "projection": {
+        "base": 150,
+        "projected": 150,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "49-9011": {
+      "title": "Mechanical Door Repairers",
+      "employment": 100,
+      "medianWage": 59602,
+      "entryWage": 44972,
+      "experiencedWage": 61928,
+      "projection": null
+    },
+    "49-9012": {
+      "title": "Control and Valve Installers and Repairers, Except Mechanical Door",
+      "employment": 470,
+      "medianWage": 102019,
+      "entryWage": 68285,
+      "experiencedWage": 103139,
+      "projection": {
+        "base": 370,
+        "projected": 370,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "49-9021": {
+      "title": "Heating, Air Conditioning, and Refrigeration Mechanics and Installers",
+      "employment": 1650,
+      "medianWage": 64051,
+      "entryWage": 46685,
+      "experiencedWage": 77682,
+      "projection": {
+        "base": 1570,
+        "projected": 1700,
+        "changePercent": 8.28,
+        "annualOpenings": 143
+      }
+    },
+    "49-9031": {
+      "title": "Home Appliance Repairers",
+      "employment": 130,
+      "medianWage": 43393,
+      "entryWage": 34295,
+      "experiencedWage": 55294,
+      "projection": {
+        "base": 210,
+        "projected": 210,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "49-9041": {
+      "title": "Industrial Machinery Mechanics",
+      "employment": 1910,
+      "medianWage": 72172,
+      "entryWage": 54251,
+      "experiencedWage": 81682,
+      "projection": {
+        "base": 1640,
+        "projected": 1790,
+        "changePercent": 9.15,
+        "annualOpenings": 145
+      }
+    },
+    "49-9043": {
+      "title": "Maintenance Workers, Machinery",
+      "employment": 250,
+      "medianWage": 67070,
+      "entryWage": 51362,
+      "experiencedWage": 79742,
+      "projection": {
+        "base": 480,
+        "projected": 460,
+        "changePercent": -4.17,
+        "annualOpenings": 38
+      }
+    },
+    "49-9044": {
+      "title": "Millwrights",
+      "employment": 300,
+      "medianWage": 83587,
+      "entryWage": 65469,
+      "experiencedWage": 91013,
+      "projection": {
+        "base": 190,
+        "projected": 190,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "49-9051": {
+      "title": "Electrical Power-Line Installers and Repairers",
+      "employment": 400,
+      "medianWage": 111442,
+      "entryWage": 74042,
+      "experiencedWage": 124595,
+      "projection": {
+        "base": 240,
+        "projected": 260,
+        "changePercent": 8.33,
+        "annualOpenings": 22
+      }
+    },
+    "49-9052": {
+      "title": "Telecommunications Line Installers and Repairers",
+      "employment": 450,
+      "medianWage": 85623,
+      "entryWage": 51834,
+      "experiencedWage": 102021,
+      "projection": {
+        "base": 370,
+        "projected": 350,
+        "changePercent": -5.41,
+        "annualOpenings": 28
+      }
+    },
+    "49-9062": {
+      "title": "Medical Equipment Repairers",
+      "employment": 170,
+      "medianWage": 59435,
+      "entryWage": 43778,
+      "experiencedWage": 72440,
+      "projection": {
+        "base": 200,
+        "projected": 240,
+        "changePercent": 20,
+        "annualOpenings": 24
+      }
+    },
+    "49-9063": {
+      "title": "Musical Instrument Repairers and Tuners",
+      "employment": null,
+      "medianWage": 42089,
+      "entryWage": 37093,
+      "experiencedWage": 50238,
+      "projection": null
+    },
+    "49-9071": {
+      "title": "Maintenance and Repair Workers, General",
+      "employment": 7170,
+      "medianWage": 51515,
+      "entryWage": 40433,
+      "experiencedWage": 62395,
+      "projection": {
+        "base": 8670,
+        "projected": 9880,
+        "changePercent": 13.96,
+        "annualOpenings": 951
+      }
+    },
+    "49-9091": {
+      "title": "Coin, Vending, and Amusement Machine Servicers and Repairers",
+      "employment": 160,
+      "medianWage": 51692,
+      "entryWage": 41500,
+      "experiencedWage": 55680,
+      "projection": {
+        "base": 150,
+        "projected": 180,
+        "changePercent": 20,
+        "annualOpenings": 23
+      }
+    },
+    "49-9094": {
+      "title": "Locksmiths and Safe Repairers",
+      "employment": 60,
+      "medianWage": 54834,
+      "entryWage": 41930,
+      "experiencedWage": 61802,
+      "projection": null
+    },
+    "49-9096": {
+      "title": "Riggers",
+      "employment": null,
+      "medianWage": 109488,
+      "entryWage": 66467,
+      "experiencedWage": 128032,
+      "projection": null
+    },
+    "49-9098": {
+      "title": "Helpers--Installation, Maintenance, and Repair Workers",
+      "employment": 300,
+      "medianWage": 40070,
+      "entryWage": 36798,
+      "experiencedWage": 49457,
+      "projection": {
+        "base": 280,
+        "projected": 290,
+        "changePercent": 3.57,
+        "annualOpenings": 31
+      }
+    },
+    "49-9099": {
+      "title": "Installation, Maintenance, and Repair Workers, All Other",
+      "employment": 420,
+      "medianWage": 49052,
+      "entryWage": 40272,
+      "experiencedWage": 61418,
+      "projection": {
+        "base": 490,
+        "projected": 510,
+        "changePercent": 4.08,
+        "annualOpenings": 52
+      }
+    },
+    "51-1011": {
+      "title": "First-Line Supervisors of Production and Operating Workers",
+      "employment": 2780,
+      "medianWage": 78637,
+      "entryWage": 56204,
+      "experiencedWage": 91309,
+      "projection": {
+        "base": 3130,
+        "projected": 2810,
+        "changePercent": -10.22,
+        "annualOpenings": 248
+      }
+    },
+    "51-2021": {
+      "title": "Coil Winders, Tapers, and Finishers",
+      "employment": 60,
+      "medianWage": 45717,
+      "entryWage": 40674,
+      "experiencedWage": 50768,
+      "projection": null
+    },
+    "51-2028": {
+      "title": "Electrical, electronic, and electromechanical assemblers, except coil winders, tapers, and finishers?(OES-specific code and title)",
+      "employment": 2080,
+      "medianWage": 46432,
+      "entryWage": 37527,
+      "experiencedWage": 55825,
+      "projection": {
+        "base": 2020,
+        "projected": 2000,
+        "changePercent": -0.99,
+        "annualOpenings": 208
+      }
+    },
+    "51-2041": {
+      "title": "Structural Metal Fabricators and Fitters",
+      "employment": 150,
+      "medianWage": 51528,
+      "entryWage": 42882,
+      "experiencedWage": 60656,
+      "projection": {
+        "base": 200,
+        "projected": 160,
+        "changePercent": -20,
+        "annualOpenings": 16
+      }
+    },
+    "51-2090": {
+      "title": "Miscellaneous Assemblers and Fabricators",
+      "employment": 5100,
+      "medianWage": 45889,
+      "entryWage": 36333,
+      "experiencedWage": 53152,
+      "projection": {
+        "base": 4980,
+        "projected": 4580,
+        "changePercent": -8.03,
+        "annualOpenings": 460
+      }
+    },
+    "51-3011": {
+      "title": "Bakers",
+      "employment": 1030,
+      "medianWage": 38319,
+      "entryWage": 34340,
+      "experiencedWage": 42505,
+      "projection": {
+        "base": 1090,
+        "projected": 1080,
+        "changePercent": -0.92,
+        "annualOpenings": 159
+      }
+    },
+    "51-3021": {
+      "title": "Butchers and Meat Cutters",
+      "employment": 360,
+      "medianWage": 50195,
+      "entryWage": 37375,
+      "experiencedWage": 53954,
+      "projection": {
+        "base": 590,
+        "projected": 540,
+        "changePercent": -8.47,
+        "annualOpenings": 65
+      }
+    },
+    "51-3022": {
+      "title": "Meat, Poultry, and Fish Cutters and Trimmers",
+      "employment": 250,
+      "medianWage": 38070,
+      "entryWage": 34498,
+      "experiencedWage": 44006,
+      "projection": null
+    },
+    "51-3023": {
+      "title": "Slaughterers and Meat Packers",
+      "employment": 130,
+      "medianWage": 40392,
+      "entryWage": 33634,
+      "experiencedWage": 53640,
+      "projection": null
+    },
+    "51-3091": {
+      "title": "Food and Tobacco Roasting, Baking, and Drying Machine Operators and Tenders",
+      "employment": 110,
+      "medianWage": 48129,
+      "entryWage": 40335,
+      "experiencedWage": 59855,
+      "projection": null
+    },
+    "51-3092": {
+      "title": "Food Batchmakers",
+      "employment": 970,
+      "medianWage": 35104,
+      "entryWage": 33280,
+      "experiencedWage": 42241,
+      "projection": {
+        "base": 770,
+        "projected": 710,
+        "changePercent": -7.79,
+        "annualOpenings": 104
+      }
+    },
+    "51-3093": {
+      "title": "Food Cooking Machine Operators and Tenders",
+      "employment": 110,
+      "medianWage": 48461,
+      "entryWage": 36582,
+      "experiencedWage": 50385,
+      "projection": null
+    },
+    "51-3099": {
+      "title": "Food Processing Workers, All Other",
+      "employment": 50,
+      "medianWage": 42618,
+      "entryWage": 37980,
+      "experiencedWage": 45064,
+      "projection": {
+        "base": 100,
+        "projected": 100,
+        "changePercent": 0,
+        "annualOpenings": 10
+      }
+    },
+    "51-4021": {
+      "title": "Extruding and Drawing Machine Setters, Operators, and Tenders, Metal and Plastic",
+      "employment": 240,
+      "medianWage": 48262,
+      "entryWage": 39141,
+      "experiencedWage": 51372,
+      "projection": {
+        "base": 330,
+        "projected": 270,
+        "changePercent": -18.18,
+        "annualOpenings": 24
+      }
+    },
+    "51-4023": {
+      "title": "Rolling Machine Setters, Operators, and Tenders, Metal and Plastic",
+      "employment": 110,
+      "medianWage": 56478,
+      "entryWage": 46471,
+      "experiencedWage": 74532,
+      "projection": {
+        "base": 90,
+        "projected": 70,
+        "changePercent": -22.22,
+        "annualOpenings": 8
+      }
+    },
+    "51-4031": {
+      "title": "Cutting, Punching, and Press Machine Setters, Operators, and Tenders, Metal and Plastic",
+      "employment": 930,
+      "medianWage": 48424,
+      "entryWage": 39706,
+      "experiencedWage": 60344,
+      "projection": {
+        "base": 1190,
+        "projected": 930,
+        "changePercent": -21.85,
+        "annualOpenings": 84
+      }
+    },
+    "51-4032": {
+      "title": "Drilling and Boring Machine Tool Setters, Operators, and Tenders, Metal and Plastic",
+      "employment": null,
+      "medianWage": 60375,
+      "entryWage": 48825,
+      "experiencedWage": 58900,
+      "projection": null
+    },
+    "51-4033": {
+      "title": "Grinding, Lapping, Polishing, and Buffing Machine Tool Setters, Operators, and Tenders, Metal and Plastic",
+      "employment": 600,
+      "medianWage": 51927,
+      "entryWage": 39787,
+      "experiencedWage": 59058,
+      "projection": {
+        "base": 650,
+        "projected": 520,
+        "changePercent": -20,
+        "annualOpenings": 47
+      }
+    },
+    "51-4034": {
+      "title": "Lathe and Turning Machine Tool Setters, Operators, and Tenders, Metal and Plastic",
+      "employment": 130,
+      "medianWage": 53611,
+      "entryWage": 45418,
+      "experiencedWage": 61277,
+      "projection": {
+        "base": 100,
+        "projected": 80,
+        "changePercent": -20,
+        "annualOpenings": 18
+      }
+    },
+    "51-4035": {
+      "title": "Milling and Planing Machine Setters, Operators, and Tenders, Metal and Plastic",
+      "employment": 80,
+      "medianWage": 46295,
+      "entryWage": 41579,
+      "experiencedWage": 55618,
+      "projection": null
+    },
+    "51-4041": {
+      "title": "Machinists",
+      "employment": 1820,
+      "medianWage": 62486,
+      "entryWage": 44696,
+      "experiencedWage": 70028,
+      "projection": {
+        "base": 2390,
+        "projected": 2180,
+        "changePercent": -8.79,
+        "annualOpenings": 199
+      }
+    },
+    "51-4051": {
+      "title": "Metal-Refining Furnace Operators and Tenders",
+      "employment": 50,
+      "medianWage": 60247,
+      "entryWage": 54771,
+      "experiencedWage": 63843,
+      "projection": null
+    },
+    "51-4072": {
+      "title": "Molding, Coremaking, and Casting Machine Setters, Operators, and Tenders, Metal and Plastic",
+      "employment": 610,
+      "medianWage": 44332,
+      "entryWage": 39004,
+      "experiencedWage": 51055,
+      "projection": {
+        "base": 730,
+        "projected": 600,
+        "changePercent": -17.81,
+        "annualOpenings": 47
+      }
+    },
+    "51-4081": {
+      "title": "Multiple Machine Tool Setters, Operators, and Tenders, Metal and Plastic",
+      "employment": 530,
+      "medianWage": 52821,
+      "entryWage": 39918,
+      "experiencedWage": 62009,
+      "projection": {
+        "base": 1420,
+        "projected": 1190,
+        "changePercent": -16.2,
+        "annualOpenings": 97
+      }
+    },
+    "51-4111": {
+      "title": "Tool and Die Makers",
+      "employment": 290,
+      "medianWage": 81899,
+      "entryWage": 54213,
+      "experiencedWage": 89273,
+      "projection": {
+        "base": 550,
+        "projected": 430,
+        "changePercent": -21.82,
+        "annualOpenings": 48
+      }
+    },
+    "51-4121": {
+      "title": "Welders, Cutters, Solderers, and Brazers",
+      "employment": 1290,
+      "medianWage": 55791,
+      "entryWage": 43981,
+      "experiencedWage": 63173,
+      "projection": null
+    },
+    "51-4122": {
+      "title": "Welding, Soldering, and Brazing Machine Setters, Operators, and Tenders",
+      "employment": 250,
+      "medianWage": 63105,
+      "entryWage": 47998,
+      "experiencedWage": 70982,
+      "projection": {
+        "base": 100,
+        "projected": 80,
+        "changePercent": -20,
+        "annualOpenings": 8
+      }
+    },
+    "51-4191": {
+      "title": "Heat Treating Equipment Setters, Operators, and Tenders, Metal and Plastic",
+      "employment": 60,
+      "medianWage": 57438,
+      "entryWage": 43741,
+      "experiencedWage": 61703,
+      "projection": null
+    },
+    "51-4193": {
+      "title": "Plating and Coating Machine Setters, Operators, and Tenders, Metal and Plastic",
+      "employment": 180,
+      "medianWage": 41454,
+      "entryWage": 35685,
+      "experiencedWage": 47584,
+      "projection": {
+        "base": 170,
+        "projected": 130,
+        "changePercent": -23.53,
+        "annualOpenings": 16
+      }
+    },
+    "51-4194": {
+      "title": "Tool Grinders, Filers, and Sharpeners",
+      "employment": null,
+      "medianWage": 53119,
+      "entryWage": 41611,
+      "experiencedWage": 56030,
+      "projection": null
+    },
+    "51-5111": {
+      "title": "Prepress Technician and Workers",
+      "employment": 90,
+      "medianWage": 47828,
+      "entryWage": 37115,
+      "experiencedWage": 53807,
+      "projection": {
+        "base": 120,
+        "projected": 100,
+        "changePercent": -16.67,
+        "annualOpenings": 18
+      }
+    },
+    "51-5112": {
+      "title": "Printing Press Operators",
+      "employment": 710,
+      "medianWage": 48455,
+      "entryWage": 36766,
+      "experiencedWage": 55374,
+      "projection": {
+        "base": 800,
+        "projected": 680,
+        "changePercent": -15,
+        "annualOpenings": 68
+      }
+    },
+    "51-5113": {
+      "title": "Print Binding and Finishing Workers",
+      "employment": 120,
+      "medianWage": 40783,
+      "entryWage": 36731,
+      "experiencedWage": 47190,
+      "projection": null
+    },
+    "51-6011": {
+      "title": "Laundry and Dry-Cleaning Workers",
+      "employment": 720,
+      "medianWage": 35585,
+      "entryWage": 33280,
+      "experiencedWage": 38971,
+      "projection": {
+        "base": 710,
+        "projected": 880,
+        "changePercent": 23.94,
+        "annualOpenings": 127
+      }
+    },
+    "51-6021": {
+      "title": "Pressers, Textile, Garment, and Related Materials",
+      "employment": 80,
+      "medianWage": 35076,
+      "entryWage": 33280,
+      "experiencedWage": 39364,
+      "projection": {
+        "base": 90,
+        "projected": 80,
+        "changePercent": -11.11,
+        "annualOpenings": 9
+      }
+    },
+    "51-6031": {
+      "title": "Sewing Machine Operators",
+      "employment": 280,
+      "medianWage": 38514,
+      "entryWage": 34209,
+      "experiencedWage": 43367,
+      "projection": {
+        "base": 540,
+        "projected": 430,
+        "changePercent": -20.37,
+        "annualOpenings": 39
+      }
+    },
+    "51-6052": {
+      "title": "Tailors, Dressmakers, and Custom Sewers",
+      "employment": 70,
+      "medianWage": 48955,
+      "entryWage": 38940,
+      "experiencedWage": 58765,
+      "projection": {
+        "base": 130,
+        "projected": 120,
+        "changePercent": -7.69,
+        "annualOpenings": 19
+      }
+    },
+    "51-6062": {
+      "title": "Textile Cutting Machine Setters, Operators, and Tenders",
+      "employment": null,
+      "medianWage": 48727,
+      "entryWage": 41570,
+      "experiencedWage": 52276,
+      "projection": null
+    },
+    "51-6093": {
+      "title": "Upholsterers",
+      "employment": null,
+      "medianWage": 37004,
+      "entryWage": 33280,
+      "experiencedWage": 47507,
+      "projection": null
+    },
+    "51-7011": {
+      "title": "Cabinetmakers and Bench Carpenters",
+      "employment": 180,
+      "medianWage": 52659,
+      "entryWage": 42595,
+      "experiencedWage": 61122,
+      "projection": {
+        "base": 370,
+        "projected": 330,
+        "changePercent": -10.81,
+        "annualOpenings": 26
+      }
+    },
+    "51-7021": {
+      "title": "Furniture Finishers",
+      "employment": 90,
+      "medianWage": 38447,
+      "entryWage": 33280,
+      "experiencedWage": 45333,
+      "projection": null
+    },
+    "51-7041": {
+      "title": "Sawing Machine Setters, Operators, and Tenders, Wood",
+      "employment": 230,
+      "medianWage": 39268,
+      "entryWage": 35981,
+      "experiencedWage": 44195,
+      "projection": null
+    },
+    "51-7042": {
+      "title": "Woodworking Machine Setters, Operators, and Tenders, Except Sawing",
+      "employment": 160,
+      "medianWage": 41044,
+      "entryWage": 38092,
+      "experiencedWage": 51122,
+      "projection": {
+        "base": 120,
+        "projected": 100,
+        "changePercent": -16.67,
+        "annualOpenings": 8
+      }
+    },
+    "51-8013": {
+      "title": "Power Plant Operators",
+      "employment": 110,
+      "medianWage": 95360,
+      "entryWage": 71369,
+      "experiencedWage": 109439,
+      "projection": null
+    },
+    "51-8021": {
+      "title": "Stationary Engineers and Boiler Operators",
+      "employment": 330,
+      "medianWage": 71083,
+      "entryWage": 56249,
+      "experiencedWage": 81785,
+      "projection": {
+        "base": 350,
+        "projected": 420,
+        "changePercent": 20,
+        "annualOpenings": 47
+      }
+    },
+    "51-8031": {
+      "title": "Water and Wastewater Treatment Plant and System Operators",
+      "employment": 760,
+      "medianWage": 64153,
+      "entryWage": 49435,
+      "experiencedWage": 70855,
+      "projection": {
+        "base": 530,
+        "projected": 560,
+        "changePercent": 5.66,
+        "annualOpenings": 53
+      }
+    },
+    "51-8091": {
+      "title": "Chemical Plant and System Operators",
+      "employment": null,
+      "medianWage": 86312,
+      "entryWage": 66471,
+      "experiencedWage": 89166,
+      "projection": null
+    },
+    "51-8092": {
+      "title": "Gas Plant Operators",
+      "employment": 50,
+      "medianWage": 87301,
+      "entryWage": 71082,
+      "experiencedWage": 94581,
+      "projection": null
+    },
+    "51-8099": {
+      "title": "Plant and System Operators, All Other",
+      "employment": null,
+      "medianWage": 61269,
+      "entryWage": 48492,
+      "experiencedWage": 70618,
+      "projection": null
+    },
+    "51-9011": {
+      "title": "Chemical Equipment Operators and Tenders",
+      "employment": 940,
+      "medianWage": 55581,
+      "entryWage": 41716,
+      "experiencedWage": 66477,
+      "projection": {
+        "base": 490,
+        "projected": 380,
+        "changePercent": -22.45,
+        "annualOpenings": 29
+      }
+    },
+    "51-9012": {
+      "title": "Separating, Filtering, Clarifying, Precipitating, and Still Machine Setters, Operators, and Tenders",
+      "employment": 530,
+      "medianWage": 57270,
+      "entryWage": 47058,
+      "experiencedWage": 68556,
+      "projection": {
+        "base": 330,
+        "projected": 260,
+        "changePercent": -21.21,
+        "annualOpenings": 23
+      }
+    },
+    "51-9021": {
+      "title": "Crushing, Grinding, and Polishing Machine Setters, Operators, and Tenders",
+      "employment": 120,
+      "medianWage": 54905,
+      "entryWage": 43190,
+      "experiencedWage": 61561,
+      "projection": {
+        "base": 210,
+        "projected": 180,
+        "changePercent": -14.29,
+        "annualOpenings": 17
+      }
+    },
+    "51-9022": {
+      "title": "Grinding and Polishing Workers, Hand",
+      "employment": null,
+      "medianWage": 39681,
+      "entryWage": 33854,
+      "experiencedWage": 50321,
+      "projection": null
+    },
+    "51-9023": {
+      "title": "Mixing and Blending Machine Setters, Operators, and Tenders",
+      "employment": 590,
+      "medianWage": 51771,
+      "entryWage": 38890,
+      "experiencedWage": 59195,
+      "projection": {
+        "base": 930,
+        "projected": 800,
+        "changePercent": -13.98,
+        "annualOpenings": 77
+      }
+    },
+    "51-9032": {
+      "title": "Cutting and Slicing Machine Setters, Operators, and Tenders",
+      "employment": 240,
+      "medianWage": 51246,
+      "entryWage": 41012,
+      "experiencedWage": 56661,
+      "projection": {
+        "base": 410,
+        "projected": 370,
+        "changePercent": -9.76,
+        "annualOpenings": 36
+      }
+    },
+    "51-9041": {
+      "title": "Extruding, Forming, Pressing, and Compacting Machine Setters, Operators, and Tenders",
+      "employment": 540,
+      "medianWage": 46886,
+      "entryWage": 36100,
+      "experiencedWage": 56512,
+      "projection": {
+        "base": 780,
+        "projected": 680,
+        "changePercent": -12.82,
+        "annualOpenings": 60
+      }
+    },
+    "51-9051": {
+      "title": "Furnace, Kiln, Oven, Drier, and Kettle Operators and Tenders",
+      "employment": 80,
+      "medianWage": 52343,
+      "entryWage": 45194,
+      "experiencedWage": 56383,
+      "projection": {
+        "base": 190,
+        "projected": 170,
+        "changePercent": -10.53,
+        "annualOpenings": 18
+      }
+    },
+    "51-9061": {
+      "title": "Inspectors, Testers, Sorters, Samplers, and Weighers",
+      "employment": 2640,
+      "medianWage": 49831,
+      "entryWage": 38980,
+      "experiencedWage": 61321,
+      "projection": {
+        "base": 3270,
+        "projected": 2890,
+        "changePercent": -11.62,
+        "annualOpenings": 312
+      }
+    },
+    "51-9071": {
+      "title": "Jewelers and Precious Stone and Metal Workers",
+      "employment": 100,
+      "medianWage": 60099,
+      "entryWage": 41488,
+      "experiencedWage": 78678,
+      "projection": {
+        "base": 160,
+        "projected": 150,
+        "changePercent": -6.25,
+        "annualOpenings": 19
+      }
+    },
+    "51-9081": {
+      "title": "Dental Laboratory Technicians",
+      "employment": 320,
+      "medianWage": 48693,
+      "entryWage": 42062,
+      "experiencedWage": 58499,
+      "projection": {
+        "base": 340,
+        "projected": 280,
+        "changePercent": -17.65,
+        "annualOpenings": 24
+      }
+    },
+    "51-9082": {
+      "title": "Medical Appliance Technicians",
+      "employment": 80,
+      "medianWage": 44055,
+      "entryWage": 35743,
+      "experiencedWage": 46884,
+      "projection": {
+        "base": 80,
+        "projected": 80,
+        "changePercent": 0,
+        "annualOpenings": 10
+      }
+    },
+    "51-9083": {
+      "title": "Ophthalmic Laboratory Technicians",
+      "employment": 90,
+      "medianWage": 44732,
+      "entryWage": 39340,
+      "experiencedWage": 46056,
+      "projection": null
+    },
+    "51-9111": {
+      "title": "Packaging and Filling Machine Operators and Tenders",
+      "employment": 2400,
+      "medianWage": 45527,
+      "entryWage": 35009,
+      "experiencedWage": 52184,
+      "projection": {
+        "base": 3060,
+        "projected": 2770,
+        "changePercent": -9.48,
+        "annualOpenings": 281
+      }
+    },
+    "51-9123": {
+      "title": "Painting, Coating, and Decorating Workers",
+      "employment": 50,
+      "medianWage": 39123,
+      "entryWage": 37562,
+      "experiencedWage": 51836,
+      "projection": null
+    },
+    "51-9124": {
+      "title": "Coating, Painting, and Spraying Machine Setters, Operators, and Tenders",
+      "employment": 500,
+      "medianWage": 46632,
+      "entryWage": 38273,
+      "experiencedWage": 54161,
+      "projection": {
+        "base": 400,
+        "projected": 360,
+        "changePercent": -10,
+        "annualOpenings": 26
+      }
+    },
+    "51-9161": {
+      "title": "Computer Numerically Controlled Tool Operators",
+      "employment": 1020,
+      "medianWage": 52812,
+      "entryWage": 43873,
+      "experiencedWage": 60398,
+      "projection": {
+        "base": 840,
+        "projected": 670,
+        "changePercent": -20.24,
+        "annualOpenings": 53
+      }
+    },
+    "51-9162": {
+      "title": "Computer Numerically Controlled Tool Programmers",
+      "employment": 170,
+      "medianWage": 70717,
+      "entryWage": 54713,
+      "experiencedWage": 81258,
+      "projection": {
+        "base": 210,
+        "projected": 210,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "51-9191": {
+      "title": "Adhesive Bonding Machine Operators and Tenders",
+      "employment": 80,
+      "medianWage": 48170,
+      "entryWage": 38241,
+      "experiencedWage": 52886,
+      "projection": null
+    },
+    "51-9192": {
+      "title": "Cleaning, Washing, and Metal Pickling Equipment Operators and Tenders",
+      "employment": 140,
+      "medianWage": 48202,
+      "entryWage": 40332,
+      "experiencedWage": 56366,
+      "projection": {
+        "base": 100,
+        "projected": 90,
+        "changePercent": -10,
+        "annualOpenings": 9
+      }
+    },
+    "51-9194": {
+      "title": "Etchers and Engravers",
+      "employment": null,
+      "medianWage": 49797,
+      "entryWage": 44952,
+      "experiencedWage": 55151,
+      "projection": null
+    },
+    "51-9195": {
+      "title": "Molders, Shapers, and Casters, Except Metal and Plastic",
+      "employment": 120,
+      "medianWage": 50005,
+      "entryWage": 39203,
+      "experiencedWage": 55143,
+      "projection": {
+        "base": 90,
+        "projected": 90,
+        "changePercent": 0,
+        "annualOpenings": 20
+      }
+    },
+    "51-9196": {
+      "title": "Paper Goods Machine Setters, Operators, and Tenders",
+      "employment": 290,
+      "medianWage": 58404,
+      "entryWage": 40289,
+      "experiencedWage": 63784,
+      "projection": {
+        "base": 310,
+        "projected": 240,
+        "changePercent": -22.58,
+        "annualOpenings": 23
+      }
+    },
+    "51-9198": {
+      "title": "Helpers--Production Workers",
+      "employment": 570,
+      "medianWage": 45002,
+      "entryWage": 36988,
+      "experiencedWage": 50733,
+      "projection": {
+        "base": 590,
+        "projected": 480,
+        "changePercent": -18.64,
+        "annualOpenings": 79
+      }
+    },
+    "51-9199": {
+      "title": "Production Workers, All Other",
+      "employment": 520,
+      "medianWage": 44979,
+      "entryWage": 35363,
+      "experiencedWage": 52242,
+      "projection": {
+        "base": 330,
+        "projected": 330,
+        "changePercent": 0,
+        "annualOpenings": 30
+      }
+    },
+    "53-1041": {
+      "title": "Aircraft Cargo Handling Supervisors",
+      "employment": null,
+      "medianWage": 41546,
+      "entryWage": 41448,
+      "experiencedWage": 64793,
+      "projection": null
+    },
+    "53-1047": {
+      "title": "First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",
+      "employment": 2280,
+      "medianWage": 62544,
+      "entryWage": 46655,
+      "experiencedWage": 74717,
+      "projection": {
+        "base": 2090,
+        "projected": 2150,
+        "changePercent": 2.87,
+        "annualOpenings": 216
+      }
+    },
+    "53-2012": {
+      "title": "Commercial Pilots",
+      "employment": 60,
+      "medianWage": 156561,
+      "entryWage": 77782,
+      "experiencedWage": 204142,
+      "projection": {
+        "base": 60,
+        "projected": 60,
+        "changePercent": 0,
+        "annualOpenings": 10
+      }
+    },
+    "53-2022": {
+      "title": "Airfield Operations Specialists",
+      "employment": 130,
+      "medianWage": 33280,
+      "entryWage": 33280,
+      "experiencedWage": 34516,
+      "projection": null
+    },
+    "53-3011": {
+      "title": "Ambulance Drivers and Attendants, Except Emergency Medical Technicians",
+      "employment": null,
+      "medianWage": 37057,
+      "entryWage": 35294,
+      "experiencedWage": 43286,
+      "projection": null
+    },
+    "53-3031": {
+      "title": "Driver/Sales Workers",
+      "employment": 1110,
+      "medianWage": 43141,
+      "entryWage": 33316,
+      "experiencedWage": 50213,
+      "projection": {
+        "base": 1560,
+        "projected": 1790,
+        "changePercent": 14.74,
+        "annualOpenings": 203
+      }
+    },
+    "53-3032": {
+      "title": "Heavy and Tractor-Trailer Truck Drivers",
+      "employment": 5690,
+      "medianWage": 60740,
+      "entryWage": 47853,
+      "experiencedWage": 70558,
+      "projection": {
+        "base": 7300,
+        "projected": 7210,
+        "changePercent": -1.23,
+        "annualOpenings": 751
+      }
+    },
+    "53-3033": {
+      "title": "Light Truck or Delivery Services Drivers",
+      "employment": 4660,
+      "medianWage": 43431,
+      "entryWage": 34290,
+      "experiencedWage": 52125,
+      "projection": {
+        "base": 4630,
+        "projected": 4860,
+        "changePercent": 4.97,
+        "annualOpenings": 523
+      }
+    },
+    "53-3051": {
+      "title": "Bus Drivers, School",
+      "employment": 3680,
+      "medianWage": 51554,
+      "entryWage": 45902,
+      "experiencedWage": 57244,
+      "projection": null
+    },
+    "53-3052": {
+      "title": "Bus Drivers, Transit and Intercity",
+      "employment": 230,
+      "medianWage": 48826,
+      "entryWage": 40074,
+      "experiencedWage": 57046,
+      "projection": {
+        "base": 230,
+        "projected": 260,
+        "changePercent": 13.04,
+        "annualOpenings": 33
+      }
+    },
+    "53-3053": {
+      "title": "Shuttle Drivers and Chauffeurs",
+      "employment": 1430,
+      "medianWage": 36075,
+      "entryWage": 33280,
+      "experiencedWage": 41576,
+      "projection": null
+    },
+    "53-3099": {
+      "title": "Motor Vehicle Operators, All Other",
+      "employment": 290,
+      "medianWage": 35659,
+      "entryWage": 33280,
+      "experiencedWage": 42558,
+      "projection": {
+        "base": 210,
+        "projected": 230,
+        "changePercent": 9.52,
+        "annualOpenings": 32
+      }
+    },
+    "53-5011": {
+      "title": "Sailors and Marine Oilers",
+      "employment": 70,
+      "medianWage": 39321,
+      "entryWage": 33721,
+      "experiencedWage": 54349,
+      "projection": null
+    },
+    "53-5021": {
+      "title": "Captains, Mates, and Pilots of Water Vessels",
+      "employment": 70,
+      "medianWage": 78809,
+      "entryWage": 53833,
+      "experiencedWage": 112203,
+      "projection": {
+        "base": 100,
+        "projected": 100,
+        "changePercent": 0,
+        "annualOpenings": 10
+      }
+    },
+    "53-5031": {
+      "title": "Ship Engineers",
+      "employment": null,
+      "medianWage": 76684,
+      "entryWage": 51275,
+      "experiencedWage": 122903,
+      "projection": null
+    },
+    "53-6011": {
+      "title": "Bridge and Lock Tenders",
+      "employment": null,
+      "medianWage": 40104,
+      "entryWage": 33280,
+      "experiencedWage": 52651,
+      "projection": null
+    },
+    "53-6021": {
+      "title": "Parking Lot Attendants",
+      "employment": 440,
+      "medianWage": 34758,
+      "entryWage": 33280,
+      "experiencedWage": 37805,
+      "projection": {
+        "base": 430,
+        "projected": 480,
+        "changePercent": 11.63,
+        "annualOpenings": 75
+      }
+    },
+    "53-6031": {
+      "title": "Automotive and Watercraft Service Attendants",
+      "employment": 500,
+      "medianWage": 38483,
+      "entryWage": 34617,
+      "experiencedWage": 41735,
+      "projection": {
+        "base": 460,
+        "projected": 450,
+        "changePercent": -2.17,
+        "annualOpenings": 59
+      }
+    },
+    "53-6032": {
+      "title": "Aircraft Service Attendants",
+      "employment": null,
+      "medianWage": 45508,
+      "entryWage": 37126,
+      "experiencedWage": 53683,
+      "projection": null
+    },
+    "53-6041": {
+      "title": "Traffic Technicians",
+      "employment": null,
+      "medianWage": 67422,
+      "entryWage": 54579,
+      "experiencedWage": 71955,
+      "projection": null
+    },
+    "53-6051": {
+      "title": "Transportation Inspectors",
+      "employment": 50,
+      "medianWage": 68080,
+      "entryWage": 59141,
+      "experiencedWage": 85103,
+      "projection": {
+        "base": 100,
+        "projected": 100,
+        "changePercent": 0,
+        "annualOpenings": 10
+      }
+    },
+    "53-6061": {
+      "title": "Transportation Attendants, Except Flight Attendants",
+      "employment": 70,
+      "medianWage": 33280,
+      "entryWage": 33280,
+      "experiencedWage": 34356,
+      "projection": {
+        "base": 50,
+        "projected": 50,
+        "changePercent": 0,
+        "annualOpenings": 10
+      }
+    },
+    "53-7011": {
+      "title": "Conveyor Operators and Tenders",
+      "employment": 50,
+      "medianWage": 43607,
+      "entryWage": 38932,
+      "experiencedWage": 49496,
+      "projection": {
+        "base": 110,
+        "projected": 110,
+        "changePercent": 0,
+        "annualOpenings": 10
+      }
+    },
+    "53-7021": {
+      "title": "Crane and Tower Operators",
+      "employment": 90,
+      "medianWage": 60283,
+      "entryWage": 42685,
+      "experiencedWage": 115996,
+      "projection": {
+        "base": 120,
+        "projected": 120,
+        "changePercent": 0,
+        "annualOpenings": 10
+      }
+    },
+    "53-7051": {
+      "title": "Industrial Truck and Tractor Operators",
+      "employment": 1780,
+      "medianWage": 49547,
+      "entryWage": 40666,
+      "experiencedWage": 62419,
+      "projection": {
+        "base": 1970,
+        "projected": 1800,
+        "changePercent": -8.63,
+        "annualOpenings": 163
+      }
+    },
+    "53-7061": {
+      "title": "Cleaners of Vehicles and Equipment",
+      "employment": 1620,
+      "medianWage": 35299,
+      "entryWage": 33640,
+      "experiencedWage": 39869,
+      "projection": {
+        "base": 1920,
+        "projected": 2120,
+        "changePercent": 10.42,
+        "annualOpenings": 290
+      }
+    },
+    "53-7062": {
+      "title": "Laborers and Freight, Stock, and Material Movers, Hand",
+      "employment": 8890,
+      "medianWage": 43641,
+      "entryWage": 36078,
+      "experiencedWage": 48174,
+      "projection": {
+        "base": 9830,
+        "projected": 9990,
+        "changePercent": 1.63,
+        "annualOpenings": 1296
+      }
+    },
+    "53-7063": {
+      "title": "Machine Feeders and Offbearers",
+      "employment": 180,
+      "medianWage": 39407,
+      "entryWage": 34911,
+      "experiencedWage": 47792,
+      "projection": {
+        "base": 150,
+        "projected": 120,
+        "changePercent": -20,
+        "annualOpenings": 17
+      }
+    },
+    "53-7064": {
+      "title": "Packers and Packagers, Hand",
+      "employment": 1140,
+      "medianWage": 36676,
+      "entryWage": 33507,
+      "experiencedWage": 40344,
+      "projection": {
+        "base": 1840,
+        "projected": 1780,
+        "changePercent": -3.26,
+        "annualOpenings": 254
+      }
+    },
+    "53-7065": {
+      "title": "Stockers and Order Fillers",
+      "employment": 11480,
+      "medianWage": 38729,
+      "entryWage": 34573,
+      "experiencedWage": 45172,
+      "projection": {
+        "base": 9030,
+        "projected": 8930,
+        "changePercent": -1.11,
+        "annualOpenings": 1430
+      }
+    },
+    "53-7072": {
+      "title": "Pump Operators, Except Wellhead Pumpers",
+      "employment": null,
+      "medianWage": 46621,
+      "entryWage": 43737,
+      "experiencedWage": 50537,
+      "projection": null
+    },
+    "53-7073": {
+      "title": "Wellhead Pumpers",
+      "employment": null,
+      "medianWage": 50053,
+      "entryWage": 41697,
+      "experiencedWage": 60076,
+      "projection": null
+    },
+    "53-7081": {
+      "title": "Refuse and Recyclable Material Collectors",
+      "employment": 440,
+      "medianWage": 52262,
+      "entryWage": 37989,
+      "experiencedWage": 57855,
+      "projection": {
+        "base": 240,
+        "projected": 250,
+        "changePercent": 4.17,
+        "annualOpenings": 31
+      }
+    },
+    "53-7121": {
+      "title": "Tank Car, Truck, and Ship Loaders",
+      "employment": 50,
+      "medianWage": 46918,
+      "entryWage": 39625,
+      "experiencedWage": 55042,
+      "projection": null
+    }
+  }
+}

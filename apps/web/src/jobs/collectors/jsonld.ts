@@ -127,10 +127,13 @@ function collectJobPostingNodes(
   return { truncated, nodesVisited };
 }
 
-/** iCIMS fills unknown address parts with the literal "UNAVAILABLE". */
-function addressPart(record: JsonRecord, key: string): string | null {
-  const value = stringField(record, key);
+/** iCIMS writes the literal "UNAVAILABLE" where a tenant left a field blank. */
+function unlessUnavailable(value: string | null): string | null {
   return value?.toUpperCase() === "UNAVAILABLE" ? null : value;
+}
+
+function addressPart(record: JsonRecord, key: string): string | null {
+  return unlessUnavailable(stringField(record, key));
 }
 
 function jsonLdLocation(value: unknown): string | RawLocation | null {
@@ -294,9 +297,11 @@ function jsonLdJobPosting(
     identifierValue(record["identifier"]) ?? externalIdFromUrl(url);
   const hiringOrganization = record["hiringOrganization"];
   const organizationRecord = recordValue(hiringOrganization);
-  const organization =
+  // A blank organization states nothing, so the configured one stands.
+  const organization = unlessUnavailable(
     stringField(organizationRecord, "name", "legalName") ??
-    stringValue(hiringOrganization);
+      stringValue(hiringOrganization),
+  );
   const configuredOrganization = options.organization ?? source.organization;
   if (
     organization &&

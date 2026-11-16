@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 
 import { Line } from "./OfferingComposer";
 import { Face, Icon, Move } from "./parts";
+import { usePublicPagesOpen } from "./ProfileShell";
 import share from "./ProjectSharing.module.css";
 import { Sheet, sheet } from "./Sheet";
 import type { PersonRef, ProjectRow } from "./tableModel";
@@ -13,7 +14,7 @@ import { Input } from "@/components/ui/Input";
 import type { SharingLevel } from "@/projectImport/model";
 
 /** How far a project can be let out, narrowest first, in the words to show. */
-const LEVELS: readonly {
+const ALL_LEVELS: readonly {
   readonly level: SharingLevel;
   readonly word: string;
   /** What that level means for the person's page and for calls. */
@@ -60,6 +61,12 @@ export function SharingMenu({
   const projectId = row.projectId;
   // A public project that is also open to calls still reads as public here.
   const current = row.sharing.level === "open" ? "public" : row.sharing.level;
+  // While public pages are closed, Public reaches no one: it is offered only
+  // to a project already set to it, so that choice can still be seen and left.
+  const publicOpen = usePublicPagesOpen();
+  const LEVELS = ALL_LEVELS.filter(
+    (item) => item.level !== "public" || publicOpen || current === "public",
+  );
 
   // The page shows the change at once, so the sheet never waits on the save.
   function apply(level: SharingLevel, named: readonly string[]) {

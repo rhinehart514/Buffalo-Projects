@@ -1020,9 +1020,6 @@ export function ProjectsScreen({
       ) : null}
     </AnimatePresence>
   );
-  const only = picked.length === 1 ? picked[0] : undefined;
-  const reachable =
-    only?.sharing.level === "public" || only?.sharing.level === "open";
 
   return (
     <>
@@ -1351,16 +1348,8 @@ export function ProjectsScreen({
             key="selection"
             count={picked.length}
             busy={working}
-            thisWeek={
-              only
-                ? {
-                    ready: reachable,
-                    note: reachable
-                      ? "Suggest it for This Week in Buffalo"
-                      : "Make it public first",
-                  }
-                : null
-            }
+            // Suggesting for This Week is off: nothing reads a suggestion yet.
+            thisWeek={null}
             onCopy={() => void copyLinks()}
             onSend={() => setSending(true)}
             onShare={() =>

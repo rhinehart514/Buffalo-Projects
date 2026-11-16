@@ -25,6 +25,11 @@ export interface PublicNetworkMcpServerOptions {
   readonly publicReader?: PublicNetworkMcpReader;
 }
 
+export const PUBLIC_NETWORK_MCP_IDENTITY = {
+  name: "buffalo-projects-public",
+  version: "0.1.0",
+} as const;
+
 /**
  * Register only public discovery and network reads. `/network-mcp` remains
  * unavailable until an OAuth adapter can establish owner authority.
@@ -39,13 +44,10 @@ export function createPublicNetworkMcpServer(
       publicSpaceDependencies: options.publicSpaceDependencies,
       organizationRepository: options.organizationRepository,
     });
-  const server = new McpServer(
-    { name: "buffalo-projects-public", version: "0.1.0" },
-    {
-      instructions:
-        "Use get_buffalo_projects_vision for what Buffalo Projects is building (formerly Build Season) and its free Tuesday build nights, find_what_matters for current Buffalo discovery, and the network_* read tools for source-attributed Organizations, operator-approved Spaces, and intentionally public Cohort summaries. Public MCP is accountless and read-only; it never exposes grants, invitations, participant identity, private Cohort context, meeting links, Firebase UIDs, or unpublished fields.",
-    },
-  );
+  const server = new McpServer(PUBLIC_NETWORK_MCP_IDENTITY, {
+    instructions:
+      "Use get_buffalo_projects_vision for what Buffalo Projects is building and its free Tuesday build nights, find_what_matters for current Buffalo discovery, and the network_* read tools for source-attributed Organizations, operator-approved Spaces, and intentionally public Cohort summaries. Public MCP is accountless and read-only; it never exposes grants, invitations, participant identity, private Cohort context, meeting links, Firebase UIDs, or unpublished fields.",
+  });
 
   registerPublicNetworkReads(server, publicReader);
 

@@ -1,3 +1,5 @@
+import { JOBS_MCP_DESCRIPTION, JOBS_MCP_PATH, JOBS_MCP_TOOLS } from "./options";
+
 import { createPublicDataMcpRoute } from "@/composition/publicDataMcpRoute";
 import { createJobsMcpServer } from "@/jobs/jobsMcpService";
 import { publicJobReporting } from "@/jobs/reports/reporting";
@@ -7,20 +9,13 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const route = createPublicDataMcpRoute({
-  path: "/api/jobs/mcp",
+  path: JOBS_MCP_PATH,
   rateLimitScope: "jobs-mcp",
   name: "Buffalo Jobs MCP",
-  description:
-    "Free agent access to source-backed Buffalo and Western New York openings, plus one write tool for reporting a listing that looks wrong.",
+  description: JOBS_MCP_DESCRIPTION,
   privacy:
     "Send non-identifying search criteria only. Buffalo Jobs does not accept resumes, candidate identities, contact details, or case notes.",
-  tools: [
-    "search_jobs",
-    "get_job",
-    "list_job_sources",
-    "report_job_issue",
-    "get_buffalo_projects_vision",
-  ],
+  tools: JOBS_MCP_TOOLS,
   // Reports share POST /api/jobs/reports' per-IP budget and store.
   createServer: (request) =>
     createJobsMcpServer({

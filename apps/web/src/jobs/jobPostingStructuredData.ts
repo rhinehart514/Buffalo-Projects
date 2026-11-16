@@ -2,6 +2,7 @@ import { jobDeadline } from "./facts";
 import { isWnyLocationText, trailingWnyPlace, usStateCode } from "./geography";
 import { isUsEligible } from "./jobScope";
 import { isPlausibleJobPay } from "./payPlausibility";
+import { jobPostalCode } from "./postalCodes";
 import type { EmploymentType, PublishedJob } from "./schema";
 
 /** Google's JobPosting employmentType values; unlisted types are omitted. */
@@ -102,17 +103,24 @@ function streetAddress(job: PublishedJob): string | undefined {
 
 /**
  * The posting's address, from what the posting or its source states only
- * (see stateRegion). A stated US state implies the US. Fields that are not
- * known are left out, and an address with none is no address at all.
+ * (see stateRegion). A stated US state implies the US. The ZIP is the
+ * source's, else one the posting fixes (see postalCodes.ts). Fields that are
+ * not known are left out, and an address with none is no address at all.
  */
-function place(job: PublishedJob) {
+function place(job: PublishedJob, descriptionHtml: string | null) {
   const region = stateRegion(job);
+  const town = locality(job);
   const address = Object.fromEntries(
     Object.entries({
       streetAddress: streetAddress(job),
-      addressLocality: locality(job) ?? undefined,
+      addressLocality: town ?? undefined,
       addressRegion: region,
-      postalCode: job.location.postalCode ?? undefined,
+      postalCode: jobPostalCode(
+        job.location.postalCode,
+        town,
+        region,
+        descriptionHtml,
+      ),
       addressCountry: job.location.country ?? (region ? "US" : undefined),
     }).filter(([, value]) => value !== undefined),
   );
@@ -148,6 +156,7 @@ function applicantCountry(job: PublishedJob) {
 function remotePlace(
   job: PublishedJob,
   applicants: ReturnType<typeof applicantCountry>,
+  descriptionHtml: string | null,
 ) {
   if (!locality(job)) {
     return undefined;
@@ -158,7 +167,7 @@ function remotePlace(
       .filter(Boolean)
       .join("; "),
   );
-  return !applicants || inWny ? place(job) : undefined;
+  return !applicants || inWny ? place(job, descriptionHtml) : undefined;
 }
 
 /**
@@ -237,7 +246,9 @@ export function jobPostingStructuredData(
           value: job.externalId,
         }
       : undefined,
-    jobLocation: remote ? remotePlace(job, applicants) : place(job),
+    jobLocation: remote
+      ? remotePlace(job, applicants, descriptionHtml)
+      : place(job, descriptionHtml),
     jobLocationType: remote ? "TELECOMMUTE" : undefined,
     applicantLocationRequirements: remote ? applicants : undefined,
     baseSalary: baseSalary(job),

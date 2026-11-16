@@ -48,12 +48,9 @@ export function CallDetail({
   const [picked, setPicked] = useState<string | null>(null);
   const [noting, setNoting] = useState(false);
   const [papers, setPapers] = useState(false);
-  const goingProject = model.projects.find(
-    (item) => item.id === call.going?.projectId,
-  );
-  const goingWord = call.going
-    ? (goingProject?.name ?? "Just me")
-    : "Going? Pick a project";
+  // Going is a note for you: the host of an outside event is never told, so
+  // there is no project to bring to it.
+  const goingWord = "Going";
 
   /** A project's id, "none" for on your own, or "out" for not going. */
   function choose(choice: string) {
@@ -77,7 +74,7 @@ export function CallDetail({
       );
     };
     setNoting(true);
-    setPicked(choice === "out" ? "Not going" : (project?.name ?? "Just me"));
+    setPicked(choice === "out" ? "Not going" : "Going");
     const settle = () => {
       setNoting(false);
       setPicked(null);
@@ -168,7 +165,9 @@ export function CallDetail({
                 .applied(apply)
                 .then(
                   () =>
-                    say({ text: `Noted. ${apply.employer} shows as applied.` }),
+                    say({
+                      text: `Noted for you. ${apply.employer} isn’t told.`,
+                    }),
                   () =>
                     say({
                       text: `Couldn’t mark ${apply.role} applied. Try again.`,
@@ -181,8 +180,8 @@ export function CallDetail({
             {noting ? "Noting" : "I applied"}
           </button>
         ) : null}
-        {call.bring && model.projects.length === 0 && !call.going ? (
-          // Nothing to bring: going is one press, on their own.
+        {call.bring && !call.going ? (
+          // One press. It is kept on your week, and sent to no one.
           <button
             type="button"
             className={styles["quiet"]}
@@ -227,16 +226,10 @@ export function CallDetail({
             placement="above"
             align="start"
             rows={[
-              ...model.projects.map((project) => ({
-                id: project.id,
-                label: project.name,
-                checked: call.going?.projectId === project.id,
-                onSelect: () => choose(project.id),
-              })),
               {
                 id: "none",
-                label: "Just me",
-                checked: Boolean(call.going) && !call.going?.projectId,
+                label: "Going",
+                checked: Boolean(call.going),
                 onSelect: () => choose("none"),
               },
               ...(call.going

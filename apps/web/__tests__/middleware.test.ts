@@ -105,6 +105,18 @@ describe("middleware", () => {
       ),
     ).toContain("/open-cohort");
   });
+  it("permanently redirects the short policy addresses to /legal", () => {
+    for (const path of ["/terms", "/privacy"]) {
+      const response = middleware(request(path));
+      expect(response.status).toBe(308);
+      expect(response.headers.get("location")).toBe(
+        `https://buffaloprojects.com/legal${path}`,
+      );
+    }
+    expect(middleware(request("/terms-of-use")).headers.has("location")).toBe(
+      false,
+    );
+  });
   it("permanently redirects the past October 13 open house", () => {
     const response = middleware(request("/cohorts/october-13/open-house"));
     expect(response.status).toBe(308);

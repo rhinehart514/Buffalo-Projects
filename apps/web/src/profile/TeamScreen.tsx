@@ -28,7 +28,7 @@ import { rowMove, teamTitle, yourTeamName } from "./teamName";
 import { SpeaksFor, TeamOrganizationWork } from "./TeamOrganization";
 import { TeamProducts } from "./TeamProducts";
 import own from "./TeamScreen.module.css";
-import { AsksFirstSheet, InviteSheet, RenameSheet } from "./TeamSheets";
+import { InviteSheet, RenameSheet } from "./TeamSheets";
 import { TeamWeek } from "./TeamWeek";
 import { fewNames } from "./teamWeekModel";
 import { useProfile } from "./useProfile";
@@ -36,7 +36,7 @@ import { useProfile } from "./useProfile";
 import { Input } from "@/components/ui/Input";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam, type SharedWork } from "@/teams/client";
-import type { AgentRules, TeamView } from "@/teams/contracts";
+import type { TeamView } from "@/teams/contracts";
 
 type Load =
   | { status: "loading" | "error" }
@@ -207,31 +207,6 @@ export function TeamScreen() {
 
       <TeamProducts />
 
-      <section className={styles["teamGroup"]} aria-labelledby="team-agent">
-        <h2 id="team-agent" className={styles["groupLabel"]}>
-          Your team’s assistant
-        </h2>
-        <p className={styles["mono"]}>
-          It answers for the team and checks with a person before anything new
-          goes out.
-        </p>
-        <Rules
-          rules={view.team.agent}
-          editable={owner}
-          onChange={async (agent) => {
-            await teamClient.rules(view.team.id, agent);
-            say({ text: "Saved." });
-            await read();
-          }}
-        />
-        {owner ? null : (
-          <p className={styles["mono"]}>Only the owner can change these.</p>
-        )}
-        <p className={own["record"]}>
-          No answers or applications on record yet.
-        </p>
-      </section>
-
       <AgentSkillsSection teamId={view.team.id} />
     </div>
   );
@@ -401,119 +376,6 @@ function Invite({ teamId }: { teamId: string }) {
         <InviteSheet teamId={teamId} onClose={() => setOpen(false)} />
       ) : null}
     </>
-  );
-}
-
-function Rules({
-  rules,
-  editable,
-  onChange,
-}: {
-  rules: AgentRules;
-  editable: boolean;
-  onChange: (agent: Partial<AgentRules>) => Promise<void>;
-}) {
-  const say = useSay();
-  const change = (agent: Partial<AgentRules>) =>
-    void onChange(agent).catch(() =>
-      say({ text: "Couldn’t save that. Try again.", keep: true }),
-    );
-  const applies =
-    rules.appliesAt === null
-      ? "Never sends a job application for you"
-      : `Sends a job application for you when a job fits well (${rules.appliesAt} of 5) and asks nothing new`;
-  return (
-    <div className={`${styles["teamRules"]} ${own["rules"]}`}>
-      <div className={styles["teamRow"]}>
-        <span className={styles["teamName"]}>Answers questions</span>
-        <span className={styles["teamWork"]}>
-          Replies using what the team’s projects already say
-        </span>
-        <Toggle
-          on={rules.answers}
-          editable={editable}
-          label="Answers questions on its own"
-          onToggle={(on) => change({ answers: on })}
-        />
-      </div>
-      <div className={styles["teamRow"]}>
-        <span className={styles["teamName"]}>Applies to jobs</span>
-        <span className={styles["teamWork"]}>{applies}</span>
-        <Toggle
-          on={rules.appliesAt !== null}
-          editable={editable}
-          label="Applies to jobs on its own"
-          onToggle={(on) => change({ appliesAt: on ? 4 : null })}
-        />
-      </div>
-      <AsksFirst
-        text={rules.asksFirst}
-        editable={editable}
-        onSave={(asksFirst) => onChange({ asksFirst })}
-      />
-    </div>
-  );
-}
-
-/** What the assistant always checks with a person about: the owner picks it. */
-function AsksFirst({
-  text,
-  editable,
-  onSave,
-}: {
-  text: string;
-  editable: boolean;
-  onSave: (text: string) => Promise<void>;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className={styles["teamRow"]}>
-      <span className={styles["teamName"]}>Always checks with you</span>
-      <span className={styles["teamWork"]}>{text}</span>
-      {editable ? (
-        <Move tone="quiet" size="small" onClick={() => setOpen(true)}>
-          Change
-        </Move>
-      ) : (
-        <span />
-      )}
-      {open ? (
-        <AsksFirstSheet
-          text={text}
-          onSave={onSave}
-          onClose={() => setOpen(false)}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-/** A switch for the owner; for anyone else, the setting's state in a word. */
-function Toggle({
-  on,
-  editable,
-  label,
-  onToggle,
-}: {
-  on: boolean;
-  editable: boolean;
-  label: string;
-  onToggle: (on: boolean) => void;
-}) {
-  if (!editable) {
-    return <span className={own["state"]}>{on ? "On" : "Off"}</span>;
-  }
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      className={styles["switch"]}
-      onClick={() => onToggle(!on)}
-    >
-      <span />
-    </button>
   );
 }
 

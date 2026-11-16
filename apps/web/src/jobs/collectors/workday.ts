@@ -82,7 +82,9 @@ function workdayExternalId(
       typeof field === "string"
         ? stringValue(field)
         : stringField(recordValue(field), "value", "text", "label");
-    const requisition = text?.match(/\b(?:R|JR|J)-?\d{3,}\b/i)?.[0];
+    const requisition = text?.match(
+      /\b(?:REQ[_-]?|JR-?|R-?|J-?)\d{3,}\b/i,
+    )?.[0];
     if (requisition) {
       return requisition;
     }

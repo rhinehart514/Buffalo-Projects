@@ -34,7 +34,7 @@ describe("vision MCP tool", () => {
     expect(tools.map((tool) => tool.name)).toEqual([VISION_MCP_TOOL]);
     expect(tools[0]?.annotations?.readOnlyHint).toBe(true);
     expect(tools[0]?.annotations?.destructiveHint).toBe(false);
-    expect(tools[0]?.description).toMatch(/Build Season/u);
+    expect(tools[0]?.description).not.toMatch(/Build Season/u);
     await client.close();
   });
 

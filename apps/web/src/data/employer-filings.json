@@ -1,0 +1,5692 @@
+{
+  "source": "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets",
+  "planYear": 2024,
+  "retrievedAt": "2026-11-13T16:00:15.452Z",
+  "minimumParticipants": 50,
+  "filings": [
+    {
+      "name": "M&T BANK CORPORATION",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "522110",
+      "activeParticipants": 23013
+    },
+    {
+      "name": "MANUFACTURERS AND TRADERS TRUST CO.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "522110",
+      "activeParticipants": 22296
+    },
+    {
+      "name": "KALEIDA HEALTH",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "622000",
+      "activeParticipants": 10136
+    },
+    {
+      "name": "RICH PRODUCTS CORPORATION",
+      "city": "Buffalo",
+      "zip": "14213",
+      "businessCode": "311900",
+      "activeParticipants": 7693
+    },
+    {
+      "name": "MOOG, INC.",
+      "city": "East Aurora",
+      "zip": "14052",
+      "businessCode": "334500",
+      "activeParticipants": 7635
+    },
+    {
+      "name": "AURORA CARES, LLC DBA TARA CARES",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "623000",
+      "activeParticipants": 5655
+    },
+    {
+      "name": "EMPLOYER SERVICES CORPORATION SEC 125 PL",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "541990",
+      "activeParticipants": 5326
+    },
+    {
+      "name": "GENERAL COMMITTEE OF ADJUSTMENT FOR THE LINES, CSX-WESTERN LINES, CSX-",
+      "city": "West Seneca",
+      "zip": "14224",
+      "businessCode": "482110",
+      "activeParticipants": 4908
+    },
+    {
+      "name": "ELDERWOOD ADMINISTRATIVE SERVICES, LLC",
+      "city": "Buffalo",
+      "zip": "14204",
+      "businessCode": "623000",
+      "activeParticipants": 4443
+    },
+    {
+      "name": "PEOPLE INC.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "624310",
+      "activeParticipants": 4338
+    },
+    {
+      "name": "SENECA GAMING CORPORATION",
+      "city": "Niagara Falls",
+      "zip": "14303",
+      "businessCode": "713200",
+      "activeParticipants": 4088
+    },
+    {
+      "name": "EDUKIDS, INC.",
+      "city": "West Seneca",
+      "zip": "14224",
+      "businessCode": "611000",
+      "activeParticipants": 3679
+    },
+    {
+      "name": "CONRAIL SAA/CSXT NORTHERN DISTRICT GENERAL COMMITTEE OF ADJUSTMENT",
+      "city": "West Seneca",
+      "zip": "14224",
+      "businessCode": "482110",
+      "activeParticipants": 3437
+    },
+    {
+      "name": "WEST HERR FORD, INC.",
+      "city": "Blasdell",
+      "zip": "14219",
+      "businessCode": "441110",
+      "activeParticipants": 3152
+    },
+    {
+      "name": "DELTA-SONIC CARWASH SYSTEMS, INC.",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "811190",
+      "activeParticipants": 3100
+    },
+    {
+      "name": "ACARA SOLUTIONS, INC.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "561300",
+      "activeParticipants": 3076
+    },
+    {
+      "name": "SUBURBAN ADULT SERVICES, INC,",
+      "city": "Elma",
+      "zip": "14059",
+      "businessCode": "624310",
+      "activeParticipants": 2972
+    },
+    {
+      "name": "SUMITOMO RUBBER USA, LLC",
+      "city": "Buffalo",
+      "zip": "14240",
+      "businessCode": "326200",
+      "activeParticipants": 2743
+    },
+    {
+      "name": "ACV AUCTIONS, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "511210",
+      "activeParticipants": 2451
+    },
+    {
+      "name": "NATIONAL FUEL GAS COMPANY",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "551112",
+      "activeParticipants": 2324
+    },
+    {
+      "name": "GIBRALTAR STEEL CORPORATION OF NEW YORK",
+      "city": "Buffalo",
+      "zip": "14219",
+      "businessCode": "551112",
+      "activeParticipants": 2116
+    },
+    {
+      "name": "ASTRONICS CORPORATION",
+      "city": "East Aurora",
+      "zip": "14052",
+      "businessCode": "339900",
+      "activeParticipants": 1907
+    },
+    {
+      "name": "LACTALIS USA",
+      "city": "Buffalo",
+      "zip": "14204",
+      "businessCode": "311500",
+      "activeParticipants": 1905
+    },
+    {
+      "name": "LACTALIS AMERICAN GROUP INC.",
+      "city": "Buffalo",
+      "zip": "14220",
+      "businessCode": "311500",
+      "activeParticipants": 1818
+    },
+    {
+      "name": "UNIFRAX I LLC",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "327100",
+      "activeParticipants": 1779
+    },
+    {
+      "name": "UPSTATE NIAGARA COOPERATIVE INC.",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "311500",
+      "activeParticipants": 1728
+    },
+    {
+      "name": "ALKEGEN, A UNIFRAX HOLDING COMPANY",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "327100",
+      "activeParticipants": 1721
+    },
+    {
+      "name": "COLUMBUS MCKINNON CORPORATION",
+      "city": "Getzville",
+      "zip": "14068",
+      "businessCode": "333200",
+      "activeParticipants": 1646
+    },
+    {
+      "name": "WESTERN NEW YORK INDEPENDENT LIVING, INC.",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "624100",
+      "activeParticipants": 1626
+    },
+    {
+      "name": "INDEPENDENT HEALTH ASSOCIATION, INC.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "524290",
+      "activeParticipants": 1610
+    },
+    {
+      "name": "SENECA NATION OF INDIANS",
+      "city": "Salamanca",
+      "zip": "14779",
+      "businessCode": "812990",
+      "activeParticipants": 1570
+    },
+    {
+      "name": "JSC MANAGEMENT GROUP LLC",
+      "city": "Lyndonville",
+      "zip": "14098",
+      "businessCode": "722511",
+      "activeParticipants": 1556
+    },
+    {
+      "name": "ASPIRE OF WESTERN NEW YORK, INC.",
+      "city": "Getzville",
+      "zip": "14068",
+      "businessCode": "623000",
+      "activeParticipants": 1539
+    },
+    {
+      "name": "BAILLIE LUMBER CO. LP",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "321110",
+      "activeParticipants": 1387
+    },
+    {
+      "name": "OLEAN GENERAL HOSPITAL",
+      "city": "Olean",
+      "zip": "14760",
+      "businessCode": "622000",
+      "activeParticipants": 1383
+    },
+    {
+      "name": "NISSHA USA, INC.",
+      "city": "Buffalo",
+      "zip": "14204",
+      "businessCode": "323100",
+      "activeParticipants": 1341
+    },
+    {
+      "name": "PCB PIEZOTRONICS, INC.",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "443142",
+      "activeParticipants": 1318
+    },
+    {
+      "name": "GENERAL PHYSICIAN, P.C.",
+      "city": "Buffalo",
+      "zip": "14210",
+      "businessCode": "621112",
+      "activeParticipants": 1301
+    },
+    {
+      "name": "BRYANT & STRATTON COLLEGE, INC.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "611000",
+      "activeParticipants": 1260
+    },
+    {
+      "name": "THE CANNON CORPORATION",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541310",
+      "activeParticipants": 1209
+    },
+    {
+      "name": "HAMISTER GROUP, LLC",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "623000",
+      "activeParticipants": 1143
+    },
+    {
+      "name": "PROTECTIVE INDUSTRIES, INC.",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "326100",
+      "activeParticipants": 1138
+    },
+    {
+      "name": "NIAGARA FALLS MEMORIAL MEDICAL CENTER",
+      "city": "Niagara Falls",
+      "zip": "14301",
+      "businessCode": "622000",
+      "activeParticipants": 1126
+    },
+    {
+      "name": "MUELLER SERVICES, INC.",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "541990",
+      "activeParticipants": 1087
+    },
+    {
+      "name": "BESTSELF BEHAVIORAL HEALTH, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "621330",
+      "activeParticipants": 1086
+    },
+    {
+      "name": "COMPUTER TASK GROUP, INC.",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "541600",
+      "activeParticipants": 1045
+    },
+    {
+      "name": "SENECA HOLDINGS, LLC",
+      "city": "Salamanca",
+      "zip": "14779",
+      "businessCode": "523900",
+      "activeParticipants": 1024
+    },
+    {
+      "name": "ALLIENT INC. (F/K/A/ ALLIED MOTION TECHNOLOGIES INC.)",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "339900",
+      "activeParticipants": 999
+    },
+    {
+      "name": "BUFFALO MEDICAL GROUP P.C.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "621111",
+      "activeParticipants": 977
+    },
+    {
+      "name": "GOLDBERG SEGALLA LLP",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "541110",
+      "activeParticipants": 922
+    },
+    {
+      "name": "PERSON CENTERED SERVICES CARE COORDINATION ORGANIZATION LLC",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "621498",
+      "activeParticipants": 919
+    },
+    {
+      "name": "CASCADES USA INC.",
+      "city": "Niagara Falls",
+      "zip": "14303",
+      "businessCode": "322100",
+      "activeParticipants": 903
+    },
+    {
+      "name": "WIELAND ROLLED PRODUCTS NORTH AMERICA BUFFALO, INC.",
+      "city": "Buffalo",
+      "zip": "14240",
+      "businessCode": "331400",
+      "activeParticipants": 879
+    },
+    {
+      "name": "HIGHVIEW HEALTHCARE PARTNERS, LLC",
+      "city": "Buffalo",
+      "zip": "14204",
+      "businessCode": "561300",
+      "activeParticipants": 863
+    },
+    {
+      "name": "TOPS MARKETS, LLC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "484110",
+      "activeParticipants": 854
+    },
+    {
+      "name": "THE RESOURCE CENTER SOLUTIONS, LLC",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "561300",
+      "activeParticipants": 850
+    },
+    {
+      "name": "UNIVERSITY MEDICAL RESIDENT SERVICES, P.C.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "611000",
+      "activeParticipants": 844
+    },
+    {
+      "name": "HORIZON HEALTH SERVICES, INC",
+      "city": "Getzville",
+      "zip": "14068",
+      "businessCode": "813000",
+      "activeParticipants": 832
+    },
+    {
+      "name": "KENMORE TEACHERS ASSOCIATION",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "813930",
+      "activeParticipants": 808
+    },
+    {
+      "name": "WORLDWIDE TRAVEL STAFFING LIMI",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "623000",
+      "activeParticipants": 785
+    },
+    {
+      "name": "BPBA, INC.",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "561900",
+      "activeParticipants": 763
+    },
+    {
+      "name": "WHEELING ISLAND GAMING, INC.",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "713200",
+      "activeParticipants": 734
+    },
+    {
+      "name": "GRAPHIC CONTROLS ACQUISITION CORP",
+      "city": "Buffalo",
+      "zip": "14204",
+      "businessCode": "323100",
+      "activeParticipants": 732
+    },
+    {
+      "name": "VENTURE FORTHE, INC.",
+      "city": "Niagara Falls",
+      "zip": "14303",
+      "businessCode": "561490",
+      "activeParticipants": 724
+    },
+    {
+      "name": "ROSINA FOOD PRODUCTS, INC.",
+      "city": "Buffalo",
+      "zip": "14224",
+      "businessCode": "311900",
+      "activeParticipants": 702
+    },
+    {
+      "name": "HERITAGE MINISTRIES CHARITABLE CARE NETWORK, INC.",
+      "city": "Gerry",
+      "zip": "14747",
+      "businessCode": "623000",
+      "activeParticipants": 699
+    },
+    {
+      "name": "THE SUMMIT CENTER INC.",
+      "city": "Getzville",
+      "zip": "14068",
+      "businessCode": "611000",
+      "activeParticipants": 687
+    },
+    {
+      "name": "MCGARD LLC",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "423100",
+      "activeParticipants": 678
+    },
+    {
+      "name": "NEW VIEW ALLIANCE, INC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "561110",
+      "activeParticipants": 668
+    },
+    {
+      "name": "COMMUNITY SERVICES FOR EVERY1, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "624100",
+      "activeParticipants": 664
+    },
+    {
+      "name": "CAPITAL MANAGEMENT SERVICES, LP",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "522300",
+      "activeParticipants": 661
+    },
+    {
+      "name": "EXCELSIOR ORTHOPAEDICS LLP",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "621111",
+      "activeParticipants": 655
+    },
+    {
+      "name": "LEARNING DISABILITIES OF WESTERN NEW YORK, INC. DBA BEYOND SUPPORT NET",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "611000",
+      "activeParticipants": 646
+    },
+    {
+      "name": "TRY-IT DISTRIBUTING COMPANY, INC",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "424800",
+      "activeParticipants": 641
+    },
+    {
+      "name": "STARK TECH OPERATING COMPANY, LLC",
+      "city": "Buffalo",
+      "zip": "14221",
+      "businessCode": "423800",
+      "activeParticipants": 627
+    },
+    {
+      "name": "NORTHTOWN AUTOMOTIVE COMPANIES, INC.",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "441110",
+      "activeParticipants": 625
+    },
+    {
+      "name": "BUSH INDUSTRIES, INC.",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "337000",
+      "activeParticipants": 624
+    },
+    {
+      "name": "DERRICK CORPORATION",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "333200",
+      "activeParticipants": 617
+    },
+    {
+      "name": "FINANCIAL INSTITUTIONS, INC.",
+      "city": "Warsaw",
+      "zip": "14569",
+      "businessCode": "522110",
+      "activeParticipants": 617
+    },
+    {
+      "name": "SPECTRUM HUMAN SERVICES",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "624100",
+      "activeParticipants": 617
+    },
+    {
+      "name": "BROTHERS OF MERCY NURSING HOME CO INC",
+      "city": "Clarence",
+      "zip": "14031",
+      "businessCode": "623000",
+      "activeParticipants": 611
+    },
+    {
+      "name": "SKYWORKS, LLC",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "532400",
+      "activeParticipants": 606
+    },
+    {
+      "name": "NATIONAL AIRLINES",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "481000",
+      "activeParticipants": 602
+    },
+    {
+      "name": "AAA WESTERN & CENTRAL NY",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "721199",
+      "activeParticipants": 593
+    },
+    {
+      "name": "NATIONAL AIR CARGO, INC.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "488510",
+      "activeParticipants": 593
+    },
+    {
+      "name": "GRAHAM CORPORATION",
+      "city": "Batavia",
+      "zip": "14020",
+      "businessCode": "333310",
+      "activeParticipants": 591
+    },
+    {
+      "name": "CUTCO CORPORATION",
+      "city": "Olean",
+      "zip": "14760",
+      "businessCode": "332210",
+      "activeParticipants": 583
+    },
+    {
+      "name": "CHILD AND FAMILY SERVICES OF ERIE COUNTY",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "624100",
+      "activeParticipants": 582
+    },
+    {
+      "name": "REID PETROLEUM CORPORATION",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "324190",
+      "activeParticipants": 581
+    },
+    {
+      "name": "CANISIUS UNIVERSITY",
+      "city": "Buffalo",
+      "zip": "14208",
+      "businessCode": "611000",
+      "activeParticipants": 579
+    },
+    {
+      "name": "OXBO INTERNATIONAL CORPORATION",
+      "city": "Byron",
+      "zip": "14422",
+      "businessCode": "333100",
+      "activeParticipants": 573
+    },
+    {
+      "name": "THE MCGUIRE GROUP INC.",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "561210",
+      "activeParticipants": 571
+    },
+    {
+      "name": "LAWLEY, LLC",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "524210",
+      "activeParticipants": 568
+    },
+    {
+      "name": "JAMESTOWN CONTAINER CORPORATION",
+      "city": "Falconer",
+      "zip": "14733",
+      "businessCode": "322200",
+      "activeParticipants": 566
+    },
+    {
+      "name": "AMHERST CENTRAL SCHOOL DISTRICT",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "611000",
+      "activeParticipants": 565
+    },
+    {
+      "name": "NEW ERA CAP, LLC",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "315990",
+      "activeParticipants": 553
+    },
+    {
+      "name": "BEECHWOOD HEALTH CARE CENTER, INC",
+      "city": "Getzville",
+      "zip": "14068",
+      "businessCode": "623000",
+      "activeParticipants": 544
+    },
+    {
+      "name": "CURBELL, INC",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "326100",
+      "activeParticipants": 544
+    },
+    {
+      "name": "WHITING DOOR MANUFACTURING CORP.",
+      "city": "Akron",
+      "zip": "14001",
+      "businessCode": "336990",
+      "activeParticipants": 539
+    },
+    {
+      "name": "BASIL MANAGEMENT GROUP LLC",
+      "city": "Orchard Park",
+      "zip": "14221",
+      "businessCode": "441110",
+      "activeParticipants": 532
+    },
+    {
+      "name": "JONES MEMORIAL HOSPITAL",
+      "city": "Wellsville",
+      "zip": "14895",
+      "businessCode": "622000",
+      "activeParticipants": 528
+    },
+    {
+      "name": "SODEXO",
+      "city": "Buffalo",
+      "zip": "14240",
+      "businessCode": "722300",
+      "activeParticipants": 527
+    },
+    {
+      "name": "TRINITY MEDICAL WNY PC",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "621111",
+      "activeParticipants": 527
+    },
+    {
+      "name": "DENT NEUROLOGIC GROUP",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "621111",
+      "activeParticipants": 517
+    },
+    {
+      "name": "EHS INC",
+      "city": "Buffalo",
+      "zip": "14201",
+      "businessCode": "624100",
+      "activeParticipants": 517
+    },
+    {
+      "name": "ALFRED UNIVERSITY HUMAN RESOURCES SERVICES",
+      "city": "Alfred",
+      "zip": "14802",
+      "businessCode": "611000",
+      "activeParticipants": 514
+    },
+    {
+      "name": "IVOCLAR VIVADENT INC",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "423990",
+      "activeParticipants": 504
+    },
+    {
+      "name": "TRUSTED NURSE STAFFING, LLC",
+      "city": "Buffalo",
+      "zip": "14204",
+      "businessCode": "561300",
+      "activeParticipants": 500
+    },
+    {
+      "name": "HAZMAT ENVIRONMENTAL GROUP, INC.",
+      "city": "Buffalo",
+      "zip": "14218",
+      "businessCode": "484200",
+      "activeParticipants": 489
+    },
+    {
+      "name": "CATTARAUGUS REHABILITATION CENTER, INC.",
+      "city": "Olean",
+      "zip": "14760",
+      "businessCode": "624310",
+      "activeParticipants": 485
+    },
+    {
+      "name": "NYSARC, INC. ERIE COUNTY CHAPTER",
+      "city": "Amherst",
+      "zip": "14221",
+      "businessCode": "624100",
+      "activeParticipants": 480
+    },
+    {
+      "name": "SEVENSON ENVIRONMENTAL SERVICES, INC.",
+      "city": "Niagara Falls",
+      "zip": "14305",
+      "businessCode": "562000",
+      "activeParticipants": 480
+    },
+    {
+      "name": "HODGSON RUSS LLP",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541110",
+      "activeParticipants": 477
+    },
+    {
+      "name": "NEW DIRECTIONS YOUTH AND FAMILY SERVICES, INC.",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "621498",
+      "activeParticipants": 465
+    },
+    {
+      "name": "BUREAU VERITAS CONSUMER PRODUCTS SERVICES, INC.",
+      "city": "Buffalo",
+      "zip": "14228",
+      "businessCode": "541380",
+      "activeParticipants": 457
+    },
+    {
+      "name": "NOCO ENERGY CORP",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "424700",
+      "activeParticipants": 456
+    },
+    {
+      "name": "HOSPICE AND PALLIATIVE CARE BUFFALO, INC.",
+      "city": "Cheektowaga",
+      "zip": "14227",
+      "businessCode": "623000",
+      "activeParticipants": 454
+    },
+    {
+      "name": "STUDENT TRANSPORT INC WNY BUS CO",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "485410",
+      "activeParticipants": 453
+    },
+    {
+      "name": "API HEAT TRANSFER, INC.",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "335100",
+      "activeParticipants": 447
+    },
+    {
+      "name": "LANDPRO EQUIPMENT, LLC",
+      "city": "Falconer",
+      "zip": "14733",
+      "businessCode": "444200",
+      "activeParticipants": 429
+    },
+    {
+      "name": "ELLICOTT DEVELOPMENT COMPANY",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "531310",
+      "activeParticipants": 428
+    },
+    {
+      "name": "NATIONAL PROPERTY MANAGEMENT ASSOCIATES, INC.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "531310",
+      "activeParticipants": 427
+    },
+    {
+      "name": "UB FOUNDATION ACTIVITIES, INC.",
+      "city": "Buffalo",
+      "zip": "14226",
+      "businessCode": "611000",
+      "activeParticipants": 418
+    },
+    {
+      "name": "PERRY'S ICE CREAM COMPANY",
+      "city": "Akron",
+      "zip": "14001",
+      "businessCode": "311500",
+      "activeParticipants": 411
+    },
+    {
+      "name": "COMMUNITY ACTION ORGANIZATION OF WESTERN NEW YORK, INC",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "624100",
+      "activeParticipants": 407
+    },
+    {
+      "name": "SERVOTRONICS, INC",
+      "city": "Elma",
+      "zip": "14059",
+      "businessCode": "336410",
+      "activeParticipants": 407
+    },
+    {
+      "name": "DAEMEN UNIVERSITY",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "611000",
+      "activeParticipants": 402
+    },
+    {
+      "name": "AMERICA HOMECARE INC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621610",
+      "activeParticipants": 401
+    },
+    {
+      "name": "WALKER CENTER, LP",
+      "city": "Buffalo",
+      "zip": "14221",
+      "businessCode": "443142",
+      "activeParticipants": 398
+    },
+    {
+      "name": "MACDO FOODS, INC.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "722513",
+      "activeParticipants": 390
+    },
+    {
+      "name": "NEIGHBORHOOD HEALTH CENTER OF WNY, INC.",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "621399",
+      "activeParticipants": 376
+    },
+    {
+      "name": "HOCKEY WESTERN NY, LLC",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "711210",
+      "activeParticipants": 369
+    },
+    {
+      "name": "LIPPES MATHIAS LLP",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541110",
+      "activeParticipants": 366
+    },
+    {
+      "name": "CUTCO CUTLERY CORPORATION",
+      "city": "Olean",
+      "zip": "14760",
+      "businessCode": "332210",
+      "activeParticipants": 362
+    },
+    {
+      "name": "DIVAL SAFETY EQUIPMENT, INC.",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "811310",
+      "activeParticipants": 359
+    },
+    {
+      "name": "HARMAC MEDICAL PRODUCTS INC.",
+      "city": "Buffalo",
+      "zip": "14211",
+      "businessCode": "339110",
+      "activeParticipants": 356
+    },
+    {
+      "name": "DOODLE BUGS HOLDING COMPANY INC.",
+      "city": "Cheektowaga",
+      "zip": "14227",
+      "businessCode": "624410",
+      "activeParticipants": 352
+    },
+    {
+      "name": "ORLEANS COMMUNITY HEALTH",
+      "city": "Medina",
+      "zip": "14103",
+      "businessCode": "622000",
+      "activeParticipants": 352
+    },
+    {
+      "name": "NEWBURY FRANKLIN INDUSTRIALS LLC",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "423800",
+      "activeParticipants": 351
+    },
+    {
+      "name": "SONWIL DISTRIBUTION CENTER, INC.",
+      "city": "West Seneca",
+      "zip": "14224",
+      "businessCode": "493100",
+      "activeParticipants": 346
+    },
+    {
+      "name": "MAPLEVALE FARMS, INC.",
+      "city": "Falconer",
+      "zip": "14733",
+      "businessCode": "424400",
+      "activeParticipants": 345
+    },
+    {
+      "name": "FREED MAXICK CPAS, P. C.",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541211",
+      "activeParticipants": 344
+    },
+    {
+      "name": "TRANSITIONAL SERVICES, INC.",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "624100",
+      "activeParticipants": 344
+    },
+    {
+      "name": "INTERNATIONAL IMAGING MATERIALS, INC.",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "339900",
+      "activeParticipants": 341
+    },
+    {
+      "name": "UNIVERSITY ORTHOPAEDIC, INC",
+      "city": "Cheektowaga",
+      "zip": "14225",
+      "businessCode": "621111",
+      "activeParticipants": 341
+    },
+    {
+      "name": "CENTIVO CORPORATION",
+      "city": "Buffalo",
+      "zip": "14204",
+      "businessCode": "524290",
+      "activeParticipants": 338
+    },
+    {
+      "name": "STARPOINT CENTRAL SCHOOL DISTRICT",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "611000",
+      "activeParticipants": 336
+    },
+    {
+      "name": "BEYOND SUPPORT NETWORK",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "624100",
+      "activeParticipants": 335
+    },
+    {
+      "name": "OPTA GROUP LP",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "331110",
+      "activeParticipants": 335
+    },
+    {
+      "name": "IMA LIFE NORTH AMERICA, INC.",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "333200",
+      "activeParticipants": 333
+    },
+    {
+      "name": "MERCHANTS MUTUAL INSURANCE COMPANY",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "524140",
+      "activeParticipants": 332
+    },
+    {
+      "name": "UNIVERSITY AT BUFFALO NEUROSURGERY, INC.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621111",
+      "activeParticipants": 332
+    },
+    {
+      "name": "BUFFALO HEARING & SPEECH CENTER, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "621399",
+      "activeParticipants": 330
+    },
+    {
+      "name": "WENDEL, LLC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "541600",
+      "activeParticipants": 327
+    },
+    {
+      "name": "ARVOS LJUNGSTROM LLC",
+      "city": "Wellsville",
+      "zip": "14895",
+      "businessCode": "332900",
+      "activeParticipants": 326
+    },
+    {
+      "name": "JERICHO ROAD MINISTRIES, INC",
+      "city": "Buffalo",
+      "zip": "14213",
+      "businessCode": "621112",
+      "activeParticipants": 322
+    },
+    {
+      "name": "NYSARC, INC., CATTARAUGUS NIAGARA COUNTIES CHAPTER",
+      "city": "Niagara Falls",
+      "zip": "14304",
+      "businessCode": "624100",
+      "activeParticipants": 322
+    },
+    {
+      "name": "EPISCOPAL CHURCH HOME & AFFILIATES, INC.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "551112",
+      "activeParticipants": 320
+    },
+    {
+      "name": "ARENA DISTRIBUTORS, INC.",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "444110",
+      "activeParticipants": 318
+    },
+    {
+      "name": "HOMEMAKERS UPSTATE GROUP, INC.",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "621610",
+      "activeParticipants": 315
+    },
+    {
+      "name": "LIBERTY PUMPS, INC.",
+      "city": "Bergen",
+      "zip": "14416",
+      "businessCode": "339900",
+      "activeParticipants": 311
+    },
+    {
+      "name": "CH2M HILL BWXT WEST VALLEY, LLC",
+      "city": "West Valley",
+      "zip": "14171",
+      "businessCode": "562000",
+      "activeParticipants": 308
+    },
+    {
+      "name": "MAYER BROS. APPLE PRODUCTS INC.",
+      "city": "West Seneca",
+      "zip": "14224",
+      "businessCode": "312110",
+      "activeParticipants": 308
+    },
+    {
+      "name": "MOD-PAC CORP.",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "323100",
+      "activeParticipants": 308
+    },
+    {
+      "name": "IRR SUPPLY CENTERS, INC.",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "423700",
+      "activeParticipants": 307
+    },
+    {
+      "name": "BUFFALO GAMES LLC",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "339900",
+      "activeParticipants": 302
+    },
+    {
+      "name": "CREATIVE FOOD INGREDIENTS, INC.",
+      "city": "Perry",
+      "zip": "14530",
+      "businessCode": "311800",
+      "activeParticipants": 301
+    },
+    {
+      "name": "BUFFALO BILLS, LLC",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "711210",
+      "activeParticipants": 298
+    },
+    {
+      "name": "THE CHAUTAUQUA CENTER INC.",
+      "city": "Dunkirk",
+      "zip": "14048",
+      "businessCode": "621498",
+      "activeParticipants": 296
+    },
+    {
+      "name": "F.G. DOWNING DEVELOPMENT, INC.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "441110",
+      "activeParticipants": 288
+    },
+    {
+      "name": "CHAPIN INTERNATIONAL INC.",
+      "city": "Batavia",
+      "zip": "14020",
+      "businessCode": "326100",
+      "activeParticipants": 285
+    },
+    {
+      "name": "BENCHMARK MANAGEMENT CORPORATION",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "531310",
+      "activeParticipants": 284
+    },
+    {
+      "name": "ORCHARD PARK CCRC, INC. DBA FOX RUN ORCHARD PARK",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "623000",
+      "activeParticipants": 284
+    },
+    {
+      "name": "LATINA BOULEVARD FOODS LLC",
+      "city": "Cheektowaga",
+      "zip": "14227",
+      "businessCode": "424400",
+      "activeParticipants": 283
+    },
+    {
+      "name": "MERCY FLIGHT, INC.",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "621900",
+      "activeParticipants": 277
+    },
+    {
+      "name": "THE MENTHOLATUM COMPANY",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "325410",
+      "activeParticipants": 275
+    },
+    {
+      "name": "KEE SAFETY, INC.",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "423500",
+      "activeParticipants": 274
+    },
+    {
+      "name": "BROOKS-TLC HOSPITAL SYSTEMS, INC.",
+      "city": "Dunkirk",
+      "zip": "14048",
+      "businessCode": "622000",
+      "activeParticipants": 273
+    },
+    {
+      "name": "EVANS BANK, N.A.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "522110",
+      "activeParticipants": 269
+    },
+    {
+      "name": "BOSTON PROFESSIONAL HOCKEY ASSOCIATION, INC.",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "711210",
+      "activeParticipants": 268
+    },
+    {
+      "name": "ZOLADZ CONSTRUCTION CO., INC.",
+      "city": "Alden",
+      "zip": "14004",
+      "businessCode": "237990",
+      "activeParticipants": 266
+    },
+    {
+      "name": "HUNT REAL ESTATE CORPORATION",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "531210",
+      "activeParticipants": 265
+    },
+    {
+      "name": "ACADEMIC MEDICINE SERVICES, INC.",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "621111",
+      "activeParticipants": 262
+    },
+    {
+      "name": "UPMC CHAUTAUQUA AT WCA",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "622000",
+      "activeParticipants": 261
+    },
+    {
+      "name": "TITANX ENGINE COOLING, INC",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "336300",
+      "activeParticipants": 257
+    },
+    {
+      "name": "JWD GROUP, INC.",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "238220",
+      "activeParticipants": 255
+    },
+    {
+      "name": "CANDLELIGHT CABINETRY, INC.",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "337000",
+      "activeParticipants": 252
+    },
+    {
+      "name": "SAVE ON SP LLC",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "812990",
+      "activeParticipants": 252
+    },
+    {
+      "name": "TROCAIRE COLLEGE",
+      "city": "Buffalo",
+      "zip": "14220",
+      "businessCode": "611000",
+      "activeParticipants": 251
+    },
+    {
+      "name": "HART HOTELS, INC.",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "721110",
+      "activeParticipants": 250
+    },
+    {
+      "name": "FRONTIER SCIENCE & TECHNOLOGY RESEARCH FOUNDATION, INC.",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "541700",
+      "activeParticipants": 248
+    },
+    {
+      "name": "PHILLIPS LYTLE LLP",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "541110",
+      "activeParticipants": 246
+    },
+    {
+      "name": "SOLIDIFI U.S. INC.",
+      "city": "Buffalo",
+      "zip": "14210",
+      "businessCode": "531390",
+      "activeParticipants": 246
+    },
+    {
+      "name": "NEWSTEAD FARMS, INC.",
+      "city": "Clarence",
+      "zip": "14031",
+      "businessCode": "112300",
+      "activeParticipants": 245
+    },
+    {
+      "name": "RPCI ONCOLOGY, PC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "541990",
+      "activeParticipants": 245
+    },
+    {
+      "name": "MGA RESEARCH CORPORATION",
+      "city": "Akron",
+      "zip": "14001",
+      "businessCode": "541330",
+      "activeParticipants": 244
+    },
+    {
+      "name": "JOHN W. DANFORTH COMPANY",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "238220",
+      "activeParticipants": 242
+    },
+    {
+      "name": "CHAUTAUQUA OPPORTUNITIES, INC.",
+      "city": "Dunkirk",
+      "zip": "14048",
+      "businessCode": "624100",
+      "activeParticipants": 239
+    },
+    {
+      "name": "STEUBEN FOODS",
+      "city": "Elma",
+      "zip": "14059",
+      "businessCode": "424400",
+      "activeParticipants": 235
+    },
+    {
+      "name": "REID STORES, INC.",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "445120",
+      "activeParticipants": 232
+    },
+    {
+      "name": "MACKENZIE-CHILDS, LLC",
+      "city": "Aurora",
+      "zip": "13026",
+      "businessCode": "327100",
+      "activeParticipants": 231
+    },
+    {
+      "name": "SEALING DEVICES INC",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "326200",
+      "activeParticipants": 229
+    },
+    {
+      "name": "WINDSONG RADIOLOGY GROUP, PC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621111",
+      "activeParticipants": 227
+    },
+    {
+      "name": "KELTON ENTERPRISES, LLC",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "722513",
+      "activeParticipants": 225
+    },
+    {
+      "name": "UNIVERSITY PEDIATRIC ASSOCIATES, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "621111",
+      "activeParticipants": 225
+    },
+    {
+      "name": "SUPERIOR LUBRICANTS CO., INC.",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "424700",
+      "activeParticipants": 224
+    },
+    {
+      "name": "P&A ADMINISTRATIVE SERVICES, INC.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "541990",
+      "activeParticipants": 223
+    },
+    {
+      "name": "BERTRAND CHAFFEE HOSPITAL, INC.",
+      "city": "Springville",
+      "zip": "14141",
+      "businessCode": "622000",
+      "activeParticipants": 217
+    },
+    {
+      "name": "NTC MARKETING, INC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "561900",
+      "activeParticipants": 217
+    },
+    {
+      "name": "UNIVERSITY EMERGENCY MEDICAL SVCS, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "621111",
+      "activeParticipants": 217
+    },
+    {
+      "name": "WASHINGTON MILLS MANAGEMENT, INC.",
+      "city": "Niagara Falls",
+      "zip": "14302",
+      "businessCode": "212390",
+      "activeParticipants": 216
+    },
+    {
+      "name": "WIN-SUM SKI CORP.",
+      "city": "Ellicottville",
+      "zip": "14731",
+      "businessCode": "713900",
+      "activeParticipants": 216
+    },
+    {
+      "name": "MAKMAX HD, LLC",
+      "city": "Amherst",
+      "zip": "14221",
+      "businessCode": "238900",
+      "activeParticipants": 215
+    },
+    {
+      "name": "DYNABRADE, INC.",
+      "city": "Clarence",
+      "zip": "14031",
+      "businessCode": "332210",
+      "activeParticipants": 213
+    },
+    {
+      "name": "RCA HEALTHCARE MANAGEMENT",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "623000",
+      "activeParticipants": 212
+    },
+    {
+      "name": "CUBRC, INC.",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "541700",
+      "activeParticipants": 210
+    },
+    {
+      "name": "FACULTY-STUDENT ASSOCIATION OF STATE UNIVERSITY OF NEW YORK AT BUFFALO",
+      "city": "Buffalo",
+      "zip": "14261",
+      "businessCode": "813000",
+      "activeParticipants": 209
+    },
+    {
+      "name": "MAXIM MANAGEMENT SERVICES, LLC",
+      "city": "Cheektowaga",
+      "zip": "14225",
+      "businessCode": "541990",
+      "activeParticipants": 209
+    },
+    {
+      "name": "THE BARNES FIRM",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541110",
+      "activeParticipants": 207
+    },
+    {
+      "name": "CIMINELLI REAL ESTATE CORPORATION",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "531310",
+      "activeParticipants": 205
+    },
+    {
+      "name": "INNOVATIVE CONCEPTS IN ENTERTAINMENT, INC",
+      "city": "Clarence",
+      "zip": "14031",
+      "businessCode": "339900",
+      "activeParticipants": 205
+    },
+    {
+      "name": "QUORUM GROUP LLC DBA TAKE FORM",
+      "city": "Medina",
+      "zip": "14103",
+      "businessCode": "337000",
+      "activeParticipants": 205
+    },
+    {
+      "name": "AVOX SYSTEMS INC.",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "336410",
+      "activeParticipants": 204
+    },
+    {
+      "name": "MID-ERIE MENTAL HEALTH SERVICES, INC.",
+      "city": "Cheektowaga",
+      "zip": "14225",
+      "businessCode": "621420",
+      "activeParticipants": 202
+    },
+    {
+      "name": "UNITED CEREBRAL PALSY ASSOCIATION OF NIAGRA COUNTY, INC.",
+      "city": "Niagara Falls",
+      "zip": "14304",
+      "businessCode": "624100",
+      "activeParticipants": 202
+    },
+    {
+      "name": "SEAL AND DESIGN, INC.",
+      "city": "Clarence",
+      "zip": "14031",
+      "businessCode": "339900",
+      "activeParticipants": 201
+    },
+    {
+      "name": "GLOBAL CONCEPTS CHARTER SCHOOL",
+      "city": "Buffalo",
+      "zip": "14220",
+      "businessCode": "611000",
+      "activeParticipants": 200
+    },
+    {
+      "name": "GREAT LAKES DENTAL TECHNOLOGIES LTD.",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "621399",
+      "activeParticipants": 200
+    },
+    {
+      "name": "INFUSION UPSTATE NY, INC.",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "523140",
+      "activeParticipants": 200
+    },
+    {
+      "name": "MEDICAL HEALTH ASSOCIATES OF WESTERN NEW YORK, PLLC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621111",
+      "activeParticipants": 200
+    },
+    {
+      "name": "GATEWAY-LONGVIEW, INC.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "624200",
+      "activeParticipants": 196
+    },
+    {
+      "name": "DAN GERNATT GRAVEL PRODUCTS, INC.",
+      "city": "Collins",
+      "zip": "14034",
+      "businessCode": "212320",
+      "activeParticipants": 195
+    },
+    {
+      "name": "PRESTOLITE ELECTRIC INCORPORATED",
+      "city": "Arcade",
+      "zip": "14009",
+      "businessCode": "335900",
+      "activeParticipants": 195
+    },
+    {
+      "name": "TEAM RONCO INCORPORATED",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "517000",
+      "activeParticipants": 195
+    },
+    {
+      "name": "GREAT LAKES MEDICAL IMAGING, LLC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621510",
+      "activeParticipants": 193
+    },
+    {
+      "name": "ARMSTRONG PUMPS, INC.",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "332900",
+      "activeParticipants": 192
+    },
+    {
+      "name": "EXXPRESS TIRE, LLC",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "441300",
+      "activeParticipants": 191
+    },
+    {
+      "name": "AAKRON RULE CORPORATION",
+      "city": "Akron",
+      "zip": "14001",
+      "businessCode": "339900",
+      "activeParticipants": 190
+    },
+    {
+      "name": "FEEDMORE OF WESTERN NEW YORK,",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "624200",
+      "activeParticipants": 190
+    },
+    {
+      "name": "MERANI HOTEL GROUP",
+      "city": "Niagara Falls",
+      "zip": "14304",
+      "businessCode": "721110",
+      "activeParticipants": 190
+    },
+    {
+      "name": "GRIDER SUPPORT SERVICES,LLC",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "621111",
+      "activeParticipants": 189
+    },
+    {
+      "name": "TMP TECHNOLOGIES INC",
+      "city": "Buffalo",
+      "zip": "14215",
+      "businessCode": "339900",
+      "activeParticipants": 189
+    },
+    {
+      "name": "BUFFALO REHAB GROUP PHYSICAL THERAPY AND OCCUPATIONAL THERAPY PC",
+      "city": "West Seneca",
+      "zip": "14224",
+      "businessCode": "621340",
+      "activeParticipants": 188
+    },
+    {
+      "name": "DASH MARKETS INC.",
+      "city": "Buffalo",
+      "zip": "14216",
+      "businessCode": "445110",
+      "activeParticipants": 185
+    },
+    {
+      "name": "HANES SUPPLY, INC.",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "423500",
+      "activeParticipants": 184
+    },
+    {
+      "name": "BRYLIN HOSPITALS, INC.",
+      "city": "Buffalo",
+      "zip": "14209",
+      "businessCode": "622000",
+      "activeParticipants": 183
+    },
+    {
+      "name": "CAZENOVIA RECOVERY SYSTEMS, IN",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "624100",
+      "activeParticipants": 183
+    },
+    {
+      "name": "THE HOSPICE AND PALLIATIVE CARE GROUP, INC. DBA THE HOMECARE PARTNERS",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "621610",
+      "activeParticipants": 183
+    },
+    {
+      "name": "WILLETT BUILDERS INC",
+      "city": "Buffalo",
+      "zip": "14210",
+      "businessCode": "238300",
+      "activeParticipants": 182
+    },
+    {
+      "name": "HOLY CROSS HEAD START, INC.",
+      "city": "Buffalo",
+      "zip": "14201",
+      "businessCode": "611000",
+      "activeParticipants": 180
+    },
+    {
+      "name": "DIMAR MANUFACTURING CORP.",
+      "city": "Clarence",
+      "zip": "14031",
+      "businessCode": "332900",
+      "activeParticipants": 179
+    },
+    {
+      "name": "GANZ U.S.A. LLC",
+      "city": "Cheektowaga",
+      "zip": "14227",
+      "businessCode": "451120",
+      "activeParticipants": 179
+    },
+    {
+      "name": "BUCKEYE TRANSPLANT SERVICES, LLC",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541990",
+      "activeParticipants": 177
+    },
+    {
+      "name": "SPEED MOTOR EXPRESS OF WESTERN NEW YORK, INC.",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "488510",
+      "activeParticipants": 177
+    },
+    {
+      "name": "ORCON INDUSTRIES CORP.",
+      "city": "Le Roy",
+      "zip": "14482",
+      "businessCode": "322100",
+      "activeParticipants": 176
+    },
+    {
+      "name": "EXECUTIVE INVESTIGATION & SECU",
+      "city": "Buffalo",
+      "zip": "14215",
+      "businessCode": "541990",
+      "activeParticipants": 175
+    },
+    {
+      "name": "INNS OF AURORA, LLC",
+      "city": "Aurora",
+      "zip": "13026",
+      "businessCode": "721199",
+      "activeParticipants": 175
+    },
+    {
+      "name": "PARKVIEW HEALTH SERVICES, LLC",
+      "city": "Buffalo",
+      "zip": "14226",
+      "businessCode": "446110",
+      "activeParticipants": 175
+    },
+    {
+      "name": "ORVILLE'S APPLIANCE, INC.",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "443141",
+      "activeParticipants": 173
+    },
+    {
+      "name": "GREAT LAKES PHYSICIANS, P.C.",
+      "city": "Cheektowaga",
+      "zip": "14225",
+      "businessCode": "621111",
+      "activeParticipants": 169
+    },
+    {
+      "name": "KREHER'S FARM FRESH EGGS, LLC",
+      "city": "Clarence",
+      "zip": "14031",
+      "businessCode": "112300",
+      "activeParticipants": 169
+    },
+    {
+      "name": "SEFAR INC.",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "339900",
+      "activeParticipants": 169
+    },
+    {
+      "name": "OLEAN MEDICAL PRACTICE PLLC",
+      "city": "Olean",
+      "zip": "14760",
+      "businessCode": "621111",
+      "activeParticipants": 168
+    },
+    {
+      "name": "QUEEN CITY FOODS LLC",
+      "city": "Lackawanna",
+      "zip": "14218",
+      "businessCode": "722300",
+      "activeParticipants": 168
+    },
+    {
+      "name": "CONNECTLIFE",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621900",
+      "activeParticipants": 165
+    },
+    {
+      "name": "UNIVERSITY AT BUFFALO SURGEONS, INC",
+      "city": "Buffalo",
+      "zip": "14215",
+      "businessCode": "621111",
+      "activeParticipants": 165
+    },
+    {
+      "name": "CARE TEAM SOLUTIONS, LLC",
+      "city": "Buffalo",
+      "zip": "14204",
+      "businessCode": "561300",
+      "activeParticipants": 163
+    },
+    {
+      "name": "KOIKE ARONSON INC.",
+      "city": "Arcade",
+      "zip": "14009",
+      "businessCode": "333510",
+      "activeParticipants": 162
+    },
+    {
+      "name": "SOUTH BUFFALO CHARTER SCHOOL",
+      "city": "Buffalo",
+      "zip": "14210",
+      "businessCode": "611000",
+      "activeParticipants": 162
+    },
+    {
+      "name": "BROTHERS OF MERCY MANAGEMENT COMPANY, INC.",
+      "city": "Clarence",
+      "zip": "14031",
+      "businessCode": "623000",
+      "activeParticipants": 161
+    },
+    {
+      "name": "MATRIX IMAGING SOLUTIONS, LLC",
+      "city": "Sanborn",
+      "zip": "14132",
+      "businessCode": "561410",
+      "activeParticipants": 161
+    },
+    {
+      "name": "NIAGARA LUTHERAN HEALTH SYSTEM, INC",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "623000",
+      "activeParticipants": 161
+    },
+    {
+      "name": "GROSS POLOWY, LLC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "541110",
+      "activeParticipants": 160
+    },
+    {
+      "name": "GOLDEN HILL ADVISORS CORP",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "561210",
+      "activeParticipants": 159
+    },
+    {
+      "name": "NORTHSTAR LOCATION SERVICES LLC",
+      "city": "Cheektowaga",
+      "zip": "14225",
+      "businessCode": "561440",
+      "activeParticipants": 158
+    },
+    {
+      "name": "CONAX TECHNOLOGIES, LLC",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "332900",
+      "activeParticipants": 156
+    },
+    {
+      "name": "JIMS PARK AND SHOP",
+      "city": "Olean",
+      "zip": "14760",
+      "businessCode": "445110",
+      "activeParticipants": 156
+    },
+    {
+      "name": "UNILAND DEVELOPMENT CORPORATION",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "531390",
+      "activeParticipants": 156
+    },
+    {
+      "name": "AZAR DESIGN CO, ARCHITECTURE, LANDSCAPE ARCHITECTURE, ENGINEERING AND",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "541310",
+      "activeParticipants": 155
+    },
+    {
+      "name": "CHAUTAUQUA INSTITUTION",
+      "city": "Chautauqua",
+      "zip": "14722",
+      "businessCode": "611000",
+      "activeParticipants": 155
+    },
+    {
+      "name": "GOODWILL INDUSTRIES OF WNY INC.",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "813000",
+      "activeParticipants": 155
+    },
+    {
+      "name": "THE LEGAL AID BUREAU OF BUFFALO, INC.",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541110",
+      "activeParticipants": 155
+    },
+    {
+      "name": "UNICELL BODY CO., INC.",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "336210",
+      "activeParticipants": 154
+    },
+    {
+      "name": "BUFFALO AKG ART MUSEUM",
+      "city": "Buffalo",
+      "zip": "14222",
+      "businessCode": "712100",
+      "activeParticipants": 153
+    },
+    {
+      "name": "KELLER TECHNOLOGY CORPORATION",
+      "city": "Buffalo",
+      "zip": "14217",
+      "businessCode": "333200",
+      "activeParticipants": 152
+    },
+    {
+      "name": "METRO CONTRACTING & ENVIRONMEN",
+      "city": "Niagara Falls",
+      "zip": "14305",
+      "businessCode": "423990",
+      "activeParticipants": 152
+    },
+    {
+      "name": "ROHAN & HARPER, P.C.",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "541940",
+      "activeParticipants": 152
+    },
+    {
+      "name": "SCHOFIELD RESIDENCE INC.",
+      "city": "Kenmore",
+      "zip": "14217",
+      "businessCode": "623000",
+      "activeParticipants": 152
+    },
+    {
+      "name": "FRONTIER INDUSTRIAL CORP.",
+      "city": "Buffalo",
+      "zip": "14204",
+      "businessCode": "238900",
+      "activeParticipants": 151
+    },
+    {
+      "name": "UNIVERSITY NEUROLOGY, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "621111",
+      "activeParticipants": 151
+    },
+    {
+      "name": "CORNERSTONE COMMUNITY FEDERAL CREDIT UNION",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "522130",
+      "activeParticipants": 150
+    },
+    {
+      "name": "DAVE & ADAM'S CARD WORLD, LLC",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "451120",
+      "activeParticipants": 150
+    },
+    {
+      "name": "PREMIER PRECISION MACHINING LLC",
+      "city": "Falconer",
+      "zip": "14733",
+      "businessCode": "332700",
+      "activeParticipants": 150
+    },
+    {
+      "name": "L. C. WHITFORD CO., INC.",
+      "city": "Wellsville",
+      "zip": "14895",
+      "businessCode": "237310",
+      "activeParticipants": 149
+    },
+    {
+      "name": "NARDIN ACADEMY",
+      "city": "Buffalo",
+      "zip": "14222",
+      "businessCode": "611000",
+      "activeParticipants": 149
+    },
+    {
+      "name": "LAMB FARMS INC",
+      "city": "Oakfield",
+      "zip": "14125",
+      "businessCode": "424500",
+      "activeParticipants": 148
+    },
+    {
+      "name": "APPLE RUBBER PRODUCTS, INC.",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "424990",
+      "activeParticipants": 147
+    },
+    {
+      "name": "BENCHMARK FINANCIAL GROUP, INC.",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "531120",
+      "activeParticipants": 147
+    },
+    {
+      "name": "CHIAMPOU TRAVIS BESAW & KERSHNER LLP",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "541211",
+      "activeParticipants": 147
+    },
+    {
+      "name": "COSTANZO'S BAKERY, LLC",
+      "city": "Buffalo",
+      "zip": "14227",
+      "businessCode": "311800",
+      "activeParticipants": 147
+    },
+    {
+      "name": "STARLINE USA INC.",
+      "city": "Grand Island",
+      "zip": "14072",
+      "businessCode": "541990",
+      "activeParticipants": 147
+    },
+    {
+      "name": "UB FAMILY MEDICINE INC",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "621510",
+      "activeParticipants": 147
+    },
+    {
+      "name": "AFTERCARE NURSING SERVICES, INC.",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "621610",
+      "activeParticipants": 146
+    },
+    {
+      "name": "BRAIN & SPINE MEDICAL SERVICES, PLLC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621111",
+      "activeParticipants": 146
+    },
+    {
+      "name": "NGB CORPORATION",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "334500",
+      "activeParticipants": 146
+    },
+    {
+      "name": "TRINITY BIOTECH USA",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "325410",
+      "activeParticipants": 146
+    },
+    {
+      "name": "MIGHTY TACO. INC.",
+      "city": "East Amherst",
+      "zip": "14051",
+      "businessCode": "722511",
+      "activeParticipants": 145
+    },
+    {
+      "name": "SOUTHERN TIER COMMUNITY HEALTH CENTER NETWORK, INC.",
+      "city": "Olean",
+      "zip": "16740",
+      "businessCode": "621498",
+      "activeParticipants": 145
+    },
+    {
+      "name": "COMMUNITY HEALTH CENTER OF BUFFALO, INC.",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "621111",
+      "activeParticipants": 144
+    },
+    {
+      "name": "HOPE'S WINDOWS, INC.",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "331400",
+      "activeParticipants": 144
+    },
+    {
+      "name": "IRONPEAK INC.",
+      "city": "Olean",
+      "zip": "14760",
+      "businessCode": "524210",
+      "activeParticipants": 144
+    },
+    {
+      "name": "PERRY VETERINARY CLINIC, PLLC",
+      "city": "Perry",
+      "zip": "14530",
+      "businessCode": "115210",
+      "activeParticipants": 144
+    },
+    {
+      "name": "TAR ENTERPRISES",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "722511",
+      "activeParticipants": 144
+    },
+    {
+      "name": "VELOCITII CONTACT CENTER SERVICES, LLC",
+      "city": "Medina",
+      "zip": "14103",
+      "businessCode": "812990",
+      "activeParticipants": 144
+    },
+    {
+      "name": "IAC BUFFALO HOLDCO LLC",
+      "city": "Buffalo",
+      "zip": "14221",
+      "businessCode": "811190",
+      "activeParticipants": 143
+    },
+    {
+      "name": "ROBERT JAMES SALES, INC.",
+      "city": "Cheektowaga",
+      "zip": "14225",
+      "businessCode": "423500",
+      "activeParticipants": 143
+    },
+    {
+      "name": "BLACKSTONE ADVANCED TECHNOLOGIES LLC",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "332900",
+      "activeParticipants": 142
+    },
+    {
+      "name": "NICHOLS SCHOOL OF BUFFALO",
+      "city": "Buffalo",
+      "zip": "14216",
+      "businessCode": "611000",
+      "activeParticipants": 142
+    },
+    {
+      "name": "GOOD CARBON CORE, LLC",
+      "city": "Buffalo",
+      "zip": "14213",
+      "businessCode": "531110",
+      "activeParticipants": 141
+    },
+    {
+      "name": "HOUGHTON UNIVERSITY",
+      "city": "Houghton",
+      "zip": "14744",
+      "businessCode": "611000",
+      "activeParticipants": 141
+    },
+    {
+      "name": "CLOVER MANAGEMENT, INC.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "531310",
+      "activeParticipants": 140
+    },
+    {
+      "name": "HEALTHCARE SOLUTIONS WNY, LLC",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "621111",
+      "activeParticipants": 140
+    },
+    {
+      "name": "SUNGROW ALBION LLC",
+      "city": "Albion",
+      "zip": "14411",
+      "businessCode": "333100",
+      "activeParticipants": 140
+    },
+    {
+      "name": "GLENDALE REALTY SERVICES GROUP, LLC",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "531310",
+      "activeParticipants": 139
+    },
+    {
+      "name": "PRODUCTO HOLDINGS, LLC",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "332700",
+      "activeParticipants": 139
+    },
+    {
+      "name": "PRECIOUS PLATE, INC",
+      "city": "Niagara Falls",
+      "zip": "14304",
+      "businessCode": "332810",
+      "activeParticipants": 138
+    },
+    {
+      "name": "GROWTECH INDUSTRIES, LLC",
+      "city": "Buffalo",
+      "zip": "14219",
+      "businessCode": "339900",
+      "activeParticipants": 137
+    },
+    {
+      "name": "KISTLER INSTRUMENT CORPORATION",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "335900",
+      "activeParticipants": 137
+    },
+    {
+      "name": "SHULTS MANAGEMENT GROUP INC",
+      "city": "Lakewood",
+      "zip": "14750",
+      "businessCode": "441110",
+      "activeParticipants": 136
+    },
+    {
+      "name": "TAYLOR DEVICES, INC.",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "332900",
+      "activeParticipants": 136
+    },
+    {
+      "name": "CONFER PLASTICS, INC.",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "326100",
+      "activeParticipants": 135
+    },
+    {
+      "name": "COLD SPRING CONSTRUCTION COMPANY",
+      "city": "Akron",
+      "zip": "14001",
+      "businessCode": "237310",
+      "activeParticipants": 134
+    },
+    {
+      "name": "ASHTON POTTER (USA) LTD.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "323100",
+      "activeParticipants": 133
+    },
+    {
+      "name": "CANDLELIGHT CABINETRY OPCO LLC",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "327900",
+      "activeParticipants": 133
+    },
+    {
+      "name": "GERBER CIANO KELLY BRADY LLP",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541110",
+      "activeParticipants": 132
+    },
+    {
+      "name": "IMAGINE STAFFING TECHNOLOGY, INC",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541990",
+      "activeParticipants": 132
+    },
+    {
+      "name": "JEWISH FAMILY SERVICE OF BUFFALO",
+      "city": "Buffalo",
+      "zip": "14209",
+      "businessCode": "624100",
+      "activeParticipants": 132
+    },
+    {
+      "name": "LUMSDEN & MCCORMICK, LLP",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541211",
+      "activeParticipants": 132
+    },
+    {
+      "name": "TWIN CITY AMBULANCE CORPORATION",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "485990",
+      "activeParticipants": 132
+    },
+    {
+      "name": "JOSEPH M. ANDERSON DBA SMOKIN JOES",
+      "city": "Sanborn",
+      "zip": "14132",
+      "businessCode": "447100",
+      "activeParticipants": 131
+    },
+    {
+      "name": "TRONCONI SEGARRA & ASSOCIATES LLP",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "541211",
+      "activeParticipants": 130
+    },
+    {
+      "name": "GYPSUM SYSTEMS MANAGEMENT, INC.",
+      "city": "Elma",
+      "zip": "14059",
+      "businessCode": "238300",
+      "activeParticipants": 129
+    },
+    {
+      "name": "JAMESTOWN MACADAM, INC.",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "324120",
+      "activeParticipants": 129
+    },
+    {
+      "name": "LIPSITZ GREEN SCIME CAMBRIA, LLP",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541110",
+      "activeParticipants": 129
+    },
+    {
+      "name": "RUPP PFALZGRAF LLC",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541110",
+      "activeParticipants": 129
+    },
+    {
+      "name": "THRUWAY FASTENERS, INC",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "423990",
+      "activeParticipants": 129
+    },
+    {
+      "name": "CRESCENT MARKETING, INC.",
+      "city": "North Collins",
+      "zip": "14111",
+      "businessCode": "336300",
+      "activeParticipants": 128
+    },
+    {
+      "name": "CROWLEY WEBB AND ASSOCIATES, INC",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541800",
+      "activeParticipants": 128
+    },
+    {
+      "name": "BMP AMERICA, INC.",
+      "city": "Medina",
+      "zip": "14103",
+      "businessCode": "334110",
+      "activeParticipants": 127
+    },
+    {
+      "name": "BUCOLO COLD STORAGE INC.",
+      "city": "Burt",
+      "zip": "14028",
+      "businessCode": "311400",
+      "activeParticipants": 127
+    },
+    {
+      "name": "CHILDS CREATIVE DEV CTR",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "611000",
+      "activeParticipants": 126
+    },
+    {
+      "name": "JOURNEY'S END REFUGEE SERVICES, INC.",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "813000",
+      "activeParticipants": 126
+    },
+    {
+      "name": "MONOFRAX LLC",
+      "city": "Falconer",
+      "zip": "14733",
+      "businessCode": "327100",
+      "activeParticipants": 126
+    },
+    {
+      "name": "YANCEY'S FANCY, INC.",
+      "city": "Corfu",
+      "zip": "14036",
+      "businessCode": "311500",
+      "activeParticipants": 126
+    },
+    {
+      "name": "HORSCHEL BROTHERS PRECISION, LLC",
+      "city": "Springville",
+      "zip": "14141",
+      "businessCode": "333200",
+      "activeParticipants": 125
+    },
+    {
+      "name": "LEXINGTON REAL FOODS COMMUNITY COOPERATIVE INC",
+      "city": "Buffalo",
+      "zip": "14222",
+      "businessCode": "445110",
+      "activeParticipants": 125
+    },
+    {
+      "name": "SOUTHERN TIER EXPRESS, INC.",
+      "city": "Andover",
+      "zip": "14806",
+      "businessCode": "484120",
+      "activeParticipants": 125
+    },
+    {
+      "name": "GRAND RIVER NAVIGATION COMPANY, INC.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "483000",
+      "activeParticipants": 123
+    },
+    {
+      "name": "HESSE INDUSTRIAL SALES, INC.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "332900",
+      "activeParticipants": 123
+    },
+    {
+      "name": "JAMESTOWN PLASTICS",
+      "city": "Brocton",
+      "zip": "14716",
+      "businessCode": "326100",
+      "activeParticipants": 123
+    },
+    {
+      "name": "LUNAR OPERATIONS INC",
+      "city": "East Amherst",
+      "zip": "14051",
+      "businessCode": "812990",
+      "activeParticipants": 123
+    },
+    {
+      "name": "PRODIGY SURGICAL DISTRIBUTION, INC.",
+      "city": "East Aurora",
+      "zip": "14052",
+      "businessCode": "812990",
+      "activeParticipants": 123
+    },
+    {
+      "name": "SAFETEC OF AMERICA INC",
+      "city": "Buffalo",
+      "zip": "14215",
+      "businessCode": "561720",
+      "activeParticipants": 123
+    },
+    {
+      "name": "SAY YES BUFFALO SCHOLARSHIP INC",
+      "city": "Buffalo",
+      "zip": "14208",
+      "businessCode": "611000",
+      "activeParticipants": 123
+    },
+    {
+      "name": "COLLEYS POOL SALES, INC.",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "238900",
+      "activeParticipants": 122
+    },
+    {
+      "name": "KISTNER CONCRETE PRODUCTS, INC.",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "327300",
+      "activeParticipants": 121
+    },
+    {
+      "name": "BELMONT HOUSING RESOURCES FOR WNY INC",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "624100",
+      "activeParticipants": 120
+    },
+    {
+      "name": "PFANNENBERG INC",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "333900",
+      "activeParticipants": 120
+    },
+    {
+      "name": "ADVANCED BUSINESS MACHINES INC",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "423400",
+      "activeParticipants": 119
+    },
+    {
+      "name": "CONEQUIP PARTS & EQUIPMENT LLC",
+      "city": "Sanborn",
+      "zip": "14132",
+      "businessCode": "423100",
+      "activeParticipants": 119
+    },
+    {
+      "name": "P & G STEEL PRODUCTS COMPANY, INC.",
+      "city": "Buffalo",
+      "zip": "14227",
+      "businessCode": "332900",
+      "activeParticipants": 119
+    },
+    {
+      "name": "BUFFALO URBAN LEAGUE, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "813000",
+      "activeParticipants": 118
+    },
+    {
+      "name": "CELLINO LAW, LLP",
+      "city": "Buffalo",
+      "zip": "14209",
+      "businessCode": "541110",
+      "activeParticipants": 118
+    },
+    {
+      "name": "VINYL OUTLET INC",
+      "city": "Buffalo",
+      "zip": "14227",
+      "businessCode": "331200",
+      "activeParticipants": 118
+    },
+    {
+      "name": "CATTARAUGUS COMMUNITY ACTION, INC.",
+      "city": "Salamanca",
+      "zip": "14779",
+      "businessCode": "624100",
+      "activeParticipants": 117
+    },
+    {
+      "name": "MUNICIPAL PIPE CO LLC",
+      "city": "Cheektowaga",
+      "zip": "14227",
+      "businessCode": "812990",
+      "activeParticipants": 117
+    },
+    {
+      "name": "ASSOCIATED PHYSICAL & OCCUPATIONAL",
+      "city": "Kenmore",
+      "zip": "14217",
+      "businessCode": "621340",
+      "activeParticipants": 116
+    },
+    {
+      "name": "HILBERT COLLEGE",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "611000",
+      "activeParticipants": 116
+    },
+    {
+      "name": "LAKE SHORE SAVINGS BANK",
+      "city": "Dunkirk",
+      "zip": "14048",
+      "businessCode": "522120",
+      "activeParticipants": 116
+    },
+    {
+      "name": "BUFFALO PHARMACIES INC.",
+      "city": "Buffalo",
+      "zip": "14215",
+      "businessCode": "446110",
+      "activeParticipants": 115
+    },
+    {
+      "name": "COMMUNITY CARE OF WNY, INC.",
+      "city": "Allegany",
+      "zip": "14706",
+      "businessCode": "621610",
+      "activeParticipants": 114
+    },
+    {
+      "name": "HIGHGATE MEDICAL GROUP, P.C.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621111",
+      "activeParticipants": 114
+    },
+    {
+      "name": "UCONNECTCARE",
+      "city": "Batavia",
+      "zip": "14020",
+      "businessCode": "621420",
+      "activeParticipants": 113
+    },
+    {
+      "name": "TECTRAN MFG, INC.",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "336990",
+      "activeParticipants": 112
+    },
+    {
+      "name": "THOMANN ASPHALT PAVING CORP.",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "324120",
+      "activeParticipants": 112
+    },
+    {
+      "name": "ACCORD CORPORATION",
+      "city": "Belmont",
+      "zip": "14813",
+      "businessCode": "624200",
+      "activeParticipants": 111
+    },
+    {
+      "name": "LUTHERAN SOCIAL SERVICES GROUP, INC.",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "623000",
+      "activeParticipants": 110
+    },
+    {
+      "name": "STEL, INC.",
+      "city": "Dunkirk",
+      "zip": "14048",
+      "businessCode": "813000",
+      "activeParticipants": 110
+    },
+    {
+      "name": "THERAPEUTIC LINK FOR CHILDREN PT, OT, SLP, PLLC",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "621340",
+      "activeParticipants": 110
+    },
+    {
+      "name": "HEARING & SPEECH OF WNY, PLLC",
+      "city": "Cheektowaga",
+      "zip": "14227",
+      "businessCode": "621340",
+      "activeParticipants": 109
+    },
+    {
+      "name": "VIRIDI PARENTE INC",
+      "city": "Buffalo",
+      "zip": "14215",
+      "businessCode": "541990",
+      "activeParticipants": 109
+    },
+    {
+      "name": "VOLTA ENERGY PRODUCTS INC",
+      "city": "Buffalo",
+      "zip": "14215",
+      "businessCode": "541990",
+      "activeParticipants": 109
+    },
+    {
+      "name": "BUFFALO WIRE WORKS, CO., INC.",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "332900",
+      "activeParticipants": 108
+    },
+    {
+      "name": "GOLD WYNN ASSET MANAGEMENT LLC",
+      "city": "Buffalo",
+      "zip": "14209",
+      "businessCode": "523900",
+      "activeParticipants": 108
+    },
+    {
+      "name": "VOSS MANUFACTURING, INC.",
+      "city": "Sanborn",
+      "zip": "14132",
+      "businessCode": "333510",
+      "activeParticipants": 108
+    },
+    {
+      "name": "BAM ENTERPRISES INC.",
+      "city": "Grand Island",
+      "zip": "14072",
+      "businessCode": "621900",
+      "activeParticipants": 107
+    },
+    {
+      "name": "MOTIVAIR CORPORATION",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "332900",
+      "activeParticipants": 107
+    },
+    {
+      "name": "BOSTON VALLEY TERRA COTTA, LLC",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "327400",
+      "activeParticipants": 106
+    },
+    {
+      "name": "J.N. WHITE ASSOCIATES, INC.",
+      "city": "Perry",
+      "zip": "14530",
+      "businessCode": "323100",
+      "activeParticipants": 106
+    },
+    {
+      "name": "R & P POOLS, INC.",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "332900",
+      "activeParticipants": 106
+    },
+    {
+      "name": "RAND LOGISTICS",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "488510",
+      "activeParticipants": 106
+    },
+    {
+      "name": "GP 50 NEW YORK LTD.",
+      "city": "Grand Island",
+      "zip": "14072",
+      "businessCode": "333310",
+      "activeParticipants": 105
+    },
+    {
+      "name": "LITELAB CORP.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "335100",
+      "activeParticipants": 105
+    },
+    {
+      "name": "NEIGHBORHOOD LEGAL SERVICES, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "541110",
+      "activeParticipants": 105
+    },
+    {
+      "name": "NIAGARA SCENIC TOURS",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "485410",
+      "activeParticipants": 105
+    },
+    {
+      "name": "POWER DRIVES, INC.",
+      "city": "Buffalo",
+      "zip": "14210",
+      "businessCode": "332900",
+      "activeParticipants": 105
+    },
+    {
+      "name": "SUICIDE PREVENTION & CRISIS SE",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "624100",
+      "activeParticipants": 105
+    },
+    {
+      "name": "HIGH RYE DENTAL, PLLC",
+      "city": "Olean",
+      "zip": "14760",
+      "businessCode": "621210",
+      "activeParticipants": 104
+    },
+    {
+      "name": "MAPLE-GATE ANESTHESIOLOGISTS, P.C.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621111",
+      "activeParticipants": 104
+    },
+    {
+      "name": "MG XPRESS FREIGHT LLC",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "492110",
+      "activeParticipants": 104
+    },
+    {
+      "name": "RELCO SYSTEMS, INC.",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "484120",
+      "activeParticipants": 104
+    },
+    {
+      "name": "RETECH SYSTEMS, LLC",
+      "city": "Buffalo",
+      "zip": "14211",
+      "businessCode": "333200",
+      "activeParticipants": 104
+    },
+    {
+      "name": "UNITED PRECIOUS METAL REFINING, INC",
+      "city": "Alden",
+      "zip": "14004",
+      "businessCode": "331400",
+      "activeParticipants": 104
+    },
+    {
+      "name": "COMMUNITY ACTION OF ORLEANS AN",
+      "city": "Albion",
+      "zip": "14411",
+      "businessCode": "624100",
+      "activeParticipants": 103
+    },
+    {
+      "name": "INTERTECH DIGITAL ENTERTAINMENT, INC.",
+      "city": "Clarence",
+      "zip": "14031",
+      "businessCode": "238900",
+      "activeParticipants": 103
+    },
+    {
+      "name": "NIAGARA SHEETS LLC",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "322200",
+      "activeParticipants": 103
+    },
+    {
+      "name": "AMERICAN CORADIUS INTERNATIONAL, LLC",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "561440",
+      "activeParticipants": 102
+    },
+    {
+      "name": "FIRSTSOURCE ADVANTAGE, LLC",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "561440",
+      "activeParticipants": 102
+    },
+    {
+      "name": "SEAL FOR LIFE INDUSTRIES US LLC",
+      "city": "Niagara Falls",
+      "zip": "14305",
+      "businessCode": "325500",
+      "activeParticipants": 101
+    },
+    {
+      "name": "WALSH DUFFIELD COMPANIES, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "524210",
+      "activeParticipants": 101
+    },
+    {
+      "name": "WEBER KNAPP COMPANY",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "332510",
+      "activeParticipants": 101
+    },
+    {
+      "name": "BISON BAG CO INC",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "326100",
+      "activeParticipants": 100
+    },
+    {
+      "name": "IUEC LOCAL 14 WELFARE PLAN",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "238290",
+      "activeParticipants": 100
+    },
+    {
+      "name": "NCA COMP, INC",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "524290",
+      "activeParticipants": 100
+    },
+    {
+      "name": "NIAGARA TOURISM & CONVENTION CORPORATION",
+      "city": "Niagara Falls",
+      "zip": "14303",
+      "businessCode": "813000",
+      "activeParticipants": 100
+    },
+    {
+      "name": "SINATRA MANAGEMENT LLC",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "531110",
+      "activeParticipants": 100
+    },
+    {
+      "name": "ZENGER GROUP, INC",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "323100",
+      "activeParticipants": 100
+    },
+    {
+      "name": "CATHOLIC HEALTH",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "622000",
+      "activeParticipants": 99
+    },
+    {
+      "name": "MAID OF THE MIST CORPORATION",
+      "city": "Niagara Falls",
+      "zip": "14303",
+      "businessCode": "487000",
+      "activeParticipants": 99
+    },
+    {
+      "name": "P&B CAPITAL GROUP LLC",
+      "city": "Buffalo",
+      "zip": "14224",
+      "businessCode": "561440",
+      "activeParticipants": 99
+    },
+    {
+      "name": "STRIPPIT, INC.",
+      "city": "Akron",
+      "zip": "14001",
+      "businessCode": "333200",
+      "activeParticipants": 99
+    },
+    {
+      "name": "UNITED STEELWORKERS LOCAL 625 BENEFIT TRUST",
+      "city": "Niagara Falls",
+      "zip": "14301",
+      "businessCode": "327900",
+      "activeParticipants": 99
+    },
+    {
+      "name": "WELLSVILLE MANOR CARE CENTER",
+      "city": "Wellsville",
+      "zip": "14895",
+      "businessCode": "623000",
+      "activeParticipants": 99
+    },
+    {
+      "name": "HURWITZ FINE P.C.",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541110",
+      "activeParticipants": 98
+    },
+    {
+      "name": "JAGG ELECTRICAL & CONTROL, LLC",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "335310",
+      "activeParticipants": 98
+    },
+    {
+      "name": "SEASONAL LANDSCAPING & NURSERY, INC.",
+      "city": "Elma",
+      "zip": "14059",
+      "businessCode": "812990",
+      "activeParticipants": 98
+    },
+    {
+      "name": "WENDT CORP.",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "333200",
+      "activeParticipants": 98
+    },
+    {
+      "name": "EEDU LLC.",
+      "city": "Lewiston",
+      "zip": "14092",
+      "businessCode": "492210",
+      "activeParticipants": 97
+    },
+    {
+      "name": "EMPIRE BUILDING DIAGNOSTICS, INC.",
+      "city": "Lackawanna",
+      "zip": "14218",
+      "businessCode": "541990",
+      "activeParticipants": 97
+    },
+    {
+      "name": "FORD GUM & MACHINE COMPANY",
+      "city": "Akron",
+      "zip": "14001",
+      "businessCode": "311300",
+      "activeParticipants": 97
+    },
+    {
+      "name": "TRIPIFOODS, INC.",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "424400",
+      "activeParticipants": 97
+    },
+    {
+      "name": "CHASON MANAGEMENT LLC",
+      "city": "Buffalo",
+      "zip": "14215",
+      "businessCode": "531210",
+      "activeParticipants": 96
+    },
+    {
+      "name": "DIVERSIFIED SERVICES FOR OCCUPATIONAL THERAPY ET AL L.L.C.",
+      "city": "Kenmore",
+      "zip": "14217",
+      "businessCode": "621340",
+      "activeParticipants": 96
+    },
+    {
+      "name": "M.J. PETERSON CORP.",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "531310",
+      "activeParticipants": 96
+    },
+    {
+      "name": "MAINSTREETHOST",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "541519",
+      "activeParticipants": 96
+    },
+    {
+      "name": "TAPECON, INC.",
+      "city": "Buffalo",
+      "zip": "14210",
+      "businessCode": "323100",
+      "activeParticipants": 96
+    },
+    {
+      "name": "DI MINOS LEWISTON MARKET INC 401(K) PLAN",
+      "city": "Lewiston",
+      "zip": "14092",
+      "businessCode": "445110",
+      "activeParticipants": 95
+    },
+    {
+      "name": "EMS GROUP INSURANCE AGENCIES, LLC",
+      "city": "Clarence",
+      "zip": "14031",
+      "businessCode": "524210",
+      "activeParticipants": 95
+    },
+    {
+      "name": "FICHTE, ENDL & ELMER EYECARE, P.C.",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "621111",
+      "activeParticipants": 95
+    },
+    {
+      "name": "TORREY FARMS, INC.",
+      "city": "Elba",
+      "zip": "14058",
+      "businessCode": "111900",
+      "activeParticipants": 95
+    },
+    {
+      "name": "WILLIAMSVILLE SUBURBAN, LLC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "623000",
+      "activeParticipants": 95
+    },
+    {
+      "name": "AERO INSTRUMENTS AND AVIONICS, INC.",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "488100",
+      "activeParticipants": 94
+    },
+    {
+      "name": "HILLER COMERFORD INJURY & DISABILITY LAW, PLLC",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "541110",
+      "activeParticipants": 94
+    },
+    {
+      "name": "MAZZA MECHANICAL SERVICES, INC.",
+      "city": "Olean",
+      "zip": "14760",
+      "businessCode": "238220",
+      "activeParticipants": 94
+    },
+    {
+      "name": "MENORAH CAMPUS",
+      "city": "Getzville",
+      "zip": "14068",
+      "businessCode": "623000",
+      "activeParticipants": 94
+    },
+    {
+      "name": "SAFESPAN PLATFORM SYSTEMS, INC.",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "111100",
+      "activeParticipants": 94
+    },
+    {
+      "name": "SYNERGY GLOBAL SOLUTIONS, INC",
+      "city": "Cheektowaga",
+      "zip": "14225",
+      "businessCode": "423600",
+      "activeParticipants": 94
+    },
+    {
+      "name": "CALAMAR ENTERPRISES INC",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "237210",
+      "activeParticipants": 93
+    },
+    {
+      "name": "TAYLOR METALWORKS, INC.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "332700",
+      "activeParticipants": 93
+    },
+    {
+      "name": "IRISH CLASSICAL THEATRE CO",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "711100",
+      "activeParticipants": 92
+    },
+    {
+      "name": "PI CORPORATE SUPPORT SERVICES, LLC",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "446110",
+      "activeParticipants": 92
+    },
+    {
+      "name": "ST. JOSEPH'S COLLEGIATE INSTITUTE",
+      "city": "Buffalo",
+      "zip": "14223",
+      "businessCode": "611000",
+      "activeParticipants": 92
+    },
+    {
+      "name": "ADVANCE 2000 INC.",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "541519",
+      "activeParticipants": 91
+    },
+    {
+      "name": "COLUMBIA RESOURCE TECHNOLOGY, INC.",
+      "city": "Ripley",
+      "zip": "14775",
+      "businessCode": "484110",
+      "activeParticipants": 91
+    },
+    {
+      "name": "EMPIRICAN PRN INC",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "541700",
+      "activeParticipants": 91
+    },
+    {
+      "name": "K & H INDUSTRIES, INC.",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "335900",
+      "activeParticipants": 91
+    },
+    {
+      "name": "MEDIA SALES PLUS INC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "511120",
+      "activeParticipants": 91
+    },
+    {
+      "name": "ACCENT STRIPE, INC.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "238900",
+      "activeParticipants": 90
+    },
+    {
+      "name": "HYDRO-AIR COMPONENTS, INC.",
+      "city": "Buffalo",
+      "zip": "14220",
+      "businessCode": "332900",
+      "activeParticipants": 90
+    },
+    {
+      "name": "INFINITY MEDICAL OF WNY PC",
+      "city": "Elma",
+      "zip": "14059",
+      "businessCode": "621111",
+      "activeParticipants": 90
+    },
+    {
+      "name": "IRISH WELDING SUPPLY CORPORATION",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "454310",
+      "activeParticipants": 90
+    },
+    {
+      "name": "UNITED MEMORIAL MEDICAL CENTER",
+      "city": "Batavia",
+      "zip": "14020",
+      "businessCode": "622000",
+      "activeParticipants": 90
+    },
+    {
+      "name": "7860 TRANSIT RD, INC.",
+      "city": "Buffalo",
+      "zip": "14201",
+      "businessCode": "722410",
+      "activeParticipants": 89
+    },
+    {
+      "name": "BLOCK, LONGO, LAMARCA & BRZEZINSKI, P.C.",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541110",
+      "activeParticipants": 89
+    },
+    {
+      "name": "CANISIUS HIGH SCHOOL",
+      "city": "Buffalo",
+      "zip": "14209",
+      "businessCode": "611000",
+      "activeParticipants": 89
+    },
+    {
+      "name": "ENCORUS GROUP ENGINEERING, P.C.",
+      "city": "Springville",
+      "zip": "14141",
+      "businessCode": "541330",
+      "activeParticipants": 89
+    },
+    {
+      "name": "MARTIN GROUP LLC",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "812990",
+      "activeParticipants": 89
+    },
+    {
+      "name": "ANDERSON PRECISION INC",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "332700",
+      "activeParticipants": 88
+    },
+    {
+      "name": "JB & DPS IMPERIAL PIZZA INC",
+      "city": "Buffalo",
+      "zip": "14220",
+      "businessCode": "722511",
+      "activeParticipants": 88
+    },
+    {
+      "name": "PLASTERERS LOCAL UNION NO. 9",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "238900",
+      "activeParticipants": 88
+    },
+    {
+      "name": "VILLA MARIA COLLEGE OF BUFFALO",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "611000",
+      "activeParticipants": 88
+    },
+    {
+      "name": "FERGUSON ELECTRIC, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "238210",
+      "activeParticipants": 87
+    },
+    {
+      "name": "HEBELER HOLDINGS LLC",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "333900",
+      "activeParticipants": 87
+    },
+    {
+      "name": "NORTHPOINTE COUNCIL, INC.",
+      "city": "Niagara Falls",
+      "zip": "14301",
+      "businessCode": "621420",
+      "activeParticipants": 87
+    },
+    {
+      "name": "A TITAN INSTRUMENTS INC 401K P",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "339110",
+      "activeParticipants": 86
+    },
+    {
+      "name": "BOYS & GIRLS CLUBS OF BUFFALO, INC.",
+      "city": "Buffalo",
+      "zip": "14210",
+      "businessCode": "624100",
+      "activeParticipants": 86
+    },
+    {
+      "name": "BRISTOL VILLAGE, INC.",
+      "city": "Clarence Center",
+      "zip": "14032",
+      "businessCode": "812990",
+      "activeParticipants": 86
+    },
+    {
+      "name": "LAKE SHORE PAVING, INC.",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "238900",
+      "activeParticipants": 86
+    },
+    {
+      "name": "UNICORN CONTRACTING CORP.",
+      "city": "Cold Spring",
+      "zip": "10516",
+      "businessCode": "339900",
+      "activeParticipants": 86
+    },
+    {
+      "name": "VIA VISUALLY IMPAIRED ADVANCEMENT",
+      "city": "Buffalo",
+      "zip": "14209",
+      "businessCode": "624100",
+      "activeParticipants": 86
+    },
+    {
+      "name": "CELLINO PLUMBING, INC.",
+      "city": "Elma",
+      "zip": "14059",
+      "businessCode": "238220",
+      "activeParticipants": 85
+    },
+    {
+      "name": "ERIE ENGINEERED PRODUCTS, INC.",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "336410",
+      "activeParticipants": 85
+    },
+    {
+      "name": "NETH & SON, INC.",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "238100",
+      "activeParticipants": 85
+    },
+    {
+      "name": "OGP HOSPITALITY LLC",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "722511",
+      "activeParticipants": 85
+    },
+    {
+      "name": "STELLAR DENTAL MANAGEMENT LLC",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "621210",
+      "activeParticipants": 85
+    },
+    {
+      "name": "HEIL TRANSPORTATION, INC.",
+      "city": "Clymer",
+      "zip": "14724",
+      "businessCode": "484110",
+      "activeParticipants": 84
+    },
+    {
+      "name": "LAKE SHORE BANCORP INC.",
+      "city": "Dunkirk",
+      "zip": "14048",
+      "businessCode": "522120",
+      "activeParticipants": 84
+    },
+    {
+      "name": "LEAGUE FOR THE HANDICAPPED, INC.",
+      "city": "Springville",
+      "zip": "14141",
+      "businessCode": "813000",
+      "activeParticipants": 84
+    },
+    {
+      "name": "MOUNT ST. MARY ACADEMY",
+      "city": "Kenmore",
+      "zip": "14217",
+      "businessCode": "611000",
+      "activeParticipants": 84
+    },
+    {
+      "name": "REHABILITATION SPECIALISTS",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "621340",
+      "activeParticipants": 84
+    },
+    {
+      "name": "SNYDER INDUSTRIES, INC.",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "333900",
+      "activeParticipants": 84
+    },
+    {
+      "name": "TRANS AMERICAN CUSTOMHOUSE BROKERS LLC",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "488510",
+      "activeParticipants": 84
+    },
+    {
+      "name": "A.W. FARRELL & SON, INC.",
+      "city": "Dunkirk",
+      "zip": "14048",
+      "businessCode": "238100",
+      "activeParticipants": 83
+    },
+    {
+      "name": "COMMERCIAL CLEANING SERVICES",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "532400",
+      "activeParticipants": 83
+    },
+    {
+      "name": "NEW FRONTIERS IN TBI, INC. DBA ALLWEL",
+      "city": "Buffalo",
+      "zip": "14216",
+      "businessCode": "621610",
+      "activeParticipants": 83
+    },
+    {
+      "name": "WELDED TUBE USA, INC.",
+      "city": "Lackawanna",
+      "zip": "14218",
+      "businessCode": "331110",
+      "activeParticipants": 83
+    },
+    {
+      "name": "AURORA RIDGE GROUP",
+      "city": "Aurora",
+      "zip": "13026",
+      "businessCode": "112120",
+      "activeParticipants": 82
+    },
+    {
+      "name": "DWC MECHANICAL, INC.",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "238220",
+      "activeParticipants": 82
+    },
+    {
+      "name": "FAMILY HEALTH MEDICAL SERVICES",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "621111",
+      "activeParticipants": 82
+    },
+    {
+      "name": "MARK CERRONE, INC.",
+      "city": "Niagara Falls",
+      "zip": "14304",
+      "businessCode": "237990",
+      "activeParticipants": 82
+    },
+    {
+      "name": "THE PARK SCHOOL OF BUFFALO",
+      "city": "Snyder",
+      "zip": "14226",
+      "businessCode": "611000",
+      "activeParticipants": 82
+    },
+    {
+      "name": "COBEY, INC.",
+      "city": "Buffalo",
+      "zip": "14218",
+      "businessCode": "332900",
+      "activeParticipants": 81
+    },
+    {
+      "name": "FRANKS COMMERCIAL & HOME SERVI",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "423700",
+      "activeParticipants": 81
+    },
+    {
+      "name": "HAUPTMAN WOODWARD MEDICAL RESEARCH INSTITUTE",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "541700",
+      "activeParticipants": 81
+    },
+    {
+      "name": "LEDGE CREEK DEVELOPMENT, INC.",
+      "city": "Clarence Center",
+      "zip": "14032",
+      "businessCode": "238900",
+      "activeParticipants": 81
+    },
+    {
+      "name": "WAXING CENTERS OF BUFFALO, LLC",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "812190",
+      "activeParticipants": 81
+    },
+    {
+      "name": "ARIES TRANSPORTATION SERVICES, INC.",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "485990",
+      "activeParticipants": 80
+    },
+    {
+      "name": "FANCHER CHAIR CO., INC.",
+      "city": "Falconer",
+      "zip": "14733",
+      "businessCode": "337000",
+      "activeParticipants": 80
+    },
+    {
+      "name": "LAPP INSULATORS, LLC",
+      "city": "Le Roy",
+      "zip": "14482",
+      "businessCode": "327100",
+      "activeParticipants": 80
+    },
+    {
+      "name": "LAPRAIRIE GROUP OF COMPANIES",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "212320",
+      "activeParticipants": 80
+    },
+    {
+      "name": "MONTANTE COMPANIES LLC",
+      "city": "Buffalo",
+      "zip": "14150",
+      "businessCode": "238900",
+      "activeParticipants": 80
+    },
+    {
+      "name": "ORLEANS FORD-MERCURY INC",
+      "city": "Medina",
+      "zip": "14103",
+      "businessCode": "441110",
+      "activeParticipants": 80
+    },
+    {
+      "name": "SPCA SERVING ERIE COUNTY",
+      "city": "West Seneca",
+      "zip": "14224",
+      "businessCode": "812910",
+      "activeParticipants": 80
+    },
+    {
+      "name": "VANDEMARK CHEMICAL INC.",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "325900",
+      "activeParticipants": 80
+    },
+    {
+      "name": "COMMITMENT 2000, INC. DBA FATHER SAM'S BAKERY",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "445291",
+      "activeParticipants": 79
+    },
+    {
+      "name": "ERIE & NIAGARA INSURANCE ASSOCIATION",
+      "city": "Williamsville",
+      "zip": "14231",
+      "businessCode": "524150",
+      "activeParticipants": 79
+    },
+    {
+      "name": "FICEL TRANSPORT, INC.",
+      "city": "Blasdell",
+      "zip": "14219",
+      "businessCode": "484120",
+      "activeParticipants": 79
+    },
+    {
+      "name": "GET SMART CORPORATION",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "611000",
+      "activeParticipants": 79
+    },
+    {
+      "name": "GIFT EXPRESS OF NEW YORK, INC.",
+      "city": "West Seneca",
+      "zip": "14224",
+      "businessCode": "445110",
+      "activeParticipants": 79
+    },
+    {
+      "name": "HIGH POINT FEDERAL CREDIT UNION",
+      "city": "Olean",
+      "zip": "14760",
+      "businessCode": "522130",
+      "activeParticipants": 79
+    },
+    {
+      "name": "NORTHTOWNS AMBULATORY SURGERY CENTER",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621510",
+      "activeParticipants": 79
+    },
+    {
+      "name": "UNIVERSITY PSYCHIATRIC PRACTICE, INC.",
+      "city": "Buffalo",
+      "zip": "14215",
+      "businessCode": "621112",
+      "activeParticipants": 79
+    },
+    {
+      "name": "AITHER HEALTH LLC",
+      "city": "Buffalo",
+      "zip": "14226",
+      "businessCode": "524290",
+      "activeParticipants": 78
+    },
+    {
+      "name": "BULLDOG MOVERS, LLC",
+      "city": "Cheektowaga",
+      "zip": "14225",
+      "businessCode": "812990",
+      "activeParticipants": 78
+    },
+    {
+      "name": "C-P FLEXIBLE PACKAGING",
+      "city": "Buffalo",
+      "zip": "14210",
+      "businessCode": "339900",
+      "activeParticipants": 78
+    },
+    {
+      "name": "FLEXOVIT USA INC",
+      "city": "Angola",
+      "zip": "14006",
+      "businessCode": "339900",
+      "activeParticipants": 78
+    },
+    {
+      "name": "GENERAL OIL EQUIPMENT CO INC",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "332900",
+      "activeParticipants": 78
+    },
+    {
+      "name": "HADLEY EXHIBITS, INC.",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "541990",
+      "activeParticipants": 78
+    },
+    {
+      "name": "JSA LOGISTICS, INC.",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "484110",
+      "activeParticipants": 78
+    },
+    {
+      "name": "NORTHWEST BUFFALO COMMUNITY CENTER",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "624200",
+      "activeParticipants": 78
+    },
+    {
+      "name": "TENNYSON COURT, LLC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "623000",
+      "activeParticipants": 78
+    },
+    {
+      "name": "AGRICULTURAL LOGISTICS LLC",
+      "city": "Dunkirk",
+      "zip": "14048",
+      "businessCode": "484200",
+      "activeParticipants": 77
+    },
+    {
+      "name": "BUFFALO CONSTRUCTION CONSULTANTS, INC.",
+      "city": "Buffalo",
+      "zip": "14227",
+      "businessCode": "236200",
+      "activeParticipants": 77
+    },
+    {
+      "name": "DOPKINS & COMPANY, LLP",
+      "city": "Buffalo",
+      "zip": "14221",
+      "businessCode": "541211",
+      "activeParticipants": 77
+    },
+    {
+      "name": "EMERLING FORD, INC.",
+      "city": "Springville",
+      "zip": "14141",
+      "businessCode": "441110",
+      "activeParticipants": 77
+    },
+    {
+      "name": "EYE CARE & VISION ASSOCIATES OPHTHALMOLOGY, LLP",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621111",
+      "activeParticipants": 77
+    },
+    {
+      "name": "SALVATORE PROPERTIES, LLC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "721110",
+      "activeParticipants": 77
+    },
+    {
+      "name": "SOUTHGATE MEDICAL GROUP, L.L.P.",
+      "city": "Buffalo",
+      "zip": "14224",
+      "businessCode": "621111",
+      "activeParticipants": 77
+    },
+    {
+      "name": "ST. FRANCIS HIGH SCHOOL",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "611000",
+      "activeParticipants": 77
+    },
+    {
+      "name": "BRAWDY CONSTRUCTION INC",
+      "city": "Clarence Center",
+      "zip": "14032",
+      "businessCode": "238100",
+      "activeParticipants": 76
+    },
+    {
+      "name": "EDEN VALLEY BREWING INC.",
+      "city": "Eden",
+      "zip": "14057",
+      "businessCode": "722511",
+      "activeParticipants": 76
+    },
+    {
+      "name": "ENGINEERED COMPOSITES INC",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "326100",
+      "activeParticipants": 76
+    },
+    {
+      "name": "FIVE STAR ROOFING CONSULTANTS",
+      "city": "Tonawanda",
+      "zip": "14217",
+      "businessCode": "238100",
+      "activeParticipants": 76
+    },
+    {
+      "name": "GANRORMIC, INC.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "624410",
+      "activeParticipants": 76
+    },
+    {
+      "name": "GELIA WELLS & MOHR, INC.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "541800",
+      "activeParticipants": 76
+    },
+    {
+      "name": "I SQUARED R ELEMENT COMPANY, INC",
+      "city": "Akron",
+      "zip": "14001",
+      "businessCode": "333900",
+      "activeParticipants": 76
+    },
+    {
+      "name": "WESTERN NY CLINICAL INFO EXCH DBA HEALTHELINK",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "813000",
+      "activeParticipants": 76
+    },
+    {
+      "name": "CENTER FOR ELDER LAW & JUSTICE, INC.",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541190",
+      "activeParticipants": 75
+    },
+    {
+      "name": "EASTMAN MACHINE COMPANY",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "333310",
+      "activeParticipants": 75
+    },
+    {
+      "name": "ONEBRIDGE BENEFITS, INC",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541519",
+      "activeParticipants": 75
+    },
+    {
+      "name": "SPARTAN DELIVERY LLC",
+      "city": "Buffalo",
+      "zip": "14222",
+      "businessCode": "488510",
+      "activeParticipants": 75
+    },
+    {
+      "name": "STOOGES LLC",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "722511",
+      "activeParticipants": 75
+    },
+    {
+      "name": "THE CENTER FOR HANDICAPPED CHILDREN",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "611000",
+      "activeParticipants": 75
+    },
+    {
+      "name": "THE KATZ GROUP AMERICAS INC",
+      "city": "Sanborn",
+      "zip": "14132",
+      "businessCode": "323100",
+      "activeParticipants": 75
+    },
+    {
+      "name": "WESTERN NEW YORK PUBLIC BROADCASTING ASSOCIATION",
+      "city": "Buffalo",
+      "zip": "14240",
+      "businessCode": "515100",
+      "activeParticipants": 75
+    },
+    {
+      "name": "YOUNG ARCHITECTURAL, LLC",
+      "city": "Buffalo",
+      "zip": "14210",
+      "businessCode": "541310",
+      "activeParticipants": 75
+    },
+    {
+      "name": "BUFFALO BEACON CORP.",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "621420",
+      "activeParticipants": 74
+    },
+    {
+      "name": "FITZPATRICK & WELLER, INC.",
+      "city": "Ellicottville",
+      "zip": "14731",
+      "businessCode": "337000",
+      "activeParticipants": 74
+    },
+    {
+      "name": "TRIPLE-O MECHANICAL, INC.",
+      "city": "Bergen",
+      "zip": "14416",
+      "businessCode": "238220",
+      "activeParticipants": 74
+    },
+    {
+      "name": "UPSTATE DOOR INC",
+      "city": "Warsaw",
+      "zip": "14569",
+      "businessCode": "541990",
+      "activeParticipants": 74
+    },
+    {
+      "name": "ALLEGANY REHABILITATION ASSOCIATES, INC.",
+      "city": "Wellsville",
+      "zip": "14895",
+      "businessCode": "621420",
+      "activeParticipants": 73
+    },
+    {
+      "name": "D. V. BROWN & ASSOCIATES, INC.",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "238290",
+      "activeParticipants": 73
+    },
+    {
+      "name": "HTI RECYCLING LLC",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "541990",
+      "activeParticipants": 73
+    },
+    {
+      "name": "ONTARIO SPECIALTY CONTRACTING, INC.",
+      "city": "Buffalo",
+      "zip": "14210",
+      "businessCode": "238900",
+      "activeParticipants": 73
+    },
+    {
+      "name": "THE BUFFALO CLUB",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "813000",
+      "activeParticipants": 73
+    },
+    {
+      "name": "BUFFALO ENGINE COMPONENTS, INC.",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "441300",
+      "activeParticipants": 72
+    },
+    {
+      "name": "FLEXION, INC.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "445291",
+      "activeParticipants": 72
+    },
+    {
+      "name": "GREAT LAKES ANESTHESIOLOGY, PC",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "621111",
+      "activeParticipants": 72
+    },
+    {
+      "name": "MERCANTILE ADJUSTMENT BUREAU, LLC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "812990",
+      "activeParticipants": 72
+    },
+    {
+      "name": "STATESIDE AUTO SALES, INC. DBA LUV TOYOTA",
+      "city": "Lakewood",
+      "zip": "14750",
+      "businessCode": "441110",
+      "activeParticipants": 72
+    },
+    {
+      "name": "ALDEN STATE BANK",
+      "city": "Alden",
+      "zip": "14004",
+      "businessCode": "522110",
+      "activeParticipants": 71
+    },
+    {
+      "name": "CATTARAUGUS COUNTY PROJECT HEAD START INC",
+      "city": "Olean",
+      "zip": "14760",
+      "businessCode": "624200",
+      "activeParticipants": 71
+    },
+    {
+      "name": "COMPLETE PAYROLL PROCESSING, INC.",
+      "city": "Perry",
+      "zip": "14530",
+      "businessCode": "541214",
+      "activeParticipants": 71
+    },
+    {
+      "name": "GOOD FEET STORE LLC",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "448210",
+      "activeParticipants": 71
+    },
+    {
+      "name": "MAXIMUS 909 OPERATIONS, LLC",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "623000",
+      "activeParticipants": 71
+    },
+    {
+      "name": "MENTAL HEALTH ASSOCIATION OF ERIE COUNTY, INC",
+      "city": "Buffalo",
+      "zip": "14212",
+      "businessCode": "624100",
+      "activeParticipants": 71
+    },
+    {
+      "name": "NIAGARA COUNTY PRODUCE, INC.",
+      "city": "East Amherst",
+      "zip": "14051",
+      "businessCode": "424400",
+      "activeParticipants": 71
+    },
+    {
+      "name": "TAM CERAMICS GROUP OF NY LLC/4511 HYDE PARK LLC",
+      "city": "Niagara Falls",
+      "zip": "14305",
+      "businessCode": "423990",
+      "activeParticipants": 71
+    },
+    {
+      "name": "WATTS ARCHITECTURE & ENGINEERING, D.P.C.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "541330",
+      "activeParticipants": 71
+    },
+    {
+      "name": "CLAIMS RECOVERY FINANCIAL SERVICES LLC",
+      "city": "Albion",
+      "zip": "14411",
+      "businessCode": "525990",
+      "activeParticipants": 70
+    },
+    {
+      "name": "GONZALEZ MANAGEMENT COMPANY, INC.",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "722513",
+      "activeParticipants": 70
+    },
+    {
+      "name": "HEALTH SYSTEM SERVICES, LTD.",
+      "city": "Niagara Falls",
+      "zip": "14304",
+      "businessCode": "621610",
+      "activeParticipants": 70
+    },
+    {
+      "name": "QUAKER MILLWORK & LUMBER., INC.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "321900",
+      "activeParticipants": 70
+    },
+    {
+      "name": "ACT FOODS INC",
+      "city": "Eden",
+      "zip": "14057",
+      "businessCode": "445110",
+      "activeParticipants": 69
+    },
+    {
+      "name": "AVARINT LLC",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "541700",
+      "activeParticipants": 69
+    },
+    {
+      "name": "CAMPUS AND COMMUNITY CHILDREN'S CENTER",
+      "city": "Fredonia",
+      "zip": "14063",
+      "businessCode": "611000",
+      "activeParticipants": 69
+    },
+    {
+      "name": "COUNTRY CLUB OF BUFFALO",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "713900",
+      "activeParticipants": 69
+    },
+    {
+      "name": "NIAGARA POWER TRANSFORMER, LLC",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "335310",
+      "activeParticipants": 69
+    },
+    {
+      "name": "RED OAK GROUP, LLC",
+      "city": "Salamanca",
+      "zip": "14779",
+      "businessCode": "424940",
+      "activeParticipants": 69
+    },
+    {
+      "name": "S. ST. GEORGE ENTERPRISES, INC",
+      "city": "Fredonia",
+      "zip": "14063",
+      "businessCode": "236200",
+      "activeParticipants": 69
+    },
+    {
+      "name": "SAHLEN PACKING CO., INC.",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "311610",
+      "activeParticipants": 69
+    },
+    {
+      "name": "SOPARK CORPORATION",
+      "city": "Buffalo",
+      "zip": "14218",
+      "businessCode": "339900",
+      "activeParticipants": 69
+    },
+    {
+      "name": "CONVERSION MONSTER LLC",
+      "city": "Buffalo",
+      "zip": "14204",
+      "businessCode": "531390",
+      "activeParticipants": 68
+    },
+    {
+      "name": "EASTERN GREAT LAKES PATHOLOGY, PC",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "812990",
+      "activeParticipants": 68
+    },
+    {
+      "name": "EDWARD ARNOLD SCRAP PROCESSORS, INC.",
+      "city": "Corfu",
+      "zip": "14036",
+      "businessCode": "562000",
+      "activeParticipants": 68
+    },
+    {
+      "name": "FACULTY STUDENT ASSOC. OF STATE UNIVERSITY COLLEGE AT FREDONIA",
+      "city": "Fredonia",
+      "zip": "14063",
+      "businessCode": "611000",
+      "activeParticipants": 68
+    },
+    {
+      "name": "GENESEE VALLEY TRANSPORTATION COMPANY, INC.",
+      "city": "Batavia",
+      "zip": "14020",
+      "businessCode": "482110",
+      "activeParticipants": 68
+    },
+    {
+      "name": "JAMESTOWN ADVANCED PRODUCTS CORP.",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "331200",
+      "activeParticipants": 68
+    },
+    {
+      "name": "KOHLER AWNING, INC.",
+      "city": "Cheektowaga",
+      "zip": "14225",
+      "businessCode": "339900",
+      "activeParticipants": 68
+    },
+    {
+      "name": "LACKAWANNA PRODUCTS, INC.",
+      "city": "Clarence",
+      "zip": "14031",
+      "businessCode": "523140",
+      "activeParticipants": 68
+    },
+    {
+      "name": "MOUNT VIEW ASSISTED LIVING INC",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "623000",
+      "activeParticipants": 68
+    },
+    {
+      "name": "RUSSO DEVELOPMENT INC",
+      "city": "Buffalo",
+      "zip": "14219",
+      "businessCode": "812990",
+      "activeParticipants": 68
+    },
+    {
+      "name": "SANTORA'S PIZZA PUB AND GRILL",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "722511",
+      "activeParticipants": 68
+    },
+    {
+      "name": "CATTARAUGUS COUNTY BANK",
+      "city": "Little Valley",
+      "zip": "14755",
+      "businessCode": "522110",
+      "activeParticipants": 67
+    },
+    {
+      "name": "GIRL SCOUTS OF WESTERN NEW YORK, IN",
+      "city": "Cheektowaga",
+      "zip": "14225",
+      "businessCode": "813000",
+      "activeParticipants": 67
+    },
+    {
+      "name": "HOHL INDUSTRIAL SERVICES INC.",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "332300",
+      "activeParticipants": 67
+    },
+    {
+      "name": "PADDOCK CHEVROLET, INC.",
+      "city": "Buffalo",
+      "zip": "14217",
+      "businessCode": "441110",
+      "activeParticipants": 67
+    },
+    {
+      "name": "SHANNON GLOBAL ENERGY SOLUTION",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "326100",
+      "activeParticipants": 67
+    },
+    {
+      "name": "W.H. GREENE & ASSOCIATES, INC.",
+      "city": "East Aurora",
+      "zip": "14052",
+      "businessCode": "524210",
+      "activeParticipants": 67
+    },
+    {
+      "name": "A LEAP IN LEARNING EARLY CHILDHO",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "624410",
+      "activeParticipants": 66
+    },
+    {
+      "name": "COLVIN CLEANERS, INC.",
+      "city": "Kenmore",
+      "zip": "14217",
+      "businessCode": "442291",
+      "activeParticipants": 66
+    },
+    {
+      "name": "COMMERCIAL COLLECTION CORPORATION OF NY, INC",
+      "city": "Tonawanda",
+      "zip": "14151",
+      "businessCode": "523900",
+      "activeParticipants": 66
+    },
+    {
+      "name": "GARRETT LEATHER CORPORATION",
+      "city": "Buffalo",
+      "zip": "14227",
+      "businessCode": "423990",
+      "activeParticipants": 66
+    },
+    {
+      "name": "MCKINLEY LIQUOR, INC.",
+      "city": "Blasdell",
+      "zip": "14219",
+      "businessCode": "812190",
+      "activeParticipants": 66
+    },
+    {
+      "name": "PHILPAC CORPORATION",
+      "city": "Buffalo",
+      "zip": "14217",
+      "businessCode": "339900",
+      "activeParticipants": 66
+    },
+    {
+      "name": "PINNACLE COMMUNITY SERVICES, INC.",
+      "city": "Niagara Falls",
+      "zip": "14305",
+      "businessCode": "813000",
+      "activeParticipants": 66
+    },
+    {
+      "name": "STAROBA PLASTICS INC.",
+      "city": "Holland",
+      "zip": "14080",
+      "businessCode": "326100",
+      "activeParticipants": 66
+    },
+    {
+      "name": "YOUNG MEN'S CHRISTIAN ASSOCIATION BUFFALO NIAGARA",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "813000",
+      "activeParticipants": 66
+    },
+    {
+      "name": "CUSTOM LASER INC.",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "332900",
+      "activeParticipants": 65
+    },
+    {
+      "name": "GREAT LAKES MOTOR CORPORATION",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "441110",
+      "activeParticipants": 65
+    },
+    {
+      "name": "HOGAN GLASS LLC",
+      "city": "Buffalo",
+      "zip": "14220",
+      "businessCode": "238900",
+      "activeParticipants": 65
+    },
+    {
+      "name": "J.D. NORTHRUP CONSTRUCTION INC.",
+      "city": "Ellicottville",
+      "zip": "14731",
+      "businessCode": "237100",
+      "activeParticipants": 65
+    },
+    {
+      "name": "LASERTRON, INC.",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "713900",
+      "activeParticipants": 65
+    },
+    {
+      "name": "RENOLD INC.",
+      "city": "Westfield",
+      "zip": "14787",
+      "businessCode": "333610",
+      "activeParticipants": 65
+    },
+    {
+      "name": "SOUTHERN CHAUTAUQUA FEDERAL CREDIT UNION",
+      "city": "Lakewood",
+      "zip": "14750",
+      "businessCode": "522130",
+      "activeParticipants": 65
+    },
+    {
+      "name": "WANAKAH COUNTRY CLUB",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "713900",
+      "activeParticipants": 65
+    },
+    {
+      "name": "WESTERN NEW YORK ENERGY LLC",
+      "city": "Medina",
+      "zip": "14103",
+      "businessCode": "325100",
+      "activeParticipants": 65
+    },
+    {
+      "name": "BCB INTERNATIONAL, INC.",
+      "city": "Buffalo",
+      "zip": "14213",
+      "businessCode": "812990",
+      "activeParticipants": 64
+    },
+    {
+      "name": "CLARENCE HOME LLC",
+      "city": "Clarence",
+      "zip": "14031",
+      "businessCode": "453990",
+      "activeParticipants": 64
+    },
+    {
+      "name": "DAVID CHEVROLET-BUICK, INC",
+      "city": "Niagara Falls",
+      "zip": "14304",
+      "businessCode": "441110",
+      "activeParticipants": 64
+    },
+    {
+      "name": "DELAWARE MANUFACTURING INDUSTR",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "331200",
+      "activeParticipants": 64
+    },
+    {
+      "name": "ELEMENT DEVELOPMENT LLC",
+      "city": "Niagara Falls",
+      "zip": "14303",
+      "businessCode": "721110",
+      "activeParticipants": 64
+    },
+    {
+      "name": "FEEL-RITE HEALTH FOOD SHOPPE I",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "445299",
+      "activeParticipants": 64
+    },
+    {
+      "name": "GASTROENTEROLOGY ASSOCIATES,LLP",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621111",
+      "activeParticipants": 64
+    },
+    {
+      "name": "GRAND ISLAND PHYSICAL THERAPY",
+      "city": "Grand Island",
+      "zip": "14072",
+      "businessCode": "621340",
+      "activeParticipants": 64
+    },
+    {
+      "name": "JIMS STEAKOUT",
+      "city": "Buffalo",
+      "zip": "14222",
+      "businessCode": "722513",
+      "activeParticipants": 64
+    },
+    {
+      "name": "MANAGED CARE NETWORK, INC.",
+      "city": "Grand Island",
+      "zip": "14072",
+      "businessCode": "541600",
+      "activeParticipants": 64
+    },
+    {
+      "name": "MOLLENBERG-BETZ, INC.",
+      "city": "Buffalo",
+      "zip": "14204",
+      "businessCode": "238220",
+      "activeParticipants": 64
+    },
+    {
+      "name": "SAMCO TECHNOLOGIES, INC.",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "333200",
+      "activeParticipants": 64
+    },
+    {
+      "name": "UPSTATE DODGE CHRYSLER JEEP INC.",
+      "city": "Attica",
+      "zip": "14011",
+      "businessCode": "441110",
+      "activeParticipants": 64
+    },
+    {
+      "name": "ZOOLOGICAL SOCIETY OF BUFFALO, INC.",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "813000",
+      "activeParticipants": 64
+    },
+    {
+      "name": "ARTONE LLC",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "337000",
+      "activeParticipants": 63
+    },
+    {
+      "name": "BIG DITCH BREWING COMPANY LLC",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "312120",
+      "activeParticipants": 63
+    },
+    {
+      "name": "D BEYER ASSOCIATES INC",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "492210",
+      "activeParticipants": 63
+    },
+    {
+      "name": "KING CENTER CHARTER SCHOOL",
+      "city": "Buffalo",
+      "zip": "14211",
+      "businessCode": "611000",
+      "activeParticipants": 63
+    },
+    {
+      "name": "LEHIGH CONSTRUCTION GROUP, INC.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "236200",
+      "activeParticipants": 63
+    },
+    {
+      "name": "LIGHTHOUSE TECHNOLOGY SERVICES, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "561300",
+      "activeParticipants": 63
+    },
+    {
+      "name": "PROLIFT, INC.",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "441228",
+      "activeParticipants": 63
+    },
+    {
+      "name": "UPSTATE STEEL, INC.",
+      "city": "Blasdell",
+      "zip": "14219",
+      "businessCode": "332900",
+      "activeParticipants": 63
+    },
+    {
+      "name": "WILLIAM S. HEIN & CO., INC.",
+      "city": "Getzville",
+      "zip": "14068",
+      "businessCode": "511190",
+      "activeParticipants": 63
+    },
+    {
+      "name": "WORLD CLASS TAE KWON DO INC",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "541990",
+      "activeParticipants": 63
+    },
+    {
+      "name": "ALLIANCE ENERGY MARKETING, LLC",
+      "city": "East Aurora",
+      "zip": "14052",
+      "businessCode": "541990",
+      "activeParticipants": 62
+    },
+    {
+      "name": "ARCHITECTURAL RESOURCES, D.P.C.",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541310",
+      "activeParticipants": 62
+    },
+    {
+      "name": "AURORA ICE ASSOCIATION, INC.",
+      "city": "East Aurora",
+      "zip": "14052",
+      "businessCode": "541600",
+      "activeParticipants": 62
+    },
+    {
+      "name": "BANCHETTI INC",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "327900",
+      "activeParticipants": 62
+    },
+    {
+      "name": "GREAT LAKES BUILDING SYSTEMS, INC.",
+      "city": "Buffalo",
+      "zip": "14227",
+      "businessCode": "238900",
+      "activeParticipants": 62
+    },
+    {
+      "name": "MVP NETWORK CONSULTING, LLC",
+      "city": "Buffalo",
+      "zip": "14216",
+      "businessCode": "541512",
+      "activeParticipants": 62
+    },
+    {
+      "name": "TARANTINO FOODS, LLC",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "311900",
+      "activeParticipants": 62
+    },
+    {
+      "name": "THE NORTHWOODS CORPORATION",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "524210",
+      "activeParticipants": 62
+    },
+    {
+      "name": "ALLIED MECHANICAL, INC.",
+      "city": "Buffalo",
+      "zip": "14213",
+      "businessCode": "238220",
+      "activeParticipants": 61
+    },
+    {
+      "name": "CITY MISSION SOCIETY, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "624200",
+      "activeParticipants": 61
+    },
+    {
+      "name": "HARPER INTERNATIONAL CORPORATION",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "333410",
+      "activeParticipants": 61
+    },
+    {
+      "name": "R.P. MANLEY & CO.",
+      "city": "Buffalo",
+      "zip": "14222",
+      "businessCode": "492210",
+      "activeParticipants": 61
+    },
+    {
+      "name": "SPECIALIZED EARLY CHILDHOOD CE",
+      "city": "Buffalo",
+      "zip": "14226",
+      "businessCode": "541990",
+      "activeParticipants": 61
+    },
+    {
+      "name": "THE PETADA CO LLC, DBA BUFFALO MATERIALS HANDLING",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "532400",
+      "activeParticipants": 61
+    },
+    {
+      "name": "WILLOW GROUP, LTD.",
+      "city": "Batavia",
+      "zip": "14020",
+      "businessCode": "424930",
+      "activeParticipants": 61
+    },
+    {
+      "name": "BUFFALO CITY CEMETERY",
+      "city": "Buffalo",
+      "zip": "14209",
+      "businessCode": "812210",
+      "activeParticipants": 60
+    },
+    {
+      "name": "COMAIRCO EQUIPMENT INC.",
+      "city": "Cheektowaga",
+      "zip": "14227",
+      "businessCode": "812990",
+      "activeParticipants": 60
+    },
+    {
+      "name": "DIVERSIFIED CONTROL, INC.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "332900",
+      "activeParticipants": 60
+    },
+    {
+      "name": "HAMBURG OVERHEAD DOOR, INC.",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "238900",
+      "activeParticipants": 60
+    },
+    {
+      "name": "HFW INDUSTRIES, INC.",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "333200",
+      "activeParticipants": 60
+    },
+    {
+      "name": "LA NOVA PIZZERIA, INC.",
+      "city": "Buffalo",
+      "zip": "14213",
+      "businessCode": "722511",
+      "activeParticipants": 60
+    },
+    {
+      "name": "PEDIATRIC & ADOLESCENT URGENT CARE OF WNY",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621493",
+      "activeParticipants": 60
+    },
+    {
+      "name": "PERSISTENCE PREPARATORY ACADEM",
+      "city": "Buffalo",
+      "zip": "14211",
+      "businessCode": "541990",
+      "activeParticipants": 60
+    },
+    {
+      "name": "SYNACOR, INC.",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "541513",
+      "activeParticipants": 60
+    },
+    {
+      "name": "THE ELMWOOD FRANKLIN SCHOOL INC",
+      "city": "Buffalo",
+      "zip": "14216",
+      "businessCode": "611000",
+      "activeParticipants": 60
+    },
+    {
+      "name": "THE INTERNATIONAL INSTITUTE OF BUFFALO",
+      "city": "Buffalo",
+      "zip": "14209",
+      "businessCode": "611000",
+      "activeParticipants": 60
+    },
+    {
+      "name": "U. C. COATINGS, LLC",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "325500",
+      "activeParticipants": 60
+    },
+    {
+      "name": "UPSTATE PHARMACY, LTD.",
+      "city": "West Seneca",
+      "zip": "14224",
+      "businessCode": "446110",
+      "activeParticipants": 60
+    },
+    {
+      "name": "APPLE IMPRINTS APPAREL, INC.",
+      "city": "Buffalo",
+      "zip": "14211",
+      "businessCode": "323100",
+      "activeParticipants": 59
+    },
+    {
+      "name": "AUXILIARY CAMPUS ENTERPRISES & SERVICES",
+      "city": "Alfred",
+      "zip": "14802",
+      "businessCode": "611000",
+      "activeParticipants": 59
+    },
+    {
+      "name": "GLOBAL DOMINION ACCESS USA",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "237990",
+      "activeParticipants": 59
+    },
+    {
+      "name": "HAMBERGER & WEISS LLP",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541110",
+      "activeParticipants": 59
+    },
+    {
+      "name": "JIM MURPHY BUICK GMC, INC.",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "441110",
+      "activeParticipants": 59
+    },
+    {
+      "name": "KFEATHER5 LLC",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "722511",
+      "activeParticipants": 59
+    },
+    {
+      "name": "LAKE ONTARIO FRUIT, INC.",
+      "city": "Albion",
+      "zip": "14411",
+      "businessCode": "424500",
+      "activeParticipants": 59
+    },
+    {
+      "name": "NATIONAL FIRE ADJUSTMENT CO.",
+      "city": "Buffalo",
+      "zip": "14228",
+      "businessCode": "524290",
+      "activeParticipants": 59
+    },
+    {
+      "name": "OPTIMAL OCCUPATIONAL AND PHYSI",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "621340",
+      "activeParticipants": 59
+    },
+    {
+      "name": "S & W COMPANY LLC",
+      "city": "Ellicottville",
+      "zip": "14731",
+      "businessCode": "312120",
+      "activeParticipants": 59
+    },
+    {
+      "name": "VILLAGE VETERINARY CLINIC OF HAMBUR",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "541940",
+      "activeParticipants": 59
+    },
+    {
+      "name": "WASHINGTON MILLS HENNEPIN, INC.",
+      "city": "Niagara Falls",
+      "zip": "14302",
+      "businessCode": "212390",
+      "activeParticipants": 59
+    },
+    {
+      "name": "BIG L DISTRIBUTORS, INC.",
+      "city": "Cheektowaga",
+      "zip": "14227",
+      "businessCode": "444190",
+      "activeParticipants": 58
+    },
+    {
+      "name": "BUBBAS LANDSCAPE INC",
+      "city": "Le Roy",
+      "zip": "14482",
+      "businessCode": "541320",
+      "activeParticipants": 58
+    },
+    {
+      "name": "CLASSIC BRASS, INC .",
+      "city": "Jamestown",
+      "zip": "14701",
+      "businessCode": "332510",
+      "activeParticipants": 58
+    },
+    {
+      "name": "DAVE SMITH FORD INC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "441110",
+      "activeParticipants": 58
+    },
+    {
+      "name": "ELMAR",
+      "city": "Depew",
+      "zip": "14043",
+      "businessCode": "541990",
+      "activeParticipants": 58
+    },
+    {
+      "name": "GIBSON, MCASKILL & CROSBY, LLP",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541110",
+      "activeParticipants": 58
+    },
+    {
+      "name": "HALEY MARKETING GROUP",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "541910",
+      "activeParticipants": 58
+    },
+    {
+      "name": "INDUSTRIAL SUPPORT, INC.",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "332110",
+      "activeParticipants": 58
+    },
+    {
+      "name": "PRECISION OPERATIONS, LLC",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "339900",
+      "activeParticipants": 58
+    },
+    {
+      "name": "R.J. WATSON, INC.",
+      "city": "Alden",
+      "zip": "14004",
+      "businessCode": "237990",
+      "activeParticipants": 58
+    },
+    {
+      "name": "VISION FINANCIAL GROUP LLC",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "524210",
+      "activeParticipants": 58
+    },
+    {
+      "name": "COVERCO, INC.",
+      "city": "Cheektowaga",
+      "zip": "14206",
+      "businessCode": "238900",
+      "activeParticipants": 57
+    },
+    {
+      "name": "DOUBLE AUGHT LUMBER, INC.",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "113310",
+      "activeParticipants": 57
+    },
+    {
+      "name": "HEALTH SCIENCES CHARTER SCHOOL",
+      "city": "Buffalo",
+      "zip": "14209",
+      "businessCode": "611000",
+      "activeParticipants": 57
+    },
+    {
+      "name": "KENNEY SHELTON LIPTAK & NOWAK LLP",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541110",
+      "activeParticipants": 57
+    },
+    {
+      "name": "ORCHARD PARK FAMILY PRACTICE, P.C.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "621111",
+      "activeParticipants": 57
+    },
+    {
+      "name": "THE MARKET IN THE SQUARE",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "445110",
+      "activeParticipants": 57
+    },
+    {
+      "name": "TX RX SYSTEMS, INC.",
+      "city": "Angola",
+      "zip": "14006",
+      "businessCode": "334200",
+      "activeParticipants": 57
+    },
+    {
+      "name": "ALLEB INC. D/B/A BELLA PIZZA",
+      "city": "Lackawanna",
+      "zip": "14218",
+      "businessCode": "722513",
+      "activeParticipants": 56
+    },
+    {
+      "name": "CLEANFIBER, INC.",
+      "city": "Blasdell",
+      "zip": "14219",
+      "businessCode": "339900",
+      "activeParticipants": 56
+    },
+    {
+      "name": "ELBERS LANDSCAPE SERVICE, INC.",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "561730",
+      "activeParticipants": 56
+    },
+    {
+      "name": "ERB CO., INC.",
+      "city": "Buffalo",
+      "zip": "14240",
+      "businessCode": "423700",
+      "activeParticipants": 56
+    },
+    {
+      "name": "FARM, LLC",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "541800",
+      "activeParticipants": 56
+    },
+    {
+      "name": "NIAGARA'S CHOICE FEDERAL CREDIT UNION",
+      "city": "Niagara Falls",
+      "zip": "14303",
+      "businessCode": "522130",
+      "activeParticipants": 56
+    },
+    {
+      "name": "ORCHARD PARK FIRE DISTRICT EMS, INC.",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "621900",
+      "activeParticipants": 56
+    },
+    {
+      "name": "PARK AVENUE WHOLESALE INC",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "541990",
+      "activeParticipants": 56
+    },
+    {
+      "name": "REEDS JEWELERS OF NIAGARA FALLS, INC.",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "448310",
+      "activeParticipants": 56
+    },
+    {
+      "name": "STRATE WELDING SUPPLY CO., INC.",
+      "city": "Buffalo",
+      "zip": "14216",
+      "businessCode": "423800",
+      "activeParticipants": 56
+    },
+    {
+      "name": "TED'S JUMBO RED HOTS, INC.",
+      "city": "Buffalo",
+      "zip": "14204",
+      "businessCode": "722513",
+      "activeParticipants": 56
+    },
+    {
+      "name": "TOMPKINS METAL FINISHING INC",
+      "city": "Batavia",
+      "zip": "14020",
+      "businessCode": "339900",
+      "activeParticipants": 56
+    },
+    {
+      "name": "UNIVERSITY OPHTHALMOLOGY SERVICES,",
+      "city": "Buffalo",
+      "zip": "14209",
+      "businessCode": "111100",
+      "activeParticipants": 56
+    },
+    {
+      "name": "ACQUEST HOLDINGS INC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "531390",
+      "activeParticipants": 55
+    },
+    {
+      "name": "COMMERCIAL PIPE & SUPPLY CORP",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "423700",
+      "activeParticipants": 55
+    },
+    {
+      "name": "EATON OFFICE SUPPLY COMPANY, INC.",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "424990",
+      "activeParticipants": 55
+    },
+    {
+      "name": "FUJI GRILL SIU LLC",
+      "city": "Niagara Falls",
+      "zip": "14304",
+      "businessCode": "722410",
+      "activeParticipants": 55
+    },
+    {
+      "name": "JACK HUNT COIN BROKER, INC.",
+      "city": "Kenmore",
+      "zip": "14217",
+      "businessCode": "423940",
+      "activeParticipants": 55
+    },
+    {
+      "name": "LOGISTIC DYNAMICS HOLDINGS, LLC",
+      "city": "Amherst",
+      "zip": "14221",
+      "businessCode": "488990",
+      "activeParticipants": 55
+    },
+    {
+      "name": "MACARAT INC",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "722513",
+      "activeParticipants": 55
+    },
+    {
+      "name": "ORIGINAL FOWLERS CHOCOLATE CO., INC.",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "311300",
+      "activeParticipants": 55
+    },
+    {
+      "name": "PAUL BROWN MOTORS, INC.",
+      "city": "Olean",
+      "zip": "14760",
+      "businessCode": "441110",
+      "activeParticipants": 55
+    },
+    {
+      "name": "PEARL CREEK MANAGEMENT, INC",
+      "city": "Wyoming",
+      "zip": "14591",
+      "businessCode": "111100",
+      "activeParticipants": 55
+    },
+    {
+      "name": "PERFORMANCE LEARNING SYSTEMS, INC.",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "611000",
+      "activeParticipants": 55
+    },
+    {
+      "name": "PINNACLE ORTHOPEDIC & SPINE SPECIALISTS, LLC",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "621111",
+      "activeParticipants": 55
+    },
+    {
+      "name": "ROBERT ERICKSON D.O. & JENNIFER ERICKSON D.O. LLC",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "621111",
+      "activeParticipants": 55
+    },
+    {
+      "name": "THE ZLC GROUP CPAS LLC",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "541211",
+      "activeParticipants": 55
+    },
+    {
+      "name": "WESTERN NEW YORK DERMATOLOGY P",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621111",
+      "activeParticipants": 55
+    },
+    {
+      "name": "AMERICOAST SERVICES, LLC",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "446190",
+      "activeParticipants": 54
+    },
+    {
+      "name": "ANDREW J SIEDLECKI MD PC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621111",
+      "activeParticipants": 54
+    },
+    {
+      "name": "ARC BUILDING PARTNERS, LLC",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "236200",
+      "activeParticipants": 54
+    },
+    {
+      "name": "BENJAMIN D. OPPENHEIMER, D.D.S.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621210",
+      "activeParticipants": 54
+    },
+    {
+      "name": "BOYS & GIRLS CLUB OF EAST AURORA",
+      "city": "East Aurora",
+      "zip": "14052",
+      "businessCode": "813000",
+      "activeParticipants": 54
+    },
+    {
+      "name": "DELACY FORD INC",
+      "city": "Elma",
+      "zip": "14059",
+      "businessCode": "441110",
+      "activeParticipants": 54
+    },
+    {
+      "name": "EZ LOAN AUTO SALES, INC",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "441120",
+      "activeParticipants": 54
+    },
+    {
+      "name": "MAIN STREET PIZZA AT 56 INC",
+      "city": "Springville",
+      "zip": "14141",
+      "businessCode": "812990",
+      "activeParticipants": 54
+    },
+    {
+      "name": "ODS MANAGEMENT INC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "531110",
+      "activeParticipants": 54
+    },
+    {
+      "name": "PEACE OF MIND QUALITY CHILDCAR",
+      "city": "Buffalo",
+      "zip": "14212",
+      "businessCode": "624410",
+      "activeParticipants": 54
+    },
+    {
+      "name": "PIVOT PUNCH CORPORATION",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "333510",
+      "activeParticipants": 54
+    },
+    {
+      "name": "TITAN DEVELOPMENT INC",
+      "city": "Gasport",
+      "zip": "14067",
+      "businessCode": "423300",
+      "activeParticipants": 54
+    },
+    {
+      "name": "TODD E SHATKIN DDS PLLC",
+      "city": "Buffalo",
+      "zip": "14226",
+      "businessCode": "621210",
+      "activeParticipants": 54
+    },
+    {
+      "name": "ASCENSION INDUSTRIES, INC.",
+      "city": "N. Tonawanda",
+      "zip": "14120",
+      "businessCode": "332900",
+      "activeParticipants": 53
+    },
+    {
+      "name": "ATTO TECHNOLOGY, INC.",
+      "city": "Getzville",
+      "zip": "14068",
+      "businessCode": "334110",
+      "activeParticipants": 53
+    },
+    {
+      "name": "BROETJE AUTOMATION-USA, INC.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "423800",
+      "activeParticipants": 53
+    },
+    {
+      "name": "DUNKIRK AND FREDONIA TELEPHONE COMP",
+      "city": "Fredonia",
+      "zip": "14063",
+      "businessCode": "517000",
+      "activeParticipants": 53
+    },
+    {
+      "name": "ELLISON BRONZE INC.",
+      "city": "Falconer",
+      "zip": "14733",
+      "businessCode": "321900",
+      "activeParticipants": 53
+    },
+    {
+      "name": "GORDON COMPANIES",
+      "city": "Cheektowaga",
+      "zip": "14227",
+      "businessCode": "452300",
+      "activeParticipants": 53
+    },
+    {
+      "name": "GOWANDA GEC LLC DBA GOWANDA ELECTRONICS CORP.",
+      "city": "Gowanda",
+      "zip": "14070",
+      "businessCode": "334410",
+      "activeParticipants": 53
+    },
+    {
+      "name": "GREAT LAKES ASSET SOLUTIONS LLC",
+      "city": "Lockport",
+      "zip": "14094",
+      "businessCode": "561430",
+      "activeParticipants": 53
+    },
+    {
+      "name": "HEARTY HELPINGS, INC.",
+      "city": "Buffalo",
+      "zip": "14206",
+      "businessCode": "813000",
+      "activeParticipants": 53
+    },
+    {
+      "name": "IROQUOIS BAR CORPORATION",
+      "city": "Lackawanna",
+      "zip": "14218",
+      "businessCode": "561300",
+      "activeParticipants": 53
+    },
+    {
+      "name": "LAKESHORE PRIMARY CARE ASSOCIATES",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "111100",
+      "activeParticipants": 53
+    },
+    {
+      "name": "NATIONAL MAINTENANCE CONTRACTING CORP.",
+      "city": "Niagara Falls",
+      "zip": "14304",
+      "businessCode": "238900",
+      "activeParticipants": 53
+    },
+    {
+      "name": "ORIGINAL PANCAKE HOUSE",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "722513",
+      "activeParticipants": 53
+    },
+    {
+      "name": "PLANNED PARENTHOOD OF CENTRAL AND WESTERN NEW YORK",
+      "city": "Buffalo",
+      "zip": "14214",
+      "businessCode": "621410",
+      "activeParticipants": 53
+    },
+    {
+      "name": "STI-CO INDUSTRIES, LLC",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "334200",
+      "activeParticipants": 53
+    },
+    {
+      "name": "THE PARK COUNTRY CLUB OF BUFFALO, INC.",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "713900",
+      "activeParticipants": 53
+    },
+    {
+      "name": "ALL ACCESS EQUIPMENT",
+      "city": "Buffalo",
+      "zip": "14201",
+      "businessCode": "423800",
+      "activeParticipants": 52
+    },
+    {
+      "name": "AMAR ATWAL, M.D., P.C.",
+      "city": "Cheektowaga",
+      "zip": "14225",
+      "businessCode": "621111",
+      "activeParticipants": 52
+    },
+    {
+      "name": "COMPREHENSIVE AT ORLEANS, LLC",
+      "city": "Albion",
+      "zip": "14411",
+      "businessCode": "623000",
+      "activeParticipants": 52
+    },
+    {
+      "name": "COMPREHENSIVE AT WILLIAMSVILLE, LLC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "623000",
+      "activeParticipants": 52
+    },
+    {
+      "name": "FLEET MAINTENANCE, INC.",
+      "city": "West Seneca",
+      "zip": "14224",
+      "businessCode": "441110",
+      "activeParticipants": 52
+    },
+    {
+      "name": "MANAGED CARE OF WESTERN NY",
+      "city": "Buffalo",
+      "zip": "14225",
+      "businessCode": "541990",
+      "activeParticipants": 52
+    },
+    {
+      "name": "MOBILE COUNSELING OF NEW YORK LCSW PLLC",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "621112",
+      "activeParticipants": 52
+    },
+    {
+      "name": "ORTHODENT LABORATORY, INC.",
+      "city": "Buffalo",
+      "zip": "14207",
+      "businessCode": "621210",
+      "activeParticipants": 52
+    },
+    {
+      "name": "PRO OIL, INC.",
+      "city": "Silver Creek",
+      "zip": "14136",
+      "businessCode": "532400",
+      "activeParticipants": 52
+    },
+    {
+      "name": "STANSBERRY AND KNIGHT PHYSICIANS ASSISTANTS PLLC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "621111",
+      "activeParticipants": 52
+    },
+    {
+      "name": "TOM GREENAUER DEVELOPMENT, INC.",
+      "city": "Elma",
+      "zip": "14059",
+      "businessCode": "237310",
+      "activeParticipants": 52
+    },
+    {
+      "name": "WESTERN NEW YORK MRI, LLP",
+      "city": "Buffalo",
+      "zip": "14221",
+      "businessCode": "621111",
+      "activeParticipants": 52
+    },
+    {
+      "name": "WORKSPORT USA OPERATIONS CORPORATION",
+      "city": "West Seneca",
+      "zip": "14224",
+      "businessCode": "423100",
+      "activeParticipants": 52
+    },
+    {
+      "name": "LENDER CONSULTING SERVICES, INC.",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541600",
+      "activeParticipants": 51
+    },
+    {
+      "name": "SCOTT LAWN YARD, INC.",
+      "city": "Niagara Falls",
+      "zip": "14304",
+      "businessCode": "561730",
+      "activeParticipants": 51
+    },
+    {
+      "name": "UMBRA, INC.",
+      "city": "Buffalo",
+      "zip": "14212",
+      "businessCode": "423200",
+      "activeParticipants": 51
+    },
+    {
+      "name": "UNITED AUTO GROUP OF WNY LLC DBA AUTO COLLISION",
+      "city": "Amherst",
+      "zip": "14226",
+      "businessCode": "811120",
+      "activeParticipants": 51
+    },
+    {
+      "name": "WASHINGTON MILLS ELECTRO MINERALS CORPORATION",
+      "city": "Niagara Falls",
+      "zip": "14302",
+      "businessCode": "212390",
+      "activeParticipants": 51
+    },
+    {
+      "name": "WNY RESTAURANT SYSTEMS INC",
+      "city": "Buffalo",
+      "zip": "14226",
+      "businessCode": "722511",
+      "activeParticipants": 51
+    },
+    {
+      "name": "AMERICAN POSTAL WORKERS UNION",
+      "city": "Buffalo",
+      "zip": "14240",
+      "businessCode": "813000",
+      "activeParticipants": 50
+    },
+    {
+      "name": "BROWN SECURITY SOLUTIONS LLC",
+      "city": "Hamburg",
+      "zip": "14075",
+      "businessCode": "811210",
+      "activeParticipants": 50
+    },
+    {
+      "name": "BUFFALO PRENATAL - PERINATAL NETWORK, INC.",
+      "city": "Buffalo",
+      "zip": "14203",
+      "businessCode": "624100",
+      "activeParticipants": 50
+    },
+    {
+      "name": "COTTRILLS PHARMACY INC",
+      "city": "Orchard Park",
+      "zip": "14127",
+      "businessCode": "325410",
+      "activeParticipants": 50
+    },
+    {
+      "name": "EURO AMERICAN FOODS, INC.",
+      "city": "Tonawanda",
+      "zip": "14150",
+      "businessCode": "445299",
+      "activeParticipants": 50
+    },
+    {
+      "name": "EVERFAB, INC",
+      "city": "East Aurora",
+      "zip": "14052",
+      "businessCode": "332900",
+      "activeParticipants": 50
+    },
+    {
+      "name": "L & M LUXURY SPA SERVICES, LLC",
+      "city": "Williamsville",
+      "zip": "14221",
+      "businessCode": "812190",
+      "activeParticipants": 50
+    },
+    {
+      "name": "LISTON MANUFACTURING, INC.",
+      "city": "North Tonawanda",
+      "zip": "14120",
+      "businessCode": "332700",
+      "activeParticipants": 50
+    },
+    {
+      "name": "MARRANO/MARC EQUITY CORPORATION",
+      "city": "Buffalo",
+      "zip": "14224",
+      "businessCode": "236110",
+      "activeParticipants": 50
+    },
+    {
+      "name": "MILESTONE & CO., LLC",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "541990",
+      "activeParticipants": 50
+    },
+    {
+      "name": "MOUNT MERCY ACADEMY",
+      "city": "Buffalo",
+      "zip": "14220",
+      "businessCode": "611000",
+      "activeParticipants": 50
+    },
+    {
+      "name": "SANDS RESTAURANT, INC.",
+      "city": "Warsaw",
+      "zip": "14569",
+      "businessCode": "722511",
+      "activeParticipants": 50
+    },
+    {
+      "name": "SEIBEL MODERN MANUFACTURING & WELDING CORPORATIO",
+      "city": "Lancaster",
+      "zip": "14086",
+      "businessCode": "332900",
+      "activeParticipants": 50
+    },
+    {
+      "name": "SHEA'S PERFORMING ARTS CENTER",
+      "city": "Buffalo",
+      "zip": "14202",
+      "businessCode": "711100",
+      "activeParticipants": 50
+    },
+    {
+      "name": "SHELL FAB & DESIGN, INC.",
+      "city": "Buffalo",
+      "zip": "14224",
+      "businessCode": "238300",
+      "activeParticipants": 50
+    },
+    {
+      "name": "SHERIDAN SURGICAL INC",
+      "city": "Buffalo",
+      "zip": "14226",
+      "businessCode": "446190",
+      "activeParticipants": 50
+    },
+    {
+      "name": "SUBURBAN PSYCHIATRIC ASSOCIATES, LLP 401(K) PLAN",
+      "city": "Amherst",
+      "zip": "14228",
+      "businessCode": "621112",
+      "activeParticipants": 50
+    }
+  ]
+}
