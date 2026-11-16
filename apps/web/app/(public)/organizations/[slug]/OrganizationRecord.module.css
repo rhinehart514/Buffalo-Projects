@@ -233,9 +233,9 @@
 
 .sourceMeta {
   color: var(--record-faint);
-  font-size: 0.67rem;
+  font-size: 0.75rem;
   line-height: 1.5;
-  text-align: right;
+  text-align: end;
 }
 
 .action:focus-visible,
@@ -266,7 +266,7 @@
   }
 
   .sourceMeta {
-    text-align: left;
+    text-align: start;
   }
 }
 
@@ -717,7 +717,7 @@ a.pulseLead:focus-visible {
 .since {
   max-width: 46rem;
   margin: 1.25rem 0 0;
-  padding-left: var(--bp-space-4);
+  padding-inline-start: var(--bp-space-4);
   border-left: 2px solid var(--record-signal);
   color: var(--record-ink);
   font-size: 0.875rem;

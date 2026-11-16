@@ -562,7 +562,7 @@
   color: inherit;
   font: inherit;
   line-height: 1.2;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition-property: color, scale;

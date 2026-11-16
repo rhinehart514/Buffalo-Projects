@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import { AgentSkillsSection } from "./AgentSkills";
+import enter from "./Enter.module.css";
 import styles from "./Instrument.module.css";
 import { person } from "./modelShared";
 import {
@@ -92,7 +93,7 @@ export function TeamScreen() {
   const { view, teams, shared } = load;
   const owner = view.you === "owner";
   return (
-    <div className={styles["teamPage"]}>
+    <div className={`${styles["teamPage"]} ${enter["staged"]}`}>
       <header className={styles["teamHead"]}>
         <div>
           <Title
@@ -241,7 +242,7 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
     }
   };
   return (
-    <div className={own["start"]}>
+    <div className={`${own["start"]} ${enter["staged"]}`}>
       <div className={own["startAsk"]}>
         <h1 className={styles["title"]}>Start a team</h1>
         <p className={own["startLine"]}>

@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
+import enter from "./Enter.module.css";
 import styles from "./Instrument.module.css";
 import { useNewJobs, type NewJob } from "./jobsFeed";
 import { shortcutAllowed } from "./keys";
@@ -814,7 +815,7 @@ export function ListsView({
   return (
     <>
       <div
-        className={list["split"]}
+        className={`${list["split"]} ${enter["view"]}`}
         // With nothing to select there is no sheet, so the list takes the page.
         data-wide={sheetShown ? "true" : undefined}
       >

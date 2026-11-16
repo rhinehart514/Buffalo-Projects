@@ -36,7 +36,7 @@
   background: transparent;
   color: var(--fi-ink);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition:
     background-color var(--fi-quick) var(--fi-ease),
@@ -81,7 +81,7 @@
 .source {
   font-size: var(--fi-type-label);
   color: var(--fi-muted);
-  text-align: right;
+  text-align: end;
 }
 
 .detail {
@@ -106,7 +106,7 @@
 
   .source {
     grid-column: 2;
-    text-align: left;
+    text-align: start;
   }
 }
 

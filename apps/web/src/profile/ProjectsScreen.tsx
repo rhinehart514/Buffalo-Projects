@@ -18,6 +18,7 @@ import { ColumnHead } from "./chrome/ColumnHead";
 import { DisplayMenu } from "./chrome/DisplayMenu";
 import { KeysSheet } from "./chrome/KeysSheet";
 import { SelectionBar } from "./chrome/SelectionBar";
+import enter from "./Enter.module.css";
 import { Find } from "./Find";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
@@ -1162,7 +1163,7 @@ export function ProjectsScreen({
       <div
         data-offstage={layout === "tracks" || lanes ? "" : undefined}
         inert={layout === "tracks" || lanes}
-        className={`${styles["table"]} ${layout === "results" ? styles["resultsTable"] : ""}`}
+        className={`${styles["table"]} ${layout === "tracks" || lanes ? "" : enter["view"]} ${layout === "results" ? styles["resultsTable"] : ""}`}
         role="table"
         aria-label="Your projects"
         data-empty-people={noPeople ? "" : undefined}

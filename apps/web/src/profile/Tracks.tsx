@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 
+import enter from "./Enter.module.css";
 import { facePiles } from "./facePile";
 import styles from "./Instrument.module.css";
 import { ago, plural } from "./modelShared";
@@ -877,7 +878,7 @@ export function TracksView({
   const laneStops = useRovingStops(lane, false);
   return (
     <div
-      className={styles["tracks"]}
+      className={`${styles["tracks"]} ${enter["view"]}`}
       role="table"
       aria-label="Your projects, two weeks back and two ahead"
       // SAFETY: a custom property is a valid style key that React's type omits.

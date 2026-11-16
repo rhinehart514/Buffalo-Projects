@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
 import { DragToSend } from "./DragToSend";
+import enter from "./Enter.module.css";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import { recentDays } from "./modelShared";
@@ -340,7 +341,7 @@ export function ProjectScreen({
 
         {opened || hosts.length > 0 ? (
           <div
-            className={bold["lower"]}
+            className={`${bold["lower"]} ${enter["staged"]}`}
             data-pair={opened && hosts.length > 0 ? "" : undefined}
           >
             {opened ? (

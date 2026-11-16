@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import enter from "./Enter.module.css";
 import { forYou, type ForYouItem } from "./forYou";
 import ui from "./Instrument.module.css";
 import { useInterestMatches, useNewJobs } from "./jobsFeed";
@@ -329,7 +330,7 @@ export function WeekView({
     });
   return (
     <div className={w["page"]} data-open={opened ? "true" : undefined}>
-      <div className={w["main"]}>
+      <div className={`${w["main"]} ${enter["view"]}`}>
         <ForYou items={todo} actions={actions} />
         <div className={w["bandWrap"]}>
           <div className={w["bandTools"]}>

@@ -47,6 +47,32 @@
   }
 }
 
+/* Leaving is shorter and smaller than arriving: it fades back a step. */
+.modal[data-ending-style],
+.backdrop[data-ending-style] {
+  animation: sheet-fade-out 150ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal[data-ending-style] {
+    animation-name: sheet-close;
+  }
+}
+
+@keyframes sheet-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-close {
+  to {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 8px;
+  }
+}
+
 @keyframes sheet-open {
   from {
     opacity: 0;
@@ -634,7 +660,7 @@
 .day:active,
 .chip:active,
 .unit:active {
-  scale: 0.93;
+  scale: 0.96;
   transition-duration: var(--fi-quick), var(--fi-quick), 70ms;
 }
 

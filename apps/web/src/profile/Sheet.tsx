@@ -62,14 +62,21 @@ export function Sheet({
 }) {
   const [anchor, setAnchor] = useState<HTMLSpanElement | null>(null);
   const screen = anchor?.closest<HTMLElement>("[data-instrument]") ?? null;
-  // Where it was opened from: the sheet grows out of that control and goes
-  // back to it, so it is never a box that appears from nowhere.
+  // Where it was opened from: the sheet grows out of that control, so it is
+  // never a box that appears from nowhere.
   const [from] = useState(originOffset);
+  // Closing is two steps: it leaves, then whoever opened it lets go of it.
+  const [open, setOpen] = useState(true);
   return (
     <Dialog.Root
-      open
-      onOpenChange={(open) => {
-        if (!open && !locked) {
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && !locked) {
+          setOpen(false);
+        }
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next) {
           onClose();
         }
       }}
