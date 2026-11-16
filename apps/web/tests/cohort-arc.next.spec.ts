@@ -8,9 +8,7 @@ import { expect, test } from "@playwright/test";
 test.setTimeout(180_000);
 
 test.describe("Open Cohort entry", () => {
-  test("bare join opens the public interest page", async ({
-    page,
-  }) => {
+  test("bare join opens the public interest page", async ({ page }) => {
     for (const path of ["/join"]) {
       await page.goto(path, { waitUntil: "domcontentloaded" });
       expect(new URL(page.url()).pathname).toBe("/open-cohort");
@@ -26,7 +24,10 @@ test.describe("Open Cohort entry", () => {
     });
 
     await expect(
-      page.getByRole("heading", { name: "Create your account" }),
+      page.getByRole("heading", { name: "Start with your email." }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: "Email address" }),
     ).toBeVisible();
     await expect(
       page.getByText(/tell us what would make the room useful/i),

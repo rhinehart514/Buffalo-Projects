@@ -70,37 +70,57 @@ test.describe("Protected Route Redirects", () => {
 });
 
 test.describe("Auth Pages", () => {
-  test("/signin page has email + password fields", async ({ page }) => {
+  test("/signin is the email door with LinkedIn and a password option", async ({
+    page,
+  }) => {
     await page.goto("/signin", { waitUntil: "domcontentloaded" });
 
-    await expect(page.getByLabel("Email")).toBeVisible();
-    await expect(page.locator("#password")).toBeVisible();
-    await expect(page.getByRole("button", { name: /sign in/i })).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Create account" }),
-    ).toHaveAttribute("href", "/join?start=account");
+      page.getByRole("textbox", { name: "Email address" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send link" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Continue with LinkedIn" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Use a password" }),
+    ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Explore the map" }),
     ).toHaveAttribute("href", "/");
+
+    // Creating an account is the same door: no separate link, no password yet.
+    await expect(
+      page.getByRole("link", { name: "Create account" }),
+    ).toHaveCount(0);
+    await expect(page.locator("#password")).toHaveCount(0);
+    await page.getByRole("button", { name: "Use a password" }).click();
+    await expect(page.locator("#password")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Sign in", exact: true }),
+    ).toBeVisible();
   });
 
-  test("/signup preserves the existing-account creation handoff", async ({
-    page,
-  }) => {
+  test("/signup lands on the same email door", async ({ page }) => {
     await page.goto("/signup", { waitUntil: "domcontentloaded" });
 
     await expect(page).toHaveURL(/\/join\?start=account$/);
 
     await expect(
-      page.getByRole("heading", { name: "Create your account" }),
+      page.getByRole("heading", { name: "Start with your email." }),
     ).toBeVisible({ timeout: 15_000 });
     await expect(
-      page.getByRole("textbox", { name: "Email", exact: true }),
+      page.getByRole("textbox", { name: "Email address" }),
     ).toBeVisible();
-    await expect(page.locator("#join-password")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send link" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Have a password? Sign in" }),
+    ).toHaveAttribute("href", "/signin");
+    // No password or handle is asked for up front.
+    await expect(page.locator("#join-password")).toHaveCount(0);
     await expect(
       page.getByRole("textbox", { name: "Your handle" }),
-    ).toBeVisible();
+    ).toHaveCount(0);
   });
 });
 

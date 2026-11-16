@@ -13,8 +13,8 @@ test.describe("Auth guard — middleware redirects", () => {
       "/app?from=profile&new=1",
     );
     await expect(
-      page.getByRole("button", { name: "Sign in", exact: true }),
-    ).toBeEnabled();
+      page.getByRole("textbox", { name: "Email address" }),
+    ).toBeVisible();
   });
 
   test("GET /app without auth redirects to /signin with redirect param", async ({
@@ -65,7 +65,10 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
     });
     // The signin form should be visible
     await expect(
-      page.getByRole("heading", { name: "Pick up where you left off." }),
+      page.getByRole("heading", { name: "Get in with your email." }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: "Email address" }),
     ).toBeVisible();
     // The redirect param should be in the URL
     const signinUrl = new URL(page.url());
@@ -73,14 +76,16 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
     expect(signinUrl.searchParams.get("source")).toBe("middleware");
   });
 
-  test("Signin page has email and password fields", async ({ page }) => {
+  test("Signin page leads with email and offers a password on request", async ({
+    page,
+  }) => {
     await page.goto("/signin?redirect=/app", {
       waitUntil: "domcontentloaded",
     });
-    const email = page.locator('input[type="email"]');
-    const password = page.locator('input[type="password"]');
-    await expect(email).toBeVisible();
-    await expect(password).toBeVisible();
+    await expect(page.locator('input[type="email"]')).toBeVisible();
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+    await page.getByRole("button", { name: "Use a password" }).click();
+    await expect(page.locator('input[type="password"]')).toBeVisible();
   });
 });
 

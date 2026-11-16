@@ -20,26 +20,48 @@ test.describe("Auth pages (Next)", () => {
       waitUntil: "domcontentloaded",
     });
     await expect(
-      page.getByRole("button", { name: "Sign in", exact: true }),
-    ).toBeEnabled();
-    await page.getByRole("button", { name: "Continue with LinkedIn" }).click();
+      page.getByRole("textbox", { name: "Email address" }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Continue with LinkedIn" }).click();
     await expect.poll(() => requestedPath).toBe("/app?new=1");
   });
 
-  test("Sign in screen renders form controls", async ({ page }) => {
+  test("Sign in screen is the email door with LinkedIn and password options", async ({
+    page,
+  }) => {
     await page.goto("/signin");
     await expect(
-      page.getByRole("heading", { name: "Pick up where you left off." }),
+      page.getByRole("heading", { name: "Get in with your email." }),
     ).toBeVisible();
 
-    const email = page
-      .getByLabel(/email/i)
-      .or(page.locator('input[type="email"]'));
-    const password = page
-      .getByLabel(/password/i)
-      .or(page.locator('input[type="password"]'));
+    // One open email field and the send-link action.
+    const email = page.getByRole("textbox", { name: "Email address" });
     await expect(email).toBeVisible();
-    await expect(password).toBeVisible();
+    await expect(email).toHaveAttribute("type", "email");
+    await expect(page.getByRole("button", { name: "Send link" })).toBeEnabled();
+
+    // A bad address is refused in place, before any link is requested.
+    await email.fill("not-an-email");
+    await page.getByRole("button", { name: "Send link" }).click();
+    await expect(page.locator("form p[role='alert']")).toHaveText(
+      "That doesn't look like an email.",
+    );
+
+    // LinkedIn is a plain link to the OAuth start.
+    await expect(
+      page.getByRole("link", { name: "Continue with LinkedIn" }),
+    ).toHaveAttribute("href", "/api/auth/linkedin");
+
+    // The password form stays closed until asked for.
+    const usePassword = page.getByRole("button", { name: "Use a password" });
+    await expect(usePassword).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
+    await usePassword.click();
+    await expect(usePassword).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Sign in", exact: true }),
+    ).toBeVisible();
   });
 
   test("Sign in screen does not hydrate against persisted auth nav state", async ({
@@ -77,7 +99,7 @@ test.describe("Auth pages (Next)", () => {
     await page.goto("/signin", { waitUntil: "domcontentloaded" });
 
     await expect(
-      page.getByRole("heading", { name: "Pick up where you left off." }),
+      page.getByRole("heading", { name: "Get in with your email." }),
     ).toBeVisible();
     expect(hydrationMessages).toEqual([]);
   });

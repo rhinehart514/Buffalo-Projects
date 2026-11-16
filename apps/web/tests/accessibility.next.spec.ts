@@ -23,13 +23,18 @@ async function waitForSettledSurface(page: Page, path: string) {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       break;
     case "/signin":
-      await expect(page.locator("#email")).toBeVisible();
+      await expect(
+        page.getByRole("textbox", { name: "Email address" }),
+      ).toBeVisible();
       break;
     case "/signup":
       await expect(page).toHaveURL(/\/join\?start=account/);
       await expect(
-        page.getByRole("heading", { name: "Create your account" }),
+        page.getByRole("heading", { name: "Start with your email." }),
       ).toBeVisible({ timeout: 15_000 });
+      await expect(
+        page.getByRole("textbox", { name: "Email address" }),
+      ).toBeVisible();
       break;
   }
 
@@ -202,34 +207,16 @@ test.describe("Accessibility — Form Labels", () => {
   test("signin form inputs have ARIA labels", async ({ page }) => {
     await page.goto("/signin", { waitUntil: "domcontentloaded" });
 
-    const emailInput = page.locator("#email");
-    await expect(emailInput).toBeVisible();
+    // The door field is named by its label.
+    const doorEmail = page.getByRole("textbox", { name: "Email address" });
+    await expect(doorEmail).toBeVisible();
+    await expect(doorEmail).toHaveAttribute("type", "email");
+    await expect(doorEmail).toHaveAttribute("autocomplete", "email");
 
-    // Check that email input has an associated label
-    const emailLabel = await page.evaluate(() => {
-      const input = document.getElementById("email");
-      if (!input) return false;
-      // Check for <label for="email"> or aria-label or aria-labelledby
-      const label = document.querySelector('label[for="email"]');
-      return !!(
-        label ||
-        input.getAttribute("aria-label") ||
-        input.getAttribute("aria-labelledby")
-      );
-    });
-    expect(emailLabel).toBeTruthy();
-
-    const passwordLabel = await page.evaluate(() => {
-      const input = document.getElementById("password");
-      if (!input) return false;
-      const label = document.querySelector('label[for="password"]');
-      return !!(
-        label ||
-        input.getAttribute("aria-label") ||
-        input.getAttribute("aria-labelledby")
-      );
-    });
-    expect(passwordLabel).toBeTruthy();
+    // The password form opens on request and labels both of its fields.
+    await page.getByRole("button", { name: "Use a password" }).click();
+    await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
   });
 });
 
