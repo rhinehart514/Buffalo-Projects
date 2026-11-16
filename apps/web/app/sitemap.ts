@@ -6,6 +6,7 @@ import {
   cohortIndexPages,
   cohortPublicPages,
 } from "./(public)/cohorts/publicPages";
+import { citationKitPublicPages } from "./(public)/data/jobs/cite/publicPage";
 import { dataPublicPage } from "./(public)/data/jobs/publicPage";
 import { publicPage as developersPage } from "./(public)/developers/publicPage";
 import { guidePublicPages } from "./(public)/guides/publicPages";
@@ -61,6 +62,7 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     chatgptPage,
     methodologyPage,
     dataPublicPage(),
+    ...citationKitPublicPages(),
     developersPage,
     reports!,
     jobsReport!,

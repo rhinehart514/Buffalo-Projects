@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { DATA_LICENSE } from "./publicPage";
 import { SourceQualityTable } from "./SourceQualityTable";
 
+import { CITATION_KIT_PATH } from "@/citations/kit";
 import { formatPay } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { Sector } from "@/jobs/schema";
@@ -459,6 +460,14 @@ function Sidebar({
         <p className="mt-2 select-all text-[12px] leading-5 text-[var(--bp-text-muted)]">
           Buffalo Projects. Buffalo Jobs Data. {SITE_URL}
           {DATA_JOBS_PATH}. Retrieved {asOf}.
+        </p>
+        <p className="mt-2 text-[12px] leading-5 text-[var(--bp-text-muted)]">
+          <Link
+            className="underline underline-offset-4"
+            href={CITATION_KIT_PATH}
+          >
+            A paragraph and sources for any occupation
+          </Link>
         </p>
       </SidebarBlock>
       {reports.length > 0 ? (

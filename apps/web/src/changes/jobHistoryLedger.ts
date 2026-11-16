@@ -52,6 +52,23 @@ export function roleDaysListed(onetCode: string): DaysListed | null {
   );
 }
 
+/**
+ * Median days listed across every O*NET-SOC occupation `matches` accepts, for
+ * figures kept per SOC occupation rather than per role page. Western New York
+ * postings only. Null below the minimum sample.
+ */
+export function occupationDaysListed(
+  matches: (onetCode: string) => boolean,
+): DaysListed | null {
+  return medianDaysListed(
+    jobHistory(),
+    (record) =>
+      record.regional &&
+      record.occupation !== null &&
+      matches(record.occupation.code),
+  );
+}
+
 /** See `listedAtSourceStart`, for a published job. */
 export function jobListedAtSourceStart(job: JobIdentity): string | null {
   return listedAtSourceStart(jobHistory(), jobKey(job));

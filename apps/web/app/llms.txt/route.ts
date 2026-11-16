@@ -1,5 +1,6 @@
 import { publicPage as aboutPage } from "../(public)/about/publicPage";
 import { cohortIndexPages } from "../(public)/cohorts/publicPages";
+import { citationKitPublicPage } from "../(public)/data/jobs/cite/publicPage";
 import { dataPublicPage as dataPageFactory } from "../(public)/data/jobs/publicPage";
 import { publicPage as developersPage } from "../(public)/developers/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
@@ -57,7 +58,7 @@ ${llmsPageLinks([eventIndexPage()])}
 - [Jobs source quality scorecard](${SITE_URL}/api/jobs/sources): JSON, per source: postings, share stating pay, work mode, employment type, and posted date, and the latest weekly accuracy audit or not-yet-audited. Corpus totals are also in /api/jobs coverage.quality.
 - [Events MCP server](${SITE_URL}/api/events/mcp): Read-only MCP tools search_events, get_event, list_event_sources, and get_buffalo_projects_vision.
 ${llmsPageLinks([methodologyPage])}
-${llmsPageLinks([dataPageFactory()])}
+${llmsPageLinks([dataPageFactory(), citationKitPublicPage()])}
 ${llmsPageLinks(reportDiscoveryPages())}
 
 ## Organizations
