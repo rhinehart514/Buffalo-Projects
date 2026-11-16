@@ -1,0 +1,23 @@
+#!/bin/sh
+# The fast gate: lint ratchets, architecture boundaries and script tests, in
+# under a minute. `scripts/check --full` runs `pnpm verify:quick` as well.
+set -e
+cd "$(dirname "$0")/.."
+
+wanted=$(cat .nvmrc)
+running=$(node --version | sed 's/^v//')
+if [ "$running" != "$wanted" ]; then
+  echo "This repo needs Node $wanted and the shell has Node $running, which crashes about 25 web tests." >&2
+  echo "Run it through mise: mise exec -- scripts/check" >&2
+  exit 1
+fi
+
+pnpm --silent lint:anti-slop
+pnpm --silent lint:workspace
+pnpm --silent test:scripts
+
+if [ "$1" = "--full" ]; then
+  pnpm verify:quick
+fi
+
+echo "check: ok"

@@ -38,6 +38,16 @@ test("invokes Oxlint without package-manager output and accepts reported lint fa
   assert.deepEqual(result, diagnostics);
 });
 
+test("a file list that Oxlint ignores entirely is a clean report", () => {
+  const result = collectOxlintDiagnostics("/repo", () => ({
+    status: 0,
+    stdout:
+      'No files found to lint. Please check your paths and ignore patterns.\n{ "diagnostics": [],\n "number_of_files": 0 }\n',
+    stderr: "",
+  }));
+  assert.deepEqual(result, []);
+});
+
 test("does not accept an interrupted linter as a clean report", () => {
   assert.throws(
     () =>

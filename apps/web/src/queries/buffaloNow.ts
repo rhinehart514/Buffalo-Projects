@@ -11,6 +11,7 @@ import {
 } from "@/composition/publicReads";
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import { VERIFIED_JOB_BRAND_BY_EMPLOYER } from "@/data/jobBrands";
+import { getPublicEvents } from "@/events/publicIndex";
 import type { EventReadContext } from "@/events/readContext";
 import type { PublishedOpeningRead } from "@/jobs/publicRead";
 import { createOrganizationEvidenceLookup } from "@/organizations/identityEvidence";
@@ -83,9 +84,51 @@ function currentEventCount(events: readonly BuffaloNowEvent[]): number {
   return new Set(events.map((event) => event.seriesKey || event.id)).size;
 }
 
+/**
+ * Compiling the projection walks every published job and event (about 100 ms
+ * of CPU), and a job page asks for it on every render. An instance reuses the
+ * default projection for a minute, the same window the Organization record
+ * keeps, or until the day or the published events change.
+ */
+const PROJECTION_WINDOW_MS = 60_000;
+let recent: {
+  today: string;
+  minute: number;
+  events: readonly unknown[];
+  projection: BuffaloNowProjection;
+} | null = null;
+
 /** Compile public domain truth for horizontal, accountless Buffalo surfaces. */
 export function getBuffaloNowProjection(
   today = todayIso(),
+  generatedAt?: string,
+  additionalEvents: readonly BuffaloNowEvent[] = [],
+  publishedEvents?: EventReadContext["events"],
+): BuffaloNowProjection {
+  if (generatedAt || additionalEvents.length > 0 || publishedEvents) {
+    return compileBuffaloNowProjection(
+      today,
+      generatedAt,
+      additionalEvents,
+      publishedEvents,
+    );
+  }
+  const minute = Math.floor(Date.now() / PROJECTION_WINDOW_MS);
+  const events = getPublicEvents(today);
+  if (
+    recent?.today === today &&
+    recent.minute === minute &&
+    recent.events === events
+  ) {
+    return recent.projection;
+  }
+  const projection = compileBuffaloNowProjection(today);
+  recent = { today, minute, events, projection };
+  return projection;
+}
+
+function compileBuffaloNowProjection(
+  today: string,
   generatedAt?: string,
   additionalEvents: readonly BuffaloNowEvent[] = [],
   publishedEvents?: EventReadContext["events"],

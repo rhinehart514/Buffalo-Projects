@@ -19,6 +19,23 @@ Buffalo Projects helps people in Buffalo and WNY find opportunities (jobs, event
 - Don't merge, deploy, change secrets, touch production data, send outside messages or make partner commitments without explicit authorization.
 - Keep docs and tests with the behavior they describe. Record checks that didn't run and failures you observed. Never invent successful verification.
 
+## What enforces each rule
+
+When the maintainer corrects you, fix the mistake and then make it impossible: change the structure first, then types, then a lint or check whose error names the fix, then a test. Add a row here only once something fails when the rule is broken. A rule that needs judgment stays in Rules above.
+
+`scripts/check` is the fast gate (about ten seconds): the lint ratchets, the architecture boundaries and the script tests. Run it before calling work done. `scripts/check --full` adds `pnpm verify:quick`.
+
+| Rule | Enforced by |
+| --- | --- |
+| Checks run on the pinned Node version | `scripts/check` stops and names the `mise exec` command |
+| Lint debt only goes down | `pnpm lint:anti-slop` and `pnpm lint:workspace` (pre-commit, pre-push) |
+| Modules import only what their layer allows | `scripts/check-architecture-boundaries.mjs` through `pnpm lint:workspace` |
+| Colors come from tokens, not literals | ESLint `no-restricted-syntax` in `apps/web/eslint.config.mjs` and `pnpm --filter @buffalo/web verify:design-system` |
+| No blue gradients | `pnpm --filter @buffalo/web style:lint` |
+| Every schema.org Dataset node names its license | `anti-slop/require-dataset-license` in `pnpm lint:anti-slop` |
+| No emoji in commit messages | lefthook `commit-msg` |
+| PR text free of names, emails and home paths | Nothing runs `scripts/check-pr-privacy.mjs` automatically |
+
 ## Things that will mislead you
 
 - **The `src/data/*.json` snapshots in git are not the live data.** Production builds from Cloud Storage (`SNAPSHOT_SOURCE=storage`). Check the live API instead.

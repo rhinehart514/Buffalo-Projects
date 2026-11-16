@@ -47,6 +47,7 @@ const IGNORED_DIRECTORIES = new Set([
   "test-results",
   "tmp",
 ]);
+const NO_FILES_NOTICE = "No files found to lint.";
 const SUPPRESSION_PATTERN =
   /^(?:\/\/|\/\*)\s*(oxlint-disable(?:-next-line|-line)?(?:\s+[^\r\n*]*)?)/u;
 
@@ -412,8 +413,13 @@ export function collectOxlintDiagnostics(
   }
   if (!result.stdout)
     throw new Error(result.stderr || "Oxlint produced no report.");
+  // When every target is ignored by .oxlintrc.json, Oxlint prints this notice
+  // ahead of an empty JSON report.
+  const report = result.stdout.startsWith(NO_FILES_NOTICE)
+    ? result.stdout.slice(result.stdout.indexOf("{"))
+    : result.stdout;
   try {
-    return JSON.parse(result.stdout).diagnostics ?? [];
+    return JSON.parse(report).diagnostics ?? [];
   } catch {
     throw new Error(
       `Could not parse Oxlint's JSON report.\n${result.stderr || result.stdout.slice(0, 2_000)}`,
