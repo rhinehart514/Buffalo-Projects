@@ -12,11 +12,6 @@
   z-index: 50;
   inset: 0;
   background: color-mix(in srgb, var(--fi-dark) 36%, transparent);
-  transition: opacity 180ms ease-out;
-}
-
-.backdrop:is([data-starting-style], [data-ending-style]) {
-  opacity: 0;
 }
 
 .modal {
@@ -37,16 +32,72 @@
   background: var(--fi-plate);
   box-shadow: var(--fi-shadow-float);
   color: var(--fi-ink);
-  transition:
-    opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.modal:is([data-starting-style], [data-ending-style]) {
-  opacity: 0;
-  scale: 0.98;
-  translate: 0 8px;
+/* It mounts already open, so its arrival is an animation, not a transition:
+   quick out of the gate, a long ease into place, from the control that
+   opened it. The page behind dims on the same beat. */
+@media (prefers-reduced-motion: no-preference) {
+  .modal {
+    animation: sheet-open 440ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .backdrop {
+    animation: sheet-dim 240ms ease-out both;
+  }
+}
+
+@keyframes sheet-open {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: var(--sheet-from-x, 0) var(--sheet-from-y, 8px);
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-dim {
+  from {
+    opacity: 0;
+  }
+}
+
+/* What is on the sheet arrives a beat after it, top to bottom. */
+@media (prefers-reduced-motion: no-preference) {
+  .body > *,
+  .foot {
+    animation: sheet-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .body > :nth-child(1) {
+    animation-delay: 40ms;
+  }
+
+  .body > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  .body > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .body > :nth-child(n + 4) {
+    animation-delay: 160ms;
+  }
+
+  .foot {
+    animation-delay: 140ms;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
 }
 
 .modalHead {
@@ -567,6 +618,24 @@
   .about {
     font-size: 16px;
   }
+}
+
+/* Pressed, a control sinks at once; let go, it springs back past its size
+   and settles. */
+.day,
+.chip,
+.unit {
+  transition:
+    background-color var(--fi-quick) ease-out,
+    color var(--fi-quick) ease-out,
+    scale 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.day:active,
+.chip:active,
+.unit:active {
+  scale: 0.93;
+  transition-duration: var(--fi-quick), var(--fi-quick), 70ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

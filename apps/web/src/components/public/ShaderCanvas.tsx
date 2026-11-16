@@ -345,7 +345,12 @@ export function ShaderCanvas({
       observer.disconnect();
       resize.disconnect();
       motion.removeEventListener("change", restart);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      // Give the context back only once the canvas has left the page. In
+      // development React runs this cleanup and then the effect again on the
+      // same canvas; a context lost here could never draw again.
+      if (!canvas.isConnected) {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
     };
     // The shader, textures, and pixel cap are fixed for a canvas's lifetime;
     // uniforms are read through a ref every frame.

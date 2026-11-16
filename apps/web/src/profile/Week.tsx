@@ -10,6 +10,7 @@ import { CallSheet } from "./Lists";
 import { personStatus } from "./listsModel";
 import { CoverImage, Face, Icon, Move, Thumb } from "./parts";
 import { eventHref, projectPath } from "./paths";
+import { RadarGround } from "./radar/RadarGround";
 import type { CallRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 import w from "./Week.module.css";
@@ -272,6 +273,12 @@ export function WeekView({
                       </div>
                     ) : null}
                   </div>
+                  {day.today ? (
+                    // What is left of today's column is a window on the lake.
+                    <div className={w["radar"]}>
+                      <RadarGround />
+                    </div>
+                  ) : null}
                 </li>
               );
             })}

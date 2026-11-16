@@ -1,11 +1,38 @@
 "use client";
 
-import { useState, type ReactNode, type RefObject } from "react";
+import {
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 import sheet from "./OfferingComposer.module.css";
 import { Icon } from "./parts";
 
 import { Dialog } from "@/components/ui/Dialog";
+
+/** How far the sheet travels as it opens: a share of the way from its opener. */
+const TRAVEL = 0.18;
+
+/**
+ * The offset from the middle of the window to the control that has focus (the
+ * one just pressed), scaled down: the sheet starts a little toward it.
+ */
+function originOffset(): { x: number; y: number } {
+  if (typeof document === "undefined") {
+    return { x: 0, y: 0 };
+  }
+  const opener = document.activeElement;
+  if (!(opener instanceof HTMLElement) || opener === document.body) {
+    return { x: 0, y: 0 };
+  }
+  const box = opener.getBoundingClientRect();
+  return {
+    x: (box.left + box.width / 2 - window.innerWidth / 2) * TRAVEL,
+    y: (box.top + box.height / 2 - window.innerHeight / 2) * TRAVEL,
+  };
+}
 
 /**
  * The sheet anything is made or changed on: a dialog over the page with its
@@ -35,6 +62,9 @@ export function Sheet({
 }) {
   const [anchor, setAnchor] = useState<HTMLSpanElement | null>(null);
   const screen = anchor?.closest<HTMLElement>("[data-instrument]") ?? null;
+  // Where it was opened from: the sheet grows out of that control and goes
+  // back to it, so it is never a box that appears from nowhere.
+  const [from] = useState(originOffset);
   return (
     <Dialog.Root
       open
@@ -48,7 +78,16 @@ export function Sheet({
       {screen ? (
         <Dialog.Portal container={screen}>
           <Dialog.Backdrop className={sheet["backdrop"]} />
-          <Dialog.Popup className={sheet["modal"]} initialFocus={initialFocus}>
+          <Dialog.Popup
+            className={sheet["modal"]}
+            initialFocus={initialFocus}
+            style={
+              {
+                "--sheet-from-x": `${from.x}px`,
+                "--sheet-from-y": `${from.y}px`,
+              } as CSSProperties
+            }
+          >
             <div className={sheet["modalHead"]}>
               <Dialog.Title className={sheet["modalTitle"]}>
                 {title}

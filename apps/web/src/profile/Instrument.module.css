@@ -6177,3 +6177,25 @@ details.heldRule > summary:focus-visible {
     opacity: 0.55;
   }
 }
+
+/* ── Fifth pass: weight ─────────────────────────────────────────────── */
+
+/* A move sinks the instant it is pressed and springs back past its size
+   when let go, so pressing it feels like pressing something. */
+@media (prefers-reduced-motion: no-preference) {
+  .primary,
+  .quiet {
+    transition:
+      background-color var(--fi-quick) ease-out,
+      color var(--fi-quick) ease-out,
+      box-shadow var(--fi-quick) ease-out,
+      scale 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .primary:not(:disabled):active,
+  .quiet:not(:disabled):active {
+    scale: 0.95;
+    transition-duration:
+      var(--fi-quick), var(--fi-quick), var(--fi-quick), 70ms;
+  }
+}

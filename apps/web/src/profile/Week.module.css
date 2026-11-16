@@ -799,3 +799,49 @@
   font-size: var(--fi-type-label);
   color: var(--fi-muted);
 }
+
+/* ── Fifth pass: the radar ground ───────────────────────────────────── */
+
+/* What is left of today's column is a window on the lake: the band as radar
+   gates, under the words and never behind them. It fades in from the top so
+   the day's own lines stay on a clear ground. */
+.radar {
+  position: relative;
+  overflow: hidden;
+  min-height: 96px;
+  flex: 1;
+  margin: 0 -8px -12px;
+  border-radius: 0 0 var(--fi-r-frame) var(--fi-r-frame);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--fi-ink) 44px
+  );
+  mask-image: linear-gradient(to bottom, transparent, var(--fi-ink) 44px);
+}
+
+@media (max-width: 720px) {
+  .radar {
+    display: none;
+  }
+}
+
+/* An event on its day lifts a hair when pointed at and sinks when pressed. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bday .chip {
+    transition:
+      background-color var(--fi-quick) ease-out,
+      translate 240ms cubic-bezier(0.16, 1, 0.3, 1),
+      scale 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .bday .chip:hover {
+    translate: 0 -1px;
+  }
+
+  .bday .chip:active {
+    scale: 0.97;
+    translate: 0;
+    transition-duration: var(--fi-quick), 70ms, 70ms;
+  }
+}
