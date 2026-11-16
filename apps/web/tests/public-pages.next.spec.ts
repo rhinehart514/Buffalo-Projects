@@ -248,7 +248,7 @@ test.describe("Public Pages — Organizations", () => {
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
     const stewardship = page.getByRole("link", {
-      name: "Request access",
+      name: "Confirm this page",
     });
     await expect(stewardship).toHaveAttribute("href", `${href}/claim`);
     await stewardship.click();
