@@ -362,3 +362,22 @@
 .step[data-state="next"] {
   color: var(--fi-text-2);
 }
+
+/* In a row: the five steps as short marks ahead of the word. */
+.ticks {
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  gap: 2px;
+}
+
+.tick {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--fi-sunk2);
+}
+
+.tick[data-reached] {
+  background: var(--fi-ink);
+}

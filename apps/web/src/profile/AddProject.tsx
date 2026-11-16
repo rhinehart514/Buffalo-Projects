@@ -1,6 +1,6 @@
 "use client";
 
-import { Link } from "next-view-transitions";
+import { Link, useTransitionRouter } from "next-view-transitions";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import add from "./AddProject.module.css";
@@ -45,6 +45,7 @@ export function AddProject({
 }) {
   const say = useSay();
   const close = () => onClose?.();
+  const router = useTransitionRouter();
   const addressField = useRef<HTMLInputElement>(null);
   const nameField = useRef<HTMLInputElement>(null);
   const [way, setWay] = useState<Way>(start);
@@ -159,6 +160,9 @@ export function AddProject({
       }
       say({ text: `${added.name} added. Only you can see it.` });
       close();
+      // A name alone has nothing to show in a list: its page is where it gets
+      // a picture, an address and someone to send it to.
+      router.push(projectPath(added));
     } catch (failure) {
       setProblem(
         failure instanceof ClientRequestError

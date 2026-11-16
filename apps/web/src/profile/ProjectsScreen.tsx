@@ -237,6 +237,7 @@ function Row({
   capsule,
   onOpen,
   onSelect,
+  onSend,
   onCursor,
   actions,
   you,
@@ -257,6 +258,8 @@ function Row({
   capsule: ReactNode;
   onOpen: (next: Opened) => void;
   onSelect: () => void;
+  /** Send this one project: it is picked, and the send sheet opens. */
+  onSend: () => void;
   /** The keyboard reached this row, so the cursor is here now. */
   onCursor: () => void;
   actions: ProfileActions;
@@ -531,6 +534,35 @@ function Row({
               </span>
             ) : null}
           </>
+        ) : row.projectId && !row.owner && row.product?.next ? (
+          // Nothing is waiting: the row says what would move it a step on.
+          row.product.stage === "live" || row.product.stage === "used" ? (
+            <>
+              <button
+                type="button"
+                className={styles["nextText"]}
+                onClick={onSend}
+              >
+                Send it to someone
+              </button>
+              {row.product.stage === "live" ? (
+                <span className={styles["label"]}>
+                  Moves to Used when they open it
+                </span>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <Link href={href} className={styles["nextText"]}>
+                {row.product.stage === "idea"
+                  ? "Add an address or a picture"
+                  : "Add a working link"}
+              </Link>
+              <span className={styles["label"]}>
+                Moves to {row.product.next.word}
+              </span>
+            </>
+          )
         ) : (
           <span className={styles["faint"]}>—</span>
         )}
@@ -1079,7 +1111,7 @@ export function ProjectsScreen({
       </div>
 
       <AnimatePresence initial={false}>
-        {model.askWants || changing ? (
+        {(model.askWants && view === "week") || changing ? (
           <Wants
             key="wants"
             model={model}
@@ -1106,8 +1138,8 @@ export function ProjectsScreen({
       </div>
       {!lanes && layout === "results" && model.results.length === 0 ? (
         <p className={styles["mono"]}>
-          No checks yet. Press Add a column (+) in the table header and your
-          agent runs one.
+          Nothing checked yet. Press + and your agent checks every project for
+          one thing.
         </p>
       ) : null}
       {view === "week" ? <WeekView model={model} actions={actions} /> : null}
@@ -1148,6 +1180,11 @@ export function ProjectsScreen({
           layout === "results" && model.results.length === 0 ? "" : undefined
         }
         data-empty-fits={noFits ? "" : undefined}
+        data-empty-opens={
+          noPeople && noFits && shown.every((row) => row.opensTotal === 0)
+            ? ""
+            : undefined
+        }
         style={
           layout === "results"
             ? // SAFETY: a custom property is a valid style key that React's type omits.
@@ -1182,11 +1219,13 @@ export function ProjectsScreen({
               key={label}
               role="columnheader"
               className={
-                label === "People"
-                  ? styles["peopleHead"]
-                  : label === "Fits"
-                    ? styles["fitsHead"]
-                    : undefined
+                label === "Opens"
+                  ? styles["opensHead"]
+                  : label === "People"
+                    ? styles["peopleHead"]
+                    : label === "Fits"
+                      ? styles["fitsHead"]
+                      : undefined
               }
             >
               {label}
@@ -1273,6 +1312,10 @@ export function ProjectsScreen({
                   : [...current, row.id],
               )
             }
+            onSend={() => {
+              setSelected([row.id]);
+              setSending(true);
+            }}
             actions={actions}
             you={model.you}
             capsule={layout === "tracks" ? null : capsuleFor(row)}

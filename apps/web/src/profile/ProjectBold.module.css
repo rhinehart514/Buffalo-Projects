@@ -13,9 +13,10 @@
   grid-template-columns: minmax(0, 1fr) 280px;
 }
 
-/* With a picture, the picture earns its half. */
+/* With a picture, the picture earns its half, less the room the row of
+   actions needs to stay on one line. */
 .head[data-picture] {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
 }
 
 .title {

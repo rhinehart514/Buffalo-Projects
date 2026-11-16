@@ -357,6 +357,9 @@ export function BuffaloNow({
     <section
       className={start["preview"]}
       data-across={across ? "" : undefined}
+      data-solo={
+        Boolean(roleGroup.rows) !== Boolean(callGroup.rows) ? "" : undefined
+      }
       aria-label={seeing}
     >
       {(roles ? [roleGroup, callGroup] : [callGroup, roleGroup]).map((group) =>

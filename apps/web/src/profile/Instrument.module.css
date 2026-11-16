@@ -3258,7 +3258,7 @@ a.name:focus-visible,
 
 /* No check has posted yet: no result columns, just the plus and Next. */
 .resultsTable[data-empty-results] {
-  --cols: 40px minmax(180px, 280px) 112px minmax(148px, 192px) 44px
+  --cols: 32px minmax(180px, 280px) 112px minmax(148px, 192px) 44px
     minmax(160px, 1fr);
 }
 
@@ -6198,4 +6198,40 @@ details.heldRule > summary:focus-visible {
     transition-duration:
       var(--fi-quick), var(--fi-quick), var(--fi-quick), 70ms;
   }
+}
+
+/* ── Sixth pass: the Projects rows say something ─────────────────────── */
+
+/*
+ * A new account: nothing opened, nobody sent to, nothing that fits. Those
+ * three columns are not drawn; the name and its stage take their room and
+ * Next says what would move each project on.
+ */
+.table[data-empty-opens][data-empty-people][data-empty-fits]:not(
+    .callsTable,
+    .resultsTable
+  ) {
+  --cols: 32px minmax(220px, 1.2fr) 120px minmax(200px, 0.8fr)
+    minmax(280px, 1.6fr);
+}
+
+.table[data-empty-opens] :is(.opensCell, .opensHead) {
+  display: none;
+}
+
+/* Stage is a control-less read: the marks, then the word. */
+.table:not(.callsTable) .row > .stageCell > span > span:first-child {
+  align-items: center;
+  gap: 10px;
+}
+
+/* The whole name cell opens the project, not only its letters. */
+.table:not(.callsTable) .row > .project {
+  position: relative;
+}
+
+.table:not(.callsTable) .row > .project > a.name::after {
+  position: absolute;
+  content: "";
+  inset: 0;
 }

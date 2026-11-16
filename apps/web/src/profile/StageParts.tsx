@@ -18,6 +18,16 @@ export function StageCell({ product }: { product: ProductState }) {
   return (
     <span className={styles["cell"]} title={product.line}>
       <span className={styles["cellWord"]}>
+        {/* How far along, before the word for it: five steps, the reached ones ink. */}
+        <span className={styles["ticks"]} aria-hidden>
+          {product.path.map((step) => (
+            <span
+              key={step.stage}
+              className={styles["tick"]}
+              data-reached={step.reached ? "" : undefined}
+            />
+          ))}
+        </span>
         <span className={styles["word"]} data-tone={TONE[product.stage]}>
           {product.word}
         </span>
