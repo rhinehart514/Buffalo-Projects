@@ -14,7 +14,7 @@ import { TeamProducts } from "./TeamProducts";
 
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam, type SharedWork } from "@/teams/client";
-import type { AgentRules, TeamView } from "@/teams/contracts";
+import type { TeamView } from "@/teams/contracts";
 
 function plural(count: number, word: string): string {
   return `${count} ${count === 1 ? word : `${word}s`}`;
@@ -199,28 +199,6 @@ export function TeamScreen() {
 
       <TeamProducts />
 
-      <section className={styles["teamGroup"]} aria-labelledby="team-agent">
-        <h2 id="team-agent" className={styles["groupLabel"]}>
-          Your team’s assistant
-        </h2>
-        <p className={styles["mono"]}>
-          It replies for the team and checks with you before anything new goes
-          out.
-        </p>
-        <Rules
-          rules={view.team.agent}
-          editable={owner}
-          onChange={async (agent) => {
-            await teamClient.rules(view.team.id, agent);
-            say({ text: "Rules saved." });
-            await read();
-          }}
-        />
-        {owner ? null : (
-          <p className={styles["mono"]}>Only the owner can change these.</p>
-        )}
-      </section>
-
       <AgentSkillsSection teamId={view.team.id} />
 
       <section className={styles["teamGroup"]} aria-labelledby="team-you">
@@ -366,155 +344,6 @@ function Invite({ teamId }: { teamId: string }) {
         </p>
       ) : null}
     </div>
-  );
-}
-
-function Rules({
-  rules,
-  editable,
-  onChange,
-}: {
-  rules: AgentRules;
-  editable: boolean;
-  onChange: (agent: Partial<AgentRules>) => Promise<void>;
-}) {
-  return (
-    <div className={styles["teamRules"]}>
-      <div className={styles["teamRow"]}>
-        <span className={styles["teamName"]}>Replies</span>
-        <span className={styles["teamWork"]}>
-          Answers questions using what your projects say
-        </span>
-        <Toggle
-          on={rules.answers}
-          disabled={!editable}
-          label="Replies on its own"
-          onToggle={(on) => void onChange({ answers: on })}
-        />
-      </div>
-      <div className={styles["teamRow"]}>
-        <span className={styles["teamName"]}>Applies</span>
-        <span
-          className={styles["teamWork"]}
-          title={
-            rules.appliesAt === null
-              ? "Never applies for you"
-              : `Applies for you when a job is a ${rules.appliesAt} out of 5 match and needs no new answers`
-          }
-        >
-          {rules.appliesAt === null
-            ? "Never applies for you"
-            : `Applies for you when a job is a ${rules.appliesAt} out of 5 match and needs no new answers`}
-        </span>
-        <Toggle
-          on={rules.appliesAt !== null}
-          disabled={!editable}
-          label="Applies for jobs on its own"
-          onToggle={(on) => void onChange({ appliesAt: on ? 4 : null })}
-        />
-      </div>
-      <AsksFirst
-        text={rules.asksFirst}
-        editable={editable}
-        onSave={(asksFirst) => onChange({ asksFirst })}
-      />
-    </div>
-  );
-}
-
-/** What the assistant always checks with a person about: the owner can reword it. */
-function AsksFirst({
-  text,
-  editable,
-  onSave,
-}: {
-  text: string;
-  editable: boolean;
-  onSave: (text: string) => Promise<void>;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(text);
-  const save = async () => {
-    const next = draft.trim();
-    setEditing(false);
-    if (next && next !== text) {
-      await onSave(next);
-    }
-  };
-  return (
-    <div className={styles["teamRow"]}>
-      <span className={styles["teamName"]}>Always asks you about</span>
-      {editing ? (
-        <label className={styles["field"]}>
-          <input
-            value={draft}
-            aria-label="What it asks you about first"
-            maxLength={200}
-            // eslint-disable-next-line jsx-a11y/no-autofocus -- the person just asked to change it
-            autoFocus
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                void save();
-              } else if (event.key === "Escape") {
-                event.stopPropagation();
-                setEditing(false);
-              }
-            }}
-          />
-          <Key>↵</Key>
-        </label>
-      ) : (
-        <span className={styles["teamWork"]} title={text}>
-          {text}
-        </span>
-      )}
-      {editable ? (
-        <button
-          type="button"
-          className={styles["quiet"]}
-          data-size="small"
-          onClick={() => {
-            if (editing) {
-              void save();
-            } else {
-              setDraft(text);
-              setEditing(true);
-            }
-          }}
-        >
-          {editing ? "Save" : "Change"}
-        </button>
-      ) : (
-        <span />
-      )}
-    </div>
-  );
-}
-
-function Toggle({
-  on,
-  disabled,
-  label,
-  onToggle,
-}: {
-  on: boolean;
-  disabled: boolean;
-  label: string;
-  onToggle: (on: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      disabled={disabled}
-      className={styles["switch"]}
-      onClick={() => onToggle(!on)}
-    >
-      <span />
-    </button>
   );
 }
 

@@ -12,6 +12,7 @@ import type { JobHistory } from "@/changes/jobHistory";
 import { jobHistory } from "@/changes/jobHistoryLedger";
 import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { eventPath, getIndexableEvents } from "@/events/publicIndex";
 import { getPublicJobs } from "@/jobs/read";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
@@ -270,7 +271,9 @@ export function createOrganizationPage(
           nowMs={Date.now()}
           credits={credits}
           connectHref={
-            organization.stewardship === "stewarded"
+            // A credit only shows while public pages are open; until then
+            // connecting a project leads nowhere, so it is not offered.
+            organization.stewardship === "stewarded" && publicProfilesOpen()
               ? `/app/connect/${encodeURIComponent(organization.slug)}`
               : null
           }
