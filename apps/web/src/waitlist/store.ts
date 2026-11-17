@@ -12,7 +12,12 @@ import {
   type Prior,
   type WaitlistEntry,
 } from "./contracts";
-import { waitlistNotices, type WaitlistNotices } from "./notices";
+import { createWaitlistLeaveToken, waitlistLeavePath } from "./emailsLeave";
+import {
+  createWaitlistNotices,
+  waitlistEmailsOn,
+  type WaitlistNotices,
+} from "./notices";
 import {
   DEFAULT_WAITLIST_OPENED_AT,
   normalizeEmail,
@@ -27,6 +32,8 @@ import {
 
 import { BuildConflict } from "@/lib/operationErrors";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
+import { configuredMailer } from "@/services/mailer";
+import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
 // waitlistEntries/{sha256("waitlist:" + email)}   one entry per address
@@ -616,3 +623,13 @@ export async function readPriorSources({
   }
   return { accounts, requests };
 }
+
+/** Production notices: the shared mailer, the site address, signed leave links. */
+const waitlistNotices: WaitlistNotices = createWaitlistNotices({
+  enabled: () => waitlistEmailsOn(),
+  mailer: () => configuredMailer(),
+  site: () => getSiteUrl(),
+  leaveUrl: (entryId) =>
+    `${getSiteUrl()}${waitlistLeavePath(createWaitlistLeaveToken(entryId))}`,
+  claimAdmitted: (entryId) => claimAdmittedNotice(entryId),
+});
