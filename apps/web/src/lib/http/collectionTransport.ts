@@ -8,7 +8,13 @@ import {
   type CollectorResponse,
 } from "./collectionTypes";
 import { normalizeSafeUrl, type UrlSafetyOptions } from "./collectionUrl";
-import { HostThrottle, retryAfterMs } from "./hostThrottle";
+import {
+  HostThrottle,
+  MAX_RATE_LIMIT_WAIT_MS,
+  MAX_SOURCE_RATE_LIMIT_WAIT_MS,
+  rateLimitWait,
+  retryAfterMs,
+} from "./hostThrottle";
 import { readResponseText as readBoundedResponseText } from "./responseBody";
 import { defaultRobotsGuard, robotsRefusalMessage } from "./robots";
 
@@ -186,11 +192,36 @@ function transient<E>(error: E): boolean {
 /** Shared by every source in the process, so one host sees one budget. */
 const sharedHostThrottle = new HostThrottle();
 
-/** First back-off after a 429 without Retry-After; doubles per repeat. */
-export const RATE_LIMIT_BACKOFF_MS = 5_000;
-/** A longer Retry-After fails the request instead of stalling the run. */
-export const MAX_RATE_LIMIT_WAIT_MS = 30_000;
-export const MAX_RATE_LIMIT_WAITS = 3;
+export {
+  MAX_RATE_LIMIT_WAIT_MS,
+  MAX_RATE_LIMIT_WAITS,
+  MAX_SOURCE_RATE_LIMIT_WAIT_MS,
+  RATE_LIMIT_BACKOFF_MS,
+} from "./hostThrottle";
+
+/**
+ * Takes a 429 back-off on the source's behalf: pauses the host's throttle
+ * group for `wait` and counts it. False when the source's total budget
+ * (MAX_SOURCE_RATE_LIMIT_WAIT_MS) would be spent, so the caller gives up.
+ */
+function takeRateLimitWait(
+  hostname: string,
+  wait: number,
+  options: CollectorRequestOptions,
+  throttle: HostThrottle,
+): boolean {
+  // The group is held even when this source gives up, so the next source
+  // does not walk into the same limit.
+  throttle.pause(hostname, wait);
+  if ((options.rateLimit?.waitMs ?? 0) + wait > MAX_SOURCE_RATE_LIMIT_WAIT_MS) {
+    return false;
+  }
+  if (options.rateLimit) {
+    options.rateLimit.waits += 1;
+    options.rateLimit.waitMs += wait;
+  }
+  return true;
+}
 
 function hostnameOf(url: string): string | null {
   try {
@@ -235,13 +266,22 @@ async function assertRobotsAllow(
     options.robots ?? defaultRobotsGuard(options.fetcher)
   ).check(target.href, userAgent, {
     schedule: (hostname, task) => throttle.run(hostname, task),
+    pause: (hostname, ms) => takeRateLimitWait(hostname, ms, options, throttle),
   });
   if (!verdict.allowed) {
+    if (verdict.reason === "disallowed") {
+      throw new CollectorError(
+        robotsRefusalMessage(target.href, userAgent, verdict),
+        "robots_disallowed",
+      );
+    }
+    // A robots.txt that answered 429 is "try again later", never "allowed".
     throw new CollectorError(
       robotsRefusalMessage(target.href, userAgent, verdict),
-      verdict.reason === "disallowed"
-        ? "robots_disallowed"
-        : "robots_unavailable",
+      "robots_unavailable",
+      verdict.httpStatus ?? null,
+      undefined,
+      verdict.retryAfterMs ?? null,
     );
   }
 }
@@ -250,8 +290,8 @@ async function assertRobotsAllow(
  * Fetches through the per-host throttle, after the host's robots.txt allows
  * the URL (see `assertRobotsAllow`). A 429 pauses the host's whole
  * throttle group for Retry-After (or a doubling back-off), then retries, at
- * most three times; other transient failures (5xx, timeout, network) retry
- * `retries` times.
+ * most three times and within the source's total back-off budget; other
+ * transient failures (5xx, timeout, network) retry `retries` times.
  */
 export async function fetchTextWithStatus(
   url: string,
@@ -279,20 +319,16 @@ export async function fetchTextWithStatus(
         error.code === "http" &&
         error.status === 429
       ) {
-        const wait =
-          error.retryAfterMs ?? RATE_LIMIT_BACKOFF_MS * 2 ** rateLimitWaits;
-        if (
-          rateLimitWaits >= MAX_RATE_LIMIT_WAITS ||
-          wait > MAX_RATE_LIMIT_WAIT_MS
-        ) {
+        const wait = rateLimitWait(rateLimitWaits, error.retryAfterMs);
+        if (wait === null) {
+          // Giving up still cools the group down for the next request.
+          throttle.pause(hostname, MAX_RATE_LIMIT_WAIT_MS);
+          throw error;
+        }
+        if (!takeRateLimitWait(hostname, wait, options, throttle)) {
           throw error;
         }
         rateLimitWaits += 1;
-        throttle.pause(hostname, wait);
-        if (options.rateLimit) {
-          options.rateLimit.waits += 1;
-          options.rateLimit.waitMs += wait;
-        }
         continue;
       }
       if (transientRetries >= retries || !transient(error)) {

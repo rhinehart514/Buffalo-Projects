@@ -218,9 +218,11 @@ async function configuredPartition(
   try {
     const result = await collectSource(scopedConfig(config));
     if (result.evidence?.rateLimitWaits) {
+      // A retried source adds its second attempt's waits to its first's.
+      const earlier = rateLimitWaits[sourceId];
       rateLimitWaits[sourceId] = {
-        waits: result.evidence.rateLimitWaits,
-        waitMs: result.evidence.rateLimitWaitMs ?? 0,
+        waits: (earlier?.waits ?? 0) + result.evidence.rateLimitWaits,
+        waitMs: (earlier?.waitMs ?? 0) + (result.evidence.rateLimitWaitMs ?? 0),
       };
     }
     const jobs = normalizedPublishedJobs(result.jobs, attemptedAt, config);
@@ -408,6 +410,47 @@ function collectionLanes(
   return lanes;
 }
 
+/** How long a lane rests before retrying the sources a 429 stopped. */
+export const RATE_LIMIT_RETRY_COOLDOWN_MS = 90_000;
+
+/** A source that failed because the host (or its robots.txt) said 429. */
+function failedOnRateLimit(partition: CollectedSourcePartition): boolean {
+  return (
+    partition.status === "failed" &&
+    (partition.failures ?? []).some((failure) => failure.httpStatus === 429)
+  );
+}
+
+/**
+ * Tries each source a 429 stopped once more, after the lane has rested; a
+ * second failure stands, and keeps the source's previous postings as any
+ * failure does.
+ */
+async function retryRateLimited(
+  lane: readonly RuntimeCollectorConfig[],
+  partitions: CollectedSourcePartition[],
+  collect: (
+    config: RuntimeCollectorConfig,
+  ) => Promise<CollectedSourcePartition>,
+  sleep: (ms: number) => Promise<void>,
+): Promise<CollectedSourcePartition[]> {
+  const limited = partitions.flatMap((partition, index) =>
+    failedOnRateLimit(partition) ? [index] : [],
+  );
+  if (limited.length === 0) {
+    return partitions;
+  }
+  await sleep(RATE_LIMIT_RETRY_COOLDOWN_MS);
+  const retried = [...partitions];
+  for (const index of limited) {
+    const config = lane[index];
+    if (config) {
+      retried[index] = await collect(config);
+    }
+  }
+  return retried;
+}
+
 function sourceSelection(
   options: JobsRefreshOptions,
 ): RuntimeCollectorConfig[] {
@@ -468,6 +511,8 @@ function snapshotErrors(snapshot: PublishedJobsSnapshot): string[] {
 
 export interface JobsRefreshInput {
   collectSource?: typeof collectConfiguredSource;
+  /** Waits out the rate-limit cooldown; tests pass a virtual one. */
+  sleep?: (ms: number) => Promise<void>;
   options: JobsRefreshOptions;
   existing: PublishedJobsSnapshot | null;
   ledger: FirstSeenLedger | null;
@@ -479,6 +524,7 @@ export interface JobsRefreshInput {
 
 export async function refreshJobs({
   collectSource = collectConfiguredSource,
+  sleep = (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
   options,
   existing,
   ledger,
@@ -530,6 +576,15 @@ export async function refreshJobs({
     throw new Error(`Unknown supported source: ${options.sourceId}`);
   }
 
+  const collectPartition = (config: RuntimeCollectorConfig) =>
+    configuredPartition(
+      config,
+      attemptedAt,
+      options.acceptGrowth,
+      options.acceptDrop,
+      rateLimitWaits,
+      collectSource,
+    );
   const configuredPartitions = (
     await mapLimited(
       collectionLanes(configs),
@@ -537,18 +592,9 @@ export async function refreshJobs({
       async (lane) => {
         const partitions: CollectedSourcePartition[] = [];
         for (const config of lane) {
-          partitions.push(
-            await configuredPartition(
-              config,
-              attemptedAt,
-              options.acceptGrowth,
-              options.acceptDrop,
-              rateLimitWaits,
-              collectSource,
-            ),
-          );
+          partitions.push(await collectPartition(config));
         }
-        return partitions;
+        return retryRateLimited(lane, partitions, collectPartition, sleep);
       },
     )
   ).flat();

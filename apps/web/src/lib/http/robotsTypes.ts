@@ -24,6 +24,10 @@ export type RobotsVerdict =
       reason: "unavailable";
       robotsUrl: string;
       detail: string;
+      /** 429 when robots.txt was rate limited: try again later. */
+      httpStatus?: number;
+      /** The last Retry-After robots.txt sent, in milliseconds. */
+      retryAfterMs?: number | null;
     };
 
 export interface RobotsCheckContext {
@@ -32,6 +36,13 @@ export interface RobotsCheckContext {
    * extra request counts against the same budget as the collector's own.
    */
   schedule?: <T>(hostname: string, task: () => Promise<T>) => Promise<T>;
+  /**
+   * Holds the caller's throttle group for `ms` after robots.txt answered
+   * 429, so the next read waits out the limit inside `schedule`. Returns
+   * false when the caller's back-off budget is spent and the read should
+   * give up. Without it the guard sleeps between reads itself.
+   */
+  pause?: (hostname: string, ms: number) => boolean;
 }
 
 export interface RobotsGuard {

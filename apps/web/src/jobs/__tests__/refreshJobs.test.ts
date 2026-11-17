@@ -128,4 +128,60 @@ describe("jobs refresh use case", () => {
     );
     expect(result.snapshot?.sourceRuns[0]).not.toHaveProperty("failures");
   });
+
+  it("tries a source a robots.txt 429 stopped once more after the lane rests", async () => {
+    collect.mockReset();
+    collect
+      .mockRejectedValueOnce(
+        new CollectorError(
+          "robots.txt on x.wd5.myworkdayjobs.com could not be read (HTTP 429)",
+          "robots_unavailable",
+          429,
+        ),
+      )
+      .mockResolvedValueOnce(collected(1));
+    const slept: number[] = [];
+    const result = await refreshJobs({
+      ...input(),
+      sleep: async (ms) => {
+        slept.push(ms);
+      },
+    });
+    expect(collect).toHaveBeenCalledTimes(2);
+    expect(slept).toEqual([90_000]);
+    expect(result.snapshot?.sourceRuns[0]?.status).not.toBe("failed");
+    expect(result.snapshot?.jobs).toHaveLength(1);
+    expect(result.report.rateLimitWaits[source.sourceId]).toEqual({
+      waits: 1,
+      waitMs: 1000,
+    });
+  });
+
+  it("does not retry a source that failed for another reason, and a second 429 stands", async () => {
+    collect.mockReset();
+    collect.mockRejectedValueOnce(
+      new CollectorError("Collector request failed with HTTP 503", "http", 503),
+    );
+    const slept: number[] = [];
+    const sleep = async (ms: number) => {
+      slept.push(ms);
+    };
+    await refreshJobs({ ...input(), sleep });
+    expect(collect).toHaveBeenCalledTimes(1);
+    expect(slept).toEqual([]);
+
+    collect.mockReset();
+    const limited = new CollectorError(
+      "Collector request failed with HTTP 429",
+      "http",
+      429,
+    );
+    collect.mockRejectedValueOnce(limited).mockRejectedValueOnce(limited);
+    const result = await refreshJobs({ ...input(), sleep });
+    expect(collect).toHaveBeenCalledTimes(2);
+    expect(result.report.sourceFailures?.[source.sourceId]?.[0]).toMatchObject({
+      code: "http",
+      httpStatus: 429,
+    });
+  });
 });

@@ -250,10 +250,89 @@ describe("createRobotsGuard", () => {
     }
     const limited = createRobotsGuard({
       fetcher: siteFetcher("", 429).fetcher,
+      sleep: async () => undefined,
     });
     await expect(
       limited.check("https://a.example/x", AGENT),
-    ).resolves.toMatchObject({ allowed: false, detail: "HTTP 429" });
+    ).resolves.toMatchObject({
+      allowed: false,
+      detail: "HTTP 429",
+      httpStatus: 429,
+    });
+  });
+
+  it("backs off a 429 robots.txt, asks again, and keeps a lasting 429 for only a minute", async () => {
+    const { fetcher, urls } = siteFetcher("", 429);
+    let now = 0;
+    const slept: number[] = [];
+    const guard = createRobotsGuard({
+      fetcher,
+      now: () => now,
+      sleep: async (ms) => {
+        slept.push(ms);
+      },
+    });
+    await expect(guard.check("https://a.example/x", AGENT)).resolves.toEqual({
+      allowed: false,
+      reason: "unavailable",
+      robotsUrl: "https://a.example/robots.txt",
+      detail: "HTTP 429",
+      httpStatus: 429,
+      retryAfterMs: null,
+    });
+    expect(slept).toEqual([5000, 10_000, 20_000]);
+    expect(urls).toHaveLength(4);
+    now = 59 * 1000;
+    await guard.check("https://a.example/x", AGENT);
+    expect(urls).toHaveLength(4);
+    now = 61 * 1000;
+    await guard.check("https://a.example/x", AGENT);
+    expect(urls).toHaveLength(8);
+
+    // Recovered after one Retry-After: read and cached for the day.
+    let calls = 0;
+    const recovering = createRobotsGuard({
+      fetcher: async () => {
+        calls += 1;
+        return calls === 1
+          ? {
+              ...textResponse("", 429),
+              headers: {
+                get: (name: string) =>
+                  name.toLowerCase() === "retry-after" ? "7" : null,
+              },
+            }
+          : textResponse("User-agent: *\nDisallow: /no");
+      },
+      sleep: async (ms) => {
+        slept.push(ms);
+      },
+    });
+    await expect(
+      recovering.check("https://a.example/yes", AGENT),
+    ).resolves.toEqual({ allowed: true, rule: null });
+    expect(slept.at(-1)).toBe(7000);
+    expect(calls).toBe(2);
+  });
+
+  it("lets the caller's throttle hold a 429 back-off, and stops when the caller's budget is spent", async () => {
+    const { fetcher, urls } = siteFetcher("", 429);
+    const paused: number[] = [];
+    const guard = createRobotsGuard({
+      fetcher,
+      sleep: () => Promise.reject(new Error("no sleep under a throttle")),
+    });
+    await expect(
+      guard.check("https://a.example/x", AGENT, {
+        schedule: (_hostname, task) => task(),
+        pause: (_hostname, ms) => {
+          paused.push(ms);
+          return paused.length < 2;
+        },
+      }),
+    ).resolves.toMatchObject({ allowed: false, httpStatus: 429 });
+    expect(paused).toEqual([5000, 10_000]);
+    expect(urls).toHaveLength(2);
   });
 
   it("treats a 5xx, network failure or oversized robots.txt as unavailable, and asks again after ten minutes", async () => {

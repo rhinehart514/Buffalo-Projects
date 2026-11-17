@@ -1,10 +1,13 @@
 /**
  * Per-host request limits shared by every source running in one process.
  *
- * Several employers can sit behind one rate limit: Workday tenants such as
- * mtb.wd5.myworkdayjobs.com and moog.wd5.myworkdayjobs.com share the wd5
- * data center, and four of them read at once drew HTTP 429s. So limits are
- * keyed by throttle group, not by source, and a 429 pauses the whole group.
+ * Several employers can sit behind one rate limit. Every Workday tenant
+ * (mtb.wd5.myworkdayjobs.com, ih.wd1.myworkdayjobs.com, ...) is served
+ * through one Cloudflare edge: in the 2026-11-16 and 11-17 refreshes,
+ * tenants on wd1, wd5, wd12, wd115 and wd50x all answered HTTP 429 in the
+ * same run, robots.txt included. So limits are keyed by throttle group, not
+ * by source, the group is the whole myworkdayjobs.com family, and a 429
+ * pauses the whole group.
  */
 
 export interface HostLimit {
@@ -14,24 +17,57 @@ export interface HostLimit {
   minIntervalMs: number;
 }
 
-/** Workday tenants on one data center (wdN) share that data center's limit. */
+export const WORKDAY_GROUP = "myworkdayjobs.com";
+
+/** Every Workday tenant, on any data center, shares one limit. */
 export function throttleGroup(hostname: string): string {
-  const workday = /(?:^|\.)(wd\d+\.myworkdayjobs\.com)$/i.exec(hostname);
-  return (workday?.[1] ?? hostname).toLowerCase();
+  const host = hostname.toLowerCase();
+  return host === WORKDAY_GROUP || host.endsWith(`.${WORKDAY_GROUP}`)
+    ? WORKDAY_GROUP
+    : host;
 }
 
 /**
- * Measured on wd5 with four tenants read together: unthrottled, and again at
- * 3 concurrent/200ms, the first 429 came 58s in; the throttled run had sent
- * 269 requests in the preceding minute. At 2 concurrent/250ms the peak was 198 a minute and
- * no request was throttled. The interval caps a group at 240 a minute.
+ * Measured on wd5 with four tenants read together: at 3 concurrent/200ms the
+ * first 429 came 58s in, after 269 requests in the preceding minute; at 2
+ * concurrent/250ms the peak was 198 a minute and nothing was throttled. The
+ * limit now covers every data center at once, so the interval is stretched
+ * to cap the whole family at 150 requests a minute.
  */
-export const WORKDAY_LIMIT: HostLimit = { concurrency: 2, minIntervalMs: 250 };
+export const WORKDAY_LIMIT: HostLimit = { concurrency: 2, minIntervalMs: 400 };
 /** Other hosts serve one sequential source each; this only caps bursts. */
 export const DEFAULT_LIMIT: HostLimit = { concurrency: 4, minIntervalMs: 0 };
 
 export function hostLimit(group: string): HostLimit {
-  return group.endsWith(".myworkdayjobs.com") ? WORKDAY_LIMIT : DEFAULT_LIMIT;
+  return group === WORKDAY_GROUP ? WORKDAY_LIMIT : DEFAULT_LIMIT;
+}
+
+/** First back-off after a 429 without Retry-After; doubles per repeat. */
+export const RATE_LIMIT_BACKOFF_MS = 5_000;
+/** A longer Retry-After fails the request instead of stalling the run. */
+export const MAX_RATE_LIMIT_WAIT_MS = 30_000;
+/** Back-offs one request, or one robots.txt read, takes before failing. */
+export const MAX_RATE_LIMIT_WAITS = 3;
+/**
+ * Total 429 back-off one source may take across all of its requests. Past
+ * it the source fails, keeping its previous postings, instead of holding the
+ * run; the refresh tries it once more at the end of its lane.
+ */
+export const MAX_SOURCE_RATE_LIMIT_WAIT_MS = 180_000;
+
+/**
+ * The wait before retry `attempt` (0-based) after a 429, or null to give up:
+ * Retry-After when the server sent one, else a doubling back-off; never more
+ * than MAX_RATE_LIMIT_WAITS retries or MAX_RATE_LIMIT_WAIT_MS at once.
+ */
+export function rateLimitWait(
+  attempt: number,
+  retryAfter: number | null,
+): number | null {
+  const wait = retryAfter ?? RATE_LIMIT_BACKOFF_MS * 2 ** attempt;
+  return attempt >= MAX_RATE_LIMIT_WAITS || wait > MAX_RATE_LIMIT_WAIT_MS
+    ? null
+    : wait;
 }
 
 interface GroupState {
