@@ -41,6 +41,18 @@ Preserve first observations. The worker reports source status, IDs, failures, co
 
 Five Lever employers were registered locally after reviewing the platform's [published-posting documentation](https://github.com/lever/postings-api). This supports the public collection route, not a blanket content relicensing grant. The Oracle collector remains disconnected from runtime dispatch because Oracle describes its CE requisition endpoints as [internal-use-only](https://docs.oracle.com/en/cloud/saas/human-resources/farws/api-recruiting-ce-job-requisitions.html). Other unresolved candidates remain outside recurring ingestion. Detailed local evidence is in the untracked `founder/research/acquisition-engine-2026-11-04/` directory; preserve it separately when moving checkouts.
 
+On November 17 the Oracle question was rechecked for Dollar General (about 273 WNY postings on `ibxwjb.fa.ocs.oraclecloud.com`, site `CX_1`). The API host's robots.txt is a 404, so robots allows it, but Oracle's documentation still says the CE requisition endpoints are "only for Oracle internal use", and `careers.dollargeneral.com`'s sitemap lists no postings. It stays unregistered until Dollar General or Oracle permits the read.
+
+## SchoolSpring, ADP Workforce Now, isolved Hire, CivicPlus and MyCivilService
+
+Added November 17 from the 11/13 employer sweep. Each was checked against its live robots.txt and dry-run read-only before registration.
+
+- `schoolspring-board` reads `api.schoolspring.com` (robots.txt 404), the JSON the public board front end uses: a paged listing and count per board domain, then one detail per posting. The WNYRIC regional board plus Williamsville's own board; district boards checked (Lake Shore, North Collins) were subsets of WNYRIC. A posting shared by two boards is read once. Pay only when the district displays it (`payDisplay`).
+- `adp-workforce-now` reads the public career-center requisitions JSON per employer `cid` (no robots.txt: `/robots.txt` redirects to sign-in). `$skip` counts from 1 and pages hold 20 rows. Pay is the employer's own `SalaryRange` line. The host is throttled to one request every 500 ms for all tenants.
+- `isolved-hire-sitemap` reads each isolved Hire / ApplicantPro tenant's `/sitemap.xml`, then each `/jobs/{id}.html` page's JSON-LD JobPosting. A page without a JobPosting is dropped. The tenant robots.txt disallows only admin and internal-job paths.
+- `civicplus-jobs` reads one CivicPlus `Jobs.aspx` list page, only the configured categories, each with the employer that posts there. The full text loads through a postback, so descriptions stay null. These sites set `Crawl-delay: 10`; the adapter makes one request per run.
+- `mycivilservice-portal` reads a county civil-service portal's server-rendered list, only the configured job-opening sections (exam announcements are left out). A configured section that disappears fails the source instead of reading zero.
+
 ## Crelate, Pinpoint and Workable feeds
 
 `crelate-rss` records use `crelateTenant` in p0; generation verifies it against the fixed `https://jobs.crelate.com/portal/{tenant}/rss` path. Attribute anonymous-client jobs to the actual recruiting agency, with staffing-agency source tier. Unknown dates stay unknown. Crelate collection verifies a matching same-tenant JobPosting on each scoped detail page and withholds records with explicit past expiration or unverifiable metadata; feed membership alone does not certify activity. Detail failures prevent complete inventory evidence. Conflicting localities are preserved as evidence while the display stays regional; do not invent client employers or precise coordinates.

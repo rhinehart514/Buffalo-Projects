@@ -70,6 +70,8 @@ const ONE_PER_ADAPTER = [
 describe("collectConfiguredSource", () => {
   it("covers every adapter the runtime config can name", () => {
     expect(ONE_PER_ADAPTER.map((config) => config.adapter).sort()).toEqual([
+      "adp-workforce-now",
+      "civicplus-jobs",
       "crelate-rss",
       "findly-search-api",
       "greenhouse-board-api",
@@ -77,12 +79,15 @@ describe("collectConfiguredSource", () => {
       "icims-career-site",
       "icims-portal",
       "infor-landmark-jobs",
+      "isolved-hire-sitemap",
       "jsonld",
       "lever-postings-api",
+      "mycivilservice-portal",
       "paylocity-board",
       "peopleadmin-atom",
       "pinpoint-postings-json",
       "recruitfront-board",
+      "schoolspring-board",
       "statejobsny-vacancy-table",
       "successfactors-rss",
       "ukg-pro-recruiting",

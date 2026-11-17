@@ -3391,5 +3391,518 @@
         "yamumedia.com"
       ]
     }
+  },
+  {
+    "source": {
+      "sourceId": "wny-school-districts-wnyric-schoolspring-com",
+      "organization": "WNY school districts (WNYRIC SchoolSpring)",
+      "sourceUrl": "https://wnyric.schoolspring.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Western New York",
+      "platform": "SchoolSpring",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "schoolspring-board",
+      "opportunityKind": "job",
+      "domains": ["wnyric.schoolspring.com", "williamsville.schoolspring.com"],
+      "pageSize": 100,
+      "maxPages": 10,
+      "maxJobs": 1000
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "jericho-road-community-health-center-workforcenow-adp-com-ba9e7b01",
+      "organization": "Jericho Road Community Health Center",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=ba9e7b01-06c5-40a6-b66b-2198b856b599&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Buffalo, Erie County",
+      "platform": "ADP Workforce Now",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "ba9e7b01-06c5-40a6-b66b-2198b856b599",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "evergreen-health-workforcenow-adp-com-0f9f8faf",
+      "organization": "Evergreen Health",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=0f9f8faf-34d6-4e17-a70f-85f17a54b600&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Buffalo, Erie County; Jamestown, Chautauqua County",
+      "platform": "ADP Workforce Now",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "0f9f8faf-34d6-4e17-a70f-85f17a54b600",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "sonwil-distribution-center-workforcenow-adp-com-7a483835",
+      "organization": "Sonwil Distribution Center",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=7a483835-9c14-464f-a78e-f6e21d9d4b61&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "logistics_transportation",
+      "geography": "West Seneca, Buffalo, Depew and Niagara Falls",
+      "platform": "ADP Workforce Now",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "7a483835-9c14-464f-a78e-f6e21d9d4b61",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "c-s-companies-workforcenow-adp-com-218a86cf",
+      "organization": "C&S Companies",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=218a86cf-5807-4036-90f8-03874d1c8fb1&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Western New York",
+      "platform": "ADP Workforce Now",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "218a86cf-5807-4036-90f8-03874d1c8fb1",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "lawley-insurance-workforcenow-adp-com-585f08da",
+      "organization": "Lawley Insurance",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=585f08da-24b6-43df-9b9d-992797fb7123&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "finance_insurance",
+      "geography": "Western New York",
+      "platform": "ADP Workforce Now",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "585f08da-24b6-43df-9b9d-992797fb7123",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "catholic-charities-of-buffalo-workforcenow-adp-com-4bede480",
+      "organization": "Catholic Charities of Buffalo",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=4bede480-9797-44d5-8943-19d7e93d84b3&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "nonprofit_community",
+      "geography": "Western New York",
+      "platform": "ADP Workforce Now",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "4bede480-9797-44d5-8943-19d7e93d84b3",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "tcc-health-tcchealth-isolvedhire-com-jobs",
+      "organization": "TCC Health",
+      "sourceUrl": "https://tcchealth.isolvedhire.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Chautauqua and Cattaraugus counties",
+      "platform": "isolved Hire",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://tcchealth.isolvedhire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "hospice-palliative-care-buffalo-hospicebuffalojobs-applicantpro-com-jobs",
+      "organization": "Hospice & Palliative Care Buffalo",
+      "sourceUrl": "https://hospicebuffalojobs.applicantpro.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Cheektowaga, Erie County",
+      "platform": "ApplicantPro",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://hospicebuffalojobs.applicantpro.com",
+      "organizationAliases": ["Hospice Buffalo"],
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "resurgence-brewing-company-resurgencebrewing-isolvedhire-com-jobs",
+      "organization": "Resurgence Brewing Company",
+      "sourceUrl": "https://resurgencebrewing.isolvedhire.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Buffalo, Erie County",
+      "platform": "isolved Hire",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://resurgencebrewing.isolvedhire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "buffalo-toronto-public-media-btpm-isolvedhire-com-jobs",
+      "organization": "Buffalo Toronto Public Media",
+      "sourceUrl": "https://btpm.isolvedhire.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "media",
+      "geography": "Buffalo, Erie County",
+      "platform": "isolved Hire",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://btpm.isolvedhire.com",
+      "organizationAliases": [
+        "Western New York Public Broadcasting Association"
+      ],
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "niagara-university-niagara-applicantpro-com-jobs",
+      "organization": "Niagara University",
+      "sourceUrl": "https://niagara.applicantpro.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Lewiston, Niagara County",
+      "platform": "ApplicantPro",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://niagara.applicantpro.com",
+      "localInventory": true,
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "trocaire-college-trocaire-applicantpro-com-jobs",
+      "organization": "Trocaire College",
+      "sourceUrl": "https://trocaire.applicantpro.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Buffalo, Erie County",
+      "platform": "ApplicantPro",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://trocaire.applicantpro.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "daemen-university-daemen-applicantpro-com-jobs",
+      "organization": "Daemen University",
+      "sourceUrl": "https://daemen.applicantpro.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Amherst, Erie County",
+      "platform": "ApplicantPro",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://daemen.applicantpro.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "wyoming-county-www-wyomingcountyny-gov-jobs-aspx",
+      "organization": "Wyoming County",
+      "sourceUrl": "https://www.wyomingcountyny.gov/Jobs.aspx",
+      "sourceTier": "canonical-employer",
+      "sector": "public_service",
+      "geography": "Wyoming County",
+      "platform": "CivicPlus Job Postings",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "civicplus-jobs",
+      "opportunityKind": "job",
+      "jobsUrl": "https://www.wyomingcountyny.gov/Jobs.aspx",
+      "location": "Wyoming County, NY",
+      "categories": {
+        "100": null,
+        "99": "Wyoming County Community Health System"
+      },
+      "organizationAliases": ["Wyoming County Community Health System"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "city-of-batavia-www-cityofbataviany-gov-jobs-aspx",
+      "organization": "City of Batavia",
+      "sourceUrl": "https://www.cityofbataviany.gov/jobs.aspx",
+      "sourceTier": "canonical-employer",
+      "sector": "public_service",
+      "geography": "Batavia, Genesee County",
+      "platform": "CivicPlus Job Postings",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "civicplus-jobs",
+      "opportunityKind": "job",
+      "jobsUrl": "https://www.cityofbataviany.gov/jobs.aspx",
+      "location": "Batavia, NY",
+      "categories": {
+        "98": null
+      }
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "town-of-grand-island-www-grand-island-ny-us-jobs-aspx",
+      "organization": "Town of Grand Island",
+      "sourceUrl": "https://www.grand-island.ny.us/Jobs.aspx",
+      "sourceTier": "canonical-employer",
+      "sector": "public_service",
+      "geography": "Grand Island, Erie County",
+      "platform": "CivicPlus Job Postings",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "civicplus-jobs",
+      "opportunityKind": "job",
+      "jobsUrl": "https://www.grand-island.ny.us/Jobs.aspx",
+      "location": "Grand Island, NY"
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "chautauqua-county-chautauqua-portal-mycivilservice-com-post-jobopps",
+      "organization": "Chautauqua County",
+      "sourceUrl": "https://chautauqua-portal.mycivilservice.com/post/jobopps",
+      "sourceTier": "canonical-employer",
+      "sector": "public_service",
+      "geography": "Chautauqua County",
+      "platform": "MyCivilService",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "mycivilservice-portal",
+      "opportunityKind": "job",
+      "portalUrl": "https://chautauqua-portal.mycivilservice.com/post/jobopps",
+      "location": "Chautauqua County, NY",
+      "sections": {
+        "URGENT RECRUITMENT - COUNTY": null,
+        "OTHER JOB OPPORTUNITIES - COUNTY": null,
+        "MUNICIPAL AGENCIES EMPLOYMENT OPPORTUNITIES (Cities, Schools, Towns, Villages, and Special Districts of Chautauqua County)": null
+      }
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "niagara-county-niagara-portal-mycivilservice-com-jobopps",
+      "organization": "Niagara County",
+      "sourceUrl": "https://niagara-portal.mycivilservice.com/jobopps",
+      "sourceTier": "canonical-employer",
+      "sector": "public_service",
+      "geography": "Niagara County",
+      "platform": "MyCivilService",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "mycivilservice-portal",
+      "opportunityKind": "job",
+      "portalUrl": "https://niagara-portal.mycivilservice.com/jobopps",
+      "location": "Niagara County, NY",
+      "sections": {
+        "Job Postings - Niagara County": null,
+        "Job Postings - Municipalities": null
+      }
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "cattaraugus-county-cattco-portal-mycivilservice-com-post-jobopps",
+      "organization": "Cattaraugus County",
+      "sourceUrl": "https://cattco-portal.mycivilservice.com/post/jobopps",
+      "sourceTier": "canonical-employer",
+      "sector": "public_service",
+      "geography": "Cattaraugus County",
+      "platform": "MyCivilService",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "mycivilservice-portal",
+      "opportunityKind": "job",
+      "portalUrl": "https://cattco-portal.mycivilservice.com/post/jobopps",
+      "location": "Cattaraugus County, NY",
+      "sections": {
+        "Current Opportunities with Cattaraugus County": null
+      }
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
   }
 ]

@@ -1,3 +1,5 @@
+import { collectAdpWorkforceNowJobsResult } from "./collectors/adp";
+import { collectCivicPlusJobsResult } from "./collectors/civicplus";
 import { collectCrelateJobsResult } from "./collectors/crelate";
 import { collectFindlyJobsResult } from "./collectors/findly";
 import { collectGreenhouseJobsResult } from "./collectors/greenhouse";
@@ -7,12 +9,15 @@ import {
   collectIcimsPortalJobsResult,
 } from "./collectors/icims";
 import { collectInforLandmarkJobsResult } from "./collectors/infor";
+import { collectIsolvedHireJobsResult } from "./collectors/isolved";
 import { collectJsonLdJobsResult } from "./collectors/jsonld";
 import { collectLeverJobsResult } from "./collectors/lever";
+import { collectMyCivilServiceJobsResult } from "./collectors/mycivilservice";
 import { collectPaylocityJobsResult } from "./collectors/paylocity";
 import { collectPeopleAdminAtomJobsResult } from "./collectors/peopleadmin";
 import { collectPinpointJobsResult } from "./collectors/pinpoint";
 import { collectRecruitFrontJobsResult } from "./collectors/recruitfront";
+import { collectSchoolSpringJobsResult } from "./collectors/schoolspring";
 import { collectStateJobsNyJobsResult } from "./collectors/statejobsny";
 import { collectSuccessFactorsRssJobsResult } from "./collectors/successfactors";
 import { collectUkgRecruitingJobsResult } from "./collectors/ukg";
@@ -58,4 +63,10 @@ export const JOB_COLLECTORS = {
   "infor-landmark-jobs": collectInforLandmarkJobsResult,
   "paylocity-board": collectPaylocityJobsResult,
   jsonld: collectJsonLdJobsResult,
+  // Added 2026-11-17 (jobs/source-depth): SMB, school and local-government boards.
+  "adp-workforce-now": collectAdpWorkforceNowJobsResult,
+  "isolved-hire-sitemap": collectIsolvedHireJobsResult,
+  "schoolspring-board": collectSchoolSpringJobsResult,
+  "civicplus-jobs": collectCivicPlusJobsResult,
+  "mycivilservice-portal": collectMyCivilServiceJobsResult,
 };

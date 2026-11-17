@@ -38,8 +38,18 @@ export const WORKDAY_LIMIT: HostLimit = { concurrency: 2, minIntervalMs: 400 };
 /** Other hosts serve one sequential source each; this only caps bursts. */
 export const DEFAULT_LIMIT: HostLimit = { concurrency: 4, minIntervalMs: 0 };
 
+/**
+ * ADP Workforce Now serves every employer's public board from one host; its
+ * reads are one listing page and one detail per requisition, kept to about
+ * two a second for all tenants together.
+ */
+export const ADP_LIMIT: HostLimit = { concurrency: 1, minIntervalMs: 500 };
+
 export function hostLimit(group: string): HostLimit {
-  return group === WORKDAY_GROUP ? WORKDAY_LIMIT : DEFAULT_LIMIT;
+  if (group === WORKDAY_GROUP) {
+    return WORKDAY_LIMIT;
+  }
+  return group === "workforcenow.adp.com" ? ADP_LIMIT : DEFAULT_LIMIT;
 }
 
 /** First back-off after a 429 without Retry-After; doubles per repeat. */
