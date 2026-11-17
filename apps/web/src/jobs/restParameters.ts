@@ -39,6 +39,21 @@ export const JOBS_PARAMETERS: readonly { name: string; values: string }[] = [
   { name: "skill", values: "One skill tag, up to 40 characters." },
   { name: "techOnly", values: "true returns technology roles only." },
   {
+    name: "license",
+    values:
+      "A license or certification the posting requires: rn, lpn, cna, cdl, drivers_license, bls, acls, teaching_certification, and the other values in facts.licenses. Alias: certification.",
+  },
+  {
+    name: "shift",
+    values:
+      "day, evening, night, weekend, rotating, on_call. Only openings whose posting states that shift.",
+  },
+  {
+    name: "entryLevel",
+    values:
+      "true returns openings whose posting says it is entry level or needs no experience.",
+  },
+  {
     name: "sourceTier",
     values:
       "canonical-employer, organization-posted, official-public, official-program, staffing-agency, local-board, secondary, unknown.",

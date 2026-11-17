@@ -1,0 +1,22 @@
+{
+  "id": "suny-lecturer-10-months-pool-posting-0379cc",
+  "sourceId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+  "title": "Lecturer 10 Months (Pool Posting)",
+  "employer": "SUNY Buffalo State University",
+  "url": "https://jobs.buffalostate.edu/postings/8495",
+  "capturedAt": "2026-10-23",
+  "description": "The department is accepting applications to fill current and future part-time, temporary teaching positions in Fashion and Textile Technology.  \n  \nThis is a pool posting and applications are accepted on an on-going basis. Applicants will be contacted on an as needed basis.",
+  "expected": {
+    "workMode": null,
+    "employmentType": null,
+    "shifts": [],
+    "hoursPerWeek": null,
+    "licenses": [],
+    "entryLevel": false,
+    "requiredDegree": null,
+    "union": null,
+    "benefits": [],
+    "signOnBonus": null
+  },
+  "labelNotes": "says part-time, temporary: contradictory, left null"
+}

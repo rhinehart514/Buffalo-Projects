@@ -298,4 +298,35 @@ describe("REST Jobs search through published admission", () => {
     });
     expect(body.jobs[0].deadline).toBe("2026-10-15");
   });
+
+  it("filters by the license, shift and entry level the posting states", () => {
+    const plain = makePosting({ externalId: "plain" });
+    const nurse = makePosting({
+      externalId: "nurse",
+      title: "Registered Nurse - Nights",
+      url: "https://example.com/jobs/nurse",
+      applicationUrl: "https://example.com/jobs/nurse?apply=1",
+      description:
+        "<p><strong>Requirements</strong></p><ul><li>Current New York State RN license required</li></ul><p>No prior experience required; new graduates welcome.</p>",
+    });
+    setSupply([plain, nurse]);
+    for (const query of ["?license=rn", "?shift=night", "?entryLevel=true"]) {
+      expect(
+        search(query).jobs.map((job: { title: string }) => job.title),
+        query,
+      ).toEqual(["Registered Nurse - Nights"]);
+    }
+    expect(search("?license=cdl").jobs).toEqual([]);
+    expect(search("?license=rn").jobs[0].facts).toMatchObject({
+      licenses: [
+        {
+          value: "rn",
+          quote: "Current New York State RN license required",
+          origin: "description",
+        },
+      ],
+      shifts: [{ value: "night", origin: "description" }],
+    });
+    expect(() => search("?shift=sometimes")).toThrow(/shift must be one of/);
+  });
 });

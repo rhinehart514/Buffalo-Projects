@@ -269,6 +269,12 @@ function publicFacts(facts: JobFacts) {
       value,
       requirement,
     })),
+    shifts: facts.shifts,
+    hoursPerWeek: facts.hoursPerWeek,
+    licenses: facts.licenses,
+    entryLevel: facts.entryLevel,
+    benefits: facts.benefits,
+    signOnBonus: facts.signOnBonus,
   };
 }
 

@@ -6,13 +6,20 @@ import type { PublishedJob } from "./schema";
  * "Stated" follows the public API: pay is the quote-backed pay fact that
  * `payDisclosed=true` filters on, work mode is the published `workMode`
  * (posting first, accepted classification second), employment type is not
- * "unknown", and the posted date is the source's own `postedAt`.
+ * "unknown", and the posted date is the source's own `postedAt`. The rest
+ * are quote-backed posting statements (`postingStatements.ts`).
  */
 export const COMPLETENESS_FIELDS = [
   "pay",
   "workMode",
   "employmentType",
   "postedDate",
+  "shift",
+  "hoursPerWeek",
+  "license",
+  "entryLevel",
+  "benefits",
+  "signOnBonus",
 ] as const;
 export type CompletenessField = (typeof COMPLETENESS_FIELDS)[number];
 
@@ -21,6 +28,12 @@ export const COMPLETENESS_FIELD_LABELS: Record<CompletenessField, string> = {
   workMode: "work mode",
   employmentType: "employment type",
   postedDate: "posted date",
+  shift: "shift",
+  hoursPerWeek: "weekly hours",
+  license: "required license",
+  entryLevel: "entry level",
+  benefits: "benefits",
+  signOnBonus: "sign-on bonus",
 };
 
 export type FieldCounts = Record<CompletenessField, number>;
@@ -34,7 +47,9 @@ export interface SourceCompleteness {
 }
 
 function emptyCounts(): FieldCounts {
-  return { pay: 0, workMode: 0, employmentType: 0, postedDate: 0 };
+  return Object.fromEntries(
+    COMPLETENESS_FIELDS.map((field) => [field, 0]),
+  ) as FieldCounts;
 }
 
 export function statedFields(
@@ -45,6 +60,12 @@ export function statedFields(
     workMode: factWorkMode(job) !== "unknown",
     employmentType: job.employmentType !== "unknown",
     postedDate: Boolean(job.postedAt),
+    shift: job.facts.shifts.length > 0,
+    hoursPerWeek: job.facts.hoursPerWeek !== null,
+    license: job.facts.licenses.length > 0,
+    entryLevel: job.facts.entryLevel !== null,
+    benefits: job.facts.benefits.length > 0,
+    signOnBonus: job.facts.signOnBonus !== null,
   };
 }
 
@@ -98,7 +119,6 @@ export function totalCompleteness(sources: readonly SourceCompleteness[]): {
   }
   return { postings, stated };
 }
-
 
 /** A drop of more than 20 percentage points in one field's stated share... */
 export const COMPLETENESS_DRIFT_POINTS = 0.2;

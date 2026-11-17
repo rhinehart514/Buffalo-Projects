@@ -6,9 +6,11 @@ import {
 } from "./jobSearchService";
 import { currentJobsSnapshot } from "./organizationRecord";
 import {
+  LICENSES,
   OPPORTUNITY_KINDS,
   SECTORS,
   SENIORITY_LEVELS,
+  SHIFTS,
   SOURCE_TIERS,
   WORK_MODES,
 } from "./schema";
@@ -228,6 +230,20 @@ export function parseJobsQuery(searchParams: URLSearchParams): JobsQuery {
     techOnly: parseFlag(
       readAlias(searchParams, ["techOnly", "tech-only"], "techOnly"),
       "techOnly",
+    ),
+    license: parseEnum(
+      readAlias(searchParams, ["license", "certification"], "license"),
+      "license",
+      LICENSES,
+    ),
+    shift: parseEnum(
+      readAlias(searchParams, ["shift"], "shift"),
+      "shift",
+      SHIFTS,
+    ),
+    entryLevel: parseFlag(
+      readAlias(searchParams, ["entryLevel", "entry-level"], "entryLevel"),
+      "entryLevel",
     ),
     newSince: parseNewSince(
       readAlias(searchParams, ["newSince", "new-since", "since"], "newSince"),

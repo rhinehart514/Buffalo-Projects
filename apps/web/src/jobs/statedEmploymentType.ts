@@ -66,7 +66,7 @@ const STATEMENTS = [
   // current and future part-time openings", "is looking for a part-time
   // experienced mathematics teacher".
   new RegExp(
-    String.raw`\b(?:seek(?:s|ing)?|recruit(?:s|ing)?(?:\s+for)?|looking\s+for|hiring(?:\s+for)?|to\s+hire|to\s+fill|applications\s+for)\s+(?:(?:a|an|one|multiple|several|current\s+and\s+future)\s+)?(?:(?:highly\s+)?qualified\s+|experienced\s+)?${SCHEDULE}\b(?!\s+(?:and|or|to|\/)\b)`,
+    String.raw`\b(?:seek(?:s|ing)?|recruit(?:s|ing)?(?:\s+for)?|looking\s+for|searching\s+for|hiring(?:\s+for)?|(?<!only\s+(?:able\s+)?)to\s+hire|to\s+fill|applications\s+for)\s+(?:(?:a|an|one|multiple|several|current\s+and\s+future)\s+)?(?:(?:highly\s+)?qualified\s+|experienced\s+)?${SCHEDULE}\b(?![\s,]*(?:and|or|to|\/|temporary|seasonal|per[\s-]diem)\b)`,
     "giu",
   ),
   // "for a full-time academic position".
@@ -81,6 +81,10 @@ const OTHER_STATEMENT = new RegExp(
   String.raw`\b(?:this|the)\s+(?:(?:is|will\s+be|is\s+considered)\s+(?:a|an)\s+)?(temporary|seasonal|per[\s-]diem)\s+(?:[a-z/-]+\s+){0,2}?${ROLE_NOUN}\b`,
   "giu",
 );
+
+/** "is hiring seasonal Barbacks". */
+const HIRING_OTHER =
+  /\bhiring\s+(temporary|seasonal)\s+(?!(?:and|or|to)\b)[a-z]/giu;
 
 /**
  * A line that is the schedule: "Full Time - 10-month work year", or a
@@ -151,15 +155,37 @@ function titleType(title: string): StatedEmploymentType | null {
       found.add(value);
     }
   }
+  const other = TITLE_OTHER_TYPE.exec(title)?.[0];
+  if (other) {
+    // "Pharmacy Intern", "Temporary Office Assistant 1 Pool": the title's
+    // own type, unless it also names a schedule ("FT ... Temporary").
+    const value = titleOtherType(other);
+    return found.size === 0 && value ? { value, quote: title.trim() } : null;
+  }
   const [only] = found;
-  return found.size === 1 && only && !TITLE_OTHER_TYPE.test(title)
-    ? { value: only, quote: title.trim() }
-    : null;
+  return found.size === 1 && only ? { value: only, quote: title.trim() } : null;
+}
+
+function titleOtherType(word: string): EmploymentType | null {
+  const lower = word.toLowerCase().replace(/[\s-]+/gu, "");
+  if (lower === "intern" || lower === "internship") {
+    return "internship";
+  }
+  if (lower === "perdiem") {
+    return "per_diem";
+  }
+  // "Contract" in a title is often the work ("Contract Manager"), not the type.
+  return lower === "temporary" || lower === "seasonal" ? lower : null;
 }
 
 function sentenceTypes(text: string): Map<EmploymentType, string> {
   const found = new Map<EmploymentType, string>();
-  for (const pattern of [...STATEMENTS, OTHER_STATEMENT, ...SCHEDULE_LINES]) {
+  for (const pattern of [
+    ...STATEMENTS,
+    OTHER_STATEMENT,
+    HIRING_OTHER,
+    ...SCHEDULE_LINES,
+  ]) {
     for (const match of text.matchAll(pattern)) {
       const word = (match[1] ?? "").toLowerCase().replace(/[\s-]+/gu, " ");
       const value = schedule(match[2] ?? match[1]) ?? labelValue(word);

@@ -51,6 +51,7 @@ import {
   postingSkillGroups,
   type SkillRequirement,
 } from "@/jobs/postingSkills";
+import { statementRows } from "@/jobs/postingStatements";
 import { findKnownJob, readJobCollections } from "@/jobs/publicIndex";
 import {
   collectionSlug,
@@ -478,12 +479,17 @@ export default async function JobDetailPage({ params }: Props) {
   const occupation = jobOccupation(record);
   const sourceStart = jobListedAtSourceStart(record);
   const distinctions = jobDistinctions(record).facts;
+  const statedLines = jobStatedDistinctions(record);
   const facts = [
     ["Employer", employer],
     ["Location", compiledJob.location],
     // Unit, site, shift and hours as the posting labels them.
-    ...jobStatedDistinctions(record).map(
-      (fact) => [fact.label, fact.value] as const,
+    ...statedLines.map((fact) => [fact.label, fact.value] as const),
+    // Shift, hours, licenses, benefits and a bonus the posting states, each
+    // quoted in the jobs API; a shift or hours line shown above is not repeated.
+    ...statementRows(
+      record.facts,
+      new Set(statedLines.map((fact) => fact.kind)),
     ),
     [
       payLabel(record),

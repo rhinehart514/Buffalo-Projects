@@ -31,6 +31,12 @@ interface Coverage {
   workMode: number;
   deadline: number;
   skills: number;
+  shifts: number;
+  hoursPerWeek: number;
+  licenses: number;
+  entryLevel: number;
+  benefits: number;
+  signOnBonus: number;
 }
 
 function coverage(jobs: readonly PublishedJob[]): Coverage {
@@ -42,6 +48,12 @@ function coverage(jobs: readonly PublishedJob[]): Coverage {
     workMode: count((job) => job.facts.workMode !== null),
     deadline: count((job) => job.facts.deadline !== null),
     skills: count((job) => job.facts.skills.length > 0),
+    shifts: count((job) => job.facts.shifts.length > 0),
+    hoursPerWeek: count((job) => job.facts.hoursPerWeek !== null),
+    licenses: count((job) => job.facts.licenses.length > 0),
+    entryLevel: count((job) => job.facts.entryLevel !== null),
+    benefits: count((job) => job.facts.benefits.length > 0),
+    signOnBonus: count((job) => job.facts.signOnBonus !== null),
   };
 }
 
@@ -52,6 +64,12 @@ function gained(before: PublishedJob["facts"], after: PublishedJob["facts"]) {
     workMode: before.workMode === null && after.workMode !== null,
     deadline: before.deadline === null && after.deadline !== null,
     skills: before.skills.length === 0 && after.skills.length > 0,
+    shifts: before.shifts.length === 0 && after.shifts.length > 0,
+    hoursPerWeek: before.hoursPerWeek === null && after.hoursPerWeek !== null,
+    licenses: before.licenses.length === 0 && after.licenses.length > 0,
+    entryLevel: before.entryLevel === null && after.entryLevel !== null,
+    benefits: before.benefits.length === 0 && after.benefits.length > 0,
+    signOnBonus: before.signOnBonus === null && after.signOnBonus !== null,
   };
 }
 

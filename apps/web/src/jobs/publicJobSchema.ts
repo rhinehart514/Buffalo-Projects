@@ -58,7 +58,31 @@ export const PublicCompensationSchema = z
     "Pay from the source's structured pay field. Pay found only in the description text is in facts.pay with origin description and the quote that states it.",
   );
 
-const { pay, experience, workMode, deadline } = JobFactsSchema.shape;
+const {
+  pay,
+  experience,
+  workMode,
+  deadline,
+  shifts,
+  hoursPerWeek,
+  licenses,
+  entryLevel,
+  benefits,
+  signOnBonus,
+} = JobFactsSchema.shape;
+
+/**
+ * The posting statements published (`PUBLISHED_STATEMENTS`). Gated ones are
+ * left out rather than served as null, which would read as "not stated".
+ */
+export const PUBLIC_STATEMENT_FIELDS = [
+  "shifts",
+  "hoursPerWeek",
+  "licenses",
+  "entryLevel",
+  "benefits",
+  "signOnBonus",
+] as const;
 
 export const PublicJobFactsSchema = z
   .object({
@@ -71,6 +95,22 @@ export const PublicJobFactsSchema = z
         value: SkillTagSchema,
         requirement: z.enum(SKILL_REQUIREMENTS),
       }),
+    ),
+    shifts: shifts.describe(
+      'Shifts the posting says the job works: day, evening ("2nd shift"), night ("3rd shift", overnight), weekend, rotating, on_call. A shift differential is not a shift.',
+    ),
+    hoursPerWeek: hoursPerWeek.describe(
+      "Hours per week the posting states for this job.",
+    ),
+    licenses: licenses.describe(
+      "Licenses and certifications the posting requires (rn, lpn, cdl, drivers_license, bls, …). Preferred ones are left out.",
+    ),
+    entryLevel: entryLevel.describe(
+      "Present when the posting says it is entry level or that no experience is required.",
+    ),
+    benefits: benefits.describe("Benefits the posting lists as offered."),
+    signOnBonus: signOnBonus.describe(
+      "A sign-on bonus, only when the posting states the amount.",
     ),
   })
   .describe(

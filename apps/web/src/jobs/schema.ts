@@ -14,7 +14,7 @@ export {
   COMPENSATION_PERIODS,
   SENIORITY_LEVELS,
 };
-import { FACT_ORIGINS, JobPaySchema } from "@buffalo/schema";
+import { FACT_ORIGINS, JOB_SHIFTS, JobPaySchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { ONET_SOC_CODE } from "./occupations";
@@ -221,6 +221,93 @@ function fact<T extends z.ZodType>(value: T) {
     });
 }
 
+/** Employment types a posting can state; "unknown" and "civil_service" are not statements. */
+export const STATED_EMPLOYMENT_TYPES = [
+  "full_time",
+  "part_time",
+  "temporary",
+  "seasonal",
+  "contract",
+  "internship",
+  "fellowship",
+  "per_diem",
+] as const;
+
+/** "2nd shift" is evening, "3rd shift" and "overnight" are night. */
+export const SHIFTS = JOB_SHIFTS;
+
+/** Licenses and certifications a posting can require. */
+export const LICENSES = [
+  "rn",
+  "lpn",
+  "np",
+  "cna",
+  "hha",
+  "cdl",
+  "drivers_license",
+  "teaching_certification",
+  "bls",
+  "acls",
+  "pals",
+  "cpr",
+  "emt",
+  "paramedic",
+  "pharmacist",
+  "pharmacy_technician",
+  "physician",
+  "physician_assistant",
+  "social_work",
+  "mental_health",
+  "physical_therapist",
+  "occupational_therapist",
+  "speech_language",
+  "respiratory_therapist",
+  "radiologic_technologist",
+  "cpa",
+  "professional_engineer",
+  "security_guard",
+  "forklift",
+  "food_safety",
+  "attorney",
+  "insurance_license",
+  "finra",
+  "medical_technologist",
+] as const;
+
+export const DEGREE_LEVELS = [
+  "high_school",
+  "associate",
+  "bachelor",
+  "master",
+  "doctorate",
+] as const;
+
+export const BENEFITS = [
+  "health",
+  "dental",
+  "vision",
+  "retirement",
+  "pto",
+  "tuition",
+  "life_insurance",
+  "disability",
+  "parental_leave",
+] as const;
+
+export const HoursPerWeekSchema = z
+  .strictObject({
+    min: z.number().positive().max(80),
+    max: z.number().positive().max(80),
+  })
+  .refine((hours) => hours.min <= hours.max);
+
+export const SignOnBonusSchema = z.strictObject({
+  amount: z.number().positive().max(100_000),
+  currency: z.literal("USD"),
+  /** "Up to $10,000": the most the posting offers. */
+  upTo: z.boolean(),
+});
+
 export const ExperienceSchema = z
   .strictObject({
     minYears: z.number().min(0).max(40),
@@ -263,6 +350,25 @@ export const JobFactsSchema = z.strictObject({
   /** The last day to apply. */
   deadline: fact(z.iso.date()).nullable(),
   skills: z.array(JobSkillSchema),
+  // Statements code reads from the posting text (`postingStatements.ts`),
+  // each with its quote. Defaults admit snapshots written before them.
+  employmentType: fact(z.enum(STATED_EMPLOYMENT_TYPES))
+    .nullable()
+    .default(null),
+  /** Shifts the job works: "3rd shift", "Shift: Nights", "must be able to work weekends". */
+  shifts: z.array(fact(z.enum(SHIFTS))).default([]),
+  hoursPerWeek: fact(HoursPerWeekSchema).nullable().default(null),
+  /** Licenses and certifications the posting requires, never ones it prefers. */
+  licenses: z.array(fact(z.enum(LICENSES))).default([]),
+  /** The posting says it is entry level or needs no experience. */
+  entryLevel: fact(z.literal(true)).nullable().default(null),
+  /** The least degree the posting requires, when experience cannot replace it. */
+  requiredDegree: fact(z.enum(DEGREE_LEVELS)).nullable().default(null),
+  /** True: a union or bargaining-unit position. False: stated non-union. */
+  union: fact(z.boolean()).nullable().default(null),
+  /** Benefits the posting lists as offered. */
+  benefits: z.array(fact(z.enum(BENEFITS))).default([]),
+  signOnBonus: fact(SignOnBonusSchema).nullable().default(null),
 });
 export type JobFacts = z.infer<typeof JobFactsSchema>;
 

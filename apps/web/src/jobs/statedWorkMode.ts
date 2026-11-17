@@ -99,7 +99,33 @@ const STATEMENTS = [
   // "will be required to work a hybrid work schedule", "required to work
   // onsite".
   new RegExp(
-    String.raw`\brequired\s+to\s+work\s+(?:an?\s+)?${DEGREE}${MODE}\b`,
+    String.raw`\b(?:required|expected|able)\s+to\s+work\s+(?:an?\s+)?${DEGREE}${MODE}\b`,
+    "giu",
+  ),
+  // "This role can be done 100% remotely", "can be performed fully remote".
+  new RegExp(
+    String.raw`\b(?:this|the)\s+${ROLE_NOUN}\s+(?:can|will)\s+be\s+(?:done|performed|worked)\s+(?:100%|fully|entirely|completely)\s+(remote)(?:ly)?\b`,
+    "giu",
+  ),
+  // "Position is on-site and not eligible for remote work", a line that
+  // opens with the role noun.
+  new RegExp(
+    String.raw`^\s*${ROLE_NOUN}\s+is\s+${DEGREE}${MODE}\b(?![\s-]*(?:or|\/|to)\b)`,
+    "gimu",
+  ),
+  // "This position is expected to be an onsite position", "This is a
+  // full-time, in-office position".
+  new RegExp(
+    String.raw`\b(?:this|the)\s+${ROLE_NOUN}\s+is\s+expected\s+to\s+be\s+an?\s+${MODE}\s+${ROLE_NOUN}\b`,
+    "giu",
+  ),
+  new RegExp(
+    String.raw`\bthis\s+is\s+an?\s+(?:full|part)[\s-]time,\s+${MODE}\s+${ROLE_NOUN}\b`,
+    "giu",
+  ),
+  // "follows a hybrid work arrangement requiring three days per week onsite".
+  new RegExp(
+    String.raw`\bfollows\s+an?\s+(hybrid)\s+work\s+arrangement\b`,
     "giu",
   ),
 ];
@@ -109,7 +135,7 @@ const STATEMENTS = [
  * Cleveland OH", "Location: Buffalo, NY (Hybrid Remote)", "Location: Remote".
  */
 const LOCATION_FIELD = new RegExp(
-  String.raw`\blocation\s*:\s*(?:[^\n(:]{0,60}\(\s*)?${MODE}(?=\s*\)|\s*$|\s+(?:in|-|–)\s|\s*,)[^\n.;|)]{0,60}\)?`,
+  String.raw`\blocation\s*:\s*(?:[^\n(:]{0,60}\(\s*)?${MODE}(?=\s*\)|\s*$|\s+(?:in|at|based|-|–)\s|\s*,)[^\n.;|)]{0,60}\)?`,
   "gimu",
 );
 
