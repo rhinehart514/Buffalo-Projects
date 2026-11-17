@@ -133,6 +133,7 @@ const WEB_DOMAIN_OWNERS = new Set([
   "doors",
   "notices",
   "calls",
+  "waitlist",
 ]);
 
 const DOMAIN_SOURCE_PATH_PATTERNS = [
@@ -223,6 +224,12 @@ const PROJECT_STORAGE_OWNERS = new Set([
 ]);
 
 const VOUCH_STORAGE_OWNERS = new Set(["apps/web/src/vouches/vouchService.ts"]);
+
+// The profiles beta waitlist: its store, and account deletion by uid.
+const WAITLIST_STORAGE_OWNERS = new Set([
+  "apps/web/src/waitlist/store.ts",
+  "apps/web/src/builders/deletion.ts",
+]);
 
 const MCP_RAW_FETCH_OWNERS = new Set([
   "apps/mcp/src/hosted.ts",
@@ -1384,6 +1391,19 @@ async function checkCanonicalRecordBoundaries(root, files) {
           "vouch-storage-owner",
           file,
           "Vouch storage access must stay in vouchService or the explicit admin moderation routes",
+        ),
+      );
+    }
+
+    if (
+      /["'`]waitlistEntries["'`]/u.test(source) &&
+      !WAITLIST_STORAGE_OWNERS.has(file)
+    ) {
+      violations.push(
+        violation(
+          "waitlist-storage-owner",
+          file,
+          "Waitlist storage access must stay in src/waitlist/store.ts; call its functions instead",
         ),
       );
     }

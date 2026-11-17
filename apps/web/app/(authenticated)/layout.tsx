@@ -22,13 +22,13 @@ import { LoadingScreen } from "@/profile/LoadingScreen";
 import { Standby } from "@/profile/Standby";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient } from "@/teams/client";
+import { betaAdmissionResponseSchema } from "@/waitlist/contracts";
 
 /** /app, /app/team, /app/settings, /app/import and one project: Home, which draws its own navigation. */
 const PROFILE_SCREEN =
   /^\/app(?:\/(?:people|calls|settings|import|team(?:\/join\/[\w-]+)?|project\/[\w.-]+\/[\w.-]+))?\/?$/u;
 
 const builderReadSchema = z.object({ builder: z.unknown().optional() });
-const betaReadSchema = z.object({ admitted: z.boolean() });
 
 export default function AuthenticatedLayout({
   children,
@@ -111,11 +111,13 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
     return <LoadingScreen what="sign in" />;
   }
 
-  if (gated && beta === "checking") {
+  if (gated && beta.state === "checking") {
     return <LoadingScreen />;
   }
 
-  if (gated && beta === "closed") {
+  // A person waiting in line sees the beta screen until their waiting
+  // profile is drawn here (beta.place is their place in line).
+  if (gated && (beta.state === "closed" || beta.state === "waiting")) {
     return <BetaScreen signedIn />;
   }
 
@@ -148,15 +150,22 @@ function StandaloneFrame({ children }: { children: ReactNode }) {
   );
 }
 
+/** Where a signed-in account stands with the beta: let in, waiting in line, or neither. */
+type ProfilesBeta =
+  | { readonly state: "checking" }
+  | { readonly state: "admitted" }
+  | { readonly state: "waiting"; readonly place: number | null }
+  | { readonly state: "closed" };
+
 /**
  * Read once per signed-in account whether it is in the profiles and
- * organizations beta. A failed read keeps the beta closed.
+ * organizations beta, or waiting for it. A failed read keeps the beta closed.
  */
-function useProfilesBeta(gated: boolean): "checking" | "admitted" | "closed" {
+function useProfilesBeta(gated: boolean): ProfilesBeta {
   const uid = useAuthStore((state) => state.user?.uid);
   const [result, setResult] = useState<{
     uid: string;
-    admitted: boolean;
+    beta: Exclude<ProfilesBeta, { state: "checking" }>;
   } | null>(null);
   const settled = Boolean(uid && result?.uid === uid);
 
@@ -166,7 +175,9 @@ function useProfilesBeta(gated: boolean): "checking" | "admitted" | "closed" {
     }
     let active = true;
     void (async () => {
-      let admitted = false;
+      let beta: Exclude<ProfilesBeta, { state: "checking" }> = {
+        state: "closed",
+      };
       try {
         const token = await getIdToken();
         if (token) {
@@ -175,15 +186,21 @@ function useProfilesBeta(gated: boolean): "checking" | "admitted" | "closed" {
             cache: "no-store",
           });
           if (response.ok) {
-            const payload = betaReadSchema.safeParse(await response.json());
-            admitted = payload.success && payload.data.admitted;
+            const payload = betaAdmissionResponseSchema.safeParse(
+              await response.json(),
+            );
+            if (payload.success && payload.data.admitted) {
+              beta = { state: "admitted" };
+            } else if (payload.success && payload.data.waiting) {
+              beta = { state: "waiting", place: payload.data.place };
+            }
           }
         }
       } catch {
-        admitted = false;
+        beta = { state: "closed" };
       }
       if (active) {
-        setResult({ uid, admitted });
+        setResult({ uid, beta });
       }
     })();
     return () => {
@@ -192,9 +209,9 @@ function useProfilesBeta(gated: boolean): "checking" | "admitted" | "closed" {
   }, [uid, gated, settled]);
 
   if (!uid || !settled || !result) {
-    return "checking";
+    return { state: "checking" };
   }
-  return result.admitted ? "admitted" : "closed";
+  return result.beta;
 }
 
 /**
