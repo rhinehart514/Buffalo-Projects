@@ -6,11 +6,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WaitlistEntry } from "./contracts";
 import {
   admitEntries,
+  claimAdmittedNotice,
   joinWaitlist,
   leaveWaitlist,
+  leaveWaitlistById,
   listWaitlist,
   markWaitlistProject,
   readMyWaitlistEntry,
+  readWaitlistEntryById,
   seedPriorEntries,
   undoAdmissions,
   updateMaking,
@@ -319,5 +322,107 @@ describe("waitlist store", () => {
     expect(waitlistOpenedAt()).toBe("2026-12-01T05:00:00.000Z");
     vi.stubEnv("WAITLIST_OPENED_AT", "soon");
     expect(waitlistOpenedAt()).toBe(OPENED);
+  });
+
+  it("leaves by entry id under the same rule, keeping the linked account", async () => {
+    const { join, options } = setup();
+    const { entry } = await join(
+      "u1",
+      "maker@example.com",
+      "2026-11-19T00:00:00.000Z",
+    );
+    await updateMaking(
+      { uid: "u1", email: "maker@example.com" },
+      {
+        makingLink: "https://example.com",
+        makingSentence: null,
+        startingFresh: false,
+        organization: "A shop",
+      },
+      options("2026-11-19T01:00:00.000Z"),
+    );
+    expect(
+      await leaveWaitlistById(entry.id, options("2026-11-19T02:00:00.000Z")),
+    ).toBe("left");
+    expect(
+      await readWaitlistEntryById(
+        entry.id,
+        options("2026-11-19T03:00:00.000Z"),
+      ),
+    ).toMatchObject({
+      uid: "u1",
+      removedAt: "2026-11-19T02:00:00.000Z",
+      makingLink: null,
+      organization: null,
+    });
+    expect(
+      await leaveWaitlistById(entry.id, options("2026-11-19T03:00:00.000Z")),
+    ).toBe("not-in-line");
+    expect(
+      await leaveWaitlistById(
+        "f".repeat(64),
+        options("2026-11-19T03:00:00.000Z"),
+      ),
+    ).toBe("not-in-line");
+  });
+
+  it("does not let an admitted person leave by link", async () => {
+    const { join, options } = setup();
+    const { entry } = await join(
+      "u1",
+      "a@example.com",
+      "2026-11-19T00:00:00.000Z",
+    );
+    await admitEntries(
+      [entry.id],
+      "owner@example.com",
+      options("2026-11-20T00:00:00.000Z"),
+    );
+    expect(
+      await leaveWaitlistById(entry.id, options("2026-11-20T01:00:00.000Z")),
+    ).toBe("admitted");
+    expect(
+      (
+        await readWaitlistEntryById(
+          entry.id,
+          options("2026-11-20T01:00:00.000Z"),
+        )
+      )?.removedAt,
+    ).toBeNull();
+  });
+
+  it("claims the admitted notice once, and keeps the claim through undo and readmit", async () => {
+    const { join, options } = setup();
+    const { entry } = await join(
+      "u1",
+      "a@example.com",
+      "2026-11-19T00:00:00.000Z",
+    );
+    expect(
+      await claimAdmittedNotice(entry.id, options("2026-11-20T00:00:00.000Z")),
+    ).toBe(true);
+    expect(
+      await claimAdmittedNotice(entry.id, options("2026-11-20T01:00:00.000Z")),
+    ).toBe(false);
+    await admitEntries(
+      [entry.id],
+      "owner@example.com",
+      options("2026-11-21T00:00:00.000Z"),
+    );
+    await undoAdmissions([entry.id], options("2026-11-21T01:00:00.000Z"));
+    expect(
+      (
+        await readWaitlistEntryById(
+          entry.id,
+          options("2026-11-21T02:00:00.000Z"),
+        )
+      )?.noticeAdmittedAt,
+    ).toBe("2026-11-20T00:00:00.000Z");
+    expect(
+      await claimAdmittedNotice(
+        "f".repeat(64),
+        options("2026-11-21T02:00:00.000Z"),
+      ),
+    ).toBe(false);
   });
 });

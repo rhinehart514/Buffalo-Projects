@@ -15,6 +15,7 @@ import { getBuilderProjects } from "@/projects/repository";
 import { createProject, createProjectIdempotent } from "@/projects/service";
 import { logger } from "@/utils/logger";
 import { createSlug, withRandomSuffix } from "@/utils/slugGenerator";
+import { markWaitlistProject } from "@/waitlist/store";
 
 export async function GET(request: Request) {
   const decoded = await selectBuilderIdentity(request, "session-or-key", {
@@ -105,6 +106,7 @@ export async function POST(request: Request) {
     const project = operationId
       ? await createProjectIdempotent(decoded.uid, projectInput, operationId)
       : await createProject(decoded.uid, projectInput);
+    await markWaitlistProject(decoded.uid);
 
     return jsonResponse(
       {

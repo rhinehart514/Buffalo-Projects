@@ -25,6 +25,7 @@ import { enter } from "@/lib/animations";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
+import { AdminWaitlist } from "@/waitlist/ui/AdminWaitlist";
 
 interface DestructiveAction {
   title: string;
@@ -35,6 +36,7 @@ interface DestructiveAction {
 }
 
 const TABS: { key: Tab; label: string }[] = [
+  { key: "waitlist", label: "Waitlist" },
   { key: "cohort", label: "Cohort" },
   { key: "users", label: "Users" },
   { key: "access", label: "Access" },
@@ -340,6 +342,8 @@ export function AdminDashboard() {
           {tab === "job-reports" && <JobReportsTab />}
 
           {tab === "logs" && <LogsTab />}
+
+          {tab === "waitlist" && <AdminWaitlist />}
         </m.div>
       </AnimatePresence>
 

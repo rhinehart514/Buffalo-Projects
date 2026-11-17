@@ -4,11 +4,15 @@ import {
   adminActionResponseSchema,
   adminWaitlistResponseSchema,
   myWaitlistResponseSchema,
+  priorSeedPreviewSchema,
+  priorSeedResultSchema,
   publicCountResponseSchema,
   type AdminWaitlistResponse,
   type JoinSource,
   type MakingInput,
   type MyWaitlistView,
+  type PriorSeedPreview,
+  type PriorSeedResult,
 } from "./contracts";
 
 import { clientRequest } from "@/lib/http/clientRequest";
@@ -79,6 +83,31 @@ export const waitlistClient = {
           method: "POST",
           headers: JSON_HEADERS,
           body: JSON.stringify({ action, ids }),
+        }),
+      );
+    },
+
+    /**
+     * Count the people who were here before the waitlist opened and are not on
+     * the line yet. Writes nothing.
+     */
+    async previewPrior(): Promise<PriorSeedPreview> {
+      return priorSeedPreviewSchema.parse(
+        await clientRequest<unknown>("/api/admin/waitlist/prior", {
+          method: "POST",
+          headers: JSON_HEADERS,
+          body: JSON.stringify({ confirm: false }),
+        }),
+      );
+    },
+
+    /** Put them at the front of the line. Sends nothing to anyone. */
+    async seedPrior(): Promise<PriorSeedResult> {
+      return priorSeedResultSchema.parse(
+        await clientRequest<unknown>("/api/admin/waitlist/prior", {
+          method: "POST",
+          headers: JSON_HEADERS,
+          body: JSON.stringify({ confirm: true }),
         }),
       );
     },
