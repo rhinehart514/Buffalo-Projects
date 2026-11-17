@@ -23,6 +23,7 @@ import {
 import { eventStructuredData } from "@/events/eventStructuredData";
 import { eventDateRange } from "@/events/eventTiming";
 import { collectPastEventEntries } from "@/events/history";
+import { eventHistoryLines } from "@/events/hostHistory";
 import { findClosedEventRecord } from "@/events/liveRecords";
 import type { ClosedEvent } from "@/events/organizationRecord";
 import { resolvePastEventRedirect } from "@/events/pastEventRedirect";
@@ -288,6 +289,12 @@ export default async function EventDetailPage({ params }: Props) {
   const publicEvents = context.events;
   const related = relatedEvents(record, publicEvents, today);
   const series = seriesForEvent(record, publicEvents, today);
+  const onRecord = eventHistoryLines(
+    record,
+    publicEvents,
+    today,
+    collectPastEventEntries(today, context.records, context.firstSeen),
+  );
   const venuePage = venueForEvent(record, publicEvents, today);
   const eventSchema = eventStructuredData({
     pageUrl,
@@ -349,6 +356,9 @@ export default async function EventDetailPage({ params }: Props) {
             : []),
         ] as const)
       : ([["Date or cadence", readableSchedule(view.dateOrCadence)]] as const)),
+    // Counted from dates Buffalo Projects saw listed, never a stated cadence.
+    ...(onRecord.series ? ([["Series record", onRecord.series]] as const) : []),
+    ...(onRecord.host ? ([["Host record", onRecord.host]] as const) : []),
     ...(place
       ? ([["Venue", <VenueFact key="venue" place={place} />]] as const)
       : []),

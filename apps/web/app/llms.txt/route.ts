@@ -56,7 +56,7 @@ ${llmsPageLinks([eventIndexPage()])}
 - [Jobs MCP server](${SITE_URL}/api/jobs/mcp): Read-only MCP tools search_jobs, get_job, and list_job_sources, plus report_job_issue, which files a report that a listing looks wrong for maintainers to review, and get_buffalo_projects_vision.
 - [Report a wrong job listing](${SITE_URL}/api/jobs/reports): POST JSON {jobId, reason, note?} with no key; reason is closed, wrong-pay, wrong-location, wrong-date, not-real, or other. Returns 201 {"status":"received"}; 20 reports an hour per address.
 - [Jobs source quality scorecard](${SITE_URL}/api/jobs/sources): JSON, per source: postings, share stating pay, work mode, employment type, and posted date, and the latest weekly accuracy audit or not-yet-audited. Corpus totals are also in /api/jobs coverage.quality.
-- [Events MCP server](${SITE_URL}/api/events/mcp): Read-only MCP tools search_events, get_event, list_event_sources, and get_buffalo_projects_vision.
+- [Events MCP server](${SITE_URL}/api/events/mcp): Read-only MCP tools search_events, get_event, get_event_history, list_event_sources, and get_buffalo_projects_vision.
 ${llmsPageLinks([methodologyPage])}
 ${llmsPageLinks([dataPageFactory(), citationKitPublicPage()])}
 ${llmsPageLinks(reportDiscoveryPages())}

@@ -12,6 +12,7 @@ export const eventsMcpRouteOptions = {
   tools: [
     "search_events",
     "get_event",
+    "get_event_history",
     "list_event_sources",
     "get_buffalo_projects_vision",
   ],

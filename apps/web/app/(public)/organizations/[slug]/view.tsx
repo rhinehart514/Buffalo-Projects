@@ -15,7 +15,10 @@ import { jobHistory } from "@/changes/jobHistoryLedger";
 import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
+import { collectPastEventEntries } from "@/events/history";
+import { organizationEventHistory } from "@/events/hostHistory";
 import { eventPath, getIndexableEvents } from "@/events/publicIndex";
+import { readEventContext } from "@/events/readContext";
 import { getPublicJobs } from "@/jobs/read";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
@@ -207,6 +210,25 @@ export function createOrganizationPage(
       answers,
     });
     const newRecordIds = [...newRoleIds(projection.jobs, FIRST_SEEN_LEDGER)];
+    // The host's past events on record are additive as well.
+    let eventRecord: string | null = null;
+    if (projection.events.length > 0) {
+      try {
+        const context = await readEventContext();
+        eventRecord = organizationEventHistory(
+          organization.id,
+          context.events,
+          context.today,
+          collectPastEventEntries(
+            context.today,
+            context.records,
+            context.firstSeen,
+          ),
+        );
+      } catch (error) {
+        console.error("[organizations] event history unavailable", error);
+      }
+    }
     const sinceEvents = organizationRecordEvents(
       changes,
       projection.events,
@@ -271,6 +293,7 @@ export function createOrganizationPage(
           newRecordIds={newRecordIds}
           openRoles={openRoles}
           sinceEvents={sinceEvents}
+          eventRecord={eventRecord}
           nowMs={Date.now()}
           credits={credits}
           connectHref={

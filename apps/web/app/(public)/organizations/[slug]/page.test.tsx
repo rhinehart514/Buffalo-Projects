@@ -161,6 +161,18 @@ describe("OrganizationPage", () => {
     ).toHaveAttribute("href", "/events/open-studio");
   });
 
+  it("states the host's past events on record above its upcoming events", () => {
+    const record = "14 past events on record since March 2026. Next on Sep 10.";
+    const { rerender } = render(
+      <OrganizationPublicView projection={projection} eventRecord={record} />,
+    );
+    const events = screen.getByRole("region", { name: "Upcoming events" });
+    expect(within(events).getByText(record)).toBeInTheDocument();
+
+    rerender(<OrganizationPublicView projection={projection} />);
+    expect(screen.queryByText(/on record since/)).not.toBeInTheDocument();
+  });
+
   it("shows benchmarks only when there is enough evidence", () => {
     const { rerender } = render(
       <OrganizationPublicView

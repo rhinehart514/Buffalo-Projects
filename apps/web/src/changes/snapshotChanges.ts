@@ -2,6 +2,7 @@ import { savedEventAlerts, type SavedEventAlert } from "./alerts";
 import { diffRecords } from "./diff";
 import {
   diffEvents,
+  eventEntryIsHistory,
   eventKey,
   eventRekey,
   type EventChangeSet,
@@ -22,6 +23,7 @@ import {
   type JobRemovalReason,
 } from "./jobs";
 
+import { eventIdDate } from "@/events/identity";
 import type { EventSourceRecord } from "@/events/schema";
 import { canonicalTitle } from "@/jobs/normalize";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
@@ -88,16 +90,43 @@ export function advanceJobs(
   );
 }
 
+/**
+ * Events advance like jobs, except that an event which left after its date
+ * stays in the ledger for good, labelled with the host and name it was
+ * listed under: the lasting record of what each host and series has run.
+ */
 export function advanceEvents(
   entries: FirstSeenEntries,
   before: Snapshot<EventIdentity>,
   after: Snapshot<EventIdentity>,
 ): FirstSeenEntries {
-  return advanceLedger(
+  const step = ledgerStep(before.records, after.records, eventKey, eventRekey);
+  const next = advanceLedger(
     entries,
-    ledgerStep(before.records, after.records, eventKey, eventRekey),
+    step,
     after.generatedAt,
+    eventEntryIsHistory,
   );
+  const removed = new Set(step.removed);
+  const asOf = after.generatedAt.slice(0, 10);
+  for (const record of before.records) {
+    const entry = next[record.id];
+    const { date } = eventIdDate(record.id);
+    if (
+      entry?.removedAt &&
+      removed.has(record.id) &&
+      record.host?.trim() &&
+      record.name?.trim() &&
+      date !== null &&
+      date < asOf
+    ) {
+      next[record.id] = {
+        ...entry,
+        ended: { host: record.host.trim(), name: record.name.trim() },
+      };
+    }
+  }
+  return next;
 }
 
 /**

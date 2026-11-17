@@ -127,6 +127,9 @@ export default async function EventSeriesPage({ params }: Props) {
       summary.pastCount > 0 ? `, ${summary.pastCount} already past` : ""
     }`,
   ]);
+  if (page.record) {
+    facts.push(["On record", page.record]);
+  }
   return (
     <>
       <script

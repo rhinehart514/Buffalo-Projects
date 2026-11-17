@@ -328,6 +328,7 @@ describe("/api/events/mcp", () => {
     expect(tools.map((tool) => tool.name)).toEqual([
       "search_events",
       "get_event",
+      "get_event_history",
       "list_event_sources",
       "get_buffalo_projects_vision",
     ]);
@@ -565,6 +566,7 @@ describe("/api/events/mcp", () => {
     expect(body.tools).toEqual([
       "search_events",
       "get_event",
+      "get_event_history",
       "list_event_sources",
       "get_buffalo_projects_vision",
     ]);

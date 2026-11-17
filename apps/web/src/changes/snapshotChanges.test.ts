@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { diffEvents } from "./events";
+import { diffEvents, eventEntryIsHistory } from "./events";
 import { diffJobs } from "./jobs";
-import { computeDataChanges } from "./snapshotChanges";
+import { advanceEvents, computeDataChanges } from "./snapshotChanges";
 
 import {
   EventSourceRecordSchema,
@@ -313,5 +313,78 @@ describe("computeDataChanges", () => {
     expect(ledger.liveness).toEqual({
       stay: { strikes: 1, lastStrikeAt: MON, evidence: "http-404" },
     });
+  });
+});
+
+describe("event history in the ledger", () => {
+  const at = (day: string) => `${day}T11:00:00.000Z`;
+  const coffee = event({
+    id: "startup-coffee-2026-10-01",
+    name: "Startup Coffee",
+    host: "BootSector",
+    sourceUrl: "https://luma.com/startup-coffee-oct",
+    startDate: "2026-10-01",
+    dateOrCadence: "2026-10-01 8:00 AM to 9:00 AM",
+  });
+  const withdrawn = event({
+    id: "pitch-night-2026-12-10",
+    name: "Pitch Night",
+    sourceUrl: "https://luma.com/pitch-night",
+    startDate: "2026-12-10",
+    dateOrCadence: "2026-12-10 6:00 PM to 8:00 PM",
+  });
+
+  it("keeps an ended event for good, with the host and name it was listed under", () => {
+    const listed = advanceEvents(
+      {},
+      { generatedAt: at("2026-09-20"), records: [] },
+      { generatedAt: at("2026-09-21"), records: [coffee, withdrawn] },
+    );
+    const gone = advanceEvents(
+      listed,
+      { generatedAt: at("2026-09-21"), records: [coffee, withdrawn] },
+      { generatedAt: at("2026-10-02"), records: [] },
+    );
+    expect(gone["startup-coffee-2026-10-01"]).toEqual({
+      firstSeenAt: at("2026-09-21"),
+      removedAt: at("2026-10-02"),
+      ended: { host: "BootSector", name: "Startup Coffee" },
+    });
+    expect(gone["pitch-night-2026-12-10"]?.ended).toBeUndefined();
+    // Folding the same state again changes nothing.
+    const again = advanceEvents(
+      gone,
+      { generatedAt: at("2026-10-02"), records: [] },
+      { generatedAt: at("2026-10-02"), records: [] },
+    );
+    expect(again).toEqual(gone);
+    // A year on, the ended event is still history; the withdrawn one is not.
+    const later = advanceEvents(
+      gone,
+      { generatedAt: at("2026-10-02"), records: [] },
+      { generatedAt: at("2027-10-02"), records: [] },
+    );
+    expect(Object.keys(later)).toEqual(["startup-coffee-2026-10-01"]);
+  });
+
+  it("keeps entries folded before hosts were kept by the date in their id", () => {
+    expect(
+      eventEntryIsHistory("lego-club-2026-08-01", {
+        firstSeenAt: at("2026-07-20"),
+        removedAt: at("2026-08-02"),
+      }),
+    ).toBe(true);
+    expect(
+      eventEntryIsHistory("lego-club-2026-08-01", {
+        firstSeenAt: at("2026-07-20"),
+        removedAt: at("2026-07-25"),
+      }),
+    ).toBe(false);
+    expect(
+      eventEntryIsHistory("buffalo-open-coffee-club", {
+        firstSeenAt: at("2026-07-20"),
+        removedAt: at("2026-08-02"),
+      }),
+    ).toBe(false);
   });
 });

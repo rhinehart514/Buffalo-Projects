@@ -1,7 +1,9 @@
 import { z } from "zod";
 
 import { diffRecords, type FieldChange } from "./diff";
+import type { FirstSeenEntry } from "./firstSeen";
 
+import { eventIdDate } from "@/events/identity";
 import { eventUrlKey } from "@/events/merge";
 import type { EventSourceRecord } from "@/events/schema";
 
@@ -48,7 +50,8 @@ export interface EventChangeSet {
   }>;
 }
 
-export type EventIdentity = Pick<EventSourceRecord, "id" | "sourceUrl">;
+export type EventIdentity = Pick<EventSourceRecord, "id" | "sourceUrl"> &
+  Partial<Pick<EventSourceRecord, "host" | "name">>;
 
 /**
  * Just enough of any historical artifact to replay the first-seen ledger;
@@ -56,13 +59,38 @@ export type EventIdentity = Pick<EventSourceRecord, "id" | "sourceUrl">;
  */
 export const EventIdentityArtifactSchema = z.object({
   generatedAt: z.iso.datetime(),
-  records: z.array(z.object({ id: z.string(), sourceUrl: z.string() })),
+  records: z.array(
+    z.object({
+      id: z.string(),
+      sourceUrl: z.string(),
+      host: z.string().optional(),
+      name: z.string().optional(),
+    }),
+  ),
 });
 
 /** Ids embed the date for feed events, so the event URL re-pairs a moved one. */
 export const eventKey = (event: EventIdentity) => event.id;
 export const eventRekey = (event: EventIdentity) =>
   eventUrlKey(event.sourceUrl);
+
+/**
+ * A ledger entry is history once its event left after the date its id names:
+ * the event happened. History is never forgotten, so a series or host keeps
+ * every past date it was listed with. An event withdrawn before its date is
+ * not history and is forgotten like any removed record.
+ */
+export function eventEntryIsHistory(key: string, entry: FirstSeenEntry) {
+  if (entry.ended) {
+    return true;
+  }
+  const { date } = eventIdDate(key);
+  return (
+    date !== null &&
+    entry.removedAt !== null &&
+    date < entry.removedAt.slice(0, 10)
+  );
+}
 
 export function summarizeEvent(event: EventSourceRecord): EventSummary {
   return {
