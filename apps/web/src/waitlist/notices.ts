@@ -7,10 +7,8 @@
 
 import type { WaitlistEntry } from "./contracts";
 import { renderAdmittedEmail, renderJoinedEmail } from "./emails";
-import { createWaitlistLeaveToken, waitlistLeavePath } from "./emailsLeave";
 
-import { configuredMailer, type Mailer } from "@/services/mailer";
-import { getSiteUrl } from "@/utils/env";
+import type { Mailer } from "@/services/mailer";
 import { logger } from "@/utils/logger";
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -34,7 +32,7 @@ export interface WaitlistEmailDependencies {
   readonly site: () => string;
   /** The full leave link for an entry. Throws when it cannot be signed. */
   readonly leaveUrl: (entryId: string) => string;
-  /** True once per entry, ever (store.claimAdmittedNotice). */
+  /** True once per entry, ever (claimAdmittedNotice in store.ts). */
   readonly claimAdmitted: (entryId: string) => Promise<boolean>;
 }
 
@@ -108,17 +106,3 @@ export function createWaitlistNotices(
     },
   };
 }
-
-/** Production: the shared mailer, the site address, signed leave links. */
-export const waitlistNotices: WaitlistNotices = createWaitlistNotices({
-  enabled: () => waitlistEmailsOn(),
-  mailer: () => configuredMailer(),
-  site: () => getSiteUrl(),
-  leaveUrl: (entryId) =>
-    `${getSiteUrl()}${waitlistLeavePath(createWaitlistLeaveToken(entryId))}`,
-  claimAdmitted: async (entryId) => {
-    // Loaded when needed: the store imports this file.
-    const { claimAdmittedNotice } = await import("./store");
-    return claimAdmittedNotice(entryId);
-  },
-});
