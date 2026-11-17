@@ -54,6 +54,12 @@ The Firestore rows come from an authorized read-only count on 11/2: aggregates o
 
 ## What matters next
 
+### Public records before listings: November 17 local implementation
+
+Branch `jobs/before-listed` (local, unpushed) adds `apps/web/src/publicRecords/`: NYS Liquor Authority pending licenses (data.ny.gov `f8i8-k2gm`, daily) and IDA project reports (`9rtk-3fkw`, annual; latest fiscal year 2024) for the eight WNY counties, read without a key, normalized with provenance and folded into a first-seen ledger in `src/data/public-records.json`. `/data/jobs` gains an "Opening soon: public records" section and `/data/jobs/public-records.csv` (CC BY 4.0, its own Dataset node): region and county counts only, labelled as records, never jobs; no business is named. The daily refresh reads and publishes it only with `PUBLIC_RECORDS_REFRESH=1`, under its own store pointer; unset, the refresh is unchanged. Not deployed, and the flag is not set on the Mac runner.
+
+Read on November 17, 2026: 154 WNY applications pending (88 on-premises; Erie 104, Niagara 18, Cattaraugus 17), 37 received October 19 to November 17 (17 on-premises). IDA reports: 642 WNY projects in the latest reports, 23 approved in 2024 with original estimates of 478.5 jobs to be created, as the IDAs reported them. First-seen counts start once the ledger covers 30 days (from December 17 if the flag goes on now). City of Buffalo permits (`data.buffalony.gov` `9p2d-f3yt`, public domain, updated daily) exist and read fine (the `e48j-dfaz` view returns "Cannot read rows"), but are not ingested: most are repairs and trade permits, not openings.
+
 ### Job head pages: November 6 local implementation
 
 Branch `jobs/head-pages-1106-main` ports `14967200d` from `jobs/head-pages-1106` onto main’s ownership refactor and improves town and job-type hubs with opening and employer counts, employer-posting dates from the last seven Buffalo calendar days, linked employers and role-specific posted-pay ranges. Pay summaries require five distinct postings per occupation and unit, use bounded USD rates only, and describe posted ranges rather than worker earnings. No separate shift data is available in the public projection; only stated employment types and work modes are summarized. Facets apply the same read-time deadline and evidence checks as other job collections.

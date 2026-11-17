@@ -11,6 +11,9 @@ import {
 } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
+import { PUBLIC_RECORDS_CSV_PATH } from "@/publicRecords/counts";
+import { publishedPublicRecordCounts } from "@/publicRecords/read";
+import { IDA_PROJECTS, SLA_PENDING_LICENSES } from "@/publicRecords/sources";
 import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
 import { latestPublishedWeek } from "@/reports/jobsAccuracy";
 import {
@@ -101,6 +104,33 @@ export default function Page() {
       },
     ],
   };
+  const records = publishedPublicRecordCounts();
+  // Counts of public records, published as their own Dataset so nobody reads
+  // them as job postings.
+  const recordsDataset = records
+    ? {
+        "@type": "Dataset",
+        name: "Western New York public records before job postings",
+        description:
+          "Daily counts, by county, of NYS Liquor Authority pending license applications (on-premises and all) and of IDA project approvals with the IDAs' reported job estimates. Counts of public records, not of jobs.",
+        url: `${URL}#opening-soon`,
+        license: DATA_LICENSE.url,
+        isAccessibleForFree: true,
+        creator: BUFFALO_PROJECTS_ORGANIZATION,
+        publisher: BUFFALO_PROJECTS_ORGANIZATION,
+        spatialCoverage: WESTERN_NEW_YORK,
+        dateModified: records.liquor.retrievedAt,
+        isBasedOn: [SLA_PENDING_LICENSES.url, IDA_PROJECTS.url],
+        distribution: [
+          {
+            "@type": "DataDownload",
+            name: "Public-record counts",
+            encodingFormat: "text/csv",
+            contentUrl: `${SITE_URL}${PUBLIC_RECORDS_CSV_PATH}`,
+          },
+        ],
+      }
+    : null;
   const breadcrumbs = breadcrumbList([
     { name: "Buffalo Projects", url: SITE_URL },
     { name: "Buffalo Jobs Data", url: URL },
@@ -112,7 +142,9 @@ export default function Page() {
         dangerouslySetInnerHTML={{
           __html: serializeJsonLd({
             "@context": "https://schema.org",
-            "@graph": [dataset, breadcrumbs],
+            "@graph": recordsDataset
+              ? [dataset, recordsDataset, breadcrumbs]
+              : [dataset, breadcrumbs],
           }),
         }}
       />
@@ -122,6 +154,7 @@ export default function Page() {
         reports={PUBLISHED_REPORTS}
         accuracy={latestPublishedWeek(JOBS_ACCURACY_HISTORY)}
         scorecard={publishedSourceScorecard()}
+        publicRecords={records}
       />
     </>
   );
