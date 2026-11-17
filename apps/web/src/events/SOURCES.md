@@ -1,3 +1,125 @@
+# Builder-scene sources — November 17, 2026
+
+I reviewed sources and measured the collector read-only. Production data, the
+refresh and the sitemap were not touched. Production had 1,681 published events
+on November 17. Builder-scene feeds already in the registry were thin:
+
+- 43North (Luma): 9
+- Launch NY (Luma): 1, in Rochester
+- TechBuffalo (Luma): 0; its feed has 35 events, all past
+- Code and Coffee and Rust (Meetup): 0 each
+- Infosec 716 and the Startup Founder 101 group (Meetup): 1 each
+
+**This adds 15 upcoming records from three new sources and two empty, reviewed
+calendars.** The gap is supply. Most builder organizations publish no feed at
+all.
+
+## Sources added
+
+Counts were taken on November 17, 2026 (America/New_York) through the
+production reader (`readEventFeed`) with its robots guard and without Jev.
+They count records whose last date is today or later.
+
+| Source                                                                                   | Feed                                                    | Upcoming | Robots and published-policy review                                                                                                                                                                                          |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------- | -------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Squeaky Wheel Film & Media Art Center](https://squeaky.org/) (creative tech, media art) | Tribe REST `squeaky.org/wp-json/tribe/events/v1/events` |        3 | [Robots](https://squeaky.org/robots.txt) blocks only WooCommerce paths and wp-admin. `/terms-of-use/` returns 500. The home page links no terms or privacy page. No prohibition found, which is not an affirmative license. |
+| Serendipity Labs Buffalo (Seneca One coworking)                                          | Meetup ICS `serendipitylabssenecaone`                   |        2 | Same as the existing Meetup feeds (see below).                                                                                                                                                                              |
+| WNY Young Business Professionals                                                         | Meetup ICS `wnyybp`                                     |       10 | Same as the existing Meetup feeds. This group cross-posts the 716 Entrepreneur Business Exchange's breakfasts and happy hours. Those are separate Meetup event pages, so only this group is read.                           |
+| Upstate Venture Connect                                                                  | Luma ICS `cal-6Y2CVpOut7hZrJj`                          |        0 | Luma review below. The feed has 37 events, all past (the latest was November 4). The calendar is Upstate-wide, so the `wny-or-online` scope drops Rochester and Syracuse events.                                            |
+| BootSector                                                                               | Luma ICS `cal-TlNCF8aP6PP0m3c`                          |        0 | Luma review below. This is the calendar BootSector's Luma pages (BootUp AI) name. Its 167 events are all past, and its future item list is empty. It is read so new dates arrive without a code change.                     |
+
+**Luma.** [luma.com/robots.txt](https://luma.com/robots.txt) has rules only for
+Googlebot. `api.lu.ma/robots.txt` disallows only `/insights/`, so `/ics/get` and
+the item list the reader already uses are allowed. The [terms](https://luma.com/terms)
+forbid access "by any means other than our publicly supported interfaces". The
+ICS export is the subscription link Luma itself offers on every calendar, so it
+is the supported interface. The terms also bar republishing site content. That
+is why, as with the existing Luma feeds, only facts and a link to the organizer
+are kept, and Luma images are never copied. Luma's discover and search
+endpoints are not used: they are undocumented, and search returns 401.
+
+**Meetup.** [Robots](https://www.meetup.com/robots.txt) disallows the atom, rss
+and xml event exports and the API paths. It does not disallow
+`/{group}/events/ical/`, Meetup's own "add to calendar" export, which six
+existing registry feeds already read. The terms bar extracting data "for a
+commercial purpose not permitted by these Terms" and use of the Platform for
+commercial purposes. The API license (OAuth, and written consent for commercial
+use) applies to the GraphQL API, which is not used.
+
+These terms limit commercial extraction. They do not prohibit reading the
+public iCal export. Buffalo Projects republishes only dated facts with a link
+back to each Meetup event, at no charge. That is a judgment, not a license. If
+Meetup objects, or the project's use becomes commercial, drop the Meetup feeds.
+Meetup venues come from the event pages the refresh already reads, at 1.5
+seconds per page.
+
+## Candidates rejected or withheld
+
+| Candidate                                                                                                                                                           | Reason                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Eventbrite                                                                                                                                                          | Terms section 13 says users agree not to "scrape, crawl, or employ any automated means to extract data from the Sites". Robots also blocks `*?calendar*` and the event RSS. Public event search is deprecated and returns 404. The API needs an OAuth token and forbids stand-alone use. No organizer feed is allowed without a key or an agreement. |
+| 716 Entrepreneur Business Exchange (Meetup)                                                                                                                         | It has 10 upcoming events. Its breakfasts and happy hours are cross-posted by WNY Young Business Professionals as separate event pages with the same dates, so both feeds would publish duplicates unless Jev merges them. The WNYYBP feed is read instead.                                                                                          |
+| Launch NY tribe API                                                                                                                                                 | Its [terms](https://launchny.org/terms-of-use/) prohibit "robots… crawlers… to scrape the Site". Its 2 upcoming events are mostly Rochester, and one is already in its Luma ICS. The Luma feed stays.                                                                                                                                                |
+| BNMC events (Event JSON-LD)                                                                                                                                         | Robots allows everything with a 10-second delay. [Terms](https://bnmc.org/terms) forbid republishing materials without written permission. 18 Event nodes, mostly campus wellness and save-the-dates. Needs permission, as with Buffalo AKG.                                                                                                         |
+| TechBuffalo tribe API                                                                                                                                               | It is allowed, but it returns 0 events, and the TechBuffalo Luma feed already in the registry is also empty. Women in Tech lives on that Luma calendar.                                                                                                                                                                                              |
+| Skeleton Dojo, Strong Towns Buffalo, Black Joy on the Eastside, Leaders Table (Luma)                                                                                | They have public ICS feeds with 1 to 5 upcoming events each. They are comics, civic, community-arts and Batavia leadership dinners, not the builder scene.                                                                                                                                                                                           |
+| Stella Upstate NY, Build City, CodePath, Buffalo Cannabis Network (Luma)                                                                                            | No upcoming events, or out of scope. Stella's last Buffalo coffee club was December 2025.                                                                                                                                                                                                                                                            |
+| Buffalo Women in Agile, Buffalo AI, Buffalo PHP (Meetup)                                                                                                            | Their iCal feeds are empty. Buffalo AI's last event was in 2020. Guessed slugs for Python, JS, UX, DevOps, AWS and data groups returned 404.                                                                                                                                                                                                         |
+| Buffalo Niagara Partnership (ChamberMaster), SCORE Buffalo, InfoTech WNY                                                                                            | They return 403 to a plain request. No bypass was attempted.                                                                                                                                                                                                                                                                                         |
+| WNY Incubator Network, Invest Buffalo Niagara, Z80 Labs, 19 Ideas, Series B(uffalo), Beverly Gray Exchange, WNY Venture Association, coworking and makerspace sites | No feed, no Event markup, or no response. UB's CEL, Blackstone LaunchPad and Startup and Innovation Collaboratory publish through the UB calendar, already read with classification.                                                                                                                                                                 |
+| Rochester groups                                                                                                                                                    | Out of WNY scope. The Luma feeds keep `wny-or-online`, so Rochester dates are dropped.                                                                                                                                                                                                                                                               |
+
+## Durable organizer and series record
+
+Past events were being dropped. The first-seen ledger forgot every removed
+record 90 days after it left, so series lost their past dates. A series also
+vanished once nothing upcoming was listed. Now an event that leaves after the
+date its id names stays in the ledger for good. Each such entry stores `ended:
+{ host, name }`, the host and name it was listed under
+(`changes/snapshotChanges.ts` `advanceEvents`, `changes/events.ts`
+`eventEntryIsHistory`). Events withdrawn before their date are still forgotten
+after 90 days. Entries folded before this change keep counting through their
+readable id.
+
+`events/hostHistory.ts` builds each host's and series' record from those dates
+and the dates listed now: counts, the first date on record, the last past date
+and the next date. "A listed date in every month from A to B" appears only when
+every month in that span had a date, across at least three months. It never
+names or predicts a cadence. Counts start when Buffalo Projects began reading a
+source.
+
+The record appears in four places:
+
+- **Event pages:** "Series record" and, when the host has run more than this series, "Host record".
+- **Series pages:** "On record".
+- **Organization pages:** a line under "Upcoming events".
+- **MCP:** the `get_event_history` tool.
+
+## Builder categories
+
+The topic pages for startups, tech, maker and small business missed builder
+events whose source type was generic. Rules now also read the following, as
+`topics.ts` always intended (category, type, host, then title words):
+
+- startup titles such as "Startup Wednesday", "Pitch Your Buffalo" and "Founders Breakfast", while "Pitch Perfect" and "Founders Day" stay excluded
+- ecosystem hosts such as 43North, Launch NY, UVC, BootSector and the incubator network
+- tech-community hosts such as Game Space, Infosec 716 and UB Hacking
+- small-business support hosts such as the Women's Business Center, SBDC and SCORE
+- coworking as networking
+- more maker words
+
+Results:
+
+- **Older builder-heavy git snapshot:** high builder-fit events (2.5 or higher) with no builder topic fell from 25 of 159 to 8. What remains is networking events and two UB items.
+- **All 1,680 live events:** the only change is one added tech match (43North's Hardware & Robotics Happy Hour). No false positives.
+
+## Verification
+
+All commands used Node 24.18.0 through `mise exec`.
+
+- PASS: the collector measurements above, sequential and read-only.
+- See the commit message for the test, lint and check results of the change.
+
 # Official venue expansion — November 6, 2026
 
 This is a source review and read-only collector measurement, not a production

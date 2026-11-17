@@ -75,7 +75,16 @@ function input(
   };
 }
 
-const addedFeedIds = new Set(["jsonld-town-ballroom", "squarespace-kavinoky"]);
+const addedFeedIds = new Set([
+  "jsonld-town-ballroom",
+  "squarespace-kavinoky",
+  // Builder-scene sources, November 17, 2026.
+  "tribe-squeaky-wheel",
+  "meetup-serendipitylabssenecaone",
+  "meetup-wnyybp",
+  "luma-upstate-venture-connect",
+  "luma-bootsector",
+]);
 
 function digest(value: Awaited<ReturnType<typeof refreshEvents>>) {
   expect(value.report.feedRuns.map((run) => run.feedId)).toEqual(
@@ -84,12 +93,12 @@ function digest(value: Awaited<ReturnType<typeof refreshEvents>>) {
   const addedRuns = value.report.feedRuns.filter((run) =>
     addedFeedIds.has(run.feedId),
   );
-  expect(addedRuns).toHaveLength(2);
+  expect(addedRuns).toHaveLength(addedFeedIds.size);
   for (const run of addedRuns) {
     expect(run).toMatchObject({ observed: 0, published: 0, rejected: [] });
   }
   // Keep the historical comparison for existing sources; only the two new
-  // registry entries add feed runs to these offline refresh results.
+  // registry entries added since add feed runs to these offline refresh results.
   return createHash("sha256")
     .update(
       JSON.stringify({

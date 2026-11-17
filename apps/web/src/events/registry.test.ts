@@ -59,11 +59,16 @@ describe("event source registry", () => {
     expect(priorities.every((priority) => priority !== undefined)).toBe(true);
     expect(new Set(priorities).size).toBe(EVENT_FEEDS.length);
     expect(priorities).toEqual([...priorities].sort((a, b) => a! - b!));
-    expect(EVENT_FEEDS.slice(-4).map((feed) => feed.id)).toEqual([
+    expect(EVENT_FEEDS.slice(-9).map((feed) => feed.id)).toEqual([
       "tribe-buffalo-naval-park",
       "jsonld-town-ballroom",
       "squarespace-kavinoky",
       "squarespace-road-less-traveled",
+      "tribe-squeaky-wheel",
+      "meetup-serendipitylabssenecaone",
+      "meetup-wnyybp",
+      "luma-upstate-venture-connect",
+      "luma-bootsector",
     ]);
   });
 
