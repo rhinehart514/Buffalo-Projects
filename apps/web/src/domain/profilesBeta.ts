@@ -1,9 +1,10 @@
 /**
  * Profiles and organizations (the /app workspace, Teams and organization
  * claims) are in a private beta. Unless PROFILES_BETA_OPEN is "true", only
- * admins and the verified emails listed in PROFILES_BETA_EMAILS get in;
- * everyone else sees the beta screen. Jobs, events, the public organization
- * pages, corrections and account settings stay open to all.
+ * admins, the verified emails listed in PROFILES_BETA_EMAILS, and verified
+ * emails the owner let in from the waitlist (src/waitlist) get in; everyone
+ * else sees the beta screen. Jobs, events, the public organization pages,
+ * corrections and account settings stay open to all.
  */
 export function profilesBetaOpen(): boolean {
   return process.env["PROFILES_BETA_OPEN"] === "true";
@@ -23,22 +24,34 @@ function adminEmails(): readonly string[] {
     .filter(Boolean);
 }
 
-/** Whether this signed-in account is let into the beta. */
-export function admittedToProfilesBeta(subject: {
-  readonly email: string | null;
-  readonly emailVerified: boolean;
-  readonly isAdmin: boolean;
-}): boolean {
+/** Whether this address is on the PROFILES_BETA_EMAILS or ADMIN_EMAILS list. */
+export function listedForProfilesBeta(email: string): boolean {
+  const normalized = email.trim().toLowerCase();
+  return (
+    betaEmails().includes(normalized) || adminEmails().includes(normalized)
+  );
+}
+
+/**
+ * Whether this signed-in account is let into the beta. The env rules come
+ * first and always win; `waitlist.admitted` is whether the account's verified
+ * email has an admitted waitlist entry (waitlistStanding in src/waitlist).
+ */
+export function admittedToProfilesBeta(
+  subject: {
+    readonly email: string | null;
+    readonly emailVerified: boolean;
+    readonly isAdmin: boolean;
+  },
+  waitlist: { readonly admitted: boolean } = { admitted: false },
+): boolean {
   if (profilesBetaOpen() || subject.isAdmin) {
     return true;
   }
   if (!subject.emailVerified || subject.email === null) {
     return false;
   }
-  return (
-    betaEmails().includes(subject.email) ||
-    adminEmails().includes(subject.email)
-  );
+  return listedForProfilesBeta(subject.email) || waitlist.admitted;
 }
 
 /**

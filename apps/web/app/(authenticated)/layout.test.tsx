@@ -66,7 +66,12 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-function stubBuilderRead(response: Response, beta = { admitted: true }) {
+function stubBuilderRead(
+  response: Response,
+  beta: { admitted: boolean; waiting?: boolean; place?: number | null } = {
+    admitted: true,
+  },
+) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
     String(input) === "/api/account/beta" ? Response.json(beta) : response,
   );
@@ -190,6 +195,23 @@ describe("profiles and organizations beta", () => {
     );
     expect(screen.queryByText("Team")).not.toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("keeps the workspace closed to a person still waiting in line", async () => {
+    stubObserver();
+    stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
+      admitted: false,
+      waiting: true,
+      place: 4,
+    });
+    stubTeams(0);
+    renderAt("/app/team", <p>Team</p>);
+    expect(
+      await screen.findByRole("heading", {
+        name: "Profiles and organizations are still being built.",
+      }),
+    ).toBeVisible();
+    expect(screen.queryByText("Team")).not.toBeInTheDocument();
   });
 
   it("keeps account settings open to every account", async () => {

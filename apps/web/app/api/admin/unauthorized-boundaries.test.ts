@@ -22,6 +22,7 @@ import { GET as readSearchDemand } from "./search-demand/route";
 import { GET as verifyAdmin } from "./verify/route";
 import { GET as listVouches } from "./vouches/route";
 import { PATCH as updateVouch } from "./vouches/[id]/route";
+import { GET as listWaitlist, POST as actOnWaitlist } from "./waitlist/route";
 
 const builderContext = { params: Promise.resolve({ uid: "builder-1" }) };
 const vouchContext = { params: Promise.resolve({ id: "vouch-1" }) };
@@ -91,5 +92,7 @@ describe("Admin authentication boundary", () => {
     await expect(statusResponse.json()).resolves.toEqual({ isAdmin: false });
     await expectUnauthorized(listVouches(request("GET")));
     await expectUnauthorized(updateVouch(request("PATCH"), vouchContext));
+    await expectUnauthorized(listWaitlist(request("GET")));
+    await expectUnauthorized(actOnWaitlist(request("POST")));
   });
 });

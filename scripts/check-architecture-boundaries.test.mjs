@@ -460,6 +460,26 @@ test("keeps Project and Vouch storage behind explicit aggregate owners", async (
   );
 });
 
+test("keeps waitlist storage in its store and account deletion", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/waitlist/store.ts":
+      'const entries = (db) => db.collection("waitlistEntries");\n',
+    "apps/web/src/builders/deletion.ts":
+      'export const LINKS = [{ collection: "waitlistEntries", fields: ["uid"] }];\n',
+    "apps/web/app/api/unsafe-waitlist/route.ts":
+      'export const POST = () => adminDb.collection("waitlistEntries").doc(id).set(data);\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.deepEqual(
+    violations
+      .filter((item) => item.code === "waitlist-storage-owner")
+      .map((item) => item.file),
+    ["apps/web/app/api/unsafe-waitlist/route.ts"],
+  );
+});
+
 test("keeps credentialed MCP HTTP behind the pinned hosted adapter", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
