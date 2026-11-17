@@ -4,5 +4,6 @@
   "events": "buffalo-events.json",
   "firstSeen": "first-seen.json",
   "jobHistory": "job-history.json",
-  "jobRedirects": "job-redirects.json"
+  "jobRedirects": "job-redirects.json",
+  "publicRecords": "public-records.json"
 }

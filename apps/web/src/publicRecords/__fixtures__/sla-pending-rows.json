@@ -1,0 +1,131 @@
+[
+  {
+    "application_id": "NA-0340-26-123926",
+    "premises_county": "Westchester",
+    "type": "1",
+    "class": "340",
+    "description": "Restaurant",
+    "legalname": "DMNNIS1 CORP.",
+    "actual_address_of_premises": "5 Main St",
+    "city": "Tarrytown",
+    "state_name": "New York",
+    "zip_code": "10591",
+    "received_date": "2026-08-18T11:53:00.000",
+    "status": "Under Review",
+    "georeference": {
+      "type": "Point",
+      "coordinates": [-73.85854, 41.07634]
+    }
+  },
+  {
+    "application_id": "NA-0346-26-332033",
+    "premises_county": "Erie",
+    "type": "1",
+    "class": "346",
+    "description": "Catering Establishment",
+    "legalname": "OGP Hospitality LLC",
+    "dba": "Osteria/Occassions/Osteria 166",
+    "actual_address_of_premises": "1841 Whitehaven Rd",
+    "city": "Grand Island",
+    "state_name": "New York",
+    "zip_code": "14072",
+    "received_date": "2026-10-28T11:44:00.000",
+    "status": "Conditionally Approved",
+    "georeference": {
+      "type": "Point",
+      "coordinates": [-78.95971, 43.0218]
+    }
+  },
+  {
+    "application_id": "NA-0340-26-326885",
+    "premises_county": "Niagara",
+    "type": "1",
+    "class": "340",
+    "description": "Restaurant",
+    "legalname": "TCB Entertainment of USA Inc.",
+    "actual_address_of_premises": "333 Prospect St",
+    "city": "Niagara Falls",
+    "state_name": "New York",
+    "zip_code": "14303",
+    "received_date": "2026-09-11T11:27:00.000",
+    "status": "IntakeComplete",
+    "georeference": {
+      "type": "Point",
+      "coordinates": [-79.06465, 43.0867]
+    }
+  },
+  {
+    "application_id": "NA-0240-26-325681",
+    "premises_county": "Niagara",
+    "type": "1",
+    "class": "240",
+    "description": "Restaurant",
+    "legalname": "WNY SMOKE SHACK LLC",
+    "actual_address_of_premises": "697 Erie Ave",
+    "city": "North Tonawanda",
+    "state_name": "New York",
+    "zip_code": "14120",
+    "received_date": "2026-09-01T14:00:00.000",
+    "status": "IntakeComplete",
+    "georeference": {
+      "type": "Point",
+      "coordinates": [-78.86029, 43.04141]
+    }
+  },
+  {
+    "application_id": "NA-0240-26-311730",
+    "premises_county": "Niagara",
+    "type": "1",
+    "class": "240",
+    "description": "Restaurant",
+    "legalname": "Chipotle Mexican Grill of Colorado, LLC",
+    "dba": "Chipotle Mexican Grill #2273",
+    "actual_address_of_premises": "1785 Military Rd",
+    "additional_address_information": "Ste 300",
+    "city": "Niagara Falls",
+    "state_name": "New York",
+    "zip_code": "14304",
+    "received_date": "2026-05-07T12:15:00.000",
+    "status": "Conditionally Approved",
+    "georeference": {
+      "type": "Point",
+      "coordinates": [-78.97385, 43.09677]
+    }
+  },
+  {
+    "application_id": "NA-0370-26-332370",
+    "premises_county": "Erie",
+    "type": "1",
+    "class": "370",
+    "description": "Food & Beverage Business",
+    "legalname": "Bar Ruthe, LLC",
+    "actual_address_of_premises": "4519 Main St",
+    "city": "Snyder",
+    "state_name": "New York",
+    "zip_code": "14226",
+    "received_date": "2026-10-30T16:04:00.000",
+    "status": "IntakeComplete",
+    "georeference": {
+      "type": "Point",
+      "coordinates": [-78.78313, 42.96318]
+    }
+  },
+  {
+    "application_id": "NA-0071-26-330628",
+    "premises_county": "Erie",
+    "type": "1",
+    "class": "71",
+    "description": "Grocery Store",
+    "legalname": "GP EXPRESS 716 LLC",
+    "actual_address_of_premises": "265 Delaware St",
+    "city": "Tonawanda",
+    "state_name": "New York",
+    "zip_code": "14150",
+    "received_date": "2026-10-19T10:52:00.000",
+    "status": "IntakeComplete",
+    "georeference": {
+      "type": "Point",
+      "coordinates": [-78.87218, 43.01181]
+    }
+  }
+]
