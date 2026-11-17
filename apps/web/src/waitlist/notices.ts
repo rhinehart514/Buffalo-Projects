@@ -122,5 +122,3 @@ export const waitlistNotices: WaitlistNotices = createWaitlistNotices({
     return claimAdmittedNotice(entryId);
   },
 });
-
-export const { onJoined, onAdmitted } = waitlistNotices;

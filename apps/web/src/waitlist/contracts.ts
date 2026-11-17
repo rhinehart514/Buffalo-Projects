@@ -186,7 +186,6 @@ export const adminActionInputSchema = z
       .max(ADMIT_BATCH_MAX),
   })
   .strict();
-export type AdminActionInput = z.infer<typeof adminActionInputSchema>;
 
 /** The ids that changed, and the ones that did not (missing, removed, or already so). */
 export const adminActionResponseSchema = z.object({
@@ -212,7 +211,6 @@ export type BetaAdmission = z.infer<typeof betaAdmissionResponseSchema>;
 export const priorSeedInputSchema = z
   .object({ confirm: z.boolean().default(false) })
   .strict();
-export type PriorSeedInput = z.input<typeof priorSeedInputSchema>;
 
 /** What bringing in the people who were here before would do, before it does it. */
 export const priorSeedPreviewSchema = z.object({
@@ -237,8 +235,3 @@ export const priorSeedResultSchema = z.object({
   kept: z.number().int().nonnegative(),
 });
 export type PriorSeedResult = z.infer<typeof priorSeedResultSchema>;
-
-export const priorSeedResponseSchema = z.discriminatedUnion("mode", [
-  priorSeedPreviewSchema,
-  priorSeedResultSchema,
-]);
