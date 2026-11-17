@@ -253,14 +253,16 @@ test.describe("Public Pages — Organizations", () => {
     await expect(stewardship).toHaveAttribute("href", `${href}/claim`);
     await stewardship.click();
 
+    // Keeping a page leads into the organization's Team, which is in a
+    // private beta: the claim route shows the beta screen and open doors.
     await expect(
-      page.getByRole("heading", { name: "Start with your email" }),
+      page.getByRole("heading", {
+        name: "Profiles and organizations are still being built.",
+      }),
     ).toBeVisible();
     await expect(
-      page.getByText(
-        /doesn’t make a public profile or give you access to this organization’s page/i,
-      ),
-    ).toBeVisible();
+      page.getByRole("link", { name: "Browse jobs" }),
+    ).toHaveAttribute("href", "/jobs");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: "domcontentloaded" });
