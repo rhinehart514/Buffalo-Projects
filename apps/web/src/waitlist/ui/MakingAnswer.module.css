@@ -1,0 +1,155 @@
+/*
+ * "What are you making?": the plate that asks it on /beta, and the sheet the
+ * answer is written on. Tokens (--fi-*) come from the Instrument `.screen`
+ * this sits inside; the sheet's own layout is the shared one in
+ * src/profile/OfferingComposer.module.css.
+ */
+
+/* The plate: white, its edge and one shadow, 16 round. */
+.plate {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid var(--fi-plate-edge, transparent);
+  border-radius: var(--fi-r-plate);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fi-type-section);
+  font-weight: var(--fi-w-title);
+  letter-spacing: -0.012em;
+  line-height: var(--fi-lh-title);
+}
+
+.lede {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+  text-wrap: pretty;
+}
+
+.said {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.link {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--fi-blue-text);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sentenceSaid {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-name);
+  line-height: var(--fi-lh-statement);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.with {
+  margin: 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+}
+
+.inline {
+  color: var(--fi-blue-text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .link:hover,
+  .inline:hover {
+    text-decoration: underline;
+  }
+}
+
+.link:focus-visible,
+.inline:focus-visible {
+  border-radius: var(--fi-r-micro);
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.problem {
+  margin: 0;
+  color: var(--fi-danger);
+  font-size: var(--fi-type-label);
+}
+
+/* ── On the sheet ───────────────────────────────────────────────────── */
+
+.sheetLede {
+  margin: 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+}
+
+/* A field you type a sentence into: white, one edge, like every field. */
+.sentence {
+  width: 100%;
+  min-height: 88px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--fi-r-control);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-ring-edge);
+  color: var(--fi-ink);
+  font: inherit;
+  font-size: var(--fi-type-name);
+  line-height: var(--fi-lh-body);
+  resize: none;
+  field-sizing: content;
+}
+
+.sentence::placeholder {
+  color: var(--fi-faint);
+}
+
+.sentence:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 1px;
+}
+
+.organization {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .plate {
+    padding: 20px 16px;
+  }
+
+  /* Typing on a phone is 16 px, so the page doesn't zoom. */
+  .sentence {
+    font-size: 16px;
+  }
+}

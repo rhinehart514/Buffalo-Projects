@@ -1,0 +1,172 @@
+/*
+ * A closed part of /app, for someone waiting in line. Laid out like the
+ * first board (Board.module.css `.first`): what it is and the way back on
+ * the leading side, the person's place and what is open to them beside it.
+ * One column below 900 px. Tokens (--fi-*) come from the profile `.screen`.
+ */
+
+.page {
+  display: grid;
+  align-items: start;
+  gap: 64px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.lead {
+  display: flex;
+  max-width: 560px;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.lead .title {
+  font-size: var(--fi-type-display);
+  line-height: var(--fi-lh-display);
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+.says {
+  margin: 0;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-lead);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 28px;
+}
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 24px;
+  border-radius: var(--fi-r-sheet);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+}
+
+.plateHead {
+  margin: 0 0 4px;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-section);
+  font-weight: var(--fi-w-title);
+  letter-spacing: -0.012em;
+}
+
+.list {
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rows are set apart by room and a hover ground, never a rule. */
+.row {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: var(--fi-r-control);
+  color: var(--fi-ink);
+  text-decoration: none;
+  transition: background-color var(--fi-quick) ease-out;
+}
+
+.row svg {
+  flex: none;
+  color: var(--fi-muted);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+.rowWords {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowName {
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  letter-spacing: var(--fi-track-name);
+}
+
+.rowSays {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  line-height: var(--fi-lh-label);
+}
+
+@container (max-width: 900px) {
+  .page {
+    gap: 32px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lead .title {
+    font-size: var(--fi-type-title);
+    line-height: 1.12;
+  }
+
+  .side {
+    padding-top: 0;
+  }
+}
+
+/* The side arrives a beat after the header, as the board's sections do. */
+[data-instrument]:not([data-entered]) .side > * {
+  animation: waiting-fade 300ms ease-out 100ms backwards;
+}
+
+[data-instrument]:not([data-entered]) .side > :nth-child(2) {
+  animation-delay: 200ms;
+}
+
+[data-instrument]:not([data-entered]) .lead > :not(:first-child) {
+  animation: waiting-fade 300ms ease-out 100ms backwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-instrument]:not([data-entered]) .side > *,
+  [data-instrument]:not([data-entered]) .lead > :not(:first-child) {
+    animation-name: waiting-enter;
+  }
+}
+
+@keyframes waiting-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes waiting-enter {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(12px);
+  }
+}

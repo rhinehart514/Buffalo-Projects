@@ -38,7 +38,8 @@ The person put a project on their waiting profile (`projectAt`, set once by `mar
 - Only `store.ts` reads or writes `waitlistEntries` (`scripts/check-architecture-boundaries.mjs`); account deletion removes it by uid (`builders/deletion.ts`). Firestore rules deny clients: every read and write goes through the routes.
 - Every personal route needs a verified email. The line is keyed by address, and admission trusts only a verified one.
 - No public ranking, no names, no invented counts. `/api/waitlist/count` returns the real number waiting, or null below 25.
-- The two notices in `notices.ts` (`onJoined`, `onAdmitted`) send nothing today. Emails are filled in there, behind their own flag, off until the owner turns it on.
+- The two notices in `notices.ts` (`onJoined`, `onAdmitted`) email a confirmation (with a signed leave link to `/beta/leave/<token>`, `emailsLeave.ts`) and "you're in" (once per person, claimed in `noticeAdmittedAt`), only when `WAITLIST_EMAILS=1`.
+- The owner brings in people who were here before the waitlist opened from the admin Waitlist tab (`/api/admin/waitlist/prior`: a preview first, a write only on confirm).
 - Place is computed from one read of the whole collection. Fine for thousands; switch to a count query before the line is much larger.
 
 ## For other code

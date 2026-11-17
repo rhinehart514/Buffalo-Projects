@@ -5,13 +5,26 @@ import {
   PathnameContext,
   SearchParamsContext,
 } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+import { ViewTransitions } from "next-view-transitions";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as providers from "../providers";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam } from "@/teams/client";
 import { agentRulesSchema } from "@/teams/contracts";
+import { WaitingBand } from "@/waitlist/ui/WaitingBand";
+import { useWaiting } from "@/waitlist/ui/WaitingContext";
 import AuthenticatedLayout from "./layout";
+
+/** Stands in for the board: draws the band when the layout says the person is waiting. */
+function BoardProbe() {
+  const waiting = useWaiting();
+  return waiting ? (
+    <WaitingBand place={waiting.place} />
+  ) : (
+    <p>Personal workspace</p>
+  );
+}
 
 function renderAt(
   pathname: string,
@@ -31,7 +44,9 @@ function renderAt(
     >
       <PathnameContext.Provider value={pathname}>
         <SearchParamsContext.Provider value={new URLSearchParams()}>
-          <AuthenticatedLayout>{children}</AuthenticatedLayout>
+          <ViewTransitions>
+            <AuthenticatedLayout>{children}</AuthenticatedLayout>
+          </ViewTransitions>
         </SearchParamsContext.Provider>
       </PathnameContext.Provider>
     </AppRouterContext.Provider>,
@@ -189,15 +204,23 @@ describe("profiles and organizations beta", () => {
         name: "Profiles and organizations are still being built.",
       }),
     ).toBeVisible();
+    // Its main move is joining the waitlist; jobs and events stay open.
+    expect(
+      screen.getByRole("link", { name: "Join the waitlist" }),
+    ).toHaveAttribute("href", "/beta");
     expect(screen.getByRole("link", { name: "Browse jobs" })).toHaveAttribute(
       "href",
       "/jobs",
+    );
+    expect(screen.getByRole("link", { name: "See events" })).toHaveAttribute(
+      "href",
+      "/events",
     );
     expect(screen.queryByText("Team")).not.toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("keeps the workspace closed to a person still waiting in line", async () => {
+  it("opens the board to a person waiting in line, with their place over it", async () => {
     stubObserver();
     stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
       admitted: false,
@@ -205,13 +228,99 @@ describe("profiles and organizations beta", () => {
       place: 4,
     });
     stubTeams(0);
-    renderAt("/app/team", <p>Team</p>);
+    renderAt("/app", <BoardProbe />);
     expect(
-      await screen.findByRole("heading", {
-        name: "Profiles and organizations are still being built.",
+      await screen.findByRole("region", {
+        name: "Your place on the waitlist",
       }),
     ).toBeVisible();
-    expect(screen.queryByText("Team")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("You’re on the waitlist, 4th in line."),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Leave the list" }),
+    ).toHaveAttribute("href", "/beta");
+    expect(
+      screen.queryByRole("heading", {
+        name: "Profiles and organizations are still being built.",
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("lets a person waiting in line bring work in from GitHub", async () => {
+    stubObserver();
+    stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
+      admitted: false,
+      waiting: true,
+      place: 9,
+    });
+    stubTeams(0);
+    renderAt("/app/import", <p>From GitHub</p>);
+    expect(await screen.findByText("From GitHub")).toBeVisible();
+  });
+
+  it("tells a person waiting in line that Team opens when they are let in", async () => {
+    stubObserver();
+    stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
+      admitted: false,
+      waiting: true,
+      place: 4,
+    });
+    stubTeams(0);
+    renderAt("/app/team", <p>Team page</p>);
+    expect(
+      await screen.findByRole("heading", {
+        name: "Team opens when you’re let in.",
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Go to your board" }),
+    ).toHaveAttribute("href", "/app");
+    expect(
+      screen.getByText("You’re on the waitlist, 4th in line."),
+    ).toBeVisible();
+    expect(screen.queryByText("Team page")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", {
+        name: "Profiles and organizations are still being built.",
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps a project's own page closed while its owner waits in line", async () => {
+    stubObserver();
+    stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
+      admitted: false,
+      waiting: true,
+      place: null,
+    });
+    stubTeams(0);
+    renderAt("/app/project/mara/shop", <p>Project page</p>);
+    expect(
+      await screen.findByRole("heading", {
+        name: "This project’s page opens when you’re let in.",
+      }),
+    ).toBeVisible();
+    expect(screen.getByText("You’re on the waitlist.")).toBeVisible();
+    expect(screen.queryByText("Project page")).not.toBeInTheDocument();
+  });
+
+  it("opens everything as before to a person let in, with no waiting band", async () => {
+    stubObserver();
+    stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
+      admitted: true,
+      waiting: false,
+      place: null,
+    });
+    stubTeams(0);
+    renderAt("/app", <BoardProbe />);
+    expect(await screen.findByText("Personal workspace")).toBeVisible();
+    cleanup();
+    renderAt("/app/team", <p>Team page</p>);
+    expect(await screen.findByText("Team page")).toBeVisible();
+    expect(
+      screen.queryByRole("region", { name: "Your place on the waitlist" }),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps account settings open to every account", async () => {

@@ -271,6 +271,8 @@ export async function joinWaitlist(
       startingFresh: false,
       organization: null,
       projectAt: existing?.projectAt ?? null,
+      // Rejoining never earns a second "you're in" email.
+      noticeAdmittedAt: existing?.noticeAdmittedAt ?? null,
       admittedAt: null,
       admittedBy: null,
       removedAt: null,
@@ -346,6 +348,74 @@ export async function leaveWaitlist(
         updatedAt: at,
       }),
     );
+    return true;
+  });
+}
+
+/** One entry by its id, whatever its status. Ids are what signed leave links carry. */
+export async function readWaitlistEntryById(
+  id: string,
+  { db = adminDb }: WaitlistStoreOptions = {},
+): Promise<WaitlistEntry | null> {
+  return parse(id, (await entries(db).doc(id).get()).data());
+}
+
+/** What leaving from an email link did. */
+export type LeaveByLinkOutcome = "left" | "admitted" | "not-in-line";
+
+/**
+ * Leave the line from a signed email link (emailsLeave.ts), with no sign-in.
+ * The same rule as leaveWaitlist: what they said they were making is cleared,
+ * the address and times stay, and someone already let in is told so and
+ * changes nothing. The entry keeps whatever account it was linked to.
+ */
+export async function leaveWaitlistById(
+  id: string,
+  { db = adminDb, now = new Date() }: WaitlistStoreOptions = {},
+): Promise<LeaveByLinkOutcome> {
+  const ref = entries(db).doc(id);
+  return db.runTransaction(async (transaction) => {
+    const existing = parse(id, (await transaction.get(ref)).data());
+    if (!existing || statusOf(existing) === "removed") {
+      return "not-in-line";
+    }
+    if (statusOf(existing) === "admitted") {
+      return "admitted";
+    }
+    const at = now.toISOString();
+    transaction.set(
+      ref,
+      stored({
+        ...existing,
+        makingLink: null,
+        makingSentence: null,
+        startingFresh: false,
+        organization: null,
+        removedAt: at,
+        updatedAt: at,
+      }),
+    );
+    return "left";
+  });
+}
+
+/**
+ * Claim the one "you're in" email for this entry: true the first time, and
+ * false ever after (or when the entry is gone), so an admission undone and
+ * made again never sends it twice. Claimed before sending, so a send that
+ * fails is not tried again: at most once, never twice.
+ */
+export async function claimAdmittedNotice(
+  id: string,
+  { db = adminDb, now = new Date() }: WaitlistStoreOptions = {},
+): Promise<boolean> {
+  const ref = entries(db).doc(id);
+  return db.runTransaction(async (transaction) => {
+    const existing = parse(id, (await transaction.get(ref)).data());
+    if (!existing || existing.noticeAdmittedAt) {
+      return false;
+    }
+    transaction.update(ref, { noticeAdmittedAt: now.toISOString() });
     return true;
   });
 }

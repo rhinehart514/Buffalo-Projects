@@ -23,6 +23,7 @@ import { GET as verifyAdmin } from "./verify/route";
 import { GET as listVouches } from "./vouches/route";
 import { PATCH as updateVouch } from "./vouches/[id]/route";
 import { GET as listWaitlist, POST as actOnWaitlist } from "./waitlist/route";
+import { POST as seedPriorWaitlist } from "./waitlist/prior/route";
 
 const builderContext = { params: Promise.resolve({ uid: "builder-1" }) };
 const vouchContext = { params: Promise.resolve({ id: "vouch-1" }) };
@@ -94,5 +95,6 @@ describe("Admin authentication boundary", () => {
     await expectUnauthorized(updateVouch(request("PATCH"), vouchContext));
     await expectUnauthorized(listWaitlist(request("GET")));
     await expectUnauthorized(actOnWaitlist(request("POST")));
+    await expectUnauthorized(seedPriorWaitlist(request("POST")));
   });
 });

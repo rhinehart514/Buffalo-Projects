@@ -69,6 +69,12 @@ export const waitlistEntrySchema = z.object({
   /** When they took themselves out of the line. */
   removedAt: z.string().nullable(),
   updatedAt: z.string(),
+  /**
+   * When the "you're in" email was claimed for this person (notices.ts). Set
+   * once, before sending, so an admission undone and made again never sends
+   * it twice. Absent on entries written before the emails existed.
+   */
+  noticeAdmittedAt: z.string().nullish(),
 });
 export type WaitlistEntry = z.infer<typeof waitlistEntrySchema>;
 
@@ -197,3 +203,42 @@ export const betaAdmissionResponseSchema = z.object({
   place: z.number().int().positive().nullable().default(null),
 });
 export type BetaAdmission = z.infer<typeof betaAdmissionResponseSchema>;
+
+/**
+ * POST /api/admin/waitlist/prior: put the people who were here before the
+ * waitlist opened at the front of the line. Without `confirm` it only counts;
+ * with `confirm: true` it writes. It never sends anything to anyone.
+ */
+export const priorSeedInputSchema = z
+  .object({ confirm: z.boolean().default(false) })
+  .strict();
+export type PriorSeedInput = z.input<typeof priorSeedInputSchema>;
+
+/** What bringing in the people who were here before would do, before it does it. */
+export const priorSeedPreviewSchema = z.object({
+  mode: z.literal("preview"),
+  /** People with an account made before the waitlist opened who would be added. */
+  accounts: z.number().int().nonnegative(),
+  /** People with only an early-access request (no account) who would be added. */
+  earlyAccess: z.number().int().nonnegative(),
+  /** People who were here before and are already on the line; they stay as they are. */
+  alreadyInLine: z.number().int().nonnegative(),
+  /** People who were here before and are already let in by the env lists; left out. */
+  listed: z.number().int().nonnegative(),
+});
+export type PriorSeedPreview = z.infer<typeof priorSeedPreviewSchema>;
+
+/** What the confirmed call wrote. */
+export const priorSeedResultSchema = z.object({
+  mode: z.literal("written"),
+  /** Entries added to the line. */
+  written: z.number().int().nonnegative(),
+  /** People already on the line, left as they were. */
+  kept: z.number().int().nonnegative(),
+});
+export type PriorSeedResult = z.infer<typeof priorSeedResultSchema>;
+
+export const priorSeedResponseSchema = z.discriminatedUnion("mode", [
+  priorSeedPreviewSchema,
+  priorSeedResultSchema,
+]);
