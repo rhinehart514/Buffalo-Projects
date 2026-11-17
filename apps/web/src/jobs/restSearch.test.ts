@@ -4,7 +4,7 @@ import type { RawJobPosting, RawJobSource } from "@/jobs/types";
 import { describe, expect, it } from "vitest";
 
 import { searchJobs } from "./jobSearchService";
-import { parseJobsQuery } from "./restSearch";
+import { parseJobsQuery, searchRestJobs } from "./restSearch";
 import { buildCoverage } from "./refresh";
 import type { PublishedJob } from "./schema";
 
@@ -297,5 +297,24 @@ describe("REST Jobs search through published admission", () => {
       skills: [{ value: "forklift", requirement: "required" }],
     });
     expect(body.jobs[0].deadline).toBe("2026-10-15");
+  });
+});
+
+describe("REST coverage block", () => {
+  it("states regional coverage with its method, limits and sources", () => {
+    const { coverage } = searchRestJobs(
+      parseJobsQuery(new URLSearchParams("limit=1")),
+      new Date(),
+    );
+    expect(coverage.regional.employers.filed).toBeGreaterThan(0);
+    expect(coverage.regional.employers.read).toBeLessThanOrEqual(
+      coverage.regional.employers.filed,
+    );
+    expect(coverage.regional.summary).toMatch(
+      /^We read [\d,]+ of the [\d,]+ Western New York employers that filed a \d{4} Form 5500/u,
+    );
+    expect(coverage.regional.method.length).toBeGreaterThan(0);
+    expect(coverage.regional.limits.length).toBeGreaterThan(0);
+    expect(coverage.regional.sources).toHaveLength(3);
   });
 });

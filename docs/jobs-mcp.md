@@ -63,7 +63,12 @@ Report a listing that looks wrong. Arguments: `jobId` (the `id` from `search_job
 The report goes to maintainers for review. It does not change or hide the listing. The tool is not idempotent: each call stores one report. It shares a budget of 20 reports an hour per network address with the HTTP endpoint below, and stores only a keyed hash of the address.
 
 ```json
-{ "status": "received", "jobId": "acv-auctions-account-support-abc123", "reason": "wrong-pay", "next": "Buffalo Projects maintainers review reports ..." }
+{
+  "status": "received",
+  "jobId": "acv-auctions-account-support-abc123",
+  "reason": "wrong-pay",
+  "next": "Buffalo Projects maintainers review reports ..."
+}
 ```
 
 An unknown `jobId`, an unknown `reason`, or an exhausted budget returns a tool error and stores nothing.
@@ -78,19 +83,19 @@ curl -X POST https://buffaloprojects.com/api/jobs/reports \
   -d '{"jobId":"43north-jobs-43north-org-jobs:40335","reason":"closed"}'
 ```
 
-| Status | Body | Meaning |
-|---|---|---|
-| 201 | `{"status":"received"}` | Stored for review. |
-| 400 | `{"error":"..."}` | Malformed JSON, unknown reason, unknown field, or a note over 500 characters. |
-| 403 | `{"error":"Forbidden"}` | A browser on another site sent it. |
-| 404 | `{"error":"We could not find that listing."}` | No published job has that id or job page slug. |
-| 413 | `{"error":"Report is too long."}` | Body over 4,000 bytes. |
-| 429 | `{"code":"RATE_LIMITED",...}` | Over 20 reports an hour from this address. |
-| 503 | `{"error":"..."}` | Storage or abuse protection is unavailable; retry later. |
+| Status | Body                                          | Meaning                                                                       |
+| ------ | --------------------------------------------- | ----------------------------------------------------------------------------- |
+| 201    | `{"status":"received"}`                       | Stored for review.                                                            |
+| 400    | `{"error":"..."}`                             | Malformed JSON, unknown reason, unknown field, or a note over 500 characters. |
+| 403    | `{"error":"Forbidden"}`                       | A browser on another site sent it.                                            |
+| 404    | `{"error":"We could not find that listing."}` | No published job has that id or job page slug.                                |
+| 413    | `{"error":"Report is too long."}`             | Body over 4,000 bytes.                                                        |
+| 429    | `{"code":"RATE_LIMITED",...}`                 | Over 20 reports an hour from this address.                                    |
+| 503    | `{"error":"..."}`                             | Storage or abuse protection is unavailable; retry later.                      |
 
 ## Data quality
 
-`GET https://buffaloprojects.com/api/jobs/sources` returns a quality scorecard for each source in the current snapshot: how many postings it has, the share that state pay, work mode, employment type, and a posted date, and the latest weekly accuracy audit that sampled the source. Sources added since the last audit say `not-yet-audited`; sources sampled only in the 2026-10-16 hand-checked baseline, which recorded totals, say `sampled-totals-only`. An audited source's `errorRate` comes from one or two sampled postings, so treat it as a flag. `list_job_sources` returns the same `quality` object on each source, and `GET /api/jobs` carries corpus-wide shares in `coverage.quality`.
+`GET https://buffaloprojects.com/api/jobs/sources` returns a quality scorecard for each source in the current snapshot: how many postings it has, the share that state pay, work mode, employment type, and a posted date, and the latest weekly accuracy audit that sampled the source. Sources added since the last audit say `not-yet-audited`; sources sampled only in the 2026-10-16 hand-checked baseline, which recorded totals, say `sampled-totals-only`. An audited source's `errorRate` comes from one or two sampled postings, so treat it as a flag. `list_job_sources` returns the same `quality` object on each source, and `GET /api/jobs` carries corpus-wide shares in `coverage.quality`. `coverage.regional` states how much of WNY hiring the index reads: filed employers read (DOL Form 5500, 50+ active participants) and open WNY postings per opening implied by BLS QCEW and JOLTS, with its method, limits and sources.
 
 ## Privacy and authority
 

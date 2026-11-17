@@ -56,17 +56,25 @@ export interface EmployerCoverage {
   unread: EmployerFiling[];
 }
 
-function identityKey(name: string): string {
+/** The key a filed or registered employer name resolves to. */
+export function employerIdentityKey(name: string): string {
   return seedEmployerIdentity(filedOrganizationName(name));
+}
+
+/** The key a filing resolves to, through its alias when it has one. */
+export function filingIdentityKey(filing: EmployerFiling): string {
+  return employerIdentityKey(
+    FILED_NAME_ALIASES.get(filing.name) ?? filing.name,
+  );
 }
 
 export function employerCoverage(
   filings: EmployerFilings,
   readNames: readonly string[],
 ): EmployerCoverage {
-  const read = new Set(readNames.map(identityKey));
+  const read = new Set(readNames.map(employerIdentityKey));
   const isRead = (filing: EmployerFiling) =>
-    read.has(identityKey(FILED_NAME_ALIASES.get(filing.name) ?? filing.name));
+    read.has(filingIdentityKey(filing));
   const band = (label: string, members: readonly EmployerFiling[]) => ({
     label,
     employers: members.length,

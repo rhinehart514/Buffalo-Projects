@@ -20,6 +20,7 @@ import {
   type CursorKey,
 } from "./searchHelpers";
 
+import { publishedRegionalCoverage } from "@/reports/regionalCoverageLive";
 import { publishedSourceScorecard } from "@/reports/sourceScorecardLive";
 
 const DEFAULT_LIMIT = JOB_SEARCH_DEFAULT_LIMIT;
@@ -265,6 +266,7 @@ export function searchRestJobs(query: JobsQuery, now: Date) {
       retainedPostingCount: snapshot.coverage.retainedPostingCount,
       snapshotPostingCount: snapshot.coverage.activePostingCount,
       quality: publishedSourceScorecard().corpus,
+      regional: publishedRegionalCoverage(now),
     },
   };
 }
