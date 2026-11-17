@@ -8,8 +8,10 @@ import { organizationPictures } from "../../pictures";
 
 import { ClaimOrganizationScreen } from "./ClaimOrganizationScreen";
 
+import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { loadOrganizationPage } from "@/organizations/pageRead";
+import { BetaScreen } from "@/profile/BetaScreen";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -47,6 +49,11 @@ export default async function ClaimOrganizationPage({ params }: Props) {
     notFound();
   }
   const { organization } = projection;
+
+  // Keeping a page leads into the organization's Team, which is in beta.
+  if (!profilesBetaOpen()) {
+    return <BetaScreen signedIn={false} />;
+  }
 
   return (
     <article className={`${styles["page"]} bp-system`}>

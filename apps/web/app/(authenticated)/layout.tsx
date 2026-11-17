@@ -8,6 +8,7 @@ import { z } from "zod";
 import { Providers } from "../providers";
 
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
+import { profilesBetaGates } from "@/domain/profilesBeta";
 import {
   type BuilderPresence,
   type OrganizationTeamAccess,
@@ -16,6 +17,7 @@ import {
   requiresBuilderProfile,
 } from "@/lib/builderProfileGuard";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { BetaScreen } from "@/profile/BetaScreen";
 import { LoadingScreen } from "@/profile/LoadingScreen";
 import { Standby } from "@/profile/parts";
 import { useAuthStore } from "@/stores/authStore";
@@ -26,6 +28,7 @@ const PROFILE_SCREEN =
   /^\/app(?:\/(?:people|calls|settings|import|team(?:\/join\/[\w-]+)?|project\/[\w.-]+\/[\w.-]+))?\/?$/u;
 
 const builderReadSchema = z.object({ builder: z.unknown().optional() });
+const betaReadSchema = z.object({ admitted: z.boolean() });
 
 export default function AuthenticatedLayout({
   children,
@@ -53,6 +56,8 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   const loading = useAuthStore((state) => state.loading);
   const initialized = useAuthStore((state) => state.initialized);
   const [timedOut, setTimedOut] = useState(false);
+  const gated = profilesBetaGates(pathname);
+  const beta = useProfilesBeta(gated);
   const builderPresence = useBuilderPresence(pathname);
 
   useEffect(() => {
@@ -67,7 +72,7 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   // Auth guard — redirect unauthenticated users to sign in
   // Only redirect after auth has fully initialized (not during hydration)
   useEffect(() => {
-    if (initialized && !loading && !user) {
+    if (initialized && !loading && !user && !gated) {
       try {
         const query = searchParams.toString();
         const destination = query ? `${pathname}?${query}` : pathname;
@@ -76,7 +81,7 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
         // Suppress navigation error during unmount
       }
     }
-  }, [user, loading, initialized, pathname, router, searchParams]);
+  }, [user, loading, initialized, gated, pathname, router, searchParams]);
 
   if (loading || !initialized) {
     return timedOut ? (
@@ -94,7 +99,24 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   }
 
   if (!user) {
+    if (gated) {
+      const query = searchParams.toString();
+      return (
+        <BetaScreen
+          signedIn={false}
+          destination={query ? `${pathname}?${query}` : pathname}
+        />
+      );
+    }
     return <LoadingScreen what="sign in" />;
+  }
+
+  if (gated && beta === "checking") {
+    return <LoadingScreen />;
+  }
+
+  if (gated && beta === "closed") {
+    return <BetaScreen signedIn />;
   }
 
   return (
@@ -124,6 +146,55 @@ function StandaloneFrame({ children }: { children: ReactNode }) {
       {children}
     </>
   );
+}
+
+/**
+ * Read once per signed-in account whether it is in the profiles and
+ * organizations beta. A failed read keeps the beta closed.
+ */
+function useProfilesBeta(gated: boolean): "checking" | "admitted" | "closed" {
+  const uid = useAuthStore((state) => state.user?.uid);
+  const [result, setResult] = useState<{
+    uid: string;
+    admitted: boolean;
+  } | null>(null);
+  const settled = Boolean(uid && result?.uid === uid);
+
+  useEffect(() => {
+    if (!uid || !gated || settled) {
+      return;
+    }
+    let active = true;
+    void (async () => {
+      let admitted = false;
+      try {
+        const token = await getIdToken();
+        if (token) {
+          const response = await fetch("/api/account/beta", {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          });
+          if (response.ok) {
+            const payload = betaReadSchema.safeParse(await response.json());
+            admitted = payload.success && payload.data.admitted;
+          }
+        }
+      } catch {
+        admitted = false;
+      }
+      if (active) {
+        setResult({ uid, admitted });
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [uid, gated, settled]);
+
+  if (!uid || !settled || !result) {
+    return "checking";
+  }
+  return result.admitted ? "admitted" : "closed";
 }
 
 /**

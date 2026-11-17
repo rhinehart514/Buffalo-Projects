@@ -66,10 +66,23 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-function stubBuilderRead(response: Response) {
-  const fetchMock = vi.fn(async () => response);
+function stubBuilderRead(response: Response, beta = { admitted: true }) {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
+    String(input) === "/api/account/beta" ? Response.json(beta) : response,
+  );
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
+}
+
+function stubObserver() {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
 }
 
 function stubTeams(organizationTeams: number) {
@@ -135,14 +148,7 @@ describe("builder profile path", () => {
     const fetchMock = stubBuilderRead(Response.json({ builder: null }));
     stubTeams(0);
     // restoreAllMocks() in the previous test emptied the shared observer mock.
-    vi.stubGlobal(
-      "IntersectionObserver",
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    );
+    stubObserver();
     const replace = vi.fn();
     renderAt("/admin", <p>Operator tools</p>, replace);
     expect(screen.getByText("Operator tools")).toBeVisible();
@@ -161,5 +167,53 @@ describe("builder profile path", () => {
     expect(
       screen.queryByRole("link", { name: "Buffalo Projects home" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("profiles and organizations beta", () => {
+  it("shows the beta screen to an account outside the beta, and not the workspace", async () => {
+    stubObserver();
+    stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
+      admitted: false,
+    });
+    stubTeams(0);
+    const replace = vi.fn();
+    renderAt("/app/team", <p>Team</p>, replace);
+    expect(
+      await screen.findByRole("heading", {
+        name: "Profiles and organizations are still being built.",
+      }),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Browse jobs" })).toHaveAttribute(
+      "href",
+      "/jobs",
+    );
+    expect(screen.queryByText("Team")).not.toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("keeps account settings open to every account", async () => {
+    stubObserver();
+    const fetchMock = stubBuilderRead(Response.json({ builder: null }), {
+      admitted: false,
+    });
+    stubTeams(0);
+    renderAt("/app/settings", <p>Settings</p>);
+    expect(await screen.findByText("Settings")).toBeVisible();
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      "/api/account/beta",
+      expect.anything(),
+    );
+  });
+
+  it("shows a signed-out visitor the beta screen with a way back in", async () => {
+    stubObserver();
+    useAuthStore.setState({ user: null });
+    const replace = vi.fn();
+    renderAt("/app", <p>Personal workspace</p>, replace);
+    expect(
+      await screen.findByRole("link", { name: "Sign in" }),
+    ).toHaveAttribute("href", "/signin?redirect=%2Fapp");
+    expect(replace).not.toHaveBeenCalled();
   });
 });
