@@ -1,0 +1,190 @@
+import { describe, expect, it } from "vitest";
+
+import { gridWork, ownerFacts, visitorFacts } from "./recordFacts";
+
+import type { Background } from "@/background/contracts";
+import type { PublicBuilderRecordProjection } from "@/composition/publicBuilderReads";
+import type { ImportedProject } from "@/projectImport/github";
+import type { ImportState } from "@/projectImport/model";
+import type { Wants } from "@/wants/contracts";
+
+const repo = (name: string): ImportedProject => ({
+  fullName: `jreyes/${name}`,
+  name,
+  owner: "jreyes",
+  ownerIsOrg: false,
+  private: false,
+  description: `${name} says what it is`,
+  topics: [],
+  languages: ["TypeScript"],
+  liveUrl: null,
+  liveUrlSource: null,
+  liveStatus: null,
+  lastDeploy: null,
+  deployHistory: [],
+  iconUrl: null,
+  lastCommit: null,
+  pushedAt: "2026-11-15T12:00:00.000Z",
+  commits30d: 9,
+  commitsCapped: false,
+  agentCommits30d: 0,
+  activeDays30d: 4,
+  people: ["jreyes"],
+  agents: [],
+  stage: "building",
+  findings: [],
+});
+
+const GRID: ImportState = {
+  login: "jreyes",
+  importedAt: "2026-11-18T00:00:00.000Z",
+  source: "oauth",
+  projects: [repo("pucktracker"), repo("rink-model")],
+  choices: {
+    "jreyes/pucktracker": { show: true, public: true, sharing: "public" },
+    "jreyes/rink-model": {
+      show: true,
+      sharing: "team",
+      team: ["Sam"],
+    },
+  },
+};
+
+const PROJECTION = {
+  builder: {
+    name: "Jordan Reyes",
+    handle: "jreyes",
+    track: "builder",
+    tags: [],
+    oneLiner: "Building PuckTracker",
+  },
+  privacy: "public",
+  profileUrl: "https://buffalo.test/b/jreyes",
+  jsonUrl: "https://buffalo.test/b/jreyes/json",
+  cacheScope: "public",
+  agentIdentity: { seekingTypes: [], metric: null, createdAt: null },
+  projects: [],
+  vouches: [
+    {
+      id: "v1",
+      authorName: "Northtown Ice Center",
+      authorRole: null,
+      text: "Built the rink tablet app with us",
+      completedAt: "2026-11-12T12:00:00.000Z",
+    },
+  ],
+  workEntries: [],
+  ownerCreditsByProject: {},
+  organizationCredits: [],
+  hiddenProjectCount: 3,
+} satisfies PublicBuilderRecordProjection;
+
+const WANTS: Wants = {
+  wants: ["clients"],
+  terms: { rate: "$65 an hour" },
+  shown: false,
+  saidAt: "2026-11-03T12:00:00.000Z",
+};
+
+const BACKGROUND: Background = {
+  lines: ["Shift lead, campus rink 2022 - 2023", "Call me at 716-555-0100"],
+  roles: [{ title: "Shift lead", at: "campus rink", when: "2022 - 2023" }],
+  listed: [],
+  place: null,
+  shown: false,
+  saidAt: "2026-11-03T12:00:00.000Z",
+};
+
+describe("visitorFacts", () => {
+  it("keeps wants, past roles and private projects from a visitor", () => {
+    const facts = visitorFacts({
+      projection: PROJECTION,
+      grid: GRID,
+      wants: WANTS,
+      background: BACKGROUND,
+      profilesOpen: true,
+    });
+    expect(facts.wants).toEqual({
+      kinds: [],
+      terms: {},
+      shown: false,
+      saidAt: null,
+    });
+    expect(facts.roles).toEqual({
+      list: [],
+      lines: [],
+      shown: false,
+      saidAt: null,
+    });
+    expect(facts.work.map((fact) => fact.id)).toEqual([
+      "v1",
+      "jreyes/pucktracker",
+    ]);
+    expect(facts.hiddenProjects).toBe(0);
+    expect(JSON.stringify(facts)).not.toContain("rink-model");
+  });
+
+  it("passes shown parts through, never the lines behind past roles", () => {
+    const facts = visitorFacts({
+      projection: PROJECTION,
+      grid: GRID,
+      wants: { ...WANTS, shown: true },
+      background: { ...BACKGROUND, shown: true },
+      profilesOpen: true,
+    });
+    expect(facts.wants.kinds).toEqual(["clients"]);
+    expect(facts.roles.list).toHaveLength(1);
+    expect(facts.roles.lines).toEqual([]);
+    expect(JSON.stringify(facts)).not.toContain("716-555-0100");
+  });
+});
+
+describe("ownerFacts", () => {
+  it("gives the owner every project with its own setting", () => {
+    const facts = ownerFacts({
+      projection: PROJECTION,
+      name: "Jordan Reyes",
+      oneLiner: "Building PuckTracker",
+      grid: GRID,
+      wants: WANTS,
+      background: BACKGROUND,
+      profilesOpen: false,
+    });
+    expect(
+      facts.work
+        .filter((fact) => fact.kind === "made")
+        .map(({ id, isPublic, team }) => ({ id, isPublic, team })),
+    ).toEqual([
+      { id: "jreyes/pucktracker", isPublic: true, team: [] },
+      { id: "jreyes/rink-model", isPublic: false, team: ["Sam"] },
+    ]);
+    expect(facts.hiddenProjects).toBe(3);
+    expect(facts.roles.lines).toHaveLength(2);
+  });
+});
+
+describe("gridWork", () => {
+  it("credits GitHub for what it read and the person for what they added", () => {
+    const named: ImportedProject = {
+      ...repo("named-shop"),
+      fullName: "link/named-shop",
+      owner: "link",
+    };
+    const work = gridWork(
+      {
+        ...GRID,
+        projects: [],
+        linked: [named],
+        choices: { "link/named-shop": { show: true, public: true } },
+      },
+      "public",
+    );
+    expect(work[0]).toMatchObject({
+      source: { by: "you" },
+      href: null,
+      detail: null,
+      at: null,
+    });
+    expect(gridWork(null, "public")).toEqual([]);
+  });
+});
