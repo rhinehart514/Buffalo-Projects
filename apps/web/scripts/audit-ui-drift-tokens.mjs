@@ -340,9 +340,11 @@ export function findBlueGradients({ file, source }, definitions) {
       file,
       line: lineNumberAt(source, index),
       name: "blue gradient",
-      value: `${value.replace(/\s+/gu, " ").slice(0, 160)} [${stops.join(", ")}]`,
+      // The identity is the declaration alone: resolved stops change whenever
+      // the token plumbing does, and that is not new drift.
+      value: value.replace(/\s+/gu, " ").slice(0, 160),
       context,
-      sample: context.slice(0, 240),
+      sample: `${context.slice(0, 200)} [${[...stops].sort().join(", ")}]`,
     });
   };
 

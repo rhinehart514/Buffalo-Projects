@@ -119,7 +119,7 @@
     "blue gradient": [
       {
         "file": "src/map/PublicMapCanvas.module.css",
-        "value": "background: conic-gradient( var(--bp-signal-active) var(--temporal-progress), transparent 0 ) [#1e5be6, #6f97ff, hsl(222 80% 51%), hsl(223 100% 72%), hsl(207.1357 92.5581% 42.1569%)]",
+        "value": "background: conic-gradient( var(--bp-signal-active) var(--temporal-progress), transparent 0 )",
         "context": "background: conic-gradient(",
         "sample": "background: conic-gradient(",
         "count": 1

@@ -131,7 +131,7 @@ test("blue gradients fail through tokens, literals and Tailwind; masks and neutr
     css.map(({ line }) => line),
     [1, 2],
   );
-  assert.match(css[0].value, /hsl\(222 80% 51%\)/u);
+  assert.match(css[0].sample, /hsl\(222 80% 51%\)/u);
 
   const tsx = findBlueGradients(
     {
