@@ -6,9 +6,10 @@ import list from "./Lists.module.css";
 import { Line } from "./OfferingComposer";
 import { Move, Thumb } from "./parts";
 import { SendPanel } from "./SendPanel";
-import { Sheet, sheet } from "./Sheet";
 import type { PersonRef, ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
+
+import { Sheet, sheet } from "@/components/patterns/Sheet";
 
 /**
  * Send one of your projects: with one to send, straight to the send sheet;

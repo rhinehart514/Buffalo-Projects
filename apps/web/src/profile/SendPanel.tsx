@@ -6,10 +6,10 @@ import { Line } from "./OfferingComposer";
 import { Face, Icon, Move, useSay } from "./parts";
 import local from "./SendPanel.module.css";
 import { afterSend, copyLabel, sendTerms } from "./sharedProjectWords";
-import { Sheet, sheet } from "./Sheet";
 import type { PersonRef, ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Input } from "@/components/ui/Input";
 
 const LOGIN = /^@([a-z\d](?:[a-z\d-]{0,37}[a-z\d])?)$/i;

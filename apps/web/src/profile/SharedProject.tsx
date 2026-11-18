@@ -10,8 +10,8 @@ import { Line } from "./OfferingComposer";
 import { Face, Icon, Move } from "./parts";
 import local from "./SharedProject.module.css";
 import { addressLabel, firstOf, sentOn } from "./sharedProjectWords";
-import { Sheet, sheet } from "./Sheet";
 
+import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Input } from "@/components/ui/Input";
 import type { LinkView } from "@/exchanges/contracts";
 

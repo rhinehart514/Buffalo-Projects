@@ -9,12 +9,12 @@ import { useNewJobs, type NewJob } from "./jobsFeed";
 import { DAY, KIND_WORD } from "./listsModel";
 import { Line } from "./OfferingComposer";
 import { Icon, Move, Thumb, useSay } from "./parts";
-import { Sheet, sheet } from "./Sheet";
 import start from "./Start.module.css";
 import type { CallRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 import { kindOrder } from "@/calls/model";
+import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 import { WANT_WORDS, type WantKind } from "@/wants/contracts";
 

@@ -23,7 +23,6 @@ import {
   useSay,
 } from "./parts";
 import { usePublicPage } from "./PublicPageLink";
-import { sheet } from "./Sheet";
 import type { TableModel } from "./tableModel";
 import { rowMove, teamTitle, yourTeamName } from "./teamName";
 import { SpeaksFor, TeamOrganizationWork } from "./TeamOrganization";
@@ -34,6 +33,7 @@ import { TeamWeek } from "./TeamWeek";
 import { fewNames } from "./teamWeekModel";
 import { useProfile } from "./useProfile";
 
+import { sheet } from "@/components/patterns/Sheet";
 import { Input } from "@/components/ui/Input";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam, type SharedWork } from "@/teams/client";

@@ -5,9 +5,9 @@ import { useRef, useState, type FormEvent, type RefObject } from "react";
 import add from "./AddProject.module.css";
 import { Line } from "./OfferingComposer";
 import { Move, useSay } from "./parts";
-import { Sheet, sheet } from "./Sheet";
 import type { ProfileActions } from "./useProfile";
 
+import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Input } from "@/components/ui/Input";
 
 export const NAME_MAX = 60;

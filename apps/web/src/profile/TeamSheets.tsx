@@ -4,9 +4,9 @@ import { useRef, useState, type FormEvent } from "react";
 
 import { Line } from "./OfferingComposer";
 import { Move, useSay } from "./parts";
-import { Sheet, sheet } from "./Sheet";
 import t from "./TeamScreen.module.css";
 
+import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Input } from "@/components/ui/Input";
 import { teamClient } from "@/teams/client";
 import { TEAM_INVITE_DAYS } from "@/teams/contracts";

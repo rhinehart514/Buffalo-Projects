@@ -8,10 +8,10 @@ import { Line } from "./OfferingComposer";
 import { Icon, Move, OwnPicture, Thumb, useSay } from "./parts";
 import { projectPath } from "./paths";
 import { NamingFields, NamingForm } from "./ProjectNaming";
-import { Sheet, sheet } from "./Sheet";
 import type { ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Input } from "@/components/ui/Input";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 

@@ -1,5 +1,6 @@
 /*
- * Posting a role or an event, on a sheet over the page. Three levels a glance
+ * The sheet (patterns/Sheet) and the form laid out on it, first drawn for
+ * posting a role or an event (OfferingComposer). Three levels a glance
  * can tell apart: the sheet's own title; the name being typed, the largest
  * thing on it; then sections, each a small name over one control. Everything
  * starts on one edge, 24 in. The actions sit in a band at the foot, the one

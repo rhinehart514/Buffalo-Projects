@@ -10,10 +10,10 @@ import {
 import list from "./Lists.module.css";
 import { Line } from "./OfferingComposer";
 import { Icon, Move, useSay } from "./parts";
-import { Sheet, sheet } from "./Sheet";
 import type { TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Input } from "@/components/ui/Input";
 
 /** A list in a sentence: "a, b and c". */

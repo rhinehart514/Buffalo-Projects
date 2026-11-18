@@ -1,6 +1,6 @@
 /*
  * The send sheet's own parts. The sheet, its sections, fields and foot come
- * from OfferingComposer.module.css (re-exported by Sheet); this adds only
+ * from patterns/Sheet.module.css (exported by Sheet as `sheet`); this adds only
  * the people already known, the link with its copy move, and the quiet
  * lines that say what sending does.
  */

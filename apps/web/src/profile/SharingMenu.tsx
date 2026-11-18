@@ -6,10 +6,10 @@ import { Line } from "./OfferingComposer";
 import { Face, Icon, Move } from "./parts";
 import { usePublicPagesOpen } from "./ProfileShell";
 import share from "./ProjectSharing.module.css";
-import { Sheet, sheet } from "./Sheet";
 import type { PersonRef, ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Input } from "@/components/ui/Input";
 import type { SharingLevel } from "@/projectImport/model";
 

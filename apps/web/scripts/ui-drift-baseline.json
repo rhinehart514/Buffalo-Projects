@@ -2824,6 +2824,83 @@
         "count": 1
       },
       {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "animation-delay: 120ms",
+        "context": "animation-delay: 120ms;",
+        "sample": "animation-delay: 120ms;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "animation-delay: 140ms",
+        "context": "animation-delay: 140ms;",
+        "sample": "animation-delay: 140ms;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "animation-delay: 160ms",
+        "context": "animation-delay: 160ms;",
+        "sample": "animation-delay: 160ms;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "animation-delay: 40ms",
+        "context": "animation-delay: 40ms;",
+        "sample": "animation-delay: 40ms;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "animation-delay: 80ms",
+        "context": "animation-delay: 80ms;",
+        "sample": "animation-delay: 80ms;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "animation: 150ms",
+        "context": "animation: sheet-fade-out 150ms ease-out both;",
+        "sample": "animation: sheet-fade-out 150ms ease-out both;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "animation: 240ms",
+        "context": "animation: sheet-dim 240ms ease-out both;",
+        "sample": "animation: sheet-dim 240ms ease-out both;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "animation: 380ms",
+        "context": "animation: sheet-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;",
+        "sample": "animation: sheet-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "animation: 440ms",
+        "context": "animation: sheet-open 440ms cubic-bezier(0.16, 1, 0.3, 1) both;",
+        "sample": "animation: sheet-open 440ms cubic-bezier(0.16, 1, 0.3, 1) both;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "transition-duration: 70ms",
+        "context": "transition-duration: var(--fi-quick), var(--fi-quick), 70ms;",
+        "sample": "transition-duration: var(--fi-quick), var(--fi-quick), 70ms;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "transition: 380ms",
+        "context": "transition:",
+        "sample": "transition:",
+        "count": 1
+      },
+      {
         "file": "src/components/public/cohort/NextNightChip.module.css",
         "value": "animation-delay: 220ms",
         "context": "animation-delay: 220ms;",
@@ -3497,83 +3574,6 @@
       },
       {
         "file": "src/profile/Instrument.module.css",
-        "value": "transition: 380ms",
-        "context": "transition:",
-        "sample": "transition:",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "animation-delay: 120ms",
-        "context": "animation-delay: 120ms;",
-        "sample": "animation-delay: 120ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "animation-delay: 140ms",
-        "context": "animation-delay: 140ms;",
-        "sample": "animation-delay: 140ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "animation-delay: 160ms",
-        "context": "animation-delay: 160ms;",
-        "sample": "animation-delay: 160ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "animation-delay: 40ms",
-        "context": "animation-delay: 40ms;",
-        "sample": "animation-delay: 40ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "animation-delay: 80ms",
-        "context": "animation-delay: 80ms;",
-        "sample": "animation-delay: 80ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "animation: 150ms",
-        "context": "animation: sheet-fade-out 150ms ease-out both;",
-        "sample": "animation: sheet-fade-out 150ms ease-out both;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "animation: 240ms",
-        "context": "animation: sheet-dim 240ms ease-out both;",
-        "sample": "animation: sheet-dim 240ms ease-out both;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "animation: 380ms",
-        "context": "animation: sheet-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;",
-        "sample": "animation: sheet-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "animation: 440ms",
-        "context": "animation: sheet-open 440ms cubic-bezier(0.16, 1, 0.3, 1) both;",
-        "sample": "animation: sheet-open 440ms cubic-bezier(0.16, 1, 0.3, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "transition-duration: 70ms",
-        "context": "transition-duration: var(--fi-quick), var(--fi-quick), 70ms;",
-        "sample": "transition-duration: var(--fi-quick), var(--fi-quick), 70ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
         "value": "transition: 380ms",
         "context": "transition:",
         "sample": "transition:",
@@ -8139,6 +8139,55 @@
         "count": 2
       },
       {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "font-size: 11px",
+        "context": "font-size: 11px;",
+        "sample": "font-size: 11px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "font-size: 16px",
+        "context": "font-size: 16px;",
+        "sample": "font-size: 16px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "font-size: 24px",
+        "context": "font-size: 24px;",
+        "sample": "font-size: 24px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "letter-spacing: -0.02em",
+        "context": "letter-spacing: -0.02em;",
+        "sample": "letter-spacing: -0.02em;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "line-height: 1",
+        "context": "line-height: 1;",
+        "sample": "line-height: 1;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "line-height: 1.25",
+        "context": "line-height: 1.25;",
+        "sample": "line-height: 1.25;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "line-height: 1.5",
+        "context": "line-height: 1.5;",
+        "sample": "line-height: 1.5;",
+        "count": 1
+      },
+      {
         "file": "src/components/public/cohort/CohortTicket.module.css",
         "value": "font-size: 11px",
         "context": "font-size: 11px;",
@@ -10566,55 +10615,6 @@
         "context": "line-height: 1.5;",
         "sample": "line-height: 1.5;",
         "count": 2
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "font-size: 11px",
-        "context": "font-size: 11px;",
-        "sample": "font-size: 11px;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "font-size: 16px",
-        "context": "font-size: 16px;",
-        "sample": "font-size: 16px;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "font-size: 24px",
-        "context": "font-size: 24px;",
-        "sample": "font-size: 24px;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "letter-spacing: -0.02em",
-        "context": "letter-spacing: -0.02em;",
-        "sample": "letter-spacing: -0.02em;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "line-height: 1",
-        "context": "line-height: 1;",
-        "sample": "line-height: 1;",
-        "count": 2
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "line-height: 1.25",
-        "context": "line-height: 1.25;",
-        "sample": "line-height: 1.25;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.module.css",
-        "value": "line-height: 1.5",
-        "context": "line-height: 1.5;",
-        "sample": "line-height: 1.5;",
-        "count": 1
       },
       {
         "file": "src/profile/ProjectBold.module.css",

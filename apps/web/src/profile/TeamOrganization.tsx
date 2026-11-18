@@ -13,13 +13,12 @@ import {
 
 import styles from "./Instrument.module.css";
 import { Line, PayField, PlaceField, WhenPicker } from "./OfferingComposer";
-import composer from "./OfferingComposer.module.css";
 import { tidyLink } from "./offeringInput";
 import { Icon, Move, useSay } from "./parts";
-import { Sheet } from "./Sheet";
 import o from "./TeamOrganization.module.css";
 import { useProfile } from "./useProfile";
 
+import { Sheet, sheet as composer } from "@/components/patterns/Sheet";
 import { Input } from "@/components/ui/Input";
 import { targetIdFromHref } from "@/interest/contracts";
 import { ClientRequestError } from "@/lib/http/clientRequest";
