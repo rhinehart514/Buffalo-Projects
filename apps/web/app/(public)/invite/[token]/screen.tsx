@@ -6,16 +6,16 @@ import { useRouter } from "next/navigation";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/Card";
+  Plate,
+  PlateContent,
+  PlateDescription,
+  PlateFooter,
+  PlateHeader,
+  PlateTitle,
+} from "@/components/ui/Plate";
+import { Tag } from "@/components/ui/Tag";
 import type { Project, ProjectInviteKind } from "@/domain/projectContract";
 import { Loader2 } from "@/icons";
 import { auth } from "@/services/firebaseAuthClient";
@@ -116,8 +116,8 @@ export function InviteScreen({
       />
 
       <div className="relative z-10 w-full max-w-[440px]">
-        <Card padding="xl">
-          <CardHeader className="mb-5 gap-5">
+        <Plate padding="xl">
+          <PlateHeader className="mb-5 gap-5">
             <div className="flex items-center gap-3">
               {inviter.avatarUrl ? (
                 <img
@@ -148,22 +148,22 @@ export function InviteScreen({
             </div>
 
             <div className="flex flex-col gap-2">
-              <Badge variant="secondary" size="sm">
+              <Tag tone="muted" size="sm">
                 {isCoOwner ? "Co-owner invite" : "Collaborator invite"}
-              </Badge>
-              <CardTitle as="h1" className="text-[22px] leading-tight">
+              </Tag>
+              <PlateTitle as="h1" className="text-[22px] leading-tight">
                 {inviter.name} invited you to {project.title}
-              </CardTitle>
-              <CardDescription>
+              </PlateTitle>
+              <PlateDescription>
                 {project.description ||
                   (isCoOwner
                     ? "Join with equal Project editing rights."
                     : `Join as ${roleLabel.toLowerCase()}.`)}
-              </CardDescription>
+              </PlateDescription>
             </div>
-          </CardHeader>
+          </PlateHeader>
 
-          <CardContent>
+          <PlateContent>
             {isLoggedIn === false && (
               <div className="flex flex-col gap-1.5 border-t border-border pt-4">
                 <p className="eyebrow-strong text-foreground-tertiary">
@@ -182,10 +182,10 @@ export function InviteScreen({
                 Checking invite
               </div>
             ) : null}
-          </CardContent>
+          </PlateContent>
 
           {isLoggedIn !== null && (
-            <CardFooter className="flex-col items-stretch gap-3">
+            <PlateFooter className="flex-col items-stretch gap-3">
               <Button
                 variant="continuation"
                 size="md"
@@ -222,9 +222,9 @@ export function InviteScreen({
                   Sign in instead
                 </ButtonLink>
               )}
-            </CardFooter>
+            </PlateFooter>
           )}
-        </Card>
+        </Plate>
 
         <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
           Buffalo Projects · Invite links expire

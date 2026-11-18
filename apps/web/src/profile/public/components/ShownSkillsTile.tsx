@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { Badge } from "@/components/ui/Badge";
+import { Tag } from "@/components/ui/Tag";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { shownSkillSchema, type ShownSkill } from "@/projects/skills";
 import { useAuthStore } from "@/stores/authStore";
@@ -93,9 +93,7 @@ export function ShownSkillsTile({
           >
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-medium text-foreground">{skill.label}</h3>
-              <Badge>
-                {skill.strength === "vouched" ? "Vouched" : "Shown"}
-              </Badge>
+              <Tag>{skill.strength === "vouched" ? "Vouched" : "Shown"}</Tag>
             </div>
             {skill.evidence.map((line) => (
               <figure

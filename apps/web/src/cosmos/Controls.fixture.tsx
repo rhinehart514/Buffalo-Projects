@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
@@ -57,9 +56,9 @@ function AllControls() {
 
       <FixtureSection title="Metadata and selection">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge>Primary</Badge>
-          <Badge variant="success">Verified</Badge>
-          <Badge variant="warning">Needs source</Badge>
+          <Tag>Primary</Tag>
+          <Tag tone="success">Verified</Tag>
+          <Tag tone="warning">Needs source</Tag>
           <Tag tone="muted">Source-backed</Tag>
           <Tag onRemove={() => undefined}>Buffalo</Tag>
           {["Jobs", "Events", "Places"].map((label) => (

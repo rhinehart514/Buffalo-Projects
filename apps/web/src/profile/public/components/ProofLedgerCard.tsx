@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Card, CardMeta, type CardProps } from "@/components/ui/Card";
+import { Plate, PlateMeta, type PlateProps } from "@/components/ui/Plate";
 import { Check } from "@/icons";
 import { cn } from "@/lib/utils";
 
@@ -19,19 +19,19 @@ export interface ProofLedgerGroup {
   rows: ProofLedgerRow[];
 }
 
-export interface ProofLedgerCardProps extends Omit<CardProps, "children"> {
+export interface ProofLedgerCardProps extends Omit<PlateProps, "children"> {
   groups: ProofLedgerGroup[];
 }
 
 export function ProofLedgerCard({
   groups,
-  variant = "proof",
+  variant = "surface",
   radius = "lg",
   className,
   ...props
 }: ProofLedgerCardProps) {
   return (
-    <Card
+    <Plate
       variant={variant}
       padding="none"
       radius={radius}
@@ -43,7 +43,7 @@ export function ProofLedgerCard({
           key={group.key}
           className={cn(groupIndex > 0 && "border-t border-border")}
         >
-          <CardMeta className="px-5 pb-1 pt-4">{group.label}</CardMeta>
+          <PlateMeta className="px-5 pb-1 pt-4">{group.label}</PlateMeta>
           <div>
             {group.rows.map((row) => (
               <div
@@ -79,6 +79,6 @@ export function ProofLedgerCard({
           </div>
         </div>
       ))}
-    </Card>
+    </Plate>
   );
 }

@@ -5,9 +5,9 @@ import { z } from "zod";
 
 import styles from "./LinkSheet.module.css";
 
-import { Plate } from "@/components/composition/Plate";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Plate } from "@/components/ui/Plate";
 import { Textarea } from "@/components/ui/Textarea";
 
 const ownerSchema = z.object({ name: z.string() });
@@ -100,7 +100,7 @@ export function QuestionScreen({ token }: { token: string }) {
   }
 
   return (
-    <Plate tone="raised" as="main" className={styles["sheet"]}>
+    <Plate variant="floating" as="main" className={styles["sheet"]}>
       <p className={styles["label"]}>A question for {load.name}</p>
       {load.status === "asked" ? (
         <>

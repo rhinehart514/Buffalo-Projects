@@ -4,9 +4,14 @@ import { formatTimestamp } from "../components/AdminAtoms";
 
 import type { CohortInterestWire } from "./cohortTypes";
 
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import {
+  Plate,
+  PlateContent,
+  PlateHeader,
+  PlateTitle,
+} from "@/components/ui/Plate";
+import { Tag } from "@/components/ui/Tag";
 import { Inbox } from "@/icons";
 
 interface InterestsSectionProps {
@@ -43,14 +48,14 @@ export function InterestsSection({
 
   return (
     <div className="flex flex-col gap-4 font-sans">
-      <Card variant="default" padding="md" radius="lg" aria-busy={loading}>
-        <CardHeader className="flex-row items-center justify-between">
-          <CardTitle>Cohort interest</CardTitle>
+      <Plate padding="md" radius="lg" aria-busy={loading}>
+        <PlateHeader className="flex-row items-center justify-between">
+          <PlateTitle>Cohort interest</PlateTitle>
           <span className="text-xs text-foreground-secondary">
             {activeCount} signed up
           </span>
-        </CardHeader>
-        <CardContent className="gap-3">
+        </PlateHeader>
+        <PlateContent className="gap-3">
           <p className="max-w-3xl text-sm text-foreground-secondary">
             These records capture interest and availability. Dates and
             invitations are confirmed separately. We may email these people only
@@ -160,16 +165,14 @@ export function InterestsSection({
                       </td>
                       <td className="py-3 pr-4">
                         <span className="inline-flex">
-                          <Badge
-                            variant={
-                              interest.status === "active"
-                                ? "success"
-                                : "secondary"
+                          <Tag
+                            tone={
+                              interest.status === "active" ? "success" : "muted"
                             }
                             size="sm"
                           >
                             {STATE_LABEL[interest.status]}
-                          </Badge>
+                          </Tag>
                         </span>
                       </td>
                       <td className="py-3 pr-4 text-right text-xs text-foreground-secondary">
@@ -188,8 +191,8 @@ export function InterestsSection({
               </table>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </PlateContent>
+      </Plate>
     </div>
   );
 }

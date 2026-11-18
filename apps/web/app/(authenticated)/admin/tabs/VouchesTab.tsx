@@ -5,7 +5,6 @@ import { toast } from "sonner";
 
 import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { FilterToggleGroup } from "@/components/ui/Filter";
 import { Tag } from "@/components/ui/Tag";
@@ -196,9 +195,9 @@ export function VouchesTab() {
                       <Tag size="sm">for @{v.builderHandle}</Tag>
                     )}
                     {!v.visible && (
-                      <Badge variant="secondary" size="sm">
+                      <Tag tone="muted" size="sm">
                         Hidden
-                      </Badge>
+                      </Tag>
                     )}
                   </div>
                   {v.text && (

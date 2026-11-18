@@ -3,10 +3,8 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import { Alert } from "@/components/ui/Alert";
-import { Badge } from "@/components/ui/Badge";
+import { Empty } from "@/components/patterns/Empty";
 import { Button } from "@/components/ui/Button";
-import { Card, CardDescription, CardTitle } from "@/components/ui/Card";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { RadioChoiceCard, RadioChoiceGroup } from "@/components/ui/ChoiceCard";
 import { ConfirmDialog } from "@/components/ui/Dialog";
@@ -16,9 +14,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
+import { Plate, PlateDescription, PlateTitle } from "@/components/ui/Plate";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -133,9 +131,9 @@ export default function Components() {
           <Button status="success">Saved example</Button>
         </div>
         {confirmed && (
-          <Alert variant="success" title="Example confirmed">
-            The dialog closed. No data was saved.
-          </Alert>
+          <Plate variant="success" padding="sm" radius="sm" role="status">
+            Example confirmed. The dialog closed and no data was saved.
+          </Plate>
         )}
       </Section>
       <Section
@@ -235,29 +233,31 @@ export default function Components() {
         title="Surfaces"
         description="Content carries the hierarchy. A boundary appears when it groups one inspectable object."
       >
-        <Card>
+        <Plate>
           <div className="flex items-start justify-between gap-6">
             <div>
-              <CardTitle>A place to keep your work</CardTitle>
-              <CardDescription>
+              <PlateTitle>A place to keep your work</PlateTitle>
+              <PlateDescription>
                 Names, context, and the next useful step.
-              </CardDescription>
+              </PlateDescription>
             </div>
             <Check className="size-4 shrink-0 text-success" />
           </div>
-        </Card>
+        </Plate>
         <div className="flex flex-wrap gap-2">
-          <Badge variant="secondary">Private</Badge>
-          <Badge variant="success">Ready</Badge>
-          <Badge variant="warning">Needs review</Badge>
+          <Tag tone="muted">Private</Tag>
+          <Tag tone="success">Ready</Tag>
+          <Tag tone="warning">Needs review</Tag>
         </div>
-        <EmptyState
+        <Empty
           title="Nothing saved yet"
           description="Save a useful Job or Event when you find one."
         />
-        <Alert variant="destructive" title="This source is unavailable">
-          Try again later. Your current work is still here.
-        </Alert>
+        <Empty
+          variant="error"
+          title="This source is unavailable"
+          description="Try again later. Your current work is still here."
+        />
         <div
           aria-busy="true"
           aria-label="Loading example"

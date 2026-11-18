@@ -3,7 +3,7 @@
 import { m, useReducedMotion } from "motion/react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
-import { CardMeta } from "@/components/ui/Card";
+import { PlateMeta } from "@/components/ui/Plate";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +71,7 @@ export function StatCard({
       {delta}
     </p>
   ) : null;
-  const meta = <CardMeta>{label}</CardMeta>;
+  const meta = <PlateMeta>{label}</PlateMeta>;
 
   let inner: ReactNode;
   if (layout === "split") {

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Empty } from "@/components/patterns/Empty";
 import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { AlertCircle, Inbox, Lock, RotateCcw, Search } from "@/icons";
 
@@ -40,7 +40,7 @@ function Comparison() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <Direction name="A · First use" note="one constructive next move">
-          <EmptyState
+          <Empty
             icon={<Inbox />}
             title="Nothing saved yet"
             description="Save a Job or Event from the Map and it will remain available on this device."
@@ -48,7 +48,7 @@ function Comparison() {
           />
         </Direction>
         <Direction name="B · No match" note="keep the person in the task">
-          <EmptyState
+          <Empty
             icon={<Search />}
             title="No records match these filters"
             description="The records are still here. Widen the location or clear one filter to see them."
@@ -63,7 +63,7 @@ function Comparison() {
           name="C · Recoverable failure"
           note="name the failed boundary"
         >
-          <EmptyState
+          <Empty
             icon={<AlertCircle />}
             variant="error"
             title="The source could not be checked"
@@ -79,9 +79,9 @@ function Comparison() {
           name="D · Permission boundary"
           note="explain authority without blame"
         >
-          <EmptyState
+          <Empty
             icon={<Lock />}
-            variant="permission"
+            variant="gated"
             title="This Project is private"
             description="Only its owners and invited collaborators can read it. Ask an owner to share access."
             action={

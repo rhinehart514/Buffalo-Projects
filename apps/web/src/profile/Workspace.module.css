@@ -122,9 +122,7 @@
 
 /* On an Organization's page: the one plate that is about you. */
 .youAnd {
-  gap: 24px;
   margin-bottom: 32px;
-  padding: 32px;
 }
 
 .select {

@@ -5,9 +5,9 @@ import { Link } from "next-view-transitions";
 import { useState, type ReactNode } from "react";
 
 import { BentoTile } from "@/components/composition/Bento";
-import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Display } from "@/components/ui/Display";
+import { Tag } from "@/components/ui/Tag";
 import type {
   PublicBuilderClient,
   PublicGitHubStats,
@@ -444,9 +444,9 @@ function GithubShipFocal({
               variant="ghost"
               size="sm"
             >
-              <Badge
-                variant="secondary"
-                appearance="ghost"
+              <Tag
+                tone="muted"
+                fill="bare"
                 size="sm"
                 logo="github"
                 aria-hidden
@@ -731,9 +731,9 @@ function RecordIdentityRow({
           >
             {formatDisplayName(builder.name)}
           </Display>
-          <Badge variant="secondary" size="sm">
+          <Tag tone="muted" size="sm">
             {trackLabel}
-          </Badge>
+          </Tag>
         </div>
         {oneLiner ? (
           <p className="mt-4 max-w-[48ch] break-words text-lg leading-7 text-foreground-secondary [text-wrap:pretty]">
@@ -743,9 +743,9 @@ function RecordIdentityRow({
         {visibleTags.length > 0 ? (
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {visibleTags.map((tag) => (
-              <Badge key={tag} variant="secondary" size="sm">
+              <Tag key={tag} tone="muted" size="sm">
                 {tag}
-              </Badge>
+              </Tag>
             ))}
             {overflowTags > 0 ? (
               <span className="text-[12px] text-foreground-tertiary">

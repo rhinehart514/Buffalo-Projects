@@ -6,7 +6,6 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import {
   DropdownMenu,
@@ -14,7 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
-import { Surface } from "@/components/ui/Surface";
+import { Plate, PlateContent, PlateHeader } from "@/components/ui/Plate";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
 import { copyText, useQrCodeDataUrl } from "@/lib/shareLink";
 
@@ -157,9 +156,9 @@ export function ProofActionBar({
   return (
     <Dialog.Root open={qrOpen} onOpenChange={setQrOpen}>
       {density === "hero" ? (
-        <Surface variant="raised" padding="xs" className="sticky bottom-4 z-40">
+        <Plate variant="raised" padding="xs" className="sticky bottom-4 z-40">
           {controls}
-        </Surface>
+        </Plate>
       ) : (
         controls
       )}
@@ -167,8 +166,7 @@ export function ProofActionBar({
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-[70] bg-background/85" />
         <Dialog.Popup className="fixed left-1/2 top-1/2 z-[70] w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 focus:outline-hidden">
-          <Card
-            variant="panel"
+          <Plate
             padding="lg"
             radius="xl"
             className="relative w-full text-center"
@@ -186,15 +184,15 @@ export function ProofActionBar({
                 </Button>
               }
             />
-            <CardHeader className="mx-auto mb-5 max-w-[17rem] items-center pr-8">
+            <PlateHeader className="mx-auto mb-5 max-w-[17rem] items-center pr-8">
               <Dialog.Title className="text-base font-semibold">
                 Share {name}&apos;s profile
               </Dialog.Title>
               <Dialog.Description className="text-[13px] text-foreground-secondary">
                 Scan to open this work page.
               </Dialog.Description>
-            </CardHeader>
-            <CardContent className="items-center">
+            </PlateHeader>
+            <PlateContent className="items-center">
               <div className="mb-5 flex justify-center">
                 {/* Data-URL output from `qrcode`. next/image cannot optimize an
                     in-memory data URL, so a plain image is correct here. */}
@@ -207,22 +205,22 @@ export function ProofActionBar({
                     className="rounded-card border border-border"
                   />
                 ) : (
-                  <Surface
+                  <Plate
                     aria-label="Generating QR code"
-                    variant="accent"
+                    variant="selected"
                     radius="lg"
                     padding="none"
                     className="flex size-64 items-center justify-center text-xs text-foreground-secondary"
                   >
                     Generating QR
-                  </Surface>
+                  </Plate>
                 )}
               </div>
               <p className="font-sans text-xs text-foreground/40">
                 {displayUrl}
               </p>
-            </CardContent>
-          </Card>
+            </PlateContent>
+          </Plate>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

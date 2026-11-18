@@ -1,60 +1,7 @@
-// Surface owns polymorphic panel geometry; Card adds content anatomy.
-
-import { cva, type VariantProps } from "class-variance-authority";
-import { createElement } from "react";
-import type { ComponentPropsWithRef, ElementType, ReactNode } from "react";
-
-import { surfaceGeometry } from "./surfaceGeometry";
+// PageShell owns a page's gutter and optional side rail; PageHeader its title block.
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-
-const surfaceVariants = cva("ui-surface", {
-  variants: {
-    variant: {
-      panel: "",
-      raised: "ui-surface-raised",
-      accent: "ui-surface-selected",
-    },
-    radius: surfaceGeometry.radius,
-    padding: surfaceGeometry.padding,
-  },
-  defaultVariants: { variant: "panel", radius: "lg", padding: "lg" },
-});
-
-type SurfaceOwnProps<T extends ElementType> = VariantProps<
-  typeof surfaceVariants
-> & {
-  as?: T;
-  children?: ReactNode;
-};
-
-type SurfaceProps<T extends ElementType = "div"> = SurfaceOwnProps<T> &
-  Omit<ComponentPropsWithRef<T>, keyof SurfaceOwnProps<T>>;
-
-export function Surface<T extends ElementType = "div">({
-  as,
-  variant,
-  radius,
-  padding,
-  className,
-  children,
-  ...props
-}: SurfaceProps<T>) {
-  const Component = as ?? "div";
-
-  return createElement(
-    Component,
-    {
-      "data-slot": "surface",
-      "data-variant": variant ?? "panel",
-      "data-radius": radius ?? "lg",
-      "data-padding": padding ?? "lg",
-      className: cn(surfaceVariants({ variant, radius, padding }), className),
-      ...props,
-    },
-    children,
-  );
-}
 
 interface PageShellProps extends ComponentPropsWithRef<"div"> {
   children: ReactNode;

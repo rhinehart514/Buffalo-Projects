@@ -19,7 +19,8 @@ import { VouchesTab } from "./tabs/VouchesTab";
 import type { BuilderItem, Tab } from "./types";
 
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
+import { PageHeader, PageShell } from "@/components/ui/PageShell";
+import { Plate } from "@/components/ui/Plate";
 import { Toggle } from "@/components/ui/toggle";
 import { enter } from "@/lib/animations";
 import { getIdToken } from "@/lib/http/getIdToken";
@@ -238,9 +239,8 @@ export function AdminDashboard() {
       }
     >
       <div className="overflow-x-auto pb-1 scrollbar-hide">
-        <Surface
+        <Plate
           as="div"
-          variant="panel"
           padding="sm"
           radius="lg"
           role="tablist"
@@ -265,7 +265,7 @@ export function AdminDashboard() {
               </Toggle>
             );
           })}
-        </Surface>
+        </Plate>
       </div>
 
       <AnimatePresence mode="wait">
