@@ -610,13 +610,13 @@ export function OrganizationPublicView({
           </section>
         ) : null}
 
-        <TeamCredits />
-
         <TeamRoles roles={rolesRead.roles}>
           {jobs.length > 0 ? (
             <OpenRoles read={rolesRead} moreHref={employerJobsHref} />
           ) : null}
         </TeamRoles>
+
+        <TeamCredits />
 
         <TeamEvents
           events={datedEvents.map(({ event, date }) => ({

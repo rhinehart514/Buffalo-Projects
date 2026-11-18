@@ -30,10 +30,23 @@ export interface ListedRole {
   readonly place: string;
 }
 
-const KIND_WORDS: Record<PostKind, { a: string; name: string; new: string }> = {
-  job: { a: "A role", name: "Name the role", new: "New role" },
-  event: { a: "An event", name: "Name the event", new: "New event" },
-  program: { a: "A program", name: "Name the program", new: "New program" },
+const KIND_WORDS: Record<
+  PostKind,
+  { a: string; label: string; name: string; new: string }
+> = {
+  job: { a: "A role", label: "Role", name: "Name the role", new: "New role" },
+  event: {
+    a: "An event",
+    label: "Event",
+    name: "Name the event",
+    new: "New event",
+  },
+  program: {
+    a: "A program",
+    label: "Program",
+    name: "Name the program",
+    new: "New program",
+  },
 };
 
 /** An instant as a datetime-local value, in the browser's own time. */
@@ -272,7 +285,7 @@ export function OfferingEditor({
               ref={nameField}
               className={composer["name"]}
               data-part="name"
-              aria-label={words.a.replace(/^An? /u, "")}
+              aria-label={words.label}
               aria-invalid={Boolean(gaps.name)}
               maxLength={160}
               autoComplete="off"
@@ -302,16 +315,17 @@ export function OfferingEditor({
                   a source. Confirm it instead of posting a copy.
                 </p>
                 {same.map((role) => (
-                  <Move
-                    key={role.recordId}
-                    tone="quiet"
-                    size="small"
-                    disabled={Boolean(working) || !onConfirmListed}
-                    onClick={() => void confirmListed(role)}
-                  >
-                    Still hiring: {role.title}
-                    {role.place ? ` · ${role.place}` : ""}
-                  </Move>
+                  <span key={role.recordId} className={composer["sameRole"]}>
+                    <Move
+                      tone="quiet"
+                      size="small"
+                      disabled={Boolean(working) || !onConfirmListed}
+                      aria-label={`Confirm ${role.title} is still hiring instead`}
+                      onClick={() => void confirmListed(role)}
+                    >
+                      Still hiring: {role.title}
+                    </Move>
+                  </span>
                 ))}
               </div>
             ) : null}
