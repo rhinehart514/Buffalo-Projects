@@ -101,6 +101,11 @@
   gap: 80px;
   margin-top: 48px;
 }
+.main {
+  display: grid;
+  gap: 48px;
+  min-width: 0;
+}
 .section {
   padding: 0;
 }
@@ -401,6 +406,10 @@
   .aside {
     position: static;
     order: -1;
+  }
+  /* A page that leads with what it's for (a lineup) keeps it first on a phone. */
+  .body[data-first] .aside {
+    order: 0;
   }
   .facts {
     --fact-label: 112px;

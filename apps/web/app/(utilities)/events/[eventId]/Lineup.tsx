@@ -22,6 +22,28 @@ import {
 import { watchSignedIn } from "@/presence/clientAuth";
 
 const POLL_MS = 4000;
+/** The name field the page's "Take a spot" moves to. */
+export const LINEUP_NAME_FIELD = "lineup-name";
+
+/** The page's one blue action for a native event: straight to the name field. */
+export function TakeASpot({ className }: { className?: string }) {
+  return (
+    <a
+      href={`#${LINEUP_NAME_FIELD}`}
+      className={className}
+      onClick={(event) => {
+        const field = document.getElementById(LINEUP_NAME_FIELD);
+        if (field) {
+          event.preventDefault();
+          field.scrollIntoView({ block: "center" });
+          field.focus({ preventScroll: true });
+        }
+      }}
+    >
+      Take a spot
+    </a>
+  );
+}
 
 /** Read the lineup now and every few seconds while the page is in view. */
 export function useLineup(eventId: string, every: number) {
@@ -297,6 +319,7 @@ export function Lineup({ eventId }: { eventId: string }) {
           noValidate
         >
           <Input
+            id={LINEUP_NAME_FIELD}
             aria-label="Your name"
             placeholder="Your name"
             autoComplete="name"

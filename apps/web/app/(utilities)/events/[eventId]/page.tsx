@@ -10,7 +10,7 @@ import {
   longEventDate,
   sourceDescription,
 } from "./eventPageMeta";
-import { Lineup } from "./Lineup";
+import { Lineup, TakeASpot } from "./Lineup";
 import { relatedEvents, type RelatedEventLink } from "./relatedEvents";
 
 import { OutboundLink } from "@/components/common/OutboundLink";
@@ -385,6 +385,11 @@ export default async function EventDetailPage({ params }: Props) {
       : []),
   ] as const;
 
+  // A native event's page leads with its lineup; under it, only when and where.
+  const nativeFacts = facts.filter(([label]) =>
+    ["Date", "Time", "Venue", "Date or cadence", "Schedule"].includes(label),
+  );
+
   return (
     <PublicDetail
       structuredData={[schema]}
@@ -405,13 +410,21 @@ export default async function EventDetailPage({ params }: Props) {
         monogram: view.host.slice(0, 2).toUpperCase(),
         contain: !view.imagePath,
       }}
+      first={native ? <Lineup eventId={record.id} /> : undefined}
       section={{
         id: "event-details",
-        title: "Event details",
-        lead: "Published information from the credited organizer source.",
-        facts,
+        // The host wrote a native event's page: no source to credit or check.
+        title: native ? "When and where" : "Event details",
+        lead: native
+          ? ""
+          : "Published information from the credited organizer source.",
+        facts: native ? nativeFacts : facts,
         notices: [
-          "Check the time, cost, and available places with the organizer before going.",
+          ...(native
+            ? []
+            : [
+                "Check the time, cost, and available places with the organizer before going.",
+              ]),
           ...(record.organizationRecord?.note
             ? [
                 `Note from ${record.organizationRecord.organizationName}: ${record.organizationRecord.note}`,
@@ -434,14 +447,15 @@ export default async function EventDetailPage({ params }: Props) {
         ],
         details: (
           <>
-            {native ? <Lineup eventId={record.id} /> : null}
             {ownDescription ? (
               <div className={styles["description"]}>
                 <h3 className={styles["descriptionTitle"]}>About this event</h3>
                 <p>{ownDescription}</p>
-                <p className={styles["attribution"]}>
-                  From the organizer’s listing.
-                </p>
+                {native ? null : (
+                  <p className={styles["attribution"]}>
+                    From the organizer’s listing.
+                  </p>
+                )}
               </div>
             ) : null}
             <RelatedList
@@ -465,62 +479,59 @@ export default async function EventDetailPage({ params }: Props) {
       }}
       aside={
         <aside className={`${styles["card"]} ${styles["aside"]}`}>
+          {native ? (
+            <TakeASpot className={`${styles["primary"]} mb-5`} />
+          ) : null}
           {upcomingDate && record.occurrenceDates.includes(upcomingDate) ? (
             <GoingPanel
               eventId={record.id}
               date={upcomingDate}
               dateLabel={longEventDate(upcomingDate)}
+              secondary={native}
             />
           ) : null}
-          <InterestControl
-            className="pb-5"
-            target={{
-              kind: "event",
-              id: targetIdFromHref(view.detailPath),
-              organizationId: record.organization.id,
-            }}
-            label={view.name}
-            href={view.detailPath}
-            organizationName={host?.displayName ?? view.host}
-            signedOutDoor={{
-              level: "notify",
-              sentNote: `Open the link and we’ll let you know on This week when the next one is listed. We keep asking for 90 days. ${host?.displayName ?? view.host} sees a count of people, never your name.`,
-            }}
-            choices={
-              upcomingDate
-                ? [
-                    {
-                      level: "interested",
-                      label: "I’d come",
-                      pressed: "Coming",
-                    },
-                    {
-                      level: "notify",
-                      label: "Tell me about the next one",
-                      pressed: "Telling you",
-                    },
-                  ]
-                : [
-                    {
-                      level: "notify",
-                      label: "Tell me about the next one",
-                      pressed: "Telling you",
-                    },
-                  ]
-            }
-          />
-          {native ? (
-            <>
-              <h2 className={styles["asideTitle"]}>Sign up here</h2>
-              <p className={styles["trust"]}>
-                {view.host} runs the night from this page. Take a spot in the
-                lineup to show what you’re working on.
-              </p>
-              <a href="#lineup" className={styles["primary"]}>
-                Take a spot
-              </a>
-            </>
-          ) : (
+          {/* A native event asks once: a spot, or just coming. A series also
+              offers word of the next one. */}
+          {native && !(series && series.upcoming.length >= 2) ? null : (
+            <InterestControl
+              className="pb-5"
+              target={{
+                kind: "event",
+                id: targetIdFromHref(view.detailPath),
+                organizationId: record.organization.id,
+              }}
+              label={view.name}
+              href={view.detailPath}
+              organizationName={host?.displayName ?? view.host}
+              signedOutDoor={{
+                level: "notify",
+                sentNote: `Open the link and we’ll let you know on This week when the next one is listed. We keep asking for 90 days. ${host?.displayName ?? view.host} sees a count of people, never your name.`,
+              }}
+              choices={
+                upcomingDate
+                  ? [
+                      {
+                        level: "interested",
+                        label: "I’d come",
+                        pressed: "Coming",
+                      },
+                      {
+                        level: "notify",
+                        label: "Tell me about the next one",
+                        pressed: "Telling you",
+                      },
+                    ]
+                  : [
+                      {
+                        level: "notify",
+                        label: "Tell me about the next one",
+                        pressed: "Telling you",
+                      },
+                    ]
+              }
+            />
+          )}
+          {native ? null : (
             <>
               <h2 className={styles["asideTitle"]}>Plan your visit</h2>
               <p className={styles["trust"]}>

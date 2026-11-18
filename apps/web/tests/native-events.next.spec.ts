@@ -104,6 +104,18 @@ async function signIn(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
+/** The page at desktop and phone width, full length, then back to desktop. */
+async function shoot(page: Page, name: string) {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
+    await page.screenshot({
+      path: `${SHOTS}/${name}-${width}.png`,
+      fullPage: true,
+    });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+}
+
 const offeringSchema = z.object({ offering: z.object({ id: z.string() }) });
 
 test.describe("native events", { tag: "@emulator" }, () => {
@@ -187,10 +199,26 @@ test.describe("native events", { tag: "@emulator" }, () => {
     await expect(lineup.getByRole("button", { name: /^Remove / })).toHaveCount(
       0,
     );
-    await visitor.screenshot({
-      path: `${SHOTS}/native-event-lineup-visitor.png`,
-      fullPage: true,
-    });
+    // The page asks once: Take a spot goes to the name field; nothing else signs up.
+    await visitor.locator("#lineup").getByLabel("Your name").blur();
+    await visitor
+      .getByRole("complementary")
+      .getByRole("link", { name: "Take a spot" })
+      .click();
+    await expect(lineup.getByLabel("Your name")).toBeFocused();
+    await expect(visitor.getByRole("button", { name: "I’d come" })).toHaveCount(
+      0,
+    );
+    await expect(visitor.getByText("Sign up here")).toHaveCount(0);
+    await expect(
+      visitor.getByText(
+        "Published information from the credited organizer source.",
+      ),
+    ).toHaveCount(0);
+    await expect(
+      visitor.getByText("From the organizer’s listing."),
+    ).toHaveCount(0);
+    await shoot(visitor, "native-event-visitor");
 
     // The host runs it: start, open the stage, Next, reorder.
     await host.goto(eventPath);
@@ -229,10 +257,7 @@ test.describe("native events", { tag: "@emulator" }, () => {
       .getByRole("button", { name: "Move Ben up" })
       .click();
     await expect(host.locator("#lineup li").first()).toContainText("Ben");
-    await host.screenshot({
-      path: `${SHOTS}/native-event-host-controls.png`,
-      fullPage: true,
-    });
+    await shoot(host, "native-event-host");
     await visitor.reload();
     await expect(visitor.locator("#lineup li").first()).toContainText("Ben");
 

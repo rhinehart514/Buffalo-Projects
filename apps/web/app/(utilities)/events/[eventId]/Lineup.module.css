@@ -2,7 +2,6 @@
 .lineup {
   display: grid;
   gap: 16px;
-  margin-block: 8px 24px;
 }
 
 .head {
@@ -82,9 +81,14 @@
   white-space: nowrap;
 }
 
-.row[data-now] .when,
-.row[data-now] .name {
+/* "Now" is the blue word; the name stays full-contrast ink. */
+.row[data-now] .when {
   color: var(--bp-signal-ink);
+  font-weight: 600;
+}
+
+.row[data-now] .name {
+  color: var(--bp-text);
   font-weight: 600;
 }
 

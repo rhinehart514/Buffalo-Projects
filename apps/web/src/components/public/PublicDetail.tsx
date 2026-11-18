@@ -16,9 +16,12 @@ interface PublicDetailProps {
   subtitle: string;
   summary: ReactNode;
   media: { src?: string; alt?: string; monogram: string; contain?: boolean };
+  /** What the page is for, ahead of its facts: a native event's lineup. */
+  first?: ReactNode;
   section: {
     id: string;
     title: string;
+    /** Where the facts come from; empty when the host wrote the page. */
     lead: string;
     facts: readonly (readonly [string, ReactNode])[];
     /** Longer content that follows the facts, such as a posting's own text. */
@@ -38,6 +41,7 @@ export function PublicDetail({
   subtitle,
   summary,
   media,
+  first,
   section,
   aside,
 }: PublicDetailProps) {
@@ -75,28 +79,33 @@ export function PublicDetail({
             </div>
           ) : null}
         </div>
-        <div className={styles["body"]}>
-          <section
-            className={`${styles["card"]} ${styles["section"]}`}
-            aria-labelledby={section.id}
-          >
-            <h2 id={section.id}>{section.title}</h2>
-            <p className={styles["sectionLead"]}>{section.lead}</p>
-            <dl className={styles["facts"]}>
-              {section.facts.map(([label, value]) => (
-                <div key={label} className={styles["fact"]}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
+        <div className={styles["body"]} data-first={first ? "" : undefined}>
+          <div className={styles["main"]}>
+            {first}
+            <section
+              className={`${styles["card"]} ${styles["section"]}`}
+              aria-labelledby={section.id}
+            >
+              <h2 id={section.id}>{section.title}</h2>
+              {section.lead ? (
+                <p className={styles["sectionLead"]}>{section.lead}</p>
+              ) : null}
+              <dl className={styles["facts"]}>
+                {section.facts.map(([label, value]) => (
+                  <div key={label} className={styles["fact"]}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {section.notices.map((notice, index) => (
+                <div key={index} className={styles["notice"]}>
+                  {notice}
                 </div>
               ))}
-            </dl>
-            {section.notices.map((notice, index) => (
-              <div key={index} className={styles["notice"]}>
-                {notice}
-              </div>
-            ))}
-            {section.details}
-          </section>
+              {section.details}
+            </section>
+          </div>
           {aside}
         </div>
       </div>
