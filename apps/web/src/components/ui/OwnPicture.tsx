@@ -8,8 +8,6 @@
 
 import { useEffect, useState } from "react";
 
-import styles from "./OwnPicture.module.css";
-
 import { authorizedRequest } from "@/lib/http/clientRequest";
 
 /** Picture addresses already drawn once on this visit. */
@@ -18,9 +16,6 @@ export const shownPictures = new Set<string>();
 export const missedPictures = new Set<string>();
 
 export type PictureState = "waiting" | "shown" | "failed";
-
-/** The fade a face or thumb arrives with: its initial never pops in. */
-export const appearClass = styles["appear"];
 
 /**
  * A picture over what is under it. The first time it loads it fades in;
@@ -47,7 +42,6 @@ export function Arriving({
       loading={lazy ? "lazy" : undefined}
       decoding="async"
       referrerPolicy="no-referrer"
-      className={styles["arrive"]}
       data-shown={state === "shown" ? "" : undefined}
       onLoad={() => {
         shownPictures.add(src);

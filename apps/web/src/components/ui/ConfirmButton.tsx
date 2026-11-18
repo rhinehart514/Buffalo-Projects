@@ -9,7 +9,6 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "./Button";
-import styles from "./ConfirmButton.module.css";
 
 export function ConfirmButton({
   label,
@@ -60,11 +59,7 @@ export function ConfirmButton({
   }, [asking]);
   const buttonSize = size === "small" ? "sm" : "md";
   return asking ? (
-    <span
-      ref={confirmBox}
-      data-slot="confirm-button"
-      className={styles["confirm"]}
-    >
+    <span ref={confirmBox} data-slot="confirm-button">
       <Button
         ref={sure}
         variant="move-quiet"

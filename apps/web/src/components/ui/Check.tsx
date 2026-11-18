@@ -4,17 +4,11 @@
  * what you press.
  */
 
-import styles from "./Check.module.css";
 import { Icon } from "./Icon";
 
 export function Check({ state }: { state: "off" | "on" | "some" }) {
   return (
-    <span
-      data-slot="check"
-      className={styles["check"]}
-      data-state={state}
-      aria-hidden
-    >
+    <span data-slot="check" data-state={state} aria-hidden>
       {state === "on" ? (
         <Icon name="check" size={12} />
       ) : state === "some" ? (

@@ -97,7 +97,7 @@ One of each, enforced by the same audit with a message that names the fix:
 - **No retired profile parts.** Importing anything from `src/profile/parts` except `useReturnFocus` and `AnswerPanel` fails and names the part's new home.
 - Shared components (`components/ui`, `components/patterns`) never import a feature or domain folder (`scripts/check-architecture-boundaries.mjs`, `shared-component-layer`).
 
-Profile screens still style kit parts in context by `[data-slot="key"]`, `"check"`, `"face"`, `"thumb"` and `"agent-face"`, and the move's material in `src/profile/Instrument.module.css` keys on `[data-variant="move"]`; these go when that sheet is split.
+A primitive's own material lives in `styles/component-foundation.css`, keyed on its `data-slot`, never in a CSS module of its own: a module shared by public and profile pages regroups the CSS chunks Next emits, and every cross-file tie on the profile screens can flip. Profile screens still style kit parts in context by `[data-slot="key"]`, `"check"`, `"face"`, `"thumb"` and `"agent-face"`, and the move's material in `src/profile/Instrument.module.css` keys on `[data-variant="move"]`; these go when that sheet is split.
 
 `--update-baseline` explicitly accepts reviewed identities. A second guard compares each baseline category's occurrence total with merge-base/main; increases require branch commit trailers such as `UI-drift-growth: hardcoded-color +1 -- <reason>`. Rule names use hyphens. This shares the anti-slop growth helper and runs through workspace lint on every push. Lower totals pass freely. The global-file and duplicate-primitive rules still require review; the audit does not prove semantic reuse.
 

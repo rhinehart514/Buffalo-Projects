@@ -4,8 +4,6 @@
  * breathes the cursor; the caller's word says the rest.
  */
 
-import styles from "./AgentFace.module.css";
-
 export function AgentFace({
   size = 20,
   working,
@@ -16,7 +14,6 @@ export function AgentFace({
   return (
     <span
       data-slot="agent-face"
-      className={styles["agentFace"]}
       data-size={size}
       data-working={working ? "true" : undefined}
       aria-hidden

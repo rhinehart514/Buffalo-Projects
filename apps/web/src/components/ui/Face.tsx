@@ -6,9 +6,8 @@
  * The link anyone can open shows a link glyph instead.
  */
 
-import styles from "./Face.module.css";
 import { Icon } from "./Icon";
-import { appearClass, Arriving } from "./OwnPicture";
+import { Arriving } from "./OwnPicture";
 
 /** Who a face is of: the parts of a person it draws. */
 export interface FacePerson {
@@ -43,7 +42,6 @@ export function Face({
   return (
     <span
       data-slot="face"
-      className={`${styles["face"]} ${appearClass}`}
       data-size={size}
       data-ring={ring ? "true" : undefined}
       data-tint={

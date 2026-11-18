@@ -8,13 +8,11 @@
 import { useState } from "react";
 
 import {
-  appearClass,
   missedPictures,
   OwnPicture,
   shownPictures,
   type PictureState,
 } from "./OwnPicture";
-import styles from "./Thumb.module.css";
 
 export function Thumb({
   name,
@@ -43,7 +41,6 @@ export function Thumb({
   return (
     <span
       data-slot="thumb"
-      className={`${styles["thumb"]} ${appearClass}`}
       data-size={size}
       data-mark={showMark}
       style={morph ? { viewTransitionName: morph } : undefined}

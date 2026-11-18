@@ -2978,41 +2978,6 @@
         "count": 1
       },
       {
-        "file": "src/components/ui/AgentFace.module.css",
-        "value": "animation: 1.6s",
-        "context": "animation: breathe 1.6s ease-in-out infinite;",
-        "sample": "animation: breathe 1.6s ease-in-out infinite;",
-        "count": 1
-      },
-      {
-        "file": "src/components/ui/Check.module.css",
-        "value": "animation: 150ms",
-        "context": "animation: fade 150ms ease-out backwards;",
-        "sample": "animation: fade 150ms ease-out backwards;",
-        "count": 1
-      },
-      {
-        "file": "src/components/ui/Face.module.css",
-        "value": "animation: 1.8s",
-        "context": "animation: ring 1.8s var(--fi-ease) 2;",
-        "sample": "animation: ring 1.8s var(--fi-ease) 2;",
-        "count": 1
-      },
-      {
-        "file": "src/components/ui/OwnPicture.module.css",
-        "value": "animation: 180ms",
-        "context": "animation: fi-fade 180ms ease-out both;",
-        "sample": "animation: fi-fade 180ms ease-out both;",
-        "count": 1
-      },
-      {
-        "file": "src/components/ui/OwnPicture.module.css",
-        "value": "transition: 260ms",
-        "context": "transition: opacity 260ms ease-out;",
-        "sample": "transition: opacity 260ms ease-out;",
-        "count": 1
-      },
-      {
         "file": "src/emailDoor/DoorSaid.module.css",
         "value": "animation: 260ms",
         "context": "animation: say-rise 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;",
@@ -8724,34 +8689,6 @@
         "value": "line-height: 24px",
         "context": "line-height: 24px;",
         "sample": "line-height: 24px;",
-        "count": 1
-      },
-      {
-        "file": "src/components/ui/Face.module.css",
-        "value": "letter-spacing: 0",
-        "context": "letter-spacing: 0;",
-        "sample": "letter-spacing: 0;",
-        "count": 1
-      },
-      {
-        "file": "src/components/ui/Key.module.css",
-        "value": "font-size: 11px",
-        "context": "font-size: 11px;",
-        "sample": "font-size: 11px;",
-        "count": 1
-      },
-      {
-        "file": "src/components/ui/Key.module.css",
-        "value": "letter-spacing: 0",
-        "context": "letter-spacing: 0;",
-        "sample": "letter-spacing: 0;",
-        "count": 1
-      },
-      {
-        "file": "src/components/ui/Key.module.css",
-        "value": "line-height: 1",
-        "context": "line-height: 1;",
-        "sample": "line-height: 1;",
         "count": 1
       },
       {
