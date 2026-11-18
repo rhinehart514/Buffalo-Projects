@@ -5,10 +5,10 @@ import { Suspense } from "react";
 
 import { nowLine } from "@/profile/dock/nowModel";
 import styles from "@/profile/Instrument.module.css";
-import { Standby } from "@/profile/parts";
 import { ProjectScreen } from "@/profile/ProjectScreen";
 import { ProjectsScreen } from "@/profile/ProjectsScreen";
 import { Screen } from "@/profile/Screen";
+import { Standby } from "@/profile/Standby";
 import { useProfile } from "@/profile/useProfile";
 
 /** What each screen names when its read is loading or fails. */

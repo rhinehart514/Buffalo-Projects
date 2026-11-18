@@ -4,12 +4,13 @@ import { useState } from "react";
 
 import list from "./Lists.module.css";
 import { Line } from "./OfferingComposer";
-import { Move, Thumb } from "./parts";
 import { SendPanel } from "./SendPanel";
 import type { PersonRef, ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 import { Sheet, sheet } from "@/components/patterns/Sheet";
+import { Button } from "@/components/ui/Button";
+import { Thumb } from "@/components/ui/Thumb";
 
 /**
  * Send one of your projects: with one to send, straight to the send sheet;
@@ -89,12 +90,12 @@ export function SendPick({
           <p className={sheet["promise"]}>
             Next you say who it’s for, and get a link to hand them.
           </p>
-          <Move tone="quiet" onClick={onClose}>
+          <Button variant="move-quiet" onClick={onClose}>
             Cancel
-          </Move>
-          <Move type="submit" disabled={!choice}>
+          </Button>
+          <Button variant="move" type="submit" disabled={!choice}>
             Next
-          </Move>
+          </Button>
         </div>
       </form>
     </Sheet>

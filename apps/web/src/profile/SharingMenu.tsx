@@ -3,13 +3,15 @@
 import { useRef, useState } from "react";
 
 import { Line } from "./OfferingComposer";
-import { Face, Icon, Move } from "./parts";
 import { usePublicPagesOpen } from "./ProfileShell";
 import share from "./ProjectSharing.module.css";
 import type { PersonRef, ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 import { Sheet, sheet } from "@/components/patterns/Sheet";
+import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import type { SharingLevel } from "@/projectImport/model";
 
@@ -238,9 +240,13 @@ export function SharingMenu({
                 value={adding}
                 onChange={(event) => setAdding(event.target.value)}
               />
-              <Move tone="quiet" type="submit" disabled={!adding.trim()}>
+              <Button
+                variant="move-quiet"
+                type="submit"
+                disabled={!adding.trim()}
+              >
                 Add
-              </Move>
+              </Button>
             </form>
           </Line>
           {failed ? (
@@ -255,7 +261,9 @@ export function SharingMenu({
               ? "Adding someone makes this Team."
               : meaning}
           </p>
-          <Move onClick={onClose}>Done</Move>
+          <Button variant="move" onClick={onClose}>
+            Done
+          </Button>
         </div>
       </div>
     </Sheet>

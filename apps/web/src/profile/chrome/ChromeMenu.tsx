@@ -17,9 +17,10 @@ import {
   type Ref,
 } from "react";
 
-import { Icon, Key } from "../parts";
-
 import styles from "./Chrome.module.css";
+
+import { Icon } from "@/components/ui/Icon";
+import { Key } from "@/components/ui/Key";
 
 export interface MenuRow {
   readonly id: string;

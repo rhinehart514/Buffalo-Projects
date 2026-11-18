@@ -4,8 +4,8 @@ import type { ProjectRole } from "@buffalo/schema";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useCallback, useEffect } from "react";
-import { toast } from "sonner";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import {
   Plate,
@@ -88,19 +88,39 @@ export function InviteScreen({
             router.push(`/join?start=account&redirect=/invite/${token}`);
             return;
           }
-          toast.error(data.error ?? "Failed to respond to invite");
+          say({
+            look: "toast",
+            tone: "failed",
+            text: data.error ?? "Failed to respond to invite",
+            irreversible: true,
+          });
           return;
         }
 
         if (accept) {
-          toast.success("Welcome to the team");
+          say({
+            look: "toast",
+            tone: "done",
+            text: "Welcome to the team",
+            irreversible: true,
+          });
           router.push(isCoOwner ? `/app/${project.id}` : "/app");
         } else {
-          toast.success("Invite declined");
+          say({
+            look: "toast",
+            tone: "done",
+            text: "Invite declined",
+            irreversible: true,
+          });
           router.push("/app");
         }
       } catch {
-        toast.error("Couldn’t process the invite. Try again.");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "Couldn’t process the invite. Try again.",
+          irreversible: true,
+        });
       } finally {
         setResponding(false);
       }

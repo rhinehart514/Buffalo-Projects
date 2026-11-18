@@ -28,7 +28,6 @@ import {
   personWord,
   type ReasonPart,
 } from "./listsModel";
-import { CoverImage, Face, FLOAT, Icon, Move, Thumb, useSay } from "./parts";
 import { PersonDetail } from "./PersonDetail";
 import { SendPick } from "./SendPick";
 import type {
@@ -38,6 +37,14 @@ import type {
   TableModel,
 } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
+
+import { FLOAT } from "@/components/motion/float";
+import { say } from "@/components/patterns/Say/say";
+import { Button } from "@/components/ui/Button";
+import { CoverImage } from "@/components/ui/CoverImage";
+import { Face } from "@/components/ui/Face";
+import { Icon } from "@/components/ui/Icon";
+import { Thumb } from "@/components/ui/Thumb";
 
 export type ListView = "people" | "jobs";
 
@@ -426,7 +433,6 @@ function MatchRow({
   fitting: number;
   actions: ProfileActions;
 }) {
-  const say = useSay();
   const [working, setWorking] = useState(false);
   const state = matchState(row, fitting);
   const projectId = row.projectId;
@@ -448,6 +454,7 @@ function MatchRow({
                 say({
                   text: `Couldn’t make ${row.name} private again. Try again.`,
                   keep: true,
+                  irreversible: true,
                 }),
               );
             },
@@ -456,6 +463,7 @@ function MatchRow({
           say({
             text: `Couldn’t change ${row.name}. Try again.`,
             keep: true,
+            irreversible: true,
           }),
       )
       .finally(() => setWorking(false));
@@ -469,14 +477,14 @@ function MatchRow({
         <span className={list["sub"]}>{state.text}</span>
       </span>
       {state.kept ? (
-        <Move
-          tone="quiet"
-          size="small"
+        <Button
+          variant="move-quiet"
+          size="sm"
           working={working ? "Letting it out" : undefined}
           onClick={letOut}
         >
           Let it be matched
-        </Move>
+        </Button>
       ) : null}
     </li>
   );
@@ -604,12 +612,12 @@ export function ListsView({
             : "Add something you’ve made, then send it to someone. When they open it, you see it here."}
         </p>
         {ownProjects.length > 0 ? (
-          <Move onClick={() => setSending(true)}>
+          <Button variant="move" onClick={() => setSending(true)}>
             <Icon name="link" />
             {ownProjects.length === 1
               ? `Send ${ownProjects[0]!.name}`
               : "Send a project"}
-          </Move>
+          </Button>
         ) : (
           <Link href={NEW_PROJECT} className={styles["primary"]}>
             Add something you’ve made

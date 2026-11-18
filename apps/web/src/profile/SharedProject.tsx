@@ -7,11 +7,13 @@ import "@/tokens/profileInstrument.css";
 import styles from "./Instrument.module.css";
 import { initials } from "./modelShared";
 import { Line } from "./OfferingComposer";
-import { Face, Icon, Move } from "./parts";
 import local from "./SharedProject.module.css";
 import { addressLabel, firstOf, sentOn } from "./sharedProjectWords";
 
 import { Sheet, sheet } from "@/components/patterns/Sheet";
+import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import type { LinkView } from "@/exchanges/contracts";
 
@@ -254,13 +256,13 @@ export function SharedProject({
                       setProblem(null);
                     }}
                   />
-                  <Move
+                  <Button
+                    variant={opens ? "move-quiet" : "move"}
                     type="submit"
-                    tone={opens ? "quiet" : undefined}
                     working={busy ? "Sending" : undefined}
                   >
                     Ask
-                  </Move>
+                  </Button>
                 </div>
                 {problem ? (
                   <p className={local["problem"]} role="alert">
@@ -276,18 +278,18 @@ export function SharedProject({
                   {first} knows you’d use this
                 </span>
               ) : (
-                <Move tone="quiet" size="small" onClick={sayWouldUse}>
+                <Button variant="move-quiet" size="sm" onClick={sayWouldUse}>
                   I’d use this
-                </Move>
+                </Button>
               )}
               {view.canPassOn ? (
-                <Move
-                  tone="quiet"
-                  size="small"
+                <Button
+                  variant="move-quiet"
+                  size="sm"
                   onClick={() => setPassing(true)}
                 >
                   Pass it on
-                </Move>
+                </Button>
               ) : null}
             </div>
           </section>
@@ -394,10 +396,13 @@ function PassOn({
                   className={`${sheet["text"]} ${local["linkText"]}`}
                   onFocus={(event) => event.currentTarget.select()}
                 />
-                <Move tone="quiet" onClick={() => void copy(passed.url)}>
+                <Button
+                  variant="move-quiet"
+                  onClick={() => void copy(passed.url)}
+                >
                   <Icon name={copied ? "check" : "link"} size={14} />
                   {copied ? "Copied" : "Copy"}
-                </Move>
+                </Button>
               </div>
             </Line>
             <p className={local["quiet"]}>
@@ -407,7 +412,9 @@ function PassOn({
           </div>
           <div className={sheet["foot"]}>
             <span className={sheet["promise"]} />
-            <Move onClick={onClose}>Done</Move>
+            <Button variant="move" onClick={onClose}>
+              Done
+            </Button>
           </div>
         </div>
       </Sheet>
@@ -450,16 +457,17 @@ function PassOn({
         </div>
         <div className={sheet["foot"]}>
           <span className={sheet["promise"]} />
-          <Move tone="quiet" disabled={busy} onClick={onClose}>
+          <Button variant="move-quiet" disabled={busy} onClick={onClose}>
             Cancel
-          </Move>
-          <Move
+          </Button>
+          <Button
+            variant="move"
             type="submit"
             hint="↵"
             working={busy ? "Making the link" : undefined}
           >
             Copy their link
-          </Move>
+          </Button>
         </div>
       </form>
     </Sheet>

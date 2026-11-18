@@ -1,0 +1,101 @@
+"use client";
+
+import { Link } from "next-view-transitions";
+
+import styles from "./Instrument.module.css";
+
+import { Button } from "@/components/ui/Button";
+import { builderProfileStartPath } from "@/lib/builderProfileGuard";
+
+/** What a screen says when it has no table to show yet. */
+export function Standby({
+  status,
+  what = "your projects",
+  detail,
+  exits = false,
+  onRetry,
+}: {
+  status: "loading" | "error" | "no-profile";
+  /** What this screen reads, as it is named when it fails: "your calls". */
+  what?: string;
+  /** One line on what went wrong, when it is known. */
+  detail?: string | null | undefined;
+  /** Offer the screens that don't need this read, when it can't be had. */
+  exits?: boolean;
+  onRetry?: () => void;
+}) {
+  if (status === "loading") {
+    // The loaded screen's own header, so nothing moves when the read lands.
+    return (
+      <div
+        className={styles["header"]}
+        role="status"
+        aria-busy="true"
+        data-loading=""
+      >
+        <div className={styles["headerTitle"]}>
+          <h1 className={styles["title"]}>Loading {what}</h1>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div
+      className={styles["states"]}
+      role={status === "error" ? "alert" : "status"}
+    >
+      {status === "error" ? (
+        <>
+          {/* Blame the connection only when the browser says it is offline. */}
+          {typeof navigator !== "undefined" && !navigator.onLine ? (
+            <>
+              <h1 className={styles["statement"]}>You’re offline.</h1>
+              <p className={styles["muted"]}>Reconnect, then try again.</p>
+            </>
+          ) : (
+            <>
+              <h1 className={styles["statement"]}>Couldn’t load {what}.</h1>
+              <p className={styles["muted"]}>
+                {detail ? `${detail} ` : ""}Nothing was lost.
+              </p>
+            </>
+          )}
+          <div className={styles["actions"]}>
+            {onRetry ? (
+              <Button variant="move" onClick={onRetry}>
+                Try again
+              </Button>
+            ) : null}
+            {exits ? (
+              <>
+                <Link href="/app/team" className={styles["quiet"]}>
+                  Team
+                </Link>
+                <Link href="/app/settings" className={styles["quiet"]}>
+                  Settings
+                </Link>
+              </>
+            ) : null}
+          </div>
+        </>
+      ) : (
+        <>
+          <h1 className={styles["statement"]}>
+            You manage a page, but have no profile of your own.
+          </h1>
+          <p className={styles["muted"]}>
+            Add one and your projects start here.
+          </p>
+          <div className={styles["actions"]}>
+            <Link
+              href={builderProfileStartPath("/app")}
+              className={styles["primary"]}
+            >
+              Add your profile
+            </Link>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

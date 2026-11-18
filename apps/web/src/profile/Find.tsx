@@ -24,9 +24,12 @@ import {
 import styles from "./Instrument.module.css";
 import { useRoleSearch } from "./jobsFeed";
 import { shortcutAllowed } from "./keys";
-import { FLOAT, Icon, Key } from "./parts";
 import type { TableModel } from "./tableModel";
 import { showView } from "./view";
+
+import { FLOAT } from "@/components/motion/float";
+import { Icon } from "@/components/ui/Icon";
+import { Key } from "@/components/ui/Key";
 
 /**
  * ⌘K: find a project, a person or a call, or do one of a few things, from one

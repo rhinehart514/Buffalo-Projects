@@ -3,10 +3,11 @@
 import { useRef, useState, type FormEvent } from "react";
 
 import { Line } from "./OfferingComposer";
-import { Move, useSay } from "./parts";
 import t from "./TeamScreen.module.css";
 
+import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { teamClient } from "@/teams/client";
 import { TEAM_INVITE_DAYS } from "@/teams/contracts";
@@ -28,7 +29,6 @@ export function RenameSheet({
   onRename: (name: string) => Promise<void>;
   onClose: () => void;
 }) {
-  const say = useSay();
   const field = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(name);
   const [problem, setProblem] = useState<string | null>(null);
@@ -51,7 +51,11 @@ export function RenameSheet({
       await onRename(next);
       onClose();
     } catch {
-      say({ text: "Couldn’t rename the team. Try again.", keep: true });
+      say({
+        text: "Couldn’t rename the team. Try again.",
+        keep: true,
+        irreversible: true,
+      });
     } finally {
       setWorking(undefined);
     }
@@ -89,12 +93,16 @@ export function RenameSheet({
         </div>
         <div className={sheet["foot"]}>
           <p className={sheet["promise"]}>Everyone on the team sees it.</p>
-          <Move tone="quiet" disabled={Boolean(working)} onClick={onClose}>
+          <Button
+            variant="move-quiet"
+            disabled={Boolean(working)}
+            onClick={onClose}
+          >
             Cancel
-          </Move>
-          <Move type="submit" working={working}>
+          </Button>
+          <Button variant="move" type="submit" working={working}>
             Save
-          </Move>
+          </Button>
         </div>
       </form>
     </Sheet>
@@ -112,7 +120,6 @@ export function InviteSheet({
   teamId: string;
   onClose: () => void;
 }) {
-  const say = useSay();
   const field = useRef<HTMLInputElement>(null);
   const [label, setLabel] = useState("");
   const [made, setMade] = useState<{ url: string; ends: string } | null>(null);
@@ -145,11 +152,12 @@ export function InviteSheet({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      say({ text: "Link copied. Send it yourself." });
+      say({ text: "Link copied. Send it yourself.", irreversible: true });
     } catch {
       say({
         text: "Your browser didn’t allow copying. Select the link and copy it.",
         keep: true,
+        irreversible: true,
       });
     }
   }
@@ -210,12 +218,16 @@ export function InviteSheet({
               ? "Nothing is emailed. Send it yourself."
               : "You’ll get a link to send them."}
           </p>
-          <Move tone="quiet" disabled={Boolean(working)} onClick={onClose}>
+          <Button
+            variant="move-quiet"
+            disabled={Boolean(working)}
+            onClick={onClose}
+          >
             {made ? "Done" : "Cancel"}
-          </Move>
-          <Move type="submit" working={working}>
+          </Button>
+          <Button variant="move" type="submit" working={working}>
             {made ? (copied ? "Copied" : "Copy link") : "Make the link"}
-          </Move>
+          </Button>
         </div>
       </form>
     </Sheet>

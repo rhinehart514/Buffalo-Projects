@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 
 import { alertsRequest } from "./client";
 import { MANAGE_ALERTS_PATH } from "./contracts";
@@ -11,6 +10,7 @@ import {
 } from "./saveSearchState";
 import { sendVerificationEmail } from "./sendVerificationEmail";
 
+import { say } from "@/components/patterns/Say/say";
 import { useAuthStore } from "@/stores/authStore";
 
 export function useSaveSearchDependencies(): SaveSearchDependencies {
@@ -33,27 +33,50 @@ export function useSaveSearchDependencies(): SaveSearchDependencies {
     request: alertsRequest,
     announce: (outcome) => {
       if (outcome.status === "error") {
-        toast.error(
-          saveSearchLabel(outcome),
-          outcome.full ? { action: manage } : {},
-        );
+        say({
+          look: "toast",
+          tone: "failed",
+          text: saveSearchLabel(outcome),
+          action: outcome.full ? manage : undefined,
+          irreversible: true,
+        });
       } else if (outcome.status === "saved" && outcome.verified) {
-        toast.success("Search saved", {
-          description: "New matches arrive by email.",
+        say({
+          look: "toast",
+          tone: "done",
+          text: "Search saved",
+          detail: "New matches arrive by email.",
           action: manage,
+          irreversible: true,
         });
       } else if (outcome.status === "saved") {
-        toast.success("Search saved", {
-          description:
+        say({
+          look: "toast",
+          tone: "done",
+          text: "Search saved",
+          detail:
             "Alert emails only go to a verified address. Verify yours to receive them.",
           action: {
             label: "Send verification email",
             onClick: () =>
               void sendVerificationEmail().then(
-                () => toast.success("Verification email sent."),
-                () => toast.error("Could not send the verification email."),
+                () =>
+                  say({
+                    look: "toast",
+                    tone: "done",
+                    text: "Verification email sent.",
+                    irreversible: true,
+                  }),
+                () =>
+                  say({
+                    look: "toast",
+                    tone: "failed",
+                    text: "Could not send the verification email.",
+                    irreversible: true,
+                  }),
               ),
           },
+          irreversible: true,
         });
       }
     },

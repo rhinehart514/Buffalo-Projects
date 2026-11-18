@@ -9,11 +9,11 @@ import {
 } from "react";
 
 import { onSingleKeys, setSingleKeys, singleKeysOn } from "../keys";
-import { Key } from "../parts";
 
 import styles from "./Chrome.module.css";
 
 import { Panel } from "@/components/patterns/Panel";
+import { Key } from "@/components/ui/Key";
 
 interface Line {
   readonly label: string;

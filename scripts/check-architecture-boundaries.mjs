@@ -1186,41 +1186,40 @@ async function checkOpportunityContainment(root, files) {
   return violations;
 }
 
-// Web UI layers (design-system blueprint §5.1): L3 patterns compose the L1
-// primitives and foundations, never a feature folder.
-const UI_PATTERN_PREFIX = "apps/web/src/components/patterns/";
-const UI_PATTERN_ALLOWED_PREFIXES = [
-  "apps/web/src/components/ui/",
-  UI_PATTERN_PREFIX,
-  "apps/web/src/components/motion/",
-  "apps/web/src/icons/",
-  "apps/web/src/lib/",
-  "apps/web/src/styles/",
-  "apps/web/src/tokens/",
-  "apps/web/src/utils/",
+// Shared web components (L1 primitives, L3 patterns) sit under every feature:
+// they compose each other and infrastructure, never a feature or a domain.
+const SHARED_COMPONENT_DIRECTORIES = [
+  "apps/web/src/components/ui",
+  "apps/web/src/components/patterns",
 ];
 
-async function checkUiPatternLayer(root, files) {
+async function checkSharedComponentLayers(root, files) {
   const violations = [];
 
   for (const file of files) {
-    if (!file.startsWith(UI_PATTERN_PREFIX) || isTestOrScriptFile(file)) {
+    if (
+      isTestOrScriptFile(file) ||
+      !SHARED_COMPONENT_DIRECTORIES.some((directory) =>
+        isUnderPath(file, directory),
+      )
+    ) {
       continue;
     }
     const source = await readFile(join(root, file), "utf8");
     for (const specifier of extractModuleSpecifiers(source)) {
-      const target = resolveImportPath(root, file, specifier);
+      const imported = resolveImportPath(root, file, specifier);
+      const owner = imported
+        ? /^apps\/web\/src\/([^/]+)\//u.exec(imported)?.[1]
+        : undefined;
       if (
-        target !== null &&
-        !UI_PATTERN_ALLOWED_PREFIXES.some((prefix) =>
-          `${target}/`.startsWith(prefix),
-        )
+        owner &&
+        (WEB_APPLICATION_LAYERS.has(owner) || WEB_DOMAIN_OWNERS.has(owner))
       ) {
         violations.push(
           violation(
-            "ui-pattern-layer",
+            "shared-component-layer",
             file,
-            `components/patterns builds only on components/ui, other patterns, motion, icons, lib, styles, tokens and utils; ${specifier} is feature code. Pass it in as a prop or children, or keep the piece in its feature folder`,
+            `shared components cannot import ${imported}; take what it needs as props or move the shared part into components/, lib/ or icons/`,
           ),
         );
       }
@@ -1416,7 +1415,7 @@ export async function collectArchitectureViolations(root = process.cwd()) {
     ...(await checkCore(absoluteRoot, files)),
     ...(await checkAdr0007Boundaries(absoluteRoot, files)),
     ...(await checkPersistenceBoundary(absoluteRoot, files)),
-    ...(await checkUiPatternLayer(absoluteRoot, files)),
+    ...(await checkSharedComponentLayers(absoluteRoot, files)),
     ...(await checkCanonicalRecordBoundaries(absoluteRoot, files)),
     ...(await checkOpportunityContainment(absoluteRoot, files)),
     ...(await checkRetiredProductSurfaces(absoluteRoot, files)),

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import s from "../components/Settings.module.css";
 import { SettingsInlineAction, SettingsRow } from "../components/SettingsAtoms";
 
+import { say } from "@/components/patterns/Say/say";
 import { interestClient } from "@/interest/client";
 import type { Interest, InterestLevel } from "@/interest/contracts";
 
@@ -60,7 +60,12 @@ export function InterestList() {
       });
       setItems(await interestClient.mine());
     } catch {
-      toast.error("Couldn’t change that. Try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Couldn’t change that. Try again.",
+        irreversible: true,
+      });
     }
   }
 

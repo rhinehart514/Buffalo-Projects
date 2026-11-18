@@ -3,13 +3,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Line } from "./OfferingComposer";
-import { Face, Icon, Move, useSay } from "./parts";
 import local from "./SendPanel.module.css";
 import { afterSend, copyLabel, sendTerms } from "./sharedProjectWords";
 import type { PersonRef, ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
+import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 
 const LOGIN = /^@([a-z\d](?:[a-z\d-]{0,37}[a-z\d])?)$/i;
@@ -37,7 +40,6 @@ export function SendPanel({
   actions: ProfileActions;
   onClose: () => void;
 }) {
-  const say = useSay();
   const field = useRef<HTMLInputElement>(null);
   const linkField = useRef<HTMLInputElement>(null);
   const [to, setTo] = useState(sendTo);
@@ -104,6 +106,7 @@ export function SendPanel({
           say({
             text: "Couldn’t take the link back. It still opens.",
             keep: true,
+            irreversible: true,
           });
         });
       };
@@ -136,10 +139,10 @@ export function SendPanel({
       onClose();
     };
     const copyMove = (
-      <Move tone="quiet" onClick={() => void copy(sent.links)}>
+      <Button variant="move-quiet" onClick={() => void copy(sent.links)}>
         <Icon name={copied ? "check" : "link"} size={14} />
         {copied ? "Copied" : one ? "Copy" : "Copy all"}
-      </Move>
+      </Button>
     );
     return (
       <Sheet
@@ -178,16 +181,21 @@ export function SendPanel({
           </div>
           <div className={sheet["foot"]}>
             <span className={sheet["promise"]} />
-            <Move
-              tone="quiet"
+            <Button
+              variant="move-quiet"
               onClick={() => {
                 sent.undo();
-                say({ text: `Taken back. ${sent.to}’s link no longer opens.` });
+                say({
+                  text: `Taken back. ${sent.to}’s link no longer opens.`,
+                  irreversible: true,
+                });
               }}
             >
               Undo
-            </Move>
-            <Move onClick={finish}>Done</Move>
+            </Button>
+            <Button variant="move" onClick={finish}>
+              Done
+            </Button>
           </div>
         </div>
       </Sheet>
@@ -279,16 +287,17 @@ export function SendPanel({
           ) : (
             <span className={sheet["promise"]} />
           )}
-          <Move tone="quiet" disabled={busy} onClick={onClose}>
+          <Button variant="move-quiet" disabled={busy} onClick={onClose}>
             Cancel
-          </Move>
-          <Move
+          </Button>
+          <Button
+            variant="move"
             type="submit"
             hint="↵"
             working={busy ? "Making the link" : undefined}
           >
             {copyLabel(to)}
-          </Move>
+          </Button>
         </div>
       </form>
     </Sheet>

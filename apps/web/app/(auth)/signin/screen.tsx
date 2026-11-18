@@ -2,7 +2,6 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
 import {
@@ -13,6 +12,7 @@ import {
   AuthSubmitButton,
   FocusShell,
 } from "@/components/auth/FocusShell";
+import { say } from "@/components/patterns/Say/say";
 import { DoorMoment } from "@/emailDoor/DoorMoment";
 import { DoorTextAction, EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { authContext } from "@/lib/authContext";
@@ -52,7 +52,12 @@ export function SignInScreen() {
   const oauthError = signInErrorMessage(searchParams.get("error"));
   useEffect(() => {
     if (oauthError) {
-      toast.error(oauthError);
+      say({
+        look: "toast",
+        tone: "failed",
+        text: oauthError,
+        irreversible: true,
+      });
     }
   }, [oauthError]);
 
@@ -146,18 +151,31 @@ export function SignInScreen() {
 
   const handleForgot = async () => {
     if (!email.trim()) {
-      toast.error("Enter your email first, then click forgot password.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Enter your email first, then click forgot password.",
+        irreversible: true,
+      });
       return;
     }
     try {
       await authService.resetPassword(email);
       setResetSent(true);
-      toast.success("Password reset email sent. Check your inbox.");
+      say({
+        look: "toast",
+        tone: "done",
+        text: "Password reset email sent. Check your inbox.",
+        irreversible: true,
+      });
     } catch (err) {
       logger.error("Failed to authService:", err);
-      toast.error(
-        "Couldn't send reset email. Check the address and try again.",
-      );
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Couldn't send reset email. Check the address and try again.",
+        irreversible: true,
+      });
     }
   };
 

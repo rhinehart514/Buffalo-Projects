@@ -67,7 +67,7 @@ svg.glyph {
   vector-effect: non-scaling-stroke;
 }
 
-.glyph .fill {
+.glyph [data-fill] {
   fill: currentColor;
   fill-opacity: 0;
   transition: fill-opacity 150ms ease-out;
@@ -130,7 +130,7 @@ svg.glyph {
   font-weight: var(--fi-w-name);
 }
 
-.item[aria-current="page"] .glyph .fill {
+.item[aria-current="page"] .glyph [data-fill] {
   fill-opacity: 0.14;
 }
 

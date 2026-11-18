@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import s from "../components/Settings.module.css";
 import { SourceRow } from "../components/SourceRow";
 
 import { sourceFetch } from "./sourceFetch";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Trash2 } from "@/icons";
 
@@ -56,12 +56,22 @@ export function RssSourceCard({
         { method: "DELETE" },
       );
       if (!res.ok) {
-        toast.error("Could not remove feed");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "Could not remove feed",
+          irreversible: true,
+        });
         return;
       }
       setFeeds((prev) => prev.filter((f) => f.id !== id));
     } catch {
-      toast.error("Could not remove feed");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Could not remove feed",
+        irreversible: true,
+      });
     }
   };
 

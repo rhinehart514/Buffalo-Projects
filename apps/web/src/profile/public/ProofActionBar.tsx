@@ -3,8 +3,8 @@
 /** Public work actions: contact (or copy link), share, and QR. */
 
 import { useCallback, useState } from "react";
-import { toast } from "sonner";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import {
@@ -45,9 +45,19 @@ export function ProofActionBar({
   const handleCopyLink = useCallback(async () => {
     const ok = await copyText(profileUrl);
     if (ok) {
-      toast.success("Profile link copied");
+      say({
+        look: "toast",
+        tone: "done",
+        text: "Profile link copied",
+        irreversible: true,
+      });
     } else {
-      toast.error("Couldn’t copy the link");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Couldn’t copy the link",
+        irreversible: true,
+      });
     }
   }, [profileUrl]);
 
@@ -55,9 +65,19 @@ export function ProofActionBar({
     const snippet = `${profileUrl}`;
     const ok = await copyText(snippet);
     if (ok) {
-      toast.success("Application snippet copied");
+      say({
+        look: "toast",
+        tone: "done",
+        text: "Application snippet copied",
+        irreversible: true,
+      });
     } else {
-      toast.error("Couldn’t copy the snippet");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Couldn’t copy the snippet",
+        irreversible: true,
+      });
     }
   }, [profileUrl]);
 

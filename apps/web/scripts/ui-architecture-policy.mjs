@@ -4,7 +4,43 @@ const UI_PREFIX = "src/components/ui/";
 const UI_SLOT_EXEMPT_FILES = new Set([
   `${UI_PREFIX}fieldShared.tsx`,
   `${UI_PREFIX}index.ts`,
+  // No element of their own to name: a bare figure, a glyph whose svg the
+  // surrounding stylesheet strokes, and a picture drawn into the caller's frame.
+  `${UI_PREFIX}Count.tsx`,
+  `${UI_PREFIX}Icon.tsx`,
+  `${UI_PREFIX}CoverImage.tsx`,
 ]);
+const SAY_PREFIX = "src/components/patterns/Say/";
+/** Hand-drawn icons live in one place; vendor icons stay behind src/icons. */
+const ICON_OWNER_PREFIXES = [UI_PREFIX, "src/icons/"];
+/** Drawings, not icons: art that may draw its own paths. */
+const ILLUSTRATION_FILES = new Set([
+  "app/not-found.tsx",
+  "app/(public)/early-access/SourceSketch.tsx",
+  "app/(public)/vision/GlassFolder.tsx",
+  "app/(public)/vision/RocketMark.tsx",
+  "src/components/status/RocketLoader.tsx",
+  "src/map/CohortsIllustration.tsx",
+]);
+/** What the profile's first part kit still holds, until the overlays take it. */
+const PROFILE_PARTS_FILE = "src/profile/parts";
+const PROFILE_PARTS_LEFT = new Set(["useReturnFocus", "AnswerPanel"]);
+const PROFILE_PART_HOMES = {
+  Icon: "@/components/ui/Icon",
+  Key: "@/components/ui/Key",
+  Check: "@/components/ui/Check",
+  Count: "@/components/ui/Count",
+  ConfirmButton: "@/components/ui/ConfirmButton",
+  Face: "@/components/ui/Face",
+  AgentFace: "@/components/ui/AgentFace",
+  Thumb: "@/components/ui/Thumb",
+  CoverImage: "@/components/ui/CoverImage",
+  OwnPicture: "@/components/ui/OwnPicture",
+  Move: '@/components/ui/Button (variant="move" or "move-quiet")',
+  useSay: "say() from @/components/patterns/Say/say",
+  SayContext: "say() from @/components/patterns/Say/say",
+  FLOAT: "@/components/motion/float",
+};
 const UI_FOUNDATION_IMPORT_PREFIXES = [
   UI_PREFIX,
   "src/icons/",
@@ -82,6 +118,14 @@ const BOUNDARY_CHECKS = [
     },
   },
   {
+    name: "toast outside Say",
+    matches: [/^sonner(?:\/|$)/u],
+    allowed(file) {
+      return file.startsWith(SAY_PREFIX);
+    },
+    fix: 'say({ look: "toast", ... }) from @/components/patterns/Say/say',
+  },
+  {
     name: "ui barrel import",
     matches: [/^@\/components\/ui$/u],
     allowed(file) {
@@ -97,6 +141,9 @@ const IMPORT_PATTERNS = [
 const legacyReactWrapperPattern =
   /\b(?:(?:React\.)?forwardRef|(?:React\.)?useContext)\s*(?:<|\()/gu;
 const nativeProductControlPattern = /<(button|input|textarea|select)\b[^>]*>/gu;
+const drawnPathPattern = /<path\b[^>]*?\bd\s*=\s*["'][^"']+["']/gu;
+const namedImportPattern =
+  /\bimport\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/gu;
 const NATIVE_CONTROL_EXEMPT_FILES = new Set(["app/global-error.tsx"]);
 
 // One overlay engine (blueprint §6.1): only the primitives and patterns write
@@ -125,6 +172,8 @@ export const UI_ARCHITECTURE_FINDING_NAMES = [
   "ui primitive data-slot missing",
   "native product control",
   "hand-rolled overlay",
+  "inline svg icon",
+  "retired profile part",
 ];
 
 function lineNumberAt(source, index) {
@@ -195,6 +244,50 @@ function isAllowedNativeControl({ file, element, tag }) {
 
 export function collectUiArchitectureFindings({ file, source }) {
   const findings = [];
+
+  if (
+    file.endsWith(".tsx") &&
+    !ICON_OWNER_PREFIXES.some((prefix) => file.startsWith(prefix)) &&
+    !ILLUSTRATION_FILES.has(file)
+  ) {
+    for (const match of source.matchAll(drawnPathPattern)) {
+      findings.push(
+        findingAt({
+          file,
+          source,
+          index: match.index ?? 0,
+          name: "inline svg icon",
+          value:
+            "draw it as an entry in src/components/ui/Icon.tsx and render <Icon name>",
+        }),
+      );
+    }
+  }
+
+  for (const match of source.matchAll(namedImportPattern)) {
+    const target = internalImportTarget(file, match[2] ?? "");
+    if (target !== PROFILE_PARTS_FILE) {
+      continue;
+    }
+    for (const raw of (match[1] ?? "").split(",")) {
+      const name = raw
+        .trim()
+        .replace(/^type\s+/u, "")
+        .split(/\s+as\s+/u)[0];
+      if (!name || PROFILE_PARTS_LEFT.has(name)) {
+        continue;
+      }
+      findings.push(
+        findingAt({
+          file,
+          source,
+          index: match.index ?? 0,
+          name: "retired profile part",
+          value: `${name} moved: import it from ${PROFILE_PART_HOMES[name] ?? "its own module (see src/profile)"}`,
+        }),
+      );
+    }
+  }
 
   if (/\.[jt]sx$/u.test(file)) {
     for (const match of source.matchAll(nativeProductControlPattern)) {
@@ -277,7 +370,7 @@ export function collectUiArchitectureFindings({ file, source }) {
               source,
               index,
               name: check.name,
-              value: specifier,
+              value: check.fix ? `${specifier}: use ${check.fix}` : specifier,
             }),
           );
         }

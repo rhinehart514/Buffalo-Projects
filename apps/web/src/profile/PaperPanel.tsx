@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from "react";
 
 import type { PaperRow } from "./contracts";
 import styles from "./Instrument.module.css";
-import { Check, FLOAT, Key, useSay } from "./parts";
 import type { CallRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { FLOAT } from "@/components/motion/float";
 import { Panel } from "@/components/patterns/Panel";
+import { say } from "@/components/patterns/Say/say";
+import { Check } from "@/components/ui/Check";
+import { Key } from "@/components/ui/Key";
 import { PAPER_WORDS, type HeldChange } from "@/papers/contracts";
 
 /** How long a typed date waits for the next key before it is saved. */
@@ -72,7 +75,6 @@ export function PaperPanel({
   actions: ProfileActions;
   onClose: () => void;
 }) {
-  const say = useSay();
   const panel = useRef<HTMLDivElement>(null);
   const door = call.door;
 
@@ -122,6 +124,7 @@ export function PaperPanel({
       say({
         text: "Couldn’t save that paper. Nothing changed. Try again.",
         keep: true,
+        irreversible: true,
       }),
     );
   }
@@ -186,6 +189,7 @@ export function PaperPanel({
                     say({
                       text: "Couldn’t save that date. Nothing changed. Try again.",
                       keep: true,
+                      irreversible: true,
                     }),
                   )
                 }

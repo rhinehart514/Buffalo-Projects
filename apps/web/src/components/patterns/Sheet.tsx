@@ -10,26 +10,7 @@ import {
 import sheet from "./Sheet.module.css";
 
 import { Dialog } from "@/components/ui/Dialog";
-
-/** The ×: the profile kit's 16 px "x" glyph at its medium stroke, drawn here so the pattern needs nothing from a feature. */
-function CloseGlyph() {
-  return (
-    <svg
-      width={16}
-      height={16}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M18 6 6 18" vectorEffect="non-scaling-stroke" />
-      <path d="m6 6 12 12" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
+import { Icon } from "@/components/ui/Icon";
 
 /** How far the sheet travels as it opens: a share of the way from its opener. */
 const TRAVEL = 0.18;
@@ -123,7 +104,7 @@ export function Sheet({
                 {title}
               </Dialog.Title>
               <Dialog.Close className={sheet["close"]} aria-label="Close">
-                <CloseGlyph />
+                <Icon name="x" size={16} />
               </Dialog.Close>
             </div>
             {children}

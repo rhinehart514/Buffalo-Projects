@@ -834,3 +834,448 @@
     transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 }
+
+/* ── Kit: keys, ticks, faces, pictures ───────────────────────────────────
+   The profile's first parts, promoted. Their material sits here with the
+   other primitives' (keyed on data-slot), so every page loads it first and
+   in one order; profile screens still place them in context from
+   src/profile/Instrument.module.css by the same [data-slot]. */
+
+/* Key */
+/* A key cap. Moved whole from the profile instrument; the places a key sits
+   (a move, a menu row, the capsule) still cut it from their own stylesheet,
+   by [data-slot="key"]. */
+
+[data-slot="key"] {
+  display: inline-flex;
+  flex: none;
+  height: 20px;
+  min-width: 19px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: var(--fi-r-micro);
+  background: var(--fi-sunk);
+  color: var(--fi-muted);
+  font-family: var(--fi-mono);
+  font-size: var(--fi-type-mono-sm);
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/* On a sunk surface a key is a small raised plate. */
+[data-slot="key"][data-on="sunk"] {
+  border: 1px solid transparent; /* the edge forced colours keep */
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-key);
+}
+
+[data-slot="key"][data-on="dark"] {
+  background: var(--fi-dark-2);
+  color: var(--fi-on-dark-muted);
+}
+
+[data-slot="key"][data-on="darker"] {
+  background: var(--fi-dark);
+  color: var(--fi-on-dark-muted);
+}
+
+[data-slot="key"][data-on="blue"] {
+  background: var(--fi-blue-press);
+  color: var(--fi-on-blue);
+}
+
+/* No keyboard: no key hints. */
+@media (hover: none) and (pointer: coarse) {
+  [data-slot="key"] {
+    display: none;
+  }
+}
+
+/* Keys are keycaps: a lip at the foot, the glyph lifted to its optical centre. */
+[data-slot="key"] {
+  height: 18px;
+  min-width: 18px;
+  padding: 0 5px 1px;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 -1px 0 var(--fi-sunk2),
+    0 0 0 0.5px var(--fi-plate-edge);
+  font-size: 11px;
+}
+
+/* Check */
+/* The tick a picked row shows. Moved whole from the profile instrument; rows
+   and hit areas that change it on hover still do so by [data-slot="check"]. */
+
+[data-slot="check"] {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--fi-r-micro);
+  background: var(--fi-sunk);
+  /* The unchecked box is found by its edge (3:1 on field, plate, sunk). */
+  box-shadow: var(--fi-ring-edge);
+  color: var(--fi-on-blue);
+  font-family: inherit; /* not the [data-slot] face: it inherits, as before */
+}
+
+[data-slot="check"][data-on-sunk="true"] {
+  background: var(--fi-sunk2);
+}
+
+[data-slot="check"][data-state="on"],
+[data-slot="check"][data-state="some"] {
+  background: var(--fi-blue);
+  box-shadow: none;
+}
+
+[data-slot="check"] svg {
+  animation: ui-check-fade 150ms ease-out backwards;
+}
+
+@keyframes ui-check-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-check-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* Press: the same transition as everything else you press. */
+[data-slot="check"] {
+  transition-property: scale, background-color, color, box-shadow;
+  transition-duration: var(--fi-quick);
+  transition-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="check"] svg {
+    animation-name: ui-check-tick;
+  }
+}
+
+/* OwnPicture */
+/* A picture fades in over what was under it once it has loaded, the first
+   time only: one already seen mounts with data-shown and is simply there. */
+[data-slot="picture"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+  font-family: inherit; /* not the [data-slot] face: it inherits, as before */
+}
+
+[data-slot="picture"][data-shown] {
+  opacity: 1;
+}
+
+/* A face or a thumb that is coming, or whose picture failed, fades its
+   initial in, never pops. */
+:is([data-slot="face"], [data-slot="thumb"]) {
+  animation: ui-picture-appear 180ms ease-out both;
+}
+
+@keyframes ui-picture-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is([data-slot="face"], [data-slot="thumb"]) {
+    animation: none;
+  }
+}
+
+/* Face */
+/* A person. Moved whole from the profile instrument; rows, stacks and chips
+   that place a face still do so by [data-slot="face"]. */
+
+[data-slot="face"] {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--fi-sunk2);
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+  font-family: inherit; /* not the [data-slot] face: it inherits, as before */
+}
+
+[data-slot="face"] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A picture keeps its edge on a light ground: pure black at 10 %, inset. */
+[data-slot="face"] img {
+  border-radius: inherit;
+  outline: 1px solid var(--fi-image-edge);
+  outline-offset: -1px;
+}
+
+/* A person is a circle at every size; a thing (a project, a host) is a square.
+   Initials scale with the face (about a third of it), never below 11 px. */
+[data-slot="face"] {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: var(--fi-type-mono-sm);
+  letter-spacing: 0;
+}
+
+[data-slot="face"][data-size="18"] {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: var(--fi-type-mono-sm);
+  box-shadow: 0 0 0 2px var(--fi-plate);
+}
+
+[data-slot="face"][data-size="22"] {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: var(--fi-type-mono-sm);
+}
+
+[data-slot="face"][data-size="28"] {
+  width: 28px;
+  height: 28px;
+  font-size: var(--fi-type-label);
+}
+
+[data-slot="face"][data-size="44"] {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: var(--fi-type-name);
+  box-shadow: 0 0 0 2px var(--fi-plate);
+}
+
+[data-slot="face"][data-size="56"] {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: var(--fi-type-lead);
+  background: var(--fi-sunk);
+}
+
+[data-slot="face"][data-size="96"] {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  font-size: var(--fi-type-title);
+  background: var(--fi-sunk);
+}
+
+[data-slot="face"][data-ring="true"] {
+  box-shadow: 0 0 0 2px var(--fi-blue);
+}
+
+[data-slot="face"][data-ring="true"] {
+  animation: ui-face-ring 1.8s var(--fi-ease) 2;
+}
+
+@keyframes ui-face-ring {
+  50% {
+    box-shadow:
+      0 0 0 2px var(--fi-blue),
+      0 0 0 7px var(--fi-blue-soft);
+  }
+}
+
+/* A person without a photo stands on one of six quiet grounds, theirs. */
+[data-slot="face"][data-tint="0"] {
+  background: color-mix(in oklch, var(--fi-sunk2), var(--fi-blue) 16%);
+}
+[data-slot="face"][data-tint="1"] {
+  background: color-mix(in oklch, var(--fi-sunk2), var(--fi-good) 16%);
+}
+[data-slot="face"][data-tint="2"] {
+  background: color-mix(in oklch, var(--fi-sunk2), var(--fi-warn) 18%);
+}
+[data-slot="face"][data-tint="3"] {
+  background: color-mix(in oklch, var(--fi-sunk2), var(--fi-danger) 12%);
+}
+[data-slot="face"][data-tint="4"] {
+  background: color-mix(in oklch, var(--fi-sunk2), var(--fi-blue-3) 22%);
+}
+[data-slot="face"][data-tint="5"] {
+  background: color-mix(in oklch, var(--fi-sunk2), var(--fi-ink) 8%);
+}
+
+/* Thumb */
+/* A project's picture, mark or first letter. Moved whole from the profile
+   instrument; chips and track labels that place one still do so by
+   [data-slot="thumb"]. */
+
+[data-slot="thumb"] {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--fi-sunk2);
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+  font-family: inherit; /* not the [data-slot] face: it inherits, as before */
+}
+
+[data-slot="thumb"] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A picture keeps its edge on a light ground: pure black at 10 %, inset.
+   A site's mark is transparent artwork and goes without. */
+[data-slot="thumb"]:not([data-mark="true"]) img {
+  border-radius: inherit;
+  outline: 1px solid var(--fi-image-edge);
+  outline-offset: -1px;
+}
+
+/* A project in a row: 40 × 30, the 4:3 picture its own page offers. */
+[data-slot="thumb"] {
+  width: 40px;
+  height: 30px;
+  border-radius: 6px;
+  font-size: var(--fi-type-body);
+}
+
+[data-slot="thumb"][data-size="cover"] {
+  width: 24px;
+  height: 24px;
+  font-size: var(--fi-type-mono-sm);
+}
+
+[data-slot="thumb"][data-size="tile"] {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--fi-r-inner);
+}
+
+/* A site's mark is drawn for a light page: in dark it keeps a light ground. */
+@media (prefers-color-scheme: dark) {
+  [data-slot="thumb"][data-mark="true"] {
+    background: var(--fi-on-dark);
+    color: var(--fi-dark);
+  }
+}
+
+[data-slot="thumb"][data-mark="true"] img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+/* Pictures are set into their plate: light along the top, shade at the foot. */
+[data-slot="thumb"]:not([data-mark="true"]) img {
+  outline: 0;
+}
+
+[data-slot="thumb"]:not([data-mark="true"])::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 var(--fi-image-light),
+    inset 0 -1px 0 var(--fi-image-shade),
+    inset 0 0 0 1px var(--fi-image-edge);
+  content: "";
+  pointer-events: none;
+}
+
+/* A thing with no picture is a quiet initial: flat, one tone, no bevel. The
+   set-in edge is kept for real pictures. */
+[data-slot="thumb"]:not(:has(img)) {
+  background: var(--fi-sunk);
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-label);
+}
+
+[data-slot="thumb"]:not(:has(img))::after {
+  box-shadow: inset 0 0 0 1px var(--fi-plate-edge);
+}
+
+/* AgentFace */
+/*
+ * Your team's agent. A rounded square (r = size / 4) in the dark ink with a
+ * prompt in it; the cursor breathes while it works. Moved whole from the
+ * profile instrument; a track step still dims it by [data-slot="agent-face"].
+ */
+[data-slot="agent-face"] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--fi-dark);
+  color: var(--fi-on-dark);
+  font-family: inherit; /* not the [data-slot] face: it inherits, as before */
+}
+
+[data-slot="agent-face"][data-size="18"] {
+  width: 18px;
+  height: 18px;
+  border-radius: 4.5px;
+}
+
+[data-slot="agent-face"][data-size="24"] {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+[data-slot="agent-face"][data-size="28"] {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+[data-slot="agent-face"] > svg {
+  width: 70%;
+  height: 70%;
+}
+
+[data-slot="agent-face"][data-working="true"] [data-cursor] {
+  animation: ui-agent-breathe 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="agent-face"][data-working="true"] [data-cursor] {
+    animation: none;
+  }
+}
+
+/* The breath is for marks that are not text, such as an agent's working step. */
+@keyframes ui-agent-breathe {
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* ConfirmButton */
+/* The two presses side by side, in the place of the first. */
+[data-slot="confirm-button"] {
+  display: inline-flex;
+  gap: 8px;
+  font-family: inherit; /* not the [data-slot] face: it inherits, as before */
+}

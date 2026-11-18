@@ -3,7 +3,6 @@
 import { signInWithCustomToken } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { meetsPasswordRules, PASSWORD_RULE_HINT } from "@/auth/passwordPolicy";
 import {
@@ -16,6 +15,7 @@ import {
   FocusShell,
 } from "@/components/auth/FocusShell";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
+import { say } from "@/components/patterns/Say/say";
 import { AlertCircle, Loader2 } from "@/icons";
 import { auth } from "@/services/firebaseAuthClient";
 import { logger } from "@/utils/logger";
@@ -83,7 +83,12 @@ export function JoinTokenInvite({ token }: { token: string }) {
         await signInWithCustomToken(auth, customToken);
         await fetch("/api/auth/session", { method: "POST" });
       }
-      toast.success("You're in.");
+      say({
+        look: "toast",
+        tone: "done",
+        text: "You're in.",
+        irreversible: true,
+      });
       router.replace("/app");
     } catch (err) {
       logger.error("Failed to join:", err);

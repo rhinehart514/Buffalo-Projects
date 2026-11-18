@@ -242,6 +242,13 @@ describe("arguments and routes", () => {
     );
   });
 
+  it("takes the signed-in account as a value", () => {
+    assert.deepEqual(
+      parseArgs(["--sign-in", "dev@buffaloprojects.test:BuffaloDev1"]).flags,
+      { "sign-in": "dev@buffaloprojects.test:BuffaloDev1" },
+    );
+  });
+
   it("validates widths", () => {
     assert.deepEqual(widthsFlag("390, 1440"), [390, 1440]);
     assert.deepEqual(widthsFlag(undefined), [390, 1440]);
