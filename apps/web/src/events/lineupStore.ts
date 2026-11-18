@@ -45,29 +45,21 @@ export function firestoreLineupStore(db: Firestore = adminDb): LineupStore {
 }
 
 /**
- * The event's lineup terms when it is native: one an Organization's Team
- * posted with sign-up on its page. Read from every record the index holds,
- * not only upcoming ones, so a lineup still answers the night it runs.
+ * An event in the index with what it says about being native: an
+ * Organization's posted lineup, read from every record the index holds (not
+ * only upcoming ones), so a lineup still answers the night it runs.
  */
-export async function lineupEventFor(
-  eventId: string,
-): Promise<LineupEvent | null> {
-  return (await nativeEvent(eventId))?.lineup ?? null;
-}
-
-/** A native event's name and host for the stage screen, with its terms. */
-export async function nativeEvent(eventId: string): Promise<{
+export async function indexedEvent(eventId: string): Promise<{
   readonly name: string;
   readonly host: string;
-  readonly lineup: LineupEvent;
+  readonly lineup: LineupEvent | null;
 } | null> {
   await syncLiveEvents();
   const record = currentEventRecords().records.find(
     (candidate) => candidate.id === eventId,
   );
-  const lineup = record ? lineupTerms(record) : null;
-  return record && lineup
-    ? { name: record.name, host: record.host, lineup }
+  return record
+    ? { name: record.name, host: record.host, lineup: lineupTerms(record) }
     : null;
 }
 
@@ -94,6 +86,7 @@ export async function isLineupHost(
   uid: string,
   event: LineupEvent,
 ): Promise<boolean> {
+  // A person's event has one host: the person whose request was approved.
   if (event.host.kind === "person") {
     return event.host.uid === uid;
   }

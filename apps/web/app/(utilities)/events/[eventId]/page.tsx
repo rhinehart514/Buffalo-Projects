@@ -16,6 +16,7 @@ import { relatedEvents, type RelatedEventLink } from "./relatedEvents";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
+import { nativeEventFor } from "@/composition/nativeEvents";
 import {
   compilePublishedEventObject,
   type ComposedEventObject,
@@ -278,7 +279,9 @@ export default async function EventDetailPage({ params }: Props) {
   ).catch(() => null);
   const sourceContinuationUrl = view.continuationUrl ?? view.sourceUrl;
   // A native event: people take a spot on this page, not the organizer's.
-  const native = Boolean(record.organizationRecord?.lineup);
+  const native =
+    Boolean(record.organizationRecord?.lineup) ||
+    Boolean(await nativeEventFor(record.id).catch(() => null));
   const host = hostOrganization?.projection.organization;
   const pageUrl = `${SITE_URL}${view.detailPath}`;
   const today = todayIso();

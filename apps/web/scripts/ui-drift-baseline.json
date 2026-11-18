@@ -722,6 +722,20 @@
         "count": 1
       },
       {
+        "file": "app/(utilities)/events/host/HostEvent.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
+      },
+      {
+        "file": "app/(utilities)/events/host/HostEvent.tsx",
+        "value": "textarea",
+        "context": "<textarea",
+        "sample": "<textarea",
+        "count": 1
+      },
+      {
         "file": "src/connections/ui/ConnectionsPanel.tsx",
         "value": "button",
         "context": "<button",

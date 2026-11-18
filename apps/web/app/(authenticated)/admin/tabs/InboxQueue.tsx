@@ -83,6 +83,9 @@ async function post(
 }
 
 function routeLabel(message: InboxMessage): string {
+  if (message.route.kind === "person") {
+    return `${message.route.name} asks to host`;
+  }
   return message.route.kind === "organization"
     ? `${message.route.organizationName} inbox`
     : "Community tip";

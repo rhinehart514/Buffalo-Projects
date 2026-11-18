@@ -1,9 +1,6 @@
+import { nativeEventFor } from "@/composition/nativeEvents";
 import { createLineupHandler } from "@/events/lineupHandler";
-import {
-  firestoreLineupStore,
-  isLineupHost,
-  lineupEventFor,
-} from "@/events/lineupStore";
+import { firestoreLineupStore, isLineupHost } from "@/events/lineupStore";
 import { verifyNetworkSubject } from "@/lib/http/networkAuth";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { getSiteUrl } from "@/utils/env";
@@ -14,7 +11,7 @@ export const dynamic = "force-dynamic";
 const handler = createLineupHandler({
   siteOrigin: new URL(getSiteUrl()).origin,
   allowRequestOrigin: process.env.NODE_ENV !== "production",
-  eventFor: lineupEventFor,
+  eventFor: async (eventId) => (await nativeEventFor(eventId))?.lineup ?? null,
   authenticate: async (request) =>
     (await verifyNetworkSubject(request))?.uid ?? null,
   isHost: isLineupHost,

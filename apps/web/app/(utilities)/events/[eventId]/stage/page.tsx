@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { Stage } from "./Stage";
 
-import { nativeEvent } from "@/events/lineupStore";
+import { nativeEventFor } from "@/composition/nativeEvents";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const event = await nativeEvent((await params).eventId);
+  const event = await nativeEventFor((await params).eventId);
   return {
     title: event ? `${event.name} — stage` : "Stage",
     robots: { index: false, follow: false },
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function StagePage({ params }: Props) {
   const { eventId } = await params;
-  const event = await nativeEvent(eventId);
+  const event = await nativeEventFor(eventId);
   if (!event) {
     notFound();
   }
