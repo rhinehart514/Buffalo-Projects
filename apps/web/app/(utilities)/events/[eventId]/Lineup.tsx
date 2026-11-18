@@ -19,6 +19,7 @@ import {
   rememberSpots,
   takeSpot,
 } from "@/events/lineupClient";
+import { watchSignedIn } from "@/presence/clientAuth";
 
 const POLL_MS = 4000;
 
@@ -34,6 +35,9 @@ export function useLineup(eventId: string, every: number) {
       setFailed(true);
     }
   }, [eventId]);
+  // Read again when the session settles, so a host sees their controls
+  // without waiting for the next poll.
+  useEffect(() => watchSignedIn(() => void refresh()), [refresh]);
   useEffect(() => {
     void refresh();
     const timer = window.setInterval(() => {
@@ -293,7 +297,6 @@ export function Lineup({ eventId }: { eventId: string }) {
           noValidate
         >
           <Input
-            variant="surface"
             aria-label="Your name"
             placeholder="Your name"
             autoComplete="name"
@@ -302,7 +305,6 @@ export function Lineup({ eventId }: { eventId: string }) {
             onChange={(event) => setName(event.target.value)}
           />
           <Input
-            variant="surface"
             aria-label="A link to what you’re bringing, if you like"
             placeholder="Link to what you’re bringing (optional)"
             inputMode="url"

@@ -55,7 +55,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 12px;
   padding: 10px 12px;
@@ -79,6 +79,7 @@
 .when {
   color: var(--bp-text-muted);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .row[data-now] .when,

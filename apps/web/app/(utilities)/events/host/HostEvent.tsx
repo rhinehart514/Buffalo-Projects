@@ -233,7 +233,7 @@ export function HostEvent() {
             </Line>
             <Line label="How people sign up">
               <div
-                className={composer["times"]}
+                className={`${composer["times"]} ${composer["signups"]}`}
                 role="group"
                 aria-label="How people sign up"
               >
@@ -245,7 +245,7 @@ export function HostEvent() {
                     aria-pressed={lineup === minutes}
                     onClick={() => setLineup(minutes)}
                   >
-                    Take a {minutes}-minute spot here
+                    {minutes}-min spots here
                   </button>
                 ))}
                 <button

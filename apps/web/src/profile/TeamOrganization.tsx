@@ -1066,7 +1066,7 @@ function OfferingEditor({
             }
           >
             <div
-              className={composer["times"]}
+              className={`${composer["times"]} ${composer["signups"]}`}
               role="group"
               aria-label="How people sign up"
             >
@@ -1081,7 +1081,7 @@ function OfferingEditor({
                     setGaps((now) => ({ ...now, link: null }));
                   }}
                 >
-                  Take a {minutes}-minute spot here
+                  {minutes}-min spots here
                 </button>
               ))}
               <button

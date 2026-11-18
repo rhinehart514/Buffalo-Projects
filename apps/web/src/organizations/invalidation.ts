@@ -2,12 +2,14 @@ import { revalidatePath, revalidateTag } from "next/cache";
 
 import type { OrganizationRecordV1 } from "./contracts";
 
+import { expireOrganizationRecordWindow } from "@/lib/organizationRecordSync";
 import { invalidatePublicReadModel } from "@/lib/publicReadCache";
 
 /** Invalidate only after a repository operation has committed successfully. */
 export function invalidateOrganizationProjection(
   organization: OrganizationRecordV1,
 ): void {
+  expireOrganizationRecordWindow();
   try {
     invalidateOrganizationPublicReads();
     revalidateTag(`organization:${organization.id}`);

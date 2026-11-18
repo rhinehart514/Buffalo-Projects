@@ -358,7 +358,8 @@ export default async function EventDetailPage({ params }: Props) {
     ...(place
       ? ([["Venue", <VenueFact key="venue" place={place} />]] as const)
       : []),
-    ["Audience", view.audience],
+    // An Organization's own event may not say who it's for.
+    ...(view.audience.trim() ? ([["Audience", view.audience]] as const) : []),
     ["Type", view.type],
     ...(record.admission
       ? ([
@@ -397,7 +398,7 @@ export default async function EventDetailPage({ params }: Props) {
       }
       title={view.name}
       subtitle={`Hosted by ${view.host} · ${readableSchedule(view.dateOrCadence)}`}
-      summary={`${view.type.charAt(0).toUpperCase()}${view.type.slice(1)} for ${view.audience}.${venueSentence(venue)}`}
+      summary={`${view.type.charAt(0).toUpperCase()}${view.type.slice(1)}${view.audience.trim() ? ` for ${view.audience}` : ""}.${venueSentence(venue)}`}
       media={{
         src: view.imagePath ?? undefined,
         alt: view.imageAlt ?? "",
