@@ -1186,6 +1186,47 @@ async function checkOpportunityContainment(root, files) {
   return violations;
 }
 
+// Web UI layers (design-system blueprint §5.1): L3 patterns compose the L1
+// primitives and foundations, never a feature folder.
+const UI_PATTERN_PREFIX = "apps/web/src/components/patterns/";
+const UI_PATTERN_ALLOWED_PREFIXES = [
+  "apps/web/src/components/ui/",
+  UI_PATTERN_PREFIX,
+  "apps/web/src/components/motion/",
+  "apps/web/src/icons/",
+  "apps/web/src/lib/",
+  "apps/web/src/styles/",
+  "apps/web/src/tokens/",
+];
+
+async function checkUiPatternLayer(root, files) {
+  const violations = [];
+
+  for (const file of files) {
+    if (!file.startsWith(UI_PATTERN_PREFIX) || isTestOrScriptFile(file)) {
+      continue;
+    }
+    const source = await readFile(join(root, file), "utf8");
+    for (const specifier of extractModuleSpecifiers(source)) {
+      const target = resolveImportPath(root, file, specifier);
+      if (
+        target !== null &&
+        !UI_PATTERN_ALLOWED_PREFIXES.some((prefix) => target.startsWith(prefix))
+      ) {
+        violations.push(
+          violation(
+            "ui-pattern-layer",
+            file,
+            `components/patterns builds only on components/ui, other patterns, motion, icons, lib, styles and tokens; ${specifier} is feature code. Pass it in as a prop or children, or keep the piece in its feature folder`,
+          ),
+        );
+      }
+    }
+  }
+
+  return violations;
+}
+
 async function checkPersistenceBoundary(root, files) {
   const violations = [];
 
@@ -1372,6 +1413,7 @@ export async function collectArchitectureViolations(root = process.cwd()) {
     ...(await checkCore(absoluteRoot, files)),
     ...(await checkAdr0007Boundaries(absoluteRoot, files)),
     ...(await checkPersistenceBoundary(absoluteRoot, files)),
+    ...(await checkUiPatternLayer(absoluteRoot, files)),
     ...(await checkCanonicalRecordBoundaries(absoluteRoot, files)),
     ...(await checkOpportunityContainment(absoluteRoot, files)),
     ...(await checkRetiredProductSurfaces(absoluteRoot, files)),

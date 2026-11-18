@@ -203,11 +203,30 @@ test("classifies Space and Cohort source directories as domain modules", async (
 });
 
 for (const owner of [
-  "projects", "projectModel", "agentDelegation", "changes",
-  "weeklyProduction", "projectAsks", "exhibits", "vouches", "opportunityActions",
-  "projectImport", "projectEngagements", "buildCycles", "buildSeason", "building",
-  "discovery", "inbox", "ops", "presence", "regionalDiscovery", "reports",
-  "searchNotifications", "shipped", "triage", "auth",
+  "projects",
+  "projectModel",
+  "agentDelegation",
+  "changes",
+  "weeklyProduction",
+  "projectAsks",
+  "exhibits",
+  "vouches",
+  "opportunityActions",
+  "projectImport",
+  "projectEngagements",
+  "buildCycles",
+  "buildSeason",
+  "building",
+  "discovery",
+  "inbox",
+  "ops",
+  "presence",
+  "regionalDiscovery",
+  "reports",
+  "searchNotifications",
+  "shipped",
+  "triage",
+  "auth",
 ]) {
   test(`enforces every outward dependency boundary for ${owner}`, async () => {
     const file = `apps/web/src/${owner}/inverted.ts`;
@@ -226,8 +245,10 @@ for (const owner of [
         .filter((item) => item.file === file)
         .map((item) => item.code),
       [
-        "domain-authored-surface-import", "domain-composition-root-import",
-        "domain-distribution-adapter-import", "domain-query-layer-import",
+        "domain-authored-surface-import",
+        "domain-composition-root-import",
+        "domain-distribution-adapter-import",
+        "domain-query-layer-import",
         "domain-surface-runtime-import",
       ],
     );
@@ -891,4 +912,24 @@ test("requires captured Events and Map composition at the Events page boundary",
       source,
     );
   }
+});
+
+test("keeps UI patterns on primitives and foundations, never feature code", async () => {
+  const root = await fixture({
+    "apps/web/src/components/ui/Dialog.tsx": "export const Dialog = {};\n",
+    "apps/web/src/profile/parts.tsx": "export const FLOAT = {};\n",
+    "apps/web/src/components/patterns/Sheet.tsx":
+      'import { Dialog } from "@/components/ui/Dialog";\nimport sheet from "./Sheet.module.css";\nexport { Dialog, sheet };\n',
+    "apps/web/src/components/patterns/Sheet.module.css": ".modal {}\n",
+    "apps/web/src/components/patterns/Panel.tsx":
+      'import { FLOAT } from "@/profile/parts";\nexport { FLOAT };\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.deepEqual(
+    violations
+      .filter((item) => item.code === "ui-pattern-layer")
+      .map((item) => item.file),
+    ["apps/web/src/components/patterns/Panel.tsx"],
+  );
 });

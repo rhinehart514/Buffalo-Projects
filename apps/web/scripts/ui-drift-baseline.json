@@ -125,6 +125,36 @@
         "count": 1
       }
     ],
+    "hand-rolled overlay": [
+      {
+        "file": "app/(public)/vision/GlassFolder.tsx",
+        "value": "role=\"menu\": use DropdownMenu from @/components/ui/DropdownMenu",
+        "context": "role=\"menu\"",
+        "sample": "role=\"menu\"",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/vision/Pieces.tsx",
+        "value": "<dialog>: use Sheet from @/components/patterns/Sheet or Dialog from @/components/ui/Dialog",
+        "context": "<dialog",
+        "sample": "<dialog",
+        "count": 1
+      },
+      {
+        "file": "src/profile/chrome/ChromeMenu.tsx",
+        "value": "role=\"menu\": use DropdownMenu from @/components/ui/DropdownMenu",
+        "context": "role=\"menu\"",
+        "sample": "role=\"menu\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/public/components/ProjectsGrid.tsx",
+        "value": "role=\"menu\": use DropdownMenu from @/components/ui/DropdownMenu",
+        "context": "role=\"menu\"",
+        "sample": "role=\"menu\"",
+        "count": 1
+      }
+    ],
     "hardcoded color": [
       {
         "file": "app/(public)/early-access/SourceSketch.module.css",

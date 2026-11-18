@@ -130,6 +130,31 @@ test("keeps native product controls behind owned UI primitives", async () => {
   assert.equal(report.totals.get("native product control"), 2);
 });
 
+test("keeps overlay roles inside the owned primitives and patterns", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":focus-visible { outline: 2px solid currentColor; }\n",
+    "src/components/ui/Dialog.tsx":
+      'export function Dialog() { return <div data-slot="dialog" role="dialog" />; }\n',
+    "src/components/patterns/Panel.tsx":
+      'export function Panel() { return <div role="dialog" />; }\n',
+    "src/profile/Panel.tsx":
+      'export function Mine() { return <><div role="dialog" /><div role={"menu"} /><dialog open /></>; }\n',
+  });
+
+  const report = collectUiDrift(root);
+  const overlays = report.findings.filter(
+    (finding) => finding.name === "hand-rolled overlay",
+  );
+  assert.deepEqual(
+    overlays.map((finding) => finding.file),
+    ["src/profile/Panel.tsx", "src/profile/Panel.tsx", "src/profile/Panel.tsx"],
+  );
+  assert.match(overlays[0].value, /use Sheet .* or Panel/u);
+  assert.match(overlays[1].value, /use DropdownMenu/u);
+  assert.match(overlays[2].value, /^<dialog>: use Sheet/u);
+});
+
 test("ratchet allows removals but catches a new equal-count finding", () => {
   const reviewed = {
     findings: [

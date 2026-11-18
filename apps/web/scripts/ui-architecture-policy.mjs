@@ -58,12 +58,31 @@ const legacyReactWrapperPattern =
 const nativeProductControlPattern = /<(button|input|textarea|select)\b[^>]*>/gu;
 const NATIVE_CONTROL_EXEMPT_FILES = new Set(["app/global-error.tsx"]);
 
+// One overlay engine (blueprint §6.1): only the primitives and patterns write
+// an overlay role or a native <dialog>. Each finding's value names the fix.
+const OVERLAY_OWNER_PREFIXES = [
+  "src/components/ui/",
+  "src/components/patterns/",
+];
+const overlayPattern =
+  /\brole\s*=\s*\{?\s*["'`](dialog|alertdialog|menu)["'`]|<dialog\b/gu;
+const OVERLAY_FIXES = {
+  dialog:
+    'role="dialog": use Sheet (modal) or Panel (non-modal, in place) from @/components/patterns, or Dialog/Popover from @/components/ui',
+  alertdialog:
+    'role="alertdialog": use ConfirmDialog or Dialog from @/components/ui/Dialog',
+  menu: 'role="menu": use DropdownMenu from @/components/ui/DropdownMenu',
+  element:
+    "<dialog>: use Sheet from @/components/patterns/Sheet or Dialog from @/components/ui/Dialog",
+};
+
 export const UI_ARCHITECTURE_FINDING_NAMES = [
   ...BOUNDARY_CHECKS.map((check) => check.name),
   "ui import outside foundation",
   "legacy React wrapper pattern",
   "ui primitive data-slot missing",
   "native product control",
+  "hand-rolled overlay",
 ];
 
 function lineNumberAt(source, index) {
@@ -145,6 +164,23 @@ export function collectUiArchitectureFindings({ file, source }) {
           index: match.index ?? 0,
           name: "native product control",
           value: element,
+        }),
+      );
+    }
+  }
+
+  if (
+    /\.[jt]sx$/u.test(file) &&
+    !OVERLAY_OWNER_PREFIXES.some((prefix) => file.startsWith(prefix))
+  ) {
+    for (const match of source.matchAll(overlayPattern)) {
+      findings.push(
+        findingAt({
+          file,
+          source,
+          index: match.index ?? 0,
+          name: "hand-rolled overlay",
+          value: OVERLAY_FIXES[match[1] ?? "element"],
         }),
       );
     }
