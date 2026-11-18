@@ -116,8 +116,9 @@
 }
 
 /* The site's base heading rule (Inter, 600, 1.1, ss01) stops at the screen.
-   Zero-specificity so .title, .hero and friends keep their own values. */
-.screen :where(h1, h2, h3, h4, h5, h6) {
+   Zero-specificity so .title, .hero and friends keep their own values, in
+   this sheet or any other: the site's rule is in a layer, so it still loses. */
+:where(.screen) :where(h1, h2, h3, h4, h5, h6) {
   color: inherit;
   font-family: var(--fi-sans);
   font-size: inherit;
@@ -129,8 +130,9 @@
 }
 
 /* Links are ink, at rest and on hover; the site's fade stops here too.
-   Zero-specificity so a class that colours a link still wins. */
-.screen :where(a, a:hover) {
+   Zero-specificity so a class that colours a link still wins, wherever it
+   is written. */
+:where(.screen) :where(a, a:hover) {
   color: var(--fi-ink);
   text-decoration: none;
 }
