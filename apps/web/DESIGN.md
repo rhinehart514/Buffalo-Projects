@@ -110,3 +110,50 @@ One email is the whole way in, everywhere a signed-out person acts (role and eve
 - **Done:** the link lands back where the person started, the action already finished, with one dark Say line (`DoorSaid`).
 - **Copy:** never "magic link" or "early access", and never a promise the product doesn't keep (an interest that notifies nobody says so).
 - **On a dark page:** rebind `--fi-ink`, `--fi-muted` and `--fi-blue-text` on the page root (see Vision).
+
+## Proving a refactor changes nothing
+
+A token or component refactor that claims zero visual change proves it with three tools, run against a local production build before and after the change. All three default to the 15 public routes (`:job`, `:event` and `:org` resolve to the first linked record) at 390 and 1440, write to `apps/web/tmp/ui/` and exit 1 when anything differs.
+
+- `ui:snapshot` records every visible element's computed style, own text and box under a stable path key. Its `--diff` names each element whose value changed (boxes may move 0.5px). This is the proof.
+- `ui:screens` takes full-page screenshots (map canvases masked); `--compare` counts differing pixels and writes red-marked diff images.
+- `ui:measure` writes per-page and site-wide frequency tables: type, colour, radius, shadow, borders, spacing with its 4px/8px grid share, control heights, focus-visible on the first 10 tab stops, and animation that survives reduced motion. Its `--compare` lists every value whose count moved. Use it to see what a deliberate change did.
+
+The server must render the same bytes on every run. That takes the checked-in snapshots, the Firestore emulator for organizations, and a server clock frozen to the snapshot's day: jobs older than five days are hidden, so today's clock empties the job pages. From `apps/web`, in one terminal (a worktree without `.env.local` can `cp .env.test .env.local`):
+
+```sh
+pnpm exec firebase emulators:start --config ../../firebase.test.json --only firestore,auth --project demo-buffalo
+```
+
+In a second terminal, seed once, then build and serve:
+
+```sh
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-buffalo pnpm seed:emulator
+export UI_FIXED_CLOCK=2026-10-23T18:00:00Z   # the day of generatedAt in src/data/jobs-snapshot.json
+export NODE_OPTIONS="--import $PWD/scripts/ui-fixed-clock.mjs" NEXT_DIST_DIR=.next-parity SNAPSHOT_SOURCE=bundled
+export NEXT_PUBLIC_FIREBASE_EMULATOR=1 NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-buffalo FIRESTORE_EMULATOR_HOST=localhost:8180 FIREBASE_AUTH_EMULATOR_HOST=localhost:9099
+pnpm build && PORT=3917 HOSTNAME=127.0.0.1 pnpm start
+```
+
+In a third terminal, capture. Then make the change, rebuild and restart the server the same way, capture again with `after` names, and diff:
+
+```sh
+pnpm ui:snapshot --base http://127.0.0.1:3917 --clock 2026-10-23T18:00:00Z --out tmp/ui/before.json
+pnpm ui:screens --base http://127.0.0.1:3917 --clock 2026-10-23T18:00:00Z --routes-from tmp/ui/before.json --out tmp/ui/before-screens
+pnpm ui:measure --base http://127.0.0.1:3917 --clock 2026-10-23T18:00:00Z --routes-from tmp/ui/before.json --out tmp/ui/before-measure.json
+
+pnpm ui:snapshot --diff tmp/ui/before.json tmp/ui/after.json
+pnpm ui:screens --compare tmp/ui/before-screens tmp/ui/after-screens --threshold 32
+pnpm ui:measure --compare tmp/ui/before-measure.json tmp/ui/after-measure.json
+```
+
+Pass `--routes-from tmp/ui/before.json` on every `after` capture so it lands on the same records. Captures run with reduced motion, transitions off, animations finished, the page clock fixed by `--clock`, and each page scrolled through and left until its DOM is quiet.
+
+On 17 Nov 2026 four snapshots, one of them after a server restart, diffed empty (30 pages, 17,026 elements), and so did three measures. Screenshots matched except for up to 66 pixels on the edge of the Open now chip, over the blurred map header at 1440 on `/`, `/jobs` and `/events`. Those pixels differ by less than 32 per channel, which is why the compare uses `--threshold 32`.
+
+Limits:
+
+- Map pages scroll inside a panel, so their "full page" screenshot is one viewport.
+- `::before` and `::after` styles are not recorded.
+- A build with `NEXT_DIST_DIR` rewrites `tsconfig.json` and `next-env.d.ts`. Restore them with `git checkout` rather than committing them.
+- Adding or removing a wrapper element shifts the path keys below it. The diff then shows elements added and removed rather than changed, so compare the screenshots.
