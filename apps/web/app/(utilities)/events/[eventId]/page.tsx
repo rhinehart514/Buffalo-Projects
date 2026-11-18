@@ -10,6 +10,7 @@ import {
   longEventDate,
   sourceDescription,
 } from "./eventPageMeta";
+import { Lineup } from "./Lineup";
 import { relatedEvents, type RelatedEventLink } from "./relatedEvents";
 
 import { OutboundLink } from "@/components/common/OutboundLink";
@@ -276,6 +277,8 @@ export default async function EventDetailPage({ params }: Props) {
     record.organization.id,
   ).catch(() => null);
   const sourceContinuationUrl = view.continuationUrl ?? view.sourceUrl;
+  // A native event: people take a spot on this page, not the organizer's.
+  const native = Boolean(record.organizationRecord?.lineup);
   const host = hostOrganization?.projection.organization;
   const pageUrl = `${SITE_URL}${view.detailPath}`;
   const today = todayIso();
@@ -427,6 +430,7 @@ export default async function EventDetailPage({ params }: Props) {
         ],
         details: (
           <>
+            {native ? <Lineup eventId={record.id} /> : null}
             {ownDescription ? (
               <div className={styles["description"]}>
                 <h3 className={styles["descriptionTitle"]}>About this event</h3>
@@ -501,17 +505,34 @@ export default async function EventDetailPage({ params }: Props) {
                   ]
             }
           />
-          <h2 className={styles["asideTitle"]}>Plan your visit</h2>
-          <p className={styles["trust"]}>
-            The organizer’s page has registration and the latest details.
-          </p>
-          <OutboundLink
-            url={sourceContinuationUrl}
-            goPath={outboundPathForDetail(view.detailPath)}
-            className={upcomingDate ? styles["secondary"] : styles["primary"]}
-          >
-            Register with the organizer ↗
-          </OutboundLink>
+          {native ? (
+            <>
+              <h2 className={styles["asideTitle"]}>Sign up here</h2>
+              <p className={styles["trust"]}>
+                {view.host} runs the night from this page. Take a spot in the
+                lineup to show what you’re working on.
+              </p>
+              <a href="#lineup" className={styles["primary"]}>
+                Take a spot
+              </a>
+            </>
+          ) : (
+            <>
+              <h2 className={styles["asideTitle"]}>Plan your visit</h2>
+              <p className={styles["trust"]}>
+                The organizer’s page has registration and the latest details.
+              </p>
+              <OutboundLink
+                url={sourceContinuationUrl}
+                goPath={outboundPathForDetail(view.detailPath)}
+                className={
+                  upcomingDate ? styles["secondary"] : styles["primary"]
+                }
+              >
+                Register with the organizer ↗
+              </OutboundLink>
+            </>
+          )}
           <Link href="/events" className={styles["secondary"]}>
             Browse all events
           </Link>

@@ -10,6 +10,7 @@ import {
 } from "./lineup";
 import type { LineupStore } from "./lineupHandler";
 import { currentEventRecords } from "./liveRecords";
+import type { EventSourceRecord } from "./schema";
 import { syncLiveEvents } from "./syncLiveEvents";
 
 import { adminDb } from "@/services/firebaseAdmin";
@@ -51,11 +52,27 @@ export function firestoreLineupStore(db: Firestore = adminDb): LineupStore {
 export async function lineupEventFor(
   eventId: string,
 ): Promise<LineupEvent | null> {
+  return (await nativeEvent(eventId))?.lineup ?? null;
+}
+
+/** A native event's name and host for the stage screen, with its terms. */
+export async function nativeEvent(eventId: string): Promise<{
+  readonly name: string;
+  readonly host: string;
+  readonly lineup: LineupEvent;
+} | null> {
   await syncLiveEvents();
   const record = currentEventRecords().records.find(
     (candidate) => candidate.id === eventId,
   );
-  const said = record?.organizationRecord;
+  const lineup = record ? lineupTerms(record) : null;
+  return record && lineup
+    ? { name: record.name, host: record.host, lineup }
+    : null;
+}
+
+function lineupTerms(record: EventSourceRecord): LineupEvent | null {
+  const said = record.organizationRecord;
   if (!said?.posted || !said.lineup) {
     return null;
   }

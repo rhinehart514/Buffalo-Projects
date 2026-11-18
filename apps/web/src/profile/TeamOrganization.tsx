@@ -842,6 +842,9 @@ const NO_GAPS: Gaps = {
   link: null,
 };
 
+/** Spot lengths offered for an event's lineup, in minutes. */
+const SPOT_MINUTES = [3, 5, 10] as const;
+
 /**
  * Post a role (or event) of its own. The composer is the thing being made:
  * its name typed as the headline, what it is as a sentence, then one line
@@ -866,6 +869,10 @@ function OfferingEditor({
   const places = usePlaces(kind);
   const [title, setTitle] = useState(offering?.title ?? started ?? "");
   const [url, setUrl] = useState(offering?.url ?? "");
+  // An event's sign-up can be its own page: people take a spot in the lineup.
+  const [lineup, setLineup] = useState<number | null>(
+    job ? null : offering ? (offering.lineup?.slotMinutes ?? null) : 3,
+  );
   const [description, setDescription] = useState(offering?.description ?? "");
   // null: figures that can't be read as pay yet.
   const [pay, setPay] = useState<string | null>(offering?.pay ?? "");
@@ -890,6 +897,7 @@ function OfferingEditor({
   async function post(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const link = tidyLink(url);
+    const onPage = !job && lineup !== null;
     const found: Gaps = {
       name: title.trim() ? null : job ? "Name the role." : "Name the event.",
       about: description.trim()
@@ -902,19 +910,20 @@ function OfferingEditor({
         pay === null
           ? "Use figures, like 19 to 21. A higher figure goes second."
           : null,
-      link: link
-        ? null
-        : url.trim()
-          ? "That isn’t a web link. Paste the page’s address."
-          : job
-            ? "Paste the page people apply on."
-            : "Paste the page people sign up on.",
+      link:
+        link || onPage
+          ? null
+          : url.trim()
+            ? "That isn’t a web link. Paste the page’s address."
+            : job
+              ? "Paste the page people apply on."
+              : "Paste the page people sign up on.",
     };
     setGaps(found);
     const first = (["name", "about", "when", "pay", "link"] as const).find(
       (key) => found[key],
     );
-    if (first || !link) {
+    if (first || (!link && !onPage)) {
       // The cursor goes to the first thing still needed.
       event.currentTarget
         .querySelector<HTMLElement>(`[data-part="${first ?? "link"}"]`)
@@ -934,7 +943,7 @@ function OfferingEditor({
           description,
           audience: offering?.audience ?? "",
           action: job ? "Apply" : "Register",
-          url: link,
+          url: onPage ? null : link,
           deadline: offering?.deadline ?? null,
           maintainerId: offering?.maintainerId ?? null,
           ...(job
@@ -942,6 +951,7 @@ function OfferingEditor({
             : {
                 startsAt: starts ? new Date(starts).toISOString() : null,
                 venue: place.trim() || null,
+                lineup: onPage ? { slotMinutes: lineup } : null,
               }),
         },
       });
@@ -1044,29 +1054,72 @@ function OfferingEditor({
             onChange={setPlace}
           />
         </Line>
-        <Line
-          label={job ? "Where to apply" : "Where to sign up"}
-          problem={gaps.link}
-        >
-          <Input
-            variant="surface"
-            className={composer["text"]}
-            data-part="link"
-            aria-label={job ? "Where to apply" : "Where to sign up"}
-            aria-invalid={Boolean(gaps.link)}
-            inputMode="url"
-            autoCapitalize="none"
-            spellCheck={false}
-            maxLength={2000}
-            autoComplete="off"
-            placeholder="Paste a link"
-            value={url}
-            onChange={(event) => {
-              setUrl(event.target.value);
-              setGaps((now) => ({ ...now, link: null }));
-            }}
-          />
-        </Line>
+        {job ? null : (
+          <Line
+            label="How people sign up"
+            aside={
+              lineup !== null ? (
+                <span className={composer["readBack"]}>
+                  Each spot about {lineup} minutes
+                </span>
+              ) : null
+            }
+          >
+            <div
+              className={composer["times"]}
+              role="group"
+              aria-label="How people sign up"
+            >
+              {SPOT_MINUTES.map((minutes) => (
+                <button
+                  key={minutes}
+                  type="button"
+                  className={composer["chip"]}
+                  aria-pressed={lineup === minutes}
+                  onClick={() => {
+                    setLineup(minutes);
+                    setGaps((now) => ({ ...now, link: null }));
+                  }}
+                >
+                  Take a {minutes}-minute spot here
+                </button>
+              ))}
+              <button
+                type="button"
+                className={composer["chip"]}
+                aria-pressed={lineup === null}
+                onClick={() => setLineup(null)}
+              >
+                On another site
+              </button>
+            </div>
+          </Line>
+        )}
+        {!job && lineup !== null ? null : (
+          <Line
+            label={job ? "Where to apply" : "Where to sign up"}
+            problem={gaps.link}
+          >
+            <Input
+              variant="surface"
+              className={composer["text"]}
+              data-part="link"
+              aria-label={job ? "Where to apply" : "Where to sign up"}
+              aria-invalid={Boolean(gaps.link)}
+              inputMode="url"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={2000}
+              autoComplete="off"
+              placeholder="Paste a link"
+              value={url}
+              onChange={(event) => {
+                setUrl(event.target.value);
+                setGaps((now) => ({ ...now, link: null }));
+              }}
+            />
+          </Line>
+        )}
         {error ? (
           <p role="alert" className={composer["failed"]}>
             {error}
@@ -1078,7 +1131,9 @@ function OfferingEditor({
         <p className={composer["promise"]}>
           {job
             ? "Shows wherever Buffalo jobs do."
-            : "Shows on Buffalo’s calendar and This week."}
+            : lineup !== null
+              ? "Shows on Buffalo’s calendar and This week. People take a spot on its page, and you run the lineup from there."
+              : "Shows on Buffalo’s calendar and This week."}
         </p>
         <Move
           tone="quiet"

@@ -884,13 +884,6 @@
       },
       {
         "file": "src/profile/parts.tsx",
-        "value": "select",
-        "context": "<select {...rest} className={styles[\"chip\"]}>",
-        "sample": "<select {...rest} className={styles[\"chip\"]}>",
-        "count": 1
-      },
-      {
-        "file": "src/profile/parts.tsx",
         "value": "textarea",
         "context": "<textarea",
         "sample": "<textarea",
@@ -1007,6 +1000,13 @@
         "context": "<textarea",
         "sample": "<textarea",
         "count": 1
+      },
+      {
+        "file": "src/profile/TeamOrganization.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
       },
       {
         "file": "src/profile/TeamOrganization.tsx",

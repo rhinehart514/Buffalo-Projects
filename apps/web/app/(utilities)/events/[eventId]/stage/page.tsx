@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { Stage } from "./Stage";
+
+import { nativeEvent } from "@/events/lineupStore";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+
+export const dynamic = "force-dynamic";
+
+interface Props {
+  params: Promise<{ eventId: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const event = await nativeEvent((await params).eventId);
+  return {
+    title: event ? `${event.name} — stage` : "Stage",
+    robots: { index: false, follow: false },
+  };
+}
+
+/**
+ * The projector view of a native event's lineup: who is on now in type the
+ * back of the room can read, their link as a code to scan, and who is next.
+ * Before the first spot it shows the event's own page to sign up on.
+ */
+export default async function StagePage({ params }: Props) {
+  const { eventId } = await params;
+  const event = await nativeEvent(eventId);
+  if (!event) {
+    notFound();
+  }
+  return (
+    <Stage
+      eventId={eventId}
+      name={event.name}
+      host={event.host}
+      pageUrl={`${PUBLIC_SITE_URL}/events/${encodeURIComponent(eventId)}`}
+    />
+  );
+}
