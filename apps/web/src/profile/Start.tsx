@@ -9,6 +9,7 @@ import { useNewJobs, type NewJob } from "./jobsFeed";
 import { DAY, KIND_WORD } from "./listsModel";
 import { Line } from "./OfferingComposer";
 import { Icon, Move, Thumb, useSay } from "./parts";
+import { useOwnPageHref } from "./PublicPageLink";
 import { Sheet, sheet } from "./Sheet";
 import start from "./Start.module.css";
 import type { CallRow, TableModel } from "./tableModel";
@@ -406,6 +407,7 @@ export function Start({
   const step = want ? stepFor(want) : null;
   const shown = peek ?? want;
   const kept = model.background;
+  const page = useOwnPageHref();
 
   function choose(next: WantKind) {
     setWant(next);
@@ -468,6 +470,14 @@ export function Start({
         </div>
 
         {step === "past" ? <KeptRoles model={model} actions={actions} /> : null}
+
+        {page && (want || kept.saidAt) ? (
+          <p className={start["lede"]}>
+            What you&rsquo;re after and your past roles live on your page.
+            Change them there any time, and choose what visitors see.{" "}
+            <Link href={page}>Open your page</Link>
+          </p>
+        ) : null}
       </div>
 
       <BuffaloNow calls={model.calls} want={shown} />

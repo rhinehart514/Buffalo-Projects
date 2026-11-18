@@ -30,6 +30,15 @@ function useHandle(): string | null {
 }
 
 /**
+ * The owner's own page, which they can always open and edit, whether or not
+ * visitors can open it yet. Null until the handle is known.
+ */
+export function useOwnPageHref(): string | null {
+  const handle = useHandle();
+  return handle ? `/b/${encodeURIComponent(handle)}` : null;
+}
+
+/**
  * Where the owner's public page stands: `open` is whether public pages are on
  * at all (PUBLIC_PROFILES_OPEN, read by the server), `href` is their address
  * once it is known. When they are off, nothing is promised and nothing links.
