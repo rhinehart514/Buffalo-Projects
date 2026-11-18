@@ -47,9 +47,21 @@
 /* Semantic roles: default light palette and shared geometry */
 @layer base {
   :root {
-    --bp-grid: 8px;
-    --bp-padding: 24px;
-    --bp-radius: 24px;
+    /* Roles (tier 2) */
+    --space-inline: 4px;
+    --space-item: 8px;
+    --space-group: 16px;
+    --space-section: 24px;
+    --space-tier: 64px;
+    --radius-control: 12px;
+    --radius-plate: 24px;
+    --radius-sheet: var(--radius-plate);
+    --radius-chip: 6px;
+    --radius-round: 9999px;
+    /* Names (aliases where a role exists) */
+    --bp-grid: var(--space-item);
+    --bp-padding: var(--space-section);
+    --bp-radius: var(--radius-plate);
     --background: 0 0% 100%;
     --foreground: 0 0% 8%;
     --card: 0 0% 100%;
@@ -104,14 +116,12 @@
     --radius-lg: 16px;
     --radius-xl: var(--bp-radius);
     --radius-2xl: var(--bp-radius);
-    --radius-full: 9999px;
-    --radius-button: 12px;
+    --radius-full: var(--radius-round);
+    --radius-button: var(--radius-control);
     --radius-card: var(--bp-radius);
-    --radius-input: 12px;
-    --radius-badge: 6px;
+    --radius-input: var(--radius-control);
+    --radius-badge: var(--radius-chip);
     --radius-dialog: var(--bp-radius);
-    --radius-sheet: var(--bp-radius);
-    --radius-control: 12px;
     --radius-panel: var(--bp-radius);
     --radius-overlay: var(--bp-radius);
     --radius-shell: var(--bp-radius);
@@ -174,10 +184,10 @@
     --glow-neutral: 0 0% 100% / 0.06;
     --glow-muted: 0 0% 100% / 0.05;
     --glow-accent: var(--blue-400) / 0.12;
-    --radius-button: 12px;
+    --radius-button: var(--radius-control);
     --radius-card: var(--bp-radius);
-    --radius-input: 12px;
-    --radius-badge: 6px;
+    --radius-input: var(--radius-control);
+    --radius-badge: var(--radius-chip);
     --radius-dialog: var(--bp-radius);
     --radius-control: 12px;
     --radius-panel: var(--bp-radius);
@@ -256,6 +266,14 @@
 
 /* Semantic roles: shared motion and signal defaults */
 :root {
+  /* Roles (tier 2) */
+  --motion-quick: 120ms;
+  --motion-move: 300ms;
+  --motion-expressive: 420ms;
+  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.42, 0, 1, 1);
+  --ease-move: cubic-bezier(0.42, 0, 0.58, 1);
+  /* Names (aliases where a role exists) */
   --bp-public-nav-height: 3.5rem;
   --bp-blue: var(--color-blue-500);
   --bp-signal-active: hsl(var(--primary));
@@ -268,20 +286,54 @@
   --bp-space-5: 1.5rem;
   --bp-space-6: 2rem;
   --bp-space-7: 3rem;
-  --bp-motion-micro: var(--duration-settleMicro);
+  --bp-motion-micro: var(--motion-quick);
   --bp-motion-exit: var(--duration-settleExit);
-  --bp-motion-move: var(--duration-settleMove);
+  --bp-motion-move: var(--motion-move);
   --bp-motion-enter: var(--duration-settleEnter);
-  --bp-motion-settle: var(--duration-settle);
-  --bp-ease-enter: var(--ease-settleenter);
-  --bp-ease-exit: var(--ease-in);
-  --bp-ease-move: var(--ease-inout);
+  --bp-motion-settle: var(--motion-expressive);
+  --bp-ease-enter: var(--ease-enter);
+  --bp-ease-exit: var(--ease-exit);
+  --bp-ease-move: var(--ease-move);
   --bp-ease-settle: var(--ease-spring);
 }
 
 /* Semantic roles: lake foundation (picked 2026-11-09). Cool grey-blue field, white raised planes, one blue. Controls are 40px with a 12px radius. Faint text equals muted so small metadata holds AA on the field. */
 .bp-system,
 body:has(.bp-system[data-material="workspace"]) {
+  /* Roles (tier 2) */
+  --surface-ground: #f2f5f7;
+  --surface-plate: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunk: #e9eef2;
+  --surface-overlay: rgb(255 255 255 / 91%);
+  --surface-inverse: #0f1b26;
+  --ink-primary: #0f1b26;
+  --ink-secondary: #51616e;
+  --ink-tertiary: #51616e;
+  --ink-inverse: #ffffff;
+  --ink-on-accent: #ffffff;
+  --accent-fill: hsl(207.1357 92.5581% 42.1569%);
+  --accent-fill-hover: hsl(207.3684 91.4439% 36.6667%);
+  --accent-fill-pressed: initial;
+  --accent-ink: #075b9f;
+  --accent-mark: #51abf6;
+  --status-live-ink: #187255;
+  --status-live-fill: rgb(24 114 85 / 9%);
+  --status-caution-ink: #8f5511;
+  --status-caution-fill: rgb(143 85 17 / 10%);
+  --status-failing-ink: #a33737;
+  --status-failing-fill: rgb(163 55 55 / 9%);
+  --focus-ring: var(--accent-fill);
+  --elevation-flat: none;
+  --elevation-plate: 0 1px 2px rgb(15 43 74 / 8%);
+  --elevation-float:
+    0 1px 2px rgb(15 43 74 / 8%), 0 16px 48px rgb(15 43 74 / 16%);
+  --elevation-overlay:
+    0 1px 2px rgb(15 43 74 / 8%), 0 32px 96px rgb(15 43 74 / 18%);
+  --radius-control: 12px;
+  --radius-plate: 24px;
+  --layer-sticky: 20;
+  /* Names (aliases where a role exists) */
   --background: 204 23.81% 95.88%;
   --foreground: 208.7 43.4% 10.39%;
   --foreground-secondary: 206.9 15.18% 37.45%;
@@ -306,51 +358,49 @@ body:has(.bp-system[data-material="workspace"]) {
   --surface: 0 0% 100%;
   --surface-elevated: 0 0% 100%;
   --surface-hover: 206.67 25.71% 93.14%;
-  --bp-field: #f2f5f7;
+  --bp-field: var(--surface-ground);
   --bp-field-secondary: #e7ecf0;
-  --bp-surface: #ffffff;
-  --bp-surface-raised: #ffffff;
-  --bp-surface-hover: #e9eef2;
+  --bp-surface: var(--surface-plate);
+  --bp-surface-raised: var(--surface-raised);
+  --bp-surface-hover: var(--surface-sunk);
   --bp-surface-pressed: #dde4ea;
-  --bp-surface-translucent: rgb(255 255 255 / 91%);
+  --bp-surface-translucent: var(--surface-overlay);
   --bp-surface-translucent-strong: rgb(255 255 255 / 96%);
   --bp-surface-highlight: rgb(255 255 255 / 76%);
-  --bp-text: #0f1b26;
-  --bp-text-muted: #51616e;
-  --bp-text-faint: #51616e;
+  --bp-text: var(--ink-primary);
+  --bp-text-muted: var(--ink-secondary);
+  --bp-text-faint: var(--ink-tertiary);
   --bp-border: rgb(16 28 47 / 14%);
   --bp-border-strong: rgb(16 28 47 / 28%);
   --bp-border-soft: rgb(16 28 47 / 10%);
-  --bp-blue: #51abf6;
+  --bp-blue: var(--accent-mark);
   --bp-winter-sky: #dcecf2;
   --bp-orientation: var(--bp-winter-sky);
   --bp-border-signal: rgb(81 171 246 / 32%);
-  --bp-signal-active: hsl(var(--primary));
+  --bp-signal-active: var(--accent-fill);
   --bp-signal-selected: #64b5f6;
-  --bp-signal-ink: #075b9f;
+  --bp-signal-ink: var(--accent-ink);
   --bp-signal-surface: var(--bp-winter-sky);
   --bp-signal-soft: rgb(81 171 246 / 11%);
   --bp-signal-faint: rgb(81 171 246 / 6%);
-  --bp-focus: hsl(var(--primary));
-  --bp-success: #187255;
-  --bp-warning: #8f5511;
-  --bp-destructive: #a33737;
-  --bp-on-signal: #ffffff;
-  --bp-success-surface: rgb(24 114 85 / 9%);
-  --bp-warning-surface: rgb(143 85 17 / 10%);
-  --bp-destructive-surface: rgb(163 55 55 / 9%);
-  --bp-shadow-overlay:
-    0 1px 2px rgb(15 43 74 / 8%), 0 32px 96px rgb(15 43 74 / 18%);
-  --bp-shadow-floating:
-    0 1px 2px rgb(15 43 74 / 8%), 0 16px 48px rgb(15 43 74 / 16%);
-  --bp-shadow-control: 0 1px 2px rgb(15 43 74 / 8%);
+  --bp-focus: var(--focus-ring);
+  --bp-success: var(--status-live-ink);
+  --bp-warning: var(--status-caution-ink);
+  --bp-destructive: var(--status-failing-ink);
+  --bp-on-signal: var(--ink-on-accent);
+  --bp-success-surface: var(--status-live-fill);
+  --bp-warning-surface: var(--status-caution-fill);
+  --bp-destructive-surface: var(--status-failing-fill);
+  --bp-shadow-overlay: var(--elevation-overlay);
+  --bp-shadow-floating: var(--elevation-float);
+  --bp-shadow-control: var(--elevation-plate);
   --bp-shadow-hover:
     0 1px 2px rgb(15 43 74 / 8%), 0 4px 16px rgb(15 43 74 / 14%);
   --bp-shadow-signal: none;
   --bp-shadow-focus: 0 0 0 3px rgb(81 171 246 / 30%);
   --bp-blur-overlay: 22px;
-  --bp-radius-control: 12px;
-  --bp-radius-selection: 12px;
+  --bp-radius-control: var(--radius-control);
+  --bp-radius-selection: var(--radius-control);
   --bp-map-mark-surface: rgb(255 255 255 / 96%);
   --bp-map-mark-artwork: #ffffff;
   --bp-map-mark-border: rgb(16 42 54 / 24%);
@@ -371,10 +421,10 @@ body:has(.bp-system[data-material="workspace"]) {
   --bp-motion-state: var(--bp-motion-move);
   --bp-motion-layer: var(--bp-motion-settle);
   --bp-ease-out: var(--bp-ease-settle);
-  --bp-layer-sticky: 20;
+  --bp-layer-sticky: var(--layer-sticky);
   --warning: 32.6471 78.1609% 34.1176%;
   --destructive: 0 49.5413% 42.7451%;
-  --bp-radius-frame: 24px;
+  --bp-radius-frame: var(--radius-plate);
   --bp-control-height: 40px;
   --bp-control-height-sm: 32px;
   --bp-control-height-lg: 48px;
@@ -391,7 +441,7 @@ body:has(.bp-system[data-material="workspace"]) {
   --bp-field: #f8fafc;
   --bp-field-secondary: #f8fafc;
   --bp-surface: #f8fafc;
-  --bp-surface-raised: #ffffff;
+  --bp-surface-raised: var(--surface-raised);
   --bp-surface-translucent: rgb(248 250 252 / 92%);
   --bp-surface-translucent-strong: rgb(248 250 252 / 97%);
 }
@@ -410,6 +460,9 @@ body:has(.bp-system[data-material="cohort"]) [data-public-shell-footer] {
 /* Semantic roles: reduced transparency */
 @media (prefers-reduced-transparency: reduce) {
   .bp-system {
+    /* Roles (tier 2) */
+    --surface-overlay: var(--surface-raised);
+    /* Names (aliases where a role exists) */
     --bp-surface-translucent: var(--bp-surface-raised);
     --bp-blur-overlay: 0px;
   }

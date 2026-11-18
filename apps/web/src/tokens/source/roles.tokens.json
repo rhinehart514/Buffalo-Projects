@@ -1,0 +1,463 @@
+{
+  "$extensions": {
+    "buffalo.about": "Tier 2: semantic roles, the public token API. Each role is emitted as --<group>-<name> (camelCase becomes kebab: ink.onAccent is --ink-on-accent) inside the scope it is listed under. A role holds the value that scope renders today; where the lake and Instrument foundations disagree, each scope carries its own value and nothing here picks between them. A role whose value references another role is emitted as var() of it. The value 'initial' marks a role that foundation does not have yet, so a lake value never leaks into an Instrument screen through inheritance. Legacy names (--bp-*, the HSL channel roles, --fi-*) are emitted as aliases of these roles where the resolved value is identical.",
+    "buffalo.axes": {
+      "$description": "Mode axes. Each is a data-* attribute on <html> or on a subtree root. A scope lists, per axis value, how that value is triggered today. 'attribute: true' also emits the [data-<axis>=\"<value>\"] selectors; it is off everywhere, so no attribute selector ships yet. Turning a mode on is a source change: add the values and set the trigger.",
+      "theme": {
+        "attribute": "data-theme",
+        "values": ["day", "night"],
+        "default": "day"
+      },
+      "contrast": {
+        "attribute": "data-contrast",
+        "values": ["standard", "more"],
+        "default": "standard"
+      },
+      "density": {
+        "attribute": "data-density",
+        "values": ["record", "workspace", "editorial"],
+        "default": "record"
+      },
+      "motion": {
+        "attribute": "data-motion",
+        "values": ["full", "reduced"],
+        "default": "full"
+      }
+    }
+  },
+  "role": {
+    "light": {
+      "$description": "Shared geometry on :root (the css.light scope). Both foundations read these unless their own scope overrides one.",
+      "$extensions": {
+        "buffalo.scope": { "css": "light" },
+        "buffalo.contrast": [
+          {
+            "fg": "{css.light.foreground}",
+            "bg": "{css.light.background}",
+            "kind": "text",
+            "note": "root fallback outside .bp-system"
+          },
+          {
+            "fg": "{css.light.foreground-secondary}",
+            "bg": "{css.light.background}",
+            "kind": "text",
+            "note": "root fallback outside .bp-system"
+          },
+          {
+            "fg": "{css.light.foreground-tertiary}",
+            "bg": "{css.light.background}",
+            "kind": "text",
+            "note": "root fallback outside .bp-system"
+          },
+          {
+            "fg": "{css.light.muted-foreground}",
+            "bg": "{css.light.background}",
+            "kind": "text",
+            "note": "root fallback outside .bp-system"
+          },
+          {
+            "fg": "{css.light.muted-foreground}",
+            "bg": "{css.light.muted}",
+            "kind": "text",
+            "note": "root fallback outside .bp-system"
+          },
+          {
+            "fg": "{css.light.primary-foreground}",
+            "bg": "{css.light.primary}",
+            "kind": "text",
+            "note": "root fallback outside .bp-system"
+          }
+        ]
+      },
+      "space": {
+        "inline": { "$value": "{space.1}", "$description": "label to value" },
+        "item": {
+          "$value": "{space.2}",
+          "$description": "between items in a group"
+        },
+        "group": { "$value": "{space.4}", "$description": "between groups" },
+        "section": {
+          "$value": "{space.6}",
+          "$description": "between sections"
+        },
+        "tier": { "$value": "{space.16}", "$description": "between page tiers" }
+      },
+      "radius": {
+        "control": { "$value": "{radius.md}" },
+        "plate": {
+          "$value": "{radius.DEFAULT}",
+          "$description": "the lake frame: cards, dialogs, shells"
+        },
+        "sheet": { "$value": "{role.light.radius.plate}" },
+        "chip": { "$value": "6px", "$description": "tags and badges" },
+        "round": { "$value": "{radius.full}" }
+      }
+    },
+    "motion": {
+      "$description": "Shared motion on :root (the css.motion scope).",
+      "$extensions": { "buffalo.scope": { "css": "motion" } },
+      "motion": {
+        "quick": {
+          "$value": "{duration.settleMicro}",
+          "$description": "press, hover, chip"
+        },
+        "move": {
+          "$value": "{duration.settleMove}",
+          "$description": "sheet and panel travel"
+        },
+        "expressive": {
+          "$value": "{duration.settle}",
+          "$description": "editorial and settling"
+        }
+      },
+      "ease": {
+        "enter": { "$value": "{easing.settleEnter}" },
+        "exit": { "$value": "{easing.in}" },
+        "move": { "$value": "{easing.inOut}" }
+      }
+    },
+    "foundation": {
+      "$description": "Lake foundation roles on .bp-system (the css.foundation scope). Day only: see DESIGN.md for why the lake .dark palette never applies.",
+      "$extensions": {
+        "buffalo.scope": { "css": "foundation" },
+        "buffalo.contrast": [
+          { "fg": "ink.primary", "bg": "surface.ground", "kind": "text" },
+          { "fg": "ink.primary", "bg": "surface.plate", "kind": "text" },
+          { "fg": "ink.primary", "bg": "surface.sunk", "kind": "text" },
+          { "fg": "ink.secondary", "bg": "surface.ground", "kind": "text" },
+          { "fg": "ink.secondary", "bg": "surface.plate", "kind": "text" },
+          { "fg": "ink.secondary", "bg": "surface.sunk", "kind": "text" },
+          {
+            "fg": "ink.secondary",
+            "bg": "{foundation.pressed}",
+            "kind": "text"
+          },
+          { "fg": "ink.tertiary", "bg": "surface.ground", "kind": "text" },
+          { "fg": "ink.tertiary", "bg": "surface.plate", "kind": "text" },
+          { "fg": "ink.inverse", "bg": "surface.inverse", "kind": "text" },
+          { "fg": "ink.onAccent", "bg": "accent.fill", "kind": "text" },
+          { "fg": "ink.onAccent", "bg": "accent.fillHover", "kind": "text" },
+          { "fg": "accent.ink", "bg": "surface.ground", "kind": "text" },
+          { "fg": "accent.ink", "bg": "surface.plate", "kind": "text" },
+          { "fg": "accent.fill", "bg": "surface.plate", "kind": "ui" },
+          { "fg": "accent.mark", "bg": "surface.plate", "kind": "ui" },
+          { "fg": "accent.mark", "bg": "surface.ground", "kind": "ui" },
+          {
+            "fg": "{foundation.surface}",
+            "bg": "accent.mark",
+            "kind": "text",
+            "note": "white on the identity blue (--success fill)"
+          },
+          { "fg": "focus.ring", "bg": "surface.ground", "kind": "ui" },
+          { "fg": "status.live.ink", "bg": "surface.ground", "kind": "text" },
+          {
+            "fg": "status.caution.ink",
+            "bg": "surface.ground",
+            "kind": "text"
+          },
+          {
+            "fg": "status.failing.ink",
+            "bg": "surface.ground",
+            "kind": "text"
+          },
+          { "fg": "status.live.ink", "bg": "status.live.fill", "kind": "text" },
+          {
+            "fg": "status.caution.ink",
+            "bg": "status.caution.fill",
+            "kind": "text"
+          },
+          {
+            "fg": "status.failing.ink",
+            "bg": "status.failing.fill",
+            "kind": "text"
+          },
+          {
+            "fg": "{css.foundation.input}",
+            "bg": "surface.plate",
+            "kind": "ui",
+            "note": "control edge (--input)"
+          }
+        ]
+      },
+      "surface": {
+        "ground": { "$value": "{foundation.field}" },
+        "plate": { "$value": "{foundation.surface}" },
+        "raised": { "$value": "{foundation.surface}" },
+        "sunk": {
+          "$value": "{foundation.hover}",
+          "$description": "a hovered row or well"
+        },
+        "overlay": {
+          "$value": "{foundation.surface}",
+          "$extensions": { "buffalo.form": "rgb/91%" },
+          "$description": "the translucent plane under nav and overlays"
+        },
+        "inverse": { "$value": "{foundation.text}" }
+      },
+      "ink": {
+        "primary": { "$value": "{foundation.text}" },
+        "secondary": { "$value": "{foundation.muted}" },
+        "tertiary": {
+          "$value": "{foundation.muted}",
+          "$description": "equals secondary in lake so small metadata holds AA"
+        },
+        "inverse": { "$value": "{foundation.surface}" },
+        "onAccent": { "$value": "{foundation.surface}" }
+      },
+      "accent": {
+        "fill": {
+          "$value": "{foundation.primary}",
+          "$extensions": { "buffalo.form": "hslfn:4" },
+          "$description": "the action blue; emitted as hsl() so --bp-focus and --bp-signal-active alias it exactly"
+        },
+        "fillHover": {
+          "$value": "{foundation.primaryHover}",
+          "$extensions": { "buffalo.form": "hslfn:4" }
+        },
+        "fillPressed": {
+          "$value": "initial",
+          "$description": "lake has no pressed fill"
+        },
+        "ink": { "$value": "{foundation.accentInk}" },
+        "mark": {
+          "$value": "{blue.500}",
+          "$description": "the identity blue: marks, signal edges and the success fill"
+        }
+      },
+      "status": {
+        "live": {
+          "ink": { "$value": "{foundation.live}" },
+          "fill": {
+            "$value": "{foundation.live}",
+            "$extensions": { "buffalo.form": "rgb/9%" }
+          }
+        },
+        "caution": {
+          "ink": { "$value": "{foundation.caution}" },
+          "fill": {
+            "$value": "{foundation.caution}",
+            "$extensions": { "buffalo.form": "rgb/10%" }
+          }
+        },
+        "failing": {
+          "ink": { "$value": "{foundation.failing}" },
+          "fill": {
+            "$value": "{foundation.failing}",
+            "$extensions": { "buffalo.form": "rgb/9%" }
+          }
+        }
+      },
+      "focus": {
+        "ring": { "$value": "{role.foundation.accent.fill}" }
+      },
+      "elevation": {
+        "flat": { "$value": "none" },
+        "plate": { "$value": "0 1px 2px rgb(15 43 74 / 8%)" },
+        "float": {
+          "$value": "0 1px 2px rgb(15 43 74 / 8%), 0 16px 48px rgb(15 43 74 / 16%)"
+        },
+        "overlay": {
+          "$value": "0 1px 2px rgb(15 43 74 / 8%), 0 32px 96px rgb(15 43 74 / 18%)"
+        }
+      },
+      "radius": {
+        "$description": "Restated on .bp-system so --bp-radius-* declared here read the lake value even when a lake surface sits inside an Instrument .screen, which overrides these roles.",
+        "control": { "$value": "{radius.md}" },
+        "plate": { "$value": "{radius.DEFAULT}" }
+      },
+      "layer": {
+        "sticky": { "$value": "20" }
+      }
+    },
+    "reducedTransparency": {
+      "$description": "Reduced transparency (css.reducedTransparency): the overlay plane goes solid, as --bp-surface-translucent already does.",
+      "$extensions": { "buffalo.scope": { "css": "reducedTransparency" } },
+      "surface": {
+        "overlay": { "$value": "{role.foundation.surface.raised}" }
+      }
+    },
+    "instrument": {
+      "$description": "Instrument foundation roles on [data-instrument], generated into src/tokens/profileInstrument.css.",
+      "$extensions": {
+        "buffalo.scope": {
+          "file": "profileInstrument",
+          "selector": "[data-instrument]",
+          "colorScheme": { "day": "light", "night": "dark" },
+          "modes": {
+            "theme": {
+              "night": {
+                "media": "(prefers-color-scheme: dark)",
+                "attribute": false,
+                "$description": "Follows the OS, so a profile can go dark inside the light lake shell. Kept as is in Phase 1; the shell should own the theme (blueprint 4.4)."
+              }
+            }
+          }
+        },
+        "buffalo.contrast": [
+          { "fg": "ink.primary", "bg": "surface.ground", "kind": "text" },
+          { "fg": "ink.primary", "bg": "surface.plate", "kind": "text" },
+          { "fg": "ink.primary", "bg": "surface.sunk", "kind": "text" },
+          {
+            "fg": "{instrument.text-2}",
+            "bg": "surface.ground",
+            "kind": "text"
+          },
+          {
+            "fg": "{instrument.text-2}",
+            "bg": "{instrument.sunk2}",
+            "kind": "text"
+          },
+          { "fg": "ink.secondary", "bg": "surface.ground", "kind": "text" },
+          { "fg": "ink.secondary", "bg": "surface.plate", "kind": "text" },
+          { "fg": "ink.secondary", "bg": "surface.sunk", "kind": "text" },
+          { "fg": "ink.secondary", "bg": "{instrument.sunk2}", "kind": "text" },
+          { "fg": "ink.tertiary", "bg": "surface.ground", "kind": "text" },
+          { "fg": "ink.tertiary", "bg": "surface.plate", "kind": "text" },
+          { "fg": "ink.tertiary", "bg": "surface.sunk", "kind": "text" },
+          { "fg": "ink.tertiary", "bg": "{instrument.sunk2}", "kind": "text" },
+          { "fg": "ink.inverse", "bg": "surface.inverse", "kind": "text" },
+          {
+            "fg": "{instrument.on-dark-muted}",
+            "bg": "surface.inverse",
+            "kind": "text"
+          },
+          { "fg": "ink.onAccent", "bg": "accent.fill", "kind": "text" },
+          { "fg": "ink.onAccent", "bg": "accent.fillPressed", "kind": "text" },
+          { "fg": "accent.ink", "bg": "surface.ground", "kind": "text" },
+          { "fg": "accent.ink", "bg": "surface.sunk", "kind": "text" },
+          { "fg": "accent.ink", "bg": "{instrument.sunk2}", "kind": "text" },
+          { "fg": "accent.fill", "bg": "surface.ground", "kind": "ui" },
+          { "fg": "focus.ring", "bg": "surface.plate", "kind": "ui" },
+          {
+            "fg": "{instrument.edge}",
+            "bg": "surface.ground",
+            "kind": "ui",
+            "note": "control edge"
+          },
+          {
+            "fg": "{instrument.edge}",
+            "bg": "surface.plate",
+            "kind": "ui",
+            "note": "control edge"
+          },
+          {
+            "fg": "{instrument.edge}",
+            "bg": "surface.sunk",
+            "kind": "ui",
+            "note": "control edge"
+          },
+          { "fg": "status.live.ink", "bg": "surface.ground", "kind": "text" },
+          {
+            "fg": "status.caution.ink",
+            "bg": "surface.ground",
+            "kind": "text"
+          },
+          {
+            "fg": "status.failing.ink",
+            "bg": "surface.ground",
+            "kind": "text"
+          },
+          {
+            "fg": "status.live.ink",
+            "bg": "{instrument.sunk2}",
+            "kind": "text"
+          },
+          {
+            "fg": "status.caution.ink",
+            "bg": "{instrument.sunk2}",
+            "kind": "text"
+          },
+          {
+            "fg": "status.failing.ink",
+            "bg": "{instrument.sunk2}",
+            "kind": "text"
+          }
+        ]
+      },
+      "surface": {
+        "ground": { "$value": "{instrument.field}" },
+        "plate": { "$value": "{instrument.plate}" },
+        "raised": {
+          "$value": "{role.instrument.surface.plate}",
+          "$description": "Instrument has no plane above the plate"
+        },
+        "sunk": { "$value": "{instrument.sunk}" },
+        "overlay": { "$value": "{instrument.plate-glass}" },
+        "inverse": {
+          "$value": "{instrument.dark}",
+          "$description": "the dark capsule (float)"
+        }
+      },
+      "ink": {
+        "primary": { "$value": "{instrument.ink}" },
+        "secondary": { "$value": "{instrument.muted}" },
+        "tertiary": {
+          "$value": "{instrument.faint}",
+          "$description": "may fade: under 4.5:1 on sunk2"
+        },
+        "inverse": { "$value": "{instrument.on-dark}" },
+        "onAccent": { "$value": "{instrument.on-blue}" }
+      },
+      "accent": {
+        "fill": { "$value": "{instrument.blue}" },
+        "fillHover": {
+          "$value": "initial",
+          "$description": "Instrument has no hover fill"
+        },
+        "fillPressed": { "$value": "{instrument.blue-press}" },
+        "ink": { "$value": "{instrument.blue-text}" },
+        "mark": { "$value": "{role.instrument.accent.fill}" }
+      },
+      "status": {
+        "live": {
+          "ink": { "$value": "{instrument.good}" },
+          "fill": {
+            "$value": "initial",
+            "$description": "a word, never a fill"
+          }
+        },
+        "caution": {
+          "ink": { "$value": "{instrument.warn}" },
+          "fill": {
+            "$value": "initial",
+            "$description": "a word, never a fill"
+          }
+        },
+        "failing": {
+          "ink": { "$value": "{instrument.danger}" },
+          "fill": {
+            "$value": "initial",
+            "$description": "a word, never a fill"
+          }
+        }
+      },
+      "focus": {
+        "ring": { "$value": "{role.instrument.accent.fill}" }
+      },
+      "elevation": {
+        "flat": { "$value": "none" },
+        "plate": { "$value": "{instrument.shadow-plate}" },
+        "float": { "$value": "{instrument.shadow-float}" },
+        "overlay": { "$value": "{role.instrument.elevation.float}" }
+      }
+    },
+    "instrumentScreen": {
+      "$description": "Instrument scale roles on the profile .screen, generated into the token block of src/profile/Instrument.module.css. radius.sheet is not emitted here: the legacy --radius-sheet already resolves to the lake 24px inside profile screens, and the Instrument sheet is 28px (--fi-r-sheet); emitting it would change that value. Phase 4's radius policy settles it.",
+      "$extensions": {
+        "buffalo.scope": { "file": "instrumentScreen", "selector": ".screen" }
+      },
+      "radius": {
+        "control": { "$value": "{instrumentScale.r-control}" },
+        "plate": { "$value": "{instrumentScale.r-plate}" },
+        "mark": { "$value": "{instrumentScale.r-micro}" },
+        "round": { "$value": "{instrumentScale.r-pill}" }
+      },
+      "motion": {
+        "quick": { "$value": "{instrumentScale.quick}" }
+      },
+      "ease": {
+        "enter": { "$value": "{instrumentScale.ease}" }
+      }
+    }
+  }
+}
