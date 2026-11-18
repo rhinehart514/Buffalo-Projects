@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { DATA_LICENSE } from "./publicPage";
+import { PublicRecordsSection } from "./PublicRecordsSection";
 import { SourceQualityTable } from "./SourceQualityTable";
 
 import { CITATION_KIT_PATH } from "@/citations/kit";
@@ -9,6 +10,7 @@ import { formatPay } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { Sector } from "@/jobs/schema";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import type { PublicRecordCounts } from "@/publicRecords/counts";
 import type { JobsAccuracyWeek } from "@/reports/jobsAccuracy";
 import {
   DATA_JOBS_PATH,
@@ -572,6 +574,7 @@ export function JobsDataPage({
   accuracy,
   scorecard,
   coverage,
+  publicRecords = null,
 }: {
   summary: OpenJobsSummary;
   preview: readonly PreviewRow[];
@@ -579,6 +582,7 @@ export function JobsDataPage({
   accuracy: JobsAccuracyWeek | null;
   scorecard: SourceScorecard;
   coverage: RegionalCoverage;
+  publicRecords?: PublicRecordCounts | null;
 }) {
   const { live, history } = summary;
   return (
@@ -628,6 +632,9 @@ export function JobsDataPage({
           </section>
           <Coverage coverage={coverage} />
           <SourceQualityTable scorecard={scorecard} />
+          {publicRecords ? (
+            <PublicRecordsSection counts={publicRecords} />
+          ) : null}
           <Notes summary={summary} accuracy={accuracy} />
         </div>
       </div>

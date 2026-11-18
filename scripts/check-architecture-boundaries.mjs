@@ -116,6 +116,7 @@ const WEB_DOMAIN_OWNERS = new Set([
   "projectImport",
   "projectModel",
   "projects",
+  "publicRecords",
   "regionalDiscovery",
   "reports",
   "searchNotifications",

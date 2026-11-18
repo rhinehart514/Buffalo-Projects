@@ -40,6 +40,7 @@ import {
 import { EventsArtifactSchema } from "@/events/schema";
 import { JobDescriptionsSchema } from "@/jobs/descriptionsSchema";
 import { PublishedJobsSnapshotSchema } from "@/jobs/schema";
+import { PublicRecordsSnapshotSchema } from "@/publicRecords/schema";
 
 /** The published snapshots, by name, with the file each one is bundled as. */
 export const SNAPSHOT_FILES = {
@@ -305,6 +306,176 @@ export function ensureBundledSnapshots(options: EnsureOptions): string[] {
     );
   }
   return copied;
+}
+
+/**
+ * Optional snapshots: files a build can ship without, published beside the
+ * five under their own pointer (`optional/<name>/current.json`), so the live
+ * `current.json` and its strict schema never change and an older build never
+ * meets a key it does not know. Each keeps the same guarantees: schema and
+ * checksum on publish and pull, the pointer written last, unchanged data
+ * publishes nothing. The bundled copy in src/data stays when the store has
+ * none.
+ */
+export const OPTIONAL_SNAPSHOT_FILES = {
+  publicRecords: {
+    file: snapshotFiles.publicRecords,
+    schema: PublicRecordsSnapshotSchema,
+  },
+} as const satisfies Record<string, { file: string; schema: z.ZodType }>;
+
+export type OptionalSnapshotName = keyof typeof OPTIONAL_SNAPSHOT_FILES;
+
+export function isOptionalSnapshotName(
+  name: string,
+): name is OptionalSnapshotName {
+  return Object.hasOwn(OPTIONAL_SNAPSHOT_FILES, name);
+}
+
+const OptionalPointerSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  name: z.string().min(1),
+  version: z.string().min(1),
+  runId: z.string().min(1),
+  publishedAt: z.iso.datetime(),
+  generatedAt: z.iso.datetime(),
+  previousVersion: z.string().nullable(),
+  file: z.strictObject({
+    key: z.string().min(1),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/u),
+    bytes: z.number().int().nonnegative(),
+  }),
+});
+export type OptionalSnapshotPointer = z.infer<typeof OptionalPointerSchema>;
+
+function optionalPrefix(name: OptionalSnapshotName): string {
+  return `optional/${name}/`;
+}
+
+export async function readOptionalPointer(
+  backend: SnapshotBackend,
+  name: OptionalSnapshotName,
+): Promise<OptionalSnapshotPointer | null> {
+  const body = await backend.read(`${optionalPrefix(name)}${CURRENT_KEY}`);
+  return body
+    ? OptionalPointerSchema.parse(JSON.parse(body.toString("utf8")))
+    : null;
+}
+
+function validateOptional(name: OptionalSnapshotName, body: Buffer): string {
+  const { file, schema } = OPTIONAL_SNAPSHOT_FILES[name];
+  const parsed = schema.safeParse(JSON.parse(body.toString("utf8")));
+  if (!parsed.success) {
+    throw new Error(
+      `${file} fails its schema: ${parsed.error.issues
+        .slice(0, 3)
+        .map((issue) => `${issue.path.join(".")} ${issue.message}`)
+        .join("; ")}`,
+    );
+  }
+  return GeneratedAtSchema.parse(parsed.data).generatedAt;
+}
+
+/**
+ * Publishes one optional snapshot from `dataDir` as a new version under its
+ * own pointer. Refuses a file older than the live one, like the five.
+ */
+export async function publishOptionalSnapshot(options: {
+  backend: SnapshotBackend;
+  dataDir: string;
+  name: OptionalSnapshotName;
+  runId: string;
+  now?: Date;
+  keepVersions?: number;
+}): Promise<{ pointer: OptionalSnapshotPointer; changed: boolean }> {
+  const { backend, dataDir, name, runId } = options;
+  const { file } = OPTIONAL_SNAPSHOT_FILES[name];
+  const path = join(dataDir, file);
+  if (!existsSync(path)) {
+    throw new Error(`Cannot publish: ${path} is missing`);
+  }
+  const body = readFileSync(path);
+  const generatedAt = validateOptional(name, body);
+  const live = await readOptionalPointer(backend, name);
+  if (live) {
+    if (Date.parse(generatedAt) < Date.parse(live.generatedAt)) {
+      throw new Error(
+        `Refusing to publish ${file} generated ${generatedAt}: the live version (${live.version}) has ${live.generatedAt}`,
+      );
+    }
+    if (live.file.sha256 === sha256(body)) {
+      return { pointer: live, changed: false };
+    }
+  }
+  const prefix = optionalPrefix(name);
+  const version = `${generatedAt.replace(/[^0-9TZ]/gu, "")}-${runId.replace(/[^A-Za-z0-9-]/gu, "_")}`;
+  const key = `${prefix}${VERSIONS_PREFIX}${version}/${file}`;
+  await backend.write(key, body, "application/json");
+  const pointer = OptionalPointerSchema.parse({
+    schemaVersion: 1,
+    name,
+    version,
+    runId,
+    publishedAt: (options.now ?? new Date()).toISOString(),
+    generatedAt,
+    previousVersion: live?.version ?? null,
+    file: { key, sha256: sha256(body), bytes: body.length },
+  });
+  await backend.write(
+    `${prefix}${CURRENT_KEY}`,
+    Buffer.from(`${JSON.stringify(pointer, null, 2)}\n`),
+    "application/json",
+  );
+  const keep = options.keepVersions ?? DEFAULT_KEEP_VERSIONS;
+  const keys = await backend.list(`${prefix}${VERSIONS_PREFIX}`);
+  const versionOf = (stored: string) =>
+    stored.slice(`${prefix}${VERSIONS_PREFIX}`.length).split("/")[0]!;
+  const versions = [...new Set(keys.map(versionOf))].sort();
+  const doomed = new Set(
+    versions
+      .slice(0, Math.max(0, versions.length - keep))
+      .filter(
+        (old) => old !== pointer.version && old !== pointer.previousVersion,
+      ),
+  );
+  for (const stored of keys) {
+    if (doomed.has(versionOf(stored))) {
+      await backend.remove(stored);
+    }
+  }
+  return { pointer, changed: true };
+}
+
+/**
+ * Writes the live version of one optional snapshot into `dataDir` (and
+ * `baseDir`), checked by checksum and schema first. Returns null, touching
+ * nothing, when the store has never had one.
+ */
+export async function pullOptionalSnapshot(options: {
+  backend: SnapshotBackend;
+  dataDir: string;
+  name: OptionalSnapshotName;
+  baseDir?: string | undefined;
+}): Promise<OptionalSnapshotPointer | null> {
+  const { backend, dataDir, name, baseDir } = options;
+  const pointer = await readOptionalPointer(backend, name);
+  if (!pointer) {
+    return null;
+  }
+  const body = await backend.read(pointer.file.key);
+  if (!body) {
+    throw new Error(`Snapshot store is missing ${pointer.file.key}`);
+  }
+  if (sha256(body) !== pointer.file.sha256) {
+    throw new Error(`Checksum mismatch for ${pointer.file.key}`);
+  }
+  validateOptional(name, body);
+  const { file } = OPTIONAL_SNAPSHOT_FILES[name];
+  writeFileAtomically(join(dataDir, file), body);
+  if (baseDir) {
+    writeFileAtomically(join(baseDir, file), body);
+  }
+  return pointer;
 }
 
 /** A store in a local directory: tests, dry runs and offline backfills. */

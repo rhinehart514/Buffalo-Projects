@@ -30,6 +30,15 @@
 # SNAPSHOT_SOURCE=storage with VERCEL_DEPLOY_HOOK_URL (and optionally
 # SNAPSHOT_BUCKET, SNAPSHOT_PREFIX) to publish through the snapshot store.
 #
+# PUBLIC_RECORDS_REFRESH=1 (opt-in, off by default) also reads the public
+# records that come before job postings (NYS Liquor Authority pending licenses,
+# IDA project reports; apps/web/src/publicRecords) into
+# apps/web/src/data/public-records.json and publishes it with the snapshots.
+# In storage mode it travels under its own store pointer
+# (optional/publicRecords/current.json), so the five-file pointer is
+# unchanged. Its failure never fails the run: the last file stays and the
+# summary says "public records failure". Unset, the run is exactly as before.
+#
 # Usage: scripts/refresh-data.sh --runner=mac|sandbox [--accept-growth] [--accept-drop] [--no-push] [--force]
 # --accept-drop publishes source drops a person reviewed (see SOURCE_DROP_LIMITS).
 set -euo pipefail
@@ -74,6 +83,7 @@ refresh_main() {
   FAILED_SOURCES=""
   TESTS=skipped
   TEST_FAILURE_FILE=""
+  PUBLIC_RECORDS=skipped
   SOURCE_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/refresh-sources-XXXXXX")"
   SNAPSHOT_MODE=bundled
   BASE_DIR="$REPO_ROOT/apps/web/.cache/snapshot-base"
@@ -140,6 +150,11 @@ refresh_main() {
     step "Pull the published snapshots"
     rm -rf "$BASE_DIR"
     snapshots pull "--base-dir=$BASE_DIR"
+    if [[ "${PUBLIC_RECORDS_REFRESH:-}" == 1 ]]; then
+      # The ledger it advances is the published one; none yet keeps the checkout's.
+      snapshots pull-optional --name=publicRecords "--base-dir=$BASE_DIR" ||
+        echo "Could not pull the published public records; folding into the checkout's copy."
+    fi
   fi
 
   # Early each month, freeze last month's jobs report from the snapshot this
@@ -164,6 +179,14 @@ refresh_main() {
   step "Refresh events"
   EVENTS=success
   run_source events pnpm --filter @buffalo/web events:refresh || EVENTS=failure
+  if [[ "${PUBLIC_RECORDS_REFRESH:-}" == 1 ]]; then
+    step "Refresh public records"
+    PUBLIC_RECORDS=success
+    pnpm --filter @buffalo/web records:refresh || {
+      PUBLIC_RECORDS=failure
+      echo "Public records refresh failed or held a source; the last good file stays."
+    }
+  fi
 
   step "Record changes and validate"
   if [[ "$SNAPSHOT_MODE" == storage ]]; then
@@ -250,6 +273,7 @@ refresh_main() {
   pnpm --filter @buffalo/web data:demand || true
 
   SUMMARY="jobs $JOBS, events $EVENTS, tests $TESTS, changed $CHANGED, live $PUBLIC"
+  [[ "$PUBLIC_RECORDS" != skipped ]] && SUMMARY="$SUMMARY, public records $PUBLIC_RECORDS"
   step "Done: $SUMMARY"
   if [[ "$JOBS" == failure || "$EVENTS" == failure || "$PUBLIC" == failure ]]; then
     exit 1
@@ -359,12 +383,22 @@ publish_to_store() {
     return 0
   fi
   step "Publish validated snapshots to the store"
+  # Optional public records first, so the deploy below builds with them.
+  local records_changed=0 records_output=""
+  if [[ "${PUBLIC_RECORDS_REFRESH:-}" == 1 ]]; then
+    records_output="$(snapshots publish-optional --name=publicRecords "--run-id=$RUN_ID")" ||
+      records_output="Public records not published (above); the live copy stays."
+    echo "$records_output"
+    [[ "$records_output" == "Published optional"* ]] && records_changed=1
+  fi
   local output
   output="$(snapshots publish "--run-id=$RUN_ID")"
   echo "$output"
   if [[ "$output" == Published* ]]; then
     CHANGED=1
     revalidate_live_events
+  fi
+  if [[ "$output" == Published* || "$records_changed" == 1 ]]; then
     step "Deploy the new snapshot"
     # The hook URL is a secret; never echo it.
     curl -fsS --max-time 30 -X POST "$VERCEL_DEPLOY_HOOK_URL" >/dev/null

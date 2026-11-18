@@ -156,6 +156,69 @@ test("failing unit tests keep their output and don't stop the run", () => {
   );
 });
 
+function publishToStore(flag, mainOutput, optionalOutput) {
+  const script = `
+    set -euo pipefail
+    REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
+    PUSH=1; CHANGED=0; RUN_ID=test-run; VERCEL_DEPLOY_HOOK_URL=hook
+    snapshots() { echo "snapshots $*" >&2; case "$1" in publish) echo "$MAIN";; publish-optional) echo "$OPTIONAL";; esac; }
+    curl() { echo "deploy hook called" >&2; }
+    revalidate_live_events() { :; }
+    publish_to_store
+    echo "changed=$CHANGED"
+  `;
+  const env = {
+    PATH: process.env.PATH,
+    TMPDIR: home,
+    MAIN: mainOutput,
+    OPTIONAL: optionalOutput,
+  };
+  if (flag) {
+    env.PUBLIC_RECORDS_REFRESH = "1";
+  }
+  return spawnSync(
+    "bash",
+    ["-c", script, "test", join(scripts, "refresh-data.sh")],
+    { encoding: "utf8", env },
+  );
+}
+
+test("without PUBLIC_RECORDS_REFRESH the store publish is unchanged", () => {
+  const result = publishToStore(
+    false,
+    "Unchanged; the live version stays v1",
+    "",
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stderr, /publish-optional|deploy hook/);
+  assert.match(result.stdout, /changed=0/);
+});
+
+test("PUBLIC_RECORDS_REFRESH publishes the public records and deploys when only they changed", () => {
+  const result = publishToStore(
+    true,
+    "Unchanged; the live version stays v1",
+    "Published optional publicRecords version v2",
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(
+    result.stderr,
+    /snapshots publish-optional --name=publicRecords --run-id=test-run\n[\s\S]*snapshots publish --run-id=test-run\n[\s\S]*deploy hook called/,
+  );
+  // The main snapshots did not change, so nothing waits on a new jobs snapshot.
+  assert.match(result.stdout, /changed=0/);
+});
+
+test("PUBLIC_RECORDS_REFRESH unchanged records add no deploy", () => {
+  const result = publishToStore(
+    true,
+    "Unchanged; the live version stays v1",
+    "Unchanged; optional publicRecords stays v2",
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stderr, /deploy hook/);
+});
+
 test("the shared entry refuses to run without naming its runner", () => {
   const result = spawnSync("bash", [join(scripts, "refresh-data.sh")], {
     encoding: "utf8",
