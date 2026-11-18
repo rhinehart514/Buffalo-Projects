@@ -3,6 +3,11 @@ import { isWnyLocationText, trailingWnyPlace, usStateCode } from "./geography";
 import { isUsEligible } from "./jobScope";
 import { isPlausibleJobPay } from "./payPlausibility";
 import { jobPostalCode } from "./postalCodes";
+import {
+  BENEFIT_LABELS,
+  LICENSE_LABELS,
+  SHIFT_LABELS,
+} from "./postingStatements";
 import type { EmploymentType, PublishedJob } from "./schema";
 
 /** Google's JobPosting employmentType values; unlisted types are omitted. */
@@ -203,6 +208,76 @@ function baseSalary(job: PublishedJob) {
   };
 }
 
+const EDUCATION_CATEGORIES: Record<
+  NonNullable<PublishedJob["facts"]["requiredDegree"]>["value"],
+  string
+> = {
+  high_school: "high school",
+  associate: "associate degree",
+  bachelor: "bachelor degree",
+  master: "postgraduate degree",
+  doctorate: "postgraduate degree",
+};
+
+const NO_EXPERIENCE =
+  /\bno\b[^.]{0,30}\bexperience\b|\bexperience\b[^.]{0,10}\bnot\b/iu;
+
+/**
+ * schema.org fields for what the posting states about the work: hours,
+ * benefits, education, experience, credentials and a sign-on bonus. Each is
+ * built only from a quote-backed fact, so a silent posting sends none.
+ */
+function statedFields(job: PublishedJob) {
+  const { facts } = job;
+  const hours = facts.hoursPerWeek?.value;
+  const workHours = [
+    ...facts.shifts.map((shift) => SHIFT_LABELS[shift.value]),
+    ...(hours
+      ? [
+          hours.min === hours.max
+            ? `${hours.min} hours per week`
+            : `${hours.min}–${hours.max} hours per week`,
+        ]
+      : []),
+  ].join(", ");
+  const degree = facts.requiredDegree?.value;
+  const years = facts.experience?.value.minYears;
+  const months =
+    years !== undefined
+      ? Math.round(years * 12)
+      : facts.entryLevel?.quote && NO_EXPERIENCE.test(facts.entryLevel.quote)
+        ? 0
+        : undefined;
+  const bonus = facts.signOnBonus?.value;
+  return {
+    workHours: workHours || undefined,
+    jobBenefits: facts.benefits.length
+      ? facts.benefits
+          .map((benefit) => BENEFIT_LABELS[benefit.value])
+          .join(", ")
+      : undefined,
+    educationRequirements: degree
+      ? {
+          "@type": "EducationalOccupationalCredential",
+          credentialCategory: EDUCATION_CATEGORIES[degree],
+        }
+      : undefined,
+    experienceRequirements:
+      months === undefined
+        ? undefined
+        : {
+            "@type": "OccupationalExperienceRequirements",
+            monthsOfExperience: months,
+          },
+    qualifications: facts.licenses.length
+      ? `Required: ${facts.licenses.map((license) => LICENSE_LABELS[license.value]).join(", ")}`
+      : undefined,
+    incentiveCompensation: bonus
+      ? `${bonus.upTo ? "Sign-on bonus up to" : "Sign-on bonus of"} $${bonus.amount.toLocaleString("en-US")}`
+      : undefined,
+  };
+}
+
 /**
  * Google for Jobs reads this. It needs the posting's full text, so a job the
  * source sent no description for gets none. `datePosted` is the employer's
@@ -252,6 +327,7 @@ export function jobPostingStructuredData(
     jobLocationType: remote ? "TELECOMMUTE" : undefined,
     applicantLocationRequirements: remote ? applicants : undefined,
     baseSalary: baseSalary(job),
+    ...statedFields(job),
     directApply: false,
     url: pageUrl,
   };

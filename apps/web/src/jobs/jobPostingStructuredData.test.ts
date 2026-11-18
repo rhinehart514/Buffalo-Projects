@@ -246,3 +246,23 @@ describe("JobPosting postalCode", () => {
     ).toBeUndefined();
   });
 });
+
+describe("JobPosting stated fields", () => {
+  it("sends hours, benefits, credentials and a bonus only from quoted facts", () => {
+    const stated = job({
+      description:
+        "<p><strong>Shift:</strong> Nights</p><p><strong>Weekly Hours:</strong> 40</p><p><strong>Requirements</strong></p><ul><li>Current New York State RN license required</li></ul><p><strong>What we offer</strong></p><ul><li>Medical, dental, and vision insurance</li></ul><p>This position is eligible for a $3,500 sign-on bonus.</p>",
+    });
+    const data = jobPostingStructuredData(stated, PAGE_URL, HTML, null);
+    expect(data).toMatchObject({
+      workHours: "Night shift, 40 hours per week",
+      jobBenefits: "Health insurance, Dental, Vision",
+      qualifications: "Required: RN license",
+      incentiveCompensation: "Sign-on bonus of $3,500",
+    });
+    expect(data?.educationRequirements).toBeUndefined();
+    const silent = jobPostingStructuredData(job(), PAGE_URL, HTML, null);
+    expect(silent?.workHours).toBeUndefined();
+    expect(silent?.jobBenefits).toBeUndefined();
+  });
+});

@@ -6,6 +6,7 @@ import {
   type SeniorityLevel,
 } from "@/jobs/facts";
 import { currentJobsSnapshot } from "@/jobs/organizationRecord";
+import type { Shift } from "@/jobs/postingStatements";
 import type {
   PublishedJob,
   PublishedJobsSnapshot,
@@ -69,6 +70,12 @@ export interface JobSearchQuery {
   occupation: string | null;
   /** Only computer and tech-enabled occupations (see isTechJob). */
   techOnly: boolean;
+  /** A license or certification the posting requires, such as "rn" or "cdl". */
+  license?: string | null;
+  /** A shift the posting says the job works. */
+  shift?: Shift | null;
+  /** Only postings that say they are entry level or need no experience. */
+  entryLevel?: boolean;
   /** Only postings Buffalo Projects first published after this time. */
   newSince: Date | null;
   sort: JobSort;
@@ -146,6 +153,9 @@ function matchesQuery(
       skill: query.skill,
       occupation: query.occupation,
       techOnly: query.techOnly,
+      license: query.license ?? null,
+      shift: query.shift ?? null,
+      entryLevel: query.entryLevel ?? false,
     })
   ) {
     return false;

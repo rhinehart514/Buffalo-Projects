@@ -1,8 +1,18 @@
 import { PAY_PERIODS, type JobPay } from "@buffalo/schema";
 
+import { descriptionMarkdown } from "./description";
 import { isTechOccupation, majorGroup, socCode } from "./occupations";
 import { isPlausiblePay } from "./payPlausibility";
 import { ANNUAL_FACTOR } from "./payUnits";
+import {
+  checkedWorkMode,
+  NO_STATEMENTS,
+  readStatements,
+  STATEMENT_FIELDS,
+  type License,
+  type Shift,
+  type StatementFacts,
+} from "./postingStatements";
 import {
   UNSTATED,
   type Compensation,
@@ -15,18 +25,17 @@ import {
   type SENIORITY_LEVELS,
   type WorkMode,
 } from "./schema";
-import { statedWorkMode } from "./statedWorkMode";
 
 /**
  * Facts read from the description text; hiring-system fields are layered on
- * top. Work mode is read by code, not Jev (`statedWorkMode.ts`), so a
- * description pass may leave it out.
+ * top. Work mode and the posting statements are read by code, not Jev
+ * (`statedWorkMode.ts`, `postingStatements.ts`), so a Jev pass leaves them out.
  */
 export type DescriptionFacts = Pick<
   JobFacts,
   "pay" | "experience" | "deadline" | "skills"
 > &
-  Partial<Pick<JobFacts, "workMode">>;
+  Partial<Pick<JobFacts, "workMode"> & StatementFacts>;
 
 export const NO_CLASSIFICATIONS: JobClassifications = {
   degree: null,
@@ -82,28 +91,48 @@ function sourceFieldDeadline(deadline: string | null): JobFacts["deadline"] {
  * The work mode the hiring system states, else the one the posting states in
  * its own words, with those words. Never inferred from an address.
  */
-function postingWorkMode(posting: JobPosting): JobFacts["workMode"] {
+function postingWorkMode(
+  posting: JobPosting,
+  markdown: string | null,
+): JobFacts["workMode"] {
   if (posting.workMode !== "unknown") {
     return { value: posting.workMode, quote: null, origin: "source-field" };
   }
-  const stated = statedWorkMode(posting.title, posting.description);
+  const stated = checkedWorkMode({ title: posting.title, markdown });
   return stated ? { ...stated, origin: "description" } : null;
 }
 
 /**
  * Facts the hiring system states in its own fields. These never need a model:
  * a Workday or Consider pay range is structured data, not prose. Work mode
- * also takes the posting's own explicit statement, read by code.
+ * and the posting statements also come from the posting's own explicit
+ * words, read by code from the Markdown the description is published as, so
+ * every quote is in the published text.
  */
 export function sourceFieldFacts(posting: JobPosting): JobFacts {
+  const markdown = posting.description
+    ? descriptionMarkdown(posting.description)
+    : null;
   return {
     descriptionHash: null,
     pay: sourceFieldPay(posting.compensation),
     experience: null,
-    workMode: postingWorkMode(posting),
+    workMode: postingWorkMode(posting, markdown),
     deadline: sourceFieldDeadline(posting.deadline),
     skills: [],
+    ...(markdown
+      ? readStatements({ title: posting.title, markdown })
+      : NO_STATEMENTS),
   };
+}
+
+function statementsOf(facts: Partial<StatementFacts>): StatementFacts {
+  return Object.fromEntries(
+    STATEMENT_FIELDS.map((field) => [
+      field,
+      facts[field] ?? NO_STATEMENTS[field],
+    ]),
+  ) as StatementFacts;
 }
 
 /** The part of stored facts that came from the description. */
@@ -116,6 +145,7 @@ export function descriptionFactsOf(facts: JobFacts): DescriptionFacts {
     workMode: fromDescription(facts.workMode),
     deadline: fromDescription(facts.deadline),
     skills: facts.skills,
+    ...statementsOf(facts),
   };
 }
 
@@ -131,12 +161,13 @@ export function combineFacts(
     pay: fields.pay ?? description.pay,
     experience: description.experience,
     // Code reads this run's text when there is one; a job kept without its
-    // text keeps the statement it was published with.
+    // text keeps the statements it was published with.
     workMode:
       fields.workMode ??
       (posting.description ? null : (description.workMode ?? null)),
     deadline: fields.deadline ?? description.deadline,
     skills: description.skills,
+    ...(posting.description ? statementsOf(fields) : statementsOf(description)),
   };
 }
 
@@ -153,7 +184,6 @@ export function publishedJob(
     classified: NO_CLASSIFICATIONS,
   };
 }
-
 
 /**
  * Where a value came from: "posting" is a hiring-system field; "classified"
@@ -301,6 +331,20 @@ export interface JobFactFilters {
   /** An O*NET-SOC or SOC code or prefix: "15-1252", "15-12", or "29". */
   occupation: string | null;
   techOnly: boolean;
+  /** A license or certification the posting requires, such as "rn" or "cdl". */
+  license?: string | null;
+  /** A shift the posting says the job works. */
+  shift?: Shift | null;
+  /** Only postings that say they are entry level or need no experience. */
+  entryLevel?: boolean;
+}
+
+export function jobLicenses(job: PublishedJob): License[] {
+  return job.facts.licenses.map((license) => license.value);
+}
+
+export function jobShifts(job: PublishedJob): Shift[] {
+  return job.facts.shifts.map((shift) => shift.value);
 }
 
 /**
@@ -349,6 +393,18 @@ export function matchesFactFilters(
     return false;
   }
   if (filters.techOnly && !isTechJob(job)) {
+    return false;
+  }
+  if (
+    filters.license &&
+    !(jobLicenses(job) as string[]).includes(filters.license)
+  ) {
+    return false;
+  }
+  if (filters.shift && !jobShifts(job).includes(filters.shift)) {
+    return false;
+  }
+  if (filters.entryLevel && job.facts.entryLevel === null) {
     return false;
   }
   return true;

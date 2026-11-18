@@ -16,13 +16,16 @@ import { JOB_FACT_RULES } from "../src/jobs/decisionGates";
 import {
   FACT_FIELDS,
   runJobFactsEval,
+  runStatementEval,
   sameFact,
+  STATEMENT_EVAL_FIELDS,
   scoreWith,
   tuneRules,
   type EvalScore,
   type FieldScore,
 } from "../src/jobs/factsEval";
 import { runOccupationEval } from "../src/jobs/occupationEval";
+import { PUBLISHED_STATEMENTS } from "../src/jobs/postingStatements";
 import { jevRunner, rateLimited } from "../src/services/jev";
 
 const live = process.argv.includes("--live");
@@ -35,7 +38,7 @@ const run = jev ? rateLimited(jev, 1_200) : undefined;
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`.padStart(7);
 
 function row(label: string, score: FieldScore): string {
-  return `${label.padEnd(11)} precision ${percent(score.precision)}  recall ${percent(score.recall)}  (tp ${score.truePositives}, fp ${score.falsePositives}, fn ${score.falseNegatives})`;
+  return `${label.padEnd(15)} precision ${percent(score.precision)}  recall ${percent(score.recall)}  (tp ${score.truePositives}, fp ${score.falsePositives}, fn ${score.falseNegatives})`;
 }
 
 function table(title: string, score: EvalScore): void {
@@ -192,6 +195,21 @@ for (const result of occupations.results) {
   }
 }
 
-const failures = jobEvalFailures(facts, classes, occupations);
+const statements = runStatementEval();
+console.log(
+  `\nposting statements (code, no model): ${statements.tune.postings} tune / ${statements.holdout.postings} held out`,
+);
+for (const split of ["holdout", "all"] as const) {
+  console.log(`  ${split}`);
+  for (const field of STATEMENT_EVAL_FIELDS) {
+    const published =
+      field === "workMode" || PUBLISHED_STATEMENTS[field] ? "" : "  (gated)";
+    console.log(
+      `    ${row(field, statements[split].fields[field])}${published}`,
+    );
+  }
+}
+
+const failures = jobEvalFailures(facts, classes, occupations, statements);
 if (failures.length)
   throw new Error(`Jobs eval failed: ${failures.join("; ")}`);

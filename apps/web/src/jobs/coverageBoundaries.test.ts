@@ -4,7 +4,7 @@ import { JOB_COLLECTORS } from "./collectorAdapters";
 import { jobEvalFailures } from "./evalFloors";
 import { formatCompensation } from "./formatCompensation";
 import { publicJobFixture } from "./__fixtures__/publicJobs";
-import { runJobFactsEval } from "./factsEval";
+import { runJobFactsEval, runStatementEval } from "./factsEval";
 import { runClassificationEval } from "./classificationEval";
 import { runOccupationEval } from "./occupationEval";
 
@@ -17,13 +17,18 @@ describe("job publication boundaries", () => {
       runClassificationEval(),
       runOccupationEval(),
     ]);
-    expect(jobEvalFailures(facts, classes, occupations)).toEqual([]);
+    const statements = runStatementEval();
+    expect(jobEvalFailures(facts, classes, occupations, statements)).toEqual(
+      [],
+    );
     facts.all.fields.pay.precision = NaN;
+    statements.holdout.fields.shifts.precision = 0.9;
     classes.fields.degree.acceptedPrecision = 0;
     occupations.tech.falsePositives = 1;
-    expect(jobEvalFailures(facts, classes, occupations)).toEqual([
+    expect(jobEvalFailures(facts, classes, occupations, statements)).toEqual([
       "facts.pay.precision: NaN below 0.95",
       "classifications.degree.acceptedPrecision: 0 below 0.95",
+      "statements.holdout.shifts.precision: 0.9 below 0.95",
       "occupations.tech.falsePositives: 1",
     ]);
   });

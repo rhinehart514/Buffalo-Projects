@@ -1,11 +1,16 @@
 import type { runClassificationEval } from "./classificationEval";
-import type { runJobFactsEval } from "./factsEval";
+import type { runJobFactsEval, StatementEvalResult } from "./factsEval";
 import type { runOccupationEval } from "./occupationEval";
+import { PUBLISHED_STATEMENTS, STATEMENT_FIELDS } from "./postingStatements";
+
+/** The least precision a published fact may have. */
+export const PUBLISHED_PRECISION_FLOOR = 0.95;
 
 export function jobEvalFailures(
   facts: Awaited<ReturnType<typeof runJobFactsEval>>,
   classifications: Awaited<ReturnType<typeof runClassificationEval>>,
   occupations: Awaited<ReturnType<typeof runOccupationEval>>,
+  statements: StatementEvalResult,
 ): string[] {
   const failures: string[] = [];
   const floor = (name: string, actual: number, minimum: number) => {
@@ -44,6 +49,19 @@ export function jobEvalFailures(
   floor("occupations.rawAccuracy", occupations.rawAccuracy, 0.85);
   floor("occupations.accepted", occupations.accepted, 23);
   floor("occupations.acceptedPrecision", occupations.acceptedPrecision, 0.95);
+  // Posting statements: every published field holds the floor on the
+  // held-out postings and on the whole set. Work mode is always published.
+  for (const field of ["workMode", ...STATEMENT_FIELDS] as const) {
+    if (field === "workMode" || PUBLISHED_STATEMENTS[field]) {
+      for (const split of ["holdout", "all"] as const) {
+        floor(
+          `statements.${split}.${field}.precision`,
+          statements[split].fields[field].precision,
+          PUBLISHED_PRECISION_FLOOR,
+        );
+      }
+    }
+  }
   if (occupations.tech.falsePositives !== 0) {
     failures.push(
       `occupations.tech.falsePositives: ${occupations.tech.falsePositives}`,

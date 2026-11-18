@@ -66,6 +66,16 @@ export const SENIORITY_LEVELS = [
 ] as const;
 
 export const JOB_SORTS = ["newest", "builder-fit"] as const;
+
+/** Shifts a job posting can state; the jobs app reads them into facts.shifts. */
+export const JOB_SHIFTS = [
+  "day",
+  "evening",
+  "night",
+  "weekend",
+  "rotating",
+  "on_call",
+] as const;
 export const JOB_SEARCH_DEFAULT_LIMIT = 20;
 export const JOB_SEARCH_MAX_LIMIT = 50;
 
@@ -159,6 +169,25 @@ export const searchJobsMcpInputSchema = z
       .optional()
       .describe(
         "Only openings classified with high confidence into a tech occupation: SOC 15-1200 computer occupations, plus computer and information systems managers, data scientists, computer hardware engineers, computer operators, and computer repairers.",
+      ),
+    license: z
+      .string()
+      .regex(/^[a-z_]{2,40}$/)
+      .optional()
+      .describe(
+        'Only openings whose posting requires this license or certification, as quoted in facts.licenses: "rn", "lpn", "cna", "cdl", "drivers_license", "bls", "teaching_certification", and others.',
+      ),
+    shift: z
+      .enum(JOB_SHIFTS)
+      .optional()
+      .describe(
+        "Only openings whose posting states this shift (facts.shifts). A shift differential is not a shift.",
+      ),
+    entryLevel: z
+      .boolean()
+      .optional()
+      .describe(
+        "Only openings whose posting says it is entry level or that no experience is required (facts.entryLevel).",
       ),
     newSince: validDate
       .optional()

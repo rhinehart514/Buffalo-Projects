@@ -78,3 +78,41 @@ describe("statedEmploymentType: appointment, status and schedule lines", () => {
     }
   });
 });
+
+describe("statedEmploymentType, November 2026 statements", () => {
+  it("reads a title type and seasonal hiring, and not a residence rule", () => {
+    expect(
+      statedEmploymentType("Temporary Office Assistant 1 Pool", "")?.value,
+    ).toBe("temporary");
+    expect(
+      statedEmploymentType("Tops Pharmacy Intern - All Levels", "")?.value,
+    ).toBe("internship");
+    expect(
+      statedEmploymentType("Nurse - FT - Temporary Position", ""),
+    ).toBeNull();
+    expect(
+      statedEmploymentType(
+        "Barback",
+        "Delaware North is hiring seasonal Barbacks.",
+      )?.value,
+    ).toBe("seasonal");
+    expect(
+      statedEmploymentType(
+        "Rep",
+        "We are searching for full-time Player Club Representatives.",
+      )?.value,
+    ).toBe("full_time");
+    expect(
+      statedEmploymentType(
+        "Director",
+        "Jerry.ai is only able to hire full-time salaried employees who currently reside in NY.",
+      ),
+    ).toBeNull();
+    expect(
+      statedEmploymentType(
+        "Lecturer",
+        "accepting applications to fill current and future part-time, temporary teaching positions",
+      ),
+    ).toBeNull();
+  });
+});

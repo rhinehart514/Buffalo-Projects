@@ -80,11 +80,15 @@ function jobs(
 
 describe("statedFields", () => {
   it("counts only facts the posting states", () => {
-    expect(statedFields(job("a", 0))).toEqual({
+    expect(statedFields(job("a", 0))).toMatchObject({
       pay: false,
       workMode: false,
       employmentType: false,
       postedDate: false,
+      shift: false,
+      license: false,
+      benefits: false,
+      signOnBonus: false,
     });
     expect(
       statedFields(
@@ -95,7 +99,7 @@ describe("statedFields", () => {
           postedAt: "2026-10-20",
         }),
       ),
-    ).toEqual({
+    ).toMatchObject({
       pay: true,
       workMode: true,
       employmentType: true,

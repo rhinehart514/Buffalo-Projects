@@ -160,3 +160,47 @@ describe("statedWorkMode", () => {
     });
   });
 });
+
+describe("statedWorkMode, November 2026 statements", () => {
+  it("reads the role sentences the October readers missed", () => {
+    for (const [text, value] of [
+      [
+        "This role can be done 100% remotely from anywhere in the US.",
+        "remote",
+      ],
+      [
+        "*   Able to work a hybrid schedule - 4 days per week in the office",
+        "hybrid",
+      ],
+      [
+        "**Location:  Hybrid based out of Brooklyn OH or Amherst NY**",
+        "hybrid",
+      ],
+      ["Location: In-office at our Amherst, NY location", "onsite"],
+      ["*   Position is on-site and not eligible for remote work.", "onsite"],
+      [
+        "This position is expected to be an onsite position in Buffalo, NY.",
+        "onsite",
+      ],
+      [
+        "This is a full-time, in-office position with core hours of 8:30 a.m. to 4:30 p.m.",
+        "onsite",
+      ],
+      [
+        "This position follows a hybrid work arrangement requiring three days per week onsite.",
+        "hybrid",
+      ],
+    ] as const) {
+      expect(statedWorkMode("Analyst", text)?.value, text).toBe(value);
+    }
+  });
+
+  it("still reads no option or perk as an arrangement", () => {
+    expect(
+      statedWorkMode(
+        "Analyst",
+        "This is a campus-based position with the possibility of hybrid work.",
+      ),
+    ).toBeNull();
+  });
+});

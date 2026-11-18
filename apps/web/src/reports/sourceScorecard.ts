@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { JobsAccuracyHistory } from "./jobsAccuracy";
 
 import {
+  COMPLETENESS_FIELDS,
   completenessBySource,
   share,
   totalCompleteness,
@@ -36,6 +37,20 @@ export const StatedSharesSchema = z
       "Postings whose employmentType is not unknown.",
     ),
     postedDate: ShareSchema.describe("Postings with the source's postedAt."),
+    shift: ShareSchema.describe(
+      "Postings that state a shift (day, evening, night, weekend, rotating, on call), with the quote.",
+    ),
+    hoursPerWeek: ShareSchema.describe("Postings that state weekly hours."),
+    license: ShareSchema.describe(
+      "Postings that state a required license or certification.",
+    ),
+    entryLevel: ShareSchema.describe(
+      "Postings that say they are entry level or need no experience.",
+    ),
+    benefits: ShareSchema.describe("Postings that list at least one benefit."),
+    signOnBonus: ShareSchema.describe(
+      "Postings that state a sign-on bonus amount.",
+    ),
   })
   .describe("Share of postings that state each fact.");
 export type StatedShares = z.infer<typeof StatedSharesSchema>;
@@ -110,17 +125,23 @@ const DEFINITIONS = {
   employmentType:
     "Full-time, part-time, temporary, contract, or another type is stated.",
   postedDate: "The source gives its own posting date.",
+  shift:
+    "The posting states the shift the job works, quoted. Shift differentials and overtime are not shifts.",
+  hoursPerWeek: "The posting states the weekly hours, quoted.",
+  license:
+    "The posting requires a license or certification, quoted. Preferred ones do not count.",
+  entryLevel:
+    "The posting says it is entry level or that no experience is required, quoted.",
+  benefits: "The posting lists at least one benefit it offers, quoted.",
+  signOnBonus: "The posting states a sign-on bonus amount, quoted.",
   audit:
     "The newest weekly accuracy audit that sampled this source, comparing sampled postings with the live source.",
 } as const;
 
 function statedShares(postings: number, stated: FieldCounts): StatedShares {
-  return {
-    pay: share(stated.pay, postings),
-    workMode: share(stated.workMode, postings),
-    employmentType: share(stated.employmentType, postings),
-    postedDate: share(stated.postedDate, postings),
-  };
+  return Object.fromEntries(
+    COMPLETENESS_FIELDS.map((field) => [field, share(stated[field], postings)]),
+  ) as StatedShares;
 }
 
 /** The newest week whose sample included this source. */

@@ -157,7 +157,18 @@ describe("buildSourceScorecard", () => {
     expect(scorecard.sources[0]!.audit).toEqual({ status: "not-yet-audited" });
     expect(scorecard.corpus).toEqual({
       postings: 5,
-      stated: { pay: 0, workMode: 0.4, employmentType: 1, postedDate: 0.8 },
+      stated: {
+        pay: 0,
+        workMode: 0.4,
+        employmentType: 1,
+        postedDate: 0.8,
+        shift: 0,
+        hoursPerWeek: 0,
+        license: 0,
+        entryLevel: 0,
+        benefits: 0,
+        signOnBonus: 0,
+      },
       sources: 2,
       sourcesNotYetAudited: 1,
       postingsFromSourcesNotYetAudited: 0.6,
