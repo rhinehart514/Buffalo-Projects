@@ -257,6 +257,7 @@ export function RecordBento({
             credits={organizationCredits}
             token={token}
             headingLevel={3}
+            handle={preview ? undefined : handle}
           />
           {ledgerVouches.length > 0 ? (
             <VouchLedger vouches={ledgerVouches} />

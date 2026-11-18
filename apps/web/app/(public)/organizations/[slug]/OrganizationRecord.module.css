@@ -951,3 +951,9 @@ a.pulseLead:focus-visible {
   min-height: 0;
   margin: 0;
 }
+
+/* A credit both sides signed: the confirmation is a word in its tone. */
+.confirmedBy {
+  color: var(--bp-success);
+  font-weight: 560;
+}

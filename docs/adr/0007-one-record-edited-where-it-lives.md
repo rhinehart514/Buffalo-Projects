@@ -25,4 +25,10 @@ An Organization's team worked on its record from `/app/team`, a screen that copi
 - The claimant always learns the outcome in the product: on the page (its claim status) and at the top of their Team. Emailing the outcome exists only behind `ORGANIZATION_CLAIM_EMAILS=1`, off by default.
 - The profiles beta still gates it: an address outside the beta changes nothing and is told so.
 
+## Credits signed by both sides
+
+- A builder saying they worked with an Organization (a proposed engagement) shows on that Organization's page, to its grant holders only, as "N builders say they worked with you": the builder's name and words, Decline (ghost) and Confirm (quiet). Confirming is the Organization's signature.
+- A confirmed credit shows on both pages as one statement with two signers: said by the builder, "Confirmed by <Organization> · date". Until then it shows "Waiting for <Organization>" on the builder's page, to its owner only; a public read never shows an unconfirmed credit.
+- Either side taking it back (the builder withdrawing a proposal or hiding a credit, the Organization taking back its confirmation) removes it from both pages.
+
 Accepted November 18, 2026, on branch `feat/one-record-org-page`.

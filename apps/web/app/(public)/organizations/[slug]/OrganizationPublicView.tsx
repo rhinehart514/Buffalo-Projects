@@ -30,6 +30,7 @@ import {
 import { OpenRoles } from "@/organizations/ui/OpenRoles";
 import { StewardshipPrompt } from "@/organizations/ui/StewardshipPrompt";
 import { ClaimPrompt } from "@/profile/OrganizationClaim";
+import { TeamCredits } from "@/profile/OrganizationCredits";
 import {
   OrganizationTeamProvider,
   TeamAbout,
@@ -575,10 +576,6 @@ export function OrganizationPublicView({
               <ul className={styles["relationList"]}>
                 {credits.map((credit) => (
                   <li key={credit.id} className={styles["offeringRow"]}>
-                    <p className={styles["relationMeta"]}>
-                      {credit.label} {organization.displayName} ·{" "}
-                      {dateLabel(credit.creditedAt)}
-                    </p>
                     <h3>
                       {credit.projectPath ? (
                         <Link href={credit.projectPath}>
@@ -588,6 +585,18 @@ export function OrganizationPublicView({
                         credit.projectTitle
                       )}
                     </h3>
+                    {/* One statement, two signers: who said it, who confirmed it. */}
+                    <p className={styles["relationMeta"]}>
+                      {credit.label} {organization.displayName}
+                      {credit.builderName
+                        ? ` · Said by ${credit.builderName}`
+                        : ""}{" "}
+                      ·{" "}
+                      <span className={styles["confirmedBy"]}>
+                        Confirmed by {organization.displayName}
+                      </span>{" "}
+                      · {dateLabel(credit.creditedAt)}
+                    </p>
                   </li>
                 ))}
               </ul>
@@ -600,6 +609,8 @@ export function OrganizationPublicView({
             ) : null}
           </section>
         ) : null}
+
+        <TeamCredits />
 
         <TeamRoles roles={rolesRead.roles}>
           {jobs.length > 0 ? (

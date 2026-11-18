@@ -414,3 +414,24 @@ a.rowName:hover {
     transform: none;
   }
 }
+
+/* A credit row leads with the builder's face. */
+.creditRow {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+/* Signed by both sides: the word carries the state, in its tone. */
+.confirmed {
+  color: var(--fi-good);
+  font-weight: var(--fi-w-name);
+}
+
+@media (max-width: 44rem) {
+  .creditRow {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .creditRow .rowMoves {
+    grid-column: 2;
+  }
+}
