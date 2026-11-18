@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, m } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { Link } from "next-view-transitions";
 import {
   useEffect,
@@ -26,7 +26,6 @@ import {
   Icon,
   Move,
   Thumb,
-  useReturnFocus,
   useSay,
 } from "./parts";
 import { projectPath } from "./paths";
@@ -42,6 +41,8 @@ import {
   type TableModel,
 } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
+
+import { Panel } from "@/components/patterns/Panel";
 
 /** What can be open under a track: its move, its agent's step, one face, its sharing. */
 export type TrackPart = "reply" | "sharing" | "work" | `face:${string}`;
@@ -180,17 +181,15 @@ function WorkPanel({
 }) {
   const say = useSay();
   const panel = useRef<HTMLDivElement>(null);
-  useReturnFocus(panel);
   useEffect(() => panel.current?.focus(), []);
   const [again, setAgain] = useState(false);
   const repo = row.projectId;
   const unclaimed = work.state === "queued" && !work.by;
   return (
-    <m.div
+    <Panel
       ref={panel}
       tabIndex={-1}
       className={`${styles["panel"]} ${styles["trackPanel"]}`}
-      role="dialog"
       aria-label={`${work.agent} on ${row.name}`}
       {...FLOAT}
     >
@@ -292,7 +291,7 @@ function WorkPanel({
           </Move>
         ) : null}
       </div>
-    </m.div>
+    </Panel>
   );
 }
 
@@ -326,7 +325,6 @@ function FaceSheet({
 }) {
   const say = useSay();
   const sheet = useRef<HTMLDivElement>(null);
-  useReturnFocus(sheet);
   useEffect(() => sheet.current?.focus(), []);
   const [busy, setBusy] = useState(false);
   const { person } = opener;
@@ -334,11 +332,10 @@ function FaceSheet({
     (one) => one.exchangeId === opener.exchangeId,
   )?.opens;
   return (
-    <m.div
+    <Panel
       ref={sheet}
       tabIndex={-1}
       className={`${styles["panel"]} ${styles["trackSheet"]}`}
-      role="dialog"
       aria-label={`${person.name} opened ${row.name}`}
       // SAFETY: a custom property is a valid style key that React's type omits.
       style={{ "--x": `${((at - 0.5) / COLUMNS) * 100}%` } as CSSProperties}
@@ -410,7 +407,7 @@ function FaceSheet({
           <span className={styles["mono"]}>Link closed</span>
         )}
       </div>
-    </m.div>
+    </Panel>
   );
 }
 

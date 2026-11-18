@@ -1,19 +1,10 @@
 "use client";
 
-import { m } from "motion/react";
 import { Link } from "next-view-transitions";
 import { useEffect, useRef, useState } from "react";
 
 import styles from "./Instrument.module.css";
-import {
-  Choice,
-  FLOAT,
-  Icon,
-  Key,
-  Move,
-  useReturnFocus,
-  useSay,
-} from "./parts";
+import { Choice, FLOAT, Icon, Key, Move, useSay } from "./parts";
 import {
   addedSaid,
   addFailed,
@@ -25,6 +16,7 @@ import type { ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 import { useTeamAgentSkills } from "@/agentSkills/useTeamAgentSkills";
+import { Panel } from "@/components/patterns/Panel";
 
 /** What an empty cell is, said plainly. */
 const EMPTY_CELL =
@@ -160,8 +152,6 @@ export function ResultPanel({
   onClose: () => void;
 }) {
   const say = useSay();
-  const panel = useRef<HTMLDivElement>(null);
-  useReturnFocus(panel);
   const [working, setWorking] = useState<string | undefined>();
   const repo = row.projectId;
   const path = trendPath(cell.trend, 360, 96);
@@ -201,10 +191,8 @@ export function ResultPanel({
   };
   const busy = cell.state === "running" || cell.state === "fixing";
   return (
-    <m.div
-      ref={panel}
+    <Panel
       className={`${styles["panel"]} ${styles["resultPanel"]}`}
-      role="dialog"
       aria-label={`${column.label} for ${row.name}`}
       {...FLOAT}
     >
@@ -294,7 +282,7 @@ export function ResultPanel({
           </button>
         </div>
       </div>
-    </m.div>
+    </Panel>
   );
 }
 
@@ -313,11 +301,9 @@ export function AddCheck({
   onClose: () => void;
 }) {
   const say = useSay();
-  const panel = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
-  // Closing gives focus back to "Add a column". Focus moves in only after
-  // that has noted where it came from.
-  useReturnFocus(panel);
+  // Closing gives focus back to "Add a column": the Panel notes where focus
+  // came from before this moves it in (a child's effect runs first).
   useEffect(() => field.current?.focus(), []);
   const [key, setKey] = useState("");
   const [working, setWorking] = useState<string | undefined>();
@@ -366,10 +352,8 @@ export function AddCheck({
     }
   };
   return (
-    <m.div
-      ref={panel}
+    <Panel
       className={`${styles["panel"]} ${styles["addCheck"]}`}
-      role="dialog"
       aria-label="Add a column"
       {...FLOAT}
     >
@@ -438,6 +422,6 @@ export function AddCheck({
             : "Run it on every project"}
         </Move>
       </div>
-    </m.div>
+    </Panel>
   );
 }

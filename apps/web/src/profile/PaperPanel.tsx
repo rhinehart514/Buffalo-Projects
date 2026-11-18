@@ -1,14 +1,14 @@
 "use client";
 
-import { m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import type { PaperRow } from "./contracts";
 import styles from "./Instrument.module.css";
-import { Check, FLOAT, Key, useReturnFocus, useSay } from "./parts";
+import { Check, FLOAT, Key, useSay } from "./parts";
 import type { CallRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { Panel } from "@/components/patterns/Panel";
 import { PAPER_WORDS, type HeldChange } from "@/papers/contracts";
 
 /** How long a typed date waits for the next key before it is saved. */
@@ -74,7 +74,6 @@ export function PaperPanel({
 }) {
   const say = useSay();
   const panel = useRef<HTMLDivElement>(null);
-  useReturnFocus(panel);
   const door = call.door;
 
   useEffect(() => {
@@ -128,10 +127,9 @@ export function PaperPanel({
   }
 
   return (
-    <m.div
+    <Panel
       ref={panel}
       className={styles["panel"]}
-      role="dialog"
       aria-label={`Papers for ${call.name}`}
       {...FLOAT}
     >
@@ -202,6 +200,6 @@ export function PaperPanel({
           <Key>esc</Key>
         </button>
       </div>
-    </m.div>
+    </Panel>
   );
 }

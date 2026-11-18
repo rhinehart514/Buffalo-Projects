@@ -4,7 +4,7 @@
 // board's 00 Foundation: media, keys, checks, the one move, the marks that
 // measure, and the bar every screen sits under.
 
-import { m, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
 import {
@@ -23,6 +23,7 @@ import styles from "./Instrument.module.css";
 import type { PanelLine, PersonRef } from "./tableModel";
 import type { Answer, ProfileActions } from "./useProfile";
 
+import { Panel } from "@/components/patterns/Panel";
 import { builderProfileStartPath } from "@/lib/builderProfileGuard";
 import { authorizedRequest } from "@/lib/http/clientRequest";
 
@@ -125,27 +126,6 @@ export function useSay(): (said: Said) => void {
 export const SAID_FOR_MS = 4200;
 /** An offer to undo stays long enough to reach. */
 export const UNDO_FOR_MS = 20_000;
-
-/**
- * Give focus back to whatever had it when this mounted, once it unmounts: a
- * panel or menu closing returns you to what opened it. Only when focus was
- * still inside it or fell to the page, never away from somewhere you went.
- */
-export function useReturnFocus(inside: {
-  readonly current: HTMLElement | null;
-}) {
-  useEffect(() => {
-    const from = document.activeElement;
-    const node = inside.current;
-    return () => {
-      const now = document.activeElement;
-      const lost = !now || now === document.body || node?.contains(now);
-      if (lost && from instanceof HTMLElement && from.isConnected) {
-        from.focus();
-      }
-    };
-  }, [inside]);
-}
 
 /**
  * An action that can't be undone, asked twice in place: the first press
@@ -929,16 +909,8 @@ export function AnswerPanel({
   onAnswer: ProfileActions["answer"];
   onClose: () => void;
 }) {
-  const panel = useRef<HTMLDivElement>(null);
-  useReturnFocus(panel);
   return (
-    <m.div
-      ref={panel}
-      className={styles["panel"]}
-      role="dialog"
-      aria-label="Answer"
-      {...FLOAT}
-    >
+    <Panel className={styles["panel"]} aria-label="Answer" {...FLOAT}>
       <p className={styles["statement"]}>{text}</p>
       <Reply
         key={question.id}
@@ -948,7 +920,7 @@ export function AnswerPanel({
           onClose();
         }}
       />
-    </m.div>
+    </Panel>
   );
 }
 

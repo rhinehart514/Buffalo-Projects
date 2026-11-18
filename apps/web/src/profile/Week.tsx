@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, m } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -20,6 +20,8 @@ import type { CallRow, ProjectRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 import w from "./Week.module.css";
 import { composeWeek } from "./weekModel";
+
+import { Panel } from "@/components/patterns/Panel";
 
 const WEEKDAY = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
@@ -510,11 +512,13 @@ export function WeekView({
       </div>
       <AnimatePresence>
         {opened ? (
-          <m.aside
+          <Panel
+            as="aside"
+            // It hands focus back to the event itself (above), so it opts out.
+            returnFocus={false}
             key={opened.id}
             ref={sheet}
             tabIndex={-1}
-            role="dialog"
             aria-modal="false"
             className={w["sheet"]}
             aria-label={opened.name}
@@ -532,7 +536,7 @@ export function WeekView({
               <Icon name="x" size={16} />
             </Link>
             <CallSheet call={opened} model={model} actions={actions} />
-          </m.aside>
+          </Panel>
         ) : null}
       </AnimatePresence>
     </div>

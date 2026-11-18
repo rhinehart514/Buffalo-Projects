@@ -36,7 +36,6 @@ import {
   Key,
   Move,
   Thumb,
-  useReturnFocus,
   useSay,
 } from "./parts";
 import { pictureMorph, projectPath } from "./paths";
@@ -58,6 +57,7 @@ import { useView, type View } from "./view";
 import { ViewSwitch } from "./ViewSwitch";
 import { WeekView } from "./Week";
 
+import { useReturnFocus } from "@/components/patterns/useReturnFocus";
 import type { SharingLevel } from "@/projectImport/model";
 import { WANT_WORDS, wantKindSchema, type WantKind } from "@/wants/contracts";
 
