@@ -2,7 +2,10 @@ import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 
-import { collectSchoolSpringJobsResult } from "../schoolspring";
+import {
+  collectSchoolSpringJobsResult,
+  schoolSpringPay,
+} from "../schoolspring";
 import type {
   CollectorFetcher,
   CollectorResponse,
@@ -164,5 +167,121 @@ describe("collectSchoolSpringJobsResult", () => {
     await expect(
       collectSchoolSpringJobsResult({ domains: ["example.com"] }),
     ).rejects.toThrow("schoolspring.com");
+  });
+});
+
+describe("schoolSpringPay", () => {
+  const info = (payMin: number, payMax: number, salaryCode: string | null) => ({
+    ...detail(1, "Buffalo, New York", { payDisplay: 1, payMin, payMax }).value
+      .jobInfo,
+    salaryCode,
+  });
+
+  it("states a range and maps each salary code to a period", () => {
+    expect(schoolSpringPay(info(50000, 60000, "Per Year"))).toMatchObject({
+      original: "$50000-$60000 Per Year",
+      min: 50000,
+      max: 60000,
+      period: "annual",
+    });
+    const periods = [
+      ["Per Day", "daily"],
+      ["Per Week", "weekly"],
+      ["Per Month", "monthly"],
+      ["Annually", "annual"],
+      ["Per Stipend", null],
+    ] as const;
+    for (const [code, period] of periods) {
+      expect(schoolSpringPay(info(100, 100, code))?.period).toBe(period);
+    }
+  });
+
+  it("drops a max below the min and an absent salary code", () => {
+    expect(schoolSpringPay(info(20, 10, null))).toMatchObject({
+      original: "$20",
+      min: 20,
+      max: 20,
+      period: null,
+    });
+  });
+
+  it("states nothing the district hid or left at zero", () => {
+    expect(
+      schoolSpringPay({ ...info(20, 20, "Per Hour"), payDisplay: 0 }),
+    ).toBeNull();
+    expect(schoolSpringPay(info(0, 0, "Per Hour"))).toBeNull();
+  });
+});
+
+describe("collectSchoolSpringJobsResult failures", () => {
+  it("fails a board whose count or listing changed shape", async () => {
+    const { fetcher } = boards({
+      "count:wnyric.schoolspring.com": json(ok("two")),
+      "count:williamsville.schoolspring.com": json(ok(1)),
+      "page:williamsville.schoolspring.com:1": json(ok({ rows: [] })),
+    });
+    const result = await collectSchoolSpringJobsResult(
+      {
+        domains: ["wnyric.schoolspring.com", "williamsville.schoolspring.com"],
+      },
+      { fetcher },
+    );
+    expect(result.jobs).toEqual([]);
+    expect(result.failures).toHaveLength(2);
+    expect(result.failures.map((failure) => failure.code)).toEqual([
+      "invalid_response",
+      "invalid_response",
+    ]);
+  });
+
+  it("leaves out a posting whose detail is missing, for another job, or outside WNY", async () => {
+    const { fetcher } = boards({
+      "count:wnyric.schoolspring.com": json(ok(4)),
+      "page:wnyric.schoolspring.com:1": json(
+        ok({
+          jobsList: [
+            { jobId: 1, title: "A", location: null },
+            { jobId: 2, title: "B", location: null },
+            { jobId: 3, title: "C", location: null },
+            { jobId: 4, title: "D", location: "Buffalo, New York" },
+          ],
+        }),
+      ),
+      "detail:1": json(detail(9, "Buffalo, New York")),
+      "detail:3": json(detail(3, "Albany, New York")),
+      "detail:4": json(ok({ ...detail(4, "x").value, jobLocations: null })),
+    });
+    const result = await collectSchoolSpringJobsResult(
+      { domains: ["wnyric.schoolspring.com"] },
+      { fetcher },
+    );
+    // Job 4 has no detail places and falls back to the listing's place.
+    expect(result.jobs.map((job) => [job.externalId, job.location])).toEqual([
+      ["4", "Buffalo, New York"],
+    ]);
+    expect(result.evidence?.outOfScopeCount).toBe(1);
+    expect(result.status).not.toBe("complete");
+  });
+
+  it("stops at maxJobs and reports the read as truncated", async () => {
+    const { fetcher } = boards({
+      "count:wnyric.schoolspring.com": json(ok(2)),
+      "page:wnyric.schoolspring.com:1": json(
+        ok({
+          jobsList: [
+            { jobId: 1, title: "A", location: "Buffalo, New York" },
+            { jobId: 2, title: "B", location: "Buffalo, New York" },
+          ],
+        }),
+      ),
+      "detail:1": json(detail(1, "Buffalo, New York")),
+      "detail:2": json(detail(2, "Buffalo, New York")),
+    });
+    const result = await collectSchoolSpringJobsResult(
+      { domains: ["wnyric.schoolspring.com"], maxJobs: 1 },
+      { fetcher },
+    );
+    expect(result.jobs).toHaveLength(1);
+    expect(result.status).not.toBe("complete");
   });
 });
