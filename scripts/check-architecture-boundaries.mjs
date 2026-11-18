@@ -1197,6 +1197,7 @@ const UI_PATTERN_ALLOWED_PREFIXES = [
   "apps/web/src/lib/",
   "apps/web/src/styles/",
   "apps/web/src/tokens/",
+  "apps/web/src/utils/",
 ];
 
 async function checkUiPatternLayer(root, files) {
@@ -1211,13 +1212,15 @@ async function checkUiPatternLayer(root, files) {
       const target = resolveImportPath(root, file, specifier);
       if (
         target !== null &&
-        !UI_PATTERN_ALLOWED_PREFIXES.some((prefix) => target.startsWith(prefix))
+        !UI_PATTERN_ALLOWED_PREFIXES.some((prefix) =>
+          `${target}/`.startsWith(prefix),
+        )
       ) {
         violations.push(
           violation(
             "ui-pattern-layer",
             file,
-            `components/patterns builds only on components/ui, other patterns, motion, icons, lib, styles and tokens; ${specifier} is feature code. Pass it in as a prop or children, or keep the piece in its feature folder`,
+            `components/patterns builds only on components/ui, other patterns, motion, icons, lib, styles, tokens and utils; ${specifier} is feature code. Pass it in as a prop or children, or keep the piece in its feature folder`,
           ),
         );
       }

@@ -2,38 +2,29 @@ import type { ReactNode } from "react";
 
 import type { BuilderItem } from "../types";
 
-import { badgeVariants } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card, cardVariants } from "@/components/ui/Card";
+import { Plate, plateClassName } from "@/components/ui/Plate";
+import { tagVariants } from "@/components/ui/Tag";
 import { cn } from "@/lib/utils";
 
-export const ADMIN_PANEL_CLASS = cardVariants({
-  variant: "panel",
-  padding: "md",
-  radius: "lg",
-});
-export const ADMIN_ROW_CLASS = cardVariants({
-  variant: "default",
-  padding: "sm",
-  radius: "lg",
-});
-export const ADMIN_MUTED_TAG_CLASS = badgeVariants({
-  variant: "secondary",
-  size: "md",
-});
+// A class alone carries no padding or radius state, so these take the plate's
+// base inset and frame radius.
+export const ADMIN_PANEL_CLASS = plateClassName();
+export const ADMIN_ROW_CLASS = plateClassName();
+export const ADMIN_MUTED_TAG_CLASS = tagVariants({ tone: "muted", size: "md" });
 
 export function CountTile({ label, value }: { label: string; value: number }) {
   // Calm register: stat counts are neutral ink. Blue is rationed to truth
   // (live/done/selected), never used to color an arbitrary category count.
   return (
-    <Card variant="default" padding="sm" radius="lg" className="font-sans">
+    <Plate padding="sm" radius="lg" className="font-sans">
       <p className="text-2xl font-semibold tabular-nums text-foreground">
         {value}
       </p>
       <p className="mt-1 text-xs font-medium uppercase tracking-wide text-foreground-secondary">
         {label}
       </p>
-    </Card>
+    </Plate>
   );
 }
 

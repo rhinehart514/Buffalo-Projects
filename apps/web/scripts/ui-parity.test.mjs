@@ -232,6 +232,16 @@ describe("arguments and routes", () => {
     );
   });
 
+  it("reads --routes-from as a value, so an after capture reuses the before routes", () => {
+    assert.deepEqual(
+      parseArgs(["--routes-from", "tmp/ui/before.json", "--out", "after.json"]),
+      {
+        flags: { "routes-from": "tmp/ui/before.json", out: "after.json" },
+        positionals: [],
+      },
+    );
+  });
+
   it("validates widths", () => {
     assert.deepEqual(widthsFlag("390, 1440"), [390, 1440]);
     assert.deepEqual(widthsFlag(undefined), [390, 1440]);

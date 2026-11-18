@@ -7,9 +7,9 @@ import type { LinkMove, LinkView } from "../contracts";
 import styles from "./LinkSheet.module.css";
 import { linkWords } from "./linkWords";
 
-import { Plate } from "@/components/composition/Plate";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Plate } from "@/components/ui/Plate";
 import { Textarea } from "@/components/ui/Textarea";
 
 /**
@@ -54,7 +54,7 @@ export function LinkSheet({
   }
 
   return (
-    <Plate tone="raised" as="main" className={styles["sheet"]}>
+    <Plate variant="floating" as="main" className={styles["sheet"]}>
       <p className={styles["label"]}>{words.label}</p>
       <h1 className={styles["subject"]}>{view.subject}</h1>
       {words.terms.length > 0 ? (

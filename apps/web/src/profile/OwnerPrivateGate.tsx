@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Surface } from "@/components/ui/Surface";
+import { Plate } from "@/components/ui/Plate";
 import { Lock } from "@/icons";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { useProfileOwner, type SubscribeToOwnerAuth } from "@/profile/owner";
@@ -93,8 +93,7 @@ export function OwnerPrivateGate({
           setting. It never renders real private content. */}
       <GhostedRecordPreview />
 
-      <Surface
-        variant="panel"
+      <Plate
         radius="lg"
         padding="lg"
         className="relative z-10 w-full max-w-[520px] shadow-[var(--bp-shadow-overlay)]"
@@ -127,7 +126,7 @@ export function OwnerPrivateGate({
             Open Projects
           </ButtonLink>
         </div>
-      </Surface>
+      </Plate>
     </main>
   );
 }

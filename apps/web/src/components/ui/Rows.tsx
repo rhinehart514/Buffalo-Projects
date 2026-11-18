@@ -27,7 +27,11 @@ export function Rows({
   className?: string;
 }) {
   return (
-    <section aria-label={label} className={cn(styles["block"], className)}>
+    <section
+      data-slot="rows"
+      aria-label={label}
+      className={cn(styles["block"], className)}
+    >
       {quiet ? null : <p className={styles["label"]}>{label}</p>}
       {lead ? <p className={styles["sum"]}>{lead}</p> : null}
       <ul className={styles["table"]}>{children}</ul>
@@ -57,7 +61,7 @@ export function Row({
   broken?: boolean;
 }) {
   return (
-    <li className={styles["row"]} style={{ opacity: weight }}>
+    <li data-slot="row" className={styles["row"]} style={{ opacity: weight }}>
       <div className={styles["what"]}>
         <span className={cn(styles["lead"], broken && styles["broken"])}>
           {lead}

@@ -111,6 +111,7 @@ export function parseArgs(argv) {
 const VALUE_FLAGS = new Set([
   "base",
   "routes",
+  "routes-from",
   "widths",
   "out",
   "clock",

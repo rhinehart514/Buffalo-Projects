@@ -6,8 +6,8 @@ import { z } from "zod";
 
 import styles from "./Workspace.module.css";
 
-import { Plate } from "@/components/composition/Plate";
-import { Row, Rows } from "@/components/composition/Rows";
+import { Plate } from "@/components/ui/Plate";
+import { Row, Rows } from "@/components/ui/Rows";
 import { exchangeQuestion, exchangeWaiting } from "@/exchanges/between";
 import { exchangeSchema, type Exchange } from "@/exchanges/contracts";
 import { turn } from "@/exchanges/core";
@@ -128,7 +128,8 @@ export function YouAndOrganization({
 
   return (
     <Plate
-      tone="raised"
+      as="section"
+      variant="floating"
       aria-label={`You and ${name}`}
       className={cn(styles["side"], styles["youAnd"])}
     >

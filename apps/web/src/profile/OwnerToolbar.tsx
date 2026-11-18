@@ -3,9 +3,9 @@
 import Link from "next/link";
 
 import { useClipboard } from "@/components/common/useClipboard";
-import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Surface } from "@/components/ui/Surface";
+import { Plate } from "@/components/ui/Plate";
+import { Tag } from "@/components/ui/Tag";
 import { useProfileOwner } from "@/profile/owner";
 
 interface Props {
@@ -33,18 +33,15 @@ export function OwnerToolbar({ handle, privacy }: Props) {
       aria-label="Owner-only page tools"
       className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md"
     >
-      <Surface
+      <Plate
         variant="raised"
         padding="xs"
         className="flex flex-wrap items-center justify-center gap-2"
       >
         <Link href="/app/settings#account" title="Who can see this page">
-          <Badge
-            variant={privacy === "public" ? "success" : "secondary"}
-            size="sm"
-          >
+          <Tag tone={privacy === "public" ? "success" : "muted"} size="sm">
             {PRIVACY_LABELS[privacy ?? "private"] ?? "Private"}
-          </Badge>
+          </Tag>
         </Link>
         <ButtonLink
           render={<Link href="/app" />}
@@ -62,7 +59,7 @@ export function OwnerToolbar({ handle, privacy }: Props) {
         >
           {copied ? "Copied" : "Copy link"}
         </Button>
-      </Surface>
+      </Plate>
     </div>
   );
 }

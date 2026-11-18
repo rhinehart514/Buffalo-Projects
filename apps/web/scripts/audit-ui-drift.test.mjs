@@ -69,6 +69,30 @@ test("enforces layered imports", async () => {
   assert.equal(report.totals.get("ui barrel import"), 1);
 });
 
+test("names the replacement when code imports a retired container, label or empty state", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":focus-visible { outline: 2px solid currentColor; }\n",
+    "app/product/page.tsx":
+      'import { Card } from "@/components/ui/Card";\nimport { Badge } from "../../src/components/ui/Badge";\nimport { Plate } from "@/components/composition/Plate";\nimport { EmptyState } from "@/components/ui/EmptyState";\nexport default function Page() { return <Card><Badge /><Plate /><EmptyState /></Card>; }\n',
+    "app/product/fine.tsx":
+      'import { Plate } from "@/components/ui/Plate";\nimport { Tag } from "@/components/ui/Tag";\nexport const view = <Plate><Tag /></Plate>;\n',
+  });
+
+  const report = collectUiDrift(root);
+  assert.equal(report.totals.get("retired ui component import"), 4);
+  const card = report.findings.find(
+    (finding) =>
+      finding.name === "retired ui component import" &&
+      finding.value.startsWith("@/components/ui/Card"),
+  );
+  assert.match(card?.value ?? "", /use Plate/u);
+  assert.equal(
+    report.findings.some((finding) => finding.file === "app/product/fine.tsx"),
+    false,
+  );
+});
+
 test("distinguishes numbered metadata keys from actual color literals", async () => {
   const root = await fixture({
     "src/stores.ts": `export const stores = {
