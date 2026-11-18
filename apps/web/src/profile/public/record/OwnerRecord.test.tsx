@@ -21,7 +21,12 @@ const FACTS: RecordFacts = {
     shown: false,
     saidAt: "2026-11-03T15:00:00.000Z",
   },
-  roles: { list: [], lines: [], shown: false, saidAt: null },
+  roles: {
+    list: [{ title: "Data intern", at: "Lakeside Robotics", when: "2024" }],
+    lines: ["Data intern, Lakeside Robotics 2024"],
+    shown: false,
+    saidAt: "2026-11-03T15:00:00.000Z",
+  },
   work: [
     {
       id: "jreyes/rink-model",
@@ -194,5 +199,35 @@ describe("OwnerSwitch", () => {
         name: /What you're after: it's on your public page/u,
       }),
     ).toHaveTextContent("Public");
+  });
+
+  it("re-edits past roles on the page, pasting their kept lines back in", async () => {
+    serve({ owner: true, facts: FACTS });
+    const writes = api();
+    writes.saveBackground.mockResolvedValue({
+      ...NO_BACKGROUND,
+      lines: ["Data analyst, Lakeside Robotics 2025"],
+      roles: [{ title: "Data analyst", at: "Lakeside Robotics", when: "2025" }],
+      saidAt: "2026-11-18T15:00:00.000Z",
+    });
+    renderSwitch(writes);
+    await userEvent.click(
+      await screen.findByRole("button", { name: /Edit your past roles/u }),
+    );
+    const field = screen.getByLabelText(/Your past work/u);
+    expect(field).toHaveValue("Data intern, Lakeside Robotics 2024");
+    await userEvent.clear(field);
+    await userEvent.type(field, "Data analyst, Lakeside Robotics 2025");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(writes.saveBackground).toHaveBeenCalledWith({
+      text: "Data analyst, Lakeside Robotics 2025",
+    });
+    expect(
+      await screen.findByText("Data analyst, Lakeside Robotics · 2025"),
+    ).toBeInTheDocument();
+    // What they're after stays editable under its plate's one word.
+    expect(
+      screen.getByRole("button", { name: /Edit what you're after/u }),
+    ).toBeInTheDocument();
   });
 });

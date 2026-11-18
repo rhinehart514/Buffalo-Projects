@@ -104,8 +104,9 @@ export function RecordPage({
             {wants.statements.map((statement) => (
               <li key={statement.id}>
                 <Statement
-                  statement={{ ...statement, reach: undefined }}
+                  statement={statement}
                   nowMs={nowMs}
+                  plateReach
                   edit={owner?.wantsEdit}
                 />
               </li>
@@ -170,7 +171,11 @@ export function RecordPage({
             {owner.hiddenProjects === 1
               ? "1 more project is only yours."
               : `${owner.hiddenProjects} more projects are only yours.`}{" "}
-            <a href="/app">Change who sees it in Projects</a>
+            <a href="/app">
+              {owner.hiddenProjects === 1
+                ? "Change who sees it in Projects"
+                : "Change who sees them in Projects"}
+            </a>
           </p>
         ) : null}
       </section>
@@ -202,6 +207,7 @@ export function RecordPage({
                 <Statement
                   statement={statement}
                   nowMs={nowMs}
+                  plateReach
                   edit={owner?.rolesEdit}
                 />
               </li>
@@ -218,7 +224,11 @@ export function RecordPage({
     ) : null;
 
   return (
-    <div className={styles["page"]} data-instrument="">
+    <div
+      className={styles["page"]}
+      data-instrument=""
+      data-rail={rail ? "" : undefined}
+    >
       <div className={styles["main"]}>
         <header className={styles["head"]}>
           <div className={styles["face"]} aria-hidden="true">

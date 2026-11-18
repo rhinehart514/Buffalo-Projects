@@ -290,6 +290,7 @@ export function recordView(facts: RecordFacts, audience: Audience): RecordView {
       id: `role:${index}`,
       text: roleText(role),
       signer: { verb: "Said by", who, at: facts.roles.saidAt },
+      reach: owner ? (facts.roles.shown ? "Shown" : "Hidden") : undefined,
     }),
   );
   const rolesReach: Reach = facts.roles.shown ? "Shown" : "Hidden";

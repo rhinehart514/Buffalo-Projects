@@ -138,6 +138,7 @@ export function Statement({
   about,
   lead = false,
   prompt = false,
+  plateReach = false,
   leading,
   edit,
   onReach,
@@ -150,6 +151,8 @@ export function Statement({
   lead?: boolean;
   /** Nothing said yet: the text asks for it, and no one stands behind it. */
   prompt?: boolean;
+  /** Its plate says who it reaches once for every line, so this line doesn't. */
+  plateReach?: boolean;
   leading?: ReactNode;
   edit?: StatementEdit | undefined;
   onReach?: (() => void) | undefined;
@@ -228,7 +231,7 @@ export function Statement({
           />
         )}
       </div>
-      {statement.reach && !prompt ? (
+      {statement.reach && !prompt && !plateReach ? (
         <ReachWord
           reach={statement.reach}
           about={about ?? statement.text}

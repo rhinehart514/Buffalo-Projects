@@ -43,19 +43,28 @@
 }
 
 @media (min-width: 900px) {
-  .page {
+  .page[data-rail] {
     grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
+  .page {
     column-gap: 32px;
     padding: 40px 40px 176px;
   }
 }
 
 @media (min-width: 1680px) {
-  .page {
+  .page[data-rail] {
     grid-template-columns: minmax(0, 1fr) 400px;
   }
+}
 
-  /* Work down the first column; what they're after and past roles beside it. */
+/*
+ * Work down the first column; what they're after and past roles beside it.
+ * With nothing in the rail the second column comes sooner, so no window
+ * leaves an empty margin where the rail would be.
+ */
+@media (min-width: 1680px) {
   .columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto 1fr;
@@ -72,6 +81,28 @@
   }
 
   .columns > [data-part="roles"] {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+@media (min-width: 1100px) {
+  .page:not([data-rail]) .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+  }
+
+  .page:not([data-rail]) .columns > [data-part="work"] {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .page:not([data-rail]) .columns > [data-part="wants"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .page:not([data-rail]) .columns > [data-part="roles"] {
     grid-column: 2;
     grid-row: 2;
   }
@@ -233,6 +264,23 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
+/* On a phone the visibility word sits under the words, never squeezing them. */
+@media (max-width: 639px) {
+  .statement {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .statement[data-leading] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .statement > .pill {
+    grid-column: -2;
+    justify-self: start;
+  }
+}
+
 .statement[data-state="editing"] {
   align-items: start;
   background: var(--fi-plate);
@@ -240,7 +288,17 @@
 }
 
 .statement[data-lead] {
+  grid-template-columns: minmax(0, max-content) auto;
+  justify-content: start;
+  gap: 24px;
   padding: 4px 0;
+}
+
+@media (max-width: 639px) {
+  .statement[data-lead] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
 }
 
 .statement[data-lead][data-state="editing"] {
@@ -550,6 +608,7 @@ textarea.editorField,
 
 .barTitle {
   margin: 0;
+  color: var(--fi-on-dark);
   font-size: 15px;
   font-weight: 600;
 }

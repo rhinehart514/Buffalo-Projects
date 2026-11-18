@@ -527,8 +527,8 @@ export function OwnerRecord({
   );
 
   return (
-    <>
-      <div ref={pageRef}>
+    <div ref={pageRef} data-instrument="">
+      <div>
         <RecordPage
           view={view}
           nowMs={nowMs}
@@ -595,6 +595,6 @@ export function OwnerRecord({
           ) : null}
         </div>
       </div>
-    </>
+    </div>
   );
 }
