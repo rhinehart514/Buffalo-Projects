@@ -12,6 +12,7 @@ import { InterestControl } from "@/interest/InterestControl";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import { websiteDomain } from "@/organizations/employerRead";
 import {
   offeringKindLabels,
   type PublicOrganizationOffering,
@@ -28,6 +29,7 @@ import {
 } from "@/organizations/summary";
 import { OpenRoles } from "@/organizations/ui/OpenRoles";
 import { StewardshipPrompt } from "@/organizations/ui/StewardshipPrompt";
+import { ClaimPrompt } from "@/profile/OrganizationClaim";
 import {
   OrganizationTeamProvider,
   TeamAbout,
@@ -471,14 +473,28 @@ export function OrganizationPublicView({
               </div>
               <TeamSide
                 fallback={
-                  <div className={styles["representative"]}>
-                    <StewardshipPrompt
+                  // A page nobody keeps is claimed right here; a kept page
+                  // tells visitors who keeps it.
+                  aroundTheReader &&
+                  (organization.stewardship === "unclaimed" ||
+                    organization.stewardship === "pending") ? (
+                    <ClaimPrompt
+                      organizationId={organization.id}
                       slug={organization.slug}
                       name={organization.displayName}
-                      stewardship={organization.stewardship}
-                      classNames={{ link: styles["stewardshipLink"] ?? "" }}
+                      domain={websiteDomain(organization.canonicalWebsite)}
+                      listings={jobs.length + events.length}
                     />
-                  </div>
+                  ) : (
+                    <div className={styles["representative"]}>
+                      <StewardshipPrompt
+                        slug={organization.slug}
+                        name={organization.displayName}
+                        stewardship={organization.stewardship}
+                        classNames={{ link: styles["stewardshipLink"] ?? "" }}
+                      />
+                    </div>
+                  )
                 }
               />
             </aside>

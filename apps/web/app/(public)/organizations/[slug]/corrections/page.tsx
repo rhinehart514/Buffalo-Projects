@@ -62,9 +62,9 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
         label: "Change it on the page",
       }
     : {
-        body: "Confirm the page, and you can post roles and events and correct what listings get wrong yourself.",
-        href: `${page}/claim`,
-        label: "Confirm this page",
+        body: "Take over the page with your work email, right on it. Then you answer for its roles, post new ones and correct what listings get wrong yourself.",
+        href: `${page}#claim`,
+        label: "Take over the page",
       };
 
   return (

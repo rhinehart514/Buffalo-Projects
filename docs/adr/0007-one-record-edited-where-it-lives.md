@@ -18,4 +18,11 @@ An Organization's team worked on its record from `/app/team`, a screen that copi
 
 `/jobs/employer/{slug}` answers 308 to the Organization page only when its employer resolves by identity to that Organization and the Organization page is indexable and lists every opening the collection lists. Otherwise the collection page stays, and the Organization page links to it.
 
+## Claiming in place
+
+- An unclaimed page asks "Is this <Organization>?" with a work-email field: the email door, never a separate sign-up form. Opening the link proves the address.
+- An address on the Organization's own website domain (the reply link's domain rule; never a shared mailbox such as gmail.com) takes the page at once: the claim is recorded and approved by the reviewer `work-email`, the grant is issued, and the person joins the Organization's team. Any other address goes to the same review queue operators already decide.
+- The claimant always learns the outcome in the product: on the page (its claim status) and at the top of their Team. Emailing the outcome exists only behind `ORGANIZATION_CLAIM_EMAILS=1`, off by default.
+- The profiles beta still gates it: an address outside the beta changes nothing and is told so.
+
 Accepted November 18, 2026, on branch `feat/one-record-org-page`.

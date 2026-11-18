@@ -30,6 +30,7 @@ const store: OrganizationClaimRequestStore = {
   getForSubject: vi.fn(),
   getPendingForSubject: vi.fn(),
   listPending: vi.fn().mockResolvedValue([claim]),
+  listForSubject: vi.fn().mockResolvedValue([]),
   review: vi.fn(),
 };
 vi.spyOn(claimRequests, "createOrganizationClaimRequestStore").mockReturnValue(

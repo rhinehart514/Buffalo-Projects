@@ -13,6 +13,7 @@ import { AgentSkillsSection } from "./AgentSkills";
 import enter from "./Enter.module.css";
 import styles from "./Instrument.module.css";
 import { person } from "./modelShared";
+import { ClaimOutcomes } from "./OrganizationClaim";
 import {
   ConfirmButton,
   Face,
@@ -131,6 +132,8 @@ export function TeamScreen() {
         ) : null}
       </header>
 
+      <ClaimOutcomes />
+
       <TeamWeek />
 
       {/* The Organization's work happens on its own page, not here. */}
@@ -241,6 +244,7 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
   return (
     <div className={`${own["start"]} ${enter["staged"]}`}>
       <div className={own["startAsk"]}>
+        <ClaimOutcomes />
         <h1 className={styles["title"]}>Start a team</h1>
         <p className={own["startLine"]}>
           Bring in the people you work with. They see what you let the team see,
