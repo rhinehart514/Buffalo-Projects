@@ -158,7 +158,7 @@ pnpm ui:screens --compare tmp/ui/before-screens tmp/ui/after-screens --threshold
 pnpm ui:measure --compare tmp/ui/before-measure.json tmp/ui/after-measure.json
 ```
 
-Pass `--routes-from tmp/ui/before.json` on every `after` capture so it lands on the same records. Captures run with reduced motion, transitions off, animations finished, the page clock fixed by `--clock`, and each page scrolled through and left until its DOM is quiet.
+Pass `--routes-from tmp/ui/before.json` on every `after` capture so it lands on the same records. Signed-in screens take `--sign-in dev@buffaloprojects.test:BuffaloDev1` (the seeded emulator builder; start the server with `PROFILES_BETA_OPEN=1`) and `--routes /app,/app/team,/app/settings`. Captures run with reduced motion, transitions off, animations finished, the page clock fixed by `--clock`, and each page scrolled through and left until its DOM is quiet.
 
 On 17 Nov 2026 four snapshots, one of them after a server restart, diffed empty (30 pages, 17,026 elements), and so did three measures. Screenshots matched except for up to 66 pixels on the edge of the Open now chip, over the blurred map header at 1440 on `/`, `/jobs` and `/events`. Those pixels differ by less than 32 per channel, which is why the compare uses `--threshold 32`.
 

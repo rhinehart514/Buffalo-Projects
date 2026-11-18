@@ -54,7 +54,41 @@ export function captureOptions(flags) {
     clock,
     concurrency: Math.max(1, Number(flags.concurrency ?? 3) || 3),
     ignore: listFlag(flags.ignore, UNSTABLE_SELECTORS),
+    signIn: signInFlag(flags["sign-in"]),
   };
+}
+
+/**
+ * `--sign-in email:password` signs each width's browser in through /signin
+ * first (an emulator account, such as the seeded builder), so signed-in
+ * routes like /app can be captured.
+ */
+function signInFlag(value) {
+  if (!value || value === true) return null;
+  const at = String(value).indexOf(":");
+  if (at < 1) {
+    throw new Error(`--sign-in takes email:password, got "${value}"`);
+  }
+  return {
+    email: String(value).slice(0, at),
+    password: String(value).slice(at + 1),
+  };
+}
+
+async function signIn(context, options) {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${options.base}/signin?redirect=%2Fapp`, {
+      waitUntil: "domcontentloaded",
+      timeout: 90_000,
+    });
+    await page.locator("#email").fill(options.signIn.email);
+    await page.locator("#password").fill(options.signIn.password);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page.waitForURL(/\/app(?:$|[?/])/u, { timeout: 60_000 });
+  } finally {
+    await page.close();
+  }
 }
 
 /** Noon UTC today: two captures on the same day agree; pass --clock to pin it across days. */
@@ -257,6 +291,7 @@ export async function forEachPage(options, visit) {
     for (const width of options.widths) {
       const context = await newContext(browser, width, options.clock);
       try {
+        if (options.signIn) await signIn(context, options);
         const queue = [...labels];
         const worker = async () => {
           for (
