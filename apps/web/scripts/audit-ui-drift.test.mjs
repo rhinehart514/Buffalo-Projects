@@ -130,6 +130,54 @@ test("keeps native product controls behind owned UI primitives", async () => {
   assert.equal(report.totals.get("native product control"), 2);
 });
 
+test("keeps one feedback channel, one icon system and no retired profile parts", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":focus-visible { outline: 2px solid currentColor; }\n",
+    "src/components/patterns/Say/say.ts":
+      'import { toast } from "sonner";\nexport const say = () => toast("x");\n',
+    "src/settings/Save.tsx":
+      'import { toast } from "sonner";\nexport const save = () => toast.success("Saved");\n',
+    "src/components/ui/Icon.tsx":
+      'export function Icon() { return <svg data-slot="icon"><path d="M5 12h14" /></svg>; }\n',
+    "src/profile/Glyph.tsx":
+      'export function Glyph() { return <svg><path d="m6 9 6 6 6-6" /></svg>; }\n',
+    "src/profile/Spark.tsx":
+      "export function Spark({ path }) { return <svg><path d={path} /></svg>; }\n",
+    "app/not-found.tsx":
+      'export default function NotFound() { return <svg><path d="M116 103 L65 173" /></svg>; }\n',
+    "src/profile/Row.tsx":
+      'import { AnswerPanel, Move, useReturnFocus } from "./parts";\nexport const Row = () => null;\n',
+  });
+
+  const report = collectUiDrift(root);
+  assert.equal(report.totals.get("toast outside Say"), 1);
+  assert.equal(report.totals.get("inline svg icon"), 1);
+  assert.equal(report.totals.get("retired profile part"), 1);
+  const named = report.findings.filter((finding) =>
+    ["toast outside Say", "inline svg icon", "retired profile part"].includes(
+      finding.name,
+    ),
+  );
+  assert.deepEqual(
+    named.map((finding) => [finding.file, finding.value]),
+    [
+      [
+        "src/profile/Glyph.tsx",
+        "draw it as an entry in src/components/ui/Icon.tsx and render <Icon name>",
+      ],
+      [
+        "src/profile/Row.tsx",
+        `Move moved: import it from @/components/ui/Button (variant="move" or "move-quiet")`,
+      ],
+      [
+        "src/settings/Save.tsx",
+        `sonner: use say({ look: "toast", ... }) from @/components/patterns/Say/say`,
+      ],
+    ],
+  );
+});
+
 test("ratchet allows removals but catches a new equal-count finding", () => {
   const reviewed = {
     findings: [

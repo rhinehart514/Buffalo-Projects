@@ -60,16 +60,18 @@ Use `bg-background`/`text-foreground` for the page, `bg-card`/`text-card-foregro
 
 Import directly from `@/components/ui/<file>`; behavior vendors belong behind these wrappers.
 
-| Job                           | Reach for                                                                                                                         |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Action                        | `Button`                                                                                                                          |
-| Form field                    | `Field` with `Input`, `Textarea`, `Select`, `Checkbox` or `Switch`                                                                |
-| Selection                     | `SegmentedControl`, `ChoiceCard`, `tabs`; `Toggle` (`variant="filter"` or `"chip"`), grouped by `FilterToggleGroup` from `Filter` |
-| Compact label or status       | `Badge`; `Tag` (pass `onRemove` for a removable one); `StatusWord` states a status as a word in its tone, never a dot             |
-| Content object / layout panel | `Card` / `Surface`                                                                                                                |
-| Page frame                    | `PageShell` and `PageHeader` from `Surface`                                                                                       |
-| Overlay or menu               | `Dialog`, `Popover`, `DropdownMenu`                                                                                               |
-| Feedback                      | `Alert`, `EmptyState`, `Skeleton`, `Toaster`                                                                                      |
+| Job                           | Reach for                                                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Action                        | `Button`; on profile and org screens `variant="move"` / `"move-quiet"` with `hint` (its key) and `working` (its word while pending); `ConfirmButton` for a two-press action that can't be undone |
+| Form field                    | `Field` with `Input`, `Textarea`, `Select`, `Checkbox` or `Switch`                                                                                                                               |
+| Selection                     | `SegmentedControl`, `ChoiceCard`, `tabs`; `Toggle` (`variant="filter"` or `"chip"`), grouped by `FilterToggleGroup` from `Filter`                                                                |
+| Compact label or status       | `Badge`; `Tag` (pass `onRemove` for a removable one); `StatusWord` states a status as a word in its tone, never a dot                                                                            |
+| Content object / layout panel | `Card` / `Surface`                                                                                                                                                                               |
+| Page frame                    | `PageShell` and `PageHeader` from `Surface`                                                                                                                                                      |
+| Overlay or menu               | `Dialog`, `Popover`, `DropdownMenu`                                                                                                                                                              |
+| Feedback                      | `Alert`, `EmptyState`, `Skeleton`; anything that just happened goes through `say()` from `@/components/patterns/Say/say` (capsule by default, `look: "toast"` for the corner toast)              |
+| Icon, key, tick               | `Icon` (the product's drawn icons; vendor icons stay behind `@/icons`), `Key`, `Check`, `Count`                                                                                                  |
+| Person or picture             | `Face`, `AgentFace`, `Thumb`, `CoverImage`, `OwnPicture`                                                                                                                                         |
 
 ## Page scope and guardrails
 
@@ -87,6 +89,15 @@ Token rules in the same audit:
 - **Unread token definitions** (properties defined in generated or `src/tokens` CSS that nothing reads through `var()`) are printed as a warning count. Tailwind theme variables that only feed utilities show up here; the count is the migration's to-do list, and it does not fail yet.
 - **No blue gradients.** A `linear-`, `radial-` or `conic-gradient` (CSS, TS strings, or Tailwind `bg-gradient-*`/`bg-linear-*` with `from-/via-/to-`) fails when a stop is blue: OKLCH chroma at least 0.04 with hue 200–270, or HSL hue 200–260. Token `var()`s are expanded through every definition, so a token that is blue in any scope counts. Masks are skipped, since their colour only sets opacity. The one existing hit (the map's progress ring) is baselined.
 - **Literal typography and motion** in CSS modules outside the token layer: a `font-size`, `line-height`, `letter-spacing` or `font-weight` that reads no token, and each non-zero time literal in `transition*`/`animation*`. Both are baselined so they can only fall; they measure the codemods that move type and motion onto roles.
+
+One of each, enforced by the same audit with a message that names the fix:
+
+- **One feedback channel.** `sonner` is imported only inside `src/components/patterns/Say/`. Every `say()` carries `undo` or says `irreversible: true`; the type allows nothing else. Timings are `SAID_FOR_MS` (4.2 s) and `UNDO_FOR_MS` (20 s, also failures with `keep`).
+- **One drawn icon set.** A `<path d="…">` literal in a `.tsx` file outside `src/components/ui/` and `src/icons/` fails ("inline svg icon"); add an entry to `ui/Icon.tsx`. Illustrations (the 404 art, Vision's folder and rocket, the cohort drawing) are listed in `ILLUSTRATION_FILES`. Charts drawn from data (`d={path}`) are not icons and pass.
+- **No retired profile parts.** Importing anything from `src/profile/parts` except `useReturnFocus` and `AnswerPanel` fails and names the part's new home.
+- Shared components (`components/ui`, `components/patterns`) never import a feature or domain folder (`scripts/check-architecture-boundaries.mjs`, `shared-component-layer`).
+
+Profile screens still style kit parts in context by `[data-slot="key"]`, `"check"`, `"face"`, `"thumb"` and `"agent-face"`, and the move's material in `src/profile/Instrument.module.css` keys on `[data-variant="move"]`; these go when that sheet is split.
 
 `--update-baseline` explicitly accepts reviewed identities. A second guard compares each baseline category's occurrence total with merge-base/main; increases require branch commit trailers such as `UI-drift-growth: hardcoded-color +1 -- <reason>`. Rule names use hyphens. This shares the anti-slop growth helper and runs through workspace lint on every push. Lower totals pass freely. The global-file and duplicate-primitive rules still require review; the audit does not prove semantic reuse.
 
