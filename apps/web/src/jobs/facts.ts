@@ -1,6 +1,5 @@
 import { PAY_PERIODS, type JobPay } from "@buffalo/schema";
 
-import { descriptionMarkdown } from "./description";
 import { isTechOccupation, majorGroup, socCode } from "./occupations";
 import { isPlausiblePay } from "./payPlausibility";
 import { ANNUAL_FACTOR } from "./payUnits";
@@ -103,16 +102,32 @@ function postingWorkMode(
 }
 
 /**
+ * Turns a posting's description into the Markdown its statements are read
+ * from. The refresh passes `descriptionMarkdown` (jsdom, ingest only); read
+ * paths keep this module free of jsdom, which cannot load in the Vercel
+ * server runtime, and read only descriptions that are already plain text.
+ */
+export type DescriptionReader = (description: string) => string | null;
+
+/** Plain-text descriptions as written; HTML waits for the refresh to convert. */
+export function plainDescription(description: string): string | null {
+  return /<[a-z][^>]*>|&lt;[a-z]/i.test(description)
+    ? null
+    : description.trim();
+}
+
+/**
  * Facts the hiring system states in its own fields. These never need a model:
  * a Workday or Consider pay range is structured data, not prose. Work mode
  * and the posting statements also come from the posting's own explicit
  * words, read by code from the Markdown the description is published as, so
  * every quote is in the published text.
  */
-export function sourceFieldFacts(posting: JobPosting): JobFacts {
-  const markdown = posting.description
-    ? descriptionMarkdown(posting.description)
-    : null;
+export function sourceFieldFacts(
+  posting: JobPosting,
+  toMarkdown: DescriptionReader = plainDescription,
+): JobFacts {
+  const markdown = posting.description ? toMarkdown(posting.description) : null;
   return {
     descriptionHash: null,
     pay: sourceFieldPay(posting.compensation),
@@ -154,8 +169,9 @@ export function combineFacts(
   posting: JobPosting,
   description: DescriptionFacts,
   descriptionHash: string | null,
+  toMarkdown: DescriptionReader = plainDescription,
 ): JobFacts {
-  const fields = sourceFieldFacts(posting);
+  const fields = sourceFieldFacts(posting, toMarkdown);
   return {
     descriptionHash,
     pay: fields.pay ?? description.pay,
@@ -175,12 +191,13 @@ export function publishedJob(
   posting: JobPosting,
   checkedAt: string,
   evidenceBasis: PublishedJob["evidenceBasis"],
+  toMarkdown: DescriptionReader = plainDescription,
 ): PublishedJob {
   return {
     ...posting,
     checkedAt,
     evidenceBasis,
-    facts: sourceFieldFacts(posting),
+    facts: sourceFieldFacts(posting, toMarkdown),
     classified: NO_CLASSIFICATIONS,
   };
 }

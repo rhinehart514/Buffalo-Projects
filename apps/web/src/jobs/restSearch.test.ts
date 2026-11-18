@@ -1,3 +1,4 @@
+import { descriptionMarkdown } from "@/jobs/description";
 import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import type { RawJobPosting, RawJobSource } from "@/jobs/types";
@@ -51,7 +52,12 @@ function makePosting(
     },
     ...rest,
   });
-  return publishedJob(posting, READ_AT, "checked-at-source");
+  return publishedJob(
+    posting,
+    READ_AT,
+    "checked-at-source",
+    descriptionMarkdown,
+  );
 }
 
 let supply: PublishedJob[] = [];

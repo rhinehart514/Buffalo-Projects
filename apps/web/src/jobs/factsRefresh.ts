@@ -1,3 +1,4 @@
+import { descriptionMarkdown } from "./description";
 import { scoreJobFacts, selectJobFacts } from "./descriptionFacts";
 import { combineFacts, descriptionFactsOf } from "./facts";
 import type { PublishedJob } from "./schema";
@@ -109,6 +110,7 @@ export async function refreshJobFacts(
         job,
         descriptionFactsOf(previous),
         previous.descriptionHash,
+        descriptionMarkdown,
       ),
     });
     if (!job.description || !job.title) {
@@ -134,6 +136,7 @@ export async function refreshJobFacts(
         job,
         selectJobFacts(scores),
         scores.descriptionHash,
+        descriptionMarkdown,
       );
       for (const [field, gain] of Object.entries(gained(previous, facts))) {
         report.gained[field as keyof Coverage] += gain ? 1 : 0;

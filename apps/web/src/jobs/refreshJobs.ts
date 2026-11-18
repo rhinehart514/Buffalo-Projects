@@ -28,6 +28,7 @@ import {
   dedupeCrossSourceJobs,
   type JobDedupeReport,
 } from "@/jobs/crossSourceDedupe";
+import { descriptionMarkdown } from "@/jobs/description";
 import { publishedDescriptions } from "@/jobs/descriptions";
 import {
   JOB_DESCRIPTIONS_SCHEMA_VERSION,
@@ -190,7 +191,9 @@ function normalizedPublishedJobs(
     )
     .filter((job) => isPostingActiveAtRead(job, now))
     .filter((job) => isWnyPosting(job, config))
-    .map((job) => publishedJob(job, checkedAt, "checked-at-source"));
+    .map((job) =>
+      publishedJob(job, checkedAt, "checked-at-source", descriptionMarkdown),
+    );
 }
 
 /** Skip detail fetches for listings that are plainly outside WNY. */
@@ -341,6 +344,7 @@ async function fortyThreeNorthPartition(
         }),
         attemptedAt,
         "source-reported",
+        descriptionMarkdown,
       ),
     );
     const partition: CollectedSourcePartition = {

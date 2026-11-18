@@ -2,6 +2,7 @@ import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 
+import { descriptionMarkdown } from "../../description";
 import { sourceFieldFacts } from "../../facts";
 import { normalizeJobPosting } from "../../normalize";
 import { isStampedPostingDate } from "../icims";
@@ -126,7 +127,8 @@ describe("StateJobsNY collector", () => {
       "<li>Telecommuting allowed?: No</li>",
     );
     expect(
-      sourceFieldFacts(normalizeJobPosting(mechanic ?? {})).workMode,
+      sourceFieldFacts(normalizeJobPosting(mechanic ?? {}), descriptionMarkdown)
+        .workMode,
     ).toEqual({
       value: "onsite",
       quote: "Telecommuting allowed?: No",

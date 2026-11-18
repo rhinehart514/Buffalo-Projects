@@ -8,6 +8,7 @@ import {
   selectJobFacts,
   type JobFactsInput,
 } from "../descriptionFacts";
+import { descriptionMarkdown } from "../description";
 import { jobDeadline, publishedJob, sourceFieldFacts } from "../facts";
 import { refreshJobFacts } from "../factsRefresh";
 import { normalizeJobPosting } from "../normalize";
@@ -318,15 +319,20 @@ describe("stated work mode", () => {
   const STATED = `${DESCRIPTION}<p>Work Arrangement: Onsite</p>`;
 
   it("publishes a mode the posting states, with its words, under a hiring-system field", () => {
-    expect(sourceFieldFacts(job({ description: STATED })).workMode).toEqual({
+    expect(
+      sourceFieldFacts(job({ description: STATED }), descriptionMarkdown)
+        .workMode,
+    ).toEqual({
       value: "onsite",
       quote: "Work Arrangement: Onsite",
       origin: "description",
     });
     // A hiring-system field still wins.
     expect(
-      sourceFieldFacts(job({ description: STATED, workMode: "remote" }))
-        .workMode,
+      sourceFieldFacts(
+        job({ description: STATED, workMode: "remote" }),
+        descriptionMarkdown,
+      ).workMode,
     ).toEqual({ value: "remote", quote: null, origin: "source-field" });
     // An address is not a statement.
     expect(

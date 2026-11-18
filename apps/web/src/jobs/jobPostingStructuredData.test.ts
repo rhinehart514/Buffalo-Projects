@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { descriptionMarkdown } from "./description";
 import { publishedJob } from "./facts";
 import { jobPostingStructuredData } from "./jobPostingStructuredData";
 import { normalizeJobPosting } from "./normalize";
@@ -22,6 +23,9 @@ function job(overrides: RawJobPosting = {}): PublishedJob {
       freshness: "current",
       ...overrides,
     }),
+    "2026-09-20T12:00:00.000Z",
+    "checked-at-source",
+    descriptionMarkdown,
   );
 }
 
