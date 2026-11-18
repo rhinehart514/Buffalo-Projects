@@ -2,6 +2,18 @@
 // Source: src/tokens/source/scale.tokens.json — run `pnpm tokens:build`.
 
 export const GENERATED_SCALES = {
+  space: {
+    1: "4px",
+    2: "8px",
+    3: "12px",
+    4: "16px",
+    6: "24px",
+    8: "32px",
+    12: "48px",
+    16: "64px",
+    24: "96px",
+    "0-5": "2px",
+  },
   duration: {
     micro: "100ms",
     fast: "200ms",

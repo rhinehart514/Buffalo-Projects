@@ -87,6 +87,12 @@ export const GENERATED_RAMPS = {
     pressed: "#dde4ea",
     text: "#0f1b26",
     muted: "#51616e",
+    primary: "#0875cf",
+    primaryHover: "#0865b3",
+    accentInk: "#075b9f",
+    live: "#187255",
+    caution: "#8f5511",
+    failing: "#a33737",
   },
   brandSurface: {
     primary: "#17191b",

@@ -15,13 +15,22 @@
         }
       },
       "bp-grid": {
-        "$value": "8px"
+        "$value": "{role.light.space.item}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-padding": {
-        "$value": "24px"
+        "$value": "{role.light.space.section}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-radius": {
-        "$value": "{radius.DEFAULT}"
+        "$value": "{role.light.radius.plate}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "background": {
         "$value": "0 0% 100%"
@@ -42,13 +51,19 @@
         "$value": "0 0% 8%"
       },
       "primary": {
-        "$value": "207.1357 92.5581% 42.1569%"
+        "$value": "{foundation.primary}",
+        "$extensions": {
+          "buffalo.form": "hsl:4"
+        }
       },
       "primary-foreground": {
         "$value": "0 0% 100%"
       },
       "primary-hover": {
-        "$value": "207.3684 91.4439% 36.6667%"
+        "$value": "{foundation.primaryHover}",
+        "$extensions": {
+          "buffalo.form": "hsl:4"
+        }
       },
       "secondary": {
         "$value": "0 0% 94%"
@@ -78,13 +93,19 @@
         "$value": "0 72% 51% / 0.1"
       },
       "success": {
-        "$value": "207.272727 90.163934% 64.117647%"
+        "$value": "{blue.500}",
+        "$extensions": {
+          "buffalo.form": "hsl:6"
+        }
       },
       "success-foreground": {
         "$value": "197 54% 14%"
       },
       "success-glow": {
-        "$value": "207.272727 90.163934% 64.117647% / 0.18"
+        "$value": "{blue.500}",
+        "$extensions": {
+          "buffalo.form": "hsl:6/0.18"
+        }
       },
       "warning": {
         "$value": "38 92% 50%"
@@ -135,7 +156,10 @@
         "$value": "0 0% 96%"
       },
       "ring": {
-        "$value": "207.272727 90.163934% 64.117647%"
+        "$value": "{blue.500}",
+        "$extensions": {
+          "buffalo.form": "hsl:6"
+        }
       },
       "divider": {
         "$value": "0 0% 90%"
@@ -144,10 +168,16 @@
         "$value": "0 0% 84%"
       },
       "primary-subtle": {
-        "$value": "207.272727 90.163934% 64.117647% / 0.07"
+        "$value": "{blue.500}",
+        "$extensions": {
+          "buffalo.form": "hsl:6/0.07"
+        }
       },
       "success-muted": {
-        "$value": "207.272727 90.163934% 64.117647% / 0.1"
+        "$value": "{blue.500}",
+        "$extensions": {
+          "buffalo.form": "hsl:6/0.1"
+        }
       },
       "skeleton": {
         "$value": "0 0% 0% / 0.06"
@@ -165,7 +195,10 @@
         "$value": "0 0% 0% / 0.04"
       },
       "glow-accent": {
-        "$value": "207.272727 90.163934% 64.117647% / 0.08"
+        "$value": "{blue.500}",
+        "$extensions": {
+          "buffalo.form": "hsl:6/0.08"
+        }
       },
       "radius": {
         "$value": "var(--bp-radius)"
@@ -186,28 +219,34 @@
         "$value": "var(--bp-radius)"
       },
       "radius-full": {
-        "$value": "9999px"
+        "$value": "{role.light.radius.round}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "radius-button": {
-        "$value": "12px"
+        "$value": "{role.light.radius.control}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "radius-card": {
         "$value": "var(--bp-radius)"
       },
       "radius-input": {
-        "$value": "12px"
+        "$value": "{role.light.radius.control}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "radius-badge": {
-        "$value": "6px"
+        "$value": "{role.light.radius.chip}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "radius-dialog": {
         "$value": "var(--bp-radius)"
-      },
-      "radius-sheet": {
-        "$value": "var(--bp-radius)"
-      },
-      "radius-control": {
-        "$value": "12px"
       },
       "radius-panel": {
         "$value": "var(--bp-radius)"
@@ -408,7 +447,7 @@
         "$value": "{css.light.radius-dialog}"
       },
       "radius-control": {
-        "$value": "{css.light.radius-control}"
+        "$value": "{role.light.radius.control}"
       },
       "radius-panel": {
         "$value": "{css.light.radius-panel}"
@@ -663,28 +702,46 @@
         "$value": "3rem"
       },
       "bp-motion-micro": {
-        "$value": "var(--duration-settleMicro)"
+        "$value": "{role.motion.motion.quick}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-motion-exit": {
         "$value": "var(--duration-settleExit)"
       },
       "bp-motion-move": {
-        "$value": "var(--duration-settleMove)"
+        "$value": "{role.motion.motion.move}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-motion-enter": {
         "$value": "var(--duration-settleEnter)"
       },
       "bp-motion-settle": {
-        "$value": "var(--duration-settle)"
+        "$value": "{role.motion.motion.expressive}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-ease-enter": {
-        "$value": "var(--ease-settleenter)"
+        "$value": "{role.motion.ease.enter}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-ease-exit": {
-        "$value": "var(--ease-in)"
+        "$value": "{role.motion.ease.exit}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-ease-move": {
-        "$value": "var(--ease-inout)"
+        "$value": "{role.motion.ease.move}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-ease-settle": {
         "$value": "var(--ease-spring)"
@@ -700,55 +757,106 @@
         }
       },
       "background": {
-        "$value": "204 23.81% 95.88%"
+        "$value": "{role.foundation.surface.ground}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "foreground": {
-        "$value": "208.7 43.4% 10.39%"
+        "$value": "{role.foundation.ink.primary}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "foreground-secondary": {
-        "$value": "206.9 15.18% 37.45%"
+        "$value": "{role.foundation.ink.secondary}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "foreground-tertiary": {
-        "$value": "206.9 15.18% 37.45%"
+        "$value": "{role.foundation.ink.tertiary}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "card": {
-        "$value": "{css.light.card}"
+        "$value": "{role.foundation.surface.plate}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "card-foreground": {
-        "$value": "208.7 43.4% 10.39%"
+        "$value": "{role.foundation.ink.primary}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "popover": {
-        "$value": "{css.light.popover}"
+        "$value": "{role.foundation.surface.plate}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "popover-foreground": {
-        "$value": "208.7 43.4% 10.39%"
+        "$value": "{role.foundation.ink.primary}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "primary": {
-        "$value": "{css.light.primary}"
+        "$value": "{role.foundation.accent.fill}",
+        "$extensions": {
+          "buffalo.form": "hsl:4"
+        }
       },
       "primary-foreground": {
-        "$value": "{css.light.primary-foreground}"
+        "$value": "{role.foundation.ink.onAccent}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "primary-hover": {
-        "$value": "{css.light.primary-hover}"
+        "$value": "{role.foundation.accent.fillHover}",
+        "$extensions": {
+          "buffalo.form": "hsl:4"
+        }
       },
       "secondary": {
-        "$value": "206.67 23.08% 92.35%"
+        "$value": "{foundation.fieldSecondary}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "secondary-foreground": {
-        "$value": "208.7 43.4% 10.39%"
+        "$value": "{role.foundation.ink.primary}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "muted": {
-        "$value": "206.67 23.08% 92.35%"
+        "$value": "{foundation.fieldSecondary}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "muted-foreground": {
-        "$value": "206.9 15.18% 37.45%"
+        "$value": "{role.foundation.ink.secondary}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "accent": {
-        "$value": "207.272727 90.163934% 64.117647% / 0.11"
+        "$value": "{role.foundation.accent.mark}",
+        "$extensions": {
+          "buffalo.form": "hsl:6/0.11"
+        }
       },
       "accent-foreground": {
-        "$value": "208.7 43.4% 10.39%"
+        "$value": "{role.foundation.ink.primary}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "border": {
         "$value": "207.69 18.84% 86.47%"
@@ -760,37 +868,64 @@
         "$value": "207.86 11.2% 50.98%"
       },
       "ring": {
-        "$value": "207.1357 92.5581% 42.1569%"
+        "$value": "{role.foundation.accent.fill}",
+        "$extensions": {
+          "buffalo.form": "hsl:4"
+        }
       },
       "surface": {
-        "$value": "0 0% 100%"
+        "$value": "{role.foundation.surface.plate}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "surface-elevated": {
-        "$value": "{css.light.surface-elevated}"
+        "$value": "{role.foundation.surface.raised}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "surface-hover": {
-        "$value": "206.67 25.71% 93.14%"
+        "$value": "{role.foundation.surface.sunk}",
+        "$extensions": {
+          "buffalo.form": "hsl:2"
+        }
       },
       "bp-field": {
-        "$value": "{foundation.field}"
+        "$value": "{role.foundation.surface.ground}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-field-secondary": {
         "$value": "{foundation.fieldSecondary}"
       },
       "bp-surface": {
-        "$value": "{foundation.surface}"
+        "$value": "{role.foundation.surface.plate}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-surface-raised": {
-        "$value": "#ffffff"
+        "$value": "{role.foundation.surface.raised}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-surface-hover": {
-        "$value": "{foundation.hover}"
+        "$value": "{role.foundation.surface.sunk}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-surface-pressed": {
         "$value": "{foundation.pressed}"
       },
       "bp-surface-translucent": {
-        "$value": "rgb(255 255 255 / 91%)"
+        "$value": "{role.foundation.surface.overlay}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-surface-translucent-strong": {
         "$value": "rgb(255 255 255 / 96%)"
@@ -799,13 +934,22 @@
         "$value": "rgb(255 255 255 / 76%)"
       },
       "bp-text": {
-        "$value": "{foundation.text}"
+        "$value": "{role.foundation.ink.primary}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-text-muted": {
-        "$value": "{foundation.muted}"
+        "$value": "{role.foundation.ink.secondary}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-text-faint": {
-        "$value": "{foundation.muted}"
+        "$value": "{role.foundation.ink.tertiary}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-border": {
         "$value": "rgb(16 28 47 / 14%)"
@@ -817,7 +961,10 @@
         "$value": "rgb(16 28 47 / 10%)"
       },
       "bp-blue": {
-        "$value": "#51abf6"
+        "$value": "{role.foundation.accent.mark}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-winter-sky": {
         "$value": "#dcecf2"
@@ -826,58 +973,106 @@
         "$value": "var(--bp-winter-sky)"
       },
       "bp-border-signal": {
-        "$value": "rgb(81 171 246 / 32%)"
+        "$value": "{role.foundation.accent.mark}",
+        "$extensions": {
+          "buffalo.form": "rgb/32%"
+        }
       },
       "bp-signal-active": {
-        "$value": "{css.motion.bp-signal-active}"
+        "$value": "{role.foundation.accent.fill}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-signal-selected": {
         "$value": "#64b5f6"
       },
       "bp-signal-ink": {
-        "$value": "#075b9f"
+        "$value": "{role.foundation.accent.ink}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-signal-surface": {
         "$value": "var(--bp-winter-sky)"
       },
       "bp-signal-soft": {
-        "$value": "rgb(81 171 246 / 11%)"
+        "$value": "{role.foundation.accent.mark}",
+        "$extensions": {
+          "buffalo.form": "rgb/11%"
+        }
       },
       "bp-signal-faint": {
-        "$value": "rgb(81 171 246 / 6%)"
+        "$value": "{role.foundation.accent.mark}",
+        "$extensions": {
+          "buffalo.form": "rgb/6%"
+        }
       },
       "bp-focus": {
-        "$value": "hsl(var(--primary))"
+        "$value": "{role.foundation.focus.ring}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-success": {
-        "$value": "#187255"
+        "$value": "{role.foundation.status.live.ink}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-warning": {
-        "$value": "#8f5511"
+        "$value": "{role.foundation.status.caution.ink}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-destructive": {
-        "$value": "#a33737"
+        "$value": "{role.foundation.status.failing.ink}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-on-signal": {
-        "$value": "{css.motion.bp-on-signal}"
+        "$value": "{role.foundation.ink.onAccent}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-success-surface": {
-        "$value": "rgb(24 114 85 / 9%)"
+        "$value": "{role.foundation.status.live.fill}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-warning-surface": {
-        "$value": "rgb(143 85 17 / 10%)"
+        "$value": "{role.foundation.status.caution.fill}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-destructive-surface": {
-        "$value": "rgb(163 55 55 / 9%)"
+        "$value": "{role.foundation.status.failing.fill}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-shadow-overlay": {
-        "$value": "0 1px 2px rgb(15 43 74 / 8%), 0 32px 96px rgb(15 43 74 / 18%)"
+        "$value": "{role.foundation.elevation.overlay}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-shadow-floating": {
-        "$value": "0 1px 2px rgb(15 43 74 / 8%), 0 16px 48px rgb(15 43 74 / 16%)"
+        "$value": "{role.foundation.elevation.float}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-shadow-control": {
-        "$value": "0 1px 2px rgb(15 43 74 / 8%)"
+        "$value": "{role.foundation.elevation.plate}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-shadow-hover": {
         "$value": "0 1px 2px rgb(15 43 74 / 8%), 0 4px 16px rgb(15 43 74 / 14%)"
@@ -892,10 +1087,16 @@
         "$value": "22px"
       },
       "bp-radius-control": {
-        "$value": "12px"
+        "$value": "{role.light.radius.control}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-radius-selection": {
-        "$value": "12px"
+        "$value": "{role.light.radius.control}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-map-mark-surface": {
         "$value": "rgb(255 255 255 / 96%)"
@@ -958,17 +1159,29 @@
         "$value": "var(--bp-ease-settle)"
       },
       "bp-layer-sticky": {
-        "$value": "20"
+        "$value": "{role.foundation.layer.sticky}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "warning": {
-        "$value": "32.6471 78.1609% 34.1176%"
+        "$value": "{editorial.warning}",
+        "$extensions": {
+          "buffalo.form": "hsl:4"
+        }
       },
       "destructive": {
-        "$value": "0 49.5413% 42.7451%"
+        "$value": "{role.foundation.status.failing.ink}",
+        "$extensions": {
+          "buffalo.form": "hsl:4"
+        }
       },
       "$description": "Semantic roles: lake foundation (picked 2026-11-09). Cool grey-blue field, white raised planes, one blue. Controls are 40px with a 12px radius. Faint text equals muted so small metadata holds AA on the field.",
       "bp-radius-frame": {
-        "$value": "24px"
+        "$value": "{role.light.radius.plate}",
+        "$extensions": {
+          "buffalo.form": "var"
+        }
       },
       "bp-control-height": {
         "$value": "40px"
