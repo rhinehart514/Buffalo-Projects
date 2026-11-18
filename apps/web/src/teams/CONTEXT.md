@@ -9,7 +9,7 @@ Up to twenty people who see each other's shared projects, results and calls, and
 _Avoid_: workspace, company
 
 **Organization's team**:
-The one Team that speaks for an Organization. Whoever the Organization's page is granted to joins it, and it starts with the first of them. It sees the Organization's open roles and events where it works.
+The one Team that speaks for an Organization. Whoever the Organization's page is granted to joins it, and it starts with the first of them. Its work on the Organization happens on the Organization's own page, where the people holding a grant see controls in place (ADR 0007); the team's screen keeps who is on it.
 _Avoid_: Organization (the public body itself), staff, org account
 
 **Member**:
@@ -36,6 +36,6 @@ _Avoid_: Permissions, settings, policy
 
 - A teammate sees an Imported project only at Sharing level team or wider. Private is never read for a team.
 - Only a project's owner acts on it. A teammate's project is shown, not changed.
-- A team has no public page of its own. A team that speaks for an Organization shows that Organization's public record; it never writes it.
+- A team has no public page of its own. A team that speaks for an Organization links to that Organization's page; it never writes the record itself.
 - An Organization has at most one team, and a team speaks for at most one Organization.
 - Being on an Organization's team grants nothing over its record. Only the Organization's grants do.

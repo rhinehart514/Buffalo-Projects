@@ -71,7 +71,7 @@ export function organizationOpenRoles(
     readonly history: JobHistory | null;
     readonly changes: OrganizationChanges | null;
     readonly jobs: readonly OpenRoleJob[];
-    /** Published employer answers, by `roleTitleKey`, already fresh. */
+    /** Fresh role answers, by record id (`roleAnswers.publicRoleAnswers`). */
     readonly answers: ReadonlyMap<string, PublishedAnswer>;
   },
 ): OpenRolesRead {
@@ -95,7 +95,7 @@ export function organizationOpenRoles(
     const age = own.get(job.recordId);
     const base = baseRole(job);
     const posting = postingById.get(job.recordId);
-    const answer = context.answers.get(base.key);
+    const answer = context.answers.get(job.recordId);
     return {
       ...base,
       days: age?.days ?? null,

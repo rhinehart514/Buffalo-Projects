@@ -26,7 +26,7 @@ import { usePublicPage } from "./PublicPageLink";
 import { sheet } from "./Sheet";
 import type { TableModel } from "./tableModel";
 import { rowMove, teamTitle, yourTeamName } from "./teamName";
-import { SpeaksFor, TeamOrganizationWork } from "./TeamOrganization";
+import { SpeaksFor, WorkOnThePage } from "./TeamOrganization";
 import { TeamProducts } from "./TeamProducts";
 import own from "./TeamScreen.module.css";
 import { InviteSheet, RenameSheet } from "./TeamSheets";
@@ -133,12 +133,9 @@ export function TeamScreen() {
 
       <TeamWeek />
 
-      {/* A team that speaks for an Organization leads with what it has out. */}
+      {/* The Organization's work happens on its own page, not here. */}
       {view.organization ? (
-        <TeamOrganizationWork
-          teamId={view.team.id}
-          organization={view.organization}
-        />
+        <WorkOnThePage organization={view.organization} />
       ) : null}
 
       <section className={styles["teamGroup"]} aria-labelledby="team-people">

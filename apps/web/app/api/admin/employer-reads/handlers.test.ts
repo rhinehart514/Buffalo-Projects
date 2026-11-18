@@ -31,6 +31,7 @@ const link = (over: Partial<EmployerReadLink> = {}): EmployerReadLink => ({
 
 function setup(over: Partial<AdminReadDependencies> = {}) {
   const revoked: string[] = [];
+  const withdrawn: string[] = [];
   const made: unknown[] = [];
   const stored: StoredEmployerRead[] = [
     { id: "a".repeat(64), link: link() },
@@ -54,7 +55,7 @@ function setup(over: Partial<AdminReadDependencies> = {}) {
       recent: () => Promise.resolve(stored),
       revoke: (id) => {
         revoked.push(id);
-        return Promise.resolve(id === "a".repeat(64));
+        return Promise.resolve(id === "a".repeat(64) ? "org:moog" : null);
       },
     },
     pooled: () =>
@@ -90,9 +91,18 @@ function setup(over: Partial<AdminReadDependencies> = {}) {
     },
     siteUrl: () => "https://bp.test",
     now: () => NOW,
+    withdrawAnswers: (organizationId, linkId) => {
+      withdrawn.push(`${organizationId}/${linkId}`);
+      return Promise.resolve(1);
+    },
     ...over,
   };
-  return { revoked, made, handlers: createAdminReadHandlers(dependencies) };
+  return {
+    revoked,
+    withdrawn,
+    made,
+    handlers: createAdminReadHandlers(dependencies),
+  };
 }
 
 const call = (body?: Record<string, string>, signedIn = true) => {
@@ -204,10 +214,11 @@ describe("the operator's employer replies", () => {
     ).toBe(409);
   });
 
-  it("revoke a link by its id", async () => {
-    const { handlers, revoked } = setup();
+  it("revoke a link by its id, and with it the answers it gave", async () => {
+    const { handlers, revoked, withdrawn } = setup();
     expect((await handlers.revoke(call({}), "a".repeat(64))).status).toBe(200);
     expect((await handlers.revoke(call({}), "c".repeat(64))).status).toBe(404);
     expect(revoked).toEqual(["a".repeat(64), "c".repeat(64)]);
+    expect(withdrawn).toEqual([`org:moog/${"a".repeat(64)}`]);
   });
 });

@@ -53,6 +53,8 @@ export interface StoredEmployerRead {
 export type PublishOutcome =
   | {
       readonly kind: "saved";
+      /** The link's id: a hash of its token. */
+      readonly id: string;
       readonly link: EmployerReadLink;
       /** Questions whose answer is new or changed with this publish. */
       readonly changed: readonly ReadQuestion[];
@@ -79,8 +81,12 @@ export interface EmployerReadStore {
     answers: Readonly<Record<string, EmployerAnswer | null>>,
     now?: Date,
   ): Promise<PublishOutcome>;
-  /** Stops a link by its id, and with it everything it published. */
-  revoke(id: string, now?: Date): Promise<boolean>;
+  /**
+   * Stops a link by its id. Returns its Organization's id, so the answers it
+   * gave can be taken back from the roles (`adjustments.withdrawLinkAnswers`),
+   * or null when no open link has that id.
+   */
+  revoke(id: string, now?: Date): Promise<string | null>;
   /** Fresh published answers, newest per role, from links not revoked. */
   publicAnswers(
     organizationId: string,
@@ -195,23 +201,28 @@ export function createEmployerReadStore(
             changed.length > 0 ? now.toISOString() : link.lastPublishedAt,
         });
         transaction.set(document, next);
-        return { kind: "saved", link: next, changed } as const;
+        return {
+          kind: "saved",
+          id: document.id,
+          link: next,
+          changed,
+        } as const;
       });
     },
 
     async revoke(id, now = new Date()) {
       if (!ID_PATTERN.test(id)) {
-        return false;
+        return null;
       }
       const document = collection().doc(id);
       return db.runTransaction(async (transaction) => {
         const snapshot = await transaction.get(document);
         const link = snapshot.exists ? parseLink(snapshot.data()) : null;
         if (!link || link.revokedAt !== null) {
-          return false;
+          return null;
         }
         transaction.set(document, { ...link, revokedAt: now.toISOString() });
-        return true;
+        return link.organizationId;
       });
     },
 

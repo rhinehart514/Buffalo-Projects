@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
@@ -13,6 +13,7 @@ import {
 } from "../_components/EmployerHiring";
 
 import { employerDaysListed } from "@/changes/jobHistoryLedger";
+import { organizationPathForEmployer } from "@/composition/employerOrganization";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -59,6 +60,12 @@ export default async function EmployerJobsPage({ params }: Props) {
   const projection = getJobCollection("employer", employer);
   if (!projection) {
     notFound();
+  }
+  // One employer, one page: where its Organization page lists every opening
+  // this one does, this address moves there for good.
+  const organizationPath = await organizationPathForEmployer(employer);
+  if (organizationPath) {
+    permanentRedirect(organizationPath);
   }
   const collection = projection.data.collection;
   const canonicalPath = `/jobs/employer/${collection.slug}`;

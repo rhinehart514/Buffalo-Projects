@@ -13,7 +13,7 @@ ADR 0005 put an Organization's work on one Team but left that Team powerless ove
 
 - **Add a role or an event**: an Offering (`organizationsV2/{id}/offerings`, kinds `job` and `event`), published or closed by grant holders.
 - **Correct a role or event read from a source**: an Adjustment (`organizationsV2/{id}/adjustments/{recordType}:{recordId}`), owned by Organizations: `{ recordType: "jobs.opening" | "events.event", recordId, closed: boolean, pay: string | null, location: string | null, note: string | null, updatedBy, updatedAt, revision }`. Pay is what the employer states, as typed; nothing is estimated.
-- Both are written through team-scoped routes (`/api/teams/[teamId]/organization/...`) that resolve the team's Organization and check the caller's grant.
+- Both are written through team-scoped routes (`/api/teams/[teamId]/organization/...`) that resolve the team's Organization and check the caller's grant. (Superseded by ADR 0007: they are written from the Organization's own page through `/api/organizations/[id]/team`, still checked against grants.)
 
 ## Where it shows
 

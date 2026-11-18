@@ -57,9 +57,9 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
   const kept = organization.stewardship === "stewarded";
   const team = kept
     ? {
-        body: `${organization.displayName}’s team changes its page and closes or corrects its roles and events from Team.`,
-        href: "/app/team",
-        label: "Open your team",
+        body: `${organization.displayName}’s team answers for its roles, corrects them and changes what the page says on the page itself, signed in. Visitors see the same page without the controls.`,
+        href: page,
+        label: "Change it on the page",
       }
     : {
         body: "Confirm the page, and you can post roles and events and correct what listings get wrong yourself.",

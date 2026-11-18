@@ -16,9 +16,14 @@ export function organizationEntityId(slug: string): string {
  * A page earns a place in search when it says something beyond the name:
  * the team wrote about it, runs it, or it has live roles or events.
  */
-export function isIndexableOrganization(
-  projection: OrganizationPublicProjectionV1,
-): boolean {
+export function isIndexableOrganization(projection: {
+  readonly organization: Pick<
+    OrganizationPublicProjectionV1["organization"],
+    "authoredDescription" | "stewardship"
+  >;
+  readonly jobs: readonly object[];
+  readonly events: readonly object[];
+}): boolean {
   return (
     Boolean(projection.organization.authoredDescription?.trim()) ||
     projection.organization.stewardship === "stewarded" ||

@@ -12,7 +12,10 @@ import {
   type EmployerReadDependencies,
   type FirstAskDependencies,
 } from "./employerReadComposition";
+import { createOrganizationAdjustments } from "./adjustments";
 import { createEmployerReadStore } from "./employerReadStore";
+import { readRoleAnswers } from "./roleAnswersRead";
+import { organizationRecordFixture } from "./testFixtures";
 
 import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
 import { createExchange, listExchanges } from "@/exchanges/store";
@@ -84,9 +87,35 @@ const projection = {
 function setup() {
   const fixture = createFirestoreFixture();
   const { db } = fixture;
+  void db
+    .collection("organizationsV2")
+    .doc(ACME)
+    .set(
+      organizationRecordFixture({
+        id: ACME,
+        slug: "acme-health",
+        displayName: "Acme Health",
+      }),
+    );
   let now = NOW;
+  const store = createEmployerReadStore(db);
+  const adjustments = createOrganizationAdjustments(db);
   const dependencies: EmployerReadDependencies = {
-    store: createEmployerReadStore(db),
+    store,
+    roleAnswers: (organizationId, roles) =>
+      readRoleAnswers(organizationId, roles, {
+        adjustments,
+        reads: store,
+        now: () => now,
+      }),
+    answerRoles: async (organizationId, linkId, entries, at) => {
+      await adjustments.answer(
+        organizationId,
+        { kind: "link", linkId },
+        entries,
+        at,
+      );
+    },
     loadPage: (slug) =>
       Promise.resolve(slug === "acme-health" ? projection : null),
     history: () => history,
@@ -253,6 +282,13 @@ describe("an employer's reply, from link to published answer", () => {
         "controls engineer",
       )?.answer,
     ).toBe("filled");
+    // The answer lives on the role itself, where the team's page reads it.
+    const onRoles = await dependencies.roleAnswers(ACME, projection.jobs);
+    expect(onRoles.byRecord.get("acme:j1")).toMatchObject({
+      answer: "filled",
+      via: "link",
+    });
+    expect(onRoles.byRecord.get("acme:j2")?.answer).toBe("filled");
     expect((await listExchanges("u1", db))[0]?.moves.at(-1)?.note).toBe(
       "Still hiring.",
     );

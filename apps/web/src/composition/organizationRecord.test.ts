@@ -235,12 +235,11 @@ describe("reading what Organizations say", () => {
 
   it("reads Adjustments with the Organization named by where they are stored", async () => {
     const fixture = await seeded([]);
-    await createOrganizationAdjustments(fixture.db).save(employer.id, steward, {
-      recordType: "jobs.opening",
-      recordId: "job-1",
-      expectedRevision: 0,
-      fields: { closed: true, pay: null, location: null, note: null },
-    });
+    await createOrganizationAdjustments(fixture.db).answer(
+      employer.id,
+      { kind: "team", subject: steward },
+      [{ recordId: "job-1", label: "Welder", answer: "filled" }],
+    );
     await fixture.db.doc(at("adjustments", "events.event:event-1")).set({
       organizationId: "organization:other",
       recordType: "events.event",
@@ -274,12 +273,12 @@ describe("handing it to the indexes", () => {
         }),
       },
     ]);
-    await createOrganizationAdjustments(fixture.db).save(employer.id, steward, {
-      recordType: "jobs.opening",
-      recordId: source.id ?? "",
-      expectedRevision: 0,
-      fields: { closed: true, pay: null, location: null, note: "Filled" },
-    });
+    // Answered Filled on the page: the role leaves the listings.
+    await createOrganizationAdjustments(fixture.db).answer(
+      employer.id,
+      { kind: "team", subject: steward },
+      [{ recordId: source.id ?? "", label: source.title, answer: "filled" }],
+    );
     const read = await readOrganizationRecord(fixture.db, PUBLIC_JOBS_READ_AT);
     expect(organizationJobRecord(read).postings).toHaveLength(1);
     expect(organizationEventRecord(read).postings).toHaveLength(1);

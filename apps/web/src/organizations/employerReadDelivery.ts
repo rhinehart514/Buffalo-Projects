@@ -2,9 +2,10 @@ import "server-only";
 
 import type { Firestore } from "firebase-admin/firestore";
 
-import type { FirstAskDependencies } from "./employerReadComposition";
-import { createEmployerReadStore } from "./employerReadStore";
-import { loadOrganizationPage } from "./pageRead";
+import {
+  employerReadDefaults,
+  type FirstAskDependencies,
+} from "./employerReadComposition";
 import { isOrganizationGrantActive } from "./policy";
 import { parseGrantSnapshot } from "./repository";
 import {
@@ -12,9 +13,6 @@ import {
   ORGANIZATIONS_COLLECTION,
 } from "./storagePaths";
 
-import { jobHistory } from "@/changes/jobHistoryLedger";
-import { answerPooledAsks, listPooledAsks } from "@/exchanges/poolStore";
-import { getPublicJobs } from "@/jobs/read";
 import { escapeHtml } from "@/services/emailHtml";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { configuredMailer, type Mailer } from "@/services/mailer";
@@ -122,13 +120,7 @@ export async function sendEmployerReadEmail(
 }
 
 export const firstAskDependencies = (): FirstAskDependencies => ({
-  store: createEmployerReadStore(),
-  loadPage: loadOrganizationPage,
-  history: jobHistory,
-  jobs: getPublicJobs,
-  pooled: (slug) => listPooledAsks(undefined, slug),
-  tellAskers: (askIds, note, now) => answerPooledAsks(askIds, note, { now }),
-  now: () => new Date(),
+  ...employerReadDefaults(),
   contacts: (organizationId) => organizationContacts(organizationId),
   deliver: (input) => sendEmployerReadEmail(input),
   sending: () => employerReplySending(),

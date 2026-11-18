@@ -1,0 +1,88 @@
+import "server-only";
+
+import type { Firestore } from "firebase-admin/firestore";
+
+import { createOrganizationAdjustments } from "./adjustments";
+import { findPublicOrganization } from "./capabilities";
+import type { OrganizationLinkV1 } from "./contracts";
+import { createOrganizationOfferings } from "./offerings";
+import { isOrganizationGrantActive } from "./policy";
+import { readRoleAnswers } from "./roleAnswersRead";
+import type { TeamOnPageRecord } from "./teamOnPageContracts";
+import { readOrganizationAuthority } from "./transactionAuthority";
+
+import type { NetworkSubject } from "@/lib/http/networkAuth";
+import { adminDb } from "@/services/firebaseAdmin";
+
+/**
+ * What an Organization's own people see on its public page and nobody else
+ * does: whether they may change it, what they have said about its roles, the
+ * roles and events they posted, and the authored fields as stored. Read only
+ * for a person whose grant lets them edit; everyone else gets null and the
+ * page as visitors see it. Grants decide, never team membership (ADR 0006).
+ */
+export async function readTeamOnPage(
+  organizationId: string,
+  subject: NetworkSubject,
+  db: Firestore = adminDb,
+  now: Date = new Date(),
+): Promise<TeamOnPageRecord | null> {
+  if (!organizationId || organizationId.includes("/")) {
+    return null;
+  }
+  const authority = await db.runTransaction(
+    (tx) =>
+      readOrganizationAuthority(
+        tx,
+        db,
+        organizationId,
+        { subjectId: subject.uid, kind: "person" },
+        "edit-authored-fields",
+        { requireExistingOrganization: true },
+      ),
+    { readOnly: true },
+  );
+  const { organization, grants, decision } = authority;
+  if (!organization || !decision.allowed || !decision.grant) {
+    return null;
+  }
+  const [adjustments, offerings, page] = await Promise.all([
+    createOrganizationAdjustments(db).list(organizationId),
+    createOrganizationOfferings(db).list(organizationId, subject),
+    findPublicOrganization({ idOrSlug: organizationId }).catch(() => null),
+  ]);
+  const answers = await readRoleAnswers(
+    organizationId,
+    page?.found && page.projection ? page.projection.jobs : [],
+  );
+  const people = new Set(
+    grants
+      .filter(
+        (grant) =>
+          grant.subjectKind === "person" &&
+          grant.role !== "viewer" &&
+          isOrganizationGrantActive(grant, now),
+      )
+      .map((grant) => grant.subjectId),
+  );
+  const links: readonly OrganizationLinkV1[] = organization.authoredLinks;
+  return {
+    organizationId: organization.id,
+    role: decision.grant.role === "owner" ? "owner" : "steward",
+    people: people.size,
+    verified: subject.emailVerified && Boolean(subject.email),
+    authored: {
+      revision: organization.revision,
+      description: organization.authoredDescription,
+      website: organization.canonicalWebsite,
+      links: links.map((link) => ({
+        kind: link.kind,
+        label: link.label,
+        url: link.url,
+      })),
+    },
+    adjustments,
+    offerings,
+    answers: Object.fromEntries(answers.byRecord),
+  };
+}
