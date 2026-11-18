@@ -94,7 +94,8 @@
   padding: 8px 12px;
   border-radius: var(--fi-r-control);
   background: var(--fi-dark);
-  color: var(--fi-on-dark);
+  /* Its ink comes with focus (below); at rest it is off screen and keeps the
+     link ink the screen gives every link. */
   font-weight: var(--fi-w-name);
   translate: 0 -200%;
 }
