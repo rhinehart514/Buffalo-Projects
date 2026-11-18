@@ -82,10 +82,22 @@ async function signIn(context, options) {
       waitUntil: "domcontentloaded",
       timeout: 90_000,
     });
+    // The page opens on the email-link door; the password form is behind
+    // its own toggle.
+    await page.getByRole("button", { name: "Use a password" }).click();
     await page.locator("#email").fill(options.signIn.email);
     await page.locator("#password").fill(options.signIn.password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await page.waitForURL(/\/app(?:$|[?/])/u, { timeout: 60_000 });
+    await page.waitForURL((url) => url.pathname.startsWith("/app"), {
+      timeout: 60_000,
+    });
+    // The session cookie the middleware reads lands a moment after the
+    // redirect; leaving before it would send every route back to /signin.
+    for (let tries = 0; tries < 60; tries += 1) {
+      const cookies = await context.cookies(options.base);
+      if (cookies.some((cookie) => cookie.name === "buffalo-auth")) break;
+      await page.waitForTimeout(500);
+    }
   } finally {
     await page.close();
   }
