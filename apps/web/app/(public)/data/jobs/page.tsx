@@ -21,6 +21,7 @@ import {
 } from "@/reports/openJobsData";
 import { liveOpenJobs, liveOpenJobsSummary } from "@/reports/openJobsDataLive";
 import { PUBLISHED_REPORTS } from "@/reports/published";
+import { publishedRegionalCoverage } from "@/reports/regionalCoverageLive";
 import { publishedSourceScorecard } from "@/reports/sourceScorecardLive";
 
 /** Rebuilt with each deploy; the daily refresh deploys new data. */
@@ -122,6 +123,7 @@ export default function Page() {
         reports={PUBLISHED_REPORTS}
         accuracy={latestPublishedWeek(JOBS_ACCURACY_HISTORY)}
         scorecard={publishedSourceScorecard()}
+        coverage={publishedRegionalCoverage()}
       />
     </>
   );

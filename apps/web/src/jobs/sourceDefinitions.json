@@ -84,7 +84,9 @@
       "board": "alkegen",
       "searchText": "",
       "appliedFacets": {
-        "locations": ["cee65a4db3f5016a08a8408f18e5832d"]
+        "locations": [
+          "cee65a4db3f5016a08a8408f18e5832d"
+        ]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -114,7 +116,9 @@
       "opportunityKind": "job",
       "apiBaseUrl": "https://api.lever.co/v0/postings",
       "companySlug": "andersencorp",
-      "locationFilters": ["Buffalo, NY"],
+      "locationFilters": [
+        "Buffalo, NY"
+      ],
       "pageSize": 100,
       "maxPages": 50,
       "maxJobs": 1000,
@@ -216,7 +220,9 @@
       "board": "Audacy",
       "searchText": "",
       "appliedFacets": {
-        "locations": ["0883f87238581000ce5b3d6b19120000"]
+        "locations": [
+          "0883f87238581000ce5b3d6b19120000"
+        ]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -290,7 +296,11 @@
       "opportunityKind": "job",
       "apiBaseUrl": "https://api.lever.co/v0/postings",
       "companySlug": "boxlunch",
-      "locationFilters": ["Buffalo NY", "Buffalo, NY", "Niagara Falls, NY"],
+      "locationFilters": [
+        "Buffalo NY",
+        "Buffalo, NY",
+        "Niagara Falls, NY"
+      ],
       "pageSize": 100,
       "maxPages": 50,
       "maxJobs": 1000,
@@ -390,7 +400,9 @@
     },
     "collector": {
       "adapter": "icims-portal",
-      "organizationAliases": ["Calspan LLC"],
+      "organizationAliases": [
+        "Calspan LLC"
+      ],
       "opportunityKind": "job",
       "portalUrl": "https://careers-calspan.icims.com",
       "maxJobs": 1000
@@ -493,7 +505,9 @@
       "opportunityKind": "job",
       "appUrl": "https://chsblawsonprd-lm01.cloud.infor.com:1444/lmghr/Jobs",
       "hrOrganization": "CHS",
-      "jobBoards": ["EXTERNAL"],
+      "jobBoards": [
+        "EXTERNAL"
+      ],
       "pageSize": 100,
       "maxJobs": 1000,
       "includeDetails": true
@@ -518,7 +532,9 @@
     },
     "collector": {
       "adapter": "icims-portal",
-      "organizationAliases": ["CHA Consulting, Inc."],
+      "organizationAliases": [
+        "CHA Consulting, Inc."
+      ],
       "opportunityKind": "job",
       "portalUrl": "https://jobs-challp.icims.com",
       "maxJobs": 1000
@@ -620,7 +636,10 @@
     },
     "collector": {
       "adapter": "paylocity-board",
-      "organizationAliases": ["CUBRC, Inc.", "CUBRC Inc"],
+      "organizationAliases": [
+        "CUBRC, Inc.",
+        "CUBRC Inc"
+      ],
       "opportunityKind": "job",
       "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/34145251-41dd-4b75-af5f-6e15971a4c43/CUBRC-INC",
       "maxJobs": 1000,
@@ -706,7 +725,9 @@
         "iCIMS-Hourly",
         "iCIMS-ANZ"
       ],
-      "regions": ["NY"],
+      "regions": [
+        "NY"
+      ],
       "pageSize": 100,
       "maxPages": 50
     },
@@ -843,7 +864,10 @@
     },
     "collector": {
       "adapter": "icims-portal",
-      "organizationAliases": ["Pediatric Specialty Care", "Woodmark"],
+      "organizationAliases": [
+        "Pediatric Specialty Care",
+        "Woodmark"
+      ],
       "opportunityKind": "job",
       "portalUrl": "https://careers-postacute-affiliates.icims.com",
       "maxJobs": 1000
@@ -898,7 +922,9 @@
       "board": "ESS_External",
       "searchText": "",
       "appliedFacets": {
-        "Location_Region_State_Province": ["9819bf0148e54f89adb255aa7bead635"]
+        "Location_Region_State_Province": [
+          "9819bf0148e54f89adb255aa7bead635"
+        ]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -1076,7 +1102,9 @@
     },
     "collector": {
       "adapter": "icims-portal",
-      "organizationAliases": ["Filtration Group Corp"],
+      "organizationAliases": [
+        "Filtration Group Corp"
+      ],
       "opportunityKind": "job",
       "portalUrl": "https://careers-filtrationgroupcorp.icims.com",
       "maxJobs": 1000
@@ -1132,7 +1160,9 @@
       "board": "External",
       "searchText": "",
       "appliedFacets": {
-        "locations": ["7f9f219be127019f241d8513f301edd7"]
+        "locations": [
+          "7f9f219be127019f241d8513f301edd7"
+        ]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -1303,7 +1333,9 @@
       "opportunityKind": "job",
       "apiBaseUrl": "https://api.lever.co/v0/postings",
       "companySlug": "gtifabrication",
-      "locationFilters": ["Buffalo, NY"],
+      "locationFilters": [
+        "Buffalo, NY"
+      ],
       "pageSize": 100,
       "maxPages": 50,
       "maxJobs": 1000,
@@ -1360,7 +1392,9 @@
       "board": "highmark",
       "searchText": "",
       "appliedFacets": {
-        "locations": ["0e37f24cf6771000c9bff00275940000"]
+        "locations": [
+          "0e37f24cf6771000c9bff00275940000"
+        ]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -1439,7 +1473,10 @@
     },
     "collector": {
       "adapter": "greenhouse-board-api",
-      "organizationAliases": ["HP Hood LLC", "Hood"],
+      "organizationAliases": [
+        "HP Hood LLC",
+        "Hood"
+      ],
       "opportunityKind": "job",
       "apiBaseUrl": "https://boards-api.greenhouse.io/v1/boards",
       "boardToken": "hoodhp",
@@ -1536,7 +1573,11 @@
       "opportunityKind": "job",
       "apiBaseUrl": "https://api.lever.co/v0/postings",
       "companySlug": "insomniacookies",
-      "locationFilters": ["Buffalo NY", "Buffalo, NY", "Niagara Falls, NY"],
+      "locationFilters": [
+        "Buffalo NY",
+        "Buffalo, NY",
+        "Niagara Falls, NY"
+      ],
       "pageSize": 100,
       "maxPages": 50,
       "maxJobs": 1000,
@@ -1619,7 +1660,11 @@
       "opportunityKind": "job",
       "appUrl": "https://css-y9x4ku9mqsygapwx-prd.inforcloudsuite.com/hcm/Jobs",
       "hrOrganization": "1000",
-      "jobBoards": ["KH-EXTERNAL", "OLEAN-EXTERNAL", "BTLC-EXTERNAL"],
+      "jobBoards": [
+        "KH-EXTERNAL",
+        "OLEAN-EXTERNAL",
+        "BTLC-EXTERNAL"
+      ],
       "pageSize": 100,
       "maxJobs": 1000,
       "includeDetails": true
@@ -1927,7 +1972,9 @@
     "collector": {
       "adapter": "statejobsny-vacancy-table",
       "opportunityKind": "civil_service_job",
-      "regions": ["5"],
+      "regions": [
+        "5"
+      ],
       "counties": [
         "Erie",
         "Niagara",
@@ -1966,7 +2013,9 @@
       "board": "nexstar",
       "searchText": "",
       "appliedFacets": {
-        "locations": ["bb4234a7e07a01949d09e33c704d4c4d"]
+        "locations": [
+          "bb4234a7e07a01949d09e33c704d4c4d"
+        ]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -2463,7 +2512,9 @@
       "board": "Saputo_External_Careers",
       "searchText": "",
       "appliedFacets": {
-        "locations": ["ea74eba31ec701edb83260dda001111e"]
+        "locations": [
+          "ea74eba31ec701edb83260dda001111e"
+        ]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -2717,7 +2768,9 @@
       "board": "US_External_Careers",
       "searchText": "",
       "appliedFacets": {
-        "locations": ["07cfd038f824101f5686feec9e9f9ab6"]
+        "locations": [
+          "07cfd038f824101f5686feec9e9f9ab6"
+        ]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -2858,7 +2911,9 @@
       "board": "External",
       "searchText": "",
       "appliedFacets": {
-        "locations": ["89aa261a3abf01db4cf1e125672c9c63"]
+        "locations": [
+          "89aa261a3abf01db4cf1e125672c9c63"
+        ]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -3031,7 +3086,9 @@
       },
       "searchText": "",
       "appliedFacets": {
-        "Location_Region_State_Province": ["9819bf0148e54f89adb255aa7bead635"]
+        "Location_Region_State_Province": [
+          "9819bf0148e54f89adb255aa7bead635"
+        ]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -3213,7 +3270,9 @@
       },
       "searchText": "",
       "appliedFacets": {
-        "locations": ["5f4afe7b92ae0155c1dff7e3c3001701"]
+        "locations": [
+          "5f4afe7b92ae0155c1dff7e3c3001701"
+        ]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -3352,7 +3411,9 @@
       "endpoint": "https://jobs.43north.org/api-boards/search-jobs/",
       "boardId": "forge-buffalo",
       "parentSlug": "forge-buffalo",
-      "allowedSourceHosts": ["jobs.43north.org"],
+      "allowedSourceHosts": [
+        "jobs.43north.org"
+      ],
       "allowedApplyHosts": [
         "ats.rippling.com",
         "bechamo.com",
@@ -3406,7 +3467,10 @@
     "collector": {
       "adapter": "schoolspring-board",
       "opportunityKind": "job",
-      "domains": ["wnyric.schoolspring.com", "williamsville.schoolspring.com"],
+      "domains": [
+        "wnyric.schoolspring.com",
+        "williamsville.schoolspring.com"
+      ],
       "pageSize": 100,
       "maxPages": 10,
       "maxJobs": 1000
@@ -3607,7 +3671,9 @@
       "adapter": "isolved-hire-sitemap",
       "opportunityKind": "job",
       "boardUrl": "https://hospicebuffalojobs.applicantpro.com",
-      "organizationAliases": ["Hospice Buffalo"],
+      "organizationAliases": [
+        "Hospice Buffalo"
+      ],
       "maxJobs": 500
     },
     "policy": {
@@ -3758,10 +3824,12 @@
       "jobsUrl": "https://www.wyomingcountyny.gov/Jobs.aspx",
       "location": "Wyoming County, NY",
       "categories": {
-        "100": null,
-        "99": "Wyoming County Community Health System"
+        "99": "Wyoming County Community Health System",
+        "100": null
       },
-      "organizationAliases": ["Wyoming County Community Health System"]
+      "organizationAliases": [
+        "Wyoming County Community Health System"
+      ]
     },
     "policy": {
       "automatic": true,
@@ -3902,6 +3970,358 @@
       "automatic": true,
       "authoritative": true,
       "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "astronics-job-boards-greenhouse-io",
+      "organization": "Astronics",
+      "sourceUrl": "https://job-boards.greenhouse.io/astronicscorporation",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "East Aurora, Western New York",
+      "platform": "Greenhouse (astronicscorporation board API); found by pnpm jobs:detect from the 2024 Form 5500 filing, 11 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "greenhouse-board-api",
+      "opportunityKind": "job",
+      "apiBaseUrl": "https://boards-api.greenhouse.io/v1/boards",
+      "boardToken": "astronicscorporation",
+      "maxJobs": 1000,
+      "includeDetails": false
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "jsc-management-group-recruiting-paylocity-com",
+      "organization": "JSC Management Group",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/11a8b0a1-486f-4a2f-9b61-2448bcebf645/JSC-Management-Group",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Lyndonville, Western New York",
+      "platform": "Paylocity (public recruiting board); found by pnpm jobs:detect from the 2024 Form 5500 filing, 16 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/11a8b0a1-486f-4a2f-9b61-2448bcebf645/JSC-Management-Group",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "seneca-holdings-boards-greenhouse-io",
+      "organization": "Seneca Holdings",
+      "sourceUrl": "https://boards.greenhouse.io/embed/job_board/js?for=shinvestmentsllc",
+      "sourceTier": "canonical-employer",
+      "sector": "finance_insurance",
+      "geography": "Salamanca, Western New York",
+      "platform": "Greenhouse (shinvestmentsllc board API); found by pnpm jobs:detect from the 2024 Form 5500 filing, 1 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "greenhouse-board-api",
+      "opportunityKind": "job",
+      "apiBaseUrl": "https://boards-api.greenhouse.io/v1/boards",
+      "boardToken": "shinvestmentsllc",
+      "maxJobs": 1000,
+      "includeDetails": false
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "reid-petroleum-recruiting-paylocity-com",
+      "organization": "Reid Petroleum",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/c20157ea-7189-49d8-9996-0068fcffa074/Reid-Petroleum-Corp",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Lockport, Western New York",
+      "platform": "Paylocity (public recruiting board); found by pnpm jobs:detect from the 2024 Form 5500 filing, 2 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/c20157ea-7189-49d8-9996-0068fcffa074/Reid-Petroleum-Corp",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "landpro-equipment-recruiting-paylocity-com",
+      "organization": "LandPro Equipment",
+      "sourceUrl": "https://recruiting.paylocity.com/Recruiting/Jobs/All/9bb3121a-f025-4b2c-9076-ead8a511352a/LandPro-Equipment-LLC",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Falconer, Western New York",
+      "platform": "Paylocity (public recruiting board); found by pnpm jobs:detect from the 2024 Form 5500 filing, 11 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/9bb3121a-f025-4b2c-9076-ead8a511352a/LandPro-Equipment-LLC",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "maplevale-farms-recruiting-paylocity-com",
+      "organization": "Maplevale Farms",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/50f43eef-4ad2-4af8-ae49-568ae659bde5/Maplevale-Farms-Inc",
+      "sourceTier": "canonical-employer",
+      "sector": "logistics_transportation",
+      "geography": "Falconer, Western New York",
+      "platform": "Paylocity (public recruiting board); found by pnpm jobs:detect from the 2024 Form 5500 filing, 2 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/50f43eef-4ad2-4af8-ae49-568ae659bde5/Maplevale-Farms-Inc",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "hunt-real-estate-recruiting-paylocity-com",
+      "organization": "Hunt Real Estate",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/2394cfe9-464a-4212-99f6-cb4466a9b9eb/HUNT-Real-Estate-Corporation---Current-Openings",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Depew, Western New York",
+      "platform": "Paylocity (public recruiting board); found by pnpm jobs:detect from the 2024 Form 5500 filing, 9 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/2394cfe9-464a-4212-99f6-cb4466a9b9eb/HUNT-Real-Estate-Corporation---Current-Openings",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "rpci-oncology-recruiting-paylocity-com",
+      "organization": "RPCI Oncology",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/a77bc1dd-c0ac-48fb-88dc-a80890d20aeb/RPCI-Oncology-PC",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Williamsville, Western New York",
+      "platform": "Paylocity (public recruiting board); found by pnpm jobs:detect from the 2024 Form 5500 filing, 12 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/a77bc1dd-c0ac-48fb-88dc-a80890d20aeb/RPCI-Oncology-PC",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "chautauqua-opportunities-recruiting-paylocity-com",
+      "organization": "Chautauqua Opportunities",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/213e18b1-f24f-4ea0-9683-ef5704f7a854/Chautauqua-Opportunities-Inc",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Dunkirk, Western New York",
+      "platform": "Paylocity (public recruiting board); found by pnpm jobs:detect from the 2024 Form 5500 filing, 23 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/213e18b1-f24f-4ea0-9683-ef5704f7a854/Chautauqua-Opportunities-Inc",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "p-and-a-administrative-services-recruiting-paylocity-com",
+      "organization": "P&A Administrative Services",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/73d5db02-5567-466a-a25d-3c55c96d4951/P-A-Administrative-Services-Inc",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Williamsville, Western New York",
+      "platform": "Paylocity (public recruiting board); found by pnpm jobs:detect from the 2024 Form 5500 filing, 6 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/73d5db02-5567-466a-a25d-3c55c96d4951/P-A-Administrative-Services-Inc",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "dynabrade-recruiting-paylocity-com",
+      "organization": "Dynabrade",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/b8d81ff2-40a0-4c79-82f4-72815cd01049/Dynabrade-Inc",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Clarence, Western New York",
+      "platform": "Paylocity (public recruiting board); found by pnpm jobs:detect from the 2024 Form 5500 filing, 9 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/b8d81ff2-40a0-4c79-82f4-72815cd01049/Dynabrade-Inc",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "innovative-concepts-in-entertainment-recruiting-paylocity-com",
+      "organization": "Innovative Concepts in Entertainment",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/2b240cff-8013-4e1c-b374-af6c59bacb7b/Innovative-Concepts-in-Entertainment-Inc",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Clarence, Western New York",
+      "platform": "Paylocity (public recruiting board); found by pnpm jobs:detect from the 2024 Form 5500 filing, 2 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/2b240cff-8013-4e1c-b374-af6c59bacb7b/Innovative-Concepts-in-Entertainment-Inc",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "medical-health-associates-of-western-new-york-recruiting-paylocity-com",
+      "organization": "Medical Health Associates of Western New York",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/c43375f2-2b23-4442-a9a6-6af6cad41359/Medical-Health-Associates-of-Western-New-York-PLLC",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Williamsville, Western New York",
+      "platform": "Paylocity (public recruiting board); found by pnpm jobs:detect from the 2024 Form 5500 filing, 13 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/c43375f2-2b23-4442-a9a6-6af6cad41359/Medical-Health-Associates-of-Western-New-York-PLLC",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "dimar-manufacturing-recruiting-paylocity-com",
+      "organization": "Dimar Manufacturing",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/1570fd52-571f-4e52-a037-06de179984dc/Dimar-Manufacturing",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Clarence, Western New York",
+      "platform": "Paylocity (public recruiting board); found by pnpm jobs:detect from the 2024 Form 5500 filing, 7 WNY postings measured 2026-11-18",
+      "verifiedAt": "2026-11-17"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/1570fd52-571f-4e52-a037-06de179984dc/Dimar-Manufacturing",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
       "wnyCompany": true
     }
   }

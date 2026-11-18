@@ -5,6 +5,7 @@ import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { PUBLISHED_REPORTS } from "@/reports/published";
+import { publishedRegionalCoverage } from "@/reports/regionalCoverageLive";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const SITE_URL = PUBLIC_SITE_URL;
@@ -25,6 +26,7 @@ export const metadata: Metadata = publicPageMetadata({
 });
 
 export default function ReportsPage() {
+  const coverage = publishedRegionalCoverage();
   const structuredData = collectionPageJsonLd({
     url: `${SITE_URL}/reports`,
     name: "Buffalo jobs reports",
@@ -56,6 +58,19 @@ export default function ReportsPage() {
         . For every posting since August, updated daily, see{" "}
         <Link className="underline underline-offset-4" href="/data/jobs">
           Buffalo Jobs Data
+        </Link>
+        .
+      </p>
+      <p className="mt-4 max-w-[60ch] text-[15px] leading-7 text-[var(--bp-text-muted)]">
+        Today we read {coverage.employers.read.toLocaleString("en-US")} of the{" "}
+        {coverage.employers.filed.toLocaleString("en-US")} Western New York
+        employers that filed a {coverage.employers.planYear} Form 5500 for a
+        plan with {coverage.employers.minimumParticipants}+ active participants.{" "}
+        <Link
+          className="underline underline-offset-4"
+          href="/data/jobs#coverage"
+        >
+          How we count
         </Link>
         .
       </p>

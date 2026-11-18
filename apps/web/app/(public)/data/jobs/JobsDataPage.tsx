@@ -20,6 +20,7 @@ import {
   type PreviewRow,
 } from "@/reports/openJobsData";
 import type { PublishedReport } from "@/reports/published";
+import type { RegionalCoverage } from "@/reports/regionalCoverage";
 import type { SourceScorecard } from "@/reports/sourceScorecard";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -279,6 +280,73 @@ function Findings({ summary }: { summary: OpenJobsSummary }) {
   );
 }
 
+function Coverage({ coverage }: { coverage: RegionalCoverage }) {
+  const { employers, postings, market } = coverage;
+  return (
+    <section aria-labelledby="coverage">
+      <Heading id="coverage">How much of WNY hiring we read</Heading>
+      <div className={`mt-3 space-y-5 ${prose}`}>
+        <p>
+          <span className={strong}>
+            We read {number(employers.read)} of the {number(employers.filed)}{" "}
+            Western New York employers that filed a {employers.planYear} Form
+            5500 for a plan with {employers.minimumParticipants}+ active
+            participants.
+          </span>{" "}
+          {number(employers.readWithOpenPostings)} of them have open WNY
+          postings today. {number(postings.atFiledEmployers)} of our{" "}
+          {number(postings.wny)} open WNY postings are at a filed employer.
+        </p>
+        {market.postingsPerExpectedOpening === null ? null : (
+          <p>
+            <span className={strong}>
+              Open WNY postings equal{" "}
+              {Math.round(market.postingsPerExpectedOpening * 100)}% of the{" "}
+              {number(market.expectedOpenings)} openings BLS data implies for
+              the eight counties.
+            </span>{" "}
+            That is a measure of reach, not a share of hires.
+          </p>
+        )}
+      </div>
+      <ColumnTable
+        caption="Filed employers we read, by plan size"
+        columns={Object.fromEntries(
+          employers.bands.map((band) => [
+            `${band.label} participants`,
+            `${number(band.read)} of ${number(band.employers)} read`,
+          ]),
+        )}
+      />
+      <h3 className={`mt-6 ${strong}`}>Method</h3>
+      <ul className={`mt-2 list-disc space-y-2 pl-5 ${prose}`}>
+        {coverage.method.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <h3 className={`mt-6 ${strong}`}>Limits</h3>
+      <ul className={`mt-2 list-disc space-y-2 pl-5 ${prose}`}>
+        {coverage.limits.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <p className={`mt-4 ${prose}`}>
+        Sources:{" "}
+        {coverage.sources.map((source, index) => (
+          <span key={source.url}>
+            {index > 0 ? "; " : null}
+            <a className="underline underline-offset-4" href={source.url}>
+              {source.name}
+            </a>{" "}
+            ({source.period})
+          </span>
+        ))}
+        .
+      </p>
+    </section>
+  );
+}
+
 function Notes({
   summary,
   accuracy,
@@ -503,12 +571,14 @@ export function JobsDataPage({
   reports,
   accuracy,
   scorecard,
+  coverage,
 }: {
   summary: OpenJobsSummary;
   preview: readonly PreviewRow[];
   reports: readonly PublishedReport[];
   accuracy: JobsAccuracyWeek | null;
   scorecard: SourceScorecard;
+  coverage: RegionalCoverage;
 }) {
   const { live, history } = summary;
   return (
@@ -556,6 +626,7 @@ export function JobsDataPage({
               columns={JOB_HISTORY_COLUMNS}
             />
           </section>
+          <Coverage coverage={coverage} />
           <SourceQualityTable scorecard={scorecard} />
           <Notes summary={summary} accuracy={accuracy} />
         </div>

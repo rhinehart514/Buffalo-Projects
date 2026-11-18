@@ -13,6 +13,11 @@ export interface CoverageChange {
 
 export const COVERAGE_LOG: readonly CoverageChange[] = [
   {
+    date: "2026-11-17",
+    change:
+      "Added 14 Western New York employers found by checking the careers pages of the largest employers with 2024 Department of Labor benefit-plan filings that we did not read yet: Astronics, JSC Management Group, Seneca Holdings, Reid Petroleum, LandPro Equipment, Maplevale Farms, Hunt Real Estate, RPCI Oncology, Chautauqua Opportunities, P&A Administrative Services, Dynabrade, Innovative Concepts in Entertainment, Medical Health Associates of Western New York and Dimar Manufacturing.",
+  },
+  {
     date: "2026-10-30",
     change:
       "Added 11 employers: Target, Dick's Sporting Goods, BJ's Wholesale Club and Ryder at their Western New York stores and sites, WKBW-TV, Extra Space Storage, HP Hood's Batavia plant, Tronconi Segarra & Associates, Graham Corporation, CUBRC, and New View Alliance (Gateway-Longview). FeedMore WNY's openings are now read from its job board. Buffalo Pumps, Lactalis and Planned Parenthood of Central & Western New York are read in full from their job boards instead of one posting each.",

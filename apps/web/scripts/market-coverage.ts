@@ -24,12 +24,14 @@ import {
 import type { Sector } from "../src/jobs/schema";
 import { readEmployerNames } from "../src/jobs/sourceRegistry";
 import { EmployerFilingsSchema } from "../src/organizations/employerFilings";
+import { PUBLISHED_JOBS_SNAPSHOT } from "../src/jobs/publishedSnapshot";
 import { employerCoverage } from "../src/reports/employerCoverage";
 import {
   LaborBenchmarksSchema,
   marketCoverage,
   type CoverageRow,
 } from "../src/reports/marketCoverage";
+import { publishedRegionalCoverage } from "../src/reports/regionalCoverageLive";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dataFile = (name: string): string =>
@@ -120,5 +122,19 @@ console.log(
         (filing) =>
           `- ${filing.name}, ${filing.city} (${number(filing.activeParticipants)})`,
       ),
+  ].join("\n"),
+);
+
+// What /api/jobs and /data/jobs publish, read against the snapshot on disk as
+// of its own date (in git this is not the live data).
+const regional = publishedRegionalCoverage(
+  new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt),
+);
+console.log(
+  [
+    "",
+    `## Published regional coverage, snapshot ${regional.asOf.slice(0, 10)}`,
+    "",
+    regional.summary,
   ].join("\n"),
 );
