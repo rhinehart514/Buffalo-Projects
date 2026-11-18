@@ -54,3 +54,10 @@ export function createHostRequestStore(
     },
   };
 }
+
+/** The approved person who hosts this event, read from production storage. */
+export function personHostOf(
+  eventId: string,
+): ReturnType<HostRequestStore["personHost"]> {
+  return createHostRequestStore().personHost(eventId);
+}

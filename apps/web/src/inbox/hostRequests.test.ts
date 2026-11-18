@@ -10,9 +10,13 @@ import {
   hostRequestState,
   type HostRequest,
 } from "./hostRequests";
-import type { HostRequestStore } from "./hostRequestStore";
+import {
+  createHostRequestStore,
+  type HostRequestStore,
+} from "./hostRequestStore";
 
 import { EventSourceRecordSchema } from "@/events/schema";
+import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 const NOW = new Date("2026-11-18T20:00:00.000Z");
 const REQUEST: HostRequest = {
@@ -170,5 +174,41 @@ describe("/api/events/host", () => {
     expect((await limited.POST(post(JSON.stringify(REQUEST)))).status).toBe(
       429,
     );
+  });
+});
+
+describe("the host request store", () => {
+  it("submits once, lists the person's own requests and names an approved host", async () => {
+    const { db } = createFirestoreFixture();
+    const store = createHostRequestStore(db);
+    const message = hostRequestMessage(
+      REQUEST,
+      { uid: "uid-dana", eventId: "hosted-abc123abc123" },
+      NOW,
+    );
+    expect(await store.submit(message)).toBe(true);
+    expect(await store.submit(message)).toBe(false);
+    expect(await store.mine("uid-dana")).toEqual([
+      expect.objectContaining({
+        status: "waiting",
+        eventId: "hosted-abc123abc123",
+      }),
+    ]);
+    expect(await store.mine("uid-sam")).toEqual([]);
+    expect(await store.personHost("hosted-abc123abc123")).toBeNull();
+    expect(await store.personHost("posted-other")).toBeNull();
+    await db
+      .collection("inboxMessages")
+      .doc(message.id)
+      .set({
+        ...message,
+        candidates: message.candidates.map((candidate) => ({
+          ...candidate,
+          status: "approved",
+        })),
+      });
+    expect(await store.personHost("hosted-abc123abc123")).toMatchObject({
+      uid: "uid-dana",
+    });
   });
 });

@@ -2,7 +2,7 @@ import "server-only";
 
 import type { LineupEvent } from "@/events/lineup";
 import { indexedEvent } from "@/events/lineupStore";
-import { createHostRequestStore } from "@/inbox/hostRequestStore";
+import { type HostRequestStore, personHostOf } from "@/inbox/hostRequestStore";
 
 /**
  * A native event: one people sign up for on its own page. Either an
@@ -10,19 +10,32 @@ import { createHostRequestStore } from "@/inbox/hostRequestStore";
  * request to host it was approved (ADR 0007). Only events the index lists
  * count, so a request waiting for review has no lineup and no stage.
  */
-export async function nativeEventFor(eventId: string): Promise<{
+export interface NativeEventReads {
+  readonly indexed: typeof indexedEvent;
+  readonly personHost: HostRequestStore["personHost"];
+}
+
+const productionReads: NativeEventReads = {
+  indexed: indexedEvent,
+  personHost: personHostOf,
+};
+
+export async function nativeEventFor(
+  eventId: string,
+  reads: NativeEventReads = productionReads,
+): Promise<{
   readonly name: string;
   readonly host: string;
   readonly lineup: LineupEvent;
 } | null> {
-  const event = await indexedEvent(eventId);
+  const event = await reads.indexed(eventId);
   if (!event) {
     return null;
   }
   if (event.lineup) {
     return { name: event.name, host: event.host, lineup: event.lineup };
   }
-  const person = await createHostRequestStore().personHost(eventId);
+  const person = await reads.personHost(eventId);
   if (!person?.lineup) {
     return null;
   }

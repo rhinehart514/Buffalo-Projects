@@ -29,6 +29,13 @@ function arrayUnionElements(value: FieldValue): unknown[] | null {
     : null;
 }
 
+/** A field by its path, dotted into maps the way Firestore reads "route.uid". */
+function fieldAt(data: DocumentData | undefined, field: string) {
+  return field
+    .split(".")
+    .reduce<DocumentData | undefined>((value, key) => value?.[key], data);
+}
+
 export function createFirestoreFixture() {
   const values = new Map<string, DocumentData>();
   const created: Array<{ path: string; data: DocumentData }> = [];
@@ -126,7 +133,7 @@ export function createFirestoreFixture() {
       });
       paths = paths.filter((path) =>
         state.filters.every(({ field, operator, value }) => {
-          const actual = values.get(path)?.[field];
+          const actual = fieldAt(values.get(path), field);
           if (operator === "==") {
             return actual === value;
           }

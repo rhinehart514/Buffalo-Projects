@@ -1,18 +1,12 @@
-import { createHostRequestHandler } from "@/inbox/hostRequestHandler";
-import { createHostRequestStore } from "@/inbox/hostRequestStore";
-import { verifyNetworkSubject } from "@/lib/http/networkAuth";
-import { enforce } from "@/lib/http/rateLimit";
+import {
+  createHostRequestHandler,
+  productionHostRequestDeps,
+} from "@/inbox/hostRequestHandler";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const handler = createHostRequestHandler({
-  authenticate: async (request) =>
-    (await verifyNetworkSubject(request))?.uid ?? null,
-  limit: (uid) => enforce("api.event-host-request", `uid:${uid}`),
-  store: createHostRequestStore(),
-  now: () => new Date(),
-});
+const handler = createHostRequestHandler(productionHostRequestDeps());
 
 /** Where this person's requests to host stand. */
 export async function GET(request: Request) {

@@ -3,7 +3,13 @@ import {
   hostRequestMessage,
   hostRequestSchema,
 } from "./hostRequests";
-import type { HostRequestStore } from "./hostRequestStore";
+import {
+  createHostRequestStore,
+  type HostRequestStore,
+} from "./hostRequestStore";
+
+import { verifyNetworkSubject } from "@/lib/http/networkAuth";
+import { enforce } from "@/lib/http/rateLimit";
 
 export interface HostRequestDeps {
   readonly authenticate: (request: Request) => Promise<string | null>;
@@ -11,6 +17,17 @@ export interface HostRequestDeps {
   readonly limit: (uid: string) => Promise<Response | null>;
   readonly store: HostRequestStore;
   readonly now: () => Date;
+}
+
+/** Signed-in people through their Firebase token, five requests a day each. */
+export function productionHostRequestDeps(): HostRequestDeps {
+  return {
+    authenticate: async (request) =>
+      (await verifyNetworkSubject(request))?.uid ?? null,
+    limit: (uid) => enforce("api.event-host-request", `uid:${uid}`),
+    store: createHostRequestStore(),
+    now: () => new Date(),
+  };
 }
 
 function reply(

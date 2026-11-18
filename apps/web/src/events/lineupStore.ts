@@ -49,12 +49,15 @@ export function firestoreLineupStore(db: Firestore = adminDb): LineupStore {
  * Organization's posted lineup, read from every record the index holds (not
  * only upcoming ones), so a lineup still answers the night it runs.
  */
-export async function indexedEvent(eventId: string): Promise<{
+export async function indexedEvent(
+  eventId: string,
+  sync: () => Promise<void> = syncLiveEvents,
+): Promise<{
   readonly name: string;
   readonly host: string;
   readonly lineup: LineupEvent | null;
 } | null> {
-  await syncLiveEvents();
+  await sync();
   const record = currentEventRecords().records.find(
     (candidate) => candidate.id === eventId,
   );
@@ -85,14 +88,15 @@ function lineupTerms(record: EventSourceRecord): LineupEvent | null {
 export async function isLineupHost(
   uid: string,
   event: LineupEvent,
+  db: Firestore = adminDb,
 ): Promise<boolean> {
   // A person's event has one host: the person whose request was approved.
   if (event.host.kind === "person") {
     return event.host.uid === uid;
   }
-  const teamId = await teamForOrganization(event.host.organizationId);
+  const teamId = await teamForOrganization(event.host.organizationId, db);
   if (!teamId) {
     return false;
   }
-  return (await teamMembers(teamId)).some((member) => member.uid === uid);
+  return (await teamMembers(teamId, db)).some((member) => member.uid === uid);
 }
