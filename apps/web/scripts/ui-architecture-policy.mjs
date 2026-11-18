@@ -1,6 +1,7 @@
 import { posix } from "node:path";
 
 const UI_PREFIX = "src/components/ui/";
+const PATTERNS_PREFIX = "src/components/patterns/";
 const UI_SLOT_EXEMPT_FILES = new Set([
   `${UI_PREFIX}fieldShared.tsx`,
   `${UI_PREFIX}index.ts`,
@@ -11,6 +12,54 @@ const UI_FOUNDATION_IMPORT_PREFIXES = [
   "src/lib/",
   "src/styles/",
 ];
+
+// L3 patterns compose the primitives; they never reach into features.
+const PATTERN_FOUNDATION_IMPORT_PREFIXES = [
+  ...UI_FOUNDATION_IMPORT_PREFIXES,
+  PATTERNS_PREFIX,
+  "src/utils/",
+];
+
+/**
+ * Components merged into one owner. Importing a retired path fails with the
+ * name of what replaced it, so a deleted container, label or empty state
+ * cannot come back beside its replacement.
+ */
+const RETIRED_UI_MODULES = new Map([
+  [
+    "src/components/ui/Card",
+    "Plate (variant surface) from @/components/ui/Plate",
+  ],
+  [
+    "src/components/ui/Surface",
+    "Plate from @/components/ui/Plate; PageShell and PageHeader from @/components/ui/PageShell",
+  ],
+  [
+    "src/components/ui/surfaceGeometry",
+    "the padding and radius props of @/components/ui/Plate",
+  ],
+  [
+    "src/components/composition/Plate",
+    'Plate variant="floating" from @/components/ui/Plate',
+  ],
+  ["src/components/composition/Rows", "Rows and Row from @/components/ui/Rows"],
+  [
+    "src/components/ui/Badge",
+    "Tag from @/components/ui/Tag (tone muted, success, warning or danger; fill bare)",
+  ],
+  [
+    "src/components/ui/EmptyState",
+    "Empty from @/components/patterns/Empty (nothing-yet, error or gated)",
+  ],
+  [
+    "src/components/ui/Alert",
+    'Empty variant="error" from @/components/patterns/Empty, or Plate variant="success" for a confirmation',
+  ],
+  [
+    "src/components/status/ErrorState",
+    'Empty variant="error" page from @/components/patterns/Empty',
+  ],
+]);
 
 const BOUNDARY_CHECKS = [
   {
@@ -61,6 +110,8 @@ const NATIVE_CONTROL_EXEMPT_FILES = new Set(["app/global-error.tsx"]);
 export const UI_ARCHITECTURE_FINDING_NAMES = [
   ...BOUNDARY_CHECKS.map((check) => check.name),
   "ui import outside foundation",
+  "pattern import outside foundation",
+  "retired ui component import",
   "legacy React wrapper pattern",
   "ui primitive data-slot missing",
   "native product control",
@@ -104,6 +155,16 @@ function isUiFoundationTarget(target) {
   return UI_FOUNDATION_IMPORT_PREFIXES.some(
     (prefix) => target === prefix.slice(0, -1) || target.startsWith(prefix),
   );
+}
+
+function isPatternFoundationTarget(target) {
+  return PATTERN_FOUNDATION_IMPORT_PREFIXES.some(
+    (prefix) => target === prefix.slice(0, -1) || target.startsWith(prefix),
+  );
+}
+
+function retiredReplacement(target) {
+  return RETIRED_UI_MODULES.get(target.replace(/\.(?:tsx?|module\.css)$/u, ""));
 }
 
 function expectsUiDataSlot(file) {
@@ -204,6 +265,32 @@ export function collectUiArchitectureFindings({ file, source }) {
       const target = internalImportTarget(file, specifier);
       if (!target) {
         continue;
+      }
+      const replacement = retiredReplacement(target);
+      if (replacement) {
+        findings.push(
+          findingAt({
+            file,
+            source,
+            index,
+            name: "retired ui component import",
+            value: `${specifier} is retired: use ${replacement}`,
+          }),
+        );
+      }
+      if (
+        file.startsWith(PATTERNS_PREFIX) &&
+        !isPatternFoundationTarget(target)
+      ) {
+        findings.push(
+          findingAt({
+            file,
+            source,
+            index,
+            name: "pattern import outside foundation",
+            value: specifier,
+          }),
+        );
       }
       if (file.startsWith(UI_PREFIX) && !isUiFoundationTarget(target)) {
         findings.push(
