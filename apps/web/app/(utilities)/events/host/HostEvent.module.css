@@ -23,7 +23,7 @@
   text-decoration: none;
 }
 
-.title {
+.page .title {
   margin: 0;
   font-size: var(--fi-type-title);
   font-weight: var(--fi-w-name);
@@ -50,7 +50,7 @@
   max-width: 44rem;
 }
 
-.mineTitle {
+.page .mineTitle {
   margin: 0;
   font-size: var(--fi-type-section);
   font-weight: var(--fi-w-name);
