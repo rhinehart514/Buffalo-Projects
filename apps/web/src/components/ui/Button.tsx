@@ -11,6 +11,8 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
+import { Key } from "./Key";
+
 import { AnimatedActionStatusIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +32,11 @@ export const buttonVariants = cva(
         secondary: "",
         ghost: "",
         link: "",
+        // The profile's one move and its quiet pair. Their material still
+        // lives in src/profile/Instrument.module.css (beside the links that
+        // share it), keyed on `data-variant`, until that sheet is split.
+        move: "",
+        "move-quiet": "",
       },
       size: {
         sm: "ui-size-sm",
@@ -61,6 +68,14 @@ interface ButtonProps extends Omit<
    * `success` is a short-lived, externally controlled confirmation state.
    */
   status?: ButtonStatus;
+  /** Move variants: the key that does this from anywhere, shown in the button. */
+  hint?: string | undefined;
+  /**
+   * Move variants: what it is doing, in a word, while it does it ("Sending"). The word
+   * takes the label's place, the button is disabled and marked
+   * `data-pending`.
+   */
+  working?: string | undefined;
 }
 
 interface ButtonLinkProps extends Omit<
@@ -81,6 +96,8 @@ export function Button({
   variant = "primary",
   size = "md",
   status,
+  hint,
+  working,
   children,
   className,
   disabled,
@@ -88,6 +105,23 @@ export function Button({
   ref,
   ...props
 }: ButtonProps) {
+  if (variant === "move" || variant === "move-quiet") {
+    return (
+      <MoveButton
+        {...props}
+        ref={ref}
+        quiet={variant === "move-quiet"}
+        small={size === "sm"}
+        hint={hint}
+        working={working}
+        className={className}
+        disabled={disabled}
+        type={type}
+      >
+        {children}
+      </MoveButton>
+    );
+  }
   const resolvedStatus = status === "idle" ? undefined : status;
   const isPending = resolvedStatus === "pending";
   const isDisabled = disabled || isPending;
@@ -130,6 +164,41 @@ export function Button({
         ? statusContent
         : children}
     </ButtonPrimitive>
+  );
+}
+
+/**
+ * The move variants: a native button, so nothing the behavior primitive adds
+ * (its data-disabled fade, the [data-slot] face) touches the profile's
+ * material. Exactly the element the profile's `Move` drew.
+ */
+function MoveButton({
+  quiet,
+  small,
+  hint,
+  working,
+  children,
+  disabled,
+  type,
+  ...props
+}: Omit<ButtonProps, "variant" | "size" | "status"> & {
+  quiet: boolean;
+  small: boolean;
+}) {
+  return (
+    <button
+      type={type ?? "button"}
+      {...props}
+      data-variant={quiet ? "move-quiet" : "move"}
+      data-size={small ? "small" : undefined}
+      data-pending={working ? "" : undefined}
+      disabled={disabled === true || Boolean(working)}
+    >
+      {working ?? children}
+      {hint && !working ? (
+        <Key on={quiet ? undefined : "blue"}>{hint}</Key>
+      ) : null}
+    </button>
   );
 }
 

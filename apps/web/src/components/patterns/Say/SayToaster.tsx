@@ -1,5 +1,5 @@
 /**
- * Toaster (sonner) — quiet, transient feedback.
+ * SayToaster - the host for Say's corner-toast look (sonner).
  *
  * Bottom-right, auto-dismiss. success / error / info carry a
  * tinted leading icon only; the toast surface itself stays neutral (blue is
@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 
 type ToasterProps = ComponentProps<typeof Sonner>;
 
-const Toaster = ({ className, ...props }: ToasterProps) => {
+export function SayToaster({ className, ...props }: ToasterProps) {
   const themeState = useTheme();
   const theme: ToasterProps["theme"] =
     themeState.theme === "dark" ||
@@ -57,6 +57,4 @@ const Toaster = ({ className, ...props }: ToasterProps) => {
       {...props}
     />
   );
-};
-
-export { Toaster };
+}

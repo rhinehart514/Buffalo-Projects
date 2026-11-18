@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ButtonLink } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { intelligenceEnabled } from "@/intelligence/policy";
 import { ChatDiscovery } from "@/intelligence/ui/ChatDiscovery";
 import { publicPageMetadata } from "@/lib/publicPages";
@@ -29,9 +30,7 @@ export default function BuffaloChatPage() {
         </div>
         <ButtonLink href="/" variant="secondary" size="sm">
           Explore the map
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
-          </svg>
+          <Icon name="forward" />
         </ButtonLink>
       </header>
       <ChatDiscovery />

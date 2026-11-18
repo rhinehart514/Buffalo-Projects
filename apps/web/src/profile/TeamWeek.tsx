@@ -4,11 +4,13 @@ import { Link } from "next-view-transitions";
 import { useState } from "react";
 
 import styles from "./Instrument.module.css";
-import { Face, Move } from "./parts";
 import { projectPath } from "./paths";
 import own from "./TeamScreen.module.css";
 import { teamWeek, WEEK_SHOWN } from "./teamWeekModel";
 import { useProfile } from "./useProfile";
+
+import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
 
 /**
  * This week on the team's projects: every day something was sent, opened,
@@ -69,9 +71,13 @@ export function TeamWeek() {
           ))}
           {!all && entries.length > WEEK_SHOWN ? (
             <li>
-              <Move tone="quiet" size="small" onClick={() => setAll(true)}>
+              <Button
+                variant="move-quiet"
+                size="sm"
+                onClick={() => setAll(true)}
+              >
                 {entries.length - WEEK_SHOWN} more this week
-              </Move>
+              </Button>
             </li>
           ) : null}
         </ol>

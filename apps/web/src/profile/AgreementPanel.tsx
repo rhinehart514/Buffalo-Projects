@@ -9,11 +9,13 @@ import {
 } from "./agreementModel";
 import list from "./Lists.module.css";
 import { Line } from "./OfferingComposer";
-import { Icon, Move, useSay } from "./parts";
 import { Sheet, sheet } from "./Sheet";
 import type { TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { say } from "@/components/patterns/Say/say";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 
 /** A list in a sentence: "a, b and c". */
@@ -42,7 +44,6 @@ export function AgreementPanel({
   actions: ProfileActions;
   onClose: () => void;
 }) {
-  const say = useSay();
   const field = useRef<HTMLInputElement>(null);
   const [fields, setFields] = useState<AgreementFields>(NO_FIELDS);
   const [link, setLink] = useState<string | null>(null);
@@ -72,7 +73,7 @@ export function AgreementPanel({
       await navigator.clipboard.writeText(url).then(
         () => {
           setCopied(true);
-          say({ text: `Copied. Paste it to ${first}.` });
+          say({ text: `Copied. Paste it to ${first}.`, irreversible: true });
         },
         () => setCopied(false),
       );
@@ -106,8 +107,8 @@ export function AgreementPanel({
           </div>
           <div className={sheet["foot"]}>
             <p className={sheet["promise"]}>Nothing was sent for you.</p>
-            <Move
-              tone="quiet"
+            <Button
+              variant="move-quiet"
               onClick={() => {
                 void navigator.clipboard.writeText(link).then(
                   () => setCopied(true),
@@ -117,8 +118,10 @@ export function AgreementPanel({
             >
               <Icon name="link" />
               Copy again
-            </Move>
-            <Move onClick={onClose}>Done</Move>
+            </Button>
+            <Button variant="move" onClick={onClose}>
+              Done
+            </Button>
           </div>
         </div>
       </Sheet>
@@ -324,12 +327,16 @@ export function AgreementPanel({
           <p className={sheet["promise"]}>
             Records what you both agree. Not legal advice.
           </p>
-          <Move tone="quiet" disabled={busy} onClick={onClose}>
+          <Button variant="move-quiet" disabled={busy} onClick={onClose}>
             Cancel
-          </Move>
-          <Move type="submit" working={busy ? "Making the link" : undefined}>
+          </Button>
+          <Button
+            variant="move"
+            type="submit"
+            working={busy ? "Making the link" : undefined}
+          >
             Copy their link
-          </Move>
+          </Button>
         </div>
       </form>
     </Sheet>

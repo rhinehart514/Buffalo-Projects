@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 import { LoadingScreen } from "@/profile/LoadingScreen";
-import { Standby } from "@/profile/parts";
+import { Standby } from "@/profile/Standby";
 import { logger } from "@/utils/logger";
 
 export default function AppError({

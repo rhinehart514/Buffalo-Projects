@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
 
 import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
+import { say } from "@/components/patterns/Say/say";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { FilterToggleGroup } from "@/components/ui/Filter";
@@ -89,7 +89,12 @@ export function VouchesTab() {
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
-      toast.success(nextVisible ? "Vouch shown" : "Vouch hidden");
+      say({
+        look: "toast",
+        tone: "done",
+        text: nextVisible ? "Vouch shown" : "Vouch hidden",
+        irreversible: true,
+      });
     } catch (err) {
       logger.error("Failed to update vouch visibility:", err);
       setVouches((prev) =>
@@ -97,7 +102,12 @@ export function VouchesTab() {
           v.id === vouch.id ? { ...v, visible: vouch.visible } : v,
         ),
       );
-      toast.error("Something went wrong. Please try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Something went wrong. Please try again.",
+        irreversible: true,
+      });
     } finally {
       setPending((prev) => {
         const next = new Set(prev);

@@ -1,0 +1,6 @@
+/* The two presses side by side, in the place of the first. */
+.confirm {
+  display: inline-flex;
+  gap: 8px;
+  font-family: inherit; /* not the [data-slot] face: it inherits, as before */
+}

@@ -1,0 +1,93 @@
+/* A project's picture, mark or first letter. Moved whole from the profile
+   instrument; chips and track labels that place one still do so by
+   [data-slot="thumb"]. */
+
+.thumb {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--fi-sunk2);
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+  font-family: inherit; /* not the [data-slot] face: it inherits, as before */
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A picture keeps its edge on a light ground: pure black at 10 %, inset.
+   A site's mark is transparent artwork and goes without. */
+.thumb:not([data-mark="true"]) img {
+  border-radius: inherit;
+  outline: 1px solid var(--fi-image-edge);
+  outline-offset: -1px;
+}
+
+/* A project in a row: 40 × 30, the 4:3 picture its own page offers. */
+.thumb {
+  width: 40px;
+  height: 30px;
+  border-radius: 6px;
+  font-size: var(--fi-type-body);
+}
+
+.thumb[data-size="cover"] {
+  width: 24px;
+  height: 24px;
+  font-size: var(--fi-type-mono-sm);
+}
+
+.thumb[data-size="tile"] {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--fi-r-inner);
+}
+
+/* A site's mark is drawn for a light page: in dark it keeps a light ground. */
+@media (prefers-color-scheme: dark) {
+  .thumb[data-mark="true"] {
+    background: var(--fi-on-dark);
+    color: var(--fi-dark);
+  }
+}
+
+.thumb[data-mark="true"] img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+/* Pictures are set into their plate: light along the top, shade at the foot. */
+.thumb:not([data-mark="true"]) img {
+  outline: 0;
+}
+
+.thumb:not([data-mark="true"])::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 var(--fi-image-light),
+    inset 0 -1px 0 var(--fi-image-shade),
+    inset 0 0 0 1px var(--fi-image-edge);
+  content: "";
+  pointer-events: none;
+}
+
+/* A thing with no picture is a quiet initial: flat, one tone, no bevel. The
+   set-in edge is kept for real pictures. */
+.thumb:not(:has(img)) {
+  background: var(--fi-sunk);
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-label);
+}
+
+.thumb:not(:has(img))::after {
+  box-shadow: inset 0 0 0 1px var(--fi-plate-edge);
+}

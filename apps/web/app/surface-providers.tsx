@@ -4,7 +4,7 @@ import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 
 import { MotionProvider } from "@/components/motion/MotionProvider";
-import { Toaster } from "@/components/ui/Toaster";
+import { SayToaster } from "@/components/patterns/Say/SayToaster";
 
 /**
  * Visual behavior retained by inherited public utilities without starting
@@ -21,7 +21,7 @@ export function SurfaceProviders({ children }: { children: ReactNode }) {
     >
       <MotionProvider>
         {children}
-        <Toaster />
+        <SayToaster />
       </MotionProvider>
     </ThemeProvider>
   );

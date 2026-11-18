@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { toast } from "sonner";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Surface } from "@/components/ui/Surface";
 import { Lock } from "@/icons";
@@ -54,7 +54,12 @@ export function OwnerPrivateGate({
     try {
       const token = await readToken();
       if (!token) {
-        toast.error("Sign in required.");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "Sign in required.",
+          irreversible: true,
+        });
         setPublishing(false);
         return;
       }
@@ -70,18 +75,32 @@ export function OwnerPrivateGate({
         const data = (await res.json().catch(() => ({}))) as {
           error?: string;
         };
-        toast.error(
-          data.error ??
+        say({
+          look: "toast",
+          tone: "failed",
+          text:
+            data.error ??
             "Couldn’t publish your public page. It’s still private.",
-        );
+          irreversible: true,
+        });
         setPublishing(false);
         return;
       }
-      toast.success("Your public page is live.");
+      say({
+        look: "toast",
+        tone: "done",
+        text: "Your public page is live.",
+        irreversible: true,
+      });
       router.refresh();
     } catch (err) {
       logger.error("Publish from owner gate failed:", err);
-      toast.error("Couldn’t publish your public page. It’s still private.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Couldn’t publish your public page. It’s still private.",
+        irreversible: true,
+      });
       setPublishing(false);
     }
   };

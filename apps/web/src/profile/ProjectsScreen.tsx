@@ -13,11 +13,13 @@ import {
 
 import { AddProject } from "./AddProject";
 import { Away } from "./Away";
+import { Bars } from "./Bars";
 import chrome from "./chrome/Chrome.module.css";
 import { ColumnHead } from "./chrome/ColumnHead";
 import { DisplayMenu } from "./chrome/DisplayMenu";
 import { KeysSheet } from "./chrome/KeysSheet";
 import { SelectionBar } from "./chrome/SelectionBar";
+import { EmptyLine } from "./EmptyLine";
 import enter from "./Enter.module.css";
 import { Find } from "./Find";
 import styles from "./Instrument.module.css";
@@ -26,19 +28,7 @@ import { ListsView } from "./Lists";
 import { buffaloDay } from "./listsModel";
 import { plural } from "./modelShared";
 import { onwardStep } from "./onwardStep";
-import {
-  AnswerPanel,
-  Bars,
-  Check,
-  EmptyLine,
-  Face,
-  Icon,
-  Key,
-  Move,
-  Thumb,
-  useReturnFocus,
-  useSay,
-} from "./parts";
+import { AnswerPanel, useReturnFocus } from "./parts";
 import { pictureMorph, projectPath } from "./paths";
 import { AddCheck, ResultCellView, ResultPanel } from "./Results";
 import { useRovingStops } from "./roving";
@@ -58,6 +48,13 @@ import { useView, type View } from "./view";
 import { ViewSwitch } from "./ViewSwitch";
 import { WeekView } from "./Week";
 
+import { say } from "@/components/patterns/Say/say";
+import { Button } from "@/components/ui/Button";
+import { Check } from "@/components/ui/Check";
+import { Face } from "@/components/ui/Face";
+import { Icon } from "@/components/ui/Icon";
+import { Key } from "@/components/ui/Key";
+import { Thumb } from "@/components/ui/Thumb";
 import type { SharingLevel } from "@/projectImport/model";
 import { WANT_WORDS, wantKindSchema, type WantKind } from "@/wants/contracts";
 
@@ -137,7 +134,6 @@ function Wants({
   /** Opened by a control: focus its first choice, and give focus back on close. */
   focusIn?: boolean;
 }) {
-  const say = useSay();
   const panel = useRef<HTMLElement>(null);
   useReturnFocus(panel);
   useEffect(() => {
@@ -188,8 +184,9 @@ function Wants({
           })}
         </div>
         <div className={styles["actions"]}>
-          <Move
-            size="small"
+          <Button
+            variant="move"
+            size="sm"
             working={busy ? "Saving" : undefined}
             disabled={chosen.length === 0}
             onClick={() => {
@@ -198,20 +195,24 @@ function Wants({
                 .saveWants({ wants: [...chosen], terms: model.wants.terms })
                 .then(
                   () => {
-                    say({ text: "Saved. Calls now match this." });
+                    say({
+                      text: "Saved. Calls now match this.",
+                      irreversible: true,
+                    });
                     onDone();
                   },
                   () =>
                     say({
                       text: "Couldn’t save what you’re looking for. Try again.",
                       keep: true,
+                      irreversible: true,
                     }),
                 )
                 .finally(() => setBusy(false));
             }}
           >
             Save
-          </Move>
+          </Button>
           {model.askWants ? null : (
             <button
               type="button"
@@ -620,7 +621,6 @@ export function ProjectsScreen({
   actions: ProfileActions;
 }) {
   const router = useTransitionRouter();
-  const say = useSay();
   const [opened, setOpened] = useState<Opened>(null);
   const [layout, setLayout] = useState<Layout>(layoutFromAddress);
   useEffect(() => keepLayout(layout), [layout]);
@@ -695,6 +695,7 @@ export function ProjectsScreen({
       say({
         text: "Couldn’t change who can see it. Nothing changed. Try again.",
         keep: true,
+        irreversible: true,
       });
     } finally {
       setWorking(null);
@@ -709,11 +710,15 @@ export function ProjectsScreen({
     setWorking("Suggesting");
     try {
       await actions.suggestThisWeek(row);
-      say({ text: `${row.name} is suggested for This Week in Buffalo.` });
+      say({
+        text: `${row.name} is suggested for This Week in Buffalo.`,
+        irreversible: true,
+      });
     } catch {
       say({
         text: "Couldn’t suggest it. Make it public first, then try again.",
         keep: true,
+        irreversible: true,
       });
     } finally {
       setWorking(null);
@@ -744,24 +749,30 @@ export function ProjectsScreen({
               ? "Link copied. Anyone with it can open this now."
               : `Link to ${picked[0]?.name ?? "it"} copied. Anyone you hand it to can open it.`
             : `${links.length} links copied${opened.length > 0 ? `. Anyone with them can open ${opened.length === links.length ? "all of them" : opened.length} now.` : ""}`,
-        undo:
-          widened.length > 0
-            ? () => {
+        ...(widened.length > 0
+          ? {
+              undo: () => {
                 for (const was of widened) {
                   if (was.id && was.level) {
                     actions.share(was.id, was.level, was.named).catch(() =>
                       say({
                         text: "Couldn’t restore who could see it. It stays as it is now.",
                         keep: true,
+                        irreversible: true,
                       }),
                     );
                   }
                 }
-              }
-            : undefined,
+              },
+            }
+          : { irreversible: true as const }),
       });
     } catch {
-      say({ text: "The link couldn’t be copied.", keep: true });
+      say({
+        text: "The link couldn’t be copied.",
+        keep: true,
+        irreversible: true,
+      });
     } finally {
       setWorking(null);
     }

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
 
+import { say } from "@/components/patterns/Say/say";
+import { SayToaster } from "@/components/patterns/Say/SayToaster";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
@@ -15,7 +16,6 @@ import {
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Popover } from "@/components/ui/Popover";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { Toaster } from "@/components/ui/Toaster";
 import { AlertTriangle, Info, Lock, Settings } from "@/icons";
 
 function FeedbackAndLayers() {
@@ -146,7 +146,14 @@ function FeedbackAndLayers() {
           </Button>
           <Button
             variant="secondary"
-            onClick={() => toast.success("Saved on this device")}
+            onClick={() =>
+              say({
+                look: "toast",
+                tone: "done",
+                text: "Saved on this device",
+                irreversible: true,
+              })
+            }
           >
             Show toast
           </Button>
@@ -162,7 +169,7 @@ function FeedbackAndLayers() {
         destructive
         onConfirm={() => setDialogOpen(false)}
       />
-      <Toaster />
+      <SayToaster />
     </main>
   );
 }

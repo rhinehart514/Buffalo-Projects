@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import { SourceRow } from "../components/SourceRow";
 
 import { sourceFetch } from "./sourceFetch";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 
 interface LinearStatus {
@@ -56,7 +56,12 @@ export function LinearSourceCard({
         headers: { Accept: "application/json" },
       });
       if (!res.ok) {
-        toast.error("Linear isn't configured yet");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "Linear isn't configured yet",
+          irreversible: true,
+        });
         return;
       }
       const data = (await res.json()) as { url?: string };
@@ -64,7 +69,12 @@ export function LinearSourceCard({
         window.location.href = data.url;
       }
     } catch {
-      toast.error("Could not start Linear connect");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Could not start Linear connect",
+        irreversible: true,
+      });
     } finally {
       setWorking(false);
     }
@@ -80,13 +90,28 @@ export function LinearSourceCard({
         method: "DELETE",
       });
       if (!res.ok) {
-        toast.error("Could not disconnect");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "Could not disconnect",
+          irreversible: true,
+        });
         return;
       }
-      toast.success("Linear disconnected");
+      say({
+        look: "toast",
+        tone: "done",
+        text: "Linear disconnected",
+        irreversible: true,
+      });
       await load();
     } catch {
-      toast.error("Could not disconnect");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Could not disconnect",
+        irreversible: true,
+      });
     } finally {
       setWorking(false);
     }

@@ -4,8 +4,9 @@ import { m } from "motion/react";
 import { useLayoutEffect, useRef } from "react";
 
 import chrome from "./chrome/Chrome.module.css";
-import { Key } from "./parts";
 import { showView, VIEWS, VIEW_KEYS, type View } from "./view";
+
+import { Key } from "@/components/ui/Key";
 
 const LABELS: Record<View, string> = {
   week: "This week",

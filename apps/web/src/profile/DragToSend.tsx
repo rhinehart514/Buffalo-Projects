@@ -3,9 +3,11 @@
 import { AnimatePresence, m } from "motion/react";
 import { useRef, useState, type ReactNode } from "react";
 
-import { Face, Thumb } from "./parts";
 import b from "./ProjectBold.module.css";
 import type { PersonRef } from "./tableModel";
+
+import { Face } from "@/components/ui/Face";
+import { Thumb } from "@/components/ui/Thumb";
 
 /** How far the pointer travels before a press becomes a drag. */
 const SLOP = 5;

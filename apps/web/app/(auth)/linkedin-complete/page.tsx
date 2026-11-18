@@ -3,7 +3,6 @@
 import { getAuth, signInWithCustomToken } from "firebase/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
 
 import { LinkedInClaimForm } from "./LinkedInClaimForm";
 
@@ -13,6 +12,7 @@ import {
   FocusShell,
 } from "@/components/auth/FocusShell";
 import { type HandleStatus } from "@/components/auth/HandleInput";
+import { say } from "@/components/patterns/Say/say";
 import { Loader2 } from "@/icons";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { suggestHandle } from "@/lib/handle";
@@ -148,7 +148,12 @@ function LinkedInCompleteInner() {
     try {
       const idToken = await getAuth().currentUser?.getIdToken();
       if (!idToken) {
-        toast.error("Authentication error. Please refresh and try again.");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "Authentication error. Please refresh and try again.",
+          irreversible: true,
+        });
         setSubmitting(false);
         return;
       }
@@ -167,14 +172,24 @@ function LinkedInCompleteInner() {
       });
       if (!res.ok) {
         const data = (await res.json()) as { error?: string };
-        toast.error(data.error ?? "Could not set handle. Try again.");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: data.error ?? "Could not set handle. Try again.",
+          irreversible: true,
+        });
         setSubmitting(false);
         return;
       }
       router.replace(destination);
     } catch (err) {
       logger.error("Failed to claim handle:", err);
-      toast.error("Something went wrong. Please try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Something went wrong. Please try again.",
+        irreversible: true,
+      });
       setSubmitting(false);
     }
   };

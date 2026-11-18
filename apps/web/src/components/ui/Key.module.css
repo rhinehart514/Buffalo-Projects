@@ -1,0 +1,62 @@
+/* A key cap. Moved whole from the profile instrument; the places a key sits
+   (a move, a menu row, the capsule) still cut it from their own stylesheet,
+   by [data-slot="key"]. */
+
+.key {
+  display: inline-flex;
+  flex: none;
+  height: 20px;
+  min-width: 19px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: var(--fi-r-micro);
+  background: var(--fi-sunk);
+  color: var(--fi-muted);
+  font-family: var(--fi-mono);
+  font-size: var(--fi-type-mono-sm);
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/* On a sunk surface a key is a small raised plate. */
+.key[data-on="sunk"] {
+  border: 1px solid transparent; /* the edge forced colours keep */
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-key);
+}
+
+.key[data-on="dark"] {
+  background: var(--fi-dark-2);
+  color: var(--fi-on-dark-muted);
+}
+
+.key[data-on="darker"] {
+  background: var(--fi-dark);
+  color: var(--fi-on-dark-muted);
+}
+
+.key[data-on="blue"] {
+  background: var(--fi-blue-press);
+  color: var(--fi-on-blue);
+}
+
+/* No keyboard: no key hints. */
+@media (hover: none) and (pointer: coarse) {
+  .key {
+    display: none;
+  }
+}
+
+/* Keys are keycaps: a lip at the foot, the glyph lifted to its optical centre. */
+.key {
+  height: 18px;
+  min-width: 18px;
+  padding: 0 5px 1px;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 -1px 0 var(--fi-sunk2),
+    0 0 0 0.5px var(--fi-plate-edge);
+  font-size: 11px;
+}

@@ -15,11 +15,13 @@ import styles from "./Instrument.module.css";
 import { Line, PayField, PlaceField, WhenPicker } from "./OfferingComposer";
 import composer from "./OfferingComposer.module.css";
 import { tidyLink } from "./offeringInput";
-import { Icon, Move, useSay } from "./parts";
 import { Sheet } from "./Sheet";
 import o from "./TeamOrganization.module.css";
 import { useProfile } from "./useProfile";
 
+import { say } from "@/components/patterns/Say/say";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { targetIdFromHref } from "@/interest/contracts";
 import { ClientRequestError } from "@/lib/http/clientRequest";
@@ -208,9 +210,9 @@ export function TeamOrganizationWork({
           <p className={o["error"]}>
             We couldn’t load what {organization.name} has posted.
           </p>
-          <Move tone="quiet" size="small" onClick={() => void read()}>
+          <Button variant="move-quiet" size="sm" onClick={() => void read()}>
             Try again
-          </Move>
+          </Button>
         </div>
       ) : null}
       <section className={styles["teamGroup"]} aria-labelledby="team-roles">
@@ -224,9 +226,13 @@ export function TeamOrganizationWork({
         </h2>
         {canEdit && !noRoles ? (
           <span className={o["add"]}>
-            <Move tone="quiet" size="small" onClick={() => setAdding("")}>
+            <Button
+              variant="move-quiet"
+              size="sm"
+              onClick={() => setAdding("")}
+            >
               Add a role
-            </Move>
+            </Button>
           </span>
         ) : null}
         {adding !== null ? (
@@ -309,9 +315,13 @@ export function TeamOrganizationWork({
         </h2>
         {canEdit && !noEvents ? (
           <span className={o["add"]}>
-            <Move tone="quiet" size="small" onClick={() => setAddingEvent("")}>
+            <Button
+              variant="move-quiet"
+              size="sm"
+              onClick={() => setAddingEvent("")}
+            >
               Add an event
-            </Move>
+            </Button>
           </span>
         ) : null}
         {addingEvent !== null ? (
@@ -433,15 +443,15 @@ function ListedRow({
           {extra ? <span className={o["said"]}> · {extra}</span> : null}
         </span>
         {canEdit ? (
-          <Move
-            tone="quiet"
-            size="small"
+          <Button
+            variant="move-quiet"
+            size="sm"
             aria-expanded={open}
             aria-label={`Change ${what}`}
             onClick={() => setOpen((value) => !value)}
           >
             {open ? "Cancel" : "Change"}
-          </Move>
+          </Button>
         ) : (
           <span />
         )}
@@ -480,7 +490,6 @@ function AdjustmentEditor({
   adjustment: OrganizationAdjustment | null;
   onDone: () => Promise<void>;
 }) {
-  const say = useSay();
   const role = recordType === "jobs.opening";
   // Only what the Organization said, never the record's own bookkeeping.
   const [fields, setFields] = useState<AdjustmentFields>(
@@ -512,6 +521,7 @@ function AdjustmentEditor({
         text: fields.closed
           ? `${what} is closed wherever it shows.`
           : `Saved. ${what} shows what you said.`,
+        irreversible: true,
       });
       await onDone();
     } catch (failure) {
@@ -524,16 +534,16 @@ function AdjustmentEditor({
   return (
     <form className={o["editor"]} onSubmit={(event) => void save(event)}>
       <div className={o["toggle"]}>
-        <Move
-          tone="quiet"
-          size="small"
+        <Button
+          variant="move-quiet"
+          size="sm"
           aria-pressed={fields.closed}
           onClick={() =>
             setFields((current) => ({ ...current, closed: !current.closed }))
           }
         >
           {role ? "It’s filled" : "It’s off"}
-        </Move>
+        </Button>
         <span className={o["hint"]}>
           {fields.closed
             ? "It leaves current listings, dated as your call."
@@ -595,19 +605,19 @@ function AdjustmentEditor({
         </p>
       ) : null}
       <div className={styles["actions"]}>
-        <Move type="submit" working={working}>
+        <Button variant="move" type="submit" working={working}>
           Save
-        </Move>
+        </Button>
         {adjustment ? (
-          <Move
-            tone="quiet"
+          <Button
+            variant="move-quiet"
             disabled={Boolean(working)}
             onClick={() => {
               setFields(NOTHING);
             }}
           >
             Clear what you said
-          </Move>
+          </Button>
         ) : null}
       </div>
     </form>
@@ -626,7 +636,6 @@ function OwnRow({
   canEdit: boolean;
   onChanged: () => Promise<void>;
 }) {
-  const say = useSay();
   const [open, setOpen] = useState(false);
   const [working, setWorking] = useState<string | undefined>();
   // What it did, once anyone has acted on it; until then, that it is out.
@@ -663,9 +672,9 @@ function OwnRow({
         {canEdit ? (
           <span className={o["rowMoves"]}>
             {offering.state === "published" ? (
-              <Move
-                tone="quiet"
-                size="small"
+              <Button
+                variant="move-quiet"
+                size="sm"
                 working={working}
                 onClick={() =>
                   void (async () => {
@@ -698,6 +707,7 @@ function OwnRow({
                                     : String(failure),
                                 ),
                                 keep: true,
+                                irreversible: true,
                               });
                             }
                           })(),
@@ -709,6 +719,7 @@ function OwnRow({
                           failure instanceof Error ? failure : String(failure),
                         ),
                         keep: true,
+                        irreversible: true,
                       });
                     } finally {
                       setWorking(undefined);
@@ -717,17 +728,17 @@ function OwnRow({
                 }
               >
                 Close it
-              </Move>
+              </Button>
             ) : null}
-            <Move
-              tone="quiet"
-              size="small"
+            <Button
+              variant="move-quiet"
+              size="sm"
               aria-expanded={open}
               aria-label={`Edit ${offering.title}`}
               onClick={() => setOpen((value) => !value)}
             >
               {open ? "Cancel" : "Edit"}
-            </Move>
+            </Button>
           </span>
         ) : (
           <span />
@@ -787,10 +798,10 @@ function QuickAdd({
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <Move type="submit" tone="quiet">
+        <Button variant="move-quiet" type="submit">
           <Icon name="plus" />
           {label}
-        </Move>
+        </Button>
       </div>
     </form>
   );
@@ -857,7 +868,6 @@ function OfferingEditor({
   title?: string;
   onDone: () => Promise<void>;
 }) {
-  const say = useSay();
   const job = kind === "job";
   const places = usePlaces(kind);
   const [title, setTitle] = useState(offering?.title ?? started ?? "");
@@ -947,7 +957,7 @@ function OfferingEditor({
         id: saved.id,
         expectedRevision: saved.revision,
       });
-      say({ text: `${title} is posted.` });
+      say({ text: `${title} is posted.`, irreversible: true });
       await onDone();
     } catch (failure) {
       setError(problem(failure instanceof Error ? failure : String(failure)));
@@ -1076,16 +1086,16 @@ function OfferingEditor({
             ? "Shows wherever Buffalo jobs do."
             : "Shows on Buffalo’s calendar and This week."}
         </p>
-        <Move
-          tone="quiet"
+        <Button
+          variant="move-quiet"
           disabled={Boolean(working)}
           onClick={() => void onDone()}
         >
           Cancel
-        </Move>
-        <Move type="submit" working={working}>
+        </Button>
+        <Button variant="move" type="submit" working={working}>
           {offering ? "Save and post" : "Post it"}
-        </Move>
+        </Button>
       </div>
     </form>
   );

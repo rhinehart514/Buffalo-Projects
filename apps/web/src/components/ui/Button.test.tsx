@@ -5,6 +5,43 @@ import { describe, expect, it } from "vitest";
 import { Button, ButtonLink } from "./Button";
 
 describe("Button", () => {
+  it("draws the profile's move as a plain button with its key and working word", () => {
+    const { rerender } = render(
+      <Button variant="move" hint="↵">
+        Send
+      </Button>,
+    );
+    const move = screen.getByRole("button", { name: "Send" });
+    expect(move).toHaveAttribute("data-variant", "move");
+    expect(move).toHaveAttribute("type", "button");
+    expect(move).not.toHaveAttribute("data-slot");
+    expect(move).not.toHaveAttribute("data-pending");
+    expect(move.querySelector("kbd")).toHaveAttribute("data-on", "blue");
+
+    rerender(
+      <Button variant="move" hint="↵" working="Sending">
+        Send
+      </Button>,
+    );
+    const working = screen.getByRole("button", { name: "Sending" });
+    expect(working).toBeDisabled();
+    expect(working).toHaveAttribute("data-pending", "");
+    expect(working.querySelector("kbd")).toBeNull();
+  });
+
+  it("draws the quiet move small, with an uncut key", () => {
+    render(
+      <Button variant="move-quiet" size="sm" hint="e" type="submit">
+        Edit
+      </Button>,
+    );
+    const quiet = screen.getByRole("button", { name: "Edit" });
+    expect(quiet).toHaveAttribute("data-variant", "move-quiet");
+    expect(quiet).toHaveAttribute("data-size", "small");
+    expect(quiet).toHaveAttribute("type", "submit");
+    expect(quiet.querySelector("kbd")).not.toHaveAttribute("data-on");
+  });
+
   it("keeps a material surface's CSS while preserving disabled button behavior", () => {
     const ref = createRef<HTMLButtonElement>();
     render(

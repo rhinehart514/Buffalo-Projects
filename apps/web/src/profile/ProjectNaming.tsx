@@ -4,10 +4,11 @@ import { useRef, useState, type FormEvent, type RefObject } from "react";
 
 import add from "./AddProject.module.css";
 import { Line } from "./OfferingComposer";
-import { Move, useSay } from "./parts";
 import { Sheet, sheet } from "./Sheet";
 import type { ProfileActions } from "./useProfile";
 
+import { say } from "@/components/patterns/Say/say";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 
 export const NAME_MAX = 60;
@@ -126,7 +127,6 @@ export function NamingForm({
   promise?: string;
   onDone: () => void;
 }) {
-  const say = useSay();
   const [title, setTitle] = useState(name.slice(0, NAME_MAX));
   const [about, setAbout] = useState((line ?? "").slice(0, LINE_MAX));
   const [busy, setBusy] = useState(false);
@@ -147,7 +147,7 @@ export function NamingForm({
         title: title.trim(),
         description: about.trim() || undefined,
       });
-      say({ text: `It’s ${title.trim()} now.` });
+      say({ text: `It’s ${title.trim()} now.`, irreversible: true });
       onDone();
     } catch {
       setProblem("Couldn’t save that. Try again.");
@@ -183,12 +183,16 @@ export function NamingForm({
       </div>
       <div className={sheet["foot"]}>
         <p className={sheet["promise"]}>{promise}</p>
-        <Move tone="quiet" disabled={busy} onClick={onDone}>
+        <Button variant="move-quiet" disabled={busy} onClick={onDone}>
           {cancel}
-        </Move>
-        <Move type="submit" working={busy ? "Saving" : undefined}>
+        </Button>
+        <Button
+          variant="move"
+          type="submit"
+          working={busy ? "Saving" : undefined}
+        >
           Save
-        </Move>
+        </Button>
       </div>
     </form>
   );

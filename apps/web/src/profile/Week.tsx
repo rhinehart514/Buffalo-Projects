@@ -12,7 +12,6 @@ import { useInterestMatches, useNewJobs } from "./jobsFeed";
 import { CallSheet } from "./Lists";
 import { personStatus } from "./listsModel";
 import { onwardStep } from "./onwardStep";
-import { CoverImage, Face, Icon, Move, Thumb, useSay } from "./parts";
 import { eventHref, projectPath } from "./paths";
 import { RadarGround } from "./radar/RadarGround";
 import { StageCell } from "./StageParts";
@@ -20,6 +19,13 @@ import type { CallRow, ProjectRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 import w from "./Week.module.css";
 import { composeWeek } from "./weekModel";
+
+import { say } from "@/components/patterns/Say/say";
+import { Button } from "@/components/ui/Button";
+import { CoverImage } from "@/components/ui/CoverImage";
+import { Face } from "@/components/ui/Face";
+import { Icon } from "@/components/ui/Icon";
+import { Thumb } from "@/components/ui/Thumb";
 
 const WEEKDAY = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
@@ -104,7 +110,6 @@ function ForYouMove({
   item: ForYouItem;
   actions: ProfileActions;
 }) {
-  const say = useSay();
   const [copied, setCopied] = useState(false);
   const move = item.move;
   if (move.kind === "open") {
@@ -115,9 +120,9 @@ function ForYouMove({
     );
   }
   return (
-    <Move
-      tone="quiet"
-      size="small"
+    <Button
+      variant="move-quiet"
+      size="sm"
       onClick={() => {
         void actions
           .link(move.exchangeId)
@@ -128,16 +133,21 @@ function ForYouMove({
               window.setTimeout(() => setCopied(false), 2000);
               say({
                 text: "Their link is copied. Paste it where they’ll see it.",
+                irreversible: true,
               });
             },
             () =>
-              say({ text: "Couldn’t copy the link. Try again.", keep: true }),
+              say({
+                text: "Couldn’t copy the link. Try again.",
+                keep: true,
+                irreversible: true,
+              }),
           );
       }}
     >
       <Icon name={copied ? "check" : "link"} size={14} />
       {copied ? "Copied" : move.label}
-    </Move>
+    </Button>
   );
 }
 
@@ -334,22 +344,22 @@ export function WeekView({
         <ForYou items={todo} actions={actions} />
         <div className={w["bandWrap"]}>
           <div className={w["bandTools"]}>
-            <Move
-              tone="quiet"
-              size="small"
+            <Button
+              variant="move-quiet"
+              size="sm"
               aria-label="Earlier days"
               onClick={() => turnBand(-1)}
             >
               <Icon name="chevronLeft" size={14} />
-            </Move>
-            <Move
-              tone="quiet"
-              size="small"
+            </Button>
+            <Button
+              variant="move-quiet"
+              size="sm"
               aria-label="Later days"
               onClick={() => turnBand(1)}
             >
               <Icon name="chevronRight" size={14} />
-            </Move>
+            </Button>
           </div>
           <ol
             ref={band}

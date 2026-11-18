@@ -121,7 +121,7 @@
         "file": "src/map/PublicMapCanvas.module.css",
         "value": "background: conic-gradient( var(--bp-signal-active) var(--temporal-progress), transparent 0 )",
         "context": "background: conic-gradient(",
-        "sample": "background: conic-gradient(",
+        "sample": "background: conic-gradient( [#1e5be6, #6f97ff, hsl(207.1357 92.5581% 42.1569%), hsl(222 80% 51%), hsl(223 100% 72%)]",
         "count": 1
       }
     ],
@@ -2978,6 +2978,41 @@
         "count": 1
       },
       {
+        "file": "src/components/ui/AgentFace.module.css",
+        "value": "animation: 1.6s",
+        "context": "animation: breathe 1.6s ease-in-out infinite;",
+        "sample": "animation: breathe 1.6s ease-in-out infinite;",
+        "count": 1
+      },
+      {
+        "file": "src/components/ui/Check.module.css",
+        "value": "animation: 150ms",
+        "context": "animation: fade 150ms ease-out backwards;",
+        "sample": "animation: fade 150ms ease-out backwards;",
+        "count": 1
+      },
+      {
+        "file": "src/components/ui/Face.module.css",
+        "value": "animation: 1.8s",
+        "context": "animation: ring 1.8s var(--fi-ease) 2;",
+        "sample": "animation: ring 1.8s var(--fi-ease) 2;",
+        "count": 1
+      },
+      {
+        "file": "src/components/ui/OwnPicture.module.css",
+        "value": "animation: 180ms",
+        "context": "animation: fi-fade 180ms ease-out both;",
+        "sample": "animation: fi-fade 180ms ease-out both;",
+        "count": 1
+      },
+      {
+        "file": "src/components/ui/OwnPicture.module.css",
+        "value": "transition: 260ms",
+        "context": "transition: opacity 260ms ease-out;",
+        "sample": "transition: opacity 260ms ease-out;",
+        "count": 1
+      },
+      {
         "file": "src/emailDoor/DoorSaid.module.css",
         "value": "animation: 260ms",
         "context": "animation: say-rise 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;",
@@ -3413,34 +3448,6 @@
       },
       {
         "file": "src/profile/Instrument.module.css",
-        "value": "animation: 1.6s",
-        "context": "animation: breathe 1.6s ease-in-out infinite;",
-        "sample": "animation: breathe 1.6s ease-in-out infinite;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "animation: 1.8s",
-        "context": "animation: ring 1.8s var(--fi-ease) 2;",
-        "sample": "animation: ring 1.8s var(--fi-ease) 2;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "animation: 150ms",
-        "context": "animation: fade 150ms ease-out backwards;",
-        "sample": "animation: fade 150ms ease-out backwards;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "animation: 180ms",
-        "context": "animation: fi-fade 180ms ease-out both;",
-        "sample": "animation: fi-fade 180ms ease-out both;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
         "value": "animation: 260ms",
         "context": "animation: fade 260ms ease-out backwards;",
         "sample": "animation: fade 260ms ease-out backwards;",
@@ -3479,13 +3486,6 @@
         "value": "transition: 160ms",
         "context": "transition: translate 160ms var(--fi-ease);",
         "sample": "transition: translate 160ms var(--fi-ease);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "transition: 260ms",
-        "context": "transition: opacity 260ms ease-out;",
-        "sample": "transition: opacity 260ms ease-out;",
         "count": 1
       },
       {
@@ -8727,6 +8727,34 @@
         "count": 1
       },
       {
+        "file": "src/components/ui/Face.module.css",
+        "value": "letter-spacing: 0",
+        "context": "letter-spacing: 0;",
+        "sample": "letter-spacing: 0;",
+        "count": 1
+      },
+      {
+        "file": "src/components/ui/Key.module.css",
+        "value": "font-size: 11px",
+        "context": "font-size: 11px;",
+        "sample": "font-size: 11px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/ui/Key.module.css",
+        "value": "letter-spacing: 0",
+        "context": "letter-spacing: 0;",
+        "sample": "letter-spacing: 0;",
+        "count": 1
+      },
+      {
+        "file": "src/components/ui/Key.module.css",
+        "value": "line-height: 1",
+        "context": "line-height: 1;",
+        "sample": "line-height: 1;",
+        "count": 1
+      },
+      {
         "file": "src/emailDoor/DoorMoment.module.css",
         "value": "font-size: 15px",
         "context": "font-size: 15px;",
@@ -8955,7 +8983,7 @@
         "value": "font-size: 14px",
         "context": "font-size: 14px;",
         "sample": "font-size: 14px;",
-        "count": 7
+        "count": 6
       },
       {
         "file": "src/jobs/reports/JobReportButton.module.css",
@@ -8976,7 +9004,7 @@
         "value": "line-height: 20px",
         "context": "line-height: 20px;",
         "sample": "line-height: 20px;",
-        "count": 6
+        "count": 5
       },
       {
         "file": "src/jobs/reports/JobReportButton.module.css",
@@ -10429,13 +10457,6 @@
       },
       {
         "file": "src/profile/Instrument.module.css",
-        "value": "font-size: 11px",
-        "context": "font-size: 11px;",
-        "sample": "font-size: 11px;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
         "value": "font-size: 16px",
         "context": "font-size: 16px;",
         "sample": "font-size: 16px;",
@@ -10495,14 +10516,14 @@
         "value": "letter-spacing: 0",
         "context": "letter-spacing: 0;",
         "sample": "letter-spacing: 0;",
-        "count": 6
+        "count": 4
       },
       {
         "file": "src/profile/Instrument.module.css",
         "value": "line-height: 1",
         "context": "line-height: 1;",
         "sample": "line-height: 1;",
-        "count": 4
+        "count": 3
       },
       {
         "file": "src/profile/Instrument.module.css",
@@ -11137,6 +11158,20 @@
         "count": 1
       },
       {
+        "file": "src/components/patterns/Say/SayCapsule.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Say/SayCapsule.tsx",
+        "value": "button",
+        "context": "<button type=\"button\" onClick={() => setSaid(null)}>",
+        "sample": "<button type=\"button\" onClick={() => setSaid(null)}>",
+        "count": 1
+      },
+      {
         "file": "src/connections/ui/ConnectionsPanel.tsx",
         "value": "button",
         "context": "<button",
@@ -11200,6 +11235,13 @@
         "count": 4
       },
       {
+        "file": "src/profile/Choice.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
         "file": "src/profile/chrome/ChromeMenu.tsx",
         "value": "button",
         "context": "<button",
@@ -11235,6 +11277,13 @@
         "count": 3
       },
       {
+        "file": "src/profile/EmptyLine.tsx",
+        "value": "button",
+        "context": "<button type=\"button\" className={styles[\"emptyAction\"]} onClick={onAct}>",
+        "sample": "<button type=\"button\" className={styles[\"emptyAction\"]} onClick={onAct}>",
+        "count": 1
+      },
+      {
         "file": "src/profile/Find.tsx",
         "value": "button",
         "context": "<button",
@@ -11247,6 +11296,13 @@
         "context": "<input",
         "sample": "<input",
         "count": 1
+      },
+      {
+        "file": "src/profile/Lines.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
       },
       {
         "file": "src/profile/Lists.tsx",
@@ -11281,27 +11337,6 @@
         "value": "input",
         "context": "<input",
         "sample": "<input",
-        "count": 1
-      },
-      {
-        "file": "src/profile/parts.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 8
-      },
-      {
-        "file": "src/profile/parts.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" className={styles[\"emptyAction\"]} onClick={onAct}>",
-        "sample": "<button type=\"button\" className={styles[\"emptyAction\"]} onClick={onAct}>",
-        "count": 1
-      },
-      {
-        "file": "src/profile/parts.tsx",
-        "value": "textarea",
-        "context": "<textarea",
-        "sample": "<textarea",
         "count": 1
       },
       {
@@ -11347,6 +11382,20 @@
         "count": 3
       },
       {
+        "file": "src/profile/Reply.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Reply.tsx",
+        "value": "textarea",
+        "context": "<textarea",
+        "sample": "<textarea",
+        "count": 1
+      },
+      {
         "file": "src/profile/Results.tsx",
         "value": "button",
         "context": "<button",
@@ -11358,20 +11407,6 @@
         "value": "input",
         "context": "<input",
         "sample": "<input",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Screen.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Screen.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" onClick={() => setSaid(null)}>",
-        "sample": "<button type=\"button\" onClick={() => setSaid(null)}>",
         "count": 1
       },
       {

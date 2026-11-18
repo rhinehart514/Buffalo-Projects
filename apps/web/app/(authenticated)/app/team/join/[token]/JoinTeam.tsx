@@ -3,8 +3,8 @@
 import { Link, useTransitionRouter } from "next-view-transitions";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/Button";
 import styles from "@/profile/Instrument.module.css";
-import { Move } from "@/profile/parts";
 import { ProfileShell } from "@/profile/ProfileShell";
 import { teamClient } from "@/teams/client";
 import { TEAM_INVITE_DAYS } from "@/teams/contracts";
@@ -61,9 +61,14 @@ export function JoinTeam({
         <div className={styles["teamStart"]}>
           {from ? (
             <>
-              <Move hint="↵" working={working} onClick={() => void join()}>
+              <Button
+                variant="move"
+                hint="↵"
+                working={working}
+                onClick={() => void join()}
+              >
                 Join {from.team}
-              </Move>
+              </Button>
               <Link href="/app" className={styles["quiet"]}>
                 Not now
               </Link>

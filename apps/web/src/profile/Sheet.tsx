@@ -8,9 +8,9 @@ import {
 } from "react";
 
 import sheet from "./OfferingComposer.module.css";
-import { Icon } from "./parts";
 
 import { Dialog } from "@/components/ui/Dialog";
+import { Icon } from "@/components/ui/Icon";
 
 /** How far the sheet travels as it opens: a share of the way from its opener. */
 const TRAVEL = 0.18;

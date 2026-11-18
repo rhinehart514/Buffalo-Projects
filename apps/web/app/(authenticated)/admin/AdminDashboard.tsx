@@ -2,7 +2,6 @@
 
 import { AnimatePresence, m } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import { AccessBoundariesTab } from "./tabs/AccessBoundariesTab";
 import { ClicksTab } from "./tabs/ClicksTab";
@@ -18,6 +17,7 @@ import { UsersTab } from "./tabs/UsersTab";
 import { VouchesTab } from "./tabs/VouchesTab";
 import type { BuilderItem, Tab } from "./types";
 
+import { say } from "@/components/patterns/Say/say";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
 import { Toggle } from "@/components/ui/toggle";
@@ -164,14 +164,22 @@ export function AdminDashboard() {
           b.uid === builder.uid ? { ...b, status: nextStatus } : b,
         ),
       );
-      toast.success(
-        isSuspended
+      say({
+        look: "toast",
+        tone: "done",
+        text: isSuspended
           ? `${builder.name} reinstated`
           : `${builder.name} suspended`,
-      );
+        irreversible: true,
+      });
     } catch (err) {
       logger.error("Failed to suspend builder:", err);
-      toast.error("Something went wrong. Please try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Something went wrong. Please try again.",
+        irreversible: true,
+      });
     }
   }, []);
 
@@ -193,10 +201,20 @@ export function AdminDashboard() {
           b.uid === builder.uid ? { ...b, status: "deleted" } : b,
         ),
       );
-      toast.success(`${builder.name} deleted`);
+      say({
+        look: "toast",
+        tone: "done",
+        text: `${builder.name} deleted`,
+        irreversible: true,
+      });
     } catch (err) {
       logger.error("Failed to delete builder:", err);
-      toast.error("Something went wrong. Please try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Something went wrong. Please try again.",
+        irreversible: true,
+      });
     }
   }, []);
 

@@ -1,0 +1,57 @@
+/* The tick a picked row shows. Moved whole from the profile instrument; rows
+   and hit areas that change it on hover still do so by [data-slot="check"]. */
+
+.check {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--fi-r-micro);
+  background: var(--fi-sunk);
+  /* The unchecked box is found by its edge (3:1 on field, plate, sunk). */
+  box-shadow: var(--fi-ring-edge);
+  color: var(--fi-on-blue);
+  font-family: inherit; /* not the [data-slot] face: it inherits, as before */
+}
+
+.check[data-on-sunk="true"] {
+  background: var(--fi-sunk2);
+}
+
+.check[data-state="on"],
+.check[data-state="some"] {
+  background: var(--fi-blue);
+  box-shadow: none;
+}
+
+.check svg {
+  animation: fade 150ms ease-out backwards;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tick {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* Press: the same transition as everything else you press. */
+.check {
+  transition-property: scale, background-color, color, box-shadow;
+  transition-duration: var(--fi-quick);
+  transition-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .check svg {
+    animation-name: tick;
+  }
+}

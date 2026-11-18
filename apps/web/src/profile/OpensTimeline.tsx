@@ -3,10 +3,13 @@
 import { useEffect, useState, type CSSProperties } from "react";
 
 import { plural } from "./modelShared";
-import { Face, Icon, Move } from "./parts";
 import b from "./ProjectBold.module.css";
 import type { ProjectSend } from "./projectSends";
 import type { Opener, PersonRef } from "./tableModel";
+
+import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
+import { Icon } from "@/components/ui/Icon";
 
 const DAY_MS = 86_400_000;
 const MONTH_DAY = new Intl.DateTimeFormat("en-US", {
@@ -180,9 +183,9 @@ function SendLine({
           : "Not opened yet"}
       </span>
       {link ? (
-        <Move
-          tone="quiet"
-          size="small"
+        <Button
+          variant="move-quiet"
+          size="sm"
           disabled={state === "copying"}
           aria-label={`Copy ${send.person.name}’s link again`}
           onClick={() => {
@@ -195,7 +198,7 @@ function SendLine({
         >
           <Icon name={state === "copied" ? "check" : "link"} size={14} />
           {state === "copied" ? "Copied" : "Copy their link"}
-        </Move>
+        </Button>
       ) : (
         <span />
       )}
