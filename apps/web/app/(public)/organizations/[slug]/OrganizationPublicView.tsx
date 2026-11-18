@@ -8,6 +8,7 @@ import { LakeContours } from "./LakeContours";
 import styles from "./OrganizationRecord.module.css";
 
 import { ButtonLink } from "@/components/ui/Button";
+import { postedEventId } from "@/events/organizationRecord";
 import { InterestControl } from "@/interest/InterestControl";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
@@ -505,13 +506,22 @@ export function OrganizationPublicView({
                       For: {offering.audience}
                     </p>
                   )}
-                  <a
-                    className={styles["relationLink"]}
-                    href={`/api/organizations/${encodeURIComponent(organization.id)}/offerings/${offering.id}/go`}
-                    rel="nofollow"
-                  >
-                    {offering.action} at {new URL(offering.url).hostname} →
-                  </a>
+                  {offering.url ? (
+                    <a
+                      className={styles["relationLink"]}
+                      href={`/api/organizations/${encodeURIComponent(organization.id)}/offerings/${offering.id}/go`}
+                      rel="nofollow"
+                    >
+                      {offering.action} at {new URL(offering.url).hostname} →
+                    </a>
+                  ) : (
+                    <a
+                      className={styles["relationLink"]}
+                      href={`/events/${postedEventId(offering.id)}`}
+                    >
+                      Take a spot on its page →
+                    </a>
+                  )}
                   {offering.kind === "project" && connectHref ? (
                     <a
                       className={styles["relationLink"]}

@@ -109,4 +109,28 @@ describe("an Offering's fields", () => {
     ).toBe(true);
     expect(offeringIsPublishable(job)).toBe(true);
   });
+
+  it("needs a link unless people sign up on the event's own page", () => {
+    expect(offeringFieldsSchema.safeParse({ ...job, url: null }).success).toBe(
+      false,
+    );
+    expect(
+      offeringFieldsSchema.safeParse({ ...event, url: null }).success,
+    ).toBe(false);
+    expect(
+      offeringFieldsSchema.safeParse({
+        ...event,
+        url: null,
+        lineup: { slotMinutes: 3 },
+      }).success,
+    ).toBe(true);
+    expect(
+      offeringFieldsSchema.safeParse({ ...job, lineup: { slotMinutes: 3 } })
+        .success,
+    ).toBe(false);
+    expect(
+      offeringFieldsSchema.safeParse({ ...event, lineup: { slotMinutes: 0 } })
+        .success,
+    ).toBe(false);
+  });
 });

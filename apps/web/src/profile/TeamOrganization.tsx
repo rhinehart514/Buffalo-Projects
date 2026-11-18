@@ -21,6 +21,7 @@ import o from "./TeamOrganization.module.css";
 import { useProfile } from "./useProfile";
 
 import { Input } from "@/components/ui/Input";
+import { postedEventId } from "@/events/organizationRecord";
 import { targetIdFromHref } from "@/interest/contracts";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 import type {
@@ -647,7 +648,10 @@ function OwnRow({
         <span className={o["when"]}>
           {day(offering.startsAt ?? offering.updatedAt)}
         </span>
-        <a href={offering.url} className={o["what"]}>
+        <a
+          href={offering.url ?? `/events/${postedEventId(offering.id)}`}
+          className={o["what"]}
+        >
           {offering.title}
         </a>
         <span
