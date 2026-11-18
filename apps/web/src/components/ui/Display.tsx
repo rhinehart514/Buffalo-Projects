@@ -18,7 +18,7 @@ const displayVariants = cva(
     variants: {
       size: {
         xl: "text-[length:var(--bp-size-statement)] leading-[1.0]",
-        lg: "text-[length:var(--bp-size-display)] leading-[1.04]",
+        lg: "text-[length:inherit] leading-[1.04]",
         md: "text-[26px] leading-[1.08] sm:text-[34px]",
       },
     },

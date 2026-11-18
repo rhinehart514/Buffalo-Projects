@@ -9,6 +9,7 @@ import {
   compareUiDriftToBaseline,
   createUiDriftBaseline,
   uiDriftBaselineTotals,
+  undefinedCustomPropertyErrors,
 } from "./audit-ui-drift.mjs";
 import { totalsGrowth } from "../../../scripts/baseline-growth.mjs";
 
@@ -242,7 +243,8 @@ test("allows semantic color wrappers, tokens and generated artifacts", async () 
       'export const view = <div className="bg-background text-foreground bg-[hsl(var(--primary))]" style={{ color: "rgb( var(--brand) / 0.2)" }} />;',
     "app/local.css":
       ".good { color: hsl(\n  var(--foreground)); background: oklch(var(--local-color)); }",
-    "src/tokens/colors.ts": 'export const color = "#abcdef";',
+    "src/tokens/generated/colors.ts": 'export const color = "#abcdef";',
+    "src/tokens/profileInstrument.css": ":root { --fi-ink: #abcdef; }",
     "src/styles/tokens.generated.css": ":root { --color: #abcdef; }",
     "src/styles/theme.generated.css": ":root { --color: oklch(0.7 0.2 150); }",
     "src/theme.generated.tsx": 'export const color = "rgb(1 2 3)";',
@@ -319,4 +321,45 @@ test("multiline color identity includes channels beyond the opening source line"
   const newFindings = compareUiDriftToBaseline(collectUiDrift(root), baseline);
   assert.equal(newFindings.length, 1);
   assert.equal(newFindings[0].value, "rgb( 1 3 var(--blue-channel) / 0.5 )");
+});
+
+test("hand-written token CSS and TS are scanned like product source", async () => {
+  const root = await fixture({
+    "src/tokens/brand.ts": 'export const brand = "#1e5be6";',
+    "src/tokens/folderSurfaces.css": ".gf-root { --folder-ink: #141416; }",
+    "src/tokens/profileInstrument.css": ":root { --fi-ink: #141416; }",
+    "src/tokens/generated/colors.ts": 'export const ramp = "#141416";',
+  });
+  const report = collectUiDrift(root);
+  assert.deepEqual(
+    report.findings
+      .filter(({ name }) => name === "hardcoded color")
+      .map(({ file }) => file)
+      .sort(),
+    ["src/tokens/brand.ts", "src/tokens/folderSurfaces.css"],
+  );
+});
+
+test("an undefined var() fails --check with a message naming the fix, and cannot be baselined", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":root { --bp-radius: 24px; }\n:focus-visible { outline: 2px solid currentColor; }\n",
+    "app/page.module.css":
+      ".panel { border-radius: var(--bp-radius); }\n.old { border-radius: var(--bp-radius-panel); }\n",
+  });
+  const report = collectUiDrift(root);
+  assert.deepEqual(
+    report.undefinedCustomProperties.map(({ name, file }) => ({ name, file })),
+    [{ name: "--bp-radius-panel", file: "app/page.module.css" }],
+  );
+  const baseline = createUiDriftBaseline(report);
+  assert.equal(
+    Object.values(baseline.categories)
+      .flat()
+      .some((entry) => entry.value.includes("--bp-radius-panel")),
+    false,
+  );
+  const errors = undefinedCustomPropertyErrors(report).join("\n");
+  assert.match(errors, /app\/page\.module\.css:2 --bp-radius-panel/u);
+  assert.match(errors, /Fix: point the read at the real token/u);
 });

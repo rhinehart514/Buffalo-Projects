@@ -110,9 +110,9 @@ div.importHost > div > section:first-child {
   padding: 28px 0 72px;
 }
 
-/* Older results fade their bar only; the words stay at full strength. */
+/* Result bars render at full strength; nothing ages them yet. */
 div.importHost [data-slot="button"] > i {
-  opacity: var(--fade, 1);
+  opacity: 1;
 }
 
 /* "Run" on a check that hasn't run is a plain word, not a faded one. */
