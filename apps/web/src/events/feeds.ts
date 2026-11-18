@@ -580,6 +580,51 @@ const EVENT_SOURCE_DEFINITIONS: readonly {
       },
     },
   },
+  {
+    priority: 30,
+    feed: tribeCalendar("squeaky-wheel", "Squeaky Wheel", "squeaky.org", {
+      eventFamily: "Squeaky Wheel Film & Media Art Center",
+      type: "media arts event",
+      audience: "filmmakers, media artists, and creative technologists",
+    }),
+  },
+  {
+    priority: 31,
+    feed: meetupGroup("serendipitylabssenecaone", "Serendipity Labs Buffalo", {
+      eventFamily: "Serendipity Labs Buffalo",
+      type: "coworking networking event",
+      audience: "founders, freelancers, and remote workers",
+    }),
+  },
+  {
+    priority: 32,
+    feed: meetupGroup("wnyybp", "WNY Young Business Professionals", {
+      eventFamily: "WNY Young Business Professionals",
+      type: "business networking event",
+      audience: "young professionals and entrepreneurs",
+    }),
+  },
+  {
+    priority: 33,
+    feed: lumaCalendar(
+      "luma-upstate-venture-connect",
+      "Upstate Venture Connect",
+      "cal-6Y2CVpOut7hZrJj",
+      {
+        eventFamily: "Upstate Venture Connect",
+        type: "startup ecosystem event",
+        audience: "Upstate New York founders and startup operators",
+      },
+    ),
+  },
+  {
+    priority: 34,
+    feed: lumaCalendar("luma-bootsector", "BootSector", "cal-TlNCF8aP6PP0m3c", {
+      eventFamily: "BootSector",
+      type: "startup community event",
+      audience: "founders, builders, and startup operators",
+    }),
+  },
 ];
 
 export const EVENT_FEEDS: readonly EventFeed[] = EVENT_SOURCE_DEFINITIONS.map(

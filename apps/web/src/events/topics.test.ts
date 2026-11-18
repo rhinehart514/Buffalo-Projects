@@ -74,6 +74,39 @@ describe("event topic rules", () => {
     ]);
   });
 
+  it("finds builder events by title and by builder-community host", () => {
+    // Titles that name the startup event itself.
+    expect(slugs({ name: "Startup Wednesday Buffalo" })).toContain("startups");
+    expect(slugs({ name: "Pitch Your Buffalo" })).toContain("startups");
+    expect(slugs({ name: "Founders Breakfast" })).toContain("startups");
+    expect(slugs({ type: "student business plan competition" })).toContain(
+      "startups",
+    );
+    // Ecosystem and tech-community hosts.
+    expect(
+      slugs({ name: "Office Hours", host: "Upstate Venture Connect" }),
+    ).toEqual(["startups"]);
+    expect(
+      slugs({ name: "Virtual Project Night", host: "Buffalo Game Space" }),
+    ).toEqual(["tech"]);
+    expect(
+      slugs({
+        name: "Are You Lender Ready?!",
+        host: "Women's Business Center at Canisius",
+      }),
+    ).toEqual(["small-business"]);
+    expect(slugs({ type: "coworking space mixer" })).toEqual(["networking"]);
+    expect(slugs({ name: "Intro to Arduino" })).toEqual(["maker"]);
+  });
+
+  it("keeps lookalike titles out of startups", () => {
+    expect(slugs({ name: "Pitch Perfect (2012)" })).not.toContain("startups");
+    expect(slugs({ name: "Founders Day Celebration" })).not.toContain(
+      "startups",
+    );
+    expect(slugs({ name: "Capital Region Choir" })).not.toContain("startups");
+  });
+
   it("reads the AI acronym case-sensitively from titles", () => {
     expect(slugs({ name: "IP for AI Startups" })).toContain("tech");
     expect(slugs({ name: "Fair trade bazaar" })).toEqual(["festivals"]);

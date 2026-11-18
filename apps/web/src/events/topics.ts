@@ -70,13 +70,25 @@ const TECH_TYPE =
 // Case-sensitive: "AI" the acronym, never the letters inside a word.
 const TECH_NAME_ACRONYM = /\b(?:AI|LLMs?|ML)\b/u;
 const TECH_NAME =
-  /\b(?:artificial intelligence|machine learning|python|javascript|rust|wordpress|hackathon|cybersecurity|infosec)\b/iu;
+  /\b(?:artificial intelligence|machine learning|python|javascript|rust|wordpress|hackathon|cybersecurity|infosec|robotics|game dev\w*)\b/iu;
+// Hosts whose every listing is a technology community's own event.
+const TECH_HOST =
+  /\b(?:techbuffalo|buffalo game space|infosec 716|code and coffee|rust meetup|wordpress meetup|ub ?hacking|ubnetdef|ub acm|ub forge|devops buffalo|data science community|women in tech|infotech wny|buffaio|makeopensource)\b/iu;
 
 const STARTUP_TYPE =
-  /\b(?:founders?|startups?|entrepreneur\w*|investors?|pitch|venture|incubat\w*|accelerator|demo day|innovation)\b/iu;
+  /\b(?:founders?|startups?|entrepreneur\w*|investors?|pitch|venture|incubat\w*|accelerator|demo day|innovation|business plan|capital)\b/iu;
+// Titles that name the startup itself: "Startup Wednesday", "Pitch Your
+// Buffalo", "Founders Breakfast". Never a bare "capital" or "venture" here,
+// which titles use for other things.
+// "Pitch Perfect" and "Founders Day" are not startup events.
+const STARTUP_NAME =
+  /\b(?:startups?|founders?(?!'?s?\s+day)|pitch (?:nights?|competitions?|days?|events?|sessions?|practice|decks?)|pitch your|demo day|accelerators?|incubators?|venture capital|angel investors?|entrepreneurs?|entrepreneurship|business plan)\b/iu;
+// Organizations whose listings are startup-ecosystem programs.
+const STARTUP_HOST =
+  /\b(?:43north|launch ny|upstate venture connect|bootsector|19 ideas|wny venture association|startup grind|founder institute|founders first|blackstone launchpad|ub startup|z80 labs|incubator network|entrepreneurial leadership)\b/iu;
 
 const NETWORKING_TYPE =
-  /\b(?:networking|coffee meetup|happy hour|reception|mixer)\b/iu;
+  /\b(?:networking|coffee meetup|happy hour|reception|mixer|coworking)\b/iu;
 const NETWORKING_NAME =
   /\b(?:networking|mixer|happy hour|reception|open coffee)\b/iu;
 
@@ -92,14 +104,18 @@ const NOT_A_CLASS =
   /\b(?:reception|celebration|connect|awards?|gala|party|forum)\b/iu;
 
 const MAKER_WORDS =
-  /\b(?:maker\w*|fabrication|3d print\w*|laser cut\w*|cricut|soldering|woodworking)\b/iu;
+  /\b(?:maker\w*|hackerspace|fab ?lab|fabrication|3d print\w*|laser cut\w*|cricut|soldering|woodworking|electronics|arduino|raspberry pi|cnc)\b/iu;
 
 const CAREER_TYPE =
   /\b(?:careers?|hiring|job fair|recruit\w*|internships?|employer)\b/iu;
 const CAREER_NAME =
   /\b(?:career fair|job fair|opportunity fair|industry day|career trek|careers?)\b/iu;
 
-const SMALL_BUSINESS_TYPE = /\bsmall business\b/iu;
+const SMALL_BUSINESS_TYPE =
+  /\b(?:small business|lender|business acquisition|buying a business)\b/iu;
+// Organizations that exist to help people start and run small businesses.
+const SMALL_BUSINESS_HOST =
+  /\b(?:women'?s business center|sbdc|small business development center|score western ny|business hub|veterans business outreach)\b/iu;
 
 const UB_HOST = /^(?:university at buffalo|ub\b|ubhacking|suny buffalo)/iu;
 
@@ -150,6 +166,7 @@ export const EVENT_TOPICS: readonly EventTopic[] = [
     matches: (event) =>
       event.relevance?.category === "technology" ||
       has(TECH_TYPE, event.type) ||
+      has(TECH_HOST, event.host) ||
       has(TECH_NAME_ACRONYM, event.name) ||
       has(TECH_NAME, event.name),
   },
@@ -161,7 +178,10 @@ export const EVENT_TOPICS: readonly EventTopic[] = [
     summary:
       "Founder meetups, pitch competitions, investor forums, and programs for people starting companies.",
     matches: (event) =>
-      event.relevance?.category === "startups" || has(STARTUP_TYPE, event.type),
+      event.relevance?.category === "startups" ||
+      has(STARTUP_TYPE, event.type) ||
+      has(STARTUP_HOST, event.host) ||
+      has(STARTUP_NAME, event.name),
   },
   {
     slug: "networking",
@@ -227,7 +247,8 @@ export const EVENT_TOPICS: readonly EventTopic[] = [
       "Legal clinics, advising sessions, and workshops for small business owners and entrepreneurs.",
     matches: (event) =>
       event.relevance?.category === "small-business" ||
-      has(SMALL_BUSINESS_TYPE, event.type),
+      has(SMALL_BUSINESS_TYPE, event.type) ||
+      has(SMALL_BUSINESS_HOST, event.host),
   },
   {
     slug: "university-at-buffalo",

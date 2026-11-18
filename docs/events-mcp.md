@@ -39,6 +39,10 @@ Search published events by words (`query`), an inclusive date window (`from`, `t
 
 Load one published event by the ID returned from `search_events`. That is the same ID as in `https://buffaloprojects.com/events/{id}`. An unknown or expired ID returns `event: null`, not an error.
 
+### `get_event_history`
+
+Load one host's record by the `host` name `search_events` returns (case does not matter): past and upcoming date counts, the first date on record, the last past date, the next date, and each program with at least two dates, including programs with no date listed now. Past dates come from the records and the first-seen ledger, which keeps every event that left after its date. `everyMonth` is set only when every calendar month in the span had a listed date. Nothing here is a stated or predicted cadence: counts start when Buffalo Projects began reading the host's sources. An unknown host returns `history: null`.
+
 ### `list_event_sources`
 
 List the snapshot's source runs (health, observed and published counts, reasons) and the calendar feeds and pages Buffalo Projects reads.

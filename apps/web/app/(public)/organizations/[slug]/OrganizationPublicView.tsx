@@ -286,6 +286,7 @@ export function OrganizationPublicView({
   newRecordIds = [],
   openRoles = null,
   sinceEvents = [],
+  eventRecord = null,
   nowMs = Date.now(),
   aroundTheReader = false,
   alsoComing = [],
@@ -315,6 +316,8 @@ export function OrganizationPublicView({
   readonly openRoles?: OpenRolesRead | null;
   /** Dated changes a returning visitor is told about. */
   readonly sinceEvents?: readonly RecordEvent[];
+  /** Past events on record for this host, from observed listings only. */
+  readonly eventRecord?: string | null;
   readonly nowMs?: number;
 }) {
   const { organization, jobs, events, sources } = projection;
@@ -585,6 +588,9 @@ export function OrganizationPublicView({
               <h2 id="organization-events" className={styles["sectionHeading"]}>
                 Upcoming events
               </h2>
+              {eventRecord ? (
+                <p className={styles["sectionIntro"]}>{eventRecord}</p>
+              ) : null}
             </div>
             <ul className={styles["eventPlates"]}>
               {[...events]

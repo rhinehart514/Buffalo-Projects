@@ -8,6 +8,11 @@ import { z } from "zod";
 const FirstSeenEntrySchema = z.object({
   firstSeenAt: z.iso.datetime(),
   removedAt: z.iso.datetime().nullable(),
+  /**
+   * Events only: the host and name the record stated when it left because its
+   * date had passed. Such an entry is history and is never forgotten.
+   */
+  ended: z.object({ host: z.string(), name: z.string() }).optional(),
 });
 
 const FirstSeenEntriesSchema = z.record(z.string(), FirstSeenEntrySchema);
@@ -34,6 +39,7 @@ export const FirstSeenLedgerSchema = z.object({
   liveness: LivenessStrikesSchema.default({}),
 });
 
+export type FirstSeenEntry = z.infer<typeof FirstSeenEntrySchema>;
 export type FirstSeenEntries = z.infer<typeof FirstSeenEntriesSchema>;
 export type FirstSeenLedger = z.infer<typeof FirstSeenLedgerSchema>;
 export type LivenessStrikes = z.infer<typeof LivenessStrikesSchema>;
@@ -51,12 +57,14 @@ const DAY_MS = 86_400_000;
 
 /**
  * Folds one snapshot diff into the ledger. Idempotent: applying the same step
- * twice leaves the ledger unchanged.
+ * twice leaves the ledger unchanged. Removed entries are forgotten after
+ * REMOVED_RETENTION_DAYS unless `keep` says the entry is lasting history.
  */
 export function advanceLedger(
   entries: FirstSeenEntries,
   step: LedgerStep,
   at: string,
+  keep: (key: string, entry: FirstSeenEntry) => boolean = () => false,
 ): FirstSeenEntries {
   const next = new Map(Object.entries(entries));
   for (const { from, to } of step.rekeyed) {
@@ -98,9 +106,10 @@ export function advanceLedger(
   return Object.fromEntries(
     [...next]
       .filter(
-        ([, entry]) =>
+        ([key, entry]) =>
           entry.removedAt === null ||
-          Date.parse(entry.removedAt) >= forgetBefore,
+          Date.parse(entry.removedAt) >= forgetBefore ||
+          keep(key, entry),
       )
       .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)),
   );

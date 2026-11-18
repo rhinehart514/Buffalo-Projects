@@ -50,15 +50,22 @@ export interface EventSeriesGroup {
 export interface PastEventEntry {
   readonly id: string;
   readonly date: string;
-  /** `sourceKey` of the record when it is still in the records. */
+  /**
+   * `sourceKey` of the record when it is still in the records, or of the host
+   * and name the ledger kept when it ended.
+   */
   readonly sourceKey?: string | undefined;
+  /** The host and name the source listed it under, when known. */
+  readonly host?: string | undefined;
+  readonly name?: string | undefined;
 }
 
 export function seriesPath(slug: string): string {
   return `/events/series/${encodeURIComponent(slug)}`;
 }
 
-function upcomingDates(event: PublishedEvent, today: string): string[] {
+/** An event's dates from its next one on; a continuous run counts once. */
+export function upcomingDates(event: PublishedEvent, today: string): string[] {
   const first = eventUpcomingDate(event, today);
   if (!first) {
     return [];
@@ -192,6 +199,52 @@ export function pastOccurrences(
     }
     return matches;
   });
+}
+
+/**
+ * `pastOccurrences` for every series at once, keyed by series key: one pass
+ * over the past entries instead of one per series.
+ */
+export function pastBySeries(
+  all: readonly EventSeriesGroup[],
+  past: readonly PastEventEntry[],
+): Map<string, PastEventEntry[]> {
+  const bySource = new Map<string, string>();
+  const byBase = new Map<string, string | null>();
+  for (const series of all) {
+    for (const key of series.sourceKeys) {
+      if (!bySource.has(key)) {
+        bySource.set(key, series.key);
+      }
+    }
+    for (const base of series.idBases) {
+      const owner = byBase.get(base);
+      byBase.set(
+        base,
+        owner === undefined || owner === series.key ? series.key : null,
+      );
+    }
+  }
+  const matched = new Map<string, PastEventEntry[]>();
+  const seen = new Set<string>();
+  for (const entry of past) {
+    if (seen.has(entry.id)) {
+      continue;
+    }
+    const key = entry.sourceKey
+      ? bySource.get(entry.sourceKey)
+      : byBase.get(eventIdDate(entry.id).base);
+    if (key) {
+      seen.add(entry.id);
+      const entries = matched.get(key);
+      if (entries) {
+        entries.push(entry);
+      } else {
+        matched.set(key, [entry]);
+      }
+    }
+  }
+  return matched;
 }
 
 export interface SeriesSummary {

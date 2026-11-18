@@ -13,7 +13,8 @@ export function recordLastDate(record: EventSourceRecord): string | null {
 
 /**
  * Every event known to have already happened: kept records whose dates are
- * past, and ledger ids whose date suffix is past. Upcoming events are never
+ * past, and ledger ids whose date suffix is past (with the host and name the
+ * ledger kept when the event ended, for entries folded since that was kept). Upcoming events are never
  * included, so a series counts each date once.
  */
 export function collectPastEventEntries(
@@ -29,16 +30,29 @@ export function collectPastEventEntries(
         id: record.id,
         date,
         sourceKey: sourceKey(record),
+        host: record.host,
+        name: record.name,
       });
     }
   }
-  for (const id of Object.keys(ledger)) {
+  for (const [id, entry] of Object.entries(ledger)) {
     if (entries.has(id)) {
       continue;
     }
     const { date } = eventIdDate(id);
     if (date && date < today) {
-      entries.set(id, { id, date });
+      entries.set(
+        id,
+        entry.ended
+          ? {
+              id,
+              date,
+              sourceKey: sourceKey(entry.ended),
+              host: entry.ended.host,
+              name: entry.ended.name,
+            }
+          : { id, date },
+      );
     }
   }
   return [...entries.values()].sort(

@@ -8,6 +8,7 @@ import { EVENT_FEEDS } from "@/events/feeds";
 import { getEventsSnapshot } from "@/events/publicIndex";
 import {
   createEventsMcpServer,
+  getEventHistoryMcpOutputSchema,
   searchEventsMcpOutputSchema,
 } from "@/events/mcp";
 
@@ -83,5 +84,63 @@ describe("events MCP over the live snapshot", () => {
         .parse(result.structuredContent)
         .feeds.map((feed) => feed.id),
     ).toEqual(EVENT_FEEDS.map((feed) => feed.id));
+  });
+});
+
+describe("get_event_history", () => {
+  it("reports a host's record from observed dates, with past-only programs", async () => {
+    const snapshot = getEventsSnapshot();
+    const host = snapshot.events[0]!.host;
+    const demoDay = (id: string, date: string) => ({
+      id,
+      date,
+      sourceKey: `${host.toLowerCase()}|demo day`,
+      host,
+      name: "Demo Day",
+    });
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
+    const historyClient = new Client({
+      name: "history-test",
+      version: "1.0.0",
+    });
+    await Promise.all([
+      createEventsMcpServer({
+        snapshot: { ...snapshot, events: [] },
+        today: () => "2026-01-01",
+        past: [
+          demoDay("demo-day-2025-06-12", "2025-06-12"),
+          demoDay("demo-day-2025-03-13", "2025-03-13"),
+        ],
+      }).connect(serverTransport),
+      historyClient.connect(clientTransport),
+    ]);
+    await historyClient.listTools();
+    const result = await historyClient.callTool({
+      name: "get_event_history",
+      arguments: { host: host.toUpperCase() },
+    });
+    const output = getEventHistoryMcpOutputSchema.parse(
+      result.structuredContent,
+    );
+    expect(output.history).toMatchObject({
+      host,
+      pastCount: 2,
+      upcomingCount: 0,
+      firstDate: "2025-03-13",
+      nextDate: null,
+      everyMonth: null,
+      summary:
+        "2 past events on record since March 2025. Last on Jun 12, 2025; no date is listed now.",
+      series: [{ name: "Demo Day", pastCount: 2, detailUrl: null }],
+    });
+    expect(output.guidance.record).toContain("on record");
+
+    const missing = await historyClient.callTool({
+      name: "get_event_history",
+      arguments: { host: "Nobody Anywhere" },
+    });
+    expect(missing.structuredContent).toMatchObject({ history: null });
+    await historyClient.close();
   });
 });

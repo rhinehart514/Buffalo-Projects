@@ -36,7 +36,7 @@ export const SURFACES: readonly Surface[] = [
     endpoint: "/api/events/mcp",
     href: "#mcp",
     summary:
-      "Upcoming events from their organizers with search_events, get_event, and list_event_sources.",
+      "Upcoming events from their organizers with search_events, get_event, get_event_history, and list_event_sources.",
   },
   {
     name: "Buffalo Projects MCP",

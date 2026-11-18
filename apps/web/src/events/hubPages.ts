@@ -1,4 +1,5 @@
 import { eventStructuredData } from "./eventStructuredData";
+import { historySentence, seriesHistory } from "./hostHistory";
 import { eventUpcomingDate } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
@@ -231,6 +232,8 @@ export interface SeriesPageModel {
   readonly hostPath: string | null;
   readonly places: readonly PlaceLink[];
   readonly nextDate: string | null;
+  /** Past dates on record, from observed listings only; null with none. */
+  readonly record: string | null;
   readonly groups: readonly EventListGroup[];
   readonly rows: readonly EventListRow[];
   readonly answers: readonly EventAnswer[];
@@ -379,6 +382,7 @@ export function buildSeriesPage(
     hostPath: slug ? organizationPath(slug) : null,
     places,
     nextDate: first,
+    record: historySentence(seriesHistory(series, all, past), "date", today),
     groups: weekGroups(upcoming, today, hostSlug),
     rows: datedRows(upcoming, hostSlug),
     answers: seriesAnswers(series, places),

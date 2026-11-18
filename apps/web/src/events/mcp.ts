@@ -7,6 +7,7 @@ import {
   VISION_MCP_INSTRUCTION,
 } from "@/buildSeason/mcp";
 import { EventFeedSchema, EVENT_FEEDS } from "@/events/feeds";
+import { hostHistory, historySentence } from "@/events/hostHistory";
 import {
   EventsSnapshotCoverageSchema,
   PublishedEventSchema,
@@ -14,6 +15,7 @@ import {
   type PublishedEventsSnapshot,
 } from "@/events/schema";
 import { searchEvents } from "@/events/search";
+import type { PastEventEntry } from "@/events/series";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
 
@@ -61,6 +63,61 @@ export const getEventMcpOutputSchema = z.object({
   guidance: eventsGuidanceSchema,
 });
 
+const getEventHistoryInputSchema = z
+  .object({
+    host: z
+      .string()
+      .min(1)
+      .max(120)
+      .describe(
+        "The host exactly as search_events returns it in `host`, such as 43North. Case does not matter.",
+      ),
+  })
+  .strict();
+
+const observedDatesSchema = {
+  pastCount: z
+    .number()
+    .int()
+    .min(0)
+    .describe("Past dates Buffalo Projects saw listed by the source."),
+  upcomingCount: z.number().int().min(0),
+  firstDate: isoDate
+    .nullable()
+    .describe("The earliest listed date on record, past or upcoming."),
+  lastPastDate: isoDate.nullable(),
+  nextDate: isoDate.nullable(),
+  everyMonth: z
+    .object({ from: isoDate, to: isoDate, months: z.number().int() })
+    .nullable()
+    .describe(
+      "Set only when every calendar month from `from` to `to` had a listed date. Not a stated cadence.",
+    ),
+};
+
+export const getEventHistoryMcpOutputSchema = z.object({
+  history: z
+    .object({
+      host: z.string(),
+      ...observedDatesSchema,
+      summary: z.string().nullable(),
+      series: z.array(
+        z.object({
+          name: z.string(),
+          host: z.string(),
+          detailUrl: z
+            .url()
+            .nullable()
+            .describe("The series page while it has upcoming dates."),
+          ...observedDatesSchema,
+          summary: z.string().nullable(),
+        }),
+      ),
+    })
+    .nullable(),
+  guidance: eventsGuidanceSchema.extend({ record: z.string() }),
+});
+
 export const listEventSourcesMcpOutputSchema = z.object({
   checkedAt: z.iso.datetime(),
   coverage: EventsSnapshotCoverageSchema,
@@ -78,6 +135,8 @@ export const listEventSourcesMcpOutputSchema = z.object({
 export interface EventsMcpServerOptions {
   snapshot?: PublishedEventsSnapshot;
   today?: () => string;
+  /** Past dates on record; defaults to the live records and ledger. */
+  past?: readonly PastEventEntry[];
 }
 
 function utcToday(): string {
@@ -225,6 +284,65 @@ export function registerEventsMcpTools(
               {
                 type: "text" as const,
                 text: "No published event matched that ID.",
+              },
+            ],
+            structuredContent: result,
+          };
+    },
+  );
+
+  server.registerTool(
+    "get_event_history",
+    {
+      title: "Get a Buffalo event host's record",
+      description:
+        "What one host has listed over time: past and upcoming date counts, the first date on record, and each recurring series, counted only from dates Buffalo Projects saw in the host's sources. Never a stated or predicted cadence.",
+      inputSchema: getEventHistoryInputSchema,
+      outputSchema: getEventHistoryMcpOutputSchema,
+      annotations: READ_ONLY,
+    },
+    async ({ host }) => {
+      const day = today();
+      const snapshot = await readSnapshot();
+      const past =
+        options.past ??
+        (await (async () => {
+          const context = await (
+            await import("./readContext")
+          ).readEventContext(day);
+          const { collectPastEventEntries } = await import("./history");
+          return collectPastEventEntries(
+            day,
+            context.records,
+            context.firstSeen,
+          );
+        })());
+      const record = hostHistory(host, snapshot.events, day, past);
+      const result = getEventHistoryMcpOutputSchema.parse({
+        history: record
+          ? {
+              ...record,
+              summary: historySentence(record, "event", day),
+              series: record.series.map(({ path, ...series }) => ({
+                ...series,
+                detailUrl: path ? `${SITE_URL}${path}` : null,
+                summary: historySentence(series, "date", day),
+              })),
+            }
+          : null,
+        guidance: {
+          ...eventsGuidance(),
+          record:
+            'Counts and dates are what the host\'s public sources listed while Buffalo Projects read them, starting when it began reading. Say "on record"; do not describe them as how often the host runs events.',
+        },
+      });
+      return record
+        ? jsonResult(result)
+        : {
+            content: [
+              {
+                type: "text" as const,
+                text: "No events on record for that host.",
               },
             ],
             structuredContent: result,
