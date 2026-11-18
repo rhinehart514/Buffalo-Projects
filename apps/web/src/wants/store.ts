@@ -24,16 +24,35 @@ export async function readWants(
   return parsed.success ? parsed.data : NO_WANTS;
 }
 
-/** Saving is saying it again: the date moves to now. */
+const TERM_FIELDS = ["rate", "availability", "location", "notFor"] as const;
+
+function saysTheSame(a: WantsInput, b: WantsInput): boolean {
+  return (
+    a.wants.join() === b.wants.join() &&
+    TERM_FIELDS.every(
+      (field) => (a.terms[field] ?? "") === (b.terms[field] ?? ""),
+    )
+  );
+}
+
+/**
+ * Saving is saying it again: the date moves to now. Only showing or hiding it
+ * on the public page leaves the date where it was, because nothing new was said.
+ */
 export async function saveWants(
   uid: string,
   input: WantsInput,
   options: { db?: Firestore; now?: Date } = {},
 ): Promise<Wants> {
+  const db = options.db ?? adminDb;
+  const before = await readWants(uid, db);
+  const said = before.saidAt === null || !saysTheSame(input, before);
   const wants: Wants = {
-    ...input,
-    saidAt: (options.now ?? new Date()).toISOString(),
+    wants: input.wants,
+    terms: input.terms,
+    shown: input.shown ?? before.shown,
+    saidAt: said ? (options.now ?? new Date()).toISOString() : before.saidAt,
   };
-  await wantsDoc(uid, options.db ?? adminDb).set(wants);
+  await wantsDoc(uid, db).set(wants);
   return wants;
 }

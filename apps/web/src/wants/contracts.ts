@@ -57,13 +57,25 @@ export const wantsInputSchema = z.object({
       message: "Each want appears once.",
     }),
   terms: termsSchema,
+  /**
+   * Whether the owner's public page says it. Off until they turn it on;
+   * leaving it out keeps what they chose before.
+   */
+  shown: z.boolean().optional(),
 });
 export type WantsInput = z.infer<typeof wantsInputSchema>;
 
 export const wantsSchema = wantsInputSchema.extend({
+  /** Whether the owner's public page says it. Off until they turn it on. */
+  shown: z.boolean().default(false),
   /** When the person last said this. Null until they have said anything. */
   saidAt: z.string().datetime().nullable(),
 });
 export type Wants = z.infer<typeof wantsSchema>;
 
-export const NO_WANTS: Wants = { wants: [], terms: {}, saidAt: null };
+export const NO_WANTS: Wants = {
+  wants: [],
+  terms: {},
+  shown: false,
+  saidAt: null,
+};

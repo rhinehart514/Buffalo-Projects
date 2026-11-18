@@ -37,6 +37,31 @@ describe("wants", () => {
     ]);
   });
 
+  it("keeps the public page off until the owner turns it on", async () => {
+    const { db } = createFirestoreFixture();
+    const said = await saveWants(
+      "u1",
+      { wants: ["job"], terms: {} },
+      { db, now: NOW },
+    );
+    expect(said.shown).toBe(false);
+    const later = new Date("2026-11-12T15:00:00.000Z");
+    const shown = await saveWants(
+      "u1",
+      { wants: ["job"], terms: {}, shown: true },
+      { db, now: later },
+    );
+    // Showing it says nothing new, so the date stays.
+    expect(shown).toMatchObject({ shown: true, saidAt: NOW.toISOString() });
+    // Saying it again keeps it shown and moves the date.
+    const again = await saveWants(
+      "u1",
+      { wants: ["job"], terms: { rate: "$65 an hour" } },
+      { db, now: later },
+    );
+    expect(again).toMatchObject({ shown: true, saidAt: later.toISOString() });
+  });
+
   it("refuses the same want twice", () => {
     expect(
       wantsInputSchema.safeParse({ wants: ["job", "job"], terms: {} }).success,
