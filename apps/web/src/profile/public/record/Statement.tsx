@@ -180,9 +180,9 @@ export function Statement({
     text = edit.render(done);
   } else if (canEdit && edit) {
     text = (
-      <button
+      <Button
         ref={opener}
-        type="button"
+        variant="surface"
         className={`${styles["text"]} ${styles["editText"]}`}
         aria-describedby={prompt ? undefined : signerId}
         onClick={() => setEditing(true)}
@@ -191,7 +191,7 @@ export function Statement({
           <span className={styles["srOnly"]}>Edit {edit.label}: </span>
         )}
         {statement.text}
-      </button>
+      </Button>
     );
   } else if (statement.href) {
     const outside = /^https?:/u.test(statement.href);
@@ -435,15 +435,15 @@ export function EditableName({
   }
   return (
     <h1 className={styles["name"]}>
-      <button
+      <Button
         ref={opener}
-        type="button"
+        variant="surface"
         className={styles["editText"]}
         onClick={() => setEditing(true)}
       >
         <span className={styles["srOnly"]}>Edit your name: </span>
         {name}
-      </button>
+      </Button>
     </h1>
   );
 }
