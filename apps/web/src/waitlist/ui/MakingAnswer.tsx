@@ -8,7 +8,7 @@ import type { MyWaitlistView } from "../contracts";
 import local from "./MakingAnswer.module.css";
 import { MakingSheet, problemFrom, type SaveMaking } from "./MakingSheet";
 
-import { Move } from "@/profile/parts";
+import { Button } from "@/components/ui/Button";
 
 /** Whether the person has said anything at all about what they're making. */
 export function hasAnswered(entry: MyWaitlistView): boolean {
@@ -97,9 +97,13 @@ export function MakingAnswer({
             ) : null}
           </div>
           <div className={local["moves"]}>
-            <Move tone="quiet" size="small" onClick={() => setOpen(true)}>
+            <Button
+              variant="move-quiet"
+              size="sm"
+              onClick={() => setOpen(true)}
+            >
               Change your answer
-            </Move>
+            </Button>
           </div>
         </>
       ) : (
@@ -112,16 +116,20 @@ export function MakingAnswer({
             later.
           </p>
           <div className={local["moves"]}>
-            <Move disabled={Boolean(working)} onClick={() => setOpen(true)}>
+            <Button
+              variant="move"
+              disabled={Boolean(working)}
+              onClick={() => setOpen(true)}
+            >
               Tell us what you’re making
-            </Move>
-            <Move
-              tone="quiet"
+            </Button>
+            <Button
+              variant="move-quiet"
               working={working}
               onClick={() => void startFresh()}
             >
               Nothing yet. I want to start.
-            </Move>
+            </Button>
           </div>
         </>
       )}

@@ -3713,6 +3713,34 @@
         "context": "transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);",
         "sample": "transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);",
         "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/WaitingBand.module.css",
+        "value": "animation: 300ms",
+        "context": "animation: waiting-fade 300ms ease-out backwards;",
+        "sample": "animation: waiting-fade 300ms ease-out backwards;",
+        "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/WaitingScreen.module.css",
+        "value": "animation-delay: 200ms",
+        "context": "animation-delay: 200ms;",
+        "sample": "animation-delay: 200ms;",
+        "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/WaitingScreen.module.css",
+        "value": "animation: 100ms",
+        "context": "animation: waiting-fade 300ms ease-out 100ms backwards;",
+        "sample": "animation: waiting-fade 300ms ease-out 100ms backwards;",
+        "count": 2
+      },
+      {
+        "file": "src/waitlist/ui/WaitingScreen.module.css",
+        "value": "animation: 300ms",
+        "context": "animation: waiting-fade 300ms ease-out 100ms backwards;",
+        "sample": "animation: waiting-fade 300ms ease-out 100ms backwards;",
+        "count": 2
       }
     ],
     "literal typography": [
@@ -11057,6 +11085,104 @@
         "value": "line-height: 28px",
         "context": "line-height: 28px;",
         "sample": "line-height: 28px;",
+        "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/AdminWaitlist.module.css",
+        "value": "line-height: 24px",
+        "context": "line-height: 24px;",
+        "sample": "line-height: 24px;",
+        "count": 2
+      },
+      {
+        "file": "src/waitlist/ui/JoinPage.module.css",
+        "value": "letter-spacing: -0.012em",
+        "context": "letter-spacing: -0.012em;",
+        "sample": "letter-spacing: -0.012em;",
+        "count": 2
+      },
+      {
+        "file": "src/waitlist/ui/JoinPage.module.css",
+        "value": "letter-spacing: -0.028em",
+        "context": "letter-spacing: -0.028em;",
+        "sample": "letter-spacing: -0.028em;",
+        "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/JoinPage.module.css",
+        "value": "letter-spacing: -0.032em",
+        "context": "letter-spacing: -0.032em;",
+        "sample": "letter-spacing: -0.032em;",
+        "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/JoinPage.module.css",
+        "value": "letter-spacing: 0.16em",
+        "context": "letter-spacing: 0.16em;",
+        "sample": "letter-spacing: 0.16em;",
+        "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/JoinPage.module.css",
+        "value": "line-height: 1",
+        "context": "line-height: 1;",
+        "sample": "line-height: 1;",
+        "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/JoinPage.module.css",
+        "value": "line-height: 1.5",
+        "context": "line-height: 1.5;",
+        "sample": "line-height: 1.5;",
+        "count": 2
+      },
+      {
+        "file": "src/waitlist/ui/MakingAnswer.module.css",
+        "value": "letter-spacing: -0.012em",
+        "context": "letter-spacing: -0.012em;",
+        "sample": "letter-spacing: -0.012em;",
+        "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/WaitingBand.module.css",
+        "value": "letter-spacing: -0.03em",
+        "context": "letter-spacing: -0.03em;",
+        "sample": "letter-spacing: -0.03em;",
+        "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/WaitingBand.module.css",
+        "value": "line-height: 1",
+        "context": "line-height: 1;",
+        "sample": "line-height: 1;",
+        "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/WaitingScreen.module.css",
+        "value": "letter-spacing: -0.012em",
+        "context": "letter-spacing: -0.012em;",
+        "sample": "letter-spacing: -0.012em;",
+        "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/WaitingScreen.module.css",
+        "value": "letter-spacing: -0.028em",
+        "context": "letter-spacing: -0.028em;",
+        "sample": "letter-spacing: -0.028em;",
+        "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/WaitingScreen.module.css",
+        "value": "line-height: 1.12",
+        "context": "line-height: 1.12;",
+        "sample": "line-height: 1.12;",
+        "count": 1
+      },
+      {
+        "file": "src/waitlist/ui/WaitingScreen.module.css",
+        "value": "line-height: 1.5",
+        "context": "line-height: 1.5;",
+        "sample": "line-height: 1.5;",
         "count": 1
       }
     ],

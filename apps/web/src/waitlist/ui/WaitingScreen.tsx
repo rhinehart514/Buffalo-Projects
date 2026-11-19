@@ -5,8 +5,8 @@ import Link from "next/link";
 import { WaitingBand } from "./WaitingBand";
 import css from "./WaitingScreen.module.css";
 
+import { Icon } from "@/components/ui/Icon";
 import fi from "@/profile/Instrument.module.css";
-import { Icon } from "@/profile/parts";
 import { Screen } from "@/profile/Screen";
 
 /** What is open to a waiting person: the free parts of Buffalo Projects and their account. */

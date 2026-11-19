@@ -13,14 +13,15 @@ import type {
 
 import styles from "./AdminWaitlist.module.css";
 
+import { Sheet, sheet } from "@/components/patterns/Sheet";
+import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { FilterToggleGroup } from "@/components/ui/Filter";
 import { Input } from "@/components/ui/Input";
 import { Toggle } from "@/components/ui/toggle";
 import { cn } from "@/lib/utils";
 import instrument from "@/profile/Instrument.module.css";
-import { ConfirmButton, Move } from "@/profile/parts";
-import { Sheet, sheet } from "@/profile/Sheet";
 
 /** What the view calls. `waitlistClient.admin` in the app; a stand-in in tests. */
 export interface AdminWaitlistClient {
@@ -301,9 +302,9 @@ export function AdminWaitlist({
         {failed ? (
           <div role="alert" className={styles["standby"]}>
             <p>{failed}</p>
-            <Move tone="quiet" size="small" onClick={() => void load()}>
+            <Button variant="move-quiet" size="sm" onClick={() => void load()}>
               Try again
-            </Move>
+            </Button>
           </div>
         ) : (
           <p role="status" aria-busy="true" className={styles["standby"]}>
@@ -340,14 +341,14 @@ export function AdminWaitlist({
           waitlist opened go to the front of the line. Adding them sends nothing
           to anyone.
         </p>
-        <Move
-          tone="quiet"
-          size="small"
+        <Button
+          variant="move-quiet"
+          size="sm"
           working={priorBusy && !prior ? "Counting" : undefined}
           onClick={() => void checkPrior()}
         >
           Bring in people who were here before
-        </Move>
+        </Button>
       </div>
 
       <p className={styles["said"]} role="status" aria-live="polite">
@@ -355,14 +356,14 @@ export function AdminWaitlist({
         {said && lastBatch ? (
           <>
             {" "}
-            <Move
-              tone="quiet"
-              size="small"
+            <Button
+              variant="move-quiet"
+              size="sm"
               disabled={busy}
               onClick={() => void takeBack(lastBatch.ids, lastBatch.emails)}
             >
               Undo
-            </Move>
+            </Button>
           </>
         ) : null}
       </p>
@@ -372,14 +373,15 @@ export function AdminWaitlist({
           <h2 id="waitlist-line" className={styles["title"]}>
             The line
           </h2>
-          <Move
+          <Button
+            variant="move"
             disabled={chosen.length === 0 || busy}
             onClick={() => setConfirming(true)}
           >
             {chosen.length === 0
               ? "Let people in"
               : `Let ${people(chosen.length)} in`}
-          </Move>
+          </Button>
         </div>
 
         <div className={styles["tools"]}>
@@ -500,15 +502,16 @@ export function AdminWaitlist({
             </div>
             <div className={sheet["foot"]}>
               <p className={sheet["promise"]}>Nobody else changes place.</p>
-              <Move tone="quiet" onClick={() => setConfirming(false)}>
+              <Button variant="move-quiet" onClick={() => setConfirming(false)}>
                 Cancel
-              </Move>
-              <Move
+              </Button>
+              <Button
+                variant="move"
                 working={busy ? "Letting in" : undefined}
                 onClick={() => void admit()}
               >
                 {`Let ${people(chosen.length)} in`}
-              </Move>
+              </Button>
             </div>
           </div>
         </Sheet>
@@ -551,10 +554,11 @@ export function AdminWaitlist({
               <p className={sheet["promise"]}>
                 Running it again adds only people who are still missing.
               </p>
-              <Move tone="quiet" onClick={() => setPrior(null)}>
+              <Button variant="move-quiet" onClick={() => setPrior(null)}>
                 Cancel
-              </Move>
-              <Move
+              </Button>
+              <Button
+                variant="move"
                 disabled={addable === 0}
                 working={priorBusy ? "Adding" : undefined}
                 onClick={() => void seedPrior()}
@@ -562,7 +566,7 @@ export function AdminWaitlist({
                 {addable === 0
                   ? "Nobody to add"
                   : `Add ${people(addable)} to the line`}
-              </Move>
+              </Button>
             </div>
           </div>
         </Sheet>

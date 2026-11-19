@@ -16,10 +16,11 @@ import { MakingAnswer } from "./MakingAnswer";
 import { problemFrom } from "./MakingSheet";
 
 import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
+import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { clientRequest } from "@/lib/http/clientRequest";
 import styles from "@/profile/Instrument.module.css";
-import { ConfirmButton, Move } from "@/profile/parts";
 import { useAuthStore } from "@/stores/authStore";
 
 /** Everything the page asks the server. Tests pass their own. */
@@ -295,7 +296,9 @@ function Step({
           <p className={local["statement"]}>Couldn’t check your place.</p>
           <p className={local["muted"]}>{standing.message}</p>
           <div className={local["moves"]}>
-            <Move onClick={() => void load()}>Try again</Move>
+            <Button variant="move" onClick={() => void load()}>
+              Try again
+            </Button>
           </div>
         </div>
       );
@@ -380,9 +383,9 @@ function NotYet({
             : "You’re signed in."}
       </p>
       <div className={local["moves"]}>
-        <Move working={working} onClick={() => void join()}>
+        <Button variant="move" working={working} onClick={() => void join()}>
           Join the waitlist
-        </Move>
+        </Button>
       </div>
       {problem ? (
         <p className={local["problem"]} role="alert">

@@ -2,7 +2,7 @@
  * "What are you making?": the plate that asks it on /beta, and the sheet the
  * answer is written on. Tokens (--fi-*) come from the Instrument `.screen`
  * this sits inside; the sheet's own layout is the shared one in
- * src/profile/OfferingComposer.module.css.
+ * src/components/patterns/Sheet.module.css.
  */
 
 /* The plate: white, its edge and one shadow, 16 round. */
@@ -150,6 +150,6 @@
 
   /* Typing on a phone is 16 px, so the page doesn't zoom. */
   .sentence {
-    font-size: 16px;
+    font-size: var(--fi-type-lead);
   }
 }

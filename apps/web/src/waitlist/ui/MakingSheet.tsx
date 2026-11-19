@@ -12,12 +12,12 @@ import {
 
 import local from "./MakingAnswer.module.css";
 
+import { Sheet, sheet } from "@/components/patterns/Sheet";
+import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Line } from "@/profile/OfferingComposer";
-import { Move } from "@/profile/parts";
-import { Sheet, sheet } from "@/profile/Sheet";
 
 /** Saves the whole answer and hands back the entry as stored. */
 export type SaveMaking = (input: MakingInput) => Promise<MyWaitlistView | null>;
@@ -172,12 +172,16 @@ export function MakingSheet({
         </div>
         <div className={sheet["foot"]}>
           <p className={sheet["promise"]}>You can change this later.</p>
-          <Move tone="quiet" disabled={Boolean(working)} onClick={startFresh}>
+          <Button
+            variant="move-quiet"
+            disabled={Boolean(working)}
+            onClick={startFresh}
+          >
             Nothing yet. I want to start.
-          </Move>
-          <Move type="submit" working={working}>
+          </Button>
+          <Button variant="move" type="submit" working={working}>
             Save
-          </Move>
+          </Button>
         </div>
       </form>
     </Sheet>
