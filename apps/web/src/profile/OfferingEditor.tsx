@@ -418,27 +418,25 @@ export function OfferingEditor({
                 aria-label="How people sign up"
               >
                 {SPOT_MINUTES.map((minutes) => (
-                  <button
+                  <Toggle
                     key={minutes}
-                    type="button"
                     className={composer["chip"]}
-                    aria-pressed={lineup === minutes}
-                    onClick={() => {
+                    pressed={lineup === minutes}
+                    onPressedChange={() => {
                       setLineup(minutes);
                       setGaps((now) => ({ ...now, link: null }));
                     }}
                   >
                     {minutes}-min spots here
-                  </button>
+                  </Toggle>
                 ))}
-                <button
-                  type="button"
+                <Toggle
                   className={composer["chip"]}
-                  aria-pressed={lineup === null}
-                  onClick={() => setLineup(null)}
+                  pressed={lineup === null}
+                  onPressedChange={() => setLineup(null)}
                 >
                   On another site
-                </button>
+                </Toggle>
               </div>
             </Line>
           ) : null}
