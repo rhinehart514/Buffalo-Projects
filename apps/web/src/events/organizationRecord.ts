@@ -5,6 +5,7 @@ import {
   type EventSourceRecord,
 } from "./schema";
 
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { organizationIdentity } from "@/publicData/identity";
 import { localTimeLabel, todayIso } from "@/time/buffaloDate";
 
@@ -34,11 +35,16 @@ export interface OrganizationPostedEvent {
   readonly name: string;
   readonly description: string;
   readonly audience: string;
-  /** The Organization's own page for the event. */
-  readonly url: string;
+  /**
+   * The Organization's own page for the event; null for a native event, whose
+   * page on Buffalo Projects is where people sign up.
+   */
+  readonly url: string | null;
   readonly startsAt: string;
   readonly endsAt: string | null;
   readonly venue: string | null;
+  /** People take a spot in the lineup on the event's page: a native event. */
+  readonly lineup?: { readonly slotMinutes: number } | null;
   readonly updatedAt: string;
 }
 
@@ -101,6 +107,11 @@ export function postedEventId(offeringId: string): string {
   return `posted-${offeringId.toLowerCase()}`;
 }
 
+/** A native event's own page, its link when the Organization gave none. */
+export function postedEventPageUrl(offeringId: string): string {
+  return `${PUBLIC_SITE_URL}/events/${postedEventId(offeringId)}`;
+}
+
 /** Whether an event id names one an Organization posted itself. */
 export function isPostedEventId(id: string): boolean {
   return id.startsWith("posted-");
@@ -154,7 +165,7 @@ export function postedEventRecord(
     host: party.name,
     venue: posting.venue ?? "",
     audience: posting.audience,
-    sourceUrl: posting.url,
+    sourceUrl: posting.url ?? postedEventPageUrl(posting.offeringId),
     imagePath: null,
     imageAlt: null,
     imageSourceUrl: null,
@@ -172,6 +183,13 @@ export function postedEventRecord(
       note: null,
       closedAt: null,
       alsoListedAt,
+      lineup: posting.lineup
+        ? {
+            slotMinutes: posting.lineup.slotMinutes,
+            startsAt: posting.startsAt,
+            endsAt: posting.endsAt,
+          }
+        : undefined,
     },
   };
   // An Offering a feed's contract would refuse (an http link) is left out

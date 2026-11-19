@@ -155,8 +155,8 @@
       {
         "file": "src/components/public/ShaderCanvas.tsx",
         "value": "#2196F3",
-        "context": "/** \"#2196F3\" → [0.13, 0.59, 0.95], the shape a vec3 uniform expects. */",
-        "sample": "/** \"#2196F3\" → [0.13, 0.59, 0.95], the shape a vec3 uniform expects. */",
+        "context": "/** \"#2196F3\" \u2192 [0.13, 0.59, 0.95], the shape a vec3 uniform expects. */",
+        "sample": "/** \"#2196F3\" \u2192 [0.13, 0.59, 0.95], the shape a vec3 uniform expects. */",
         "count": 1
       },
       {
@@ -1028,6 +1028,27 @@
         "context": "<button",
         "sample": "<button",
         "count": 1
+      },
+      {
+        "file": "app/(utilities)/events/host/HostEvent.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
+      },
+      {
+        "file": "app/(utilities)/events/host/HostEvent.tsx",
+        "value": "textarea",
+        "context": "<textarea",
+        "sample": "<textarea",
+        "count": 1
+      },
+      {
+        "file": "src/profile/TeamOrganization.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
       }
     ],
     "suppressed focus style": [

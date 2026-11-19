@@ -45,12 +45,24 @@ export const InboxRouteSchema = z.discriminatedUnion("kind", [
     organizationName: z.string().min(1),
   }),
   z.strictObject({ kind: z.literal("tip") }),
+  /**
+   * A signed-in person asking to host an event (ADR 0007). Their name is the
+   * host; their uid stays here and never reaches the published record.
+   */
+  z.strictObject({
+    kind: z.literal("person"),
+    uid: z.string().min(1),
+    name: z.string().min(1).max(80),
+  }),
 ]);
 
 export type InboxRoute = z.infer<typeof InboxRouteSchema>;
 
 /** Opt-outs and rate limits are kept per route. */
 export function routeKey(route: InboxRoute): string {
+  if (route.kind === "person") {
+    return `person:${route.uid}`;
+  }
   return route.kind === "tip"
     ? TIPS_LOCAL_PART
     : `organization:${route.organizationId}`;
@@ -99,6 +111,19 @@ export const InboxCandidateSchema = z.strictObject({
     }),
   ),
   status: z.enum(["pending", "approved", "rejected"]),
+  /**
+   * A person's event that takes its lineup on its own page (ADR 0007): the
+   * slot length and the instants the night runs, which the record's wording
+   * doesn't keep.
+   */
+  lineup: z
+    .strictObject({
+      slotMinutes: z.number().int().min(1).max(30),
+      startsAt: z.string(),
+      endsAt: z.string().nullable(),
+    })
+    .nullable()
+    .optional(),
   reviewedAt: z.iso.datetime().nullable(),
   reviewedBy: z.string().nullable(),
   reviewReason: z.string().nullable(),

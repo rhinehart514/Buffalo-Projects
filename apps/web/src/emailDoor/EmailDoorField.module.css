@@ -46,6 +46,21 @@
   background: var(--fi-blue);
 }
 
+/* Quiet: a second way in, so the page keeps one blue action. */
+.door[data-quiet] .shape[data-open="false"] {
+  background: var(--fi-sunk2);
+}
+
+.door[data-quiet] .rest {
+  color: var(--fi-ink);
+}
+
+@media (hover: hover) {
+  .door[data-quiet] .shape[data-open="false"]:hover {
+    background: var(--fi-sunk);
+  }
+}
+
 .shape[data-open="true"] {
   border-radius: var(--door-r-control);
   background: var(--fi-sunk);

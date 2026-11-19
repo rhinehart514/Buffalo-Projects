@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Toggle } from "@/components/ui/toggle";
+import { postedEventId } from "@/events/organizationRecord";
 import { cn } from "@/lib/utils";
 import type {
   AdjustedRecordType,
@@ -571,7 +572,10 @@ function OwnRow({
       data-closed={offering.state === "closed" ? "" : undefined}
     >
       <div className={t["rowText"]}>
-        <a className={t["rowName"]} href={offering.url}>
+        <a
+          className={t["rowName"]}
+          href={offering.url ?? `/events/${postedEventId(offering.id)}`}
+        >
           {offering.title}
         </a>
         <p className={t["rowSource"]}>

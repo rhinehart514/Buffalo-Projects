@@ -105,7 +105,7 @@ function itemListJsonLd(
   };
 }
 
-/** This week first, then each topic, then the busiest venues and series. */
+/** This week first, then each topic, then the busiest venues and series; hosting last. */
 function eventBrowseLinks({ events, today }: EventReadContext) {
   return [
     { href: "/events/this-week", label: "This week in Buffalo" },
@@ -115,6 +115,7 @@ function eventBrowseLinks({ events, today }: EventReadContext) {
       .filter((topic) => topic.count > 0)
       .map((topic) => ({ href: topic.path, label: topic.heading })),
     ...eventPlaceBrowseLinks(events, today),
+    { href: "/events/host", label: "Host an event here" },
   ];
 }
 

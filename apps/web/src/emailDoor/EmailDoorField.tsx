@@ -42,6 +42,8 @@ export interface EmailDoorFieldProps {
   submitLabel?: string;
   /** Start with this address instead of the remembered one. */
   defaultEmail?: string;
+  /** A second way in beside the page's one blue action: a quiet pill. */
+  quiet?: boolean;
 }
 
 type Phase = "rest" | "open" | "working" | "sent";
@@ -82,6 +84,7 @@ export function EmailDoorField({
   className,
   submitLabel = "Send link",
   defaultEmail,
+  quiet = false,
 }: EmailDoorFieldProps) {
   const inputId = useId();
   const errorId = useId();
@@ -258,6 +261,7 @@ export function EmailDoorField({
   return (
     <form
       data-instrument
+      data-quiet={quiet || undefined}
       className={`${styles["door"]} ${className ?? ""}`}
       onSubmit={onSubmit}
       noValidate

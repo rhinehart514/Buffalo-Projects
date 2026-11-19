@@ -78,6 +78,18 @@ export const EventOrganizationRecordSchema = z.strictObject({
   closedAt: z.string().nullable(),
   /** A source also lists this event; its link, kept as a fallback. */
   alsoListedAt: z.string().nullable(),
+  /**
+   * A native event: people take a spot in its lineup on its Buffalo Projects
+   * page, each spot about this many minutes.
+   */
+  lineup: z
+    .strictObject({
+      slotMinutes: z.number().int().min(1).max(30),
+      /** When the first spot starts, with its offset. */
+      startsAt: z.string(),
+      endsAt: z.string().nullable(),
+    })
+    .optional(),
 });
 
 export const EventRelevanceSchema = z.strictObject({
