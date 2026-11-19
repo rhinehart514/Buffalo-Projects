@@ -15,6 +15,8 @@ export const CollectorFailureSchema = z.object({
     "robots_disallowed",
     /** The source's robots.txt answered 5xx/429 or not at all: rules unknown. */
     "robots_unavailable",
+    /** The host answered with a bot challenge (Cloudflare `cf-mitigated: challenge`). */
+    "challenged",
     "organization_mismatch",
     "truncated",
     "fetch",

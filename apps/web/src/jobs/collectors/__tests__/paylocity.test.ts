@@ -152,6 +152,54 @@ describe("Paylocity collector", () => {
     expect(result.jobs[0]?.description).toBeUndefined();
   });
 
+  it("keeps a posting whose board row names a city but no state, as Paylocity leaves its page without JSON-LD", async () => {
+    const board = {
+      ...paylocityBoardPageData,
+      Jobs: [
+        {
+          JobId: 4581320,
+          JobTitle: "Searcher",
+          PublishedDate: "2026-11-02T09:00:00-05:00",
+          IsInternal: false,
+          IsRemote: false,
+          JobLocation: {
+            Name: "WNY",
+            Address: "403 Main St",
+            Address2: null,
+            City: "Buffalo",
+            State: null,
+            Zip: "14203",
+            Country: "USA",
+          },
+        },
+      ],
+    };
+    const fetcher: CollectorFetcher = async (url) => {
+      if (url === BOARD_URL) {
+        return textResponse(
+          `<html><body><script>window.pageData = ${JSON.stringify(board)};</script></body></html>`,
+        );
+      }
+      if (url.endsWith("/Recruiting/Jobs/Details/4581320")) {
+        return textResponse("<html><body>Searcher. Apply</body></html>");
+      }
+      return textResponse("", 404);
+    };
+
+    const result = await collectPaylocityJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("complete");
+    expect(result.detailFailures).toEqual([]);
+    expect(result.jobs).toHaveLength(1);
+    expect(result.jobs[0]).toMatchObject({
+      externalId: "4581320",
+      title: "Searcher",
+      location: { address: "403 Main St", city: "Buffalo", region: null },
+      postedAt: "2026-11-02T09:00:00-05:00",
+    });
+    expect(result.jobs[0]?.pay).toBeUndefined();
+  });
+
   it("reports a listing failure when the board answers without pageData", async () => {
     const fetcher: CollectorFetcher = async (url) =>
       url === BOARD_URL

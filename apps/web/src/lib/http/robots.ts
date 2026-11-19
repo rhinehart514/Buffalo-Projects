@@ -19,6 +19,9 @@
  *   again, a bounded number of times. Still 429, it is `unavailable` with
  *   httpStatus 429, a "try again later" that is never read as allowed and is
  *   cached only for a minute, so a later retry of the source asks afresh.
+ * - A bot challenge (`cf-mitigated: challenge`, on a 429 or a 403): the host
+ *   wants a browser. It is `unavailable` and `challenged`, asked once, with
+ *   no back-off, since waiting seconds does not lift a challenge.
  */
 
 import type { CollectorFetcher, CollectorResponse } from "./collectionTypes";
@@ -29,7 +32,11 @@ import type {
   RobotsVerdict,
 } from "./robotsTypes";
 
-import { rateLimitWait, retryAfterMs } from "@/lib/http/hostThrottle";
+import {
+  isBotChallenge,
+  rateLimitWait,
+  retryAfterMs,
+} from "@/lib/http/hostThrottle";
 import { readResponseText } from "@/lib/http/responseBody";
 
 export type {
@@ -50,7 +57,8 @@ type RobotsFile =
   | { kind: "rules"; groups: RobotsGroup[] }
   | { kind: "allow-all" }
   | { kind: "unavailable"; detail: string }
-  | { kind: "rate-limited"; retryAfterMs: number | null };
+  | { kind: "rate-limited"; retryAfterMs: number | null }
+  | { kind: "challenged"; status: number };
 
 /** RFC 9309 asks parsers to read at least 500 KiB. */
 export const MAX_ROBOTS_BYTES = 512 * 1024;
@@ -303,6 +311,9 @@ async function readRobotsFile(
         : `request failed: ${error instanceof Error ? error.message : String(error)}`,
     };
   }
+  if (!response.ok && isBotChallenge(response.headers)) {
+    return { kind: "challenged", status: response.status };
+  }
   if (response.status >= 400 && response.status < 500) {
     return response.status === 429
       ? {
@@ -335,7 +346,7 @@ async function readRobotsFile(
 /**
  * A robots.txt guard that caches each origin's file per process: a read file
  * (or a 4xx) for 24 hours, an unreadable one for ten minutes, one still
- * rate limited after its back-offs for a minute.
+ * rate limited after its back-offs, or challenged, for a minute.
  */
 export function createRobotsGuard(
   options: RobotsGuardOptions = {},
@@ -399,7 +410,7 @@ export function createRobotsGuard(
         now() +
         (result.kind === "unavailable"
           ? UNAVAILABLE_CACHE_MS
-          : result.kind === "rate-limited"
+          : result.kind === "rate-limited" || result.kind === "challenged"
             ? RATE_LIMITED_CACHE_MS
             : ROBOTS_CACHE_MS);
     });
@@ -433,6 +444,16 @@ export function createRobotsGuard(
           detail: "HTTP 429",
           httpStatus: 429,
           retryAfterMs: file.retryAfterMs,
+        };
+      }
+      if (file.kind === "challenged") {
+        return {
+          allowed: false,
+          reason: "unavailable",
+          robotsUrl,
+          detail: `HTTP ${file.status}, a Cloudflare bot challenge`,
+          httpStatus: file.status,
+          challenged: true,
         };
       }
       const { rule, agent } = matchRobotsRule(

@@ -66,6 +66,23 @@ export const MAX_RATE_LIMIT_WAITS = 3;
 export const MAX_SOURCE_RATE_LIMIT_WAIT_MS = 180_000;
 
 /**
+ * How long a bot challenge closes a throttle group. Since 2026-11-16 the
+ * refreshes have met HTTP 429 from nearly every myworkdayjobs.com tenant, and
+ * on 11-18 those answers carried `cf-mitigated: challenge`: Cloudflare asking
+ * for a browser, not a slower client. Waiting seconds and asking again only adds challenged requests
+ * (the 11/18 refreshes sent hundreds and spent most of 90 minutes backing
+ * off), so the group stays closed for the rest of the run.
+ */
+export const CHALLENGE_HOLD_MS = 60 * 60 * 1000;
+
+/** True when the response is a Cloudflare bot challenge, whatever its status. */
+export function isBotChallenge(
+  headers: { get(name: string): string | null } | null | undefined,
+): boolean {
+  return headers?.get("cf-mitigated")?.trim().toLowerCase() === "challenge";
+}
+
+/**
  * The wait before retry `attempt` (0-based) after a 429, or null to give up:
  * Retry-After when the server sent one, else a doubling back-off; never more
  * than MAX_RATE_LIMIT_WAITS retries or MAX_RATE_LIMIT_WAIT_MS at once.
@@ -84,6 +101,8 @@ interface GroupState {
   active: number;
   nextStartAt: number;
   pausedUntil: number;
+  /** Until when a bot challenge keeps every request to the group unsent. */
+  challengedUntil: number;
   /** Serializes starts so waiting requests go in arrival order. */
   starts: Promise<void>;
   onRelease: (() => void) | null;
@@ -119,6 +138,7 @@ export class HostThrottle {
         active: 0,
         nextStartAt: 0,
         pausedUntil: 0,
+        challengedUntil: 0,
         starts: Promise.resolve(),
         onRelease: null,
       };
@@ -161,6 +181,23 @@ export class HostThrottle {
       state.onRelease = null;
       release?.();
     }
+  }
+
+  /** Closes the host's group after a bot challenge (CHALLENGE_HOLD_MS). */
+  challenge(hostname: string): void {
+    const state = this.#state(throttleGroup(hostname));
+    state.challengedUntil = Math.max(
+      state.challengedUntil,
+      this.#clock.now() + CHALLENGE_HOLD_MS,
+    );
+  }
+
+  /** True while a bot challenge keeps the host's group closed. */
+  challenged(hostname: string): boolean {
+    return (
+      (this.#groups.get(throttleGroup(hostname))?.challengedUntil ?? 0) >
+      this.#clock.now()
+    );
   }
 
   /** Holds every request to the host's group for `ms` (a 429 back-off). */

@@ -184,4 +184,28 @@ describe("jobs refresh use case", () => {
       httpStatus: 429,
     });
   });
+
+  it("does not rest and retry a source a bot challenge stopped", async () => {
+    collect.mockReset();
+    collect.mockRejectedValueOnce(
+      new CollectorError(
+        "x.wd5.myworkdayjobs.com answered with a Cloudflare bot challenge (HTTP 429)",
+        "challenged",
+        429,
+      ),
+    );
+    const slept: number[] = [];
+    const result = await refreshJobs({
+      ...input(),
+      sleep: async (ms) => {
+        slept.push(ms);
+      },
+    });
+    expect(collect).toHaveBeenCalledTimes(1);
+    expect(slept).toEqual([]);
+    expect(result.report.sourceFailures?.[source.sourceId]?.[0]).toMatchObject({
+      code: "challenged",
+      httpStatus: 429,
+    });
+  });
 });

@@ -10,6 +10,7 @@ import {
 import { normalizeSafeUrl, type UrlSafetyOptions } from "./collectionUrl";
 import {
   HostThrottle,
+  isBotChallenge,
   MAX_RATE_LIMIT_WAIT_MS,
   MAX_SOURCE_RATE_LIMIT_WAIT_MS,
   rateLimitWait,
@@ -223,6 +224,20 @@ function takeRateLimitWait(
   return true;
 }
 
+/**
+ * The error every request to a challenged throttle group fails with. It
+ * names Cloudflare so data triage files it as a bot wall, which the runbook
+ * says not to work around.
+ */
+function challengedError(url: string, status: number | null): CollectorError {
+  const target = new URL(url);
+  return new CollectorError(
+    `${target.host} answered with a Cloudflare bot challenge${status === null ? "" : ` (HTTP ${status})`}; not fetching ${target.pathname} or anything else on its throttle group this run`,
+    "challenged",
+    status,
+  );
+}
+
 function hostnameOf(url: string): string | null {
   try {
     return new URL(url).hostname;
@@ -269,6 +284,10 @@ async function assertRobotsAllow(
     pause: (hostname, ms) => takeRateLimitWait(hostname, ms, options, throttle),
   });
   if (!verdict.allowed) {
+    if (verdict.reason === "unavailable" && verdict.challenged) {
+      throttle.challenge(target.hostname);
+      throw challengedError(target.href, verdict.httpStatus ?? null);
+    }
     if (verdict.reason === "disallowed") {
       throw new CollectorError(
         robotsRefusalMessage(target.href, userAgent, verdict),
@@ -291,7 +310,9 @@ async function assertRobotsAllow(
  * the URL (see `assertRobotsAllow`). A 429 pauses the host's whole
  * throttle group for Retry-After (or a doubling back-off), then retries, at
  * most three times and within the source's total back-off budget; other
- * transient failures (5xx, timeout, network) retry `retries` times.
+ * transient failures (5xx, timeout, network) retry `retries` times. A bot
+ * challenge is not retried: it closes the throttle group, and every later
+ * request to the group fails at once without being sent.
  */
 export async function fetchTextWithStatus(
   url: string,
@@ -301,6 +322,9 @@ export async function fetchTextWithStatus(
   const retryDelayMs = options.retryDelayMs ?? 750;
   const throttle = options.throttle ?? sharedHostThrottle;
   const hostname = hostnameOf(url);
+  if (hostname && throttle.challenged(hostname)) {
+    throw challengedError(url, null);
+  }
   await assertRobotsAllow(url, options, throttle);
   let transientRetries = 0;
   let rateLimitWaits = 0;
@@ -311,6 +335,14 @@ export async function fetchTextWithStatus(
         : await fetchTextOnce(url, options);
     } catch (error) {
       if (options.signal?.aborted) {
+        throw error;
+      }
+      if (
+        hostname &&
+        error instanceof CollectorError &&
+        error.code === "challenged"
+      ) {
+        throttle.challenge(hostname);
         throw error;
       }
       if (
@@ -459,6 +491,9 @@ async function fetchTextOnce(
       options.redirect === "manual" &&
       response.status >= 300 &&
       response.status < 400;
+    if (!response.ok && isBotChallenge(response.headers)) {
+      throw challengedError(safeRequestUrl, response.status);
+    }
     if (!response.ok && !handedBackRedirect) {
       throw new CollectorError(
         `Collector request failed with HTTP ${response.status}`,
