@@ -13,6 +13,7 @@ import {
 import {
   SITE_DISAMBIGUATION,
   SITE_FOUNDING_YEAR,
+  SITE_CONTACT_EMAIL,
   SITE_SAME_AS,
   SITE_STATEMENT,
   SITE_SUMMARY,
@@ -39,6 +40,15 @@ const baseJsonLd = {
       name: SITE_NAME,
       description: DESCRIPTION,
       inLanguage: "en-US",
+      // The map reads ?q= on load, so a search box in results lands here.
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: `${SITE_URL}/?q={search_term_string}`,
+        },
+        "query-input": "required name=search_term_string",
+      },
     },
     {
       "@type": "Organization",
@@ -56,6 +66,11 @@ const baseJsonLd = {
       founder: {
         "@type": "Person",
         name: "Jacob Rhinehart",
+      },
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: SITE_CONTACT_EMAIL,
       },
       sameAs: SITE_SAME_AS,
       areaServed: {

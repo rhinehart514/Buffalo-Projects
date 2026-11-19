@@ -6,7 +6,11 @@ import {
   guideModifiedAt,
 } from "@/components/public/guides/guideDates";
 import reading from "@/components/public/PublicReading.module.css";
-import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
+import {
+  BUFFALO_PROJECTS_ORGANIZATION,
+  breadcrumbList,
+  serializeJsonLd,
+} from "@/lib/jsonLd";
 
 interface GuideFaq {
   question: string;
@@ -26,6 +30,7 @@ export function GuidePage({
   path,
   reviewed,
   reviewedAt,
+  publishedAt,
   listingsCheckedAt,
   children,
   faqs,
@@ -37,6 +42,8 @@ export function GuidePage({
   path: `/guides/${string}`;
   reviewed: string;
   reviewedAt: string;
+  /** When the guide first went live (its first commit), YYYY-MM-DD. */
+  publishedAt: string;
   /** Newest source check of live listings the guide shows, if any. */
   listingsCheckedAt?: string | undefined;
   children: ReactNode;
@@ -53,9 +60,12 @@ export function GuidePage({
         headline: title,
         description: answer,
         url: pageUrl,
+        mainEntityOfPage: pageUrl,
+        image: "https://buffaloprojects.com/og-image.png",
+        datePublished: publishedAt,
         dateModified: guideModifiedAt(reviewedAt, listingsCheckedAt),
-        author: { "@id": "https://buffaloprojects.com/#organization" },
-        publisher: { "@id": "https://buffaloprojects.com/#organization" },
+        author: BUFFALO_PROJECTS_ORGANIZATION,
+        publisher: BUFFALO_PROJECTS_ORGANIZATION,
         inLanguage: "en-US",
       },
       {

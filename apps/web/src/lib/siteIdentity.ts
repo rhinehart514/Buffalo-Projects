@@ -20,6 +20,9 @@ export const SITE_STATEMENT =
 export const SITE_DISAMBIGUATION =
   "Founded in Buffalo, New York in 2026 by Jacob Rhinehart. Not a software studio or agency, and unrelated to the company that used the buffaloprojects.com domain before 2021.";
 
+/** The public inbox the site already lists for help and error reports. */
+export const SITE_CONTACT_EMAIL = "hi@buffaloprojects.com";
+
 export const SITE_SAME_AS = [
   "https://x.com/buffaloprojects",
   "https://www.linkedin.com/company/buffalo-projects/",

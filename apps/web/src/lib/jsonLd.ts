@@ -1,5 +1,9 @@
 import { PUBLIC_SITE_URL, publicPageUrl } from "./publicPages";
-import { SITE_SAME_AS } from "./siteIdentity";
+import {
+  SITE_CONTACT_EMAIL,
+  SITE_SAME_AS,
+  SITE_STATEMENT,
+} from "./siteIdentity";
 
 /**
  * Serialize structured data for an inline JSON-LD script.
@@ -45,6 +49,16 @@ export const BUFFALO_PROJECTS_ORGANIZATION = {
   "@id": publicPageUrl("/#organization"),
   name: "Buffalo Projects",
   url: PUBLIC_SITE_URL,
+  logo: {
+    "@type": "ImageObject",
+    url: publicPageUrl("/brand/buffalo-projects-rocket.svg"),
+  },
+  description: SITE_STATEMENT,
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer support",
+    email: SITE_CONTACT_EMAIL,
+  },
   sameAs: SITE_SAME_AS,
 } as const;
 

@@ -57,6 +57,7 @@ export default async function LearnAiBuffaloGuide() {
       path={PATH}
       reviewed={formatGuideDate(reviewedAt)}
       reviewedAt={reviewedAt}
+      publishedAt="2026-08-14"
       listingsCheckedAt={upcoming.checkedAt}
       faqs={faqs}
       sources={[
