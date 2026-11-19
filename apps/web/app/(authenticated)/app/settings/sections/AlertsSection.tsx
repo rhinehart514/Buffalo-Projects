@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import s from "../components/Settings.module.css";
 import {
@@ -17,6 +16,7 @@ import { InterestList } from "./InterestList";
 import { AlertEmailVerification } from "@/alerts/AlertEmailVerification";
 import { alertsRequest } from "@/alerts/client";
 import type { AlertsView, DigestFrequency } from "@/alerts/contracts";
+import { say } from "@/components/patterns/Say/say";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
 import { clientRequest } from "@/lib/http/clientRequest";
@@ -64,7 +64,12 @@ export function AlertsSection({
       });
     } catch {
       setProjectEmails(before);
-      toast.error("Couldn’t change that. Try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Couldn’t change that. Try again.",
+        irreversible: true,
+      });
     }
   }
 
@@ -84,9 +89,13 @@ export function AlertsSection({
       try {
         setView(await request(mutation));
       } catch (err) {
-        toast.error(
-          err instanceof Error ? err.message : "Could not save your alerts.",
-        );
+        say({
+          look: "toast",
+          tone: "failed",
+          text:
+            err instanceof Error ? err.message : "Could not save your alerts.",
+          irreversible: true,
+        });
       } finally {
         setSaving(false);
       }

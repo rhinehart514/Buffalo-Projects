@@ -1,13 +1,12 @@
 "use client";
 
-import { toast } from "sonner";
-
 import {
   AuthInlineButton,
   AuthInput,
   AuthSubmitButton,
 } from "@/components/auth/FocusShell";
 import { HandleInput, type HandleStatus } from "@/components/auth/HandleInput";
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Lock } from "@/icons";
 
@@ -54,7 +53,14 @@ export function LinkedInClaimForm({
         )}
         <AuthInlineButton
           aria-label="Change profile photo"
-          onClick={() => toast.info("Photo changes are managed from Settings.")}
+          onClick={() =>
+            say({
+              look: "toast",
+              tone: "note",
+              text: "Photo changes are managed from Settings.",
+              irreversible: true,
+            })
+          }
         >
           Change photo
         </AuthInlineButton>

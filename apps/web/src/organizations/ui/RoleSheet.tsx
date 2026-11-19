@@ -7,6 +7,7 @@ import { daysUpLabel } from "../roleField";
 
 import styles from "./OpenRoles.module.css";
 
+import { Panel } from "@/components/patterns/Panel";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/Button";
 import { AskAboutJob } from "@/exchanges/ui/AskAboutJob";
@@ -32,9 +33,11 @@ export function RoleSheet({
 
   const up = daysUpLabel(role, read.historyStart);
   return (
-    <aside
+    <Panel
+      as="aside"
+      // OpenRoles hands focus back to the row that opened it, so it opts out.
+      returnFocus={false}
       className={styles["sheet"]}
-      role="dialog"
       aria-modal="false"
       aria-labelledby="role-sheet-title"
     >
@@ -79,6 +82,6 @@ export function RoleSheet({
           organizationSlug={read.organizationSlug}
         />
       </div>
-    </aside>
+    </Panel>
   );
 }

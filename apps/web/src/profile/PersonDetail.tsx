@@ -4,20 +4,19 @@ import { useEffect, useRef, useState } from "react";
 
 import { AgreementPanel } from "./AgreementPanel";
 import styles from "./Instrument.module.css";
+import { Lines } from "./Lines";
 import list from "./Lists.module.css";
 import { personLinks, type PersonLink } from "./listsModel";
-import {
-  ConfirmButton,
-  Icon,
-  Lines,
-  Move,
-  Reply,
-  Thumb,
-  useSay,
-} from "./parts";
+import { Reply } from "./Reply";
 import { SendPick } from "./SendPick";
 import type { PersonModel, ProjectRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
+
+import { say } from "@/components/patterns/Say/say";
+import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { Icon } from "@/components/ui/Icon";
+import { Thumb } from "@/components/ui/Thumb";
 
 /**
  * One project's link to one person, and what it has seen: sent, opened,
@@ -35,7 +34,6 @@ function LinkHistory({
   onSendElse: (row: ProjectRow) => void;
   actions: ProfileActions;
 }) {
-  const say = useSay();
   const [busy, setBusy] = useState(false);
   return (
     <section className={list["link"]} aria-label={link.project}>
@@ -74,11 +72,15 @@ function LinkHistory({
                   .takeBack(id)
                   .then(
                     () =>
-                      say({ text: "Link closed. They can no longer open it." }),
+                      say({
+                        text: "Link closed. They can no longer open it.",
+                        irreversible: true,
+                      }),
                     () =>
                       say({
                         text: "Couldn’t take the link back. It still opens.",
                         keep: true,
+                        irreversible: true,
                       }),
                   )
                   .finally(() => setBusy(false));
@@ -122,7 +124,6 @@ export function PersonDetail({
   model: TableModel;
   actions: ProfileActions;
 }) {
-  const say = useSay();
   const [agreeing, setAgreeing] = useState(false);
   const [sending, setSending] = useState<{
     rows: readonly ProjectRow[];
@@ -177,11 +178,13 @@ export function PersonDetail({
         () =>
           say({
             text: `Copied. Paste it to ${first} wherever you talk.`,
+            irreversible: true,
           }),
         () =>
           say({
             text: `Couldn’t copy the link to ${link.project}. Try again.`,
             keep: true,
+            irreversible: true,
           }),
       )
       .finally(() => setCopying(false));
@@ -213,13 +216,14 @@ export function PersonDetail({
             The link still works. Send it again wherever you talk.
           </p>
           <div>
-            <Move
+            <Button
+              variant="move"
               onClick={() => copyAgain(unopened)}
               working={copying ? "Copying" : undefined}
             >
               <Icon name="link" />
               Copy their link again
-            </Move>
+            </Button>
           </div>
         </div>
       ) : null}
@@ -246,18 +250,18 @@ export function PersonDetail({
 
       <div className={list["personMoves"]}>
         {more.length > 0 ? (
-          <Move
-            tone="quiet"
+          <Button
+            variant="move-quiet"
             onClick={() => setSending({ rows: more, to: person.name })}
           >
             <Icon name="plus" />
             Send {first} a project
-          </Move>
+          </Button>
         ) : null}
-        <Move tone="quiet" onClick={() => setAgreeing(true)}>
+        <Button variant="move-quiet" onClick={() => setAgreeing(true)}>
           <Icon name="plus" />
           Write an agreement
-        </Move>
+        </Button>
       </div>
 
       {sending ? (

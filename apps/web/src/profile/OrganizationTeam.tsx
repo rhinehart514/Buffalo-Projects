@@ -16,17 +16,18 @@ import {
 
 import instrument from "./Instrument.module.css";
 import { Line } from "./OfferingComposer";
-import composer from "./OfferingComposer.module.css";
 import {
   OfferingEditor,
   problemWords,
   type ListedRole,
 } from "./OfferingEditor";
 import t from "./OrganizationTeam.module.css";
-import { Icon, Move, SayContext, type Said } from "./parts";
-import { Sheet } from "./Sheet";
 
+import { say } from "@/components/patterns/Say/say";
+import { SayCapsule } from "@/components/patterns/Say/SayCapsule";
+import { Sheet, sheet as composer } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Toggle } from "@/components/ui/toggle";
@@ -128,18 +129,6 @@ export function OrganizationTeamProvider({
     }
   }, [signedIn, read]);
 
-  const [said, setSaid] = useState<Said | null>(null);
-  useEffect(() => {
-    if (!said || said.keep) {
-      return undefined;
-    }
-    const timer = window.setTimeout(
-      () => setSaid(null),
-      said.undo ? 20_000 : 4200,
-    );
-    return () => window.clearTimeout(timer);
-  }, [said]);
-
   const value = useMemo<TeamOnPage | null>(
     () =>
       record
@@ -158,43 +147,21 @@ export function OrganizationTeamProvider({
   );
 
   return (
-    <SayContext.Provider value={setSaid}>
+    <>
       <TeamContext.Provider value={value}>
         {children}
         {value ? (
           <Layer className={t["sayDock"]}>
-            <p className={t["say"]} role="status" aria-live="polite">
-              {said ? (
-                <span className={t["sayPill"]}>
-                  {said.text}
-                  {said.undo ? (
-                    <Button
-                      variant="surface"
-                      className={t["sayUndo"]}
-                      onClick={() => {
-                        said.undo?.();
-                        setSaid(null);
-                      }}
-                    >
-                      Undo
-                    </Button>
-                  ) : null}
-                  {said.keep ? (
-                    <Button
-                      variant="surface"
-                      className={t["sayUndo"]}
-                      onClick={() => setSaid(null)}
-                    >
-                      Dismiss
-                    </Button>
-                  ) : null}
-                </span>
-              ) : null}
-            </p>
+            <SayCapsule
+              holderClassName={t["say"]}
+              capsuleClassName={instrument["capsule"]}
+              undoKeyAllowed={() => false}
+              fallbackFocusId="main-content"
+            />
           </Layer>
         ) : null}
       </TeamContext.Provider>
-    </SayContext.Provider>
+    </>
   );
 }
 
@@ -347,7 +314,6 @@ export function TeamRoles({
   children: ReactNode;
 }) {
   const team = useOrganizationTeam();
-  const say = useContext(SayContext);
   const [adding, setAdding] = useState(false);
   const [changing, setChanging] = useState<OpenRole | null>(null);
   // The visitor view's roles heading carries this id; the team's view
@@ -390,6 +356,7 @@ export function TeamRoles({
           answer: { recordId, label, answer: choice },
         });
         say({
+          irreversible: true,
           text:
             choice === "filled"
               ? `${label} is filled. It leaves Buffalo’s listings.`
@@ -397,6 +364,7 @@ export function TeamRoles({
         });
       } catch (failure) {
         say({
+          irreversible: true,
           text: problemWords(
             failure instanceof Error ? failure : String(failure),
           ),
@@ -449,14 +417,14 @@ export function TeamRoles({
                     value={answered?.answer ?? null}
                     onAnswer={answer(role.id, role.title)}
                   />
-                  <Move
-                    tone="quiet"
-                    size="small"
+                  <Button
+                    variant="move-quiet"
+                    size="sm"
                     aria-label={`Change what ${role.title} says`}
                     onClick={() => setChanging(role)}
                   >
                     Change
-                  </Move>
+                  </Button>
                 </div>
               </li>
             );
@@ -491,10 +459,10 @@ export function TeamRoles({
         </>
       ) : null}
       <div className={t["addLine"]}>
-        <Move tone="quiet" onClick={() => setAdding(true)}>
+        <Button variant="move-quiet" onClick={() => setAdding(true)}>
           <Icon name="plus" />
           Add a role, event or program
-        </Move>
+        </Button>
         <span className={t["plateNote"]}>
           We’ll check it isn’t already listed first.
         </span>
@@ -552,7 +520,6 @@ function OwnRow({
   listed: readonly ListedRole[];
 }) {
   const team = useOrganizationTeam();
-  const say = useContext(SayContext);
   const [editing, setEditing] = useState(false);
   const [working, setWorking] = useState<string | undefined>();
   if (!team) {
@@ -591,9 +558,9 @@ function OwnRow({
       </div>
       <div className={t["rowMoves"]}>
         {offering.state === "published" ? (
-          <Move
-            tone="quiet"
-            size="small"
+          <Button
+            variant="move-quiet"
+            size="sm"
             working={working}
             onClick={() =>
               void (async () => {
@@ -607,9 +574,13 @@ function OwnRow({
                       expectedRevision: offering.revision,
                     },
                   });
-                  say({ text: `${offering.title} is closed.` });
+                  say({
+                    irreversible: true,
+                    text: `${offering.title} is closed.`,
+                  });
                 } catch (failure) {
                   say({
+                    irreversible: true,
                     text: problemWords(
                       failure instanceof Error ? failure : String(failure),
                     ),
@@ -622,16 +593,16 @@ function OwnRow({
             }
           >
             Close it
-          </Move>
+          </Button>
         ) : null}
-        <Move
-          tone="quiet"
-          size="small"
+        <Button
+          variant="move-quiet"
+          size="sm"
           aria-label={`Edit ${offering.title}`}
           onClick={() => setEditing(true)}
         >
           Edit
-        </Move>
+        </Button>
       </div>
       {editing ? (
         <OfferingEditor
@@ -690,7 +661,6 @@ function AdjustmentSheet({
   onClose: () => void;
 }) {
   const team = useOrganizationTeam();
-  const say = useContext(SayContext);
   const role = recordType === "jobs.opening";
   const [fields, setFields] = useState<AdjustmentFields>(
     adjustment
@@ -725,6 +695,7 @@ function AdjustmentSheet({
         },
       });
       say({
+        irreversible: true,
         text:
           !role && fields.closed
             ? `${what} is off wherever it shows.`
@@ -842,22 +813,26 @@ function AdjustmentSheet({
         </div>
         <div className={composer["foot"]}>
           {adjustment ? (
-            <Move
-              tone="quiet"
+            <Button
+              variant="move-quiet"
               disabled={Boolean(working)}
               onClick={() => setFields(NOTHING)}
             >
               Clear what you said
-            </Move>
+            </Button>
           ) : (
             <p className={composer["promise"]}>Shows wherever it’s listed.</p>
           )}
-          <Move tone="quiet" disabled={Boolean(working)} onClick={onClose}>
+          <Button
+            variant="move-quiet"
+            disabled={Boolean(working)}
+            onClick={onClose}
+          >
             Cancel
-          </Move>
-          <Move type="submit" tone="quiet" working={working}>
+          </Button>
+          <Button variant="move-quiet" type="submit" working={working}>
             Save
-          </Move>
+          </Button>
         </div>
       </form>
     </Sheet>
@@ -919,14 +894,14 @@ export function TeamEvents({
                 ) : null}
               </div>
               <div className={t["rowMoves"]}>
-                <Move
-                  tone="quiet"
-                  size="small"
+                <Button
+                  variant="move-quiet"
+                  size="sm"
                   aria-label={`Change what ${event.name} says`}
                   onClick={() => setChanging(event)}
                 >
                   Change
-                </Move>
+                </Button>
               </div>
             </li>
           );
@@ -959,7 +934,6 @@ interface LinkDraft {
  */
 export function TeamAbout({ children }: { children: ReactNode }) {
   const team = useOrganizationTeam();
-  const say = useContext(SayContext);
   const [editing, setEditing] = useState(false);
   const [description, setDescription] = useState("");
   const [website, setWebsite] = useState("");
@@ -1052,7 +1026,7 @@ export function TeamAbout({ children }: { children: ReactNode }) {
           }),
         },
       });
-      say({ text: "Saved. Visitors see it now." });
+      say({ irreversible: true, text: "Saved. Visitors see it now." });
       close();
     } catch (failure) {
       setError(
@@ -1085,9 +1059,9 @@ export function TeamAbout({ children }: { children: ReactNode }) {
             ? ` · ${authored.links.length} ${authored.links.length === 1 ? "link" : "links"}`
             : ""}
         </p>
-        <Move id={openerId} tone="quiet" size="small" onClick={begin}>
+        <Button variant="move-quiet" id={openerId} size="sm" onClick={begin}>
           Edit what it says
-        </Move>
+        </Button>
       </Layer>
     );
   }
@@ -1171,9 +1145,9 @@ export function TeamAbout({ children }: { children: ReactNode }) {
                   )
                 }
               />
-              <Move
-                tone="quiet"
-                size="small"
+              <Button
+                variant="move-quiet"
+                size="sm"
                 aria-label={`Remove link ${index + 1}`}
                 onClick={() =>
                   setLinks((current) =>
@@ -1182,14 +1156,14 @@ export function TeamAbout({ children }: { children: ReactNode }) {
                 }
               >
                 Remove
-              </Move>
+              </Button>
             </div>
           ))}
           {links.length < 12 ? (
             <span>
-              <Move
-                tone="quiet"
-                size="small"
+              <Button
+                variant="move-quiet"
+                size="sm"
                 onClick={() =>
                   setLinks((current) => [
                     ...current,
@@ -1199,7 +1173,7 @@ export function TeamAbout({ children }: { children: ReactNode }) {
               >
                 <Icon name="plus" size={14} />
                 Add a link
-              </Move>
+              </Button>
             </span>
           ) : null}
         </div>
@@ -1209,12 +1183,16 @@ export function TeamAbout({ children }: { children: ReactNode }) {
           </p>
         ) : null}
         <div className={t["aboutMoves"]}>
-          <Move tone="quiet" disabled={Boolean(working)} onClick={close}>
+          <Button
+            variant="move-quiet"
+            disabled={Boolean(working)}
+            onClick={close}
+          >
             Cancel
-          </Move>
-          <Move type="submit" tone="quiet" working={working}>
+          </Button>
+          <Button variant="move-quiet" type="submit" working={working}>
             Save
-          </Move>
+          </Button>
         </div>
       </form>
     </Layer>

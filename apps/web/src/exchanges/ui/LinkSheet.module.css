@@ -1,11 +1,9 @@
-/* One plate, centred, read top to bottom: who, what, what happened, what now. */
+/* One floating Plate, centred, read top to bottom: who, what, what happened,
+   what now. The Plate sets the stack, inset and curve. */
 
 .sheet {
-  display: grid;
-  gap: 24px;
   width: min(44rem, 100%);
   margin: 48px auto;
-  padding: 40px;
   container-type: inline-size;
 }
 
@@ -61,6 +59,5 @@
 @media (max-width: 600px) {
   .sheet {
     margin: 16px auto;
-    padding: 24px;
   }
 }

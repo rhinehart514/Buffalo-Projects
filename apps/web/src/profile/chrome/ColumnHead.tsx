@@ -3,12 +3,12 @@
 import type { ColumnSharing } from "@buffalo/schema";
 import { useEffect, useState } from "react";
 
-import { Icon } from "../parts";
 import type { ResultColumn } from "../resultsModel";
 
 import styles from "./Chrome.module.css";
 import { ChromeMenu } from "./ChromeMenu";
 
+import { Icon } from "@/components/ui/Icon";
 import { connectionsApi } from "@/connections/ui/connectionsApi";
 import { SHARING_WORDS } from "@/connections/visibility";
 

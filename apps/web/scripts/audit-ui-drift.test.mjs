@@ -9,6 +9,7 @@ import {
   compareUiDriftToBaseline,
   createUiDriftBaseline,
   uiDriftBaselineTotals,
+  undefinedCustomPropertyErrors,
 } from "./audit-ui-drift.mjs";
 import { totalsGrowth } from "../../../scripts/baseline-growth.mjs";
 
@@ -66,6 +67,30 @@ test("enforces layered imports", async () => {
   const report = collectUiDrift(root);
   assert.equal(report.totals.get("ui import outside foundation"), 1);
   assert.equal(report.totals.get("ui barrel import"), 1);
+});
+
+test("names the replacement when code imports a retired container, label or empty state", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":focus-visible { outline: 2px solid currentColor; }\n",
+    "app/product/page.tsx":
+      'import { Card } from "@/components/ui/Card";\nimport { Badge } from "../../src/components/ui/Badge";\nimport { Plate } from "@/components/composition/Plate";\nimport { EmptyState } from "@/components/ui/EmptyState";\nexport default function Page() { return <Card><Badge /><Plate /><EmptyState /></Card>; }\n',
+    "app/product/fine.tsx":
+      'import { Plate } from "@/components/ui/Plate";\nimport { Tag } from "@/components/ui/Tag";\nexport const view = <Plate><Tag /></Plate>;\n',
+  });
+
+  const report = collectUiDrift(root);
+  assert.equal(report.totals.get("retired ui component import"), 4);
+  const card = report.findings.find(
+    (finding) =>
+      finding.name === "retired ui component import" &&
+      finding.value.startsWith("@/components/ui/Card"),
+  );
+  assert.match(card?.value ?? "", /use Plate/u);
+  assert.equal(
+    report.findings.some((finding) => finding.file === "app/product/fine.tsx"),
+    false,
+  );
 });
 
 test("distinguishes numbered metadata keys from actual color literals", async () => {
@@ -127,6 +152,79 @@ test("keeps native product controls behind owned UI primitives", async () => {
 
   const report = collectUiDrift(root);
   assert.equal(report.totals.get("native product control"), 2);
+});
+
+test("keeps overlay roles inside the owned primitives and patterns", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":focus-visible { outline: 2px solid currentColor; }\n",
+    "src/components/ui/Dialog.tsx":
+      'export function Dialog() { return <div data-slot="dialog" role="dialog" />; }\n',
+    "src/components/patterns/Panel.tsx":
+      'export function Panel() { return <div role="dialog" />; }\n',
+    "src/profile/Panel.tsx":
+      'export function Mine() { return <><div role="dialog" /><div role={"menu"} /><dialog open /></>; }\n',
+  });
+
+  const report = collectUiDrift(root);
+  const overlays = report.findings.filter(
+    (finding) => finding.name === "hand-rolled overlay",
+  );
+  assert.deepEqual(
+    overlays.map((finding) => finding.file),
+    ["src/profile/Panel.tsx", "src/profile/Panel.tsx", "src/profile/Panel.tsx"],
+  );
+  assert.match(overlays[0].value, /use Sheet .* or Panel/u);
+  assert.match(overlays[1].value, /use DropdownMenu/u);
+  assert.match(overlays[2].value, /^<dialog>: use Sheet/u);
+});
+
+test("keeps one feedback channel, one icon system and no retired profile parts", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":focus-visible { outline: 2px solid currentColor; }\n",
+    "src/components/patterns/Say/say.ts":
+      'import { toast } from "sonner";\nexport const say = () => toast("x");\n',
+    "src/settings/Save.tsx":
+      'import { toast } from "sonner";\nexport const save = () => toast.success("Saved");\n',
+    "src/components/ui/Icon.tsx":
+      'export function Icon() { return <svg data-slot="icon"><path d="M5 12h14" /></svg>; }\n',
+    "src/profile/Glyph.tsx":
+      'export function Glyph() { return <svg><path d="m6 9 6 6 6-6" /></svg>; }\n',
+    "src/profile/Spark.tsx":
+      "export function Spark({ path }) { return <svg><path d={path} /></svg>; }\n",
+    "app/not-found.tsx":
+      'export default function NotFound() { return <svg><path d="M116 103 L65 173" /></svg>; }\n',
+    "src/profile/Row.tsx":
+      'import { AnswerPanel, Move, useReturnFocus } from "./parts";\nexport const Row = () => null;\n',
+  });
+
+  const report = collectUiDrift(root);
+  assert.equal(report.totals.get("toast outside Say"), 1);
+  assert.equal(report.totals.get("inline svg icon"), 1);
+  assert.equal(report.totals.get("retired profile part"), 1);
+  const named = report.findings.filter((finding) =>
+    ["toast outside Say", "inline svg icon", "retired profile part"].includes(
+      finding.name,
+    ),
+  );
+  assert.deepEqual(
+    named.map((finding) => [finding.file, finding.value]),
+    [
+      [
+        "src/profile/Glyph.tsx",
+        "draw it as an entry in src/components/ui/Icon.tsx and render <Icon name>",
+      ],
+      [
+        "src/profile/Row.tsx",
+        `Move moved: import it from @/components/ui/Button (variant="move" or "move-quiet")`,
+      ],
+      [
+        "src/settings/Save.tsx",
+        `sonner: use say({ look: "toast", ... }) from @/components/patterns/Say/say`,
+      ],
+    ],
+  );
 });
 
 test("ratchet allows removals but catches a new equal-count finding", () => {
@@ -242,7 +340,8 @@ test("allows semantic color wrappers, tokens and generated artifacts", async () 
       'export const view = <div className="bg-background text-foreground bg-[hsl(var(--primary))]" style={{ color: "rgb( var(--brand) / 0.2)" }} />;',
     "app/local.css":
       ".good { color: hsl(\n  var(--foreground)); background: oklch(var(--local-color)); }",
-    "src/tokens/colors.ts": 'export const color = "#abcdef";',
+    "src/tokens/generated/colors.ts": 'export const color = "#abcdef";',
+    "src/tokens/profileInstrument.css": ":root { --fi-ink: #abcdef; }",
     "src/styles/tokens.generated.css": ":root { --color: #abcdef; }",
     "src/styles/theme.generated.css": ":root { --color: oklch(0.7 0.2 150); }",
     "src/theme.generated.tsx": 'export const color = "rgb(1 2 3)";',
@@ -319,4 +418,45 @@ test("multiline color identity includes channels beyond the opening source line"
   const newFindings = compareUiDriftToBaseline(collectUiDrift(root), baseline);
   assert.equal(newFindings.length, 1);
   assert.equal(newFindings[0].value, "rgb( 1 3 var(--blue-channel) / 0.5 )");
+});
+
+test("hand-written token CSS and TS are scanned like product source", async () => {
+  const root = await fixture({
+    "src/tokens/brand.ts": 'export const brand = "#1e5be6";',
+    "src/tokens/folderSurfaces.css": ".gf-root { --folder-ink: #141416; }",
+    "src/tokens/profileInstrument.css": ":root { --fi-ink: #141416; }",
+    "src/tokens/generated/colors.ts": 'export const ramp = "#141416";',
+  });
+  const report = collectUiDrift(root);
+  assert.deepEqual(
+    report.findings
+      .filter(({ name }) => name === "hardcoded color")
+      .map(({ file }) => file)
+      .sort(),
+    ["src/tokens/brand.ts", "src/tokens/folderSurfaces.css"],
+  );
+});
+
+test("an undefined var() fails --check with a message naming the fix, and cannot be baselined", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":root { --bp-radius: 24px; }\n:focus-visible { outline: 2px solid currentColor; }\n",
+    "app/page.module.css":
+      ".panel { border-radius: var(--bp-radius); }\n.old { border-radius: var(--bp-radius-panel); }\n",
+  });
+  const report = collectUiDrift(root);
+  assert.deepEqual(
+    report.undefinedCustomProperties.map(({ name, file }) => ({ name, file })),
+    [{ name: "--bp-radius-panel", file: "app/page.module.css" }],
+  );
+  const baseline = createUiDriftBaseline(report);
+  assert.equal(
+    Object.values(baseline.categories)
+      .flat()
+      .some((entry) => entry.value.includes("--bp-radius-panel")),
+    false,
+  );
+  const errors = undefinedCustomPropertyErrors(report).join("\n");
+  assert.match(errors, /app\/page\.module\.css:2 --bp-radius-panel/u);
+  assert.match(errors, /Fix: point the read at the real token/u);
 });

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Surface } from "@/components/ui/Surface";
+import { Plate } from "@/components/ui/Plate";
 import { AlertCircle } from "@/icons";
 import { logger } from "@/utils/logger";
 
@@ -36,7 +36,7 @@ export default function RootError({ error, reset }: RootErrorProps) {
       className="relative flex min-h-screen items-center justify-center bg-background px-5 py-12"
     >
       <div className="relative w-full max-w-[440px]">
-        <Surface
+        <Plate
           variant="raised"
           radius="lg"
           padding="lg"
@@ -80,7 +80,7 @@ export default function RootError({ error, reset }: RootErrorProps) {
               Report this
             </ButtonLink>
           </div>
-        </Surface>
+        </Plate>
 
         <p className="mt-4 text-center text-xs text-foreground-secondary">
           Buffalo Projects

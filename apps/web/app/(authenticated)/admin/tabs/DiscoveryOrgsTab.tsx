@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { toast } from "sonner";
 import { z } from "zod";
 
 import { ADMIN_PANEL_CLASS, ADMIN_ROW_CLASS } from "../components/AdminAtoms";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
@@ -144,13 +144,22 @@ export function DiscoveryOrgsTab({
       }));
       setName("");
       setDomain("");
-      toast.success(`${org.name} can now connect to Discovery MCP`);
+      say({
+        look: "toast",
+        tone: "done",
+        text: `${org.name} can now connect to Discovery MCP`,
+        irreversible: true,
+      });
     } catch (requestError) {
-      toast.error(
-        requestError instanceof Error
-          ? requestError.message
-          : "Could not create the organization.",
-      );
+      say({
+        look: "toast",
+        tone: "failed",
+        text:
+          requestError instanceof Error
+            ? requestError.message
+            : "Could not create the organization.",
+        irreversible: true,
+      });
     } finally {
       setSaving(false);
     }
@@ -174,13 +183,22 @@ export function DiscoveryOrgsTab({
           candidate.id === updated.id ? updated : candidate,
         ),
       );
-      toast.success(successMessage);
+      say({
+        look: "toast",
+        tone: "done",
+        text: successMessage,
+        irreversible: true,
+      });
     } catch (requestError) {
-      toast.error(
-        requestError instanceof Error
-          ? requestError.message
-          : "Could not update the organization.",
-      );
+      say({
+        look: "toast",
+        tone: "failed",
+        text:
+          requestError instanceof Error
+            ? requestError.message
+            : "Could not update the organization.",
+        irreversible: true,
+      });
     }
   }
 
@@ -204,13 +222,22 @@ export function DiscoveryOrgsTab({
             : candidate,
         ),
       );
-      toast.success(`Issued a new key for ${org.name}`);
+      say({
+        look: "toast",
+        tone: "done",
+        text: `Issued a new key for ${org.name}`,
+        irreversible: true,
+      });
     } catch (requestError) {
-      toast.error(
-        requestError instanceof Error
-          ? requestError.message
-          : "Could not issue a new key.",
-      );
+      say({
+        look: "toast",
+        tone: "failed",
+        text:
+          requestError instanceof Error
+            ? requestError.message
+            : "Could not issue a new key.",
+        irreversible: true,
+      });
     } finally {
       setReissueLoading(false);
       setPendingReissue(null);
@@ -223,9 +250,19 @@ export function DiscoveryOrgsTab({
     }
     try {
       await navigator.clipboard.writeText(issuedKey);
-      toast.success("Key copied");
+      say({
+        look: "toast",
+        tone: "done",
+        text: "Key copied",
+        irreversible: true,
+      });
     } catch {
-      toast.error("Could not copy the key. Select and copy it manually.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Could not copy the key. Select and copy it manually.",
+        irreversible: true,
+      });
     }
   }
 

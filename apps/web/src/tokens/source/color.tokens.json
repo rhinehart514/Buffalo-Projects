@@ -294,7 +294,41 @@
     "hover": { "$value": "#e9eef2" },
     "pressed": { "$value": "#dde4ea" },
     "text": { "$value": "#0f1b26" },
-    "muted": { "$value": "#51616e" }
+    "muted": { "$value": "#51616e" },
+    "primary": {
+      "$value": "#0875cf",
+      "$description": "The action blue (--primary, buttons and ring)."
+    },
+    "primaryHover": { "$value": "#0865b3" },
+    "accentInk": {
+      "$value": "#075b9f",
+      "$description": "Blue as text (--bp-signal-ink)."
+    },
+    "live": { "$value": "#187255" },
+    "caution": { "$value": "#8f5511" },
+    "failing": { "$value": "#a33737" },
+    "$extensions": {
+      "buffalo.css": {
+        "hsl": [
+          "field",
+          "fieldSecondary",
+          "surface",
+          "hover",
+          "pressed",
+          "text",
+          "muted"
+        ],
+        "theme": [
+          "field",
+          "fieldSecondary",
+          "surface",
+          "hover",
+          "pressed",
+          "text",
+          "muted"
+        ]
+      }
+    }
   },
   "brandSurface": {
     "$type": "color",

@@ -264,7 +264,7 @@ a.rowName:hover {
 .lede {
   margin: 0;
   font-size: clamp(1.125rem, 1.6vw, 1.375rem);
-  line-height: 1.4;
+  line-height: var(--fi-lh-body);
 }
 
 .ledeEmpty {
@@ -354,31 +354,6 @@ a.rowName:hover {
 
 .say {
   margin: 0;
-}
-
-.sayPill {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 16px;
-  max-width: calc(100vw - 32px);
-  padding: 10px 20px;
-  border-radius: var(--fi-r-pill);
-  background: var(--fi-dark);
-  box-shadow: var(--fi-shadow-float);
-  color: var(--fi-on-dark);
-  font-size: var(--fi-type-body);
-  pointer-events: auto;
-}
-
-.sayUndo {
-  border: 0;
-  background: transparent;
-  color: var(--fi-on-dark);
-  font-weight: var(--fi-w-name);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
 }
 
 @container (max-width: 44rem) {

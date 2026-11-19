@@ -2,14 +2,14 @@
 
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { toast } from "sonner";
 
 import s from "./Settings.module.css";
 import { SettingsInlineAction } from "./SettingsAtoms";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
 import { initials } from "@/profile/modelShared";
-import { Face } from "@/profile/parts";
 import { storage } from "@/services/firebase";
 import { logger } from "@/utils/logger";
 
@@ -52,12 +52,22 @@ export function AvatarUpload({
     }
 
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-      toast.error("Please select a JPG, PNG, or WebP image.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Please select a JPG, PNG, or WebP image.",
+        irreversible: true,
+      });
       return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      toast.error("Image must be under 2MB.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Image must be under 2MB.",
+        irreversible: true,
+      });
       return;
     }
 
@@ -73,7 +83,12 @@ export function AvatarUpload({
 
   const uploadAvatar = (file: File) => {
     if (!storage || !userId) {
-      toast.error("Unable to upload. Please try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Unable to upload. Please try again.",
+        irreversible: true,
+      });
       return;
     }
 
@@ -98,7 +113,12 @@ export function AvatarUpload({
         },
         (error) => {
           logger.error("Avatar upload error:", error);
-          toast.error("Upload failed. Please try again.");
+          say({
+            look: "toast",
+            tone: "failed",
+            text: "Upload failed. Please try again.",
+            irreversible: true,
+          });
           setUploading(false);
           setPreviewUrl(null);
         },
@@ -111,10 +131,20 @@ export function AvatarUpload({
                 URL.revokeObjectURL(previewUrl);
               }
               setPreviewUrl(null);
-              toast.success("Picture uploaded. Save to apply it.");
+              say({
+                look: "toast",
+                tone: "done",
+                text: "Picture uploaded. Save to apply it.",
+                irreversible: true,
+              });
             } catch (err) {
               logger.error("Failed to get download URL:", err);
-              toast.error("Upload failed. Please try again.");
+              say({
+                look: "toast",
+                tone: "failed",
+                text: "Upload failed. Please try again.",
+                irreversible: true,
+              });
               if (previewUrl) {
                 URL.revokeObjectURL(previewUrl);
               }
@@ -128,7 +158,12 @@ export function AvatarUpload({
       );
     } catch (err) {
       logger.error("Avatar upload error:", err);
-      toast.error("Upload failed. Please try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Upload failed. Please try again.",
+        irreversible: true,
+      });
       setUploading(false);
       setPreviewUrl(null);
     }

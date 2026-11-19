@@ -8,9 +8,9 @@ import { ADMIN_PANEL_CLASS } from "../components/AdminAtoms";
 import { AdminEventForm } from "./AdminEventForm";
 import { InboxQueue } from "./InboxQueue";
 
+import { Empty } from "@/components/patterns/Empty";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Textarea } from "@/components/ui/Textarea";
@@ -250,7 +250,7 @@ export function EventsTab() {
   }
   if (state === "error") {
     return (
-      <EmptyState
+      <Empty
         variant="error"
         title="Could not load events"
         description="No review decision was made."

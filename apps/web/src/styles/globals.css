@@ -375,7 +375,6 @@
 
   [data-bp-enter] {
     animation: bp-settle-in var(--bp-motion-enter) var(--bp-ease-enter) both;
-    animation-delay: var(--bp-enter-delay, 0ms);
   }
 
   details[open] [data-bp-disclosure-content] {
@@ -422,22 +421,6 @@
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-/* ——— Record replay ————————————————————————————————————————————————
-   The timeline reconstructs itself in time order: each .replay-item
-   carries its chronological rank in --replay-order, and activating
-   replay (data-replaying on the #journey section) staggers the existing
-   server-rendered cards back in oldest-first. The trigger sets
-   --replay-stagger so the full run stays bounded (~3s) regardless of
-   how many entries the record holds. Deterministic, run-once, opt-in. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-replaying] .replay-item {
-    animation: scroll-reveal-rise 0.3s cubic-bezier(0, 0, 0.58, 1) both;
-    animation-delay: calc(
-      var(--replay-order, 0) * var(--replay-stagger, 150ms)
-    );
   }
 }
 

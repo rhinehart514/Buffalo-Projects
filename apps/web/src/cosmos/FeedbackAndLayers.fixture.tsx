@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
 
-import { Alert } from "@/components/ui/Alert";
+import { Empty } from "@/components/patterns/Empty";
+import { say } from "@/components/patterns/Say/say";
+import { SayToaster } from "@/components/patterns/Say/SayToaster";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import {
@@ -12,10 +13,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Popover } from "@/components/ui/Popover";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { Toaster } from "@/components/ui/Toaster";
 import { AlertTriangle, Info, Lock, Settings } from "@/icons";
 
 function FeedbackAndLayers() {
@@ -30,34 +29,18 @@ function FeedbackAndLayers() {
         </h1>
       </header>
 
-      <section className="grid gap-4" aria-labelledby="alerts-heading">
-        <h2 id="alerts-heading" className="text-lg font-semibold">
-          Alerts
-        </h2>
-        <Alert title="Source observation">
-          This opening was last observed two days ago. The employer remains
-          authoritative.
-        </Alert>
-        <Alert variant="success" title="Correction accepted">
-          The updated source will appear in the next public projection.
-        </Alert>
-        <Alert variant="destructive" title="Could not verify this claim">
-          Keep the current record unpublished until a source can support it.
-        </Alert>
-      </section>
-
       <section className="grid gap-4" aria-labelledby="empty-heading">
         <h2 id="empty-heading" className="text-lg font-semibold">
-          Empty, error, and permission states
+          Empty: nothing yet, error and gated
         </h2>
         <div className="grid gap-6 md:grid-cols-3">
-          <EmptyState
+          <Empty
             title="Nothing saved yet"
             description="Save a useful Job or Event on this device."
             icon={<Info />}
             action={<Button size="sm">Explore Buffalo</Button>}
           />
-          <EmptyState
+          <Empty
             variant="error"
             title="Source unavailable"
             description="The last verified record remains visible while the source recovers."
@@ -68,8 +51,8 @@ function FeedbackAndLayers() {
               </Button>
             }
           />
-          <EmptyState
-            variant="permission"
+          <Empty
+            variant="gated"
             title="Private Project"
             description="Its owner has not shared this work with you."
             icon={<Lock />}
@@ -146,7 +129,14 @@ function FeedbackAndLayers() {
           </Button>
           <Button
             variant="secondary"
-            onClick={() => toast.success("Saved on this device")}
+            onClick={() =>
+              say({
+                look: "toast",
+                tone: "done",
+                text: "Saved on this device",
+                irreversible: true,
+              })
+            }
           >
             Show toast
           </Button>
@@ -162,7 +152,7 @@ function FeedbackAndLayers() {
         destructive
         onConfirm={() => setDialogOpen(false)}
       />
-      <Toaster />
+      <SayToaster />
     </main>
   );
 }

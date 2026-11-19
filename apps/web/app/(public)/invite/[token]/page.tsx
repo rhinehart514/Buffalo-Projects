@@ -5,12 +5,12 @@ import { InviteScreen } from "./screen";
 
 import { ButtonLink } from "@/components/ui/Button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardTitle,
-} from "@/components/ui/Card";
+  Plate,
+  PlateContent,
+  PlateDescription,
+  PlateFooter,
+  PlateTitle,
+} from "@/components/ui/Plate";
 import { getInviteByToken, resolvePendingInviteView } from "@/projects/invites";
 
 interface PageProps {
@@ -64,17 +64,17 @@ function ExpiredInviteScreen() {
   return (
     <div className="relative -mt-14 flex min-h-screen items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
       <div className="relative z-10 w-full max-w-[440px]">
-        <Card padding="xl" className="text-center">
-          <CardContent className="items-center gap-2">
-            <CardTitle as="h1" className="text-[18px]">
+        <Plate padding="xl" className="text-center">
+          <PlateContent className="items-center gap-2">
+            <PlateTitle as="h1" className="text-[18px]">
               This invite is unavailable.
-            </CardTitle>
-            <CardDescription className="mx-auto max-w-sm">
+            </PlateTitle>
+            <PlateDescription className="mx-auto max-w-sm">
               Invite links expire or can be withdrawn. Ask whoever sent it for a
               fresh link.
-            </CardDescription>
-          </CardContent>
-          <CardFooter className="justify-center">
+            </PlateDescription>
+          </PlateContent>
+          <PlateFooter className="justify-center">
             <ButtonLink
               render={<Link href="/" />}
               variant="secondary"
@@ -82,8 +82,8 @@ function ExpiredInviteScreen() {
             >
               Back to Buffalo Projects
             </ButtonLink>
-          </CardFooter>
-        </Card>
+          </PlateFooter>
+        </Plate>
       </div>
     </div>
   );

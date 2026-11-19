@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useState } from "react";
-import { toast } from "sonner";
 
 import s from "../components/Settings.module.css";
 import { SectionCard, SettingsInlineAction } from "../components/SettingsAtoms";
@@ -12,6 +11,7 @@ import { LinearSourceCard } from "./LinearSourceCard";
 import { RssSourceCard } from "./RssSourceCard";
 import { WebhookSourceCard } from "./WebhookSourceCard";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { ConnectionsPanel } from "@/connections/ui/ConnectionsPanel";
 import { AnimatedDisclosureIcon, Copy } from "@/icons";
@@ -46,8 +46,22 @@ function copy(value: string, label: string) {
   }
   void navigator.clipboard
     .writeText(value)
-    .then(() => toast.success(`${label} copied`))
-    .catch(() => toast.error("Couldn't copy"));
+    .then(() =>
+      say({
+        look: "toast",
+        tone: "done",
+        text: `${label} copied`,
+        irreversible: true,
+      }),
+    )
+    .catch(() =>
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Couldn't copy",
+        irreversible: true,
+      }),
+    );
 }
 
 function CodeBlock({ code, label }: { code: string; label: string }) {
@@ -92,7 +106,12 @@ export function SourcesSection({
       const { getAuth } = await import("firebase/auth");
       const token = await getAuth().currentUser?.getIdToken();
       if (!token) {
-        toast.error("Sign in required");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "Sign in required",
+          irreversible: true,
+        });
         return;
       }
       const res = await fetch("/api/builder/api-key", {
@@ -100,16 +119,31 @@ export function SourcesSection({
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
-        toast.error("Could not generate a key");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "Could not generate a key",
+          irreversible: true,
+        });
         return;
       }
       const data = (await res.json()) as { apiKey?: string };
       if (data.apiKey) {
         setApiKey(data.apiKey);
-        toast.success("Key generated — copy it now, it's shown once");
+        say({
+          look: "toast",
+          tone: "done",
+          text: "Key generated — copy it now, it's shown once",
+          irreversible: true,
+        });
       }
     } catch {
-      toast.error("Could not generate a key");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Could not generate a key",
+        irreversible: true,
+      });
     } finally {
       setGenerating(false);
     }

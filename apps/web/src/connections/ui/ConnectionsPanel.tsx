@@ -9,7 +9,6 @@ import {
 } from "@buffalo/schema";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
-import { toast } from "sonner";
 
 import {
   connectionsApi,
@@ -17,6 +16,9 @@ import {
   type MyProject,
 } from "./connectionsApi";
 
+import { say } from "@/components/patterns/Say/say";
+import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { checkCredential } from "@/connections/credential";
@@ -24,7 +26,6 @@ import { AnimatedDisclosureIcon } from "@/icons";
 import { ChromeMenu } from "@/profile/chrome/ChromeMenu";
 import fi from "@/profile/Instrument.module.css";
 import { ago } from "@/profile/modelShared";
-import { ConfirmButton, Move } from "@/profile/parts";
 
 /** What each provider reads and how a person makes the key, in a line each. */
 const WORDS: Record<
@@ -229,10 +230,20 @@ function VercelMapping({
         return repo ? [{ external: target.id, name: target.name, repo }] : [];
       });
       onSaved(await connectionsApi.map(connection.id, mappings));
-      toast.success("Saved. Read it now to see the first results.");
+      say({
+        look: "toast",
+        tone: "done",
+        text: "Saved. Read it now to see the first results.",
+        irreversible: true,
+      });
       setTargets(null);
     } catch {
-      toast.error("Couldn’t save that. Try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Couldn’t save that. Try again.",
+        irreversible: true,
+      });
     } finally {
       setSaving(false);
     }
@@ -270,13 +281,14 @@ function VercelMapping({
         </button>
       ) : null}
       <div className="flex items-center gap-3">
-        <Move
-          size="small"
+        <Button
+          variant="move"
+          size="sm"
           working={saving ? "Saving" : undefined}
           onClick={() => void save()}
         >
           Save
-        </Move>
+        </Button>
         <button
           type="button"
           className={fi["quiet"]}
@@ -315,16 +327,30 @@ function ConnectionRow({
         onChange(done.connection);
       }
       if (done.outcome.ok) {
-        toast.success(
-          done.outcome.count > 0
-            ? `${done.outcome.count} results in Results`
-            : (done.outcome.notes[0] ?? "Nothing to post yet"),
-        );
+        say({
+          look: "toast",
+          tone: "done",
+          text:
+            done.outcome.count > 0
+              ? `${done.outcome.count} results in Results`
+              : (done.outcome.notes[0] ?? "Nothing to post yet"),
+          irreversible: true,
+        });
       } else {
-        toast.error(done.outcome.why);
+        say({
+          look: "toast",
+          tone: "failed",
+          text: done.outcome.why,
+          irreversible: true,
+        });
       }
     } catch {
-      toast.error(`Couldn’t read ${name}. Try again.`);
+      say({
+        look: "toast",
+        tone: "failed",
+        text: `Couldn’t read ${name}. Try again.`,
+        irreversible: true,
+      });
     } finally {
       setReading(false);
     }
@@ -334,10 +360,20 @@ function ConnectionRow({
     setRemoving(true);
     try {
       await connectionsApi.disconnect(connection.id);
-      toast.success(`${name} disconnected`);
+      say({
+        look: "toast",
+        tone: "done",
+        text: `${name} disconnected`,
+        irreversible: true,
+      });
       onGone();
     } catch {
-      toast.error("Couldn’t disconnect. Try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Couldn’t disconnect. Try again.",
+        irreversible: true,
+      });
       setRemoving(false);
     }
   };
@@ -373,7 +409,14 @@ function ConnectionRow({
                   repo ? [{ external: "", name: "Stripe", repo }] : [],
                 )
                 .then(onChange)
-                .catch(() => toast.error("Couldn’t save that. Try again."))
+                .catch(() =>
+                  say({
+                    look: "toast",
+                    tone: "failed",
+                    text: "Couldn’t save that. Try again.",
+                    irreversible: true,
+                  }),
+                )
             }
           />
         </div>
@@ -517,14 +560,15 @@ function ConnectForm({
         </p>
       </Disclosure>
       <div className="flex items-center gap-3">
-        <Move
-          size="small"
+        <Button
+          variant="move"
+          size="sm"
           working={working ? "Checking" : undefined}
           disabled={secret.trim().length === 0}
           type="submit"
         >
           Connect
-        </Move>
+        </Button>
         <button
           type="button"
           className={fi["quiet"]}
@@ -592,7 +636,12 @@ function ProviderBlock({
             onConnected={(next) => {
               setAdding(false);
               onConnected(next);
-              toast.success(`${name} connected. Choose where it posts.`);
+              say({
+                look: "toast",
+                tone: "done",
+                text: `${name} connected. Choose where it posts.`,
+                irreversible: true,
+              });
             }}
           />
         )

@@ -3,7 +3,6 @@
 import { Link } from "next-view-transitions";
 
 import styles from "./Instrument.module.css";
-import { Face, Thumb } from "./parts";
 import { projectPath } from "./paths";
 import {
   teamProducts,
@@ -14,6 +13,9 @@ import stage from "./Stage.module.css";
 import { StageCell } from "./StageParts";
 import own from "./TeamScreen.module.css";
 import { useProfile } from "./useProfile";
+
+import { Face } from "@/components/ui/Face";
+import { Thumb } from "@/components/ui/Thumb";
 
 function Line({ line }: { line: ProductLine }) {
   const { row, owner } = line;

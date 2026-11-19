@@ -4,9 +4,9 @@ import {
   Inspector,
   Inset,
 } from "@/components/composition/SystemComposition";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardDescription, CardTitle } from "@/components/ui/Card";
+import { Plate, PlateDescription, PlateTitle } from "@/components/ui/Plate";
+import { Tag } from "@/components/ui/Tag";
 
 function SpatialComposition() {
   return (
@@ -35,21 +35,21 @@ function SpatialComposition() {
               </p>
             </Inset>
             <div className="mt-8 grid gap-4">
-              <Card selected>
-                <Badge variant="success">Strongest move</Badge>
-                <CardTitle className="mt-4">
+              <Plate variant="selected">
+                <Tag tone="success">Strongest move</Tag>
+                <PlateTitle className="mt-4">
                   Contact the program owner before September 12
-                </CardTitle>
-                <CardDescription className="mt-2">
+                </PlateTitle>
+                <PlateDescription className="mt-2">
                   The source changed its deadline yesterday.
-                </CardDescription>
-              </Card>
-              <Card>
-                <CardTitle>Review the open procurement brief</CardTitle>
-                <CardDescription className="mt-2">
+                </PlateDescription>
+              </Plate>
+              <Plate>
+                <PlateTitle>Review the open procurement brief</PlateTitle>
+                <PlateDescription className="mt-2">
                   Source observed today · confidence high
-                </CardDescription>
-              </Card>
+                </PlateDescription>
+              </Plate>
             </div>
           </Frame>
           <Inspector aria-label="Selected result details" className="p-6">

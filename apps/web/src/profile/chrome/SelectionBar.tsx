@@ -2,10 +2,12 @@
 
 import { m, useReducedMotion } from "motion/react";
 
-import { Count, Icon, Key } from "../parts";
-
 import styles from "./Chrome.module.css";
 import { ChromeMenu } from "./ChromeMenu";
+
+import { Count } from "@/components/ui/Count";
+import { Icon } from "@/components/ui/Icon";
+import { Key } from "@/components/ui/Key";
 
 /** What putting one project in This Week can do now, and why not. */
 export interface ThisWeekState {

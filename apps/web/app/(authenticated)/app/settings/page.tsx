@@ -3,7 +3,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 import { z } from "zod";
 
 import { SettingsWaiting } from "./components/SettingsAtoms";
@@ -24,6 +23,7 @@ import { ExposureSection } from "./sections/ExposureSection";
 import { IdentitySection } from "./sections/IdentitySection";
 import { VouchesSection } from "./sections/VouchesSection";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import type { Builder } from "@/domain/builderContract";
 import { clientRequest } from "@/lib/http/clientRequest";
@@ -67,10 +67,20 @@ export default function SettingsPage() {
       setActive(hash as SettingsSectionId);
     }
     if (params.get("github") === "connected") {
-      toast.success("GitHub connected.");
+      say({
+        look: "toast",
+        tone: "done",
+        text: "GitHub connected.",
+        irreversible: true,
+      });
     }
     if (params.get("github") === "error") {
-      toast.error("GitHub connection failed. Try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "GitHub connection failed. Try again.",
+        irreversible: true,
+      });
     }
   }, [params, router]);
   useEffect(() => {
@@ -122,14 +132,24 @@ export default function SettingsPage() {
     try {
       const token = await getIdToken();
       if (!token) {
-        toast.error("Sign in required.");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "Sign in required.",
+          irreversible: true,
+        });
         return;
       }
       const res = await fetch("/api/github/connect", {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
-        toast.error("GitHub connection is not available right now.");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "GitHub connection is not available right now.",
+          irreversible: true,
+        });
         return;
       }
       const data = (await res.json()) as { url?: string };
@@ -138,7 +158,12 @@ export default function SettingsPage() {
       }
     } catch (err) {
       logger.error("GitHub connection error", err);
-      toast.error("GitHub connection is not available right now.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "GitHub connection is not available right now.",
+        irreversible: true,
+      });
     } finally {
       setConnectingGithub(false);
     }
@@ -191,7 +216,12 @@ export default function SettingsPage() {
       if (!res.ok) {
         return "Could not request the email change. Try again.";
       }
-      toast.success("Check your new inbox for a verification link.");
+      say({
+        look: "toast",
+        tone: "done",
+        text: "Check your new inbox for a verification link.",
+        irreversible: true,
+      });
       return null;
     } catch (err) {
       logger.error("Email change error", err);
@@ -228,7 +258,12 @@ export default function SettingsPage() {
       // The server revokes every session after a password change. Sign this
       // browser back in with the new password so it keeps working.
       if (!(await reauthAndGetToken(newPassword))) {
-        toast.success("Password updated. Sign in with your new password.");
+        say({
+          look: "toast",
+          tone: "done",
+          text: "Password updated. Sign in with your new password.",
+          irreversible: true,
+        });
         const { getAuth, signOut } = await import("firebase/auth");
         await signOut(getAuth());
         router.replace(
@@ -236,7 +271,12 @@ export default function SettingsPage() {
         );
         return null;
       }
-      toast.success("Password updated");
+      say({
+        look: "toast",
+        tone: "done",
+        text: "Password updated",
+        irreversible: true,
+      });
       return null;
     } catch (err) {
       logger.error("Password change error", err);
@@ -249,7 +289,12 @@ export default function SettingsPage() {
       return;
     }
     if (deleteConfirmText !== originalBuilder?.handle) {
-      toast.error("Handle does not match.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Handle does not match.",
+        irreversible: true,
+      });
       return;
     }
 
@@ -258,7 +303,12 @@ export default function SettingsPage() {
     try {
       const token = await getIdToken();
       if (!token) {
-        toast.error("Not authenticated.");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "Not authenticated.",
+          irreversible: true,
+        });
         return;
       }
       const res = await fetch("/api/builder/me", {
@@ -280,9 +330,12 @@ export default function SettingsPage() {
         ) {
           // Deletion needs a sign-in from the last few minutes. Sign out and
           // send the person back here after a fresh sign-in.
-          toast.error(
-            "For your security, sign in again to delete your account.",
-          );
+          say({
+            look: "toast",
+            tone: "failed",
+            text: "For your security, sign in again to delete your account.",
+            irreversible: true,
+          });
           const { getAuth, signOut } = await import("firebase/auth");
           await signOut(getAuth());
           router.replace(
@@ -290,9 +343,12 @@ export default function SettingsPage() {
           );
           return;
         }
-        toast.error(
-          data.success ? data.data.error : "Failed to delete account.",
-        );
+        say({
+          look: "toast",
+          tone: "failed",
+          text: data.success ? data.data.error : "Failed to delete account.",
+          irreversible: true,
+        });
         return;
       }
 
@@ -301,7 +357,12 @@ export default function SettingsPage() {
       router.replace("/");
     } catch (err) {
       logger.error("Account deletion error", err);
-      toast.error("Failed to delete account. Please contact support.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Failed to delete account. Please contact support.",
+        irreversible: true,
+      });
     } finally {
       deletingRef.current = false;
       setDeleting(false);

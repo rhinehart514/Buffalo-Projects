@@ -4,12 +4,13 @@ import { useMemo, useRef, useState, type FormEvent } from "react";
 import type { z } from "zod";
 
 import { Line, PayField, PlaceField, WhenPicker } from "./OfferingComposer";
-import composer from "./OfferingComposer.module.css";
 import { tidyLink } from "./offeringInput";
-import { Move, useSay } from "./parts";
-import { Sheet } from "./Sheet";
 
+import { say } from "@/components/patterns/Say/say";
+import { Sheet, sheet as composer } from "@/components/patterns/Sheet";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
 import { Toggle } from "@/components/ui/toggle";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 import { listedMatches } from "@/organizations/listedRole";
@@ -111,7 +112,6 @@ export function OfferingEditor({
   onConfirmListed?: (role: ListedRole) => Promise<void>;
   onDone: () => Promise<void>;
 }) {
-  const say = useSay();
   const [kind, setKind] = useState<PostKind>(startKind);
   const job = kind === "job";
   const event = kind === "event";
@@ -229,7 +229,7 @@ export function OfferingEditor({
         id: saved.id,
         expectedRevision: saved.revision,
       });
-      say({ text: `${title} is posted.` });
+      say({ irreversible: true, text: `${title} is posted.` });
       await onDone();
     } catch (failure) {
       setError(
@@ -248,7 +248,7 @@ export function OfferingEditor({
     setError(null);
     try {
       await onConfirmListed(role);
-      say({ text: `${role.title} says still hiring.` });
+      say({ irreversible: true, text: `${role.title} says still hiring.` });
       await onDone();
     } catch (failure) {
       setError(
@@ -330,20 +330,20 @@ export function OfferingEditor({
                 </p>
                 {same.map((role) => (
                   <span key={role.recordId} className={composer["sameRole"]}>
-                    <Move
-                      tone="quiet"
-                      size="small"
+                    <Button
+                      variant="move-quiet"
+                      size="sm"
                       disabled={Boolean(working) || !onConfirmListed}
                       aria-label={`Confirm ${role.title} is still hiring instead`}
                       onClick={() => void confirmListed(role)}
                     >
                       Still hiring: {role.title}
-                    </Move>
+                    </Button>
                   </span>
                 ))}
               </div>
             ) : null}
-            <textarea
+            <Textarea
               className={composer["about"]}
               data-part="about"
               aria-label="What it is"
@@ -482,20 +482,20 @@ export function OfferingEditor({
                   : "Shows on Buffalo’s calendar and This week."
                 : "Shows on your page."}
           </p>
-          <Move
-            tone="quiet"
+          <Button
+            variant="move-quiet"
             disabled={Boolean(working)}
             onClick={() => void onDone()}
           >
             Cancel
-          </Move>
-          <Move type="submit" working={working}>
+          </Button>
+          <Button variant="move" type="submit" working={working}>
             {offering
               ? "Save and post"
               : same.length > 0 && postAnyway
                 ? "Post ours anyway"
                 : "Post it"}
-          </Move>
+          </Button>
         </div>
       </form>
     </Sheet>

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { AvatarUpload } from "../components/AvatarUpload";
 import s from "../components/Settings.module.css";
 import { SettingsField, SettingsInput } from "../components/SettingsAtoms";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import type { Builder } from "@/domain/builderContract";
 import { clientRequest } from "@/lib/http/clientRequest";
@@ -64,7 +64,7 @@ export function IdentitySection({
         onSaved(current);
       }
       emitBuilderChanged();
-      toast.success("Saved.");
+      say({ look: "toast", tone: "done", text: "Saved.", irreversible: true });
     } catch (cause) {
       setError(
         cause instanceof Error

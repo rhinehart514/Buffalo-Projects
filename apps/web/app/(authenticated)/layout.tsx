@@ -19,7 +19,7 @@ import {
 import { getIdToken } from "@/lib/http/getIdToken";
 import { BetaScreen } from "@/profile/BetaScreen";
 import { LoadingScreen } from "@/profile/LoadingScreen";
-import { Standby } from "@/profile/parts";
+import { Standby } from "@/profile/Standby";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient } from "@/teams/client";
 

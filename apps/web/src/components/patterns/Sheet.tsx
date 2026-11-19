@@ -7,10 +7,10 @@ import {
   type RefObject,
 } from "react";
 
-import sheet from "./OfferingComposer.module.css";
-import { Icon } from "./parts";
+import sheet from "./Sheet.module.css";
 
 import { Dialog } from "@/components/ui/Dialog";
+import { Icon } from "@/components/ui/Icon";
 
 /** How far the sheet travels as it opens: a share of the way from its opener. */
 const TRAVEL = 0.18;
@@ -35,15 +35,19 @@ function originOffset(): { x: number; y: number } {
 }
 
 /**
- * The sheet anything is made or changed on: a dialog over the page with its
- * own title, then whatever it holds. It mounts inside the profile screen, so
- * it reads the screen's colours in light and dark. Escape, the × and a press
+ * The sheet anything is made or changed on: a modal dialog over the page with
+ * its own title, then whatever it holds. It is built on the `Dialog` engine,
+ * so focus is trapped while it is open and goes back to the opener when it
+ * closes. It mounts inside the profile screen (`[data-instrument]`), so it
+ * reads the screen's colours in light and dark. Escape, the × and a press
  * outside close it, unless it is `locked` while something saves.
  *
- * Lay the inside out with this file's classes, re-exported as `sheet`:
+ * Lay the inside out with `Sheet.module.css`, exported as `sheet`:
  * `sheet.composer` on the form, `sheet.body` around the sections (use `Line`
  * from OfferingComposer for a section), `sheet.text` for a field, and
  * `sheet.foot` for the band of actions with `sheet.promise` as its note.
+ *
+ * For a non-modal panel opened in place under its row, use `Panel`.
  */
 export function Sheet({
   title,

@@ -892,3 +892,25 @@ test("requires captured Events and Map composition at the Events page boundary",
     );
   }
 });
+
+test("keeps shared web components below every feature and domain", async () => {
+  const root = await fixture({
+    "apps/web/src/components/ui/Face.tsx":
+      'import { Arriving } from "./OwnPicture";\nimport { cn } from "@/lib/utils";\nexport const Face = () => null;\n',
+    "apps/web/src/components/patterns/Say/SayCapsule.tsx":
+      'import { Key } from "@/components/ui/Key";\nimport { shortcutAllowed } from "@/profile/keys";\nexport const SayCapsule = () => null;\n',
+    "apps/web/src/components/ui/Thumb.tsx":
+      'import type { Job } from "../../jobs/contracts";\nexport const Thumb = () => null;\n',
+  });
+
+  const violations = (await collectArchitectureViolations(root)).filter(
+    (item) => item.code === "shared-component-layer",
+  );
+  assert.deepEqual(
+    violations.map((item) => item.file),
+    [
+      "apps/web/src/components/patterns/Say/SayCapsule.tsx",
+      "apps/web/src/components/ui/Thumb.tsx",
+    ],
+  );
+});

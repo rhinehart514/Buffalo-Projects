@@ -1,18 +1,18 @@
 import { Bento, BentoTile } from "@/components/composition/Bento";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardMeta,
-  CardTitle,
-} from "@/components/ui/Card";
 import { Display } from "@/components/ui/Display";
+import { PageHeader, PageShell } from "@/components/ui/PageShell";
+import {
+  Plate,
+  PlateContent,
+  PlateDescription,
+  PlateFooter,
+  PlateHeader,
+  PlateMeta,
+  PlateTitle,
+} from "@/components/ui/Plate";
 import { StatusWord } from "@/components/ui/StatusWord";
-import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
+import { Tag } from "@/components/ui/Tag";
 
 function SurfacesAndContent() {
   return (
@@ -41,61 +41,61 @@ function SurfacesAndContent() {
 
       <section className="grid gap-4" aria-labelledby="surface-heading">
         <h2 id="surface-heading" className="text-lg font-semibold">
-          Surface and material depth
+          Plate elevation roles
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
-          <Surface variant="panel">Panel: the ordinary flat boundary.</Surface>
-          <Surface variant="raised">
+          <Plate variant="surface">Panel: the ordinary flat boundary.</Plate>
+          <Plate variant="raised">
             Raised: a lifted fill for temporary tools.
-          </Surface>
-          <Surface variant="accent">Accent: quiet contextual emphasis.</Surface>
+          </Plate>
+          <Plate variant="selected">Accent: quiet contextual emphasis.</Plate>
         </div>
       </section>
 
       <section className="grid gap-4" aria-labelledby="cards-heading">
         <h2 id="cards-heading" className="text-lg font-semibold">
-          Card anatomy and variants
+          Plate anatomy and variants
         </h2>
         <div className="grid gap-4 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardMeta>Observed today · Official source</CardMeta>
-              <CardTitle>Frontend engineer</CardTitle>
-              <CardDescription>
+          <Plate>
+            <PlateHeader>
+              <PlateMeta>Observed today · Official source</PlateMeta>
+              <PlateTitle>Frontend engineer</PlateTitle>
+              <PlateDescription>
                 One source-backed opening represented as a bounded object.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+              </PlateDescription>
+            </PlateHeader>
+            <PlateContent>
               <p className="text-sm">Buffalo · Hybrid · Full time</p>
-            </CardContent>
-            <CardFooter>
+            </PlateContent>
+            <PlateFooter>
               <Button size="sm">View source</Button>
               <Button size="sm" variant="ghost">
                 Save
               </Button>
-            </CardFooter>
-          </Card>
-          <Card selected variant="evidence">
-            <CardHeader>
-              <CardMeta>Selected evidence</CardMeta>
-              <CardTitle>Why this matters</CardTitle>
-              <CardDescription>
+            </PlateFooter>
+          </Plate>
+          <Plate variant="selected">
+            <PlateHeader>
+              <PlateMeta>Selected evidence</PlateMeta>
+              <PlateTitle>Why this matters</PlateTitle>
+              <PlateDescription>
                 The selection treatment preserves source and context.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-          <Card variant="warning">
-            <CardTitle>Uncertain</CardTitle>
-            <CardDescription className="mt-2">
+              </PlateDescription>
+            </PlateHeader>
+          </Plate>
+          <Plate variant="warning">
+            <PlateTitle>Uncertain</PlateTitle>
+            <PlateDescription className="mt-2">
               The source and record disagree about timing.
-            </CardDescription>
-          </Card>
-          <Card variant="success">
-            <CardTitle>Verified</CardTitle>
-            <CardDescription className="mt-2">
+            </PlateDescription>
+          </Plate>
+          <Plate variant="success">
+            <PlateTitle>Verified</PlateTitle>
+            <PlateDescription className="mt-2">
               The source supports this current claim.
-            </CardDescription>
-          </Card>
+            </PlateDescription>
+          </Plate>
         </div>
       </section>
 
@@ -121,7 +121,7 @@ function SurfacesAndContent() {
           </BentoTile>
           <BentoTile tone="media" padding="none">
             <div className="flex h-full min-h-40 items-end bg-[var(--bp-winter-sky)] p-6">
-              <Badge>Place evidence</Badge>
+              <Tag>Place evidence</Tag>
             </div>
           </BentoTile>
           <BentoTile
@@ -158,9 +158,9 @@ function SurfacesAndContent() {
             />
           }
         >
-          <Surface padding="md">
+          <Plate padding="md">
             The useful object remains the center of gravity.
-          </Surface>
+          </Plate>
         </PageShell>
       </section>
     </main>

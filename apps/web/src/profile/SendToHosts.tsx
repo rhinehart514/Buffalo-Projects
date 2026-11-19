@@ -3,9 +3,12 @@
 import { Link } from "next-view-transitions";
 
 import { DAY } from "./listsModel";
-import { Icon, Move, Thumb } from "./parts";
 import b from "./ProjectBold.module.css";
 import type { SendHost } from "./projectSends";
+
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { Thumb } from "@/components/ui/Thumb";
 
 /**
  * Who to send it to next: the people hosting what's coming up in Buffalo,
@@ -42,14 +45,14 @@ export function SendToHosts({
                   : ""}
               </Link>
             </span>
-            <Move
-              tone="quiet"
-              size="small"
+            <Button
+              variant="move-quiet"
+              size="sm"
               aria-label={`Send to ${host}`}
               onClick={() => onSend(host)}
             >
               Send
-            </Move>
+            </Button>
           </li>
         ))}
       </ul>

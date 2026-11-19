@@ -126,8 +126,8 @@
   border-radius: var(--record-r-statement);
   background: var(--fi-sunk);
   color: var(--fi-text-2);
-  font-size: 20px;
-  font-weight: 600;
+  font-size: var(--fi-type-statement);
+  font-weight: var(--font-weight-semibold);
   overflow: hidden;
 }
 
@@ -154,7 +154,7 @@
 
 .name {
   margin: 0;
-  font-size: 32px;
+  font-size: var(--fi-type-title);
   font-weight: 650;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -196,15 +196,15 @@
 
 .plateTitle {
   margin: 0;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: var(--fi-type-section);
+  font-weight: var(--font-weight-semibold);
   line-height: 1.3;
 }
 
 .plateNote {
   margin: 0;
   color: var(--fi-muted);
-  font-size: 13px;
+  font-size: var(--fi-type-label);
 }
 
 .plateActions {
@@ -226,14 +226,14 @@
   margin: 0;
   padding: 8px 12px;
   color: var(--fi-muted);
-  font-size: 14px;
+  font-size: var(--fi-type-body);
   line-height: 1.45;
 }
 
 .quiet a,
 .textLink {
   color: var(--fi-blue-text);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
 }
 
@@ -314,19 +314,19 @@
 .text {
   margin: 0;
   color: var(--fi-ink);
-  font-size: 16px;
+  font-size: var(--fi-type-lead);
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
 .statement[data-lead] .text {
   color: var(--fi-text-2);
-  font-size: 18px;
+  font-size: var(--fi-type-section);
 }
 
 @media (min-width: 900px) {
   .statement[data-lead] .text {
-    font-size: 20px;
+    font-size: var(--fi-type-statement);
   }
 }
 
@@ -372,13 +372,13 @@ a.text:hover {
 .signer {
   margin: 0;
   color: var(--fi-muted);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--fi-type-label);
+  line-height: var(--fi-lh-body);
 }
 
 .signer b {
   color: var(--fi-text-2);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .mark {
@@ -389,8 +389,8 @@ a.text:hover {
   border-radius: 999px;
   background: var(--fi-sunk);
   color: var(--fi-text-2);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--fi-type-name);
+  font-weight: var(--font-weight-semibold);
 }
 
 /* The visibility word: always a word, for the owner only. */
@@ -405,8 +405,8 @@ a.text:hover {
   background: var(--fi-sunk);
   color: var(--fi-text-2);
   font: inherit;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--fi-type-body);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
 }
 
@@ -428,8 +428,8 @@ button.pill:hover {
 
 .editorLabel {
   color: var(--fi-muted);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--fi-type-label);
+  font-weight: var(--font-weight-medium);
 }
 
 .editor .editorField {
@@ -442,7 +442,7 @@ button.pill:hover {
   box-shadow: inset 0 0 0 1px var(--fi-edge);
   color: var(--fi-ink);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--fi-type-lead);
   line-height: 1.45;
 }
 
@@ -467,13 +467,13 @@ textarea.editorField,
 .editorHint {
   margin: 0;
   color: var(--fi-muted);
-  font-size: 13px;
+  font-size: var(--fi-type-label);
 }
 
 .editorError {
   margin: 0;
   color: var(--fi-danger);
-  font-size: 13px;
+  font-size: var(--fi-type-label);
 }
 
 .terms {
@@ -509,7 +509,7 @@ textarea.editorField,
   background: var(--fi-sunk);
   color: var(--fi-text-2);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fi-type-body);
   cursor: pointer;
 }
 
@@ -562,8 +562,8 @@ textarea.editorField,
   overflow: hidden;
   color: var(--fi-ink);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--fi-type-label);
+  font-weight: var(--font-weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -576,7 +576,7 @@ textarea.editorField,
   justify-content: space-between;
   gap: 4px 8px;
   color: var(--fi-muted);
-  font-size: 13px;
+  font-size: var(--fi-type-label);
 }
 
 /* ---------- The owner's bar ---------- */
@@ -609,15 +609,15 @@ textarea.editorField,
 .barTitle {
   margin: 0;
   color: var(--fi-on-dark);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--fi-type-name);
+  font-weight: var(--font-weight-semibold);
 }
 
 .barDetail {
   margin: 0;
   color: var(--fi-on-dark-muted);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--fi-type-label);
+  line-height: var(--fi-lh-body);
 }
 
 .barMoves {
@@ -635,8 +635,8 @@ textarea.editorField,
   background: transparent;
   color: var(--fi-on-dark);
   font: inherit;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--fi-type-name);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 
@@ -677,7 +677,7 @@ textarea.editorField,
   background: var(--fi-dark-2);
   box-shadow: var(--fi-shadow-float);
   color: var(--fi-on-dark);
-  font-size: 14px;
+  font-size: var(--fi-type-body);
   pointer-events: auto;
 }
 
