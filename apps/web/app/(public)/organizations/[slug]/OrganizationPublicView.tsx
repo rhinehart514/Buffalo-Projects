@@ -4,7 +4,6 @@ import type { CSSProperties } from "react";
 import { OrganizationMark } from "../OrganizationMark";
 import type { OrganizationPicture } from "../pictures";
 
-import { LakeContours } from "./LakeContours";
 import styles from "./OrganizationRecord.module.css";
 
 import { ButtonLink } from "@/components/ui/Button";
@@ -353,7 +352,6 @@ export function OrganizationPublicView({
   return (
     <article className={`${styles["recordPage"]} bp-system`}>
       <div className={styles["hero"]}>
-        <LakeContours className={styles["heroContours"]} />
         <div className={`${styles["recordFrame"]} ${styles["heroFrame"]}`}>
           <nav className={styles["breadcrumb"]} aria-label="Breadcrumb">
             <Link href="/organizations">Organizations</Link>
@@ -459,15 +457,6 @@ export function OrganizationPublicView({
                   </a>
                 ))}
               </div>
-              <div className={styles["representative"]}>
-                <StewardshipPrompt
-                  organizationId={organization.id}
-                  slug={organization.slug}
-                  name={organization.displayName}
-                  stewardship={organization.stewardship}
-                  classNames={{ link: styles["stewardshipLink"] ?? "" }}
-                />
-              </div>
             </aside>
           </div>
         </div>
@@ -479,6 +468,70 @@ export function OrganizationPublicView({
             name={organization.displayName}
           />
         ) : null}
+        {jobs.length > 0 ? (
+          <OpenRoles
+            read={openRoles ?? undatedOpenRoles(projection)}
+            moreHref={employerJobsHref}
+          />
+        ) : null}
+
+        {events.length > 0 ? (
+          <section
+            className={styles["section"]}
+            aria-labelledby="organization-events"
+          >
+            <div className={styles["sectionHeader"]}>
+              <h2 id="organization-events" className={styles["sectionHeading"]}>
+                Upcoming events
+              </h2>
+              {eventRecord ? (
+                <p className={styles["sectionIntro"]}>{eventRecord}</p>
+              ) : null}
+            </div>
+            <ul className={styles["eventPlates"]}>
+              {[...events]
+                .map((event) => ({ event, date: nextOccurrence(event) }))
+                .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""))
+                .map(({ event, date }, index) => {
+                  const venue = venueLabel(event.venueLabel);
+                  const host = sourceHost(event.sourceUrl);
+                  const day = calendarTile(date);
+                  return (
+                    <li
+                      key={`${event.sourceId}:${event.recordId}`}
+                      className={styles["eventPlate"]}
+                      style={rowStyle(index)}
+                    >
+                      <span className={styles["dayTile"]} aria-hidden="true">
+                        <span>{day.month}</span>
+                        <strong>{day.day}</strong>
+                      </span>
+                      <div className={styles["eventBody"]}>
+                        <Link className={styles["eventName"]} href={event.href}>
+                          {event.name}
+                        </Link>
+                        <p className={styles["relationMeta"]}>
+                          {day.weekday}
+                          {venue ? ` · ${venue}` : ""}
+                        </p>
+                        {host && event.sourceUrl ? (
+                          <a
+                            className={styles["sourceOut"]}
+                            href={event.sourceUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Listed on {host} <span aria-hidden="true">↗</span>
+                          </a>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
+            </ul>
+          </section>
+        ) : null}
+
         {offerings.length > 0 && (
           <section
             className={styles["section"]}
@@ -572,70 +625,6 @@ export function OrganizationPublicView({
           </section>
         ) : null}
 
-        {jobs.length > 0 ? (
-          <OpenRoles
-            read={openRoles ?? undatedOpenRoles(projection)}
-            moreHref={employerJobsHref}
-          />
-        ) : null}
-
-        {events.length > 0 ? (
-          <section
-            className={styles["section"]}
-            aria-labelledby="organization-events"
-          >
-            <div className={styles["sectionHeader"]}>
-              <h2 id="organization-events" className={styles["sectionHeading"]}>
-                Upcoming events
-              </h2>
-              {eventRecord ? (
-                <p className={styles["sectionIntro"]}>{eventRecord}</p>
-              ) : null}
-            </div>
-            <ul className={styles["eventPlates"]}>
-              {[...events]
-                .map((event) => ({ event, date: nextOccurrence(event) }))
-                .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""))
-                .map(({ event, date }, index) => {
-                  const venue = venueLabel(event.venueLabel);
-                  const host = sourceHost(event.sourceUrl);
-                  const day = calendarTile(date);
-                  return (
-                    <li
-                      key={`${event.sourceId}:${event.recordId}`}
-                      className={styles["eventPlate"]}
-                      style={rowStyle(index)}
-                    >
-                      <span className={styles["dayTile"]} aria-hidden="true">
-                        <span>{day.month}</span>
-                        <strong>{day.day}</strong>
-                      </span>
-                      <div className={styles["eventBody"]}>
-                        <Link className={styles["eventName"]} href={event.href}>
-                          {event.name}
-                        </Link>
-                        <p className={styles["relationMeta"]}>
-                          {day.weekday}
-                          {venue ? ` · ${venue}` : ""}
-                        </p>
-                        {host && event.sourceUrl ? (
-                          <a
-                            className={styles["sourceOut"]}
-                            href={event.sourceUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Listed on {host} <span aria-hidden="true">↗</span>
-                          </a>
-                        ) : null}
-                      </div>
-                    </li>
-                  );
-                })}
-            </ul>
-          </section>
-        ) : null}
-
         {spaces.length > 0 ? (
           <section
             className={styles["section"]}
@@ -708,6 +697,15 @@ export function OrganizationPublicView({
         ) : null}
 
         <footer className={styles["recordFooter"]}>
+          <div className={styles["representative"]}>
+            <StewardshipPrompt
+              organizationId={organization.id}
+              slug={organization.slug}
+              name={organization.displayName}
+              stewardship={organization.stewardship}
+              classNames={{ link: styles["stewardshipLink"] ?? "" }}
+            />
+          </div>
           <details className={styles["details"]}>
             <summary>Where this comes from</summary>
             <div className={styles["detailsBody"]}>

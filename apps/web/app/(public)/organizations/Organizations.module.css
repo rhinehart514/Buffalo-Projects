@@ -141,6 +141,31 @@
   line-height: 20px;
   font-weight: 500;
 }
+/* Two groups: what is open now, then the rest. A heading and room split them. */
+.group {
+  display: grid;
+  gap: 8px;
+}
+.group + .group {
+  margin-top: 24px;
+}
+.groupTitle {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.groupCount {
+  margin-left: 4px;
+  color: var(--bp-text-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.more {
+  justify-self: start;
+  min-height: 44px;
+}
 .notListed {
   margin: 0;
   color: var(--bp-text-muted);

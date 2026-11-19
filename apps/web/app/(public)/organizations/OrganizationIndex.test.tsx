@@ -54,7 +54,40 @@ describe("Organization directory", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Reviewed identity")).not.toBeInTheDocument();
-    expect(screen.getByText("Nothing open right now")).toBeVisible();
+    expect(
+      screen.getByRole("heading", { name: /Open now\s*1/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Nothing open right now\s*1/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("leads with what is open and pages a long directory", () => {
+    const many: OrganizationIndexItem[] = Array.from(
+      { length: 70 },
+      (_, index) => ({
+        name: `Organization ${String(index).padStart(2, "0")}`,
+        slug: `organization-${index}`,
+        identityState: "reviewed",
+        jobCount: index % 2,
+        eventCount: 0,
+        location: "Buffalo",
+        firstRole: index % 2 ? "Analyst" : null,
+      }),
+    );
+    render(<OrganizationIndex organizations={many} />);
+    expect(rows()).toHaveLength(30);
+    expect(
+      screen.queryByRole("heading", { name: /Nothing open right now/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Show 30 more of 40/ }));
+    expect(rows()).toHaveLength(60);
+    expect(
+      screen.getByRole("heading", { name: /Nothing open right now\s*35/ }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Show 10 more of 10/ }));
+    expect(rows()).toHaveLength(70);
+    expect(screen.queryByRole("button", { name: /more of/ })).toBeNull();
   });
 
   it("recovers from a search with no results without losing the directory", () => {

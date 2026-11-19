@@ -349,8 +349,12 @@
   align-items: center;
   gap: 8px;
 }
+/* Who keeps the page: a quiet line above the sources, not a card up top. */
 .representative {
-  padding-top: 8px;
+  display: grid;
+  gap: 0;
+  max-width: 40rem;
+  padding-bottom: var(--bp-space-4);
 }
 .representative h2 {
   margin: 0;
@@ -519,28 +523,9 @@
   }
 }
 
-/* Hero: the record sits on drifting lake contours, edge to edge. */
+/* Hero: the record's name and what is true now, on the page ground. */
 .hero {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-bottom: 1px solid var(--record-line);
-}
-
-.heroContours {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background-color: var(--record-field);
-  color: color-mix(in srgb, var(--bp-orientation) 86%, var(--bp-signal-active));
-  opacity: 0;
-  transition: opacity 600ms linear;
-}
-
-.heroContours[data-ready="true"] {
-  opacity: 1;
 }
 
 .heroFrame {
@@ -639,10 +624,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroContours {
-    transition: none;
-  }
-
   .liveDot[data-fresh="true"]::after,
   .title,
   .lede,

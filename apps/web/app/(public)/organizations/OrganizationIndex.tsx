@@ -100,6 +100,9 @@ export function rowWords(organization: OrganizationIndexItem): {
   };
 }
 
+/** Rows shown before "Show more"; a search shows every match. */
+const PAGE = 30;
+
 function registerHref(query: string): string {
   const name = query.trim();
   return `/organizations/add${name ? `?name=${encodeURIComponent(name)}` : ""}`;
@@ -126,6 +129,29 @@ export function OrganizationIndex({
             : organization.eventCount > 0)),
     );
   }, [organizations, query, activity]);
+  // Organizations with something open lead; the rest follow under their own
+  // heading, so a long directory reads as two groups, then pages.
+  const [shown, setShown] = useState(PAGE);
+  const searching = query.trim().length > 0;
+  const limit = searching ? filtered.length : shown;
+  const groups = useMemo(() => {
+    const open = filtered.filter((organization) => rowWords(organization).open);
+    const quiet = filtered.filter(
+      (organization) => !rowWords(organization).open,
+    );
+    return [
+      { key: "open", title: "Open now", items: open },
+      { key: "quiet", title: "Nothing open right now", items: quiet },
+    ] as const;
+  }, [filtered]);
+  let remaining = limit;
+  const visibleGroups = groups
+    .map((group) => {
+      const items = group.items.slice(0, Math.max(remaining, 0));
+      remaining -= items.length;
+      return { ...group, items, total: group.items.length };
+    })
+    .filter((group) => group.items.length > 0);
 
   return (
     <>
@@ -135,7 +161,10 @@ export function OrganizationIndex({
           <Input
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setShown(PAGE);
+            }}
             placeholder="Search by name, place or website"
             autoComplete="off"
           />
@@ -153,7 +182,10 @@ export function OrganizationIndex({
               type="button"
               className={styles["filter"]}
               aria-pressed={activity === value}
-              onClick={() => setActivity(value)}
+              onClick={() => {
+                setActivity(value);
+                setShown(PAGE);
+              }}
             >
               {label}
             </Button>
@@ -165,36 +197,66 @@ export function OrganizationIndex({
       </div>
       {filtered.length > 0 ? (
         <>
-          <ol className={styles["list"]} key={activity}>
-            {filtered.map((organization) => {
-              const words = rowWords(organization);
-              return (
-                <li key={organization.slug}>
-                  <a
-                    className={styles["row"]}
-                    href={`/organizations/${encodeURIComponent(organization.slug)}`}
-                  >
-                    <OrganizationMark
-                      name={organization.name}
-                      picture={organization.picture ?? null}
-                    />
-                    <span className={styles["identity"]}>
-                      <strong>{organization.name}</strong>
-                      <span className={styles["place"]}>
-                        {organization.identityState === "contested"
-                          ? "Identity under review"
-                          : (organization.location ?? organization.website)}
-                      </span>
-                    </span>
-                    <span className={styles["now"]}>
-                      <span data-open={words.open}>{words.lead}</span>
-                      {words.more ? <span>{words.more}</span> : null}
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
-          </ol>
+          {visibleGroups.map((group) => (
+            <section
+              key={`${group.key}:${activity}`}
+              className={styles["group"]}
+              aria-labelledby={`organizations-${group.key}`}
+            >
+              <h2
+                id={`organizations-${group.key}`}
+                className={styles["groupTitle"]}
+              >
+                {group.title}{" "}
+                <span className={styles["groupCount"]}>
+                  {group.total.toLocaleString("en-US")}
+                </span>
+              </h2>
+              <ol className={styles["list"]}>
+                {group.items.map((organization) => {
+                  const words = rowWords(organization);
+                  return (
+                    <li key={organization.slug}>
+                      <a
+                        className={styles["row"]}
+                        href={`/organizations/${encodeURIComponent(organization.slug)}`}
+                      >
+                        <OrganizationMark
+                          name={organization.name}
+                          picture={organization.picture ?? null}
+                        />
+                        <span className={styles["identity"]}>
+                          <strong>{organization.name}</strong>
+                          <span className={styles["place"]}>
+                            {organization.identityState === "contested"
+                              ? "Identity under review"
+                              : (organization.location ?? organization.website)}
+                          </span>
+                        </span>
+                        <span className={styles["now"]}>
+                          {/* The group heading already says nothing is open. */}
+                          {words.open ? (
+                            <span data-open="true">{words.lead}</span>
+                          ) : null}
+                          {words.more ? <span>{words.more}</span> : null}
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ))}
+          {limit < filtered.length ? (
+            <Button
+              variant="secondary"
+              className={styles["more"]}
+              onClick={() => setShown((count) => count + PAGE)}
+            >
+              Show {Math.min(PAGE, filtered.length - limit)} more of{" "}
+              {(filtered.length - limit).toLocaleString("en-US")}
+            </Button>
+          ) : null}
           <p className={styles["notListed"]}>
             Don’t see yours?{" "}
             <Link href={registerHref(query)}>
