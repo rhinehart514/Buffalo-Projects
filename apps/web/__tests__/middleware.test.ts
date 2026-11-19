@@ -117,6 +117,24 @@ describe("middleware", () => {
       false,
     );
   });
+  it("answers a real 404 for chat and discovery while intelligence is off", () => {
+    const previous = process.env["BUFFALO_INTELLIGENCE_ENABLED"];
+    try {
+      delete process.env["BUFFALO_INTELLIGENCE_ENABLED"];
+      for (const path of ["/chat", "/intelligence", "/intelligence/abc"]) {
+        expect(middleware(request(path)).status).toBe(404);
+      }
+      expect(middleware(request("/chatgpt")).status).toBe(200);
+      process.env["BUFFALO_INTELLIGENCE_ENABLED"] = "1";
+      expect(middleware(request("/chat")).status).toBe(200);
+    } finally {
+      if (previous === undefined) {
+        delete process.env["BUFFALO_INTELLIGENCE_ENABLED"];
+      } else {
+        process.env["BUFFALO_INTELLIGENCE_ENABLED"] = previous;
+      }
+    }
+  });
   it("permanently redirects the past October 13 open house", () => {
     const response = middleware(request("/cohorts/october-13/open-house"));
     expect(response.status).toBe(308);

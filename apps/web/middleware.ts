@@ -88,6 +88,22 @@ export function middleware(request: NextRequest) {
     );
   }
 
+  // Chat and discovery search exist only while BUFFALO_INTELLIGENCE_ENABLED is
+  // on. Their pages call notFound() behind the root loading boundary, which
+  // streams a 200, so answer the real 404 here before the page mounts.
+  if (
+    (pathname === "/chat" ||
+      pathname === "/intelligence" ||
+      pathname.startsWith("/intelligence/")) &&
+    process.env["BUFFALO_INTELLIGENCE_ENABLED"] !== "1"
+  ) {
+    return applySecurityHeaders(
+      NextResponse.rewrite(new URL("/_not-found", request.url), {
+        status: 404,
+      }),
+    );
+  }
+
   // A closed posting's page is not rebuilt, so its URL would 404. Send it,
   // permanently, to the closest page that still exists (its role, employer,
   // or field). Live postings and the static jobs routes pass through.
