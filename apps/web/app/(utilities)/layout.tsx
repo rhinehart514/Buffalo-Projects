@@ -2,10 +2,9 @@ import type { ReactNode } from "react";
 
 import { SurfaceProviders } from "../surface-providers";
 
-import { PublicUtilityNav } from "./PublicUtilityNav";
-
 import { PublicMeasurement } from "@/components/common/PublicMeasurement";
 import { PublicShellFooter } from "@/components/public/PublicShellFooter";
+import { PublicShellNav } from "@/components/public/PublicShellNav";
 
 /**
  * Standalone public utilities own their full viewport without inheriting the
@@ -21,7 +20,7 @@ export default function PublicUtilitiesLayout({
     <SurfaceProviders>
       <div className="bp-system flex min-h-screen flex-col bg-[var(--bp-field)] text-[var(--bp-text)]">
         <PublicMeasurement />
-        <PublicUtilityNav />
+        <PublicShellNav position="sticky" />
         <div id="main-content" className="flex-1">
           {children}
         </div>

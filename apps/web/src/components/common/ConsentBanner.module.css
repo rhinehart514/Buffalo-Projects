@@ -1,67 +1,83 @@
-/* A quiet strip on the bottom edge. One line, two choices, never a panel over
-   the page. Server-rendered, so it paints with the first frame; the pre-paint
-   script hides it once a choice is stored. */
-.bar {
+/* A small card in the bottom corner, never a strip across the page. Two
+   answers of equal weight. Server-rendered, so it paints with the first frame;
+   the pre-paint script hides it once a choice is stored. */
+.card {
   position: fixed;
   z-index: 60;
-  inset: auto 0 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 6px max(16px, env(safe-area-inset-right))
-    calc(6px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: grid;
+  width: min(320px, calc(100vw - 32px));
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--bp-radius-frame);
   background: var(--bp-surface-raised);
+  box-shadow: var(--bp-shadow-floating);
   color: var(--bp-text);
   animation: consent-rise var(--bp-motion-enter) var(--bp-ease-settle) both;
 }
 
-:global(html[data-analytics-consent]) .bar {
+:global(html[data-analytics-consent]) .card {
   display: none;
 }
 
-/* While the strip shows, floating controls on the page lift by its height. */
-:global(html:not([data-analytics-consent])):has(.bar) {
-  --bp-consent-offset: 48px;
-}
-
 .ask {
-  display: flex;
-  min-width: 0;
-  align-items: baseline;
-  gap: 12px;
+  display: grid;
+  gap: 2px;
   margin: 0;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .ask strong {
   font-weight: 600;
-  white-space: nowrap;
 }
 
 .ask span {
-  overflow: hidden;
   color: var(--bp-text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 13px;
 }
 
 .choices {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
+/* On a phone the card is one row along the bottom, and floating controls
+   (the Map's Show map) rise above it while it is on screen. */
 @media (max-width: 40rem) {
+  .card {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 12px;
+    width: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 8px 8px 8px 16px;
+  }
+
   .ask span {
     display: none;
+  }
+
+  .choices {
+    grid-template-columns: auto auto;
+  }
+
+  :global(html:not([data-analytics-consent])):has(.card) {
+    --bp-consent-offset: 72px;
+  }
+}
+
+@media (pointer: coarse) {
+  .choices button {
+    min-height: 44px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bar {
+  .card {
     animation: none;
   }
 }

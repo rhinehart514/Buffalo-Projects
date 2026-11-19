@@ -29,7 +29,6 @@ import {
   type EventTimeScope,
 } from "./eventPresentation";
 import { itemGeometries, mapGeometryLocationKey } from "./geometryValues";
-import { MapNavigation } from "./MapNavigation";
 import type { MapQuestion } from "./mapQuestions";
 import { MapSearchResults } from "./MapSearchResults";
 import { OpeningNightCard } from "./OpeningNightCard";
@@ -67,12 +66,13 @@ import {
   Frame,
   Inspector as SystemInspector,
 } from "@/components/composition/SystemComposition";
-import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { MAP_SITE_LINKS } from "@/components/public/publicNavigation";
+import { PublicShellNav } from "@/components/public/PublicShellNav";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { NativeSelect } from "@/components/ui/Select";
 import {
   ArrowRight,
   ArrowSquareOut,
@@ -193,7 +193,7 @@ type JobOrder = "nearby" | "builders";
 
 const JOB_ORDER_OPTIONS: ReadonlyArray<{ value: JobOrder; label: string }> = [
   { value: "nearby", label: "Nearby" },
-  { value: "builders", label: "Most relevant to builders" },
+  { value: "builders", label: "For builders" },
 ];
 
 /** Highest classified builder fit first; organizations with none come last. */
@@ -209,7 +209,7 @@ const EVENT_ORDER_OPTIONS: ReadonlyArray<{
   label: string;
 }> = [
   { value: "soonest", label: "Soonest" },
-  { value: "builder-fit", label: "Most relevant to builders" },
+  { value: "builder-fit", label: "For builders" },
 ];
 
 interface MixedResultGroup {
@@ -510,6 +510,7 @@ function ResultRow({
   hovered,
   hydrated,
   onSelect,
+  onIntent,
   onSave,
   onHover,
 }: {
@@ -521,6 +522,8 @@ function ResultRow({
   hovered: boolean;
   hydrated: boolean;
   onSelect: () => void;
+  /** A press or focus that usually comes just before opening the row. */
+  onIntent: () => void;
   onSave: () => void;
   onHover: (hovered: boolean) => void;
 }) {
@@ -539,7 +542,11 @@ function ResultRow({
     className: styles["resultSelect"],
     onPointerEnter: () => onHover(true),
     onPointerLeave: () => onHover(false),
-    onFocus: () => onHover(true),
+    onPointerDown: onIntent,
+    onFocus: () => {
+      onHover(true);
+      onIntent();
+    },
     onBlur: () => onHover(false),
     "data-map-item-id": item.id,
     "data-has-image": Boolean(item.markerImage),
@@ -563,7 +570,11 @@ function ResultRow({
         </span>
       ) : null}
       <span className={styles["resultCopy"]}>
-        <span className={styles["resultKind"]}>{itemKindLabel(item)}</span>
+        {/* The lens or group heading already says what each row is; only
+            our own event is marked, so it is never mistaken for a listing. */}
+        {item.id === OPENING_NIGHT.mapItemId ? (
+          <span className={styles["resultKind"]}>{itemKindLabel(item)}</span>
+        ) : null}
         <m.strong
           // Only the row a person is pointing at or has open can morph into
           // the inspector. Tagging every row makes Motion measure the whole
@@ -1065,6 +1076,46 @@ export function PublicMapShell({
   const inspectorCacheRef = useRef(
     new Map<string, PublicMapObjectInspectorProjection>(),
   );
+  const inspectorRequestsRef = useRef(
+    new Map<string, Promise<PublicMapObjectInspectorProjection>>(),
+  );
+  // One request per item, shared by the tap that opens it and the press or
+  // focus that came just before, so details start loading before the click.
+  // A failed request is forgotten, so Try again asks once more.
+  const loadInspector = useCallback((id: string) => {
+    const pending = inspectorRequestsRef.current.get(id);
+    if (pending) {
+      return pending;
+    }
+    const request = fetch(`/api/map/objects/${encodeURIComponent(id)}`, {
+      headers: { Accept: "application/json" },
+    }).then(async (response) => {
+      if (!response.ok) {
+        throw new Error("Object Inspector unavailable");
+      }
+      const value: unknown = await response.json();
+      if (
+        !isPublicMapObjectInspectorProjection(value) ||
+        value.data.item.id !== id
+      ) {
+        throw new Error("Invalid Object Inspector projection");
+      }
+      inspectorCacheRef.current.set(id, value);
+      return value;
+    });
+    request.catch(() => inspectorRequestsRef.current.delete(id));
+    inspectorRequestsRef.current.set(id, request);
+    return request;
+  }, []);
+  const prefetchInspector = useCallback(
+    (id: string) => {
+      if (!inspectorCacheRef.current.has(id)) {
+        // The open that follows reports any failure; a warm-up has no screen.
+        loadInspector(id).catch(() => undefined);
+      }
+    },
+    [loadInspector],
+  );
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [viewportBounds, setViewportBounds] = useState<PublicMapBounds | null>(
     null,
@@ -1223,36 +1274,26 @@ export function PublicMapShell({
       return;
     }
 
-    const controller = new AbortController();
+    let current = true;
     setInspectorProjection(null);
     setInspectorState("loading");
-    void fetch(`/api/map/objects/${encodeURIComponent(selectedId)}`, {
-      signal: controller.signal,
-      headers: { Accept: "application/json" },
-    })
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error("Object Inspector unavailable");
+    loadInspector(selectedId)
+      .then((value) => {
+        if (!current) {
+          return;
         }
-        const value: unknown = await response.json();
-        if (
-          !isPublicMapObjectInspectorProjection(value) ||
-          value.data.item.id !== selectedId
-        ) {
-          throw new Error("Invalid Object Inspector projection");
-        }
-        inspectorCacheRef.current.set(selectedId, value);
         setInspectorProjection(value);
         setInspectorState("idle");
       })
-      .catch((error) => {
-        if (error instanceof DOMException && error.name === "AbortError") {
-          return;
+      .catch(() => {
+        if (current) {
+          setInspectorState("error");
         }
-        setInspectorState("error");
       });
-    return () => controller.abort();
-  }, [detailsOpen, inspectorRetry, selectedId]);
+    return () => {
+      current = false;
+    };
+  }, [detailsOpen, inspectorRetry, loadInspector, selectedId]);
 
   useEffect(() => {
     if (detailsOpen && inspectorProjection?.data.item.id === selectedId) {
@@ -1278,9 +1319,20 @@ export function PublicMapShell({
       }
     }
   }, [answerStatus]);
+  // Suggestions preview what the current lens would list for these words.
+  const lensItems = useMemo(
+    () =>
+      filterPublicMapFieldItems(
+        items.filter(
+          (item) => item.kind !== "venue" || item.objectType === "organization",
+        ),
+        { query: "", layers },
+      ),
+    [items, layers],
+  );
   const suggestions = useMemo(
-    () => searchSuggestions(query, items, recentSearches.recent),
-    [items, query, recentSearches.recent],
+    () => searchSuggestions(query, lensItems, recentSearches.recent),
+    [lensItems, query, recentSearches.recent],
   );
   const askedThis =
     search.state.status !== "idle" && search.state.query === query.trim();
@@ -1342,6 +1394,7 @@ export function PublicMapShell({
   );
   // A URL selection remains inspectable when a time or text filter hides it.
   const selected = items.find((item) => item.id === selectedId) ?? null;
+  const selectedTime = selected ? eventTimePresentation(selected, now) : null;
   const openingNight = items.some((item) => item.id === OPENING_NIGHT.mapItemId)
     ? openingNightPhase(now.getTime())
     : null;
@@ -1665,6 +1718,7 @@ export function PublicMapShell({
       hovered={hoveredId === item.id}
       hydrated={hydrated}
       onSelect={() => selectItem(item.id)}
+      onIntent={() => prefetchInspector(item.id)}
       onSave={() => {
         void saveItem(item.id);
       }}
@@ -1693,260 +1747,238 @@ export function PublicMapShell({
         Skip to results
       </a>
 
-      <header className={styles["topbar"]}>
-        <Link
-          href="/"
-          data-brand-link
-          className={styles["brand"]}
-          aria-label="Buffalo Projects map home"
-        >
-          <BuffaloProjectsMark />
-          <span>Buffalo Projects</span>
-        </Link>
-
-        <form
-          className={styles["globalComposer"]}
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            askMap();
-          }}
-        >
-          <MagnifyingGlass aria-hidden />
-          <div
-            className={styles["searchEntry"]}
-            data-hint={(!query && !composerFocused) || undefined}
+      <PublicShellNav
+        search={
+          <form
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              askMap();
+            }}
           >
-            <Input
-              ref={composerRef}
-              type="search"
-              value={query}
-              onChange={(event) => updateQuery(event.target.value)}
-              onFocus={() => {
-                setComposerFocused(true);
-                setSuggestionsDismissed(false);
-              }}
-              onBlur={() => setComposerFocused(false)}
-              onKeyDown={(event) => {
-                if (!suggestionsOpen) {
-                  return;
-                }
-                const last = suggestions.length - 1;
-                if (event.key === "ArrowDown") {
-                  event.preventDefault();
-                  setSuggestionIndex(
-                    activeSuggestion >= last ? 0 : activeSuggestion + 1,
-                  );
-                } else if (event.key === "ArrowUp") {
-                  event.preventDefault();
-                  setSuggestionIndex(
-                    activeSuggestion <= 0 ? last : activeSuggestion - 1,
-                  );
-                } else if (
-                  event.key === "Enter" &&
-                  suggestions[activeSuggestion]
-                ) {
-                  event.preventDefault();
-                  pickSuggestion(suggestions[activeSuggestion]);
-                } else if (event.key === "Escape") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  setSuggestionsDismissed(true);
-                }
-              }}
-              aria-autocomplete="list"
-              aria-controls={suggestionsOpen ? SUGGESTIONS_ID : undefined}
-              aria-activedescendant={
-                suggestionsOpen && activeSuggestion >= 0
-                  ? suggestionOptionId(SUGGESTIONS_ID, activeSuggestion)
-                  : undefined
-              }
-              placeholder="Search Buffalo"
-              aria-label="Search the Buffalo map"
-              autoComplete="off"
-            />
-            <RotatingSearchHint active={!query && !composerFocused} />
-          </div>
-          {query.trim().length >= 2 ? (
-            <SaveSearchButton query={query} layers={layers} />
-          ) : null}
-          {query ? (
-            <>
-              <Button
-                type="submit"
-                variant="ghost"
-                size="icon"
-                aria-label="Ask the Buffalo map"
-                title="Ask (Enter)"
-              >
-                <ArrowRight aria-hidden />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={clearSearch}
-                aria-label="Clear map search"
-                title="Clear search"
-              >
-                <X aria-hidden />
-              </Button>
-            </>
-          ) : (
-            <kbd aria-hidden>⌘ K</kbd>
-          )}
-          {suggestionsOpen ? (
-            <SearchSuggestions
-              id={SUGGESTIONS_ID}
-              query={query}
-              suggestions={suggestions}
-              activeIndex={activeSuggestion}
-              onPick={pickSuggestion}
-              onHover={setSuggestionIndex}
-            />
-          ) : null}
-        </form>
-
-        <MapNavigation
-          savedAction={
-            <div className={styles["frameActions"]}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="content"
-                className={styles["frameSaved"]}
-                data-feedback={Boolean(saveNotice) || undefined}
-                aria-pressed={savedOnly}
-                aria-label={`Saved, ${saved.size.toLocaleString("en-US")} items`}
-                onClick={() => {
-                  introduction.dismiss();
-                  setSaveNotice(null);
-                  setMapPanel(savedOnly ? null : "saved");
+            <MagnifyingGlass aria-hidden />
+            <div
+              className={styles["searchEntry"]}
+              data-hint={(!query && !composerFocused) || undefined}
+            >
+              <Input
+                ref={composerRef}
+                type="search"
+                value={query}
+                onChange={(event) => updateQuery(event.target.value)}
+                onFocus={() => {
+                  setComposerFocused(true);
+                  setSuggestionsDismissed(false);
                 }}
-              >
-                <BookmarkSimple
-                  aria-hidden
-                  weight={savedOnly ? "fill" : "regular"}
-                />
-                <span>Saved</span>
-                {saved.size ? (
-                  <small>{saved.size.toLocaleString("en-US")}</small>
-                ) : null}
-              </Button>
-
-              {guestImport && !saveNotice ? (
-                <div
-                  className={[
-                    styles["saveNotice"],
-                    styles["saveImportNotice"],
-                  ].join(" ")}
-                  role="region"
-                  aria-label="Browser saved items"
-                  data-import-status={guestImport.status}
+                onBlur={() => setComposerFocused(false)}
+                onKeyDown={(event) => {
+                  if (!suggestionsOpen) {
+                    return;
+                  }
+                  const last = suggestions.length - 1;
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    setSuggestionIndex(
+                      activeSuggestion >= last ? 0 : activeSuggestion + 1,
+                    );
+                  } else if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    setSuggestionIndex(
+                      activeSuggestion <= 0 ? last : activeSuggestion - 1,
+                    );
+                  } else if (
+                    event.key === "Enter" &&
+                    suggestions[activeSuggestion]
+                  ) {
+                    event.preventDefault();
+                    pickSuggestion(suggestions[activeSuggestion]);
+                  } else if (event.key === "Escape") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setSuggestionsDismissed(true);
+                  }
+                }}
+                aria-autocomplete="list"
+                aria-controls={suggestionsOpen ? SUGGESTIONS_ID : undefined}
+                aria-activedescendant={
+                  suggestionsOpen && activeSuggestion >= 0
+                    ? suggestionOptionId(SUGGESTIONS_ID, activeSuggestion)
+                    : undefined
+                }
+                placeholder="Search Buffalo"
+                aria-label="Search the Buffalo map"
+                autoComplete="off"
+              />
+              <RotatingSearchHint active={!query && !composerFocused} />
+            </div>
+            {query.trim().length >= 2 ? (
+              <SaveSearchButton query={query} layers={layers} />
+            ) : null}
+            {query ? (
+              <>
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Ask the Buffalo map"
+                  title="Ask (Enter)"
                 >
-                  <strong>
-                    {guestImport.count.toLocaleString("en-US")} saved on this
-                    browser
-                  </strong>
-                  <p>
-                    Add them to your account so they are available wherever you
-                    sign in.
+                  <ArrowRight aria-hidden />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={clearSearch}
+                  aria-label="Clear map search"
+                  title="Clear search"
+                >
+                  <X aria-hidden />
+                </Button>
+              </>
+            ) : (
+              <kbd aria-hidden>⌘ K</kbd>
+            )}
+            {suggestionsOpen ? (
+              <SearchSuggestions
+                id={SUGGESTIONS_ID}
+                query={query}
+                suggestions={suggestions}
+                activeIndex={activeSuggestion}
+                onPick={pickSuggestion}
+                onHover={setSuggestionIndex}
+              />
+            ) : null}
+          </form>
+        }
+        saved={
+          <div className={styles["frameActions"]}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="content"
+              data-nav-control
+              aria-pressed={savedOnly}
+              aria-label={`Saved, ${saved.size.toLocaleString("en-US")} items`}
+              onClick={() => {
+                introduction.dismiss();
+                setSaveNotice(null);
+                setMapPanel(savedOnly ? null : "saved");
+              }}
+            >
+              <BookmarkSimple
+                aria-hidden
+                weight={savedOnly ? "fill" : "regular"}
+              />
+              <span>Saved</span>
+              {saved.size ? (
+                <small>{saved.size.toLocaleString("en-US")}</small>
+              ) : null}
+            </Button>
+
+            {guestImport && !saveNotice ? (
+              <div
+                className={[
+                  styles["saveNotice"],
+                  styles["saveImportNotice"],
+                ].join(" ")}
+                role="region"
+                aria-label="Browser saved items"
+                data-import-status={guestImport.status}
+              >
+                <strong>
+                  {guestImport.count.toLocaleString("en-US")} saved on this
+                  browser
+                </strong>
+                <p>
+                  Add them to your account so they are available wherever you
+                  sign in.
+                </p>
+                {guestImportMessage ? (
+                  <p role="status" aria-live="polite">
+                    {guestImportMessage}
                   </p>
-                  {guestImportMessage ? (
-                    <p role="status" aria-live="polite">
-                      {guestImportMessage}
-                    </p>
-                  ) : guestImport.status === "importing" ? (
-                    <p role="status" aria-live="polite">
-                      Adding saved items to your account…
-                    </p>
+                ) : guestImport.status === "importing" ? (
+                  <p role="status" aria-live="polite">
+                    Adding saved items to your account…
+                  </p>
+                ) : null}
+                <div className={styles["saveImportActions"]}>
+                  {guestImport.unavailableCount < guestImport.count ||
+                  guestImport.status === "error" ? (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      status={
+                        guestImport.status === "importing"
+                          ? "pending"
+                          : undefined
+                      }
+                      disabled={guestImport.status === "importing"}
+                      onClick={() => void importGuestSaves()}
+                    >
+                      {guestImport.status === "error"
+                        ? "Try again"
+                        : "Add to my account"}
+                    </Button>
                   ) : null}
-                  <div className={styles["saveImportActions"]}>
-                    {guestImport.unavailableCount < guestImport.count ||
-                    guestImport.status === "error" ? (
-                      <Button
-                        type="button"
-                        variant="primary"
-                        size="sm"
-                        status={
-                          guestImport.status === "importing"
-                            ? "pending"
-                            : undefined
-                        }
-                        disabled={guestImport.status === "importing"}
-                        onClick={() => void importGuestSaves()}
-                      >
-                        {guestImport.status === "error"
-                          ? "Try again"
-                          : "Add to my account"}
-                      </Button>
-                    ) : null}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={guestImport.status === "importing"}
+                    onClick={keepGuestSavesOnDevice}
+                  >
+                    Not now
+                  </Button>
+                </div>
+                {guestImport.unavailableCount > 0 ? (
+                  <div className={styles["saveImportUnavailable"]}>
+                    <p>
+                      {countLabel(guestImport.unavailableCount, "saved item")}{" "}
+                      cannot be added from the current map.{" "}
+                      {guestImport.unavailableCount === 1
+                        ? "It remains saved in this browser."
+                        : "They remain saved in this browser."}
+                    </p>
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
-                      disabled={guestImport.status === "importing"}
-                      onClick={keepGuestSavesOnDevice}
+                      onClick={forgetUnavailableGuestSaves}
                     >
-                      Not now
+                      Remove from browser
                     </Button>
                   </div>
-                  {guestImport.unavailableCount > 0 ? (
-                    <div className={styles["saveImportUnavailable"]}>
-                      <p>
-                        {countLabel(guestImport.unavailableCount, "saved item")}{" "}
-                        cannot be added from the current map.{" "}
-                        {guestImport.unavailableCount === 1
-                          ? "It remains saved in this browser."
-                          : "They remain saved in this browser."}
-                      </p>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={forgetUnavailableGuestSaves}
-                      >
-                        Remove from browser
-                      </Button>
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
-              {!guestImport && guestImportMessage && !saveNotice ? (
-                <div
-                  className={[
-                    styles["saveNotice"],
-                    styles["saveImportResult"],
-                  ].join(" ")}
-                  role="status"
-                  aria-live="polite"
-                  aria-label="Save import result"
-                >
-                  {guestImportMessage}
-                </div>
-              ) : null}
-              {saveNotice ? (
-                <div
-                  className={styles["saveNotice"]}
-                  role="status"
-                  aria-label="Save confirmation"
-                >
-                  {saveNotice}
-                </div>
-              ) : null}
-            </div>
-          }
-          onCohorts={() => {
-            introduction.dismiss();
-            setDisplayMode("split");
-            setCohortsOpen(true);
-          }}
-          onIntroduction={() => {
-            setDetailsOpen(false);
-            introduction.replay();
-          }}
-        />
-      </header>
+                ) : null}
+              </div>
+            ) : null}
+            {!guestImport && guestImportMessage && !saveNotice ? (
+              <div
+                className={[
+                  styles["saveNotice"],
+                  styles["saveImportResult"],
+                ].join(" ")}
+                role="status"
+                aria-live="polite"
+                aria-label="Save import result"
+              >
+                {guestImportMessage}
+              </div>
+            ) : null}
+            {saveNotice ? (
+              <div
+                className={styles["saveNotice"]}
+                role="status"
+                aria-label="Save confirmation"
+              >
+                {saveNotice}
+              </div>
+            ) : null}
+          </div>
+        }
+      />
 
       {introduction.open ? (
         <MapIntroduction
@@ -2056,27 +2088,53 @@ export function PublicMapShell({
                     value={eventTimeScope}
                     onValueChange={setEventTimeScope}
                   />
-                  <SegmentedControl
-                    label="Event order"
-                    options={EVENT_ORDER_OPTIONS}
-                    value={eventOrder}
-                    onValueChange={setEventOrder}
-                  />
-                </div>
-              ) : null}
-              {jobOnly ? (
-                <div className={styles["lensOptionRow"]}>
-                  <SegmentedControl
-                    label="Order openings"
-                    options={JOB_ORDER_OPTIONS}
-                    value={jobOrder}
-                    onValueChange={setJobOrder}
-                  />
                 </div>
               ) : null}
               <div className={styles["resultToolbar"]}>
                 {/* An answered search counts its own results beside its filters. */}
                 <span>{answer ? null : resultCountLabel || "No results"}</span>
+                {/* Order is secondary to what is shown, so it is one compact
+                    menu beside the count rather than another row. */}
+                {jobOnly && !answer ? (
+                  <NativeSelect
+                    aria-label="Order openings"
+                    className={styles["orderSelect"]}
+                    value={jobOrder}
+                    onChange={(event) =>
+                      setJobOrder(
+                        JOB_ORDER_OPTIONS.find(
+                          (option) => option.value === event.target.value,
+                        )?.value ?? "nearby",
+                      )
+                    }
+                  >
+                    {JOB_ORDER_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                ) : null}
+                {eventOnly && !answer ? (
+                  <NativeSelect
+                    aria-label="Order events"
+                    className={styles["orderSelect"]}
+                    value={eventOrder}
+                    onChange={(event) =>
+                      setEventOrder(
+                        EVENT_ORDER_OPTIONS.find(
+                          (option) => option.value === event.target.value,
+                        )?.value ?? "soonest",
+                      )
+                    }
+                  >
+                    {EVENT_ORDER_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                ) : null}
                 <div
                   className={styles["viewControls"]}
                   role="group"
@@ -2370,13 +2428,27 @@ export function PublicMapShell({
               <X aria-hidden />
             </Button>
           </div>
-          {inspectorState !== "error" ? (
-            <div className={styles["inspectorLoadingMedia"]} aria-hidden>
-              <span />
-            </div>
-          ) : null}
+          {/* What the list already knows shows at once; the source-backed
+              details fill in under it. */}
           <div className={styles["inspectorBody"]}>
             <h2>{selected.title}</h2>
+            <p className={styles["inspectorMeta"]}>
+              {selectedTime ? (
+                <span>{selectedTime.exactLabel}</span>
+              ) : selected.objectType === "organization" &&
+                selected.recordCount > 0 ? (
+                <span>
+                  {selected.recordCount.toLocaleString("en-US")}{" "}
+                  {selected.recordCount === 1 ? "open role" : "open roles"}
+                </span>
+              ) : null}
+              {selectedTime ||
+              (selected.objectType === "organization" &&
+                selected.recordCount > 0) ? (
+                <span aria-hidden>·</span>
+              ) : null}
+              <span>{selected.locationLabel}</span>
+            </p>
             {inspectorState === "error" ? (
               <>
                 <p role="alert">Details could not be loaded.</p>
@@ -2396,33 +2468,12 @@ export function PublicMapShell({
                   Loading source-backed details…
                 </span>
                 <span
-                  className={styles["inspectorLoadingMeta"]}
-                  aria-hidden="true"
-                />
-                <span
                   className={styles["inspectorLoadingLine"]}
                   aria-hidden="true"
                 />
                 <span
                   className={styles["inspectorLoadingLine"]}
                   aria-hidden="true"
-                />
-                <span
-                  className={styles["inspectorLoadingDisclosure"]}
-                  aria-hidden
-                >
-                  <i />
-                  <i />
-                </span>
-                <span className={styles["inspectorLoadingList"]} aria-hidden>
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span
-                  className={styles["inspectorLoadingAction"]}
-                  aria-hidden
                 />
               </div>
             )}

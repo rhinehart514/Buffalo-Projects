@@ -55,20 +55,21 @@ export default function ConsentBanner({ className }: { className?: string }) {
     setVisible(false);
   };
 
+  // Both answers carry the same weight; the choice is the visitor's.
   return (
     <div
-      className={cn(styles["bar"], className)}
+      className={cn(styles["card"], className)}
       role="region"
       aria-label="Analytics consent banner"
     >
       <p className={styles["ask"]}>
         <strong>Allow analytics cookies?</strong>
-        <span>Declining keeps analytics off on this device.</span>
+        <span>Either answer is kept on this device.</span>
       </p>
       <div className={styles["choices"]}>
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           onClick={decline}
           aria-pressed={consentState === "denied"}
         >
@@ -76,6 +77,7 @@ export default function ConsentBanner({ className }: { className?: string }) {
         </Button>
         <Button
           size="sm"
+          variant="secondary"
           onClick={accept}
           aria-pressed={consentState === "granted"}
         >

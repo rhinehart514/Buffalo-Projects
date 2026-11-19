@@ -394,7 +394,8 @@ describe("PublicMapShell", () => {
       )!,
     );
 
-    expect(await screen.findAllByText("External event")).toHaveLength(2);
+    // The row sits under the Events heading, so only the details name its kind.
+    expect(await screen.findAllByText("External event")).toHaveLength(1);
     expect(screen.queryByText("MEET")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "469 Franklin" })).toHaveAttribute(
       "href",
@@ -414,6 +415,29 @@ describe("PublicMapShell", () => {
     expect(fireEvent.click(jobRow!, { button: 0 })).toBe(false);
     expect(jobRow).toHaveAttribute("aria-current", "true");
     expect(fireEvent.click(jobRow!, { button: 0, metaKey: true })).toBe(true);
+  });
+
+  it("starts loading details on press and shows what the list knows at once", () => {
+    const requests: string[] = [];
+    vi.mocked(globalThis.fetch).mockImplementation((input) => {
+      requests.push(String(input));
+      return new Promise<Response>(() => undefined);
+    });
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+
+    const row = document.querySelector('[data-map-item-id="event:1"]')!;
+    fireEvent.pointerDown(row);
+    expect(requests).toEqual(["/api/map/objects/event%3A1"]);
+    fireEvent.click(row, { button: 0 });
+    // The press already asked; opening reuses that request.
+    expect(requests).toHaveLength(1);
+    const details = screen.getByRole("complementary", {
+      name: "Build night details",
+    });
+    expect(details).toHaveTextContent("469 Franklin Street");
+    expect(within(details).getByRole("status")).toHaveTextContent(
+      "Loading source-backed details",
+    );
   });
 
   it("lists crawlable browse links, such as event topics, after the results", () => {
@@ -810,11 +834,9 @@ describe("PublicMapShell", () => {
     ];
     render(<PublicMapShell field={fieldProjection(jobs)} nowIso={nowIso} />);
 
-    const order = screen.getByRole("radiogroup", { name: "Order openings" });
-    expect(order).toBeInTheDocument();
-    await user.click(
-      screen.getByRole("radio", { name: "Most relevant to builders" }),
-    );
+    const order = screen.getByRole("combobox", { name: "Order openings" });
+    expect(order).toHaveValue("nearby");
+    await user.selectOptions(order, "For builders");
     const rows = [...document.querySelectorAll("[data-map-item-id]")].map(
       (row) => row.getAttribute("data-map-item-id"),
     );
@@ -1249,20 +1271,14 @@ describe("PublicMapShell", () => {
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
 
-    const spaces = screen.getByRole("button", {
-      name: "Our first space",
-      exact: true,
-    });
-    await user.click(spaces);
+    // The site bar carries no cohort or space promotion; Cohorts is a lens.
     expect(
-      await screen.findByRole("dialog", { name: "469 Franklin", exact: true }),
-    ).toBeVisible();
+      screen.queryByRole("button", { name: "Our first space" }),
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Register your space" }),
-    ).toHaveAttribute("href", "/spaces/register");
-    await user.click(
-      screen.getByRole("button", { name: "Explore the cohorts" }),
-    );
+      screen.getByRole("link", { name: "Explore Buffalo" }),
+    ).toHaveAttribute("href", "/");
+    await user.click(screen.getByRole("radio", { name: "Cohorts" }));
     expect(new URLSearchParams(window.location.search).get("cohorts")).toBe(
       "1",
     );
@@ -1300,7 +1316,7 @@ describe("PublicMapShell", () => {
     fireEvent.keyDown(document, { key: "k", metaKey: true });
     expect(composer).toHaveFocus();
   });
-  it("introduces a fresh visit, dismisses persistently, and replays from Explore", async () => {
+  it("introduces a fresh visit and dismisses it for good", async () => {
     window.localStorage.removeItem(
       "buffalo-projects:new-chapter-introduction:v1",
     );
@@ -1319,22 +1335,31 @@ describe("PublicMapShell", () => {
       ),
     ).toBe("dismissed");
     expect(screen.getByRole("searchbox")).toHaveFocus();
-    await user.click(screen.getByRole("button", { name: "What’s new" }));
-    expect(screen.getByRole("region", { name: /A new chapter/ })).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "What’s new" }),
+    ).not.toBeInTheDocument();
   });
 
-  it("keeps the release replayable after automatic promotion ends", async () => {
+  it("stays out of the way once automatic promotion ends", () => {
     vi.stubEnv("NEXT_PUBLIC_RELEASE_INTRO_UNTIL", "2020-01-01T00:00:00.000Z");
+    window.localStorage.removeItem(
+      "buffalo-projects:new-chapter-introduction:v1",
+    );
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    expect(
+      screen.queryByRole("region", { name: /A new chapter/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("walks the release from cohorts to keeping what you find", async () => {
     window.localStorage.removeItem(
       "buffalo-projects:new-chapter-introduction:v1",
     );
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     expect(
-      screen.queryByRole("region", { name: /A new chapter/ }),
-    ).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "What’s new" }));
-    expect(screen.getByRole("region", { name: /A new chapter/ })).toBeVisible();
+      await screen.findByRole("region", { name: /A new chapter/ }),
+    ).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Sign up for cohorts" }),
     ).toBeVisible();

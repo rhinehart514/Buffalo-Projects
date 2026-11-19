@@ -61,7 +61,7 @@ export function SearchSuggestions({
       ),
     },
     {
-      label: "Places and employers",
+      label: "On the map",
       entries: suggestions.flatMap((suggestion, index) =>
         suggestion.kind === "item" ? [{ suggestion, index }] : [],
       ),

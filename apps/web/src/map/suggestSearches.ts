@@ -1,3 +1,4 @@
+import { searchTerms } from "./projections";
 import type { PublicMapFieldItem } from "./types";
 
 export type SearchSuggestion =
@@ -12,7 +13,7 @@ export type SearchSuggestion =
     };
 
 const RECENT_SHOWN = 3;
-const ITEMS_SHOWN = 4;
+const ITEMS_SHOWN = 6;
 
 function itemDetail(item: PublicMapFieldItem): string {
   if (item.kind === "event") {
@@ -68,18 +69,25 @@ export function searchSuggestions(
   if (text.length < 2) {
     return searches;
   }
-  const named = items
-    .filter((item) => titleMatches(item.title, text))
-    .slice(0, ITEMS_SHOWN)
-    .map(
-      (item): SearchSuggestion => ({
-        kind: "item",
-        id: `item:${item.id}`,
-        itemId: item.id,
-        title: item.title,
-        detail: itemDetail(item),
-        itemKind: item.kind,
-      }),
-    );
+  // Names first, then anything the board itself would show for these words,
+  // so the menu previews the results instead of only echoing the typing.
+  const terms = searchTerms(query);
+  const byName = items.filter((item) => titleMatches(item.title, text));
+  const byText = items.filter(
+    (item) =>
+      !byName.includes(item) &&
+      terms.length > 0 &&
+      terms.every((term) => item.searchText.includes(term)),
+  );
+  const named = [...byName, ...byText].slice(0, ITEMS_SHOWN).map(
+    (item): SearchSuggestion => ({
+      kind: "item",
+      id: `item:${item.id}`,
+      itemId: item.id,
+      title: item.title,
+      detail: itemDetail(item),
+      itemKind: item.kind,
+    }),
+  );
   return [...searches, ...named];
 }

@@ -257,7 +257,7 @@
 }
 .dateTile small {
   color: var(--bp-text-muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 12px;
   letter-spacing: 0.1em;

@@ -1,53 +1,61 @@
+/* One bar on every public page. Brand and the three places hold the start,
+   search takes the middle, Saved and You hold the end. Below 840px the bar
+   becomes two rows: brand, search and the two personal controls, then the
+   three places. */
 .header {
+  --nav-row: var(--bp-public-nav-height);
   position: fixed;
-  z-index: 50;
+  z-index: 60;
   inset: 0 0 auto;
-  height: var(--bp-public-nav-height);
+  height: var(--nav-row);
   background: var(--bp-surface-raised);
   color: var(--bp-text);
 }
 
 .header[data-position="sticky"] {
   position: sticky;
+  top: 0;
 }
 
-/* Brand and Explore Buffalo read as one start group on the left; the end
-   group (the next night and You) holds the right. */
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip:focus {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 8px;
+  padding: 8px 12px;
+  border-radius: var(--bp-radius-control);
+  background: var(--bp-surface-raised);
+  box-shadow: var(--bp-shadow-floating);
+  color: var(--bp-text);
+}
+
 .nav {
   display: grid;
-  width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
   height: 100%;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "brand links search end";
   align-items: center;
-  gap: 2rem;
-  margin-inline: auto;
-}
-
-.links {
-  justify-self: start;
-  padding-left: 2rem;
-  border-left: 1px solid var(--bp-border-soft);
-}
-
-.brand {
-  justify-self: start;
-}
-
-.end {
-  display: flex;
-  align-items: center;
-  justify-self: end;
-  gap: 12px;
+  gap: 24px;
+  padding-inline: 24px;
 }
 
 .brand {
   display: inline-flex;
-  min-height: 2.75rem;
-  flex-shrink: 0;
+  grid-area: brand;
+  min-height: 44px;
   align-items: center;
-  gap: 0.75rem;
+  gap: 12px;
   color: var(--bp-text);
-  font-size: 0.875rem;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -59,44 +67,50 @@
 }
 
 .brand svg {
-  width: 2rem;
-  height: 2rem;
+  width: 32px;
+  height: 32px;
   flex: none;
 }
 
 .links {
   display: flex;
+  grid-area: links;
   height: 100%;
   align-items: center;
-  gap: clamp(1rem, 3vw, 2.25rem);
+  gap: 24px;
 }
 
 .link {
   position: relative;
   display: inline-flex;
-  white-space: nowrap;
-  min-height: 2.75rem;
+  min-height: 44px;
   align-items: center;
   color: var(--bp-text-muted);
-  font-size: 0.8125rem;
+  font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
   text-decoration: none;
   transition: color var(--bp-motion-micro) var(--bp-ease-enter);
 }
 
 .link::after {
   position: absolute;
-  inset: auto 0 -0.375rem;
+  inset: auto 0 6px;
   height: 2px;
   background: var(--bp-signal-active);
   content: "";
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform var(--bp-motion-exit) var(--bp-ease-enter);
+  transition: transform 200ms var(--bp-ease-enter);
+}
+
+.link:hover {
+  color: var(--bp-text);
 }
 
 .link:hover::after,
-.link:focus-visible::after {
+.link:focus-visible::after,
+.link[aria-current="page"]::after {
   transform: scaleX(1);
 }
 
@@ -105,146 +119,254 @@
   font-weight: 600;
 }
 
-.link[aria-current="page"]::after {
-  transform: scaleX(1);
+/* The search field, whichever form fills the slot. */
+.search {
+  grid-area: search;
+  min-width: 0;
 }
 
-.manage {
+.search form[role="search"] {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  height: var(--bp-control-height);
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 12px;
+  border: 1px solid var(--bp-border-soft);
+  border-radius: var(--bp-radius-control);
+  background: var(--bp-field);
+  transition:
+    border-color 120ms,
+    box-shadow 120ms;
+}
+
+.search form[role="search"]:has(input:focus) {
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 1px hsl(var(--primary));
+}
+
+.search form[role="search"] > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--bp-text-muted);
+}
+
+.search form[role="search"]:has(input:focus) > svg {
+  color: hsl(var(--primary));
+}
+
+.search form[role="search"] input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--bp-text);
+  font-size: 16px;
+  box-shadow: none;
+}
+
+/* The field's own edge carries focus (above), so the input inside it adds
+   no second ring. */
+.search form[role="search"] input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.search form[role="search"] kbd {
+  flex: none;
+  padding-right: 8px;
+  color: var(--bp-text-muted);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.search form[role="search"] button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+}
+
+.end {
+  display: flex;
+  grid-area: end;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+}
+
+/* Saved and You share one control shape. */
+.nav [data-nav-control]:is([data-slot="button"], [data-slot="button-link"]) {
   display: inline-flex;
-  min-width: 2.5rem;
-  height: 2.5rem;
-  flex-shrink: 0;
+  min-width: var(--bp-control-height);
+  height: var(--bp-control-height);
+  min-height: var(--bp-control-height);
+  flex: none;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding-inline: 0.75rem;
+  gap: 8px;
+  padding-inline: 12px;
   border-radius: var(--bp-radius-control);
   color: var(--bp-text);
-  font-size: 0.8125rem;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
-  transition:
-    background-color var(--bp-motion-micro) var(--bp-ease-enter),
-    scale 150ms var(--bp-ease-enter);
 }
 
-.manage svg {
-  width: 1.25rem;
-  height: 1.25rem;
+.nav [data-nav-control] svg {
+  width: 20px;
+  height: 20px;
 }
 
-.manage:hover,
-.manage[data-popup-open] {
+.nav [data-nav-control] small {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav [data-nav-control]:hover,
+.nav [data-nav-control][data-popup-open] {
   background: var(--bp-field-secondary);
 }
 
-.manage:active {
-  scale: 0.96;
+.nav [data-nav-control][aria-pressed="true"] {
+  background: var(--bp-signal-faint);
+  color: var(--bp-signal-ink);
 }
 
-.manage:has(img) {
-  width: 2.5rem;
+.nav [data-nav-control]:active {
+  scale: 0.97;
+}
+
+.nav [data-account]:has(img) {
+  width: var(--bp-control-height);
   padding: 0;
   border-radius: 9999px;
 }
 
-.link:hover {
-  color: var(--bp-text);
-  text-decoration: none;
-}
-
 .brand:focus-visible,
 .link:focus-visible,
-.manage:focus-visible {
-  border-radius: var(--bp-radius);
+.nav [data-nav-control]:focus-visible {
+  border-radius: var(--bp-radius-control);
   outline: 2px solid var(--bp-focus);
-  outline-offset: 5px;
+  outline-offset: 2px;
 }
 
-@media (max-width: 48rem) {
-  /* Keep the account and next night reachable without squeezing discovery links. */
-  .header {
-    height: 6rem;
-  }
-
-  .header[data-position="fixed"] + :global([data-public-layout-main]) {
-    padding-top: 6rem;
-  }
-
-  .nav {
-    display: grid;
-    width: calc(100% - 2rem);
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 1fr 1fr;
-    column-gap: 0.75rem;
-    row-gap: 0;
-  }
-
-  .brand {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .end {
-    grid-column: 2;
-    grid-row: 1;
-    gap: 4px;
-  }
-
+@media (max-width: 1200px) {
   .brand span {
     display: none;
   }
 
-  .links {
-    min-width: 0;
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: stretch;
-    justify-content: space-between;
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .link::after {
-    bottom: 2px;
+  .nav {
+    gap: 16px;
   }
 }
 
-@media (max-width: 24rem) {
+@media (max-width: 1023px) {
+  .search form[role="search"] kbd,
+  .nav [data-nav-control] > span {
+    display: none;
+  }
+
+  .nav [data-nav-control]:is([data-slot="button"], [data-slot="button-link"]) {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 840px) {
+  .header {
+    --nav-row: 56px;
+    height: calc(var(--nav-row) + 40px);
+  }
+
+  .header[data-position="fixed"] + :global([data-public-layout-main]) {
+    padding-top: calc(var(--nav-row) + 40px);
+  }
+
+  .nav {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: var(--nav-row) 40px;
+    grid-template-areas:
+      "brand search end"
+      "links links links";
+    gap: 0 12px;
+    padding-inline: 16px;
+  }
+
+  .nav[data-search="off"] {
+    grid-template-areas:
+      "brand . end"
+      "links links links";
+  }
+
+  .search form[role="search"] {
+    max-width: none;
+  }
+
+  .end {
+    gap: 4px;
+  }
+
+  .nav [data-nav-control]:is([data-slot="button"], [data-slot="button-link"]) {
+    padding-inline: 0;
+  }
+
+  .nav [data-nav-control] small {
+    display: none;
+  }
+
   .links {
-    gap: 0.75rem;
+    justify-content: space-between;
+    align-self: start;
+    height: 40px;
   }
 
   .link {
-    font-size: 0.75rem;
+    min-height: 40px;
+  }
+
+  .link::after {
+    bottom: 4px;
+  }
+}
+
+@media (pointer: coarse) {
+  .search form[role="search"] {
+    height: 44px;
+  }
+
+  .nav [data-nav-control]:is([data-slot="button"], [data-slot="button-link"]) {
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 380px) {
+  .nav {
+    column-gap: 8px;
+    padding-inline: 12px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .brand,
   .link,
   .link::after,
-  .manage {
+  .search form[role="search"] {
     transition: none;
   }
-}
 
-@media (max-width: 48rem) {
-  .links {
-    gap: 0.75rem;
-  }
-  .link {
-    font-size: 0.75rem;
-  }
-}
-
-.link::after {
-  transition: transform 200ms var(--bp-ease-enter);
-  transform-origin: left;
-}
-@media (prefers-reduced-motion: reduce) {
-  .manage,
-  .link::after {
-    transition: none;
+  .nav [data-nav-control]:active {
+    scale: 1;
   }
 }

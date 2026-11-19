@@ -93,7 +93,7 @@
   background: var(--bp-map-mark-artwork);
   box-shadow: 0 2px 7px color-mix(in srgb, var(--bp-text) 12%, transparent);
   color: var(--bp-text);
-  font-size: 0.48rem;
+  font-size: 0.6875rem;
   font-weight: 760;
   letter-spacing: -0.02em;
 }
@@ -212,7 +212,7 @@
   height: 100%;
   place-items: center;
   color: var(--bp-text);
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   font-weight: 720;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -246,7 +246,7 @@
 }
 
 .logoMarker[data-precision="area"] .markerInitials {
-  font-size: 0.58rem;
+  font-size: 0.6875rem;
 }
 
 .logoMarker[data-precision="area"] .markerSignal {
@@ -265,7 +265,7 @@
   background: color-mix(in srgb, var(--bp-surface) 94%, transparent);
   box-shadow: var(--bp-map-mark-shadow);
   color: var(--bp-signal-active);
-  font-size: 0.54rem;
+  font-size: 0.6875rem;
   font-weight: 760;
   letter-spacing: 0.08em;
   line-height: 1;
@@ -286,7 +286,7 @@
   background: color-mix(in srgb, var(--bp-surface-raised) 96%, transparent);
   box-shadow: var(--bp-map-mark-shadow);
   color: var(--bp-text);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   font-weight: 650;
   line-height: 1;
   white-space: nowrap;
@@ -318,8 +318,8 @@
   right: -0.42rem;
   top: -0.42rem;
   display: grid;
-  min-width: 1.08rem;
-  height: 1.08rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
   padding: 0 0.24rem;
   place-items: center;
   border: 2px solid var(--bp-map-mark-surface);
@@ -327,7 +327,7 @@
   background: var(--bp-signal-active);
   box-shadow: 0 3px 10px color-mix(in srgb, var(--bp-text) 16%, transparent);
   color: var(--bp-on-signal);
-  font-size: 0.56rem;
+  font-size: 0.6875rem;
   font-weight: 680;
   line-height: 1;
 }
@@ -547,13 +547,13 @@
 
 .featuredLabel strong {
   font-family: var(--font-franklin), var(--font-inter), sans-serif;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
 
 .featuredLabel span {
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   font-weight: 500;
   opacity: 0.78;
 }

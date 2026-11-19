@@ -59,4 +59,20 @@ describe("searchSuggestions", () => {
       ),
     ).toBe(true);
   });
+
+  it("previews what the board would list when no name matches", () => {
+    const hiring = {
+      ...item("job:acme", "job", "Acme Health"),
+      searchText: "acme health ux designer buffalo",
+    };
+    const suggestions = searchSuggestions(
+      "ux designer",
+      [...items, hiring],
+      [],
+    );
+    expect(suggestions.map((entry) => entry.id)).toEqual([
+      "typed",
+      "item:job:acme",
+    ]);
+  });
 });

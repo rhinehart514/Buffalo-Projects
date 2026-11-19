@@ -42,7 +42,7 @@ export function useMapIntroduction(eligible: boolean) {
         window.sessionStorage.setItem(INTRODUCTION_KEY, "seen");
       }
     } catch {
-      // Without storage, keep first-use help available through Explore.
+      // Without storage the introduction stays closed rather than repeating.
     }
   }, [eligible]);
   const dismiss = useCallback(() => {
@@ -53,13 +53,5 @@ export function useMapIntroduction(eligible: boolean) {
       // Dismissal still works for this visit when browser storage is unavailable.
     }
   }, []);
-  return {
-    open,
-    animate,
-    dismiss,
-    replay: () => {
-      setAnimate(false);
-      setOpen(true);
-    },
-  };
+  return { open, animate, dismiss };
 }

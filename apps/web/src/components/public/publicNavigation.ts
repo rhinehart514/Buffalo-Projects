@@ -5,9 +5,9 @@ import {
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 
-// The space lives inside the next-night chip; the bar stays brand, Explore
-// Buffalo, Build, the night, and You. Build is the one way into the building
-// side: the ship log, asks, exhibits, the science fair and production.
+// The three places in the one site bar, on the Map and off it. Build is the
+// one way into the building side: the ship log, asks, exhibits, the science
+// fair and production. Cohorts and Spaces are reached from the footer.
 export const PUBLIC_UTILITY_LINKS = [
   { href: "/", label: "Explore Buffalo" },
   { href: "/start", label: "Opportunities" },

@@ -130,7 +130,7 @@ export function addBuffaloGeography(map: MapLibreMap): void {
     layout: {
       "text-field": ["get", "nbhdname"],
       "text-font": ["Noto Sans Regular"],
-      "text-size": ["interpolate", ["linear"], ["zoom"], 11.2, 9, 14, 11],
+      "text-size": ["interpolate", ["linear"], ["zoom"], 11.2, 11, 14, 12],
       "text-letter-spacing": 0.12,
       "text-padding": 8,
     },
@@ -204,7 +204,7 @@ export function addMapDataLayers(map: MapLibreMap): void {
     maxzoom: 14,
     layout: {
       "text-field": ["to-string", ["get", "count"]],
-      "text-size": ["interpolate", ["linear"], ["zoom"], 8, 11, 14, 9],
+      "text-size": ["interpolate", ["linear"], ["zoom"], 8, 12, 14, 11],
       "text-font": ["Noto Sans Regular"],
       "text-allow-overlap": false,
       visibility: "none",
@@ -315,7 +315,8 @@ export function addMapDataLayers(map: MapLibreMap): void {
     ],
     layout: {
       "text-field": ["get", "initials"],
-      "text-size": 8.5,
+      // 11px is the type floor everywhere, the map included.
+      "text-size": 11,
       "text-font": ["Noto Sans Regular"],
       "text-allow-overlap": true,
       "text-padding": 5,
@@ -336,10 +337,10 @@ export function addMapDataLayers(map: MapLibreMap): void {
     ],
     paint: {
       "circle-color": MAP_PALE,
-      "circle-radius": 7.5,
+      "circle-radius": 9,
       "circle-stroke-color": MAP_BLUE,
       "circle-stroke-width": 1,
-      "circle-translate": [13, -12],
+      "circle-translate": [14, -13],
     },
   });
   map.addLayer({
@@ -354,9 +355,10 @@ export function addMapDataLayers(map: MapLibreMap): void {
     ],
     layout: {
       "text-field": ["to-string", ["get", "count"]],
-      "text-size": 9,
+      "text-size": 11,
       "text-font": ["Noto Sans Regular"],
-      "text-offset": [1.45, -1.28],
+      // Ems at 11px: lands on the badge translated 14px right, 13px up.
+      "text-offset": [1.27, -1.18],
       "text-allow-overlap": false,
     },
     paint: {

@@ -2,10 +2,9 @@
 
 import { usePathname } from "next/navigation";
 import { Link } from "next-view-transitions";
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
-import { NextNightChip } from "./cohort/NextNightChip";
 import {
   isPublicNavigationCurrent,
   PUBLIC_UTILITY_LINKS,
@@ -13,40 +12,91 @@ import {
 import styles from "./PublicShellNav.module.css";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { BookmarkSimple, MagnifyingGlass } from "@/icons";
 
+/**
+ * Off the Map, search is a plain form into the Map's own search: `/?q=` is the
+ * same link a shared Map search makes, so the Map answers it on arrival.
+ */
+function SiteSearch() {
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const focus = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", focus);
+    return () => document.removeEventListener("keydown", focus);
+  }, []);
+  return (
+    <form role="search" action="/" method="get">
+      <MagnifyingGlass aria-hidden />
+      <Input
+        ref={inputRef}
+        type="search"
+        name="q"
+        maxLength={240}
+        required
+        placeholder="Search Buffalo"
+        aria-label="Search Buffalo jobs, events and organizations"
+        autoComplete="off"
+      />
+      <kbd aria-hidden>⌘ K</kbd>
+    </form>
+  );
+}
+
+/** Off the Map, Saved opens the Map with only what you saved. */
+function SavedLink() {
+  return (
+    <ButtonLink
+      render={<Link href="/?saved=1" />}
+      variant="ghost"
+      size="content"
+      data-nav-control
+    >
+      <BookmarkSimple aria-hidden />
+      <span>Saved</span>
+    </ButtonLink>
+  );
+}
+
+/**
+ * The one top bar on every public page: brand, the three places, search,
+ * Saved and You, always in that order. The Map passes its own live search
+ * and Saved toggle into the same slots; every other page gets a search that
+ * opens the Map's results and a Saved link into the Map.
+ */
 export function PublicShellNav({
   position = "fixed",
-  material,
+  search,
+  saved,
 }: {
   position?: "fixed" | "sticky";
-  material?: "workspace";
+  /** The Map's live search. `false` leaves search out (sign-in). */
+  search?: ReactNode | false;
+  /** The Map's Saved toggle with its notices. */
+  saved?: ReactNode;
 }) {
   const pathname = usePathname();
-  const tabs = PUBLIC_UTILITY_LINKS;
-  // One layer open at a time: the next night or your account.
-  const [active, setActive] = useState<"night" | "account" | null>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
   return (
     <header
-      data-public-utility-nav={position === "sticky" || undefined}
       data-public-shell-nav
       data-position={position}
-      data-material={material}
       className={`bp-system ${styles["header"]} print:hidden`}
     >
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-control focus:border focus:border-[var(--bp-border)] focus:bg-[var(--bp-surface-raised)] focus:px-6 focus:py-6 focus:text-[var(--bp-text)]"
-      >
+      <a href="#main-content" className={styles["skip"]}>
         Skip to content
       </a>
       <nav
-        aria-label={
-          position === "sticky"
-            ? "Buffalo Projects public tools"
-            : "Main navigation"
-        }
+        aria-label="Main navigation"
         className={styles["nav"]}
+        data-search={search === false ? "off" : undefined}
       >
         <Link
           href="/"
@@ -58,33 +108,35 @@ export function PublicShellNav({
           <span>Buffalo Projects</span>
         </Link>
         <div className={styles["links"]}>
-          {tabs.map((tab) => {
-            const current = isPublicNavigationCurrent(tab.href, pathname);
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                aria-current={current ? "page" : undefined}
-                className={styles["link"]}
-              >
-                {tab.label}
-              </Link>
-            );
-          })}
+          {PUBLIC_UTILITY_LINKS.map((tab) => (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              aria-current={
+                isPublicNavigationCurrent(tab.href, pathname)
+                  ? "page"
+                  : undefined
+              }
+              className={styles["link"]}
+            >
+              {tab.label}
+            </Link>
+          ))}
         </div>
+        {search === false ? null : (
+          <div className={styles["search"]}>{search ?? <SiteSearch />}</div>
+        )}
         <div className={styles["end"]}>
-          <NextNightChip
-            open={active === "night"}
-            onOpenChange={(open) => setActive(open ? "night" : null)}
-          />
+          {saved ?? <SavedLink />}
           <YouMenu
-            open={active === "account"}
-            onOpenChange={(open) => setActive(open ? "account" : null)}
+            open={accountOpen}
+            onOpenChange={setAccountOpen}
             trigger={
               <Button
                 variant="ghost"
                 size="content"
-                className={styles["manage"]}
+                data-nav-control
+                data-account
                 aria-label="Your account"
               />
             }

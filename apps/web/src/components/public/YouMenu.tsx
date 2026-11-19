@@ -31,7 +31,7 @@ const SIGNED_IN_PLACES = [
 
 /**
  * What the nav button shows: your picture once you're in, a plain "Sign in"
- * until then. Shared by the site nav and the map so both read as one product.
+ * until then, in the one site bar on every public page.
  * Starts auth once the page is idle, so landing pages stay light.
  */
 export function YouTrigger({ avatarSize = 32 }: { avatarSize?: number }) {
@@ -73,8 +73,8 @@ export function YouTrigger({ avatarSize = 32 }: { avatarSize?: number }) {
 }
 
 /**
- * The You menu, shared by the site nav and the map: who you are, your
- * Tuesday, and where you go. Each nav supplies its own trigger.
+ * The You menu in the site bar: who you are, your Tuesday, and where you go.
+ * The bar supplies the trigger.
  */
 export function YouMenu({
   open,
@@ -101,8 +101,8 @@ export function YouMenu({
       >
         <Popover.Title className="sr-only">Your Buffalo Projects</Popover.Title>
         {user ? <Identity user={user} onNavigate={close} /> : <Door />}
-        {/* The next night already sits beside You; signed out the door is
-            the one thing this menu asks for. */}
+        {/* Signed in, your own Tuesday ticket; signed out the door is the
+            one thing this menu asks for. */}
         {user ? <CohortTicket onNavigate={close} /> : null}
         <nav aria-label="Your places" className={styles["places"]}>
           {(user ? SIGNED_IN_PLACES : ORGANIZATION_PLACES).map(
@@ -179,7 +179,9 @@ function Door() {
   const [returnTo] = useState(() =>
     typeof window === "undefined"
       ? "/"
-      : window.location.pathname + window.location.search + window.location.hash,
+      : window.location.pathname +
+        window.location.search +
+        window.location.hash,
   );
   return (
     <div className={styles["door"]}>

@@ -62,7 +62,7 @@ function fieldSearchText(item: PublicMapItem): string {
   return [...new Set(searchTerms(text))].join(" ");
 }
 
-function searchTerms(value: string): string[] {
+export function searchTerms(value: string): string[] {
   return value
     .normalize("NFKD")
     .toLocaleLowerCase()

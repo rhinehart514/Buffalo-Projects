@@ -1,5 +1,6 @@
 .shell {
-  --map-frame-height: 80px;
+  /* The site bar sits above the map; the workspace starts under it. */
+  --map-frame-height: var(--bp-public-nav-height);
   --map-workspace-width: clamp(360px, 33vw, 480px);
   --map-radius-control: var(--bp-radius-control);
   position: relative;
@@ -20,119 +21,11 @@
 .shell[data-cohorts="true"] {
   --map-workspace-width: clamp(400px, 38vw, 560px);
 }
-.topbar {
-  position: absolute;
-  z-index: 60;
-  inset: 0 0 auto;
-  display: grid;
-  height: var(--map-frame-height);
-  grid-template-columns: auto minmax(160px, 1fr) auto;
-  align-items: center;
-  gap: 24px;
-  padding: 16px 24px;
-  background: var(--bp-surface-raised);
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--bp-text);
-  text-decoration: none;
-  transition: opacity var(--bp-motion-micro) var(--bp-ease-enter);
-}
-.brand:hover {
-  opacity: 0.8;
-}
-.brand span {
-  font-size: 14px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.brand svg,
-.brand img {
-  width: 32px;
-  height: 32px;
-  flex: none;
-}
-.globalComposer {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  max-width: 560px;
-  min-width: 0;
-  min-height: var(--bp-control-height);
-  padding: 0 12px;
-  border: 1px solid var(--bp-border-soft);
-  border-radius: 12px;
-  background: var(--bp-field);
-  transition:
-    border-color 120ms,
-    box-shadow 120ms;
-}
-.globalComposer > svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-  color: var(--bp-text-muted);
-}
-.globalComposer input {
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-  height: 46px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--bp-text);
-  font-size: 16px;
-  box-shadow: none;
-}
-.globalComposer input:focus,
-.globalComposer input:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-.globalComposer kbd {
-  flex: none;
-  font-family: inherit;
-  color: var(--bp-text-muted);
-  font-size: 12px;
-}
-.globalComposer button {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  min-height: 32px;
-}
+
 .frameActions {
   position: relative;
 }
-.frameSaved {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--bp-control-height);
-  gap: 8px;
-  padding: 0 12px;
-  border-radius: 12px;
-  font-size: 14px;
-}
-.frameSaved svg {
-  width: 20px;
-  height: 20px;
-}
-.frameSaved small {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-.frameSaved[aria-pressed="true"] {
-  background: var(--bp-signal-faint);
-  color: var(--bp-signal-ink);
-}
+
 .workspacePanel {
   position: absolute;
   z-index: 20;
@@ -198,15 +91,30 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 56px;
+  min-height: 48px;
   margin: 0 24px;
-  border-top: 1px solid var(--bp-border-soft);
   color: var(--bp-text-muted);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
 }
 .resultToolbar > span {
   min-width: 0;
+  margin-right: auto;
+}
+/* Order: a compact menu beside the count, never a row of its own. */
+.resultToolbar .orderSelect {
+  width: auto;
+  max-width: 55%;
+  min-height: 32px;
+  flex: none;
+  padding: 4px 8px;
+  border-color: transparent;
+  background: var(--bp-field-secondary);
+  color: var(--bp-text);
+  font-size: 13px;
+  line-height: 1.3;
+  cursor: pointer;
 }
 .viewControls {
   display: flex;
@@ -319,9 +227,9 @@
   font-size: 12px;
   line-height: 16px;
 }
+/* Rows are set apart by room and the hover ground, not rules. */
 .resultItem {
   position: relative;
-  border-bottom: 1px solid var(--bp-border-soft);
   isolation: isolate;
 }
 .resultItem::before {
@@ -867,36 +775,17 @@
 }
 .inspectorLoading {
   display: grid;
-  gap: 16px;
-  margin-top: 24px;
+  gap: 12px;
+  margin-top: 16px;
 }
-.inspectorLoadingMedia,
-.inspectorLoadingMeta,
-.inspectorLoadingLine,
-.inspectorLoadingAction,
-.inspectorLoadingDisclosure,
-.inspectorLoadingList {
+.inspectorLoadingLine {
   display: block;
   height: 16px;
   border-radius: 8px;
   background: var(--bp-field-secondary);
 }
-.inspectorLoadingMedia {
-  height: 184px;
-  margin: 16px;
-  border-radius: 16px;
-}
-.inspectorLoadingMeta {
-  width: 60%;
-}
-.inspectorLoadingDisclosure {
-  height: 80px;
-}
-.inspectorLoadingList {
-  height: 144px;
-}
-.inspectorLoadingAction {
-  height: var(--bp-control-height);
+.inspectorLoadingLine + .inspectorLoadingLine {
+  width: 72%;
 }
 .saveNotice {
   position: absolute;
@@ -1036,14 +925,7 @@
     transform: translateY(0);
   }
 }
-@media (max-width: 1200px) {
-  .brand span {
-    display: none;
-  }
-  .topbar {
-    gap: 16px;
-  }
-}
+
 @media (max-width: 1023px) and (min-width: 841px) {
   .shell,
   .shell[data-lens="job"],
@@ -1061,46 +943,28 @@
   .shell,
   .shell[data-lens="job"],
   .shell[data-lens="event"] {
-    --map-frame-height: 128px;
+    --map-frame-height: calc(var(--bp-public-nav-height) + 40px);
     --map-workspace-width: 100%;
     min-height: 560px;
   }
-  .topbar {
-    grid-template-columns: 32px minmax(0, 1fr);
-    grid-template-rows: var(--bp-control-height) var(--bp-control-height);
-    gap: 8px 12px;
-    padding: 8px 16px;
-  }
-  .brand span,
-  .globalComposer kbd,
-  .frameSaved span,
-  .frameSaved small {
-    display: none;
-  }
-  .frameSaved {
-    width: 44px;
-    padding: 0;
-  }
-  .globalComposer {
-    max-width: none;
-  }
+
   .workspacePanel {
     width: 100%;
     border-right: 0;
   }
+  /* On a phone the heading is one line, so the first result shows on the
+     first screen under the lenses. */
   .discoveryHeading {
-    padding: 24px 24px 16px;
+    padding: 16px 16px 12px;
   }
   .discoveryHeading h1 {
     max-width: none;
-    font-size: 32px;
-    line-height: 40px;
+    font-size: 24px;
+    line-height: 1.25;
   }
-  .discoveryHeading p {
-    display: none;
-  }
+  .discoveryHeading p,
   .discoveryEyebrow {
-    margin-bottom: 8px;
+    display: none;
   }
   /* The heading, lenses and pinned opening card would leave the list a
      sliver under the floating view toggle, so the whole rail scrolls. */
@@ -1114,14 +978,22 @@
     padding-bottom: 96px;
   }
   .resultToolbar {
-    min-height: 48px;
+    min-height: 44px;
+    margin-inline: 16px;
+  }
+  .resultToolbar .orderSelect {
+    min-height: 40px;
+    font-size: 16px;
   }
   .viewControls {
     display: none;
   }
   .lensBar,
   .lensOptionRow {
-    padding-bottom: 12px;
+    padding: 0 16px 8px;
+  }
+  .resultsList {
+    padding-inline: 16px;
   }
   .mapStage {
     left: 0;
@@ -1140,7 +1012,9 @@
   .shell[data-display="map"] .mobileViewToggle {
     position: absolute;
     z-index: 30;
-    bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--bp-consent-offset, 0px));
+    bottom: calc(
+      max(24px, env(safe-area-inset-bottom)) + var(--bp-consent-offset, 0px)
+    );
     left: 50%;
     display: flex;
     gap: 8px;
@@ -1174,10 +1048,6 @@
   }
 }
 @media (max-width: 380px) {
-  .topbar {
-    gap: 8px;
-    padding-inline: 12px;
-  }
   .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
     padding-right: 32px;
   }
@@ -1192,9 +1062,6 @@
   }
 }
 @media (forced-colors: active) {
-  .globalComposer:has(input:focus) {
-    outline: 2px solid Highlight;
-  }
   .resultItem[data-active] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
@@ -1209,7 +1076,7 @@
   box-shadow: var(--bp-shadow-overlay);
   color: var(--bp-text);
   font-family: var(--bp-type-interface);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 570;
   line-height: 1.4;
 }
@@ -1253,7 +1120,7 @@
   box-shadow: 0 0.35rem 0.9rem
     color-mix(in srgb, var(--bp-text) 8%, transparent);
   color: var(--bp-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 680;
 }
 
@@ -1280,7 +1147,7 @@
 .mapCanvas :global(.bp-selection-card small),
 .mapCanvas :global(.bp-selection-card > span) {
   color: var(--bp-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   font-weight: 480;
 }
 
@@ -1325,35 +1192,14 @@
   color: var(--bp-text);
 }
 
-/* Shared release materials and motion. Keep the map composition's layout. */
-.globalComposer,
-.frameSaved {
-  border-radius: var(--bp-radius-control);
-}
 /* Coarse pointers grow every map control to the 44px tap minimum. */
 @media (pointer: coarse) {
-  .globalComposer,
-  .frameSaved,
   .allOpeningsLink,
   .saveAction {
     min-height: 44px;
   }
-  .inspectorLoadingAction {
-    height: 44px;
-  }
 }
-@media (pointer: coarse) and (max-width: 840px) {
-  .topbar {
-    grid-template-rows: 44px 44px;
-  }
-}
-.globalComposer input {
-  min-height: 0;
-}
-.topbar {
-  background: var(--bp-surface-translucent-strong);
-  backdrop-filter: blur(16px);
-}
+
 .inspector {
   background: var(--bp-surface-translucent-strong);
   backdrop-filter: blur(16px);
@@ -1424,7 +1270,6 @@
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .topbar,
   .inspector {
     background: var(--bp-surface-raised);
     backdrop-filter: none;
@@ -1573,17 +1418,6 @@
   }
 }
 
-/* The search box takes the signal when it has focus. */
-.globalComposer:has(input:focus) {
-  border-color: hsl(var(--primary));
-  box-shadow:
-    0 0 0 1px hsl(var(--primary)),
-    0 4px 14px color-mix(in srgb, var(--bp-signal-active) 18%, transparent);
-}
-.globalComposer:has(input:focus) > svg {
-  color: hsl(var(--primary));
-}
-
 @media (prefers-reduced-transparency: reduce) {
   .workspacePanel,
   .mapContext {
@@ -1605,5 +1439,54 @@
   /* On phones the layout toggles float over the map; an answer needs no row. */
   .resultsRail[data-answered] .resultToolbar {
     display: none;
+  }
+}
+
+/* A wider window gets more beside what is there: from 1600px the details
+   open beside the results instead of over them, and from 1840px the results
+   run in two columns with slightly larger type. */
+@media (min-width: 1600px) {
+  .shell,
+  .shell[data-lens="job"],
+  .shell[data-lens="event"],
+  .shell[data-cohorts="true"] {
+    --map-workspace-width: clamp(560px, 32vw, 640px);
+  }
+  .shell[data-display="split"] .inspector {
+    left: calc(var(--map-workspace-width) + 16px);
+    width: 440px;
+  }
+  .shell[data-display="split"]:has(.inspector:not([inert])) .workspacePanel {
+    visibility: visible;
+  }
+  .shell[data-display="split"]:has(.inspector) .mapContext {
+    left: calc(var(--map-workspace-width) + 480px);
+  }
+}
+@media (min-width: 1840px) {
+  .shell,
+  .shell[data-lens="job"],
+  .shell[data-lens="event"],
+  .shell[data-cohorts="true"] {
+    --map-workspace-width: clamp(880px, 44vw, 1120px);
+  }
+  .shell[data-display="split"] .inspector {
+    width: 480px;
+  }
+  .shell[data-display="split"]:has(.inspector) .mapContext {
+    left: calc(var(--map-workspace-width) + 520px);
+  }
+  .shell[data-display="split"] .resultsList ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  .resultCopy strong {
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .resultCopy > span {
+    font-size: 15px;
+    line-height: 1.4;
   }
 }
