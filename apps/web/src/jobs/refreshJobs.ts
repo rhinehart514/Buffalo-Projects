@@ -417,11 +417,17 @@ function collectionLanes(
 /** How long a lane rests before retrying the sources a 429 stopped. */
 export const RATE_LIMIT_RETRY_COOLDOWN_MS = 90_000;
 
-/** A source that failed because the host (or its robots.txt) said 429. */
+/**
+ * A source that failed because the host (or its robots.txt) said 429. A bot
+ * challenge also arrives as a 429, but resting 90s does not lift it, so a
+ * source a challenge stopped is not retried.
+ */
 function failedOnRateLimit(partition: CollectedSourcePartition): boolean {
+  const failures = partition.failures ?? [];
   return (
     partition.status === "failed" &&
-    (partition.failures ?? []).some((failure) => failure.httpStatus === 429)
+    !failures.some((failure) => failure.code === "challenged") &&
+    failures.some((failure) => failure.httpStatus === 429)
   );
 }
 

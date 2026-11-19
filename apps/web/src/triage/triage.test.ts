@@ -102,6 +102,21 @@ describe("robots.txt refusals", () => {
   });
 });
 
+describe("bot challenges", () => {
+  it("are named as a bot wall, not a rate limit or robots.txt", () => {
+    expect(
+      ruleCause([
+        "ih.wd1.myworkdayjobs.com answered with a Cloudflare bot challenge (HTTP 429); not fetching /robots.txt or anything else on its throttle group this run",
+      ]),
+    ).toEqual({
+      cause: "auth-or-bot-wall",
+      evidence: [
+        "ih.wd1.myworkdayjobs.com answered with a Cloudflare bot challenge (HTTP 429)",
+      ],
+    });
+  });
+});
+
 describe("rule triage (Jev unavailable)", () => {
   it("maps each build-log failure to a runbook cause with report quotes", async () => {
     const entries = await triageCases(
