@@ -92,6 +92,10 @@ export default async function LocationJobsPage({ params }: Props) {
       intro={
         <>
           <JobHubLinks
+            title={`Part-time and full-time jobs in ${collection.label}`}
+            links={scheduleLinks(collection.slug, collection.label, buffaloNow)}
+          />
+          <JobHubLinks
             title="Employers with the most openings"
             links={collectionEmployerLinks(projection.data.jobs)}
           />
@@ -136,9 +140,29 @@ export default async function LocationJobsPage({ params }: Props) {
   );
 }
 
+/** This town's part-time and full-time pages, when search engines may list them. */
+function scheduleLinks(
+  slug: string,
+  label: string,
+  buffaloNow: BuffaloNowProjection,
+): readonly HubLink[] {
+  return [
+    { word: "Part-time", towns: listPartTimeTowns(buffaloNow) },
+    { word: "Full-time", towns: listFullTimeTowns(buffaloNow) },
+  ].flatMap(({ word, towns }) =>
+    towns
+      .filter((town) => town.slug === slug && town.indexable)
+      .map((town) => ({
+        href: town.path,
+        label: `${word} jobs in ${label}`,
+        count: town.count,
+      })),
+  );
+}
+
 /**
- * The narrower pages under this town: its part-time page and each employer's
- * page for the town, when search engines may list them. They link back here,
+ * The narrower pages under this town: each employer's page for the town, when
+ * search engines may list it, and the Buffalo-wide pages. They link back here,
  * so the town page sits above them.
  */
 function townHubLinks(
@@ -146,32 +170,11 @@ function townHubLinks(
   label: string,
   buffaloNow: BuffaloNowProjection,
 ): readonly HubLink[] {
-  const partTime = listPartTimeTowns(buffaloNow).find(
-    (town) => town.slug === slug && town.indexable,
-  );
   return [
-    ...(partTime
-      ? [
-          {
-            href: partTime.path,
-            label: `Part-time jobs in ${label}`,
-            count: partTime.count,
-          },
-        ]
-      : []),
-    ...listFullTimeTowns(buffaloNow)
-      .filter((town) => town.slug === slug && town.indexable)
-      .map((town) => ({
-        href: town.path,
-        label: `Full-time jobs in ${label}`,
-        count: town.count,
-      })),
-    ...indexableFacetLinks()
-      .filter((link) => !link.href.endsWith("part-time"))
-      .map((link) => ({
-        ...link,
-        label: `${link.label} across Buffalo & WNY`,
-      })),
+    ...indexableFacetLinks().map((link) => ({
+      ...link,
+      label: `${link.label} across Buffalo & WNY`,
+    })),
     ...listEmployerTownLinks(slug, buffaloNow).map((link) => ({
       ...link,
       label: `${link.label} jobs in ${label}`,

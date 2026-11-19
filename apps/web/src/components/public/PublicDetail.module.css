@@ -72,6 +72,18 @@
   font-size: 14px;
   line-height: 20px;
 }
+.employerLink {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--bp-control-height);
+  margin-top: 8px;
+  color: var(--bp-signal-ink);
+  text-decoration: none;
+}
+.employerLink:hover {
+  text-decoration: underline;
+}
 .media {
   display: grid;
   place-items: center;
