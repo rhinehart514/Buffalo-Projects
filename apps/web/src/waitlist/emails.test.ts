@@ -22,7 +22,7 @@ describe("waitlist emails", () => {
     expect(email.text).toContain("a few at a time");
     expect(email.text).toContain("signed up earlier go first");
     expect(email.text).toContain("https://buffaloprojects.test/beta\n");
-    expect(email.text).toContain("https://buffaloprojects.test/app\n");
+    expect(email.text).toContain("https://buffaloprojects.test/jobs\n");
     expect(email.text).toContain("https://buffaloprojects.test/beta/leave/x.y");
     expect(email.text).not.toMatch(/place|#\d|number \d/iu);
     expect(email.html).toContain(

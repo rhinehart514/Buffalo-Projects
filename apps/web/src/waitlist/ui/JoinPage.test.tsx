@@ -235,9 +235,10 @@ describe("JoinScreen", () => {
     expect(
       screen.getByRole("button", { name: "Nothing yet. I want to start." }),
     ).toBeVisible();
-    expect(
-      screen.getByRole("link", { name: "See your profile" }),
-    ).toHaveAttribute("href", "/app");
+    expect(screen.getByRole("link", { name: "Browse jobs" })).toHaveAttribute(
+      "href",
+      "/jobs",
+    );
     expect(screen.queryByLabelText("Email address")).toBeNull();
   });
 

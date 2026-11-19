@@ -3,9 +3,25 @@
 import Link from "next/link";
 
 import css from "./WaitingBand.module.css";
-import { ordinal } from "./WaitingContext";
 
 import fi from "@/profile/Instrument.module.css";
+
+/** 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st. */
+export function ordinal(place: number): string {
+  const lastTwo = place % 100;
+  const last = place % 10;
+  const suffix =
+    lastTwo >= 11 && lastTwo <= 13
+      ? "th"
+      : last === 1
+        ? "st"
+        : last === 2
+          ? "nd"
+          : last === 3
+            ? "rd"
+            : "th";
+  return `${place}${suffix}`;
+}
 
 /** What the band says first: where the person stands in line. */
 export function waitingLead(place: number | null): string {
@@ -19,9 +35,9 @@ export function waitingLead(place: number | null): string {
 }
 
 /**
- * The quiet band over a waiting person's board: that they are in line, their
- * place (which only they see), that people are let in by hand, and the way
- * to change what they told us or leave.
+ * Where a waiting person stands: that they are in line, their place (which
+ * only they see), that people are let in by hand, and the way to change what
+ * they told us or leave.
  */
 export function WaitingBand({ place }: { place: number | null }) {
   return (
@@ -36,8 +52,7 @@ export function WaitingBand({ place }: { place: number | null }) {
         <p className={css["lead"]}>{waitingLead(place)}</p>
         <p className={css["more"]}>
           We let people in by hand, and we look at what people are making when
-          we do. Until then your profile is private to you, and you can put
-          projects on it now.
+          we do. We’ll email you when you’re in, and your profile opens then.
           {place !== null ? " Only you can see your place." : null}
         </p>
       </div>

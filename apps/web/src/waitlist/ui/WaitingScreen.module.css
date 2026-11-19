@@ -34,12 +34,6 @@
   text-wrap: pretty;
 }
 
-.go {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .side {
   display: flex;
   min-width: 0;

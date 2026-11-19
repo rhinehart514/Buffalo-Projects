@@ -197,9 +197,9 @@ export function JoinScreen({
         </div>
         <section className={local["answers"]} aria-label="Before you join">
           <Answer title="What you get">
-            A profile for what you’re making. While you wait, you can see it and
-            put projects on it. Once you’re in, you can publish it and use the
-            rest of Buffalo Projects.
+            A profile for what you’re making: your projects, your work and what
+            you’re after, on one public page you edit where it stands. Jobs and
+            events stay open to you while you wait.
           </Answer>
           <Answer title="When you get in">
             We let people in by hand, a few at a time. People who signed up
@@ -443,8 +443,8 @@ function Waiting({
         onSaved={onChange}
       />
       <div className={local["moves"]}>
-        <Link href="/app" className={styles["quiet"]}>
-          See your profile
+        <Link href="/jobs" className={styles["quiet"]}>
+          Browse jobs
         </Link>
         <ConfirmButton
           label="Take me off the list"

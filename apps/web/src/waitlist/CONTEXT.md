@@ -1,6 +1,6 @@
 # Waitlist
 
-The line for the profiles and organizations beta. A person joins with their email and nothing else, can say what they are making, and waits until the owner lets them in by hand. While they wait they can see their waiting profile and put projects on it; being let in is what lets them publish it and use the rest of the app.
+The line for the profiles and organizations beta. A person joins with their email and nothing else, can say what they are making, and waits until the owner lets them in by hand. While they wait, every part of the profile shows where they stand in line; jobs, events and their account settings stay open. Being let in is what opens their profile.
 
 ## Language
 
