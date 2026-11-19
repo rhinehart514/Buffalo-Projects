@@ -20,6 +20,7 @@ import {
 } from "./policy";
 import {
   buildOrganizationPublicProjection,
+  pinProjectionReaders,
   projectPublicOrganization,
   resolveOrganizationIdentityId,
   type OrganizationProjectionResult,
@@ -418,9 +419,11 @@ async function boundedPersistedOrganizationProjection(
  */
 export async function listPublicOrganizationProjections(
   repository: OrganizationPublicRepository = createPublicOrganizationRepository(),
-  options: OrganizationProjectionOptions = {},
+  requestedOptions: OrganizationProjectionOptions = {},
   readDeadlineMs = DEFAULT_PUBLIC_ORGANIZATION_READ_DEADLINE_MS,
 ): Promise<readonly OrganizationPublicProjectionV1[]> {
+  // Every Organization below reads the same published jobs and events.
+  const options = pinProjectionReaders(requestedOptions);
   if (!repository.list) {
     return derivedOrganizationProjections(options);
   }

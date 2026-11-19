@@ -179,6 +179,108 @@ function sourceReferences(
     .sort((left, right) => left.sourceId.localeCompare(right.sourceId));
 }
 
+const NO_RESOLUTIONS: readonly OrganizationIdentityResolutionV1[] = [];
+
+/** The published jobs and events grouped by the Organization they resolve to. */
+interface ProjectionIndex {
+  readonly jobs: ReadonlyMap<string, readonly PublishedJob[]>;
+  readonly events: ReadonlyMap<string, readonly PublishedEvent[]>;
+}
+
+let lastIndex: {
+  readonly jobs: readonly PublishedJob[];
+  readonly events: readonly PublishedEvent[];
+  readonly resolutions: readonly OrganizationIdentityResolutionV1[];
+  readonly index: ProjectionIndex;
+} | null = null;
+
+function groupBy<T>(
+  items: readonly T[],
+  key: (item: T) => string | null,
+): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const id = key(item);
+    if (id === null) {
+      continue;
+    }
+    const group = groups.get(id);
+    if (group) {
+      group.push(item);
+    } else {
+      groups.set(id, [item]);
+    }
+  }
+  return groups;
+}
+
+/**
+ * One pass over jobs and events instead of one per Organization. Listing
+ * every Organization used to scan and re-hash every job for each of them,
+ * which took seconds once there were a few hundred Organizations and a few
+ * thousand jobs. The last index is kept while the same lists are passed, so a
+ * caller that pins its readers (see `pinProjectionReaders`) builds it once.
+ * A resolution that cannot be applied throws here, as it did per job before.
+ */
+function projectionIndex(
+  jobs: readonly PublishedJob[],
+  events: readonly PublishedEvent[],
+  resolutions: readonly OrganizationIdentityResolutionV1[],
+): ProjectionIndex {
+  if (
+    lastIndex?.jobs === jobs &&
+    lastIndex.events === events &&
+    lastIndex.resolutions === resolutions
+  ) {
+    return lastIndex.index;
+  }
+  const resolved = new Map<string, string>();
+  const resolve = (id: string) => {
+    let canonical = resolved.get(id);
+    if (canonical === undefined) {
+      canonical = resolveOrganizationIdentityId(id, resolutions);
+      resolved.set(id, canonical);
+    }
+    return canonical;
+  };
+  const index: ProjectionIndex = {
+    jobs: groupBy(jobs, (job) => {
+      const observedId = observedJobOrganizationId(job);
+      return observedId === null ? null : resolve(observedId);
+    }),
+    events: groupBy(events, (event) =>
+      resolve(
+        event.organizationRecord?.organizationId ?? event.organization.id,
+      ),
+    ),
+  };
+  lastIndex = { jobs, events, resolutions, index };
+  return index;
+}
+
+/**
+ * Options whose readers return the same lists on every call, read once. A
+ * caller projecting many Organizations passes these so the published jobs
+ * and events are read and indexed once rather than once per Organization.
+ */
+export function pinProjectionReaders<
+  T extends { readonly readers?: Partial<OrganizationProjectionReaders> },
+>(options: T): T & { readonly readers: OrganizationProjectionReaders } {
+  const readers: OrganizationProjectionReaders = {
+    ...DEFAULT_READERS,
+    ...options.readers,
+  };
+  let jobs: readonly PublishedJob[] | undefined;
+  let events: readonly PublishedEvent[] | undefined;
+  return {
+    ...options,
+    readers: {
+      listJobs: () => (jobs ??= readers.listJobs()),
+      listEvents: () => (events ??= readers.listEvents()),
+    },
+  };
+}
+
 function organizationProjection(
   organization: OrganizationRecordV1,
   options: OrganizationProjectionOptions,
@@ -187,37 +289,27 @@ function organizationProjection(
     ...DEFAULT_READERS,
     ...options.readers,
   };
-  const resolutions = options.resolutions ?? [];
+  const resolutions = options.resolutions ?? NO_RESOLUTIONS;
   const canonicalId = resolveOrganizationIdentityId(
     organization.id,
     resolutions,
   );
 
-  const jobs = readers
-    .listJobs()
-    .filter((job) => {
-      const observedId = observedJobOrganizationId(job);
-      return (
-        observedId !== null &&
-        resolveOrganizationIdentityId(observedId, resolutions) === canonicalId
-      );
-    })
+  const index = projectionIndex(
+    readers.listJobs(),
+    readers.listEvents(),
+    resolutions,
+  );
+
+  const jobs = (index.jobs.get(canonicalId) ?? [])
     .map(publicJobReference)
     .filter((job) => job.recordId.length > 0)
     .sort((left, right) => left.title.localeCompare(right.title));
 
-  const events = readers
-    .listEvents()
-    .filter(
-      (event) =>
-        resolveOrganizationIdentityId(
-          event.organizationRecord?.organizationId ?? event.organization.id,
-          resolutions,
-        ) === canonicalId,
-    )
+  const today = todayIso();
+  const events = (index.events.get(canonicalId) ?? [])
     .map(publicEventReference)
     .sort((left, right) => {
-      const today = todayIso();
       const leftDate =
         left.occurrenceDates.find((date) => date >= today) ??
         left.occurrenceDates[0] ??
