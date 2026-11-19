@@ -1,4 +1,6 @@
-/* Sits under the 56 px fixed auth header, centred in what is left. */
+/* Sits under the 56 px fixed auth header. On a phone the field is the page;
+   from 720 px the door is one white plate set a little above centre, so the
+   eye lands on the address field, not on an empty page. */
 .moment {
   display: flex;
   min-height: 100dvh;
@@ -14,15 +16,15 @@
   max-width: 400px;
   flex-direction: column;
   justify-content: center;
-  padding-bottom: 12vh;
+  padding-bottom: 6vh;
 }
 
 .title {
   margin: 0;
-  font-size: 36px;
+  font-size: 28px;
   font-weight: 500;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
@@ -50,13 +52,28 @@
   margin-top: 24px;
 }
 
-@media (max-width: 720px) {
-  .title {
-    font-size: 28px;
-    letter-spacing: -0.015em;
+@media (min-width: 720px) {
+  .moment {
+    align-items: flex-start;
+    padding-top: calc(56px + 18vh);
   }
 
   .column {
-    padding-bottom: 6vh;
+    max-width: 520px;
+    padding: 48px 56px 40px;
+    border-radius: 24px;
+    background: var(--fi-plate);
+    box-shadow:
+      0 0 0 1px var(--fi-plate-edge),
+      var(--fi-shadow-plate);
+  }
+
+  .title {
+    font-size: 40px;
+    letter-spacing: -0.025em;
+  }
+
+  .door {
+    margin-top: 36px;
   }
 }

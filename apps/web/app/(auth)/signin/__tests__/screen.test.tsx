@@ -193,6 +193,24 @@ describe("SignInScreen", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("swaps the email door for the password form, so one email field shows", async () => {
+    const user = userEvent.setup();
+    render(<SignInScreen />);
+
+    await user.click(screen.getByRole("button", { name: "Use a password" }));
+
+    expect(screen.getAllByRole("textbox")).toHaveLength(1);
+    expect(screen.getByLabelText("Email")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Password")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Email me a link instead" }),
+    );
+    expect(screen.getByLabelText("Email address")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+  });
+
   it("keeps Organization stewardship requests out of Builder onboarding", () => {
     navigationMocks.query =
       "redirect=%2Forganizations%2Ftest-organization%2Fclaim";

@@ -13,6 +13,7 @@ import {
   AuthSubmitButton,
   FocusShell,
 } from "@/components/auth/FocusShell";
+import { recallDoorEmail } from "@/emailDoor/client";
 import { DoorMoment } from "@/emailDoor/DoorMoment";
 import { DoorTextAction, EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { authContext } from "@/lib/authContext";
@@ -211,11 +212,19 @@ export function SignInScreen() {
 
   return (
     <DoorMoment
-      title={isManagementAccess ? context.title : "Get in with your email."}
+      title={
+        isManagementAccess
+          ? context.title
+          : passwordOpen && !linkSent
+            ? "Sign in with your password."
+            : "Get in with your email."
+      }
       lead={
         isManagementAccess
           ? context.description
-          : "One link to your inbox. No password to make or forget."
+          : passwordOpen && !linkSent
+            ? null
+            : "One link to your inbox. No password to make or forget."
       }
       aside={
         linkSent ? null : (
@@ -227,74 +236,17 @@ export function SignInScreen() {
             ) : null}
             <DoorTextAction
               expanded={passwordOpen}
-              onClick={() => setPasswordOpen((open) => !open)}
+              onClick={() => {
+                if (!passwordOpen && !email) {
+                  setEmail(recallDoorEmail());
+                }
+                setPasswordOpen((open) => !open);
+              }}
             >
-              Use a password
+              {passwordOpen ? "Email me a link instead" : "Use a password"}
             </DoorTextAction>
           </>
         )
-      }
-      below={
-        passwordOpen && !linkSent ? (
-          <form
-            onSubmit={(event) => {
-              void handleSubmit(event);
-            }}
-            className="flex flex-col gap-4"
-          >
-            <AuthAlertPresence>
-              {formError && (
-                <AuthAlert>
-                  <p>{formError}</p>
-                </AuthAlert>
-              )}
-            </AuthAlertPresence>
-
-            <AuthInput
-              id="email"
-              type="email"
-              label="Email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => handleEmailChange(e.target.value)}
-              required
-              autoComplete="email"
-              disabled={!mounted || submitting}
-            />
-
-            <AuthInput
-              id="password"
-              type="password"
-              label="Password"
-              labelRightSlot={
-                <AuthInlineButton onClick={() => void handleForgot()}>
-                  {resetSent ? "Reset email sent" : "Forgot password?"}
-                </AuthInlineButton>
-              }
-              placeholder="Password"
-              value={password}
-              onChange={(e) => handlePasswordChange(e.target.value)}
-              required
-              autoComplete="current-password"
-              disabled={!mounted || submitting}
-              error={passwordError}
-            />
-
-            {/* Visually-hidden live region for screen readers */}
-            <div aria-live="polite" className="sr-only">
-              {liveMessage ?? ""}
-            </div>
-
-            <AuthSubmitButton
-              aria-label={submitting ? "Signing in" : "Sign in"}
-              disabled={!mounted || submitting}
-              isLoading={submitting}
-              loadingLabel="Signing in"
-            >
-              Sign in
-            </AuthSubmitButton>
-          </form>
-        ) : null
       }
     >
       {user && forwardFailed ? (
@@ -303,12 +255,74 @@ export function SignInScreen() {
           page.
         </AuthAlert>
       ) : null}
-      <EmailDoorField
-        startOpen
-        returnTo={redirect ?? "/app"}
-        actionLabel="Continue with email"
-        onSent={() => setLinkSent(true)}
-      />
+      {/* One email field at a time: the password form replaces the door. */}
+      {passwordOpen && !linkSent ? (
+        <form
+          onSubmit={(event) => {
+            void handleSubmit(event);
+          }}
+          className="flex flex-col gap-4"
+        >
+          <AuthAlertPresence>
+            {formError && (
+              <AuthAlert>
+                <p>{formError}</p>
+              </AuthAlert>
+            )}
+          </AuthAlertPresence>
+
+          <AuthInput
+            id="email"
+            type="email"
+            label="Email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => handleEmailChange(e.target.value)}
+            required
+            autoComplete="email"
+            disabled={!mounted || submitting}
+          />
+
+          <AuthInput
+            id="password"
+            type="password"
+            label="Password"
+            labelRightSlot={
+              <AuthInlineButton onClick={() => void handleForgot()}>
+                {resetSent ? "Reset email sent" : "Forgot password?"}
+              </AuthInlineButton>
+            }
+            placeholder="Password"
+            value={password}
+            onChange={(e) => handlePasswordChange(e.target.value)}
+            required
+            autoComplete="current-password"
+            disabled={!mounted || submitting}
+            error={passwordError}
+          />
+
+          {/* Visually-hidden live region for screen readers */}
+          <div aria-live="polite" className="sr-only">
+            {liveMessage ?? ""}
+          </div>
+
+          <AuthSubmitButton
+            aria-label={submitting ? "Signing in" : "Sign in"}
+            disabled={!mounted || submitting}
+            isLoading={submitting}
+            loadingLabel="Signing in"
+          >
+            Sign in
+          </AuthSubmitButton>
+        </form>
+      ) : (
+        <EmailDoorField
+          startOpen
+          returnTo={redirect ?? "/app"}
+          actionLabel="Continue with email"
+          onSent={() => setLinkSent(true)}
+        />
+      )}
     </DoorMoment>
   );
 }
