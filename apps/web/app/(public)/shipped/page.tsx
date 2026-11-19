@@ -13,6 +13,7 @@ import {
 } from "@/building/buildAreaParams";
 import { listPublicExhibits } from "@/exhibits/service";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
+import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import {
   PUBLIC_SITE_URL as SITE_URL,
   publicPageMetadata,
@@ -23,8 +24,7 @@ import { shipWeek, type Ship } from "@/shipped/shipLog";
 import { logger } from "@/utils/logger";
 import { listPublicOutputs } from "@/weeklyProduction/service";
 
-const TITLE =
-  "Shipped: one thing a week, and feedback on it | Buffalo Projects";
+const TITLE = "Ship one thing a week and get feedback | Buffalo Projects";
 const DESCRIPTION = `Ship one thing a week and get feedback on it. See what Buffalo is building and what it needs help with, and show yours on ${WEEKLY_COHORT_NIGHT.day} nights at ${WEEKLY_COHORT_NIGHT.place}.`;
 
 export const dynamic = "force-dynamic";
@@ -76,6 +76,18 @@ export default async function ShippedPage({
 
   return (
     <article className={`${presentation["page"]} ${styles["shipped"]}`}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            webPageJsonLd({
+              url: `${SITE_URL}/shipped`,
+              name: TITLE,
+              description: DESCRIPTION,
+            }),
+          ),
+        }}
+      />
       <header className={styles["hero"]}>
         <div className={presentation["frame"]}>
           <p className={presentation["label"]}>
