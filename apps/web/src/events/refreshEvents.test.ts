@@ -84,6 +84,12 @@ const addedFeedIds = new Set([
   "meetup-wnyybp",
   "luma-upstate-venture-connect",
   "luma-bootsector",
+  // Holiday-season sources, November 19, 2026.
+  "tribe-buffalo-place",
+  "tribe-buffalo-jewish-federation",
+  "tribe-clarence-chamber",
+  "tribe-feedmore-wny",
+  "tribe-wny-prism",
 ]);
 
 function digest(value: Awaited<ReturnType<typeof refreshEvents>>) {

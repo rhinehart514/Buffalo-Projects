@@ -1,3 +1,66 @@
+# Holiday-season sources: November 19, 2026
+
+Five reviewed calendars, measured by running the events refresh locally
+(`pnpm events:refresh`, no Jev key, no Firestore, nothing written to storage)
+with the collector's own user agent. The run published 1,221 records. Without
+these feeds it publishes 780. After merging duplicates, the published
+site list gains 441 upcoming events, from 591 to 1,032.
+
+| Source                                                      | Feed                        | Upcoming events kept | Notes                                                                                                                                                                                                                        |
+| ----------------------------------------------------------- | --------------------------- | -------------------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Buffalo Place (downtown Buffalo) at `news.buffaloplace.com` | Tribe REST, 120 days        |                  226 | robots.txt allows everything. Tree lighting, Winter Market, Christkindlmarkt, Holiday Market at Lafayette Court. 23 events outside WNY dropped. One draft with the title "Enter the event name" rejected.                    |
+| Jewish Federation of Greater Buffalo                        | Tribe REST, 90 days         |                  196 | robots.txt blocks only the old calendar views, not the REST path. Chanukah sale, toolkit pickup, PJ Library party. 46 events outside WNY dropped. The terms cover the site's own images and member uploads, not event facts. |
+| Clarence Chamber of Commerce at `clarencechamber.org`       | Tribe REST, first page only |                    5 | robots.txt disallows every query string (`Disallow: /*?`), so only the bare endpoint is read. Its AI-training crawler list does not name this collector. Christmas party and tree lighting, Breakfast with Santa.            |
+| FeedMore WNY                                                | Tribe REST, 120 days        |                    6 | robots.txt blocks only PDFs and uploads.                                                                                                                                                                                     |
+| WNY PRISM                                                   | Tribe REST, 120 days        |                    5 | robots.txt allows everything.                                                                                                                                                                                                |
+
+**Duplicates.** Buffalo Place re-lists Shea's, Town Ballroom, BPO and Irish
+Classical shows. The refresh merged pairs by same time and same place
+(12 in the run, several of them Buffalo Place copies, for example the BPO Nutcracker), and the new feeds sit last in source
+priority, so the venue's own record wins. Pairs with different titles at one
+venue (for example "Dave Matthews Tribute Band" and Town Ballroom's
+"Dangerous Hours 2026 NYE Run") go to Jev. This run had no Jev key, so they
+stay unmerged until the next refresh with one.
+
+## Holiday pages after these feeds
+
+Counts of upcoming events per theme on November 19 (before, with, from the
+same refresh run):
+
+| Theme                        | Without | With |
+| ---------------------------- | ------: | ---: |
+| tree-lightings               |       0 |    2 |
+| holiday-markets              |       1 |   21 |
+| holiday-lights               |       1 |    1 |
+| free-holiday-events          |       1 |    6 |
+| hanukkah                     |       0 |   16 |
+| kwanzaa                      |       0 |    0 |
+| christmas                    |      36 |  103 |
+| nutcracker-and-holiday-shows |      38 |   57 |
+
+Holiday keywords in `holidays.ts` were not widened. The titles they miss
+("Winter Market", "Makers Market", "Winter Wonderland" without the word
+holiday) do not say holiday in the source, and the rule is only what a source
+said. Counts are from the run with all six candidates, less the one Lancaster tree lighting. Tree lightings, holiday lights and Kwanzaa stay thin because no feed we can read
+publishes them.
+
+## Candidates rejected or withheld
+
+| Candidate                                                                                                   | Reason                                                                                                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visit Buffalo Niagara (`visitbuffalo.com`, 620 events)                                                      | Tribe REST answers, but robots.txt returns a Cloudflare bot challenge. The reader's guard treats a challenged robots.txt as unavailable, so it would not read. Not worked around.               |
+| Hofbräuhaus Buffalo (Christkindlmarkt)                                                                      | Tribe REST works, but most upcoming events are weekly bar nights and game viewings. Christkindlmarkt already arrives through Buffalo Place.                                                     |
+| Village of Lancaster                                                                                        | robots.txt blocks its `/events/` pages and `?ical=` links, and its terms of use bar republishing site content. Its REST path is not listed, but reading it would go around what the site asked. |
+| Town of Orchard Park                                                                                        | Tribe REST works, but every upcoming event is a board or committee meeting.                                                                                                                     |
+| Town of Hamburg                                                                                             | CivicPlus. robots.txt disallows `/calendar.aspx` and `/common/modules/icalendar/`.                                                                                                              |
+| Village of Williamsville                                                                                    | Public Google Calendar ICS works, but it holds committee and board meetings.                                                                                                                    |
+| East Aurora (Webflow), Elmwood Village Association (Wix), Larkin Square, Buffalo Botanical Gardens          | No feed. Pages carry no Event data, or list pages render with JavaScript. Elmwood's Holiday Tree Lighting page has Event JSON-LD, but no list page the reader can follow.                       |
+| Canalside, Explore Buffalo, Amherst, Tonawanda, Kenmore, Clarence (town), Lockport, Jewish Community Center | No public feed found, or the host did not answer (several resolved to nothing from this machine).                                                                                               |
+| Fredonia State (Localist ICS)                                                                               | 961 upcoming events, mostly intramurals and club practices, not public events.                                                                                                                  |
+| Buffalo & Erie County Public Library                                                                        | Already read (`libcal-buffalo-erie-library`).                                                                                                                                                   |
+| Shea's, Kleinhans, Riviera, Town Ballroom                                                                   | Already read.                                                                                                                                                                                   |
+| Buffalo Audubon, Black Rock Riverside Alliance                                                              | Calendar feeds answer but have no upcoming events.                                                                                                                                              |
+
 # Builder-scene sources — November 17, 2026
 
 I reviewed sources and measured the collector read-only. Production data, the

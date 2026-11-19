@@ -137,9 +137,11 @@ function tribeCalendar(
   organization: string,
   host: string,
   defaults: EventFeed["defaults"],
-  options: Pick<
-    EventFeed,
-    "crawlDelaySeconds" | "defaultVenue" | "firstPageOnly" | "horizonDays"
+  options: Partial<
+    Pick<
+      EventFeed,
+      "crawlDelaySeconds" | "defaultVenue" | "firstPageOnly" | "horizonDays"
+    >
   > = {},
 ): EventFeed {
   return {
@@ -624,6 +626,78 @@ const EVENT_SOURCE_DEFINITIONS: readonly {
       type: "startup community event",
       audience: "founders, builders, and startup operators",
     }),
+  },
+  // Holiday-season sources, November 19, 2026. See SOURCES.md.
+  {
+    priority: 35,
+    feed: tribeCalendar(
+      "buffalo-place",
+      "Buffalo Place",
+      "news.buffaloplace.com",
+      {
+        eventFamily: "Buffalo Place downtown calendar",
+        type: "downtown Buffalo event",
+        audience: "downtown visitors and residents",
+      },
+      { horizonDays: 120 },
+    ),
+  },
+  {
+    priority: 36,
+    feed: tribeCalendar(
+      "buffalo-jewish-federation",
+      "Jewish Federation of Greater Buffalo",
+      "buffalojewishfederation.org",
+      {
+        eventFamily: "Jewish Federation of Greater Buffalo community calendar",
+        type: "Jewish community event",
+        audience: "the Jewish community and neighbors",
+      },
+    ),
+  },
+  {
+    priority: 38,
+    feed: tribeCalendar(
+      "clarence-chamber",
+      "Clarence Chamber of Commerce",
+      "clarencechamber.org",
+      {
+        eventFamily: "Clarence Chamber of Commerce",
+        type: "chamber and community event",
+        audience: "Clarence residents, families and business owners",
+      },
+      // robots.txt disallows every URL with a query string ("Disallow: /*?"),
+      // so only the bare endpoint's first page: the next ten events.
+      { crawlDelaySeconds: 3, firstPageOnly: true },
+    ),
+  },
+  {
+    priority: 39,
+    feed: tribeCalendar(
+      "feedmore-wny",
+      "FeedMore WNY",
+      "www.feedmorewny.org",
+      {
+        eventFamily: "FeedMore WNY",
+        type: "hunger relief event",
+        audience: "volunteers, donors and neighbors",
+      },
+      { horizonDays: 120 },
+    ),
+  },
+  {
+    priority: 40,
+    feed: tribeCalendar(
+      "wny-prism",
+      "WNY PRISM",
+      "www.wnyprism.org",
+      {
+        eventFamily: "WNY PRISM",
+        type: "invasive species workshop",
+        audience: "volunteers, land owners and naturalists",
+      },
+      { horizonDays: 120 },
+    ),
   },
 ];
 
