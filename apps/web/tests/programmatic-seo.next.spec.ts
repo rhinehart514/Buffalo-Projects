@@ -33,7 +33,7 @@ test.describe("Buffalo jobs programmatic search pages", () => {
       page.getByRole("heading", { name: "What the current sources show" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("navigation", { name: "Related job collections" }),
+      page.getByRole("navigation", { name: "Employers hiring" }),
     ).toBeVisible();
 
     const structuredDataScripts = await page

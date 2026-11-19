@@ -19,7 +19,7 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
   ).toBeVisible();
 
   await expect(
-    page.getByRole("link", { name: "Buffalo Projects map home" }),
+    page.getByRole("link", { name: "Buffalo Projects home" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Ask the Buffalo map" }),

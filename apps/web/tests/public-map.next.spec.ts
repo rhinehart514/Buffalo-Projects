@@ -205,9 +205,7 @@ test("current event inspector media stays paint-contained over a full map", asyn
   });
   const media = inspector.locator("[data-bp-inspector-media]");
   const mapStage = page.locator("[data-bp-map-stage]");
-  const mapTools = page.getByRole("button", {
-    name: "Our first space",
-  });
+  const mapTools = page.getByRole("button", { name: "Your account" });
   await expect(inspector).toBeVisible();
   await expect(media).toBeVisible();
   await expect(mapStage).toBeVisible();

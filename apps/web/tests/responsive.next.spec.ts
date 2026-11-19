@@ -10,12 +10,9 @@ test.describe("Responsive — Mobile Viewport", () => {
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible();
 
-    // Current public continuation is accessible from the Map.
+    // The site bar is reachable from the Map.
     await expect(
-      page.getByRole("button", {
-        name: "Our first space",
-        exact: true,
-      }),
+      page.getByRole("link", { name: "Buffalo Projects home" }),
     ).toBeVisible();
 
     // No horizontal overflow
@@ -76,30 +73,10 @@ test.describe("Responsive — Mobile Viewport", () => {
     const saved = page.getByRole("button", { name: /Saved/ }).first();
     const savedBox = await saved.boundingBox();
     expect(savedBox?.height).toBeGreaterThanOrEqual(44);
-    const explore = page.getByRole("button", {
-      name: "Our first space",
-    });
-    const exploreBox = await explore.boundingBox();
-    expect(exploreBox?.height).toBeGreaterThanOrEqual(44);
-    await explore.click();
-    const exploreNavigation = page.getByRole("dialog", {
-      name: "469 Franklin",
-    });
-    await expect(exploreNavigation).toBeVisible();
-    await expect(
-      exploreNavigation.getByRole("link", { name: "Register your space" }),
-    ).toHaveAttribute("href", "/spaces/register");
-    const exploreNavigationBox = await exploreNavigation.boundingBox();
-    expect(exploreNavigationBox?.x).toBeGreaterThanOrEqual(0);
-    expect(exploreNavigationBox?.width).toBeLessThanOrEqual(390);
-    await page.keyboard.press("Escape");
+    const account = page.getByRole("button", { name: "Your account" });
+    const accountBox = await account.boundingBox();
+    expect(accountBox?.height).toBeGreaterThanOrEqual(44);
     await expect(page.locator("[data-map-item-id]").first()).toBeVisible();
-    await expect(
-      page.getByRole("button", {
-        name: "Our first space",
-        exact: true,
-      }),
-    ).toBeVisible();
 
     const scrollWidth = await page.evaluate(
       () => document.documentElement.scrollWidth,
@@ -130,12 +107,16 @@ test.describe("Responsive — Mobile Viewport", () => {
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    const primaryCta = page.getByRole("button", {
-      name: "Our first space",
-      exact: true,
-    });
-    const ctaBox = await primaryCta.boundingBox();
-    expect(ctaBox?.height).toBeGreaterThanOrEqual(44);
+    const bar = page.locator("header[data-public-shell-nav]");
+    await expect(bar).toBeVisible();
+    // Every control except the skip link, which shows only on focus.
+    const targets = bar.locator('a:not([href="#main-content"]), button, input');
+    expect(await targets.count()).toBeGreaterThan(4);
+    for (const target of await targets.all()) {
+      if (!(await target.isVisible())) continue;
+      const box = await target.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+    }
   });
 
   test("developer page content reflows to single column", async ({ page }) => {

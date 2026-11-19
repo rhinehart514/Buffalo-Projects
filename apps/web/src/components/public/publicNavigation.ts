@@ -64,6 +64,7 @@ export const PUBLIC_FOOTER_LINKS = [
 // crawler otherwise reaches only from deeper pages.
 const MAP_SITE_HREFS = new Set<string>([
   "/start",
+  "/spaces",
   "/about",
   "/guides/buffalo-jobs",
   "/guides/learn-ai-buffalo",

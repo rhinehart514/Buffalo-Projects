@@ -1334,8 +1334,18 @@
 
 .searchEntry {
   position: relative;
+  display: flex;
   flex: 1;
+  align-self: stretch;
+  align-items: center;
   min-width: 0;
+}
+
+/* The whole field is the target: the input reaches over the field's 1px
+   edge so its tap area is the field's full height. */
+.searchEntry > input {
+  height: calc(100% + 2px);
+  margin-block: -1px;
 }
 .searchEntry[data-hint]:not(:focus-within) input::placeholder {
   color: transparent;

@@ -18,18 +18,40 @@ test.describe("Navigation", () => {
     await expect(brand).toHaveAccessibleName(/buffalo projects/i);
   });
 
-  test("the Map owns one navigation system", async ({ page }) => {
+  test("the Map wears the one site bar every public page wears", async ({
+    page,
+  }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("radio", { name: "Events" })).toBeVisible();
     await expect(page.getByRole("radio", { name: "Jobs" })).toBeVisible();
+    const bar = page.locator("header[data-public-shell-nav]");
+    await expect(bar).toHaveCount(1);
     await expect(
-      page.getByRole("button", {
-        name: "Our first space",
-      }),
+      bar.getByRole("link", { name: "Buffalo Projects home" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("navigation", { name: "Buffalo Projects public tools" }),
+      bar.getByRole("searchbox", { name: "Search the Buffalo map" }),
+    ).toBeVisible();
+    // The weekly night is not promoted in the bar.
+    await expect(
+      page.getByRole("button", { name: "Our first space" }),
     ).toHaveCount(0);
+  });
+
+  test("a reading page wears the same bar, and its search opens the Map", async ({
+    page,
+  }) => {
+    await page.goto("/developers", { waitUntil: "domcontentloaded" });
+    const bar = page.locator("header[data-public-shell-nav]");
+    await expect(
+      bar.getByRole("link", { name: "Buffalo Projects home" }),
+    ).toBeVisible();
+    const search = bar.getByRole("searchbox", {
+      name: "Search Buffalo jobs, events and organizations",
+    });
+    await search.fill("nurse");
+    await search.press("Enter");
+    await expect(page).toHaveURL(/\/\?q=nurse/);
   });
 });
 
@@ -86,7 +108,7 @@ test.describe("Auth Pages", () => {
       page.getByRole("button", { name: "Use a password" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Explore the map" }),
+      page.getByRole("link", { name: "Buffalo Projects home" }),
     ).toHaveAttribute("href", "/");
 
     // Creating an account is the same door: no separate link, no password yet.
@@ -96,6 +118,7 @@ test.describe("Auth Pages", () => {
     await expect(page.locator("#password")).toHaveCount(0);
     await page.getByRole("button", { name: "Use a password" }).click();
     await expect(page.locator("#password")).toBeVisible();
+    await expect(page.locator('input[type="email"]')).toHaveCount(1);
     await expect(
       page.getByRole("button", { name: "Sign in", exact: true }),
     ).toBeVisible();
@@ -127,52 +150,28 @@ test.describe("Auth Pages", () => {
 test.describe("Mobile Navigation", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("keeps the brand, public utilities, and Spaces action reachable", async ({
+  test("keeps the brand, places, search and Saved reachable", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     await expect(
-      page.getByRole("link", { name: "Buffalo Projects map home" }),
+      page.getByRole("link", { name: "Buffalo Projects home" }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", {
-        name: "Our first space",
-        exact: true,
-      }),
-    ).toBeVisible();
+    const bar = page.locator("header[data-public-shell-nav]");
+    for (const place of ["Explore Buffalo", "Opportunities", "Build"]) {
+      await expect(bar.getByRole("link", { name: place })).toBeVisible();
+    }
     await expect(page.getByRole("radio", { name: "Events" })).toBeVisible();
     await expect(page.getByRole("radio", { name: "Jobs" })).toBeVisible();
     await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
   });
 
-  test("Our first space opens its model and routes to cohorts", async ({
-    page,
-  }) => {
+  test("Spaces stays one link from the Map", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
-
     await expect(
       page.locator('[data-bp-map-shell][data-hydrated="true"]'),
     ).toBeVisible();
-
-    await page
-      .getByRole("button", {
-        name: "Our first space",
-        exact: true,
-      })
-      .click();
-    await expect(
-      page.getByRole("dialog", { name: "469 Franklin", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Register your space" }),
-    ).toHaveAttribute("href", "/spaces/register");
-    await page.getByRole("button", { name: "Explore the cohorts" }).click();
-    await expect(page).toHaveURL(/cohorts=1/);
-    await expect(
-      page.getByRole("heading", { name: /Introducing.*Cohorts/s }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Back to map" }).click();
-    await expect(page).not.toHaveURL(/cohorts=/);
+    await expect(page.locator('a[href="/spaces"]').first()).toBeAttached();
   });
 });

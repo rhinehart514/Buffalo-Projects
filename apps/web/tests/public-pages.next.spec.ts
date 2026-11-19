@@ -37,12 +37,7 @@ test.describe("Public Pages — Home", () => {
     await expect(
       page.getByRole("searchbox", { name: "Search the Buffalo map" }),
     ).toBeVisible();
-    await page
-      .getByRole("button", { name: "Our first space", exact: true })
-      .click();
-    await expect(
-      page.getByRole("link", { name: "Register your space", exact: true }),
-    ).toHaveAttribute("href", "/spaces/register");
+    await expect(page.locator('a[href="/spaces"]').first()).toBeAttached();
     expect(errors).toEqual([]);
   });
 

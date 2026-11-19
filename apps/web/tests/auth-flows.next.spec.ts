@@ -57,8 +57,14 @@ test.describe("Auth pages (Next)", () => {
     await expect(usePassword).toHaveAttribute("aria-expanded", "false");
     await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
     await usePassword.click();
-    await expect(usePassword).toHaveAttribute("aria-expanded", "true");
+    // The same toggle now offers the way back, still marked open.
+    const emailInstead = page.getByRole("button", {
+      name: "Email me a link instead",
+    });
+    await expect(emailInstead).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+    // One email field, never a second one under the first.
+    await expect(page.locator('input[type="email"]')).toHaveCount(1);
     await expect(
       page.getByRole("button", { name: "Sign in", exact: true }),
     ).toBeVisible();

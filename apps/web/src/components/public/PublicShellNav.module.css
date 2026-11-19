@@ -167,7 +167,9 @@
   flex: 1;
   width: 100%;
   min-width: 0;
-  height: 100%;
+  /* Over the field's 1px edge, so the tap area is the field's full height. */
+  height: calc(100% + 2px);
+  margin-block: -1px;
   min-height: 0;
   padding: 0;
   border: 0;
@@ -289,12 +291,12 @@
 @media (max-width: 840px) {
   .header[data-public-shell-nav] {
     --nav-row: 56px;
-    height: calc(var(--nav-row) + 40px);
+    height: calc(var(--nav-row) + 44px);
   }
 
   .nav {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: var(--nav-row) 40px;
+    grid-template-rows: var(--nav-row) 44px;
     grid-template-areas:
       "brand search end"
       "links links links";
@@ -308,8 +310,17 @@
       "links links links";
   }
 
+  /* A phone is held in a hand: every control in the bar is a 44px target,
+     whatever pointer the device reports. */
   .search form[role="search"] {
     max-width: none;
+    height: 44px;
+  }
+
+  .nav [data-nav-control]:is([data-slot="button"], [data-slot="button-link"]) {
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
   }
 
   .end {
@@ -327,11 +338,11 @@
   .links {
     justify-content: space-between;
     align-self: start;
-    height: 40px;
+    height: 44px;
   }
 
   .link {
-    min-height: 40px;
+    min-height: 44px;
   }
 
   .link::after {

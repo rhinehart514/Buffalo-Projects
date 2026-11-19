@@ -20,10 +20,8 @@ test.describe("Buffalo Projects experience architecture", () => {
     await expect(
       page.getByRole("button", { name: "Ask the Buffalo map" }),
     ).toHaveCount(0);
-    await page.getByRole("button", { name: "Our first space" }).focus();
-    await page.keyboard.press("Enter");
-    await page.getByRole("button", { name: "Explore the cohorts" }).click();
-    await expect(page).toHaveURL(/cohorts/);
+    // Cohorts are a lens of the Map, not a promotion in the bar.
+    await expect(page.getByRole("radio", { name: "Cohorts" })).toBeVisible();
     await page.goto("/open-cohort", { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", {
@@ -50,7 +48,7 @@ test.describe("Buffalo Projects experience architecture", () => {
     ).toHaveAttribute("href", "/spaces/469-franklin");
   });
 
-  test("replays the new chapter and closes destination menus without losing discovery", async ({
+  test("the account menu opens and closes without losing discovery", async ({
     page,
   }) => {
     await page.goto("/?q=designer", { waitUntil: "domcontentloaded" });
@@ -59,53 +57,13 @@ test.describe("Buffalo Projects experience architecture", () => {
     const search = page.getByRole("searchbox", {
       name: "Search the Buffalo map",
     });
-    const introduction = page.getByRole("region", {
-      name: "A new chapter for Buffalo Projects.",
-    });
-    await expect(introduction).toHaveCount(0);
-    await page.getByRole("button", { name: "What’s new" }).click();
-    await expect(introduction).toBeVisible();
-    await expect(
-      introduction.getByRole("button", { name: "Sign up for cohorts" }),
-    ).toBeVisible();
-    await introduction.getByRole("button", { name: "Next" }).click();
-    await expect(
-      introduction.getByRole("heading", { name: "Keep what you find." }),
-    ).toBeFocused();
-    // Signed out, the last slide is the email door, not a link into an account.
-    await expect(
-      introduction.getByRole("button", { name: "Continue with email" }),
-    ).toBeVisible();
-    await expect(
-      introduction.getByRole("link", { name: "Explore organizations" }),
-    ).toHaveCount(0);
-    await expect(
-      introduction.getByRole("button", { name: "Done" }),
-    ).toBeVisible();
-    await introduction.getByRole("button", { name: "Show Cohorts" }).click();
-    await expect(
-      introduction.getByRole("button", { name: "Sign up for cohorts" }),
-    ).toBeVisible();
-    await introduction
-      .getByRole("button", { name: "Dismiss introduction" })
-      .click();
-    await expect(introduction).toHaveCount(0);
-    await expect(search).toBeFocused();
     await expect(search).toHaveValue("designer");
-
-    const spaces = page.getByRole("button", {
-      name: "Our first space",
-      exact: true,
-    });
-    await spaces.focus();
+    const account = page.getByRole("button", { name: "Your account" });
+    await account.focus();
     await page.keyboard.press("Enter");
-    await expect(spaces).toHaveAttribute("aria-expanded", "true");
-    await expect(
-      page.getByRole("link", { name: "Register your space", exact: true }),
-    ).toHaveAttribute("href", "/spaces/register");
+    await expect(account).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Escape");
-    await expect(spaces).toHaveAttribute("aria-expanded", "false");
-    await expect(spaces).toBeFocused();
+    await expect(account).toHaveAttribute("aria-expanded", "false");
     await expect(search).toHaveValue("designer");
     await expect(page).toHaveURL(/q=designer/);
   });
@@ -123,11 +81,6 @@ test.describe("Buffalo Projects experience architecture", () => {
       await expect(
         page.getByRole("radio", { name: entry.activeLayer }),
       ).toBeVisible();
-      await expect(
-        page.getByRole("navigation", {
-          name: "Buffalo Projects public tools",
-        }),
-      ).toHaveCount(0);
       await expect(
         page.getByRole("button", { name: "Ask the Buffalo map" }),
       ).toHaveCount(0);

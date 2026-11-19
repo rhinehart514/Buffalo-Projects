@@ -146,12 +146,12 @@ test.describe("Accessibility — Keyboard Navigation", () => {
   test("focus visible on interactive elements", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    const methodology = page.getByRole("button", { name: "Our first space" });
-    await expect(methodology).toBeVisible();
-    await page.getByRole("button", { name: "What’s new" }).focus();
+    const explore = page.getByRole("link", { name: "Explore Buffalo" });
+    await expect(explore).toBeVisible();
+    await page.getByRole("link", { name: "Buffalo Projects home" }).focus();
     await page.keyboard.press("Tab");
-    await expect(methodology).toBeFocused();
-    const hasFocusStyle = await methodology.evaluate((element) => {
+    await expect(explore).toBeFocused();
+    const hasFocusStyle = await explore.evaluate((element) => {
       const styles = getComputedStyle(element);
       return styles.outlineStyle !== "none" || styles.boxShadow !== "none";
     });

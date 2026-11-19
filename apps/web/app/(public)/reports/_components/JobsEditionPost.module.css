@@ -1061,9 +1061,12 @@ a.editionColumn:hover .editionBar {
   margin-left: 0.1em;
 }
 
+/* A note number is a link inside running text, so it carries an underline,
+   not color alone. */
 .sup a {
-  text-decoration: none;
   color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .cite {

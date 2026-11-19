@@ -72,10 +72,10 @@ test.describe("Buffalo Projects public journey", () => {
         name: "Search the Buffalo map",
       }),
     ).toHaveValue("prototype a neighborhood tool");
-    await page.getByRole("button", { name: "Our first space" }).click();
-    const handoff = page.getByRole("button", { name: "Explore the cohorts" });
-    await expect(handoff).toBeVisible();
-    await page.keyboard.press("Escape");
+    // Nothing in the bar turns the query into a cohort promise.
+    await expect(
+      page.getByRole("button", { name: "Explore the cohorts" }),
+    ).toHaveCount(0);
     await expect(
       page.getByRole("searchbox", { name: "Search the Buffalo map" }),
     ).toHaveValue("prototype a neighborhood tool");
