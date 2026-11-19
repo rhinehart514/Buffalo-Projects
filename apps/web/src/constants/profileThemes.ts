@@ -6,7 +6,3 @@
 // a theme never leaks into the rest of the app.
 
 export const PROFILE_THEMES = ["midnight", "graphite", "lake"] as const;
-
-export type ProfileTheme = (typeof PROFILE_THEMES)[number];
-
-export const DEFAULT_PROFILE_THEME: ProfileTheme = "midnight";

@@ -125,4 +125,3 @@ export const roleAnswerCommandSchema = z
     answer: z.enum(EMPLOYER_ANSWERS),
   })
   .strict();
-export type RoleAnswerCommand = z.infer<typeof roleAnswerCommandSchema>;

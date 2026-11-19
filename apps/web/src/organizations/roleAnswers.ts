@@ -41,11 +41,6 @@ export interface RoleAnswers {
   readonly byKey: ReadonlyMap<string, RoleAnswer>;
 }
 
-export const NO_ROLE_ANSWERS: RoleAnswers = {
-  byRecord: new Map(),
-  byKey: new Map(),
-};
-
 /** A role as the page lists it, or as a filled role is remembered. */
 export interface AnsweredRole {
   readonly recordId: string;
