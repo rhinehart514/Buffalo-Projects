@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { spaceIndexPage } from "./publicPages";
+import { RegisterSpaceSheet } from "./register/screen";
 import { SpaceDirectory } from "./SpaceDirectory";
 import styles from "./Spaces.module.css";
 
@@ -58,9 +59,7 @@ export default async function SpacesPage() {
           <a href={spaces.length ? "#current-spaces" : "#planned-space"}>
             Find a place <span aria-hidden="true">↓</span>
           </a>
-          <Link href="/spaces/register">
-            Register your space <span aria-hidden="true">→</span>
-          </Link>
+          <RegisterSpaceSheet />
         </nav>
       </header>
 
