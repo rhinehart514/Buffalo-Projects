@@ -88,4 +88,25 @@ describe("a claimant's outcomes", () => {
     });
     expect((await read(new Request("https://bp.test/x"))).status).toBe(401);
   });
+
+  it("names a page by its address when the page can't be read", async () => {
+    // No Organization store is reachable in a unit test, so the default read
+    // fails, and the claim still lists under its address.
+    const read = createClaimOutcomesHandler({
+      authenticate: () =>
+        Promise.resolve({
+          uid: "person:sam",
+          email: "sam@gmail.com",
+          emailVerified: true,
+          isAdmin: false,
+        }),
+      store: { listForSubject: () => Promise.resolve([claim({})]) },
+    });
+    const response = await read(
+      new Request("https://bp.test/api/organizations/claims"),
+    );
+    expect(await response.json()).toMatchObject({
+      claims: [{ organizationName: "lakeside-robotics", atOnce: false }],
+    });
+  });
 });

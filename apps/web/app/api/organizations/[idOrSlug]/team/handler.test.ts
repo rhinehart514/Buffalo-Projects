@@ -123,6 +123,44 @@ describe("the page's team controls", () => {
     ).toBe(404);
   });
 
+  it("send a correction and a publish to the grant checks, which decide", async () => {
+    const correction = {
+      do: "adjust",
+      adjust: {
+        recordType: "jobs.opening",
+        recordId: "cnc",
+        expectedRevision: 0,
+        fields: {
+          closed: false,
+          pay: "$40 an hour",
+          location: null,
+          note: null,
+        },
+      },
+    } satisfies TeamOnPageCommand;
+    const publish = {
+      do: "offering",
+      offering: { action: "publish", id: "office-hours", expectedRevision: 2 },
+    } satisfies TeamOnPageCommand;
+    // The stand-in grant checks refuse both writes, so the page hears 404.
+    for (const command of [correction, publish]) {
+      const response = await handlers(visitor).act(
+        post(command),
+        "org:lakeside",
+      );
+      expect(response.status).toBe(404);
+    }
+  });
+
+  it("stop someone who sends too many changes", async () => {
+    const built = createTeamOnPageHandlers({
+      authenticate: () => Promise.resolve(steward),
+      rateLimit: () => Promise.resolve({ allowed: false }),
+    });
+    const response = await built.act(post(answerCommand), "org:lakeside");
+    expect(response.status).toBe(429);
+  });
+
   it("refuse a command it does not know", async () => {
     const response = await handlers(steward).act(
       post({ do: "promote" }),
