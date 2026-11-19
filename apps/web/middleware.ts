@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 import { legacyBuildAreaRedirect } from "@/components/public/buildArea";
+import { legacyAppRedirect } from "@/profile/legacyAppPaths";
 import { legacyJobsEditionPath } from "@/reports/jobsEditionPaths";
 
 // ============================================
@@ -63,13 +64,13 @@ export function middleware(request: NextRequest) {
   // CURRENT PRODUCT ENTRY ROUTES
   // ============================================
 
-  // Resolve Project creation before the authenticated layout mounts. Keeping
-  // this here avoids competing framework redirects and preserves return context.
-  if (pathname === "/app/projects/new") {
-    const destination = new URL("/app", request.url);
-    destination.search = request.nextUrl.search;
-    destination.searchParams.set("new", "1");
-    return applySecurityHeaders(NextResponse.redirect(destination, 307));
+  // Old /app addresses (New project, Projects, People, the old profile
+  // pages) answer before the authenticated layout mounts, query intact.
+  const legacyApp = legacyAppRedirect(request.nextUrl);
+  if (legacyApp) {
+    return applySecurityHeaders(
+      NextResponse.redirect(legacyApp.location, legacyApp.status),
+    );
   }
 
   if (pathname === "/join" && !isAccountHandoff(request)) {

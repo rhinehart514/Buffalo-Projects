@@ -1,9 +1,10 @@
 "use client";
 
 // The floating dock: one small plate held 16 px off the leading edge,
-// level with the page title. At rest it is a column of icons; under the
-// pointer, or when the keyboard is inside it, it opens over the page to
-// show each label and its key. On a phone it becomes a bar at the foot.
+// level with the page title. From 1280 wide it is a labelled rail, each
+// icon with its name beside it. Narrower it is a column of icons, and the
+// name of the one under the pointer or the keyboard shows beneath it. On a
+// phone it becomes a bar at the foot.
 
 import Image from "next/image";
 import { Link } from "next-view-transitions";
@@ -13,9 +14,6 @@ import { Face, Key } from "../parts";
 
 import type { DockHref, DockItem, DockProps } from "./contract";
 import styles from "./Dock.module.css";
-
-/** Resting width in px the page leaves clear for this dock at desktop sizes. */
-export const DOCK_WIDTH = 64;
 
 /**
  * Glyphs on a 24 grid, drawn at 20 with a 1.5 px stroke (non-scaling, so it

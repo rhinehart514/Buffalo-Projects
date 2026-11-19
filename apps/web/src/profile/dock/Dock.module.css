@@ -2,9 +2,9 @@
  * The floating dock. One small plate, 16 px off the leading edge, its top on
  * the page title's (40 px down), so the two read as one composition. Inset 4
  * (3 padding + 1 transparent border), items are 40 px pills (r20), so the
- * plate's radius is 20 + 4 = 24 and its width is always 48: it never grows.
- * The name of the item you point at or focus fades in under the plate, in the
- * gutter (x 16 to 96), so nothing here ever reaches the content column.
+ * plate's radius is 20 + 4 = 24. Below 1280 it is 48 wide and the name of the
+ * item you point at or focus fades in under the plate, in the gutter; from
+ * 1280 every item shows its name and the plate is 144 wide.
  */
 
 .dock {
@@ -296,6 +296,29 @@ svg.glyph {
 
 .logo:active {
   scale: 0.96;
+}
+
+/* A wide window: the dock is a labelled rail. Each item carries its name
+   beside the icon, so nothing hides behind a hover. Every item is the same
+   width, and the page clears the rail through --fi-dock-w on the screen. */
+@media (min-width: 1280px) {
+  .item {
+    width: 136px;
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .item .more {
+    position: static;
+    max-width: none;
+    padding-inline-end: 12px;
+    opacity: 1;
+    translate: none;
+  }
+
+  .item .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 /* Desktop: the mark lives in the dock, so the line above it goes. */

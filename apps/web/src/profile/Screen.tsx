@@ -14,7 +14,7 @@ import {
 } from "react";
 
 import { DOCK_ITEMS, keyTarget } from "./dock/contract";
-import { Dock, DOCK_WIDTH } from "./dock/Dock";
+import { Dock } from "./dock/Dock";
 import { NowLine } from "./dock/NowLine";
 import type { NowLine as NowLineModel } from "./dock/nowModel";
 import styles from "./Instrument.module.css";
@@ -167,7 +167,6 @@ export function Screen({
       data-dock=""
       data-entered={entered ? "" : undefined}
       onAnimationStart={onAnimationStart}
-      style={{ "--fi-dock-w": `${DOCK_WIDTH}px` } as CSSProperties}
     >
       {/* The first stop: past the dock, straight to the page. */}
       <a href="#fi-main" className={styles["skip"]}>

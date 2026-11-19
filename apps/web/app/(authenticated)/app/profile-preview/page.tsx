@@ -1,6 +1,21 @@
-import { permanentRedirect } from "next/navigation";
+import { redirect } from "next/navigation";
 
-// The old preview of the public page; the team screen shows what others see.
+import { publicProfilesOpen } from "@/domain/publicProfiles";
+import { OpenOwnPublicPage } from "@/profile/OpenOwnPublicPage";
+
+export const metadata = {
+  title: "Your public page",
+  robots: { index: false, follow: false },
+};
+
+/**
+ * The old preview of your public page opens the page itself, as anyone else
+ * sees it. While public pages are closed there is nothing to open, so it lands
+ * on the Settings row that says so.
+ */
 export default function ProfilePreviewPage() {
-  permanentRedirect("/app/team");
+  if (!publicProfilesOpen()) {
+    redirect("/app/settings#account");
+  }
+  return <OpenOwnPublicPage />;
 }

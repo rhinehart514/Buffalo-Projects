@@ -317,30 +317,19 @@
 
 /* In the middle of the page: what to do on the leading side, the picture of
    what it gets beside it, made of the person's own projects. */
+/* Starting a team: the ask on the leading side and the team page it makes
+   beside it, both hanging from the dock's line like every other screen,
+   never floated to the middle of the window. */
 .start {
   display: grid;
-  min-height: calc(100dvh - 96px);
-  align-content: center;
-  align-items: center;
-  justify-content: center;
+  align-items: start;
   gap: 40px 72px;
-  padding: 40px 0 64px;
-  grid-template-columns: minmax(0, 400px) minmax(0, 520px);
-}
-
-@media (min-width: 1800px) {
-  .start {
-    gap: 40px 96px;
-    grid-template-columns: minmax(0, 440px) minmax(0, 600px);
-  }
+  padding: 28px 0 64px;
+  grid-template-columns: minmax(0, 440px) minmax(0, 600px);
 }
 
 @media (max-width: 1099px) {
   .start {
-    min-height: 0;
-    align-content: start;
-    justify-content: stretch;
-    padding-top: 28px;
     grid-template-columns: minmax(0, 1fr);
   }
 }

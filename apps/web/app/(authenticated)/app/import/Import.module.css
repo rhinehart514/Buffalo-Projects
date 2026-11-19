@@ -7,10 +7,65 @@
 
 .page {
   display: flex;
-  max-width: 1040px;
+  min-width: 0;
   flex-direction: column;
   gap: 48px;
   padding: 28px 0 72px;
+}
+
+/* Nothing read yet: the one move on the leading side and what is on the
+   profile already beside it, on a plate, level with the title. */
+.split {
+  display: grid;
+  align-items: start;
+  gap: 0 72px;
+  grid-template-columns: minmax(0, 560px) minmax(0, 520px);
+}
+
+.beside {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block-start: 28px;
+  padding: 16px;
+  border: 1px solid var(--fi-plate-edge, transparent);
+  border-radius: var(--fi-r-plate);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+}
+
+.beside > .list {
+  align-self: stretch;
+  margin-inline: -8px;
+}
+
+.mine {
+  display: grid;
+  min-height: var(--fi-row-track);
+  align-items: center;
+  padding: 0 8px;
+  column-gap: 16px;
+  grid-template-columns: auto minmax(0, 1fr);
+  border-radius: var(--fi-r-control);
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .mine:hover {
+    background: var(--fi-sunk);
+  }
+}
+
+@media (max-width: 1099px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .beside {
+    margin-block: 0 72px;
+  }
 }
 
 .head {

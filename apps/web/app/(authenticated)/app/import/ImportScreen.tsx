@@ -16,6 +16,8 @@ import styles from "./Import.module.css";
 import type { PersonalAgent } from "@/agentDelegation/repositoryHandoffs";
 import fi from "@/profile/Instrument.module.css";
 import { EmptyLine, Icon, Move, Thumb } from "@/profile/parts";
+import { projectPath } from "@/profile/paths";
+import { useProfile } from "@/profile/useProfile";
 import type { DeployMark, ImportedProject } from "@/projectImport/github";
 import {
   ago,
@@ -193,31 +195,40 @@ export function ImportScreen() {
     <Move onClick={() => void connect()}>Connect GitHub</Move>
   );
 
-  // A read that found nothing is the same as not having read.
+  // A read that found nothing is the same as not having read. Beside the
+  // one move, what is on the profile already, so a wide window is not empty.
   if (!data.state || data.state.projects.length === 0) {
     return (
-      <Page>
-        <Head />
-        <div className={styles["empty"]}>
-          {data.connected ? (
-            <EmptyLine
-              text={
-                reading ? "Reading your repositories…" : "GitHub is connected."
-              }
-              {...(reading
-                ? {}
-                : { action: "Read my repositories", onAct: () => void read() })}
-            />
-          ) : (
-            <>
-              <EmptyLine text="Read your repositories. Never writes." />
-              <div className={styles["tools"]}>{connectMove}</div>
-            </>
-          )}
-        </div>
-        {error ? <p className={styles["problem"]}>{error}</p> : null}
-        <Ways {...extras} state={null} />
-      </Page>
+      <div className={styles["split"]}>
+        <Page>
+          <Head />
+          <div className={styles["empty"]}>
+            {data.connected ? (
+              <EmptyLine
+                text={
+                  reading
+                    ? "Reading your repositories…"
+                    : "GitHub is connected."
+                }
+                {...(reading
+                  ? {}
+                  : {
+                      action: "Read my repositories",
+                      onAct: () => void read(),
+                    })}
+              />
+            ) : (
+              <>
+                <EmptyLine text="Read your repositories. Never writes." />
+                <div className={styles["tools"]}>{connectMove}</div>
+              </>
+            )}
+          </div>
+          {error ? <p className={styles["problem"]}>{error}</p> : null}
+          <Ways {...extras} state={null} />
+        </Page>
+        <OnYourProfile />
+      </div>
     );
   }
 
@@ -580,6 +591,52 @@ function DeployStrip({ history }: { history: DeployMark[] }) {
         <i key={index} data-mark={mark} />
       ))}
     </span>
+  );
+}
+
+/**
+ * What is on the profile already: projects added by their address, or read
+ * from GitHub before. Each opens its own page; one more can be added by its
+ * address without GitHub at all.
+ */
+function OnYourProfile() {
+  const profile = useProfile();
+  if (profile.status !== "ready") {
+    return null;
+  }
+  const rows = profile.model.rows.filter((row) => row.projectId);
+  return (
+    <section className={styles["beside"]} aria-labelledby="on-your-profile">
+      <h2 id="on-your-profile" className={styles["groupLabel"]}>
+        On your profile <span className={fi["mono"]}>{rows.length}</span>
+      </h2>
+      {rows.length > 0 ? (
+        <ul className={styles["list"]}>
+          {rows.map((row) => (
+            <li key={row.id}>
+              <Link href={projectPath(row)} className={styles["mine"]}>
+                <Thumb name={row.name} picture={row.picture} mark={row.icon} />
+                <span className={styles["open"]}>
+                  <span className={styles["name"]}>{row.name}</span>
+                  <span className={styles["sub"]}>
+                    {row.domain ??
+                      (row.linked ? "Added by its address" : "From GitHub")}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles["sub"]}>
+          Nothing yet. What you add by its address shows here too.
+        </p>
+      )}
+      <Link href="/app?new=1" className={fi["quiet"]} data-size="small">
+        <Icon name="plus" size={14} />
+        Add one by its address
+      </Link>
+    </section>
   );
 }
 

@@ -19,6 +19,9 @@
 
 .screen {
   /* Colours (light and dark) live in src/tokens/profileInstrument.css. */
+  /* Where the dock's plate ends, measured from the leading edge: 16 inset
+     plus a 48 plate, or a 144 labelled rail from 1280 (dock/Dock.module.css). */
+  --fi-dock-w: 64px;
   /* Radii nest: outer = inner + inset (padding + border). */
   --fi-r-sheet: 28px; /* a panel: control 12 + inset 16 */
   --fi-r-frame: 20px; /* a menu or picture frame: control 12 + inset 8 */
@@ -300,7 +303,13 @@ h1.statement {
  */
 .screen[data-dock] {
   padding-block-start: 12px;
-  padding-inline-start: calc(var(--fi-dock-w, 64px) + 40px);
+  padding-inline-start: calc(var(--fi-dock-w) + 40px);
+}
+
+@media (min-width: 1280px) {
+  .screen {
+    --fi-dock-w: 160px;
+  }
 }
 
 /*
@@ -310,7 +319,7 @@ h1.statement {
  */
 @media (max-width: 1180px) {
   .screen[data-dock] {
-    padding-inline: calc(var(--fi-dock-w, 64px) + 32px) 40px;
+    padding-inline: calc(var(--fi-dock-w) + 32px) 40px;
   }
 }
 
@@ -3081,6 +3090,12 @@ a.name:focus-visible,
   .screen,
   .screen[data-dock] {
     padding: 24px 16px calc(104px + env(safe-area-inset-bottom));
+  }
+
+  /* The dock floats over the foot of the page as a bar. Whatever is scrolled
+     to (a focused field, an anchor like #vouches) stops above it, never under. */
+  :global(html):has(.screen[data-dock]) {
+    scroll-padding-block-end: calc(104px + env(safe-area-inset-bottom));
   }
 
   .pair {

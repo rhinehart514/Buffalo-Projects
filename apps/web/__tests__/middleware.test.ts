@@ -222,4 +222,11 @@ describe("middleware", () => {
       middleware(request("/app/projects/new")).headers.get("location"),
     ).toBe("https://buffaloprojects.com/app?new=1");
   });
+  it("answers old profile addresses before the signed-in layout mounts", () => {
+    const response = middleware(request("/app/profile/vouches"));
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe(
+      "https://buffaloprojects.com/app/settings#vouches",
+    );
+  });
 });

@@ -21,22 +21,34 @@ const LABELS: Record<View, string> = {
  */
 export function ViewSwitch({ view }: { view: View }) {
   const group = useRef<HTMLDivElement>(null);
-  // On a phone the row scrolls: the chosen tab is always brought fully in,
-  // never left half under the edge's fade.
+  // On a phone the four words fit. Where they cannot (the narrowest phones),
+  // the row scrolls from its start, its far edge fades to say there is more,
+  // and the chosen tab is brought fully in, never left under the fade.
   useLayoutEffect(() => {
     const row = group.current;
-    const chosen = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!row || !chosen || row.scrollWidth <= row.clientWidth) {
-      return;
+    if (!row) {
+      return undefined;
     }
-    const edge = row.getBoundingClientRect();
-    const tab = chosen.getBoundingClientRect();
-    // 32 is the fade at the row's end.
-    if (tab.right > edge.right - 32) {
-      row.scrollLeft += tab.right - (edge.right - 32);
-    } else if (tab.left < edge.left) {
-      row.scrollLeft -= edge.left - tab.left;
-    }
+    const fit = () => {
+      const over = row.scrollWidth > row.clientWidth + 1;
+      row.toggleAttribute("data-overflow", over);
+      const chosen = row.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!over || !chosen) {
+        return;
+      }
+      const edge = row.getBoundingClientRect();
+      const tab = chosen.getBoundingClientRect();
+      // 32 is the fade at the row's end.
+      if (tab.right > edge.right - 32) {
+        row.scrollLeft += tab.right - (edge.right - 32);
+      } else if (tab.left < edge.left) {
+        row.scrollLeft -= edge.left - tab.left;
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(row);
+    return () => observer.disconnect();
   }, [view]);
   return (
     <div

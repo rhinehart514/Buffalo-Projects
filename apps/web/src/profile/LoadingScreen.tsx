@@ -1,6 +1,5 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { DOCK_WIDTH } from "./dock/Dock";
 import styles from "./Instrument.module.css";
 import { Standby } from "./parts";
 
@@ -18,12 +17,7 @@ export function LoadingScreen({
   children?: ReactNode;
 }) {
   return (
-    <div
-      className={styles["screen"]}
-      data-instrument=""
-      data-dock=""
-      style={{ "--fi-dock-w": `${DOCK_WIDTH}px` } as CSSProperties}
-    >
+    <div className={styles["screen"]} data-instrument="" data-dock="">
       <main id="fi-main">
         {children ?? (
           <>

@@ -701,12 +701,16 @@
   box-shadow: var(--fi-shadow-plate);
 }
 
-/* On a phone the tabs are a finger's height, and when they run past the edge
-   the edge fades, so it's plain there's more to scroll to. */
+/* On a phone the tabs are a finger's height and drop their key hints, so the
+   four words fit from 360 up. Narrower, the row runs past the edge and that
+   edge fades, so it's plain there's more to scroll to. */
 @media (max-width: 560px) {
   .tabs {
     margin-inline-end: -16px;
-    padding-inline-end: 24px;
+    padding-inline-end: 16px;
+  }
+
+  .tabs[data-overflow] {
     -webkit-mask-image: linear-gradient(
       to right,
       var(--fi-ink) calc(100% - 32px),
@@ -721,7 +725,11 @@
 
   .tabs > .tab {
     height: 40px;
-    padding-inline: 12px;
+    padding-inline: 10px;
+  }
+
+  .tabs .hint {
+    display: none;
   }
 }
 
@@ -737,11 +745,11 @@
 .sheet {
   position: fixed;
   inset-block-end: 24px;
-  inset-inline-start: 104px;
+  inset-inline-start: calc(var(--fi-dock-w) + 40px);
 }
 
 @media (max-width: 1180px) {
   .sheet {
-    inset-inline-start: 96px;
+    inset-inline-start: calc(var(--fi-dock-w) + 32px);
   }
 }
