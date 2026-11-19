@@ -3,8 +3,8 @@
   max-width: 75ch;
   padding: 0 4px;
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 .note a {
   display: inline-flex;

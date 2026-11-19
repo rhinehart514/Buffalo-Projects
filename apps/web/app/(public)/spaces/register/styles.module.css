@@ -18,17 +18,17 @@
 .plate h1,
 .sheetTitle {
   margin: 8px 0 0;
-  font-size: 28px;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  font-weight: var(--font-weight-semibold);
 }
 .back {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
   color: var(--bp-text-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
   text-decoration: none;
 }
 .back:hover {
@@ -37,14 +37,14 @@
 .lead {
   margin: 8px 0 0;
   color: var(--bp-text-muted);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 .status {
   margin: 24px 0 0;
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 .door {
   margin-top: 24px;
@@ -64,8 +64,8 @@
 }
 .received {
   margin-top: 16px;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 .received a,
 .close {
@@ -110,7 +110,7 @@
   background: none;
   color: var(--bp-text-muted);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 @media (min-width: 768px) {

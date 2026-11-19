@@ -8,8 +8,8 @@
   max-width: 75ch;
   padding: 0 4px;
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 .openings [data-unstated] {
   font-style: italic;
@@ -31,19 +31,19 @@
   min-height: 48px;
   padding: 6px 12px;
   border-radius: 12px;
-  font-size: 16px;
-  line-height: 1.35;
+  font-size: var(--text-base);
+  line-height: var(--leading-snug);
 }
 .compactJobs a:hover {
   background: var(--bp-surface-hover);
 }
 .compactJobs a > span:first-child {
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
 .compactJobs a > span:last-child {
   color: var(--bp-text-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 /* Identical requisitions share one row that opens to each opening. */
@@ -75,20 +75,20 @@
 }
 .jobCopy > span {
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 .jobCopy > strong {
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-body);
   overflow-wrap: anywhere;
 }
 .expand {
   color: var(--bp-signal-ink);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
 }
 .expand::after {
   content: " ▾";
@@ -106,8 +106,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 16px;
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
 }
 .requisitions ol a {
   display: inline-flex;
@@ -116,19 +116,19 @@
 }
 .requisitions ol > li > a:first-child {
   color: var(--bp-signal-ink);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 .requisitions ol > li > a:not(:first-child) {
   color: var(--bp-text-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .requisitionFacts {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 0 12px;
   color: var(--bp-text-muted);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 640px) {

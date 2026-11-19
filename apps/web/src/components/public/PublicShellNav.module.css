@@ -59,9 +59,9 @@
   align-items: center;
   gap: 12px;
   color: var(--bp-text);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-body);
   text-decoration: none;
   transition: opacity var(--bp-motion-micro) var(--bp-ease-enter);
 }
@@ -90,8 +90,8 @@
   min-height: 44px;
   align-items: center;
   color: var(--bp-text-muted);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   text-decoration: none;
   transition: color var(--bp-motion-micro) var(--bp-ease-enter);
@@ -105,7 +105,7 @@
   content: "";
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 200ms var(--bp-ease-enter);
+  transition: transform var(--bp-motion-micro) var(--bp-ease-enter);
 }
 
 .link:hover {
@@ -120,7 +120,7 @@
 
 .link[aria-current="page"] {
   color: var(--bp-text);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 /* The search field, whichever form fills the slot. */
@@ -143,8 +143,8 @@
   border-radius: var(--bp-radius-control);
   background: var(--bp-field);
   transition:
-    border-color 120ms,
-    box-shadow 120ms;
+    border-color var(--bp-motion-micro),
+    box-shadow var(--bp-motion-micro);
 }
 
 .search form[role="search"]:has(input:focus) {
@@ -174,7 +174,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--bp-text);
-  font-size: 16px;
+  font-size: var(--text-base);
   box-shadow: none;
 }
 
@@ -190,7 +190,7 @@
   padding-right: 8px;
   color: var(--bp-text-muted);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .search form[role="search"] button {
@@ -221,8 +221,8 @@
   padding-inline: 12px;
   border-radius: var(--bp-radius-control);
   color: var(--bp-text);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   text-decoration: none;
 }
@@ -233,7 +233,7 @@
 }
 
 .nav [data-nav-control] small {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 

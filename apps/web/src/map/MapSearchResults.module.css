@@ -26,7 +26,7 @@
 .answer[data-state="loading"] .answerBody {
   position: absolute;
   inset: 0 0 auto;
-  animation: leave 180ms ease-in both;
+  animation: leave var(--bp-motion-micro) ease-in both;
   pointer-events: none;
 }
 .loading {
@@ -73,9 +73,9 @@
   border-radius: 10px;
   background: color-mix(in srgb, var(--bp-surface) 65%, transparent);
   color: var(--bp-text);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-4);
 }
 .chip button {
   display: inline-grid;
@@ -101,8 +101,8 @@
   flex: none;
   padding-top: 6px;
   color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-4);
 }
 
 .clarification {
@@ -112,9 +112,9 @@
   gap: 8px 16px;
 }
 .clarification p {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: var(--leading-5);
+  font-weight: var(--font-weight-semibold);
 }
 .options {
   display: flex;
@@ -135,17 +135,17 @@
 }
 .numeral {
   color: var(--signal);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
 }
 .groupHeading h2 {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-5);
 }
 .groupCount {
   color: var(--bp-text-muted);
-  font-size: 13px;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -199,9 +199,9 @@
   background: transparent;
   color: var(--bp-text);
   font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 21px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-5);
   text-align: left;
   text-decoration: none;
   overflow-wrap: break-word;
@@ -232,8 +232,8 @@
   max-width: 100%;
   overflow: hidden;
   color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-4);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -249,18 +249,18 @@
   border-radius: 10px;
   background: var(--tile);
   color: var(--bp-text);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 18px;
-  letter-spacing: -0.02em;
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-4);
+  letter-spacing: var(--tracking-tight);
   font-variant-numeric: tabular-nums;
 }
 .dateTile small {
   color: var(--bp-text-muted);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 12px;
-  letter-spacing: 0.1em;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-3);
+  letter-spacing: var(--tracking-widest);
   text-transform: uppercase;
 }
 .dateTile[data-selected] {
@@ -346,16 +346,16 @@
 }
 .glassText strong {
   color: var(--bp-text);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 20px;
-  letter-spacing: -0.01em;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-5);
+  letter-spacing: var(--tracking-body);
 }
 .glassText span {
   overflow: hidden;
   color: var(--bp-text-muted);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-4);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -391,9 +391,9 @@
   cursor: pointer;
 }
 .employerHeading strong {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 20px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-5);
 }
 .employerHeading > svg {
   width: 15px;
@@ -423,8 +423,8 @@
   border-radius: 10px;
   background: var(--tile);
   color: var(--bp-text-muted);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
 }
 .mark[data-logo] {
   padding: 5px;
@@ -441,13 +441,13 @@
 .pay {
   flex: none;
   color: var(--bp-text);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 .pay[data-unstated] {
   color: var(--bp-text-muted);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .showAll {
@@ -460,8 +460,8 @@
   background: transparent;
   color: var(--bp-text);
   font: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 .showAll svg {
@@ -482,15 +482,15 @@
   padding: 12px 4px 0;
 }
 .noResultsCopy h2 {
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 28px;
-  letter-spacing: -0.02em;
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-7);
+  letter-spacing: var(--tracking-tight);
 }
 .noResultsCopy p {
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-5);
 }
 .wayOut {
   display: flex;
@@ -503,8 +503,8 @@
   background: transparent;
   color: var(--bp-text);
   font: inherit;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
   text-align: left;
   cursor: pointer;
 }
@@ -520,14 +520,14 @@
 }
 
 .answer[data-state="ready"] .chip {
-  animation: rise 200ms var(--search-ease) both;
-  animation-delay: calc(var(--index, 0) * 60ms);
+  animation: rise var(--bp-motion-micro) var(--search-ease) both;
+  animation-delay: calc(var(--index, 0) * var(--bp-motion-micro));
 }
 .answer[data-state="ready"] .lead,
 .answer[data-state="ready"] .row,
 .answer[data-state="ready"] .employer {
-  animation: settle 600ms var(--search-ease) both;
-  animation-delay: calc(min(var(--index, 0), 5) * 80ms);
+  animation: settle var(--bp-motion-settle) var(--search-ease) both;
+  animation-delay: calc(min(var(--index, 0), 5) * var(--bp-motion-micro));
 }
 
 @keyframes leave {
@@ -561,7 +561,7 @@
   .answer[data-state="ready"] .lead,
   .answer[data-state="ready"] .row,
   .answer[data-state="ready"] .employer {
-    animation: fade 200ms ease-out both;
+    animation: fade var(--bp-motion-micro) ease-out both;
   }
 }
 @media (prefers-reduced-transparency: reduce) {

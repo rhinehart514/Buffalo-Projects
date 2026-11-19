@@ -10,15 +10,15 @@
   min-width: 0;
 }
 .findings h2 {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-snug);
 }
 .findings p {
   max-width: 75ch;
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 .findings a {
   display: inline-flex;
@@ -32,15 +32,15 @@
   width: 100%;
   max-width: 1120px;
   border-collapse: collapse;
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
   font-variant-numeric: tabular-nums;
 }
 .table caption {
   padding: 12px 16px 4px;
   color: var(--bp-text-muted);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
   text-align: left;
 }
 .table th,
@@ -54,9 +54,9 @@
 }
 .table thead th {
   color: var(--bp-text-muted);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
 }
 .table tbody th a {
   display: inline-flex;
@@ -69,11 +69,11 @@
   white-space: nowrap;
 }
 .note {
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
 }
 .attribution {
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
   color: var(--bp-text-faint);
 }

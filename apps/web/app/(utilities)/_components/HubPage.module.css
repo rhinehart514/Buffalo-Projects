@@ -36,8 +36,8 @@
   align-items: center;
   min-height: 32px;
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
 }
 .crumbs a:hover {
   color: var(--bp-text);
@@ -45,10 +45,10 @@
 .header h1 {
   max-width: 28ch;
   margin-top: 8px;
-  font-size: clamp(28px, 1.6vw + 18px, 44px);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-size: clamp(var(--text-3xl), 1.6vw + 18px, 44px);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-none);
+  letter-spacing: var(--tracking-tight);
   text-wrap: balance;
 }
 .summary {
@@ -61,8 +61,8 @@
 .summary > p {
   max-width: 75ch;
   color: var(--bp-text-muted);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
   font-variant-numeric: tabular-nums;
 }
 .actions {
@@ -75,9 +75,9 @@
   align-items: center;
   min-height: 40px;
   color: var(--bp-signal-ink);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
 }
 .actions a:hover {
   text-decoration: underline;
@@ -115,9 +115,9 @@
   background: var(--bp-surface-raised);
   box-shadow: var(--bp-shadow-control);
   color: var(--bp-text);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
   white-space: nowrap;
 }
 .jump a:hover {
@@ -128,7 +128,7 @@
 .links li > span span,
 .group h2 span {
   color: var(--bp-text-muted);
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
   font-variant-numeric: tabular-nums;
 }
 
@@ -198,16 +198,16 @@
 .rowMeta,
 .rowDetail {
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
   overflow-wrap: anywhere;
 }
 .rowLink {
   color: var(--bp-text);
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-body);
   overflow-wrap: anywhere;
 }
 .rowLink::after {
@@ -226,8 +226,8 @@
   gap: 4px;
   max-width: 220px;
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -254,15 +254,15 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 16px;
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
 }
 .rowExtra a {
   color: var(--bp-text-muted);
 }
 .rowSide a {
   color: var(--bp-signal-ink);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 @media (max-width: 640px) {
   .rows {
@@ -292,10 +292,10 @@
   align-items: baseline;
   gap: 10px;
   padding: 0 4px;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-body);
 }
 .rest summary {
   display: inline-flex;
@@ -307,8 +307,8 @@
   background: var(--bp-surface-raised);
   box-shadow: var(--bp-shadow-control);
   color: var(--bp-text);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
   list-style: none;
 }
@@ -337,14 +337,14 @@
 }
 .aside > p {
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: var(--text-sm);
+  line-height: var(--bp-leading-body);
 }
 .facts h2,
 .links h2 {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-snug);
 }
 .facts dl {
   margin: 8px 0 0;
@@ -358,14 +358,14 @@
 }
 .facts dt {
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
 }
 .facts dd {
   margin: 0;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -376,8 +376,8 @@
 .facts > p {
   margin-top: 8px;
   color: var(--bp-text-muted);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
 }
 
 /* Links to other pages */
@@ -396,8 +396,8 @@
   min-height: 40px;
   padding: 0 4px;
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
 }
 .links a {
   display: inline-flex;
@@ -409,8 +409,8 @@
   background: var(--bp-surface-raised);
   box-shadow: var(--bp-shadow-control);
   color: var(--bp-text);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
 }
 .links a:hover {
   background: var(--bp-surface-hover);
@@ -434,9 +434,9 @@
   min-width: 0;
 }
 .answers h2 {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-snug);
 }
 .answers dl {
   display: grid;
@@ -444,16 +444,16 @@
   margin: 16px 0 0;
 }
 .answers dt {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
 }
 .answers dd {
   max-width: 70ch;
   margin: 4px 0 0;
   color: var(--bp-text-muted);
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: var(--text-base);
+  line-height: var(--bp-leading-body);
 }
 .answers a,
 .note a {
@@ -461,18 +461,18 @@
   align-items: center;
   min-height: 32px;
   color: var(--bp-signal-ink);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
 }
 .note {
   grid-column: 1 / -1;
   max-width: 75ch;
   color: var(--bp-text-muted);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
 }
 .note a {
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }

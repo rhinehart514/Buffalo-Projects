@@ -2,8 +2,8 @@
   max-width: 75ch;
   padding: 0 4px;
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 .note a {
   display: inline-flex;
@@ -20,8 +20,8 @@
   padding-left: 16px;
   list-style: disc;
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 .employers {
   display: grid;
@@ -37,18 +37,18 @@
   gap: 8px 16px;
 }
 .employersHeading h2 {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-snug);
 }
 .download {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
   color: var(--bp-signal-ink);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-snug);
 }
 .table {
   width: 100%;
@@ -58,8 +58,8 @@
   border-radius: 16px;
   background: var(--bp-surface-raised);
   box-shadow: var(--bp-shadow-control);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 .table th,
 .table td {
@@ -72,11 +72,11 @@
 }
 .table thead th {
   color: var(--bp-text-muted);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
 }
 .table tbody th {
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 .table td:nth-child(2) {
   font-variant-numeric: tabular-nums;

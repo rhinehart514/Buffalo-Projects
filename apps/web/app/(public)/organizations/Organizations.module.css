@@ -25,17 +25,17 @@
 }
 .title {
   margin: 0;
-  font-size: 40px;
-  line-height: 48px;
-  letter-spacing: -0.03em;
-  font-weight: 600;
+  font-size: var(--text-4xl);
+  line-height: var(--leading-10);
+  letter-spacing: var(--tracking-tight);
+  font-weight: var(--font-weight-semibold);
 }
 .lede {
   max-width: 56ch;
   margin: 0;
   color: var(--bp-text-muted);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--text-base);
+  line-height: var(--leading-6);
   text-wrap: pretty;
 }
 .toolbar {
@@ -72,8 +72,8 @@
 .count {
   margin: 0 0 0 auto;
   color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 16px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-4);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -110,16 +110,16 @@
 }
 .identity strong {
   overflow-wrap: anywhere;
-  font-size: 16px;
-  line-height: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: var(--text-base);
+  line-height: var(--leading-5);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-body);
 }
 .place {
   overflow: hidden;
   color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-4);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -128,8 +128,8 @@
   gap: 2px;
   min-width: 0;
   color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-4);
 }
 .now > [data-open="true"] {
   display: -webkit-box;
@@ -137,9 +137,9 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   color: var(--bp-text);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  line-height: var(--leading-5);
+  font-weight: var(--font-weight-medium);
 }
 /* Two groups: what is open now, then the rest. A heading and room split them. */
 .group {
@@ -151,15 +151,15 @@
 }
 .groupTitle {
   margin: 0;
-  font-size: 18px;
-  line-height: 1.4;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-body);
 }
 .groupCount {
   margin-left: 4px;
   color: var(--bp-text-muted);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
 }
 .more {
@@ -169,13 +169,13 @@
 .notListed {
   margin: 0;
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-5);
 }
 .notListed a,
 .emptyLink {
   color: var(--bp-text);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-decoration: underline;
   text-decoration-color: var(--bp-border-strong);
   text-underline-offset: 0.25em;
@@ -192,17 +192,17 @@
 }
 .empty h2 {
   margin: 0;
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 600;
+  font-size: var(--text-xl);
+  line-height: var(--leading-7);
+  font-weight: var(--font-weight-semibold);
   overflow-wrap: anywhere;
 }
 .empty p {
   max-width: 60ch;
   margin: 0;
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-5);
 }
 .emptyActions {
   display: flex;
@@ -212,8 +212,8 @@
   margin-top: 8px;
 }
 .emptyLink {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-5);
 }
 .page a:focus-visible,
 .directory:focus-visible {
@@ -234,17 +234,17 @@
 }
 .yoursHead h2 {
   margin: 0;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: var(--text-2xl);
+  line-height: var(--leading-8);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 .yoursHead p {
   max-width: 46ch;
   margin: 8px 0 0;
   color: var(--bp-text-muted);
-  font-size: 15px;
-  line-height: 24px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-6);
 }
 .yoursSteps {
   display: grid;
@@ -256,15 +256,15 @@
 }
 .yoursSteps h3 {
   margin: 0;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
+  font-size: var(--text-base);
+  line-height: var(--leading-6);
+  font-weight: var(--font-weight-semibold);
 }
 .yoursSteps p {
   margin: 4px 0 0;
   color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 22px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-5);
 }
 .yoursLink {
   margin-top: 16px;
@@ -289,8 +289,8 @@
     padding-block: 24px 32px;
   }
   .title {
-    font-size: 32px;
-    line-height: 40px;
+    font-size: var(--text-3xl);
+    line-height: var(--leading-10);
   }
   .toolbar {
     flex-wrap: wrap;
