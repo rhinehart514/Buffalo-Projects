@@ -62,8 +62,10 @@ export default function MethodologyPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
-      <header className="border-t-4 border-[var(--bp-signal-active)] pt-8">
-        <p className="eyebrow">Methodology / Updated October 26, 2026</p>
+      <header>
+        <p className="text-[13px] font-medium leading-5 text-[var(--bp-text-muted)]">
+          Methodology · Updated October 26, 2026
+        </p>
         <h1 className={reading["title"]}>
           How Buffalo Projects publishes jobs and events
         </h1>
@@ -73,14 +75,14 @@ export default function MethodologyPage() {
         </p>
       </header>
 
-      <ol className="mt-12 max-w-[940px] space-y-0 border-t border-[var(--bp-border)]">
+      <ol className="mt-12 max-w-[940px] space-y-2">
         {steps.map(([title, description], index) => (
           <li
             key={title}
-            className="grid gap-3 border-b border-[var(--bp-border)] py-7 sm:grid-cols-[50px_180px_1fr]"
+            className="grid gap-3 py-5 sm:grid-cols-[50px_180px_1fr]"
           >
-            <span className="eyebrow text-[var(--bp-signal-selected)]">
-              0{index + 1}
+            <span className="text-[14px] font-semibold tabular-nums text-[var(--bp-signal-ink)]">
+              {index + 1}
             </span>
             <h2 className="text-[16px] font-semibold text-[var(--bp-text)]">
               {title}
@@ -195,7 +197,7 @@ export default function MethodologyPage() {
         </p>
       </section>
 
-      <section className="mt-12 max-w-[68ch] border-t border-[var(--bp-border)] pt-7 text-[13px] leading-6 text-[var(--bp-text-muted)]">
+      <section className="mt-16 max-w-[68ch] text-[13px] leading-6 text-[var(--bp-text-muted)]">
         <h2 className="text-[16px] font-semibold text-[var(--bp-text)]">
           Map credits
         </h2>

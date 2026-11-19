@@ -1,6 +1,7 @@
-/* Long-form register for the monthly jobs report: cool paper, serif display,
-   cobalt as the one accent, full-width bands for the masthead, key findings,
-   the month's largest coverage gain, and the edition history. Motion is kept
+/* Long-form register for the monthly jobs report, on the site's own ground
+   and type: the headline number is the focal point, blue is an accent on
+   figures and links, and the bands for key findings, the month's largest
+   coverage gain and the edition history are set apart by tone, not colour. Motion is kept
    to the data: bars draw when their chart enters view. It only runs once
    [data-motion] is set, which the gate script skips for reduced motion.
    The public site is light-only, so the page carries no dark variant. */
@@ -23,10 +24,11 @@
   --sky: var(--bp-signal-selected);
   --navy: var(--bp-signal-ink);
   --muted-bar: var(--bp-border-strong);
-  --on-blue: color-mix(in srgb, var(--bp-on-signal) 90%, transparent);
-  --on-blue-2: color-mix(in srgb, var(--bp-on-signal) 76%, transparent);
-  --on-blue-faint: color-mix(in srgb, var(--bp-on-signal) 40%, transparent);
-  --serif: var(--font-editorial), "Iowan Old Style", Georgia, serif;
+  /* Text on the bands. The bands sit on the ground or a white plate. */
+  --band-ink: var(--ink);
+  --on-blue: var(--ink);
+  --on-blue-2: var(--ink-2);
+  --on-blue-faint: var(--rule-strong);
   --sans: var(--bp-type-interface);
   --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
   --pad-x: clamp(1.25rem, 5vw, 5rem);
@@ -63,14 +65,18 @@
 }
 
 /* The site's base styles colour headings and paragraphs, so text on the
-   blue bands names its colour instead of inheriting it. */
+   bands names its colour instead of inheriting it. The headline number is
+   the one figure set in the accent. */
 .title,
-.bigNumber,
 .bigLabel,
 .shiftNumber,
 .shiftStatement,
 .editionsTitle {
-  color: var(--bp-on-signal);
+  color: var(--band-ink);
+}
+
+.bigNumber {
+  color: var(--accent);
 }
 
 /* ---- Reading progress (browsers with scroll-driven animations) ----------- */
@@ -100,14 +106,11 @@
   }
 }
 
-/* ---- Masthead: full-width cobalt ---------------------------------------- */
+/* ---- Masthead: the page ground, the headline number as the focal point -- */
 
-/* The icon wallpaper is a 1320px tile (scripts/build-report-masthead-pattern.mjs),
-   offset so it lands where the design puts it on a 1440px screen. */
 .masthead {
-  background: var(--accent) url("/reports/masthead-icons.svg") repeat
-    calc(50% - 60px) 0;
-  color: var(--bp-on-signal);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .mastInner {
@@ -121,11 +124,11 @@
 }
 
 .masthead a:hover {
-  text-decoration-color: var(--bp-on-signal);
+  text-decoration-color: var(--band-ink);
 }
 
 .masthead :focus-visible {
-  outline-color: var(--bp-on-signal);
+  outline-color: var(--band-ink);
 }
 
 .kicker {
@@ -145,15 +148,15 @@
   display: inline-flex;
   align-items: center;
   min-height: 1.875rem;
-  color: var(--bp-on-signal);
+  color: var(--band-ink);
   font-weight: 600;
 }
 
 .title {
   margin-top: clamp(2.5rem, 6vw, 4.5rem);
   max-width: 22ch;
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--sans);
+  font-weight: 650;
   font-size: clamp(2.75rem, 7vw, 5.5rem);
   line-height: 1.02;
   letter-spacing: -0.028em;
@@ -174,10 +177,11 @@
 }
 
 .bigNumber {
-  font-family: var(--serif);
+  font-family: var(--sans);
+  font-weight: 650;
   font-size: clamp(6rem, 21vw, 18.75rem);
   line-height: 0.86;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.06em;
   font-variant-numeric: lining-nums;
 }
 
@@ -200,7 +204,7 @@
 }
 
 .bigLabel {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: clamp(1.25rem, 2vw, 1.5rem);
   line-height: 1.3;
   text-wrap: pretty;
@@ -214,7 +218,7 @@
 }
 
 .dek {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
   line-height: 1.6;
   color: var(--on-blue);
@@ -240,7 +244,7 @@
 }
 
 .byline dd {
-  color: var(--bp-on-signal);
+  color: var(--band-ink);
   font-weight: 500;
 }
 
@@ -296,22 +300,6 @@
   background: var(--bp-surface-pressed);
 }
 
-.masthead .button {
-  background: var(--bp-surface);
-  color: var(--bp-signal-ink) !important;
-  font-weight: 600;
-}
-
-.masthead .buttonQuiet {
-  background: color-mix(in srgb, var(--bp-on-signal) 14%, transparent);
-  color: var(--bp-on-signal) !important;
-  font-weight: 500;
-}
-
-.masthead .buttonQuiet:hover {
-  background: color-mix(in srgb, var(--bp-on-signal) 22%, transparent);
-}
-
 @media (pointer: coarse) {
   .button {
     min-height: 44px;
@@ -353,7 +341,7 @@
 }
 
 .heroValue {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: clamp(2.5rem, 5vw, 4rem);
   line-height: 1;
   letter-spacing: -0.03em;
@@ -400,9 +388,9 @@
   top: 6rem;
   align-self: start;
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: clamp(2.25rem, 4vw, 3rem);
-  font-weight: 400;
+  font-weight: 650;
   line-height: 1.05;
   letter-spacing: -0.025em;
   color: var(--ink);
@@ -436,9 +424,9 @@
 .findingsList strong {
   display: block;
   margin-bottom: 0.5rem;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: clamp(1.375rem, 2.2vw, 1.625rem);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -523,9 +511,9 @@
 }
 
 .body {
-  font-family: var(--serif);
-  font-size: 1.25rem;
-  line-height: 1.7;
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
   color: var(--ink-2);
 }
 
@@ -540,8 +528,8 @@
 .body h2 {
   margin-top: clamp(5rem, 10vw, 9rem);
   margin-bottom: 1.75rem;
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--sans);
+  font-weight: 650;
   font-size: clamp(2.25rem, 4.4vw, 3.5rem);
   line-height: 1.04;
   letter-spacing: -0.025em;
@@ -584,8 +572,8 @@
   position: relative;
   z-index: 2;
   margin: clamp(5rem, 10vw, 8rem) calc(50% - 50vw) 0;
-  background: var(--accent);
-  color: var(--bp-on-signal);
+  background: var(--bp-surface);
+  color: var(--band-ink);
   font-family: var(--sans);
 }
 
@@ -612,7 +600,9 @@
 }
 
 .shiftValue {
-  font-family: var(--serif);
+  font-family: var(--sans);
+  font-weight: 650;
+  color: var(--accent);
   font-size: clamp(6rem, 17vw, 16rem);
   line-height: 0.85;
   letter-spacing: -0.045em;
@@ -632,7 +622,7 @@
 }
 
 .shiftStatement {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: clamp(1.75rem, 3.2vw, 2.5rem);
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -664,7 +654,7 @@
 
 .shiftBar > span:last-child {
   text-align: right;
-  color: var(--bp-on-signal);
+  color: var(--band-ink);
   font-weight: 600;
 }
 
@@ -672,7 +662,7 @@
   display: block;
   height: 0.875rem;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--bp-on-signal) 14%, transparent);
+  background: color-mix(in srgb, var(--band-ink) 14%, transparent);
   overflow: hidden;
 }
 
@@ -684,7 +674,7 @@
 }
 
 .shiftBar + .shiftBar .shiftTrack > span {
-  background: var(--bp-on-signal);
+  background: var(--band-ink);
 }
 
 @media (max-width: 52rem) {
@@ -696,8 +686,8 @@
 /* ---- Edition history band ---------------------------------------------- */
 
 .editionsBand {
-  background: var(--navy);
-  color: var(--bp-on-signal);
+  background: var(--paper-raised);
+  color: var(--band-ink);
 }
 
 .editionsInner {
@@ -716,8 +706,8 @@
 }
 
 .editionsTitle {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--sans);
+  font-weight: 650;
   font-size: clamp(2.25rem, 4vw, 2.875rem);
   line-height: 1.06;
   letter-spacing: -0.025em;
@@ -758,7 +748,7 @@
 }
 
 .editionValue {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: clamp(2rem, 3.6vw, 3.25rem);
   line-height: 1;
   letter-spacing: -0.03em;
@@ -772,7 +762,7 @@
   height: calc((100% - 5.5rem) * var(--h, 1));
   min-height: 4px;
   border-radius: 6px 6px 0 0;
-  background: color-mix(in srgb, var(--bp-on-signal) 22%, transparent);
+  background: color-mix(in srgb, var(--band-ink) 22%, transparent);
   transition: background-color 0.3s;
 }
 
@@ -788,24 +778,24 @@
 
 [data-current] .editionValue {
   font-size: clamp(2.75rem, 5vw, 4.5rem);
-  color: var(--bp-on-signal);
+  color: var(--band-ink);
 }
 
 [data-current] .editionBar {
-  background: var(--bp-on-signal);
+  background: var(--band-ink);
 }
 
 [data-current] .editionMonth {
-  color: var(--bp-on-signal);
+  color: var(--band-ink);
   font-weight: 600;
 }
 
 a.editionColumn:hover .editionBar {
-  background: color-mix(in srgb, var(--bp-on-signal) 34%, transparent);
+  background: color-mix(in srgb, var(--band-ink) 34%, transparent);
 }
 
 .editionsBand :focus-visible {
-  outline-color: var(--bp-on-signal);
+  outline-color: var(--band-ink);
 }
 
 @media (max-width: 52rem) {
@@ -1086,7 +1076,7 @@ a.editionColumn:hover .editionBar {
 }
 
 .citeText {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1rem;
   line-height: 1.55;
   color: var(--ink);

@@ -8,7 +8,6 @@ import post from "./JobsEditionPost.module.css";
 import { ReportCorrections } from "./ReportCorrections";
 import { MOTION_GATE, ReportMotion } from "./ReportMotion";
 
-import { editorial } from "@/fonts/editorial";
 import type { Sector, SourceTier } from "@/jobs/schema";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -1215,11 +1214,7 @@ export function JobsEditionReport({
   const openings = number(edition.openings);
 
   return (
-    <article
-      className={`${editorial.variable} ${post["paper"]}`}
-      data-report
-      suppressHydrationWarning
-    >
+    <article className={post["paper"]} data-report suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: MOTION_GATE }} />
       <ReportMotion />
       <div className={post["progress"]} aria-hidden="true" />

@@ -215,15 +215,15 @@ function StatGrid({ edition }: { edition: TechPulseEdition }) {
   ].filter((stat): stat is [string, string] => stat !== null);
   return (
     <section
-      className={`mt-12 grid gap-px border border-[var(--bp-border)] bg-[var(--bp-border)] sm:grid-cols-2 ${stats.length === 4 ? "lg:grid-cols-4 print:grid-cols-4" : "print:grid-cols-2"}`}
+      className={`mt-12 grid gap-x-10 gap-y-6 grid-cols-2 ${stats.length === 4 ? "lg:grid-cols-4 print:grid-cols-4" : "lg:grid-cols-4 print:grid-cols-2"}`}
       aria-label="Edition totals"
     >
       {stats.map(([value, label]) => (
-        <div key={label} className="bg-[var(--bp-field-secondary)] p-5">
-          <p className="text-[30px] font-semibold tracking-[-0.04em] text-[var(--bp-text)]">
+        <div key={label}>
+          <p className="text-[36px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--bp-text)]">
             {value}
           </p>
-          <p className="mt-1 text-[11px] text-[var(--bp-text-muted)]">
+          <p className="mt-2 text-[13px] leading-5 text-[var(--bp-text-muted)]">
             {label}
           </p>
         </div>
@@ -724,9 +724,9 @@ export function TechPulseReport({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
-      <header className="border-t-4 border-[var(--bp-signal-active)] pt-8">
-        <p className="eyebrow">
-          Original regional analysis / {editionName(edition)}
+      <header>
+        <p className="text-[13px] font-medium leading-5 text-[var(--bp-text-muted)]">
+          Original regional analysis · {editionName(edition)}
         </p>
         <h1 className={reading["title"]}>WNY Tech Hiring Pulse</h1>
         <p className={reading["introduction"]}>
@@ -740,7 +740,7 @@ export function TechPulseReport({
           collects, not the whole regional job market.
         </p>
         <a
-          className="focus-blue mt-7 inline-flex min-h-11 items-center border border-[var(--bp-border-strong)] px-4 text-[12px] text-[var(--bp-text)] hover:border-[var(--bp-signal-active)] hover:text-[var(--bp-signal-selected)] print:hidden"
+          className="focus-blue mt-7 inline-flex min-h-11 items-center rounded-[var(--bp-radius-control)] bg-[var(--bp-surface)] px-4 text-[14px] font-medium text-[var(--bp-text)] shadow-[var(--bp-shadow-control)] hover:bg-[var(--bp-field-secondary)] print:hidden"
           href={csvPath(edition)}
           download
         >
