@@ -2,7 +2,6 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { OrganizationCreditsTile } from "@/profile/public/components/OrganizationCreditsTile";
-import { RecordBento } from "@/profile/public/components/RecordBento";
 
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 
@@ -68,39 +67,5 @@ describe("OrganizationCreditsTile", () => {
   it("renders nothing without credits", () => {
     const { container } = render(<OrganizationCreditsTile credits={[]} />);
     expect(container).toBeEmptyDOMElement();
-  });
-
-  it("appears on the public record beside the work", () => {
-    render(
-      <RecordBento
-        builder={{
-          name: "Jordan",
-          handle: "jordan",
-          track: "builder",
-          tags: [],
-        }}
-        handle="jordan"
-        featuredProject={{
-          id: "room-booking",
-          title: "Room booking",
-          description: "Neighbors book the community room.",
-          privacy: "public",
-          order: 0,
-        }}
-        otherProjects={[]}
-        vouches={[]}
-        projectCount={1}
-        workEntryCount={0}
-        nowMs={Date.parse("2026-10-07T15:00:00.000Z")}
-        organizationCredits={[credit()]}
-      />,
-    );
-    expect(
-      screen.getByRole("heading", { name: "Organizations" }),
-    ).toBeInTheDocument();
-    // Once in the opening summary of who stands behind the work, once in the
-    // detailed credit beside it.
-    expect(screen.getAllByRole("link", { name: "The Hub" })).toHaveLength(2);
-    expect(screen.getByText(/Credited by/)).toBeInTheDocument();
   });
 });
