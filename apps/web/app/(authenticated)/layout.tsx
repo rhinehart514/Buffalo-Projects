@@ -23,10 +23,6 @@ import { Standby } from "@/profile/Standby";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient } from "@/teams/client";
 import { betaAdmissionResponseSchema } from "@/waitlist/contracts";
-import {
-  openWhileWaiting,
-  WaitingProvider,
-} from "@/waitlist/ui/WaitingContext";
 import { WaitingScreen } from "@/waitlist/ui/WaitingScreen";
 
 /** /app, /app/team, /app/settings, /app/import and one project: Home, which draws its own navigation. */
@@ -124,13 +120,13 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
     return <BetaScreen signedIn />;
   }
 
-  // A person waiting in line has their board (and bringing work in from
-  // GitHub); the rest of /app says it opens when they are let in.
-  if (gated && beta.state === "waiting" && !openWhileWaiting(pathname)) {
-    return <WaitingScreen pathname={pathname} place={beta.place} />;
+  // A person waiting in line sees where they stand; the profile opens when
+  // they are let in.
+  if (gated && beta.state === "waiting") {
+    return <WaitingScreen place={beta.place} />;
   }
 
-  const surface = (
+  return (
     <BuilderProfileGate
       builder={builderPresence}
       emailVerified={user.emailVerified}
@@ -142,12 +138,6 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
         <StandaloneFrame>{children}</StandaloneFrame>
       )}
     </BuilderProfileGate>
-  );
-  // What reaches other people stays closed on the board while they wait.
-  return gated && beta.state === "waiting" ? (
-    <WaitingProvider waiting={{ place: beta.place }}>{surface}</WaitingProvider>
-  ) : (
-    surface
   );
 }
 

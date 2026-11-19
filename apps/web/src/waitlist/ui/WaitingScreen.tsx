@@ -9,45 +9,8 @@ import fi from "@/profile/Instrument.module.css";
 import { Icon } from "@/profile/parts";
 import { Screen } from "@/profile/Screen";
 
-/** What a closed part of the workspace is, said to someone waiting in line. */
-export interface ClosedPart {
-  readonly title: string;
-  readonly says: string;
-}
-
-/** Name the part of /app a waiting person opened, and when it opens. */
-export function closedPart(pathname: string): ClosedPart {
-  if (/^\/app\/team(?:\/|$)/u.test(pathname)) {
-    return {
-      title: "Team opens when you’re let in.",
-      says: "A team is the people you make things with, working from one board you all share. Once you’re in, you can start one or join one.",
-    };
-  }
-  if (/^\/app\/project\//u.test(pathname)) {
-    return {
-      title: "This project’s page opens when you’re let in.",
-      says: "The project is on your board, and only you can see it. Its own page, where you share it and send it to people, opens once you’re in.",
-    };
-  }
-  if (/^\/app\/connect\//u.test(pathname)) {
-    return {
-      title: "Speaking for an organization opens when you’re let in.",
-      says: "Once you’re in, you can claim your organization’s page and keep what it says up to date.",
-    };
-  }
-  return {
-    title: "This part opens when you’re let in.",
-    says: "While you wait, your board is open to you. Sharing, sending, teams and organizations open once you’re in.",
-  };
-}
-
-/** Everything open to a waiting person besides their board. */
+/** What is open to a waiting person: the free parts of Buffalo Projects and their account. */
 const OPEN_NOW = [
-  {
-    href: "/app/import",
-    name: "Bring in what’s on your GitHub",
-    says: "Your repositories land on your board, private to you.",
-  },
   {
     href: "/jobs",
     name: "Browse jobs",
@@ -66,34 +29,27 @@ const OPEN_NOW = [
 ] as const;
 
 /**
- * What a person waiting in line sees on a part of /app that isn't open to
- * them yet: what it is, that it opens when they're let in, their place, and
- * the way back to the board they can build on now. Drawn in the profile's
- * own screen, so the dock and the ground are the same as on the board.
+ * What a person waiting in line sees anywhere in the profile: that it opens
+ * when they're let in, their place, what they can change, and what is open
+ * to them now. Drawn in the profile's own screen, so the ground is the same
+ * one they'll land on once they're in.
  */
-export function WaitingScreen({
-  pathname,
-  place,
-}: {
-  pathname: string;
-  place: number | null;
-}) {
-  const part = closedPart(pathname);
+export function WaitingScreen({ place }: { place: number | null }) {
   return (
     <Screen>
       <div className={css["page"]}>
         <div className={css["lead"]}>
           <div className={fi["header"]}>
             <div className={fi["headerTitle"]}>
-              <h1 className={`${fi["title"]} ${css["title"]}`}>{part.title}</h1>
+              <h1 className={`${fi["title"]} ${css["title"]}`}>
+                Your profile opens when you’re let in.
+              </h1>
             </div>
           </div>
-          <p className={css["says"]}>{part.says}</p>
-          <div className={css["go"]}>
-            <Link href="/app" className={fi["primary"]}>
-              Go to your board
-            </Link>
-          </div>
+          <p className={css["says"]}>
+            Your profile is the public record of what you make in Buffalo: your
+            projects, your work and what you’re after.
+          </p>
         </div>
         <div className={css["side"]}>
           <WaitingBand place={place} />

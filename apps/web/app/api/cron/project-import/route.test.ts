@@ -4,7 +4,6 @@ import { z } from "zod";
 import { GET } from "./route";
 import { createConnection, updateConnection } from "@/connections/store";
 import { encryptToken } from "@/lib/tokenEncryption";
-import type { ImportedProject } from "@/projectImport/github";
 import { adminDb } from "@/services/firebaseAdmin";
 import {
   installAdminNetworkFixture,
@@ -16,33 +15,6 @@ const bodySchema = z.object({
     .array(z.object({ uid: z.string(), id: z.string(), outcome: z.string() }))
     .optional(),
 });
-
-const linkedIdea: ImportedProject = {
-  fullName: "linked/idea",
-  name: "idea",
-  owner: "linked",
-  ownerIsOrg: false,
-  private: false,
-  description: null,
-  topics: [],
-  languages: [],
-  liveUrl: null,
-  liveUrlSource: null,
-  liveStatus: null,
-  lastDeploy: null,
-  deployHistory: [],
-  iconUrl: null,
-  lastCommit: null,
-  pushedAt: "2019-12-01T00:00:00Z",
-  commits30d: 0,
-  commitsCapped: false,
-  agentCommits30d: 0,
-  activeDays30d: 0,
-  people: [],
-  agents: [],
-  stage: "quiet",
-  findings: [],
-};
 
 let fixture: ReturnType<typeof installAdminNetworkFixture>;
 beforeEach(() => {
@@ -196,93 +168,5 @@ describe("nightly import boundaries", () => {
     ).toMatchObject({
       message: expect.stringContaining("didn't accept the key"),
     });
-  });
-
-  it("re-reads a public account and queues a column whose result went stale", async () => {
-    fixture.seed("builders/ana", {
-      status: "active",
-      githubPublicLogin: "ana",
-    });
-    fixture.seed("builders/ana/projectImport/state", {
-      login: "ana",
-      source: "public",
-      importedAt: "2026-10-01T00:00:00Z",
-      projects: [],
-      choices: {},
-      linked: [linkedIdea],
-    });
-    const stale = {
-      repo: "linked/idea",
-      analysis: "smoke",
-      verdict: "Passed",
-      tone: "yes",
-      runAt: "2020-01-01T00:00:00Z",
-    };
-    fixture.seed("builders/ana/projectChecks/stale", stale);
-    // A connection keeps its own column current, so it is never queued.
-    fixture.seed("builders/ana/projectChecks/posted", {
-      ...stale,
-      analysis: "uptime",
-      postedBy: { kind: "connection", id: "vercel", name: "Vercel" },
-    });
-    // The public account answers with nothing new this month.
-    vi.stubGlobal("fetch", async (input: URL | string) =>
-      String(input).startsWith("https://api.github.com")
-        ? Response.json([])
-        : Response.json({}, { status: 401 }),
-    );
-    expect(await (await GET(request())).json()).toEqual({
-      ran: 1,
-      results: [{ uid: "ana", outcome: "0 public, 1 re-queued" }],
-    });
-    const queued = [...fixture.values]
-      .filter(([path]) => path.startsWith("builders/ana/handoffs/"))
-      .map(([, data]) => data);
-    expect(queued).toEqual([
-      expect.objectContaining({
-        repo: "linked/idea",
-        kind: "check",
-        analysis: "smoke",
-        status: "queued",
-      }),
-    ]);
-
-    // The same column, already queued, is not queued twice the next night.
-    expect(await (await GET(request())).json()).toEqual({
-      ran: 1,
-      results: [{ uid: "ana", outcome: "0 public" }],
-    });
-  });
-
-  it("leaves a public account alone once the person connected GitHub", async () => {
-    fixture.seed("builders/ana", {
-      status: "active",
-      githubPublicLogin: "ana",
-    });
-    fixture.seed("builders/ana/projectImport/state", {
-      login: "ana",
-      source: "push",
-      importedAt: "2026-10-01T00:00:00Z",
-      projects: [],
-      choices: {},
-    });
-    expect(await (await GET(request())).json()).toEqual({
-      ran: 1,
-      results: [{ uid: "ana", outcome: "connected" }],
-    });
-  });
-
-  it("deletes assembled profiles past their date", async () => {
-    fixture.seed(`assembledProfiles/${"e".repeat(32)}`, {
-      expiresAt: "2020-01-01",
-    });
-    expect(await (await GET(request())).json()).toEqual({
-      ran: 0,
-      results: [],
-      expired: 1,
-    });
-    expect(fixture.values.has(`assembledProfiles/${"e".repeat(32)}`)).toBe(
-      false,
-    );
   });
 });

@@ -111,9 +111,9 @@ export function renderJoinedEmail(input: {
     },
     {
       kind: "link",
-      text: "While you wait, you can see your profile and put projects on it",
-      label: "See your profile",
-      href: at(input.site, "/app"),
+      text: "Jobs and events around Buffalo stay open to you while you wait",
+      label: "Browse jobs",
+      href: at(input.site, "/jobs"),
     },
     { kind: "line", text: "It's free and in beta." },
     {

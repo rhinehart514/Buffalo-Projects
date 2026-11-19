@@ -121,7 +121,7 @@ describe("waitlist notices", () => {
     expect(claimAdmitted).not.toHaveBeenCalled();
   });
 
-  it("sends the confirmation once to the person, with the beta, profile and leave links", async () => {
+  it("sends the confirmation once to the person, with the beta, jobs and leave links", async () => {
     const { notices, sent } = harness();
     await notices.onJoined(entry());
     expect(sent).toHaveLength(1);
@@ -130,7 +130,7 @@ describe("waitlist notices", () => {
     expect(email?.subject).toBe(JOINED_SUBJECT);
     for (const link of [
       `${SITE}/beta`,
-      `${SITE}/app`,
+      `${SITE}/jobs`,
       `${SITE}/beta/leave/${"a".repeat(64)}.sig`,
     ]) {
       expect(email?.text).toContain(link);
