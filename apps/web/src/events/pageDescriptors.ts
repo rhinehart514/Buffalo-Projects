@@ -1,3 +1,4 @@
+import { ENDED_SITEMAP_DAYS, listEndedEventsForSitemap } from "./endedEvent";
 import { collectPastEventEntries } from "./history";
 import { indexableHolidayPages } from "./holidayPages";
 import { indexableEventHubPages } from "./hubPages";
@@ -7,6 +8,7 @@ import { indexableEventListPages } from "./topicPages";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
 import type { PublicPageDescriptor } from "@/lib/publicPages";
+import { addDays } from "@/time/buffaloDate";
 
 export function eventPageDescriptors(context: {
   events: readonly PublishedEvent[];
@@ -22,6 +24,19 @@ export function eventPageDescriptors(context: {
   const hubs = indexableEventHubPages(events, today, past, firstSeenAt);
   const holidays = indexableHolidayPages(events, today, firstSeenAt);
   const indexed = searchIndexedEventIds(events, today);
+  // Pages for events that already happened keep answering, so recent ones
+  // stay offered. lastmod is when the event left its source, never today.
+  const ended = listEndedEventsForSitemap(
+    { today, records, ledger: firstSeen },
+    addDays(today, -ENDED_SITEMAP_DAYS),
+  ).map(
+    (event): PublicPageDescriptor => ({
+      path: `/events/${event.id}`,
+      lastModified: event.leftAt ?? `${event.date}T12:00:00.000Z`,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    }),
+  );
   return [
     ...[...lists, ...hubs, ...holidays].map(
       (page): PublicPageDescriptor => ({
@@ -41,5 +56,6 @@ export function eventPageDescriptors(context: {
           priority: event.startDate ? 0.65 : 0.55,
         }),
       ),
+    ...ended,
   ];
 }

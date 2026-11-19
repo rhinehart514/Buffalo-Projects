@@ -199,4 +199,39 @@ describe("event detail page", () => {
       expect.stringContaining("google.com/maps/search"),
     );
   });
+
+  it("keeps a page for an event that already happened", async () => {
+    const context = await eventRead.readEventContext();
+    const endedId = "blue-october-foiled-2026-09-11";
+    vi.spyOn(eventRead, "readEventContext").mockResolvedValue({
+      ...context,
+      firstSeen: {
+        ...context.firstSeen,
+        [endedId]: {
+          firstSeenAt: "2026-08-01T12:00:00.000Z",
+          removedAt: "2026-09-12T12:00:00.000Z",
+          ended: {
+            host: "Buffalo RiverWorks",
+            name: "Blue October",
+            venue: "Buffalo RiverWorks, 359 Ganson St, Buffalo, NY 14203",
+            sourceUrl: "https://example.org/blue-october",
+          },
+        },
+      },
+    });
+    eventId = endedId;
+    await renderPage();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Blue October" }),
+    ).toBeInTheDocument();
+    expect(document.body).toHaveTextContent("Friday, September 11, 2026");
+    expect(document.body).toHaveTextContent("This event has already happened");
+    expect(screen.getByRole("link", { name: "example.org" })).toHaveAttribute(
+      "href",
+      "https://example.org/blue-october",
+    );
+    expect(
+      screen.queryByRole("link", { name: /Register/u }),
+    ).not.toBeInTheDocument();
+  });
 });

@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { diffEvents, eventEntryIsHistory } from "./events";
 import { diffJobs } from "./jobs";
-import { advanceEvents, computeDataChanges } from "./snapshotChanges";
+import {
+  advanceEvents,
+  backfillEndedEntries,
+  computeDataChanges,
+} from "./snapshotChanges";
 
 import {
   EventSourceRecordSchema,
@@ -334,7 +338,7 @@ describe("event history in the ledger", () => {
     dateOrCadence: "2026-12-10 6:00 PM to 8:00 PM",
   });
 
-  it("keeps an ended event for good, with the host and name it was listed under", () => {
+  it("keeps an ended event for good, with the host, name, venue and link it was listed under", () => {
     const listed = advanceEvents(
       {},
       { generatedAt: at("2026-09-20"), records: [] },
@@ -348,7 +352,12 @@ describe("event history in the ledger", () => {
     expect(gone["startup-coffee-2026-10-01"]).toEqual({
       firstSeenAt: at("2026-09-21"),
       removedAt: at("2026-10-02"),
-      ended: { host: "BootSector", name: "Startup Coffee" },
+      ended: {
+        host: "BootSector",
+        name: "Startup Coffee",
+        venue: "Seneca One, Buffalo",
+        sourceUrl: "https://luma.com/startup-coffee-oct",
+      },
     });
     expect(gone["pitch-night-2026-12-10"]?.ended).toBeUndefined();
     // Folding the same state again changes nothing.
@@ -386,5 +395,41 @@ describe("event history in the ledger", () => {
         removedAt: at("2026-08-02"),
       }),
     ).toBe(false);
+  });
+});
+
+describe("backfilling ended events", () => {
+  const at = (day: string) => `${day}T11:00:00.000Z`;
+  it("fills a missing ended from an older artifact and leaves the rest alone", () => {
+    const entries = {
+      "startup-coffee-2026-10-01": {
+        firstSeenAt: at("2026-09-21"),
+        removedAt: at("2026-10-02"),
+      },
+      "pitch-night-2026-12-10": {
+        firstSeenAt: at("2026-09-21"),
+        removedAt: at("2026-10-02"),
+      },
+    };
+    const filled = backfillEndedEntries(entries, [
+      {
+        id: "startup-coffee-2026-10-01",
+        host: "BootSector",
+        name: "Startup Coffee",
+        sourceUrl: "https://luma.com/startup-coffee-oct",
+      },
+      {
+        id: "pitch-night-2026-12-10",
+        host: "BootSector",
+        name: "Pitch Night",
+        sourceUrl: "https://luma.com/pitch",
+      },
+    ]);
+    expect(filled["startup-coffee-2026-10-01"]?.ended).toMatchObject({
+      host: "BootSector",
+      name: "Startup Coffee",
+    });
+    expect(filled["pitch-night-2026-12-10"]?.ended).toBeUndefined();
+    expect(entries["startup-coffee-2026-10-01"]).not.toHaveProperty("ended");
   });
 });
