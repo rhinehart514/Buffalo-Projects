@@ -38,6 +38,23 @@ const ANALYTICS_ENV = {
   NEXT_PUBLIC_ANALYTICS_ID: "G-9LTTRJB5YD",
 };
 
+// The bundled snapshot is weeks old; the build and E2E servers run as if it
+// were an hour after it was published (apps/web/scripts/e2e-clock.mjs), so
+// its postings are current to the pages under test.
+function gateClockEnv() {
+  const snapshot = JSON.parse(
+    readFileSync(join(ROOT, "apps/web/src/data/jobs-snapshot.json"), "utf8"),
+  );
+  const at = new Date(Date.parse(snapshot.generatedAt) + 60 * 60 * 1000);
+  const clock = join(ROOT, "apps/web/scripts/e2e-clock.mjs");
+  return {
+    E2E_CLOCK_AT: at.toISOString(),
+    NODE_OPTIONS: [process.env.NODE_OPTIONS, `--import=${clock}`]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
+
 // Next and verify-env.mjs fill only unset variables. Blank .env.local keys so
 // live credentials cannot reach the verification build or E2E servers.
 function blankLocalSecrets() {
@@ -119,6 +136,7 @@ const FULL_STEPS = [
     enabled: !args.has("--no-build"),
     run: pnpm("build"),
     env: () => ({
+      ...gateClockEnv(),
       ...blankLocalSecrets(),
       ...SYNTHETIC_PUBLIC_ENV,
       ...ANALYTICS_ENV,
@@ -143,6 +161,7 @@ const FULL_STEPS = [
       "pnpm test:e2e:public --reporter=line",
     ),
     env: () => ({
+      ...gateClockEnv(),
       ...blankLocalSecrets(),
       ...SYNTHETIC_PUBLIC_ENV,
       CI: "1",
@@ -164,6 +183,7 @@ const FULL_STEPS = [
       "--reporter=line",
     ),
     env: () => ({
+      ...gateClockEnv(),
       ...blankLocalSecrets(),
       ...SYNTHETIC_PUBLIC_ENV,
       ...ANALYTICS_ENV,

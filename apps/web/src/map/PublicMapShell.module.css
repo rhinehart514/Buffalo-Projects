@@ -1067,7 +1067,8 @@
   }
   .topbar {
     grid-template-columns: 32px minmax(0, 1fr);
-    grid-template-rows: var(--bp-control-height) var(--bp-control-height);
+    /* 44px rows: every control up here is a phone touch target. */
+    grid-template-rows: 44px 44px;
     gap: 8px 12px;
     padding: 8px 16px;
   }
@@ -1079,6 +1080,7 @@
   }
   .frameSaved {
     width: 44px;
+    min-height: 44px;
     padding: 0;
   }
   .globalComposer {
@@ -1140,7 +1142,9 @@
   .shell[data-display="map"] .mobileViewToggle {
     position: absolute;
     z-index: 30;
-    bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--bp-consent-offset, 0px));
+    bottom: calc(
+      max(24px, env(safe-area-inset-bottom)) + var(--bp-consent-offset, 0px)
+    );
     left: 50%;
     display: flex;
     gap: 8px;

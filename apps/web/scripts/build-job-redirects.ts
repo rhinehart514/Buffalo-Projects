@@ -29,11 +29,16 @@ const output = join(appRoot, "src/data/job-redirects.json");
 const history = JobHistorySchema.parse(
   JSON.parse(readFileSync(join(appRoot, "src/data/job-history.json"), "utf8")),
 );
+// Read at the snapshot's own time, not the clock's: the table then depends
+// only on the data, so a build of the same snapshot writes the same file.
+// Read at today's date, a snapshot older than the posting deadline came out
+// empty and a local build rewrote the committed table.
+const at = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
 const table = buildRetiredJobRedirectTable(
   retiredJobRedirectInputs({
     history,
-    jobs: readPublishedJobs(new Date()).jobs,
-    liveSlugs: getKnownJobSlugs(),
+    jobs: readPublishedJobs(at).jobs,
+    liveSlugs: getKnownJobSlugs(at),
     snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
   }),
 );
