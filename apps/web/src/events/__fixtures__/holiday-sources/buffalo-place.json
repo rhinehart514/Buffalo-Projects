@@ -1,0 +1,292 @@
+{
+  "events": [
+    {
+      "id": 35121,
+      "status": "publish",
+      "url": "https://news.buffaloplace.com/event/community-bank-downtownchristmastree/",
+      "title": "Community Bank Presents the 2026 Downtown Christmas Tree Lighting Celebration",
+      "description": "<p class=\"x_elementToProof\">Saturday, December 5, 2026, Community Bank, N.A. Presents the annual Downtown Christmas Tree Lighting Celebration at Rotary Rink at Fountain Plaza. The event marks the official opening of the Rotary Rink free ice-skating season in the heart of Downtown Buffalo, also Presented by Community Bank, N.A. The event begins at 5pm with free ice-skating. At 6pm, there will be a ",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-12-05 17:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "05",
+        "hour": "17",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-12-05 20:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "05",
+        "hour": "20",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-12-05 22:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "05",
+        "hour": "22",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-12-06 01:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "06",
+        "hour": "01",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [],
+      "venue": {
+        "id": 196,
+        "status": "publish",
+        "url": "https://news.buffaloplace.com/venue/rotary-rink/",
+        "venue": "Rotary Rink",
+        "address": "2 Fountain Plaza",
+        "city": "Buffalo",
+        "country": "United States",
+        "state": "NY",
+        "zip": "14202",
+        "phone": "716-854-7465",
+        "stateprovince": "NY"
+      }
+    },
+    {
+      "id": 35366,
+      "status": "publish",
+      "url": "https://news.buffaloplace.com/event/holiday-market-at-lafayette-court-building/",
+      "title": "Holiday Market at Lafayette Court Building",
+      "description": "<p>Find something special for everyone on your list at Ciminelli’s Holiday Market on Thursday, December 10, 2026, from 10am to 2pm at the Lafayette Court Building, 465 Main Street in Downtown Buffalo! Shop gifts and specialty goods from participating vendors, including Clean Collective, Rust Belt Books, The Soul in Bloom, Rust Belt Love, Fetch! Dog Treats, Good Neighbor Supply Co., and more. Stop ",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-12-10 10:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "10",
+        "hour": "10",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-12-10 14:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "10",
+        "hour": "14",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-12-10 15:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "10",
+        "hour": "15",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-12-10 19:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "10",
+        "hour": "19",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [],
+      "venue": []
+    },
+    {
+      "id": 34473,
+      "status": "publish",
+      "url": "https://news.buffaloplace.com/event/christkindlmarkt-2026/",
+      "title": "Christkindlmarkt 2026",
+      "description": "<p>Friday, November 20th at 4pm, Hofbrauahaus Buffalo welcomes you to the return of Christkindlmarkt a German Christmas Market.</p> <p><a href=\"https://www.hofbrauhausbuffalo.com/event/christkindlmarkt-2027/2026-11-20/\" target=\"_blank\" rel=\"noopener\">Click here for more information. </a></p>",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-20 16:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "20",
+        "hour": "16",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-20 20:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "20",
+        "hour": "20",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-20 21:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "20",
+        "hour": "21",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-21 01:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "21",
+        "hour": "01",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [],
+      "venue": {
+        "id": 6088,
+        "status": "publish",
+        "url": "https://news.buffaloplace.com/venue/hofbrauhaus/",
+        "venue": "Hofbräuhaus",
+        "address": "190 Scot Street",
+        "city": "Buffalo",
+        "country": "United States",
+        "state": "NY",
+        "zip": "14204",
+        "stateprovince": "NY"
+      }
+    },
+    {
+      "id": 33152,
+      "status": "publish",
+      "url": "https://news.buffaloplace.com/event/winter-market/",
+      "title": "Winter Market",
+      "description": "<p>Friday, November 27th. More information coming soon.</p>",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-27 16:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "27",
+        "hour": "16",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-27 21:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "27",
+        "hour": "21",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-27 21:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "27",
+        "hour": "21",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-28 02:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "28",
+        "hour": "02",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [],
+      "venue": {
+        "id": 3729,
+        "status": "publish",
+        "url": "https://news.buffaloplace.com/venue/downtown-buffalo-2/",
+        "venue": "Downtown Buffalo"
+      }
+    },
+    {
+      "id": 34364,
+      "status": "publish",
+      "url": "https://news.buffaloplace.com/event/sheas-shopping-soiree-4/",
+      "title": "Shea’s Shopping Soiree",
+      "description": "<p>Thursday, November 19th at 4:30pm Shea&#8217;s welcomes the annual Shea’s Shopping Soiree.</p> <p><a href=\"https://www.sheas.org/performances/shopping-soiree/\" target=\"_blank\" rel=\"noopener\">Click here for tickets and details. </a></p> <p>&nbsp;</p>",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-19 16:30:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "16",
+        "minutes": "30",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-19 16:30:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "16",
+        "minutes": "30",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-19 21:30:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "21",
+        "minutes": "30",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-19 21:30:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "21",
+        "minutes": "30",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [],
+      "venue": {
+        "id": 327,
+        "status": "publish",
+        "url": "https://news.buffaloplace.com/venue/sheas-performing-arts-center/",
+        "venue": "Shea&#8217;s Buffalo Theatre",
+        "address": "646 Main Street",
+        "city": "Buffalo",
+        "country": "United States",
+        "zip": "14202"
+      }
+    }
+  ],
+  "total": 5
+}

@@ -59,6 +59,13 @@ export const EventFeedSchema = z.object({
     .describe(
       "Read the bare endpoint's first page only: the site's robots.txt disallows query strings.",
     ),
+  includeCategories: z
+    .array(z.string().min(1))
+    .min(1)
+    .optional()
+    .describe(
+      "For Tribe calendars that mix public events with board meetings and court dates: publish only events in one of these categories (case-insensitive).",
+    ),
   defaultVenue: z
     .string()
     .min(1)
@@ -137,9 +144,16 @@ function tribeCalendar(
   organization: string,
   host: string,
   defaults: EventFeed["defaults"],
-  options: Pick<
-    EventFeed,
-    "crawlDelaySeconds" | "defaultVenue" | "firstPageOnly" | "horizonDays"
+  options: Partial<
+    Pick<
+      EventFeed,
+      | "crawlDelaySeconds"
+      | "defaultVenue"
+      | "firstPageOnly"
+      | "horizonDays"
+      | "includeCategories"
+      | "scope"
+    >
   > = {},
 ): EventFeed {
   return {
@@ -624,6 +638,102 @@ const EVENT_SOURCE_DEFINITIONS: readonly {
       type: "startup community event",
       audience: "founders, builders, and startup operators",
     }),
+  },
+  // Holiday-season sources, November 19, 2026. See SOURCES.md.
+  {
+    priority: 35,
+    feed: tribeCalendar(
+      "buffalo-place",
+      "Buffalo Place",
+      "news.buffaloplace.com",
+      {
+        eventFamily: "Buffalo Place downtown calendar",
+        type: "downtown Buffalo event",
+        audience: "downtown visitors and residents",
+      },
+      { horizonDays: 120 },
+    ),
+  },
+  {
+    priority: 36,
+    feed: tribeCalendar(
+      "buffalo-jewish-federation",
+      "Jewish Federation of Greater Buffalo",
+      "buffalojewishfederation.org",
+      {
+        eventFamily: "Jewish Federation of Greater Buffalo community calendar",
+        type: "Jewish community event",
+        audience: "the Jewish community and neighbors",
+      },
+    ),
+  },
+  {
+    priority: 37,
+    feed: tribeCalendar(
+      "lancaster-village",
+      "Village of Lancaster",
+      "lancastervillageny.gov",
+      {
+        eventFamily: "Village of Lancaster events",
+        type: "village event",
+        audience: "Lancaster residents and families",
+      },
+      {
+        // robots.txt: Crawl-delay 10, and no /events/ pages or ?ical= links.
+        // The REST endpoint is not listed, so only it is read.
+        crawlDelaySeconds: 10,
+        horizonDays: 120,
+        // The same calendar lists board meetings and Justice Court dates.
+        includeCategories: ["Village Event", "Family Events", "Adult Events"],
+        // A village's own calendar is local, even where a venue is named only
+        // "Central Business District".
+        scope: "all",
+      },
+    ),
+  },
+  {
+    priority: 38,
+    feed: tribeCalendar(
+      "clarence-chamber",
+      "Clarence Chamber of Commerce",
+      "clarencechamber.org",
+      {
+        eventFamily: "Clarence Chamber of Commerce",
+        type: "chamber and community event",
+        audience: "Clarence residents, families and business owners",
+      },
+      // robots.txt disallows every URL with a query string ("Disallow: /*?"),
+      // so only the bare endpoint's first page: the next ten events.
+      { crawlDelaySeconds: 3, firstPageOnly: true },
+    ),
+  },
+  {
+    priority: 39,
+    feed: tribeCalendar(
+      "feedmore-wny",
+      "FeedMore WNY",
+      "www.feedmorewny.org",
+      {
+        eventFamily: "FeedMore WNY",
+        type: "hunger relief event",
+        audience: "volunteers, donors and neighbors",
+      },
+      { horizonDays: 120 },
+    ),
+  },
+  {
+    priority: 40,
+    feed: tribeCalendar(
+      "wny-prism",
+      "WNY PRISM",
+      "www.wnyprism.org",
+      {
+        eventFamily: "WNY PRISM",
+        type: "invasive species workshop",
+        audience: "volunteers, land owners and naturalists",
+      },
+      { horizonDays: 120 },
+    ),
   },
 ];
 

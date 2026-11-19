@@ -1,0 +1,294 @@
+{
+  "events": [
+    {
+      "id": 39367,
+      "status": "publish",
+      "url": "https://www.feedmorewny.org/event/goo-goo-dolls-performing-benefit-concert-on-nov-20-and-21-for-feedmore-wny/",
+      "title": "Goo Goo Dolls performing benefit concert on Nov. 20 and 21 for FeedMore WNY",
+      "description": "<p>The Goo Goo Dolls will perform a benefit concert for FeedMore WNY on November 20 and November 21 at the Town Ballroom in Buffalo. 100 percent of the proceeds will be donated to FeedMore WNY.</p> <p>Tickets can be purchased at <a href=\"http://googoodolls.com/tour\">googoodolls.com/tour</a>.</p>",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-20 18:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "20",
+        "hour": "18",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-20 22:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "20",
+        "hour": "22",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-20 23:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "20",
+        "hour": "23",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-21 03:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "21",
+        "hour": "03",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [
+        {
+          "name": "Fundraiser",
+          "slug": "fundraiser",
+          "term_group": 0,
+          "term_taxonomy_id": 175,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 88,
+          "filter": "raw",
+          "id": 175,
+          "urls": {
+            "self": "https://www.feedmorewny.org/wp-json/tribe/events/v1/categories/175",
+            "collection": "https://www.feedmorewny.org/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": []
+    },
+    {
+      "id": 39707,
+      "status": "publish",
+      "url": "https://www.feedmorewny.org/event/pavement-to-plates-set-for-nov-21/",
+      "title": "Pavement to Plates set for Nov. 21",
+      "description": "<p>MBody Health &amp; Fitness will host Pavement to Plates 2026 to raise funds for FeedMore WNY on Saturday, November 21, 2026.</p> <p>You can donate or join the fundraiser <a href=\"https://givebutter.com/fund-expert-health-coaching-for-100-individuals-ytu7xd\">at this page.</a></p> <p>&nbsp;</p>",
+      "excerpt": "",
+      "all_day": true,
+      "start_date": "2026-11-21 00:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "21",
+        "hour": "00",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-21 23:59:59",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "21",
+        "hour": "23",
+        "minutes": "59",
+        "seconds": "59"
+      },
+      "utc_start_date": "2026-11-21 05:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "21",
+        "hour": "05",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-22 04:59:59",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "22",
+        "hour": "04",
+        "minutes": "59",
+        "seconds": "59"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [
+        {
+          "name": "Fundraiser",
+          "slug": "fundraiser",
+          "term_group": 0,
+          "term_taxonomy_id": 175,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 88,
+          "filter": "raw",
+          "id": 175,
+          "urls": {
+            "self": "https://www.feedmorewny.org/wp-json/tribe/events/v1/categories/175",
+            "collection": "https://www.feedmorewny.org/wp-json/tribe/events/v1/categories"
+          }
+        },
+        {
+          "name": "Run/Walk",
+          "slug": "run-walk",
+          "term_group": 0,
+          "term_taxonomy_id": 180,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 175,
+          "count": 11,
+          "filter": "raw",
+          "id": 180,
+          "urls": {
+            "self": "https://www.feedmorewny.org/wp-json/tribe/events/v1/categories/180",
+            "collection": "https://www.feedmorewny.org/wp-json/tribe/events/v1/categories",
+            "up": "https://www.feedmorewny.org/wp-json/tribe/events/v1/categories/175"
+          }
+        }
+      ],
+      "venue": []
+    },
+    {
+      "id": 39370,
+      "status": "publish",
+      "url": "https://www.feedmorewny.org/event/goo-goo-dolls-performing-benefit-concert-on-nov-20-and-21-for-feedmore-wny-2/",
+      "title": "Goo Goo Dolls performing benefit concert on Nov. 20 and 21 for FeedMore WNY",
+      "description": "<p>The Goo Goo Dolls will perform a benefit concert for FeedMore WNY on November 20 and November 21 at the Town Ballroom in Buffalo. 100 percent of the proceeds will be donated to FeedMore WNY.</p> <p>Tickets can be purchased at <a href=\"http://googoodolls.com/tour\">googoodolls.com/tour</a>.</p>",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-21 18:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "21",
+        "hour": "18",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-21 22:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "21",
+        "hour": "22",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-21 23:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "21",
+        "hour": "23",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-22 03:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "22",
+        "hour": "03",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [
+        {
+          "name": "Fundraiser",
+          "slug": "fundraiser",
+          "term_group": 0,
+          "term_taxonomy_id": 175,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 88,
+          "filter": "raw",
+          "id": 175,
+          "urls": {
+            "self": "https://www.feedmorewny.org/wp-json/tribe/events/v1/categories/175",
+            "collection": "https://www.feedmorewny.org/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": []
+    },
+    {
+      "id": 39676,
+      "status": "publish",
+      "url": "https://www.feedmorewny.org/event/2nd-annual-buffalo-barbecue-quest-fest-set-for-dec-5-6/",
+      "title": "2nd Annual Buffalo Barbecue Quest Fest set for Dec. 5-6",
+      "description": "<p>Come hungry and help fight food insecurity this holiday season! Join us for two days of FREE tastings, grill demos, giveaways, and barbecue fun—all benefiting FeedMore WNY!</p> <p>The event is set for 11am to 5pm Saturday, Dec. 5. 2026 inside McKinley Mall at 3701 McKinley Parkway, Suite 734, Blasdell, NY 14219.</p> <p>Bring 5 non-perishable food items per person for free admission, or make a s",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-12-05 11:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "05",
+        "hour": "11",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-12-05 17:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "05",
+        "hour": "17",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-12-05 16:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "05",
+        "hour": "16",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-12-05 22:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "05",
+        "hour": "22",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [],
+      "venue": {
+        "id": 39677,
+        "author": "260",
+        "status": "publish",
+        "date": "2026-10-19 14:00:11",
+        "date_utc": "2026-10-19 18:00:11",
+        "modified": "2026-10-19 14:00:11",
+        "modified_utc": "2026-10-19 18:00:11",
+        "url": "https://www.feedmorewny.org/venue/mckinley-mall/",
+        "venue": "McKinley Mall",
+        "slug": "mckinley-mall",
+        "address": "3701 McKinley Parkway",
+        "city": "Blasdell",
+        "country": "United States",
+        "state": "NY",
+        "zip": "14219",
+        "stateprovince": "NY",
+        "show_map": true,
+        "show_map_link": true,
+        "global_id": "www.feedmorewny.org?id=39677",
+        "global_id_lineage": ["www.feedmorewny.org?id=39677"]
+      }
+    }
+  ],
+  "total": 4
+}
