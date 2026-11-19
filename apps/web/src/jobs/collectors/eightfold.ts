@@ -240,7 +240,7 @@ export async function collectEightfoldJobsResult(
       employer: source.organization ?? null,
       url,
       applicationUrl: url,
-      description: detail.jobDescription,
+      description: detail.jobDescription ?? null,
       location,
       // Pay, when the employer posts it, is in the description's own words.
       pay: null,
