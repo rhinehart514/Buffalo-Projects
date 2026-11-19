@@ -814,6 +814,123 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
+    sourceId: "excellus-bcbs-careers-excellusbcbs-com-us-en",
+    organization: "Excellus BCBS",
+    sourceUrl:
+      "https://careers.excellusbcbs.com/us/en/search-results?qstate=New%20York",
+    sourceTier: "canonical-employer",
+    sector: "finance_insurance",
+    geography: "Buffalo, Erie County, New York State / multi-region",
+    platform:
+      "Phenom career site (careers.excellusbcbs.com; Univera Healthcare's site lists the same requisitions)",
+    canonicalSourceId: "excellus-bcbs-careers-excellusbcbs-com-us-en",
+    adapter: "phenom-career-site",
+    opportunityKind: "job",
+    siteUrl: "https://careers.excellusbcbs.com",
+    states: ["New York"],
+    organizationAliases: [
+      "Univera Healthcare",
+      "Excellus Health Plan",
+      "Excellus BlueCross BlueShield",
+    ],
+    source: {
+      sourceId: "excellus-bcbs-careers-excellusbcbs-com-us-en",
+      organization: "Excellus BCBS",
+      sourceUrl:
+        "https://careers.excellusbcbs.com/us/en/search-results?qstate=New%20York",
+      sourceTier: "canonical-employer",
+      sector: "finance_insurance",
+      geography: "Buffalo, Erie County, New York State / multi-region",
+      platform:
+        "Phenom career site (careers.excellusbcbs.com; Univera Healthcare's site lists the same requisitions)",
+      verifiedAt: "2026-11-19",
+    },
+  },
+  {
+    sourceId:
+      "niagara-frontier-transportation-authority-jobs-nfta-com-jobposts-aspx",
+    organization: "Niagara Frontier Transportation Authority",
+    sourceUrl: "https://jobs.nfta.com/jobPosts.aspx",
+    sourceTier: "canonical-employer",
+    sector: "public_service",
+    geography: "Buffalo, Erie County, Niagara County",
+    platform: "NFTA job notices (jobs.nfta.com)",
+    canonicalSourceId:
+      "niagara-frontier-transportation-authority-jobs-nfta-com-jobposts-aspx",
+    adapter: "nfta-job-notices",
+    opportunityKind: "job",
+    listUrl: "https://jobs.nfta.com/jobPosts.aspx",
+    organizationAliases: [
+      "NFTA",
+      "NFTA Metro",
+      "Niagara Frontier Transit Metro System",
+    ],
+    source: {
+      sourceId:
+        "niagara-frontier-transportation-authority-jobs-nfta-com-jobposts-aspx",
+      organization: "Niagara Frontier Transportation Authority",
+      sourceUrl: "https://jobs.nfta.com/jobPosts.aspx",
+      sourceTier: "canonical-employer",
+      sector: "public_service",
+      geography: "Buffalo, Erie County, Niagara County",
+      platform: "NFTA job notices (jobs.nfta.com)",
+      verifiedAt: "2026-11-19",
+    },
+  },
+  {
+    sourceId: "erie-county-www3-erie-gov-employment-job-postings",
+    organization: "Erie County",
+    sourceUrl: "https://www3.erie.gov/employment/job-postings",
+    sourceTier: "canonical-employer",
+    sector: "public_service",
+    geography: "Buffalo, Erie County",
+    platform:
+      "Erie County civil service job postings (www3.erie.gov); apply links go to the County's NEOGOV board",
+    canonicalSourceId: "erie-county-www3-erie-gov-employment-job-postings",
+    adapter: "erie-county-job-postings",
+    opportunityKind: "job",
+    listUrl: "https://www3.erie.gov/employment/job-postings",
+    organizationAliases: ["Erie County, NY", "County of Erie"],
+    source: {
+      sourceId: "erie-county-www3-erie-gov-employment-job-postings",
+      organization: "Erie County",
+      sourceUrl: "https://www3.erie.gov/employment/job-postings",
+      sourceTier: "canonical-employer",
+      sector: "public_service",
+      geography: "Buffalo, Erie County",
+      platform:
+        "Erie County civil service job postings (www3.erie.gov); apply links go to the County's NEOGOV board",
+      verifiedAt: "2026-11-19",
+    },
+  },
+  {
+    sourceId: "lowe-s-talent-lowes-com-us-en",
+    organization: "Lowe's",
+    sourceUrl:
+      "https://talent.lowes.com/us/en/search-results?qstate=New%20York",
+    sourceTier: "canonical-employer",
+    sector: "retail_hospitality_food",
+    geography: "Western New York",
+    platform: "Phenom career site (talent.lowes.com)",
+    canonicalSourceId: "lowe-s-talent-lowes-com-us-en",
+    adapter: "phenom-career-site",
+    opportunityKind: "job",
+    siteUrl: "https://talent.lowes.com",
+    states: ["New York"],
+    organizationAliases: ["Lowe's Home Centers", "Lowes"],
+    source: {
+      sourceId: "lowe-s-talent-lowes-com-us-en",
+      organization: "Lowe's",
+      sourceUrl:
+        "https://talent.lowes.com/us/en/search-results?qstate=New%20York",
+      sourceTier: "canonical-employer",
+      sector: "retail_hospitality_food",
+      geography: "Western New York",
+      platform: "Phenom career site (talent.lowes.com)",
+      verifiedAt: "2026-11-19",
+    },
+  },
+  {
     sourceId:
       "extra-space-storage-extraspace-wd5-myworkdayjobs-com-ess-external",
     organization: "Extra Space Storage",

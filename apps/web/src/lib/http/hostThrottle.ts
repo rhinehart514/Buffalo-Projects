@@ -57,6 +57,7 @@ export const CAREER_SITE_LIMIT: HostLimit = {
 };
 export const CAREER_SITE_HOSTS: ReadonlySet<string> = new Set([
   "careers.dollartree.com",
+  "careers.excellusbcbs.com",
   "careers.familydollar.com",
   "careers.highmarkhealth.org",
   "careers.oreillyauto.com",
@@ -66,10 +67,13 @@ export const CAREER_SITE_HOSTS: ReadonlySet<string> = new Set([
   "corporate.target.com",
   "jobs.advanceautoparts.com",
   "jobs.cvshealth.com",
+  "jobs.nfta.com",
   "jobs.northropgrumman.com",
   "jobs.thermofisher.com",
   "jobs.wegmans.com",
+  "talent.lowes.com",
   "www.att.jobs",
+  "www3.erie.gov",
 ]);
 
 /**
