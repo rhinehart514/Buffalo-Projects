@@ -126,7 +126,7 @@ describe("holiday events hub", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Nutcracker & shows · 3" }),
+      screen.getByRole("link", { name: "Nutcracker & shows 3" }),
     ).toHaveAttribute("href", "/events/holidays/nutcracker-and-holiday-shows");
     // One Thanksgiving event: listed, but its page is not linked.
     expect(screen.queryByRole("link", { name: /^Thanksgiving ·/ })).toBeNull();

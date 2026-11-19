@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { CollectionAnswers } from "../../_components/CollectionAnswers";
+import {
+  HubAnswers,
+  type HubLink,
+  HubLinks,
+} from "../../../_components/HubPage";
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
-  type HubLink,
-  JobHubLinks,
   indexableFacetLinks,
   OnetAttribution,
 } from "../../_facets/FacetJobsPage";
@@ -84,30 +86,25 @@ export default async function LocationJobsPage({ params }: Props) {
   });
   return (
     <JobCollectionPage
-      eyebrow="Buffalo Projects / Jobs / Location"
       title={`Jobs in ${place}`}
       description={`${collectionSummary(projection)} Listed where the posting's location names ${collection.label}.`}
       projection={projection}
       canonicalPath={canonicalPath}
-      intro={
+      more={
         <>
-          <JobHubLinks
-            title="Employers with the most openings"
-            links={collectionEmployerLinks(projection.data.jobs)}
-          />
-          <CollectionAnswers
+          <HubAnswers
             title={`Jobs in ${place}: common questions`}
             answers={answers}
           />
-          <JobHubLinks
+          <HubLinks
+            title="Employers with the most openings"
+            links={collectionEmployerLinks(projection.data.jobs)}
+          />
+          <HubLinks
             title={`Hiring in ${collection.label}`}
             links={townHubLinks(collection.slug, collection.label, buffaloNow)}
           />
-        </>
-      }
-      after={
-        <>
-          <JobHubLinks
+          <HubLinks
             title="Jobs in other towns"
             links={listIndexableTownHubs(buffaloNow)
               .filter((town) => town.slug !== collection.slug)
@@ -167,7 +164,7 @@ function townHubLinks(
         count: town.count,
       })),
     ...indexableFacetLinks()
-      .filter((link) => !link.href.endsWith("part-time"))
+      .filter((link) => !link.href?.endsWith("part-time"))
       .map((link) => ({
         ...link,
         label: `${link.label} across Buffalo & WNY`,

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import pageStyles from "../_components/JobCollectionPage.module.css";
-import styles from "../_components/RoleFindings.module.css";
+import { HubGroup, HubNote, HubPage, HubRow } from "../../_components/HubPage";
 import { getJobRoles } from "../_lib/roles";
 
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
-import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
+import { breadcrumbList } from "@/lib/jsonLd";
 import {
   PUBLIC_SITE_URL as SITE_URL,
   publicPageMetadata,
@@ -103,54 +102,48 @@ export default function JobRolesPage() {
       },
     ],
   };
+  const groups = byMajorGroup(roles);
   return (
-    <main className={`${pageStyles["page"]} bp-system`}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
-      />
-      <div className={pageStyles["wrap"]}>
-        <Link href="/jobs" className={pageStyles["back"]}>
-          ← All jobs
-        </Link>
-        <header className={pageStyles["heading"]}>
-          <p className={pageStyles["eyebrow"]}>
-            Buffalo Projects / Jobs / Role
-          </p>
-          <h1>Buffalo jobs by role</h1>
-          <p className={pageStyles["description"]}>
-            {openings.toLocaleString("en-US")} current openings across{" "}
-            {roles.length} roles with at least five openings each, as of{" "}
-            {formatBuffaloDate(checkedAt)}. Each role page lists the openings,
-            the employers hiring, and the pay they posted.
-          </p>
-          <div className={styles["actions"]}>
-            <Link href="/jobs/pay">Posted pay by role →</Link>
-          </div>
-        </header>
-        <div className={styles["findings"]}>
-          {byMajorGroup(roles).map(([code, group]) => (
-            <section key={code} aria-labelledby={`group-${code}`}>
-              <h2 id={`group-${code}`}>{group.label}</h2>
-              <ul className={styles["roleList"]}>
-                {group.roles.map((role) => (
-                  <li key={role.slug}>
-                    <Link href={role.path}>{role.title}</Link>
-                    <span>{role.openings}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-          <p className={styles["note"]}>
-            Roles come from the O*NET-SOC occupation a model coded from each
-            posting. Only part of the jobs index is coded, and a role with fewer
-            than five current openings is left off this list.{" "}
+    <HubPage
+      crumbs={[{ label: "Jobs", href: "/jobs" }]}
+      title="Buffalo jobs by role"
+      summary={`${openings.toLocaleString("en-US")} current openings across ${roles.length} roles with at least five openings each, as of ${formatBuffaloDate(checkedAt)}.`}
+      actions={<Link href="/jobs/pay">Posted pay by role</Link>}
+      jump={groups.map(([code, group]) => ({
+        id: `group-${code}`,
+        label: group.label,
+        count: group.roles.length,
+      }))}
+      structuredData={structuredData}
+      more={
+        <>
+          <HubNote>
+            Each role page lists the openings, the employers hiring, and the pay
+            they posted. Roles come from the O*NET-SOC occupation a model coded
+            from each posting. Only part of the jobs index is coded, and a role
+            with fewer than five current openings is left off this list.{" "}
             <Link href="/methodology/jobs-and-events">How the index works</Link>
-          </p>
-          <p className={styles["attribution"]}>{ONET_ATTRIBUTION}</p>
-        </div>
-      </div>
-    </main>
+          </HubNote>
+          <HubNote>{ONET_ATTRIBUTION}</HubNote>
+        </>
+      }
+    >
+      {groups.map(([code, group]) => (
+        <HubGroup
+          key={code}
+          id={`group-${code}`}
+          title={group.label}
+          count={group.roles.length}
+          rows={group.roles.map((role) => (
+            <HubRow
+              key={role.slug}
+              href={role.path}
+              title={role.title}
+              side={`${role.openings.toLocaleString("en-US")} openings`}
+            />
+          ))}
+        />
+      ))}
+    </HubPage>
   );
 }

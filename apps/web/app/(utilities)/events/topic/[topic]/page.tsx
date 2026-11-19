@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { HubLinks } from "../../../_components/HubPage";
 import { EventListView } from "../../_components/EventListView";
 import {
   hostSlugLookup,
   listMetadata,
   listStructuredData,
 } from "../../_components/topicData";
-import { HubLinks } from "../../series/_components/HubDetails";
 
 import { seasonalEvents } from "@/events/holidayPages";
 import { HOLIDAYS_PATH } from "@/events/holidays";
@@ -96,19 +95,23 @@ export default async function EventTopicPage({ params }: Props) {
       />
       <EventListView
         title={heading}
-        intro={
+        summary={
+          page.count > 0
+            ? `${page.count} upcoming in Buffalo and Western New York, grouped by week.`
+            : "Nothing is scheduled right now; this page fills in as hosts publish new dates."
+        }
+        aside={<p>{topic.summary}</p>}
+        more={
           <>
-            <p>
-              {topic.summary}{" "}
-              {page.count > 0
-                ? `${page.count} upcoming in Buffalo and Western New York, grouped by week.`
-                : "Nothing is scheduled right now; this page fills in as hosts publish new dates."}{" "}
-              See everything on in Buffalo{" "}
-              <Link href="/events/this-week">this week</Link> or{" "}
-              <Link href="/events/this-weekend">this weekend</Link>.
-            </p>
             <HubLinks
-              label="Season"
+              title="Everything on in Buffalo"
+              links={[
+                { href: "/events/this-week", label: "This week" },
+                { href: "/events/this-weekend", label: "This weekend" },
+              ]}
+            />
+            <HubLinks
+              title="Season"
               links={
                 holidays
                   ? [
@@ -121,14 +124,14 @@ export default async function EventTopicPage({ params }: Props) {
               }
             />
             <HubLinks
-              label="Recurring"
+              title="Recurring"
               links={page.series.map((series) => ({
                 href: series.path,
                 label: series.name,
               }))}
             />
             <HubLinks
-              label="Venues"
+              title="Venues"
               links={page.venues.map((venue) => ({
                 href: venue.path,
                 label: venue.name,
@@ -136,11 +139,6 @@ export default async function EventTopicPage({ params }: Props) {
             />
           </>
         }
-        crumbs={[
-          { label: "Buffalo Projects", href: "/" },
-          { label: "Events", href: "/events" },
-          { label: topic.heading },
-        ]}
         groups={page.groups}
         emptyText="No upcoming events in this topic right now."
         topics={EVENT_TOPICS.map(topicLink)}

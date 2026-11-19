@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { HubTableScroller } from "../../_components/HubPage";
+
 import styles from "./RoleFindings.module.css";
 
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
@@ -30,7 +32,7 @@ export function PostedPayTable({
   caption: string;
 }) {
   return (
-    <div className={styles["tableWrap"]}>
+    <HubTableScroller label={caption}>
       <table className={styles["table"]}>
         <caption>{caption}</caption>
         <thead>
@@ -69,7 +71,7 @@ export function PostedPayTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </HubTableScroller>
   );
 }
 

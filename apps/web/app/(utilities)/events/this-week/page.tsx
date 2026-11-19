@@ -58,19 +58,11 @@ export default async function ThisWeekPage() {
       />
       <EventListView
         title={page.heading}
-        intro={
-          <p>
-            {page.count > 0
-              ? `${page.count} public event${page.count === 1 ? "" : "s"} still ahead this week, ${range}, from Buffalo and Western New York hosts.`
-              : `Nothing left on the public calendar for ${range}.`}{" "}
-            Pick a topic to see what is coming up after this week too.
-          </p>
+        summary={
+          page.count > 0
+            ? `${page.count} public event${page.count === 1 ? "" : "s"} still ahead this week, ${range}, from Buffalo and Western New York hosts.`
+            : `Nothing left on the public calendar for ${range}.`
         }
-        crumbs={[
-          { label: "Buffalo Projects", href: "/" },
-          { label: "Events", href: "/events" },
-          { label: "This week" },
-        ]}
         groups={page.groups}
         emptyText="No public events are left this week. The topic pages list what is coming next."
         // Every topic stays linked; the count shows only when it has events.

@@ -1,14 +1,16 @@
 import "server-only";
 
 import type { Metadata } from "next";
-import Link from "next/link";
 import { cache } from "react";
 
-import { CollectionAnswers } from "../_components/CollectionAnswers";
+import {
+  HubAnswers,
+  type HubLink,
+  HubLinks,
+  HubNote,
+} from "../../_components/HubPage";
 import { JobCollectionPage } from "../_components/JobCollectionPage";
 import { jobCollectionMetadata } from "../_lib/collections";
-
-import styles from "./FacetJobsPage.module.css";
 
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { BreadcrumbStep } from "@/lib/jsonLd";
@@ -20,7 +22,6 @@ import {
   getJobFacetPage,
   getPartTimeTownPage,
   getFullTimeTownPage,
-  JOB_FACETS,
   type JobFacet,
   type JobFacetPage,
   type RegionalJobFacet,
@@ -45,44 +46,9 @@ export const getFullTimeTown = cache((town: string) =>
   getFullTimeTownPage(town, getBuffaloNow()),
 );
 
-export interface HubLink {
-  readonly href: string;
-  readonly label: string;
-  readonly count?: number;
-}
-
-export function JobHubLinks({
-  title,
-  links,
-}: {
-  title: string;
-  links: readonly HubLink[];
-}) {
-  if (!links.length) {
-    return null;
-  }
-  return (
-    <nav className={styles["links"]} aria-label={title}>
-      <h2>{title}</h2>
-      <ul>
-        {links.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href}>
-              {link.label}
-              {link.count !== undefined ? (
-                <span>{link.count.toLocaleString("en-US")}</span>
-              ) : null}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
 /** Required wherever O*NET occupation titles are shown. */
 export function OnetAttribution() {
-  return <p className={styles["attribution"]}>{ONET_ATTRIBUTION}</p>;
+  return <HubNote>{ONET_ATTRIBUTION}</HubNote>;
 }
 
 const FACET_LINK_LABELS: Readonly<Record<JobFacet, string>> = {
@@ -135,26 +101,25 @@ export function FacetJobsPage({
   const namesRoles = page.projection.data.jobs.some((job) => job.occupation);
   return (
     <JobCollectionPage
-      eyebrow={`Buffalo Projects / Jobs / ${JOB_FACETS[page.facet].heading}`}
       title={heading}
       description={`${jobFacetSummary(page)} ${jobFacetBasis(page.facet)}`}
       projection={page.projection}
       canonicalPath={page.path}
       trail={trail}
-      intro={
+      more={
         <>
-          <JobHubLinks
-            title="Employers with the most openings"
-            links={collectionEmployerLinks(page.projection.data.jobs)}
-          />
-          <CollectionAnswers
+          <HubAnswers
             title={`${heading}: common questions`}
             answers={answers}
           />
-          <JobHubLinks title={linksTitle} links={links} />
+          <HubLinks
+            title="Employers with the most openings"
+            links={collectionEmployerLinks(page.projection.data.jobs)}
+          />
+          <HubLinks title={linksTitle} links={links} />
+          {namesRoles ? <OnetAttribution /> : null}
         </>
       }
-      after={namesRoles ? <OnetAttribution /> : null}
       structuredData={[hiringFaqPage(answers, `${SITE_URL}${page.path}`)]}
     />
   );

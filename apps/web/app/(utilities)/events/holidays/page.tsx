@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
+import { HubAnswers, HubLinks } from "../../_components/HubPage";
 import { EventListView } from "../_components/EventListView";
 import { hostSlugLookup, listMetadata } from "../_components/topicData";
-import { HubAnswers, HubLinks } from "../series/_components/HubDetails";
 
 import { holidayStructuredData } from "./_components/holidayData";
 
@@ -63,53 +62,55 @@ export default async function HolidayEventsPage() {
       />
       <EventListView
         title={page.heading}
-        intro={
+        summary={
           <>
-            <p>
-              {page.intro} Updated{" "}
-              <time dateTime={page.updatedAt}>
-                {formatBuffaloDate(page.updatedAt, {
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </time>
-              .
-            </p>
+            {page.intro} Updated{" "}
+            <time dateTime={page.updatedAt}>
+              {formatBuffaloDate(page.updatedAt, {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </time>
+            .
+          </>
+        }
+        aside={
+          <HubLinks
+            title="By holiday"
+            links={guides.map((theme) => ({
+              href: theme.path,
+              label: theme.label,
+              count: theme.count,
+            }))}
+          />
+        }
+        more={
+          <>
+            <HubAnswers title="Quick answers" answers={page.answers} />
             <HubLinks
-              label="By holiday"
-              links={guides.map((theme) => ({
-                href: theme.path,
-                label: `${theme.label} · ${theme.count}`,
-              }))}
-            />
-            <HubLinks
-              label="Recurring"
+              title="Recurring"
               links={page.series.map((series) => ({
                 href: series.path,
                 label: series.name,
               }))}
             />
             <HubLinks
-              label="Venues"
+              title="Venues"
               links={page.venues.map((venue) => ({
                 href: venue.path,
                 label: venue.name,
               }))}
             />
-            <HubAnswers answers={page.answers} />
-            <p>
-              See everything on in Buffalo{" "}
-              <Link href="/events/this-week">this week</Link> or{" "}
-              <Link href="/events/this-weekend">this weekend</Link>.
-            </p>
+            <HubLinks
+              title="Everything on in Buffalo"
+              links={[
+                { href: "/events/this-week", label: "This week" },
+                { href: "/events/this-weekend", label: "This weekend" },
+              ]}
+            />
           </>
         }
-        crumbs={[
-          { label: "Buffalo Projects", href: "/" },
-          { label: "Events", href: "/events" },
-          { label: "Holiday events" },
-        ]}
         groups={page.groups}
         emptyText="No holiday-season events are listed yet."
         topics={EVENT_TOPICS.map(topicLink)}

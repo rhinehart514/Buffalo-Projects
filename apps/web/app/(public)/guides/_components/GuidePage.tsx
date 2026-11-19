@@ -152,7 +152,7 @@ export function GuidePage({
               {source.href.startsWith("/") ? (
                 <Link
                   href={source.href}
-                  className="focus-blue text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
+                  className="focus-blue inline-flex min-h-[24px] items-center text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
                 >
                   {source.label}
                 </Link>
@@ -161,12 +161,12 @@ export function GuidePage({
                   href={source.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="focus-blue text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
+                  className="focus-blue inline-flex min-h-[24px] items-center text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
                 >
                   {source.label} ↗
                 </a>
-              )}{" "}
-              — {source.note}
+              )}
+              : {source.note}
             </li>
           ))}
         </ul>

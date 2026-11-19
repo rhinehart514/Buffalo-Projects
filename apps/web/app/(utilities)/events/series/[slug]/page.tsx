@@ -3,15 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { HubAnswers, HubFacts, HubLinks } from "../../../_components/HubPage";
 import { EventListView } from "../../_components/EventListView";
 import { listMetadata, listStructuredData } from "../../_components/topicData";
 import { loadHubContext } from "../_components/hubData";
-import {
-  HubAnswers,
-  HubFacts,
-  HubLinks,
-  HubPlaces,
-} from "../_components/HubDetails";
 
 import { answersJsonLd, buildSeriesPage } from "@/events/hubPages";
 import { findSeries, listSeriesSummaries } from "@/events/series";
@@ -108,7 +103,19 @@ export default async function EventSeriesPage({ params }: Props) {
   if (page.places.length > 0) {
     facts.push([
       page.places.length === 1 ? "Where" : "Places",
-      <HubPlaces key="places" places={page.places} />,
+      <span key="places">
+        {page.places.map((place, index) => (
+          <span key={place.name}>
+            {index > 0 ? "; " : ""}
+            {place.path ? (
+              <Link href={place.path}>{place.name}</Link>
+            ) : (
+              place.name
+            )}
+            {place.address ? `, ${place.address}` : ""}
+          </span>
+        ))}
+      </span>,
     ]);
   }
   if (page.nextDate) {
@@ -138,17 +145,18 @@ export default async function EventSeriesPage({ params }: Props) {
       />
       <EventListView
         title={page.heading}
-        intro={
+        summary={`${summary.upcomingCount} upcoming date${summary.upcomingCount === 1 ? "" : "s"} · a recurring program hosted by ${page.hostName}.`}
+        aside={
           <>
-            <p>
-              {page.about ? `${page.about}. ` : ""}A recurring program hosted by{" "}
-              {page.hostName}. Every upcoming date is below, each linked to its
-              own listing and the host’s page to register.
-            </p>
-            <HubFacts facts={facts} />
-            <HubAnswers answers={page.answers} />
+            {page.about ? <p>{page.about}.</p> : null}
+            <HubFacts title="The series" facts={facts} />
+          </>
+        }
+        more={
+          <>
+            <HubAnswers title="Quick answers" answers={page.answers} />
             <HubLinks
-              label="More like this"
+              title="More like this"
               links={[
                 ...topics.map((topic) => ({
                   href: topic.path,
@@ -159,11 +167,6 @@ export default async function EventSeriesPage({ params }: Props) {
             />
           </>
         }
-        crumbs={[
-          { label: "Buffalo Projects", href: "/" },
-          { label: "Events", href: "/events" },
-          { label: page.heading },
-        ]}
         groups={page.groups}
         emptyText="No upcoming dates are listed right now."
         topics={EVENT_TOPICS.map(topicLink)}

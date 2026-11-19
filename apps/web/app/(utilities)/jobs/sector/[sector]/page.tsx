@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { CollectionAnswers } from "../../_components/CollectionAnswers";
+import { HubAnswers } from "../../../_components/HubPage";
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
   getJobCollection,
@@ -66,13 +66,12 @@ export default async function SectorJobsPage({ params }: Props) {
   );
   return (
     <JobCollectionPage
-      eyebrow="Buffalo Projects / Jobs / Sector"
       title={`${label} jobs in Buffalo and WNY`}
       description={`Current ${label.toLowerCase()} openings collected from credited employer, public, and local sources.`}
       projection={projection}
       canonicalPath={canonicalPath}
-      intro={
-        <CollectionAnswers
+      more={
+        <HubAnswers
           title={`${label} jobs: common questions`}
           answers={answers}
         />

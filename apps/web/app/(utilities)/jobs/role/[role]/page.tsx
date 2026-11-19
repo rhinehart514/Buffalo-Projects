@@ -101,7 +101,6 @@ export default async function RoleJobsPage({ params }: Props) {
     : projection;
   return (
     <JobCollectionPage
-      eyebrow="Buffalo Projects / Jobs / Role"
       title={
         searchName
           ? `${searchName} (${role.name}) jobs in Buffalo and WNY`
@@ -114,7 +113,7 @@ export default async function RoleJobsPage({ params }: Props) {
         { name: "Jobs by role", url: "https://buffaloprojects.com/jobs/role" },
       ]}
       daysListed={roleDaysListed(role.code)}
-      intro={<RoleFindings role={role} checkedAt={checkedAt} />}
+      more={<RoleFindings role={role} checkedAt={checkedAt} />}
     />
   );
 }

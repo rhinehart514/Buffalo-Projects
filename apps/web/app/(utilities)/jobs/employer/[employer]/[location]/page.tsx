@@ -85,7 +85,6 @@ export default async function EmployerLocationJobsPage({ params }: Props) {
   )?.locationPath;
   return (
     <JobCollectionPage
-      eyebrow={`Buffalo Projects / Jobs / ${label}`}
       title={`${label} jobs in ${town.place}`}
       description={`${facts.count.toLocaleString("en-US")} of ${possessive(label)} ${hubFacts.count.toLocaleString("en-US")} current openings are in ${town.label}. Each one links straight to the employer's own application.`}
       projection={projection}
@@ -96,25 +95,27 @@ export default async function EmployerLocationJobsPage({ params }: Props) {
           url: `${SITE_URL}/jobs/employer/${employer}`,
         },
       ]}
-      intro={
-        <EmployerHiring
-          facts={facts}
-          answers={answers}
-          towns={otherTowns}
-          townsTitle={`${label} jobs in other towns`}
-          links={[
-            {
-              href: `/jobs/employer/${employer}`,
-              label: `All ${label} jobs`,
-            },
-            ...(townPath
-              ? [{ href: townPath, label: `All jobs in ${town.label}` }]
-              : []),
-          ]}
-        />
-      }
-      after={
-        stores ? <OpeningsByStore employer={label} breakdown={stores} /> : null
+      more={
+        <>
+          <EmployerHiring
+            facts={facts}
+            answers={answers}
+            towns={otherTowns}
+            townsTitle={`${label} jobs in other towns`}
+            links={[
+              {
+                href: `/jobs/employer/${employer}`,
+                label: `All ${label} jobs`,
+              },
+              ...(townPath
+                ? [{ href: townPath, label: `All jobs in ${town.label}` }]
+                : []),
+            ]}
+          />
+          {stores ? (
+            <OpeningsByStore employer={label} breakdown={stores} />
+          ) : null}
+        </>
       }
       structuredData={[hiringFaqPage(answers, `${SITE_URL}${canonicalPath}`)]}
     />

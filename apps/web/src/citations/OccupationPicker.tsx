@@ -61,9 +61,9 @@ export function OccupationPicker({
       </p>
       <ul className="mt-4 columns-1 gap-x-8 sm:columns-2 xl:columns-3">
         {matches.map((occupation) => (
-          <li key={occupation.socCode} className="break-inside-avoid py-1">
+          <li key={occupation.socCode} className="break-inside-avoid">
             <Link
-              className="text-[14px] leading-6 text-[var(--bp-text)] underline-offset-4 hover:underline"
+              className="inline-flex min-h-[32px] items-center text-[14px] leading-6 text-[var(--bp-text)] underline-offset-4 hover:underline"
               href={citationKitPath(occupation.socCode)}
               onPointerEnter={() => setMarked(occupation.socCode)}
               onPointerLeave={() => setMarked(null)}

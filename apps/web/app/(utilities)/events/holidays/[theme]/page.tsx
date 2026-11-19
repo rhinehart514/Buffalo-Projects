@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { HubAnswers, HubLinks } from "../../../_components/HubPage";
 import { EventListView } from "../../_components/EventListView";
 import { hostSlugLookup, listMetadata } from "../../_components/topicData";
-import { HubAnswers, HubLinks } from "../../series/_components/HubDetails";
 import { holidayStructuredData } from "../_components/holidayData";
 
 import { buildHolidayThemePage } from "@/events/holidayPages";
@@ -91,53 +90,57 @@ export default async function HolidayThemePage({ params }: Props) {
       />
       <EventListView
         title={page.heading}
-        intro={
+        summary={
           <>
-            <p>
-              {page.intro} Updated{" "}
-              <time dateTime={page.updatedAt}>
-                {formatBuffaloDate(page.updatedAt, {
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </time>
-              . All seasonal listings are on{" "}
-              <Link href={HOLIDAYS_PATH}>
-                Holiday events in Buffalo {page.year}
-              </Link>
-              .
-            </p>
-            <HubLinks
-              label="Other holidays"
-              links={page.siblings.map((sibling) => ({
+            {page.intro} Updated{" "}
+            <time dateTime={page.updatedAt}>
+              {formatBuffaloDate(page.updatedAt, {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </time>
+            .
+          </>
+        }
+        crumbs={[
+          { label: "Events", href: "/events" },
+          { label: "Holidays", href: HOLIDAYS_PATH },
+        ]}
+        aside={
+          <HubLinks
+            title="Other holidays"
+            links={[
+              {
+                href: HOLIDAYS_PATH,
+                label: `Holiday events in Buffalo ${page.year}`,
+              },
+              ...page.siblings.map((sibling) => ({
                 href: sibling.path,
                 label: sibling.label,
-              }))}
-            />
+              })),
+            ]}
+          />
+        }
+        more={
+          <>
+            <HubAnswers title="Quick answers" answers={page.answers} />
             <HubLinks
-              label="Recurring"
+              title="Recurring"
               links={page.series.map((series) => ({
                 href: series.path,
                 label: series.name,
               }))}
             />
             <HubLinks
-              label="Venues"
+              title="Venues"
               links={page.venues.map((venue) => ({
                 href: venue.path,
                 label: venue.name,
               }))}
             />
-            <HubAnswers answers={page.answers} />
           </>
         }
-        crumbs={[
-          { label: "Buffalo Projects", href: "/" },
-          { label: "Events", href: "/events" },
-          { label: "Holidays", href: HOLIDAYS_PATH },
-          { label: theme.label },
-        ]}
         groups={page.groups}
         emptyText={`No ${theme.pluralNoun ?? `${theme.noun}s`} are listed yet.`}
         topics={EVENT_TOPICS.map(topicLink)}

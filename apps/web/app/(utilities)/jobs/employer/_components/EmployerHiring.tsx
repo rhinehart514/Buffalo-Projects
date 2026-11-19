@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { HubAnswers } from "../../../_components/HubPage";
+
 import styles from "./EmployerHiring.module.css";
 
 import { OutboundLink } from "@/components/common/OutboundLink";
@@ -41,39 +43,26 @@ export function EmployerHiring({
   links?: readonly { readonly href: string; readonly label: string }[];
 }) {
   return (
-    <section className={styles["hiring"]} aria-labelledby="hiring-answers">
-      <div>
-        <h2 id="hiring-answers">Hiring at {facts.employer}</h2>
-        <dl className={styles["answers"]}>
-          {answers.map((entry) => (
-            <div key={entry.question}>
-              <dt>{entry.question}</dt>
-              <dd>{entry.answer}</dd>
-            </div>
-          ))}
-        </dl>
-        {facts.apply.careersUrl ? (
-          <OutboundLink
-            url={facts.apply.careersUrl}
-            goPath={null}
-            className={styles["careers"]}
-          >
-            {facts.employer} careers page ↗
-          </OutboundLink>
-        ) : null}
-        {links.length ? (
+    <>
+      <HubAnswers title={`Hiring at ${facts.employer}`} answers={answers}>
+        {facts.apply.careersUrl || links.length ? (
           <nav className={styles["links"]} aria-label="Related pages">
+            {facts.apply.careersUrl ? (
+              <OutboundLink url={facts.apply.careersUrl} goPath={null}>
+                {facts.employer} careers page ↗
+              </OutboundLink>
+            ) : null}
             {links.map((link) => (
               <Link key={link.href} href={link.href}>
-                {link.label} <span aria-hidden>→</span>
+                {link.label}
               </Link>
             ))}
           </nav>
         ) : null}
-      </div>
+      </HubAnswers>
       {towns.length ? (
-        <nav className={styles["towns"]} aria-labelledby="hiring-towns">
-          <h2 id="hiring-towns">{townsTitle}</h2>
+        <nav className={styles["towns"]} aria-label={townsTitle}>
+          <h2>{townsTitle}</h2>
           <ul>
             {towns.map((town) => (
               <li key={town.slug}>
@@ -88,7 +77,7 @@ export function EmployerHiring({
           </ul>
         </nav>
       ) : null}
-    </section>
+    </>
   );
 }
 

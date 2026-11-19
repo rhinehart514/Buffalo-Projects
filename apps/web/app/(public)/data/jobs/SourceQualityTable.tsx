@@ -67,7 +67,14 @@ export function SourceQualityTable({
           ? `${corpus.sourcesNotYetAudited} of ${corpus.sources} sources, with ${percent(corpus.postingsFromSourcesNotYetAudited)} of postings, were added after the last check and are not yet audited.`
           : "Every source has been sampled at least once."}
       </p>
-      <div className="mt-4 overflow-x-auto rounded-xl border border-[var(--bp-border)] bg-[var(--bp-surface)]">
+      <p className="mt-3 text-[12px] text-[var(--bp-text-muted)] sm:hidden">
+        Scroll the table sideways for every column.
+      </p>
+      <div
+        className="mt-2 max-w-full overflow-x-auto rounded-xl border border-[var(--bp-border)] bg-[var(--bp-surface)] sm:mt-4"
+        role="region"
+        aria-label="Source quality table"
+      >
         <table className="w-full min-w-[640px] border-collapse text-[13px] leading-5">
           <caption className="sr-only">
             Completeness and accuracy check status for each job source

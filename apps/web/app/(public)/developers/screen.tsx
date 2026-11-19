@@ -297,13 +297,13 @@ function JobsApiReference() {
         lists the allowed values.
       </p>
       <div className="mt-8 overflow-x-auto">
-        <table className="w-full min-w-[560px] border-collapse text-left text-[14px] leading-[1.55]">
+        <table className="w-full border-collapse text-left text-[14px] leading-[1.55]">
           <caption className="sr-only">Jobs API query parameters</caption>
           <thead>
             <tr className="border-b border-border">
               <th
                 scope="col"
-                className="w-[170px] py-3 pr-6 font-semibold text-foreground"
+                className="w-[38%] py-3 pr-4 font-semibold text-foreground sm:w-[170px] sm:pr-6"
               >
                 Parameter
               </th>
@@ -318,7 +318,7 @@ function JobsApiReference() {
                 key={parameter.name}
                 className="border-b border-border align-top"
               >
-                <td className="py-3 pr-6 font-mono text-[13px] text-foreground">
+                <td className="break-all py-3 pr-4 font-mono text-[13px] text-foreground sm:pr-6">
                   {parameter.name}
                 </td>
                 <td className="py-3 text-foreground-secondary">

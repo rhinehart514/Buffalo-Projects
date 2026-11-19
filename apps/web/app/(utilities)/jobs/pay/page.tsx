@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import pageStyles from "../_components/JobCollectionPage.module.css";
+import { HubNote, HubPage, HubTableScroller } from "../../_components/HubPage";
 import styles from "../_components/RoleFindings.module.css";
 import { getJobRoles, monthLabel, PAY_CSV_PATH } from "../_lib/roles";
 
@@ -10,7 +10,6 @@ import {
   breadcrumbList,
   BUFFALO_PROJECTS_ORGANIZATION,
   JOBS_DATA_LICENSE_URL,
-  serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
 import {
@@ -88,9 +87,9 @@ function PayTable({
   rows: readonly PayByRoleRow[];
 }) {
   return (
-    <section aria-labelledby={`pay-${period}`}>
+    <section aria-labelledby={`pay-${period}`} className={styles["findings"]}>
       <h2 id={`pay-${period}`}>{PERIOD_HEADINGS[period]}</h2>
-      <div className={styles["tableWrap"]}>
+      <HubTableScroller label={PERIOD_HEADINGS[period]}>
         <table className={styles["table"]}>
           <thead>
             <tr>
@@ -133,7 +132,7 @@ function PayTable({
             ))}
           </tbody>
         </table>
-      </div>
+      </HubTableScroller>
     </section>
   );
 }
@@ -178,57 +177,51 @@ export default function PostedPayPage() {
     ],
   };
   return (
-    <main className={`${pageStyles["page"]} bp-system`}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
-      />
-      <div className={pageStyles["wrap"]}>
-        <Link href="/jobs/role" className={pageStyles["back"]}>
-          ← Jobs by role
-        </Link>
-        <header className={pageStyles["heading"]}>
-          <p className={pageStyles["eyebrow"]}>Buffalo Projects / Jobs / Pay</p>
-          <h1>{title}</h1>
-          <p className={pageStyles["description"]}>
-            The pay Buffalo and WNY employers wrote into their current postings,
-            as of {asOf}. Each row is a role with at least {MIN_PAY_SAMPLE}{" "}
-            postings that list pay in that period. These are the
-            employers&rsquo; own figures: hourly and yearly pay are kept apart,
-            and nothing is estimated or converted.
-          </p>
-          <div className={styles["actions"]}>
-            <a href={PAY_CSV_PATH} download>
-              Download the table (CSV)
-            </a>
-            <Link href="/jobs/role">All roles →</Link>
-          </div>
-        </header>
-        <div className={styles["findings"]}>
-          {SUMMARIZED_PAY_PERIODS.map((period) => {
-            const periodRows = rows.filter((row) => row.pay.period === period);
-            return periodRows.length ? (
-              <PayTable key={period} period={period} rows={periodRows} />
-            ) : null;
-          })}
-          {rows.length === 0 ? (
-            <p>
-              No role has {MIN_PAY_SAMPLE} current postings that list pay right
-              now.
-            </p>
-          ) : null}
-          <p className={styles["note"]}>
-            The typical range runs from the median of each posting&rsquo;s low
-            end to the median of its high end. Each posting counts once, so an
-            employer with many openings for the same role weighs more. Postings
-            that state no pay, or state it by the day, week, month, or course,
-            are left out. Roles come from the O*NET-SOC occupation a model coded
+    <HubPage
+      crumbs={[
+        { label: "Jobs", href: "/jobs" },
+        { label: "Jobs by role", href: "/jobs/role" },
+      ]}
+      title={title}
+      summary={`${roleCount.toLocaleString("en-US")} roles with at least ${MIN_PAY_SAMPLE} postings that list pay, as of ${asOf}.`}
+      actions={
+        <>
+          <a href={PAY_CSV_PATH} download>
+            Download the table (CSV)
+          </a>
+          <Link href="/jobs/role">All roles</Link>
+        </>
+      }
+      structuredData={structuredData}
+      more={
+        <>
+          <HubNote>
+            The pay Buffalo and WNY employers wrote into their current postings.
+            These are the employers&rsquo; own figures: hourly and yearly pay
+            are kept apart, and nothing is estimated or converted. The typical
+            range runs from the median of each posting&rsquo;s low end to the
+            median of its high end. Each posting counts once, so an employer
+            with many openings for the same role weighs more. Postings that
+            state no pay, or state it by the day, week, month, or course, are
+            left out. Roles come from the O*NET-SOC occupation a model coded
             from each posting, and only part of the index is coded.{" "}
             <Link href="/methodology/jobs-and-events">How the index works</Link>
-          </p>
-          <p className={styles["attribution"]}>{ONET_ATTRIBUTION}</p>
-        </div>
-      </div>
-    </main>
+          </HubNote>
+          <HubNote>{ONET_ATTRIBUTION}</HubNote>
+        </>
+      }
+    >
+      {SUMMARIZED_PAY_PERIODS.map((period) => {
+        const periodRows = rows.filter((row) => row.pay.period === period);
+        return periodRows.length ? (
+          <PayTable key={period} period={period} rows={periodRows} />
+        ) : null;
+      })}
+      {rows.length === 0 ? (
+        <p>
+          No role has {MIN_PAY_SAMPLE} current postings that list pay right now.
+        </p>
+      ) : null}
+    </HubPage>
   );
 }

@@ -67,24 +67,23 @@ export default async function EmployerJobsPage({ params }: Props) {
   const stores = storeBreakdown(projection.data.jobs);
   return (
     <JobCollectionPage
-      eyebrow="Buffalo Projects / Jobs / Employer"
       title={`${collection.label} careers`}
       description={`${facts.count.toLocaleString("en-US")} current ${collection.label} opening${facts.count === 1 ? "" : "s"} in Buffalo and Western New York. Each one links straight to the employer's own application.`}
       projection={projection}
       canonicalPath={canonicalPath}
       daysListed={employerDaysListed(collection.slug)}
-      intro={
-        <EmployerHiring
-          facts={facts}
-          answers={answers}
-          towns={employerPageTowns(facts.towns)}
-          townsTitle={`${collection.label} jobs by town`}
-        />
-      }
-      after={
-        stores ? (
-          <OpeningsByStore employer={collection.label} breakdown={stores} />
-        ) : null
+      more={
+        <>
+          <EmployerHiring
+            facts={facts}
+            answers={answers}
+            towns={employerPageTowns(facts.towns)}
+            townsTitle={`${collection.label} jobs by town`}
+          />
+          {stores ? (
+            <OpeningsByStore employer={collection.label} breakdown={stores} />
+          ) : null}
+        </>
       }
       structuredData={[
         hiringFaqPage(answers, `https://buffaloprojects.com${canonicalPath}`),

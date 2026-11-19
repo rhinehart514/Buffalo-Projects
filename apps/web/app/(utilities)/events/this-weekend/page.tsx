@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
+import { HubAnswers, HubLinks } from "../../_components/HubPage";
 import { EventListView } from "../_components/EventListView";
 import {
   hostSlugLookup,
   listMetadata,
   listStructuredData,
 } from "../_components/topicData";
-import { HubAnswers, HubLinks } from "../series/_components/HubDetails";
 
 import { holidayBrowseLinks } from "@/events/holidayPages";
 import { answersJsonLd, buildWeekendPage } from "@/events/hubPages";
@@ -77,38 +77,35 @@ export default async function ThisWeekendPage() {
       />
       <EventListView
         title={page.heading}
-        intro={
+        summary={
           <>
-            <p>
-              {page.count > 0
-                ? `${page.count} public event${page.count === 1 ? "" : "s"} in Buffalo and Western New York from ${day(page.range.from)} to ${day(page.range.sunday)}, by day.`
-                : `Nothing is on the public calendar from ${day(page.range.from)} to ${day(page.range.sunday)} yet.`}{" "}
-              Updated{" "}
-              <time dateTime={page.updatedAt}>
-                {formatBuffaloDate(page.updatedAt, {
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </time>
-              .
-            </p>
+            {page.count > 0
+              ? `${page.count} public event${page.count === 1 ? "" : "s"} in Buffalo and Western New York from ${day(page.range.from)} to ${day(page.range.sunday)}, by day.`
+              : `Nothing is on the public calendar from ${day(page.range.from)} to ${day(page.range.sunday)} yet.`}{" "}
+            Updated{" "}
+            <time dateTime={page.updatedAt}>
+              {formatBuffaloDate(page.updatedAt, {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </time>
+            .
+          </>
+        }
+        more={
+          <>
+            <HubAnswers title="Quick answers" answers={page.answers} />
             <HubLinks
-              label="Also"
+              title="More to do in Buffalo"
               links={[
                 { href: "/tonight", label: "Tonight" },
                 { href: "/events/this-week", label: "This week" },
                 ...holidayBrowseLinks(context.events, context.today),
               ]}
             />
-            <HubAnswers answers={page.answers} />
           </>
         }
-        crumbs={[
-          { label: "Buffalo Projects", href: "/" },
-          { label: "Events", href: "/events" },
-          { label: "This weekend" },
-        ]}
         groups={page.groups}
         emptyText="No public events are listed for this weekend yet. The topic pages list what is coming up."
         topics={EVENT_TOPICS.map(topicLink)}

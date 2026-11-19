@@ -2,14 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { HubAnswers, HubFacts, HubLinks } from "../../../_components/HubPage";
 import { EventListView } from "../../_components/EventListView";
 import { listMetadata, listStructuredData } from "../../_components/topicData";
 import { loadHubContext } from "../../series/_components/hubData";
-import {
-  HubAnswers,
-  HubFacts,
-  HubLinks,
-} from "../../series/_components/HubDetails";
 
 import { answersJsonLd, buildVenuePage } from "@/events/hubPages";
 import { topicLink } from "@/events/topicPages";
@@ -104,28 +100,21 @@ export default async function EventVenuePage({ params }: Props) {
       />
       <EventListView
         title={page.heading}
-        intro={
+        summary={`${count} upcoming event${count === 1 ? "" : "s"} at ${venue.name}, from the hosts’ own calendars, by week.`}
+        aside={<HubFacts title="The venue" facts={facts} />}
+        more={
           <>
-            <p>
-              Public events at {venue.name}, from the hosts’ own calendars,
-              grouped by week. Each links to its listing and the host’s page.
-            </p>
-            <HubFacts facts={facts} />
+            <HubAnswers title="Quick answers" answers={page.answers} />
             <HubLinks
-              label="Recurring here"
+              title="Recurring here"
               links={page.series.map((series) => ({
                 href: series.path,
-                label: `${series.name} · ${series.count}`,
+                label: series.name,
+                count: series.count,
               }))}
             />
-            <HubAnswers answers={page.answers} />
           </>
         }
-        crumbs={[
-          { label: "Buffalo Projects", href: "/" },
-          { label: "Events", href: "/events" },
-          { label: venue.name },
-        ]}
         groups={page.groups}
         emptyText="No upcoming events are listed here right now."
         topics={EVENT_TOPICS.map(topicLink)}

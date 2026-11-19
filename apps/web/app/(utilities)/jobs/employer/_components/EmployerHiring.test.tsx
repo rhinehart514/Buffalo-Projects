@@ -148,24 +148,23 @@ describe("employer careers page", () => {
     const stores = storeBreakdown(projection.data.jobs)!;
     const { container } = render(
       <JobCollectionPage
-        eyebrow="Buffalo Projects / Jobs / Employer"
         title="Tops Friendly Markets careers"
         description="Current openings."
         projection={projection}
         canonicalPath="/jobs/employer/tops-friendly-markets"
-        intro={
-          <EmployerHiring
-            facts={facts}
-            answers={answers}
-            towns={facts.towns}
-            townsTitle="Tops Friendly Markets jobs by town"
-          />
-        }
-        after={
-          <OpeningsByStore
-            employer="Tops Friendly Markets"
-            breakdown={stores}
-          />
+        more={
+          <>
+            <EmployerHiring
+              facts={facts}
+              answers={answers}
+              towns={facts.towns}
+              townsTitle="Tops Friendly Markets jobs by town"
+            />
+            <OpeningsByStore
+              employer="Tops Friendly Markets"
+              breakdown={stores}
+            />
+          </>
         }
         structuredData={[
           hiringFaqPage(
@@ -236,7 +235,6 @@ describe("employer careers page", () => {
     const answers = hiringAnswers(facts, found.town.place);
     const { container } = render(
       <JobCollectionPage
-        eyebrow="Buffalo Projects / Jobs / Tops Friendly Markets"
         title="Tops Friendly Markets jobs in Amherst, NY"
         description="Openings in Amherst."
         projection={found.projection}
@@ -247,7 +245,7 @@ describe("employer careers page", () => {
             url: "https://buffaloprojects.com/jobs/employer/tops-friendly-markets",
           },
         ]}
-        intro={
+        more={
           <EmployerHiring
             facts={facts}
             answers={answers}

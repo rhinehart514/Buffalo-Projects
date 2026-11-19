@@ -137,7 +137,6 @@ describe("JobCollectionPage", () => {
 
     const { container } = render(
       <JobCollectionPage
-        eyebrow="Buffalo Projects / Jobs / Location"
         title={`Jobs in ${collection.label}`}
         description={`Current openings in ${collection.label}.`}
         projection={projection}
@@ -150,9 +149,9 @@ describe("JobCollectionPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Current openings")).toBeInTheDocument();
     expect(
-      screen.getByRole("navigation", { name: "Related job collections" }),
+      screen.getByRole("navigation", { name: "Employers hiring here" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "← All jobs" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Jobs" })).toHaveAttribute(
       "href",
       "/jobs",
     );
@@ -231,7 +230,6 @@ describe("JobCollectionPage", () => {
     }
     const { container } = render(
       <JobCollectionPage
-        eyebrow="Jobs"
         title="Lakeside Health jobs"
         description="Openings."
         projection={projection}
@@ -240,7 +238,7 @@ describe("JobCollectionPage", () => {
     );
 
     const fresh = screen.getByRole("list", { name: "Lakeside Health jobs" });
-    expect(fresh).toHaveTextContent("General Duty Nurse — 2 openings");
+    expect(fresh).toHaveTextContent("General Duty Nurse, 2 openings");
     expect(fresh).not.toHaveTextContent("Lecturer Pool");
     expect(
       screen.getByRole("link", { name: "Opening posted October 2" }),
@@ -260,7 +258,7 @@ describe("JobCollectionPage", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: "Always hiring" }),
+      screen.getByRole("heading", { name: /^Always hiring/u }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("list", { name: "Lakeside Health jobs: always hiring" }),
@@ -290,7 +288,6 @@ describe("JobCollectionPage", () => {
     }
     const page = (daysListed: DaysListed | null) => (
       <JobCollectionPage
-        eyebrow="Buffalo Projects / Jobs / Employer"
         title="Jobs at Acme Robotics"
         description="Current openings attributed to Acme Robotics."
         projection={projection}
@@ -335,7 +332,6 @@ describe("JobCollectionPage", () => {
     }
     const { container } = render(
       <JobCollectionPage
-        eyebrow="Jobs"
         title="Jobs in Buffalo"
         description="Openings."
         projection={projection}
@@ -343,13 +339,14 @@ describe("JobCollectionPage", () => {
       />,
     );
 
-    expect(
-      screen.getByRole("heading", { name: "400 current openings" }),
-    ).toBeInTheDocument();
+    // The counts lead the page, straight under the heading.
+    expect(container.querySelector("header")).toHaveTextContent(
+      "400 current openings",
+    );
     const jobLinks = container.querySelectorAll(
       'section a[href^="/jobs/opening-"]',
     );
-    // 25 full rows link twice (title and "View role"); 100 compact rows once.
+    // 25 full rows, each one link, then 100 compact rows.
     expect(
       new Set([...jobLinks].map((link) => link.getAttribute("href"))).size,
     ).toBe(125);
@@ -403,7 +400,6 @@ describe("JobCollectionPage", () => {
     };
     const { container } = render(
       <JobCollectionPage
-        eyebrow="Jobs"
         title="Nurse jobs"
         description="Openings."
         projection={projection}

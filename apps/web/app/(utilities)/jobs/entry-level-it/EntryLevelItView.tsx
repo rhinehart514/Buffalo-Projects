@@ -1,13 +1,20 @@
 import Link from "next/link";
 
-import styles from "../_components/JobCollectionPage.module.css";
+import {
+  HubFacts,
+  HubGroup,
+  HubLinks,
+  HubNote,
+  HubPage,
+  HubRow,
+  HubRows,
+} from "../../_components/HubPage";
 
 import local from "./EntryLevelItView.module.css";
 
 import { CREDENTIALS } from "@/jobs/credentials";
 import { formatPay } from "@/jobs/listingTrust";
 import { MAX_TRAINEE_EXPERIENCE_YEARS } from "@/jobs/traineeReady";
-import { serializeJsonLd } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import {
   type EntryLevelItJobs,
@@ -91,144 +98,42 @@ export function EntryLevelItView({
   };
 
   return (
-    <main className={`${styles["page"]} bp-system`}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
-      />
-      <div className={styles["wrap"]}>
-        <Link href="/jobs" className={styles["back"]}>
-          ← All jobs
-        </Link>
-        <header className={styles["heading"]}>
-          <p className={styles["eyebrow"]}>
-            Buffalo Projects / Jobs / Entry-level IT
-          </p>
-          <h1>{title}</h1>
-          <p className={styles["description"]}>{description}</p>
-          <nav className={local["jump"]} aria-label="On this page">
-            <a href="#openings">Openings for graduates</a>
-            <a href="#employers">Employers hiring now, for job developers</a>
-          </nav>
-        </header>
-
-        <nav className={local["filters"]} aria-label="Filter by credential">
-          <Link
-            href={ENTRY_LEVEL_IT_PATH}
-            aria-current={credential ? undefined : "page"}
-          >
-            Any credential <span>{data.total}</span>
-          </Link>
-          {CREDENTIALS.map(({ slug, label }) => (
-            <Link
-              key={slug}
-              href={`${ENTRY_LEVEL_IT_PATH}?credential=${slug}`}
-              aria-current={credential?.slug === slug ? "page" : undefined}
-            >
-              {label} <span>{data.credentialCounts.get(slug) ?? 0}</span>
-            </Link>
-          ))}
-        </nav>
-
-        <div className={styles["layout"]}>
-          <section aria-labelledby="openings">
-            <div className={styles["listHeading"]}>
-              <h2 id="openings">
-                {plural(openings.length, "opening")}
-                {credential ? ` for ${credential.label}` : ""}
-              </h2>
-              <span>Newest first</span>
-            </div>
-            {openings.length === 0 ? (
-              <p className={local["empty"]}>
-                No current opening in the index fits
-                {credential
-                  ? ` ${credential.label}`
-                  : " these credentials"}{" "}
-                right now. Browse{" "}
-                <Link href="/jobs/sector/technology">technology jobs</Link> or{" "}
-                <Link href="/new-this-week">what is new this week</Link>.
-              </p>
-            ) : (
-              <>
-                {openings.length < LOW_COUNT ? (
-                  <p className={local["empty"]}>
-                    Only {plural(openings.length, "opening")} fit today. This
-                    index covers the employers and job boards Buffalo Projects
-                    reads, not every local employer.
-                  </p>
-                ) : null}
-                <ol className={styles["jobs"]} aria-label="Openings">
-                  {openings.map((opening) => (
-                    <li key={opening.id}>
-                      <div className={styles["jobCopy"]}>
-                        <span>
-                          {[opening.employer, listedAt(opening)]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
-                        <Link href={opening.detailPath}>{opening.title}</Link>
-                        <p>{opening.location}</p>
-                        <p>{whyListed(opening)}</p>
-                      </div>
-                      <div className={styles["jobAction"]}>
-                        <span>
-                          {opening.pay
-                            ? formatPay(opening.pay)
-                            : "Pay not posted by employer"}
-                        </span>
-                        <Link href={opening.detailPath}>
-                          View role <span aria-hidden>→</span>
-                        </Link>
-                        {opening.applicationUrl ? (
-                          <a
-                            href={opening.applicationUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Apply at employer ↗
-                          </a>
-                        ) : null}
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </>
-            )}
-            <p className={styles["sourceNote"]}>
-              Applications go to the employer&apos;s own listing. Check the
-              current requirements there.
+    <HubPage
+      crumbs={[{ label: "Jobs", href: "/jobs" }]}
+      title={title}
+      summary={`${plural(openings.length, "opening")}${credential ? ` for ${credential.label}` : ""} · ${plural(employers.length, "employer")} · refreshed ${formatBuffaloDate(checkedAt)}`}
+      actions={
+        <a href="#employers">Employers hiring now, for job developers</a>
+      }
+      structuredData={structuredData}
+      aside={
+        <>
+          <p>{description}</p>
+          <HubFacts title="What counts as entry-level IT" facts={[]}>
+            <ul className={local["rule"]}>
+              <li>The level is intern, entry, or not stated.</li>
+              <li>A degree is not required, only preferred, or not stated.</li>
+              <li>
+                Any stated experience is {MAX_TRAINEE_EXPERIENCE_YEARS} years or
+                less.
+              </li>
+              <li>
+                The posting names a skill a credential teaches, such as help
+                desk, Active Directory, or TCP/IP, or the title is a help desk,
+                desktop support, or systems support role.
+              </li>
+            </ul>
+            <p>
+              Levels, degrees, and skills are read from each posting by a model
+              and shown only when it is confident. Last refreshed{" "}
+              {formatBuffaloDate(checkedAt)}.
             </p>
-          </section>
-          <aside className={styles["context"]}>
-            <section aria-labelledby="entry-level-rule">
-              <h2 id="entry-level-rule">What counts as entry-level IT</h2>
-              <ul className={local["rule"]}>
-                <li>The level is intern, entry, or not stated.</li>
-                <li>
-                  A degree is not required, only preferred, or not stated.
-                </li>
-                <li>
-                  Any stated experience is {MAX_TRAINEE_EXPERIENCE_YEARS} years
-                  or less.
-                </li>
-                <li>
-                  The posting names a skill a credential teaches, such as help
-                  desk, Active Directory, or TCP/IP, or the title is a help
-                  desk, desktop support, or systems support role.
-                </li>
-              </ul>
-              <p className={styles["checked"]}>
-                Levels, degrees, and skills are read from each posting by a
-                model and shown only when it is confident. Last refreshed{" "}
-                {formatBuffaloDate(checkedAt)}.
-              </p>
-            </section>
-          </aside>
-        </div>
-
+          </HubFacts>
+        </>
+      }
+      more={
         <section aria-labelledby="employers" className={local["employers"]}>
-          <div className={styles["listHeading"]}>
+          <div className={local["employersHeading"]}>
             <h2 id="employers">Employers hiring now</h2>
             <a href={csvPath} className={local["download"]} download>
               Download CSV
@@ -240,7 +145,7 @@ export function EntryLevelItView({
             pay and a link to each listing.
           </p>
           {employers.length === 0 ? (
-            <p className={local["empty"]}>No employers to list right now.</p>
+            <p className={local["note"]}>No employers to list right now.</p>
           ) : (
             <table className={local["table"]}>
               <caption className="sr-only">
@@ -294,8 +199,90 @@ export function EntryLevelItView({
               </tbody>
             </table>
           )}
+          <HubNote>
+            Applications go to the employer&apos;s own listing. Check the
+            current requirements there.
+          </HubNote>
         </section>
-      </div>
-    </main>
+      }
+    >
+      <HubLinks
+        title="Filter by credential"
+        hideTitle
+        current={
+          credential
+            ? `${ENTRY_LEVEL_IT_PATH}?credential=${credential.slug}`
+            : ENTRY_LEVEL_IT_PATH
+        }
+        links={[
+          {
+            href: ENTRY_LEVEL_IT_PATH,
+            label: "Any credential",
+            count: data.total,
+          },
+          ...CREDENTIALS.map(({ slug, label }) => ({
+            href: `${ENTRY_LEVEL_IT_PATH}?credential=${slug}`,
+            label,
+            count: data.credentialCounts.get(slug) ?? 0,
+          })),
+        ]}
+      />
+      <HubGroup
+        id="openings"
+        title={`${plural(openings.length, "opening")}${credential ? ` for ${credential.label}` : ""}`}
+        rows={[]}
+      >
+        {openings.length === 0 ? (
+          <p className={local["note"]}>
+            No current opening in the index fits
+            {credential ? ` ${credential.label}` : " these credentials"} right
+            now. Browse{" "}
+            <Link href="/jobs/sector/technology">technology jobs</Link> or{" "}
+            <Link href="/new-this-week">what is new this week</Link>.
+          </p>
+        ) : (
+          <>
+            {openings.length < LOW_COUNT ? (
+              <p className={local["note"]}>
+                Only {plural(openings.length, "opening")} fit today. This index
+                covers the employers and job boards Buffalo Projects reads, not
+                every local employer.
+              </p>
+            ) : null}
+            <HubRows label="Openings">
+              {openings.map((opening) => (
+                <HubRow
+                  key={opening.id}
+                  href={opening.detailPath}
+                  meta={[opening.employer, listedAt(opening)]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  title={opening.title}
+                  detail={`${opening.location} · ${whyListed(opening)}`}
+                  side={
+                    <>
+                      <span>
+                        {opening.pay
+                          ? formatPay(opening.pay)
+                          : "Pay not posted by employer"}
+                      </span>
+                      {opening.applicationUrl ? (
+                        <a
+                          href={opening.applicationUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Apply at employer ↗
+                        </a>
+                      ) : null}
+                    </>
+                  }
+                />
+              ))}
+            </HubRows>
+          </>
+        )}
+      </HubGroup>
+    </HubPage>
   );
 }

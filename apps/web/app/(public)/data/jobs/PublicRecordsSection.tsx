@@ -70,60 +70,69 @@ export function PublicRecordsSection({
         ) : null}
       </div>
       {counties.length > 0 ? (
-        <div className="mt-4 overflow-x-auto rounded-xl border border-[var(--bp-border)] bg-[var(--bp-surface)]">
-          <table className="w-full min-w-[480px] border-collapse text-[13px] leading-5">
-            <caption className="sr-only">
-              Pending liquor license applications and applications received in
-              the last 30 days, by county
-            </caption>
-            <thead>
-              <tr className="border-b border-[var(--bp-border)] text-left font-mono text-[11px] text-[var(--bp-text-muted)]">
-                <th scope="col" className="px-3 py-2 font-normal">
-                  County
-                </th>
-                <th scope="col" className="px-3 py-2 text-right font-normal">
-                  Pending
-                </th>
-                <th scope="col" className="px-3 py-2 text-right font-normal">
-                  On-premises
-                </th>
-                <th scope="col" className="px-3 py-2 text-right font-normal">
-                  Received, 30 days
-                </th>
-                <th scope="col" className="px-3 py-2 text-right font-normal">
-                  On-premises, 30 days
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {counties.map((county) => (
-                <tr
-                  key={county.geography}
-                  className="border-b border-[var(--bp-border-soft)] last:border-b-0"
-                >
-                  <th
-                    scope="row"
-                    className="px-3 py-2 text-left font-normal text-[var(--bp-text)]"
-                  >
-                    {county.geography}
+        <>
+          <p className="mt-3 text-[12px] text-[var(--bp-text-muted)] sm:hidden">
+            Scroll the table sideways for every column.
+          </p>
+          <div
+            className="mt-2 max-w-full overflow-x-auto rounded-xl border border-[var(--bp-border)] bg-[var(--bp-surface)] sm:mt-4"
+            role="region"
+            aria-label="Liquor license applications table"
+          >
+            <table className="w-full min-w-[480px] border-collapse text-[13px] leading-5">
+              <caption className="sr-only">
+                Pending liquor license applications and applications received in
+                the last 30 days, by county
+              </caption>
+              <thead>
+                <tr className="border-b border-[var(--bp-border)] text-left font-mono text-[11px] text-[var(--bp-text-muted)]">
+                  <th scope="col" className="px-3 py-2 font-normal">
+                    County
                   </th>
-                  <td className="px-3 py-2 text-right tabular-nums text-[var(--bp-text)]">
-                    {number(county.pending)}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-[var(--bp-text-muted)]">
-                    {number(county.pendingOnPremises)}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-[var(--bp-text)]">
-                    {number(county.received)}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-[var(--bp-text-muted)]">
-                    {number(county.receivedOnPremises)}
-                  </td>
+                  <th scope="col" className="px-3 py-2 text-right font-normal">
+                    Pending
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right font-normal">
+                    On-premises
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right font-normal">
+                    Received, 30 days
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right font-normal">
+                    On-premises, 30 days
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {counties.map((county) => (
+                  <tr
+                    key={county.geography}
+                    className="border-b border-[var(--bp-border-soft)] last:border-b-0"
+                  >
+                    <th
+                      scope="row"
+                      className="px-3 py-2 text-left font-normal text-[var(--bp-text)]"
+                    >
+                      {county.geography}
+                    </th>
+                    <td className="px-3 py-2 text-right tabular-nums text-[var(--bp-text)]">
+                      {number(county.pending)}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums text-[var(--bp-text-muted)]">
+                      {number(county.pendingOnPremises)}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums text-[var(--bp-text)]">
+                      {number(county.received)}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums text-[var(--bp-text-muted)]">
+                      {number(county.receivedOnPremises)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       ) : null}
       <ul className={`mt-5 list-disc space-y-3 pl-5 ${prose}`}>
         <li>

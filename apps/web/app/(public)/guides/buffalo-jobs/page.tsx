@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -40,16 +39,16 @@ function CollectionLinks({
       <h3 className="text-[16px] font-semibold text-[var(--bp-text)]">
         {title}
       </h3>
-      <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+      <ul className="mt-3 grid gap-x-6 sm:grid-cols-2">
         {collections.map((collection) => (
           <li key={collection.slug}>
             <Link
               href={`/jobs/${route}/${collection.slug}`}
-              className="focus-blue text-[13px] text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
+              className="focus-blue inline-flex min-h-[32px] items-center text-[14px] text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
             >
               {formatLabel(collection.label)}
             </Link>{" "}
-            <span className="text-[11px] text-[var(--bp-text-faint)]">
+            <span className="text-[12px] tabular-nums text-[var(--bp-text-muted)]">
               {collection.count.toLocaleString("en-US")}
             </span>
           </li>
@@ -157,7 +156,7 @@ export default function BuffaloJobsGuide() {
         <p className="mt-8">
           <Link
             href="/jobs/pay"
-            className="focus-blue underline decoration-[var(--bp-border-strong)] underline-offset-4"
+            className="focus-blue inline-flex min-h-[32px] items-center underline decoration-[var(--bp-border-strong)] underline-offset-4"
           >
             See the pay Buffalo employers posted, by role
           </Link>

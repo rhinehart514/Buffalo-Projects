@@ -1,204 +1,94 @@
-.page {
-  min-height: calc(100dvh - 56px);
-  color: var(--bp-text);
-  background: var(--bp-field);
-}
-.wrap {
-  width: 100%;
-  max-width: 1280px;
-  margin: auto;
-  padding: 32px 48px 80px;
-}
-.back {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--bp-control-height);
-  color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 20px;
-}
-.heading {
-  padding: 40px 0 48px;
-}
-.eyebrow {
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--bp-text-muted);
-}
-.heading h1 {
-  max-width: 20ch;
-  margin-top: 16px;
-  font-size: clamp(40px, 4.5vw, 64px);
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  font-weight: 600;
-  text-wrap: balance;
-}
-.description {
-  margin-top: 24px;
-  max-width: 65ch;
-  color: var(--bp-text-muted);
-  font-size: 16px;
-  line-height: 24px;
-}
-.organization {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--bp-control-height);
-  margin-top: 16px;
-  color: var(--bp-signal-ink);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-.layout {
+/* Job-only parts of a hub; the frame and rows come from HubPage. */
+.openings {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 288px;
-  gap: 64px;
-  padding-top: 32px;
-}
-.listHeading {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: baseline;
-  padding: 16px 0 8px;
-}
-.listHeading h2 {
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-.listHeading > span {
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--bp-text-muted);
-}
-.jobs {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.jobs > li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 24px;
-  padding: 20px 0;
-}
-.compactJobs {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.compactJobs > li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 12px;
-  padding: 6px 0;
-  font-size: 15px;
-  line-height: 22px;
-}
-.compactJobs > li > a {
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.compactJobs > li > a:hover {
-  color: var(--bp-signal-ink);
-}
-.compactJobs > li > span {
-  font-size: 13px;
-  color: var(--bp-text-muted);
-}
-.jobCopy {
-  display: flex;
+  gap: 32px;
   min-width: 0;
-  flex-direction: column;
-  gap: 8px;
 }
-.jobCopy > span,
-.jobCopy p {
-  font-size: 14px;
-  line-height: 20px;
+.groupNote {
+  max-width: 75ch;
+  padding: 0 4px;
   color: var(--bp-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
 }
-.jobCopy > a {
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  overflow-wrap: anywhere;
+.openings [data-unstated] {
+  font-style: italic;
 }
-.jobCopy > a:hover {
-  color: var(--bp-signal-ink);
+
+/* Openings past the first rows: one link each, title then employer. */
+.compactJobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 0 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.jobAction {
+.compactJobs a {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: flex-end;
-  gap: 4px;
-  max-width: 176px;
-  font-size: 12px;
-  line-height: 16px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1.35;
 }
-.jobAction > span {
+.compactJobs a:hover {
+  background: var(--bp-surface-hover);
+}
+.compactJobs a > span:first-child {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.compactJobs a > span:last-child {
   color: var(--bp-text-muted);
-  text-align: right;
-}
-.jobAction a {
-  display: flex;
-  min-height: 40px;
-  align-items: center;
-  gap: 12px;
-  color: var(--bp-signal-ink);
   font-size: 14px;
-  line-height: 20px;
 }
-.jobAction a.apply,
-.requisitions a.apply {
-  min-height: 32px;
-  font-size: 12px;
-  color: var(--bp-text-muted);
-}
-.jobAction > [data-unstated] {
-  font-style: italic;
-}
-.jobs > li.requisitions {
-  display: block;
+
+/* Identical requisitions share one row that opens to each opening. */
+.requisitions {
+  border-radius: 16px;
 }
 .requisitions summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 24px;
+  gap: 4px 24px;
   align-items: center;
+  min-height: 56px;
+  padding: 14px 16px;
+  border-radius: 16px;
   cursor: pointer;
   list-style: none;
 }
 .requisitions summary::-webkit-details-marker {
   display: none;
 }
-.requisitions summary strong {
-  font-size: 20px;
-  line-height: 28px;
+.requisitions summary:hover {
+  background: var(--bp-surface-hover);
+}
+.jobCopy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.jobCopy > span {
+  color: var(--bp-text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.jobCopy > strong {
+  font-size: 18px;
   font-weight: 500;
-  letter-spacing: -0.015em;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
-}
-.requisitions summary:hover strong {
-  color: var(--bp-signal-ink);
-}
-.requisitions summary:focus-visible {
-  outline: 2px solid var(--bp-focus);
-  outline-offset: 2px;
 }
 .expand {
   color: var(--bp-signal-ink);
   font-size: 14px;
-  line-height: 20px;
+  line-height: 1.4;
 }
 .expand::after {
   content: " ▾";
@@ -207,189 +97,46 @@
   content: " ▴";
 }
 .requisitions ol {
-  margin: 16px 0 0;
-  padding: 0;
+  margin: 0;
+  padding: 0 16px 8px 32px;
   list-style: none;
 }
 .requisitions ol > li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 16px;
-  padding: 8px 0 8px 16px;
+  gap: 0 16px;
   font-size: 14px;
-  line-height: 20px;
+  line-height: 1.4;
+}
+.requisitions ol a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
 }
 .requisitions ol > li > a:first-child {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
   color: var(--bp-signal-ink);
   font-weight: 500;
+}
+.requisitions ol > li > a:not(:first-child) {
+  color: var(--bp-text-muted);
+  font-size: 12px;
 }
 .requisitionFacts {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 0 12px;
   color: var(--bp-text-muted);
   font-size: 12px;
-  line-height: 16px;
-}
-.alwaysHiring {
-  margin-top: 48px;
-}
-.context {
-  padding-top: 16px;
-}
-.context h2 {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-}
-.facts {
-  margin-top: 16px;
-}
-.facts > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px 0;
-}
-.facts dt {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--bp-text-muted);
-}
-.facts dd {
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 500;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
-.checked,
-.sourceNote {
-  margin-top: 24px;
-  color: var(--bp-text-muted);
-  font-size: 12px;
-  line-height: 16px;
-}
-.daysListed {
-  margin-top: 40px;
-}
-.related {
-  display: grid;
-  gap: 32px;
-  margin-top: 40px;
-}
-.related ul {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-}
-.related a {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: var(--bp-control-height);
-  gap: 16px;
-  padding: 8px 0;
-  font-size: 14px;
-  line-height: 20px;
-}
-.related a > span:last-child {
-  color: var(--bp-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-@media (pointer: coarse) {
-  .back,
-  .organization,
-  .related a {
-    min-height: 44px;
-  }
-}
-.page a:focus-visible {
-  outline: 2px solid var(--bp-focus);
-  outline-offset: 2px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .layout {
-    animation: collectionEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-}
-@keyframes collectionEnter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@media (max-width: 1023px) {
-  .wrap {
-    padding-inline: 32px;
-  }
-  .layout {
-    grid-template-columns: minmax(0, 1fr) 240px;
-    gap: 32px;
-  }
-}
-@media (max-width: 767px) {
-  .wrap {
-    padding: 16px 24px 64px;
-  }
-  .heading {
-    padding: 24px 0 32px;
-  }
-  .heading h1 {
-    font-size: 32px;
-    line-height: 40px;
-  }
-  .layout {
-    grid-template-columns: 1fr;
-    gap: 48px;
-  }
-  .listHeading h2 {
-    font-size: 20px;
-    line-height: 28px;
-  }
-  .jobs > li {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  .jobAction {
-    max-width: none;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 8px 16px;
-  }
-  .jobAction > span {
-    width: 100%;
-    text-align: left;
-  }
+@media (max-width: 640px) {
   .requisitions summary {
-    grid-template-columns: 1fr;
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .unlisted {
-  margin-top: 40px;
-  font-size: 14px;
-  line-height: 20px;
-}
-.unlisted ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.unlisted a > span {
-  color: var(--bp-text-muted);
-  font-variant-numeric: tabular-nums;
+  display: grid;
+  gap: 4px;
 }

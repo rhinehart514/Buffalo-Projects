@@ -1,16 +1,22 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import {
+  HubFacts,
+  HubGroup,
+  HubLinks,
+  HubNote,
+  HubPage,
+  HubRow,
+  HubRows,
+} from "../../_components/HubPage";
+
 import styles from "./JobCollectionPage.module.css";
 import { SourceConfirmationBadge } from "./JobTrust";
 
 import type { DaysListed } from "@/changes/listingTenure";
 import { OutboundLink } from "@/components/common/OutboundLink";
-import {
-  type BreadcrumbStep,
-  breadcrumbList,
-  serializeJsonLd,
-} from "@/lib/jsonLd";
+import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { organizationEntityId } from "@/organizations/search";
@@ -26,16 +32,11 @@ import {
 } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
-function formatCheckedAt(value: string): string {
-  return formatBuffaloDate(value);
-}
-
 function ApplyLink({ job }: { job: BuffaloNowJob }) {
   return job.applicationUrl ? (
     <OutboundLink
       url={job.applicationUrl}
       goPath={outboundPathForDetail(job.detailPath)}
-      className={styles["apply"]}
     >
       Apply at source ↗
     </OutboundLink>
@@ -55,28 +56,26 @@ function JobFacts({ job }: { job: BuffaloNowJob }) {
   );
 }
 
+/** The whole row opens the role; Apply goes straight to the source. */
 function SingleJob({ job }: { job: BuffaloNowJob }) {
   return (
-    <li>
-      <div className={styles["jobCopy"]}>
-        <span>{job.employer}</span>
-        <Link href={job.detailPath}>{job.title}</Link>
-        <p>{job.location}</p>
-      </div>
-      <div className={styles["jobAction"]}>
-        <JobFacts job={job} />
-        <Link href={job.detailPath}>
-          View role <span aria-hidden>→</span>
-        </Link>
-        <ApplyLink job={job} />
-      </div>
-    </li>
+    <HubRow
+      href={job.detailPath}
+      meta={`${job.employer} · ${job.location}`}
+      title={job.title}
+      side={
+        <>
+          <JobFacts job={job} />
+          <ApplyLink job={job} />
+        </>
+      }
+    />
   );
 }
 
 /**
  * Requisitions a reader cannot tell apart (same employer, title, and
- * location) share one card. Each keeps its own detail page inside it.
+ * location) share one row. Each keeps its own detail page inside it.
  */
 function RequisitionCard({
   group,
@@ -85,15 +84,16 @@ function RequisitionCard({
 }) {
   const first = group.jobs[0]!;
   return (
-    <li className={styles["requisitions"]}>
+    <li className={styles["requisitions"]} data-listing="">
       <details>
         <summary>
           <span className={styles["jobCopy"]}>
-            <span>{first.employer}</span>
+            <span>
+              {first.employer} · {first.location}
+            </span>
             <strong>
-              {group.title} — {group.jobs.length} openings
+              {group.title}, {group.jobs.length} openings
             </strong>
-            <span>{first.location}</span>
           </span>
           <span className={styles["expand"]}>Show openings</span>
         </summary>
@@ -168,7 +168,7 @@ function JobList({
   return (
     <>
       {full.length ? (
-        <ol className={styles["jobs"]} aria-label={label}>
+        <HubRows label={label}>
           {full.map((group) =>
             group.jobs.length === 1 ? (
               <SingleJob key={group.key} job={group.jobs[0]!} />
@@ -176,7 +176,7 @@ function JobList({
               <RequisitionCard key={group.key} group={group} />
             ),
           )}
-        </ol>
+        </HubRows>
       ) : null}
       {linked.length ? (
         <ol
@@ -188,52 +188,44 @@ function JobList({
           }
         >
           {linked.map((job) => (
-            <li key={job.detailPath}>
-              <Link href={job.detailPath}>{job.title}</Link>
-              <span>{job.employer}</span>
+            <li key={job.detailPath} data-listing="">
+              <Link href={job.detailPath}>
+                <span>{job.title}</span>
+                <span>{job.employer}</span>
+              </Link>
             </li>
           ))}
         </ol>
       ) : null}
       {unlisted > 0 ? (
         <div className={styles["unlisted"]}>
-          <p>
+          <p className={styles["groupNote"]}>
             {unlisted.toLocaleString("en-US")} more opening
             {unlisted === 1 ? " is" : "s are"} not listed here.
             {narrowerLinks.length ? " Narrow the list to find them:" : ""}
           </p>
-          {narrowerLinks.length ? (
-            <ul>
-              {narrowerLinks.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href}>
-                    {link.label}{" "}
-                    <span>{link.count.toLocaleString("en-US")}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <HubLinks title="Narrower lists" hideTitle links={narrowerLinks} />
         </div>
       ) : null}
     </>
   );
 }
 
+function plural(count: number, one: string, many = `${one}s`): string {
+  return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
+}
+
 export function JobCollectionPage({
-  eyebrow,
   title,
   description,
   projection,
   canonicalPath,
   organization = null,
   daysListed = null,
-  intro = null,
-  after = null,
+  more = null,
   trail = [],
   structuredData: extraStructuredData = [],
 }: {
-  eyebrow: string;
   title: string;
   description: string;
   projection: JobCollectionProjection;
@@ -242,10 +234,8 @@ export function JobCollectionPage({
   organization?: { readonly slug: string; readonly displayName: string } | null;
   /** How long this employer's closed postings stayed listed; null hides it. */
   daysListed?: DaysListed | null;
-  /** Answers shown between the heading and the list, such as hiring facts. */
-  intro?: ReactNode;
-  /** Sections after the list and its context. */
-  after?: ReactNode;
+  /** Answers, link lists and findings after the openings. */
+  more?: ReactNode;
   /** Breadcrumb steps between "/jobs" and this page. */
   trail?: readonly BreadcrumbStep[];
   /** More schema.org nodes for the page graph, describing visible content. */
@@ -310,147 +300,123 @@ export function JobCollectionPage({
       ...extraStructuredData,
     ],
   };
+  const summary = [
+    plural(jobs.length, "current opening"),
+    kind === "employer" ? null : plural(facts.employers, "employer"),
+    `${facts.listingsWithPay.toLocaleString("en-US")} with pay`,
+    facts.latestCheck
+      ? `checked ${formatBuffaloDate(facts.latestCheck)}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <main className={`${styles["page"]} bp-system`}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
-      />
-      <div className={styles["wrap"]}>
-        <Link href="/jobs" className={styles["back"]}>
-          ← All jobs
-        </Link>
-        <header className={styles["heading"]}>
-          <p className={styles["eyebrow"]}>{eyebrow}</p>
-          <h1>{title}</h1>
-          <p className={styles["description"]}>{description}</p>
-          {organization ? (
-            <Link
-              href={`/organizations/${encodeURIComponent(organization.slug)}`}
-              className={styles["organization"]}
-            >
-              About {organization.displayName} <span aria-hidden>→</span>
-            </Link>
-          ) : null}
-        </header>
-        {intro}
-        <div className={styles["layout"]}>
-          <section aria-label="Current openings">
-            <div className={styles["listHeading"]}>
-              <h2>
-                {jobs.length.toLocaleString("en-US")} current opening
-                {jobs.length === 1 ? "" : "s"}
-              </h2>
-              <span>By employer</span>
-            </div>
-            <JobList
-              jobs={fresh}
-              label={title}
-              moreLinks={kind === "role" ? ROLE_LINKS : MORE_LINKS}
-              narrower={groups}
-            />
-            {alwaysHiring.length ? (
-              <section
-                className={styles["alwaysHiring"]}
-                aria-labelledby="always-hiring"
-              >
-                <div className={styles["listHeading"]}>
-                  <h2 id="always-hiring">Always hiring</h2>
-                  <span>
-                    {alwaysHiring.length.toLocaleString("en-US")} posted over
-                    180 days ago
-                  </span>
-                </div>
-                <p className={styles["sourceNote"]}>
-                  The employer posted these more than 180 days ago and still
-                  lists them. Some roles stay open year-round.
-                </p>
-                <JobList
-                  jobs={alwaysHiring}
-                  label={`${title}: always hiring`}
-                  fullRows={0}
-                  moreLinks={kind === "role" ? ROLE_LINKS : ALWAYS_HIRING_LINKS}
-                  narrower={groups}
-                />
-              </section>
-            ) : null}
-            <p className={styles["sourceNote"]}>
-              Applications go to the credited listing source. Check the current
-              requirements and availability there.
+    <HubPage
+      crumbs={[
+        { label: "Jobs", href: "/jobs" },
+        ...trail.map((step) => ({
+          label: step.name,
+          href: step.url.replace(SITE_URL, "") || "/",
+        })),
+      ]}
+      title={title}
+      summary={summary}
+      actions={
+        organization ? (
+          <Link
+            href={`/organizations/${encodeURIComponent(organization.slug)}`}
+          >
+            About {organization.displayName}
+          </Link>
+        ) : null
+      }
+      structuredData={structuredData}
+      aside={
+        <>
+          <p>{description}</p>
+          <HubFacts
+            title="What the current sources show"
+            facts={[
+              ["Current openings", jobs.length],
+              ...scopeFacts,
+              ["Listings with pay", facts.listingsWithPay],
+            ].map(([label, value]) => [
+              String(label),
+              Number(value).toLocaleString("en-US"),
+            ])}
+          >
+            <p>
+              {plural(facts.sources, "credited source")}
+              {facts.latestCheck
+                ? ` · Most recently checked ${formatBuffaloDate(facts.latestCheck)}`
+                : ""}
             </p>
-          </section>
-          <aside className={styles["context"]}>
-            <section aria-labelledby="collection-facts">
-              <h2 id="collection-facts">What the current sources show</h2>
-              <dl className={styles["facts"]}>
-                {[
-                  ["Current openings", jobs.length],
-                  ...scopeFacts,
-                  ["Listings with pay", facts.listingsWithPay],
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{Number(value).toLocaleString("en-US")}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className={styles["checked"]}>
-                {facts.sources.toLocaleString("en-US")} credited source
-                {facts.sources === 1 ? "" : "s"}
-                {facts.latestCheck
-                  ? ` · Most recently checked ${formatCheckedAt(facts.latestCheck)}`
-                  : ""}
+          </HubFacts>
+          {daysListed ? (
+            <HubFacts
+              title="How long postings stay up"
+              facts={[
+                ["Median days listed", daysListed.days.toLocaleString("en-US")],
+              ]}
+            >
+              <p>
+                Across {daysListed.postings.toLocaleString("en-US")} postings
+                that came down since {formatBuffaloDate(daysListed.since)},
+                counted from the day Buffalo Projects first saw each one to the
+                day its source stopped listing it. Postings still up, and
+                postings already up when we started reading the source, are left
+                out.
               </p>
-            </section>
-            {daysListed ? (
-              <section
-                className={styles["daysListed"]}
-                aria-labelledby="days-listed"
-              >
-                <h2 id="days-listed">How long postings stay up</h2>
-                <dl className={styles["facts"]}>
-                  <div>
-                    <dt>Median days listed</dt>
-                    <dd>{daysListed.days.toLocaleString("en-US")}</dd>
-                  </div>
-                </dl>
-                <p className={styles["checked"]}>
-                  Across {daysListed.postings.toLocaleString("en-US")} postings
-                  that came down since {formatBuffaloDate(daysListed.since)},
-                  counted from the day Buffalo Projects first saw each one to
-                  the day its source stopped listing it. Postings still up, and
-                  postings already up when we started reading the source, are
-                  left out.
-                </p>
-              </section>
-            ) : null}
-            {groups.length ? (
-              <nav
-                className={styles["related"]}
-                aria-label="Related job collections"
-              >
-                {groups.map((group) => (
-                  <section key={group.title}>
-                    <h2>{group.title}</h2>
-                    <ul>
-                      {group.links.map((link) => (
-                        <li key={link.href}>
-                          <Link href={link.href}>
-                            <span>{link.label}</span>
-                            <span>{link.count.toLocaleString("en-US")}</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
-              </nav>
-            ) : null}
-          </aside>
-        </div>
-        {after}
-      </div>
-    </main>
+            </HubFacts>
+          ) : null}
+          {groups.map((group) => (
+            <HubLinks
+              key={group.title}
+              title={group.title}
+              links={group.links}
+            />
+          ))}
+        </>
+      }
+      more={
+        <>
+          {more}
+          <HubNote>
+            Applications go to the credited listing source. Check the current
+            requirements and availability there.
+          </HubNote>
+        </>
+      }
+    >
+      <section aria-label="Current openings" className={styles["openings"]}>
+        <JobList
+          jobs={fresh}
+          label={title}
+          moreLinks={kind === "role" ? ROLE_LINKS : MORE_LINKS}
+          narrower={groups}
+        />
+      </section>
+      {alwaysHiring.length ? (
+        <HubGroup
+          id="always-hiring"
+          title="Always hiring"
+          count={alwaysHiring.length}
+          rows={[]}
+        >
+          <p className={styles["groupNote"]}>
+            The employer posted these more than 180 days ago and still lists
+            them. Some roles stay open year-round.
+          </p>
+          <JobList
+            jobs={alwaysHiring}
+            label={`${title}: always hiring`}
+            fullRows={0}
+            moreLinks={kind === "role" ? ROLE_LINKS : ALWAYS_HIRING_LINKS}
+            narrower={groups}
+          />
+        </HubGroup>
+      ) : null}
+    </HubPage>
   );
 }

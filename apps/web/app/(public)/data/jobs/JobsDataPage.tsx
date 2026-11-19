@@ -92,7 +92,14 @@ function Preview({
         {rows.length} of {number(total)} rows in jobs.csv: the newest job at
         each of the {rows.length} employers with the most listed
       </p>
-      <div className="mt-4 overflow-x-auto rounded-xl border border-[var(--bp-border)] bg-[var(--bp-surface)]">
+      <p className="mt-3 text-[12px] text-[var(--bp-text-muted)] sm:hidden">
+        Scroll the table sideways for every column.
+      </p>
+      <div
+        className="mt-2 max-w-full overflow-x-auto rounded-xl border border-[var(--bp-border)] bg-[var(--bp-surface)] sm:mt-4"
+        role="region"
+        aria-label="Today’s jobs table"
+      >
         <table className="w-full min-w-[560px] border-collapse text-[13px] leading-5">
           <caption className="sr-only">
             The newest jobs in the jobs file
@@ -495,10 +502,7 @@ function Sidebar({
         </p>
       </SidebarBlock>
       <SidebarBlock title="API">
-        <pre
-          tabIndex={0}
-          className="mt-2 overflow-x-auto rounded-lg bg-[var(--bp-field-secondary)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--bp-text)]"
-        >
+        <pre className="mt-2 overflow-x-auto rounded-lg bg-[var(--bp-field-secondary)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--bp-text)]">
           {`curl ${SITE_URL}/api/jobs`}
         </pre>
         <p className="mt-2 text-[12px] leading-5 text-[var(--bp-text-muted)]">
