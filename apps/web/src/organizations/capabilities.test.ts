@@ -1,6 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { findPublicOrganization, findOrganization, listPublicOrganizationProjections, type OrganizationPublicRepository } from "./capabilities";
+import {
+  EVENT_SOURCE_RECORDS,
+  EVENTS_SOURCE_GENERATED_AT,
+} from "@/data/buffalo-events";
+import { normalizeEventRecord } from "@/events/pipeline";
+import { currentJobsSnapshot } from "@/jobs/organizationRecord";
+
+import {
+  findPublicOrganization,
+  findOrganization,
+  listPublicOrganizationProjections,
+  type OrganizationPublicRepository,
+} from "./capabilities";
 import {
   ORGANIZATION_NOW,
   organizationRecordFixture,
@@ -251,5 +263,58 @@ describe("slug-shaped organization IDs", () => {
         },
       ),
     ).toEqual({ found: false, projection: null });
+  });
+});
+
+describe("listing every public Organization", () => {
+  const events = EVENT_SOURCE_RECORDS.map((record) =>
+    normalizeEventRecord(record, EVENTS_SOURCE_GENERATED_AT),
+  );
+  const jobs = currentJobsSnapshot().jobs.slice(0, 400);
+  const emptyStore: OrganizationPublicRepository = {
+    get: async () => null,
+    getBySlug: async () => null,
+    list: async () => [],
+    listIdentityResolutions: async () => [],
+  };
+
+  it("reads the published jobs and events once, not once per Organization", async () => {
+    const listJobs = vi.fn(() => [...jobs]);
+    const listEvents = vi.fn(() => [...events]);
+
+    const projections = await listPublicOrganizationProjections(emptyStore, {
+      generatedAt: ORGANIZATION_NOW,
+      readers: { listJobs, listEvents },
+    });
+
+    expect(projections.length).toBeGreaterThan(10);
+    expect(listJobs).toHaveBeenCalledTimes(1);
+    expect(listEvents).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives each Organization the same roles and events as reading it alone", async () => {
+    const readers = {
+      listJobs: () => [...jobs],
+      listEvents: () => [...events],
+    };
+    const projections = await listPublicOrganizationProjections(emptyStore, {
+      generatedAt: ORGANIZATION_NOW,
+      readers,
+    });
+
+    expect(projections.some((projection) => projection.jobs.length > 0)).toBe(
+      true,
+    );
+    expect(projections.some((projection) => projection.events.length > 0)).toBe(
+      true,
+    );
+    for (const projection of projections) {
+      const alone = await findPublicOrganization(
+        { idOrSlug: projection.organization.slug },
+        { get: async () => null, getBySlug: async () => null },
+        { generatedAt: ORGANIZATION_NOW, readers },
+      );
+      expect(alone.projection).toEqual(projection);
+    }
   });
 });
