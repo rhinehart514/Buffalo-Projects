@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { builderEngagementCommandSchema } from "./contracts";
 import {
+  answerOrganizationCredit,
   engagementId,
   executeBuilderEngagement,
   executeOrganizationEngagement,
   listOrganizationCredits,
+  listOrganizationCreditViews,
   listOrganizationEngagements,
   listProjectCredits,
   listProjectCreditsForHandle,
@@ -14,7 +16,11 @@ import {
   parseProjectPath,
 } from "./service";
 
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
+import {
+  BuildConflict,
+  BuildForbidden,
+  BuildInvalid,
+} from "@/lib/operationErrors";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
 import {
   organizationGrantFixture,
@@ -799,6 +805,131 @@ describe("profile credits", () => {
         NOW,
       ),
     ).rejects.toThrow("Organization unavailable");
+  });
+});
+
+describe("credits signed by both sides", () => {
+  const sayWorked = {
+    action: "propose" as const,
+    expectedRevision: 0,
+    organizationId: ORG,
+    project,
+    role: "host" as const,
+    offeringId: null,
+    message: "Ran the booking pilot with their front desk.",
+    showCredit: true,
+  };
+
+  it("shows the Organization's team who is waiting, in the builder's words", async () => {
+    const { db } = setup();
+    await executeBuilderEngagement("maker", sayWorked, db, NOW);
+    const views = await listOrganizationCreditViews(ORG, steward, db);
+    expect(views).toEqual([
+      expect.objectContaining({
+        state: "waiting",
+        builder: { name: "Maker", handle: "maker" },
+        projectTitle: "Room booking",
+        message: "Ran the booking pilot with their front desk.",
+        confirmedAt: null,
+      }),
+    ]);
+    // Nothing is public while it waits.
+    expect(await listOrganizationCredits(ORG, db)).toEqual([]);
+    expect(await listProjectCredits(project, db)).toEqual([]);
+  });
+
+  it("never shows a person without a grant, nor lets them answer", async () => {
+    const { db } = setup();
+    const record = await executeBuilderEngagement("maker", sayWorked, db, NOW);
+    await expect(
+      listOrganizationCreditViews(ORG, outsider, db),
+    ).rejects.toThrow("Organization unavailable.");
+    await expect(
+      answerOrganizationCredit(
+        ORG,
+        outsider,
+        { action: "confirm", id: record.id, expectedRevision: 1 },
+        db,
+      ),
+    ).rejects.toThrow("Organization unavailable.");
+  });
+
+  it("puts a confirmed credit on both pages, and takes it off both when either side withdraws", async () => {
+    const { db } = setup();
+    const record = await executeBuilderEngagement("maker", sayWorked, db, NOW);
+    const confirmed = await answerOrganizationCredit(
+      ORG,
+      steward,
+      { action: "confirm", id: record.id, expectedRevision: 1 },
+      db,
+    );
+    expect(confirmed.state).toBe("active");
+    const onOrganization = await listOrganizationCredits(ORG, db);
+    expect(onOrganization).toEqual([
+      expect.objectContaining({
+        builderName: "Maker",
+        organizationName: "The Hub",
+        projectTitle: "Room booking",
+      }),
+    ]);
+    expect(await listProjectCredits(project, db)).toHaveLength(1);
+    expect(
+      (await listOrganizationCreditViews(ORG, steward, db))[0]?.state,
+    ).toBe("confirmed");
+
+    // The builder takes it back: it leaves both pages.
+    await executeBuilderEngagement(
+      "maker",
+      {
+        action: "credit",
+        id: record.id,
+        expectedRevision: confirmed.revision,
+        show: false,
+      },
+      db,
+      NOW,
+    );
+    expect(await listOrganizationCredits(ORG, db)).toEqual([]);
+    expect(await listProjectCredits(project, db)).toEqual([]);
+  });
+
+  it("lets the Organization take back a credit it signed, and decline one it never did", async () => {
+    const { db } = setup();
+    const record = await executeBuilderEngagement("maker", sayWorked, db, NOW);
+    const confirmed = await answerOrganizationCredit(
+      ORG,
+      steward,
+      { action: "confirm", id: record.id, expectedRevision: 1 },
+      db,
+    );
+    await answerOrganizationCredit(
+      ORG,
+      steward,
+      {
+        action: "withdraw",
+        id: record.id,
+        expectedRevision: confirmed.revision,
+      },
+      db,
+    );
+    expect(await listOrganizationCredits(ORG, db)).toEqual([]);
+    expect(await listProjectCredits(project, db)).toEqual([]);
+    expect(await listOrganizationCreditViews(ORG, steward, db)).toEqual([]);
+
+    const other = await executeBuilderEngagement(
+      "maker",
+      { ...sayWorked, role: "user" as const },
+      db,
+      NOW,
+    );
+    const declined = await answerOrganizationCredit(
+      ORG,
+      steward,
+      { action: "decline", id: other.id, expectedRevision: 1 },
+      db,
+    );
+    expect(declined.state).toBe("declined");
+    expect(await listOrganizationCreditViews(ORG, steward, db)).toEqual([]);
   });
 });
 

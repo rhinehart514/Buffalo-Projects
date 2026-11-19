@@ -35,8 +35,12 @@ import { BuilderCapError } from "@/lib/builderCaps";
 import { verifyApiKey } from "@/lib/http/apiKeyAuth";
 import * as projectRepository from "@/projects/repository";
 import { createProject, createProjectIdempotent } from "@/projects/service";
+import * as waitlistStore from "@/waitlist/store";
 
 const getBuilderProjects = vi.spyOn(projectRepository, "getBuilderProjects");
+const markWaitlistProject = vi
+  .spyOn(waitlistStore, "markWaitlistProject")
+  .mockResolvedValue(false);
 const { GET, POST } = await import("../route");
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
@@ -225,6 +229,18 @@ describe("POST /api/builder/projects", () => {
         projectUrl: "https://example.com",
       }),
     );
+  });
+
+  it("notes the project on the creator's waitlist entry, and only once it is made", async () => {
+    const res = await POST(makePostRequest({ title: "Proof Profile" }));
+    expect(res.status).toBe(201);
+    expect(markWaitlistProject).toHaveBeenCalledWith("builder-1");
+
+    markWaitlistProject.mockClear();
+    vi.mocked(createProject).mockRejectedValueOnce(new Error("down"));
+    const failed = await POST(makePostRequest({ title: "Proof Profile" }));
+    expect(failed.status).toBe(500);
+    expect(markWaitlistProject).not.toHaveBeenCalled();
   });
 
   it("uses the same reserved Project for an MCP idempotency key", async () => {

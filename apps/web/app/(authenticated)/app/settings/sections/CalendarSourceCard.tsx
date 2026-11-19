@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import { SourceRow } from "../components/SourceRow";
 
 import { sourceFetch } from "./sourceFetch";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 
 interface CalendarStatus {
@@ -56,13 +56,28 @@ export function CalendarSourceCard({
         method: "DELETE",
       });
       if (!res.ok) {
-        toast.error("Could not disconnect");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "Could not disconnect",
+          irreversible: true,
+        });
         return;
       }
-      toast.success("Calendar disconnected");
+      say({
+        look: "toast",
+        tone: "done",
+        text: "Calendar disconnected",
+        irreversible: true,
+      });
       await load();
     } catch {
-      toast.error("Could not disconnect");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Could not disconnect",
+        irreversible: true,
+      });
     } finally {
       setWorking(false);
     }

@@ -83,10 +83,11 @@ export const RUNBOOK: Record<FailureCause, RunbookStep> = {
   "auth-or-bot-wall": {
     summary:
       "The source refused the collector as unauthenticated or automated.",
-    step: "Open the URL in a browser. If it needs a login or a challenge page, the source needs a different reader or a manual export; do not work around the wall.",
+    step: "Open the URL in a browser. If it needs a login or a challenge page, the source needs a different reader or a manual export; do not work around the wall. A Cloudflare bot challenge (cf-mitigated: challenge) closes the host's throttle group for the run, so every Workday tenant fails together and keeps its previous postings for five days.",
     evidence: [
       /request failed with HTTP 40[13]/,
-      /captcha|cloudflare|access denied/i,
+      /\S+ answered with a Cloudflare bot challenge[^;]*/,
+      /captcha|cloudflare(?! bot challenge)|access denied/i,
       /did not establish a collector session/,
     ],
   },

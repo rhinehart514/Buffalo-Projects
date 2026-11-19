@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, m } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { Link } from "next-view-transitions";
 import {
   useEffect,
@@ -11,24 +11,11 @@ import {
   type ReactNode,
 } from "react";
 
+import { AnswerPanel } from "./AnswerPanel";
 import enter from "./Enter.module.css";
 import { facePiles } from "./facePile";
 import styles from "./Instrument.module.css";
 import { ago, plural } from "./modelShared";
-import {
-  AgentFace,
-  AnswerPanel,
-  Check,
-  ConfirmButton,
-  CoverImage,
-  Face,
-  FLOAT,
-  Icon,
-  Move,
-  Thumb,
-  useReturnFocus,
-  useSay,
-} from "./parts";
 import { projectPath } from "./paths";
 import { useRovingStops } from "./roving";
 import { SendPanel } from "./SendPanel";
@@ -42,6 +29,18 @@ import {
   type TableModel,
 } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
+
+import { FLOAT } from "@/components/motion/float";
+import { Panel } from "@/components/patterns/Panel";
+import { say } from "@/components/patterns/Say/say";
+import { AgentFace } from "@/components/ui/AgentFace";
+import { Button } from "@/components/ui/Button";
+import { Check } from "@/components/ui/Check";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { CoverImage } from "@/components/ui/CoverImage";
+import { Face } from "@/components/ui/Face";
+import { Icon } from "@/components/ui/Icon";
+import { Thumb } from "@/components/ui/Thumb";
 
 /** What can be open under a track: its move, its agent's step, one face, its sharing. */
 export type TrackPart = "reply" | "sharing" | "work" | `face:${string}`;
@@ -178,19 +177,16 @@ function WorkPanel({
   actions: ProfileActions;
   onClose: () => void;
 }) {
-  const say = useSay();
   const panel = useRef<HTMLDivElement>(null);
-  useReturnFocus(panel);
   useEffect(() => panel.current?.focus(), []);
   const [again, setAgain] = useState(false);
   const repo = row.projectId;
   const unclaimed = work.state === "queued" && !work.by;
   return (
-    <m.div
+    <Panel
       ref={panel}
       tabIndex={-1}
       className={`${styles["panel"]} ${styles["trackPanel"]}`}
-      role="dialog"
       aria-label={`${work.agent} on ${row.name}`}
       {...FLOAT}
     >
@@ -261,8 +257,9 @@ function WorkPanel({
           </a>
         ) : null}
         {work.state === "failed" && repo && !row.owner ? (
-          <Move
-            size="small"
+          <Button
+            variant="move"
+            size="sm"
             working={again ? "Asking" : undefined}
             onClick={() => {
               setAgain(true);
@@ -275,13 +272,17 @@ function WorkPanel({
                 })
                 .then(
                   () => {
-                    say({ text: "Your agent has it again." });
+                    say({
+                      text: "Your agent has it again.",
+                      irreversible: true,
+                    });
                     onClose();
                   },
                   () => {
                     say({
                       text: "Couldn’t ask your agent again. The run still shows as stopped.",
                       keep: true,
+                      irreversible: true,
                     });
                     setAgain(false);
                   },
@@ -289,10 +290,10 @@ function WorkPanel({
             }}
           >
             Run again
-          </Move>
+          </Button>
         ) : null}
       </div>
-    </m.div>
+    </Panel>
   );
 }
 
@@ -324,9 +325,7 @@ function FaceSheet({
   onSend: (project: ProjectRow) => void;
   onClose: () => void;
 }) {
-  const say = useSay();
   const sheet = useRef<HTMLDivElement>(null);
-  useReturnFocus(sheet);
   useEffect(() => sheet.current?.focus(), []);
   const [busy, setBusy] = useState(false);
   const { person } = opener;
@@ -334,11 +333,10 @@ function FaceSheet({
     (one) => one.exchangeId === opener.exchangeId,
   )?.opens;
   return (
-    <m.div
+    <Panel
       ref={sheet}
       tabIndex={-1}
       className={`${styles["panel"]} ${styles["trackSheet"]}`}
-      role="dialog"
       aria-label={`${person.name} opened ${row.name}`}
       // SAFETY: a custom property is a valid style key that React's type omits.
       style={{ "--x": `${((at - 0.5) / COLUMNS) * 100}%` } as CSSProperties}
@@ -394,6 +392,7 @@ function FaceSheet({
                   () => {
                     say({
                       text: "Link closed. They can no longer open it.",
+                      irreversible: true,
                     });
                     onClose();
                   },
@@ -401,6 +400,7 @@ function FaceSheet({
                     say({
                       text: "Couldn’t take the link back. It still opens.",
                       keep: true,
+                      irreversible: true,
                     }),
                 )
                 .finally(() => setBusy(false));
@@ -410,7 +410,7 @@ function FaceSheet({
           <span className={styles["mono"]}>Link closed</span>
         )}
       </div>
-    </m.div>
+    </Panel>
   );
 }
 

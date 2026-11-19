@@ -16,7 +16,7 @@
 
 .eyebrow {
   margin: 0;
-  font-family: var(--font-general-sans), sans-serif;
+  font-family: inherit;
   font-size: 0.75rem;
   font-weight: 550;
   color: var(--bp-text-faint);
@@ -112,7 +112,7 @@
 .activeSpace .spaceMeta {
   margin-top: 1.15rem;
   color: var(--bp-text-faint);
-  font-family: var(--font-general-sans), sans-serif;
+  font-family: inherit;
   font-size: 0.75rem;
   letter-spacing: 0.05em;
 }
@@ -139,7 +139,7 @@
   align-items: center;
   gap: 0.5rem;
   margin: 0;
-  font-family: var(--font-general-sans), sans-serif;
+  font-family: inherit;
   font-size: 0.75rem;
   color: var(--bp-signal-ink);
 }
@@ -163,7 +163,7 @@
 }
 
 .fact dt {
-  font-family: var(--font-general-sans), sans-serif;
+  font-family: inherit;
   font-size: 0.75rem;
   color: var(--bp-text-faint);
 }

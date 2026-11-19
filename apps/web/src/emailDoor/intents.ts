@@ -9,7 +9,10 @@ import { alertDoor } from "@/alerts/doorIntent";
 import { buildSeasonDoor } from "@/buildSeason/doorIntent";
 import { cohortDoor } from "@/incubator/doorIntent";
 import { interestDoor } from "@/interest/doorIntent";
+import { organizationClaimDoor } from "@/organizations/claimDoor";
 import { jobAskDoor } from "@/organizations/doorIntent";
+import { joinOrganizationTeam } from "@/teams/store";
+import { waitlistDoor } from "@/waitlist/doorIntent";
 
 export const DOOR_INTENT_HANDLERS = {
   account: () => Promise.resolve(),
@@ -18,6 +21,10 @@ export const DOOR_INTENT_HANDLERS = {
   alert: alertDoor,
   cohortInterest: cohortDoor,
   buildSeason: buildSeasonDoor,
+  organizationClaim: organizationClaimDoor((input) =>
+    joinOrganizationTeam(input),
+  ),
+  waitlist: waitlistDoor,
 } satisfies Record<string, DoorIntentHandler>;
 
 export function handlerFor(intent: DoorIntent): DoorIntentHandler | null {
@@ -37,6 +44,8 @@ const DOOR_INTENT_PHRASES = new Map([
   ["alert", "get new matches by email"],
   ["cohortInterest", "join the cohort list"],
   ["buildSeason", "hear when it's ready"],
+  ["organizationClaim", "keep your organization's page"],
+  ["waitlist", "join the waitlist"],
 ]);
 
 export function phraseFor(intent: DoorIntent): string | null {

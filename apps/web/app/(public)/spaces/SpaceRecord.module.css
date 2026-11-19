@@ -27,7 +27,7 @@
 .status {
   margin: 0;
   color: var(--space-faint);
-  font-family: var(--font-general-sans), sans-serif;
+  font-family: inherit;
   font-size: 0.75rem;
   font-weight: 650;
   line-height: 1.35;
@@ -138,7 +138,7 @@
 
 .fact dt {
   color: var(--space-faint);
-  font-family: var(--font-general-sans), sans-serif;
+  font-family: inherit;
   font-size: 0.75rem;
 }
 
@@ -386,7 +386,7 @@
 .decision {
   padding: var(--bp-space-5);
   border: 1px solid var(--space-line);
-  border-radius: var(--bp-radius-panel);
+  border-radius: var(--radius-panel);
   background: var(--bp-surface);
 }
 .decision .sectionHeading {

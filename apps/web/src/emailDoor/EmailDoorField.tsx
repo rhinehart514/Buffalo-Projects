@@ -42,10 +42,7 @@ export interface EmailDoorFieldProps {
   submitLabel?: string;
   /** Start with this address instead of the remembered one. */
   defaultEmail?: string;
-  /**
-   * Rest as a quiet raised pill instead of the blue one, for a page whose one
-   * blue move is something else (Apply on a role, I'm going on an event).
-   */
+  /** A second way in beside the page's one blue action: a quiet pill. */
   quiet?: boolean;
 }
 

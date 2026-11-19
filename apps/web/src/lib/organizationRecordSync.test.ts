@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   ensureOrganizationRecord,
+  expireOrganizationRecordWindow,
   ORGANIZATION_RECORD_WINDOW_MS,
   resetOrganizationRecordSyncForTests,
 } from "./organizationRecordSync";
@@ -26,6 +27,17 @@ describe("ensureOrganizationRecord", () => {
       start + ORGANIZATION_RECORD_WINDOW_MS + 1_000,
       load,
     );
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("loads again at once after a save on this instance", async () => {
+    const load = vi.fn(async () => undefined);
+    const start = Date.now();
+    await ensureOrganizationRecord(start, load);
+    await ensureOrganizationRecord(start + 1_000, load);
+    expect(load).toHaveBeenCalledTimes(1);
+    expireOrganizationRecordWindow();
+    await ensureOrganizationRecord(start + 2_000, load);
     expect(load).toHaveBeenCalledTimes(2);
   });
 

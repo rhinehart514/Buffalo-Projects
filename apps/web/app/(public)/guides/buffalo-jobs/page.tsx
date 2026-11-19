@@ -81,6 +81,7 @@ export default function BuffaloJobsGuide() {
       path={GUIDE_PATHS.buffaloJobs}
       reviewed={checked}
       reviewedAt={reviewedAt}
+      publishedAt="2026-08-14"
       faqs={[
         {
           question: "Does Buffalo Projects accept job applications?",

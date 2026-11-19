@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Surface } from "@/components/ui/Surface";
+import { Plate } from "@/components/ui/Plate";
 import { Loader2 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import {
@@ -194,7 +194,7 @@ export function CliLoginScreen() {
         {!callbackUrl ||
         !isCliLoginState(state) ||
         !isCliCodeChallenge(codeChallenge) ? (
-          <Surface variant="panel" radius="lg" padding="lg">
+          <Plate radius="lg" padding="lg">
             <p className="text-sm leading-6 text-foreground-secondary">
               This login link is missing its local callback. Run{" "}
               <code className="rounded-input bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground">
@@ -202,34 +202,27 @@ export function CliLoginScreen() {
               </code>{" "}
               again from your terminal.
             </p>
-          </Surface>
+          </Plate>
         ) : loading && !authTimedOut ? (
-          <Surface
-            variant="panel"
+          <Plate
             radius="lg"
             padding="lg"
             className="flex items-center gap-2.5 text-sm text-foreground-secondary"
           >
             <Loader2 className="size-4" aria-hidden="true" />
             Checking your browser session...
-          </Surface>
+          </Plate>
         ) : !user ? (
-          <Surface
-            variant="panel"
-            radius="lg"
-            padding="lg"
-            className="flex flex-col gap-4"
-          >
+          <Plate radius="lg" padding="lg" className="flex flex-col gap-4">
             <p className="text-sm text-foreground-secondary">
               Sign in first to finish connecting the CLI.
             </p>
             <ButtonLink render={<Link href={signInHref} />} size="md">
               Sign in to continue
             </ButtonLink>
-          </Surface>
+          </Plate>
         ) : status === "error" ? (
-          <Surface
-            variant="panel"
+          <Plate
             radius="lg"
             padding="lg"
             className="flex flex-col gap-4 border-destructive/40"
@@ -244,29 +237,23 @@ export function CliLoginScreen() {
                 Return to terminal
               </ButtonLink>
             ) : null}
-          </Surface>
+          </Plate>
         ) : status === "done" ? (
           <m.div
             variants={ANIMATIONS.emphasize.resolve(reduce)}
             initial="initial"
             animate="animate"
           >
-            <Surface
-              variant="panel"
+            <Plate
               radius="lg"
               padding="lg"
               className="text-sm text-foreground-secondary"
             >
               Connected. Returning to your terminal...
-            </Surface>
+            </Plate>
           </m.div>
         ) : (
-          <Surface
-            variant="panel"
-            radius="lg"
-            padding="lg"
-            className="flex flex-col gap-4"
-          >
+          <Plate radius="lg" padding="lg" className="flex flex-col gap-4">
             <p className="text-sm leading-6 text-foreground-secondary">
               This authorizes the terminal that started this login. Buffalo will
               return a short-lived code to that terminal; the long-lived CLI key
@@ -280,7 +267,7 @@ export function CliLoginScreen() {
             >
               Authorize this terminal
             </Button>
-          </Surface>
+          </Plate>
         )}
       </div>
     </main>

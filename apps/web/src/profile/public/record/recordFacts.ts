@@ -1,0 +1,177 @@
+// The facts one person's page is read from, gathered from the modules that own
+// them (ADR 0001: the page stores nothing). Pure: callers pass what they read.
+// `visitorFacts` takes only public projections and drops anything the owner
+// has not let out, so a visitor's facts never hold a private line.
+
+import type { RecordFacts, WorkFact } from "./recordView";
+
+import type { Background } from "@/background/contracts";
+import type { PublicBuilderRecordProjection } from "@/composition/publicBuilderReads";
+import {
+  choiceFor,
+  LINKED_OWNER,
+  type ImportState,
+} from "@/projectImport/model";
+import { gridProjects } from "@/projectImport/profileGrid";
+import type { Wants } from "@/wants/contracts";
+
+function projectHref(
+  handle: string,
+  project: PublicBuilderRecordProjection["projects"][number],
+): string {
+  return `/b/${encodeURIComponent(handle)}/${encodeURIComponent(project.slug || project.id)}`;
+}
+
+function commitsWords(commits: number, capped: boolean): string | null {
+  if (commits === 0) {
+    return null;
+  }
+  return `${capped ? "over " : ""}${commits} ${commits === 1 ? "commit" : "commits"} in 30 days`;
+}
+
+/** The Grid's projects as Work: public ones, or every one the owner keeps. */
+export function gridWork(
+  state: ImportState | null,
+  audience: "public" | "owner",
+): WorkFact[] {
+  if (!state) {
+    return [];
+  }
+  return gridProjects(state, audience).map(({ project, title, isPublic }) => {
+    const byPerson = project.owner === LINKED_OWNER;
+    return {
+      id: project.fullName,
+      kind: "made",
+      title,
+      line: choiceFor(state, project).description ?? project.description,
+      href:
+        project.liveUrl ??
+        (project.private || byPerson
+          ? null
+          : `https://github.com/${project.fullName}`),
+      isPublic,
+      source: byPerson ? { by: "you" } : { by: "github" },
+      at: byPerson ? null : project.pushedAt,
+      detail: byPerson
+        ? null
+        : commitsWords(project.commits30d, project.commitsCapped),
+      team: choiceFor(state, project).team ?? [],
+    } satisfies WorkFact;
+  });
+}
+
+/** Work Projects and vouches from the public record projection. */
+export function recordWork(
+  projection: Pick<
+    PublicBuilderRecordProjection,
+    "builder" | "projects" | "vouches"
+  >,
+): WorkFact[] {
+  const handle = projection.builder.handle;
+  const projects = projection.projects.map(
+    (project): WorkFact => ({
+      id: project.id,
+      kind: "project",
+      title: project.title,
+      line: project.description || null,
+      href: projectHref(handle, project),
+      isPublic: project.privacy === "public",
+      source: { by: "you" },
+      at: project.lastActiveAt ?? null,
+    }),
+  );
+  const vouches = projection.vouches.flatMap((vouch): WorkFact[] =>
+    vouch.text && vouch.authorName
+      ? [
+          {
+            id: vouch.id,
+            kind: "vouch",
+            title: vouch.authorName,
+            line: vouch.text,
+            href: null,
+            isPublic: true,
+            source: { by: "vouch", name: vouch.authorName },
+            at: vouch.completedAt,
+          },
+        ]
+      : [],
+  );
+  return [...projects, ...vouches];
+}
+
+/**
+ * What a visitor's page is read from. Wants and past roles come through only
+ * when the owner turned them on; the lines behind past roles never do.
+ */
+export function visitorFacts(input: {
+  projection: PublicBuilderRecordProjection;
+  grid: ImportState | null;
+  wants: Wants;
+  background: Background;
+  profilesOpen: boolean;
+}): RecordFacts {
+  const { projection, wants, background } = input;
+  return {
+    handle: projection.builder.handle,
+    name: projection.builder.name,
+    oneLiner: projection.builder.oneLiner ?? null,
+    avatarUrl: projection.builder.avatarUrl ?? null,
+    privacy: projection.privacy,
+    profilesOpen: input.profilesOpen,
+    wants: wants.shown
+      ? {
+          kinds: wants.wants,
+          terms: wants.terms,
+          shown: true,
+          saidAt: wants.saidAt,
+        }
+      : { kinds: [], terms: {}, shown: false, saidAt: null },
+    roles: background.shown
+      ? {
+          list: background.roles,
+          lines: [],
+          shown: true,
+          saidAt: background.saidAt,
+        }
+      : { list: [], lines: [], shown: false, saidAt: null },
+    work: [...recordWork(projection), ...gridWork(input.grid, "public")].filter(
+      (fact) => fact.isPublic,
+    ),
+    hiddenProjects: 0,
+  };
+}
+
+/** What the owner's page is read from: every fact, with its own setting. */
+export function ownerFacts(input: {
+  projection: PublicBuilderRecordProjection;
+  name: string;
+  oneLiner: string | null;
+  grid: ImportState | null;
+  wants: Wants;
+  background: Background;
+  profilesOpen: boolean;
+}): RecordFacts {
+  const { projection, wants, background } = input;
+  return {
+    handle: projection.builder.handle,
+    name: input.name,
+    oneLiner: input.oneLiner,
+    avatarUrl: projection.builder.avatarUrl ?? null,
+    privacy: projection.privacy,
+    profilesOpen: input.profilesOpen,
+    wants: {
+      kinds: wants.wants,
+      terms: wants.terms,
+      shown: wants.shown,
+      saidAt: wants.saidAt,
+    },
+    roles: {
+      list: background.roles,
+      lines: background.lines,
+      shown: background.shown,
+      saidAt: background.saidAt,
+    },
+    work: [...recordWork(projection), ...gridWork(input.grid, "owner")],
+    hiddenProjects: projection.hiddenProjectCount ?? 0,
+  };
+}

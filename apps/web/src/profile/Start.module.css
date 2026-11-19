@@ -282,7 +282,7 @@
     gap: 4px 12px;
   }
 
-  .choice {
+  :is(.start, .kept) .choice {
     flex-wrap: wrap;
     gap: 2px 16px;
     padding-block: 8px;
@@ -307,14 +307,15 @@
   }
 }
 
-/* The answer you gave stays marked: raised, with an ink edge where it starts. */
-.choice[aria-pressed="true"] {
+/* The answer you gave stays marked: raised, with an ink edge where it starts.
+   Scoped so it outranks Instrument's .choice whatever order the chunks load. */
+:is(.start, .kept) .choice[aria-pressed="true"] {
   box-shadow:
     var(--fi-shadow-plate),
     inset 3px 0 0 var(--fi-ink);
 }
 
-.choice[aria-pressed="true"] > span:first-child {
+:is(.start, .kept) .choice[aria-pressed="true"] > span:first-child {
   color: var(--fi-ink);
   font-weight: var(--fi-w-name);
 }

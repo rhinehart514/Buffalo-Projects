@@ -1,0 +1,112 @@
+/*
+ * Claiming in place: a white plate on an unclaimed Organization page asking
+ * "Is this <Organization>?", with the email door as its one move. The send
+ * pill is the page's blue; nothing else here is.
+ */
+
+.prompt[data-instrument] {
+  display: grid;
+  gap: 12px;
+  min-height: 0;
+  padding: 24px;
+  border-radius: var(--fi-r-sheet);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+  container-type: normal;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fi-type-section);
+  font-weight: var(--fi-w-title);
+  letter-spacing: var(--fi-track-name);
+}
+
+.body {
+  margin: 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-body);
+  line-height: 1.5;
+}
+
+.label {
+  margin: 4px 0 0;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-label);
+  font-weight: var(--fi-w-name);
+}
+
+.door {
+  max-width: none;
+}
+
+/* On the person's Team: what came of each page they asked to keep. */
+.outcomes {
+  display: grid;
+  gap: 8px;
+  margin-block: 16px;
+}
+
+.outcomesTitle {
+  margin: 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  font-weight: var(--fi-w-name);
+}
+
+.outcomeRows {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outcome {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 12px 16px;
+  border-radius: var(--fi-r-plate);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+}
+
+.outcomeName {
+  color: var(--fi-ink);
+  font-weight: var(--fi-w-name);
+  text-decoration: none;
+}
+
+.outcomeName:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.outcomeName:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+  border-radius: var(--fi-r-micro);
+}
+
+/* A status is a word in its tone, never a dot. */
+.outcomeWord {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+}
+
+.outcomeWord[data-status="approved"] {
+  color: var(--fi-good);
+}
+
+.outcomeWord[data-status="rejected"] {
+  color: var(--fi-danger);
+}
+
+.outcomeLine {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+}

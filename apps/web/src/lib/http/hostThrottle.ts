@@ -45,9 +45,55 @@ export const DEFAULT_LIMIT: HostLimit = { concurrency: 4, minIntervalMs: 0 };
  */
 export const ADP_LIMIT: HostLimit = { concurrency: 1, minIntervalMs: 500 };
 
+/**
+ * Employer career sites read page by page (a Phenom search page, then one
+ * page per posting) instead of from a feed: one request a second each.
+ * Every host a Phenom, Eightfold or TalentBrew source reads is listed, and a test fails
+ * when a registered one is missing.
+ */
+export const CAREER_SITE_LIMIT: HostLimit = {
+  concurrency: 1,
+  minIntervalMs: 1_000,
+};
+export const CAREER_SITE_HOSTS: ReadonlySet<string> = new Set([
+  "careers.dollartree.com",
+  "careers.excellusbcbs.com",
+  "careers.familydollar.com",
+  "careers.highmarkhealth.org",
+  "careers.oreillyauto.com",
+  "careers.panerabread.com",
+  "careers.petco.com",
+  "careers.usfoods.com",
+  "corporate.target.com",
+  "jobs.advanceautoparts.com",
+  "jobs.cvshealth.com",
+  "jobs.nfta.com",
+  "jobs.northropgrumman.com",
+  "jobs.thermofisher.com",
+  "jobs.wegmans.com",
+  "talent.lowes.com",
+  "www.att.jobs",
+  "www3.erie.gov",
+]);
+
+/**
+ * Career sites whose robots.txt sets a Crawl-delay, in milliseconds. The
+ * robots guard does not read Crawl-delay, so the delay is kept here.
+ */
+export const CRAWL_DELAY_HOSTS: ReadonlyMap<string, number> = new Map([
+  ["www.dickssportinggoods.jobs", 10_000],
+]);
+
 export function hostLimit(group: string): HostLimit {
   if (group === WORKDAY_GROUP) {
     return WORKDAY_LIMIT;
+  }
+  const crawlDelay = CRAWL_DELAY_HOSTS.get(group);
+  if (crawlDelay !== undefined) {
+    return { concurrency: 1, minIntervalMs: crawlDelay };
+  }
+  if (CAREER_SITE_HOSTS.has(group)) {
+    return CAREER_SITE_LIMIT;
   }
   return group === "workforcenow.adp.com" ? ADP_LIMIT : DEFAULT_LIMIT;
 }
@@ -64,6 +110,23 @@ export const MAX_RATE_LIMIT_WAITS = 3;
  * run; the refresh tries it once more at the end of its lane.
  */
 export const MAX_SOURCE_RATE_LIMIT_WAIT_MS = 180_000;
+
+/**
+ * How long a bot challenge closes a throttle group. Since 2026-11-16 the
+ * refreshes have met HTTP 429 from nearly every myworkdayjobs.com tenant, and
+ * on 11-18 those answers carried `cf-mitigated: challenge`: Cloudflare asking
+ * for a browser, not a slower client. Waiting seconds and asking again only adds challenged requests
+ * (the 11/18 refreshes sent hundreds and spent most of 90 minutes backing
+ * off), so the group stays closed for the rest of the run.
+ */
+export const CHALLENGE_HOLD_MS = 60 * 60 * 1000;
+
+/** True when the response is a Cloudflare bot challenge, whatever its status. */
+export function isBotChallenge(
+  headers: { get(name: string): string | null } | null | undefined,
+): boolean {
+  return headers?.get("cf-mitigated")?.trim().toLowerCase() === "challenge";
+}
 
 /**
  * The wait before retry `attempt` (0-based) after a 429, or null to give up:
@@ -84,6 +147,8 @@ interface GroupState {
   active: number;
   nextStartAt: number;
   pausedUntil: number;
+  /** Until when a bot challenge keeps every request to the group unsent. */
+  challengedUntil: number;
   /** Serializes starts so waiting requests go in arrival order. */
   starts: Promise<void>;
   onRelease: (() => void) | null;
@@ -119,6 +184,7 @@ export class HostThrottle {
         active: 0,
         nextStartAt: 0,
         pausedUntil: 0,
+        challengedUntil: 0,
         starts: Promise.resolve(),
         onRelease: null,
       };
@@ -161,6 +227,23 @@ export class HostThrottle {
       state.onRelease = null;
       release?.();
     }
+  }
+
+  /** Closes the host's group after a bot challenge (CHALLENGE_HOLD_MS). */
+  challenge(hostname: string): void {
+    const state = this.#state(throttleGroup(hostname));
+    state.challengedUntil = Math.max(
+      state.challengedUntil,
+      this.#clock.now() + CHALLENGE_HOLD_MS,
+    );
+  }
+
+  /** True while a bot challenge keeps the host's group closed. */
+  challenged(hostname: string): boolean {
+    return (
+      (this.#groups.get(throttleGroup(hostname))?.challengedUntil ?? 0) >
+      this.#clock.now()
+    );
   }
 
   /** Holds every request to the host's group for `ms` (a 429 back-off). */

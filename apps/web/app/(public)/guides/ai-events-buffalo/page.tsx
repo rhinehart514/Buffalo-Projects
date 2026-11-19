@@ -43,6 +43,7 @@ export default async function AiEventsBuffaloGuide() {
       path={PATH}
       reviewed={formatGuideDate(reviewedAt)}
       reviewedAt={reviewedAt}
+      publishedAt="2026-08-14"
       listingsCheckedAt={upcoming.checkedAt}
       faqs={[
         {

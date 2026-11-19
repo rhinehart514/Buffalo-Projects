@@ -14,8 +14,11 @@ import { AgentsSection, call, HandoffBox, ShareBar } from "./AgentPanels";
 import styles from "./Import.module.css";
 
 import type { PersonalAgent } from "@/agentDelegation/repositoryHandoffs";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { Thumb } from "@/components/ui/Thumb";
+import { EmptyLine } from "@/profile/EmptyLine";
 import fi from "@/profile/Instrument.module.css";
-import { EmptyLine, Icon, Move, Thumb } from "@/profile/parts";
 import { projectPath } from "@/profile/paths";
 import { useProfile } from "@/profile/useProfile";
 import type { DeployMark, ImportedProject } from "@/projectImport/github";
@@ -192,7 +195,9 @@ export function ImportScreen() {
     reload: () => void load(),
   };
   const connectMove = (
-    <Move onClick={() => void connect()}>Connect GitHub</Move>
+    <Button variant="move" onClick={() => void connect()}>
+      Connect GitHub
+    </Button>
   );
 
   // A read that found nothing is the same as not having read. Beside the
@@ -385,7 +390,9 @@ function LoadedScreen(props: {
               {props.reading ? "Reading…" : "Read again"}
             </button>
           ) : (
-            <Move onClick={props.onConnect}>Connect GitHub</Move>
+            <Button variant="move" onClick={props.onConnect}>
+              Connect GitHub
+            </Button>
           )
         }
       />

@@ -92,6 +92,7 @@ function storeError(error: Error): Response {
 function approvedRecord(
   message: InboxMessage,
   record: EventSourceRecord,
+  candidateId: string,
 ):
   | { readonly ok: true; readonly record: EventSourceRecord }
   | {
@@ -114,6 +115,20 @@ function approvedRecord(
   }
   if (message.route.kind === "tip" && parsed.data.host === TIP_HOST) {
     return { ok: false, fieldErrors: { host: "Name who hosts the event" } };
+  }
+  if (message.route.kind === "person") {
+    // A person's event is theirs (ADR 0007): their name hosts it, and their
+    // own words describe it, which the admin form doesn't carry.
+    const draft = message.candidates.find(({ id }) => id === candidateId);
+    return {
+      ok: true,
+      record: {
+        ...parsed.data,
+        id: draft?.record.id ?? parsed.data.id,
+        host: message.route.name,
+        description: draft?.record.description ?? null,
+      },
+    };
   }
   return { ok: true, record: parsed.data };
 }
@@ -147,7 +162,11 @@ export function createAdminInboxHandlers(
       );
       return json({ ok: true, message: updated });
     }
-    const approved = approvedRecord(message, command.record);
+    const approved = approvedRecord(
+      message,
+      command.record,
+      command.candidateId,
+    );
     if (!approved.ok) {
       return json(
         { error: "Event is invalid", fieldErrors: approved.fieldErrors },

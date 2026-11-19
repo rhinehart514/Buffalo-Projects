@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
 
 import {
   SettingsInlineAction,
   SettingsLine,
 } from "../components/SettingsAtoms";
 
+import { say } from "@/components/patterns/Say/say";
 import type { Builder } from "@/domain/builderContract";
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { clientRequest } from "@/lib/http/clientRequest";
@@ -52,9 +52,14 @@ export function ExposureSection({
         onSaved(next);
       }
       emitBuilderChanged();
-      toast.success(done);
+      say({ look: "toast", tone: "done", text: done, irreversible: true });
     } catch {
-      toast.error("Couldn’t change that. Try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Couldn’t change that. Try again.",
+        irreversible: true,
+      });
     } finally {
       setBusy(null);
     }

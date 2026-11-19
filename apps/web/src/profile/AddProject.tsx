@@ -5,14 +5,18 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import add from "./AddProject.module.css";
 import { Line } from "./OfferingComposer";
-import { Icon, Move, OwnPicture, Thumb, useSay } from "./parts";
 import { projectPath } from "./paths";
 import { NamingFields, NamingForm } from "./ProjectNaming";
-import { Sheet, sheet } from "./Sheet";
 import type { ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { say } from "@/components/patterns/Say/say";
+import { Sheet, sheet } from "@/components/patterns/Sheet";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { OwnPicture } from "@/components/ui/OwnPicture";
+import { Thumb } from "@/components/ui/Thumb";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 
 export type Way = "address" | "name";
@@ -43,7 +47,6 @@ export function AddProject({
   rows?: readonly ProjectRow[];
   onClose?: () => void;
 }) {
-  const say = useSay();
   const close = () => onClose?.();
   const router = useTransitionRouter();
   const addressField = useRef<HTMLInputElement>(null);
@@ -158,7 +161,10 @@ export function AddProject({
         setAlready(added);
         return;
       }
-      say({ text: `${added.name} added. Only you can see it.` });
+      say({
+        text: `${added.name} added. Only you can see it.`,
+        irreversible: true,
+      });
       close();
       // A name alone has nothing to show in a list: its page is where it gets
       // a picture, an address and someone to send it to.
@@ -253,12 +259,12 @@ export function AddProject({
                 Open it
               </Link>
             </p>
-            <Move tone="quiet" onClick={() => setRenaming(true)}>
+            <Button variant="move-quiet" onClick={() => setRenaming(true)}>
               Change the name
-            </Move>
-            <Move data-add-done="" onClick={close}>
+            </Button>
+            <Button variant="move" data-add-done="" onClick={close}>
               Done
-            </Move>
+            </Button>
           </div>
         </div>
       </Sheet>
@@ -376,12 +382,12 @@ export function AddProject({
               From GitHub
             </Link>
           </p>
-          <Move tone="quiet" disabled={Boolean(busy)} onClick={close}>
+          <Button variant="move-quiet" disabled={Boolean(busy)} onClick={close}>
             Cancel
-          </Move>
-          <Move type="submit" working={busy}>
+          </Button>
+          <Button variant="move" type="submit" working={busy}>
             Add it
-          </Move>
+          </Button>
         </div>
       </form>
     </Sheet>

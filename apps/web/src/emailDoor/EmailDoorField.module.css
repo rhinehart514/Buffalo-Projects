@@ -140,7 +140,8 @@
   color: var(--fi-muted);
 }
 
-.send {
+/* Under .door so it outranks Button's variant rules in any chunk order. */
+.door .send {
   display: inline-flex;
   height: 32px;
   flex: none;
@@ -161,22 +162,22 @@
 }
 
 @media (hover: hover) {
-  .send:hover:not(:disabled) {
+  .door .send:hover:not(:disabled) {
     background: var(--fi-blue-text);
   }
 }
 
-.send:active:not(:disabled) {
+.door .send:active:not(:disabled) {
   transform: scale(0.96);
 }
 
-.send:focus-visible {
+.door .send:focus-visible {
   outline: 2px solid var(--fi-blue);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--fi-sunk);
 }
 
-.send[data-working="true"] {
+.door .send[data-working="true"] {
   background: var(--fi-blue-soft);
   color: var(--fi-blue-text);
   cursor: progress;
@@ -299,13 +300,13 @@
   .shape,
   .rest,
   .fieldLayer,
-  .send,
+  .door .send,
   .text {
     transition-property: opacity, background-color;
   }
 
   .rest:active,
-  .send:active:not(:disabled),
+  .door .send:active:not(:disabled),
   .text:active:not(:disabled) {
     transform: none;
   }

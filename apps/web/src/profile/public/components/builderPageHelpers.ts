@@ -28,31 +28,3 @@ export function formatDisplayName(name: string): string {
   // A real multi-word lowercase name — Title-case it.
   return trimmed.replace(/\b\p{L}/gu, (ch) => ch.toUpperCase());
 }
-
-export function getContactLink(builder: {
-  socialLinks?: {
-    linkedin?: string;
-    website?: string;
-    github?: string;
-    twitter?: string;
-  };
-  projectUrl?: string;
-}) {
-  const links = builder.socialLinks;
-  if (links?.linkedin) {
-    return { href: links.linkedin, label: "Contact on LinkedIn" };
-  }
-  if (links?.website) {
-    return { href: links.website, label: "Contact / collaborate" };
-  }
-  if (links?.github) {
-    return { href: links.github, label: "View GitHub" };
-  }
-  if (links?.twitter) {
-    return { href: links.twitter, label: "Contact on X" };
-  }
-  if (builder.projectUrl) {
-    return { href: builder.projectUrl, label: "Open live work" };
-  }
-  return null;
-}

@@ -128,11 +128,16 @@ describe("Job detail evidence", () => {
       (entry) => entry.sourceId === job.sourceId,
     );
     const summary = container.querySelector("header p:last-of-type");
+    const confirmationLine = summary?.firstElementChild;
     if (run?.status === "healthy") {
-      expect(summary).toHaveTextContent(/^Still on .+ site as of .+\.$/);
+      expect(confirmationLine).toHaveTextContent(
+        /^Still on .+ site as of .+\.$/,
+      );
     } else {
-      expect(summary).toHaveTextContent(/^Last confirmed /);
+      expect(confirmationLine).toHaveTextContent(/^Last confirmed /);
     }
+    const careers = summary?.querySelector('a[href^="/jobs/employer/"]');
+    expect(careers).toHaveTextContent(`${job.employer} careers`);
     const sourceLink = summary?.querySelector("a");
     expect(sourceLink?.getAttribute("href")).toBe(`/go/job/${slug}?to=source`);
     expect(sourceLink).toHaveAttribute(

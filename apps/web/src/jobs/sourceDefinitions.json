@@ -3,60 +3,18 @@
     "source": {
       "sourceId": "advance-auto-parts-advanceauto-wd5-myworkdayjobs-com-advanceexternalcareers",
       "organization": "Advance Auto Parts",
-      "sourceUrl": "https://advanceauto.wd5.myworkdayjobs.com/AdvanceExternalCareers",
+      "sourceUrl": "https://jobs.advanceautoparts.com/us/en/search-results?qstate=New%20York",
       "sourceTier": "canonical-employer",
       "sector": "retail_hospitality_food",
       "geography": "Western New York",
-      "platform": "Workday (behind Phenom jobs.advanceautoparts.com)",
-      "verifiedAt": "2026-11-03"
+      "platform": "Phenom career site (jobs.advanceautoparts.com) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "phenom-career-site",
       "opportunityKind": "job",
-      "host": "https://advanceauto.wd5.myworkdayjobs.com",
-      "tenant": "advanceauto",
-      "board": "AdvanceExternalCareers",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "406cbb31efe701d3586397ea0d0e3462",
-          "406cbb31efe70153ab76bed50d0e1f49",
-          "406cbb31efe701e50b9266f00d0e3269",
-          "406cbb31efe7013406ec62e80d0e6e5f",
-          "406cbb31efe7019949724cf20d0eb76b",
-          "406cbb31efe7014f70c770c00d0ef82e",
-          "406cbb31efe701434d1450f20d0ebc6b",
-          "406cbb31efe701f96fc295e30d0e375a",
-          "406cbb31efe7015b09433eb60d0ed321",
-          "406cbb31efe7017f71c723f70d0ed471",
-          "406cbb31efe70110817cdbcf0d0edb41",
-          "406cbb31efe701095952e5c70d0ee037",
-          "406cbb31efe701c9cc7885020e0e9880",
-          "406cbb31efe701fb11ecd8ec0d0e0e65",
-          "406cbb31efe70195c604bbd00d0ef842",
-          "406cbb31efe701ca28e157db0d0ee64f",
-          "406cbb31efe7012f8f4f6dc80d0e8f38",
-          "406cbb31efe70155732e1ef80d0e2373",
-          "406cbb31efe7015e79ba18eb0d0ed962",
-          "406cbb31efe701b75f7a56bd0d0ee32a",
-          "406cbb31efe701e32f7478fe0d0e707b",
-          "406cbb31efe701c74f1401ff0d0e1f7c",
-          "406cbb31efe701d9b7bf13ea0d0e8561",
-          "406cbb31efe701b5f9f76af10d0e866a",
-          "406cbb31efe701dc45cd7ce10d0e8557",
-          "406cbb31efe7011fbcf250e70d0e1f5e",
-          "406cbb31efe7019907beabf70d0e8872",
-          "406cbb31efe701544dd7f0d90d0e294e",
-          "406cbb31efe701ae32341bd50d0e5c48",
-          "406cbb31efe701afef38abda0d0e0a4f",
-          "406cbb31efe70168a40c6dc00d0ef32e",
-          "406cbb31efe701252007bad50d0e1a49"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://jobs.advanceautoparts.com",
+      "states": ["New York"]
     },
     "policy": {
       "automatic": true,
@@ -84,9 +42,7 @@
       "board": "alkegen",
       "searchText": "",
       "appliedFacets": {
-        "locations": [
-          "cee65a4db3f5016a08a8408f18e5832d"
-        ]
+        "locations": ["cee65a4db3f5016a08a8408f18e5832d"]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -116,9 +72,7 @@
       "opportunityKind": "job",
       "apiBaseUrl": "https://api.lever.co/v0/postings",
       "companySlug": "andersencorp",
-      "locationFilters": [
-        "Buffalo, NY"
-      ],
+      "locationFilters": ["Buffalo, NY"],
       "pageSize": 100,
       "maxPages": 50,
       "maxJobs": 1000,
@@ -220,9 +174,7 @@
       "board": "Audacy",
       "searchText": "",
       "appliedFacets": {
-        "locations": [
-          "0883f87238581000ce5b3d6b19120000"
-        ]
+        "locations": ["0883f87238581000ce5b3d6b19120000"]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -296,11 +248,7 @@
       "opportunityKind": "job",
       "apiBaseUrl": "https://api.lever.co/v0/postings",
       "companySlug": "boxlunch",
-      "locationFilters": [
-        "Buffalo NY",
-        "Buffalo, NY",
-        "Niagara Falls, NY"
-      ],
+      "locationFilters": ["Buffalo NY", "Buffalo, NY", "Niagara Falls, NY"],
       "pageSize": 100,
       "maxPages": 50,
       "maxJobs": 1000,
@@ -400,9 +348,7 @@
     },
     "collector": {
       "adapter": "icims-portal",
-      "organizationAliases": [
-        "Calspan LLC"
-      ],
+      "organizationAliases": ["Calspan LLC"],
       "opportunityKind": "job",
       "portalUrl": "https://careers-calspan.icims.com",
       "maxJobs": 1000
@@ -505,9 +451,7 @@
       "opportunityKind": "job",
       "appUrl": "https://chsblawsonprd-lm01.cloud.infor.com:1444/lmghr/Jobs",
       "hrOrganization": "CHS",
-      "jobBoards": [
-        "EXTERNAL"
-      ],
+      "jobBoards": ["EXTERNAL"],
       "pageSize": 100,
       "maxJobs": 1000,
       "includeDetails": true
@@ -532,9 +476,7 @@
     },
     "collector": {
       "adapter": "icims-portal",
-      "organizationAliases": [
-        "CHA Consulting, Inc."
-      ],
+      "organizationAliases": ["CHA Consulting, Inc."],
       "opportunityKind": "job",
       "portalUrl": "https://jobs-challp.icims.com",
       "maxJobs": 1000
@@ -636,10 +578,7 @@
     },
     "collector": {
       "adapter": "paylocity-board",
-      "organizationAliases": [
-        "CUBRC, Inc.",
-        "CUBRC Inc"
-      ],
+      "organizationAliases": ["CUBRC, Inc.", "CUBRC Inc"],
       "opportunityKind": "job",
       "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/34145251-41dd-4b75-af5f-6e15971a4c43/CUBRC-INC",
       "maxJobs": 1000,
@@ -656,42 +595,18 @@
     "source": {
       "sourceId": "cvs-health-cvshealth-wd1-myworkdayjobs-com-cvs-health-careers",
       "organization": "CVS Health",
-      "sourceUrl": "https://cvshealth.wd1.myworkdayjobs.com/CVS_Health_Careers",
+      "sourceUrl": "https://jobs.cvshealth.com/us/en/search-results?qstate=New%20York",
       "sourceTier": "canonical-employer",
       "sector": "healthcare",
       "geography": "Western New York",
-      "platform": "Workday (behind Phenom jobs.cvshealth.com)",
-      "verifiedAt": "2026-11-03"
+      "platform": "Phenom career site (jobs.cvshealth.com) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "phenom-career-site",
       "opportunityKind": "job",
-      "host": "https://cvshealth.wd1.myworkdayjobs.com",
-      "tenant": "cvshealth",
-      "board": "CVS_Health_Careers",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "e75b3cfda6d41000edb1181844cb0000",
-          "e75b3cfda6d41000edb0f65539ce0000",
-          "e75b3cfda6d41000edb0caed48a90000",
-          "e75b3cfda6d41000edb0b2d440ca0000",
-          "e75b3cfda6d41000edb1af7462250000",
-          "e75b3cfda6d41000edb173c704fc0000",
-          "e75b3cfda6d41000edb170c4ea0d0000",
-          "e75b3cfda6d41000edafad2ea4c70000",
-          "e75b3cfda6d41000edb2b8f481c10000",
-          "e75b3cfda6d41000edb2c201dd3d0000",
-          "e75b3cfda6d41000edb26ffbebb90000",
-          "e75b3cfda6d41000edad27ecabe80000",
-          "e75b3cfda6d41000edac208f858d0000",
-          "e75b3cfda6d41000edabf177bf620000"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://jobs.cvshealth.com",
+      "states": ["New York"]
     },
     "policy": {
       "automatic": true,
@@ -725,9 +640,7 @@
         "iCIMS-Hourly",
         "iCIMS-ANZ"
       ],
-      "regions": [
-        "NY"
-      ],
+      "regions": ["NY"],
       "pageSize": 100,
       "maxPages": 50
     },
@@ -742,42 +655,20 @@
     "source": {
       "sourceId": "dick-s-sporting-goods-dickssportinggoods-wd1-myworkdayjobs-com-dsg",
       "organization": "Dick's Sporting Goods",
-      "sourceUrl": "https://dickssportinggoods.wd1.myworkdayjobs.com/DSG",
+      "sourceUrl": "https://www.dickssportinggoods.jobs/jobs/",
       "sourceTier": "canonical-employer",
       "sector": "retail_hospitality_food",
       "geography": "Buffalo, Erie County, Niagara County",
-      "platform": "Workday (dickssportinggoods.wd1.myworkdayjobs.com, DSG board)",
-      "verifiedAt": "2026-10-30"
+      "platform": "Employer careers site (www.dickssportinggoods.jobs) sitemap and JobPosting pages, over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "jsonld-sitemap",
       "opportunityKind": "job",
-      "host": "https://dickssportinggoods.wd1.myworkdayjobs.com",
-      "tenant": "dickssportinggoods",
-      "board": "DSG",
-      "siteLocations": {
-        "Store0422 Walden Galleria NY": "Buffalo, NY",
-        "Store0689 Orchard Park NY": "Orchard Park, NY",
-        "Store1137 Batavia NY": "Batavia, NY",
-        "Store1565 Amherst NY": "Amherst, NY",
-        "Store3043 Buffalo NY": "Buffalo, NY",
-        "Store4449 Niagara NY": "Niagara Falls, NY"
-      },
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "451b0d7174c41003d335da5ece9f0000",
-          "451b0d7174c41003d337527ca9cf0000",
-          "451b0d7174c41003d332763126250000",
-          "5d5e33e5d7641001fe674bb5b7fe0000",
-          "451b0d7174c41003d3361f8fb5970000",
-          "e0ed624346821000cadd00667a3f0000"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "sitemapUrl": "https://www.dickssportinggoods.jobs/jobs-sitemap.xml",
+      "jobPathPattern": "^/job/[^/]+/(?<place>[a-z0-9-]+)-(?<state>[a-z]{2})/(?<id>\\d+)/?$",
+      "states": ["ny"],
+      "organizationAliases": ["DICK'S Sporting Goods"]
     },
     "policy": {
       "automatic": true,
@@ -790,59 +681,18 @@
     "source": {
       "sourceId": "dollar-tree-dollartree-wd5-myworkdayjobs-com-dollartreeus",
       "organization": "Dollar Tree",
-      "sourceUrl": "https://dollartree.wd5.myworkdayjobs.com/dollartreeus",
+      "sourceUrl": "https://careers.dollartree.com/us/en/search-results?qstate=New%20York",
       "sourceTier": "canonical-employer",
       "sector": "retail_hospitality_food",
       "geography": "Western New York",
-      "platform": "Workday (behind Phenom careers.dollartree.com)",
-      "verifiedAt": "2026-11-03"
+      "platform": "Phenom career site (careers.dollartree.com) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "phenom-career-site",
       "opportunityKind": "job",
-      "host": "https://dollartree.wd5.myworkdayjobs.com",
-      "tenant": "dollartree",
-      "board": "dollartreeus",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "e545a87c8fb5100200180dfd97de0000",
-          "0e3e6db9d6241001ffd22ec91a810000",
-          "e545a87c8fb5100200175362e5900000",
-          "8755d125bd8a1001ffd7c433ac540000",
-          "0e3e6db9d6241001ffd1d1226c9d0000",
-          "e545a87c8fb51002001704c4518c0000",
-          "e545a87c8fb510020016ee8ea17f0000",
-          "e545a87c8fb5100200168e8ac24e0000",
-          "d98acfa3004e10012225dbb4cca90000",
-          "8755d125bd8a1001ffdb91b5f4dc0000",
-          "65aa6435ddf51001ffc8e226dd140000",
-          "65aa6435ddf51001ffc8d1e949ec0000",
-          "65aa6435ddf51001ffc893fac6420000",
-          "e545a87c8fb51002001ae2a0ae8b0000",
-          "65aa6435ddf51001ffc7ba5bb6c40000",
-          "8755d125bd8a1001ffda5a960a0f0000",
-          "8755d125bd8a1001ffdf5de7816b0000",
-          "8755d125bd8a1001ffdf3e7a65640000",
-          "65aa6435ddf51001ffcc8f2d27920000",
-          "0e3e6db9d6241001ffd91c6f75280000",
-          "e545a87c8fb51002001dfd98981f0000",
-          "65aa6435ddf51001ffcb48a1e7f10000",
-          "0e3e6db9d6241001ffd7c0e291a20000",
-          "e545a87c8fb51002001d2e6e35520000",
-          "65aa6435ddf51001ffcfa62aca4c0000",
-          "65aa6435ddf51001ffceebc494ba0000",
-          "65aa6435ddf51001ffcf196ef1e60000",
-          "0e3e6db9d6241001ffdb1796d0ba0000",
-          "e545a87c8fb510020020a132289b0000",
-          "65aa6435ddf51001ffce6b114eca0000",
-          "65aa6435ddf51001ffcdd67bbfb50000"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://careers.dollartree.com",
+      "states": ["New York"]
     },
     "policy": {
       "automatic": true,
@@ -864,10 +714,7 @@
     },
     "collector": {
       "adapter": "icims-portal",
-      "organizationAliases": [
-        "Pediatric Specialty Care",
-        "Woodmark"
-      ],
+      "organizationAliases": ["Pediatric Specialty Care", "Woodmark"],
       "opportunityKind": "job",
       "portalUrl": "https://careers-postacute-affiliates.icims.com",
       "maxJobs": 1000
@@ -905,6 +752,112 @@
   },
   {
     "source": {
+      "sourceId": "excellus-bcbs-careers-excellusbcbs-com-us-en",
+      "organization": "Excellus BCBS",
+      "sourceUrl": "https://careers.excellusbcbs.com/us/en/search-results?qstate=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "finance_insurance",
+      "geography": "Buffalo, Erie County, New York State / multi-region",
+      "platform": "Phenom career site (careers.excellusbcbs.com; Univera Healthcare's site lists the same requisitions)",
+      "verifiedAt": "2026-11-19"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.excellusbcbs.com",
+      "states": ["New York"],
+      "organizationAliases": [
+        "Univera Healthcare",
+        "Excellus Health Plan",
+        "Excellus BlueCross BlueShield"
+      ]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "niagara-frontier-transportation-authority-jobs-nfta-com-jobposts-aspx",
+      "organization": "Niagara Frontier Transportation Authority",
+      "sourceUrl": "https://jobs.nfta.com/jobPosts.aspx",
+      "sourceTier": "canonical-employer",
+      "sector": "public_service",
+      "geography": "Buffalo, Erie County, Niagara County",
+      "platform": "NFTA job notices (jobs.nfta.com)",
+      "verifiedAt": "2026-11-19"
+    },
+    "collector": {
+      "adapter": "nfta-job-notices",
+      "opportunityKind": "job",
+      "listUrl": "https://jobs.nfta.com/jobPosts.aspx",
+      "organizationAliases": [
+        "NFTA",
+        "NFTA Metro",
+        "Niagara Frontier Transit Metro System"
+      ]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "erie-county-www3-erie-gov-employment-job-postings",
+      "organization": "Erie County",
+      "sourceUrl": "https://www3.erie.gov/employment/job-postings",
+      "sourceTier": "canonical-employer",
+      "sector": "public_service",
+      "geography": "Buffalo, Erie County",
+      "platform": "Erie County civil service job postings (www3.erie.gov); apply links go to the County's NEOGOV board",
+      "verifiedAt": "2026-11-19"
+    },
+    "collector": {
+      "adapter": "erie-county-job-postings",
+      "opportunityKind": "job",
+      "listUrl": "https://www3.erie.gov/employment/job-postings",
+      "organizationAliases": ["Erie County, NY", "County of Erie"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "lowe-s-talent-lowes-com-us-en",
+      "organization": "Lowe's",
+      "sourceUrl": "https://talent.lowes.com/us/en/search-results?qstate=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Phenom career site (talent.lowes.com)",
+      "verifiedAt": "2026-11-19"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://talent.lowes.com",
+      "states": ["New York"],
+      "organizationAliases": ["Lowe's Home Centers", "Lowes"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
       "sourceId": "extra-space-storage-extraspace-wd5-myworkdayjobs-com-ess-external",
       "organization": "Extra Space Storage",
       "sourceUrl": "https://extraspace.wd5.myworkdayjobs.com/ESS_External",
@@ -922,9 +875,7 @@
       "board": "ESS_External",
       "searchText": "",
       "appliedFacets": {
-        "Location_Region_State_Province": [
-          "9819bf0148e54f89adb255aa7bead635"
-        ]
+        "Location_Region_State_Province": ["9819bf0148e54f89adb255aa7bead635"]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -965,48 +916,18 @@
     "source": {
       "sourceId": "family-dollar-familydollar-wd503-myworkdayjobs-com-familydollarus",
       "organization": "Family Dollar",
-      "sourceUrl": "https://familydollar.wd503.myworkdayjobs.com/familydollarus",
+      "sourceUrl": "https://careers.familydollar.com/us/en/search-results?qstate=New%20York",
       "sourceTier": "canonical-employer",
       "sector": "retail_hospitality_food",
       "geography": "Western New York",
-      "platform": "Workday (behind Phenom careers.familydollar.com)",
-      "verifiedAt": "2026-11-03"
+      "platform": "Phenom career site (careers.familydollar.com) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "phenom-career-site",
       "opportunityKind": "job",
-      "host": "https://familydollar.wd503.myworkdayjobs.com",
-      "tenant": "familydollar",
-      "board": "familydollarus",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "e545a87c8fb5100200180dfd97de0000",
-          "0e3e6db9d6241001ffd1d1226c9d0000",
-          "e545a87c8fb510020016ee8ea17f0000",
-          "e545a87c8fb5100200168e8ac24e0000",
-          "8755d125bd8a1001ffdb1dbe19980000",
-          "65aa6435ddf51001ffc8d1e949ec0000",
-          "65aa6435ddf51001ffc75d174f5f0000",
-          "8755d125bd8a1001ffdf5de7816b0000",
-          "e545a87c8fb51002001f4b771adf0000",
-          "8755d125bd8a1001ffdf2783de220000",
-          "65aa6435ddf51001ffcc3024db890000",
-          "65aa6435ddf51001ffcc8f2d27920000",
-          "0e3e6db9d6241001ffd91c6f75280000",
-          "e545a87c8fb51002001d7682d72a0000",
-          "e545a87c8fb51002001dfd98981f0000",
-          "0e3e6db9d6241001ffd7c0e291a20000",
-          "65aa6435ddf51001ffd02e1d44310000",
-          "65aa6435ddf51001ffcfa62aca4c0000",
-          "65aa6435ddf51001ffcf50c5db390000",
-          "65aa6435ddf51001ffcf196ef1e60000"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://careers.familydollar.com",
+      "states": ["New York"]
     },
     "policy": {
       "automatic": true,
@@ -1102,9 +1023,7 @@
     },
     "collector": {
       "adapter": "icims-portal",
-      "organizationAliases": [
-        "Filtration Group Corp"
-      ],
+      "organizationAliases": ["Filtration Group Corp"],
       "opportunityKind": "job",
       "portalUrl": "https://careers-filtrationgroupcorp.icims.com",
       "maxJobs": 1000
@@ -1160,9 +1079,7 @@
       "board": "External",
       "searchText": "",
       "appliedFacets": {
-        "locations": [
-          "7f9f219be127019f241d8513f301edd7"
-        ]
+        "locations": ["7f9f219be127019f241d8513f301edd7"]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -1333,9 +1250,7 @@
       "opportunityKind": "job",
       "apiBaseUrl": "https://api.lever.co/v0/postings",
       "companySlug": "gtifabrication",
-      "locationFilters": [
-        "Buffalo, NY"
-      ],
+      "locationFilters": ["Buffalo, NY"],
       "pageSize": 100,
       "maxPages": 50,
       "maxJobs": 1000,
@@ -1377,29 +1292,23 @@
     "source": {
       "sourceId": "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
       "organization": "Highmark Health / Highmark Inc.",
-      "sourceUrl": "https://careers.highmarkhealth.org/brands/highmark-inc",
+      "sourceUrl": "https://careers.highmarkhealth.org/jobs?filter%5Bstate%5D=New%20York",
       "sourceTier": "canonical-employer",
       "sector": "finance_insurance",
       "geography": "Buffalo, Remote / New York eligible",
-      "platform": "Workday (highmarkhealth.wd1.myworkdayjobs.com, highmark board)",
-      "verifiedAt": "2026-09-29"
+      "platform": "Paradox career site (careers.highmarkhealth.org) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "paradox-career-site",
       "opportunityKind": "job",
-      "host": "https://highmarkhealth.wd1.myworkdayjobs.com",
-      "tenant": "highmarkhealth",
-      "board": "highmark",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "0e37f24cf6771000c9bff00275940000"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://careers.highmarkhealth.org",
+      "states": ["New York"],
+      "organizationAliases": [
+        "Highmark Health",
+        "Highmark Inc.",
+        "Allegheny Health Network"
+      ]
     },
     "policy": {
       "automatic": true,
@@ -1473,10 +1382,7 @@
     },
     "collector": {
       "adapter": "greenhouse-board-api",
-      "organizationAliases": [
-        "HP Hood LLC",
-        "Hood"
-      ],
+      "organizationAliases": ["HP Hood LLC", "Hood"],
       "opportunityKind": "job",
       "apiBaseUrl": "https://boards-api.greenhouse.io/v1/boards",
       "boardToken": "hoodhp",
@@ -1573,11 +1479,7 @@
       "opportunityKind": "job",
       "apiBaseUrl": "https://api.lever.co/v0/postings",
       "companySlug": "insomniacookies",
-      "locationFilters": [
-        "Buffalo NY",
-        "Buffalo, NY",
-        "Niagara Falls, NY"
-      ],
+      "locationFilters": ["Buffalo NY", "Buffalo, NY", "Niagara Falls, NY"],
       "pageSize": 100,
       "maxPages": 50,
       "maxJobs": 1000,
@@ -1660,11 +1562,7 @@
       "opportunityKind": "job",
       "appUrl": "https://css-y9x4ku9mqsygapwx-prd.inforcloudsuite.com/hcm/Jobs",
       "hrOrganization": "1000",
-      "jobBoards": [
-        "KH-EXTERNAL",
-        "OLEAN-EXTERNAL",
-        "BTLC-EXTERNAL"
-      ],
+      "jobBoards": ["KH-EXTERNAL", "OLEAN-EXTERNAL", "BTLC-EXTERNAL"],
       "pageSize": 100,
       "maxJobs": 1000,
       "includeDetails": true
@@ -1972,9 +1870,7 @@
     "collector": {
       "adapter": "statejobsny-vacancy-table",
       "opportunityKind": "civil_service_job",
-      "regions": [
-        "5"
-      ],
+      "regions": ["5"],
       "counties": [
         "Erie",
         "Niagara",
@@ -2013,9 +1909,7 @@
       "board": "nexstar",
       "searchText": "",
       "appliedFacets": {
-        "locations": [
-          "bb4234a7e07a01949d09e33c704d4c4d"
-        ]
+        "locations": ["bb4234a7e07a01949d09e33c704d4c4d"]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -2056,25 +1950,21 @@
     "source": {
       "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
       "organization": "Northrop Grumman (Amherst)",
-      "sourceUrl": "https://www.northropgrumman.com/careers/amherst",
+      "sourceUrl": "https://jobs.northropgrumman.com/careers?location=Buffalo%2C%20NY",
       "sourceTier": "canonical-employer",
       "sector": "manufacturing",
       "geography": "Buffalo, Erie County, New York State / multi-region",
-      "platform": "Workday / Northrop Grumman careers",
-      "verifiedAt": "2026-08-10"
+      "platform": "Eightfold career site (jobs.northropgrumman.com) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "eightfold-career-site",
       "opportunityKind": "job",
-      "host": "https://ngc.wd1.myworkdayjobs.com",
-      "tenant": "ngc",
-      "board": "Northrop_Grumman_External_Site",
-      "searchText": "Buffalo",
-      "appliedFacets": {},
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://jobs.northropgrumman.com",
+      "domain": "ngc.com",
+      "location": "Buffalo, NY",
+      "distanceKm": 160,
+      "organizationAliases": ["Northrop Grumman"]
     },
     "policy": {
       "automatic": true,
@@ -2118,42 +2008,18 @@
     "source": {
       "sourceId": "o-reilly-auto-parts-oreillyauto-wd1-myworkdayjobs-com-oreilly",
       "organization": "O'Reilly Auto Parts",
-      "sourceUrl": "https://oreillyauto.wd1.myworkdayjobs.com/oreilly",
+      "sourceUrl": "https://careers.oreillyauto.com/us/en/search-results?qstate=New%20York",
       "sourceTier": "canonical-employer",
       "sector": "retail_hospitality_food",
       "geography": "Western New York",
-      "platform": "Workday (oreillyauto tenant, oreilly board)",
-      "verifiedAt": "2026-11-13"
+      "platform": "Phenom career site (careers.oreillyauto.com) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "phenom-career-site",
       "opportunityKind": "job",
-      "host": "https://oreillyauto.wd1.myworkdayjobs.com",
-      "tenant": "oreillyauto",
-      "board": "oreilly",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "475af4b64cbe10019b7a0a73d8760000",
-          "4188efa20b27100109fcc9b29e1e0000",
-          "4188efa20b27100109fbae4fdee90000",
-          "8505d4e54afc10010af5aafe20730000",
-          "93c615679d201001ac7896c3a3f20000",
-          "f531b8cd58691000feb2d691d2490000",
-          "881d51b5d47010015bd0467d9e020000",
-          "54fdcd104a6510014d4f818c7d690000",
-          "ad279e80760b10014e4eed1c043d0000",
-          "365ef2e369bc10019e2af0970ce60000",
-          "6a2f827bdf7b10010cb24e6f398b0000",
-          "07692aab7b951001bba687933c020000",
-          "900c2a858a4b1001f79b2fc6d5b10000",
-          "900c2a858a4b10020358e2f1f65e0000"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://careers.oreillyauto.com",
+      "states": ["New York"]
     },
     "policy": {
       "automatic": true,
@@ -2166,41 +2032,19 @@
     "source": {
       "sourceId": "panera-bread-panerabread-wd5-myworkdayjobs-com-panera-careers",
       "organization": "Panera Bread",
-      "sourceUrl": "https://panerabread.wd5.myworkdayjobs.com/Panera_Careers",
+      "sourceUrl": "https://careers.panerabread.com/global/en/search-results?qstate=New%20York",
       "sourceTier": "canonical-employer",
       "sector": "retail_hospitality_food",
       "geography": "Western New York",
-      "platform": "Workday (panerabread tenant, Panera_Careers board)",
-      "verifiedAt": "2026-11-13"
+      "platform": "Phenom career site (careers.panerabread.com) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "phenom-career-site",
       "opportunityKind": "job",
-      "host": "https://panerabread.wd5.myworkdayjobs.com",
-      "tenant": "panerabread",
-      "board": "Panera_Careers",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "6823bb01e48310016b991419b6d782de",
-          "6823bb01e48310016b993c20fb9f8329",
-          "6823bb01e48310016b993f0e99f78330",
-          "6823bb01e48310016b9b54559557857f",
-          "6823bb01e48310016b9b7addac5f85c3",
-          "6823bb01e48310016b9b982b3acf8600",
-          "6823bb01e48310016ba0231ece4f8bad",
-          "6823bb01e48310016ba07fcef48f8c5d",
-          "6823bb01e48310016ba4d3c5332f90fb",
-          "6823bb01e48310016ba580dae8579230",
-          "6823bb01e48310016ba78d0d617f94bb",
-          "ced2a55c387f1041eee0e6fcf9742683",
-          "3cad400221461001a3dacfb9f9df0000"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://careers.panerabread.com",
+      "states": ["New York"],
+      "localePath": "/global/en"
     },
     "policy": {
       "automatic": true,
@@ -2237,33 +2081,18 @@
     "source": {
       "sourceId": "petco-petco-wd504-myworkdayjobs-com-external",
       "organization": "Petco",
-      "sourceUrl": "https://petco.wd504.myworkdayjobs.com/External",
+      "sourceUrl": "https://careers.petco.com/location/new-york-jobs/47428/6252001-5128638/3",
       "sourceTier": "canonical-employer",
       "sector": "retail_hospitality_food",
       "geography": "Western New York",
-      "platform": "Workday (petco tenant, External board)",
-      "verifiedAt": "2026-11-13"
+      "platform": "TalentBrew career site (careers.petco.com) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "talentbrew-location-pages",
       "opportunityKind": "job",
-      "host": "https://petco.wd504.myworkdayjobs.com",
-      "tenant": "petco",
-      "board": "External",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "4d53dd10bd67018c43c2f688a70e122d",
-          "4d53dd10bd67011bbb7b0b89a70e6a2d",
-          "4d53dd10bd6701c700584c89a70e8a2e",
-          "4d53dd10bd6701d8fc0b938ba70e8d37",
-          "4d53dd10bd67011ffe3f728ca70e333b"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://careers.petco.com",
+      "locationPath": "/location/new-york-jobs/47428/6252001-5128638/3"
     },
     "policy": {
       "automatic": true,
@@ -2512,9 +2341,7 @@
       "board": "Saputo_External_Careers",
       "searchText": "",
       "appliedFacets": {
-        "locations": [
-          "ea74eba31ec701edb83260dda001111e"
-        ]
+        "locations": ["ea74eba31ec701edb83260dda001111e"]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -2679,37 +2506,20 @@
     "source": {
       "sourceId": "target-target-wd5-myworkdayjobs-com-targetcareers",
       "organization": "Target",
-      "sourceUrl": "https://target.wd5.myworkdayjobs.com/targetcareers",
+      "sourceUrl": "https://corporate.target.com/careers/job-search",
       "sourceTier": "canonical-employer",
       "sector": "retail_hospitality_food",
       "geography": "Buffalo, Erie County, Niagara County, Chautauqua County",
-      "platform": "Workday (target.wd5.myworkdayjobs.com, targetcareers board)",
-      "verifiedAt": "2026-10-30"
+      "platform": "Target careers site (corporate.target.com) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "target-job-search",
       "opportunityKind": "job",
-      "host": "https://target.wd5.myworkdayjobs.com",
-      "tenant": "target",
-      "board": "targetcareers",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "daccab9f1d2501dfe29a3cf33b57c32b",
-          "daccab9f1d25012dcc0eb8f33b57e62b",
-          "daccab9f1d2501af422b94f33b57dc2b",
-          "daccab9f1d25017c47bc14cd3b579c1b",
-          "daccab9f1d2501a8e53e24703c57ca41",
-          "daccab9f1d25019f78c011033c57e22f",
-          "daccab9f1d2501e59b5471f33b57d22b",
-          "daccab9f1d25011f99574ef33b57c82b",
-          "93c4bad38e6110093d61783dd21f0000"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://corporate.target.com",
+      "latitude": 42.8864,
+      "longitude": -78.8784,
+      "maxDistanceKm": 200
     },
     "policy": {
       "automatic": true,
@@ -2768,9 +2578,7 @@
       "board": "US_External_Careers",
       "searchText": "",
       "appliedFacets": {
-        "locations": [
-          "07cfd038f824101f5686feec9e9f9ab6"
-        ]
+        "locations": ["07cfd038f824101f5686feec9e9f9ab6"]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -2788,31 +2596,19 @@
     "source": {
       "sourceId": "thermo-fisher-scientific-thermofisher-wd5-myworkdayjobs-com-thermofishercareers",
       "organization": "Thermo Fisher Scientific",
-      "sourceUrl": "https://thermofisher.wd5.myworkdayjobs.com/ThermoFisherCareers",
+      "sourceUrl": "https://jobs.thermofisher.com/global/en/search-results?qstate=New%20York",
       "sourceTier": "canonical-employer",
       "sector": "manufacturing",
       "geography": "Grand Island, Erie County",
-      "platform": "Workday (thermofisher tenant, ThermoFisherCareers board)",
-      "verifiedAt": "2026-11-13"
+      "platform": "Phenom career site (jobs.thermofisher.com) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "phenom-career-site",
       "opportunityKind": "job",
-      "host": "https://thermofisher.wd5.myworkdayjobs.com",
-      "tenant": "thermofisher",
-      "board": "ThermoFisherCareers",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "81172dbfc54110016872a325322e0000",
-          "8e512918bbd110019d44e754adc80000",
-          "940d4590dd1410016871f4135c5c0000"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://jobs.thermofisher.com",
+      "states": ["New York"],
+      "localePath": "/global/en"
     },
     "policy": {
       "automatic": true,
@@ -2896,29 +2692,23 @@
     "source": {
       "sourceId": "travelers-travelers-wd5-myworkdayjobs-com-external",
       "organization": "Travelers",
-      "sourceUrl": "https://travelers.wd5.myworkdayjobs.com/External",
+      "sourceUrl": "https://careers.travelers.com/job-search-results/",
       "sourceTier": "canonical-employer",
       "sector": "finance_insurance",
       "geography": "Buffalo, Erie County",
-      "platform": "Workday (travelers tenant, External board)",
-      "verifiedAt": "2026-11-13"
+      "platform": "Findly (Symphony Talent) career site (careers.travelers.com) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "findly-search-api",
       "opportunityKind": "job",
-      "host": "https://travelers.wd5.myworkdayjobs.com",
-      "tenant": "travelers",
-      "board": "External",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "89aa261a3abf01db4cf1e125672c9c63"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "apiUrl": "https://jobsapi-google.m-cloud.io/api/job/search",
+      "companyName": "companies/bf9637bf-a80e-40cb-a7a8-326912e9684f",
+      "query": "",
+      "atsPortalIds": ["Workday"],
+      "regions": ["NY"],
+      "pageSize": 100,
+      "maxPages": 20
     },
     "policy": {
       "automatic": true,
@@ -2957,31 +2747,18 @@
     "source": {
       "sourceId": "us-foods-usfoods-wd1-myworkdayjobs-com-usfoodscareersexternal",
       "organization": "US Foods",
-      "sourceUrl": "https://usfoods.wd1.myworkdayjobs.com/usfoodscareersExternal",
+      "sourceUrl": "https://careers.usfoods.com/us/en/search-results?qstate=New%20York",
       "sourceTier": "canonical-employer",
       "sector": "logistics_transportation",
       "geography": "Buffalo, Erie County",
-      "platform": "Workday (usfoods tenant, usfoodscareersExternal board)",
-      "verifiedAt": "2026-11-13"
+      "platform": "Phenom career site (careers.usfoods.com) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "phenom-career-site",
       "opportunityKind": "job",
-      "host": "https://usfoods.wd1.myworkdayjobs.com",
-      "tenant": "usfoods",
-      "board": "usfoodscareersExternal",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "219555bd7eda01bb155d2f853f2e9745",
-          "219555bd7eda016aa07fb4863f2e9c4b",
-          "219555bd7eda01846ff9dd823f2eba3c"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://careers.usfoods.com",
+      "states": ["New York"]
     },
     "policy": {
       "automatic": true,
@@ -3059,41 +2836,20 @@
     "source": {
       "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
       "organization": "Wegmans Food Markets",
-      "sourceUrl": "https://jobs.wegmans.com/en/buffalo-jobs",
+      "sourceUrl": "https://jobs.wegmans.com/en/location/new-york-united-states-jobs/1839/6252001-5128638/3",
       "sourceTier": "canonical-employer",
       "sector": "retail_hospitality_food",
       "geography": "Buffalo, Erie County, Niagara County",
-      "platform": "Workday (wegmans.wd1.myworkdayjobs.com, Wegmans board); jobs.wegmans.com TalentBrew front end",
-      "verifiedAt": "2026-10-15"
+      "platform": "TalentBrew career site (jobs.wegmans.com) over Workday",
+      "verifiedAt": "2026-11-18"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "talentbrew-location-pages",
       "opportunityKind": "job",
-      "host": "https://wegmans.wd1.myworkdayjobs.com",
-      "tenant": "wegmans",
-      "board": "Wegmans",
-      "siteLocations": {
-        "Alberta Drive": "675 Alberta Drive, Amherst, NY 14226",
-        "Amherst Street": "601 Amherst Street, Buffalo, NY 14207",
-        "Dick Road": "651 Dick Road, Depew, NY 14043",
-        "Losson Road": "4960 Transit Road, Depew, NY 14043",
-        "McKinley": "3740 McKinley Pkwy, Blasdell, NY 14219",
-        "Military Road": "1577 Military Road, Niagara Falls, NY 14304",
-        "Niagara Falls Blvd": "3135 Niagara Falls Blvd, Amherst, NY 14228",
-        "Sheridan Drive": "5275 Sheridan Drive, Williamsville, NY 14221",
-        "Transit Road": "8270 Transit Road, Williamsville, NY 14221",
-        "West Seneca": "370 Orchard Park Road, West Seneca, NY 14224"
-      },
-      "searchText": "",
-      "appliedFacets": {
-        "Location_Region_State_Province": [
-          "9819bf0148e54f89adb255aa7bead635"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://jobs.wegmans.com",
+      "locationPath": "/en/location/new-york-united-states-jobs/1839/6252001-5128638/3",
+      "organizationAliases": ["Wegmans"],
+      "payLabel": "Starting Pay"
     },
     "policy": {
       "automatic": true,
@@ -3270,9 +3026,7 @@
       },
       "searchText": "",
       "appliedFacets": {
-        "locations": [
-          "5f4afe7b92ae0155c1dff7e3c3001701"
-        ]
+        "locations": ["5f4afe7b92ae0155c1dff7e3c3001701"]
       },
       "pageSize": 20,
       "maxPages": 50,
@@ -3411,9 +3165,7 @@
       "endpoint": "https://jobs.43north.org/api-boards/search-jobs/",
       "boardId": "forge-buffalo",
       "parentSlug": "forge-buffalo",
-      "allowedSourceHosts": [
-        "jobs.43north.org"
-      ],
+      "allowedSourceHosts": ["jobs.43north.org"],
       "allowedApplyHosts": [
         "ats.rippling.com",
         "bechamo.com",
@@ -3467,10 +3219,7 @@
     "collector": {
       "adapter": "schoolspring-board",
       "opportunityKind": "job",
-      "domains": [
-        "wnyric.schoolspring.com",
-        "williamsville.schoolspring.com"
-      ],
+      "domains": ["wnyric.schoolspring.com", "williamsville.schoolspring.com"],
       "pageSize": 100,
       "maxPages": 10,
       "maxJobs": 1000
@@ -3671,9 +3420,7 @@
       "adapter": "isolved-hire-sitemap",
       "opportunityKind": "job",
       "boardUrl": "https://hospicebuffalojobs.applicantpro.com",
-      "organizationAliases": [
-        "Hospice Buffalo"
-      ],
+      "organizationAliases": ["Hospice Buffalo"],
       "maxJobs": 500
     },
     "policy": {
@@ -3827,9 +3574,7 @@
         "99": "Wyoming County Community Health System",
         "100": null
       },
-      "organizationAliases": [
-        "Wyoming County Community Health System"
-      ]
+      "organizationAliases": ["Wyoming County Community Health System"]
     },
     "policy": {
       "automatic": true,

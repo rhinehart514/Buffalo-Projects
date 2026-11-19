@@ -133,6 +133,10 @@ export interface OrganizationClaimRequestStore {
     subjectId: string,
   ): Promise<OrganizationClaimRequest | null>;
   listPending(limit?: number): Promise<readonly OrganizationClaimRequest[]>;
+  /** Every request one person made, newest first, so they always learn the outcome. */
+  listForSubject(
+    subjectId: string,
+  ): Promise<readonly OrganizationClaimRequest[]>;
   review(input: ReviewOrganizationClaimRequestInput): Promise<{
     readonly request: OrganizationClaimRequest;
     readonly organization: OrganizationRecordV1;
@@ -514,6 +518,26 @@ export function createOrganizationClaimRequestStore(
       return this.get(
         claimRequestId(normalizedOrganizationId, normalizedSubjectId),
       );
+    },
+
+    async listForSubject(
+      subjectId: string,
+    ): Promise<readonly OrganizationClaimRequest[]> {
+      const normalizedSubjectId = subjectId.trim();
+      if (!normalizedSubjectId) {
+        return [];
+      }
+      const snapshot = await db
+        .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
+        .where("claimantSubjectId", "==", normalizedSubjectId)
+        .limit(50)
+        .get();
+      return snapshot.docs
+        .map((document) => requestFromSnapshot(document))
+        .filter(
+          (request): request is OrganizationClaimRequest => request !== null,
+        )
+        .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
     },
 
     async listPending(

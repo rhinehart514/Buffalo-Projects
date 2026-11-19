@@ -1,22 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { AvatarUpload } from "../components/AvatarUpload";
 import s from "../components/Settings.module.css";
 import { SettingsField, SettingsInput } from "../components/SettingsAtoms";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import type { Builder } from "@/domain/builderContract";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { emitBuilderChanged } from "@/lib/projectEvents";
+import fi from "@/profile/Instrument.module.css";
 
-const ONE_LINER_MAX = 280;
-
-type IdentityWrite =
-  | { handle: string }
-  | { name: string; oneLiner: string; avatarUrl: string };
+type IdentityWrite = { handle: string } | { avatarUrl: string };
 
 async function save(body: IdentityWrite): Promise<Builder> {
   const { builder } = await clientRequest<{ builder?: Builder }>(
@@ -31,9 +29,9 @@ async function save(body: IdentityWrite): Promise<Builder> {
 }
 
 /**
- * Who you are on Buffalo Projects: picture, name, handle and one line. The
- * handle is the address of the public page, which stays closed until public
- * pages open; renaming it is still yours to do.
+ * The account side of who you are: your picture and your handle, the address
+ * of your page. Your name and one line are said on the page itself, where
+ * you see them as visitors will, so here they are read back with a way there.
  */
 export function IdentitySection({
   builder,
@@ -42,19 +40,14 @@ export function IdentitySection({
   builder: Builder;
   onSaved: (builder: Builder) => void;
 }) {
-  const [name, setName] = useState(builder.name);
   const [handle, setHandle] = useState(builder.handle);
-  const [line, setLine] = useState(builder.oneLiner ?? "");
   const [picture, setPicture] = useState(builder.avatarUrl ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const dirty =
-    name.trim() !== builder.name ||
-    handle.trim() !== builder.handle ||
-    line.trim() !== (builder.oneLiner ?? "") ||
-    picture !== (builder.avatarUrl ?? "");
-  const ready = name.trim().length > 0 && handle.trim().length >= 3;
+    handle.trim() !== builder.handle || picture !== (builder.avatarUrl ?? "");
+  const ready = handle.trim().length >= 3;
 
   async function submit() {
     setBusy(true);
@@ -66,14 +59,12 @@ export function IdentitySection({
         current = await save({ handle: handle.trim() });
         onSaved(current);
       }
-      const saved = await save({
-        name: name.trim(),
-        oneLiner: line.trim(),
-        avatarUrl: picture,
-      });
-      onSaved(saved);
+      if (picture !== (builder.avatarUrl ?? "")) {
+        current = await save({ avatarUrl: picture });
+        onSaved(current);
+      }
       emitBuilderChanged();
-      toast.success("Saved.");
+      say({ look: "toast", tone: "done", text: "Saved.", irreversible: true });
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -93,34 +84,29 @@ export function IdentitySection({
         void submit();
       }}
     >
+      <div className={s["row"]}>
+        <div className={s["rowText"]}>
+          <p className={s["name"]}>{builder.name}</p>
+          <p className={s["says"]}>{builder.oneLiner || "No one-liner yet"}</p>
+        </div>
+        <Link
+          href={`/b/${encodeURIComponent(builder.handle)}`}
+          className={fi["quiet"]}
+        >
+          Edit on your page
+        </Link>
+      </div>
       <AvatarUpload
         userId={builder.uid}
-        name={name || builder.name}
+        name={builder.name}
         currentAvatarUrl={picture}
         onUploadComplete={setPicture}
       />
-      <SettingsField id="settings-name" label="Name">
-        <SettingsInput
-          id="settings-name"
-          value={name}
-          onChange={setName}
-          disabled={busy}
-        />
-      </SettingsField>
       <SettingsField id="settings-handle" label="Handle">
         <SettingsInput
           id="settings-handle"
           value={handle}
           onChange={setHandle}
-          disabled={busy}
-        />
-      </SettingsField>
-      <SettingsField id="settings-line" label="In one line">
-        <SettingsInput
-          id="settings-line"
-          value={line}
-          onChange={(next) => setLine(next.slice(0, ONE_LINER_MAX))}
-          placeholder="What you make, know or are working toward"
           disabled={busy}
         />
       </SettingsField>
@@ -145,9 +131,7 @@ export function IdentitySection({
             variant="ghost"
             size="md"
             onClick={() => {
-              setName(builder.name);
               setHandle(builder.handle);
-              setLine(builder.oneLiner ?? "");
               setPicture(builder.avatarUrl ?? "");
               setError("");
             }}

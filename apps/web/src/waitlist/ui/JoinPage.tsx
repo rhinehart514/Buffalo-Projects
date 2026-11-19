@@ -1,0 +1,468 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+
+import { waitlistClient } from "../client";
+import {
+  betaAdmissionResponseSchema,
+  type JoinSource,
+  type MakingInput,
+  type MyWaitlistView,
+} from "../contracts";
+
+import local from "./JoinPage.module.css";
+import { MakingAnswer } from "./MakingAnswer";
+import { problemFrom } from "./MakingSheet";
+
+import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
+import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { EmailDoorField } from "@/emailDoor/EmailDoorField";
+import { clientRequest } from "@/lib/http/clientRequest";
+import styles from "@/profile/Instrument.module.css";
+import { useAuthStore } from "@/stores/authStore";
+
+/** Everything the page asks the server. Tests pass their own. */
+export interface JoinApi {
+  /** Whether this account is already let in (by the waitlist or a list). */
+  admitted(): Promise<boolean>;
+  mine(): Promise<MyWaitlistView | null>;
+  join(source: JoinSource): Promise<MyWaitlistView | null>;
+  saveMaking(input: MakingInput): Promise<MyWaitlistView | null>;
+  leave(): Promise<void>;
+  /** The real number waiting, or null when the API won't say. */
+  count(): Promise<number | null>;
+}
+
+export const liveJoinApi: JoinApi = {
+  async admitted() {
+    const parsed = betaAdmissionResponseSchema.safeParse(
+      await clientRequest<unknown>("/api/account/beta", { cache: "no-store" }),
+    );
+    return parsed.success && parsed.data.admitted;
+  },
+  mine: () => waitlistClient.mine(),
+  join: (source) => waitlistClient.join(source),
+  saveMaking: (input) => waitlistClient.saveMaking(input),
+  leave: () => waitlistClient.leave(),
+  count: () => waitlistClient.count(),
+};
+
+/** Who is looking at the page, as far as signing in goes. */
+export type JoinAccount =
+  | { kind: "checking" }
+  | { kind: "signed-out" }
+  | { kind: "unverified"; email: string | null }
+  | { kind: "signed-in"; email: string | null };
+
+type Standing =
+  | { kind: "loading" }
+  | { kind: "failed"; message: string }
+  | { kind: "admitted" }
+  | { kind: "line"; entry: MyWaitlistView | null };
+
+/** The launch film, with the captions it plays with. */
+export interface JoinFilm {
+  readonly src: string;
+  /** A WebVTT file of what is said. */
+  readonly captions: string;
+}
+
+const WHOLE = new Intl.NumberFormat("en-US");
+
+/** The public page a launch film sends people to: what it is, and the way in. */
+export function JoinPage({ film }: { film: JoinFilm | null }) {
+  const user = useAuthStore((store) => store.user);
+  const initialized = useAuthStore((store) => store.initialized);
+  const loading = useAuthStore((store) => store.loading);
+  const initialize = useAuthStore((store) => store.initialize);
+  const [source, setSource] = useState<JoinSource>("direct");
+
+  useEffect(() => {
+    void initialize();
+  }, [initialize]);
+
+  useEffect(() => {
+    setSource(joinSourceFrom(window.location.search));
+  }, []);
+
+  const account: JoinAccount =
+    !initialized || loading
+      ? { kind: "checking" }
+      : !user
+        ? { kind: "signed-out" }
+        : user.emailVerified
+          ? { kind: "signed-in", email: user.email }
+          : { kind: "unverified", email: user.email };
+
+  return (
+    <JoinScreen
+      account={account}
+      source={source}
+      film={film}
+      api={liveJoinApi}
+    />
+  );
+}
+
+/**
+ * Where a person arriving here came from, read from `?from=`: the launch film
+ * (`film`), someone's shared link (`share`), or anything else, which counts as
+ * coming straight to the site.
+ */
+export function joinSourceFrom(search: string | URLSearchParams): JoinSource {
+  const from = new URLSearchParams(search).get("from");
+  return from === "film" ? "film" : from === "share" ? "shared-link" : "direct";
+}
+
+/** The page itself, given who is looking and how to reach the server. */
+export function JoinScreen({
+  account,
+  source,
+  film,
+  api,
+}: {
+  account: JoinAccount;
+  source: JoinSource;
+  film: JoinFilm | null;
+  api: JoinApi;
+}) {
+  const [count, setCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .count()
+      .then((value) => {
+        if (active) {
+          setCount(value);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [api]);
+
+  return (
+    <div className={`${styles["screen"]} ${local["page"]}`} data-instrument="">
+      <div className={local["grid"]}>
+        <div className={local["lead"]}>
+          <p className={local["mark"]}>Profiles beta</p>
+          <h1 className={local["title"]}>
+            In Buffalo, your work is your network.
+          </h1>
+          <p className={local["what"]}>
+            Buffalo Projects is a free profile for whatever you’re making. Use
+            it to get hired, enter competitions, and find people to build with.
+          </p>
+          {film ? (
+            <figure className={local["film"]}>
+              <video
+                className={local["video"]}
+                src={film.src}
+                controls
+                playsInline
+                preload="metadata"
+                aria-label="The Buffalo Projects film"
+              >
+                <track
+                  kind="captions"
+                  src={film.captions}
+                  srcLang="en"
+                  label="English"
+                  default
+                />
+              </video>
+            </figure>
+          ) : null}
+          <div className={local["step"]}>
+            <Step account={account} source={source} api={api} />
+          </div>
+          <div className={local["notes"]}>
+            <p className={local["firstTime"]}>
+              Haven’t built anything yet?{" "}
+              <Link href="/start" className={local["inline"]}>
+                Start here.
+              </Link>
+            </p>
+            <p className={local["status"]}>It’s free and in beta.</p>
+            {count !== null ? (
+              <p className={local["count"]} data-testid="waitlist-count">
+                <span className={local["figure"]}>{WHOLE.format(count)}</span>{" "}
+                {count === 1 ? "person is" : "people are"} waiting.
+              </p>
+            ) : null}
+          </div>
+        </div>
+        <section className={local["answers"]} aria-label="Before you join">
+          <Answer title="What you get">
+            A profile for what you’re making: your projects, your work and what
+            you’re after, on one public page you edit where it stands. Jobs and
+            events stay open to you while you wait.
+          </Answer>
+          <Answer title="When you get in">
+            We let people in by hand, a few at a time. People who signed up
+            earlier go first.
+          </Answer>
+          <Answer title="What it costs">Nothing. It’s free.</Answer>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Answer({ title, children }: { title: string; children: string }) {
+  return (
+    <div className={local["answer"]}>
+      <h2 className={local["answerTitle"]}>{title}</h2>
+      <p className={local["answerWords"]}>{children}</p>
+    </div>
+  );
+}
+
+/** The one thing to do here, for whoever is looking. */
+function Step({
+  account,
+  source,
+  api,
+}: {
+  account: JoinAccount;
+  source: JoinSource;
+  api: JoinApi;
+}) {
+  const [standing, setStanding] = useState<Standing>({ kind: "loading" });
+  const signedIn = account.kind === "signed-in";
+
+  const load = useCallback(async () => {
+    setStanding({ kind: "loading" });
+    try {
+      const [admitted, entry] = await Promise.all([api.admitted(), api.mine()]);
+      setStanding(
+        admitted || entry?.status === "admitted"
+          ? { kind: "admitted" }
+          : { kind: "line", entry },
+      );
+    } catch (error) {
+      setStanding({
+        kind: "failed",
+        message: problemFrom(error instanceof Error ? error : null),
+      });
+    }
+  }, [api]);
+
+  useEffect(() => {
+    if (signedIn) {
+      void load();
+    }
+  }, [signedIn, load]);
+
+  if (account.kind === "checking") {
+    return <Holding />;
+  }
+  if (account.kind === "signed-out") {
+    return (
+      <EmailDoorField
+        className={local["door"]}
+        startOpen
+        actionLabel="Join the waitlist"
+        submitLabel="Join the waitlist"
+        intent={{ kind: "waitlist", payload: { source } }}
+        sentNote="Open the link in that email and you’re on the list. There’s nothing else to fill in."
+      />
+    );
+  }
+  if (account.kind === "unverified") {
+    return (
+      <div className={local["verify"]}>
+        <p className={local["statement"]}>
+          Confirm your email, then you can join.
+        </p>
+        <EmailVerificationPrompt
+          email={account.email}
+          onVerified={() => window.location.reload()}
+        />
+      </div>
+    );
+  }
+
+  switch (standing.kind) {
+    case "loading":
+      return <Holding />;
+    case "failed":
+      return (
+        <div className={local["state"]} role="alert">
+          <p className={local["statement"]}>Couldn’t check your place.</p>
+          <p className={local["muted"]}>{standing.message}</p>
+          <div className={local["moves"]}>
+            <Button variant="move" onClick={() => void load()}>
+              Try again
+            </Button>
+          </div>
+        </div>
+      );
+    case "admitted":
+      return (
+        <div className={local["state"]}>
+          <p className={local["statement"]}>You’re in.</p>
+          <p className={local["muted"]}>
+            Your profile is ready. You can publish it and use the rest of
+            Buffalo Projects.
+          </p>
+          <div className={local["moves"]}>
+            <Link href="/app" className={styles["primary"]}>
+              Open your profile
+            </Link>
+          </div>
+        </div>
+      );
+    case "line":
+      return standing.entry?.status === "waiting" ? (
+        <Waiting
+          entry={standing.entry}
+          api={api}
+          onChange={(entry) => setStanding({ kind: "line", entry })}
+        />
+      ) : (
+        <NotYet
+          left={standing.entry?.status === "removed"}
+          email={account.email}
+          source={source}
+          api={api}
+          onJoined={(entry) => setStanding({ kind: "line", entry })}
+        />
+      );
+  }
+}
+
+/** Room for the step while it is read, so nothing below moves. */
+function Holding() {
+  return (
+    <div className={local["holding"]} role="status" aria-busy="true">
+      <span className={local["hidden"]}>Checking your place</span>
+    </div>
+  );
+}
+
+/** Signed in, not in the line: one press joins. */
+function NotYet({
+  left,
+  email,
+  source,
+  api,
+  onJoined,
+}: {
+  left: boolean;
+  email: string | null;
+  source: JoinSource;
+  api: JoinApi;
+  onJoined: (entry: MyWaitlistView | null) => void;
+}) {
+  const [working, setWorking] = useState<string | undefined>();
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function join() {
+    setWorking("Joining");
+    setProblem(null);
+    try {
+      onJoined(await api.join(source));
+    } catch (error) {
+      setProblem(problemFrom(error instanceof Error ? error : null));
+      setWorking(undefined);
+    }
+  }
+
+  return (
+    <div className={local["state"]}>
+      <p className={local["muted"]}>
+        {left
+          ? "You took yourself off the list. You can join again any time."
+          : email
+            ? `You’re signed in as ${email}.`
+            : "You’re signed in."}
+      </p>
+      <div className={local["moves"]}>
+        <Button variant="move" working={working} onClick={() => void join()}>
+          Join the waitlist
+        </Button>
+      </div>
+      {problem ? (
+        <p className={local["problem"]} role="alert">
+          {problem}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** In the line: the place, the one question, the profile, and a way out. */
+function Waiting({
+  entry,
+  api,
+  onChange,
+}: {
+  entry: MyWaitlistView;
+  api: JoinApi;
+  onChange: (entry: MyWaitlistView | null) => void;
+}) {
+  const [leaving, setLeaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function leave() {
+    setLeaving(true);
+    setProblem(null);
+    try {
+      await api.leave();
+      onChange(await api.mine());
+    } catch (error) {
+      setProblem(problemFrom(error instanceof Error ? error : null));
+      setLeaving(false);
+    }
+  }
+
+  return (
+    <div className={local["waiting"]}>
+      <div className={local["onList"]}>
+        <p className={local["statement"]} role="status">
+          You’re on the list.
+        </p>
+        {entry.place !== null ? (
+          <p className={local["place"]}>
+            <span className={local["placeFigure"]}>
+              {WHOLE.format(entry.place)}
+            </span>
+            <span className={local["placeWords"]}>
+              {entry.place === 1
+                ? "You’re next in line. Only you can see this."
+                : "Your place in line. Only you can see this."}
+            </span>
+          </p>
+        ) : null}
+      </div>
+      <MakingAnswer
+        entry={entry}
+        save={(input) => api.saveMaking(input)}
+        onSaved={onChange}
+      />
+      <div className={local["moves"]}>
+        <Link href="/jobs" className={styles["quiet"]}>
+          Browse jobs
+        </Link>
+        <ConfirmButton
+          label="Take me off the list"
+          confirm="Take me off"
+          keep="Stay on the list"
+          size="regular"
+          busy={leaving}
+          onConfirm={() => void leave()}
+        />
+      </div>
+      {problem ? (
+        <p className={local["problem"]} role="alert">
+          {problem}
+        </p>
+      ) : null}
+    </div>
+  );
+}

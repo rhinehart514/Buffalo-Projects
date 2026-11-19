@@ -1,5 +1,6 @@
 import "server-only";
 
+import { createOrganizationAdjustments } from "./adjustments";
 import type { OrganizationPublicProjectionV1 } from "./contracts";
 import { ANSWER_FOR_ASKER, type EmployerAnswer } from "./employerAnswer";
 import {
@@ -18,6 +19,9 @@ import {
 import { organizationOpenRoles, type OpenRoleJob } from "./openRoles";
 import type { OpenRolesRead } from "./openRolesRead";
 import { loadOrganizationPage } from "./pageRead";
+import type { RoleAnswers } from "./roleAnswers";
+import { readRoleAnswers } from "./roleAnswersRead";
+import { roleTitleKey } from "./roles";
 
 import type { JobHistory } from "@/changes/jobHistory";
 import { jobHistory } from "@/changes/jobHistoryLedger";
@@ -39,9 +43,36 @@ export interface EmployerReadDependencies {
     now: Date,
   ) => Promise<void>;
   readonly now: () => Date;
+  /** The one answer each role carries, wherever it was given. */
+  readonly roleAnswers: (
+    organizationId: string,
+    roles: readonly { readonly recordId: string; readonly title: string }[],
+  ) => Promise<RoleAnswers>;
+  /** The one write of a role answer (`adjustments.answer`), signed by a link. */
+  readonly answerRoles: (
+    organizationId: string,
+    linkId: string,
+    entries: readonly {
+      readonly recordId: string;
+      readonly label: string;
+      readonly answer: EmployerAnswer | null;
+    }[],
+    now: Date,
+  ) => Promise<void>;
 }
 
-const defaults = (): EmployerReadDependencies => ({
+/** The production wiring, shared with the first-ask delivery. */
+export const employerReadDefaults = (): EmployerReadDependencies => ({
+  roleAnswers: (organizationId, roles) =>
+    readRoleAnswers(organizationId, roles),
+  answerRoles: async (organizationId, linkId, entries, now) => {
+    await createOrganizationAdjustments().answer(
+      organizationId,
+      { kind: "link", linkId },
+      entries,
+      now,
+    );
+  },
   store: createEmployerReadStore(),
   loadPage: loadOrganizationPage,
   history: jobHistory,
@@ -90,7 +121,7 @@ export async function createEmployerRead(
     readonly recipientEmail: string;
     readonly createdBy: string;
   },
-  dependencies: EmployerReadDependencies = defaults(),
+  dependencies: EmployerReadDependencies = employerReadDefaults(),
 ): Promise<CreateOutcome> {
   const projection = await dependencies.loadPage(input.organizationSlug);
   if (!projection) {
@@ -99,19 +130,23 @@ export async function createEmployerRead(
   const { organization } = projection;
   const now = dependencies.now();
   const [answers, pooled] = await Promise.all([
-    dependencies.store.publicAnswers(organization.id, now),
+    dependencies.roleAnswers(organization.id, projection.jobs),
     dependencies.pooled(organization.slug),
   ]);
   const read = organizationOpenRoles(projection, {
     history: dependencies.history(),
     changes: null,
     jobs: dependencies.jobs(),
-    answers,
+    answers: new Map(),
   });
   const questions = selectQuestions({
     roles: read.roles,
     pooled,
-    freshKeys: new Set(answers.keys()),
+    freshKeys: new Set(
+      [...answers.byKey].flatMap(([key, answer]) =>
+        answer.fresh ? [key] : [],
+      ),
+    ),
   });
   if (questions.length === 0) {
     return { kind: "nothing-to-ask" };
@@ -136,18 +171,66 @@ export async function createEmployerRead(
   };
 }
 
+/**
+ * The screen behind a link shows each role's one answer, whether it was given
+ * here or by the team on its page, so the two never disagree.
+ */
 async function viewOf(
   link: EmployerReadLink,
   dependencies: EmployerReadDependencies,
 ): Promise<EmployerReadView | null> {
+  const projection = await dependencies.loadPage(link.organizationSlug);
   const read = await rolesOf(link, dependencies);
-  return read ? employerReadView(link, read.roles, read.historyStart) : null;
+  if (!read || !projection) {
+    return null;
+  }
+  const answers = await dependencies.roleAnswers(
+    link.organizationId,
+    projection.jobs,
+  );
+  const published = Object.fromEntries(
+    link.questions.flatMap((question) => {
+      const answer = answers.byKey.get(question.key);
+      return answer?.fresh
+        ? [[question.key, { answer: answer.answer, at: answer.at }]]
+        : [];
+    }),
+  );
+  // A role answered Filled leaves the listings; its question stays on the
+  // screen, named as it was, so the answer can still be changed.
+  const listed = new Set(read.roles.map((role) => role.key));
+  const filled = link.questions.flatMap((question) => {
+    const answer = answers.byKey.get(question.key);
+    return answer?.answer === "filled" && !listed.has(question.key)
+      ? [
+          {
+            id: `filled:${question.key}`,
+            key: question.key,
+            title: answer.title,
+            href: "",
+            jobId: "",
+            place: "",
+            days: null,
+            floor: false,
+            returns: 0,
+            pay: null,
+            applyHref: null,
+            said: null,
+          },
+        ]
+      : [];
+  });
+  return employerReadView(
+    { ...link, published },
+    [...read.roles, ...filled],
+    read.historyStart,
+  );
 }
 
 /** The screen behind a link, or null when the link is closed or its Organization is gone. */
 export async function openEmployerRead(
   token: string,
-  dependencies: EmployerReadDependencies = defaults(),
+  dependencies: EmployerReadDependencies = employerReadDefaults(),
 ): Promise<EmployerReadView | null> {
   const link = await dependencies.store.open(token, {
     now: dependencies.now(),
@@ -167,12 +250,43 @@ export type PublishResult =
 export async function publishEmployerRead(
   token: string,
   answers: Readonly<Record<string, EmployerAnswer | null>>,
-  dependencies: EmployerReadDependencies = defaults(),
+  dependencies: EmployerReadDependencies = employerReadDefaults(),
 ): Promise<PublishResult> {
   const now = dependencies.now();
   const outcome = await dependencies.store.publish(token, answers, now);
   if (outcome.kind === "closed") {
     return { kind: "closed" };
+  }
+  // The answer itself lives on each opening of that title, the same place the
+  // team's page writes it; the link keeps only its own receipt.
+  const projection = await dependencies.loadPage(outcome.link.organizationSlug);
+  if (
+    projection &&
+    projection.organization.id === outcome.link.organizationId
+  ) {
+    const asked = new Set(
+      outcome.link.questions.map((question) => question.key),
+    );
+    const entries = projection.jobs.flatMap((job) => {
+      const key = roleTitleKey(job.title);
+      return asked.has(key) && Object.hasOwn(answers, key)
+        ? [
+            {
+              recordId: job.recordId,
+              label: job.title,
+              answer: answers[key] ?? null,
+            },
+          ]
+        : [];
+    });
+    if (entries.length > 0) {
+      await dependencies.answerRoles(
+        outcome.link.organizationId,
+        outcome.id,
+        entries,
+        now,
+      );
+    }
   }
   for (const question of outcome.changed) {
     const answer = outcome.link.published[question.key]?.answer;
@@ -220,7 +334,7 @@ export type FirstAskOutcome =
 /** Whether a role's posting is listed on the Organization's page now. */
 export async function isRoleOpen(
   input: { readonly organizationSlug: string; readonly jobId: string },
-  dependencies: EmployerReadDependencies = defaults(),
+  dependencies: EmployerReadDependencies = employerReadDefaults(),
 ): Promise<boolean | null> {
   const projection = await dependencies.loadPage(input.organizationSlug);
   if (!projection) {

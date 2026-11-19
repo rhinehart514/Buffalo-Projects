@@ -247,11 +247,16 @@ test.describe("Public Pages — Organizations", () => {
     await Promise.all([page.waitForURL(`**${href}`), organization.click()]);
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
-    const stewardship = page.getByRole("link", {
-      name: "Confirm this page",
-    });
-    await expect(stewardship).toHaveAttribute("href", `${href}/claim`);
-    await stewardship.click();
+    // Keeping the page is asked in place: a work email, and a person reviews
+    // it unless the address is on the Organization's own site.
+    await expect(
+      page.getByText(/hasn.t confirmed it yet\. Use your work email/u),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: "Email address" }),
+    ).toBeAttached();
+
+    await page.goto(`${href}/claim`, { waitUntil: "domcontentloaded" });
 
     // Keeping a page leads into the organization's Team, which is in a
     // private beta: the claim route shows the beta screen and open doors.

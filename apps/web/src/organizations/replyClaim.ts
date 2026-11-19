@@ -6,7 +6,7 @@ import {
   type OrganizationClaimRequestStore,
 } from "./claimRequests";
 import { shortDay } from "./employerAnswer";
-import { recipientDomain, type EmployerReadLink } from "./employerRead";
+import { grantsOnDomain, type EmployerReadLink } from "./employerRead";
 
 /**
  * Answering an Organization's reply link is how it takes its page. The
@@ -57,7 +57,7 @@ export const REPLY_LINK_REVIEWER = "reply-link";
 export function grantsAtOnce(email: string, link: EmployerReadLink): boolean {
   return (
     email.trim().toLowerCase() === link.recipientEmail &&
-    recipientDomain(email, link.siteDomain) === "same"
+    grantsOnDomain(email, link.siteDomain)
   );
 }
 

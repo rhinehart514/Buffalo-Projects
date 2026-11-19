@@ -3,6 +3,7 @@ import "@/lib/http/testRobots";
 import { describe, expect, it } from "vitest";
 
 import {
+  CHALLENGE_HOLD_MS,
   DEFAULT_LIMIT,
   HostThrottle,
   hostLimit,
@@ -326,6 +327,131 @@ describe("fetchTextWithStatus rate limiting", () => {
       { path: "/robots.txt", at: 35_000 },
     ]);
     expect(rateLimit).toEqual({ waits: 3, waitMs: 35_000 });
+  });
+});
+
+describe("fetchTextWithStatus bot challenges", () => {
+  const policy = {
+    allowedHosts: ["mtb.wd5.myworkdayjobs.com", "ih.wd1.myworkdayjobs.com"],
+    allowedHostRelation: "exact" as const,
+  };
+  const challenge = { "cf-mitigated": "challenge" };
+
+  function setup(robots: CollectorResponse[], pages: CollectorResponse[]) {
+    const clock = virtualClock();
+    const throttle = new HostThrottle(
+      () => ({ concurrency: 2, minIntervalMs: 0 }),
+      clock,
+    );
+    const calls: string[] = [];
+    const fetcher: CollectorFetcher = async (url) => {
+      const { host, pathname } = new URL(url);
+      calls.push(`${host}${pathname}`);
+      if (pathname === "/robots.txt") {
+        return robots.shift() ?? response(404);
+      }
+      return pages.shift() ?? response(200);
+    };
+    const rateLimit = { waits: 0, waitMs: 0 };
+    const guard = createRobotsGuard({
+      fetcher,
+      now: clock.now,
+      sleep: () => Promise.reject(new Error("a challenge is never waited out")),
+    });
+    return {
+      calls,
+      clock,
+      rateLimit,
+      options: {
+        ...policy,
+        fetcher,
+        throttle,
+        rateLimit,
+        robots: guard,
+        retryDelayMs: 0,
+      },
+    };
+  }
+
+  it("fails a challenged page at once and sends nothing more to the family", async () => {
+    const { calls, clock, rateLimit, options } = setup(
+      [],
+      [response(429, challenge)],
+    );
+    await expect(
+      fetchTextWithStatus(
+        "https://mtb.wd5.myworkdayjobs.com/wday/cxs/mtb/MTB/jobs",
+        options,
+      ),
+    ).rejects.toMatchObject({ code: "challenged", status: 429 });
+    // Another tenant on another data center: no robots.txt, no request.
+    await expect(
+      fetchTextWithStatus(
+        "https://ih.wd1.myworkdayjobs.com/wday/cxs/ih/IHA_Careers/jobs",
+        options,
+      ),
+    ).rejects.toMatchObject({
+      code: "challenged",
+      status: null,
+      message: expect.stringMatching(/Cloudflare bot challenge/),
+    });
+    expect(calls).toEqual([
+      "mtb.wd5.myworkdayjobs.com/robots.txt",
+      "mtb.wd5.myworkdayjobs.com/wday/cxs/mtb/MTB/jobs",
+    ]);
+    expect(rateLimit).toEqual({ waits: 0, waitMs: 0 });
+
+    // The hold ends; the family is asked again.
+    clock.time += CHALLENGE_HOLD_MS + 1;
+    await expect(
+      fetchTextWithStatus(
+        "https://ih.wd1.myworkdayjobs.com/wday/cxs/ih/IHA_Careers/jobs",
+        options,
+      ),
+    ).resolves.toMatchObject({ status: 200 });
+  });
+
+  it("reads a challenged robots.txt once, never as allowed, and closes the family", async () => {
+    const { calls, rateLimit, options } = setup([response(429, challenge)], []);
+    await expect(
+      fetchTextWithStatus(
+        "https://mtb.wd5.myworkdayjobs.com/wday/cxs/mtb/MTB/jobs",
+        options,
+      ),
+    ).rejects.toMatchObject({ code: "challenged", status: 429 });
+    await expect(
+      fetchTextWithStatus(
+        "https://ih.wd1.myworkdayjobs.com/wday/cxs/ih/IHA_Careers/jobs",
+        options,
+      ),
+    ).rejects.toMatchObject({ code: "challenged" });
+    expect(calls).toEqual(["mtb.wd5.myworkdayjobs.com/robots.txt"]);
+    expect(rateLimit).toEqual({ waits: 0, waitMs: 0 });
+  });
+
+  it("treats a challenged 403 robots.txt as unknown rules, not as no robots.txt", async () => {
+    const { calls, options } = setup([response(403, challenge)], []);
+    await expect(
+      fetchTextWithStatus(
+        "https://mtb.wd5.myworkdayjobs.com/wday/cxs/mtb/MTB/jobs",
+        options,
+      ),
+    ).rejects.toMatchObject({ code: "challenged", status: 403 });
+    expect(calls).toEqual(["mtb.wd5.myworkdayjobs.com/robots.txt"]);
+  });
+
+  it("still backs off a plain 429 that carries no challenge", async () => {
+    const { calls, options } = setup(
+      [],
+      [response(429, { "retry-after": "1" })],
+    );
+    await expect(
+      fetchTextWithStatus(
+        "https://mtb.wd5.myworkdayjobs.com/wday/cxs/mtb/MTB/jobs",
+        options,
+      ),
+    ).resolves.toMatchObject({ status: 200 });
+    expect(calls.filter((call) => call.endsWith("/jobs"))).toHaveLength(2);
   });
 });
 

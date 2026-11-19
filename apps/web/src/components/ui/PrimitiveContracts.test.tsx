@@ -18,7 +18,6 @@ import {
   DropdownMenuTrigger,
 } from "./DropdownMenu";
 import { Select } from "./Select";
-import { EmptyState } from "./EmptyState";
 import { Popover } from "./Popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 import { Switch } from "./Switch";
@@ -38,36 +37,6 @@ describe("shared primitive contracts", () => {
     });
     expect(heading).toHaveAttribute("data-slot", "display");
     expect(heading).toHaveAttribute("data-size", "xl");
-  });
-
-  it("gives empty and permission states explicit semantics and recovery", () => {
-    const { rerender } = render(
-      <EmptyState
-        title="Nothing saved yet"
-        description="Save a result from the Map."
-        action={{ label: "Open the Map", href: "/" }}
-      />,
-    );
-
-    expect(
-      screen.getByRole("heading", { name: "Nothing saved yet" }),
-    ).toBeVisible();
-    expect(screen.getByRole("link", { name: "Open the Map" })).toHaveAttribute(
-      "href",
-      "/",
-    );
-
-    rerender(
-      <EmptyState
-        variant="permission"
-        title="Only the owner can publish this"
-      />,
-    );
-    expect(
-      screen
-        .getByText("Only the owner can publish this")
-        .closest('[data-slot="empty-state"]'),
-    ).toHaveAttribute("data-variant", "permission");
   });
 
   it("exposes a radio choice selection to assistive technology", () => {

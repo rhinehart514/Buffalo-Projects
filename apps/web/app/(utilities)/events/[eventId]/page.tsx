@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
+import { endedEventLinks } from "./endedEventLinks";
 import {
   eventMetaDescription,
   eventPageTitle,
@@ -10,20 +11,30 @@ import {
   longEventDate,
   sourceDescription,
 } from "./eventPageMeta";
+import { Lineup, TakeASpot } from "./Lineup";
 import { relatedEvents, type RelatedEventLink } from "./relatedEvents";
 
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
+import { nativeEventFor } from "@/composition/nativeEvents";
 import {
   compilePublishedEventObject,
   type ComposedEventObject,
   findComposedOrganization,
 } from "@/composition/runtime";
-import { eventStructuredData } from "@/events/eventStructuredData";
+import { findEndedEvent, type EndedEvent } from "@/events/endedEvent";
+import {
+  endedEventStructuredData,
+  eventStructuredData,
+} from "@/events/eventStructuredData";
 import { eventDateRange } from "@/events/eventTiming";
 import { collectPastEventEntries } from "@/events/history";
-import { eventHistoryLines } from "@/events/hostHistory";
+import {
+  eventHistoryLines,
+  historySentence,
+  hostHistory,
+} from "@/events/hostHistory";
 import { findClosedEventRecord } from "@/events/liveRecords";
 import type { ClosedEvent } from "@/events/organizationRecord";
 import { resolvePastEventRedirect } from "@/events/pastEventRedirect";
@@ -46,6 +57,7 @@ import {
   PUBLIC_SITE_URL as SITE_URL,
   publicPageMetadata,
 } from "@/lib/publicPages";
+import { metaDescription } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   organizationEntityId,
@@ -163,6 +175,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         robots: { index: false, follow: true },
       };
     }
+    const ended = findEndedEvent(eventId, {
+      today: context.today,
+      records: context.records,
+      ledger: context.firstSeen,
+    });
+    if (ended) {
+      return endedEventMetadata(ended, context.today);
+    }
     return {
       title: "Event not found",
       robots: { index: false, follow: false },
@@ -200,6 +220,175 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+function endedEventMetadata(ended: EndedEvent, today: string): Metadata {
+  const place = eventPlace(ended.venue ?? "", ended.name, ended.host);
+  const title = eventPageTitle({
+    name: ended.name,
+    venue: ended.venue ?? "",
+    host: ended.host,
+    date: ended.date,
+    today,
+  });
+  const description = metaDescription(
+    `${ended.name} took place on ${longEventDate(ended.date)}${
+      place && place.label !== "Online" ? ` at ${place.label}` : ""
+    }, hosted by ${ended.host}. See what ${ended.host} has coming up in Buffalo and Western New York.`,
+  );
+  return publicPageMetadata({
+    path: `/events/${ended.id}`,
+    title: { absolute: title },
+    description,
+    robots: { index: true, follow: true },
+    openGraph: { images: [SITE_SHARE_IMAGE] },
+    share: {
+      title,
+      description,
+      image: SITE_SHARE_IMAGE,
+      locale: "en_US",
+    },
+  });
+}
+
+/**
+ * An event that already happened, answered with the facts its source stated:
+ * name, host, date, and the venue and organizer link when they were kept. The
+ * page says it is over and points to what the host and the program list now.
+ */
+function EndedEventListing({
+  ended,
+  context,
+}: {
+  ended: EndedEvent;
+  context: Awaited<ReturnType<typeof readEventContext>>;
+}) {
+  const { today } = context;
+  const pageUrl = `${SITE_URL}/events/${ended.id}`;
+  const place = eventPlace(ended.venue ?? "", ended.name, ended.host);
+  const past = collectPastEventEntries(
+    today,
+    context.records,
+    context.firstSeen,
+  );
+  const links = endedEventLinks(ended, context.events, today, past);
+  const hostRecord = hostHistory(ended.host, context.events, today, past);
+  const dateLabel = longEventDate(ended.date);
+  const eventSchema = endedEventStructuredData({
+    pageUrl,
+    name: ended.name,
+    host: ended.host,
+    venue: ended.venue ?? "",
+    date: ended.date,
+    sourceUrl: ended.sourceUrl,
+  });
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: ended.name,
+        inLanguage: "en-US",
+      },
+      ...(eventSchema ? [eventSchema] : []),
+      breadcrumbList([
+        { name: "Buffalo events", url: `${SITE_URL}/events` },
+        { name: ended.name, url: pageUrl },
+      ]),
+    ],
+  };
+  const facts = [
+    ["Host", ended.host],
+    ["Date", dateLabel],
+    ...(place
+      ? ([["Venue", <VenueFact key="venue" place={place} />]] as const)
+      : []),
+    ["Status", "This event has already happened"],
+    ...(hostRecord && hostRecord.pastCount > 0
+      ? ([
+          ["Host record", historySentence(hostRecord, "event", today)],
+        ] as const)
+      : []),
+    ...(ended.sourceUrl
+      ? ([
+          [
+            "Source",
+            <a
+              key="source"
+              href={ended.sourceUrl}
+              rel="noopener noreferrer nofollow"
+            >
+              {new URL(ended.sourceUrl).hostname}
+            </a>,
+          ],
+        ] as const)
+      : []),
+  ] as const;
+  return (
+    <PublicDetail
+      structuredData={[schema]}
+      backHref="/events"
+      kind="event"
+      backLabel="All events"
+      eyebrow="Past event"
+      title={ended.name}
+      subtitle={`Hosted by ${ended.host} · ${dateLabel}`}
+      summary={`Took place on ${dateLabel}.${venueSentence(place?.label ?? null)}`}
+      media={{ monogram: ended.host.slice(0, 2).toUpperCase() }}
+      section={{
+        id: "event-details",
+        title: "Event details",
+        lead: "What the organizer’s listing said before the event happened.",
+        facts,
+        notices: [],
+        details: (
+          <>
+            <RelatedList
+              title="Next dates"
+              label={`Next dates of ${ended.name}`}
+              rows={links.seriesDates}
+              showName={false}
+            />
+            <RelatedList
+              title={`More from ${ended.host}`}
+              label={`More events from ${ended.host}`}
+              rows={links.byHost}
+            />
+          </>
+        ),
+      }}
+      aside={
+        <aside className={`${styles["card"]} ${styles["aside"]}`}>
+          <h2 className={styles["asideTitle"]}>What’s next</h2>
+          {links.series ? (
+            <Link href={links.series.path} className={styles["primary"]}>
+              All dates: {links.series.name}
+            </Link>
+          ) : null}
+          {links.topic ? (
+            <Link
+              href={links.topic.path}
+              className={links.series ? styles["secondary"] : styles["primary"]}
+            >
+              {links.topic.heading} →
+            </Link>
+          ) : null}
+          <Link
+            href="/events"
+            className={
+              links.series || links.topic
+                ? styles["secondary"]
+                : styles["primary"]
+            }
+          >
+            Browse all events
+          </Link>
+        </aside>
+      }
+    />
+  );
+}
+
 /** An event its organizer closed: say so, dated, never offer registration. */
 function ClosedEventListing({ closed }: { closed: ClosedEvent }) {
   const { record, closedAt, organizationName } = closed;
@@ -230,7 +419,7 @@ function ClosedEventListing({ closed }: { closed: ClosedEvent }) {
           : [],
       }}
       aside={
-        <aside className={styles["aside"]}>
+        <aside className={`${styles["card"]} ${styles["aside"]}`}>
           <h2 className={styles["asideTitle"]}>Keep looking</h2>
           <Link href="/events" className={styles["primary"]}>
             Browse all events
@@ -252,7 +441,16 @@ export default async function EventDetailPage({ params }: Props) {
     if (closed) {
       return <ClosedEventListing closed={closed} />;
     }
-    // A past event keeps its rankings by moving to its series or topic.
+    // A past event keeps its page, and its rankings, while we hold its facts.
+    const ended = findEndedEvent(eventId, {
+      today: context.today,
+      records: context.records,
+      ledger: context.firstSeen,
+    });
+    if (ended) {
+      return <EndedEventListing ended={ended} context={context} />;
+    }
+    // With no facts to show, it moves to its series or topic instead.
     const target = resolvePastEventRedirect(eventId, {
       today: context.today,
       events: context.events,
@@ -277,6 +475,10 @@ export default async function EventDetailPage({ params }: Props) {
     record.organization.id,
   ).catch(() => null);
   const sourceContinuationUrl = view.continuationUrl ?? view.sourceUrl;
+  // A native event: people take a spot on this page, not the organizer's.
+  const native =
+    Boolean(record.organizationRecord?.lineup) ||
+    Boolean(await nativeEventFor(record.id).catch(() => null));
   const host = hostOrganization?.projection.organization;
   const pageUrl = `${SITE_URL}${view.detailPath}`;
   const today = todayIso();
@@ -362,7 +564,8 @@ export default async function EventDetailPage({ params }: Props) {
     ...(place
       ? ([["Venue", <VenueFact key="venue" place={place} />]] as const)
       : []),
-    ["Audience", view.audience],
+    // An Organization's own event may not say who it's for.
+    ...(view.audience.trim() ? ([["Audience", view.audience]] as const) : []),
     ["Type", view.type],
     ...(record.admission
       ? ([
@@ -388,6 +591,11 @@ export default async function EventDetailPage({ params }: Props) {
       : []),
   ] as const;
 
+  // A native event's page leads with its lineup; under it, only when and where.
+  const nativeFacts = facts.filter(([label]) =>
+    ["Date", "Time", "Venue", "Date or cadence", "Schedule"].includes(label),
+  );
+
   return (
     <PublicDetail
       structuredData={[schema]}
@@ -401,19 +609,28 @@ export default async function EventDetailPage({ params }: Props) {
       }
       title={view.name}
       subtitle={`Hosted by ${view.host} · ${readableSchedule(view.dateOrCadence)}`}
-      summary={`${view.type.charAt(0).toUpperCase()}${view.type.slice(1)} for ${view.audience}.${venueSentence(venue)}`}
+      summary={`${view.type.charAt(0).toUpperCase()}${view.type.slice(1)}${view.audience.trim() ? ` for ${view.audience}` : ""}.${venueSentence(venue)}`}
       media={{
         src: view.imagePath ?? undefined,
         alt: view.imageAlt ?? "",
         monogram: view.host.slice(0, 2).toUpperCase(),
         contain: !view.imagePath,
       }}
+      first={native ? <Lineup eventId={record.id} /> : undefined}
       section={{
         id: "event-details",
-        title: "Event details",
-        lead: "From the credited organizer’s listing. Check the time, cost and places with the organizer before going.",
-        facts,
+        // The host wrote a native event's page: no source to credit or check.
+        title: native ? "When and where" : "Event details",
+        lead: native
+          ? ""
+          : "Published information from the credited organizer source.",
+        facts: native ? nativeFacts : facts,
         notices: [
+          ...(native
+            ? []
+            : [
+                "Check the time, cost, and available places with the organizer before going.",
+              ]),
           ...(record.organizationRecord?.note
             ? [
                 `Note from ${record.organizationRecord.organizationName}: ${record.organizationRecord.note}`,
@@ -440,9 +657,11 @@ export default async function EventDetailPage({ params }: Props) {
               <div className={styles["description"]}>
                 <h3 className={styles["descriptionTitle"]}>About this event</h3>
                 <p>{ownDescription}</p>
-                <p className={styles["attribution"]}>
-                  From the organizer’s listing.
-                </p>
+                {native ? null : (
+                  <p className={styles["attribution"]}>
+                    From the organizer’s listing.
+                  </p>
+                )}
               </div>
             ) : null}
             <RelatedList
@@ -465,92 +684,120 @@ export default async function EventDetailPage({ params }: Props) {
         ),
       }}
       aside={
-        <aside className={styles["aside"]}>
+        <aside className={`${styles["card"]} ${styles["aside"]}`}>
+          {native ? (
+            <TakeASpot className={`${styles["primary"]} mb-5`} />
+          ) : null}
           {upcomingDate && record.occurrenceDates.includes(upcomingDate) ? (
             <GoingPanel
               eventId={record.id}
               date={upcomingDate}
               dateLabel={longEventDate(upcomingDate)}
+              secondary={native}
             />
           ) : null}
-          <OutboundLink
-            url={sourceContinuationUrl}
-            goPath={outboundPathForDetail(view.detailPath)}
-            className={upcomingDate ? styles["secondary"] : styles["primary"]}
-          >
-            Register with the organizer ↗
-          </OutboundLink>
-          <p className={styles["destination"]}>
-            Registration and the latest details are on the organizer’s page.
-          </p>
-          <InterestControl
-            target={{
-              kind: "event",
-              id: targetIdFromHref(view.detailPath),
-              organizationId: record.organization.id,
-            }}
-            label={view.name}
-            href={view.detailPath}
-            organizationName={host?.displayName ?? view.host}
-            signedOutDoor={{
-              level: "notify",
-              sentNote: `Open the link and we’ll let you know on This week when the next one is listed. We keep asking for 90 days. ${host?.displayName ?? view.host} sees a count of people, never your name.`,
-            }}
-            choices={
-              upcomingDate
-                ? [
-                    {
-                      level: "interested",
-                      label: "I’d come",
-                      pressed: "Coming",
-                    },
-                    {
-                      level: "notify",
-                      label: "Tell me about the next one",
-                      pressed: "Telling you",
-                    },
-                  ]
-                : [
-                    {
-                      level: "notify",
-                      label: "Tell me about the next one",
-                      pressed: "Telling you",
-                    },
-                  ]
-            }
-          />
-          <nav className={styles["links"]} aria-label="More events">
-            {series && series.upcoming.length >= 2 ? (
-              <Link href={seriesPath(series.slug)}>
-                All dates of {series.name}
-              </Link>
-            ) : null}
-            {venuePage ? (
-              <Link href={venuePath(venuePage.slug)}>
-                More at {venuePage.name}
-              </Link>
-            ) : null}
-            {topics.map((topic) => (
-              <Link key={topic.slug} href={eventTopicPath(topic.slug)}>
-                {topic.heading}
-              </Link>
-            ))}
-            {space ? (
-              <Link href={space.links.detail}>
-                {space.displayName} · {space.statusLabel}
-              </Link>
-            ) : null}
-            {hostOrganization ? (
-              <Link
-                href={organizationPath(
-                  hostOrganization.projection.organization.slug,
-                )}
+          {/* A native event asks once: a spot, or just coming. A series also
+              offers word of the next one. */}
+          {native && !(series && series.upcoming.length >= 2) ? null : (
+            <InterestControl
+              className="pb-5"
+              target={{
+                kind: "event",
+                id: targetIdFromHref(view.detailPath),
+                organizationId: record.organization.id,
+              }}
+              label={view.name}
+              href={view.detailPath}
+              organizationName={host?.displayName ?? view.host}
+              signedOutDoor={{
+                level: "notify",
+                sentNote: `Open the link and we’ll let you know on This week when the next one is listed. We keep asking for 90 days. ${host?.displayName ?? view.host} sees a count of people, never your name.`,
+              }}
+              choices={
+                upcomingDate
+                  ? [
+                      {
+                        level: "interested",
+                        label: "I’d come",
+                        pressed: "Coming",
+                      },
+                      {
+                        level: "notify",
+                        label: "Tell me about the next one",
+                        pressed: "Telling you",
+                      },
+                    ]
+                  : [
+                      {
+                        level: "notify",
+                        label: "Tell me about the next one",
+                        pressed: "Telling you",
+                      },
+                    ]
+              }
+            />
+          )}
+          {native ? null : (
+            <>
+              <h2 className={styles["asideTitle"]}>Plan your visit</h2>
+              <p className={styles["trust"]}>
+                The organizer’s page has registration and the latest details.
+              </p>
+              <OutboundLink
+                url={sourceContinuationUrl}
+                goPath={outboundPathForDetail(view.detailPath)}
+                className={
+                  upcomingDate ? styles["secondary"] : styles["primary"]
+                }
               >
-                About {hostOrganization.projection.organization.displayName}
-              </Link>
-            ) : null}
-            <Link href="/events">All Buffalo events</Link>
-          </nav>
+                Register with the organizer ↗
+              </OutboundLink>
+            </>
+          )}
+          <Link href="/events" className={styles["secondary"]}>
+            Browse all events
+          </Link>
+          {series && series.upcoming.length >= 2 ? (
+            <Link
+              href={seriesPath(series.slug)}
+              className={styles["secondary"]}
+            >
+              All dates: {series.name} →
+            </Link>
+          ) : null}
+          {venuePage ? (
+            <Link
+              href={venuePath(venuePage.slug)}
+              className={styles["secondary"]}
+            >
+              More at {venuePage.name} →
+            </Link>
+          ) : null}
+          {topics.map((topic) => (
+            <Link
+              key={topic.slug}
+              href={eventTopicPath(topic.slug)}
+              className={styles["secondary"]}
+            >
+              {topic.heading} →
+            </Link>
+          ))}
+          {space ? (
+            <Link href={space.links.detail} className={styles["secondary"]}>
+              {space.displayName} · {space.statusLabel}
+            </Link>
+          ) : null}
+          {hostOrganization ? (
+            <Link
+              href={organizationPath(
+                hostOrganization.projection.organization.slug,
+              )}
+              className={styles["secondary"]}
+            >
+              {hostOrganization.projection.organization.displayName} ·
+              Organization
+            </Link>
+          ) : null}
         </aside>
       }
     />

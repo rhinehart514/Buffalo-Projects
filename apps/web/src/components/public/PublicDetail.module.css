@@ -4,41 +4,12 @@
   background: var(--bp-field);
   font-family: var(--bp-type-interface);
 }
-
-/* Phone: title, actions, facts, then the posting's own text. From 1024px the
-   actions hold a column beside everything; from 1760px the posting's text
-   moves beside the facts, so a wider window shows more, never wider rows. */
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    "head"
-    "actions"
-    "facts"
-    "details";
-  gap: 32px;
-  padding: 16px 24px 64px;
+.wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin: auto;
+  padding: 32px 48px 80px;
 }
-.head {
-  grid-area: head;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  min-width: 0;
-}
-.actions {
-  grid-area: actions;
-  min-width: 0;
-}
-.facts {
-  grid-area: facts;
-  min-width: 0;
-}
-.details {
-  grid-area: details;
-  min-width: 0;
-}
-
 .back {
   display: inline-flex;
   align-items: center;
@@ -46,60 +17,81 @@
   gap: 8px;
   color: var(--bp-text-muted);
   font-size: 14px;
-  line-height: 1.43;
+  line-height: 20px;
   text-decoration: none;
   transition: color 120ms;
 }
 .back:hover {
   color: var(--bp-text);
 }
-.copy {
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 176px;
+  gap: 48px;
+  align-items: center;
+  padding: 40px 0 48px;
+}
+.card {
   min-width: 0;
 }
+.copy {
+  min-width: 0;
+  padding: 0;
+}
 .eyebrow {
-  margin: 16px 0 0;
+  margin: 0;
   color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 12px;
+  line-height: 16px;
   font-weight: 500;
 }
 .title {
-  max-width: 22ch;
-  margin: 8px 0 0;
-  font-size: clamp(30px, 2.4vw + 10px, 52px);
+  max-width: 20ch;
+  margin: 16px 0 0;
+  font-size: clamp(40px, 4.5vw, 64px);
   line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
   font-weight: 600;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .title[data-long-title="true"] {
-  max-width: 28ch;
-  font-size: clamp(26px, 1.8vw + 10px, 42px);
+  font-size: clamp(32px, 3.8vw, 48px);
   line-height: 1.15;
 }
 .subtitle {
-  margin: 16px 0 0;
-  font-size: 18px;
-  line-height: 1.45;
+  margin: 24px 0 0;
+  font-size: 20px;
+  line-height: 28px;
   color: var(--bp-text);
 }
 .summary {
-  max-width: 64ch;
-  margin: 8px 0 0;
+  max-width: 60ch;
+  margin: 16px 0 0;
   color: var(--bp-text-muted);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 20px;
+}
+.employerLink {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--bp-control-height);
+  margin-top: 8px;
+  color: var(--bp-signal-ink);
+  text-decoration: none;
+}
+.employerLink:hover {
+  text-decoration: underline;
 }
 .media {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 176px;
+  height: 176px;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 24px;
   background: var(--bp-surface-raised);
-  box-shadow: var(--bp-shadow-control);
 }
 .media img {
   width: 100%;
@@ -107,43 +99,57 @@
   object-fit: cover;
 }
 .media[data-contain="true"] img {
-  width: 72%;
-  height: 72%;
+  width: 70%;
+  height: 70%;
   object-fit: contain;
 }
-.page[data-kind="job"] .media {
-  grid-row: 1;
+.hero[data-has-media="false"] {
+  grid-template-columns: minmax(0, 1fr);
 }
-.page[data-kind="event"] .media {
-  width: 100%;
-  height: auto;
-  max-height: 260px;
-  aspect-ratio: 4 / 3;
-  border-radius: 24px;
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 80px;
+  margin-top: 48px;
 }
-
-/* Facts read as one table without rules: every row shares the label column,
-   and spacing alone separates the rows. */
-.facts h2 {
-  margin: 0 0 8px;
-  font-size: 20px;
-  line-height: 1.4;
-  letter-spacing: -0.015em;
+.main {
+  display: grid;
+  gap: 48px;
+  min-width: 0;
+}
+.section {
+  padding: 0;
+}
+.section h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.02em;
   font-weight: 600;
 }
-.facts dl {
-  --fact-label: 112px;
+.sectionLead {
+  margin: 8px 0 24px;
+  color: var(--bp-text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+/* Facts read as one table without rules: every row shares the label column,
+   and spacing alone separates the rows. */
+.facts {
+  --fact-label: 160px;
   display: grid;
+  gap: 4px;
   margin: 0;
 }
 .fact {
   display: grid;
   grid-template-columns: var(--fact-label) minmax(0, 1fr);
   align-items: baseline;
-  gap: 16px;
+  gap: 24px;
   padding: 8px 0;
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 20px;
 }
 .fact dt {
   color: var(--bp-text-muted);
@@ -153,59 +159,41 @@
   margin: 0;
   color: var(--bp-text);
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.sectionLead {
-  margin: 16px 0 0;
-  color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-.notice {
-  margin-top: 16px;
-  color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-/* The actions column. Pages pass it as <aside className={styles.aside}>. */
 .aside {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  position: sticky;
+  top: 80px;
 }
 .asideTitle {
   margin: 0;
-  font-size: 18px;
-  line-height: 1.4;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 .trust {
-  margin: 0;
+  margin: 12px 0 0;
   color: var(--bp-text-muted);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 20px;
 }
 .primary,
 .secondary {
   display: flex;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--bp-control-height);
+  margin-top: 16px;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 8px 16px;
-  border: 0;
   border-radius: var(--bp-radius-control);
-  font: inherit;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 24px;
   font-weight: 500;
   text-align: center;
   text-decoration: none;
-  cursor: pointer;
   transition:
     background-color 120ms,
     color 120ms,
@@ -232,58 +220,54 @@
   transform: scale(0.98);
 }
 .destination {
-  margin: -4px 0 0;
+  margin: 8px 0 0;
   color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 12px;
+  line-height: 16px;
   text-align: center;
   overflow-wrap: anywhere;
 }
 .links {
   display: flex;
   flex-direction: column;
-  margin-top: 12px;
-}
-.links .asideTitle {
-  margin-bottom: 4px;
-  font-size: 15px;
+  margin-top: 24px;
 }
 .links a {
   display: flex;
   align-items: center;
-  min-height: 40px;
-  padding: 6px 0;
+  min-height: var(--bp-control-height);
+  padding: 8px 0;
   color: var(--bp-text-muted);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 20px;
   text-decoration: none;
   transition: color 120ms;
 }
 .links a:hover {
   color: var(--bp-signal-ink);
 }
-
+.notice {
+  margin-top: 24px;
+  color: var(--bp-text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
 .description {
-  max-width: 72ch;
+  margin-top: 48px;
   color: var(--bp-text);
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 24px;
   overflow-wrap: anywhere;
-}
-.description + .description,
-.links + .description,
-.description + .links {
-  margin-top: 40px;
 }
 .description :is(h4, h5, h6) {
   margin: 24px 0 8px;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 24px;
 }
 .descriptionTitle {
   margin: 0 0 16px;
   font-size: 18px;
-  line-height: 1.4;
+  line-height: 24px;
 }
 .description :is(p, ul, ol) {
   margin: 0 0 12px;
@@ -305,7 +289,7 @@
   margin: 0 0 16px;
   color: var(--bp-text-muted);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 20px;
 }
 .skillGroup + .skillGroup {
   margin-top: 24px;
@@ -313,7 +297,7 @@
 .skillGroup h4 {
   margin: 0 0 8px;
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 20px;
   font-weight: 600;
 }
 .skillGroup ul {
@@ -326,7 +310,7 @@
   gap: 4px;
   padding: 8px 0;
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 20px;
 }
 .skillGroup blockquote {
   margin: 0;
@@ -336,7 +320,7 @@
   margin-top: 24px;
   color: var(--bp-text-muted);
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 16px;
 }
 .back:focus-visible,
 .primary:focus-visible,
@@ -345,85 +329,28 @@
   outline: 2px solid var(--bp-focus);
   outline-offset: 2px;
 }
-
-@media (min-width: 768px) {
-  .layout {
-    padding: 24px 40px 80px;
-    gap: 40px;
-  }
-  .head[data-has-media="true"] {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-  }
-  .page[data-kind="job"] .media {
-    grid-row: auto;
-    width: 112px;
-    height: 112px;
-    border-radius: 24px;
-  }
-  .page[data-kind="event"] .media {
-    width: clamp(200px, 26vw, 360px);
-    max-height: none;
-  }
-  .facts dl {
-    --fact-label: 168px;
-  }
-  .fact {
-    gap: 24px;
-  }
+.page[data-kind="event"] .hero {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.8fr);
 }
-
-@media (min-width: 1024px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr) 340px;
-    grid-template-areas:
-      "head actions"
-      "facts actions"
-      "details actions";
-    grid-template-rows: auto auto 1fr;
-    column-gap: 64px;
-    row-gap: 40px;
-    padding-inline: 64px;
-  }
-  .actions {
-    position: sticky;
-    top: 80px;
-    align-self: start;
-    padding-top: 56px;
-  }
+.page[data-kind="event"] .media {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/3;
+  border: 0;
 }
-
-/* A wide window sets the posting's own text beside the facts. */
-@media (min-width: 1760px) {
-  .layout:has(> .details:not(:empty)) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 380px;
-    grid-template-areas:
-      "head head actions"
-      "facts details actions";
-    grid-template-rows: auto 1fr;
-    padding-inline: 96px;
-  }
-  .layout:has(> .details:not(:empty)) .details {
-    padding-top: 2px;
-  }
+.page[data-kind="event"] .title {
+  max-width: 16ch;
+  font-size: clamp(40px, 4vw, 56px);
 }
-
-@media (min-width: 2200px) {
-  .layout {
-    padding-inline: 160px;
-  }
+.page[data-kind="event"] .hero[data-has-media="false"] {
+  grid-template-columns: minmax(0, 1fr);
 }
-
 @media (prefers-reduced-motion: no-preference) {
-  .head,
-  .actions,
-  .facts,
-  .details {
+  .hero,
+  .body {
     animation: detailEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
-  .actions,
-  .facts,
-  .details {
+  .body {
     animation-delay: 60ms;
   }
 }
@@ -435,6 +362,80 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+@media (max-width: 1023px) {
+  .wrap {
+    padding-inline: 32px;
+  }
+  .body {
+    gap: 40px;
+  }
+  .hero {
+    gap: 32px;
+  }
+  .page[data-kind="event"] .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 0.8fr);
+  }
+}
+@media (max-width: 767px) {
+  .wrap {
+    padding: 16px 24px 64px;
+  }
+  .hero,
+  .page[data-kind="event"] .hero {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 24px 0 32px;
+  }
+  .media {
+    grid-row: 1;
+    width: 80px;
+    height: 80px;
+    border-radius: 16px;
+  }
+  .page[data-kind="event"] .media {
+    grid-row: auto;
+    max-height: 320px;
+    border-radius: 24px;
+  }
+  .title,
+  .title[data-long-title="true"],
+  .page[data-kind="event"] .title {
+    font-size: 32px;
+    line-height: 40px;
+  }
+  .subtitle {
+    margin-top: 16px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .body {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    margin-top: 32px;
+  }
+  .aside {
+    position: static;
+    order: -1;
+  }
+  /* A page that leads with what it's for (a lineup) keeps it first on a phone. */
+  .body[data-first] .aside {
+    order: 0;
+  }
+  .facts {
+    --fact-label: 112px;
+  }
+  .fact {
+    gap: 16px;
+  }
+}
+@media (pointer: coarse) {
+  .back,
+  .primary,
+  .secondary,
+  .links a {
+    min-height: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

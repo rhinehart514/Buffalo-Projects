@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 
 import { directoryItem } from "./directoryItems";
 import { OrganizationIndex } from "./OrganizationIndex";
@@ -26,16 +27,42 @@ export const metadata: Metadata = publicPageMetadata({
   alternates: { canonical: ORGANIZATIONS_PAGE_URL },
 });
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+/**
+ * Rendered once and served from the cache, like /jobs and /events. An
+ * Organization write revalidates this path (organizations/invalidation.ts),
+ * and the Organization read it depends on is tagged, so a change shows on the
+ * next request rather than at the end of the hour.
+ */
+export const revalidate = 3600;
 export const runtime = "nodejs";
+
+/**
+ * The canonical Organization read fails closed: a failed read must not fall
+ * back to source-derived Organizations a withdrawal may have removed. On a
+ * revalidation that keeps the last good page. In a build that cannot reach
+ * Firestore, the page renders on each request instead of failing the build.
+ */
+async function readProjections() {
+  try {
+    return await listPublicOrganizationProjections();
+  } catch (error) {
+    if (process.env["NEXT_PHASE"] === "phase-production-build") {
+      console.error(
+        "[organizations] read failed at build; /organizations renders per request",
+        error instanceof Error ? error.name : "UnknownError",
+      );
+      await connection();
+    }
+    throw error;
+  }
+}
 
 export default async function OrganizationsPage() {
   // Roles and events a team posted reach the jobs and events indexes only
   // once this instance has loaded what Organizations say (ADR 0006). Without
   // it, "Hiring" missed every role a team posted itself.
   await ensureOrganizationRecord();
-  const projections = await listPublicOrganizationProjections();
+  const projections = await readProjections();
   const today = todayIso();
   const pictures = organizationPictures();
   const organizations = projections.map((projection) =>

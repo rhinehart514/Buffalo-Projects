@@ -1,39 +1,33 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
-import { NO_BACKGROUND, type PastRole } from "@/background/contracts";
+import { NO_BACKGROUND, type Background } from "@/background/contracts";
 import { readBackground } from "@/background/store";
 import { getBuilderByHandle, resolveRetiredHandle } from "@/builders/service";
 import {
   resolvePublicBuilderRecord,
   type PublicBuilderRecordProjection,
 } from "@/composition/publicBuilderReads";
-import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
-import { curateProjects } from "@/lib/curation";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import type { PresenceMark } from "@/presence/model";
 import { ProfileNights } from "@/presence/ProfileNights";
 import { marksFor } from "@/presence/store";
-import {
-  formatDisplayName,
-  getContactLink,
-} from "@/profile/public/components/builderPageHelpers";
-import { PersonRecord } from "@/profile/public/components/PersonRecord";
-import { ProjectsGrid } from "@/profile/public/components/ProjectsGrid";
-import { RecordBento } from "@/profile/public/components/RecordBento";
-import { ProofActionBar } from "@/profile/public/ProofActionBar";
-import {
-  profileGridRows,
-  type ProfileGridRow,
-} from "@/projectImport/profileGrid";
-import { profileGridFinders } from "@/projectImport/profileGridFinders";
+import { formatDisplayName } from "@/profile/public/components/builderPageHelpers";
+import { OrganizationCreditsTile } from "@/profile/public/components/OrganizationCreditsTile";
+import { ShownSkillsTile } from "@/profile/public/components/ShownSkillsTile";
+import { OwnerSwitch } from "@/profile/public/record/OwnerSwitch";
+import { visitorFacts } from "@/profile/public/record/recordFacts";
+import { RecordPage } from "@/profile/public/record/RecordPage";
+import { recordView } from "@/profile/public/record/recordView";
+import type { ImportState } from "@/projectImport/model";
 import { readImportState } from "@/projectImport/store";
-import { personPulse } from "@/record/personPulse";
 import { getSiteUrl } from "@/utils/env";
+import { NO_WANTS, type Wants } from "@/wants/contracts";
+import { readWants } from "@/wants/store";
 
 interface Props {
   params: Promise<{ handle: string }>;
@@ -41,41 +35,49 @@ interface Props {
 }
 
 /**
- * The public rows of the builder's GitHub-backed grid. A failure here must
- * never take the profile down, so it reads as no grid.
+ * What the owner chose to let out beyond the public record: their Grid, the
+ * nights they chose to show, what they're after and their past roles. Each is
+ * read whole and trimmed to what is shown by `visitorFacts`. A failure here
+ * must never take the page down, so it reads as nothing let out.
  */
-async function publicGridRows(
+async function ownerChoices(
   handle: string,
   token: string | undefined,
 ): Promise<{
-  rows: ProfileGridRow[];
+  grid: ImportState | null;
   nights: PresenceMark[];
-  roles: PastRole[];
+  wants: Wants;
+  background: Background;
 }> {
+  const none = {
+    grid: null,
+    nights: [],
+    wants: NO_WANTS,
+    background: NO_BACKGROUND,
+  };
   try {
     const owner = await getBuilderByHandle(
       handle,
       token ? { shareToken: token } : undefined,
     );
     if (!owner) {
-      return { rows: [], nights: [], roles: [] };
+      return none;
     }
-    const [state, marks, background] = await Promise.all([
-      readImportState(owner.uid),
+    const [grid, marks, wants, background] = await Promise.all([
+      readImportState(owner.uid).catch(() => null),
       marksFor(owner.uid).catch(() => []),
+      readWants(owner.uid).catch(() => NO_WANTS),
       readBackground(owner.uid).catch(() => NO_BACKGROUND),
     ]);
     return {
-      rows: state
-        ? await profileGridRows(state, "public", profileGridFinders)
-        : [],
+      grid,
       // Only the nights the person chose to show.
       nights: marks.filter((mark) => mark.visible),
-      // Past roles only when the owner turned that on; their lines never.
-      roles: background.shown ? background.roles : [],
+      wants,
+      background,
     };
   } catch {
-    return { rows: [], nights: [], roles: [] };
+    return none;
   }
 }
 
@@ -193,12 +195,8 @@ export function createBuilderProofPage(
       throw new Error("Public Builder record is temporarily unavailable");
     }
     const projection = result.value as PublicBuilderRecordProjection;
-    const {
-      rows: gridRows,
-      nights,
-      roles,
-    } = await publicGridRows(handle, token);
-    const { builder, projects, vouches, workEntries } = projection;
+    const choices = await ownerChoices(handle, token);
+    const { builder } = projection;
     const profileToken = projection.profileToken;
     const profileUrl = projection.profileUrl;
     const jsonLd = {
@@ -219,111 +217,47 @@ export function createBuilderProofPage(
       },
     };
 
-    // Bare (non-narrative) entries drive the cadence tile — auto-logged work,
-    // not milestones.
-    const visibleWorkEntries = workEntries.filter((entry) => !entry.narrative);
-    const contactLink = getContactLink(builder);
-    const pulse = personPulse({
-      builder,
-      projects,
-      vouches,
-      workEntries,
-      credits: projection.organizationCredits,
-      nowMs: now.getTime(),
-    });
-
-    // The record reads by curation, not raw order: the strongest project leads
-    // as the featured tile; the rest fill the bento as their own tiles. Absence
-    // of an explicit `featured` mark falls back to the strongest foreground
-    // project so a legacy-curated record still leads with its best work.
-    const {
-      featured: curatedFeatured,
-      foreground: foregroundProjects,
-      quiet: quietProjects,
-    } = curateProjects(projects);
-    const featuredProject = curatedFeatured ?? foregroundProjects[0] ?? null;
-    const otherProjects = [...foregroundProjects, ...quietProjects].filter(
-      (p) => p.id !== featuredProject?.id,
+    // The visitor's page: only what the owner let out, as Statements.
+    const view = recordView(
+      visitorFacts({
+        projection,
+        grid: choices.grid,
+        wants: choices.wants,
+        background: choices.background,
+        profilesOpen: publicProfilesOpen(),
+      }),
+      "visitor",
     );
+    // What other modules show beside the page; drawn here, on the server.
+    const extras =
+      (projection.shownSkills?.length ?? 0) > 0 ||
+      projection.organizationCredits.length > 0 ||
+      choices.nights.length > 0 ? (
+        <>
+          <ShownSkillsTile
+            skills={projection.shownSkills ?? []}
+            handle={handle}
+            {...(profileToken ? { token: profileToken } : {})}
+          />
+          <OrganizationCreditsTile
+            credits={projection.organizationCredits}
+            {...(profileToken ? { token: profileToken } : {})}
+          />
+          <ProfileNights marks={choices.nights} />
+        </>
+      ) : null;
 
-    // A "thin" record has no published project, so its action bar sits quietly
-    // in the page instead of holding to the foot of the screen.
-    const hasFeaturedWork = projects.length > 0;
-
-    const pageContent = (
-      <div
-        data-profile-theme={projection.theme ?? DEFAULT_PROFILE_THEME}
-        className="min-h-screen bg-background"
-      >
+    return (
+      <>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
-        {/* The public layout already clears the floating nav; avoid a second top offset. */}
-        <div className="relative mx-auto flex max-w-[1180px] flex-col gap-10 px-6 pb-14 pt-6 sm:pb-20 sm:pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
-          <div className="flex flex-col gap-10 md:gap-12">
-            <nav
-              aria-label="Breadcrumb"
-              className="-mb-4 flex items-center gap-2 text-sm text-foreground-secondary md:-mb-6"
-            >
-              <Link
-                href="/builders"
-                className="underline-offset-2 hover:underline focus-blue"
-              >
-                Builders
-              </Link>
-              <span aria-hidden="true">/</span>
-              <span>{formatDisplayName(builder.name)}</span>
-            </nav>
-            {/* The record as a wall of inspectable tiles — identity, featured
-                work, about, cadence, skills, a vouch,
-                links, and the rest of the work. Each tile is gated on real
-                data; a sparse record renders a smaller, honest wall. */}
-            <PersonRecord roles={roles} making={gridRows} />
-            <RecordBento
-              builder={builder}
-              shownSkills={projection.shownSkills}
-              handle={handle}
-              token={profileToken}
-              featuredProject={featuredProject}
-              otherProjects={otherProjects}
-              vouches={vouches}
-              projectCount={projects.length}
-              workEntryCount={visibleWorkEntries.length}
-              githubStats={builder.githubStats}
-              nowMs={now.getTime()}
-              organizationCredits={projection.organizationCredits}
-              pulse={pulse}
-              projectsGrid={
-                <>
-                  <ProjectsGrid
-                    handle={handle}
-                    profileUrl={profileUrl}
-                    rows={gridRows}
-                    contactHref={contactLink?.href ?? null}
-                  />
-                  <ProfileNights marks={nights} />
-                </>
-              }
-            />
-          </div>
-
-          {/* One bar: a visitor's way to reach the person and share the page,
-              or, for the signed-in owner, its visibility and Edit work. It
-              holds to the foot of the screen only when there is work to read. */}
-          <ProofActionBar
-            name={builder.name}
-            handle={handle}
-            privacy={projection.privacy}
-            profileUrl={profileUrl}
-            contactLink={contactLink}
-            hasWork={hasFeaturedWork}
-          />
-        </div>
-      </div>
+        <OwnerSwitch handle={handle} extras={extras}>
+          <RecordPage view={view} nowMs={now.getTime()} rail={extras} />
+        </OwnerSwitch>
+      </>
     );
-
-    return pageContent;
   }
 
   return { generateMetadata, BuilderProofPage };

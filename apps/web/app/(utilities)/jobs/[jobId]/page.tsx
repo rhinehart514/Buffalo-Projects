@@ -76,19 +76,14 @@ import {
 import { metaDescription } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { answerLine } from "@/organizations/employerAnswer";
-import { createEmployerReadStore } from "@/organizations/employerReadStore";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
-import { roleTitleKey } from "@/organizations/roles";
+import { readRoleAnswers } from "@/organizations/roleAnswersRead";
 import {
   organizationEntityId,
   organizationPageUrl,
 } from "@/organizations/search";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
-import {
-  FULL_TIME_PILOT_TOWNS,
-  getFullTimeTownPage,
-  getPartTimeTownPage,
-} from "@/queries/jobFacets";
+import { getFullTimeTownPage, getPartTimeTownPage } from "@/queries/jobFacets";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
@@ -383,12 +378,9 @@ export default async function JobDetailPage({ params }: Props) {
 
   const employmentType = composed.record.employmentType;
   const townSlug = compiledJob.locationPath?.split("/").at(-1);
-  const hasTownFacet =
-    employmentType === "part_time" ||
-    (employmentType === "full_time" &&
-      FULL_TIME_PILOT_TOWNS.some((town) => town === townSlug));
   const townFacet =
-    townSlug && hasTownFacet
+    townSlug &&
+    (employmentType === "part_time" || employmentType === "full_time")
       ? employmentType === "part_time"
         ? getPartTimeTownPage(townSlug, getBuffaloNowProjection())
         : employmentType === "full_time"
@@ -396,22 +388,25 @@ export default async function JobDetailPage({ params }: Props) {
           : null
       : null;
   const employer = compiledJob.employer;
-  const organization = (
-    await findComposedOrganization(jobOrganizationId(employer)).catch(
-      () => null,
-    )
-  )?.projection.organization;
-  // The employer's own dated word on this role, while it is fresh. Additive:
-  // the page reads the same without it.
+  const composedOrganization = await findComposedOrganization(
+    jobOrganizationId(employer),
+  ).catch(() => null);
+  const organization = composedOrganization?.projection.organization;
+  // The one answer this role carries, from its team's page or a reply link,
+  // while it is fresh. Additive: the page reads the same without it.
   let employerSaid: string | null = null;
-  if (organization) {
+  const listed = composedOrganization?.projection.jobs.find(
+    (job) => job.href === compiledJob.detailPath,
+  );
+  if (organization && listed) {
     try {
       const answer = (
-        await createEmployerReadStore().publicAnswers(organization.id)
-      ).get(roleTitleKey(compiledJob.title));
-      employerSaid = answer
-        ? answerLine(organization.displayName, answer.answer, answer.at)
-        : null;
+        await readRoleAnswers(organization.id, [listed])
+      ).byRecord.get(listed.recordId);
+      employerSaid =
+        answer?.fresh === true
+          ? answerLine(organization.displayName, answer.answer, answer.at)
+          : null;
     } catch (error) {
       console.error("[jobs] employer answer unavailable", error);
     }
@@ -543,10 +538,25 @@ export default async function JobDetailPage({ params }: Props) {
         ...(distinctions.length ? [distinctionPhrase(distinctions)] : []),
       ].join(" · ")}
       summary={
-        <SourceConfirmationLine
-          confirmation={confirmation}
-          goPath={outboundPathForDetail(compiledJob.detailPath, "source")}
-        />
+        <>
+          <SourceConfirmationLine
+            confirmation={confirmation}
+            goPath={outboundPathForDetail(compiledJob.detailPath, "source")}
+          />
+          <Link
+            href={
+              employerCollection
+                ? `/jobs/employer/${employerCollection.slug}`
+                : compiledJob.employerPath
+            }
+            className={`${styles["employerLink"]} focus-blue`}
+          >
+            {employer} careers
+            {employerCollection
+              ? ` · ${employerCollection.jobs.length.toLocaleString("en-US")} ${employerCollection.jobs.length === 1 ? "opening" : "openings"}`
+              : ""}
+          </Link>
+        </>
       }
       media={{
         src: sourceImage?.localPath,
@@ -701,9 +711,14 @@ export default async function JobDetailPage({ params }: Props) {
                 Jobs in {compiledJob.city}
               </Link>
             ) : null}
-            {employmentType === "part_time" ? (
-              <Link href="/jobs/part-time" className="focus-blue">
-                Part-time jobs in Buffalo & WNY
+            {employmentType === "part_time" ||
+            employmentType === "full_time" ? (
+              <Link
+                href={`/jobs/${employmentType === "part_time" ? "part" : "full"}-time`}
+                className="focus-blue"
+              >
+                {employmentType === "part_time" ? "Part-time" : "Full-time"}{" "}
+                jobs in Buffalo & WNY
               </Link>
             ) : null}
             {townFacet && compiledJob.city ? (

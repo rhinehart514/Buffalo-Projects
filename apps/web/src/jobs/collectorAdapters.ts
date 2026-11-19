@@ -1,6 +1,9 @@
 import { collectAdpWorkforceNowJobsResult } from "./collectors/adp";
 import { collectCivicPlusJobsResult } from "./collectors/civicplus";
+import { collectTargetJobsResult } from "./collectors/corporateJobSearch";
 import { collectCrelateJobsResult } from "./collectors/crelate";
+import { collectEightfoldJobsResult } from "./collectors/eightfold";
+import { collectErieCountyJobsResult } from "./collectors/erieCounty";
 import { collectFindlyJobsResult } from "./collectors/findly";
 import { collectGreenhouseJobsResult } from "./collectors/greenhouse";
 import { collectHaleyJobsResult } from "./collectors/haley";
@@ -11,15 +14,20 @@ import {
 import { collectInforLandmarkJobsResult } from "./collectors/infor";
 import { collectIsolvedHireJobsResult } from "./collectors/isolved";
 import { collectJsonLdJobsResult } from "./collectors/jsonld";
+import { collectJsonLdSitemapJobsResult } from "./collectors/jsonldSitemap";
 import { collectLeverJobsResult } from "./collectors/lever";
 import { collectMyCivilServiceJobsResult } from "./collectors/mycivilservice";
+import { collectNftaJobsResult } from "./collectors/nfta";
+import { collectParadoxJobsResult } from "./collectors/paradox";
 import { collectPaylocityJobsResult } from "./collectors/paylocity";
 import { collectPeopleAdminAtomJobsResult } from "./collectors/peopleadmin";
+import { collectPhenomJobsResult } from "./collectors/phenom";
 import { collectPinpointJobsResult } from "./collectors/pinpoint";
 import { collectRecruitFrontJobsResult } from "./collectors/recruitfront";
 import { collectSchoolSpringJobsResult } from "./collectors/schoolspring";
 import { collectStateJobsNyJobsResult } from "./collectors/statejobsny";
 import { collectSuccessFactorsRssJobsResult } from "./collectors/successfactors";
+import { collectTalentBrewJobsResult } from "./collectors/talentbrew";
 import { collectUkgRecruitingJobsResult } from "./collectors/ukg";
 import { collectWordPressRestJobsResult } from "./collectors/wordpress";
 import { collectWorkableJobsResult } from "./collectors/workable";
@@ -69,4 +77,15 @@ export const JOB_COLLECTORS = {
   "schoolspring-board": collectSchoolSpringJobsResult,
   "civicplus-jobs": collectCivicPlusJobsResult,
   "mycivilservice-portal": collectMyCivilServiceJobsResult,
+  // Added 2026-11-18: employer career sites that front a Workday board the
+  // collector can no longer read (Cloudflare bot challenge since 11/16).
+  "phenom-career-site": collectPhenomJobsResult,
+  "eightfold-career-site": collectEightfoldJobsResult,
+  "talentbrew-location-pages": collectTalentBrewJobsResult,
+  "target-job-search": collectTargetJobsResult,
+  "jsonld-sitemap": collectJsonLdSitemapJobsResult,
+  "paradox-career-site": collectParadoxJobsResult,
+  // Added 2026-11-19: public employers whose own sites list their postings.
+  "nfta-job-notices": collectNftaJobsResult,
+  "erie-county-job-postings": collectErieCountyJobsResult,
 };

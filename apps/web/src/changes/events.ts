@@ -51,7 +51,7 @@ export interface EventChangeSet {
 }
 
 export type EventIdentity = Pick<EventSourceRecord, "id" | "sourceUrl"> &
-  Partial<Pick<EventSourceRecord, "host" | "name">>;
+  Partial<Pick<EventSourceRecord, "host" | "name" | "venue">>;
 
 /**
  * Just enough of any historical artifact to replay the first-seen ledger;
@@ -65,6 +65,7 @@ export const EventIdentityArtifactSchema = z.object({
       sourceUrl: z.string(),
       host: z.string().optional(),
       name: z.string().optional(),
+      venue: z.string().optional(),
     }),
   ),
 });

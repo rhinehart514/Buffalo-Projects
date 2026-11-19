@@ -58,24 +58,21 @@ it.each(["profile", "privacy"])(
     expect(window.location.hash).toBe("#account");
   },
 );
-it("shows who you are above the sign-in details", async () => {
+it("reads back your name and one line, and sends you to your page to edit them", async () => {
   render(<SettingsPage />);
-  expect(await screen.findByRole("textbox", { name: "Name" })).toHaveValue(
-    "Owner",
-  );
+  expect(await screen.findByText("Owner")).toBeVisible();
+  expect(screen.getByText("Makes maps")).toBeVisible();
+  expect(
+    screen.getByRole("link", { name: "Edit on your page" }),
+  ).toHaveAttribute("href", "/b/owner");
+  expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
   expect(screen.getByRole("textbox", { name: "Handle" })).toHaveValue("owner");
-  expect(screen.getByRole("textbox", { name: "In one line" })).toHaveValue(
-    "Makes maps",
-  );
   expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
 });
-it("saves a new name and handle as two writes, handle first", async () => {
+it("saves a new handle on its own", async () => {
   const user = userEvent.setup();
   render(<SettingsPage />);
-  const name = await screen.findByRole("textbox", { name: "Name" });
-  await user.clear(name);
-  await user.type(name, "Ada");
-  const handle = screen.getByRole("textbox", { name: "Handle" });
+  const handle = await screen.findByRole("textbox", { name: "Handle" });
   await user.clear(handle);
   await user.type(handle, "ada");
   await user.click(screen.getByRole("button", { name: "Save" }));
@@ -83,8 +80,7 @@ it("saves a new name and handle as two writes, handle first", async () => {
     .mocked(fetch)
     .mock.calls.filter(([, init]) => init?.method === "PUT")
     .map(([, init]) => JSON.parse(String(init?.body)));
-  expect(bodies[0]).toEqual({ handle: "ada" });
-  expect(bodies[1]).toMatchObject({ name: "Ada", oneLiner: "Makes maps" });
+  expect(bodies).toEqual([{ handle: "ada" }]);
 });
 it("keeps vouches reachable from Settings", async () => {
   render(<SettingsPage />);

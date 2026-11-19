@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Surface } from "@/components/ui/Surface";
+import { Plate } from "@/components/ui/Plate";
 
 /** Shared building blocks for the /developers documentation sections. */
 
@@ -15,9 +15,8 @@ export function CodeBlock({
   label?: string;
 }) {
   return (
-    <Surface
+    <Plate
       as="pre"
-      variant="panel"
       radius="lg"
       padding="lg"
       tabIndex={0}
@@ -25,7 +24,7 @@ export function CodeBlock({
       className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-[12.5px] leading-[1.65] text-foreground-secondary"
     >
       <code>{children}</code>
-    </Surface>
+    </Plate>
   );
 }
 

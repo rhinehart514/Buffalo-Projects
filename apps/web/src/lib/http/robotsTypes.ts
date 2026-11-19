@@ -28,6 +28,8 @@ export type RobotsVerdict =
       httpStatus?: number;
       /** The last Retry-After robots.txt sent, in milliseconds. */
       retryAfterMs?: number | null;
+      /** robots.txt answered with a bot challenge, not the file. */
+      challenged?: boolean;
     };
 
 export interface RobotsCheckContext {

@@ -6,6 +6,7 @@ import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
+import { sendClaimOutcomeEmail } from "@/organizations/claimOutcomeEmail";
 import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
@@ -24,6 +25,8 @@ interface Dependencies {
   readonly now: () => Date;
   /** Puts the person a granted claim names on the team that speaks for it. */
   readonly joinTeam: typeof joinOrganizationTeam;
+  /** Tells the claimant the outcome; sends nothing unless ORGANIZATION_CLAIM_EMAILS=1. */
+  readonly tellClaimant: typeof sendClaimOutcomeEmail;
 }
 
 const reviewCommandSchema = z
@@ -52,6 +55,7 @@ function dependencies(overrides: Partial<Dependencies>): Dependencies {
     store: createOrganizationClaimRequestStore(),
     now: () => new Date(),
     joinTeam: joinOrganizationTeam,
+    tellClaimant: sendClaimOutcomeEmail,
     ...overrides,
   };
 }
@@ -174,6 +178,22 @@ export function createReviewOrganizationClaimHandler(
               organizationId: result.organization.id,
             }),
           );
+      }
+      // The claimant sees the outcome on the page and in their Team; an email
+      // goes too only when sending is switched on.
+      if (result.request.claimantEmail && result.changed) {
+        await resolved
+          .tellClaimant({
+            to: result.request.claimantEmail,
+            claim: {
+              organizationName: result.organization.displayName,
+              pageHref: `/organizations/${encodeURIComponent(result.organization.slug)}`,
+              status: result.request.status,
+              at: result.request.reviewedAt ?? resolved.now().toISOString(),
+              atOnce: false,
+            },
+          })
+          .catch(() => "failed" as const);
       }
       return jsonResponse(
         {

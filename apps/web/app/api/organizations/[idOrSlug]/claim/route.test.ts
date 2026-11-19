@@ -75,6 +75,7 @@ function storeMock(): ClaimStoreMock {
     getForSubject: vi.fn().mockResolvedValue(null),
     getPendingForSubject: vi.fn().mockResolvedValue(null),
     listPending: vi.fn().mockResolvedValue([]),
+    listForSubject: vi.fn().mockResolvedValue([]),
     review: vi.fn(),
   };
   // SAFETY: Route tests exercise only the implemented claim-store methods above.

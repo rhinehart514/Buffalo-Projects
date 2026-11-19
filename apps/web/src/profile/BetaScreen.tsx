@@ -130,7 +130,8 @@ function City() {
 
 /**
  * What a person sees on a profile or organization screen while those are in
- * private beta: the city at night, what is closed, and what is open to them.
+ * private beta and they are neither let in nor in line: the city at night,
+ * what is closed, the way onto the waitlist, and what is open to them now.
  */
 export function BetaScreen({
   signedIn,
@@ -155,11 +156,15 @@ export function BetaScreen({
           Profiles and organizations are still being built.
         </h1>
         <p className={styles["body"]}>
-          A small group is using them first while we get them right. Jobs,
-          events and the jobs data are open to everyone, right now.
+          A small group is using them first while we get them right. Join the
+          waitlist and you can start your profile while you wait. Jobs, events
+          and the jobs data are open to everyone, right now.
         </p>
         <nav className={styles["moves"]} aria-label="Open now">
-          <Link href="/jobs" className={styles["primary"]}>
+          <Link href="/beta" className={styles["primary"]}>
+            Join the waitlist
+          </Link>
+          <Link href="/jobs" className={styles["quiet"]}>
             Browse jobs
           </Link>
           <Link href="/events" className={styles["quiet"]}>

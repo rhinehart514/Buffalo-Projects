@@ -13,6 +13,7 @@ import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import type { JobHistory } from "@/changes/jobHistory";
 import { jobHistory } from "@/changes/jobHistoryLedger";
 import { PublicCohortList } from "@/cohorts/PublicCohortList";
+import { employerCollectionJobs } from "@/composition/employerOrganization";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { collectPastEventEntries } from "@/events/history";
@@ -32,12 +33,14 @@ import {
 } from "@/organizations/changes";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import type { PublishedAnswer } from "@/organizations/employerAnswer";
-import { createEmployerReadStore } from "@/organizations/employerReadStore";
+import { employerPageFolds } from "@/organizations/employerPage";
 import { OrganizationTeamError } from "@/organizations/managementErrors";
 import { publicOrganizationOffering } from "@/organizations/offeringContracts";
 import { createOrganizationOfferings } from "@/organizations/offerings";
 import { organizationOpenRoles } from "@/organizations/openRoles";
 import { loadOrganizationPage } from "@/organizations/pageRead";
+import { publicRoleAnswers } from "@/organizations/roleAnswers";
+import { readRoleAnswers } from "@/organizations/roleAnswersRead";
 import {
   isIndexableOrganization,
   organizationEntityId,
@@ -58,15 +61,20 @@ const loadOrganization = loadOrganizationPage;
 
 const loadOrganizationSpaces = cache(listOrganizationPublicSpaceLinks);
 
-/** The employer job collection that lists this organization's roles. */
+/**
+ * The employer job collection that lists this organization's roles, unless
+ * that collection folds into this page (it would only lead back here).
+ */
 function employerJobsHref(
-  jobs: OrganizationPublicProjectionV1["jobs"],
+  projection: OrganizationPublicProjectionV1,
 ): string | null {
-  const hrefs = new Set(jobs.map((job) => job.href));
-  return (
+  const hrefs = new Set(projection.jobs.map((job) => job.href));
+  const path =
     getBuffaloNowProjection().data.jobs.find((job) => hrefs.has(job.detailPath))
-      ?.employerPath ?? null
-  );
+      ?.employerPath ?? null;
+  return path && employerPageFolds(employerCollectionJobs(path), projection)
+    ? null
+    : path;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -100,10 +108,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 type ReadRoleAnswers = (
   organizationId: string,
+  roles: readonly { readonly recordId: string; readonly title: string }[],
 ) => Promise<ReadonlyMap<string, PublishedAnswer>>;
 
-const readPublishedAnswers: ReadRoleAnswers = (organizationId) =>
-  createEmployerReadStore().publicAnswers(organizationId);
+/** The one answer each role carries, by record id, while it is fresh. */
+const readPublishedAnswers: ReadRoleAnswers = async (organizationId, roles) =>
+  publicRoleAnswers(await readRoleAnswers(organizationId, roles));
 
 /**
  * A page with little of its own still leaves the reader somewhere to go: the
@@ -199,7 +209,7 @@ export function createOrganizationPage(
     // So are the employer's own dated answers.
     let answers: ReadonlyMap<string, PublishedAnswer> = new Map();
     try {
-      answers = await readAnswers(organization.id);
+      answers = await readAnswers(organization.id, projection.jobs);
     } catch (error) {
       console.error("[organizations] employer answers unavailable", error);
     }
@@ -288,7 +298,7 @@ export function createOrganizationPage(
           spaces={spaces}
           offerings={offerings.map(publicOrganizationOffering)}
           benchmarks={benchmarks}
-          employerJobsHref={employerJobsHref(projection.jobs)}
+          employerJobsHref={employerJobsHref(projection)}
           changes={changes}
           newRecordIds={newRecordIds}
           openRoles={openRoles}

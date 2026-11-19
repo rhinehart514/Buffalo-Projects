@@ -1,0 +1,129 @@
+// PageShell owns a page's gutter and optional side rail; PageHeader its title block.
+import type { ComponentPropsWithRef, ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
+
+interface PageShellProps extends ComponentPropsWithRef<"div"> {
+  children: ReactNode;
+  contentClassName?: string;
+  /**
+   * With `nav`, PageShell owns the responsive rail and content spacing. Without
+   * it, retain the centered gutter for navigation supplied by a route layout.
+   */
+  nav?: ReactNode;
+  /** Page header — typically `<PageHeader …/>`. Renders above `children`. */
+  header?: ReactNode;
+  /** Mobile action content renders outside the content column; callers own positioning. */
+  mobileDock?: ReactNode;
+}
+
+export function PageShell({
+  children,
+  className,
+  contentClassName,
+  nav,
+  header,
+  mobileDock,
+  ...props
+}: PageShellProps) {
+  const content = (
+    <div
+      data-slot="page-shell-content"
+      className={cn(
+        // Route-owned navigation needs the centered gutter; an inline nav uses flex spacing.
+        "relative z-10 w-full px-6 py-6 sm:px-6 sm:py-6",
+        nav ? "min-w-0 flex-1" : "mx-auto max-w-[1180px] md:pl-6",
+        contentClassName,
+      )}
+    >
+      {header}
+      {children}
+    </div>
+  );
+
+  return (
+    <div
+      data-slot="page-shell"
+      className={cn(
+        // `overflow-clip` (not `hidden`) so horizontal bleed is clipped
+        // WITHOUT establishing a scroll
+        // container — `overflow:hidden` here silently breaks `position:
+        // sticky` on descendants (e.g. the project page's Record rail),
+        // pinning stickiness to a non-scrolling box instead of the viewport.
+        "relative min-h-screen overflow-clip bg-background text-foreground",
+        className,
+      )}
+      {...props}
+    >
+      {nav ? (
+        <div
+          data-slot="page-shell-layout"
+          className="relative z-10 mx-auto flex w-full max-w-[1180px] gap-6 sm:gap-8"
+        >
+          <div
+            data-slot="page-shell-navigation"
+            className="hidden shrink-0 py-6 sm:py-6 md:block"
+          >
+            {nav}
+          </div>
+          {content}
+        </div>
+      ) : (
+        content
+      )}
+      {mobileDock}
+    </div>
+  );
+}
+
+interface PageHeaderProps extends ComponentPropsWithRef<"div"> {
+  eyebrow: string;
+  title: string;
+  description?: ReactNode;
+  actions?: ReactNode;
+}
+
+export function PageHeader({
+  eyebrow,
+  title,
+  description,
+  actions,
+  className,
+  ...props
+}: PageHeaderProps) {
+  return (
+    <div
+      data-slot="page-header"
+      className={cn(
+        "mb-8 flex flex-wrap items-end justify-between gap-6",
+        className,
+      )}
+      {...props}
+    >
+      <div data-slot="page-header-copy">
+        <p data-slot="page-header-eyebrow" className="eyebrow-strong">
+          {eyebrow}
+        </p>
+        <h1
+          data-slot="page-header-title"
+          className="mt-4 max-w-[780px] text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground [text-wrap:balance] sm:text-[42px]"
+        >
+          {title}
+        </h1>
+        {description && (
+          <p
+            data-slot="page-header-description"
+            className="mt-4 max-w-[660px] text-[15px] leading-6 text-foreground-secondary [text-wrap:pretty]"
+          >
+            {description}
+          </p>
+        )}
+      </div>
+      {actions && (
+        <div data-slot="page-header-actions" className="flex flex-wrap gap-2">
+          {actions}
+        </div>
+      )}
+    </div>
+  );
+}

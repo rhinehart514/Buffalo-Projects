@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import styles from "./Instrument.module.css";
-import { Standby } from "./parts";
+import { Standby } from "./Standby";
 
 /**
  * What every signed-in page shows while it waits for who is signed in or for

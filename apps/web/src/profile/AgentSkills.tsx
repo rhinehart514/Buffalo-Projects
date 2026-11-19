@@ -3,13 +3,14 @@
 import { useState } from "react";
 
 import { handoffWords, runWords } from "./agentSkillsModel";
+import { EmptyLine } from "./EmptyLine";
 import styles from "./Instrument.module.css";
 import { person } from "./modelShared";
-import { EmptyLine, Face } from "./parts";
 import { trendPath } from "./Results";
 
 import type { TeamAgentSkill } from "@/agentSkills/contracts";
 import { useTeamAgentSkills } from "@/agentSkills/useTeamAgentSkills";
+import { Face } from "@/components/ui/Face";
 
 /** What a person types to put their agents' skills here. */
 

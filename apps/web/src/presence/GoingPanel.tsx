@@ -22,6 +22,8 @@ interface Props {
   eventId: string;
   date: string;
   dateLabel: string;
+  /** Beside a native event's lineup: coming without presenting is the second action. */
+  secondary?: boolean;
 }
 
 const idToken = currentIdToken;
@@ -34,7 +36,12 @@ function initials(name: string): string {
     .join("");
 }
 
-export function GoingPanel({ eventId, date, dateLabel }: Props) {
+export function GoingPanel({
+  eventId,
+  date,
+  dateLabel,
+  secondary = false,
+}: Props) {
   const authGeneration = useRef(0);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [presence, setPresence] = useState<EventPresence | null>(null);
@@ -245,6 +252,7 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
       {signedIn === false ? (
         <EmailDoorField
           actionLabel="I’m going"
+          quiet={secondary}
           returnTo={goingPath}
           sentNote="Open the link and you’ll land back here to say what you’re bringing."
         />
@@ -274,7 +282,7 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className={styles["primary"]}
+            className={secondary ? styles["secondary"] : styles["primary"]}
           >
             I’m going
           </button>

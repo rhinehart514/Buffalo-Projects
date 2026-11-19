@@ -14,6 +14,10 @@ const offeringBaseFields = z
     description: z.string().trim().min(1).max(2000),
     audience: z.string().trim().max(1000),
     action: z.enum(["Apply", "Register", "Visit", "Inquire", "Volunteer"]),
+    /**
+     * Where people act on it. Null only for an event people sign up for on
+     * its own Buffalo Projects page (`lineup`), which needs no link out.
+     */
     url: z
       .string()
       .trim()
@@ -24,7 +28,8 @@ const offeringBaseFields = z
         return (
           ["http:", "https:"].includes(u.protocol) && !u.username && !u.password
         );
-      }, "Use an HTTP or HTTPS link without credentials."),
+      }, "Use an HTTP or HTTPS link without credentials.")
+      .nullable(),
     deadline: z.string().datetime().nullable(),
     maintainerId: z.string().max(200).nullable(),
     /** Job: pay exactly as the Organization states it. Never estimated. */
@@ -37,6 +42,15 @@ const offeringBaseFields = z
     endsAt: z.string().datetime({ offset: true }).nullable().optional(),
     /** Event: where it happens, in the Organization's words. */
     venue: z.string().trim().min(1).max(160).nullable().optional(),
+    /**
+     * Event: people take a spot in the night's lineup on the event's own page,
+     * each spot about this many minutes. A native event.
+     */
+    lineup: z
+      .object({ slotMinutes: z.number().int().min(1).max(30) })
+      .strict()
+      .nullable()
+      .optional(),
   })
   .strict();
 
@@ -62,7 +76,14 @@ export const offeringFieldsSchema = offeringBaseFields.superRefine(
       misplaced(["pay", "location"], "a job");
     }
     if (fields.kind !== "event") {
-      misplaced(["startsAt", "endsAt", "venue"], "an event");
+      misplaced(["startsAt", "endsAt", "venue", "lineup"], "an event");
+    }
+    if (fields.url === null && !(fields.kind === "event" && fields.lineup)) {
+      context.addIssue({
+        code: "custom",
+        path: ["url"],
+        message: "Add the link where people act on it.",
+      });
     }
     if (
       fields.endsAt &&

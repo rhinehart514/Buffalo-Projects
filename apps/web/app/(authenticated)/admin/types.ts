@@ -11,7 +11,8 @@ export type Tab =
   | "clicks"
   | "employer-reads"
   | "job-reports"
-  | "logs";
+  | "logs"
+  | "waitlist";
 
 export interface BuilderItem {
   uid: string;

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as imports from "../route";
+import * as named from "../named/route";
 import * as checks from "../checks/route";
 import * as connect from "../github/connect/route";
 import * as handoffs from "../handoffs/route";
@@ -152,6 +153,17 @@ afterEach(() => {
 });
 
 describe("owner import HTTP boundaries", () => {
+  it("adds a project by its name, once, and never for a stranger", async () => {
+    const add = { name: "Corner bakery", line: "Bread on Hertel" };
+    const anonymous = await named.POST(request("POST", add, "/named", false));
+    expect(anonymous.status).toBe(401);
+    const made = await body(named.POST(request("POST", add, "/named")), 201);
+    expect(made).toMatchObject({ name: "Corner bakery" });
+    const again = await body(named.POST(request("POST", add, "/named")));
+    expect(again).toMatchObject({ existing: true });
+    await body(named.POST(request("POST", { name: "" }, "/named")), 400);
+  });
+
   it("rejects every anonymous import operation before reading or writing private data", async () => {
     const handlers = [
       imports.GET,

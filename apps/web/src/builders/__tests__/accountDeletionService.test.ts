@@ -293,6 +293,9 @@ describe("deleteAccountData", () => {
         listCollections: async () => [],
       },
     ]);
+    setLinkedDocuments("waitlistEntries.uid", [
+      { path: "waitlistEntries/owned-entry", listCollections: async () => [] },
+    ]);
 
     await deleteAccountData("builder-1", "builder-one", listStorageFiles);
 
@@ -308,6 +311,7 @@ describe("deleteAccountData", () => {
         "project_invites/owned-invite",
         "contribution_requests/owned-request",
         "applications/claimed-application",
+        "waitlistEntries/owned-entry",
       ]),
     );
     expect(deletedPaths).not.toContain("vouches/unrelated-vouch");

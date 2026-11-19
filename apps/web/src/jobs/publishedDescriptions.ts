@@ -17,13 +17,37 @@ interface HastNode {
   children?: HastNode[];
 }
 
-/** The page's "Full description" is an h3, so the posting's headings sit below it. */
-function demoteHeadings(node: HastNode): void {
+/**
+ * The page's "Full description" is an h3, so the posting's headings sit below
+ * it. Each heading level the posting uses takes the next level down in order,
+ * starting at h4, so a posting written with h3 and h5 reads h4 then h5 and no
+ * level is skipped.
+ */
+function levelOf(node: HastNode): number | null {
   const level = /^h([1-6])$/u.exec(node.tagName ?? "")?.[1];
+  return level ? Number(level) : null;
+}
+
+function collectLevels(node: HastNode, levels: Set<number>): void {
+  const level = levelOf(node);
   if (level) {
-    node.tagName = `h${Math.min(Number(level) + 3, 6)}`;
+    levels.add(level);
   }
-  node.children?.forEach(demoteHeadings);
+  node.children?.forEach((child) => collectLevels(child, levels));
+}
+
+function demoteHeadings(tree: HastNode): void {
+  const levels = new Set<number>();
+  collectLevels(tree, levels);
+  const order = [...levels].sort((a, b) => a - b);
+  const rename = (node: HastNode): void => {
+    const level = levelOf(node);
+    if (level) {
+      node.tagName = `h${Math.min(4 + order.indexOf(level), 6)}`;
+    }
+    node.children?.forEach(rename);
+  };
+  rename(tree);
 }
 
 // remark-rehype drops raw HTML unless told otherwise, so source markup that

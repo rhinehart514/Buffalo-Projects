@@ -5,9 +5,14 @@ import {
 } from "../components/AdminAtoms";
 import type { BuilderItem } from "../types";
 
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import {
+  Plate,
+  PlateContent,
+  PlateHeader,
+  PlateTitle,
+} from "@/components/ui/Plate";
+import { Tag } from "@/components/ui/Tag";
 import { Ban, KeyRound, LockKeyhole, Trash2, Users } from "@/icons";
 
 interface UsersTabProps {
@@ -29,20 +34,15 @@ export function UsersTab({
 }: UsersTabProps) {
   return (
     <div className="flex flex-col gap-6 font-sans">
-      <Card
-        variant="default"
-        padding="md"
-        radius="lg"
-        aria-busy={buildersLoading}
-      >
-        <CardHeader className="flex-row items-center justify-between">
-          <CardTitle>Builders</CardTitle>
+      <Plate padding="md" radius="lg" aria-busy={buildersLoading}>
+        <PlateHeader className="flex-row items-center justify-between">
+          <PlateTitle>Builders</PlateTitle>
           <span className="text-xs text-foreground-secondary">
             {builders.length} total
           </span>
-        </CardHeader>
+        </PlateHeader>
 
-        <CardContent className="gap-0">
+        <PlateContent className="gap-0">
           {buildersLoading ? (
             <div className="flex flex-col items-center gap-2 py-10 text-center">
               <p role="status" className="text-sm text-foreground-secondary">
@@ -132,18 +132,18 @@ export function UsersTab({
                         </span>
                       </td>
                       <td className="py-3 pr-4 text-xs text-foreground-secondary">
-                        <Badge
-                          variant={
+                        <Tag
+                          tone={
                             b.status === "suspended" || b.status === "deleted"
-                              ? "destructive"
+                              ? "danger"
                               : b.status === "active"
                                 ? "success"
-                                : "secondary"
+                                : "muted"
                           }
                           size="sm"
                         >
                           {b.status ?? "active"}
-                        </Badge>
+                        </Tag>
                       </td>
                       <td className="py-3 pr-0">
                         <div className="flex items-center justify-end gap-1">
@@ -171,8 +171,8 @@ export function UsersTab({
               </table>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </PlateContent>
+      </Plate>
     </div>
   );
 }

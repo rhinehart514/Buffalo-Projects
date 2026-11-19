@@ -5,9 +5,9 @@ import { m, useReducedMotion } from "motion/react";
 import s from "../components/Settings.module.css";
 
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import { Plate } from "@/components/ui/Plate";
 import { ANIMATIONS } from "@/lib/animations";
 import fi from "@/profile/Instrument.module.css";
 
@@ -63,7 +63,7 @@ export function DeleteAccountDialog({
             />
           }
         >
-          <Card variant="panel" radius="lg" padding="lg">
+          <Plate radius="lg" padding="lg">
             <Dialog.Title className={`text-foreground ${fi["setLead"]}`}>
               Type your handle to delete everything
             </Dialog.Title>
@@ -108,7 +108,7 @@ export function DeleteAccountDialog({
                 {deleting ? "Deleting…" : "Delete forever"}
               </Button>
             </div>
-          </Card>
+          </Plate>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

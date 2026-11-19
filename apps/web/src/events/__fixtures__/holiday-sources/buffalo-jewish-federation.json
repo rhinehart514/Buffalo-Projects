@@ -1,0 +1,552 @@
+{
+  "events": [
+    {
+      "id": 10010543,
+      "status": "publish",
+      "url": "https://buffalojewishfederation.org/event/judaica-shop-chanukah-sale/2026-11-19/",
+      "title": "Judaica Shop Chanukah Sale",
+      "description": "<p>The TBT Women&#8217;s Network Judiaca Shop is offering a Chanukh Sale, 20% off everything in the shop. They have stocked special Chanukah items and are ready to meet with you to help with a purchase.</p>",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-19 16:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "16",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-19 18:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "18",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-19 21:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "21",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-19 23:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "23",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [
+        {
+          "name": "Jewish Buffalo",
+          "slug": "jewish-buffalo",
+          "term_group": 0,
+          "term_taxonomy_id": 44,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 451,
+          "filter": "raw",
+          "id": 44,
+          "urls": {
+            "self": "https://buffalojewishfederation.org/wp-json/tribe/events/v1/categories/44",
+            "collection": "https://buffalojewishfederation.org/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": {
+        "id": 2107,
+        "author": "6",
+        "status": "publish",
+        "date": "2018-02-02 10:56:41",
+        "date_utc": "2018-02-02 15:56:41",
+        "modified": "2018-10-18 15:52:41",
+        "modified_utc": "2018-10-18 19:52:41",
+        "url": "https://buffalojewishfederation.org/venue/temple-beth-tzedek/",
+        "venue": "Temple Beth Tzedek",
+        "slug": "temple-beth-tzedek",
+        "address": "1641 North Forest Road",
+        "city": "Williamsville",
+        "country": "United States",
+        "province": "NY",
+        "state": "NY",
+        "zip": "14221",
+        "stateprovince": "NY",
+        "geo_lat": 43.0007145,
+        "geo_lng": -78.7596063,
+        "show_map": true,
+        "show_map_link": true,
+        "global_id": "buffalojewishfederation.org?id=2107",
+        "global_id_lineage": ["buffalojewishfederation.org?id=2107"]
+      },
+      "virtual_video_source": ""
+    },
+    {
+      "id": 10010544,
+      "status": "publish",
+      "url": "https://buffalojewishfederation.org/event/judaica-shop-chanukah-sale/2026-11-24/",
+      "title": "Judaica Shop Chanukah Sale",
+      "description": "<p>The TBT Women&#8217;s Network Judiaca Shop is offering a Chanukh Sale, 20% off everything in the shop. They have stocked special Chanukah items and are ready to meet with you to help with a purchase.</p>",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-24 10:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "24",
+        "hour": "10",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-24 12:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "24",
+        "hour": "12",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-24 15:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "24",
+        "hour": "15",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-24 17:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "24",
+        "hour": "17",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [
+        {
+          "name": "Jewish Buffalo",
+          "slug": "jewish-buffalo",
+          "term_group": 0,
+          "term_taxonomy_id": 44,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 451,
+          "filter": "raw",
+          "id": 44,
+          "urls": {
+            "self": "https://buffalojewishfederation.org/wp-json/tribe/events/v1/categories/44",
+            "collection": "https://buffalojewishfederation.org/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": {
+        "id": 2107,
+        "author": "6",
+        "status": "publish",
+        "date": "2018-02-02 10:56:41",
+        "date_utc": "2018-02-02 15:56:41",
+        "modified": "2018-10-18 15:52:41",
+        "modified_utc": "2018-10-18 19:52:41",
+        "url": "https://buffalojewishfederation.org/venue/temple-beth-tzedek/",
+        "venue": "Temple Beth Tzedek",
+        "slug": "temple-beth-tzedek",
+        "address": "1641 North Forest Road",
+        "city": "Williamsville",
+        "country": "United States",
+        "province": "NY",
+        "state": "NY",
+        "zip": "14221",
+        "stateprovince": "NY",
+        "geo_lat": 43.0007145,
+        "geo_lng": -78.7596063,
+        "show_map": true,
+        "show_map_link": true,
+        "global_id": "buffalojewishfederation.org?id=2107",
+        "global_id_lineage": ["buffalojewishfederation.org?id=2107"]
+      },
+      "virtual_video_source": ""
+    },
+    {
+      "id": 10010545,
+      "status": "publish",
+      "url": "https://buffalojewishfederation.org/event/judaica-shop-chanukah-sale/2026-11-25/",
+      "title": "Judaica Shop Chanukah Sale",
+      "description": "<p>The TBT Women&#8217;s Network Judiaca Shop is offering a Chanukh Sale, 20% off everything in the shop. They have stocked special Chanukah items and are ready to meet with you to help with a purchase.</p>",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-25 10:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "25",
+        "hour": "10",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-25 12:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "25",
+        "hour": "12",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-25 15:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "25",
+        "hour": "15",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-25 17:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "25",
+        "hour": "17",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [
+        {
+          "name": "Jewish Buffalo",
+          "slug": "jewish-buffalo",
+          "term_group": 0,
+          "term_taxonomy_id": 44,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 451,
+          "filter": "raw",
+          "id": 44,
+          "urls": {
+            "self": "https://buffalojewishfederation.org/wp-json/tribe/events/v1/categories/44",
+            "collection": "https://buffalojewishfederation.org/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": {
+        "id": 2107,
+        "author": "6",
+        "status": "publish",
+        "date": "2018-02-02 10:56:41",
+        "date_utc": "2018-02-02 15:56:41",
+        "modified": "2018-10-18 15:52:41",
+        "modified_utc": "2018-10-18 19:52:41",
+        "url": "https://buffalojewishfederation.org/venue/temple-beth-tzedek/",
+        "venue": "Temple Beth Tzedek",
+        "slug": "temple-beth-tzedek",
+        "address": "1641 North Forest Road",
+        "city": "Williamsville",
+        "country": "United States",
+        "province": "NY",
+        "state": "NY",
+        "zip": "14221",
+        "stateprovince": "NY",
+        "geo_lat": 43.0007145,
+        "geo_lng": -78.7596063,
+        "show_map": true,
+        "show_map_link": true,
+        "global_id": "buffalojewishfederation.org?id=2107",
+        "global_id_lineage": ["buffalojewishfederation.org?id=2107"]
+      },
+      "virtual_video_source": ""
+    },
+    {
+      "id": 30644,
+      "status": "publish",
+      "url": "https://buffalojewishfederation.org/event/pre-chanukah-kosher-mini-chefs/",
+      "title": "Pre Chanukah &#8211; Kosher Mini Chefs",
+      "description": "<p>Our mini chefs will join together to cook, bake, create fun crafts, while learning about Jewish themes!</p> <p>From Latkes and Doughnuts, to Chanukah cookies and Caesar salad, our mini chefs will learn about mitzvahs through foods and crafts they create.</p> <p>Additionally, a portion of the food will always be shared with those who are less fortunate.</p>",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-29 16:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "29",
+        "hour": "16",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-29 17:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "29",
+        "hour": "17",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-29 21:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "29",
+        "hour": "21",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-29 22:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "29",
+        "hour": "22",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "$10",
+      "categories": [
+        {
+          "name": "Jewish Buffalo",
+          "slug": "jewish-buffalo",
+          "term_group": 0,
+          "term_taxonomy_id": 44,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 451,
+          "filter": "raw",
+          "id": 44,
+          "urls": {
+            "self": "https://buffalojewishfederation.org/wp-json/tribe/events/v1/categories/44",
+            "collection": "https://buffalojewishfederation.org/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": {
+        "id": 2202,
+        "author": "6",
+        "status": "publish",
+        "date": "2018-02-22 16:44:33",
+        "date_utc": "2018-02-22 21:44:33",
+        "modified": "2021-10-21 15:19:40",
+        "modified_utc": "2021-10-21 19:19:40",
+        "url": "https://buffalojewishfederation.org/venue/center-for-jewish-life/",
+        "venue": "Center for Jewish Life",
+        "slug": "center-for-jewish-life",
+        "address": "757 Hopkins Rd",
+        "city": "Williamsville",
+        "country": "United States",
+        "state": "NY",
+        "zip": "14221",
+        "stateprovince": "NY",
+        "geo_lat": 42.9989459,
+        "geo_lng": -78.7387655,
+        "show_map": true,
+        "show_map_link": true,
+        "global_id": "buffalojewishfederation.org?id=2202",
+        "global_id_lineage": ["buffalojewishfederation.org?id=2202"]
+      },
+      "virtual_video_source": ""
+    },
+    {
+      "id": 10010832,
+      "status": "publish",
+      "url": "https://buffalojewishfederation.org/event/talmud-weekly-study-group/2026-11-19/",
+      "title": "Talmud Weekly Study Group",
+      "description": "<p class=\"font_7 wixui-rich-text__text\">Discover the timeless wisdom of the Talmud in a welcoming and engaging weekly study group.</p> <p class=\"font_7 wixui-rich-text__text\">Explore fascinating discussions, Jewish law, ethics, and insights into everyday life while gaining a deeper appreciation for the richness of Jewish learning.</p> <p class=\"font_7 wixui-rich-text__text\"><span class=\"wixGuard w",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-19 09:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "09",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-19 22:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "22",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-19 14:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "14",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-20 03:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "20",
+        "hour": "03",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EDT",
+      "cost": "Free",
+      "categories": [
+        {
+          "name": "Jewish Buffalo",
+          "slug": "jewish-buffalo",
+          "term_group": 0,
+          "term_taxonomy_id": 44,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 451,
+          "filter": "raw",
+          "id": 44,
+          "urls": {
+            "self": "https://buffalojewishfederation.org/wp-json/tribe/events/v1/categories/44",
+            "collection": "https://buffalojewishfederation.org/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": {
+        "id": 2202,
+        "author": "6",
+        "status": "publish",
+        "date": "2018-02-22 16:44:33",
+        "date_utc": "2018-02-22 21:44:33",
+        "modified": "2021-10-21 15:19:40",
+        "modified_utc": "2021-10-21 19:19:40",
+        "url": "https://buffalojewishfederation.org/venue/center-for-jewish-life/",
+        "venue": "Center for Jewish Life",
+        "slug": "center-for-jewish-life",
+        "address": "757 Hopkins Rd",
+        "city": "Williamsville",
+        "country": "United States",
+        "state": "NY",
+        "zip": "14221",
+        "stateprovince": "NY",
+        "geo_lat": 42.9989459,
+        "geo_lng": -78.7387655,
+        "show_map": true,
+        "show_map_link": true,
+        "global_id": "buffalojewishfederation.org?id=2202",
+        "global_id_lineage": ["buffalojewishfederation.org?id=2202"]
+      },
+      "virtual_video_source": ""
+    },
+    {
+      "id": 10010466,
+      "status": "publish",
+      "url": "https://buffalojewishfederation.org/event/very-jewish-christmas-opening/2026-11-19/",
+      "title": "Tis the Season Exhibition",
+      "description": "<p>Tis the Season: Jewish Contributions to American Christmas on view</p>",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-19 10:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "10",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-19 16:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "16",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-19 15:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "15",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-19 21:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "21",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [
+        {
+          "name": "Jewish Buffalo",
+          "slug": "jewish-buffalo",
+          "term_group": 0,
+          "term_taxonomy_id": 44,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 451,
+          "filter": "raw",
+          "id": 44,
+          "urls": {
+            "self": "https://buffalojewishfederation.org/wp-json/tribe/events/v1/categories/44",
+            "collection": "https://buffalojewishfederation.org/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": {
+        "id": 28754,
+        "author": "20",
+        "status": "publish",
+        "date": "2026-08-13 09:05:36",
+        "date_utc": "2026-08-13 13:05:36",
+        "modified": "2026-08-13 09:05:36",
+        "modified_utc": "2026-08-13 13:05:36",
+        "url": "https://buffalojewishfederation.org/venue/jewish-museum-of-buffalo/",
+        "venue": "Jewish Museum of Buffalo",
+        "slug": "jewish-museum-of-buffalo",
+        "address": "805 Delaware Ave",
+        "city": "Buffalo",
+        "country": "United States",
+        "zip": "14209",
+        "phone": "(716) 322-0474",
+        "website": "https://jmbuffalo.org",
+        "show_map": true,
+        "show_map_link": true,
+        "global_id": "buffalojewishfederation.org?id=28754",
+        "global_id_lineage": ["buffalojewishfederation.org?id=28754"]
+      },
+      "virtual_video_source": ""
+    }
+  ],
+  "total": 6
+}

@@ -4,16 +4,20 @@ import { createHash } from "node:crypto";
 
 import type { ProjectReference } from "@buffalo/schema";
 import type {
+  DocumentData,
   DocumentSnapshot,
   Firestore,
   Transaction,
 } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import {
   engagementRoleLabels,
   engagementSchema,
   type BuilderEngagementCommand,
   type EngagementRole,
+  type OrganizationCreditCommand,
+  type OrganizationCreditView,
   type OrganizationEngagementCommand,
   type ProjectEngagement,
   type PublicEngagementCredit,
@@ -132,7 +136,6 @@ function expectRevision(
     throw conflict();
   }
 }
-
 
 async function requireActiveBuilder(
   transaction: Transaction,
@@ -289,7 +292,6 @@ export async function listOwnedEngagements(
 ): Promise<ProjectEngagement[]> {
   return queryEngagements(database, [["ownerId", actorId]]);
 }
-
 
 async function authorizeOrganization(
   transaction: Transaction,
@@ -491,7 +493,6 @@ export async function listOrganizationEngagements(
   return queryEngagements(database, [["organizationId", organizationId]]);
 }
 
-
 async function publicOrganization(
   database: Firestore,
   organizationId: string,
@@ -519,9 +520,11 @@ function credit(
   engagement: ProjectEngagement,
   organization: OrganizationRecordV1,
   projectPath: string,
+  builderName: string | null = null,
 ): PublicEngagementCredit {
   return {
     id: engagement.id,
+    builderName,
     role: engagement.role,
     label: engagementRoleLabels[engagement.role],
     organizationId: organization.id,
@@ -567,10 +570,118 @@ export async function listOrganizationCredits(
         "directory",
         owner && project ? [owner, project] : undefined,
       );
-      return path ? credit(record, organization, path) : null;
+      return path
+        ? credit(record, organization, path, builderOf(owner?.data()).name)
+        : null;
     }),
   );
   return credits.filter((value) => value !== null);
+}
+
+const builderFieldsSchema = z.object({
+  name: z.string().trim().min(1).optional(),
+  handle: z.string().trim().min(1).optional(),
+});
+
+/** A builder as an Organization's team may name them: their name and handle. */
+function builderOf(data: DocumentData | undefined): {
+  name: string;
+  handle: string | null;
+} {
+  const parsed = builderFieldsSchema.safeParse(data ?? {});
+  return {
+    name: (parsed.success ? parsed.data.name : undefined) ?? "A builder",
+    handle: (parsed.success ? parsed.data.handle : undefined) ?? null,
+  };
+}
+
+/**
+ * The Organization's side of its credits, for the people whose grant lets
+ * them answer for it: builders waiting on its word, and credits both sides
+ * signed. Engagements an Organization proposed itself are not asks of it.
+ */
+export async function listOrganizationCreditViews(
+  organizationId: string,
+  subject: NetworkSubject,
+  database: Firestore = adminDb,
+): Promise<OrganizationCreditView[]> {
+  const records = (
+    await listOrganizationEngagements(organizationId, subject, database)
+  ).filter(
+    (record) =>
+      (record.state === "proposed" && record.proposal.side === "builder") ||
+      isPubliclyCredited(record),
+  );
+  const owners = [...new Set(records.map((record) => record.ownerId))];
+  const documents = owners.length
+    ? await database.getAll(
+        ...owners.map((ownerId) =>
+          database.collection("builders").doc(ownerId),
+        ),
+      )
+    : [];
+  const builders = new Map(
+    documents.map((document) => [document.id, document]),
+  );
+  return records.flatMap((record) => {
+    const owner = builders.get(record.ownerId);
+    if (!owner?.exists || isBuilderAccountDisabled(owner.data() ?? {})) {
+      return [];
+    }
+    const waiting = record.state === "proposed";
+    return [
+      {
+        id: record.id,
+        revision: record.revision,
+        state: waiting ? ("waiting" as const) : ("confirmed" as const),
+        role: record.role,
+        builder: builderOf(owner.data()),
+        projectTitle: record.projectTitle,
+        message: record.proposal.message,
+        askedAt: record.proposal.at,
+        confirmedAt: waiting ? null : creditedAt(record),
+      },
+    ];
+  });
+}
+
+/**
+ * Confirm, decline, or take back a credit, as the Organization. Taking back
+ * a signed credit withdraws the Organization's side of it, which removes it
+ * from both pages; the builder's own record of the work stays theirs.
+ */
+export async function answerOrganizationCredit(
+  organizationId: string,
+  subject: NetworkSubject,
+  command: OrganizationCreditCommand,
+  database: Firestore = adminDb,
+): Promise<ProjectEngagement> {
+  return executeOrganizationEngagement(
+    organizationId,
+    subject,
+    command.action === "withdraw"
+      ? {
+          action: "credit",
+          id: command.id,
+          expectedRevision: command.expectedRevision,
+          show: false,
+        }
+      : command.action === "confirm"
+        ? {
+            action: "confirm",
+            id: command.id,
+            expectedRevision: command.expectedRevision,
+            note: "",
+            showCredit: true,
+          }
+        : {
+            action: "decline",
+            id: command.id,
+            expectedRevision: command.expectedRevision,
+            note: "",
+          },
+    database,
+  );
 }
 
 export async function listProjectCredits(

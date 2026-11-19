@@ -5,6 +5,7 @@ import {
   PathnameContext,
   SearchParamsContext,
 } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+import { ViewTransitions } from "next-view-transitions";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as providers from "../providers";
@@ -31,7 +32,9 @@ function renderAt(
     >
       <PathnameContext.Provider value={pathname}>
         <SearchParamsContext.Provider value={new URLSearchParams()}>
-          <AuthenticatedLayout>{children}</AuthenticatedLayout>
+          <ViewTransitions>
+            <AuthenticatedLayout>{children}</AuthenticatedLayout>
+          </ViewTransitions>
         </SearchParamsContext.Provider>
       </PathnameContext.Provider>
     </AppRouterContext.Provider>,
@@ -66,7 +69,12 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-function stubBuilderRead(response: Response, beta = { admitted: true }) {
+function stubBuilderRead(
+  response: Response,
+  beta: { admitted: boolean; waiting?: boolean; place?: number | null } = {
+    admitted: true,
+  },
+) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
     String(input) === "/api/account/beta" ? Response.json(beta) : response,
   );
@@ -184,12 +192,88 @@ describe("profiles and organizations beta", () => {
         name: "Profiles and organizations are still being built.",
       }),
     ).toBeVisible();
+    // Its main move is joining the waitlist; jobs and events stay open.
+    expect(
+      screen.getByRole("link", { name: "Join the waitlist" }),
+    ).toHaveAttribute("href", "/beta");
     expect(screen.getByRole("link", { name: "Browse jobs" })).toHaveAttribute(
       "href",
       "/jobs",
     );
+    expect(screen.getByRole("link", { name: "See events" })).toHaveAttribute(
+      "href",
+      "/events",
+    );
     expect(screen.queryByText("Team")).not.toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("shows a person waiting in line their place on every part of the profile", async () => {
+    for (const [path, page] of [
+      ["/app", "Owner home probe"],
+      ["/app/import", "Import probe"],
+      ["/app/team", "Team probe"],
+      ["/app/project/mara/shop", "Project probe"],
+    ] as const) {
+      stubObserver();
+      stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
+        admitted: false,
+        waiting: true,
+        place: 4,
+      });
+      stubTeams(0);
+      renderAt(path, <p>{page}</p>);
+      expect(
+        await screen.findByRole("heading", {
+          name: "Your profile opens when you’re let in.",
+        }),
+      ).toBeVisible();
+      expect(
+        screen.getByText("You’re on the waitlist, 4th in line."),
+      ).toBeVisible();
+      expect(
+        screen.getByRole("link", { name: "Leave the list" }),
+      ).toHaveAttribute("href", "/beta");
+      expect(screen.queryByText(page)).not.toBeInTheDocument();
+      expect(screen.queryByText(/board/u)).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("heading", {
+          name: "Profiles and organizations are still being built.",
+        }),
+      ).not.toBeInTheDocument();
+      cleanup();
+    }
+  });
+
+  it("says nothing about a place it couldn't read", async () => {
+    stubObserver();
+    stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
+      admitted: false,
+      waiting: true,
+      place: null,
+    });
+    stubTeams(0);
+    renderAt("/app", <p>Owner home probe</p>);
+    expect(await screen.findByText("You’re on the waitlist.")).toBeVisible();
+    expect(screen.queryByText(/in line/u)).not.toBeInTheDocument();
+  });
+
+  it("opens everything as before to a person let in, with no waiting band", async () => {
+    stubObserver();
+    stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
+      admitted: true,
+      waiting: false,
+      place: null,
+    });
+    stubTeams(0);
+    renderAt("/app", <p>Personal workspace</p>);
+    expect(await screen.findByText("Personal workspace")).toBeVisible();
+    cleanup();
+    renderAt("/app/team", <p>Team page</p>);
+    expect(await screen.findByText("Team page")).toBeVisible();
+    expect(
+      screen.queryByRole("region", { name: "Your place on the waitlist" }),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps account settings open to every account", async () => {

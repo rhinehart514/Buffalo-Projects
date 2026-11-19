@@ -5,6 +5,7 @@ import {
   OPTIONAL_QUESTIONS,
   QUESTIONS_PER_READ,
   readStatus,
+  grantsOnDomain,
   recipientDomain,
   selectQuestions,
   summarizeRoles,
@@ -279,5 +280,33 @@ describe("whether the recipient is on the organization's own domain", () => {
     expect(recipientDomain("jane@notmoog.com", "moog.com")).toBe("different");
     expect(recipientDomain("jane@moog.com", null)).toBe("unknown");
     expect(recipientDomain("jane", "moog.com")).toBe("unknown");
+  });
+});
+
+describe("grantsOnDomain", () => {
+  it("grants an address on the site's domain or a subdomain of it", () => {
+    expect(grantsOnDomain("jane@moog.com", "moog.com")).toBe(true);
+    expect(grantsOnDomain("jane@careers.moog.com", "moog.com")).toBe(true);
+  });
+
+  it("never grants an address on a parent of the site's domain", () => {
+    expect(grantsOnDomain("jane@moog.com", "careers.moog.com")).toBe(false);
+    expect(grantsOnDomain("student@buffalo.edu", "cse.buffalo.edu")).toBe(
+      false,
+    );
+  });
+
+  it("sends schools, governments and shared hosts to review", () => {
+    expect(grantsOnDomain("student@buffalo.edu", "buffalo.edu")).toBe(false);
+    expect(grantsOnDomain("clerk@erie.gov", "erie.gov")).toBe(false);
+    expect(grantsOnDomain("a@shop.myshopify.com", "shop.myshopify.com")).toBe(
+      false,
+    );
+  });
+
+  it("grants nothing without a known site or a real address", () => {
+    expect(grantsOnDomain("jane@moog.com", null)).toBe(false);
+    expect(grantsOnDomain("jane", "moog.com")).toBe(false);
+    expect(grantsOnDomain("jane@notmoog.com", "moog.com")).toBe(false);
   });
 });

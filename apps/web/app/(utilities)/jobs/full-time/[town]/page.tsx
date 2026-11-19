@@ -9,6 +9,7 @@ import {
   indexableFacetLinks,
 } from "../../_facets/FacetJobsPage";
 
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { listJobCollectionSlugs } from "@/queries/jobCollections";
 import { listFullTimeTowns } from "@/queries/jobFacets";
@@ -19,7 +20,7 @@ interface Props {
 
 export const revalidate = 3600;
 
-/** Two demand-backed towns only; five openings required for sitemap inclusion. */
+/** Towns worth prebuilding; any other town with a full-time opening renders on request. */
 export function generateStaticParams() {
   return listFullTimeTowns(getBuffaloNow())
     .filter((town) => town.indexable)
@@ -27,6 +28,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await ensureOrganizationRecord();
   const page = getFullTimeTown((await params).town);
   return page
     ? facetMetadata(page)
@@ -34,6 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function FullTimeTownJobsPage({ params }: Props) {
+  await ensureOrganizationRecord();
   const { town } = await params;
   const page = getFullTimeTown(town);
   if (!page) {
@@ -49,12 +52,16 @@ export default async function FullTimeTownJobsPage({ params }: Props) {
       linksTitle={`More jobs in ${label}`}
       links={[
         { href: `/jobs/location/${town}`, label: `All jobs in ${label}` },
-        ...indexableFacetLinks(),
+        {
+          href: "/jobs/full-time",
+          label: "Full-time jobs across Buffalo & WNY",
+        },
+        ...indexableFacetLinks("full-time"),
       ]}
       trail={[
         {
-          name: `Jobs in ${label}`,
-          url: `${SITE_URL}/jobs/location/${town}`,
+          name: "Full-time jobs in Buffalo and Western New York",
+          url: `${SITE_URL}/jobs/full-time`,
         },
       ]}
     />

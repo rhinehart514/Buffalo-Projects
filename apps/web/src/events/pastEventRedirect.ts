@@ -1,5 +1,5 @@
 import { recordLastDate } from "./history";
-import { eventIdDate, sourceKey } from "./identity";
+import { eventIdDate, seriesSlug, sourceKey } from "./identity";
 import type { EventSourceRecord, PublishedEvent } from "./schema";
 import {
   listEventSeries,
@@ -86,5 +86,37 @@ export function resolvePastEventRedirect(
           owners.every((series) => candidate.matches(series.members[0]!)),
         )
       : undefined;
+  return topic ? eventTopicPath(topic.slug) : "/events";
+}
+
+/**
+ * Where a series page goes once its program has no dates left, or null for a
+ * 404. A series Buffalo Projects listed has past dates on record under the
+ * name its slug came from (alone, or with its host when two hosts shared the
+ * name). That page earned searches; like a past event it moves for good to
+ * the topic its listings fit, else /events. A slug no past listing explains
+ * was never a series here and stays a 404.
+ */
+export function resolveEndedSeriesRedirect(
+  slug: string,
+  past: readonly PastEventEntry[],
+): string | null {
+  const ran = past.filter(
+    (entry) =>
+      entry.name !== undefined &&
+      (seriesSlug(entry.name) === slug ||
+        (entry.host !== undefined &&
+          seriesSlug(`${entry.name} ${entry.host}`) === slug)),
+  );
+  if (ran.length === 0) {
+    return null;
+  }
+  const first = ran[0]!;
+  const topic = eventTopicsFor({
+    name: first.name ?? "",
+    host: first.host ?? "",
+    type: "",
+    audience: "",
+  })[0];
   return topic ? eventTopicPath(topic.slug) : "/events";
 }

@@ -52,6 +52,8 @@ The Indexing API is officially supported only for JobPosting and livestream page
 Each is off unless set to `1` in Vercel production, and each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on means the product emails people outside the team, so it is the maintainer's call.
 
 - `EMPLOYER_REPLY_EMAILS`: the first ask about a listed role emails the Organization's reply link to whoever holds its page. Off, the link is still made and shows in the admin tab "Employer replies".
+- `ORGANIZATION_CLAIM_EMAILS`: when an operator approves or rejects a request to keep an Organization's page, the claimant is also emailed the outcome. Off (the default), nothing is sent; the claimant sees it on the page and on their Team either way.
+- `WAITLIST_EMAILS`: joining the profiles waitlist emails a confirmation with a signed leave link (`/beta/leave/<token>`), and being let in emails "you're in" once per person, even if the admission is undone and made again (`waitlist/notices.ts`). The leave link is signed with `UNSUBSCRIBE_SECRET`, so that must be set too; without it the confirmation is not sent. Off, joining and admitting work the same and nothing is sent.
 
 ## Deployment authorization
 

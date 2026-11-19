@@ -8,55 +8,20 @@
 
 import Image from "next/image";
 import { Link } from "next-view-transitions";
-import { useState } from "react";
-
-import { Face, Key } from "../parts";
 
 import type { DockHref, DockItem, DockProps } from "./contract";
 import styles from "./Dock.module.css";
 
-/**
- * Glyphs on a 24 grid, drawn at 20 with a 1.5 px stroke (non-scaling, so it
- * stays 1.5 px whatever the size). Paths follow Lucide (ISC). The part
- * marked `fill` takes a soft fill when the destination is current.
- */
-const GLYPHS: Record<DockHref, { fill: string; rest: readonly string[] }> = {
-  // Home: a calendar, because home opens on the week.
-  "/app": {
-    fill: "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
-    rest: ["M16 2v4", "M8 2v4", "M3 10h18"],
-  },
-  "/app/team": {
-    fill: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
-    rest: [
-      "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
-      "M22 21v-2a4 4 0 0 0-3-3.87",
-      "M16 3.13a4 4 0 0 1 0 7.75",
-    ],
-  },
-};
+import { Face } from "@/components/ui/Face";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { Key } from "@/components/ui/Key";
 
-function Glyph({ href }: { href: DockHref }) {
-  const glyph = GLYPHS[href];
-  return (
-    <svg
-      className={styles["glyph"]}
-      width={20}
-      height={20}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path className={styles["fill"]} d={glyph.fill} />
-      {glyph.rest.map((d) => (
-        <path key={d} d={d} />
-      ))}
-    </svg>
-  );
-}
+/** Each place's glyph: its fill part takes a soft fill when it is current. */
+const GLYPH: Record<DockHref, IconName> = {
+  // Home: a calendar, because home opens on the week.
+  "/app": "calendar",
+  "/app/team": "team",
+};
 
 function isCurrent(item: DockItem, pathname: string): boolean {
   if (item.href === "/app") {
@@ -71,8 +36,6 @@ function isCurrent(item: DockItem, pathname: string): boolean {
 }
 
 export function Dock({ items, pathname, you }: DockProps) {
-  // A face that lands after the dock is drawn fades in; one that was there does not.
-  const [arrived] = useState(!you);
   const inSettings = pathname.startsWith("/app/settings");
   return (
     <header>
@@ -96,7 +59,12 @@ export function Dock({ items, pathname, you }: DockProps) {
                   aria-label={item.label}
                   aria-current={current ? "page" : undefined}
                 >
-                  <Glyph href={item.href} />
+                  <Icon
+                    name={GLYPH[item.href]}
+                    size={20}
+                    weight="regular"
+                    className={styles["glyph"]}
+                  />
                   <span className={styles["more"]} aria-hidden>
                     <span className={styles["label"]}>{item.label}</span>
                     <Key on={current ? "sunk" : undefined}>{item.hint}</Key>
@@ -115,7 +83,7 @@ export function Dock({ items, pathname, you }: DockProps) {
         >
           <span className={`${styles["glyph"]} ${styles["you"]}`}>
             {you ? (
-              <Face person={you} size={28} fade={arrived} />
+              <Face person={you} size={28} />
             ) : (
               <span className={styles["blank"]} aria-hidden />
             )}

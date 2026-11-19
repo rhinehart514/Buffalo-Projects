@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, m } from "motion/react";
 import { usePathname } from "next/navigation";
 import { Link, useTransitionRouter } from "next-view-transitions";
 import {
@@ -9,7 +8,6 @@ import {
   useRef,
   useState,
   type AnimationEvent,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 
@@ -19,21 +17,14 @@ import { NowLine } from "./dock/NowLine";
 import type { NowLine as NowLineModel } from "./dock/nowModel";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
-import {
-  FLOAT,
-  Icon,
-  Key,
-  SAID_FOR_MS,
-  SayContext,
-  UNDO_FOR_MS,
-  type Said,
-} from "./parts";
 import type { PersonRef } from "./tableModel";
 import { showView } from "./view";
 
+import { SayCapsule } from "@/components/patterns/Say/SayCapsule";
+import { Icon } from "@/components/ui/Icon";
+
 // The shell every profile screen sits in: the dock, the say capsule and the
-// keys that move between places. Apart from parts.tsx so the dock, which uses
-// parts' faces and keys, never imports its own container.
+// keys that move between places.
 
 /** The field every profile screen sits on, with the one bar across its top. */
 export function Screen({
@@ -52,62 +43,6 @@ export function Screen({
 }) {
   const pathname = usePathname();
   const router = useTransitionRouter();
-  const [said, setSaid] = useState<
-    (Said & { id: number; from: Element | null }) | null
-  >(null);
-  const timer = useRef<number | null>(null);
-  const hold = useCallback(() => {
-    if (timer.current !== null) {
-      window.clearTimeout(timer.current);
-      timer.current = null;
-    }
-  }, []);
-  const release = useCallback(
-    (long: boolean) => {
-      hold();
-      timer.current = window.setTimeout(
-        () => setSaid(null),
-        long ? UNDO_FOR_MS : SAID_FOR_MS,
-      );
-    },
-    [hold],
-  );
-  // The last thing that had focus: a button that went busy (and so lost
-  // focus) while its action ran is still where an Undo should return.
-  const lastFocus = useRef<Element | null>(null);
-  useEffect(() => {
-    function onFocusIn(event: FocusEvent) {
-      if (event.target instanceof Element) {
-        lastFocus.current = event.target;
-      }
-    }
-    document.addEventListener("focusin", onFocusIn);
-    return () => document.removeEventListener("focusin", onFocusIn);
-  }, []);
-  const say = useCallback(
-    (next: Said) => {
-      // Where focus was, so an Undo pressed in the capsule can go back there.
-      const now = document.activeElement;
-      const from = now && now !== document.body ? now : lastFocus.current;
-      setSaid({ ...next, id: Date.now(), from });
-      release(Boolean(next.undo ?? next.keep));
-    },
-    [release],
-  );
-  useEffect(() => {
-    if (!said?.undo) {
-      return undefined;
-    }
-    const { undo } = said;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "z" && shortcutAllowed(event)) {
-        undo();
-        setSaid(null);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [said]);
   // 1 2 3 are Projects, People and Calls (views of /app), 4 is Team. Never while you type, and
   // never while a panel or menu is open (the sharing menu's 1–4 are its own).
   useEffect(() => {
@@ -183,65 +118,15 @@ export function Screen({
           </span>
         </nav>
       ) : null}
-      <SayContext.Provider value={say}>
-        <main id="fi-main" tabIndex={-1}>
-          {children}
-        </main>
-      </SayContext.Provider>
-      <div className={styles["sayHolder"]} role="status" aria-live="polite">
-        <AnimatePresence>
-          {said ? (
-            <m.div
-              key={said.id}
-              className={styles["capsule"]}
-              data-size="small"
-              data-said=""
-              style={
-                {
-                  "--said-for": `${said.undo || said.keep ? UNDO_FOR_MS : SAID_FOR_MS}ms`,
-                } as CSSProperties
-              }
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={FLOAT.exit}
-              transition={FLOAT.transition}
-              onPointerEnter={hold}
-              onPointerLeave={() => release(Boolean(said.undo ?? said.keep))}
-              onFocus={hold}
-              onBlur={() => release(Boolean(said.undo ?? said.keep))}
-            >
-              <span style={{ color: "var(--fi-on-dark)" }}>{said.text}</span>
-              {said.undo ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const back = said.from;
-                    said.undo?.();
-                    setSaid(null);
-                    if (
-                      back instanceof HTMLElement &&
-                      back !== document.body &&
-                      back.isConnected
-                    ) {
-                      back.focus();
-                    } else {
-                      document.getElementById("fi-main")?.focus();
-                    }
-                  }}
-                >
-                  Undo
-                  <Key on="dark">z</Key>
-                </button>
-              ) : null}
-              {said.keep ? (
-                <button type="button" onClick={() => setSaid(null)}>
-                  Dismiss
-                </button>
-              ) : null}
-            </m.div>
-          ) : null}
-        </AnimatePresence>
-      </div>
+      <main id="fi-main" tabIndex={-1}>
+        {children}
+      </main>
+      <SayCapsule
+        holderClassName={styles["sayHolder"]}
+        capsuleClassName={styles["capsule"]}
+        undoKeyAllowed={shortcutAllowed}
+        fallbackFocusId="fi-main"
+      />
     </div>
   );
 }

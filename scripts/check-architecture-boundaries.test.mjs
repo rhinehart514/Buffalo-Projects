@@ -460,6 +460,26 @@ test("keeps Project and Vouch storage behind explicit aggregate owners", async (
   );
 });
 
+test("keeps waitlist storage in its store and account deletion", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/waitlist/store.ts":
+      'const entries = (db) => db.collection("waitlistEntries");\n',
+    "apps/web/src/builders/deletion.ts":
+      'export const LINKS = [{ collection: "waitlistEntries", fields: ["uid"] }];\n',
+    "apps/web/app/api/unsafe-waitlist/route.ts":
+      'export const POST = () => adminDb.collection("waitlistEntries").doc(id).set(data);\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.deepEqual(
+    violations
+      .filter((item) => item.code === "waitlist-storage-owner")
+      .map((item) => item.file),
+    ["apps/web/app/api/unsafe-waitlist/route.ts"],
+  );
+});
+
 test("keeps credentialed MCP HTTP behind the pinned hosted adapter", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
@@ -891,4 +911,26 @@ test("requires captured Events and Map composition at the Events page boundary",
       source,
     );
   }
+});
+
+test("keeps shared web components below every feature and domain", async () => {
+  const root = await fixture({
+    "apps/web/src/components/ui/Face.tsx":
+      'import { Arriving } from "./OwnPicture";\nimport { cn } from "@/lib/utils";\nexport const Face = () => null;\n',
+    "apps/web/src/components/patterns/Say/SayCapsule.tsx":
+      'import { Key } from "@/components/ui/Key";\nimport { shortcutAllowed } from "@/profile/keys";\nexport const SayCapsule = () => null;\n',
+    "apps/web/src/components/ui/Thumb.tsx":
+      'import type { Job } from "../../jobs/contracts";\nexport const Thumb = () => null;\n',
+  });
+
+  const violations = (await collectArchitectureViolations(root)).filter(
+    (item) => item.code === "shared-component-layer",
+  );
+  assert.deepEqual(
+    violations.map((item) => item.file),
+    [
+      "apps/web/src/components/patterns/Say/SayCapsule.tsx",
+      "apps/web/src/components/ui/Thumb.tsx",
+    ],
+  );
 });

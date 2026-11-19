@@ -1,0 +1,270 @@
+{
+  "instrument": {
+    "$type": "color",
+    "$extensions": {
+      "buffalo.about": "Frontier Instrument foundation, tier 1: the raw values behind the profile surfaces (--fi-*). Each key emits --fi-<key>. A key that an instrument role references (roles.tokens.json) is emitted as an alias of that role, so the value lives once. Night values sit in $extensions.buffalo.modes under theme.night; the generator places them where the instrument scope's theme trigger says (today the OS colour scheme)."
+    },
+    "$description": "The colours of the profile surfaces (Frontier Instrument). Light is a cool ramp, one blue. Dark follows the system: a cool near-black field, plates one step lighter (raised is lighter here, as pressed-in was darker), no pure white, lighter shadows with a 4 % top edge, and dark text on the blue fill. Four text steps. In light, 1 to 3 hold 4.5:1 on field, plate, sunk and sunk2 (2: 8.1, 3: 4.85 at the lowest, on sunk2). Step 4 is for what may fade (a disabled word, a tick); it is 4.5 on field and 3.8 on sunk2, so nothing you must read uses it. The field is near-white and a plate is white: depth is the plate's edge and shadow, not a grey ground. In dark all four hold 4.5:1 on all four surfaces. The tones hold 4.5:1 as words on every surface, sunk2 included.",
+    "field": {
+      "$value": "#f6f7f8",
+      "$extensions": { "buffalo.modes": { "theme.night": "#0b0d10" } }
+    },
+    "plate": {
+      "$value": "#ffffff",
+      "$extensions": { "buffalo.modes": { "theme.night": "#15191d" } }
+    },
+    "plate-glass": {
+      "$value": "rgb(255 255 255 / 84%)",
+      "$extensions": {
+        "buffalo.modes": { "theme.night": "rgb(21 25 29 / 84%)" }
+      }
+    },
+    "sunk": {
+      "$value": "#eceef0",
+      "$extensions": { "buffalo.modes": { "theme.night": "#1b1f24" } }
+    },
+    "sunk2": {
+      "$value": "#e1e4e7",
+      "$extensions": { "buffalo.modes": { "theme.night": "#252a30" } }
+    },
+    "ink": {
+      "$value": "#14181c",
+      "$extensions": { "buffalo.modes": { "theme.night": "#e6e9ec" } }
+    },
+    "text-2": {
+      "$value": "#3a4148",
+      "$extensions": { "buffalo.modes": { "theme.night": "#c4c9cf" } }
+    },
+    "muted": {
+      "$value": "#5a626a",
+      "$extensions": { "buffalo.modes": { "theme.night": "#9ba2aa" } }
+    },
+    "faint": {
+      "$value": "#6b727a",
+      "$extensions": { "buffalo.modes": { "theme.night": "#8a9199" } }
+    },
+    "edge": {
+      "$value": "#767d84",
+      "$description": "A control's boundary: 3:1 on field (3.89), plate (4.17), sunk (3.58).",
+      "$extensions": {
+        "buffalo.modes": { "theme.night": "#6b747d" },
+        "buffalo.nightNote": "3:1 on field (3.9), plate (3.6), sunk (3.3)"
+      }
+    },
+    "blue": {
+      "$value": "#1e5be6",
+      "$description": "fills, rings, focus; text uses --fi-blue-text",
+      "$extensions": { "buffalo.modes": { "theme.night": "#6f97ff" } }
+    },
+    "blue-text": {
+      "$value": "#1a51d0",
+      "$description": "5.25 on sunk2, 5.77 sunk, 6.25 field",
+      "$extensions": { "buffalo.modes": { "theme.night": "#8aabff" } }
+    },
+    "blue-press": {
+      "$value": "#1647b8",
+      "$extensions": { "buffalo.modes": { "theme.night": "#5b86f0" } }
+    },
+    "blue-soft": {
+      "$value": "#e2e9fa",
+      "$extensions": { "buffalo.modes": { "theme.night": "#16213f" } }
+    },
+    "blue-1": {
+      "$value": "#d6e1fa",
+      "$extensions": { "buffalo.modes": { "theme.night": "#1c2a50" } }
+    },
+    "blue-2": {
+      "$value": "#abc2f5",
+      "$extensions": { "buffalo.modes": { "theme.night": "#2c4688" } }
+    },
+    "blue-3": {
+      "$value": "#7799ef",
+      "$extensions": { "buffalo.modes": { "theme.night": "#4568c4" } }
+    },
+    "blue-4": {
+      "$value": "#4a78ea",
+      "$extensions": { "buffalo.modes": { "theme.night": "#5b83e6" } }
+    },
+    "on-blue": {
+      "$value": "#fbfcfd",
+      "$extensions": {
+        "buffalo.modes": { "theme.night": "#0b0d10" },
+        "buffalo.nightNote": "7.0 on the fill, 5.7 on press"
+      }
+    },
+    "good": {
+      "$value": "#136b42",
+      "$extensions": { "buffalo.modes": { "theme.night": "#5fcf97" } }
+    },
+    "warn": {
+      "$value": "#5e5a00",
+      "$description": "deep olive, 5.1 on sunk2: a word, never a fill",
+      "$extensions": { "buffalo.modes": { "theme.night": "#d2c85a" } }
+    },
+    "danger": {
+      "$value": "#ad2f26",
+      "$extensions": { "buffalo.modes": { "theme.night": "#ff8a80" } }
+    },
+    "dark": {
+      "$value": "#191c1f",
+      "$extensions": { "buffalo.modes": { "theme.night": "#2c3239" } }
+    },
+    "dark-2": {
+      "$value": "#26292d",
+      "$extensions": { "buffalo.modes": { "theme.night": "#383f47" } }
+    },
+    "on-dark": {
+      "$value": "#f0f2f3",
+      "$extensions": { "buffalo.modes": { "theme.night": "#e9ecef" } }
+    },
+    "on-dark-muted": {
+      "$value": "#a2a8ae",
+      "$extensions": { "buffalo.modes": { "theme.night": "#aab1b8" } }
+    },
+    "image-edge": {
+      "$value": "rgb(0 0 0 / 10%)",
+      "$extensions": {
+        "buffalo.modes": { "theme.night": "rgb(255 255 255 / 10%)" }
+      }
+    },
+    "image-light": {
+      "$value": "rgb(255 255 255 / 35%)",
+      "$description": "A picture set into its plate: light along the top, shade at the foot.",
+      "$extensions": {
+        "buffalo.modes": { "theme.night": "rgb(255 255 255 / 12%)" }
+      }
+    },
+    "image-shade": {
+      "$value": "rgb(0 0 0 / 12%)",
+      "$extensions": { "buffalo.modes": { "theme.night": "rgb(0 0 0 / 30%)" } }
+    },
+    "press-in": {
+      "$value": "rgb(0 0 0 / 22%)",
+      "$description": "A pressed fill, and the lift of a small knob."
+    },
+    "press-lip": {
+      "$value": "rgb(0 0 0 / 14%)"
+    },
+    "knob": {
+      "$type": "string",
+      "$value": "0 1px 2px rgb(0 0 0 / 18%), 0 0 0 0.5px rgb(0 0 0 / 6%)"
+    },
+    "scrim": {
+      "$value": "rgb(251 252 253 / 30%)",
+      "$extensions": {
+        "buffalo.modes": { "theme.night": "rgb(255 255 255 / 8%)" }
+      }
+    },
+    "plate-edge": {
+      "$value": "rgb(20 24 28 / 7%)",
+      "$description": "The plate's 1 px edge (DESIGN.md); also what forced colours paint.",
+      "$extensions": {
+        "buffalo.modes": { "theme.night": "rgb(255 255 255 / 10%)" }
+      }
+    },
+    "shadow-plate": {
+      "$type": "string",
+      "$value": "0 1px 1px rgb(20 24 28 / 4%), 0 6px 20px -4px rgb(20 24 28 / 6%)",
+      "$extensions": {
+        "buffalo.modes": {
+          "theme.night": "0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 18%), inset 0 1px 0 rgb(255 255 255 / 4%)"
+        }
+      }
+    },
+    "shadow-float": {
+      "$type": "string",
+      "$value": "0 2px 6px rgb(20 24 28 / 10%), 0 18px 44px rgb(20 24 28 / 14%)",
+      "$extensions": {
+        "buffalo.modes": {
+          "theme.night": "0 2px 6px rgb(0 0 0 / 30%), 0 18px 44px rgb(0 0 0 / 36%), inset 0 1px 0 rgb(255 255 255 / 6%)"
+        }
+      }
+    },
+    "shadow-well": {
+      "$type": "string",
+      "$value": "inset 0 1px 2px rgb(20 24 28 / 8%)",
+      "$extensions": {
+        "buffalo.modes": { "theme.night": "inset 0 1px 2px rgb(0 0 0 / 35%)" }
+      }
+    },
+    "shadow-key": {
+      "$type": "string",
+      "$value": "0 1px 2px rgb(20 24 28 / 6%)",
+      "$extensions": {
+        "buffalo.modes": { "theme.night": "0 1px 2px rgb(0 0 0 / 30%)" }
+      }
+    },
+    "shadow-raise": {
+      "$type": "string",
+      "$value": "0 1px 2px rgb(20 24 28 / 8%)",
+      "$extensions": {
+        "buffalo.modes": { "theme.night": "0 1px 2px rgb(0 0 0 / 35%)" }
+      }
+    },
+    "radar-trace": {
+      "$value": "#e3e7ec",
+      "$description": "The radar ground: tone on tone, the blue only where the band peaks.",
+      "$extensions": { "buffalo.modes": { "theme.night": "#171c22" } }
+    },
+    "radar-cell": {
+      "$value": "#c3cde0",
+      "$extensions": { "buffalo.modes": { "theme.night": "#2a3650" } }
+    }
+  },
+  "instrumentScale": {
+    "$type": "string",
+    "$description": "Type, radius, motion and row measures of the profile screen. Emitted into the generated block of the .screen rule in src/profile/Instrument.module.css (not onto [data-instrument]: the email door carries data-instrument without .screen and must not gain these). Radii nest: outer = inner + inset (padding + border). Press sinks to 96 % over 150 ms; high-frequency states take 150 ms or less on opacity and colour; entrances run once per visit. One ramp: 12 label and metadata, 13 body, 14 a name or control, 15 a lead, 20 a section, 28 a page title. Display (40) is only for a public or shared moment: a project's hero. Nothing below 11 px; 11 is for keys, badges and ticks only, never a sentence. Weights are 400 and 520.",
+    "r-sheet": {
+      "$value": "28px",
+      "$description": "a panel: control 12 + inset 16"
+    },
+    "r-frame": {
+      "$value": "20px",
+      "$description": "a menu or picture frame: control 12 + inset 8"
+    },
+    "r-plate": {
+      "$value": "16px",
+      "$description": "the plate: inner 8 + padding 8"
+    },
+    "r-control": { "$value": "12px" },
+    "r-inner": { "$value": "8px" },
+    "r-micro": { "$value": "4px" },
+    "r-pill": {
+      "$value": "999px",
+      "$description": "Move, Quiet, and a key inside them"
+    },
+    "press": { "$value": "0.96" },
+    "quick": { "$value": "150ms" },
+    "row": { "$value": "44px" },
+    "row-track": { "$value": "56px" },
+    "ring-edge": { "$value": "inset 0 0 0 1px var(--fi-edge)" },
+    "ease": { "$value": "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+    "sans": { "$value": "var(--font-inter), system-ui, sans-serif" },
+    "mono": {
+      "$value": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"
+    },
+    "w-body": { "$value": "400" },
+    "w-name": { "$value": "520" },
+    "track-name": { "$value": "-0.011em" },
+    "type-display": { "$value": "40px" },
+    "type-title": { "$value": "32px" },
+    "type-section": {
+      "$value": "18px",
+      "$description": "A section's own name: between a row's name and the page title."
+    },
+    "w-title": { "$value": "600" },
+    "type-statement": { "$value": "20px" },
+    "type-lead": { "$value": "16px" },
+    "type-name": { "$value": "15px" },
+    "type-body": { "$value": "14px" },
+    "type-label": { "$value": "13px" },
+    "type-mono": { "$value": "12px" },
+    "type-mono-sm": { "$value": "12px" },
+    "lh-display": { "$value": "1.05" },
+    "lh-title": { "$value": "1.25" },
+    "lh-statement": { "$value": "1.4" },
+    "lh-body": { "$value": "1.4" },
+    "lh-label": { "$value": "1.35" },
+    "lh-mono-sm": { "$value": "1.3" }
+  }
+}

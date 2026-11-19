@@ -1,8 +1,9 @@
 import type { Story } from "@ladle/react";
 import { useState } from "react";
 
-import { Toggle } from "./toggle";
+import { StatusWord } from "./StatusWord";
 import { Tag } from "./Tag";
+import { Toggle } from "./toggle";
 
 export const Default: Story = () => (
   <div className="flex flex-wrap gap-2">
@@ -10,6 +11,37 @@ export const Default: Story = () => (
     <Tag tone="muted">Status</Tag>
     <Tag size="sm">Small</Tag>
     <Tag size="lg">Large</Tag>
+  </div>
+);
+
+export const Tones: Story = () => (
+  <div className="grid gap-4">
+    <div className="flex flex-wrap items-center gap-2">
+      <Tag>Default</Tag>
+      <Tag tone="muted">Muted</Tag>
+      <Tag tone="success">Success</Tag>
+      <Tag tone="warning">Warning</Tag>
+      <Tag tone="danger">Danger</Tag>
+    </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <Tag fill="bare">Default bare</Tag>
+      <Tag tone="muted" fill="bare" logo="github">
+        GitHub
+      </Tag>
+    </div>
+  </div>
+);
+
+export const WithAffordances: Story = () => (
+  <div className="flex flex-wrap items-center gap-3">
+    <Tag tone="success">Verified</Tag>
+    <Tag tone="warning">Missing source</Tag>
+    <Tag size="sm" onRemove={() => {}}>
+      Source
+    </Tag>
+    <span className="text-sm">
+      <StatusWord status="live">Autosaved</StatusWord>
+    </span>
   </div>
 );
 

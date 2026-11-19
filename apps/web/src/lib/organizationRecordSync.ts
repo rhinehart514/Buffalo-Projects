@@ -54,6 +54,15 @@ export async function ensureOrganizationRecord(
   await inflight;
 }
 
+/**
+ * The instance that saved an Offering or an Adjustment reads it on its next
+ * request instead of at the end of the window, so the team that posted an
+ * event can open its page at once. Other instances catch up within the window.
+ */
+export function expireOrganizationRecordWindow(): void {
+  freshUntil = 0;
+}
+
 export function resetOrganizationRecordSyncForTests(): void {
   freshUntil = 0;
   inflight = null;

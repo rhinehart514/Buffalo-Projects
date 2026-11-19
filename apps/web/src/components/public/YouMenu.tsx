@@ -3,11 +3,11 @@
 import Image from "next/image";
 import { Link } from "next-view-transitions";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
-import { toast } from "sonner";
 
 import { CohortTicket } from "./cohort/CohortTicket";
 import styles from "./YouMenu.module.css";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
@@ -216,7 +216,14 @@ function Footer({ onNavigate }: { onNavigate: () => void }) {
           setSigningOut(true);
           void signOut()
             .then(onNavigate)
-            .catch(() => toast.error("Could not sign out. Please try again."))
+            .catch(() =>
+              say({
+                look: "toast",
+                tone: "failed",
+                text: "Could not sign out. Please try again.",
+                irreversible: true,
+              }),
+            )
             .finally(() => setSigningOut(false));
         }}
       >

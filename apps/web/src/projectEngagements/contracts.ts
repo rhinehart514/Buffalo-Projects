@@ -231,6 +231,8 @@ export type EngagementCommand =
 /** A credit line safe to show on public pages. */
 export interface PublicEngagementCredit {
   readonly id: string;
+  /** Who said it, when the page that shows it knows them (the Organization page). */
+  readonly builderName?: string | null;
   readonly role: EngagementRole;
   readonly label: string;
   readonly organizationId: string;
@@ -240,3 +242,40 @@ export interface PublicEngagementCredit {
   readonly projectPath: string | null;
   readonly creditedAt: string;
 }
+
+/**
+ * What an Organization's team sees on its own page: a builder saying they
+ * worked with it, waiting for its answer, or a credit both sides signed.
+ * Shown only to the people whose grant lets them answer for it.
+ */
+export const organizationCreditViewSchema = z.object({
+  id: idSchema,
+  revision: z.number().int().min(1),
+  state: z.enum(["waiting", "confirmed"]),
+  role: engagementRoleSchema,
+  builder: z.object({
+    name: z.string(),
+    handle: z.string().nullable(),
+  }),
+  projectTitle: z.string(),
+  /** The builder's own words when they asked; empty when they said none. */
+  message: z.string(),
+  askedAt: z.string(),
+  /** When the Organization confirmed it; null while waiting. */
+  confirmedAt: z.string().nullable(),
+});
+export type OrganizationCreditView = z.infer<
+  typeof organizationCreditViewSchema
+>;
+
+/** What the team's buttons send: Confirm, Decline, or take a signed credit back. */
+export const organizationCreditCommandSchema = z
+  .object({
+    action: z.enum(["confirm", "decline", "withdraw"]),
+    id: idSchema,
+    expectedRevision: revisionSchema,
+  })
+  .strict();
+export type OrganizationCreditCommand = z.infer<
+  typeof organizationCreditCommandSchema
+>;

@@ -1,0 +1,231 @@
+{
+  "events": [
+    {
+      "id": 14923,
+      "status": "publish",
+      "url": "https://www.wnyprism.org/event/urban-tree-care-and-management/",
+      "title": "Urban Tree Care and Management",
+      "description": "<p>Join Western New York ReLeaf for a full day training on a range of urban tree care and management topics essential for urban tree professionals. The workshop will cover hazard tree assessments, identifying tree health issues, tree preservation during construction, powerline safety and updates to Z133 standards. International Society of Arboriculture continuing education credits will be availabl",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-19 08:30:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "08",
+        "minutes": "30",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-19 15:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "15",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-19 13:30:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "13",
+        "minutes": "30",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-19 20:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "19",
+        "hour": "20",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [],
+      "venue": {
+        "id": 9138,
+        "author": "1",
+        "status": "publish",
+        "date": "2023-04-20 12:01:15",
+        "date_utc": "2023-04-20 16:01:15",
+        "modified": "2023-04-20 12:01:15",
+        "modified_utc": "2023-04-20 16:01:15",
+        "url": "https://www.wnyprism.org/venue/tifft-nature-preserve/",
+        "venue": "Tifft Nature Preserve",
+        "slug": "tifft-nature-preserve",
+        "address": "1200 Fuhrmann Boulevard",
+        "city": "Buffalo",
+        "country": "United States",
+        "province": "New York",
+        "state": "NY",
+        "zip": "14203",
+        "stateprovince": "NY",
+        "show_map": true,
+        "show_map_link": true,
+        "global_id": "www.wnyprism.org?id=9138",
+        "global_id_lineage": ["www.wnyprism.org?id=9138"]
+      },
+      "virtual_video_source": ""
+    },
+    {
+      "id": 14926,
+      "status": "publish",
+      "url": "https://www.wnyprism.org/event/the-habitat-check-up/",
+      "title": "The Habitat Check-up",
+      "description": "<p>Planting native species is an important step toward creating habitat, but how can you tell what’s working, what’s missing and where to focus your efforts next? Join Wild Ones and Wildr Places for a free webinar exploring a practical, science-informed approach to evaluating your home landscape.&nbsp;</p> <p><a href=\"https://wildones.org/thehabitatcheckin/\" target=\"_blank\" rel=\"noopener\">Learn mo",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-25 11:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "25",
+        "hour": "11",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-25 12:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "25",
+        "hour": "12",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-25 16:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "25",
+        "hour": "16",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-25 17:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "25",
+        "hour": "17",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [],
+      "venue": [],
+      "virtual_video_source": "video"
+    },
+    {
+      "id": 14929,
+      "status": "publish",
+      "url": "https://www.wnyprism.org/event/from-sample-to-result-phragmites-dna-screening-in-ontario/",
+      "title": "From Sample to Result: Phragmites DNA Screening in Ontario",
+      "description": "<p>Join the Invasive Species Centre for an overview of the <em>Phragmites</em> DNA Screening Program and its role in distinguishing native, introduced and hybrid <em>Phragmites</em>. Follow the process from sample collection to results, learn about findings from the program and how DNA screening can support informed management decisions.</p> <p><strong><a href=\"https://us06web.zoom.us/webinar/regi",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-26 13:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "26",
+        "hour": "13",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-26 14:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "26",
+        "hour": "14",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-26 18:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "26",
+        "hour": "18",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-26 19:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "26",
+        "hour": "19",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [],
+      "venue": [],
+      "virtual_video_source": "video"
+    },
+    {
+      "id": 14931,
+      "status": "publish",
+      "url": "https://www.wnyprism.org/event/international-invasive-species-and-climate-change-conference-2/",
+      "title": "International Invasive Species and Climate Change Conference",
+      "description": "<p>Now in its third year, the theme for this year&#8217;s conference is, &#8220;Redefining invasive species management in a changing world.&#8221; Registration is free and features topics including sessions on marine ecosystems, food security, extreme events, lessons from management and disease/one health. The conference is organized by the Regional Invasive Species and Climate Change (RISCC) Netw",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-12-01 13:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "01",
+        "hour": "13",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-12-02 17:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "02",
+        "hour": "17",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-12-01 18:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "01",
+        "hour": "18",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-12-02 22:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "02",
+        "hour": "22",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [],
+      "venue": [],
+      "virtual_video_source": "video"
+    }
+  ],
+  "total": 4
+}

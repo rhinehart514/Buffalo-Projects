@@ -1,19 +1,10 @@
 "use client";
 
-import { m } from "motion/react";
 import { Link } from "next-view-transitions";
 import { useEffect, useRef, useState } from "react";
 
+import { Choice } from "./Choice";
 import styles from "./Instrument.module.css";
-import {
-  Choice,
-  FLOAT,
-  Icon,
-  Key,
-  Move,
-  useReturnFocus,
-  useSay,
-} from "./parts";
 import {
   addedSaid,
   addFailed,
@@ -25,6 +16,12 @@ import type { ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 import { useTeamAgentSkills } from "@/agentSkills/useTeamAgentSkills";
+import { FLOAT } from "@/components/motion/float";
+import { Panel } from "@/components/patterns/Panel";
+import { say } from "@/components/patterns/Say/say";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { Key } from "@/components/ui/Key";
 
 /** What an empty cell is, said plainly. */
 const EMPTY_CELL =
@@ -159,9 +156,6 @@ export function ResultPanel({
   actions: ProfileActions;
   onClose: () => void;
 }) {
-  const say = useSay();
-  const panel = useRef<HTMLDivElement>(null);
-  useReturnFocus(panel);
   const [working, setWorking] = useState<string | undefined>();
   const repo = row.projectId;
   const path = trendPath(cell.trend, 360, 96);
@@ -185,6 +179,7 @@ export function ResultPanel({
           kind === "fix"
             ? "Your agent has the fix."
             : "Your agent will run it.",
+        irreversible: true,
       });
       onClose();
     } catch {
@@ -194,6 +189,7 @@ export function ResultPanel({
             ? "Couldn’t hand the fix to your agent. Try again."
             : "Couldn’t ask your agent for a run. Try again.",
         keep: true,
+        irreversible: true,
       });
     } finally {
       setWorking(undefined);
@@ -201,10 +197,8 @@ export function ResultPanel({
   };
   const busy = cell.state === "running" || cell.state === "fixing";
   return (
-    <m.div
-      ref={panel}
+    <Panel
       className={`${styles["panel"]} ${styles["resultPanel"]}`}
-      role="dialog"
       aria-label={`${column.label} for ${row.name}`}
       {...FLOAT}
     >
@@ -257,7 +251,8 @@ export function ResultPanel({
         ) : null}
         <div className={styles["resultMoves"]} hidden={row.owner !== null}>
           {cell.state !== "none" && !column.connection ? (
-            <Move
+            <Button
+              variant="move"
               hint="↵"
               working={working}
               disabled={busy}
@@ -266,7 +261,7 @@ export function ResultPanel({
               {cell.state === "fixing"
                 ? "Your agent has it"
                 : "Hand the fix to your agent"}
-            </Move>
+            </Button>
           ) : null}
           {column.connection ? (
             // Outside systems are read from Connections, not by your agent.
@@ -294,7 +289,7 @@ export function ResultPanel({
           </button>
         </div>
       </div>
-    </m.div>
+    </Panel>
   );
 }
 
@@ -312,12 +307,9 @@ export function AddCheck({
   actions: ProfileActions;
   onClose: () => void;
 }) {
-  const say = useSay();
-  const panel = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
-  // Closing gives focus back to "Add a column". Focus moves in only after
-  // that has noted where it came from.
-  useReturnFocus(panel);
+  // Closing gives focus back to "Add a column": the Panel notes where focus
+  // came from before this moves it in (a child's effect runs first).
   useEffect(() => field.current?.focus(), []);
   const [key, setKey] = useState("");
   const [working, setWorking] = useState<string | undefined>();
@@ -357,7 +349,7 @@ export function AddCheck({
     setWorking("Asking");
     try {
       await actions.handOffMany({ repos: projects, analysis });
-      say({ text: addedSaid(analysis) });
+      say({ text: addedSaid(analysis), irreversible: true });
       onClose();
     } catch (cause) {
       setProblem(addFailed(analysis, cause));
@@ -366,10 +358,8 @@ export function AddCheck({
     }
   };
   return (
-    <m.div
-      ref={panel}
+    <Panel
       className={`${styles["panel"]} ${styles["addCheck"]}`}
-      role="dialog"
       aria-label="Add a column"
       {...FLOAT}
     >
@@ -427,7 +417,8 @@ export function AddCheck({
         </Link>
       </p>
       <div className={styles["resultMoves"]}>
-        <Move
+        <Button
+          variant="move"
           hint="↵"
           working={working}
           disabled={clean.length < 2}
@@ -436,8 +427,8 @@ export function AddCheck({
           {clean.length >= 2
             ? `Run ${clean} on ${projects.length}`
             : "Run it on every project"}
-        </Move>
+        </Button>
       </div>
-    </m.div>
+    </Panel>
   );
 }

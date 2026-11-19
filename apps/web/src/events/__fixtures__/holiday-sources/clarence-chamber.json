@@ -1,0 +1,353 @@
+{
+  "events": [
+    {
+      "id": 4450,
+      "status": "publish",
+      "url": "https://clarencechamber.org/event/child-care-resource-network-meat-raffle/",
+      "title": "Child Care Resource Network MEAT RAFFLE",
+      "description": "<p>Join us for a fun-filled evening supporting the <strong>Child Care Resource Network</strong>! Win high-quality cuts of meat while supporting early childhood education and care initiatives in our community. In addition to the main meat raffle, the event features:</p> <p>*Basket Raffle *50/50 Split *Queen of Hearts Drawing</p>",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-11-20 18:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "20",
+        "hour": "18",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-11-20 22:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "20",
+        "hour": "22",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-11-20 23:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "20",
+        "hour": "23",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-11-21 03:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "11",
+        "day": "21",
+        "hour": "03",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "$8 – $100",
+      "categories": [
+        {
+          "name": "Meat Raffle",
+          "slug": "meat-raffle",
+          "term_group": 0,
+          "term_taxonomy_id": 19,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 17,
+          "count": 1,
+          "filter": "raw",
+          "id": 19,
+          "urls": {
+            "self": "https://clarencechamber.org/wp-json/tribe/events/v1/categories/19",
+            "collection": "https://clarencechamber.org/wp-json/tribe/events/v1/categories",
+            "up": "https://clarencechamber.org/wp-json/tribe/events/v1/categories/17"
+          }
+        }
+      ],
+      "venue": {
+        "id": 4453,
+        "author": "259",
+        "status": "publish",
+        "date": "2026-09-29 14:26:30",
+        "date_utc": "2026-09-29 18:26:30",
+        "modified": "2026-10-14 11:30:48",
+        "modified_utc": "2026-10-14 15:30:48",
+        "url": "https://clarencechamber.org/venue/knights-ofcolumbus/",
+        "venue": "Knights ofColumbus",
+        "slug": "knights-ofcolumbus",
+        "address": "755 Erie Avenue",
+        "city": "North Tonawanda",
+        "zip": "14120",
+        "show_map": true,
+        "show_map_link": true,
+        "global_id": "clarencechamber.org?id=4453",
+        "global_id_lineage": ["clarencechamber.org?id=4453"]
+      }
+    },
+    {
+      "id": 4561,
+      "status": "publish",
+      "url": "https://clarencechamber.org/event/town-of-clarence-youth-bureau-breakfast-with-santa/",
+      "title": "Town of Clarence Youth Bureau &#8211; Breakfast with Santa",
+      "description": "<p><img loading=\"lazy\" decoding=\"async\" class=\"alignnone size-full wp-image-4562\" src=\"https://clarencechamber.org/wp-content/uploads/2026/11/Santa-and-Tree.jpg\" alt=\"\" width=\"182\" height=\"252\" /></p>",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-12-06 09:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "06",
+        "hour": "09",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-12-06 12:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "06",
+        "hour": "12",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-12-06 14:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "06",
+        "hour": "14",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-12-06 17:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "06",
+        "hour": "17",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "",
+      "categories": [
+        {
+          "name": "Community Events",
+          "slug": "community-events",
+          "term_group": 0,
+          "term_taxonomy_id": 15,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 36,
+          "filter": "raw",
+          "id": 15,
+          "urls": {
+            "self": "https://clarencechamber.org/wp-json/tribe/events/v1/categories/15",
+            "collection": "https://clarencechamber.org/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": {
+        "id": 1850,
+        "author": "3",
+        "status": "publish",
+        "date": "2024-11-08 14:56:33",
+        "date_utc": "2024-11-08 19:56:33",
+        "modified": "2024-11-08 14:56:33",
+        "modified_utc": "2024-11-08 19:56:33",
+        "url": "https://clarencechamber.org/venue/clarence-town-park-clubhouse/",
+        "venue": "Clarence Town Park Clubhouse",
+        "slug": "clarence-town-park-clubhouse",
+        "address": "10405 Main Street",
+        "city": "Clarence",
+        "country": "United States",
+        "zip": "14031",
+        "show_map": false,
+        "show_map_link": false,
+        "global_id": "clarencechamber.org?id=1850",
+        "global_id_lineage": ["clarencechamber.org?id=1850"]
+      }
+    },
+    {
+      "id": 4488,
+      "status": "publish",
+      "url": "https://clarencechamber.org/event/clarence-chamber-of-commerce-holiday-luncheon/",
+      "title": "Clarence Chamber of Commerce Holiday Luncheon",
+      "description": "<h1>SAVE THE DATE</h1> <p><img loading=\"lazy\" decoding=\"async\" class=\"alignnone size-medium wp-image-4498\" src=\"https://clarencechamber.org/wp-content/uploads/2026/10/2026-Holiday-Luncheon-No-QR-Code-1-1-232x300.png\" alt=\"\" width=\"232\" height=\"300\" /></p> <h3>Must RSVP by December 3rd!</h3> <script> var gform;gform||(document.addEventListener(\"gform_main_scripts_loaded\",function(){gform.scriptsLoa",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-12-10 12:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "10",
+        "hour": "12",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-12-10 14:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "10",
+        "hour": "14",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-12-10 17:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "10",
+        "hour": "17",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-12-10 19:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "10",
+        "hour": "19",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "$45.00",
+      "categories": [
+        {
+          "name": "Chamber Events",
+          "slug": "chamber-events",
+          "term_group": 0,
+          "term_taxonomy_id": 14,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 14,
+          "filter": "raw",
+          "id": 14,
+          "urls": {
+            "self": "https://clarencechamber.org/wp-json/tribe/events/v1/categories/14",
+            "collection": "https://clarencechamber.org/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": {
+        "id": 1972,
+        "author": "52",
+        "status": "publish",
+        "date": "2024-12-12 09:45:20",
+        "date_utc": "2024-12-12 14:45:20",
+        "modified": "2026-10-14 14:49:26",
+        "modified_utc": "2026-10-14 18:49:26",
+        "url": "https://clarencechamber.org/venue/salvatores-hospitality/",
+        "venue": "Salvatore&#8217;s Hospitality",
+        "slug": "salvatores-hospitality",
+        "address": "6461 Transit Rd",
+        "city": "Buffalo",
+        "country": "United States",
+        "province": "New York",
+        "zip": "14043",
+        "phone": "716-635-9000",
+        "website": "https://salvatoresitalianprime.com/",
+        "stateprovince": "New York",
+        "show_map": true,
+        "show_map_link": true,
+        "global_id": "clarencechamber.org?id=1972",
+        "global_id_lineage": ["clarencechamber.org?id=1972"]
+      }
+    },
+    {
+      "id": 4574,
+      "status": "publish",
+      "url": "https://clarencechamber.org/event/pop-up-pop-in-holiday-show/",
+      "title": "POP Up &#8211; Pop IN Holiday Show",
+      "description": "<p><img loading=\"lazy\" decoding=\"async\" class=\"alignnone size-medium wp-image-4578\" src=\"https://clarencechamber.org/wp-content/uploads/2026/11/Clarence-Arts-2026-Flyer-POP-Up-Show-copy-232x300.jpg\" alt=\"\" width=\"232\" height=\"300\" /></p> <h2>Enjoy the decorated charm of the Holidays while shopping a fine assortment of eclectic and unique artisan vendors in the Clarence Town Park Clubhouse, a Natio",
+      "excerpt": "",
+      "all_day": false,
+      "start_date": "2026-12-12 10:00:00",
+      "start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "12",
+        "hour": "10",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "end_date": "2026-12-12 14:00:00",
+      "end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "12",
+        "hour": "14",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_start_date": "2026-12-12 15:00:00",
+      "utc_start_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "12",
+        "hour": "15",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "utc_end_date": "2026-12-12 19:00:00",
+      "utc_end_date_details": {
+        "year": "2026",
+        "month": "12",
+        "day": "12",
+        "hour": "19",
+        "minutes": "00",
+        "seconds": "00"
+      },
+      "timezone": "America/New_York",
+      "timezone_abbr": "EST",
+      "cost": "Free",
+      "categories": [
+        {
+          "name": "Community Events",
+          "slug": "community-events",
+          "term_group": 0,
+          "term_taxonomy_id": 15,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 36,
+          "filter": "raw",
+          "id": 15,
+          "urls": {
+            "self": "https://clarencechamber.org/wp-json/tribe/events/v1/categories/15",
+            "collection": "https://clarencechamber.org/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": {
+        "id": 1850,
+        "author": "3",
+        "status": "publish",
+        "date": "2024-11-08 14:56:33",
+        "date_utc": "2024-11-08 19:56:33",
+        "modified": "2024-11-08 14:56:33",
+        "modified_utc": "2024-11-08 19:56:33",
+        "url": "https://clarencechamber.org/venue/clarence-town-park-clubhouse/",
+        "venue": "Clarence Town Park Clubhouse",
+        "slug": "clarence-town-park-clubhouse",
+        "address": "10405 Main Street",
+        "city": "Clarence",
+        "country": "United States",
+        "zip": "14031",
+        "show_map": false,
+        "show_map_link": false,
+        "global_id": "clarencechamber.org?id=1850",
+        "global_id_lineage": ["clarencechamber.org?id=1850"]
+      }
+    }
+  ],
+  "total": 4
+}

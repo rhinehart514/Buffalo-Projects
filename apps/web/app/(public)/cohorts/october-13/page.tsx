@@ -11,7 +11,7 @@ import { ESSAY } from "./why/essay";
 import { ButtonLink } from "@/components/ui/Button";
 import { flapDate, monthDay, nightTime, nextNight } from "@/incubator/night";
 import { WEEKLY_COHORT_NIGHT, upcomingTuesdays } from "@/incubator/weeklyNight";
-import { serializeJsonLd } from "@/lib/jsonLd";
+import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -104,6 +104,18 @@ export default function October13Page() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(FAQ_JSON_LD) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            webPageJsonLd({
+              url: `${SITE_URL}${WEEKLY_COHORT_NIGHT.path}`,
+              name: TITLE,
+              description: DESCRIPTION,
+            }),
+          ),
+        }}
       />
 
       <header className={styles["hero"]}>

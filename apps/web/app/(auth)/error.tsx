@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorState } from "@/components/status/ErrorState";
+import { Empty } from "@/components/patterns/Empty";
 
 interface AuthErrorProps {
   error: Error & { digest?: string };
@@ -9,7 +9,9 @@ interface AuthErrorProps {
 
 export default function AuthError({ error, reset }: AuthErrorProps) {
   return (
-    <ErrorState
+    <Empty
+      variant="error"
+      page
       error={error}
       onRetry={reset}
       title="Sign-in service unavailable"

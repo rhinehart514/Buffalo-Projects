@@ -119,9 +119,16 @@ describe("OrganizationPage", () => {
     expect(
       screen.getByRole("link", { name: "test.example.org ↗" }),
     ).toHaveAttribute("href", "https://test.example.org/careers");
+    // Nobody keeps the page yet: it is claimed right here, with a work email.
     expect(
-      screen.getByRole("link", { name: /Confirm this page/ }),
-    ).toHaveAttribute("href", "/organizations/test-organization/claim");
+      screen.getByRole("heading", { name: /^Is this .+\?$/u }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Email address")).toBeInTheDocument();
+    // A visitor sees none of a team's controls.
+    expect(screen.queryByText("Roles we read")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Add a role, event or program/u }),
+    ).not.toBeInTheDocument();
   });
 
   it("summarizes listings and hides empty sections when nothing is authored", async () => {

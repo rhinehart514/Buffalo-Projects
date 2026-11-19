@@ -27,9 +27,19 @@ function slugs(input: Partial<EventTopicInput>) {
   }).map((topic) => topic.slug);
 }
 
-const base = getPublicEvents()[0]!;
+// A real published event for its shape, read on a fixed day so the fixture
+// is the same whichever day the tests run. Its name, type and host are blanked
+// so each row's topic comes only from what the row itself says.
+const base = getPublicEvents("2026-10-21")[0]!;
 function event(overrides: Partial<PublishedEvent>): PublishedEvent {
-  return { ...base, relevance: undefined, ...overrides };
+  return {
+    ...base,
+    name: "Untitled",
+    type: "",
+    host: "Someone",
+    relevance: undefined,
+    ...overrides,
+  };
 }
 
 describe("event topic rules", () => {

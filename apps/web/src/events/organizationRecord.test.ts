@@ -136,6 +136,25 @@ describe("an event Offering's time", () => {
 });
 
 describe("an event Offering posted by an Organization", () => {
+  it("with sign-up on its page, links to that page and carries its lineup", () => {
+    const { source } = composeOrganizationEvents(
+      base,
+      record({
+        postings: [posting({ url: null, lineup: { slotMinutes: 3 } })],
+      }),
+    );
+    const posted = source.records.find((entry) => entry.name === "Demo Day")!;
+    expect(EventSourceRecordSchema.safeParse(posted).success).toBe(true);
+    expect(posted.sourceUrl).toBe(
+      `https://buffaloprojects.com/events/${postedEventId("Offer-1")}`,
+    );
+    expect(posted.organizationRecord?.lineup).toEqual({
+      slotMinutes: 3,
+      startsAt: "2026-12-10T23:00:00.000Z",
+      endsAt: "2026-12-11T01:00:00.000Z",
+    });
+  });
+
   it("becomes an event the Organization hosts, valid like any feed's record", () => {
     const { source } = composeOrganizationEvents(
       base,
