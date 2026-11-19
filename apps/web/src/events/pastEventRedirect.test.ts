@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 import {
   resolvePastEventRedirect,
   type PastEventContext,
+  resolveEndedSeriesRedirect,
 } from "./pastEventRedirect";
+import { seriesSlug } from "./identity";
 import { getPublicEvents } from "./publicIndex";
 import type { EventSourceRecord, PublishedEvent } from "./schema";
 
@@ -175,5 +177,38 @@ describe("past event redirects", () => {
         ),
       }),
     ).toBeNull();
+  });
+});
+
+describe("ended series redirects", () => {
+  const past = [
+    {
+      id: "hon-shirley-chisholm-library-book-sale-2026-11-07",
+      date: "2026-11-07",
+      host: "Buffalo & Erie County Public Library",
+      name: "Hon. Shirley Chisholm Library Book Sale",
+    },
+  ];
+
+  it("moves a series that ran to the page that outlives it", () => {
+    const target = resolveEndedSeriesRedirect(
+      "hon-shirley-chisholm-library-book-sale",
+      past,
+    );
+    expect(target).not.toBeNull();
+    expect(target).toMatch(/^\/events(\/topic\/[a-z-]+)?$/u);
+  });
+
+  it("finds a series whose slug carried its host", () => {
+    expect(
+      resolveEndedSeriesRedirect(
+        seriesSlug(`${past[0]!.name} ${past[0]!.host}`),
+        past,
+      ),
+    ).not.toBeNull();
+  });
+
+  it("keeps a slug no listing ever used a 404", () => {
+    expect(resolveEndedSeriesRedirect("never-a-series", past)).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { EventListView } from "../../_components/EventListView";
@@ -14,6 +14,7 @@ import {
 } from "../_components/HubDetails";
 
 import { answersJsonLd, buildSeriesPage } from "@/events/hubPages";
+import { resolveEndedSeriesRedirect } from "@/events/pastEventRedirect";
 import { findSeries, listSeriesSummaries } from "@/events/series";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS, eventTopicsFor } from "@/events/topics";
@@ -21,7 +22,8 @@ import { serializeJsonLd } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
-// Series appear and end with the data; a slug nobody lists is a 404.
+// Series appear and end with the data. An ended series moves to the page
+// that outlives it; a slug nobody ever listed is a 404.
 export const dynamicParams = true;
 export const revalidate = 3600;
 
@@ -70,8 +72,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EventSeriesPage({ params }: Props) {
-  const page = await loadPage((await params).slug);
+  const { slug } = await params;
+  const page = await loadPage(slug);
   if (!page) {
+    const { past } = await loadHubContext();
+    const target = resolveEndedSeriesRedirect(slug, past);
+    if (target) {
+      permanentRedirect(target);
+    }
     notFound();
   }
   const { series, summary } = page;
