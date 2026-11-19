@@ -14,6 +14,14 @@ import {
   collectUiArchitectureFindings,
   UI_ARCHITECTURE_FINDING_NAMES,
 } from "./ui-architecture-policy.mjs";
+import {
+  collectCustomPropertyGraph,
+  findBlueGradients,
+  findLiteralScaleValues,
+  findUndefinedCustomProperties,
+  findUnreadTokenDefinitions,
+  UI_TOKEN_FINDING_NAMES,
+} from "./audit-ui-drift-tokens.mjs";
 
 /**
  * Buffalo's design-system drift audit.
@@ -34,7 +42,11 @@ import {
  *   components/ui, icon vendors stay behind src/icons, and product layers do
  *   not leak downward;
  * - migration drift: missing stable slots and React 18 wrapper patterns can be
- *   retired without new instances replacing them.
+ *   retired without new instances replacing them;
+ * - token drift (scripts/audit-ui-drift-tokens.mjs): blue gradients and literal
+ *   typography/motion values in CSS modules are ratcheted; every `var()` must
+ *   resolve (no baseline: `--check` fails on any undefined name); unread
+ *   token definitions are a warning-only count.
  *
  * This is a source check, not a formatter or fixer. It never edits product
  * files; baseline updates are explicit and limited to its own JSON file.
@@ -64,6 +76,27 @@ const LEGACY_IGNORED_PATHS = [
   "src/styles/globals.css",
 ];
 const EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".css", ".scss"]);
+/**
+ * Paths the drift rules skip. Hand-written token CSS/TS in src/tokens is
+ * scanned like any other source; only authored JSON, build output and the
+ * one file mid-migration stay out.
+ */
+const AUDIT_EXCLUDED_PREFIXES = ["src/tokens/source/", "src/tokens/generated/"];
+const AUDIT_EXCLUDED_FILES = new Set([
+  // Being moved into src/tokens/source by the token-build rewrite (design
+  // system Phase 1); it is generated after that lands, so it is not baselined.
+  "src/tokens/profileInstrument.css",
+]);
+// Definitions for the var() resolve check live outside app/ and src/ too.
+const EXTRA_DEFINITION_FILES = ["tailwind.config.ts"];
+
+function isAuditExcluded(rel) {
+  return (
+    AUDIT_EXCLUDED_PREFIXES.some((prefix) => rel.startsWith(prefix)) ||
+    AUDIT_EXCLUDED_FILES.has(rel) ||
+    /(?:^|\/)[^/]+\.generated\.[^/]+$/u.test(rel)
+  );
+}
 
 /**
  * Colors cover all app/src source outside tokens and *.generated.* artifacts,
@@ -103,7 +136,7 @@ function hasGlobalFocusCoverage(root) {
   return /:focus-visible\s*\{[^}]*outline:\s*2px solid/s.test(globals);
 }
 
-function walk(dir, root, files = []) {
+function walk(dir, root, files = [], { includeExcluded = false } = {}) {
   if (!existsSync(dir)) {
     return files;
   }
@@ -116,17 +149,13 @@ function walk(dir, root, files = []) {
     const path = join(dir, entry);
     const stats = statSync(path);
     if (stats.isDirectory()) {
-      walk(path, root, files);
+      walk(path, root, files, { includeExcluded });
       continue;
     }
 
     const ext = path.slice(path.lastIndexOf("."));
     const rel = relative(root, path).split("\\").join("/");
-    if (
-      !EXTENSIONS.has(ext) ||
-      rel.startsWith("src/tokens/") ||
-      /(?:^|\/)[^/]+\.generated\.[^/]+$/u.test(rel)
-    ) {
+    if (!EXTENSIONS.has(ext) || (!includeExcluded && isAuditExcluded(rel))) {
       continue;
     }
     files.push(path);
@@ -136,6 +165,22 @@ function walk(dir, root, files = []) {
 
 function sourceFiles(root) {
   return TARGET_DIRS.flatMap((dir) => walk(join(root, dir), root)).sort();
+}
+
+/** Every file that can define or read a custom property, generated included. */
+function customPropertyRecords(root) {
+  const files = [
+    ...TARGET_DIRS.flatMap((dir) =>
+      walk(join(root, dir), root, [], { includeExcluded: true }),
+    ),
+    ...EXTRA_DEFINITION_FILES.map((file) => join(root, file)).filter((file) =>
+      existsSync(file),
+    ),
+  ].sort();
+  return files.map((file) => ({
+    file: relativePath(root, file),
+    source: readFileSync(file, "utf8"),
+  }));
 }
 
 function lineNumberAt(source, index) {
@@ -203,6 +248,7 @@ function createTotals() {
     ...VISUAL_CHECKS.map((check) => [check.name, 0]),
     ...UI_ARCHITECTURE_FINDING_NAMES.map((name) => [name, 0]),
     ["native control focus coverage missing", 0],
+    ...UI_TOKEN_FINDING_NAMES.map((name) => [name, 0]),
   ]);
 }
 
@@ -215,6 +261,9 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
   const totals = createTotals();
   const findings = [];
   const globalFocusCoverage = hasGlobalFocusCoverage(absoluteRoot);
+  const customProperties = collectCustomPropertyGraph(
+    customPropertyRecords(absoluteRoot),
+  );
 
   function addFinding(finding) {
     totals.set(finding.name, (totals.get(finding.name) ?? 0) + 1);
@@ -238,6 +287,20 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
           source,
         })) {
       addFinding(finding);
+    }
+
+    const testFile =
+      rel.includes("/__tests__/") || /\.(?:test|spec)\.[^.]+$/u.test(rel);
+    if (!testFile) {
+      for (const finding of findBlueGradients(
+        { file: rel, source },
+        customProperties.definitions,
+      )) {
+        addFinding(finding);
+      }
+      for (const finding of findLiteralScaleValues({ file: rel, source })) {
+        addFinding(finding);
+      }
     }
 
     for (const match of source.matchAll(nativeControlPattern)) {
@@ -286,6 +349,8 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
     root: absoluteRoot,
     totals,
     findings,
+    undefinedCustomProperties: findUndefinedCustomProperties(customProperties),
+    unreadTokenDefinitions: findUnreadTokenDefinitions(customProperties),
   };
 }
 
@@ -383,6 +448,10 @@ function reportText(report) {
   for (const [name, count] of report.totals.entries()) {
     lines.push(`${name}: ${count}`);
   }
+  lines.push(
+    `undefined custom property: ${report.undefinedCustomProperties?.length ?? 0} (no baseline; must stay 0)`,
+    `unread token definition: ${report.unreadTokenDefinitions?.length ?? 0} (warning only)`,
+  );
 
   if (report.findings.length > 0) {
     lines.push("\nFirst findings:");
@@ -437,6 +506,27 @@ export function runUiDriftGrowthCheck({
   });
 }
 
+/**
+ * Undefined var() reads have no baseline: any one fails `--check`, and the
+ * message names the fix.
+ */
+export function undefinedCustomPropertyErrors(report) {
+  const uses = report.undefinedCustomProperties ?? [];
+  if (uses.length === 0) return [];
+  const lines = [
+    `\nUndefined custom properties (${uses.length}): every var(--x) must resolve to a definition.`,
+  ];
+  for (const use of uses) {
+    const fallback = use.hasFallback ? " (a fallback does not count)" : "";
+    lines.push(`- ${use.file}:${use.line} ${use.name}${fallback}`);
+    lines.push(`  ${use.context.slice(0, 240)}`);
+  }
+  lines.push(
+    "\nFix: point the read at the real token that renders the same value (see src/styles/tokens.generated.css and src/styles/theme.generated.css), or define the property where it is set. A property a library writes at runtime goes in RUNTIME_CUSTOM_PROPERTIES in apps/web/scripts/audit-ui-drift-tokens.mjs with the library that sets it.",
+  );
+  return lines;
+}
+
 export function runUiDriftAudit({
   root = DEFAULT_ROOT,
   baselinePath = join(resolve(root), "scripts/ui-drift-baseline.json"),
@@ -445,6 +535,16 @@ export function runUiDriftAudit({
 } = {}) {
   const report = collectUiDrift(root);
   console.log(reportText(report));
+  if (report.unreadTokenDefinitions.length > 0) {
+    console.log(
+      `\nWarning: ${report.unreadTokenDefinitions.length} token definitions are never read through var(): ${report.unreadTokenDefinitions
+        .slice(0, 12)
+        .map(({ name }) => name)
+        .join(
+          ", ",
+        )}${report.unreadTokenDefinitions.length > 12 ? ", ..." : ""}`,
+    );
+  }
 
   if (updateBaseline) {
     writeBaseline(baselinePath, report);
@@ -462,6 +562,12 @@ export function runUiDriftAudit({
       `\nUI drift ratchet is not configured: ${relative(root, baselinePath)} is missing.`,
     );
     console.error("Review the report, then run --update-baseline explicitly.");
+    return 1;
+  }
+
+  const undefinedErrors = undefinedCustomPropertyErrors(report);
+  if (undefinedErrors.length > 0) {
+    for (const line of undefinedErrors) console.error(line);
     return 1;
   }
 

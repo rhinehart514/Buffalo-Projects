@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { admittedToProfilesBeta, profilesBetaGates } from "./profilesBeta";
+import {
+  admittedToProfilesBeta,
+  listedForProfilesBeta,
+  profilesBetaGates,
+} from "./profilesBeta";
 
 const person = {
   email: "maker@example.com",
@@ -31,6 +35,28 @@ describe("profiles beta", () => {
         isAdmin: true,
       }),
     ).toBe(true);
+  });
+
+  it("lets in a verified email admitted from the waitlist, keeping the env lists as an override", () => {
+    vi.stubEnv("PROFILES_BETA_OPEN", "");
+    vi.stubEnv("PROFILES_BETA_EMAILS", "listed@example.com");
+    vi.stubEnv("ADMIN_EMAILS", "Boss@example.com");
+    expect(admittedToProfilesBeta(person, { admitted: true })).toBe(true);
+    expect(admittedToProfilesBeta(person, { admitted: false })).toBe(false);
+    expect(
+      admittedToProfilesBeta(
+        { ...person, emailVerified: false },
+        { admitted: true },
+      ),
+    ).toBe(false);
+    expect(
+      admittedToProfilesBeta(
+        { ...person, email: "listed@example.com" },
+        { admitted: false },
+      ),
+    ).toBe(true);
+    expect(listedForProfilesBeta(" boss@EXAMPLE.com")).toBe(true);
+    expect(listedForProfilesBeta("maker@example.com")).toBe(false);
   });
 
   it("lets everyone in once the beta is open", () => {

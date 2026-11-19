@@ -12,6 +12,7 @@ import { interestDoor } from "@/interest/doorIntent";
 import { organizationClaimDoor } from "@/organizations/claimDoor";
 import { jobAskDoor } from "@/organizations/doorIntent";
 import { joinOrganizationTeam } from "@/teams/store";
+import { waitlistDoor } from "@/waitlist/doorIntent";
 
 export const DOOR_INTENT_HANDLERS = {
   account: () => Promise.resolve(),
@@ -23,6 +24,7 @@ export const DOOR_INTENT_HANDLERS = {
   organizationClaim: organizationClaimDoor((input) =>
     joinOrganizationTeam(input),
   ),
+  waitlist: waitlistDoor,
 } satisfies Record<string, DoorIntentHandler>;
 
 export function handlerFor(intent: DoorIntent): DoorIntentHandler | null {
@@ -43,6 +45,7 @@ const DOOR_INTENT_PHRASES = new Map([
   ["cohortInterest", "join the cohort list"],
   ["buildSeason", "hear when it's ready"],
   ["organizationClaim", "keep your organization's page"],
+  ["waitlist", "join the waitlist"],
 ]);
 
 export function phraseFor(intent: DoorIntent): string | null {

@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, useReducedMotion } from "motion/react";
 import {
   useEffect,
   useRef,
@@ -9,9 +9,11 @@ import {
 } from "react";
 
 import { onSingleKeys, setSingleKeys, singleKeysOn } from "../keys";
-import { Key } from "../parts";
 
 import styles from "./Chrome.module.css";
+
+import { Panel } from "@/components/patterns/Panel";
+import { Key } from "@/components/ui/Key";
 
 interface Line {
   readonly label: string;
@@ -175,10 +177,11 @@ export function KeysSheet({
       </button>
       <AnimatePresence>
         {open ? (
-          <m.div
+          <Panel
+            // It hands focus back to the trigger itself (above), so it opts out.
+            returnFocus={false}
             key="sheet"
             ref={sheet}
-            role="dialog"
             aria-label="Keyboard shortcuts"
             tabIndex={-1}
             className={styles["sheet"]}
@@ -220,7 +223,7 @@ export function KeysSheet({
                 ) : null}
               </dl>
             ))}
-          </m.div>
+          </Panel>
         ) : null}
       </AnimatePresence>
     </span>

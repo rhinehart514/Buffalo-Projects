@@ -6,15 +6,17 @@ import { z } from "zod";
 
 import h from "./HostEvent.module.css";
 
+import { sheet as composer } from "@/components/patterns/Sheet";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
+import { Toggle } from "@/components/ui/toggle";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { watchSignedIn } from "@/presence/clientAuth";
 import instrument from "@/profile/Instrument.module.css";
 import { Line, PlaceField, WhenPicker } from "@/profile/OfferingComposer";
-import composer from "@/profile/OfferingComposer.module.css";
 import { tidyLink } from "@/profile/offeringInput";
-import { Move } from "@/profile/parts";
 
 const requestsSchema = z.object({
   requests: z.array(
@@ -199,7 +201,7 @@ export function HostEvent() {
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
               />
-              <textarea
+              <Textarea
                 className={composer["about"]}
                 aria-label="What it is"
                 rows={2}
@@ -238,24 +240,22 @@ export function HostEvent() {
                 aria-label="How people sign up"
               >
                 {SPOT_MINUTES.map((minutes) => (
-                  <button
+                  <Toggle
                     key={minutes}
-                    type="button"
                     className={composer["chip"]}
-                    aria-pressed={lineup === minutes}
-                    onClick={() => setLineup(minutes)}
+                    pressed={lineup === minutes}
+                    onPressedChange={() => setLineup(minutes)}
                   >
                     {minutes}-min spots here
-                  </button>
+                  </Toggle>
                 ))}
-                <button
-                  type="button"
+                <Toggle
                   className={composer["chip"]}
-                  aria-pressed={lineup === null}
-                  onClick={() => setLineup(null)}
+                  pressed={lineup === null}
+                  onPressedChange={() => setLineup(null)}
                 >
                   On another site
-                </button>
+                </Toggle>
               </div>
             </Line>
             {lineup === null ? (
@@ -286,9 +286,9 @@ export function HostEvent() {
                 ? "Sent. It shows below until it’s reviewed today."
                 : "Nothing is public until it’s approved."}
             </p>
-            <Move type="submit" working={working}>
+            <Button variant="move" type="submit" working={working}>
               Ask to host it
-            </Move>
+            </Button>
           </div>
         </form>
       ) : null}

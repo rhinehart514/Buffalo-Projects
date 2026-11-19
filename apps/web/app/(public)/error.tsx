@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
-import { Surface } from "@/components/ui/Surface";
+import { Plate } from "@/components/ui/Plate";
 
 interface PublicErrorProps {
   error: Error & { digest?: string };
@@ -14,7 +14,7 @@ export default function PublicError({
 }: PublicErrorProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-6 py-12 md:px-12 lg:px-20">
-      <Surface variant="raised" radius="lg" padding="lg" className="max-w-lg">
+      <Plate variant="raised" radius="lg" padding="lg" className="max-w-lg">
         <p className="eyebrow">Error</p>
         <h1 className="mt-4 text-3xl md:text-4xl font-bold tracking-tight text-foreground">
           We couldn&rsquo;t load this page.
@@ -31,7 +31,7 @@ export default function PublicError({
         >
           Try again
         </Button>
-      </Surface>
+      </Plate>
     </div>
   );
 }

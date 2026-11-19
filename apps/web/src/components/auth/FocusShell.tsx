@@ -9,10 +9,14 @@ import type {
 } from "react";
 
 import { Button } from "@/components/ui/Button";
-import { CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
-import { Surface } from "@/components/ui/Surface";
+import {
+  Plate,
+  PlateDescription,
+  PlateHeader,
+  PlateTitle,
+} from "@/components/ui/Plate";
 import { ANIMATIONS } from "@/lib/animations";
 import { vtStyle } from "@/lib/continuity";
 import { cn } from "@/lib/utils";
@@ -112,20 +116,20 @@ export function AuthHeader({
   className?: string;
 }) {
   return (
-    <CardHeader className={cn("mb-6 gap-2", className)}>
+    <PlateHeader className={cn("mb-6 gap-2", className)}>
       {eyebrow && <AuthEyebrow>{eyebrow}</AuthEyebrow>}
-      <CardTitle
+      <PlateTitle
         as={titleAs}
         className="font-sans text-[30px] font-semibold leading-[1.12] tracking-[-0.035em]"
       >
         {title}
-      </CardTitle>
+      </PlateTitle>
       {description && (
-        <CardDescription className="text-sm leading-6">
+        <PlateDescription className="text-sm leading-6">
           {description}
-        </CardDescription>
+        </PlateDescription>
       )}
-    </CardHeader>
+    </PlateHeader>
   );
 }
 
@@ -183,9 +187,8 @@ export function AuthAlert({
       animate="animate"
       exit="exit"
     >
-      <Surface
+      <Plate
         role="alert"
-        variant="panel"
         radius="sm"
         padding="sm"
         className={cn(
@@ -195,7 +198,7 @@ export function AuthAlert({
         {...props}
       >
         {children}
-      </Surface>
+      </Plate>
     </m.div>
   );
 }

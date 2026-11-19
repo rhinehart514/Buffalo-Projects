@@ -2,7 +2,6 @@
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 
-import c from "./OfferingComposer.module.css";
 import {
   parseTime,
   payText,
@@ -13,6 +12,7 @@ import {
   type PayUnit,
 } from "./offeringInput";
 
+import { sheet as c } from "@/components/patterns/Sheet";
 import { Input } from "@/components/ui/Input";
 
 /**

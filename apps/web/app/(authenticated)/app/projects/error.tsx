@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorState } from "@/components/status/ErrorState";
+import { Empty } from "@/components/patterns/Empty";
 
 interface ProjectsErrorProps {
   error: Error & { digest?: string };
@@ -9,7 +9,9 @@ interface ProjectsErrorProps {
 
 export default function ProjectsError({ error, reset }: ProjectsErrorProps) {
   return (
-    <ErrorState
+    <Empty
+      variant="error"
+      page
       error={error}
       onRetry={reset}
       title="Couldn't load projects"

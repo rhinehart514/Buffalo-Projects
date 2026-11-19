@@ -16,9 +16,10 @@ import {
   type PersonalAgent,
   type PersonalAgentKey,
 } from "@/agentDelegation/repositoryHandoffs";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { getIdToken } from "@/lib/http/getIdToken";
 import fi from "@/profile/Instrument.module.css";
-import { Icon, Move } from "@/profile/parts";
 
 export async function call<T>(
   path: string,
@@ -230,13 +231,14 @@ export function HandoffBox(props: {
           </span>
         </>
       ) : (
-        <Move
-          size="small"
+        <Button
+          variant="move"
+          size="sm"
           onClick={() => void start()}
           working={busy ? "Queuing" : undefined}
         >
           {props.kind === "fix" ? "Fix with your agent" : "Run with your agent"}
-        </Move>
+        </Button>
       )}
       {last && !open ? (
         <p>
@@ -362,9 +364,9 @@ export function AgentsSection(props: {
               />
             </label>
           ) : null}
-          <Move size="small" onClick={() => void connect()}>
+          <Button variant="move" size="sm" onClick={() => void connect()}>
             {`Connect ${PERSONAL_AGENTS.find((agent) => agent.key === choice)?.label ?? ""}`}
-          </Move>
+          </Button>
           {setup ? (
             <>
               <span className={fi["mono"]}>

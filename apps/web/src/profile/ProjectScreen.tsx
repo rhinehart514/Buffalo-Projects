@@ -11,7 +11,6 @@ import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import { recentDays } from "./modelShared";
 import { OpensTimeline } from "./OpensTimeline";
-import { ConfirmButton, Icon, Key, Move, OwnPicture, useSay } from "./parts";
 import { jobHref, pictureMorph } from "./paths";
 import bold from "./ProjectBold.module.css";
 import { ProjectModelSection } from "./ProjectModelSection";
@@ -24,6 +23,12 @@ import { SharingMenu } from "./SharingMenu";
 import { broughtWords, type ProjectRow, type TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { say } from "@/components/patterns/Say/say";
+import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { Icon } from "@/components/ui/Icon";
+import { Key } from "@/components/ui/Key";
+import { OwnPicture } from "@/components/ui/OwnPicture";
 import { todayIso } from "@/time/buffaloDate";
 
 /**
@@ -41,7 +46,6 @@ export function ProjectScreen({
   actions: ProfileActions;
 }) {
   const router = useTransitionRouter();
-  const say = useSay();
   const [sending, setSending] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [working, setWorking] = useState(false);
@@ -84,15 +88,23 @@ export function ProjectScreen({
                     say({
                       text: "Couldn’t restore who could see it. It stays as it is now.",
                       keep: true,
+                      irreversible: true,
                     }),
                   );
                 }
               },
             }
-          : { text: "Link copied. Anyone you hand it to can open it." },
+          : {
+              text: "Link copied. Anyone you hand it to can open it.",
+              irreversible: true,
+            },
       );
     } catch {
-      say({ text: "The link couldn’t be copied.", keep: true });
+      say({
+        text: "The link couldn’t be copied.",
+        keep: true,
+        irreversible: true,
+      });
     } finally {
       setWorking(false);
     }
@@ -169,9 +181,16 @@ export function ProjectScreen({
     try {
       const url = await actions.link(exchangeId);
       await navigator.clipboard.writeText(url);
-      say({ text: "Their link is copied. It opens for them as before." });
+      say({
+        text: "Their link is copied. It opens for them as before.",
+        irreversible: true,
+      });
     } catch (failure) {
-      say({ text: "Their link couldn’t be copied. Try again.", keep: true });
+      say({
+        text: "Their link couldn’t be copied. Try again.",
+        keep: true,
+        irreversible: true,
+      });
       throw failure;
     }
   }
@@ -192,11 +211,16 @@ export function ProjectScreen({
         actions
           .setPicture(row, file)
           .then(
-            () => say({ text: "That’s the picture people will see." }),
+            () =>
+              say({
+                text: "That’s the picture people will see.",
+                irreversible: true,
+              }),
             () =>
               say({
                 text: "The picture didn’t go up. Use a PNG or JPEG under 10 MB.",
                 keep: true,
+                irreversible: true,
               }),
           )
           .finally(() => setUploading(false));
@@ -220,9 +244,9 @@ export function ProjectScreen({
             {brought ? <p className={bold["brought"]}>{brought}</p> : null}
             {row.product ? <ProjectStage product={row.product} /> : null}
             <div className={bold["act"]}>
-              <Move hint="↵" onClick={() => setSending(true)}>
+              <Button variant="move" hint="↵" onClick={() => setSending(true)}>
                 Send to someone
-              </Move>
+              </Button>
               {row.projectId && row.sharing.level ? (
                 <button
                   type="button"
@@ -455,7 +479,7 @@ export function ProjectScreen({
                 setRemoving(true);
                 actions.removeLink(id).then(
                   () => {
-                    say({ text: `${row.name} removed.` });
+                    say({ text: `${row.name} removed.`, irreversible: true });
                     router.push("/app?view=projects");
                   },
                   () => {
@@ -463,6 +487,7 @@ export function ProjectScreen({
                     say({
                       text: `Couldn’t remove ${row.name}. Try again.`,
                       keep: true,
+                      irreversible: true,
                     });
                   },
                 );

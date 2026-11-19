@@ -1,19 +1,15 @@
 .report {
   margin-top: 24px;
 }
+/* Button owns the rest of this control's look. The type, border and
+   underline that used to sit here tie with Button's unlayered rule, so which
+   one won depended on the order Next emitted CSS chunks. Production renders
+   Button's, so that is what stays. */
 .toggle {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
   color: var(--bp-text-muted);
   background: none;
-  font: inherit;
-  font-size: 14px;
-  line-height: 20px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
   cursor: pointer;
 }
 .toggle:hover {

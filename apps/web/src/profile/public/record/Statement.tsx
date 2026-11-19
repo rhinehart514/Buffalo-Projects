@@ -12,9 +12,9 @@ import {
 import styles from "./Record.module.css";
 import { whenWords, type Reach, type StatementModel } from "./recordView";
 
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Tag } from "@/components/ui/Tag";
 import { Textarea } from "@/components/ui/Textarea";
 import { Globe, Lock } from "@/icons";
 
@@ -82,14 +82,14 @@ export function ReachWord({
   );
   if (!onToggle) {
     return (
-      <Badge
-        variant="secondary"
+      <Tag
+        tone="muted"
         className={styles["pill"]}
         aria-label={`${about}: ${REACH_MEANS[reach]}`}
       >
         {glyph}
         {reach}
-      </Badge>
+      </Tag>
     );
   }
   return (

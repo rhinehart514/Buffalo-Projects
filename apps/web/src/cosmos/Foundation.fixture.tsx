@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 
@@ -74,7 +73,7 @@ function Foundation() {
           <Button>Primary utility</Button>
           <Button variant="outline">See the source</Button>
           <Tag>Buffalo</Tag>
-          <Badge variant="success">Current</Badge>
+          <Tag tone="success">Current</Tag>
         </div>
       </section>
     </main>

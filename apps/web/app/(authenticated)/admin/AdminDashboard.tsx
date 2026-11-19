@@ -2,7 +2,6 @@
 
 import { AnimatePresence, m } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import { AccessBoundariesTab } from "./tabs/AccessBoundariesTab";
 import { ClicksTab } from "./tabs/ClicksTab";
@@ -18,13 +17,16 @@ import { UsersTab } from "./tabs/UsersTab";
 import { VouchesTab } from "./tabs/VouchesTab";
 import type { BuilderItem, Tab } from "./types";
 
+import { say } from "@/components/patterns/Say/say";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
+import { PageHeader, PageShell } from "@/components/ui/PageShell";
+import { Plate } from "@/components/ui/Plate";
 import { Toggle } from "@/components/ui/toggle";
 import { enter } from "@/lib/animations";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
+import { AdminWaitlist } from "@/waitlist/ui/AdminWaitlist";
 
 interface DestructiveAction {
   title: string;
@@ -35,6 +37,7 @@ interface DestructiveAction {
 }
 
 const TABS: { key: Tab; label: string }[] = [
+  { key: "waitlist", label: "Waitlist" },
   { key: "cohort", label: "Cohort" },
   { key: "users", label: "Users" },
   { key: "access", label: "Access" },
@@ -164,14 +167,22 @@ export function AdminDashboard() {
           b.uid === builder.uid ? { ...b, status: nextStatus } : b,
         ),
       );
-      toast.success(
-        isSuspended
+      say({
+        look: "toast",
+        tone: "done",
+        text: isSuspended
           ? `${builder.name} reinstated`
           : `${builder.name} suspended`,
-      );
+        irreversible: true,
+      });
     } catch (err) {
       logger.error("Failed to suspend builder:", err);
-      toast.error("Something went wrong. Please try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Something went wrong. Please try again.",
+        irreversible: true,
+      });
     }
   }, []);
 
@@ -193,10 +204,20 @@ export function AdminDashboard() {
           b.uid === builder.uid ? { ...b, status: "deleted" } : b,
         ),
       );
-      toast.success(`${builder.name} deleted`);
+      say({
+        look: "toast",
+        tone: "done",
+        text: `${builder.name} deleted`,
+        irreversible: true,
+      });
     } catch (err) {
       logger.error("Failed to delete builder:", err);
-      toast.error("Something went wrong. Please try again.");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Something went wrong. Please try again.",
+        irreversible: true,
+      });
     }
   }, []);
 
@@ -238,9 +259,8 @@ export function AdminDashboard() {
       }
     >
       <div className="overflow-x-auto pb-1 scrollbar-hide">
-        <Surface
+        <Plate
           as="div"
-          variant="panel"
           padding="sm"
           radius="lg"
           role="tablist"
@@ -265,7 +285,7 @@ export function AdminDashboard() {
               </Toggle>
             );
           })}
-        </Surface>
+        </Plate>
       </div>
 
       <AnimatePresence mode="wait">
@@ -340,6 +360,8 @@ export function AdminDashboard() {
           {tab === "job-reports" && <JobReportsTab />}
 
           {tab === "logs" && <LogsTab />}
+
+          {tab === "waitlist" && <AdminWaitlist />}
         </m.div>
       </AnimatePresence>
 

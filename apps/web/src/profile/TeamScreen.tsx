@@ -14,17 +14,8 @@ import enter from "./Enter.module.css";
 import styles from "./Instrument.module.css";
 import { person } from "./modelShared";
 import { ClaimOutcomes } from "./OrganizationClaim";
-import {
-  ConfirmButton,
-  Face,
-  Icon,
-  Move,
-  Standby,
-  Thumb,
-  useSay,
-} from "./parts";
 import { usePublicPage } from "./PublicPageLink";
-import { sheet } from "./Sheet";
+import { Standby } from "./Standby";
 import type { TableModel } from "./tableModel";
 import { rowMove, teamTitle, yourTeamName } from "./teamName";
 import { SpeaksFor, WorkOnThePage } from "./TeamOrganization";
@@ -35,7 +26,14 @@ import { TeamWeek } from "./TeamWeek";
 import { fewNames } from "./teamWeekModel";
 import { useProfile } from "./useProfile";
 
+import { say } from "@/components/patterns/Say/say";
+import { sheet } from "@/components/patterns/Sheet";
+import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { Face } from "@/components/ui/Face";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { Thumb } from "@/components/ui/Thumb";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam, type SharedWork } from "@/teams/client";
 import type { TeamView } from "@/teams/contracts";
@@ -55,7 +53,6 @@ type Load =
  * see. The team owns its work; private projects stay with whoever made them.
  */
 export function TeamScreen() {
-  const say = useSay();
   const me = useAuthStore((state) => state.user?.uid);
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const [chosen, setChosen] = useState<string | null>(null);
@@ -102,7 +99,7 @@ export function TeamScreen() {
             editable={owner}
             onRename={async (name) => {
               await teamClient.rename(view.team.id, name);
-              say({ text: "Renamed." });
+              say({ text: "Renamed.", irreversible: true });
               await read();
             }}
           />
@@ -183,6 +180,7 @@ export function TeamScreen() {
                               member.uid === me
                                 ? "You left."
                                 : `${member.name} is off the team.`,
+                            irreversible: true,
                           });
                           await read();
                         } catch {
@@ -192,6 +190,7 @@ export function TeamScreen() {
                                 ? "Couldn’t leave the team. You’re still on it."
                                 : `Couldn’t remove ${member.name}. They’re still on the team.`,
                             keep: true,
+                            irreversible: true,
                           });
                         }
                       })()
@@ -214,7 +213,6 @@ export function TeamScreen() {
 }
 
 function StartTeam({ onStarted }: { onStarted: () => void }) {
-  const say = useSay();
   const user = useAuthStore((state) => state.user);
   const profile = useProfile();
   // The name starts from the signed-in person's own, and can be changed.
@@ -233,7 +231,10 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
     setWorking("Starting");
     try {
       await teamClient.start(name.trim());
-      say({ text: `${name.trim()} started. Invite someone next.` });
+      say({
+        text: `${name.trim()} started. Invite someone next.`,
+        irreversible: true,
+      });
       onStarted();
     } catch {
       setProblem("Couldn’t start the team. Try again.");
@@ -279,9 +280,9 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
               {problem}
             </p>
           ) : null}
-          <Move type="submit" working={working}>
+          <Button variant="move" type="submit" working={working}>
             Start the team
-          </Move>
+          </Button>
         </form>
       </div>
       <TeamPreview
@@ -370,9 +371,9 @@ function Invite({ teamId }: { teamId: string }) {
   return (
     <>
       <span className={own["add"]}>
-        <Move tone="quiet" size="small" onClick={() => setOpen(true)}>
+        <Button variant="move-quiet" size="sm" onClick={() => setOpen(true)}>
           Invite someone
-        </Move>
+        </Button>
       </span>
       {open ? (
         <InviteSheet teamId={teamId} onClose={() => setOpen(false)} />
@@ -396,9 +397,9 @@ function Title({
     <div className={styles["teamTitle"]}>
       <h1 className={styles["title"]}>{name}</h1>
       {editable ? (
-        <Move tone="quiet" size="small" onClick={() => setOpen(true)}>
+        <Button variant="move-quiet" size="sm" onClick={() => setOpen(true)}>
           Rename
-        </Move>
+        </Button>
       ) : null}
       {open ? (
         <RenameSheet

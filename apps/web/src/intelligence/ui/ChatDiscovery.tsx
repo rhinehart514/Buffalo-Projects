@@ -7,6 +7,7 @@ import { chatOutputSchema, type ChatOutput } from "../chatContracts";
 import { discoverInputSchema, type DiscoveryInput } from "../contracts";
 
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { Textarea } from "@/components/ui/Textarea";
 
 import "./intelligence.css";
@@ -31,22 +32,6 @@ function BuffaloMark({ large = false }: { large?: boolean }) {
         priority={large}
       />
     </span>
-  );
-}
-
-function ArrowUpIcon() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true">
-      <path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9" />
-    </svg>
-  );
-}
-
-function ArrowOutIcon() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M5 11 11 5M6 5h5v5" />
-    </svg>
   );
 }
 
@@ -153,7 +138,7 @@ export function ChatDiscovery({
                   }}
                 >
                   <span>{prompt}</span>
-                  <ArrowUpIcon />
+                  <Icon name="send" />
                 </Button>
               ))}
             </div>
@@ -231,7 +216,7 @@ export function ChatDiscovery({
                             ) : null}
                             <a href={match.record.url}>
                               View source
-                              <ArrowOutIcon />
+                              <Icon name="out" />
                             </a>
                           </div>
                         </div>
@@ -284,7 +269,7 @@ export function ChatDiscovery({
             disabled={busy || draft.trim().length < 2}
             aria-label="Send message"
           >
-            <ArrowUpIcon />
+            <Icon name="send" />
           </Button>
         </div>
         <p>

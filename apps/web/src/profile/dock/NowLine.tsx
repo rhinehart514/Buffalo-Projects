@@ -3,10 +3,10 @@
 import { AnimatePresence, m } from "motion/react";
 import { Link } from "next-view-transitions";
 
-import { Face } from "../parts";
-
 import n from "./NowLine.module.css";
 import type { NowLine as Now } from "./nowModel";
+
+import { Face } from "@/components/ui/Face";
 
 /**
  * The one live thing, at the foot of the dock's gutter: folded it is a face

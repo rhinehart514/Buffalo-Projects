@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Tag } from "@/components/ui/Tag";
 import { BookmarkSimple, CalendarDots, ExternalLink, MapPin } from "@/icons";
 
 function Row({ density }: { density: "editorial" | "compact" | "selected" }) {
@@ -25,7 +25,7 @@ function Row({ density }: { density: "editorial" | "compact" | "selected" }) {
           <span>Official source</span>
           <span aria-hidden>·</span>
           <span>Observed today</span>
-          {selected ? <Badge>Selected</Badge> : null}
+          {selected ? <Tag>Selected</Tag> : null}
         </div>
         <h2
           className={`${density === "editorial" ? "mt-4 text-2xl" : "mt-2 text-lg"} font-semibold tracking-[-0.02em]`}

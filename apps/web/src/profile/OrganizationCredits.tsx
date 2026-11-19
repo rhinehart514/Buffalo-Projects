@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { z } from "zod";
 
 import instrument from "./Instrument.module.css";
@@ -8,9 +8,10 @@ import { person } from "./modelShared";
 import { problemWords } from "./OfferingEditor";
 import { useOrganizationTeam } from "./OrganizationTeam";
 import t from "./OrganizationTeam.module.css";
-import { Face, Move, SayContext } from "./parts";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
 import {
@@ -38,7 +39,6 @@ const creditsSchema = z.object({
  */
 export function TeamCredits() {
   const team = useOrganizationTeam();
-  const say = useContext(SayContext);
   const [credits, setCredits] = useState<readonly OrganizationCreditView[]>([]);
   const [working, setWorking] = useState<string | null>(null);
   const waitingId = useId();
@@ -92,6 +92,7 @@ export function TeamCredits() {
         },
       );
       say({
+        irreversible: true,
         text:
           action === "confirm"
             ? `Confirmed. ${credit.builder.name}’s credit shows on both pages.`
@@ -102,6 +103,7 @@ export function TeamCredits() {
       await read();
     } catch (failure) {
       say({
+        irreversible: true,
         text: problemWords(
           failure instanceof Error ? failure : String(failure),
         ),
@@ -158,14 +160,14 @@ export function TeamCredits() {
                   >
                     Decline
                   </Button>
-                  <Move
-                    tone="quiet"
+                  <Button
+                    variant="move-quiet"
                     working={working === credit.id ? "Saving" : undefined}
                     aria-label={`Confirm ${credit.builder.name}’s credit for ${credit.projectTitle}`}
                     onClick={() => void act(credit, "confirm")}
                   >
                     Confirm
-                  </Move>
+                  </Button>
                 </div>
               </li>
             ))}
@@ -204,15 +206,15 @@ export function TeamCredits() {
                   </p>
                 </div>
                 <div className={t["rowMoves"]}>
-                  <Move
-                    tone="quiet"
-                    size="small"
+                  <Button
+                    variant="move-quiet"
+                    size="sm"
                     working={working === credit.id ? "Saving" : undefined}
                     aria-label={`Take back the credit for ${credit.projectTitle}`}
                     onClick={() => void act(credit, "withdraw")}
                   >
                     Take back
-                  </Move>
+                  </Button>
                 </div>
               </li>
             ))}

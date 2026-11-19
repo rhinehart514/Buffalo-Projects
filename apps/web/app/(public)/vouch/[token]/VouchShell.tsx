@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { Card as SystemCard } from "@/components/ui/Card";
+import { Plate } from "@/components/ui/Plate";
 import { Link2Off } from "@/icons";
 
 export function Shell({
@@ -22,9 +22,9 @@ export function Shell({
 
 export function Card({ children }: { children: ReactNode }) {
   return (
-    <SystemCard variant="panel" radius="lg" padding="xl">
+    <Plate radius="lg" padding="xl">
       {children}
-    </SystemCard>
+    </Plate>
   );
 }
 

@@ -145,6 +145,8 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   { collection: "teamInvites", fields: ["invitedBy"] },
   // Every Organization, role or event the account followed or said it cared about.
   { collection: "interests", fields: ["uid"] },
+  // The person's place on the profiles beta waitlist (src/waitlist/store.ts).
+  { collection: "waitlistEntries", fields: ["uid"] },
   { collection: "workspaces", fields: ["ownerId", "userId", "creatorUid"] },
   { collection: "groups", fields: ["ownerId"] },
   { collection: "edWorkspaces", fields: ["educatorId"] },

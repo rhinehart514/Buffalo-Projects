@@ -7,9 +7,11 @@ import { useState } from "react";
 import { ChromeMenu } from "./chrome/ChromeMenu";
 import styles from "./Instrument.module.css";
 import { PaperPanel } from "./PaperPanel";
-import { Icon, useSay } from "./parts";
 import type { CallRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
+
+import { say } from "@/components/patterns/Say/say";
+import { Icon } from "@/components/ui/Icon";
 
 /** A state word that ends in a count ("Missing 2"): the count in Geist Mono. */
 export function stateWord(word: string) {
@@ -43,7 +45,6 @@ export function CallDetail({
   /** Off where a sheet already says who, when and where. */
   facts?: boolean;
 }) {
-  const say = useSay();
   // The choice shows at once, while it saves, rather than a grey button.
   const [picked, setPicked] = useState<string | null>(null);
   const [noting, setNoting] = useState(false);
@@ -64,12 +65,14 @@ export function CallDetail({
       say({
         text: `Couldn’t save that for ${bring.event}. Try again.`,
         keep: true,
+        irreversible: true,
       });
     const putBack = (back: () => Promise<void>) => () => {
       back().catch(() =>
         say({
           text: `Couldn’t put ${bring.event} back. Try again.`,
           keep: true,
+          irreversible: true,
         }),
       );
     };
@@ -167,11 +170,13 @@ export function CallDetail({
                   () =>
                     say({
                       text: `Noted for you. ${apply.employer} isn’t told.`,
+                      irreversible: true,
                     }),
                   () =>
                     say({
                       text: `Couldn’t mark ${apply.role} applied. Try again.`,
                       keep: true,
+                      irreversible: true,
                     }),
                 )
                 .finally(() => setNoting(false));
@@ -203,6 +208,7 @@ export function CallDetail({
                           say({
                             text: `Couldn’t put ${bring.event} back. Try again.`,
                             keep: true,
+                            irreversible: true,
                           }),
                         );
                       },
@@ -211,6 +217,7 @@ export function CallDetail({
                     say({
                       text: `Couldn’t save that for ${bring.event}. Try again.`,
                       keep: true,
+                      irreversible: true,
                     }),
                 )
                 .finally(() => setNoting(false));

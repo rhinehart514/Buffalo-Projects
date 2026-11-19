@@ -5,8 +5,8 @@ import { z } from "zod";
 
 import { ADMIN_PANEL_CLASS } from "../components/AdminAtoms";
 
+import { Empty } from "@/components/patterns/Empty";
 import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Textarea } from "@/components/ui/Textarea";
@@ -187,7 +187,7 @@ export function OrganizationClaimsTab() {
   }
   if (state === "error") {
     return (
-      <EmptyState
+      <Empty
         variant="error"
         title="Could not load stewardship requests"
         description="No review decision was made."

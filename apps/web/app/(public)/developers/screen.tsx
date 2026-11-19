@@ -22,7 +22,7 @@ import { Code, CodeBlock, DocSection, inlineLink, prose } from "./parts";
 import { ReportListing } from "./ReportListing";
 
 import { ButtonLink } from "@/components/ui/Button";
-import { Surface } from "@/components/ui/Surface";
+import { Plate } from "@/components/ui/Plate";
 import { JOBS_PARAMETERS } from "@/jobs/restParameters";
 
 const cliPackageName = cliPackage.name;
@@ -567,7 +567,7 @@ function AccountTools() {
               ownership, or turn private work into public data.
             </p>
           </div>
-          <Surface variant="panel" radius="lg" padding="xl">
+          <Plate radius="lg" padding="xl">
             <ContractItem title="Read">
               Hosted private records require the builder&apos;s token. A public
               record can be read only when its owner deliberately shared it.
@@ -581,7 +581,7 @@ function AccountTools() {
               Project records, work entries, portable Project Markdown, and the
               approved connections already exposed by each adapter.
             </ContractItem>
-          </Surface>
+          </Plate>
         </div>
       </section>
 

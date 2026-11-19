@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState } from "react";
-import { toast } from "sonner";
 
 import s from "../components/Settings.module.css";
 import { SettingsInlineAction } from "../components/SettingsAtoms";
@@ -9,6 +8,7 @@ import { SourceRow } from "../components/SourceRow";
 
 import { sourceFetch } from "./sourceFetch";
 
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { AnimatedDisclosureIcon, Copy } from "@/icons";
 
@@ -25,8 +25,22 @@ function copy(value: string, label: string) {
   }
   void navigator.clipboard
     .writeText(value)
-    .then(() => toast.success(`${label} copied`))
-    .catch(() => toast.error("Couldn't copy"));
+    .then(() =>
+      say({
+        look: "toast",
+        tone: "done",
+        text: `${label} copied`,
+        irreversible: true,
+      }),
+    )
+    .catch(() =>
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Couldn't copy",
+        irreversible: true,
+      }),
+    );
 }
 
 /**
@@ -74,17 +88,32 @@ export function WebhookSourceCard({
         method: "POST",
       });
       if (!res.ok) {
-        toast.error("Could not generate a webhook URL");
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "Could not generate a webhook URL",
+          irreversible: true,
+        });
         return;
       }
       const data = (await res.json()) as { url?: string };
       if (data.url) {
         setUrl(data.url);
         setHasToken(true);
-        toast.success("Webhook URL ready — copy it now, it's shown once");
+        say({
+          look: "toast",
+          tone: "done",
+          text: "Webhook URL ready — copy it now, it's shown once",
+          irreversible: true,
+        });
       }
     } catch {
-      toast.error("Could not generate a webhook URL");
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Could not generate a webhook URL",
+        irreversible: true,
+      });
     } finally {
       setMinting(false);
     }

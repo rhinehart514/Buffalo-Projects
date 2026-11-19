@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 
 import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { FilterToggleGroup } from "@/components/ui/Filter";
 import { Tag } from "@/components/ui/Tag";
@@ -23,14 +22,14 @@ interface AdminLog {
 
 type LogCategory = "auth" | "cron" | "webhook" | "error";
 
-function levelVariant(level: string): "destructive" | "warning" | "secondary" {
+function levelTone(level: string): "danger" | "warning" | "muted" {
   if (level === "error") {
-    return "destructive";
+    return "danger";
   }
   if (level === "warn" || level === "warning") {
     return "warning";
   }
-  return "secondary";
+  return "muted";
 }
 
 export function LogsTab() {
@@ -145,9 +144,9 @@ export function LogsTab() {
                 key={log.id}
                 className="flex flex-wrap items-start gap-3 py-3 text-sm"
               >
-                <Badge variant={levelVariant(log.level)} size="sm">
+                <Tag tone={levelTone(log.level)} size="sm">
                   {log.level}
-                </Badge>
+                </Tag>
                 {log.category && <Tag size="sm">{log.category}</Tag>}
                 <p className="min-w-0 flex-1 truncate text-foreground">
                   {log.message}

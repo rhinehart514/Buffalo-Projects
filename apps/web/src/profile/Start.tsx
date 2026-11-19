@@ -8,14 +8,17 @@ import styles from "./Instrument.module.css";
 import { useNewJobs, type NewJob } from "./jobsFeed";
 import { DAY, KIND_WORD } from "./listsModel";
 import { Line } from "./OfferingComposer";
-import { Icon, Move, Thumb, useSay } from "./parts";
 import { useOwnPageHref } from "./PublicPageLink";
-import { Sheet, sheet } from "./Sheet";
 import start from "./Start.module.css";
 import type { CallRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 import { kindOrder } from "@/calls/model";
+import { say } from "@/components/patterns/Say/say";
+import { Sheet, sheet } from "@/components/patterns/Sheet";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { Thumb } from "@/components/ui/Thumb";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 import { WANT_WORDS, type WantKind } from "@/wants/contracts";
 
@@ -91,7 +94,6 @@ function PastSheet({
   actions: ProfileActions;
   onClose: () => void;
 }) {
-  const say = useSay();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -112,7 +114,7 @@ function PastSheet({
     setProblem(null);
     try {
       await actions.saveBackground({ text });
-      say({ text: "Kept. Only you can see it." });
+      say({ text: "Kept. Only you can see it.", irreversible: true });
       onClose();
     } catch (failure) {
       setProblem(
@@ -162,12 +164,16 @@ function PastSheet({
           <p className={sheet["promise"]}>
             Email, phone, address and links are left out. Only you see this.
           </p>
-          <Move tone="quiet" disabled={busy} onClick={onClose}>
+          <Button variant="move-quiet" disabled={busy} onClick={onClose}>
             Cancel
-          </Move>
-          <Move type="submit" working={busy ? "Reading" : undefined}>
+          </Button>
+          <Button
+            variant="move"
+            type="submit"
+            working={busy ? "Reading" : undefined}
+          >
             {kept.saidAt ? "Replace" : "Find what fits"}
-          </Move>
+          </Button>
         </div>
       </form>
     </Sheet>
@@ -182,7 +188,6 @@ function KeptRoles({
   model: TableModel;
   actions: ProfileActions;
 }) {
-  const say = useSay();
   const kept = model.background;
   if (kept.roles.length === 0) {
     return null;
@@ -211,8 +216,9 @@ function KeptRoles({
                 text: kept.shown
                   ? "Your page no longer shows these."
                   : "Your page shows these roles. Never the rest of what you pasted.",
+                irreversible: true,
               }),
-            () => say({ text: PROBLEM, keep: true }),
+            () => say({ text: PROBLEM, keep: true, irreversible: true }),
           );
         }}
       >
@@ -397,7 +403,6 @@ export function Start({
   model: TableModel;
   actions: ProfileActions;
 }) {
-  const say = useSay();
   const first = model.wants.wants[0] ?? null;
   const [want, setWant] = useState<WantKind | null>(first);
   // Pointing at an answer shows what it brings before choosing it.
@@ -418,6 +423,7 @@ export function Start({
         say({
           text: "Couldn’t save what you’re after. Nothing changed.",
           keep: true,
+          irreversible: true,
         }),
       );
   }
@@ -455,17 +461,17 @@ export function Start({
           {step ? (
             <>
               <p>{STEP[step].line}</p>
-              <Move onClick={() => setOpen(step)}>
+              <Button variant="move" onClick={() => setOpen(step)}>
                 {step === "past" && kept.saidAt
                   ? "Paste it again"
                   : STEP[step].move}
-              </Move>
+              </Button>
             </>
           ) : (
-            <Move tone="quiet" onClick={() => setOpen("shop")}>
+            <Button variant="move-quiet" onClick={() => setOpen("shop")}>
               <Icon name="plus" />
               Add something you’ve made
-            </Move>
+            </Button>
           )}
         </div>
 

@@ -1,9 +1,9 @@
 "use client";
 
-import { Icon } from "../parts";
-
 import styles from "./Chrome.module.css";
 import { ChromeMenu } from "./ChromeMenu";
+
+import { Icon } from "@/components/ui/Icon";
 
 export const LAYOUT_LABELS = {
   tracks: "Tracks",

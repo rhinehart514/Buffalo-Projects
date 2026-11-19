@@ -75,7 +75,7 @@
 
 .handle {
   margin: 0.35rem 0 0;
-  font-family: var(--font-general-sans), sans-serif;
+  font-family: inherit;
   font-size: 0.8rem;
   color: var(--bp-text-faint);
 }
@@ -113,7 +113,7 @@
 
 .recordMeta {
   margin: 0;
-  font-family: var(--font-general-sans), sans-serif;
+  font-family: inherit;
   font-size: 0.75rem;
   letter-spacing: 0.05em;
   color: var(--bp-text-faint);
