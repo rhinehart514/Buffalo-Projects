@@ -208,7 +208,8 @@ export function ShipLog({
               </header>
               {list.length === 0 ? (
                 <p className={styles["empty"]}>
-                  Nothing up yet this week. When someone ships, it shows here.
+                  Nothing up yet this week.{" "}
+                  <a href={`#${ids.what}`}>Post the first thing you shipped</a>.
                 </p>
               ) : (
                 <ol className={styles["ships"]}>
@@ -318,12 +319,14 @@ export function ShipLog({
                   : "")}
             </p>
           </form>
-          <div className={styles["count"]}>
-            <Flaps text={String(total).padStart(3, "0")} />
-            <p className={presentation["label"]}>
-              {total === 1 ? "thing shipped" : "things shipped"}
-            </p>
-          </div>
+          {total > 0 ? (
+            <div className={styles["count"]}>
+              <Flaps text={String(total).padStart(3, "0")} />
+              <p className={presentation["label"]}>
+                {total === 1 ? "thing shipped" : "things shipped"}
+              </p>
+            </div>
+          ) : null}
         </div>
       </section>
     </>

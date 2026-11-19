@@ -74,9 +74,8 @@ export function BuildAreaJump({ data }: { data: BuildAreaData }) {
           return (
             <a key={section.id} href={`#${section.id}`}>
               {section.label}
-              {count === null ? null : (
-                <span className={styles["count"]}>{count}</span>
-              )}
+              {/* A zero reads as a closed room; the section says what to do. */}
+              {count ? <span className={styles["count"]}>{count}</span> : null}
             </a>
           );
         })}

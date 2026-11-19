@@ -217,6 +217,12 @@
   font-size: 1.125rem;
 }
 
+.empty a {
+  color: var(--bp-signal-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .ships {
   margin: 0;
   padding: 0;

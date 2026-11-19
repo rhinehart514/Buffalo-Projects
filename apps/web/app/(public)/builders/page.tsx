@@ -99,7 +99,9 @@ function BuilderRow({ entry }: { entry: PublicBuilderDirectoryEntry }) {
         ) : null}
       </div>
       <div className={styles["record"]}>
-        <p className={styles["recordMeta"]}>{recordSummary(entry)}</p>
+        {recordSummary(entry) ? (
+          <p className={styles["recordMeta"]}>{recordSummary(entry)}</p>
+        ) : null}
         {entry.projects.length > 0 ? (
           <ul className={styles["projects"]} aria-label="Projects">
             {entry.projects.map((project) => (
@@ -109,9 +111,6 @@ function BuilderRow({ entry }: { entry: PublicBuilderDirectoryEntry }) {
             ))}
           </ul>
         ) : null}
-        <Link className={styles["recordLink"]} href={href}>
-          See {entry.name}&rsquo;s record <span aria-hidden="true">→</span>
-        </Link>
       </div>
     </li>
   );
@@ -127,19 +126,23 @@ function EmptyDirectory({ unavailable }: { unavailable: boolean }) {
       </h2>
       <p>
         {unavailable
-          ? "We couldn’t load published builders right now. Try again shortly."
-          : "This page lists Buffalo builders who choose to show their work. Start a project, log what you ship, and publish your record when you are ready. Nothing goes public until you say so."}
+          ? "We couldn’t load published builders right now. Reload in a minute."
+          : "Builders show up here once they publish their record. Start a project, log what you ship, and publish when you’re ready. Nothing goes public until you say so."}
       </p>
-      {unavailable ? null : (
-        <div className={styles["actions"]}>
-          <ButtonLink
-            render={<Link href={builderProfileStartPath("/app")} />}
-            size="lg"
-          >
-            Start building
+      <div className={styles["actions"]}>
+        {unavailable ? (
+          <ButtonLink render={<Link href="/builders" />} variant="secondary">
+            Reload
           </ButtonLink>
-        </div>
-      )}
+        ) : (
+          <ButtonLink render={<Link href={builderProfileStartPath("/app")} />}>
+            Start a project
+          </ButtonLink>
+        )}
+        <Link className={styles["textLink"]} href="/organizations">
+          See organizations in Buffalo
+        </Link>
+      </div>
     </div>
   );
 }
