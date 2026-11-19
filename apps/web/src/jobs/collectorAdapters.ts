@@ -3,6 +3,7 @@ import { collectCivicPlusJobsResult } from "./collectors/civicplus";
 import { collectTargetJobsResult } from "./collectors/corporateJobSearch";
 import { collectCrelateJobsResult } from "./collectors/crelate";
 import { collectEightfoldJobsResult } from "./collectors/eightfold";
+import { collectErieCountyJobsResult } from "./collectors/erieCounty";
 import { collectFindlyJobsResult } from "./collectors/findly";
 import { collectGreenhouseJobsResult } from "./collectors/greenhouse";
 import { collectHaleyJobsResult } from "./collectors/haley";
@@ -16,6 +17,7 @@ import { collectJsonLdJobsResult } from "./collectors/jsonld";
 import { collectJsonLdSitemapJobsResult } from "./collectors/jsonldSitemap";
 import { collectLeverJobsResult } from "./collectors/lever";
 import { collectMyCivilServiceJobsResult } from "./collectors/mycivilservice";
+import { collectNftaJobsResult } from "./collectors/nfta";
 import { collectParadoxJobsResult } from "./collectors/paradox";
 import { collectPaylocityJobsResult } from "./collectors/paylocity";
 import { collectPeopleAdminAtomJobsResult } from "./collectors/peopleadmin";
@@ -83,4 +85,7 @@ export const JOB_COLLECTORS = {
   "target-job-search": collectTargetJobsResult,
   "jsonld-sitemap": collectJsonLdSitemapJobsResult,
   "paradox-career-site": collectParadoxJobsResult,
+  // Added 2026-11-19: public employers whose own sites list their postings.
+  "nfta-job-notices": collectNftaJobsResult,
+  "erie-county-job-postings": collectErieCountyJobsResult,
 };

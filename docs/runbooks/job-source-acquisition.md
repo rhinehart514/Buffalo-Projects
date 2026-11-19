@@ -82,6 +82,16 @@ These sites are read page by page, so `CAREER_SITE_HOSTS` paces each host at one
 
 No legitimate second source was found for M&T, Moog, Roswell Park's hospital postings, KeyBank, Seneca Gaming, BJ's, Ingram Micro, Northwest Bank, SUNY Erie, Bonadio, Independent Health, NBT, General Mills, General Motors, Audacy, GEICO, Scripps, Alkegen, Integer, Nexstar, Reworld, Rochester Regional Health, Ryder, Saputo, Southern Tier Brewing, Smucker, Winland Foods, Xylem and Extra Space Storage. Their careers pages link only to Workday, or the host answers a bot challenge (NBT, Ingram Micro, General Motors, Integer, Rochester Regional Health, Alkegen, GEICO's Imperva block), or, for Extra Space, its agent API (`/api/mcp/jobs`, allowed) names no public page for postings missing from its sitemap. They stay on Workday and keep their postings for five days after their last good read.
 
+## More employers read from their own sites
+
+Added November 19, each dry-run read-only against the live site first (WNY postings published by the dry run in parentheses), each robots.txt allowing the paths read.
+
+- Excellus BCBS (27) and Lowe's (16) run on Phenom, so they use `phenom-career-site`. Univera Healthcare's Phenom site (`careers.univerahealthcare.com`) lists the same requisitions as a subset of Excellus's, so only Excellus is registered and Univera is an alias; two sources would list each posting twice. A posting open to several New York offices lists Buffalo among its locations, and the adapter keeps it when Buffalo is one of them.
+- `nfta-job-notices` reads the Niagara Frontier Transportation Authority's `jobs.nfta.com/jobPosts.aspx` list (no robots.txt) and each `job.aspx?id=` notice (30). Notices carry schema.org microdata; the "Hourly Rate" or "Salary" row is kept in the Authority's own words. A banner headline ("_PAID CDL TRAINING_ ...") is replaced by the notice's own title.
+- `erie-county-job-postings` reads the County's Job Postings table at `www3.erie.gov/employment/job-postings` (19). A row is either the County's own notice page (read for its description) or a link to the County's NEOGOV board, which is linked to apply and never fetched, because `governmentjobs.com/robots.txt` disallows every crawler but the search engines. Rows for the Medical Center, the Community College, the Library and the Water Authority are left out; each is its own employer. A lone "Starting $43,370" is kept as a minimum.
+
+Looked at and left unread: Buffalo Public Schools (bot challenge), City of Buffalo (403), National Grid (403), GEICO (403), NBT, Ingram Micro, Alkegen, Integer and General Motors (bot challenge or 403), M&T (Eightfold "PCSX is not enabled"), UB and Buffalo State (robots.txt disallows all), ECMC (UKG `JobBoardView` disallowed), Gibraltar (UKG board only). Amazon's public search lists nine WNY postings; hourly fulfillment roles are on a separate site.
+
 ## Dry runs against a current published baseline
 
 When git's bundled snapshots are older than production, use an isolated directory containing the checksum- and schema-validated published `jobs-snapshot.json`, `job-descriptions.json` and `first-seen.json` files:
