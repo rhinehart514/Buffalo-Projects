@@ -192,8 +192,8 @@ describe("job facet words", () => {
   });
 });
 
-describe("bounded full-time town pilot", () => {
-  it("indexes at five stated full-time openings and never expands to other towns", () => {
+describe("full-time town pages", () => {
+  it("indexes a town at five stated full-time openings", () => {
     const jobs = Array.from({ length: 5 }, (_, i) =>
       job({
         id: `pilot-${i}`,
@@ -233,6 +233,38 @@ describe("bounded full-time town pilot", () => {
     expect(
       listIndexableJobFacetPages(projection).map((entry) => entry.path),
     ).not.toContain("/jobs/full-time");
+  });
+
+  it("lists every town with enough full-time openings, and the hub once it has eight", () => {
+    const openings = (city: string, count: number) =>
+      Array.from({ length: count }, (_, i) =>
+        job({
+          id: `ft-${city}-${i}`,
+          detailPath: `/jobs/ft-${city}-${i}`,
+          city,
+          location: `${city}, NY`,
+          locationPath: `/jobs/location/${city.toLowerCase()}`,
+          employmentType: "full_time",
+        }),
+      );
+    const projection = withJobs([
+      ...openings("Kenmore", 5),
+      ...openings("Hamburg", 4),
+    ]);
+    const paths = listIndexableJobFacetPages(projection).map((p) => p.path);
+    expect(paths).toContain("/jobs/full-time/kenmore");
+    expect(paths).not.toContain("/jobs/full-time/hamburg");
+    expect(paths).toContain("/jobs/full-time");
+    const hub = getJobFacetPage("full-time", projection)!;
+    expect(
+      hub.projection.data.relatedGroups
+        .find((group) => group.title === "Full-time jobs by town")!
+        .links.map((l) => l.href),
+    ).toEqual(["/jobs/full-time/kenmore"]);
+    expect(
+      getJobFacetPage("full-time", withJobs(openings("Kenmore", 7)))?.projection
+        .data.collection.indexable,
+    ).toBe(false);
   });
 
   it("keeps every facet description within 160 characters and includes the page scope", () => {

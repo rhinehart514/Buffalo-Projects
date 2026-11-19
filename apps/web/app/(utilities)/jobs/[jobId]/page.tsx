@@ -83,11 +83,7 @@ import {
   organizationPageUrl,
 } from "@/organizations/search";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
-import {
-  FULL_TIME_PILOT_TOWNS,
-  getFullTimeTownPage,
-  getPartTimeTownPage,
-} from "@/queries/jobFacets";
+import { getFullTimeTownPage, getPartTimeTownPage } from "@/queries/jobFacets";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
@@ -382,12 +378,9 @@ export default async function JobDetailPage({ params }: Props) {
 
   const employmentType = composed.record.employmentType;
   const townSlug = compiledJob.locationPath?.split("/").at(-1);
-  const hasTownFacet =
-    employmentType === "part_time" ||
-    (employmentType === "full_time" &&
-      FULL_TIME_PILOT_TOWNS.some((town) => town === townSlug));
   const townFacet =
-    townSlug && hasTownFacet
+    townSlug &&
+    (employmentType === "part_time" || employmentType === "full_time")
       ? employmentType === "part_time"
         ? getPartTimeTownPage(townSlug, getBuffaloNowProjection())
         : employmentType === "full_time"
@@ -543,10 +536,25 @@ export default async function JobDetailPage({ params }: Props) {
         ...(distinctions.length ? [distinctionPhrase(distinctions)] : []),
       ].join(" · ")}
       summary={
-        <SourceConfirmationLine
-          confirmation={confirmation}
-          goPath={outboundPathForDetail(compiledJob.detailPath, "source")}
-        />
+        <>
+          <SourceConfirmationLine
+            confirmation={confirmation}
+            goPath={outboundPathForDetail(compiledJob.detailPath, "source")}
+          />
+          <Link
+            href={
+              employerCollection
+                ? `/jobs/employer/${employerCollection.slug}`
+                : compiledJob.employerPath
+            }
+            className={`${styles["employerLink"]} focus-blue`}
+          >
+            {employer} careers
+            {employerCollection
+              ? ` · ${employerCollection.jobs.length.toLocaleString("en-US")} ${employerCollection.jobs.length === 1 ? "opening" : "openings"}`
+              : ""}
+          </Link>
+        </>
       }
       media={{
         src: sourceImage?.localPath,
@@ -702,9 +710,14 @@ export default async function JobDetailPage({ params }: Props) {
                 Jobs in {compiledJob.city}
               </Link>
             ) : null}
-            {employmentType === "part_time" ? (
-              <Link href="/jobs/part-time" className="focus-blue">
-                Part-time jobs in Buffalo & WNY
+            {employmentType === "part_time" ||
+            employmentType === "full_time" ? (
+              <Link
+                href={`/jobs/${employmentType === "part_time" ? "part" : "full"}-time`}
+                className="focus-blue"
+              >
+                {employmentType === "part_time" ? "Part-time" : "Full-time"}{" "}
+                jobs in Buffalo & WNY
               </Link>
             ) : null}
             {townFacet && compiledJob.city ? (
