@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
+import { endedEventLinks } from "./endedEventLinks";
 import {
   eventMetaDescription,
   eventPageTitle,
@@ -22,10 +23,18 @@ import {
   type ComposedEventObject,
   findComposedOrganization,
 } from "@/composition/runtime";
-import { eventStructuredData } from "@/events/eventStructuredData";
+import { findEndedEvent, type EndedEvent } from "@/events/endedEvent";
+import {
+  endedEventStructuredData,
+  eventStructuredData,
+} from "@/events/eventStructuredData";
 import { eventDateRange } from "@/events/eventTiming";
 import { collectPastEventEntries } from "@/events/history";
-import { eventHistoryLines } from "@/events/hostHistory";
+import {
+  eventHistoryLines,
+  historySentence,
+  hostHistory,
+} from "@/events/hostHistory";
 import { findClosedEventRecord } from "@/events/liveRecords";
 import type { ClosedEvent } from "@/events/organizationRecord";
 import { resolvePastEventRedirect } from "@/events/pastEventRedirect";
@@ -48,6 +57,7 @@ import {
   PUBLIC_SITE_URL as SITE_URL,
   publicPageMetadata,
 } from "@/lib/publicPages";
+import { metaDescription } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   organizationEntityId,
@@ -165,6 +175,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         robots: { index: false, follow: true },
       };
     }
+    const ended = findEndedEvent(eventId, {
+      today: context.today,
+      records: context.records,
+      ledger: context.firstSeen,
+    });
+    if (ended) {
+      return endedEventMetadata(ended, context.today);
+    }
     return {
       title: "Event not found",
       robots: { index: false, follow: false },
@@ -200,6 +218,175 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "en_US",
     },
   });
+}
+
+function endedEventMetadata(ended: EndedEvent, today: string): Metadata {
+  const place = eventPlace(ended.venue ?? "", ended.name, ended.host);
+  const title = eventPageTitle({
+    name: ended.name,
+    venue: ended.venue ?? "",
+    host: ended.host,
+    date: ended.date,
+    today,
+  });
+  const description = metaDescription(
+    `${ended.name} took place on ${longEventDate(ended.date)}${
+      place && place.label !== "Online" ? ` at ${place.label}` : ""
+    }, hosted by ${ended.host}. See what ${ended.host} has coming up in Buffalo and Western New York.`,
+  );
+  return publicPageMetadata({
+    path: `/events/${ended.id}`,
+    title: { absolute: title },
+    description,
+    robots: { index: true, follow: true },
+    openGraph: { images: [SITE_SHARE_IMAGE] },
+    share: {
+      title,
+      description,
+      image: SITE_SHARE_IMAGE,
+      locale: "en_US",
+    },
+  });
+}
+
+/**
+ * An event that already happened, answered with the facts its source stated:
+ * name, host, date, and the venue and organizer link when they were kept. The
+ * page says it is over and points to what the host and the program list now.
+ */
+function EndedEventListing({
+  ended,
+  context,
+}: {
+  ended: EndedEvent;
+  context: Awaited<ReturnType<typeof readEventContext>>;
+}) {
+  const { today } = context;
+  const pageUrl = `${SITE_URL}/events/${ended.id}`;
+  const place = eventPlace(ended.venue ?? "", ended.name, ended.host);
+  const past = collectPastEventEntries(
+    today,
+    context.records,
+    context.firstSeen,
+  );
+  const links = endedEventLinks(ended, context.events, today, past);
+  const hostRecord = hostHistory(ended.host, context.events, today, past);
+  const dateLabel = longEventDate(ended.date);
+  const eventSchema = endedEventStructuredData({
+    pageUrl,
+    name: ended.name,
+    host: ended.host,
+    venue: ended.venue ?? "",
+    date: ended.date,
+    sourceUrl: ended.sourceUrl,
+  });
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: ended.name,
+        inLanguage: "en-US",
+      },
+      ...(eventSchema ? [eventSchema] : []),
+      breadcrumbList([
+        { name: "Buffalo events", url: `${SITE_URL}/events` },
+        { name: ended.name, url: pageUrl },
+      ]),
+    ],
+  };
+  const facts = [
+    ["Host", ended.host],
+    ["Date", dateLabel],
+    ...(place
+      ? ([["Venue", <VenueFact key="venue" place={place} />]] as const)
+      : []),
+    ["Status", "This event has already happened"],
+    ...(hostRecord && hostRecord.pastCount > 0
+      ? ([
+          ["Host record", historySentence(hostRecord, "event", today)],
+        ] as const)
+      : []),
+    ...(ended.sourceUrl
+      ? ([
+          [
+            "Source",
+            <a
+              key="source"
+              href={ended.sourceUrl}
+              rel="noopener noreferrer nofollow"
+            >
+              {new URL(ended.sourceUrl).hostname}
+            </a>,
+          ],
+        ] as const)
+      : []),
+  ] as const;
+  return (
+    <PublicDetail
+      structuredData={[schema]}
+      backHref="/events"
+      kind="event"
+      backLabel="All events"
+      eyebrow="Past event"
+      title={ended.name}
+      subtitle={`Hosted by ${ended.host} · ${dateLabel}`}
+      summary={`Took place on ${dateLabel}.${venueSentence(place?.label ?? null)}`}
+      media={{ monogram: ended.host.slice(0, 2).toUpperCase() }}
+      section={{
+        id: "event-details",
+        title: "Event details",
+        lead: "What the organizer’s listing said before the event happened.",
+        facts,
+        notices: [],
+        details: (
+          <>
+            <RelatedList
+              title="Next dates"
+              label={`Next dates of ${ended.name}`}
+              rows={links.seriesDates}
+              showName={false}
+            />
+            <RelatedList
+              title={`More from ${ended.host}`}
+              label={`More events from ${ended.host}`}
+              rows={links.byHost}
+            />
+          </>
+        ),
+      }}
+      aside={
+        <aside className={`${styles["card"]} ${styles["aside"]}`}>
+          <h2 className={styles["asideTitle"]}>What’s next</h2>
+          {links.series ? (
+            <Link href={links.series.path} className={styles["primary"]}>
+              All dates: {links.series.name}
+            </Link>
+          ) : null}
+          {links.topic ? (
+            <Link
+              href={links.topic.path}
+              className={links.series ? styles["secondary"] : styles["primary"]}
+            >
+              {links.topic.heading} →
+            </Link>
+          ) : null}
+          <Link
+            href="/events"
+            className={
+              links.series || links.topic
+                ? styles["secondary"]
+                : styles["primary"]
+            }
+          >
+            Browse all events
+          </Link>
+        </aside>
+      }
+    />
+  );
 }
 
 /** An event its organizer closed: say so, dated, never offer registration. */
@@ -254,7 +441,16 @@ export default async function EventDetailPage({ params }: Props) {
     if (closed) {
       return <ClosedEventListing closed={closed} />;
     }
-    // A past event keeps its rankings by moving to its series or topic.
+    // A past event keeps its page, and its rankings, while we hold its facts.
+    const ended = findEndedEvent(eventId, {
+      today: context.today,
+      records: context.records,
+      ledger: context.firstSeen,
+    });
+    if (ended) {
+      return <EndedEventListing ended={ended} context={context} />;
+    }
+    // With no facts to show, it moves to its series or topic instead.
     const target = resolvePastEventRedirect(eventId, {
       today: context.today,
       events: context.events,

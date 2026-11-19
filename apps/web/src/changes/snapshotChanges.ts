@@ -12,6 +12,7 @@ import {
   advanceLedger,
   removedKeys,
   type FirstSeenEntries,
+  type FirstSeenEntry,
   type FirstSeenLedger,
   type LedgerStep,
 } from "./firstSeen";
@@ -112,18 +113,60 @@ export function advanceEvents(
   for (const record of before.records) {
     const entry = next[record.id];
     const { date } = eventIdDate(record.id);
+    const ended = endedFacts(record);
     if (
       entry?.removedAt &&
       removed.has(record.id) &&
-      record.host?.trim() &&
-      record.name?.trim() &&
+      ended &&
       date !== null &&
       date < asOf
     ) {
-      next[record.id] = {
-        ...entry,
-        ended: { host: record.host.trim(), name: record.name.trim() },
-      };
+      next[record.id] = { ...entry, ended };
+    }
+  }
+  return next;
+}
+
+/** What an ended event's page keeps: host and name, plus venue and link. */
+function endedFacts(record: EventIdentity): FirstSeenEntry["ended"] | null {
+  const host = record.host?.trim();
+  const name = record.name?.trim();
+  if (!host || !name) {
+    return null;
+  }
+  const facts: NonNullable<FirstSeenEntry["ended"]> = { host, name };
+  const venue = record.venue?.trim();
+  if (venue) {
+    facts.venue = venue;
+  }
+  if (record.sourceUrl) {
+    facts.sourceUrl = record.sourceUrl;
+  }
+  return facts;
+}
+
+/**
+ * Labels entries that left after their date but were folded without the
+ * facts, from an older artifact that still lists them. Only fills a missing
+ * `ended`; nothing else in the ledger changes.
+ */
+export function backfillEndedEntries(
+  entries: FirstSeenEntries,
+  records: readonly EventIdentity[],
+): FirstSeenEntries {
+  const next = { ...entries };
+  for (const record of records) {
+    const entry = next[record.id];
+    const { date } = eventIdDate(record.id);
+    const ended = endedFacts(record);
+    if (
+      entry?.removedAt &&
+      !entry.ended &&
+      ended &&
+      date !== null &&
+      date < entry.removedAt.slice(0, 10)
+    ) {
+      next[record.id] = { ...entry, ended };
     }
   }
   return next;

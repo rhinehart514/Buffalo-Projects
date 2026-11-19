@@ -9,10 +9,19 @@ const FirstSeenEntrySchema = z.object({
   firstSeenAt: z.iso.datetime(),
   removedAt: z.iso.datetime().nullable(),
   /**
-   * Events only: the host and name the record stated when it left because its
-   * date had passed. Such an entry is history and is never forgotten.
+   * Events only: what the record stated when it left because its date had
+   * passed. Such an entry is history and is never forgotten, and its page
+   * keeps answering with these facts. `venue` and `sourceUrl` are absent on
+   * entries folded before they were kept.
    */
-  ended: z.object({ host: z.string(), name: z.string() }).optional(),
+  ended: z
+    .object({
+      host: z.string(),
+      name: z.string(),
+      venue: z.string().optional(),
+      sourceUrl: z.string().optional(),
+    })
+    .optional(),
 });
 
 const FirstSeenEntriesSchema = z.record(z.string(), FirstSeenEntrySchema);

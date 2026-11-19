@@ -75,11 +75,18 @@ Past events were being dropped. The first-seen ledger forgot every removed
 record 90 days after it left, so series lost their past dates. A series also
 vanished once nothing upcoming was listed. Now an event that leaves after the
 date its id names stays in the ledger for good. Each such entry stores `ended:
-{ host, name }`, the host and name it was listed under
+{ host, name, venue?, sourceUrl? }`, what it was listed under
 (`changes/snapshotChanges.ts` `advanceEvents`, `changes/events.ts`
 `eventEntryIsHistory`). Events withdrawn before their date are still forgotten
 after 90 days. Entries folded before this change keep counting through their
-readable id.
+readable id. An ended entry also keeps its event page alive: the page answers
+200 with the date, host and, when kept, the venue and the organizer's link
+(`events/endedEvent.ts`), says the event already happened, and links to the
+program's next dates. Its JSON-LD keeps the past start date and states no
+`eventStatus`. Entries folded before venue and link were kept show only name,
+host and date. Recent ones are in the sitemap when they have a venue or link,
+dated by when the event left its source. Ids with no ended entry still move to
+their series or topic.
 
 `events/hostHistory.ts` builds each host's and series' record from those dates
 and the dates listed now: counts, the first date on record, the last past date

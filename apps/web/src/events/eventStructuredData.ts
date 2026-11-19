@@ -128,3 +128,41 @@ export function eventStructuredData(input: EventStructuredDataInput) {
     image: input.imageUrl ? [input.imageUrl] : undefined,
   };
 }
+
+export interface EndedEventStructuredDataInput {
+  readonly pageUrl: string;
+  readonly name: string;
+  readonly host: string;
+  readonly venue: string;
+  /** The day it took place. The source's start time was not kept. */
+  readonly date: string;
+  /** The organizer's page, when it was kept. */
+  readonly sourceUrl: string | null;
+  readonly organizer?: EventStructuredDataInput["organizer"] | undefined;
+}
+
+/**
+ * An event that already happened. The start date stays in the past and no
+ * eventStatus is claimed: the source never said the event was scheduled,
+ * cancelled or moved after it ended. Without an in-person venue there is no
+ * Event node, as for upcoming events.
+ */
+export function endedEventStructuredData(input: EndedEventStructuredDataInput) {
+  if (!hasPhysicalVenue(input.venue)) {
+    return null;
+  }
+  const url = input.sourceUrl ?? input.pageUrl;
+  const organizer = input.organizer ?? {
+    name: input.host,
+    url: input.sourceUrl ?? undefined,
+  };
+  return {
+    "@type": "Event",
+    "@id": `${input.pageUrl}#event`,
+    name: input.name,
+    startDate: input.date,
+    ...eventLocation(input.venue, url, input.host),
+    organizer: { "@type": "Organization", ...organizer },
+    url: input.pageUrl,
+  };
+}
