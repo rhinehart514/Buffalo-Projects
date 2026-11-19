@@ -117,15 +117,16 @@ export function ProofActionBar({
   const size = density === "hero" ? "md" : "sm";
   const wide = density === "hero" ? "w-full sm:w-auto" : undefined;
   const primary = isOwner ? (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       <Link
         href="/app/settings#account"
         title="Who can see this page"
-        className="rounded-control focus-blue"
+        className="shrink-0 rounded-control focus-blue"
       >
         <Badge
           variant={privacy === "public" ? "success" : "secondary"}
           size="sm"
+          className="whitespace-nowrap"
         >
           {privacyWord(privacy)}
         </Badge>
