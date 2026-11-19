@@ -17,7 +17,7 @@
   --fi-blue-text: var(--blue);
 
   position: relative;
-  margin-top: calc(-1 * var(--bp-public-nav-height));
+  margin-top: calc(-1 * var(--bp-public-nav-offset));
   background: var(--night);
   color: var(--paper);
   font-family: var(--font-inter), sans-serif;

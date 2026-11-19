@@ -852,3 +852,16 @@
     transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 }
+
+/* The public site bar's full height at the current width. It is one row of
+   --bp-public-nav-height, and two rows (plus 40px) below 840px, where
+   PublicShellNav wraps its places under the brand. Anything that clears or
+   sticks under the bar reads this, never the one-row token. */
+:root {
+  --bp-public-nav-offset: var(--bp-public-nav-height);
+}
+@media (max-width: 840px) {
+  :root {
+    --bp-public-nav-offset: calc(var(--bp-public-nav-height) + 40px);
+  }
+}

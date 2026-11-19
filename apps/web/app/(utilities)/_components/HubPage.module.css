@@ -2,7 +2,7 @@
 .page {
   --hub-gutter: var(--bp-layout-gutter, 16px);
   --hub-side: clamp(300px, 22vw, 440px);
-  min-height: calc(100dvh - var(--bp-public-nav-height, 56px));
+  min-height: calc(100dvh - var(--bp-public-nav-offset, 56px));
   padding: 24px var(--hub-gutter) 80px;
   color: var(--bp-text);
   background: var(--bp-field);
@@ -88,7 +88,7 @@
 .jump {
   position: sticky;
   z-index: var(--bp-layer-sticky, 20);
-  top: var(--bp-public-nav-height, 56px);
+  top: var(--bp-public-nav-offset, 56px);
   margin: 16px calc(-1 * var(--hub-gutter)) 0;
   padding: 8px var(--hub-gutter);
   background: var(--bp-field);
@@ -285,7 +285,7 @@
 .group {
   display: grid;
   gap: 12px;
-  scroll-margin-top: calc(var(--bp-public-nav-height, 56px) + 72px);
+  scroll-margin-top: calc(var(--bp-public-nav-offset, 56px) + 72px);
 }
 .group h2 {
   display: flex;

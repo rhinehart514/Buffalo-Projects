@@ -1,6 +1,6 @@
 .shell {
   /* The site bar sits above the map; the workspace starts under it. */
-  --map-frame-height: var(--bp-public-nav-height);
+  --map-frame-height: var(--bp-public-nav-offset);
   --map-workspace-width: clamp(360px, 33vw, 480px);
   --map-radius-control: var(--bp-radius-control);
   position: relative;
@@ -943,7 +943,6 @@
   .shell,
   .shell[data-lens="job"],
   .shell[data-lens="event"] {
-    --map-frame-height: calc(var(--bp-public-nav-height) + 40px);
     --map-workspace-width: 100%;
     min-height: 560px;
   }

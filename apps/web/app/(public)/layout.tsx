@@ -15,12 +15,12 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     <PublicThemeProvider className="bp-system relative flex min-h-screen flex-col overflow-x-clip bg-background text-foreground selection:bg-foreground/10">
       <PublicMeasurement />
       <PublicShellNav />
-      {/* pt-14 clears the fixed nav (h-14). Pages that want full-bleed under
-          the nav opt out locally with -mt-14, the same contract as before. */}
+      {/* The offset clears the fixed nav at every width. Pages that want full-bleed under
+          the nav opt out locally with -mt-[var(--bp-public-nav-offset)], the same contract as before. */}
       <main
         id="main-content"
         data-public-layout-main
-        className="relative z-10 flex-1 overflow-x-clip pt-[var(--bp-public-nav-height)] print:pt-0"
+        className="relative z-10 flex-1 overflow-x-clip pt-[var(--bp-public-nav-offset)] print:pt-0"
       >
         {children}
       </main>

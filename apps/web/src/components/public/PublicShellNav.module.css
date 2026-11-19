@@ -1,7 +1,8 @@
 /* One bar on every public page. Brand and the three places hold the start,
    search takes the middle, Saved and You hold the end. Below 840px the bar
    becomes two rows: brand, search and the two personal controls, then the
-   three places. */
+   three places. The bar's full height at each width is
+   --bp-public-nav-offset, set in component-foundation.css. */
 .header {
   --nav-row: var(--bp-public-nav-height);
   position: fixed;
@@ -286,10 +287,6 @@
   .header {
     --nav-row: 56px;
     height: calc(var(--nav-row) + 40px);
-  }
-
-  .header[data-position="fixed"] + :global([data-public-layout-main]) {
-    padding-top: calc(var(--nav-row) + 40px);
   }
 
   .nav {

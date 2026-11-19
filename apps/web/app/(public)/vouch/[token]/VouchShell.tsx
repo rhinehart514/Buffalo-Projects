@@ -13,7 +13,7 @@ export function Shell({
   glow?: ReactNode;
 }) {
   return (
-    <div className="relative -mt-14 flex min-h-screen items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
+    <div className="relative -mt-[var(--bp-public-nav-offset)] flex min-h-screen items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
       {glow}
       <div className="relative z-10 w-full max-w-[440px]">{children}</div>
     </div>
