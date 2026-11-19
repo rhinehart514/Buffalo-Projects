@@ -11,7 +11,7 @@ import {
   OrganizationClaimRequestError,
   type OrganizationClaimRequestStore,
 } from "./claimRequests";
-import { recipientDomain, websiteDomain } from "./employerRead";
+import { grantsOnDomain, websiteDomain } from "./employerRead";
 
 import { admittedToProfilesBeta } from "@/domain/profilesBeta";
 import type {
@@ -63,7 +63,7 @@ export function claimsAtOnce(
   const domain = email.split("@").at(-1)?.trim().toLowerCase() ?? "";
   return (
     !SHARED_MAILBOXES.has(domain) &&
-    recipientDomain(email, websiteDomain(canonicalWebsite)) === "same"
+    grantsOnDomain(email, websiteDomain(canonicalWebsite))
   );
 }
 
@@ -71,7 +71,7 @@ export type ClaimDoorOutcome =
   | { readonly kind: "granted"; readonly organizationName: string }
   | { readonly kind: "pending"; readonly organizationName: string }
   | { readonly kind: "held"; readonly organizationName: string }
-  | { readonly kind: "beta" }
+  | { readonly kind: "beta"; readonly organizationName: string }
   | { readonly kind: "missing" };
 
 export interface ClaimDoorDependencies {
@@ -98,9 +98,9 @@ export async function claimFromPage(
   { uid, email }: DoorIntentContext,
   dependencies: ClaimDoorDependencies,
 ): Promise<ClaimDoorOutcome> {
-  if (!dependencies.admitted(email)) {
-    return { kind: "beta" };
-  }
+  // Outside the beta the request is still kept for a person to review, but
+  // nothing is granted at once: a grant leads into the Team, which is in beta.
+  const admitted = dependencies.admitted(email);
   const found = await dependencies.findOrganization(payload.organizationId);
   if (!found.found || !found.projection) {
     return { kind: "missing" };
@@ -114,7 +114,7 @@ export async function claimFromPage(
     return { kind: "held", organizationName: name };
   }
   const now = dependencies.now();
-  const atOnce = claimsAtOnce(email, organization.canonicalWebsite);
+  const atOnce = admitted && claimsAtOnce(email, organization.canonicalWebsite);
   try {
     const { request } = await dependencies.store.createPending({
       organizationId: organization.id,
@@ -132,6 +132,9 @@ export async function claimFromPage(
       evidenceUrls: [],
       now,
     });
+    if (!admitted) {
+      return { kind: "beta", organizationName: name };
+    }
     if (!atOnce) {
       return { kind: "pending", organizationName: name };
     }
@@ -169,7 +172,7 @@ export function claimDoorSaid(outcome: ClaimDoorOutcome): string {
     case "held":
       return `Someone already keeps ${outcome.organizationName}'s page. Ask them to add you to its team.`;
     case "beta":
-      return "Keeping a page is open to people in the beta for now. Nothing on the page changed.";
+      return `Your request to keep ${outcome.organizationName}'s page is saved for review. Teams are in a private beta, so nothing on the page changes until a person approves it.`;
     case "missing":
       return "That page isn't available anymore. Nothing changed.";
   }

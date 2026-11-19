@@ -133,7 +133,7 @@ describe("claiming an Organization's page on the page", () => {
     expect(calls.pending).toEqual([]);
   });
 
-  it("keeps the beta gate: someone outside it changes nothing", async () => {
+  it("keeps the beta gate: someone outside it is queued for review, never granted", async () => {
     const { calls, dependencies } = setup({ admitted: false });
     const outcome = await claimFromPage(
       payload,
@@ -141,8 +141,10 @@ describe("claiming an Organization's page on the page", () => {
       dependencies,
     );
     expect(outcome.kind).toBe("beta");
-    expect(calls.pending).toEqual([]);
-    expect(claimDoorSaid(outcome)).toMatch(/beta/u);
+    expect(calls.pending).toHaveLength(1);
+    expect(calls.reviews).toEqual([]);
+    expect(calls.joined).toEqual([]);
+    expect(claimDoorSaid(outcome)).toMatch(/saved for review/u);
   });
 });
 

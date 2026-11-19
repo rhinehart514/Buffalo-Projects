@@ -208,4 +208,57 @@ describe("a role's one answer", () => {
     expect(left).toHaveLength(1);
     expect(left[0]).toMatchObject({ recordId: "other", answer: "always_open" });
   });
+
+  it("renews the date when the same answer is given again on a later day", async () => {
+    const adjustments = await seeded();
+    const team = { kind: "team", subject: steward } as const;
+    await adjustments.answer(
+      organization.id,
+      team,
+      [{ ...role, answer: "still_hiring" }],
+      at,
+    );
+    // Pressed twice the same day: the first date stands.
+    expect(
+      await adjustments.answer(
+        organization.id,
+        team,
+        [{ ...role, answer: "still_hiring" }],
+        new Date("2026-11-15T18:00:00.000Z"),
+      ),
+    ).toEqual([]);
+    const later = new Date("2026-12-16T15:00:00.000Z");
+    const [renewed] = await adjustments.answer(
+      organization.id,
+      team,
+      [{ ...role, answer: "still_hiring" }],
+      later,
+    );
+    expect(renewed).toMatchObject({
+      answer: "still_hiring",
+      answeredAt: later.toISOString(),
+    });
+  });
+
+  it("makes a link's answer the team's own when the team gives it again", async () => {
+    const adjustments = await seeded();
+    const linkId = "b".repeat(64);
+    await adjustments.answer(
+      organization.id,
+      { kind: "link", linkId },
+      [{ ...role, answer: "still_hiring" }],
+      at,
+    );
+    const [confirmed] = await adjustments.answer(
+      organization.id,
+      { kind: "team", subject: steward },
+      [{ ...role, answer: "still_hiring" }],
+      new Date("2026-11-15T16:00:00.000Z"),
+    );
+    expect(confirmed).toMatchObject({ answeredBy: `team:${steward.uid}` });
+    // Revoking the link no longer takes back what the team said.
+    expect(await adjustments.withdrawLinkAnswers(organization.id, linkId)).toBe(
+      0,
+    );
+  });
 });

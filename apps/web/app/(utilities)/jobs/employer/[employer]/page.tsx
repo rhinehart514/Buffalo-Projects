@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
@@ -61,13 +61,20 @@ export default async function EmployerJobsPage({ params }: Props) {
   if (!projection) {
     notFound();
   }
-  // One employer, one page: where its Organization page lists every opening
-  // this one does, this address moves there for good.
+  // Where the employer's Organization page lists every opening this one
+  // does, the two link to each other. This page keeps its own address: it is
+  // what "<employer> careers" searches land on, and a permanent redirect
+  // can't be taken back once search engines cache it.
   const organizationPath = await organizationPathForEmployer(employer);
-  if (organizationPath) {
-    permanentRedirect(organizationPath);
-  }
   const collection = projection.data.collection;
+  const organization = organizationPath
+    ? {
+        slug: decodeURIComponent(
+          organizationPath.slice("/organizations/".length),
+        ),
+        displayName: collection.label,
+      }
+    : null;
   const canonicalPath = `/jobs/employer/${collection.slug}`;
   const facts = employerHiringFacts(collection.slug, projection);
   const answers = hiringAnswers(facts);
@@ -79,6 +86,7 @@ export default async function EmployerJobsPage({ params }: Props) {
       description={`${facts.count.toLocaleString("en-US")} current ${collection.label} opening${facts.count === 1 ? "" : "s"} in Buffalo and Western New York. Each one links straight to the employer's own application.`}
       projection={projection}
       canonicalPath={canonicalPath}
+      organization={organization}
       daysListed={employerDaysListed(collection.slug)}
       intro={
         <EmployerHiring

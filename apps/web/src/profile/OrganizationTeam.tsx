@@ -350,7 +350,9 @@ export function TeamRoles({
   const say = useContext(SayContext);
   const [adding, setAdding] = useState(false);
   const [changing, setChanging] = useState<OpenRole | null>(null);
-  const headingId = useId();
+  // The visitor view's roles heading carries this id; the team's view
+  // replaces that section, so it keeps the id jump links point to.
+  const headingId = "organization-jobs";
   const listed: ListedRole[] = useMemo(
     () =>
       roles.map((role) => ({

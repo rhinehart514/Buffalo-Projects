@@ -16,6 +16,9 @@ import type { EmployerAnswer } from "./employerAnswer";
 import { invalidateOrganizationProjection } from "./invalidation";
 import { readOrganizationAuthority } from "./transactionAuthority";
 
+/** Within this long, a repeated answer from the same signer is the same answer. */
+const RESTATED_AFTER_MS = 86_400_000;
+
 import type { NetworkSubject } from "@/lib/http/networkAuth";
 import {
   OrganizationTeamError,
@@ -204,8 +207,16 @@ export function createOrganizationAdjustments(db: Firestore = adminDb) {
           answeredBy: entry.answer ? signer : null,
           label: entry.label,
         };
-        if (current?.answer === entry.answer && entry.answer !== null) {
-          // The same answer again keeps its date.
+        if (
+          entry.answer !== null &&
+          current?.answer === entry.answer &&
+          current.answeredBy === signer &&
+          current.answeredAt !== null &&
+          now.getTime() - Date.parse(current.answeredAt) < RESTATED_AFTER_MS
+        ) {
+          // The same person saying the same thing again the same day keeps
+          // its date. Said again later, or by someone else, it is a new
+          // answer: it renews the date and takes the answer as theirs.
           return;
         }
         if (adjustmentIsEmpty(next)) {

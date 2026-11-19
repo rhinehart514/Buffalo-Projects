@@ -309,6 +309,52 @@ export function websiteDomain(website: string | null): string | null {
   }
 }
 
+/**
+ * Site domains where an address on the domain says nothing about who speaks
+ * for one Organization: schools and governments give every student or staff
+ * member an address, and shared hosts give every customer a subdomain.
+ */
+const REVIEW_ONLY_SUFFIXES = [
+  ".edu",
+  ".gov",
+  ".mil",
+  ".k12.ny.us",
+  ".ny.us",
+  ".github.io",
+  ".wixsite.com",
+  ".squarespace.com",
+  ".wordpress.com",
+  ".myshopify.com",
+  ".webflow.io",
+  ".vercel.app",
+  ".netlify.app",
+  ".carrd.co",
+  ".godaddysites.com",
+  ".weebly.com",
+  ".blogspot.com",
+] as const;
+
+/**
+ * Whether an address on this domain may take the Organization's page with no
+ * person reviewing it. Stricter than `recipientDomain`: the email must be on
+ * the site's own domain or one of its subdomains (never a parent of it), and
+ * the site must not be a school, government or shared host.
+ */
+export function grantsOnDomain(
+  email: string,
+  siteDomain: string | null,
+): boolean {
+  const domain = email.split("@").at(-1)?.trim().toLowerCase();
+  const site = siteDomain?.trim().toLowerCase();
+  if (!site || !domain || !domain.includes(".") || !site.includes(".")) {
+    return false;
+  }
+  if (REVIEW_ONLY_SUFFIXES.some((suffix) => `.${site}`.endsWith(suffix))) {
+    return false;
+  }
+  return domain === site || domain.endsWith(`.${site}`);
+}
+
 export type RecipientDomain = "same" | "different" | "unknown";
 
 /**
