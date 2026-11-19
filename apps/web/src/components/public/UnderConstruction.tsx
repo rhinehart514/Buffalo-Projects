@@ -21,7 +21,8 @@ const COPY = {
 } as const;
 
 /**
- * A notice at the top of builder pages while they are rebuilt. The page's own content stays below it. The animation is
+ * What a builder page shows while public profiles are closed
+ * (PUBLIC_PROFILES_OPEN off), in place of the profile. The animation is
  * decorative: a still frame under reduced motion, plain paper without WebGL.
  */
 export function UnderConstruction({ kind }: { kind: "builder" }) {
@@ -45,9 +46,9 @@ export function UnderConstruction({ kind }: { kind: "builder" }) {
       </div>
       <div className={styles["notice"]}>
         <p className={styles["kicker"]}>Under construction</p>
-        <p id="under-construction" className={styles["title"]}>
+        <h1 id="under-construction" className={styles["title"]}>
           {copy.title}
-        </p>
+        </h1>
         <p className={styles["body"]}>{copy.body}</p>
         <div className={styles["actions"]}>
           <Link className={styles["primary"]} href="/vision/profile">

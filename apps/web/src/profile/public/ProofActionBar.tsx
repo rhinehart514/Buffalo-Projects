@@ -1,10 +1,17 @@
 "use client";
 
-/** Public work actions: contact (or copy link), share, and QR. */
+/**
+ * The one bar on a public profile. A visitor gets the way to reach the person
+ * (or the link to copy), Share and QR. The page's owner gets their page's
+ * visibility, Edit work and the same Share and QR, never Contact: owner
+ * controls only ever render for the signed-in owner.
+ */
 
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
+import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
@@ -17,29 +24,56 @@ import {
 import { Surface } from "@/components/ui/Surface";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
 import { copyText, useQrCodeDataUrl } from "@/lib/shareLink";
+import {
+  subscribeToFirebaseAuth,
+  useProfileOwner,
+  type SubscribeToOwnerAuth,
+} from "@/profile/owner";
 
 interface ContactLink {
   href: string;
   label: string;
 }
 
+/** Who can see the page, in a word. Anything unknown reads as Private. */
+function privacyWord(privacy: string | undefined): string {
+  return privacy === "public"
+    ? "Public"
+    : privacy === "link"
+      ? "Link-only"
+      : "Private";
+}
+
 interface ProofActionBarProps {
   /** Builder's display name. Used for QR alt + share copy. */
   name: string;
+  /** The page's handle, to tell its owner from a visitor. */
+  handle: string;
+  /** Who can see the page, shown to its owner only. */
+  privacy?: string | undefined;
   /** Canonical work record URL. Used for clipboard + socials + QR. */
   profileUrl: string;
   /** Resolved contact channel, if the builder published one. */
   contactLink: ContactLink | null;
-  /** Visual emphasis. `hero` = full-width primary on small screens. */
-  density?: "hero" | "compact";
+  /**
+   * Whether the record has published work. With work the bar holds to the
+   * foot of the screen as you read; without, it sits quietly in the page.
+   */
+  hasWork: boolean;
+  subscribeToAuth?: SubscribeToOwnerAuth;
 }
 
 export function ProofActionBar({
   name,
+  handle,
+  privacy,
   profileUrl,
   contactLink,
-  density = "hero",
+  hasWork,
+  subscribeToAuth = subscribeToFirebaseAuth,
 }: ProofActionBarProps) {
+  const isOwner = useProfileOwner(handle, subscribeToAuth) !== null;
+  const density = hasWork ? "hero" : "compact";
   const [qrOpen, setQrOpen] = useState(false);
   const qrSrc = useQrCodeDataUrl(profileUrl, qrOpen);
 
@@ -49,16 +83,6 @@ export function ProofActionBar({
       toast.success("Profile link copied");
     } else {
       toast.error("Couldn’t copy the link");
-    }
-  }, [profileUrl]);
-
-  const handleCopyAsApplication = useCallback(async () => {
-    const snippet = `${profileUrl}`;
-    const ok = await copyText(snippet);
-    if (ok) {
-      toast.success("Application snippet copied");
-    } else {
-      toast.error("Couldn’t copy the snippet");
     }
   }, [profileUrl]);
 
@@ -74,51 +98,68 @@ export function ProofActionBar({
   const handleXShare = useCallback(() => {
     const url = encodeURIComponent(profileUrl);
     const text = encodeURIComponent(
-      "Check out my project-backed profile on Buffalo Projects.",
+      isOwner
+        ? "My work, on Buffalo Projects."
+        : `${name}’s work, on Buffalo Projects.`,
     );
     window.open(
       `https://twitter.com/intent/tweet?url=${url}&text=${text}`,
       "_blank",
       "noopener,noreferrer,width=600,height=400",
     );
-  }, [profileUrl]);
+  }, [isOwner, name, profileUrl]);
 
-  const primary = contactLink ? (
+  // A visitor with nothing to read and no way to reach the person gets no bar.
+  if (!isOwner && !hasWork && !contactLink) {
+    return null;
+  }
+
+  const size = density === "hero" ? "md" : "sm";
+  const wide = density === "hero" ? "w-full sm:w-auto" : undefined;
+  const primary = isOwner ? (
+    <div className="flex items-center gap-2">
+      <Link
+        href="/app/settings#account"
+        title="Who can see this page"
+        className="rounded-control focus-blue"
+      >
+        <Badge
+          variant={privacy === "public" ? "success" : "secondary"}
+          size="sm"
+        >
+          {privacyWord(privacy)}
+        </Badge>
+      </Link>
+      <ButtonLink render={<Link href="/app" />} size={size} className={wide}>
+        Edit work
+      </ButtonLink>
+    </div>
+  ) : contactLink ? (
     <ButtonLink
       href={contactLink.href}
       target="_blank"
       rel="noopener noreferrer"
-      size={density === "hero" ? "md" : "sm"}
-      className={density === "hero" ? "w-full" : undefined}
+      size={size}
+      className={wide}
     >
       <span>{contactLink.label}</span>
       <Send aria-hidden />
     </ButtonLink>
   ) : (
-    <Button
-      onClick={() => void handleCopyLink()}
-      size={density === "hero" ? "md" : "sm"}
-      className={density === "hero" ? "w-full" : undefined}
-    >
+    <Button onClick={() => void handleCopyLink()} size={size} className={wide}>
       Copy profile link
       <Link2 aria-hidden />
     </Button>
   );
 
   const displayUrl = profileUrl.replace(/^https?:\/\//, "");
-  const containerClass =
-    density === "hero"
-      ? "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
-      : "flex flex-wrap items-center gap-2";
-  const primaryWrapperClass =
-    density === "hero" ? "sm:w-auto sm:min-w-[200px]" : "";
   const controls = (
-    <div className={containerClass}>
-      <div className={primaryWrapperClass}>{primary}</div>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="min-w-0 flex-1 sm:flex-none">{primary}</div>
       <div className="flex items-center gap-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="secondary" size={density === "hero" ? "md" : "sm"}>
+            <Button variant="secondary" size={size}>
               <Share2 aria-hidden />
               Share
             </Button>
@@ -127,10 +168,6 @@ export function ProofActionBar({
             <DropdownMenuItem onSelect={() => void handleCopyLink()}>
               <Link2 aria-hidden className="size-4" />
               Copy link
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => void handleCopyAsApplication()}>
-              <Send aria-hidden className="size-4" />
-              Copy as application
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={handleLinkedInShare}>
               <Linkedin aria-hidden className="size-4" />
@@ -157,7 +194,13 @@ export function ProofActionBar({
   return (
     <Dialog.Root open={qrOpen} onOpenChange={setQrOpen}>
       {density === "hero" ? (
-        <Surface variant="raised" padding="xs" className="sticky bottom-4 z-40">
+        <Surface
+          variant="raised"
+          padding="xs"
+          className="sticky bottom-4 z-40"
+          aria-label={isOwner ? "Your page" : `Reach ${name}`}
+          role="region"
+        >
           {controls}
         </Surface>
       ) : (

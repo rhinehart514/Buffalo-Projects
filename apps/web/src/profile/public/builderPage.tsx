@@ -6,7 +6,6 @@ import { cache } from "react";
 import { NO_BACKGROUND, type PastRole } from "@/background/contracts";
 import { readBackground } from "@/background/store";
 import { getBuilderByHandle, resolveRetiredHandle } from "@/builders/service";
-import { UnderConstruction } from "@/components/public/UnderConstruction";
 import {
   resolvePublicBuilderRecord,
   type PublicBuilderRecordProjection,
@@ -19,7 +18,6 @@ import { metaDescription } from "@/lib/searchSnippet";
 import type { PresenceMark } from "@/presence/model";
 import { ProfileNights } from "@/presence/ProfileNights";
 import { marksFor } from "@/presence/store";
-import { OwnerToolbar } from "@/profile/OwnerToolbar";
 import {
   formatDisplayName,
   getContactLink,
@@ -248,10 +246,8 @@ export function createBuilderProofPage(
       (p) => p.id !== featuredProject?.id,
     );
 
-    // A "thin" record has no published project. The sticky hero action bar and
-    // the in-page footer band are chrome that must not out-mass an empty record —
-    // suppress the sticky bar and the duplicate footer when there is nothing to
-    // share yet (the global site footer still renders).
+    // A "thin" record has no published project, so its action bar sits quietly
+    // in the page instead of holding to the foot of the screen.
     const hasFeaturedWork = projects.length > 0;
 
     const pageContent = (
@@ -266,7 +262,6 @@ export function createBuilderProofPage(
         {/* The public layout already clears the floating nav; avoid a second top offset. */}
         <div className="relative mx-auto flex max-w-[1180px] flex-col gap-10 px-6 pb-14 pt-6 sm:pb-20 sm:pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
           <div className="flex flex-col gap-10 md:gap-12">
-            <UnderConstruction kind="builder" />
             <nav
               aria-label="Breadcrumb"
               className="-mb-4 flex items-center gap-2 text-sm text-foreground-secondary md:-mb-6"
@@ -313,30 +308,18 @@ export function createBuilderProofPage(
             />
           </div>
 
-          {/* The sticky share bar is hero-density only when there is real work to
-            share. On a thin record it would float over empty canvas promoting a
-            record with nothing to show, so it renders inline-quiet (or not at
-            all when there is no contact channel either). */}
-          {hasFeaturedWork ? (
-            <ProofActionBar
-              name={builder.name}
-              profileUrl={profileUrl}
-              contactLink={contactLink}
-              density="hero"
-            />
-          ) : contactLink ? (
-            <div className="flex justify-start">
-              <ProofActionBar
-                name={builder.name}
-                profileUrl={profileUrl}
-                contactLink={contactLink}
-                density="compact"
-              />
-            </div>
-          ) : null}
+          {/* One bar: a visitor's way to reach the person and share the page,
+              or, for the signed-in owner, its visibility and Edit work. It
+              holds to the foot of the screen only when there is work to read. */}
+          <ProofActionBar
+            name={builder.name}
+            handle={handle}
+            privacy={projection.privacy}
+            profileUrl={profileUrl}
+            contactLink={contactLink}
+            hasWork={hasFeaturedWork}
+          />
         </div>
-
-        <OwnerToolbar handle={handle} privacy={projection.privacy} />
       </div>
     );
 
