@@ -75,6 +75,13 @@ describe("job descriptions", () => {
     expect(html).not.toMatch(/<script|<img|onerror/u);
   });
 
+  it("keeps the posting's heading levels in order, with none skipped", () => {
+    const html = descriptionHtml("### Duties\n\nCook.\n\n##### Pay\n\n$19.");
+    expect(html).toContain("<h4>Duties</h4>");
+    expect(html).toContain("<h5>Pay</h5>");
+    expect(html).not.toContain("<h6>");
+  });
+
   it("strips link and image URLs whose scheme is not http, https, or mailto", () => {
     const html = descriptionHtml(
       [
