@@ -260,9 +260,12 @@ export async function collectPaylocityJobsResult(
           detailFailures.push(failure);
           continue;
         }
-        // Paylocity omits JSON-LD on pages with no street location (remote
-        // and head-office roles); the board row stands in for the page.
-        if (listedPlace?.city || failure.code !== "invalid_response") {
+        // Paylocity omits JSON-LD on pages whose location lacks a city or a
+        // state: remote and head-office roles, and rows like HUNT's "WNY"
+        // (Buffalo, no state) or Chautauqua Opportunities' Dunkirk posting
+        // (2026-11-18). The board row stands in for the page.
+        const completePlace = Boolean(listedPlace?.city && listedPlace.region);
+        if (completePlace || failure.code !== "invalid_response") {
           detailFailures.push(failure);
         }
       }
