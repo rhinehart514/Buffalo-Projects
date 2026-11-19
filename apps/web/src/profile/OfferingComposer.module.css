@@ -673,3 +673,31 @@
     transition: none;
   }
 }
+
+/* A chip drawn by the shared Toggle keeps this sheet's look: its own ground,
+   and the pressed one in ink, over the Toggle's default selection tones. */
+.chip.chip:not([aria-pressed="true"]) {
+  background: var(--fi-field);
+  color: var(--fi-ink);
+}
+
+.chip.chip[aria-pressed="true"] {
+  background: var(--fi-ink);
+  color: var(--fi-plate);
+}
+
+/* "Still hiring: <role>" offered instead of a copy: it wraps, never spills. */
+.sameRole {
+  display: block;
+  max-width: 100%;
+}
+
+.sameRole > button {
+  height: auto;
+  min-height: 32px;
+  max-width: 100%;
+  flex: initial;
+  padding-block: 6px;
+  text-align: start;
+  white-space: normal;
+}

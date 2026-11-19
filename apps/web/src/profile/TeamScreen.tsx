@@ -13,6 +13,7 @@ import { AgentSkillsSection } from "./AgentSkills";
 import enter from "./Enter.module.css";
 import styles from "./Instrument.module.css";
 import { person } from "./modelShared";
+import { ClaimOutcomes } from "./OrganizationClaim";
 import {
   ConfirmButton,
   Face,
@@ -26,7 +27,7 @@ import { usePublicPage } from "./PublicPageLink";
 import { sheet } from "./Sheet";
 import type { TableModel } from "./tableModel";
 import { rowMove, teamTitle, yourTeamName } from "./teamName";
-import { SpeaksFor, TeamOrganizationWork } from "./TeamOrganization";
+import { SpeaksFor, WorkOnThePage } from "./TeamOrganization";
 import { TeamProducts } from "./TeamProducts";
 import own from "./TeamScreen.module.css";
 import { InviteSheet, RenameSheet } from "./TeamSheets";
@@ -131,14 +132,13 @@ export function TeamScreen() {
         ) : null}
       </header>
 
+      <ClaimOutcomes />
+
       <TeamWeek />
 
-      {/* A team that speaks for an Organization leads with what it has out. */}
+      {/* The Organization's work happens on its own page, not here. */}
       {view.organization ? (
-        <TeamOrganizationWork
-          teamId={view.team.id}
-          organization={view.organization}
-        />
+        <WorkOnThePage organization={view.organization} />
       ) : null}
 
       <section className={styles["teamGroup"]} aria-labelledby="team-people">
@@ -244,6 +244,7 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
   return (
     <div className={`${own["start"]} ${enter["staged"]}`}>
       <div className={own["startAsk"]}>
+        <ClaimOutcomes />
         <h1 className={styles["title"]}>Start a team</h1>
         <p className={own["startLine"]}>
           Bring in the people you work with. They see what you let the team see,

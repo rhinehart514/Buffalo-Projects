@@ -152,8 +152,8 @@ describe("employer reads", () => {
       "other@acme.org",
       "recruiter@acme.org",
     ]);
-    expect(await store.revoke(recent[0]!.id, later(5))).toBe(true);
-    expect(await store.revoke(recent[0]!.id, later(5))).toBe(false);
+    expect(await store.revoke(recent[0]!.id, later(5))).toBe("org:acme");
+    expect(await store.revoke(recent[0]!.id, later(5))).toBeNull();
     expect(
       (await store.publicAnswers("org:acme", later(6))).get("cook")?.answer,
     ).toBe("still_hiring");
@@ -162,8 +162,8 @@ describe("employer reads", () => {
   it("closes a link when it is revoked or expired, and does not mix organizations", async () => {
     const { store, token } = await setup();
     const [{ id }] = await store.recent();
-    expect(await store.revoke("nope")).toBe(false);
-    expect(await store.revoke(id!, later(1))).toBe(true);
+    expect(await store.revoke("nope")).toBeNull();
+    expect(await store.revoke(id!, later(1))).toBe("org:acme");
     expect(
       (await store.publish(token, { cook: "filled" }, later(2))).kind,
     ).toBe("closed");

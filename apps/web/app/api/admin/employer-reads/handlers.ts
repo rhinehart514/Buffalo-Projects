@@ -6,6 +6,7 @@ import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { parseJsonBody } from "@/lib/http/body";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
+import { createOrganizationAdjustments } from "@/organizations/adjustments";
 import {
   readStatus,
   recipientDomain,
@@ -51,6 +52,11 @@ export interface AdminReadDependencies {
   }) => Promise<CreateOutcome>;
   readonly siteUrl: () => string;
   readonly now: () => Date;
+  /** Takes the answers a revoked link gave back off the roles. */
+  readonly withdrawAnswers: (
+    organizationId: string,
+    linkId: string,
+  ) => Promise<number>;
 }
 
 export const defaultAdminReadDependencies = (
@@ -62,6 +68,8 @@ export const defaultAdminReadDependencies = (
   create: (input) => createEmployerRead(input),
   siteUrl: getSiteUrl,
   now: () => new Date(),
+  withdrawAnswers: (organizationId, linkId) =>
+    createOrganizationAdjustments().withdrawLinkAnswers(organizationId, linkId),
 });
 
 const createSchema = z.object({
@@ -171,12 +179,19 @@ export function createAdminReadHandlers(dependencies: AdminReadDependencies) {
       if (!(await dependencies.verify(request))) {
         return refuse(request);
       }
-      return (await dependencies.store.revoke(id, dependencies.now()))
-        ? jsonResponse({ revoked: true })
-        : jsonResponse(
-            { error: "No open link with that id." },
-            { status: 404 },
-          );
+      const organizationId = await dependencies.store.revoke(
+        id,
+        dependencies.now(),
+      );
+      if (!organizationId) {
+        return jsonResponse(
+          { error: "No open link with that id." },
+          { status: 404 },
+        );
+      }
+      // A revoked link withdraws what it said, wherever the answer lives.
+      await dependencies.withdrawAnswers(organizationId, id);
+      return jsonResponse({ revoked: true });
     },
   };
 }

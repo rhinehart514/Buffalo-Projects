@@ -76,9 +76,8 @@ import {
 import { metaDescription } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { answerLine } from "@/organizations/employerAnswer";
-import { createEmployerReadStore } from "@/organizations/employerReadStore";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
-import { roleTitleKey } from "@/organizations/roles";
+import { readRoleAnswers } from "@/organizations/roleAnswersRead";
 import {
   organizationEntityId,
   organizationPageUrl,
@@ -396,22 +395,25 @@ export default async function JobDetailPage({ params }: Props) {
           : null
       : null;
   const employer = compiledJob.employer;
-  const organization = (
-    await findComposedOrganization(jobOrganizationId(employer)).catch(
-      () => null,
-    )
-  )?.projection.organization;
-  // The employer's own dated word on this role, while it is fresh. Additive:
-  // the page reads the same without it.
+  const composedOrganization = await findComposedOrganization(
+    jobOrganizationId(employer),
+  ).catch(() => null);
+  const organization = composedOrganization?.projection.organization;
+  // The one answer this role carries, from its team's page or a reply link,
+  // while it is fresh. Additive: the page reads the same without it.
   let employerSaid: string | null = null;
-  if (organization) {
+  const listed = composedOrganization?.projection.jobs.find(
+    (job) => job.href === compiledJob.detailPath,
+  );
+  if (organization && listed) {
     try {
       const answer = (
-        await createEmployerReadStore().publicAnswers(organization.id)
-      ).get(roleTitleKey(compiledJob.title));
-      employerSaid = answer
-        ? answerLine(organization.displayName, answer.answer, answer.at)
-        : null;
+        await readRoleAnswers(organization.id, [listed])
+      ).byRecord.get(listed.recordId);
+      employerSaid =
+        answer?.fresh === true
+          ? answerLine(organization.displayName, answer.answer, answer.at)
+          : null;
     } catch (error) {
       console.error("[jobs] employer answer unavailable", error);
     }

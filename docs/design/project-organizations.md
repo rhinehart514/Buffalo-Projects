@@ -70,11 +70,11 @@ Accepted work is final. Either side can still hide its public credit.
 
 - **Domain:** `apps/web/src/projectEngagements/`, with `contracts.ts`, a pure state machine in `core.ts`, and Firestore transactions in `service.ts`.
 - **Builder API:** `GET`/`POST /api/building/engagements`. `GET` with `ownerId` and `projectId` lists one Project's engagements.
-- **Organization API:** `GET`/`POST /api/manage/organizations/[id]/engagements` was deleted with `/manage` on November 15, 2026 (ADR 0006); the organization side returns as a team-scoped route.
+- **Organization API:** `GET`/`POST /api/organizations/[id]/credits` (ADR 0007): the Organization page's team sees builders waiting on its word and the credits both sides signed (`listOrganizationCreditViews`), and confirms, declines or takes one back (`answerOrganizationCredit`, which goes through `executeOrganizationEngagement` and its grant check). The old `/api/manage/organizations/[id]/engagements` was deleted with `/manage` on November 15, 2026 (ADR 0006).
 - **Screens:**
   - Builder: the Organizations panel in the Project workspace, and `/app/connect/[organization]`.
-  - Organization: the Projects tab in the workspace.
-  - Public: credits on Organization and Project pages.
+  - Organization: on its own public page, for grant holders only (`profile/OrganizationCredits.tsx`): "N builders say they worked with you" with Decline and Confirm, and Confirmed credits with Take back.
+  - Public: credits on Organization and Project pages, each signed twice ("Said by <builder> · Confirmed by <Organization> · date"). On a builder's own page its owner also sees "Waiting for <Organization>" and can withdraw or take back (`profile/public/components/OwnCredits.tsx`); nobody else sees a credit before both sides signed it.
 
 ## Not built yet
 

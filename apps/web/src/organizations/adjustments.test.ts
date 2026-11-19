@@ -42,17 +42,17 @@ async function seeded() {
 const closed = { closed: true, pay: null, location: null, note: null };
 
 describe("an Organization's adjustments", () => {
-  it("lets a grant holder close a role a source listed, and reads it back", async () => {
+  it("lets a grant holder close an event a source listed, and reads it back", async () => {
     const adjustments = await seeded();
     const saved = await adjustments.save(organization.id, steward, {
-      recordType: "jobs.opening",
-      recordId: "moog-controls-engineer",
+      recordType: "events.event",
+      recordId: "moog-open-house",
       expectedRevision: 0,
-      fields: { ...closed, note: "Filled in November" },
+      fields: { ...closed, note: "Moved to spring" },
     });
     expect(saved).toMatchObject({
       closed: true,
-      note: "Filled in November",
+      note: "Moved to spring",
       updatedBy: steward.uid,
       revision: 1,
     });
@@ -107,5 +107,105 @@ describe("an Organization's adjustments", () => {
     });
     expect(cleared).toBeNull();
     expect(await adjustments.list(organization.id)).toEqual([]);
+  });
+
+  it("leaves whether a role is open to its answer, never to a correction", async () => {
+    const adjustments = await seeded();
+    const saved = await adjustments.save(organization.id, steward, {
+      recordType: "jobs.opening",
+      recordId: "role",
+      expectedRevision: 0,
+      fields: { ...closed, note: "Hiring two" },
+    });
+    expect(saved).toMatchObject({ closed: false, note: "Hiring two" });
+  });
+});
+
+describe("a role's one answer", () => {
+  const role = {
+    recordId: "moog-controls-engineer",
+    label: "Controls Engineer",
+  };
+  const at = new Date("2026-11-15T15:00:00.000Z");
+
+  it("closes a role answered Filled, signed by the team member", async () => {
+    const adjustments = await seeded();
+    const [saved] = await adjustments.answer(
+      organization.id,
+      { kind: "team", subject: steward },
+      [{ ...role, answer: "filled" }],
+      at,
+    );
+    expect(saved).toMatchObject({
+      closed: true,
+      answer: "filled",
+      answeredAt: at.toISOString(),
+      answeredBy: `team:${steward.uid}`,
+      label: "Controls Engineer",
+    });
+    expect(await adjustments.all()).toHaveLength(1);
+  });
+
+  it("keeps a correction when the answer changes, and reopens on Still hiring", async () => {
+    const adjustments = await seeded();
+    await adjustments.save(organization.id, steward, {
+      recordType: "jobs.opening",
+      recordId: role.recordId,
+      expectedRevision: 0,
+      fields: { closed: false, pay: "$40 an hour", location: null, note: null },
+    });
+    await adjustments.answer(
+      organization.id,
+      { kind: "team", subject: steward },
+      [{ ...role, answer: "filled" }],
+      at,
+    );
+    const [reopened] = await adjustments.answer(
+      organization.id,
+      { kind: "team", subject: steward },
+      [{ ...role, answer: "still_hiring" }],
+      new Date("2026-11-16T15:00:00.000Z"),
+    );
+    expect(reopened).toMatchObject({
+      closed: false,
+      pay: "$40 an hour",
+      answer: "still_hiring",
+    });
+  });
+
+  it("refuses an answer from anyone without a grant", async () => {
+    const adjustments = await seeded();
+    await expect(
+      adjustments.answer(organization.id, { kind: "team", subject: stranger }, [
+        { ...role, answer: "filled" },
+      ]),
+    ).rejects.toThrow("Organization unavailable.");
+    expect(await adjustments.list(organization.id)).toEqual([]);
+  });
+
+  it("takes back only what a revoked reply link said", async () => {
+    const adjustments = await seeded();
+    await adjustments.answer(
+      organization.id,
+      { kind: "link", linkId: "a".repeat(64) },
+      [
+        { ...role, answer: "filled" },
+        { recordId: "other", label: "Machinist", answer: "still_hiring" },
+      ],
+      at,
+    );
+    // The team answers one of them itself afterwards; that answer stays.
+    await adjustments.answer(
+      organization.id,
+      { kind: "team", subject: steward },
+      [{ recordId: "other", label: "Machinist", answer: "always_open" }],
+      new Date("2026-11-16T15:00:00.000Z"),
+    );
+    expect(
+      await adjustments.withdrawLinkAnswers(organization.id, "a".repeat(64)),
+    ).toBe(1);
+    const left = await adjustments.list(organization.id);
+    expect(left).toHaveLength(1);
+    expect(left[0]).toMatchObject({ recordId: "other", answer: "always_open" });
   });
 });

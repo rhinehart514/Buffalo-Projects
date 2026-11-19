@@ -12,6 +12,7 @@ import { InterestControl } from "@/interest/InterestControl";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import { websiteDomain } from "@/organizations/employerRead";
 import {
   offeringKindLabels,
   type PublicOrganizationOffering,
@@ -28,6 +29,15 @@ import {
 } from "@/organizations/summary";
 import { OpenRoles } from "@/organizations/ui/OpenRoles";
 import { StewardshipPrompt } from "@/organizations/ui/StewardshipPrompt";
+import { ClaimPrompt } from "@/profile/OrganizationClaim";
+import { TeamCredits } from "@/profile/OrganizationCredits";
+import {
+  OrganizationTeamProvider,
+  TeamAbout,
+  TeamEvents,
+  TeamRoles,
+  TeamSide,
+} from "@/profile/OrganizationTeam";
 import { YouAndOrganization } from "@/profile/YouAndOrganization";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import type { RecordEvent } from "@/record/personPulse";
@@ -349,8 +359,15 @@ export function OrganizationPublicView({
         : null;
   const sites = sourceSites(sources);
   const checked = lastChecked(sources);
+  const rolesRead = openRoles ?? undatedOpenRoles(projection);
+  const datedEvents = [...events]
+    .map((event) => ({ event, date: nextOccurrence(event) }))
+    .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
+  const lede = organization.authoredDescription?.trim() ? (
+    <p className={styles["lede"]}>{organization.authoredDescription.trim()}</p>
+  ) : null;
 
-  return (
+  const page = (
     <article className={`${styles["recordPage"]} bp-system`}>
       <div className={styles["hero"]}>
         <LakeContours className={styles["heroContours"]} />
@@ -371,11 +388,7 @@ export function OrganizationPublicView({
                 Organization
               </p>
               <h1 className={styles["title"]}>{organization.displayName}</h1>
-              {organization.authoredDescription?.trim() ? (
-                <p className={styles["lede"]}>
-                  {organization.authoredDescription.trim()}
-                </p>
-              ) : null}
+              <TeamAbout>{lede}</TeamAbout>
               <ul className={styles["pulse"]}>
                 {pulse.lines.map((line) => (
                   <li key={line.key}>
@@ -459,15 +472,32 @@ export function OrganizationPublicView({
                   </a>
                 ))}
               </div>
-              <div className={styles["representative"]}>
-                <StewardshipPrompt
-                  organizationId={organization.id}
-                  slug={organization.slug}
-                  name={organization.displayName}
-                  stewardship={organization.stewardship}
-                  classNames={{ link: styles["stewardshipLink"] ?? "" }}
-                />
-              </div>
+              <TeamSide
+                fallback={
+                  // A page nobody keeps is claimed right here; a kept page
+                  // tells visitors who keeps it.
+                  aroundTheReader &&
+                  (organization.stewardship === "unclaimed" ||
+                    organization.stewardship === "pending") ? (
+                    <ClaimPrompt
+                      organizationId={organization.id}
+                      slug={organization.slug}
+                      name={organization.displayName}
+                      domain={websiteDomain(organization.canonicalWebsite)}
+                      listings={jobs.length + events.length}
+                    />
+                  ) : (
+                    <div className={styles["representative"]}>
+                      <StewardshipPrompt
+                        slug={organization.slug}
+                        name={organization.displayName}
+                        stewardship={organization.stewardship}
+                        classNames={{ link: styles["stewardshipLink"] ?? "" }}
+                      />
+                    </div>
+                  )
+                }
+              />
             </aside>
           </div>
         </div>
@@ -546,10 +576,6 @@ export function OrganizationPublicView({
               <ul className={styles["relationList"]}>
                 {credits.map((credit) => (
                   <li key={credit.id} className={styles["offeringRow"]}>
-                    <p className={styles["relationMeta"]}>
-                      {credit.label} {organization.displayName} ·{" "}
-                      {dateLabel(credit.creditedAt)}
-                    </p>
                     <h3>
                       {credit.projectPath ? (
                         <Link href={credit.projectPath}>
@@ -559,6 +585,18 @@ export function OrganizationPublicView({
                         credit.projectTitle
                       )}
                     </h3>
+                    {/* One statement, two signers: who said it, who confirmed it. */}
+                    <p className={styles["relationMeta"]}>
+                      {credit.label} {organization.displayName}
+                      {credit.builderName
+                        ? ` · Said by ${credit.builderName}`
+                        : ""}{" "}
+                      ·{" "}
+                      <span className={styles["confirmedBy"]}>
+                        Confirmed by {organization.displayName}
+                      </span>{" "}
+                      · {dateLabel(credit.creditedAt)}
+                    </p>
                   </li>
                 ))}
               </ul>
@@ -572,31 +610,41 @@ export function OrganizationPublicView({
           </section>
         ) : null}
 
-        {jobs.length > 0 ? (
-          <OpenRoles
-            read={openRoles ?? undatedOpenRoles(projection)}
-            moreHref={employerJobsHref}
-          />
-        ) : null}
+        <TeamRoles roles={rolesRead.roles}>
+          {jobs.length > 0 ? (
+            <OpenRoles read={rolesRead} moreHref={employerJobsHref} />
+          ) : null}
+        </TeamRoles>
 
-        {events.length > 0 ? (
-          <section
-            className={styles["section"]}
-            aria-labelledby="organization-events"
-          >
-            <div className={styles["sectionHeader"]}>
-              <h2 id="organization-events" className={styles["sectionHeading"]}>
-                Upcoming events
-              </h2>
-              {eventRecord ? (
-                <p className={styles["sectionIntro"]}>{eventRecord}</p>
-              ) : null}
-            </div>
-            <ul className={styles["eventPlates"]}>
-              {[...events]
-                .map((event) => ({ event, date: nextOccurrence(event) }))
-                .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""))
-                .map(({ event, date }, index) => {
+        <TeamCredits />
+
+        <TeamEvents
+          events={datedEvents.map(({ event, date }) => ({
+            id: event.recordId,
+            name: event.name,
+            href: event.href,
+            when: date ? eventDateLabel(date) : "Date to be announced",
+            where: venueLabel(event.venueLabel) ?? "",
+          }))}
+        >
+          {events.length > 0 ? (
+            <section
+              className={styles["section"]}
+              aria-labelledby="organization-events"
+            >
+              <div className={styles["sectionHeader"]}>
+                <h2
+                  id="organization-events"
+                  className={styles["sectionHeading"]}
+                >
+                  Upcoming events
+                </h2>
+                {eventRecord ? (
+                  <p className={styles["sectionIntro"]}>{eventRecord}</p>
+                ) : null}
+              </div>
+              <ul className={styles["eventPlates"]}>
+                {datedEvents.map(({ event, date }, index) => {
                   const venue = venueLabel(event.venueLabel);
                   const host = sourceHost(event.sourceUrl);
                   const day = calendarTile(date);
@@ -632,9 +680,10 @@ export function OrganizationPublicView({
                     </li>
                   );
                 })}
-            </ul>
-          </section>
-        ) : null}
+              </ul>
+            </section>
+          ) : null}
+        </TeamEvents>
 
         {spaces.length > 0 ? (
           <section
@@ -757,5 +806,18 @@ export function OrganizationPublicView({
         </footer>
       </div>
     </article>
+  );
+
+  // Only the live page asks whether the reader works on it; a draft preview
+  // is what visitors see.
+  return aroundTheReader ? (
+    <OrganizationTeamProvider
+      organizationId={organization.id}
+      organizationName={organization.displayName}
+    >
+      {page}
+    </OrganizationTeamProvider>
+  ) : (
+    page
   );
 }

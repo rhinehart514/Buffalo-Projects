@@ -34,6 +34,7 @@ const store: OrganizationClaimRequestStore = {
   getForSubject: vi.fn(),
   getPendingForSubject: vi.fn(),
   listPending: vi.fn(),
+  listForSubject: vi.fn(),
   review: vi.fn().mockResolvedValue({
     request: { ...claim, status: "approved" },
     organization: organizationRecordFixture({ stewardship: "stewarded" }),

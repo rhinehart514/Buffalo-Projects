@@ -110,7 +110,9 @@ describe("organizationOpenRoles", () => {
     }),
     changes: null,
     jobs: [posting("acme:new", "$30-$40 per hour"), posting("acme:old", null)],
-    answers: new Map([["cook", { answer: "filled" as const, at: day(89) }]]),
+    answers: new Map([
+      ["acme:old", { answer: "filled" as const, at: day(89) }],
+    ]),
   });
   const byId = Object.fromEntries(read.roles.map((role) => [role.id, role]));
 

@@ -48,6 +48,8 @@ describe("OrganizationCreditsTile", () => {
       within(items[0]!).getByRole("link", { name: "Room booking" }),
     ).toHaveAttribute("href", "/b/jordan/room-booking");
     expect(items[0]).toHaveTextContent("Oct 2026");
+    // One statement, two signers: the Organization's confirmation is said.
+    expect(items[0]).toHaveTextContent("Confirmed by The Hub");
     // An Organization without a public page is named, not linked.
     expect(items[1]).toHaveTextContent("Used by Westside Works");
     expect(
