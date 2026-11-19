@@ -1,175 +1,101 @@
+/* Asking to test with Buffalo Projects: what it is on the leading side, the
+   form on one white plate beside it from 1024px. */
 .page {
-  --paper: var(--bp-field);
   --ink: var(--bp-text);
   --muted: var(--bp-text-muted);
   --blue-ink: var(--bp-signal-ink);
-  background: var(--paper);
-  color: var(--ink);
-  padding: 64px 48px 80px;
-}
-.opening {
-  max-width: 1280px;
-  margin-inline: auto;
   display: grid;
-  grid-template-columns: 0.9fr 1.15fr;
-  align-items: center;
-  gap: 64px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  min-height: calc(100dvh - 56px);
+  padding: 32px 16px 64px;
+  background: var(--bp-field);
+  color: var(--ink);
 }
 .hero {
-  padding-bottom: 64px;
   min-width: 0;
 }
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-}
-.eyebrow > span {
-  display: none;
-}
 .hero h1 {
-  margin: 24px 0;
-  font-size: clamp(56px, 6.8vw, 96px);
-  line-height: 1.02;
-  letter-spacing: -0.065em;
-  font-weight: 500;
-}
-.next {
-  color: var(--ink);
+  margin: 0;
+  font-size: clamp(34px, 3.4vw + 12px, 64px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  text-wrap: balance;
 }
 .intro {
-  max-width: 470px;
-  font-size: 18px;
-  line-height: 28px;
+  max-width: 52ch;
+  margin: 20px 0 0;
   color: var(--muted);
-  margin-top: 24px;
+  font-size: 17px;
+  line-height: 1.55;
 }
-.desktopBreak {
-  display: none;
-}
-.heroActions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  margin-top: 32px;
-}
-.heroActions > span {
-  font-size: 12px;
-  line-height: 20px;
+.note {
+  margin: 16px 0 0;
   color: var(--muted);
-}
-.page .primary,
-.page .submit {
-  background: var(--bp-signal-active);
-  color: var(--bp-on-signal);
-  gap: 16px;
-  border-radius: var(--bp-radius-control);
-  min-height: var(--bp-control-height-lg);
-  box-shadow: none;
-}
-.page .primary {
-  padding-inline: 24px;
-}
-.page .primary:hover,
-.page .submit:hover {
-  background: hsl(var(--primary-hover));
-}
-.access {
-  max-width: 1280px;
-  margin: 64px auto 0;
-  padding-top: 56px;
-  display: grid;
-  grid-template-columns: 0.9fr 1.15fr;
-  gap: 64px;
-  scroll-margin-top: 80px;
-}
-.invitation h2 {
-  margin-top: 24px;
-  font-size: clamp(28px, 3vw, 40px);
-  line-height: 1.15;
-  font-weight: 500;
-  letter-spacing: -0.045em;
-}
-.invitation > p:not(.eyebrow) {
-  max-width: 420px;
-  font-size: 16px;
-  line-height: 26px;
-  color: var(--muted);
-  margin-top: 24px;
-}
-.expectation {
-  margin-top: 32px;
   font-size: 14px;
-  line-height: 22px;
-  max-width: 380px;
+  line-height: 1.45;
 }
-.expectation strong {
-  font-weight: 500;
-}
-.expectation p {
-  color: var(--muted);
-  margin-top: 8px;
+.plate {
+  min-width: 0;
+  padding: 24px;
+  border-radius: var(--bp-radius-frame);
+  background: var(--bp-surface);
+  box-shadow: var(--bp-shadow-control);
 }
 .form {
   display: grid;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
   align-content: start;
 }
 .field {
   display: grid;
   gap: 8px;
+  min-width: 0;
 }
 .field label {
   font-size: 14px;
-  line-height: 20px;
+  line-height: 1.43;
   font-weight: 500;
 }
 .field label span {
-  font-weight: 400;
-  color: var(--muted);
   margin-left: 4px;
+  color: var(--muted);
+  font-weight: 400;
 }
 .field input,
-.field textarea,
-.field select {
+.field textarea {
   width: 100%;
-  border: 1px solid var(--bp-border-strong);
-  border-radius: var(--bp-radius-control);
   min-height: var(--bp-control-height);
   padding: 8px 14px;
-  font: inherit;
-  font-size: 16px;
-  line-height: 24px;
+  border: 1px solid var(--bp-border-strong);
+  border-radius: var(--bp-radius-control);
   background: var(--bp-surface);
   color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
   box-shadow: none;
 }
 .field textarea {
-  resize: vertical;
   min-height: 112px;
+  resize: vertical;
 }
 .field input::placeholder,
 .field textarea::placeholder {
   color: var(--muted);
   opacity: 1;
 }
-.field select {
-  padding-right: 32px;
-}
 .consent {
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  font-size: 12px;
-  line-height: 20px;
-  color: var(--muted);
-  cursor: pointer;
   padding-block: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
 }
 .consent input {
   width: 20px;
@@ -183,12 +109,14 @@
   text-underline-offset: 3px;
 }
 .fine {
+  margin: 0;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 20px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 .submit {
   width: 100%;
+  min-height: 44px;
 }
 .honey {
   position: absolute;
@@ -198,97 +126,69 @@
   clip-path: inset(50%);
 }
 .error {
+  margin: 0;
   color: var(--bp-destructive);
   font-size: 14px;
-  line-height: 22px;
+  line-height: 1.5;
 }
 .success {
-  align-self: start;
-  padding-top: 32px;
   display: grid;
-  gap: 24px;
+  gap: 16px;
   justify-items: start;
 }
 .successMark {
   color: var(--blue-ink);
-  font-size: 32px;
+  font-size: 28px;
 }
 .success h3 {
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 500;
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 600;
 }
 .success > p:not(.fine) {
-  font-size: 16px;
-  line-height: 26px;
+  margin: 0;
   color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
 }
-.page :is(a, button, input, textarea, select):focus-visible {
+.page :is(a, button, input, textarea):focus-visible {
   outline: 2px solid var(--bp-focus);
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
-
 @media (pointer: coarse) {
-  .field input,
-  .field select {
+  .field input {
     min-height: 44px;
   }
 }
-
-.form {
-  grid-template-columns: 1fr 1fr;
-  gap: 24px 16px;
-}
-.form > :nth-child(n + 3) {
-  grid-column: 1 / -1;
-}
-@media (max-width: 1023px) {
+@media (min-width: 768px) {
   .page {
-    padding: 48px 32px 64px;
+    padding: 56px 40px 80px;
   }
-  .opening,
-  .access {
-    gap: 32px;
-  }
-  .hero h1 {
-    font-size: clamp(48px, 7vw, 72px);
-  }
-  .intro {
-    font-size: 16px;
-    line-height: 26px;
-  }
-}
-@media (max-width: 767px) {
-  .page {
-    padding: 40px 24px 64px;
-  }
-  .opening,
-  .access {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-  .hero {
-    padding-bottom: 0;
-  }
-  .hero h1 {
-    font-size: clamp(52px, 12vw, 76px);
-    margin: 20px 0;
-  }
-  .heroActions {
-    margin-top: 24px;
-    gap: 12px;
-  }
-  .access {
-    margin-top: 40px;
-    padding-top: 40px;
-  }
-  .invitation h2 {
-    margin-top: 16px;
+  .plate {
+    padding: 32px;
   }
   .form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-  .form > * {
-    grid-column: 1;
+  .form > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: start;
+    column-gap: 80px;
+    padding: 96px 64px 96px;
+  }
+  .hero {
+    position: sticky;
+    top: 96px;
+  }
+}
+@media (min-width: 1760px) {
+  .page {
+    padding-inline: 12vw;
   }
 }

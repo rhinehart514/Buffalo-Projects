@@ -22,7 +22,8 @@ const inputSchema = z
       .transform((email) => email.toLowerCase()),
     organization: z.string().trim().min(1).max(160),
     interest: z.string().trim().max(2000),
-    lightcast: z.enum(["yes", "exploring", "unsure"]),
+    // Asked by an earlier version of the form; kept so its requests still parse.
+    lightcast: z.enum(["yes", "exploring", "unsure"]).optional(),
     consent: z.literal(true),
     website: z.string().max(500),
   })

@@ -4,12 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
-import { SourceDetails, SourceSketch } from "./SourceSketch";
 import styles from "./styles.module.css";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { ArrowRight } from "@/icons";
 
 function InterestForm() {
   const [status, setStatus] = useState<"idle" | "pending" | "success">("idle");
@@ -47,7 +45,6 @@ function InterestForm() {
           email: data.get("email"),
           organization: data.get("organization"),
           interest: data.get("interest"),
-          lightcast: data.get("lightcast"),
           consent: data.get("consent") === "on",
           website: data.get("website"),
         }),
@@ -79,17 +76,14 @@ function InterestForm() {
           ✓
         </span>
         <h3 ref={successRef} tabIndex={-1}>
-          Your interest is registered.
+          We have your request.
         </h3>
-        <p>
-          Thanks for helping shape what’s next. We’ll use the email you shared
-          to contact you about early testing.
-        </p>
+        <p>We’ll write to the email you shared about what’s ready to test.</p>
         <p className={styles["fine"]}>
           This is a request to participate, not immediate product access.
         </p>
-        <ButtonLink variant="outline" render={<Link href="/" />}>
-          Explore Buffalo Projects <ArrowRight size={16} aria-hidden="true" />
+        <ButtonLink variant="secondary" render={<Link href="/" />}>
+          Explore Buffalo Projects
         </ButtonLink>
       </div>
     );
@@ -101,7 +95,7 @@ function InterestForm() {
         void submit(event);
       }}
       className={styles["form"]}
-      aria-label="Request early access"
+      aria-label="Ask to test with us"
       aria-busy={status === "pending"}
     >
       <div className={styles["field"]}>
@@ -139,16 +133,6 @@ function InterestForm() {
           placeholder="For example, helping students find jobs that use their project experience."
         />
       </div>
-      <div className={styles["field"]}>
-        <label htmlFor="early-lightcast">
-          Does your organization use Lightcast?
-        </label>
-        <select id="early-lightcast" name="lightcast" defaultValue="exploring">
-          <option value="exploring">We’re interested in exploring it</option>
-          <option value="yes">Yes, we use Lightcast</option>
-          <option value="unsure">I’m not sure</option>
-        </select>
-      </div>
       <div className={styles["honey"]} aria-hidden="true">
         <label htmlFor="early-website">Leave this blank</label>
         <input
@@ -176,11 +160,11 @@ function InterestForm() {
         </p>
       ) : null}
       <Button type="submit" status={status} className={styles["submit"]}>
-        {status === "pending" ? "Saving your request…" : "Request early access"}
+        {status === "pending" ? "Sending your request…" : "Send request"}
       </Button>
       <p className={styles["fine"]}>
         Prefer a conversation?{" "}
-        <a href="mailto:hi@buffaloprojects.com?subject=Buffalo%20Projects%20early%20access">
+        <a href="mailto:hi@buffaloprojects.com?subject=Testing%20with%20Buffalo%20Projects">
           Email us
         </a>
         .
@@ -191,58 +175,21 @@ function InterestForm() {
 
 export function EarlyAccess() {
   return (
-    <article className={styles["page"]}>
-      <div className={styles["opening"]}>
-        <header className={styles["hero"]}>
-          <p className={styles["eyebrow"]}>
-            <span aria-hidden="true" /> Buffalo Projects · Early access
-          </p>
-          <h1>
-            More to
-            <br />
-            <span className={styles["next"]}>work with.</span>
-          </h1>
-          <p className={styles["intro"]}>
-            We’re bringing new data into Buffalo Projects, starting with
-            Lightcast.
-            <br className={styles["desktopBreak"]} /> Help us try what comes
-            next.
-          </p>
-          <div className={styles["heroActions"]}>
-            <ButtonLink href="#early-access" className={styles["primary"]}>
-              Get an early look <ArrowRight size={18} aria-hidden="true" />
-            </ButtonLink>
-            <span>We’re expanding testing with local organizations.</span>
-          </div>
-        </header>
-
-        <SourceSketch />
-      </div>
-
-      <section
-        id="early-access"
-        className={styles["access"]}
-        aria-labelledby="access-heading"
-      >
-        <div className={styles["invitation"]}>
-          <p className={styles["eyebrow"]}>Come try it with us</p>
-          <h2 id="access-heading">Want an early look?</h2>
-          <p>
-            Tell us a little about your organization and what you’d like to try.
-            We’d love to hear where Buffalo Projects could help the people you
-            work with.
-          </p>
-          <div className={styles["expectation"]}>
-            <strong>Start with a conversation.</strong>
-            <p>
-              Tell us about your organization. We’ll follow up about what’s
-              available to test and how you could take part.
-            </p>
-          </div>
-        </div>
+    <article className={`${styles["page"]} bp-system`}>
+      <header className={styles["hero"]}>
+        <h1>Test new tools with us</h1>
+        <p className={styles["intro"]}>
+          We try new sources and tools with a few Buffalo organizations before
+          anything goes public. Tell us who you help and what you’d like to try,
+          and we’ll write back about what’s ready to test.
+        </p>
+        <p className={styles["note"]}>
+          This asks to take part. It doesn’t open anything yet.
+        </p>
+      </header>
+      <section className={styles["plate"]} aria-label="Ask to test with us">
         <InterestForm />
       </section>
-      <SourceDetails />
     </article>
   );
 }

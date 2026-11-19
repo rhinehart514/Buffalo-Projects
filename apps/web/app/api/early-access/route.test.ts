@@ -60,6 +60,14 @@ describe("Early-access registration", () => {
       }),
     );
   });
+  it("accepts a request from the form that no longer asks about Lightcast", async () => {
+    const { lightcast: _lightcast, ...withoutLightcast } = details;
+    expect((await POST(request(withoutLightcast))).status).toBe(201);
+    expect(create).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.not.objectContaining({ lightcast: expect.anything() }),
+    );
+  });
   it("rejects cross-origin requests before writing", async () => {
     expect(
       (await POST(request(details, "https://unrelated.example"))).status,

@@ -6,14 +6,14 @@ import { publicPageMetadata } from "@/lib/publicPages";
 
 export const metadata: Metadata = publicPageMetadata({
   robots: { index: false, follow: false },
-  title: { absolute: "More to work with · Buffalo Projects early access" },
+  title: { absolute: "Test new tools with Buffalo Projects" },
   description:
-    "We’re bringing Lightcast data into Buffalo Projects. Join early testing to help people connect their experience to work and learning in Buffalo.",
+    "Buffalo Projects tries new sources and tools with a few local organizations before anything goes public. Ask to take part.",
   alternates: { canonical: "/early-access" },
   openGraph: {
-    title: "More to work with.",
+    title: "Test new tools with Buffalo Projects",
     description:
-      "Lightcast data is coming to Buffalo Projects. Expanding early testing with local organizations.",
+      "Buffalo Projects tries new sources and tools with a few local organizations before anything goes public.",
     images: [
       {
         url: "/images/release/bring-your-project.png",
