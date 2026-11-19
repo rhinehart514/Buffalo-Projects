@@ -101,7 +101,7 @@ describe("event detail page", () => {
     };
     await renderPage();
     expect(
-      screen.getByRole("link", { name: "Tech & AI events →" }),
+      screen.getByRole("link", { name: "Tech & AI events" }),
     ).toHaveAttribute("href", "/events/topic/tech");
   });
 

@@ -65,6 +65,24 @@
   }
 }
 
+/* Quiet rest: a raised white pill in ink, beside a page's one blue move. */
+.shape[data-open="false"][data-quiet="true"] {
+  background: var(--fi-plate);
+  box-shadow:
+    0 0 0 1px var(--fi-plate-edge),
+    var(--fi-shadow-raise);
+}
+
+.shape[data-open="false"][data-quiet="true"] .rest {
+  color: var(--fi-ink);
+}
+
+@media (hover: hover) {
+  .shape[data-open="false"][data-quiet="true"]:hover {
+    background: var(--fi-sunk);
+  }
+}
+
 /* The resting pill and the field are two layers that trade places. */
 .rest,
 .fieldLayer {

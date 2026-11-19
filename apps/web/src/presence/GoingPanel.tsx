@@ -180,19 +180,21 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
   /** Back to this page with the panel open, once the emailed link is used. */
   const goingPath = `${typeof window === "undefined" ? "/" : window.location.pathname}?going=1`;
 
+  // An empty count reads as an empty room, so the count shows once someone
+  // has said they're going.
   return (
     <section
-      aria-labelledby="going-heading"
-      className="flex flex-col gap-3 pb-5"
+      aria-label={`Who’s going on ${dateLabel}`}
+      className="flex flex-col gap-3"
     >
-      <div>
-        <h2 id="going-heading" className={styles["asideTitle"]}>
-          Who’s going
-        </h2>
-        <p className={styles["trust"]}>
-          {dateLabel} · {going === 0 ? "no one yet" : `${going} going`}
-        </p>
-      </div>
+      {going > 0 ? (
+        <div>
+          <h2 className={styles["asideTitle"]}>Who’s going</h2>
+          <p className={styles["trust"]}>
+            <span className="tabular-nums">{going}</span> going · {dateLabel}
+          </p>
+        </div>
+      ) : null}
 
       {people.length > 0 ? (
         <ul className="flex flex-col gap-1.5" aria-label="Going">

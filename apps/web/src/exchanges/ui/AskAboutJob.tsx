@@ -101,6 +101,7 @@ export function AskAboutJob({
     return (
       <div className={styles["door"]}>
         <EmailDoorField
+          quiet
           actionLabel="Ask if it’s still open"
           intent={{
             kind: "jobAsk",

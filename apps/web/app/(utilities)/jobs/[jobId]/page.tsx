@@ -29,7 +29,7 @@ import { jobOccupation } from "@/jobs/facts";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import { jobPageTitle } from "@/jobs/jobPageTitle";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
-import { isAlwaysHiring } from "@/jobs/listingTrust";
+import { confirmationPlace, isAlwaysHiring } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import {
   organizationNote,
@@ -281,7 +281,7 @@ function ClosedJobListing({ closed }: { closed: ClosedJob }) {
           : [],
       }}
       aside={
-        <aside className={`${styles["card"]} ${styles["aside"]}`}>
+        <aside className={styles["aside"]}>
           <h2 className={styles["asideTitle"]}>Keep looking</h2>
           <p className={styles["trust"]}>
             Browse openings employers still list.
@@ -328,7 +328,7 @@ function PausedJobListing({
         ],
       }}
       aside={
-        <aside className={`${styles["card"]} ${styles["aside"]}`}>
+        <aside className={styles["aside"]}>
           <h2 className={styles["asideTitle"]}>Keep looking</h2>
           <p className={styles["trust"]}>
             Browse listings with current source checks.
@@ -480,8 +480,13 @@ export default async function JobDetailPage({ params }: Props) {
   const sourceStart = jobListedAtSourceStart(record);
   const distinctions = jobDistinctions(record).facts;
   const statedLines = jobStatedDistinctions(record);
+  // Pay, place, schedule and the posting date lead, so the facts a person
+  // decides on sit on the first screen.
   const facts = [
-    ["Employer", employer],
+    [
+      payLabel(record),
+      pay ? payWithDate(record, pay, formatDate) : PAY_NOT_POSTED,
+    ],
     ["Location", compiledJob.location],
     // Unit, site, shift and hours as the posting labels them.
     ...statedLines.map((fact) => [fact.label, fact.value] as const),
@@ -491,10 +496,8 @@ export default async function JobDetailPage({ params }: Props) {
       record.facts,
       new Set(statedLines.map((fact) => fact.kind)),
     ),
-    [
-      payLabel(record),
-      pay ? payWithDate(record, pay, formatDate) : PAY_NOT_POSTED,
-    ],
+    ["Posted by employer", formatDate(record.postedAt)],
+    ["Employer", employer],
     [
       "Employment type",
       compiledJob.employmentType === "Unknown"
@@ -512,7 +515,6 @@ export default async function JobDetailPage({ params }: Props) {
     ...(occupation
       ? ([["Occupation (O*NET)", `${occupation.title} (classified)`]] as const)
       : []),
-    ["Posted by employer", formatDate(record.postedAt)],
     ["First seen on Buffalo Projects", firstSeenLabel(firstSeenAt)],
     ["Deadline", formatDate(compiledJob.deadline)],
   ] as const;
@@ -555,7 +557,9 @@ export default async function JobDetailPage({ params }: Props) {
       section={{
         id: "known-facts",
         title: "About this role",
-        lead: "Details from the published listing. Values marked classified were read by a model with high confidence, not quoted from the posting.",
+        lead: occupation
+          ? "From the published listing. A value marked classified was read by a model with high confidence, not quoted from the posting."
+          : "From the published listing.",
         facts,
         details: (
           <>
@@ -630,12 +634,7 @@ export default async function JobDetailPage({ params }: Props) {
         ],
       }}
       aside={
-        <aside className={`${styles["card"]} ${styles["aside"]}`}>
-          <h2 className={styles["asideTitle"]}>Apply for this role</h2>
-          <p className={styles["trust"]}>
-            Applications go directly to the employer’s listing. Check the
-            current requirements and availability there.
-          </p>
+        <aside className={styles["aside"]}>
           {applyAt ? (
             <>
               <OutboundLink
@@ -645,7 +644,9 @@ export default async function JobDetailPage({ params }: Props) {
               >
                 Apply at source ↗
               </OutboundLink>
-              <p className={styles["destination"]}>Opens {hostname(applyAt)}</p>
+              <p className={styles["destination"]}>
+                Opens {confirmationPlace(confirmation)}
+              </p>
             </>
           ) : null}
           {employerSaid ? (

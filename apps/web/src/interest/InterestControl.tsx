@@ -152,6 +152,7 @@ export function InterestControl({
     return signedOutDoor && choice ? (
       <div className={className}>
         <EmailDoorField
+          quiet
           actionLabel={choice.label}
           intent={{
             kind: "interest",

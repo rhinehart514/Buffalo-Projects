@@ -230,7 +230,7 @@ function ClosedEventListing({ closed }: { closed: ClosedEvent }) {
           : [],
       }}
       aside={
-        <aside className={`${styles["card"]} ${styles["aside"]}`}>
+        <aside className={styles["aside"]}>
           <h2 className={styles["asideTitle"]}>Keep looking</h2>
           <Link href="/events" className={styles["primary"]}>
             Browse all events
@@ -411,10 +411,9 @@ export default async function EventDetailPage({ params }: Props) {
       section={{
         id: "event-details",
         title: "Event details",
-        lead: "Published information from the credited organizer source.",
+        lead: "From the credited organizer’s listing. Check the time, cost and places with the organizer before going.",
         facts,
         notices: [
-          "Check the time, cost, and available places with the organizer before going.",
           ...(record.organizationRecord?.note
             ? [
                 `Note from ${record.organizationRecord.organizationName}: ${record.organizationRecord.note}`,
@@ -466,7 +465,7 @@ export default async function EventDetailPage({ params }: Props) {
         ),
       }}
       aside={
-        <aside className={`${styles["card"]} ${styles["aside"]}`}>
+        <aside className={styles["aside"]}>
           {upcomingDate && record.occurrenceDates.includes(upcomingDate) ? (
             <GoingPanel
               eventId={record.id}
@@ -474,8 +473,17 @@ export default async function EventDetailPage({ params }: Props) {
               dateLabel={longEventDate(upcomingDate)}
             />
           ) : null}
+          <OutboundLink
+            url={sourceContinuationUrl}
+            goPath={outboundPathForDetail(view.detailPath)}
+            className={upcomingDate ? styles["secondary"] : styles["primary"]}
+          >
+            Register with the organizer ↗
+          </OutboundLink>
+          <p className={styles["destination"]}>
+            Registration and the latest details are on the organizer’s page.
+          </p>
           <InterestControl
-            className="pb-5"
             target={{
               kind: "event",
               id: targetIdFromHref(view.detailPath),
@@ -511,61 +519,38 @@ export default async function EventDetailPage({ params }: Props) {
                   ]
             }
           />
-          <h2 className={styles["asideTitle"]}>Plan your visit</h2>
-          <p className={styles["trust"]}>
-            The organizer’s page has registration and the latest details.
-          </p>
-          <OutboundLink
-            url={sourceContinuationUrl}
-            goPath={outboundPathForDetail(view.detailPath)}
-            className={upcomingDate ? styles["secondary"] : styles["primary"]}
-          >
-            Register with the organizer ↗
-          </OutboundLink>
-          <Link href="/events" className={styles["secondary"]}>
-            Browse all events
-          </Link>
-          {series && series.upcoming.length >= 2 ? (
-            <Link
-              href={seriesPath(series.slug)}
-              className={styles["secondary"]}
-            >
-              All dates: {series.name} →
-            </Link>
-          ) : null}
-          {venuePage ? (
-            <Link
-              href={venuePath(venuePage.slug)}
-              className={styles["secondary"]}
-            >
-              More at {venuePage.name} →
-            </Link>
-          ) : null}
-          {topics.map((topic) => (
-            <Link
-              key={topic.slug}
-              href={eventTopicPath(topic.slug)}
-              className={styles["secondary"]}
-            >
-              {topic.heading} →
-            </Link>
-          ))}
-          {space ? (
-            <Link href={space.links.detail} className={styles["secondary"]}>
-              {space.displayName} · {space.statusLabel}
-            </Link>
-          ) : null}
-          {hostOrganization ? (
-            <Link
-              href={organizationPath(
-                hostOrganization.projection.organization.slug,
-              )}
-              className={styles["secondary"]}
-            >
-              {hostOrganization.projection.organization.displayName} ·
-              Organization
-            </Link>
-          ) : null}
+          <nav className={styles["links"]} aria-label="More events">
+            {series && series.upcoming.length >= 2 ? (
+              <Link href={seriesPath(series.slug)}>
+                All dates of {series.name}
+              </Link>
+            ) : null}
+            {venuePage ? (
+              <Link href={venuePath(venuePage.slug)}>
+                More at {venuePage.name}
+              </Link>
+            ) : null}
+            {topics.map((topic) => (
+              <Link key={topic.slug} href={eventTopicPath(topic.slug)}>
+                {topic.heading}
+              </Link>
+            ))}
+            {space ? (
+              <Link href={space.links.detail}>
+                {space.displayName} · {space.statusLabel}
+              </Link>
+            ) : null}
+            {hostOrganization ? (
+              <Link
+                href={organizationPath(
+                  hostOrganization.projection.organization.slug,
+                )}
+              >
+                About {hostOrganization.projection.organization.displayName}
+              </Link>
+            ) : null}
+            <Link href="/events">All Buffalo events</Link>
+          </nav>
         </aside>
       }
     />

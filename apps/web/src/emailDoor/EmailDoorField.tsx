@@ -42,6 +42,11 @@ export interface EmailDoorFieldProps {
   submitLabel?: string;
   /** Start with this address instead of the remembered one. */
   defaultEmail?: string;
+  /**
+   * Rest as a quiet raised pill instead of the blue one, for a page whose one
+   * blue move is something else (Apply on a role, I'm going on an event).
+   */
+  quiet?: boolean;
 }
 
 type Phase = "rest" | "open" | "working" | "sent";
@@ -82,6 +87,7 @@ export function EmailDoorField({
   className,
   submitLabel = "Send link",
   defaultEmail,
+  quiet = false,
 }: EmailDoorFieldProps) {
   const inputId = useId();
   const errorId = useId();
@@ -266,6 +272,7 @@ export function EmailDoorField({
         <div
           className={styles["shape"]}
           data-open={open}
+          data-quiet={quiet || undefined}
           style={{ width: open || restWidth === null ? "100%" : restWidth }}
         >
           <span ref={ghostRef} className={styles["ghost"]} aria-hidden="true">
