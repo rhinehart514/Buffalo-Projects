@@ -7,7 +7,7 @@ import {
   JOB_COLLECTOR_CONFIGS,
 } from "../collectorConfigs";
 import type { RuntimeCollectorConfig } from "../collectorTypes";
-import { isWnyLocationText, mayBeWnyListing } from "../geography";
+import { isWnyLocationText } from "../geography";
 import { normalizeLocation } from "../normalize";
 import { PAUSED_SOURCES } from "../pausedSources";
 
@@ -139,45 +139,22 @@ describe("runtime job collector selection", () => {
     ).toMatchObject({ adapter: "wordpress-rest", includeDetails: true });
   });
 
-  it("reads Wegmans' New York stores and keeps only its WNY ones", () => {
-    const wegmans = workdayConfig(
-      "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+  it("reads Wegmans from its own TalentBrew site, with the page's pay line", () => {
+    // Workday answers the collector with a bot challenge since 2026-11-16;
+    // jobs.wegmans.com lists the same requisitions (R0305196).
+    const wegmans = AUTOMATED_COLLECTOR_CONFIGS.find(
+      (config) =>
+        config.sourceId ===
+        "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
     );
-    const stores = wegmans.siteLocations ?? {};
-    const inScope = (store: string) => mayBeWnyListing(stores[store] ?? store);
-
     expect(wegmans).toMatchObject({
+      adapter: "talentbrew-location-pages",
       organization: "Wegmans Food Markets",
-      host: "https://wegmans.wd1.myworkdayjobs.com",
-      tenant: "wegmans",
-      board: "Wegmans",
-      appliedFacets: {
-        Location_Region_State_Province: ["9819bf0148e54f89adb255aa7bead635"],
-      },
+      siteUrl: "https://jobs.wegmans.com",
+      locationPath:
+        "/en/location/new-york-united-states-jobs/1839/6252001-5128638/3",
+      payLabel: "Starting Pay",
     });
-    expect(Object.keys(stores)).toHaveLength(10);
-    for (const address of Object.values(stores)) {
-      expect(isWnyLocationText(address)).toBe(true);
-      expect(normalizeLocation(address)).toMatchObject({
-        region: "NY",
-        postalCode: expect.stringMatching(/^14\d{3}$/u),
-      });
-    }
-    expect(normalizeLocation(stores["McKinley"])).toMatchObject({
-      address: "3740 McKinley Pkwy",
-      city: "Blasdell",
-    });
-    // Rochester, Syracuse, and downstate stores are skipped before any
-    // detail fetch.
-    for (const store of [
-      "Pittsford",
-      "Rochester - Main Office",
-      "Fairmount",
-      "Astor Place",
-    ]) {
-      expect(inScope(store)).toBe(false);
-    }
-    expect(inScope("Transit Road")).toBe(true);
   });
 
   it("keeps fixed locations that portals do not report", () => {
@@ -259,7 +236,6 @@ describe("runtime job collector selection", () => {
 
   it("maps every store-named WNY Workday location to a WNY town", () => {
     for (const sourceId of [
-      "dick-s-sporting-goods-dickssportinggoods-wd1-myworkdayjobs-com-dsg",
       "bj-s-wholesale-club-bjswholesaleclub-wd1-myworkdayjobs-com-bjscareers",
       "ryder-system-ryder-wd5-myworkdayjobs-com-rydercareers",
       "wkbw-tv-scripps-scripps-wd115-myworkdayjobs-com-scripps-careers",

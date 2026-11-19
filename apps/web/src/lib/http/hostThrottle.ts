@@ -45,9 +45,51 @@ export const DEFAULT_LIMIT: HostLimit = { concurrency: 4, minIntervalMs: 0 };
  */
 export const ADP_LIMIT: HostLimit = { concurrency: 1, minIntervalMs: 500 };
 
+/**
+ * Employer career sites read page by page (a Phenom search page, then one
+ * page per posting) instead of from a feed: one request a second each.
+ * Every host a Phenom, Eightfold or TalentBrew source reads is listed, and a test fails
+ * when a registered one is missing.
+ */
+export const CAREER_SITE_LIMIT: HostLimit = {
+  concurrency: 1,
+  minIntervalMs: 1_000,
+};
+export const CAREER_SITE_HOSTS: ReadonlySet<string> = new Set([
+  "careers.dollartree.com",
+  "careers.familydollar.com",
+  "careers.highmarkhealth.org",
+  "careers.oreillyauto.com",
+  "careers.panerabread.com",
+  "careers.petco.com",
+  "careers.usfoods.com",
+  "corporate.target.com",
+  "jobs.advanceautoparts.com",
+  "jobs.cvshealth.com",
+  "jobs.northropgrumman.com",
+  "jobs.thermofisher.com",
+  "jobs.wegmans.com",
+  "www.att.jobs",
+]);
+
+/**
+ * Career sites whose robots.txt sets a Crawl-delay, in milliseconds. The
+ * robots guard does not read Crawl-delay, so the delay is kept here.
+ */
+export const CRAWL_DELAY_HOSTS: ReadonlyMap<string, number> = new Map([
+  ["www.dickssportinggoods.jobs", 10_000],
+]);
+
 export function hostLimit(group: string): HostLimit {
   if (group === WORKDAY_GROUP) {
     return WORKDAY_LIMIT;
+  }
+  const crawlDelay = CRAWL_DELAY_HOSTS.get(group);
+  if (crawlDelay !== undefined) {
+    return { concurrency: 1, minIntervalMs: crawlDelay };
+  }
+  if (CAREER_SITE_HOSTS.has(group)) {
+    return CAREER_SITE_LIMIT;
   }
   return group === "workforcenow.adp.com" ? ADP_LIMIT : DEFAULT_LIMIT;
 }
