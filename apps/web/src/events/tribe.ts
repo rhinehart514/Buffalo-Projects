@@ -189,21 +189,6 @@ export function parseTribeEvents(
         result.cancelledCount += 1;
         continue;
       }
-      const categories = event.categories
-        .map((category) => plainText(category.name))
-        .filter(Boolean);
-      if (
-        feed.includeCategories &&
-        !feed.includeCategories.some((wanted) =>
-          categories.some(
-            (name) => name.toLowerCase() === wanted.toLowerCase(),
-          ),
-        )
-      ) {
-        // Board meetings and court dates share the village's calendar.
-        result.notRelevantCount += 1;
-        continue;
-      }
       const times = eventTimes(event);
       if (!times) {
         result.rejected.push(`${name}: no readable start_date`);
@@ -235,6 +220,9 @@ export function parseTribeEvents(
         result.rejected.push(`${name}: no event URL on an allowed host`);
         continue;
       }
+      const categories = event.categories
+        .map((category) => plainText(category.name))
+        .filter(Boolean);
       pushFeedEvent(result, ids, feed, {
         name,
         ...times,

@@ -78,23 +78,6 @@ describe("holiday-season calendars (November 19, 2026)", () => {
     }
   });
 
-  it("reads only Lancaster's village events, not board meetings or court dates", () => {
-    const { records, notRelevantCount } = read(
-      "tribe-lancaster-village",
-      "lancaster-village",
-    );
-    expect(records.map((record) => record.name).sort()).toEqual([
-      "2026 Lancaster Lights the Night",
-      "Dare to Repair Cafe 2027",
-      "Last Night Lancaster 2026",
-    ]);
-    expect(notRelevantCount).toBe(3);
-    const lights = records.find((record) =>
-      /Lights the Night/.test(record.name),
-    );
-    expect(themesOf(lights!)).toContain("tree-lightings");
-  });
-
   it("reads Clarence Chamber's first page and keeps its holiday events", () => {
     const source = feed("tribe-clarence-chamber");
     expect(source.firstPageOnly).toBe(true);
@@ -126,7 +109,6 @@ describe("holiday-season calendars (November 19, 2026)", () => {
     for (const id of [
       "tribe-buffalo-place",
       "tribe-buffalo-jewish-federation",
-      "tribe-lancaster-village",
       "tribe-clarence-chamber",
       "tribe-feedmore-wny",
       "tribe-wny-prism",
@@ -137,6 +119,5 @@ describe("holiday-season calendars (November 19, 2026)", () => {
       );
       expect(source.allowedHosts).toEqual([new URL(source.url).host]);
     }
-    expect(feed("tribe-lancaster-village").crawlDelaySeconds).toBe(10);
   });
 });

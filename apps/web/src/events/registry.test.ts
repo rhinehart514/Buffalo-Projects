@@ -59,7 +59,7 @@ describe("event source registry", () => {
     expect(priorities.every((priority) => priority !== undefined)).toBe(true);
     expect(new Set(priorities).size).toBe(EVENT_FEEDS.length);
     expect(priorities).toEqual([...priorities].sort((a, b) => a! - b!));
-    expect(EVENT_FEEDS.slice(-15).map((feed) => feed.id)).toEqual([
+    expect(EVENT_FEEDS.slice(-14).map((feed) => feed.id)).toEqual([
       "tribe-buffalo-naval-park",
       "jsonld-town-ballroom",
       "squarespace-kavinoky",
@@ -71,7 +71,6 @@ describe("event source registry", () => {
       "luma-bootsector",
       "tribe-buffalo-place",
       "tribe-buffalo-jewish-federation",
-      "tribe-lancaster-village",
       "tribe-clarence-chamber",
       "tribe-feedmore-wny",
       "tribe-wny-prism",

@@ -87,7 +87,6 @@ const addedFeedIds = new Set([
   // Holiday-season sources, November 19, 2026.
   "tribe-buffalo-place",
   "tribe-buffalo-jewish-federation",
-  "tribe-lancaster-village",
   "tribe-clarence-chamber",
   "tribe-feedmore-wny",
   "tribe-wny-prism",

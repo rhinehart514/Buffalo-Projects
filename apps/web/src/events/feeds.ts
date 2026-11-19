@@ -59,13 +59,6 @@ export const EventFeedSchema = z.object({
     .describe(
       "Read the bare endpoint's first page only: the site's robots.txt disallows query strings.",
     ),
-  includeCategories: z
-    .array(z.string().min(1))
-    .min(1)
-    .optional()
-    .describe(
-      "For Tribe calendars that mix public events with board meetings and court dates: publish only events in one of these categories (case-insensitive).",
-    ),
   defaultVenue: z
     .string()
     .min(1)
@@ -147,12 +140,7 @@ function tribeCalendar(
   options: Partial<
     Pick<
       EventFeed,
-      | "crawlDelaySeconds"
-      | "defaultVenue"
-      | "firstPageOnly"
-      | "horizonDays"
-      | "includeCategories"
-      | "scope"
+      "crawlDelaySeconds" | "defaultVenue" | "firstPageOnly" | "horizonDays"
     >
   > = {},
 ): EventFeed {
@@ -664,30 +652,6 @@ const EVENT_SOURCE_DEFINITIONS: readonly {
         eventFamily: "Jewish Federation of Greater Buffalo community calendar",
         type: "Jewish community event",
         audience: "the Jewish community and neighbors",
-      },
-    ),
-  },
-  {
-    priority: 37,
-    feed: tribeCalendar(
-      "lancaster-village",
-      "Village of Lancaster",
-      "lancastervillageny.gov",
-      {
-        eventFamily: "Village of Lancaster events",
-        type: "village event",
-        audience: "Lancaster residents and families",
-      },
-      {
-        // robots.txt: Crawl-delay 10, and no /events/ pages or ?ical= links.
-        // The REST endpoint is not listed, so only it is read.
-        crawlDelaySeconds: 10,
-        horizonDays: 120,
-        // The same calendar lists board meetings and Justice Court dates.
-        includeCategories: ["Village Event", "Family Events", "Adult Events"],
-        // A village's own calendar is local, even where a venue is named only
-        // "Central Business District".
-        scope: "all",
       },
     ),
   },
