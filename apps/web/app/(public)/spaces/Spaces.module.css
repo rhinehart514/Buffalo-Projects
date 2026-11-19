@@ -19,8 +19,6 @@
   font-family: var(--font-general-sans), sans-serif;
   font-size: 0.75rem;
   font-weight: 550;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
   color: var(--bp-text-faint);
 }
 
@@ -143,8 +141,6 @@
   margin: 0;
   font-family: var(--font-general-sans), sans-serif;
   font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--bp-signal-ink);
 }
 
@@ -168,9 +164,7 @@
 
 .fact dt {
   font-family: var(--font-general-sans), sans-serif;
-  font-size: 0.625rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
   color: var(--bp-text-faint);
 }
 

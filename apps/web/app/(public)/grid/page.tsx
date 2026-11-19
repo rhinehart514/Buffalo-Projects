@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
+import { ButtonLink } from "@/components/ui/Button";
 import { publicPageMetadata } from "@/lib/publicPages";
 import styles from "@/projectImport/ui/ProjectGrid.module.css";
 
@@ -39,13 +39,15 @@ export default function GridFrontDoor() {
           Live sites, failed deploys, what shipped this week and how much your
           agents wrote, on one grid.
         </p>
-        <Link
-          className={styles["primary"]}
-          href={`/signin?redirect=${encodeURIComponent("/app/import")}`}
-        >
-          <span>Get your grid</span>
-          <small>Free. Takes about a minute.</small>
-        </Link>
+        <div className={styles["start"]}>
+          <ButtonLink
+            size="lg"
+            href={`/signin?redirect=${encodeURIComponent("/app/import")}`}
+          >
+            Get your grid
+          </ButtonLink>
+          <p className={styles["aside"]}>Free. Takes about a minute.</p>
+        </div>
         <ol className={styles["sources"]}>
           {STEPS.map(([name, detail]) => (
             <li key={name} className={styles["source"]}>

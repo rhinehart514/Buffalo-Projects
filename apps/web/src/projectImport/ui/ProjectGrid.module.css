@@ -73,7 +73,6 @@
   text-underline-offset: 3px;
 }
 
-
 .door {
   display: flex;
   flex-direction: column;
@@ -127,6 +126,14 @@
   opacity: 0.6;
 }
 
+/* The front door's one action and the line under it. */
+.start {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
 .aside {
   font-size: 13px;
   color: var(--muted);
@@ -150,7 +157,6 @@
   color: var(--ink);
 }
 
-
 .head {
   display: flex;
   flex-direction: column;
@@ -168,7 +174,6 @@
   color: var(--late);
   text-align: left;
 }
-
 
 .grid {
   display: flex;
@@ -352,7 +357,6 @@
   background: var(--bg);
 }
 
-
 .section {
   color: var(--ink);
   font-size: 16px;
@@ -410,7 +414,6 @@
   font-size: 13px;
   color: var(--muted);
 }
-
 
 .inspector {
   display: flex;

@@ -30,9 +30,7 @@
   font-family: var(--font-general-sans), sans-serif;
   font-size: 0.75rem;
   font-weight: 650;
-  letter-spacing: 0.14em;
   line-height: 1.35;
-  text-transform: uppercase;
 }
 
 .status {
@@ -142,8 +140,6 @@
   color: var(--space-faint);
   font-family: var(--font-general-sans), sans-serif;
   font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .fact dd {

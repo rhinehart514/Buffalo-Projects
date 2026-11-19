@@ -6,6 +6,7 @@ import { formatReportDay } from "./formatReportDay";
 import { ReportCorrections } from "./ReportCorrections";
 
 import reading from "@/components/public/PublicReading.module.css";
+import { ButtonLink } from "@/components/ui/Button";
 import {
   COMPUTER_OCCUPATION_SOC_CODES,
   ONET_ATTRIBUTION,
@@ -739,13 +740,14 @@ export function TechPulseReport({
           {edition.coverage.employers.length} employers Buffalo Projects
           collects, not the whole regional job market.
         </p>
-        <a
-          className="focus-blue mt-7 inline-flex min-h-11 items-center rounded-[var(--bp-radius-control)] bg-[var(--bp-surface)] px-4 text-[14px] font-medium text-[var(--bp-text)] shadow-[var(--bp-shadow-control)] hover:bg-[var(--bp-field-secondary)] print:hidden"
+        <ButtonLink
+          variant="secondary"
+          className="mt-7 print:hidden"
           href={csvPath(edition)}
           download
         >
           Download the tables as CSV
-        </a>
+        </ButtonLink>
       </header>
 
       <ReportCorrections publishedOn={edition.publishedOn} />
