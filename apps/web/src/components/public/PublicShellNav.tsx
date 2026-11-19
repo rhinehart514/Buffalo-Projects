@@ -82,7 +82,8 @@ export function PublicShellNav({
   /** The Map's Saved toggle with its notices. */
   saved?: ReactNode;
 }) {
-  const pathname = usePathname();
+  // Null outside a route match (a not-found page rendered on its own).
+  const pathname = usePathname() ?? "";
   const [accountOpen, setAccountOpen] = useState(false);
   return (
     <header

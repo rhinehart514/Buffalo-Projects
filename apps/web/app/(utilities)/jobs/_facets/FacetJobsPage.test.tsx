@@ -75,7 +75,7 @@ describe("part-time and town job pages", () => {
       }),
     );
     const hiring = screen.getByRole("navigation", {
-      name: `Part-time and full-time jobs in ${town.label}`,
+      name: `Hiring in ${town.label}`,
     });
     expect(
       within(hiring).getByRole("link", {

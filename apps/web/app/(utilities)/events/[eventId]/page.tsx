@@ -370,7 +370,7 @@ function EndedEventListing({
               href={links.topic.path}
               className={links.series ? styles["secondary"] : styles["primary"]}
             >
-              {links.topic.heading} →
+              {links.topic.heading}
             </Link>
           ) : null}
           <Link
@@ -762,7 +762,7 @@ export default async function EventDetailPage({ params }: Props) {
               href={seriesPath(series.slug)}
               className={styles["secondary"]}
             >
-              All dates: {series.name} →
+              All dates: {series.name}
             </Link>
           ) : null}
           {venuePage ? (
@@ -770,7 +770,7 @@ export default async function EventDetailPage({ params }: Props) {
               href={venuePath(venuePage.slug)}
               className={styles["secondary"]}
             >
-              More at {venuePage.name} →
+              More at {venuePage.name}
             </Link>
           ) : null}
           {topics.map((topic) => (
@@ -779,7 +779,7 @@ export default async function EventDetailPage({ params }: Props) {
               href={eventTopicPath(topic.slug)}
               className={styles["secondary"]}
             >
-              {topic.heading} →
+              {topic.heading}
             </Link>
           ))}
           {space ? (
