@@ -17,6 +17,14 @@ import {
 import { projectObservation } from "./projectionWriter";
 import { applyRecipe, recipeSchema } from "./recipes";
 import type { DiscoveryStore } from "./store";
+import {
+  failureRule,
+  integrationWorthInvestigating,
+  isListingSource,
+  isRateLimited,
+  isWorthReadingType,
+  RATE_LIMIT_PARK_MS,
+} from "./worthReading";
 
 export interface Region {
   id: string;
@@ -42,6 +50,7 @@ interface SourceRow {
   mechanism: string | null;
   attempts: number;
   failures: number;
+  observations: number;
   gain: number;
   cost_ms: number;
   etag: string | null;
@@ -57,6 +66,8 @@ export interface CycleOptions {
   acquire?: typeof acquireSource;
   extract?: typeof extractDocument;
   force?: boolean;
+  /** Re-read exactly these known sources, in order, instead of choosing by priority. */
+  urls?: readonly string[];
 }
 export interface CycleSummary {
   runId: string;
@@ -279,13 +290,20 @@ export class RegionalDiscoveryEngine {
     }
     const processed = new Set<string>();
     try {
-      for (let step = 0; step < (options.maxSources ?? 40); step++) {
-        const source = this.selectSource(clock(), step);
-        if (!source) {
-          break;
-        }
-        // Forced rechecks are each source once, rather than endlessly selecting the highest performer.
-        if (processed.has(source.url)) {
+      const steps = options.urls?.length ?? options.maxSources ?? 40;
+      for (let step = 0; step < steps; step++) {
+        const source = options.urls
+          ? (this.store.db
+              .prepare("SELECT * FROM sources WHERE url=? AND region=?")
+              .get(options.urls[step]!, this.region.id) as
+              | SourceRow
+              | undefined)
+          : this.selectSource(clock(), step);
+        // A named list skips unknown or repeated URLs; priority selection stops at the first repeat.
+        if (!source || processed.has(source.url)) {
+          if (options.urls) {
+            continue;
+          }
           break;
         }
         processed.add(source.url);
@@ -378,22 +396,6 @@ export class RegionalDiscoveryEngine {
             .run(observationId, result.url, result.contentType ?? "");
           if (extraction) {
             summary.ok++;
-            if (source.attempts === 0) {
-              this.task(
-                source.url,
-                "source-discovery",
-                "Investigate additional information-producing systems",
-                { observationId, contentHash, mechanism: extraction.mechanism },
-              );
-              if (extraction.records.length) {
-                this.task(
-                  source.url,
-                  "relationship-discovery",
-                  "Review evidenced identities and relationships",
-                  { observationId, contentHash },
-                );
-              }
-            }
             const projection = projectObservation(this.store, {
               records: extraction.records,
               responseUrl: result.url,
@@ -407,11 +409,35 @@ export class RegionalDiscoveryEngine {
               replaceCanonicalUrl: false,
             });
             summary.outsideRegion += projection.outsideRegion;
+            const worthRecords = projection.records.filter((record) =>
+              isWorthReadingType(record.type),
+            ).length;
+            // Only sources that state something worth reading become agent work.
+            if (
+              source.attempts === 0 &&
+              (worthRecords > 0 || isListingSource(source.url, source.depth))
+            ) {
+              this.task(
+                source.url,
+                "source-discovery",
+                "Investigate additional information-producing systems",
+                { observationId, contentHash, mechanism: extraction.mechanism },
+              );
+            }
+            if (source.attempts === 0 && worthRecords > 0) {
+              this.task(
+                source.url,
+                "relationship-discovery",
+                "Review evidenced identities and relationships",
+                { observationId, contentHash },
+              );
+            }
             for (const record of projection.records) {
               const { change, comparison } = record;
+              const worth = isWorthReadingType(record.type);
               if (change === "first-observed") {
                 summary.newRecords++;
-                if (comparison === 0) {
+                if (comparison === 0 && worth) {
                   gain++;
                 }
                 if (comparison === 1) {
@@ -423,7 +449,9 @@ export class RegionalDiscoveryEngine {
                 }
               } else if (change === "changed") {
                 summary.changedRecords++;
-                gain++;
+                if (worth) {
+                  gain++;
+                }
               } else {
                 summary.unchangedRecords++;
               }
@@ -448,7 +476,11 @@ export class RegionalDiscoveryEngine {
                 }
               }
             }
-            if (!extraction.records.length && !extraction.links.length) {
+            if (
+              !extraction.records.length &&
+              !extraction.links.length &&
+              integrationWorthInvestigating(source.depth, source.reason)
+            ) {
               this.task(
                 source.url,
                 "integration",
@@ -471,20 +503,31 @@ export class RegionalDiscoveryEngine {
             } else {
               summary.failed++;
             }
-            this.task(source.url, "failure-investigation", error ?? status, {
-              observationId,
+            const skipped = failureRule({
+              url: source.url,
+              reason: error ?? status,
               httpStatus: result.httpStatus,
+              depth: source.depth,
+              observations: source.observations,
             });
+            if (!skipped) {
+              this.task(source.url, "failure-investigation", error ?? status, {
+                observationId,
+                httpStatus: result.httpStatus,
+              });
+            }
           }
           const failure = status === "blocked" || status === "failed";
-          const delay = failure
-            ? Math.min(
-                7 * 86400000,
-                3600000 * 2 ** Math.min(source.failures, 7),
-              )
-            : source.attempts >= 2 && source.gain + gain === 0
-              ? 24 * 3600000
-              : (options.refreshMs ?? 6 * 3600000);
+          const delay = isRateLimited(result.httpStatus)
+            ? RATE_LIMIT_PARK_MS
+            : failure
+              ? Math.min(
+                  7 * 86400000,
+                  3600000 * 2 ** Math.min(source.failures, 7),
+                )
+              : source.attempts >= 2 && source.gain + gain === 0
+                ? 24 * 3600000
+                : (options.refreshMs ?? 6 * 3600000);
           this.store.db
             .prepare(
               `UPDATE sources SET mechanism=coalesce(?,mechanism),status=?,next_due=?,attempts=attempts+1,

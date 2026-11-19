@@ -4,6 +4,8 @@ import ICAL from "ical.js";
 import { JSDOM } from "jsdom";
 import { z } from "zod";
 
+import { isWorthReadingDatasetCategory, OUT_DATASETS } from "./worthReading";
+
 export type JsonValue =
   | string
   | number
@@ -492,8 +494,15 @@ export function extractDocument(doc: SourceDocument): Extraction {
         if (object(row["resource"]) && object(row["metadata"])) {
           const id = row["resource"]["id"];
           const domain = row["metadata"]["domain"];
+          const category = object(row["classification"])
+            ? row["classification"]["domain_category"]
+            : undefined;
           if (
+            isWorthReadingDatasetCategory(
+              isText(category) ? category : undefined,
+            ) &&
             isText(id) &&
+            !OUT_DATASETS.has(id) &&
             /^[a-z0-9]{4}-[a-z0-9]{4}$/.test(id) &&
             isText(domain) &&
             /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(domain)

@@ -40,6 +40,8 @@ export class DiscoveryStore {
       CREATE TABLE IF NOT EXISTS recipes(id TEXT PRIMARY KEY,source_url TEXT NOT NULL,version INTEGER NOT NULL,
         definition TEXT NOT NULL,observation_id TEXT NOT NULL,verified_runs INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS record_resolutions(record_id TEXT PRIMARY KEY,decision TEXT NOT NULL,
+        same_as TEXT,reason TEXT NOT NULL,decided_at TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS source_frontier ON sources(region,status,attempts);
       CREATE INDEX IF NOT EXISTS source_due ON sources(region,next_due);
       CREATE INDEX IF NOT EXISTS record_url ON records(canonical_url);

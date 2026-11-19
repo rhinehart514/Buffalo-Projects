@@ -11,6 +11,7 @@ import { z } from "zod";
 
 import type { RegionalDiscoveryEngine } from "../regionalDiscovery/engine";
 import { canonicalUrl, stableHash } from "../regionalDiscovery/graph";
+import { isWorthReadingType } from "../regionalDiscovery/worthReading";
 
 import { listCatalog } from "./catalog";
 import { opportunitySchema, type ActionOpportunity } from "./contracts";
@@ -108,7 +109,7 @@ export function enqueueOpportunityResearch(
     if (created >= limit) {
       break;
     }
-    if (covered.has(row.id)) {
+    if (covered.has(row.id) || !isWorthReadingType(row.type)) {
       continue;
     }
     // Only actual common graph objects connect records. A shared word or inferred buyer need does not.

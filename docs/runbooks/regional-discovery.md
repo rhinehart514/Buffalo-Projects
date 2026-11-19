@@ -36,6 +36,51 @@ pnpm --filter @buffalo/web regional:discovery propose --file=/absolute/proposal.
 
 Supported proposals add evidenced source candidates, validate data-only JSON-path recipes against a fresh allowed read, retain private inferred hypotheses, or record retry/park/unsupported investigation dispositions. Recipes cannot execute code, add headers/secrets or bypass access policy. They become active only after valid regional records are extracted; ongoing cycles record further verification. Unexpected formats still need agent investigation, and some will require reviewed integration code. Generated executable adapters are never automatically installed.
 
+## What's worth reading
+
+`src/regionalDiscovery/worthReading.ts` is this rule in code. It decides what earns acquisition priority and what becomes an agent task. The engine still keeps every observation.
+
+A source is worth reading when it states, at a public URL in the eight WNY counties, at least one of these:
+
+- an open role
+- an event (events stay broad: concerts, campus and holiday events count)
+- a company or organization: that it exists, its funding, programs, hiring system or registrations (state filings, licenses, IDA reports)
+
+A license or filing can name a person, like a sole proprietor's name and day phone in the City of Buffalo contractor licenses. Only the business name, license type and status can publish. A person's name and phone number never do.
+- a resource a builder can apply to, like an accelerator, grant or space
+
+The rule names what's out, so an unanticipated record type stays in:
+
+- municipal service data: 311 requests, inspections, street, parking and public-safety datasets (Socrata categories Quality of Life, Transportation, Recreation and Public Safety)
+- page furniture: web pages, breadcrumbs, list items, images, addresses
+- robots refusals, social networks, and crawled links that never produced a record
+- a 429, which parks the source for 7 days without a task
+
+A careers or events listing and every seed or registry source stays worth searching before it states a record, because a careers page with no structured data is where a hiring system hides.
+
+### Corrections
+
+When a pass or a person changes a decision, the reason goes here and, if it is a rule, into `OUT_DATASETS` or the rule itself.
+
+- 11/19: NYS environmental datasets in Energy & Environment (remediation sites, spills, orphaned wells, sewer overflows, bulk storage, wastewater plants, waste tires, aquatic sampling, bird areas) are out. Hydropower allocations and grant awards in the same category stay in, because they name organizations.
+- 11/19: The first triage would have filtered registry careers pages with no structured data (Graham in Batavia, Rich Products). Seeds, registry sources and listing pages now keep their source task.
+
+## The daily pass
+
+One sitting that clears what discovery and the refresh found. A pass is done when `regional:discovery check` passes, a second agent has spot-checked 5 decisions, and any code it produced is on a branch with `scripts/check` green.
+
+```sh
+pnpm --filter @buffalo/web regional:discovery baseline            # refresh the live comparison
+pnpm --filter @buffalo/web regional:discovery triage --apply      # apply the worth-reading rule to the queue
+pnpm --filter @buffalo/web regional:discovery batch               # 25 oldest failures + 25 top candidates, re-read now
+pnpm --filter @buffalo/web regional:discovery propose --file=...  # one decision per batch task
+pnpm --filter @buffalo/web regional:discovery match-duplicates    # proposals from the live index
+pnpm --filter @buffalo/web regional:discovery resolve --file=...  # one resolution or a list
+pnpm --filter @buffalo/web regional:discovery check               # the automated done checks
+```
+
+Duplicates come last because the batch re-read and a fresh baseline create new ones. `resolve` records "same as X" or "different" with a reason and deletes nothing. `unresolve --record=<id>` undoes one. `triage` sets rejected tasks to `filtered` and sets out-category datasets aside; `restore-filtered` puts all of it back. The handoff is `~/Library/Logs/buffalo-projects/discovery-pass.md`. It leads with live data at risk from the refresh triage, then the duplicates resolved with their undo commands. On this Mac, the local `discovery-pass` skill (`.claude/skills/discovery-pass`, untracked) runs it on a schedule.
+
 ## Replay, recovery and another geography
 
 Stop scheduled cycles before replay. Rebuild projections from retained observations after extraction or identity changes:
