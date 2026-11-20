@@ -87,11 +87,17 @@ import { getFullTimeTownPage, getPartTimeTownPage } from "@/queries/jobFacets";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
-// Job pages render on first request and stay cached for an hour. Prebuilding
-// all of them (3,178 on 11/8) took the build to Vercel's 8 GB ceiling and
-// about ten minutes; unknown slugs still 404 through notFound() below.
+// Job pages render on first request. Prebuilding all of them (3,178 on 11/8)
+// took the build to Vercel's 8 GB ceiling and about ten minutes; unknown slugs
+// still 404 through notFound() below.
+//
+// A page stays cached for a day. Its jobs come from the deploy's snapshot,
+// and production deploys at least daily, so an hourly render redrew the same
+// page: crawlers reading ~3,700 pages made 1.27M ISR writes by 11/19. What an
+// Organization says (a closed role, an answer) clears every job page through
+// invalidateOrganizationProjection, so it still shows at once.
 export const dynamicParams = true;
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 interface Props {
   params: Promise<{ jobId: string }>;

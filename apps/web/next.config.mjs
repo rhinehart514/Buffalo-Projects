@@ -135,6 +135,12 @@ const nextConfig = {
     // ESLint is run separately in CI; skip during Vercel build to unblock deploys.
     ignoreDuringBuilds: true,
   },
+  typescript: {
+    // scripts/vercel-build.mjs sets this only when the code was already
+    // typechecked (the full gate, or a redeploy of a commit that built).
+    // Next's check is the step the 8 GB container killed on 11/20.
+    ignoreBuildErrors: process.env.BUFFALO_SKIP_NEXT_TYPECHECK === "1",
+  },
   // Note: Turbopack is the default in Next.js 16, but production builds use Webpack
   output: "standalone",
   // Pin tracing to this monorepo. Inferred from lockfiles, a git worktree

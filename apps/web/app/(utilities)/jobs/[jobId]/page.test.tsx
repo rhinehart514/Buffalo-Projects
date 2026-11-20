@@ -5,6 +5,7 @@ import { z } from "zod";
 import JobDetailPage, {
   dynamicParams,
   generateMetadata,
+  revalidate,
   generateStaticParams,
 } from "./page";
 
@@ -50,6 +51,9 @@ describe("Job detail evidence", () => {
 
     expect(generateStaticParams()).toEqual([]);
     expect(dynamicParams).toBe(true);
+    // A day: jobs come from the deploy's snapshot; Organization edits clear
+    // job pages through invalidateOrganizationProjection.
+    expect(revalidate).toBe(86400);
     expect(getKnownJobSlugs(EXPIRED_AT)).toContain(slug);
     render(await JobDetailPage({ params: Promise.resolve({ jobId: slug }) }));
     expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);

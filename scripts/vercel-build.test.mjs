@@ -5,12 +5,14 @@ import { test } from "node:test";
 import {
   BUILD_STEP,
   buildMachine,
+  buildStep,
   buildOutputs,
   stepFailure,
   DATA_FILES,
   gateSteps,
   isDataOnly,
   memoryRetry,
+  nextTypecheck,
   planGate,
   scrubbedEnv,
   testWorkers,
@@ -250,4 +252,34 @@ test("a real build failure or a passing build is not retried", () => {
   assert.equal(memoryRetry(BUILD_STEP, "exited 1"), null);
   assert.equal(memoryRetry(BUILD_STEP, null), null);
   assert.equal(memoryRetry({ name: "typecheck" }, "killed by SIGKILL"), null);
+});
+
+test("Next skips its type check only on code that was already checked", () => {
+  const redeploy = { VERCEL_GIT_PREVIOUS_SHA: PREVIOUS, VERCEL_GIT_COMMIT_SHA: PREVIOUS };
+  const fresh = { VERCEL_GIT_PREVIOUS_SHA: PREVIOUS, VERCEL_GIT_COMMIT_SHA: CURRENT };
+  assert.equal(nextTypecheck(redeploy, planGate(redeploy, () => [])).skip, true);
+  assert.equal(nextTypecheck(fresh, planGate(fresh, () => ["apps/web/x.ts"])).skip, false);
+  assert.equal(nextTypecheck({}, planGate({}, () => null)).skip, false);
+  assert.equal(nextTypecheck(ENV, { mode: "full" }).skip, true);
+  assert.equal(nextTypecheck(ENV, { mode: "data" }).skip, true);
+  assert.equal(
+    nextTypecheck({ BUFFALO_DEPLOY_GATE: "off", ...redeploy }, { mode: "off" }).skip,
+    false,
+  );
+});
+
+test("the skip reaches next build and survives a memory retry", () => {
+  const skipped = buildStep({ skip: true });
+  assert.equal(skipped.env.BUFFALO_SKIP_NEXT_TYPECHECK, "1");
+  assert.equal(skipped.env.NEXT_BUILD_CPUS, BUILD_STEP.env.NEXT_BUILD_CPUS);
+  assert.equal(
+    memoryRetry(skipped, "killed by SIGKILL").env.BUFFALO_SKIP_NEXT_TYPECHECK,
+    "1",
+  );
+  assert.equal(buildStep({ skip: false }).env.BUFFALO_SKIP_NEXT_TYPECHECK, undefined);
+  const config = readFileSync(
+    new URL("../apps/web/next.config.mjs", import.meta.url),
+    "utf8",
+  );
+  assert.match(config, /ignoreBuildErrors: process\.env\.BUFFALO_SKIP_NEXT_TYPECHECK === "1"/u);
 });

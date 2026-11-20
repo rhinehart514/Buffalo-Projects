@@ -1,7 +1,8 @@
 // The Vercel build (apps/web/vercel.json buildCommand).
 //
 //   build only  the default: the pre-push hook already ran typecheck, lint
-//               and the unit suites, and `next build` still typechecks. Vercel
+//               and the unit suites, and `next build` still typechecks new
+//               code (not a redeploy of a commit that built). Vercel
 //               bills build CPU minutes, and rerunning the suites here doubled
 //               every deploy (10/28: builds were ~79% of the Vercel bill).
 //   full gate   BUFFALO_DEPLOY_GATE=full (a Vercel environment variable):
@@ -187,6 +188,46 @@ export const BUILD_STEP = {
   retryOnMemory: true,
 };
 
+/**
+ * Next's own type check is the build's heaviest step: 11/20 the 8 GB
+ * container killed it on a commit that had built the night before. Run it
+ * only on code no check has seen yet. The full gate already ran `typecheck`,
+ * and a data-only or same-commit redeploy (the refresh's deploy hook) ships
+ * code that already passed. Anything else keeps Next's check as the net
+ * behind the pre-push hook.
+ */
+export function nextTypecheck(env, plan) {
+  if (plan.mode === "full") {
+    return { skip: true, reason: "the gate's typecheck already ran" };
+  }
+  if (plan.mode === "data") {
+    return { skip: true, reason: "the code already passed the gate" };
+  }
+  const previous = env.VERCEL_GIT_PREVIOUS_SHA ?? "";
+  if (
+    plan.mode === "build" &&
+    SHA.test(previous) &&
+    env.VERCEL_GIT_COMMIT_SHA === previous
+  ) {
+    return {
+      skip: true,
+      reason: `a redeploy of ${previous.slice(0, 9)}, which already built`,
+    };
+  }
+  return { skip: false, reason: "new code, so next build checks types" };
+}
+
+/** The production build, told whether Next should skip its type check. */
+export function buildStep(typecheck) {
+  return typecheck.skip
+    ? {
+        ...BUILD_STEP,
+        env: { ...BUILD_STEP.env, BUFFALO_SKIP_NEXT_TYPECHECK: "1" },
+      }
+    : BUILD_STEP;
+}
+
+
 export function stepFailure(step, result, exists = existsSync) {
   if (result.signal) return `killed by ${result.signal}`;
   if (result.status !== 0) return `exited ${result.status}`;
@@ -264,13 +305,17 @@ function main() {
   const plan = planGate(process.env, gitDiff);
   process.stdout.write(`vercel-build: ${plan.mode} gate (${plan.reason}).\n`);
   process.stdout.write(`${buildMachine().summary}\n`);
+  const typecheck = nextTypecheck(process.env, plan);
+  process.stdout.write(
+    `vercel-build: Next's type check ${typecheck.skip ? "skipped" : "runs"} (${typecheck.reason}).\n`,
+  );
   if (args.has("--plan")) return;
 
   const steps = [
     ...(plan.mode === "full"
       ? gateSteps(testWorkers(), plan.relatedTo ?? null)
       : []),
-    ...(args.has("--gate-only") ? [] : [BUILD_STEP]),
+    ...(args.has("--gate-only") ? [] : [buildStep(typecheck)]),
   ];
   const started = Date.now();
   const results = [];

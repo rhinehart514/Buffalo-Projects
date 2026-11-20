@@ -18,6 +18,10 @@ export function invalidateOrganizationProjection(
     revalidatePath(`/api/organizations/${organization.slug}`);
     revalidatePath(`/api/organizations/${organization.id}`);
     revalidatePath(`/embed/organizations/${organization.id}`);
+    // Job pages cache for a day and show what Organizations say about their
+    // roles (closed, answered, posted). Organization edits are rare, so
+    // clearing every job page is cheaper than tracking which roles changed.
+    revalidatePath("/jobs/[jobId]", "page");
   } catch {
     // Unit tests and dynamic handlers may not have a Next cache context.
   }
