@@ -184,6 +184,7 @@ export const BUILD_STEP = {
   run: ["pnpm", ["--filter", "@buffalo/web", "build"]],
   env: { NEXT_BUILD_CPUS: String(buildMachine().workers) },
   outputs: buildOutputs(),
+  retryOnMemory: true,
 };
 
 export function stepFailure(step, result, exists = existsSync) {
@@ -195,6 +196,24 @@ export function stepFailure(step, result, exists = existsSync) {
   return missing.length
     ? `exited 0 but did not write ${missing.join(", ")} (often a worker killed for memory; check the build system report below)`
     : null;
+}
+
+// The 8 GB container sits near its limit: 11/20 the same commit that built at
+// 20:05 the night before was OOM-killed in the type check, and production kept
+// serving yesterday's jobs. A memory kill is not a code failure, so the
+// production build gets one more try with one worker fewer.
+export function memoryRetry(step, failure) {
+  if (!step.retryOnMemory || failure === null) return null;
+  const memory =
+    failure === "killed by SIGKILL" || failure.startsWith("exited 0 but");
+  if (!memory) return null;
+  const workers = Math.max(1, Number(step.env?.NEXT_BUILD_CPUS ?? 2) - 1);
+  return {
+    ...step,
+    name: `${step.name} (retry)`,
+    retryOnMemory: false,
+    env: { ...step.env, NEXT_BUILD_CPUS: String(workers) },
+  };
 }
 
 function gitDiff(from, to) {
@@ -235,7 +254,9 @@ function runStep(step) {
   process.stdout.write(
     `--- ${ok ? "PASS" : `FAIL (${failure})`} ${step.name} in ${format(ms)}\n`,
   );
-  return { name: step.name, ok, ms };
+  const retry = memoryRetry(step, failure);
+  if (retry) return [{ name: step.name, ok, ms }, ...runStep(retry)];
+  return [{ name: step.name, ok, ms }];
 }
 
 function main() {
@@ -254,9 +275,9 @@ function main() {
   const started = Date.now();
   const results = [];
   for (const step of steps) {
-    const result = runStep(step);
-    results.push(result);
-    if (!result.ok) break;
+    const attempts = runStep(step);
+    results.push(...attempts);
+    if (!attempts.at(-1).ok) break;
   }
   process.stdout.write("\nvercel-build summary\n");
   for (const result of results) {
@@ -264,7 +285,7 @@ function main() {
       `  ${result.ok ? "PASS" : "FAIL"}  ${result.name.padEnd(20)} ${format(result.ms).padStart(6)}\n`,
     );
   }
-  const failed = results.find((result) => !result.ok);
+  const failed = results.at(-1)?.ok === false ? results.at(-1) : null;
   if (failed) {
     process.stderr.write(
       `\nvercel-build: ${failed.name} failed, so this deployment stops here and Vercel keeps serving the last good one. Reproduce with \`pnpm verify:quick\`.\n`,

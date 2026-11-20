@@ -10,6 +10,7 @@ import {
   DATA_FILES,
   gateSteps,
   isDataOnly,
+  memoryRetry,
   planGate,
   scrubbedEnv,
   testWorkers,
@@ -228,4 +229,25 @@ test("next build workers are capped by an 8 GB container that reports host cores
     /64 cpus, 8\.0 GB memory; next build uses 4 workers/,
   );
   assert.equal(BUILD_STEP.env.NEXT_BUILD_CPUS, String(buildMachine().workers));
+});
+
+test("a production build killed for memory gets one retry with a worker fewer", () => {
+  const step = { ...BUILD_STEP, env: { NEXT_BUILD_CPUS: "3" } };
+  const missing = stepFailure(step, { status: 0, signal: null }, () => false);
+  const retry = memoryRetry(step, missing);
+  assert.equal(retry.env.NEXT_BUILD_CPUS, "2");
+  assert.equal(retry.retryOnMemory, false);
+  assert.equal(memoryRetry(retry, missing), null);
+  assert.equal(memoryRetry(step, "killed by SIGKILL").env.NEXT_BUILD_CPUS, "2");
+  assert.equal(
+    memoryRetry({ ...step, env: { NEXT_BUILD_CPUS: "1" } }, "killed by SIGKILL")
+      .env.NEXT_BUILD_CPUS,
+    "1",
+  );
+});
+
+test("a real build failure or a passing build is not retried", () => {
+  assert.equal(memoryRetry(BUILD_STEP, "exited 1"), null);
+  assert.equal(memoryRetry(BUILD_STEP, null), null);
+  assert.equal(memoryRetry({ name: "typecheck" }, "killed by SIGKILL"), null);
 });
