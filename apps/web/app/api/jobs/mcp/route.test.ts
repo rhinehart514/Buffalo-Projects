@@ -130,6 +130,7 @@ describe("/api/jobs/mcp", () => {
     ).toEqual(
       expect.arrayContaining(["id", "facts", "compensation", "applicationUrl"]),
     );
+    expect(search!.outputSchema.properties).toHaveProperty("unreadSources");
     expect(get!.outputSchema.properties).toHaveProperty("job");
     expect(sources!.outputSchema.properties).toHaveProperty("sources");
 
@@ -210,6 +211,7 @@ describe("/api/jobs/mcp", () => {
     expect(body.result.isError).not.toBe(true);
     const result = body.result.structuredContent;
     expect(result.jobs).toHaveLength(2);
+    expect(result.unreadSources).toEqual([]);
     for (const job of result.jobs) {
       const source = getPublishedJobById(job.id, {
         now: new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt),

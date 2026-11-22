@@ -209,6 +209,41 @@ describe("jobs MCP output contract", () => {
     expect(searchJobsMcpOutputSchema.safeParse(result).success).toBe(true);
   });
 
+  it("says a named employer was not read instead of reporting no openings", async () => {
+    const snapshot = {
+      ...FIXTURE_SNAPSHOT,
+      sourceRuns: [
+        {
+          sourceId: "m-and-t",
+          organization: "M&T Bank",
+          collector: "workday-cxs",
+          status: "failed" as const,
+          attemptedAt: NOW.toISOString(),
+          lastSuccessfulAt: "2026-08-18T12:00:00.000Z",
+          observed: 0,
+          published: 0,
+          previous: 0,
+          reason:
+            "mtb.wd5.myworkdayjobs.com answered with a Cloudflare bot challenge",
+        },
+      ],
+    };
+    const result = await searchJobsForMcp(
+      searchJobsMcpInputSchema.parse({ employer: "M&T Bank" }),
+      noKey,
+      { now: NOW, snapshot },
+    );
+    expect(result.jobs).toEqual([]);
+    expect(result.unreadSources).toEqual([
+      expect.objectContaining({
+        organization: "M&T Bank",
+        status: "failed",
+        lastSuccessfulAt: "2026-08-18T12:00:00.000Z",
+      }),
+    ]);
+    expect(searchJobsMcpOutputSchema.safeParse(result).success).toBe(true);
+  });
+
   it("dates each job by when Buffalo Projects first published it", async () => {
     const options = { now: new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt) };
     const result = await searchJobsForMcp(

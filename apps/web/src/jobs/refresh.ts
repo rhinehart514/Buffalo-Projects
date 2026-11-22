@@ -364,6 +364,8 @@ export function applyCollectedPartition(
   previousJobs: readonly PublishedJob[],
   partition: CollectedSourcePartition,
   now: Date,
+  /** The source's run in the previous snapshot, so a failure keeps its last success. */
+  priorRun: Pick<JobSourceRun, "lastSuccessfulAt"> | null = null,
 ): {
   jobs: PublishedJob[];
   run: JobSourceRun;
@@ -454,16 +456,35 @@ export function applyCollectedPartition(
       collector: partition.collector,
       status: retained.length > 0 ? "retained" : "failed",
       attemptedAt: partition.attemptedAt,
-      lastSuccessfulAt:
-        retained.length > 0
-          ? new Date(lastCheckedAt(retained) ?? now.getTime()).toISOString()
-          : null,
+      // A failed read is not evidence the source was never read: keep the
+      // last success (M&T lost its date on 11/19 when its postings aged out).
+      lastSuccessfulAt: lastSuccessAfterFailure(
+        listed,
+        retained,
+        priorRun,
+        now,
+      ),
       observed: partition.observed,
       published: retained.length,
       previous: previous.length,
       reason,
     },
   };
+}
+
+function lastSuccessAfterFailure(
+  listed: readonly PublishedJob[],
+  retained: readonly PublishedJob[],
+  priorRun: Pick<JobSourceRun, "lastSuccessfulAt"> | null,
+  now: Date,
+): string | null {
+  if (retained.length > 0) {
+    return new Date(lastCheckedAt(retained) ?? now.getTime()).toISOString();
+  }
+  const listedAt = lastCheckedAt(listed);
+  const priorAt = timestamp(priorRun?.lastSuccessfulAt ?? null);
+  const latest = Math.max(listedAt ?? -Infinity, priorAt ?? -Infinity);
+  return Number.isFinite(latest) ? new Date(latest).toISOString() : null;
 }
 
 /**
