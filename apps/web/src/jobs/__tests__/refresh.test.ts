@@ -438,6 +438,29 @@ describe("dead job removal", () => {
     ]);
   });
 
+  it("keeps a failing source's last success after its postings age out", () => {
+    // M&T, 2026-11-19: a Workday wall aged its postings out, and the run
+    // record then said the source had never been read.
+    const sixDaysAgo = new Date(NOW.getTime() - 6 * 86_400_000).toISOString();
+    const failed = partition({ status: "failed", reason: "bot challenge" });
+
+    const dropped = applyCollectedPartition(
+      [job("a", { checkedAt: sixDaysAgo })],
+      failed,
+      NOW,
+    );
+    expect(dropped.run).toMatchObject({
+      status: "failed",
+      lastSuccessfulAt: sixDaysAgo,
+    });
+
+    const nextDay = applyCollectedPartition([], failed, NOW, dropped.run);
+    expect(nextDay.run.lastSuccessfulAt).toBe(sixDaysAgo);
+
+    const neverRead = applyCollectedPartition([], failed, NOW);
+    expect(neverRead.run.lastSuccessfulAt).toBeNull();
+  });
+
   it("publishes only 43North postings placed in WNY", () => {
     const placed = (id: string, place: string): PublishedJob => {
       const base = job(id);

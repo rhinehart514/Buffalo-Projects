@@ -84,6 +84,8 @@ refresh_main() {
   TESTS=skipped
   TEST_FAILURE_FILE=""
   PUBLIC_RECORDS=skipped
+  # Job sources behind a bot challenge after the run; any one needs a person.
+  WALLED=0
   SOURCE_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/refresh-sources-XXXXXX")"
   SNAPSHOT_MODE=bundled
   BASE_DIR="$REPO_ROOT/apps/web/.cache/snapshot-base"
@@ -274,6 +276,10 @@ refresh_main() {
 
   SUMMARY="jobs $JOBS, events $EVENTS, tests $TESTS, changed $CHANGED, live $PUBLIC"
   [[ "$PUBLIC_RECORDS" != skipped ]] && SUMMARY="$SUMMARY, public records $PUBLIC_RECORDS"
+  local unread
+  unread="$(node "$REPO_ROOT/scripts/unread-sources.mjs" "$REPO_ROOT/apps/web/src/data/jobs-snapshot.json")"
+  WALLED="${unread%%$'\t'*}"
+  [[ -n "${unread#*$'\t'}" ]] && SUMMARY="$SUMMARY, ${unread#*$'\t'}"
   step "Done: $SUMMARY"
   if [[ "$JOBS" == failure || "$EVENTS" == failure || "$PUBLIC" == failure ]]; then
     exit 1
@@ -504,6 +510,8 @@ on_exit() {
     notify_attention "Refresh needs attention: $SUMMARY. Log: $REFRESH_LOG_FILE"
   elif [[ "$TESTS" == failure ]]; then
     notify_attention "Refresh published, but unit tests failed on today's data: $SUMMARY. Log: $REFRESH_LOG_FILE"
+  elif [[ "${WALLED:-0}" != 0 ]]; then
+    notify_attention "Refresh published, but $WALLED job sources answer with a bot challenge and aren't listed: $SUMMARY. See data-triage.md."
   elif [[ "$SUMMARY" != "stood down" ]]; then
     notify "Refresh done: $SUMMARY"
   fi

@@ -38,6 +38,12 @@ export function jobSourcePolicy(sourceId: string) {
   return byId.get(sourceId)?.policy;
 }
 
+/** The page the source's openings are read from, as registered. */
+export function jobSourceUrl(sourceId: string): string | null {
+  const source = byId.get(sourceId)?.source;
+  return (source && "sourceUrl" in source ? source.sourceUrl : null) ?? null;
+}
+
 export function isAutomaticJobSource(sourceId: string): boolean {
   return jobSourcePolicy(sourceId)?.automatic === true;
 }
