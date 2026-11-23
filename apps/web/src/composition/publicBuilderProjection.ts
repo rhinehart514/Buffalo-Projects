@@ -10,6 +10,8 @@ import type {
 } from "@/composition/publicBuilderTypes";
 import type { BuilderReadModel, GitHubStats } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
+import type { ImportState } from "@/projectImport/model";
+import { publicStageFor } from "@/projectImport/projectStage";
 
 type FirestoreDateLike = Date | string | { toDate: () => Date };
 
@@ -130,7 +132,11 @@ export function toPublicClientBuilder(
   return projection;
 }
 
-export function toPublicClientProject(project: Project): PublicProjectClient {
+export function toPublicClientProject(
+  project: Project,
+  grid: ImportState | null = null,
+  nowMs: number = Date.now(),
+): PublicProjectClient {
   if (project.privacy !== "public" && project.privacy !== "link") {
     throw new Error("Cannot serialize a private project for a public client.");
   }
@@ -186,8 +192,12 @@ export function toPublicClientProject(project: Project): PublicProjectClient {
   if (project.curation !== undefined) {
     projection.curation = project.curation;
   }
-  if (project.stage !== undefined) {
-    projection.stage = project.stage;
+  // Stage is the Grid's, read from evidence; a typed stage never shows.
+  const stage = publicStageFor(project, grid, nowMs);
+  if (stage) {
+    projection.stage = stage.stage;
+    projection.stageWords = stage.word;
+    projection.stageQuiet = stage.quiet;
   }
   if (project.category !== undefined) {
     projection.category = project.category;
@@ -201,8 +211,10 @@ export function toPublicClientProject(project: Project): PublicProjectClient {
 
 export function toPublicClientProjects(
   projects: readonly Project[],
+  grid: ImportState | null = null,
+  nowMs: number = Date.now(),
 ): PublicProjectClient[] {
-  return projects.map(toPublicClientProject);
+  return projects.map((project) => toPublicClientProject(project, grid, nowMs));
 }
 
 export function toPublicClientVouches(

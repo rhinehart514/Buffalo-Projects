@@ -30,6 +30,8 @@ import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { listProfileCredits } from "@/projectEngagements/service";
+import type { ImportState } from "@/projectImport/model";
+import { readImportState } from "@/projectImport/store";
 import {
   activeProfileShareToken,
   canReadPublicProjectPage,
@@ -122,6 +124,8 @@ export interface PublicBuilderReadDependencies {
   getShownSkills?: (uid: string, reader: SkillReader) => Promise<ShownSkill[]>;
   shareRoom?: (builderId: string, readerId: string) => Promise<boolean>;
   getOrganizationCredits: typeof listProfileCredits;
+  /** The owner's Grid, which alone decides a Project's Stage. */
+  getImportState?: (uid: string) => Promise<ImportState | null>;
 }
 
 const DEFAULT_DEPENDENCIES: PublicBuilderReadDependencies = {
@@ -135,7 +139,21 @@ const DEFAULT_DEPENDENCIES: PublicBuilderReadDependencies = {
   getShownSkills: skillsService.readShownSkills,
   shareRoom: shareSkillsRoom,
   getOrganizationCredits: listProfileCredits,
+  getImportState: (uid) => readImportState(uid),
 };
+
+/** The owner's Grid, or none: an outage drops Stages, never the page. */
+async function readGrid(
+  dependencies: PublicBuilderReadDependencies,
+  uid: string,
+): Promise<ImportState | null> {
+  try {
+    return (await dependencies.getImportState?.(uid)) ?? null;
+  } catch (error) {
+    console.error("[profile] grid unavailable", error);
+    return null;
+  }
+}
 
 function profileUrl(siteUrl: string, handle: string, token?: string): string {
   return `${siteUrl}/b/${handle}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
@@ -308,7 +326,10 @@ async function fullBuilderRecordProjection(
       ...identity,
       cacheScope: input.readerUid ? "private" : identity.cacheScope,
       shownSkills,
-      projects: toPublicClientProjects(visibleProjects),
+      projects: toPublicClientProjects(
+        visibleProjects,
+        await readGrid(dependencies, builder.uid),
+      ),
       vouches: toPublicClientVouches(visibleVouches),
       workEntries: toPublicClientWorkEntries(workEntries),
       ownerCreditsByProject: Object.fromEntries(
@@ -476,7 +497,10 @@ export async function resolvePublicProjectRecord(
         : null;
   const base = {
     builder: toPublicClientBuilder(builder, { githubStats: undefined }),
-    project: toPublicClientProject(project),
+    project: toPublicClientProject(
+      project,
+      await readGrid(dependencies, builder.uid),
+    ),
     builderHref,
     projectPath: project.slug || project.id,
     cacheScope: routeToken ? ("private" as const) : ("public" as const),

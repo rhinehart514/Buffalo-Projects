@@ -2,6 +2,7 @@ import type { ProjectCuration } from "@buffalo/schema";
 import type { WorkEntry } from "@buffalo/schema";
 
 import type { GitHubStats, Track } from "@/domain/builderContract";
+import type { ProductStage } from "@/projectImport/productState";
 
 /** Visibility states allowed to cross the public Builder projection boundary. */
 export type PublicProjectVisibility = "public" | "link";
@@ -63,7 +64,11 @@ export interface PublicProjectClient {
   order: number;
   curation?: ProjectCuration;
   lastActiveAt?: string;
-  stage?: string;
+  /** The Grid's Stage for the repository this Project names, when public. */
+  stage?: ProductStage;
+  /** "Live", "Building · quiet". */
+  stageWords?: string;
+  stageQuiet?: boolean;
   category?: string;
 }
 

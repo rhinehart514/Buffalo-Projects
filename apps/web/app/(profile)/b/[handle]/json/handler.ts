@@ -206,7 +206,10 @@ function buildProjectPacket({
     description: project.description,
     pageUrl: projectPageUrl(siteUrl, handle, project, token),
     visibility: visibleProjectLabel(project),
+    // Read from the Grid's evidence for the project's public repository;
+    // null when there is none. Never typed by anyone.
     stage: project.stage ?? null,
+    stageQuiet: project.stageQuiet ?? null,
     category: project.category ?? null,
     primarySkills: project.primarySkills ?? [],
     currentAsk: project.currentAsk ?? null,
@@ -590,6 +593,7 @@ export function createBuilderJsonHandler(
         pageUrl: p.pageUrl,
         visibility: p.visibility,
         stage: p.stage,
+        stageQuiet: p.stageQuiet,
         category: p.category,
         primarySkills: p.primarySkills,
         currentAsk: p.currentAsk,
