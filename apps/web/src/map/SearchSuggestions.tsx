@@ -4,6 +4,10 @@ import styles from "./SearchSuggestions.module.css";
 import type { SearchSuggestion } from "./suggestSearches";
 
 import {
+  Autocomplete,
+  type AutocompleteContentProps,
+} from "@/components/ui/Autocomplete";
+import {
   Briefcase,
   CalendarDots,
   MagnifyingGlass,
@@ -33,25 +37,25 @@ function Completion({ text, typed }: { text: string; typed: string }) {
   );
 }
 
-export function suggestionOptionId(listId: string, index: number) {
-  return `${listId}-${index}`;
+/** What the input reads back for a suggestion, and how Base UI names it. */
+export function suggestionText(suggestion: SearchSuggestion) {
+  return suggestion.kind === "search" ? suggestion.query : suggestion.title;
 }
 
-/** The search box's suggestion list; the input keeps focus and the keys. */
+/**
+ * The search box's suggestion plate. Render it inside `Autocomplete.Root`,
+ * which keeps focus in the input and owns the arrow, Enter and Escape keys.
+ */
 export function SearchSuggestions({
-  id,
+  anchor,
   query,
   suggestions,
-  activeIndex,
   onPick,
-  onHover,
 }: {
-  id: string;
+  anchor: AutocompleteContentProps["anchor"];
   query: string;
   suggestions: readonly SearchSuggestion[];
-  activeIndex: number;
   onPick: (suggestion: SearchSuggestion) => void;
-  onHover: (index: number) => void;
 }) {
   const sections = [
     {
@@ -68,27 +72,20 @@ export function SearchSuggestions({
     },
   ].filter((section) => section.entries.length);
   return (
-    <div className={styles["panel"]}>
-      <div
-        id={id}
-        role="listbox"
+    <Autocomplete.Content
+      anchor={anchor}
+      className={styles["panel"]}
+      positionerClassName={styles["positioner"]}
+    >
+      <Autocomplete.List
         aria-label="Search suggestions"
         className={styles["list"]}
       >
-        {sections.map((section, sectionIndex) => (
-          <div
-            key={section.label}
-            role="group"
-            aria-labelledby={`${id}-group-${sectionIndex}`}
-            className={styles["section"]}
-          >
-            <div
-              id={`${id}-group-${sectionIndex}`}
-              className={styles["head"]}
-              aria-hidden
-            >
+        {sections.map((section) => (
+          <Autocomplete.Group key={section.label} className={styles["section"]}>
+            <Autocomplete.GroupLabel className={styles["head"]}>
               {section.label}
-            </div>
+            </Autocomplete.GroupLabel>
             {section.entries.map(({ suggestion, index }) => {
               const Icon =
                 suggestion.kind === "item"
@@ -97,19 +94,12 @@ export function SearchSuggestions({
                     ? RotateCcw
                     : MagnifyingGlass;
               return (
-                // Combobox pattern: focus stays in the search box, which handles
-                // arrow keys and Enter through aria-activedescendant.
-                // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
-                <div
+                <Autocomplete.Item
                   key={suggestion.id}
-                  id={suggestionOptionId(id, index)}
-                  role="option"
-                  aria-selected={index === activeIndex}
+                  value={suggestion}
+                  index={index}
                   className={styles["option"]}
-                  // Keep focus in the search box while choosing with the pointer.
-                  onMouseDown={(event) => event.preventDefault()}
                   onClick={() => onPick(suggestion)}
-                  onMouseMove={() => onHover(index)}
                 >
                   <span className={styles["icon"]} aria-hidden>
                     <Icon />
@@ -126,12 +116,12 @@ export function SearchSuggestions({
                       </span>
                     </>
                   )}
-                </div>
+                </Autocomplete.Item>
               );
             })}
-          </div>
+          </Autocomplete.Group>
         ))}
-      </div>
+      </Autocomplete.List>
       <p className={styles["keys"]} aria-hidden>
         <span>
           <kbd>↑</kbd>
@@ -144,6 +134,6 @@ export function SearchSuggestions({
           <kbd>Esc</kbd> to close
         </span>
       </p>
-    </div>
+    </Autocomplete.Content>
   );
 }

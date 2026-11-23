@@ -100,8 +100,10 @@
   text-decoration: none;
   transition: opacity var(--bp-motion-micro) var(--bp-ease-enter);
 }
-a.door:hover {
-  opacity: 0.75;
+@media (hover: hover) {
+  a.door:hover {
+    opacity: 0.75;
+  }
 }
 a.door:focus-visible {
   outline: 2px solid var(--bp-focus);
@@ -278,5 +280,25 @@ a.door:focus-visible {
   }
   .cohortCopy {
     padding-inline: 0.75rem;
+  }
+}
+
+/* How it works slides open. Browsers without ::details-content
+   open instantly; the content stays in the DOM, so find-in-page still reaches it. */
+@supports selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .details {
+      interpolate-size: allow-keywords;
+    }
+    .details::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size var(--bp-motion-state) var(--bp-ease-enter),
+        content-visibility var(--bp-motion-state) allow-discrete;
+    }
+    .details[open]::details-content {
+      block-size: auto;
+    }
   }
 }

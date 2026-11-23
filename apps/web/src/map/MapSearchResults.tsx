@@ -23,6 +23,7 @@ import type { MapSearchState } from "./useMapSearch";
 import { SaveSearchCard } from "@/alerts/SaveSearchCard";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button } from "@/components/ui/Button";
+import { LinkPending } from "@/components/ui/LinkPending";
 import { ArrowRight, ChevronRight, X } from "@/icons";
 import {
   groupRequisitions,
@@ -405,10 +406,15 @@ function EmployerPanel({
             return (
               <li key={group.key} className={styles["posting"]}>
                 <span className={styles["body"]}>
-                  <Link href={first.detailPath} className={styles["title"]}>
+                  <Link
+                    href={first.detailPath}
+                    className={styles["title"]}
+                    transitionTypes={["nav-forward"]}
+                  >
                     {rest.length
                       ? `${group.title} — ${group.jobs.length} openings`
                       : first.title}
+                    <LinkPending />
                   </Link>
                   <span className={styles["meta"]}>{first.location}</span>
                   {rest.length ? (
@@ -416,8 +422,12 @@ function EmployerPanel({
                       {group.jobs.map((posting, index) => (
                         <span key={posting.id}>
                           {index ? " · " : ""}
-                          <Link href={posting.detailPath}>
+                          <Link
+                            href={posting.detailPath}
+                            transitionTypes={["nav-forward"]}
+                          >
                             Opening {index + 1}
+                            <LinkPending />
                           </Link>
                         </span>
                       ))}

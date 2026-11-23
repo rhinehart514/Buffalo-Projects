@@ -31,8 +31,10 @@
   font-size: var(--text-sm);
   text-decoration: none;
 }
-.back:hover {
-  color: var(--bp-text);
+@media (hover: hover) {
+  .back:hover {
+    color: var(--bp-text);
+  }
 }
 .lead {
   margin: 8px 0 0;

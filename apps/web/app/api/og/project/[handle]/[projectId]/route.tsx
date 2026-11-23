@@ -8,6 +8,7 @@ import {
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { OG_THEME } from "@/lib/ogTheme";
+import { metaDescription } from "@/lib/searchSnippet";
 import {
   getProjectById,
   isProjectVisibleOnBuilderPage,
@@ -199,8 +200,7 @@ export async function GET(
                 lineHeight: 1.4,
               }}
             >
-              {project.description.slice(0, 120)}
-              {project.description.length > 120 ? "..." : ""}
+              {metaDescription(project.description, 120)}
             </p>
           )}
 

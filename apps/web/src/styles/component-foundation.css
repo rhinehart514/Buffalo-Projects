@@ -254,8 +254,10 @@
   color: var(--bp-text-muted);
   opacity: 1;
 }
-.ui-input:hover:not(:disabled) {
-  border-color: var(--bp-text-muted);
+@media (hover: hover) {
+  .ui-input:hover:not(:disabled) {
+    border-color: var(--bp-text-muted);
+  }
 }
 .ui-input:focus-visible {
   border-color: var(--bp-signal-ink);
@@ -342,8 +344,10 @@
   line-height: 24px;
   cursor: pointer;
 }
-.ui-selection:hover {
-  background: var(--bp-surface-pressed);
+@media (hover: hover) {
+  .ui-selection:hover {
+    background: var(--bp-surface-pressed);
+  }
 }
 .ui-selection[data-pressed] {
   background: var(--bp-signal-soft);
@@ -808,6 +812,20 @@
     width: 44px;
     min-width: 44px;
     height: 44px;
+  }
+  /* A tag or badge that acts keeps its 24px look; only the touch area grows
+     to 44px. Checkboxes and switches already carry a ::before hit area. */
+  :is(a, button, [role="button"]):is(.ui-tag:not(.ui-selection), .ui-badge) {
+    position: relative;
+  }
+  :is(a, button, [role="button"]):is(
+      .ui-tag:not(.ui-selection),
+      .ui-badge
+    )::after {
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+    content: "";
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1295,4 +1313,43 @@
   display: inline-flex;
   gap: 8px;
   font-family: inherit; /* not the [data-slot] face: it inherits, as before */
+}
+
+/* ── Tooltip ─────────────────────────────────────────────────────────────
+   A control's short name on hover or focus: the overlay plate made small.
+   White, one shadow, no border. It never takes the pointer, and a warm
+   group (data-instant) swaps between neighbors without animating. */
+[data-slot="tooltip-positioner"] {
+  z-index: 90;
+}
+[data-slot="tooltip-popup"] {
+  max-width: min(240px, calc(100vw - 32px));
+  padding: 4px 8px;
+  border-radius: var(--ui-radius-inner);
+  background: var(--bp-surface-raised);
+  color: var(--bp-text);
+  box-shadow: var(--bp-shadow-floating);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 16px;
+  pointer-events: none;
+  transform-origin: var(--transform-origin, bottom center);
+  transition:
+    opacity 120ms var(--bp-ease-enter),
+    scale 120ms var(--bp-ease-enter);
+}
+[data-slot="tooltip-popup"]:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  scale: 0.96;
+}
+[data-slot="tooltip-popup"][data-instant] {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="tooltip-popup"] {
+    transition: opacity 80ms linear;
+  }
+  [data-slot="tooltip-popup"]:is([data-starting-style], [data-ending-style]) {
+    scale: 1;
+  }
 }

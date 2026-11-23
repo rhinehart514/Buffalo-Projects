@@ -171,6 +171,11 @@
   min-height: 64px;
   padding: 10px 12px;
   transition: background var(--bp-motion-micro, 120ms) ease-out;
+  /* "Show all" can open long lists: skip rendering rows off screen. Rows
+     carry no shadow outside their box, so paint containment clips nothing;
+     `auto` remembers each row's real height once it has rendered. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
 }
 .row + .row,
 .panel > li + li,

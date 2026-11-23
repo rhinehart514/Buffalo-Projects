@@ -1,10 +1,10 @@
-/* A frosted sheet under the search box. The active row takes the signal. */
-.panel {
-  position: absolute;
+/* A frosted sheet under the search bar, as wide as it. The highlighted row
+   takes the signal. */
+.positioner {
   z-index: 70;
-  top: calc(100% + 8px);
-  left: 0;
-  right: 0;
+  width: var(--anchor-width);
+}
+.panel {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--bp-surface) 80%, transparent);
   border-radius: 18px;
@@ -43,7 +43,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-.option[aria-selected="true"] {
+.option[data-highlighted] {
   background: color-mix(in srgb, var(--bp-signal-active) 8%, transparent);
   color: var(--bp-signal-ink);
 }
@@ -64,7 +64,7 @@
   width: 15px;
   height: 15px;
 }
-.option[aria-selected="true"] .icon {
+.option[data-highlighted] .icon {
   background: hsl(var(--primary));
   color: var(--bp-on-signal);
 }

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import styles from "./HubPage.module.css";
 
+import { LinkPending } from "@/components/ui/LinkPending";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 export interface HubCrumb {
@@ -121,8 +122,13 @@ export function HubRow({
     <li className={styles["row"]} data-listing="">
       <div className={styles["rowCopy"]}>
         {meta ? <span className={styles["rowMeta"]}>{meta}</span> : null}
-        <Link href={href} className={styles["rowLink"]}>
+        <Link
+          href={href}
+          className={styles["rowLink"]}
+          transitionTypes={["nav-forward"]}
+        >
           {title}
+          <LinkPending />
         </Link>
         {detail ? <span className={styles["rowDetail"]}>{detail}</span> : null}
         {extra ? <div className={styles["rowExtra"]}>{extra}</div> : null}
@@ -247,9 +253,11 @@ export function HubLinks({
                 <Link
                   href={link.href}
                   aria-current={link.href === current ? "page" : undefined}
+                  className="relative"
                 >
                   {link.label}
                   {count}
+                  <LinkPending />
                 </Link>
               ) : (
                 <span>

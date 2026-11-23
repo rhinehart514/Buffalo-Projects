@@ -1,4 +1,5 @@
 import Link from "next/link";
+import * as React from "react";
 import type { ReactNode } from "react";
 
 import styles from "./PublicDetail.module.css";
@@ -31,6 +32,39 @@ interface PublicDetailProps {
   aside: ReactNode;
 }
 
+// Next renders with its bundled React canary, which has ViewTransition. The
+// stable react package that unit tests render with does not, so there the
+// page renders without the transition boundary.
+const ViewTransition: typeof React.ViewTransition | undefined =
+  React.ViewTransition;
+
+const DIRECTIONAL = {
+  "nav-forward": "nav-forward",
+  "nav-back": "nav-back",
+  default: "none",
+} as const;
+
+/**
+ * A role or event slides in from the right when opened from a list and back
+ * out to the right on its own back link. Browser back/forward and refreshes
+ * carry no type, so they keep the root crossfade only.
+ */
+export function DetailTransition({ children }: { children: ReactNode }) {
+  if (!ViewTransition) {
+    return children;
+  }
+  return (
+    <ViewTransition enter={DIRECTIONAL} exit={DIRECTIONAL} default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+
+/**
+ * One role or one event. The title and the actions share the first screen,
+ * the facts follow the title, and a wide window sets the posting's own text
+ * beside the facts instead of under them.
+ */
 export function PublicDetail({
   kind = "job",
   structuredData,
@@ -46,6 +80,7 @@ export function PublicDetail({
   aside,
 }: PublicDetailProps) {
   return (
+    <DetailTransition>
     <main className={styles["page"]} data-kind={kind}>
       {structuredData.map((value, index) => (
         <script
@@ -55,7 +90,11 @@ export function PublicDetail({
         />
       ))}
       <div className={styles["wrap"]}>
-        <Link href={backHref} className={styles["back"]}>
+        <Link
+          href={backHref}
+          className={styles["back"]}
+          transitionTypes={["nav-back"]}
+        >
           ← {backLabel}
         </Link>
         <div className={styles["hero"]} data-has-media={Boolean(media.src)}>
@@ -75,7 +114,12 @@ export function PublicDetail({
               className={`${styles["card"]} ${styles["media"]}`}
               data-contain={String(Boolean(media.contain))}
             >
-              <img src={media.src} alt={media.alt ?? ""} />
+              <img
+                src={media.src}
+                alt={media.alt ?? ""}
+                fetchPriority="high"
+                decoding="async"
+              />
             </div>
           ) : null}
         </div>
@@ -110,5 +154,6 @@ export function PublicDetail({
         </div>
       </div>
     </main>
+    </DetailTransition>
   );
 }

@@ -46,8 +46,10 @@
   text-underline-offset: 0.18em;
 }
 
-.paper a:hover {
-  text-decoration-color: var(--accent);
+@media (hover: hover) {
+  .paper a:hover {
+    text-decoration-color: var(--accent);
+  }
 }
 
 .paper :focus-visible {
@@ -123,8 +125,10 @@
   text-decoration-color: var(--on-blue-faint);
 }
 
-.masthead a:hover {
-  text-decoration-color: var(--band-ink);
+@media (hover: hover) {
+  .masthead a:hover {
+    text-decoration-color: var(--band-ink);
+  }
 }
 
 .masthead :focus-visible {
@@ -296,8 +300,10 @@
   color: var(--ink) !important;
 }
 
-.buttonQuiet:hover {
-  background: var(--bp-surface-pressed);
+@media (hover: hover) {
+  .buttonQuiet:hover {
+    background: var(--bp-surface-pressed);
+  }
 }
 
 @media (pointer: coarse) {
@@ -490,8 +496,10 @@
     padding var(--bp-motion-move) var(--ease);
 }
 
-.toc a:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .toc a:hover {
+    color: var(--ink);
+  }
 }
 
 .toc a[aria-current] {
@@ -792,8 +800,10 @@
   font-weight: var(--font-weight-semibold);
 }
 
-a.editionColumn:hover .editionBar {
-  background: color-mix(in srgb, var(--band-ink) 34%, transparent);
+@media (hover: hover) {
+  a.editionColumn:hover .editionBar {
+    background: color-mix(in srgb, var(--band-ink) 34%, transparent);
+  }
 }
 
 .editionsBand :focus-visible {

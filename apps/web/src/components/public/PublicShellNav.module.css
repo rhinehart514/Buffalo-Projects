@@ -66,8 +66,10 @@
   transition: opacity var(--bp-motion-micro) var(--bp-ease-enter);
 }
 
-.brand:hover {
-  opacity: 0.8;
+@media (hover: hover) {
+  .brand:hover {
+    opacity: 0.8;
+  }
 }
 
 .brand svg {
@@ -108,14 +110,20 @@
   transition: transform var(--bp-motion-micro) var(--bp-ease-enter);
 }
 
-.link:hover {
-  color: var(--bp-text);
+@media (hover: hover) {
+  .link:hover {
+    color: var(--bp-text);
+  }
 }
 
-.link:hover::after,
 .link:focus-visible::after,
 .link[aria-current="page"]::after {
   transform: scaleX(1);
+}
+@media (hover: hover) {
+  .link:hover::after {
+    transform: scaleX(1);
+  }
 }
 
 .link[aria-current="page"] {
@@ -239,9 +247,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-.nav [data-nav-control]:hover,
 .nav [data-nav-control][data-popup-open] {
   background: var(--bp-field-secondary);
+}
+@media (hover: hover) {
+  .nav [data-nav-control]:hover {
+    background: var(--bp-field-secondary);
+  }
 }
 
 .nav [data-nav-control][aria-pressed="true"] {

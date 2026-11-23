@@ -71,6 +71,7 @@
   font-size: 0.875rem;
   color: hsl(var(--muted-foreground));
   line-height: 1.6;
+  font-variant-numeric: tabular-nums;
 }
 .status {
   color: hsl(var(--foreground));
@@ -230,6 +231,7 @@
   color: hsl(var(--muted-foreground));
   font-size: 0.875rem;
   line-height: 1.6;
+  font-variant-numeric: tabular-nums;
 }
 .panel :global(.ui-action) {
   width: 100%;

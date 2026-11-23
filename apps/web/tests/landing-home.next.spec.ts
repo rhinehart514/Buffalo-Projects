@@ -68,7 +68,7 @@ test.describe("Buffalo Projects public journey", () => {
     });
 
     await expect(
-      page.getByRole("searchbox", {
+      page.getByRole("combobox", {
         name: "Search the Buffalo map",
       }),
     ).toHaveValue("prototype a neighborhood tool");
@@ -77,7 +77,7 @@ test.describe("Buffalo Projects public journey", () => {
       page.getByRole("button", { name: "Explore the cohorts" }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole("searchbox", { name: "Search the Buffalo map" }),
+      page.getByRole("combobox", { name: "Search the Buffalo map" }),
     ).toHaveValue("prototype a neighborhood tool");
   });
 

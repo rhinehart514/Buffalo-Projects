@@ -88,8 +88,10 @@
   text-underline-offset: 3px;
 }
 
-.action :is(a, button):hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .action :is(a, button):hover {
+    text-decoration: underline;
+  }
 }
 
 /* Narrow: the figure stays on the right edge; the way in drops under the row. */

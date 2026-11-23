@@ -25,8 +25,10 @@
   text-decoration: none;
 }
 
-.jumpRow a:hover {
-  opacity: 0.6;
+@media (hover: hover) {
+  .jumpRow a:hover {
+    opacity: 0.6;
+  }
 }
 
 .count {
@@ -97,9 +99,11 @@
   text-decoration: none;
 }
 
-.itemTitle a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+@media (hover: hover) {
+  .itemTitle a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
 
 .text {
@@ -117,8 +121,10 @@
   text-underline-offset: 4px;
 }
 
-.action:hover {
-  opacity: 0.6;
+@media (hover: hover) {
+  .action:hover {
+    opacity: 0.6;
+  }
 }
 
 /* Empty and failed sections keep their place and say how to get on them. */
@@ -149,8 +155,10 @@
   text-underline-offset: 4px;
 }
 
-.more a:hover {
-  opacity: 0.6;
+@media (hover: hover) {
+  .more a:hover {
+    opacity: 0.6;
+  }
 }
 
 .note {

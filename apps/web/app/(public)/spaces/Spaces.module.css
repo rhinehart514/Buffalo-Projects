@@ -265,9 +265,11 @@
   color: var(--bp-text);
   border-color: var(--bp-signal-active);
 }
-.audienceLinks a:hover {
-  color: var(--bp-signal-ink);
-  border-color: var(--bp-border-strong);
+@media (hover: hover) {
+  .audienceLinks a:hover {
+    color: var(--bp-signal-ink);
+    border-color: var(--bp-border-strong);
+  }
 }
 .directoryControls {
   display: grid;
@@ -322,8 +324,10 @@
   text-decoration: none;
   transition: color var(--bp-motion-micro);
 }
-.spaceIdentity h3 a:hover {
-  color: var(--bp-signal-ink);
+@media (hover: hover) {
+  .spaceIdentity h3 a:hover {
+    color: var(--bp-signal-ink);
+  }
 }
 .capabilityTags {
   display: flex;
@@ -371,8 +375,10 @@
   object-fit: cover;
   transition: transform var(--bp-motion-move) cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.plannedImage:hover img {
-  transform: scale(1.02);
+@media (hover: hover) {
+  .plannedImage:hover img {
+    transform: scale(1.02);
+  }
 }
 .plannedCopy .sectionHeading {
   margin-top: 1rem;
@@ -427,7 +433,9 @@
   .spaceIdentity h3 a {
     transition: none;
   }
-  .plannedImage:hover img {
-    transform: none;
+  @media (hover: hover) {
+    .plannedImage:hover img {
+      transform: none;
+    }
   }
 }

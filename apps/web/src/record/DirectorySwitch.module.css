@@ -22,8 +22,10 @@
     color var(--bp-motion-micro) var(--bp-ease-enter);
 }
 
-.link:hover {
-  color: var(--bp-text);
+@media (hover: hover) {
+  .link:hover {
+    color: var(--bp-text);
+  }
 }
 
 .link[aria-current="page"] {

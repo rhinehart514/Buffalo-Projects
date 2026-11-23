@@ -48,3 +48,14 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+@media (pointer: coarse) {
+  .manage {
+    position: relative;
+  }
+  .manage::after {
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: 0;
+    content: "";
+  }
+}

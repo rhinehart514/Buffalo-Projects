@@ -80,7 +80,6 @@
 }
 .field textarea {
   min-height: 112px;
-  resize: vertical;
 }
 .field input::placeholder,
 .field textarea::placeholder {

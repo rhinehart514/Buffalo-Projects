@@ -148,13 +148,16 @@
   flex-shrink: 0;
   transition: transform 120ms ease;
 }
-.group:hover .interestAction,
-.about:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.group:hover .interestAction svg {
-  transform: translateX(4px);
+@media (hover: hover) {
+  .group:hover .interestAction,
+  .about:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .group:hover .interestAction svg {
+    transform: translateX(4px);
+  }
 }
 .planning {
   margin: 0 0 24px;
@@ -199,7 +202,9 @@
   .interestAction svg {
     transition: none;
   }
-  .group:hover .interestAction svg {
-    transform: none;
+  @media (hover: hover) {
+    .group:hover .interestAction svg {
+      transform: none;
+    }
   }
 }

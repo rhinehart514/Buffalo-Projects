@@ -313,13 +313,15 @@
   opacity: 0.6;
 }
 
-.empty:hover .mono {
-  opacity: 1;
-}
+@media (hover: hover) {
+  .empty:hover .mono {
+    opacity: 1;
+  }
 
-.cell:hover,
-.empty:hover {
-  background: var(--project-grid-cell-hover-background);
+  .cell:hover,
+  .empty:hover {
+    background: var(--project-grid-cell-hover-background);
+  }
 }
 
 .active {
@@ -327,8 +329,10 @@
   color: var(--bg);
 }
 
-.active:hover {
-  background: var(--ink);
+@media (hover: hover) {
+  .active:hover {
+    background: var(--ink);
+  }
 }
 
 .active span {
@@ -376,8 +380,10 @@
   color: var(--muted);
 }
 
-.hidden button:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .hidden button:hover {
+    color: var(--ink);
+  }
 }
 
 .sources {

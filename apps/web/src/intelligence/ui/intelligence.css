@@ -31,8 +31,10 @@
   color: inherit;
   text-underline-offset: 4px;
 }
-.intel-page a:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .intel-page a:hover {
+    text-decoration: underline;
+  }
 }
 .intel-page :focus-visible,
 .intel-search :focus-visible {
@@ -323,10 +325,12 @@
   stroke-linejoin: round;
   stroke-width: 1.5;
 }
-.intel-chat-header > a:hover {
-  background: var(--bp-surface-pressed, hsl(var(--accent)));
-  text-decoration: none;
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .intel-chat-header > a:hover {
+    background: var(--bp-surface-pressed, hsl(var(--accent)));
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
 }
 .intel-chat {
   display: flex;
@@ -456,9 +460,11 @@
 .intel-page .intel-chat-prompts button:last-child {
   border-right: 0;
 }
-.intel-page .intel-chat-prompts button:hover {
-  background: var(--bp-surface-hover, hsl(var(--muted)));
-  color: var(--bp-text);
+@media (hover: hover) {
+  .intel-page .intel-chat-prompts button:hover {
+    background: var(--bp-surface-hover, hsl(var(--muted)));
+    color: var(--bp-text);
+  }
 }
 .intel-chat-prompts button svg {
   width: 17px;
@@ -574,9 +580,11 @@
   text-decoration-color: transparent;
   transition: color var(--bp-motion-fast, 120ms) var(--bp-ease-enter, ease);
 }
-.intel-chat-result h3 a:hover {
-  color: var(--bp-signal-ink);
-  text-decoration: underline;
+@media (hover: hover) {
+  .intel-chat-result h3 a:hover {
+    color: var(--bp-signal-ink);
+    text-decoration: underline;
+  }
 }
 .intel-chat-result-body > p:not(.intel-chat-result-kind) {
   display: -webkit-box;
@@ -698,9 +706,11 @@
   stroke-linejoin: round;
   stroke-width: 1.7;
 }
-.intel-page .intel-chat-composer button:hover:not(:disabled) {
-  background: var(--bp-signal-ink, hsl(var(--primary-hover)));
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .intel-page .intel-chat-composer button:hover:not(:disabled) {
+    background: var(--bp-signal-ink, hsl(var(--primary-hover)));
+    transform: translateY(-1px);
+  }
 }
 .intel-page .intel-chat-composer button:disabled {
   background: var(--bp-field-secondary, hsl(var(--muted)));
@@ -810,5 +820,44 @@
   .intel-chat-header > a,
   .intel-page .intel-chat-composer button {
     transition: none;
+  }
+}
+
+/* Small chat controls keep their look; on touch the hit area grows to 44px. */
+@media (pointer: coarse) {
+  .intel-chat-header > a,
+  .intel-chat-source a,
+  .intel-chat-coverage summary,
+  .intel-page .intel-chat-composer button {
+    position: relative;
+  }
+  .intel-chat-header > a::after,
+  .intel-chat-source a::after,
+  .intel-chat-coverage summary::after,
+  .intel-page .intel-chat-composer button::after {
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+    content: "";
+  }
+}
+
+/* Sources and limits slide open. Browsers without ::details-content
+   open instantly; the content stays in the DOM, so find-in-page still reaches it. */
+@supports selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .intel-chat-coverage {
+      interpolate-size: allow-keywords;
+    }
+    .intel-chat-coverage::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size var(--bp-motion-state) var(--bp-ease-enter),
+        content-visibility var(--bp-motion-state) allow-discrete;
+    }
+    .intel-chat-coverage[open]::details-content {
+      block-size: auto;
+    }
   }
 }

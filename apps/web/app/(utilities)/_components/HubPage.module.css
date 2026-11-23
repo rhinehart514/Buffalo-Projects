@@ -39,8 +39,10 @@
   font-size: var(--text-sm);
   line-height: var(--leading-snug);
 }
-.crumbs a:hover {
-  color: var(--bp-text);
+@media (hover: hover) {
+  .crumbs a:hover {
+    color: var(--bp-text);
+  }
 }
 .header h1 {
   max-width: 28ch;
@@ -79,9 +81,11 @@
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-snug);
 }
-.actions a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+@media (hover: hover) {
+  .actions a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
 }
 
 /* Jump between groups, such as days; stays in reach while scrolling. */
@@ -120,8 +124,10 @@
   line-height: var(--leading-snug);
   white-space: nowrap;
 }
-.jump a:hover {
-  background: var(--bp-surface-hover);
+@media (hover: hover) {
+  .jump a:hover {
+    background: var(--bp-surface-hover);
+  }
 }
 .jump a span,
 .links a span,
@@ -186,8 +192,10 @@
   padding: 12px 16px;
   border-radius: 16px;
 }
-.row:hover {
-  background: var(--bp-surface-hover);
+@media (hover: hover) {
+  .row:hover {
+    background: var(--bp-surface-hover);
+  }
 }
 .rowCopy {
   display: flex;
@@ -246,9 +254,11 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.rowDetail a:hover,
-.rowExtra a:hover {
-  color: var(--bp-text);
+@media (hover: hover) {
+  .rowDetail a:hover,
+  .rowExtra a:hover {
+    color: var(--bp-text);
+  }
 }
 .rowExtra {
   display: flex;
@@ -315,8 +325,10 @@
 .rest summary::-webkit-details-marker {
   display: none;
 }
-.rest summary:hover {
-  background: var(--bp-surface-hover);
+@media (hover: hover) {
+  .rest summary:hover {
+    background: var(--bp-surface-hover);
+  }
 }
 .rest[open] summary {
   margin-bottom: 12px;
@@ -412,8 +424,10 @@
   font-size: var(--text-sm);
   line-height: var(--leading-snug);
 }
-.links a:hover {
-  background: var(--bp-surface-hover);
+@media (hover: hover) {
+  .links a:hover {
+    background: var(--bp-surface-hover);
+  }
 }
 .links a[aria-current="page"] {
   background: var(--bp-text);
@@ -516,5 +530,25 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* The rest of a list slides open. Browsers without ::details-content
+   open instantly; the content stays in the DOM, so find-in-page still reaches it. */
+@supports selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rest {
+      interpolate-size: allow-keywords;
+    }
+    .rest::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size var(--bp-motion-state) var(--bp-ease-enter),
+        content-visibility var(--bp-motion-state) allow-discrete;
+    }
+    .rest[open]::details-content {
+      block-size: auto;
+    }
   }
 }

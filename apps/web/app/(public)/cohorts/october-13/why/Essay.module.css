@@ -105,8 +105,10 @@
   text-decoration: none;
 }
 
-.skip:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .skip:hover {
+    color: var(--ink);
+  }
 }
 
 .body {

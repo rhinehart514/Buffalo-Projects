@@ -80,8 +80,10 @@
   text-decoration: none;
 }
 
-.builder h2 a:hover {
-  color: var(--bp-signal-ink);
+@media (hover: hover) {
+  .builder h2 a:hover {
+    color: var(--bp-signal-ink);
+  }
 }
 
 .handle {

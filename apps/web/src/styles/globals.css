@@ -65,7 +65,7 @@
     @apply bg-background font-sans text-foreground;
     line-height: 1.6;
     overflow-x: hidden;
-    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   h1,
@@ -121,8 +121,10 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  a:hover {
-    @apply text-foreground/70 underline;
+  @media (hover: hover) {
+    a:hover {
+      @apply text-foreground/70 underline;
+    }
   }
 
   a:focus-visible {
@@ -322,6 +324,58 @@
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* ——— Directional navigation ————————————————————————————————————————
+   List → detail links carry transitionTypes={["nav-forward"]}; a detail
+   page's own back link carries "nav-back". PublicDetail maps those types
+   to these classes, so a role or event slides in from the right and back
+   out to the right. Untyped navigations (browser back/forward, refresh)
+   map to "none". The reduced-motion rule above turns all of it off. */
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation:
+    var(--bp-motion-exit) var(--bp-ease-exit) both bp-nav-fade reverse,
+    var(--bp-motion-move) var(--bp-ease-move) both bp-nav-slide reverse;
+}
+
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    var(--bp-motion-enter) var(--bp-ease-enter) var(--bp-motion-exit) both
+      bp-nav-fade,
+    var(--bp-motion-move) var(--bp-ease-move) both bp-nav-slide;
+}
+
+::view-transition-old(.nav-forward) {
+  --bp-nav-offset: -48px;
+}
+
+::view-transition-new(.nav-forward) {
+  --bp-nav-offset: 48px;
+}
+
+::view-transition-old(.nav-back) {
+  --bp-nav-offset: 48px;
+}
+
+::view-transition-new(.nav-back) {
+  --bp-nav-offset: -48px;
+}
+
+@keyframes bp-nav-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes bp-nav-slide {
+  from {
+    translate: var(--bp-nav-offset);
+  }
+  to {
+    translate: 0;
   }
 }
 

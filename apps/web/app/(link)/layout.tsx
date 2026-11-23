@@ -8,7 +8,7 @@ import { PublicThemeProvider } from "@/components/public/PublicThemeProvider";
  */
 export default function LinkLayout({ children }: { children: ReactNode }) {
   return (
-    <PublicThemeProvider className="bp-system min-h-screen bg-background text-foreground">
+    <PublicThemeProvider className="bp-system min-h-dvh bg-background text-foreground">
       <main id="main-content">{children}</main>
     </PublicThemeProvider>
   );

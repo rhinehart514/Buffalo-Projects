@@ -160,10 +160,15 @@
   color: var(--bp-text-muted);
   text-decoration: none;
 }
-.siteLinks a:hover,
 .siteLinks a:focus-visible {
   color: var(--bp-text);
   text-decoration: underline;
+}
+@media (hover: hover) {
+  .siteLinks a:hover {
+    color: var(--bp-text);
+    text-decoration: underline;
+  }
 }
 .shell[data-display="list"] .siteLinks {
   grid-column: 1 / -1;
@@ -242,9 +247,13 @@
   content: "";
   transition: opacity var(--bp-motion-micro);
 }
-.resultItem:hover::before,
 .resultItem[data-hovered]::before {
   opacity: 1;
+}
+@media (hover: hover) {
+  .resultItem:hover::before {
+    opacity: 1;
+  }
 }
 .resultItem[data-active]::before {
   background: var(--bp-signal-faint);
@@ -612,8 +621,10 @@
   color: var(--bp-text);
   transition: background-color var(--bp-motion-micro);
 }
-.locationDisclosure:hover {
-  background: var(--bp-signal-faint);
+@media (hover: hover) {
+  .locationDisclosure:hover {
+    background: var(--bp-signal-faint);
+  }
 }
 .locationDisclosure > svg {
   width: 24px;
@@ -687,8 +698,10 @@
   height: 16px;
   flex: none;
 }
-.openingPreview li a:hover strong {
-  color: var(--bp-signal-ink);
+@media (hover: hover) {
+  .openingPreview li a:hover strong {
+    color: var(--bp-signal-ink);
+  }
 }
 .openingPreviewNote {
   margin: 0 0 4px;
@@ -709,8 +722,10 @@
 .openingGroup summary::-webkit-details-marker {
   display: none;
 }
-.openingGroup summary:hover strong {
-  color: var(--bp-signal-ink);
+@media (hover: hover) {
+  .openingGroup summary:hover strong {
+    color: var(--bp-signal-ink);
+  }
 }
 .openingGroupToggle {
   flex: none;
@@ -1167,10 +1182,15 @@
   font-weight: 650;
 }
 
-.mapCanvas :global(.bp-selection-card-action:hover),
 .mapCanvas :global(.bp-selection-card-action:focus-visible) {
   text-decoration: underline;
   text-underline-offset: 0.18rem;
+}
+@media (hover: hover) {
+  .mapCanvas :global(.bp-selection-card-action:hover) {
+    text-decoration: underline;
+    text-underline-offset: 0.18rem;
+  }
 }
 
 .mapCanvas :global(.bp-selection-card-close) {
@@ -1185,10 +1205,15 @@
   line-height: var(--leading-none);
 }
 
-.mapCanvas :global(.bp-selection-card-close:hover),
 .mapCanvas :global(.bp-selection-card-close:focus-visible) {
   background: var(--bp-signal-faint);
   color: var(--bp-text);
+}
+@media (hover: hover) {
+  .mapCanvas :global(.bp-selection-card-close:hover) {
+    background: var(--bp-signal-faint);
+    color: var(--bp-text);
+  }
 }
 
 /* Coarse pointers grow every map control to the 44px tap minimum. */

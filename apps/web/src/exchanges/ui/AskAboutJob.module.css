@@ -22,9 +22,11 @@
   text-align: start;
 }
 
-.act:hover,
-.line a:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .act:hover,
+  .line a:hover {
+    text-decoration: underline;
+  }
 }
 
 .act:disabled {

@@ -65,7 +65,7 @@ export function Tag({
             data-slot="tag-remove"
             onClick={onRemove}
             aria-label={removeLabel}
-            className="focus-blue -mr-0.5 ml-0 flex shrink-0 items-center justify-center rounded-control p-6 text-current opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+            className="focus-blue -mr-0.5 ml-0 flex shrink-0 items-center justify-center rounded-control p-6 text-current opacity-60 relative transition-opacity hover:opacity-100 focus-visible:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:inset-[min(0px,calc((100%_-_44px)/2))]"
           >
             <X aria-hidden className="size-3.5" />
           </button>

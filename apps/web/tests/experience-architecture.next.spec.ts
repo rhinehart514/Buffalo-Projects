@@ -54,7 +54,7 @@ test.describe("Buffalo Projects experience architecture", () => {
     await page.goto("/?q=designer", { waitUntil: "domcontentloaded" });
     await expect(page.locator('[data-hydrated="true"]')).toBeVisible();
 
-    const search = page.getByRole("searchbox", {
+    const search = page.getByRole("combobox", {
       name: "Search the Buffalo map",
     });
     await expect(search).toHaveValue("designer");

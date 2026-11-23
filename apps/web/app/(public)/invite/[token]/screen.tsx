@@ -129,7 +129,7 @@ export function InviteScreen({
   );
 
   return (
-    <div className="relative -mt-[var(--bp-public-nav-offset)] flex min-h-screen items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
+    <div className="relative -mt-[var(--bp-public-nav-offset)] flex min-h-svh items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-muted/45"

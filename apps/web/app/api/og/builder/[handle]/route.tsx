@@ -4,6 +4,7 @@ import { getBuilderByHandle } from "@/builders/service";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { OG_THEME } from "@/lib/ogTheme";
+import { metaDescription } from "@/lib/searchSnippet";
 import { getBuilderProjects } from "@/projects/repository";
 import { getSiteUrl } from "@/utils/env";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
@@ -237,8 +238,7 @@ export async function GET(
                   lineHeight: 1.3,
                 }}
               >
-                {subtitle.slice(0, 90)}
-                {subtitle.length > 90 ? "..." : ""}
+                {metaDescription(subtitle, 90)}
               </p>
             )}
 
@@ -338,8 +338,7 @@ export async function GET(
                 lineHeight: 1.4,
               }}
             >
-              &ldquo;{completedVouch.text.slice(0, 140)}
-              {completedVouch.text.length > 140 ? "..." : ""}&rdquo;
+              &ldquo;{metaDescription(completedVouch.text, 140)}&rdquo;
             </span>
             {completedVouch.authorName && (
               <span

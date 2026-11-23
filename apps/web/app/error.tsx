@@ -33,7 +33,7 @@ export default function RootError({ error, reset }: RootErrorProps) {
     <main
       role="alert"
       aria-live="assertive"
-      className="relative flex min-h-screen items-center justify-center bg-background px-5 py-12"
+      className="relative flex min-h-dvh items-center justify-center bg-background px-5 py-12"
     >
       <div className="relative w-full max-w-[440px]">
         <Plate

@@ -92,8 +92,10 @@
   align-items: center;
   min-height: 32px;
 }
-.table a:hover {
-  color: var(--bp-signal-ink);
+@media (hover: hover) {
+  .table a:hover {
+    color: var(--bp-signal-ink);
+  }
 }
 @media (max-width: 767px) {
   .table thead {

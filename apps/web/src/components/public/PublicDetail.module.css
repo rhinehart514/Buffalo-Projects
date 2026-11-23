@@ -21,8 +21,10 @@
   text-decoration: none;
   transition: color 120ms;
 }
-.back:hover {
-  color: var(--bp-text);
+@media (hover: hover) {
+  .back:hover {
+    color: var(--bp-text);
+  }
 }
 .hero {
   display: grid;
@@ -203,17 +205,21 @@
   color: var(--bp-on-signal);
   background: var(--bp-signal-active);
 }
-.primary:hover {
-  color: var(--bp-on-signal);
-  background: var(--bp-signal-selected);
+@media (hover: hover) {
+  .primary:hover {
+    color: var(--bp-on-signal);
+    background: var(--bp-signal-selected);
+  }
 }
 .secondary {
   color: var(--bp-text);
   background: var(--bp-surface-raised);
   box-shadow: var(--bp-shadow-control);
 }
-.secondary:hover {
-  background: var(--bp-field-secondary);
+@media (hover: hover) {
+  .secondary:hover {
+    background: var(--bp-field-secondary);
+  }
 }
 .primary:active,
 .secondary:active {
@@ -243,8 +249,10 @@
   text-decoration: none;
   transition: color 120ms;
 }
-.links a:hover {
-  color: var(--bp-signal-ink);
+@media (hover: hover) {
+  .links a:hover {
+    color: var(--bp-signal-ink);
+  }
 }
 .notice {
   margin-top: 24px;

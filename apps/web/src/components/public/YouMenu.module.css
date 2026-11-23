@@ -28,8 +28,10 @@
   transition: background-color var(--bp-motion-micro) var(--bp-ease-enter);
 }
 
-.who:hover {
-  background: var(--bp-surface-hover);
+@media (hover: hover) {
+  .who:hover {
+    background: var(--bp-surface-hover);
+  }
 }
 
 .avatar {
@@ -82,9 +84,11 @@
     color var(--bp-motion-micro) var(--bp-ease-enter);
 }
 
-.settings:hover {
-  background: var(--bp-surface-hover);
-  color: var(--bp-text);
+@media (hover: hover) {
+  .settings:hover {
+    background: var(--bp-surface-hover);
+    color: var(--bp-text);
+  }
 }
 
 .door {
@@ -137,8 +141,10 @@
   transition: background-color var(--bp-motion-micro) var(--bp-ease-enter);
 }
 
-.places a:hover {
-  background: var(--bp-surface-hover);
+@media (hover: hover) {
+  .places a:hover {
+    background: var(--bp-surface-hover);
+  }
 }
 
 .places svg {
@@ -165,9 +171,11 @@
   transition: color var(--bp-motion-micro) var(--bp-ease-enter);
 }
 
-.footer a:hover,
-.footer button:hover:not(:disabled) {
-  color: var(--bp-text);
+@media (hover: hover) {
+  .footer a:hover,
+  .footer button:hover:not(:disabled) {
+    color: var(--bp-text);
+  }
 }
 
 .who:focus-visible,

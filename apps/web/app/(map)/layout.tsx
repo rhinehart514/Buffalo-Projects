@@ -11,7 +11,7 @@ export default function PublicMapLayout({ children }: { children: ReactNode }) {
   preconnect("https://tiles.openfreemap.org", { crossOrigin: "anonymous" });
   return (
     <SurfaceProviders>
-      <div className="bp-system min-h-screen">
+      <div className="bp-system min-h-dvh">
         <PublicMeasurement />
         <main id="main-content">{children}</main>
       </div>

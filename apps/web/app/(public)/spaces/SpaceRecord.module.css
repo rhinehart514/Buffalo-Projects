@@ -90,9 +90,11 @@
   color: var(--space-ink);
 }
 
-.primaryAction:hover,
-.secondaryAction:hover {
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .primaryAction:hover,
+  .secondaryAction:hover {
+    transform: translateY(-1px);
+  }
 }
 
 .section {
@@ -237,10 +239,12 @@
     text-decoration-color var(--bp-motion-micro) var(--bp-ease-enter);
 }
 
-.eventName:hover,
-.operatorName:hover {
-  color: var(--bp-signal-ink);
-  text-decoration-color: var(--space-signal);
+@media (hover: hover) {
+  .eventName:hover,
+  .operatorName:hover {
+    color: var(--bp-signal-ink);
+    text-decoration-color: var(--space-signal);
+  }
 }
 
 .empty {
@@ -467,8 +471,10 @@
   text-decoration: none;
   transition: border-color 200ms;
 }
-.pageNav a:hover {
-  border-color: var(--space-signal);
+@media (hover: hover) {
+  .pageNav a:hover {
+    border-color: var(--space-signal);
+  }
 }
 .groupPath {
   margin-top: var(--bp-space-6);

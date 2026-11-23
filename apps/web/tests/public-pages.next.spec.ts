@@ -35,7 +35,7 @@ test.describe("Public Pages — Home", () => {
     await expect(askButton).toHaveCount(0);
     await page.waitForLoadState("load");
     await expect(
-      page.getByRole("searchbox", { name: "Search the Buffalo map" }),
+      page.getByRole("combobox", { name: "Search the Buffalo map" }),
     ).toBeVisible();
     await expect(page.locator('a[href="/spaces"]').first()).toBeAttached();
     expect(errors).toEqual([]);

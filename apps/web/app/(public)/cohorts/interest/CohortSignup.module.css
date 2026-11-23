@@ -13,8 +13,10 @@
   font-size: 14px;
   text-underline-offset: 4px;
 }
-.back:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .back:hover {
+    text-decoration: underline;
+  }
 }
 .header {
   margin: 16px 0 32px;

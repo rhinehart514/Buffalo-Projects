@@ -8,9 +8,13 @@
   transition: transform var(--bp-motion-move) var(--bp-ease-settle);
 }
 
-:global([data-brand-link]:hover) .rocket,
 :global([data-brand-link]:focus-visible) .rocket {
   transform: translateY(-1px);
+}
+@media (hover: hover) {
+  :global([data-brand-link]:hover) .rocket {
+    transform: translateY(-1px);
+  }
 }
 
 :global([data-brand-link]:active) .rocket {

@@ -92,8 +92,10 @@
   line-height: 28px;
   transition: background 120ms ease;
 }
-.releaseNav a:hover {
-  background: var(--bp-signal-surface);
+@media (hover: hover) {
+  .releaseNav a:hover {
+    background: var(--bp-signal-surface);
+  }
 }
 .releaseNav a > span:first-child {
   grid-column: 1 / -1;

@@ -56,7 +56,7 @@ export function JobsEditionArchive({
                 {edition.monthLabel}
               </Link>
             )}
-            <span className="text-[13px] text-[var(--bp-text-muted)]">
+            <span className="text-[13px] tabular-nums text-[var(--bp-text-muted)]">
               {edition.openings.toLocaleString("en-US")} openings, published{" "}
               <time dateTime={edition.publishedOn}>
                 {formatBuffaloDate(edition.publishedOn)}

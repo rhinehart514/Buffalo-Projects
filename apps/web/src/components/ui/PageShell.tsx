@@ -50,7 +50,7 @@ export function PageShell({
         // container — `overflow:hidden` here silently breaks `position:
         // sticky` on descendants (e.g. the project page's Record rail),
         // pinning stickiness to a non-scrolling box instead of the viewport.
-        "relative min-h-screen overflow-clip bg-background text-foreground",
+        "relative min-h-dvh overflow-clip bg-background text-foreground",
         className,
       )}
       {...props}

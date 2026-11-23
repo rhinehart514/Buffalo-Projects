@@ -8,6 +8,7 @@ import styles from "./styles.module.css";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
 
 function InterestForm() {
   const [status, setStatus] = useState<"idle" | "pending" | "success">("idle");
@@ -125,7 +126,7 @@ function InterestForm() {
         <label htmlFor="early-interest">
           Who do you help, and what would you like to try? <span>Optional</span>
         </label>
-        <textarea
+        <Textarea
           id="early-interest"
           name="interest"
           rows={3}

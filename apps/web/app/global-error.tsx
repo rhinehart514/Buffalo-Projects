@@ -35,7 +35,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
       <body
         style={{
           margin: 0,
-          minHeight: "100vh",
+          minHeight: "100dvh",
           background: PUBLIC_EDITORIAL.canvas,
           color: PUBLIC_EDITORIAL.ink,
           fontFamily: "General Sans, system-ui, sans-serif",
@@ -92,7 +92,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           style={{
             position: "relative",
             display: "flex",
-            minHeight: "100vh",
+            minHeight: "100dvh",
             alignItems: "center",
             justifyContent: "center",
             padding: "48px 20px",

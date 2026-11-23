@@ -83,7 +83,7 @@ test("the root map renders its geographic canvas without an account", async ({
   ).toBeLessThan(60);
 
   await expect(
-    page.getByRole("searchbox", { name: "Search the Buffalo map" }),
+    page.getByRole("combobox", { name: "Search the Buffalo map" }),
   ).toBeVisible();
   expect(
     browserErrors.filter((message) => /worker|module script/i.test(message)),

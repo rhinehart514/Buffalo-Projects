@@ -34,8 +34,10 @@
   font-size: var(--text-base);
   line-height: var(--leading-snug);
 }
-.compactJobs a:hover {
-  background: var(--bp-surface-hover);
+@media (hover: hover) {
+  .compactJobs a:hover {
+    background: var(--bp-surface-hover);
+  }
 }
 .compactJobs a > span:first-child {
   font-weight: var(--font-weight-medium);
@@ -64,8 +66,10 @@
 .requisitions summary::-webkit-details-marker {
   display: none;
 }
-.requisitions summary:hover {
-  background: var(--bp-surface-hover);
+@media (hover: hover) {
+  .requisitions summary:hover {
+    background: var(--bp-surface-hover);
+  }
 }
 .jobCopy {
   display: flex;
@@ -139,4 +143,24 @@
 .unlisted {
   display: grid;
   gap: 4px;
+}
+
+/* Each opening in a shared row slides open. Browsers without ::details-content
+   open instantly; the content stays in the DOM, so find-in-page still reaches it. */
+@supports selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .requisitions details {
+      interpolate-size: allow-keywords;
+    }
+    .requisitions details::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size var(--bp-motion-state) var(--bp-ease-enter),
+        content-visibility var(--bp-motion-state) allow-discrete;
+    }
+    .requisitions details[open]::details-content {
+      block-size: auto;
+    }
+  }
 }

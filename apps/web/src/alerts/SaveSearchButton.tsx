@@ -10,6 +10,7 @@ import {
 
 import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { BellSimple } from "@/icons";
 import type { PublicMapLayer } from "@/map/types";
 
@@ -28,19 +29,20 @@ export function SaveSearchButtonContent({
     const idle = saveSearchLabel({ status: "idle" });
     return (
       <Popover.Root>
-        <Popover.Trigger
-          render={
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={idle}
-              title={idle}
-            />
-          }
-        >
-          <BellSimple aria-hidden />
-        </Popover.Trigger>
+        <Tooltip label={idle}>
+          <Popover.Trigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={idle}
+              />
+            }
+          >
+            <BellSimple aria-hidden />
+          </Popover.Trigger>
+        </Tooltip>
         <Popover.Content
           align="end"
           className="flex w-80 max-w-[calc(100vw-32px)] flex-col gap-2 p-4"
@@ -58,20 +60,21 @@ export function SaveSearchButtonContent({
   }
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        onClick={() => void save({ toasts: true })}
-        disabled={outcome.status === "saving" || outcome.status === "saved"}
-        aria-label={label}
-        title={label}
-      >
-        <BellSimple
-          aria-hidden
-          weight={outcome.status === "saved" ? "fill" : "regular"}
-        />
-      </Button>
+      <Tooltip label={label}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => void save({ toasts: true })}
+          disabled={outcome.status === "saving" || outcome.status === "saved"}
+          aria-label={label}
+        >
+          <BellSimple
+            aria-hidden
+            weight={outcome.status === "saved" ? "fill" : "regular"}
+          />
+        </Button>
+      </Tooltip>
       <span role="status" className="sr-only">
         {outcome.status === "idle" ? "" : label}
       </span>

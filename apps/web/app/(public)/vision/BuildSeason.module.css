@@ -339,9 +339,13 @@
   text-transform: uppercase;
 }
 
-.readMore:hover,
 .readMore:focus-visible {
   color: var(--paper);
+}
+@media (hover: hover) {
+  .readMore:hover {
+    color: var(--paper);
+  }
 }
 
 .sheet {
@@ -429,9 +433,13 @@
   backdrop-filter: blur(12px);
 }
 
-.sheetClose:hover,
 .sheetClose:focus-visible {
   background: var(--build-season-sheetClose-hover-background);
+}
+@media (hover: hover) {
+  .sheetClose:hover {
+    background: var(--build-season-sheetClose-hover-background);
+  }
 }
 
 .sheetClose:focus-visible {
@@ -532,6 +540,7 @@
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
 }
 
 .listInner {
@@ -817,8 +826,10 @@
   transition-duration: 150ms;
 }
 
-.dockLink:hover {
-  background: var(--build-season-dockLink-hover-background);
+@media (hover: hover) {
+  .dockLink:hover {
+    background: var(--build-season-dockLink-hover-background);
+  }
 }
 
 .dockLink:active {

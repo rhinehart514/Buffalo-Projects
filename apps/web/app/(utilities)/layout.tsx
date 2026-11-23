@@ -18,7 +18,7 @@ export default function PublicUtilitiesLayout({
 }) {
   return (
     <SurfaceProviders>
-      <div className="bp-system flex min-h-screen flex-col bg-[var(--bp-field)] text-[var(--bp-text)]">
+      <div className="bp-system flex min-h-dvh flex-col bg-[var(--bp-field)] text-[var(--bp-text)]">
         <PublicMeasurement />
         <PublicShellNav position="sticky" />
         <div id="main-content" className="flex-1">

@@ -115,8 +115,10 @@
   cursor: pointer;
 }
 
-.head:hover:not(:disabled) {
-  background: transparent;
+@media (hover: hover) {
+  .head:hover:not(:disabled) {
+    background: transparent;
+  }
 }
 
 .headName {
@@ -142,9 +144,11 @@
   color: var(--fi-muted);
 }
 
-.head:hover .chevron,
-.head:hover .headName {
-  color: var(--fi-blue-text);
+@media (hover: hover) {
+  .head:hover .chevron,
+  .head:hover .headName {
+    color: var(--fi-blue-text);
+  }
 }
 
 .body {
@@ -225,9 +229,11 @@
   cursor: pointer;
 }
 
-.faceButton:hover:not(:disabled) {
-  background: transparent;
-  box-shadow: 0 0 0 3px var(--fi-sunk2);
+@media (hover: hover) {
+  .faceButton:hover:not(:disabled) {
+    background: transparent;
+    box-shadow: 0 0 0 3px var(--fi-sunk2);
+  }
 }
 
 .faceButton:disabled {

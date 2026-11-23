@@ -114,8 +114,10 @@
   text-underline-offset: 4px;
 }
 
-.textLink:hover {
-  opacity: 0.6;
+@media (hover: hover) {
+  .textLink:hover {
+    opacity: 0.6;
+  }
 }
 
 @keyframes rise-in {

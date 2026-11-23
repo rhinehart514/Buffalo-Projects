@@ -43,7 +43,7 @@ import {
 import styles from "./PublicMapShell.module.css";
 import { RotatingSearchHint } from "./RotatingSearchHint";
 import type { PublicSearchResponse } from "./searchContract";
-import { SearchSuggestions, suggestionOptionId } from "./SearchSuggestions";
+import { SearchSuggestions, suggestionText } from "./SearchSuggestions";
 import { searchSuggestions, type SearchSuggestion } from "./suggestSearches";
 import type {
   PublicMapBounds,
@@ -69,10 +69,12 @@ import {
 import { MAP_SITE_LINKS } from "@/components/public/publicNavigation";
 import { PublicShellNav } from "@/components/public/PublicShellNav";
 import { RocketLoader } from "@/components/status/RocketLoader";
+import { Autocomplete } from "@/components/ui/Autocomplete";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { NativeSelect } from "@/components/ui/Select";
+import { Tooltip } from "@/components/ui/Tooltip";
 import {
   ArrowRight,
   ArrowSquareOut,
@@ -415,8 +417,6 @@ function useMapOcclusion(panelRef: RefObject<HTMLElement | null>): number {
   }, [panelRef]);
   return occluded;
 }
-
-const SUGGESTIONS_ID = "map-search-suggestions";
 
 /** Counts what an answered search matched, not everything its markers hold. */
 function answeredCountLabel(results: PublicSearchResponse["results"]): string {
@@ -793,38 +793,41 @@ function Inspector({
         <div className={styles["inspectorNavigation"]}>
           {groupCount > 1 ? (
             <>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={onPrevious}
-                aria-label="Show previous result at this location"
-                title="Previous result"
-              >
-                <CaretLeft aria-hidden />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={onNext}
-                aria-label="Show next result at this location"
-                title="Next result"
-              >
-                <CaretRight aria-hidden />
-              </Button>
+              <Tooltip label="Previous result">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={onPrevious}
+                  aria-label="Show previous result at this location"
+                >
+                  <CaretLeft aria-hidden />
+                </Button>
+              </Tooltip>
+              <Tooltip label="Next result">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={onNext}
+                  aria-label="Show next result at this location"
+                >
+                  <CaretRight aria-hidden />
+                </Button>
+              </Tooltip>
             </>
           ) : null}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={onClose}
-            aria-label="Close details"
-            title="Close details"
-          >
-            <X aria-hidden />
-          </Button>
+          <Tooltip label="Close details">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={onClose}
+              aria-label="Close details"
+            >
+              <X aria-hidden />
+            </Button>
+          </Tooltip>
         </div>
       </div>
 
@@ -1027,7 +1030,6 @@ export function PublicMapShell({
   const [composerFocused, setComposerFocused] = useState(false);
   const recentSearches = useRecentSearches();
   // -1: nothing chosen yet, so Enter asks exactly what was typed.
-  const [suggestionIndex, setSuggestionIndex] = useState(-1);
   const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
   const deferredQuery = useDeferredValue(query);
   const search = useMapSearch();
@@ -1129,6 +1131,7 @@ export function PublicMapShell({
   );
   const inspectorRef = useRef<HTMLElement>(null);
   const composerRef = useRef<HTMLInputElement>(null);
+  const searchFormRef = useRef<HTMLFormElement>(null);
   const selectionOriginRef = useRef<HTMLElement | null>(null);
   const {
     saved,
@@ -1344,7 +1347,6 @@ export function PublicMapShell({
     !suggestionsDismissed &&
     !askedThis &&
     suggestions.length > 0;
-  const activeSuggestion = Math.min(suggestionIndex, suggestions.length - 1);
   // id -> openings the answer matched (0 for events), so the map counts what
   // the list counts.
   const answeredIds = useMemo(
@@ -1561,7 +1563,6 @@ export function PublicMapShell({
   function updateQuery(value: string) {
     introduction.dismiss();
     setSuggestionsDismissed(false);
-    setSuggestionIndex(value.trim() ? 0 : -1);
     const nextQuery = value.slice(0, 240);
     syncUrl({ query: nextQuery });
   }
@@ -1750,105 +1751,87 @@ export function PublicMapShell({
       <PublicShellNav
         search={
           <form
+            ref={searchFormRef}
             role="search"
             onSubmit={(event) => {
               event.preventDefault();
               askMap();
             }}
           >
-            <MagnifyingGlass aria-hidden />
-            <div
-              className={styles["searchEntry"]}
-              data-hint={(!query && !composerFocused) || undefined}
-            >
-              <Input
-                ref={composerRef}
-                type="search"
-                value={query}
-                onChange={(event) => updateQuery(event.target.value)}
-                onFocus={() => {
-                  setComposerFocused(true);
-                  setSuggestionsDismissed(false);
-                }}
-                onBlur={() => setComposerFocused(false)}
-                onKeyDown={(event) => {
-                  if (!suggestionsOpen) {
-                    return;
-                  }
-                  const last = suggestions.length - 1;
-                  if (event.key === "ArrowDown") {
-                    event.preventDefault();
-                    setSuggestionIndex(
-                      activeSuggestion >= last ? 0 : activeSuggestion + 1,
-                    );
-                  } else if (event.key === "ArrowUp") {
-                    event.preventDefault();
-                    setSuggestionIndex(
-                      activeSuggestion <= 0 ? last : activeSuggestion - 1,
-                    );
-                  } else if (
-                    event.key === "Enter" &&
-                    suggestions[activeSuggestion]
-                  ) {
-                    event.preventDefault();
-                    pickSuggestion(suggestions[activeSuggestion]);
-                  } else if (event.key === "Escape") {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    setSuggestionsDismissed(true);
-                  }
-                }}
-                aria-autocomplete="list"
-                aria-controls={suggestionsOpen ? SUGGESTIONS_ID : undefined}
-                aria-activedescendant={
-                  suggestionsOpen && activeSuggestion >= 0
-                    ? suggestionOptionId(SUGGESTIONS_ID, activeSuggestion)
-                    : undefined
+            <Autocomplete.Root<SearchSuggestion>
+              items={suggestions}
+              mode="none"
+              autoHighlight
+              itemToStringValue={suggestionText}
+              value={query}
+              onValueChange={(value, details) => {
+                // A picked suggestion is handled by its own press, which
+                // decides whether the words in the box change.
+                if (details.reason !== "item-press") {
+                  updateQuery(value);
                 }
-                placeholder="Search Buffalo"
-                aria-label="Search the Buffalo map"
-                autoComplete="off"
-              />
-              <RotatingSearchHint active={!query && !composerFocused} />
-            </div>
-            {query.trim().length >= 2 ? (
-              <SaveSearchButton query={query} layers={layers} />
-            ) : null}
-            {query ? (
-              <>
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Ask the Buffalo map"
-                  title="Ask (Enter)"
-                >
-                  <ArrowRight aria-hidden />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={clearSearch}
-                  aria-label="Clear map search"
-                  title="Clear search"
-                >
-                  <X aria-hidden />
-                </Button>
-              </>
-            ) : (
-              <kbd aria-hidden>⌘ K</kbd>
-            )}
-            {suggestionsOpen ? (
-              <SearchSuggestions
-                id={SUGGESTIONS_ID}
-                query={query}
-                suggestions={suggestions}
-                activeIndex={activeSuggestion}
-                onPick={pickSuggestion}
-                onHover={setSuggestionIndex}
-              />
-            ) : null}
+              }}
+              open={suggestionsOpen}
+              onOpenChange={(open) => setSuggestionsDismissed(!open)}
+            >
+              <MagnifyingGlass aria-hidden />
+              <div
+                className={styles["searchEntry"]}
+                data-hint={(!query && !composerFocused) || undefined}
+              >
+                <Autocomplete.Input
+                  ref={composerRef}
+                  render={<Input type="search" />}
+                  onFocus={() => {
+                    setComposerFocused(true);
+                    setSuggestionsDismissed(false);
+                  }}
+                  onBlur={() => setComposerFocused(false)}
+                  placeholder="Search Buffalo"
+                  aria-label="Search the Buffalo map"
+                  autoComplete="off"
+                />
+                <RotatingSearchHint active={!query && !composerFocused} />
+              </div>
+              {query.trim().length >= 2 ? (
+                <SaveSearchButton query={query} layers={layers} />
+              ) : null}
+              {query ? (
+                <>
+                  <Tooltip label="Ask (Enter)">
+                    <Button
+                      type="submit"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Ask the Buffalo map"
+                    >
+                      <ArrowRight aria-hidden />
+                    </Button>
+                  </Tooltip>
+                  <Tooltip label="Clear search">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={clearSearch}
+                      aria-label="Clear map search"
+                    >
+                      <X aria-hidden />
+                    </Button>
+                  </Tooltip>
+                </>
+              ) : (
+                <kbd aria-hidden>⌘ K</kbd>
+              )}
+              {suggestionsOpen ? (
+                <SearchSuggestions
+                  anchor={searchFormRef}
+                  query={query}
+                  suggestions={suggestions}
+                  onPick={pickSuggestion}
+                />
+              ) : null}
+            </Autocomplete.Root>
           </form>
         }
         saved={
@@ -2417,16 +2400,17 @@ export function PublicMapShell({
         >
           <div className={styles["inspectorTopline"]}>
             <span>{itemKindLabel(selected)}</span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={closeInspector}
-              aria-label="Close details"
-              title="Close details"
-            >
-              <X aria-hidden />
-            </Button>
+            <Tooltip label="Close details">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={closeInspector}
+                aria-label="Close details"
+              >
+                <X aria-hidden />
+              </Button>
+            </Tooltip>
           </div>
           {/* What the list already knows shows at once; the source-backed
               details fill in under it. */}
