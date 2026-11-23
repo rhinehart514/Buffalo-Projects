@@ -176,11 +176,11 @@ A research pass on which hiring system each large WNY employer uses showed most 
 
 After the backbone landed, twelve follow-on ideas were built in parallel: five git worktrees in this repo plus one in the tools repo, each on its own branch from the same commit. Each workstream wrote its own entry:
 
-- [Published contracts and the Events MCP](entries/contract-mcp.md): ideas 1 and 2
-- [Job facts, filters, and evals](entries/job-facts.md): ideas 5 and 11
-- [Event relevance, dedupe, and broad feeds](entries/event-ai.md): ideas 4 and 6
-- [Typed changes, new-this-week, and failure triage](entries/changes-triage.md): ideas 3 and 10
-- [Organizer self-serve sources and the schema-driven admin form](entries/organizer-sources.md): ideas 8 and 12
+- Published contracts and the Events MCP: ideas 1 and 2
+- Job facts, filters, and evals: ideas 5 and 11
+- Event relevance, dedupe, and broad feeds: ideas 4 and 6
+- Typed changes, new-this-week, and failure triage: ideas 3 and 10
+- Organizer self-serve sources and the schema-driven admin form: ideas 8 and 12
 - Opportunities verifier and quoted resume matches: ideas 7 and 9, in the tools repo at `docs/grounded-evidence.md`
 
 **What the merges showed.**
@@ -198,11 +198,11 @@ After the backbone landed, twelve follow-on ideas were built in parallel: five g
 
 ## Entry 9: Jev triage, a shared host throttle, and the job contract
 
-See [entries/jev-ops.md](entries/jev-ops.md). Triage now asks Jev to choose a cause from a typed runbook and to score severity, with rules as the fallback. Four Workday tenants turned out to share one rate limit on wd5 (32 HTTP 429s before, 0 after a shared per-host throttle). Jobs got `/schemas/job.json` and MCP output schemas.
+The full entry is in git history. Triage now asks Jev to choose a cause from a typed runbook and to score severity, with rules as the fallback. Four Workday tenants turned out to share one rate limit on wd5 (32 HTTP 429s before, 0 after a shared per-host throttle). Jobs got `/schemas/job.json` and MCP output schemas.
 
 ## Entry 10: Jev decides, code publishes
 
-[entries/jev-events.md](entries/jev-events.md). Every event decision moves to Jev, TypeSafe's calibrated decision model: broad-calendar relevance, duplicate merging, builder-fit ranking, and spam screening for organizer submissions. Each one has a reviewed threshold object calibrated on committed, hand-labeled live data. The keyword pre-filter was removed after it was shown to drop 8 real builder events. First keyed run: 870 Jev calls, about 721K tokens, p50 169 ms, about $0.03, and 65 broad-calendar events published with 83 held for review.
+The full entry is in git history. Every event decision moves to Jev, TypeSafe's calibrated decision model: broad-calendar relevance, duplicate merging, builder-fit ranking, and spam screening for organizer submissions. Each one has a reviewed threshold object calibrated on committed, hand-labeled live data. The keyword pre-filter was removed after it was shown to drop 8 real builder events. First keyed run: 870 Jev calls, about 721K tokens, p50 169 ms, about $0.03, and 65 broad-calendar events published with 83 held for review.
 
 ## Entry 11: code proposes, Jev picks
 
@@ -216,12 +216,12 @@ See [entries/jev-ops.md](entries/jev-ops.md). Triage now asks Jev to choose a ca
 
 ## Entry 13: search that answers with postings
 
-[entries/search-postings.md](entries/search-postings.md). Search ranks and judges individual postings, then groups them under their employer ("27 of 139 openings match"). Each result shows "why this matched" chips, with Jev decisions drawn dashed. It asks one fixed-copy clarifying question, and only when the answer would change what's on screen.
+The full entry is in git history. Search ranks and judges individual postings, then groups them under their employer ("27 of 139 openings match"). Each result shows "why this matched" chips, with Jev decisions drawn dashed. It asks one fixed-copy clarifying question, and only when the answer would change what's on screen.
 - Relevance of good matches went from about 0.5 (judging whole employers) to 0.9 or higher (judging postings).
 
 ## Entry 14: alerts and demand
 
-[entries/alerts-demand.md](entries/alerts-demand.md).
+The full entry is in git history.
 - Saved searches are re-scored every day against newly published jobs and events and sent as one digest per person, with fixed copy and an unsubscribe link.
 - Search demand is logged as typed intents only; free text keeps only words the site publishes, so a name or address someone types is never stored. Do Not Track and Global Privacy Control turn logging off.
 - Zero-result demand appears in the admin area, for example: "weekend maker events: 4 searches, 1 result".

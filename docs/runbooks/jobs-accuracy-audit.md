@@ -4,8 +4,9 @@ A weekly check of how often a published job matches its live source. The result 
 
 ## Run it
 
+Prefix each command with `mise exec --` so it runs on the pinned Node.
+
 ```sh
-export PATH=/opt/homebrew/opt/node@24/bin:$PATH
 pnpm jobs:audit                # this ISO week; print only (the default)
 pnpm jobs:audit --rendered     # also read each sampled job's live page
 pnpm jobs:audit --write        # this ISO week; writes the report

@@ -55,6 +55,14 @@ Each is off unless set to `1` in Vercel production, and each needs mail configur
 - `ORGANIZATION_CLAIM_EMAILS`: when an operator approves or rejects a request to keep an Organization's page, the claimant is also emailed the outcome. Off (the default), nothing is sent; the claimant sees it on the page and on their Team either way.
 - `WAITLIST_EMAILS`: joining the profiles waitlist emails a confirmation with a signed leave link (`/beta/leave/<token>`), and being let in emails "you're in" once per person, even if the admission is undone and made again (`waitlist/notices.ts`). The leave link is signed with `UNSUBSCRIBE_SECRET`, so that must be set too; without it the confirmation is not sent. Off, joining and admitting work the same and nothing is sent.
 
+## Gotchas
+
+- **Green locally is not green on Vercel.** `pnpm verify:quick` never runs `next build`, so prerender errors show up only on Vercel (10/20: production served an old build for eight merges after `app/loading.tsx` was deleted). Runtime-only crashes pass every local check (11/18: jsdom loaded in a read path and `/api/jobs` returned 500). After a merge, confirm the production deployment reaches READY, then load `/api/jobs?limit=1` and one `/jobs/<slug>` on it.
+- **Build with live data to reproduce build problems.** Big snapshots are read from disk (`apps/web/src/data/bundledSnapshots.ts`), never imported, and job pages render on demand: statically importing the live snapshot ran Vercel builds out of memory from 11/6 to 11/9. Source `refresh.env`, set `SNAPSHOT_SOURCE=storage` and build in a clean `git archive` copy.
+- **A local `next build` rewrites `apps/web/src/data/job-redirects.json`.** Restore it before pushing, or the middleware redirect test fails pre-push.
+- **The pre-push hook typechecks and lint-scans the working tree, untracked files included,** so another session's work in progress can block your push. Verify your commit in a clean `git archive` copy, then push with `LEFTHOOK=0`.
+- **Don't add a build step that skips docs-only commits.** The deploy alarm fires when production trails `main` for 3 hours.
+
 ## Deployment authorization
 
 Only an authorized maintainer merges to `main`, because merging deploys. Never copy credentials into issues or prompts, print tokens, repair access by granting broader scopes, or push an unrelated unreleased branch to `main` as an incident shortcut.

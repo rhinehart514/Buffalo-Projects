@@ -57,4 +57,4 @@ Official contract checked September 22, 2026: [API](https://docs.typesafe.ai/api
 
 ## Release boundary
 
-See [operation and activation](operations.md), [threat model and remaining work](readiness.md), and [verification evidence](verification.md). This branch is staged behind flags and held unmerged. Passing focused tests is not a deployed system, complete Buffalo coverage, a calibrated decision service, or clearance to contact anyone.
+Flags and activation are in [operation and activation](operations.md). Passing focused tests is not a deployed system, complete Buffalo coverage, a calibrated decision service, or clearance to contact anyone.

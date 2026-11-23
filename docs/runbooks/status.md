@@ -49,3 +49,20 @@ BUFFALO_STATUS_REPO="$HOME/Desktop/Buffalo-Projects" node scripts/status/notify.
 ```
 
 The installed copy differs from the repository version, so edit the installed file, or apply the same line to `scripts/refresh-data-local.sh` and reinstall with `scripts/install-refresh-schedule.sh`. Neither the launchd job nor the refresh script is changed by this PR.
+
+## Measuring use
+
+`pnpm status` doesn't cover these yet. Re-measure each one fresh before you report a number.
+
+| What | How |
+|---|---|
+| Search impressions, clicks, position (28 days) | `seo gsc --site=buffaloprojects.com` |
+| Users, sessions, outbound clicks, key events | GA4 property 549898046. Consent gating undercounts, and 10/16 is a series break (key events were marked that day). |
+| Accounts, Projects, WorkEntries, vouches | Firestore `builders`, collection groups `projects` and `workEntries`, `vouches` |
+| Org claims, alert subscribers | `organizationClaimRequests`, `alertEmailSubscriptions`, collection group `savedSearches` |
+| Server-side outbound clicks | `outboundClicks`. About 80x GA4's count and bot filtering is unverified, so it is not a people count. |
+| Outside MCP use | `pnpm --filter @buffalo/web mcp:usage [--since 30d]`. Raw `/mcp` request counts are mostly our own Codex handshakes; count tool calls by other callers. |
+| Live jobs and sources | `/api/jobs?limit=1`, the `coverage` field |
+| Upcoming events | `/api/events/mcp` `search_events`, `totalMatching` |
+| Published-job error rate | `apps/web/src/data/reports/jobs-accuracy-history.json` ([audit](jobs-accuracy-audit.md)) |
+| Production runtime errors | Vercel `get_runtime_errors` |

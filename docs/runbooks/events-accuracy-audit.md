@@ -4,8 +4,9 @@ A check of how often a published event matches its own source page. The first ma
 
 ## Run it
 
+Prefix each command with `mise exec --` so it runs on the pinned Node.
+
 ```sh
-export PATH=/opt/homebrew/opt/node@24/bin:$PATH
 pnpm events:audit                     # up to 40 events in the next 30 days; prints only
 pnpm events:audit --sample=60 --days=14
 pnpm events:audit --seed=2026-10-19   # the seed picks the sample; default is today

@@ -8,7 +8,7 @@ Deletions and moves need evidence of ownership and references, including build s
 
 ## Where changes belong
 
-Read the [codebase map](docs/architecture/codebase.md) and [roadmap](docs/roadmap/README.md). A domain owns its records, validation and public projection. HTTP and MCP entry points compose those capabilities rather than reimplementing them.
+Read the [codebase map](docs/architecture/codebase.md). A domain owns its records, validation and public projection. HTTP and MCP entry points compose those capabilities rather than reimplementing them.
 
 Use a branch for a coherent outcome. The maintainer usually combines finished work, runs the gate once and merges to `main` directly instead of opening a PR for each workstream. A PR is optional, not a required step. Several branches may proceed together, but only one should own an overlapping shared-contract change. Another agent's unmerged work is not permission to overwrite it. Avoid unrelated formatting, dependency upgrades and file moves in behavioral changes.
 
@@ -35,7 +35,7 @@ Keep PR titles and descriptions free of maintainer names, personal email address
 
 A change (PR or direct merge) identifies its issue, observable outcome, changed modules, preserved compatibility, tests run, checks not run, known failures, and rollback. Test counts from an earlier PR or another commit are not evidence for the current diff. A work log records activity; a release needs an inspectable result.
 
-Keep the [documentation index](docs/README.md) current. Product decisions, architecture, runbooks and dated verification records have different jobs. Historical research stays available but does not silently override a newer accepted decision.
+Docs describe the system as it is. A decision goes in the [operating model](docs/product/operating-model.md); plans, status reports and research stay out of the repo.
 
 ## Release
 
