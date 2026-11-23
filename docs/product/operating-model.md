@@ -1,8 +1,25 @@
 # Operating model
 
-What Jacob has decided, what is still a choice, and the boundaries every change keeps. Last reviewed November 4, 2026. The original decision record is September 21, 2026 ([roadmap reset #43](https://github.com/rhinehart514/Buffalo-Projects/issues/43)). Later decisions are dated below. Strategy notes, research and pricing work stay in the untracked `founder/` folder. They aren't commitments until they're recorded here.
+What Jacob has decided, what is still a choice, and the boundaries every change keeps. Last reviewed November 17, 2026. The original decision record is September 21, 2026 ([roadmap reset #43](https://github.com/rhinehart514/Buffalo-Projects/issues/43)). Later decisions are dated below. Strategy notes, research and pricing work stay in the untracked `founder/` folder. They aren't commitments until they're recorded here.
 
 ## What Buffalo Projects is for
+
+### Startup ecosystem infrastructure (November 17, 2026)
+
+Jacob decided that Buffalo Projects is **startup ecosystem infrastructure**: the foundation that makes Buffalo a better place to start, operate and grow a company. It is not a startup studio, a founder copilot, or a collection of services for individual builders.
+
+- **A programmable ecosystem.** Buffalo Projects provides common identity, permissions, verified information, shared context and the ways systems interact. Builders bring their own agents; organizations bring their own systems. People keep their independence; the ecosystem works together.
+- **Our agents operate the foundation.** They discover, connect, verify and keep current what previously needed large organizations, budgets and staff. The agents are not the product; they make running the infrastructure economically possible.
+- **Builders own their ambition.** They decide what to create, who to serve and how to grow. The product does no opportunity hunting, startup-idea generation, lead generation or consulting on anyone's behalf, and does not insert itself into anyone's workflow.
+- **What it unlocks:** a living economic graph of every company, project, organization, capability, resource and opportunity; shared infrastructure manufactured and run by agents; region-wide intelligence on what is emerging, missing, failing and growing; coordination of demand, talent, capital, assets and supply that enables transactions; agent-accessible access to all of it; and advantages that compound with every participant and transaction.
+- **The board, profiles, jobs, events and Tuesday nights are ways to experience the infrastructure,** not the whole product.
+- **The test for any feature:** shared foundation for every builder, or work done for one? Build the first.
+
+Where this conflicts with earlier entries, this one wins. In particular, the build-invitation part of [Opportunity to action](#opportunity-to-action-november-4-2026) proposes work to builders; whether to retire that drop is open. The [Discovery direction](#discovery-direction-november-4-2026) is the acquisition side of the economic graph and continues.
+
+Open: the first transaction the infrastructure enables end to end; which institutions pay for derived intelligence; completeness targets for the company register.
+
+### The parts, before November 17
 
 Buffalo Projects helps people in Buffalo and Western New York find opportunities and make things. There are three parts:
 
