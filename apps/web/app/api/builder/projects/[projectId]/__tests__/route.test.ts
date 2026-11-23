@@ -158,7 +158,6 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
   });
 
   it.each([
-    { stage: "funded" },
     { category: "platform" },
     { openRoles: ["administrator"] },
     { projectUrl: "javascript:alert(1)" },

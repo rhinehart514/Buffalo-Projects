@@ -38,7 +38,6 @@ import {
 } from "@/projects/repository";
 import { adminDb as defaultDatabase } from "@/services/firebaseAdmin";
 
-
 const canonicalProjectCreateInputSchema = projectCreateInputSchema.extend({
   // The HTTP create route sanitizes custom evidence URLs, but Project
   // persistence owns the final invariant for every caller.
@@ -237,7 +236,6 @@ export function createProjectService(
       title: input.title,
       description,
       privacy,
-      stage: input.stage,
       builderRole: input.builderRole,
       category: input.category,
       primarySkills: input.primarySkills ?? [],
@@ -265,7 +263,6 @@ export function createProjectService(
       title: project.title,
       description: storedDescription,
       privacy,
-      stage: project.stage ?? null,
       builderRole: project.builderRole ?? null,
       category: project.category ?? null,
       primarySkills: project.primarySkills ?? [],
@@ -368,7 +365,6 @@ export function createProjectService(
       /** Optional scalar fields explicitly cleared by a replacement adapter. */
       deleteFields?: readonly (
         | "templateType"
-        | "stage"
         | "category"
         | "currentAsk"
         | "projectUrl"

@@ -88,7 +88,6 @@ export async function POST(request: Request) {
       title: body.title,
       description: body.description,
       slug: withRandomSuffix(createSlug(body.slug || body.title)),
-      stage: body.stage,
       builderRole: body.builderRole,
       category: body.category,
       primarySkills: body.primarySkills ?? [],

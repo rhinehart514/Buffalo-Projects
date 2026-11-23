@@ -149,12 +149,13 @@ describe("shared schemas", () => {
     expect(
       projectsResponseSchema.parse({ projects: [project] }).projects,
     ).toHaveLength(1);
-    expect(
-      projectCreateInputSchema.safeParse({
-        title: "Invalid stage",
-        stage: "funded",
-      }).success,
-    ).toBe(false);
+    // A typed stage is retired: accepted from older clients, then dropped.
+    const retired = projectCreateInputSchema.parse({
+      title: "Typed stage",
+      stage: "funded",
+    });
+    expect(retired).not.toHaveProperty("stage", "funded");
+    expect(retired.stage).toBeUndefined();
     expect(
       projectUpdateInputSchema.safeParse({
         projectUrl: "javascript:alert(1)",

@@ -191,13 +191,22 @@ const trimmedString = (maximum: number) =>
 const optionalTrimmedString = (maximum: number) =>
   z.string().trim().max(maximum).optional();
 
+/**
+ * A Project's Stage is read from its Grid evidence, never typed. Older
+ * clients still send a stage; it is accepted and dropped so they keep working.
+ */
+const retiredStageInputSchema = z
+  .unknown()
+  .optional()
+  .transform(() => undefined);
+
 export const projectCreateInputSchema = z
   .object({
     title: trimmedString(500),
     description: optionalTrimmedString(2000),
     privacy: projectPrivacySchema.default("private"),
     slug: optionalTrimmedString(500),
-    stage: projectStageSchema.optional(),
+    stage: retiredStageInputSchema,
     builderRole: optionalTrimmedString(500),
     category: projectCategorySchema.optional(),
     primarySkills: z.array(trimmedString(80)).max(8).optional(),
@@ -222,7 +231,7 @@ export const projectUpdateInputSchema = z
     title: trimmedString(500).optional(),
     description: z.string().trim().max(2000).optional(),
     privacy: projectPrivacySchema.optional(),
-    stage: projectStageSchema.optional(),
+    stage: retiredStageInputSchema,
     builderRole: z.string().trim().max(500).optional(),
     category: projectCategorySchema.optional(),
     primarySkills: z.array(trimmedString(160)).max(12).optional(),

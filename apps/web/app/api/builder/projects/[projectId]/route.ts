@@ -50,7 +50,6 @@ const ALLOWED_FIELDS = [
   "title",
   "description",
   "privacy",
-  "stage",
   "builderRole",
   "category",
   "primarySkills",

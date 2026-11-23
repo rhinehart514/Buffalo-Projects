@@ -193,6 +193,16 @@ describe("POST /api/builder/projects", () => {
     });
   });
 
+  it("accepts an older client's typed stage and never stores it", async () => {
+    const res = await POST(
+      makePostRequest({ title: "Typed stage", stage: "scaling" }),
+    );
+
+    expect(res.status).toBe(201);
+    const [, input] = vi.mocked(createProject).mock.calls[0]!;
+    expect(input).not.toHaveProperty("stage");
+  });
+
   it("creates a private project with a generated slug by default", async () => {
     const res = await POST(
       makePostRequest({
@@ -320,7 +330,6 @@ describe("POST /api/builder/projects", () => {
   });
 
   it.each([
-    { title: "Bad stage", stage: "funded" },
     { title: "Bad category", category: "platform" },
     { title: "Bad URL", projectUrl: "javascript:alert(1)" },
     {

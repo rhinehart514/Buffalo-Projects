@@ -174,7 +174,6 @@ export function hydrateProject(input: HydrateProjectInput): Project {
     description,
     templateType: data["templateType"],
     privacy: data["privacy"],
-    stage: data["stage"],
     builderRole: data["builderRole"],
     category: data["category"],
     primarySkills: data["primarySkills"],

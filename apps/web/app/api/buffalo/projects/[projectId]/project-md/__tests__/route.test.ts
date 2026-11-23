@@ -552,9 +552,9 @@ describe("/api/buffalo/projects/[projectId]/project-md", () => {
 
     expect(response.status).toBe(200);
     const [, , , update, options] = vi.mocked(updateProject).mock.calls[0]!;
+    // A stored stage is never cleared or written; the Grid decides Stage.
     expect(options?.deleteFields).toEqual([
       "templateType",
-      "stage",
       "category",
       "currentAsk",
       "projectUrl",

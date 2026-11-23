@@ -234,7 +234,6 @@ export async function PUT(request: Request, context: RouteContext) {
 
     const clearableFields = [
       "templateType",
-      "stage",
       "category",
       "currentAsk",
       "projectUrl",
@@ -256,7 +255,6 @@ export async function PUT(request: Request, context: RouteContext) {
           // project.md/v0.1 has no privacy field. Preserve the existing owner
           // choice instead of silently privatizing public or link-shared pages.
           templateType: parsed.templateType,
-          stage: parsed.stage,
           category: parsed.category,
           primarySkills: parsed.primarySkills,
           currentAsk: parsed.currentAsk,
