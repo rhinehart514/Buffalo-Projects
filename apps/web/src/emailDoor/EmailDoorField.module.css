@@ -106,9 +106,11 @@
   cursor: pointer;
 }
 
+/* The pill clips anything outside it, so the ring sits inside, in the
+   color that reads on the blue fill. */
 .rest:focus-visible {
-  outline: 2px solid var(--fi-blue);
-  outline-offset: 2px;
+  outline: 2px solid var(--fi-on-blue);
+  outline-offset: -4px;
   border-radius: var(--door-r-pill);
 }
 
