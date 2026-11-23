@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { useEffect, useRef } from "react";
 import type { ComponentProps } from "react";
 
@@ -72,6 +73,39 @@ export const Dialog = {
   Title: DialogTitle,
   Description: DialogDescription,
   Close: DialogClose,
+} as const;
+
+/**
+ * The same dialog as a sheet held at the foot of a phone: it follows a finger
+ * down and closes when swiped away. The parts match `Dialog`, so a feature
+ * picks one by width and keeps the same inside. The popup exposes
+ * `--drawer-swipe-movement-y` and `data-swiping` for its own styles.
+ */
+export const Drawer = {
+  Root: (props: ComponentProps<typeof DrawerPrimitive.Root>) => (
+    <DrawerPrimitive.Root swipeDirection="down" {...props} />
+  ),
+  Portal: (props: ComponentProps<typeof DrawerPrimitive.Portal>) => (
+    <DrawerPrimitive.Portal data-slot="dialog-portal" {...props} />
+  ),
+  Backdrop: (props: ComponentProps<typeof DrawerPrimitive.Backdrop>) => (
+    <DrawerPrimitive.Backdrop data-slot="dialog-backdrop" {...props} />
+  ),
+  // The viewport is what follows the finger, so it always wraps the popup.
+  Popup: (props: ComponentProps<typeof DrawerPrimitive.Popup>) => (
+    <DrawerPrimitive.Viewport data-slot="drawer-viewport">
+      <DrawerPrimitive.Popup data-slot="drawer-popup" {...props} />
+    </DrawerPrimitive.Viewport>
+  ),
+  Content: (props: ComponentProps<typeof DrawerPrimitive.Content>) => (
+    <DrawerPrimitive.Content data-slot="drawer-content" {...props} />
+  ),
+  Title: (props: ComponentProps<typeof DrawerPrimitive.Title>) => (
+    <DrawerPrimitive.Title data-slot="dialog-title" {...props} />
+  ),
+  Close: (props: ComponentProps<typeof DrawerPrimitive.Close>) => (
+    <DrawerPrimitive.Close data-slot="dialog-close" {...props} />
+  ),
 } as const;
 
 const dialogBackdropClassName =

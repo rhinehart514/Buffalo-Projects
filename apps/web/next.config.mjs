@@ -131,11 +131,8 @@ const nextConfig = {
     });
     return config;
   },
-  eslint: {
-    // ESLint is run separately in CI; skip during Vercel build to unblock deploys.
-    ignoreDuringBuilds: true,
-  },
-  // Note: Turbopack is the default in Next.js 16, but production builds use Webpack
+  // Turbopack is the default in Next.js 16. This app builds and serves with
+  // webpack (`--webpack` in package.json) because of the webpack() hook above.
   output: "standalone",
   // Pin tracing to this monorepo. Inferred from lockfiles, a git worktree
   // nested inside another checkout traces from the outer repository and

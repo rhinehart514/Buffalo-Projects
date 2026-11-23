@@ -2,6 +2,7 @@
 
 import {
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
   type RefObject,
@@ -9,7 +10,7 @@ import {
 
 import sheet from "./Sheet.module.css";
 
-import { Dialog } from "@/components/ui/Dialog";
+import { Dialog, Drawer } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/Icon";
 
 /** How far the sheet travels as it opens: a share of the way from its opener. */
@@ -34,6 +35,24 @@ function originOffset(): { x: number; y: number } {
   };
 }
 
+/** The width at which the sheet sits at the foot of the window: a phone. */
+const PHONE = "(max-width: 640px)";
+
+function subscribePhone(onChange: () => void): () => void {
+  const query = window.matchMedia(PHONE);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/** Whether the window is phone-wide; false on the server. */
+function usePhone(): boolean {
+  return useSyncExternalStore(
+    subscribePhone,
+    () => window.matchMedia(PHONE).matches,
+    () => false,
+  );
+}
+
 /**
  * The sheet anything is made or changed on: a modal dialog over the page with
  * its own title, then whatever it holds. It is built on the `Dialog` engine,
@@ -48,6 +67,8 @@ function originOffset(): { x: number; y: number } {
  * `sheet.foot` for the band of actions with `sheet.promise` as its note.
  *
  * For a non-modal panel opened in place under its row, use `Panel`.
+ * On a phone it is held at the foot of the window and follows a finger: drag
+ * it down and let go and it closes, the same as the ×.
  */
 export function Sheet({
   title,
@@ -71,8 +92,10 @@ export function Sheet({
   const [from] = useState(originOffset);
   // Closing is two steps: it leaves, then whoever opened it lets go of it.
   const [open, setOpen] = useState(true);
+  const phone = usePhone();
+  const Parts = phone ? Drawer : Dialog;
   return (
-    <Dialog.Root
+    <Parts.Root
       open={open}
       onOpenChange={(next) => {
         if (!next && !locked) {
@@ -87,10 +110,12 @@ export function Sheet({
     >
       <span ref={setAnchor} hidden />
       {screen ? (
-        <Dialog.Portal container={screen}>
-          <Dialog.Backdrop className={sheet["backdrop"]} />
-          <Dialog.Popup
-            className={sheet["modal"]}
+        <Parts.Portal container={screen}>
+          <Parts.Backdrop className={sheet["backdrop"]} />
+          <Parts.Popup
+            className={
+              phone ? `${sheet["modal"]} ${sheet["held"]}` : sheet["modal"]
+            }
             initialFocus={initialFocus}
             style={
               {
@@ -100,18 +125,16 @@ export function Sheet({
             }
           >
             <div className={sheet["modalHead"]}>
-              <Dialog.Title className={sheet["modalTitle"]}>
-                {title}
-              </Dialog.Title>
-              <Dialog.Close className={sheet["close"]} aria-label="Close">
+              <Parts.Title className={sheet["modalTitle"]}>{title}</Parts.Title>
+              <Parts.Close className={sheet["close"]} aria-label="Close">
                 <Icon name="x" size={16} />
-              </Dialog.Close>
+              </Parts.Close>
             </div>
             {children}
-          </Dialog.Popup>
-        </Dialog.Portal>
+          </Parts.Popup>
+        </Parts.Portal>
       ) : null}
-    </Dialog.Root>
+    </Parts.Root>
   );
 }
 

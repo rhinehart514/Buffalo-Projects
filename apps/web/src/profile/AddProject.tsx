@@ -1,6 +1,7 @@
 "use client";
 
-import { Link, useTransitionRouter } from "next-view-transitions";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import add from "./AddProject.module.css";
@@ -48,7 +49,7 @@ export function AddProject({
   onClose?: () => void;
 }) {
   const close = () => onClose?.();
-  const router = useTransitionRouter();
+  const router = useRouter();
   const addressField = useRef<HTMLInputElement>(null);
   const nameField = useRef<HTMLInputElement>(null);
   const [way, setWay] = useState<Way>(start);

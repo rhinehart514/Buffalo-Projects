@@ -95,7 +95,7 @@ export function invalidatePublicReadModel(
     : (Object.keys(PUBLIC_READ_MODEL_TAGS) as PublicReadModelPart[]);
   for (const part of selected) {
     try {
-      revalidateTag(PUBLIC_READ_MODEL_TAGS[part]);
+      revalidateTag(PUBLIC_READ_MODEL_TAGS[part], { expire: 0 });
     } catch (error) {
       if (!(error instanceof Error) || !isMissingCacheContext(error)) {
         console.error(

@@ -1,8 +1,8 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
-import { useSearchParams } from "next/navigation";
-import { Link, useTransitionRouter } from "next-view-transitions";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -621,7 +621,7 @@ export function ProjectsScreen({
   model: TableModel;
   actions: ProfileActions;
 }) {
-  const router = useTransitionRouter();
+  const router = useRouter();
   const [opened, setOpened] = useState<Opened>(null);
   const [layout, setLayout] = useState<Layout>(layoutFromAddress);
   useEffect(() => keepLayout(layout), [layout]);

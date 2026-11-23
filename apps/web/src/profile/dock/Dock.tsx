@@ -7,7 +7,7 @@
 // phone it becomes a bar at the foot.
 
 import Image from "next/image";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 
 import type { DockHref, DockItem, DockProps } from "./contract";
 import styles from "./Dock.module.css";

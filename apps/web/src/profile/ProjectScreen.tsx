@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence } from "motion/react";
-import { Link, useTransitionRouter } from "next-view-transitions";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
@@ -45,7 +46,7 @@ export function ProjectScreen({
   model: TableModel;
   actions: ProfileActions;
 }) {
-  const router = useTransitionRouter();
+  const router = useRouter();
   const [sending, setSending] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [working, setWorking] = useState(false);

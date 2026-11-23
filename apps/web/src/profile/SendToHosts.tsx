@@ -1,6 +1,6 @@
 "use client";
 
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 
 import { DAY } from "./listsModel";
 import b from "./ProjectBold.module.css";

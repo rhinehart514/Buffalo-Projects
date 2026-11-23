@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
-import { useTransitionRouter } from "next-view-transitions";
+import { useRouter } from "next/navigation";
 import {
   useEffect,
   useId,
@@ -47,7 +47,7 @@ export function Find({
   /** An action the screen carries out itself (New project, Copy link). */
   onAction: (action: Extract<FindAction, "new-project" | "copy-links">) => void;
 }) {
-  const router = useTransitionRouter();
+  const router = useRouter();
   const list = useId();
   const input = useRef<HTMLInputElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);

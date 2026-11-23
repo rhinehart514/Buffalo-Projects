@@ -1,7 +1,7 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Link } from "next-view-transitions";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";

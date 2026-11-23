@@ -1,6 +1,6 @@
 "use client";
 
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 
 import styles from "./CohortTicket.module.css";
 import { SplitFlap } from "./SplitFlap";

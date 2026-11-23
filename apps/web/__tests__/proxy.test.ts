@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { NextRequest } from "next/server";
-import { middleware } from "../middleware";
+import { proxy } from "../proxy";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 
 function request(path: string, cookie?: string) {
@@ -15,13 +15,11 @@ function request(path: string, cookie?: string) {
     : incoming;
 }
 
-describe("middleware", () => {
+describe("proxy", () => {
   it("sets security headers but leaves the embed policy to its handler", () => {
-    expect(middleware(request("/")).headers.get("x-frame-options")).toBe(
-      "DENY",
-    );
+    expect(proxy(request("/")).headers.get("x-frame-options")).toBe("DENY");
     expect(
-      middleware(request("/embed/organizations/example")).headers.has(
+      proxy(request("/embed/organizations/example")).headers.has(
         "x-frame-options",
       ),
     ).toBe(false);
@@ -36,19 +34,19 @@ describe("middleware", () => {
     ["/manage/intelligence", "/admin/intelligence"],
     ["/manage/actions", "/admin/actions"],
   ])("sends the retired workspace address %s to %s for good", (path, to) => {
-    const response = middleware(request(path));
+    const response = proxy(request(path));
     expect(response.status).toBe(308);
     expect(new URL(response.headers.get("location")!).pathname).toBe(to);
   });
   it("does not capture addresses that only start like /manage", () => {
     for (const path of ["/management", "/manage-other"]) {
-      expect(middleware(request(path)).headers.has("location")).toBe(false);
+      expect(proxy(request(path)).headers.has("location")).toBe(false);
     }
   });
   it.each(["/app", "/app/settings", "/admin", "/admin/intelligence"])(
     "requires sign in for %s",
     (path) => {
-      const response = middleware(request(path));
+      const response = proxy(request(path));
       const location = new URL(response.headers.get("location")!);
       expect(location.pathname).toBe("/signin");
       expect(location.searchParams.get("redirect")).toBe(path);
@@ -57,13 +55,13 @@ describe("middleware", () => {
   it.each(["/signin", "/application", "/management", "/administrator"])(
     "does not guard unrelated %s",
     (path) => {
-      expect(middleware(request(path)).headers.has("location")).toBe(false);
+      expect(proxy(request(path)).headers.has("location")).toBe(false);
     },
   );
   it.each(["buffalo-auth=1", "__session=long-session-cookie-for-navigation"])(
     "accepts a current navigation cookie",
     (cookie) => {
-      expect(middleware(request("/app", cookie)).headers.has("location")).toBe(
+      expect(proxy(request("/app", cookie)).headers.has("location")).toBe(
         false,
       );
     },
@@ -73,9 +71,9 @@ describe("middleware", () => {
     "buffalo-auth=0",
     "__session=short",
   ])("ignores invalid or retired cookies", (cookie) => {
-    expect(
-      middleware(request("/app", cookie)).headers.get("location"),
-    ).toContain("/signin");
+    expect(proxy(request("/app", cookie)).headers.get("location")).toContain(
+      "/signin",
+    );
   });
   it.each([
     "/apply",
@@ -86,10 +84,10 @@ describe("middleware", () => {
     "/showcase",
     "/programs/example",
   ])("does not resurrect retired route %s", (path) => {
-    expect(middleware(request(path)).headers.has("location")).toBe(false);
+    expect(proxy(request(path)).headers.has("location")).toBe(false);
   });
   it("preserves explicit account handoffs and directs public visitors to interest", () => {
-    expect(middleware(request("/join")).headers.get("location")).toContain(
+    expect(proxy(request("/join")).headers.get("location")).toContain(
       "/open-cohort",
     );
     for (const path of [
@@ -97,36 +95,34 @@ describe("middleware", () => {
       "/join?start=account",
       "/join?redirect=%2Fapp",
     ]) {
-      expect(middleware(request(path)).headers.has("location")).toBe(false);
+      expect(proxy(request(path)).headers.has("location")).toBe(false);
     }
     expect(
-      middleware(request("/join?redirect=https://evil.example")).headers.get(
+      proxy(request("/join?redirect=https://evil.example")).headers.get(
         "location",
       ),
     ).toContain("/open-cohort");
   });
   it("permanently redirects the short policy addresses to /legal", () => {
     for (const path of ["/terms", "/privacy"]) {
-      const response = middleware(request(path));
+      const response = proxy(request(path));
       expect(response.status).toBe(308);
       expect(response.headers.get("location")).toBe(
         `https://buffaloprojects.com/legal${path}`,
       );
     }
-    expect(middleware(request("/terms-of-use")).headers.has("location")).toBe(
-      false,
-    );
+    expect(proxy(request("/terms-of-use")).headers.has("location")).toBe(false);
   });
   it("answers a real 404 for chat and discovery while intelligence is off", () => {
     const previous = process.env["BUFFALO_INTELLIGENCE_ENABLED"];
     try {
       delete process.env["BUFFALO_INTELLIGENCE_ENABLED"];
       for (const path of ["/chat", "/intelligence", "/intelligence/abc"]) {
-        expect(middleware(request(path)).status).toBe(404);
+        expect(proxy(request(path)).status).toBe(404);
       }
-      expect(middleware(request("/chatgpt")).status).toBe(200);
+      expect(proxy(request("/chatgpt")).status).toBe(200);
       process.env["BUFFALO_INTELLIGENCE_ENABLED"] = "1";
-      expect(middleware(request("/chat")).status).toBe(200);
+      expect(proxy(request("/chat")).status).toBe(200);
     } finally {
       if (previous === undefined) {
         delete process.env["BUFFALO_INTELLIGENCE_ENABLED"];
@@ -136,7 +132,7 @@ describe("middleware", () => {
     }
   });
   it("permanently redirects the past October 13 open house", () => {
-    const response = middleware(request("/cohorts/october-13/open-house"));
+    const response = proxy(request("/cohorts/october-13/open-house"));
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe(
       "https://buffaloprojects.com/cohorts/october-13",
@@ -145,19 +141,17 @@ describe("middleware", () => {
   it("sends closed job URLs to a page that still exists, with a 301", () => {
     const table = retiredJobRedirectTable();
     const live = table.live[0]!;
-    expect(middleware(request(`/jobs/${live}`)).headers.has("location")).toBe(
-      false,
-    );
+    expect(proxy(request(`/jobs/${live}`)).headers.has("location")).toBe(false);
     for (const path of [
       "/jobs",
       "/jobs/role",
       "/jobs/pay",
       "/jobs/entry-level-it",
     ]) {
-      expect(middleware(request(path)).headers.has("location")).toBe(false);
+      expect(proxy(request(path)).headers.has("location")).toBe(false);
     }
     const employer = table.employers.at(-1)!;
-    const response = middleware(
+    const response = proxy(
       request(
         `/jobs/${employer}-a-posting-no-one-saw-zzzzzzz?utm_campaign=google_jobs_apply`,
       ),
@@ -190,7 +184,7 @@ describe("middleware", () => {
       "https://buffaloprojects.com/shipped?outputCursor=abc123#production",
     ],
   ])("permanently moves %s into the Build area", (path, location) => {
-    const response = middleware(request(path));
+    const response = proxy(request(path));
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe(location);
     expect(response.headers.get("x-frame-options")).toBe("DENY");
@@ -203,7 +197,7 @@ describe("middleware", () => {
     "/asks-and-offers",
     "/vision",
   ])("leaves %s where it is", (path) => {
-    expect(middleware(request(path)).headers.has("location")).toBe(false);
+    expect(proxy(request(path)).headers.has("location")).toBe(false);
   });
   it.each([
     ["/build-season", "https://buffaloprojects.com/vision"],
@@ -213,17 +207,17 @@ describe("middleware", () => {
       "https://buffaloprojects.com/vision?utm_source=x",
     ],
   ])("permanently moves %s to the vision page", (path, location) => {
-    const response = middleware(request(path));
+    const response = proxy(request(path));
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe(location);
   });
   it("opens the current project creation dialog", () => {
-    expect(
-      middleware(request("/app/projects/new")).headers.get("location"),
-    ).toBe("https://buffaloprojects.com/app?new=1");
+    expect(proxy(request("/app/projects/new")).headers.get("location")).toBe(
+      "https://buffaloprojects.com/app?new=1",
+    );
   });
   it("answers old profile addresses before the signed-in layout mounts", () => {
-    const response = middleware(request("/app/profile/vouches"));
+    const response = proxy(request("/app/profile/vouches"));
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe(
       "https://buffaloprojects.com/app/settings#vouches",

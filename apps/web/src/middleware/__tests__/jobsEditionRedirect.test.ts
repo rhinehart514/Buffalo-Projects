@@ -1,11 +1,11 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
-import { middleware } from "../../../middleware";
+import { proxy } from "../../../proxy";
 
 describe("middleware jobs report addresses", () => {
   it("moves a first-edition URL to its month page permanently", () => {
-    const response = middleware(
+    const response = proxy(
       new NextRequest(
         "https://buffaloprojects.com/reports/buffalo-jobs-september-2026",
       ),
@@ -18,7 +18,7 @@ describe("middleware jobs report addresses", () => {
   });
 
   it("leaves the edition CSVs where they are", () => {
-    const response = middleware(
+    const response = proxy(
       new NextRequest(
         "https://buffaloprojects.com/reports/buffalo-jobs-september-2026.csv",
       ),

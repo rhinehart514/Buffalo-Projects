@@ -1,6 +1,7 @@
 "use client";
 
-import { Link, useTransitionRouter } from "next-view-transitions";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -19,7 +20,7 @@ export function JoinTeam({
   /** Whose team and who asked; null once the link is spent or has run out. */
   from: InviteFrom | null;
 }) {
-  const router = useTransitionRouter();
+  const router = useRouter();
   const [working, setWorking] = useState<string | undefined>();
   const [problem, setProblem] = useState<string | null>(null);
   const join = async () => {

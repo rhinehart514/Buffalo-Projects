@@ -11,7 +11,8 @@ export interface RevalidateSnapshotsDependencies {
 
 const defaultDependencies: RevalidateSnapshotsDependencies = {
   authorized: (request) => cronAuthorized(request),
-  revalidate: revalidateTag,
+  // Expire now: the next visit rebuilds from the new snapshot version.
+  revalidate: (tag) => revalidateTag(tag, { expire: 0 }),
 };
 
 /**

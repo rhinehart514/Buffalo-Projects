@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 
 import n from "./NowLine.module.css";
 import type { NowLine as Now } from "./nowModel";

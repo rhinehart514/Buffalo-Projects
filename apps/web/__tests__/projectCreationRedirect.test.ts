@@ -1,11 +1,11 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
-import { middleware } from "../middleware";
+import { proxy } from "../proxy";
 
 describe("Project creation compatibility redirect", () => {
   it("opens the creation flow before mounting the authenticated layout", () => {
-    const response = middleware(
+    const response = proxy(
       new NextRequest("http://localhost/app/projects/new?from=profile&new=0"),
     );
 
@@ -17,7 +17,7 @@ describe("Project creation compatibility redirect", () => {
   });
 
   it("preserves the creation request through the unauthenticated return path", () => {
-    const response = middleware(new NextRequest("http://localhost/app?new=1"));
+    const response = proxy(new NextRequest("http://localhost/app?new=1"));
     const destination = new URL(response.headers.get("location") ?? "");
 
     expect(destination.pathname).toBe("/signin");
@@ -28,6 +28,6 @@ describe("Project creation compatibility redirect", () => {
     const request = new NextRequest("http://localhost/app?new=1");
     request.cookies.set("buffalo-auth", "1");
 
-    expect(middleware(request).headers.get("location")).toBeNull();
+    expect(proxy(request).headers.get("location")).toBeNull();
   });
 });

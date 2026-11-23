@@ -269,8 +269,9 @@
   }
 }
 
-/* App Router transitions are owned by next-view-transitions. Native
-   cross-document transitions can suspend the animation frame React uses to
+/* App Router transitions are React's <ViewTransition>: navigations are
+   transitions, and the root layout wraps every page in one whose class is
+   bp-route. Native cross-document transitions can suspend the animation frame React uses to
    reveal streamed Suspense content after an ordinary link navigation.
    Keep full-document navigation immediate so a loaded page cannot remain
    behind its loading fallback. */
@@ -284,11 +285,11 @@
 /* Root crossfade tuned to the house motion language (EASE.out, ~butter).
    The browser default is 0.25s ease — close, but this keeps page-level
    motion on the same curve as component motion. */
-::view-transition-old(root) {
+::view-transition-old(.bp-route) {
   animation: bp-route-exit var(--bp-motion-exit) var(--bp-ease-exit) both;
 }
 
-::view-transition-new(root) {
+::view-transition-new(.bp-route) {
   animation: bp-route-enter var(--bp-motion-enter) var(--bp-ease-enter) both;
 }
 

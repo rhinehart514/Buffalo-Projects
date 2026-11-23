@@ -1,4 +1,4 @@
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 
 import { BentoTile } from "@/components/composition/Bento";
 import { OwnCredits } from "@/profile/public/components/OwnCredits";

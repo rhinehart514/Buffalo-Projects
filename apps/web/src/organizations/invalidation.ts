@@ -12,7 +12,7 @@ export function invalidateOrganizationProjection(
   expireOrganizationRecordWindow();
   try {
     invalidateOrganizationPublicReads();
-    revalidateTag(`organization:${organization.id}`);
+    revalidateTag(`organization:${organization.id}`, { expire: 0 });
     revalidatePath("/organizations");
     revalidatePath(`/organizations/${organization.slug}`);
     revalidatePath(`/api/organizations/${organization.slug}`);
@@ -35,7 +35,7 @@ export function invalidateOrganizationPublicReads(): void {
 export function invalidateOrganizationById(organizationId: string): void {
   try {
     invalidateOrganizationPublicReads();
-    revalidateTag(`organization:${organizationId}`);
+    revalidateTag(`organization:${organizationId}`, { expire: 0 });
   } catch {
     // Unit tests and dynamic handlers may not have a Next cache context.
   }

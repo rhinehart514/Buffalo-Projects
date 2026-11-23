@@ -1,6 +1,6 @@
 "use client";
 
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 
 import { AddProject } from "./AddProject";

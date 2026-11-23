@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { Link, useTransitionRouter } from "next-view-transitions";
+import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   useCallback,
   useEffect,
@@ -42,7 +42,7 @@ export function Screen({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useTransitionRouter();
+  const router = useRouter();
   // 1 2 3 are Projects, People and Calls (views of /app), 4 is Team. Never while you type, and
   // never while a panel or menu is open (the sharing menu's 1–4 are its own).
   useEffect(() => {

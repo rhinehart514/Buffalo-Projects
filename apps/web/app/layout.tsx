@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { ViewTransitions } from "next-view-transitions";
+import { ViewTransition } from "react";
 import type { ReactNode } from "react";
 
 // Generated primitive color ramps (HSL channels). Source of truth:
@@ -82,15 +82,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script
           dangerouslySetInnerHTML={{ __html: ANALYTICS_CONSENT_STORED_SCRIPT }}
         />
-        <ViewTransitions>
-          {/* This runs from server-rendered HTML before Next hydrates. Returning
+        {/* This runs from server-rendered HTML before Next hydrates. Returning
               visitors may still have the retired CacheFirst worker, which can
               serve stale chunk IDs and strand navigation on app/loading.tsx. */}
-          <Script
-            id="retire-legacy-service-worker"
-            strategy="beforeInteractive"
-          >
-            {`(() => {
+        <Script id="retire-legacy-service-worker" strategy="beforeInteractive">
+          {`(() => {
   if (!("serviceWorker" in navigator)) return;
   navigator.serviceWorker
     .getRegistrations()
@@ -105,10 +101,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     })
     .catch(() => undefined);
 })();`}
-          </Script>
-          {children}
-          <DoorSaid />
-        </ViewTransitions>
+        </Script>
+        <ViewTransition default="bp-route">{children}</ViewTransition>
+        <DoorSaid />
       </body>
     </html>
   );

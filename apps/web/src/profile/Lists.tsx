@@ -1,8 +1,8 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Link } from "next-view-transitions";
 import {
   useEffect,
   useRef,

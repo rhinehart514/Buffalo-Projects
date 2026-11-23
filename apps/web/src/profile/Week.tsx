@@ -2,7 +2,7 @@
 
 import { AnimatePresence } from "motion/react";
 import { useSearchParams } from "next/navigation";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import enter from "./Enter.module.css";

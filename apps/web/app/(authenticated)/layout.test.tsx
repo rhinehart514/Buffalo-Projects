@@ -5,7 +5,6 @@ import {
   PathnameContext,
   SearchParamsContext,
 } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import { ViewTransitions } from "next-view-transitions";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as providers from "../providers";
@@ -32,9 +31,7 @@ function renderAt(
     >
       <PathnameContext.Provider value={pathname}>
         <SearchParamsContext.Provider value={new URLSearchParams()}>
-          <ViewTransitions>
-            <AuthenticatedLayout>{children}</AuthenticatedLayout>
-          </ViewTransitions>
+          <AuthenticatedLayout>{children}</AuthenticatedLayout>
         </SearchParamsContext.Provider>
       </PathnameContext.Provider>
     </AppRouterContext.Provider>,

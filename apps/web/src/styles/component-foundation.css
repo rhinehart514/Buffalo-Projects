@@ -289,9 +289,13 @@
   font: inherit;
   line-height: 24px;
 }
+/* A textarea grows with what is typed, from its resting height to most of
+   the window, then scrolls. Nobody drags a corner to read their own words. */
 [data-slot="textarea"] {
-  resize: vertical;
+  resize: none;
+  field-sizing: content;
   min-height: 144px;
+  max-height: 60dvh;
   padding: 16px;
 }
 .ui-select-trigger {

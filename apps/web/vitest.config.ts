@@ -51,13 +51,6 @@ export default defineConfig(({ mode }) => {
       // Coverage instrumentation and module isolation can push integration-heavy
       // tests beyond Vitest's 5-second default on constrained CI runners.
       testTimeout: 30_000,
-      // next-view-transitions ships ESM that imports "next/link" without an
-      // extension; Node's loader rejects that, so let Vite transform it.
-      server: {
-        deps: {
-          inline: ["next-view-transitions"],
-        },
-      },
       setupFiles: ["./src/test/setup.ts", "./src/test/setup/firebase-mocks.ts"],
       exclude: [
         "**/node_modules/**",

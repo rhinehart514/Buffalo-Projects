@@ -1,5 +1,5 @@
 import { JetBrains_Mono } from "next/font/google";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import {

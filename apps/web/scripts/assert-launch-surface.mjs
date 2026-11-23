@@ -123,7 +123,7 @@ for (const path of forbiddenRouteRoots) {
 }
 
 const nextConfig = readFileSync(join(appRoot, "next.config.mjs"), "utf8");
-const middleware = readFileSync(join(appRoot, "middleware.ts"), "utf8");
+const proxy = readFileSync(join(appRoot, "proxy.ts"), "utf8");
 const sitemapSource = readFileSync(join(appRoot, "app/sitemap.ts"), "utf8");
 // Deferred IA routes (/programs, /programs/[id], /app/programs/new, /in/buffalo,
 // /at/[school]) were deleted in commit f1081eff. They are now gone from the
@@ -173,8 +173,8 @@ const workspaceProviders = readFileSync(
 );
 
 if (
-  middleware.includes("LEGACY_EXACT_REDIRECTS") ||
-  middleware.includes("LEGACY_AUTH_COOKIES")
+  proxy.includes("LEGACY_EXACT_REDIRECTS") ||
+  proxy.includes("LEGACY_AUTH_COOKIES")
 ) {
   failures.push("Retired redirects and auth cookies must not be restored.");
 }
@@ -183,7 +183,7 @@ if (nextConfig.includes("async redirects()")) {
   failures.push("Do not restore framework compatibility redirects.");
 }
 
-if (middleware.includes('pathname.startsWith("/programs/")')) {
+if (proxy.includes('pathname.startsWith("/programs/")')) {
   failures.push(
     "Retired Programs routes must not redirect into the current product.",
   );
@@ -203,7 +203,7 @@ for (const deferredSitemapRoute of [
 }
 
 // The building side is one Build area at /shipped. The old index pages are
-// sections of it now and their URLs 308 there from middleware; a restored
+// sections of it now and their URLs 308 there from the proxy; a restored
 // index page would be unreachable and split the area again.
 for (const path of [
   "app/(public)/asks/page.tsx",
@@ -217,7 +217,7 @@ for (const path of [
     );
   }
 }
-if (!middleware.includes("legacyBuildAreaRedirect(request.nextUrl)")) {
+if (!proxy.includes("legacyBuildAreaRedirect(request.nextUrl)")) {
   failures.push(
     "Middleware must redirect the old Build index URLs into /shipped sections.",
   );
