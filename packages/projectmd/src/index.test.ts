@@ -146,7 +146,6 @@ describe("project markdown contract", () => {
       title: "Neighborhood Signals",
       templateType: "business-case",
       category: "community",
-      stage: "launching",
       currentAsk: "Connect us with one block-club historian.",
     });
     expect(parsed.evidence?.map((item) => item.type)).toEqual([
@@ -156,6 +155,8 @@ describe("project markdown contract", () => {
       "screenshot",
       "file",
     ]);
+    // Stage is read from Grid evidence; project.md never carries one.
+    expect(parsed).not.toHaveProperty("stage");
     expect(parsed.milestones).toEqual([
       expect.objectContaining({
         date: "2026-08-24",
@@ -170,19 +171,19 @@ describe("project markdown contract", () => {
   });
 
   it.each([
-    ["The research method was documented.", "research", "research"],
-    ["A financial market case was tested.", "business", "testing"],
-    ["A Figma prototype was built.", "design", "building"],
-    ["Community volunteers organized the event.", "community", "planning"],
-    ["An AI workflow used an agent prompt.", "ai-workflow", "planning"],
-    ["The React app was deployed.", "software", "launching"],
-  ])("infers %s as category %s and stage %s", (summary, category, stage) => {
+    ["The research method was documented.", "research"],
+    ["A financial market case was tested.", "business"],
+    ["A Figma prototype was built.", "design"],
+    ["Community volunteers organized the event.", "community"],
+    ["An AI workflow used an agent prompt.", "ai-workflow"],
+    ["The React app was deployed.", "software"],
+  ])("infers %s as category %s and no stage", (summary, category) => {
     const parsed = projectFromMarkdown(
       `# Field note\n\n## Summary\n${summary}`,
     );
 
     expect(parsed.category).toBe(category);
-    expect(parsed.stage).toBe(stage);
+    expect(parsed).not.toHaveProperty("stage");
   });
 
   it("renders validated, deduplicated evidence and every optional project section", () => {

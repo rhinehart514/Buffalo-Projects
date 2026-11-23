@@ -121,7 +121,6 @@ export function ProjectPreview({
   generatedAt = new Date(),
 }: ProjectPreviewRenderInput) {
   const skills = project.primarySkills?.filter(Boolean) ?? [];
-  const stage = project.stage ? humanize(project.stage) : "draft";
   const template = project.templateType
     ? humanize(project.templateType)
     : project.category ?? "generic";
@@ -145,7 +144,6 @@ export function ProjectPreview({
         "div",
         { className: "eyebrow" },
         h("span", { className: "pill" }, template),
-        h("span", { className: "pill" }, stage),
         h("span", { className: "pill" }, project.privacy),
       ),
       h("h1", null, project.title),

@@ -5,13 +5,11 @@ import {
 } from "@buffalo/schema";
 import {
   projectCategorySchema,
-  projectStageSchema,
   projectTemplateTypeSchema,
   type Project,
   type ProjectCategory,
   type ProjectEvidence,
   type ProjectMilestone,
-  type ProjectStage,
   type ProjectTemplateType,
   type EvidenceBindings,
   type SkillEvidence,
@@ -726,25 +724,6 @@ function withoutBuffaloMetadata(markdown: string): string {
   return markdown.replace(/<!--\s*buffalo[\s\S]*?buffalo\s*-->/gi, "");
 }
 
-function inferStage(markdown: string): ProjectStage {
-  const lower = markdown.toLowerCase();
-
-  if (lower.includes("launched") || lower.includes("deployed")) {
-    return "launching";
-  }
-  if (lower.includes("tested") || lower.includes("validated")) {
-    return "testing";
-  }
-  if (lower.includes("built") || lower.includes("prototype")) {
-    return "building";
-  }
-  if (lower.includes("research")) {
-    return "research";
-  }
-
-  return "planning";
-}
-
 function evidenceLines(project: Project, href?: string | null): string[] {
   const seen = new Set<string>();
   const lines: string[] = [];
@@ -862,14 +841,6 @@ export function projectFromMarkdown(
     : hasBuffaloMetadataKey(markdown, "category")
       ? undefined
       : inferCategory(contentMarkdown);
-  const parsedStage = projectStageSchema.safeParse(
-    buffaloMetadataValue(markdown, "stage"),
-  );
-  const stage = parsedStage.success
-    ? parsedStage.data
-    : hasBuffaloMetadataKey(markdown, "stage")
-      ? undefined
-      : inferStage(contentMarkdown);
   const now = options.now ?? new Date();
   const parsedDescription =
     sectionText(sections, ["summary", "one-liner"]) ||
@@ -905,7 +876,6 @@ export function projectFromMarkdown(
       ? parsedTemplateType.data
       : undefined,
     privacy: "private",
-    stage: stage ? projectStageSchema.parse(stage) : undefined,
     category: category ? projectCategorySchema.parse(category) : undefined,
     primarySkills: unique([
       ...primarySkills,
@@ -981,7 +951,6 @@ export function projectToMarkdown(
     "<!-- buffalo",
     project.templateType ? `template: ${project.templateType}` : "template:",
     project.category ? `category: ${project.category}` : "category:",
-    project.stage ? `stage: ${project.stage}` : "stage:",
     project.evidenceBindings?.githubRepo
       ? `github-binding: ${project.evidenceBindings.githubRepo}`
       : "github-binding:",

@@ -108,7 +108,6 @@ export function draftProject(input: DraftProjectInput): DraftProjectResult {
       description || "Add a direct summary of what this project does.",
     templateType,
     privacy: "private",
-    stage: "planning",
     category: template.category,
     proofStatements: [],
     primarySkills: [],

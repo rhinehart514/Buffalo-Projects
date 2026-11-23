@@ -80,7 +80,6 @@ describe("renderProjectPreviewHtml", () => {
         metricValue: "12",
         primarySkills: ["TypeScript", "", "Facilitation"],
         projectUrl: "https://example.com/signal-lantern",
-        stage: "building",
         templateType: "business-case",
       },
       markdown: "# Signal Lantern",
@@ -88,7 +87,6 @@ describe("renderProjectPreviewHtml", () => {
     });
 
     expect(html).toContain("business case");
-    expect(html).toContain("building");
     expect(html).toContain("No summary written yet.");
     expect(html).toContain("Review the neighborhood interview guide.");
     expect(html).toContain("Interviews");

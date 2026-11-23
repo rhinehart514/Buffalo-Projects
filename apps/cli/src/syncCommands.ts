@@ -523,7 +523,6 @@ async function createHostedProjectForPush(
       title: project.title,
       description: project.description || undefined,
       privacy: project.privacy,
-      stage: project.stage,
       category: project.category,
       primarySkills: (project.primarySkills ?? []).slice(0, 8),
       proofStatements: (project.proofStatements ?? []).slice(0, 4),

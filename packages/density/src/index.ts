@@ -149,10 +149,10 @@ const checks: DensityCheck[] = [
     label: "Recency",
     question: "Does the work look alive or at least clearly dated?",
     points: 10,
-    strength: "Progress stage is visible",
-    gap: "Add the current project stage.",
+    strength: "Recent work is dated",
+    gap: "Add a milestone or update describing what changed most recently.",
     suggestedFix: "Add a milestone describing what changed most recently.",
-    passes: (project: Project) => Boolean(project.stage),
+    passes: (project: Project) => Boolean(project.milestones?.length),
   },
   {
     id: "clarity",

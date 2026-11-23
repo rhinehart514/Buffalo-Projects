@@ -122,7 +122,6 @@ export async function contextCommand(options: CliOptions): Promise<number> {
     lines.push("", "## Active projects");
     for (const project of projects.slice(0, 8)) {
       const bits = [
-        project.stage,
         project.projectUrlStatus === "live" ? "live" : null,
       ].filter(Boolean);
       lines.push(

@@ -141,7 +141,6 @@ describe("local project intelligence", () => {
       id: "build-a-neighborhood-archive",
       builderId: "builder-1",
       privacy: "private",
-      stage: "planning",
       title: "Build a neighborhood archive",
     });
     expect(result.project.evidence).toEqual(
