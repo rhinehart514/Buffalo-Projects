@@ -45,4 +45,8 @@ describe("revalidateSnapshots", () => {
     ).toBe(401);
     expect(tags).toEqual([]);
   });
+
+  it("checks the real cron secret when no dependencies are passed", () => {
+    expect(revalidateSnapshots(request("Bearer guess")).status).toBe(401);
+  });
 });
