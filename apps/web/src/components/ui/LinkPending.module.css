@@ -7,7 +7,7 @@
   background: hsl(var(--primary) / 0.06);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 150ms ease-out;
+  transition: opacity var(--bp-motion-fast) ease-out;
 }
 .mark::after {
   content: "";
@@ -20,15 +20,15 @@
   background: hsl(var(--primary));
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 150ms ease-out;
+  transition: transform var(--bp-motion-fast) ease-out;
 }
 .mark[data-pending] {
   opacity: 1;
-  transition-delay: 100ms;
+  transition-delay: var(--bp-motion-fast);
 }
 .mark[data-pending]::after {
   transform: scaleX(0.75);
-  transition: transform 2400ms var(--bp-ease-enter) 100ms;
+  transition: transform 2400ms var(--bp-ease-enter) var(--bp-motion-fast);
 }
 @media (prefers-reduced-motion: reduce) {
   .mark[data-pending]::after {

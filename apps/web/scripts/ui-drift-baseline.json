@@ -3085,6 +3085,13 @@
         "count": 1
       },
       {
+        "file": "src/components/ui/LinkPending.module.css",
+        "value": "transition: 2400ms",
+        "context": "transition: transform 2400ms var(--bp-ease-enter) var(--bp-motion-fast);",
+        "sample": "transition: transform 2400ms var(--bp-ease-enter) var(--bp-motion-fast);",
+        "count": 1
+      },
+      {
         "file": "src/emailDoor/DoorSaid.module.css",
         "value": "animation: 260ms",
         "context": "animation: say-rise 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;",

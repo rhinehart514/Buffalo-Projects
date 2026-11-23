@@ -30,6 +30,8 @@ export const RUNTIME_CUSTOM_PROPERTIES = new Map([
   ["--anchor-width", "Base UI positioner"],
   ["--available-height", "Base UI positioner"],
   ["--available-width", "Base UI positioner"],
+  ["--drawer-swipe-movement-y", "Base UI Drawer"],
+  ["--drawer-swipe-strength", "Base UI Drawer"],
   ["--transform-origin", "Base UI positioner"],
   ["--radix-accordion-content-height", "Radix Accordion"],
   ["--radix-collapsible-content-height", "Radix Collapsible"],
