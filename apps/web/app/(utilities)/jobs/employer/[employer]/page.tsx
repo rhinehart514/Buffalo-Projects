@@ -11,9 +11,11 @@ import {
   employerPageTowns,
   OpeningsByStore,
 } from "../_components/EmployerHiring";
+import { UnreadEmployer } from "../_components/UnreadEmployer";
 
 import { employerDaysListed } from "@/changes/jobHistoryLedger";
 import { organizationPathForEmployer } from "@/composition/employerOrganization";
+import { unreadEmployerSource } from "@/jobs/jobSearchService";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -44,7 +46,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { employer } = await params;
   const projection = getJobCollection("employer", employer);
   if (!projection) {
-    return publicPageMetadata({ title: "Employer jobs not found" });
+    const unread = unreadEmployerSource(employer);
+    return unread
+      ? publicPageMetadata({
+          title: `${unread.organization} careers`,
+          description: `We couldn’t read ${unread.organization}’s openings recently, so none are listed. Check its own careers site.`,
+          robots: { index: false, follow: true },
+        })
+      : publicPageMetadata({ title: "Employer jobs not found" });
   }
   const facts = employerHiringFacts(employer, projection);
   return jobCollectionMetadata(
@@ -59,6 +68,10 @@ export default async function EmployerJobsPage({ params }: Props) {
   const { employer } = await params;
   const projection = getJobCollection("employer", employer);
   if (!projection) {
+    const unread = unreadEmployerSource(employer);
+    if (unread) {
+      return <UnreadEmployer source={unread} />;
+    }
     notFound();
   }
   // Where the employer's Organization page lists every opening this one

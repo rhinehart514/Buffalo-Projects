@@ -624,8 +624,16 @@ export async function refreshJobs({
   const attemptedRuns = new Map<string, JobSourceRun>();
   const reviewSources = new Set<string>();
   const removals: JobRemovalReasons = new Map();
+  const priorRuns = new Map(
+    baseline.sourceRuns.map((sourceRun) => [sourceRun.sourceId, sourceRun]),
+  );
   for (const partition of partitions) {
-    const applied = applyCollectedPartition(jobs, partition, now);
+    const applied = applyCollectedPartition(
+      jobs,
+      partition,
+      now,
+      priorRuns.get(partition.sourceId) ?? null,
+    );
     jobs = [
       ...jobs.filter((job) => job.sourceId !== partition.sourceId),
       ...applied.jobs,

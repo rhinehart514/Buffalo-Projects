@@ -159,6 +159,18 @@ export const searchJobsMcpOutputSchema = z.object({
     matchingPostingCount: count,
     returnedPostingCount: count,
   }),
+  unreadSources: z
+    .array(
+      z.object({
+        organization: z.string(),
+        status: z.enum(["failed", "retained"]),
+        lastSuccessfulAt: z.string().nullable(),
+        reason: z.string().nullable(),
+      }),
+    )
+    .describe(
+      'Sources named by `employer` or `query` whose latest read failed. "failed": none of their openings are listed, so zero results for them means not read, not no openings; send the person to the organization\'s own careers site. "retained": their listings are from the last successful read (lastSuccessfulAt).',
+    ),
   guidance: jobsGuidanceSchema,
 });
 
@@ -396,6 +408,7 @@ export async function searchJobsForMcp(
     jobs: result.jobs.map(toAgentJob),
     pagination: result.pagination,
     coverage: result.coverage,
+    unreadSources: result.unreadSources,
     guidance: jobsGuidance(),
   };
 }
@@ -414,6 +427,7 @@ export function createJobsMcpServer(
         "Every job field has the type given by the JSON Schema at https://buffaloprojects.com/schemas/job.json; tools return the decision facts from it, without imagery.",
         'attributes (workMode, degree, seniority) give the value filters use, with basis "posting" (stated in the posting or its hiring system) or "classified" (a model classification with its confidence, not a quote). Say "classified" when you rely on one. attributes.builderFit (0-1) is a classification of relevance to builders.',
         "Never imply that Buffalo Projects confirmed eligibility, ranked a candidate, contacted an employer, or submitted an application.",
+        "When search_jobs returns unreadSources, say that organization's openings could not be read and when they were last read; never report zero openings for it.",
         ...(options.reports
           ? [
               "When a listing is closed or shows the wrong pay, location, or date compared with its posting, call report_job_issue with the job id. Describe the listing, never the job seeker.",

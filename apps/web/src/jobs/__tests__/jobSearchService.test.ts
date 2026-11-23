@@ -14,6 +14,7 @@ import type {
 import {
   JOB_SEARCH_DEFAULT_LIMIT,
   searchPublishedJobs,
+  unreadEmployerSource,
   type JobSearchQuery,
 } from "../jobSearchService";
 
@@ -200,6 +201,64 @@ function seedPosting(): PublishedJob {
 }
 
 describe("published Jobs search", () => {
+  it("names a searched employer whose source could not be read", async () => {
+    const run = (
+      organization: string,
+      status: "healthy" | "failed" | "retained",
+      lastSuccessfulAt: string | null,
+    ) => ({
+      sourceId: `source-${organization}`,
+      organization,
+      collector: "workday-cxs",
+      status,
+      attemptedAt: NOW.toISOString(),
+      lastSuccessfulAt,
+      observed: 0,
+      published: 0,
+      previous: 0,
+      reason: status === "healthy" ? null : "bot challenge",
+    });
+    const snapshot: PublishedJobsSnapshot = {
+      ...FIXTURE_SNAPSHOT,
+      sourceRuns: [
+        run("M&T Bank", "failed", "2026-08-18T12:00:00.000Z"),
+        run("Moog", "failed", null),
+        run("Fixture source", "healthy", NOW.toISOString()),
+      ],
+    };
+
+    const mt = await searchPublishedJobs(query({ employer: "M&T Bank" }), {
+      ...FIXTURE,
+      snapshot,
+    });
+    expect(mt.pagination.totalMatching).toBe(0);
+    expect(mt.unreadSources).toEqual([
+      {
+        organization: "M&T Bank",
+        status: "failed",
+        lastSuccessfulAt: "2026-08-18T12:00:00.000Z",
+        reason: "bot challenge",
+      },
+    ]);
+
+    const healthy = await searchPublishedJobs(
+      query({ employer: "Fixture source" }),
+      { ...FIXTURE, snapshot },
+    );
+    expect(healthy.unreadSources).toEqual([]);
+    const unfiltered = await searchPublishedJobs(query(), {
+      ...FIXTURE,
+      snapshot,
+    });
+    expect(unfiltered.unreadSources).toEqual([]);
+
+    expect(unreadEmployerSource("m-and-t-bank", { snapshot })).toMatchObject({
+      organization: "M&T Bank",
+      lastSuccessfulAt: "2026-08-18T12:00:00.000Z",
+    });
+    expect(unreadEmployerSource("fixture-source", { snapshot })).toBeNull();
+  });
+
   it("uses the cursor to continue without repeating the previous page", async () => {
     const first = await searchPublishedJobs(query({ limit: 2 }), FIXTURE);
     const second = await searchPublishedJobs(

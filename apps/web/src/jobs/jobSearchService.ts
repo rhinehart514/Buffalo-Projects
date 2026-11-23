@@ -7,6 +7,7 @@ import {
 } from "@/jobs/facts";
 import { currentJobsSnapshot } from "@/jobs/organizationRecord";
 import type { Shift } from "@/jobs/postingStatements";
+import { collectionSlug } from "@/jobs/publicPresentation";
 import type {
   PublishedJob,
   PublishedJobsSnapshot,
@@ -31,6 +32,7 @@ import {
   type CursorKey,
   type JobSort,
 } from "@/jobs/searchHelpers";
+import { jobSourceUrl } from "@/jobs/sourceRegistry";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { matchesWords } from "@/lib/wordMatch";
 import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
@@ -201,6 +203,69 @@ function publicCoverage(
   };
 }
 
+/**
+ * Sources whose latest read failed, among the ones a search named. Without
+ * this, "M&T Bank" returned 0 jobs with evidence "current" while M&T's
+ * Workday board answered every read with a bot challenge (11/19 on): an
+ * empty result read as "no openings" when it meant "not read".
+ */
+export interface UnreadJobSource {
+  organization: string;
+  status: "failed" | "retained";
+  lastSuccessfulAt: string | null;
+  reason: string | null;
+}
+
+function unreadSources(
+  snapshot: PublishedJobsSnapshot,
+  query: Pick<JobSearchQuery, "employer" | "search">,
+): UnreadJobSource[] {
+  const terms = [query.employer, query.search].filter((term): term is string =>
+    Boolean(term?.trim()),
+  );
+  if (terms.length === 0) {
+    return [];
+  }
+  return snapshot.sourceRuns
+    .filter(
+      (run): run is typeof run & { status: "failed" | "retained" } =>
+        (run.status === "failed" || run.status === "retained") &&
+        terms.some((term) => matchesWords([run.organization], term)),
+    )
+    .map((run) => ({
+      organization: run.organization,
+      status: run.status,
+      lastSuccessfulAt: run.lastSuccessfulAt,
+      reason: run.reason,
+    }))
+    .sort((left, right) => left.organization.localeCompare(right.organization));
+}
+
+/**
+ * The failed source behind an employer page that has no openings to show,
+ * so the page says "not read" instead of 404ing as if the employer had none.
+ */
+export function unreadEmployerSource(
+  employerSlug: string,
+  options: SnapshotOptions = {},
+): (UnreadJobSource & { sourceUrl: string | null }) | null {
+  const snapshot = options.snapshot ?? currentJobsSnapshot();
+  const run = snapshot.sourceRuns.find(
+    (candidate) =>
+      candidate.status === "failed" &&
+      collectionSlug(candidate.organization) === employerSlug,
+  );
+  return run
+    ? {
+        organization: run.organization,
+        status: "failed",
+        lastSuccessfulAt: run.lastSuccessfulAt,
+        reason: run.reason,
+        sourceUrl: jobSourceUrl(run.sourceId),
+      }
+    : null;
+}
+
 interface SnapshotOptions {
   snapshot?: PublishedJobsSnapshot;
   ledger?: FirstSeenLedger;
@@ -253,6 +318,7 @@ export function searchJobs(
       matchingPostings.length,
       page.length,
     ),
+    unreadSources: unreadSources(snapshot, query),
   };
 }
 
