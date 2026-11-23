@@ -305,7 +305,6 @@ describe("discovery MCP project responses", () => {
       id: "project-1",
       title: "Launch Kit",
       description: "A public project.",
-      stage: "building",
       category: "software",
       skills: ["TypeScript"],
       currentAsk: "Feedback on the onboarding flow",
@@ -313,6 +312,8 @@ describe("discovery MCP project responses", () => {
       projectUrl: "https://example.com/launch-kit",
       githubRepoUrl: "https://github.com/acme/launch-kit",
     });
+    // Its typed stage never shows; with no Grid there is no evidence.
+    expect(result).not.toHaveProperty("stage");
     expect(result).not.toHaveProperty("builderId");
     expect(result).not.toHaveProperty("privacy");
     expect(result).not.toHaveProperty("shareToken");

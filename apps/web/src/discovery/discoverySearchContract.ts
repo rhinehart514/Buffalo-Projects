@@ -1,13 +1,14 @@
 import { z } from "zod";
 
-export const DISCOVERY_PROJECT_STAGES = [
-  "idea",
-  "building",
-  "launched",
-  "scaling",
-] as const;
+/**
+ * The Stages a public search can match: the Grid's, read from evidence.
+ * Used and Paid rest on the owner's own Results and opens, which never
+ * leave the owner, so no public read can show them.
+ */
+export const DISCOVERY_PROJECT_STAGES = ["idea", "building", "live"] as const;
+export type DiscoveryProjectStage = (typeof DISCOVERY_PROJECT_STAGES)[number];
+
 export const projectStageSchema = z.enum(DISCOVERY_PROJECT_STAGES);
-export type DiscoveryProjectStage = z.infer<typeof projectStageSchema>;
 
 export const searchBuildersInputSchema = z.object({
   query: z.string().optional(),
@@ -28,3 +29,20 @@ export const savedSearchFiltersSchema = searchBuildersInputSchema.omit({
 });
 
 export type SavedSearchFilters = z.infer<typeof savedSearchFiltersSchema>;
+
+/**
+ * Saved searches stored before the typed stages were retired still say
+ * launched or scaling; they read as live rather than losing every filter.
+ */
+export const storedSavedSearchFiltersSchema = savedSearchFiltersSchema.extend({
+  projectStage: z
+    .array(
+      z.union([
+        projectStageSchema,
+        z
+          .enum(["launched", "scaling"])
+          .transform((): DiscoveryProjectStage => "live"),
+      ]),
+    )
+    .optional(),
+});

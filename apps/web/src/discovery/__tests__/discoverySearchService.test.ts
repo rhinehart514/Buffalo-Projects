@@ -144,7 +144,7 @@ describe("discoverySearchService compatibility boundary", () => {
 
     expect(filters.graduationYear).toBe(2027);
     expect(filters.skills).toContain("computer science");
-    expect(filters.projectStage).toContain("launched");
+    expect(filters.projectStage).toContain("live");
     expect(filters.evidenceTypes).toEqual(["github", "users"]);
   });
 
@@ -166,7 +166,7 @@ describe("discoverySearchService compatibility boundary", () => {
     const run = answerWhere({
       "with react skills": 0.92,
       "with frontend skills": 0.9,
-      "projects launched": 0.95,
+      "projects live": 0.95,
       "real users": 0.9,
       school: "ub",
     });
@@ -178,7 +178,7 @@ describe("discoverySearchService compatibility boundary", () => {
 
     expect(filters).toMatchObject({
       skills: ["frontend", "react"],
-      projectStage: ["launched"],
+      projectStage: ["live"],
       evidenceTypes: ["users"],
       school: "University at Buffalo",
       graduationYear: 2027,

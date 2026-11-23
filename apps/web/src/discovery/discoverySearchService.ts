@@ -5,6 +5,7 @@ import {
   DISCOVERY_PROJECT_STAGES,
   type DiscoveryProjectStage,
 } from "./discoverySearchContract";
+import { discoveryStageFor } from "./discoveryStage";
 
 import { getBuilderByHandle } from "@/builders/service";
 import type {
@@ -21,6 +22,8 @@ import {
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import type { Project } from "@/domain/projectContract";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
+import type { ImportState } from "@/projectImport/model";
+import { readImportState } from "@/projectImport/store";
 import {
   getBuilderProjects,
   isProjectVisibleOnBuilderPage,
@@ -191,10 +194,9 @@ const EVIDENCE_MEANINGS: Record<EvidenceType, string> = {
 };
 
 const STAGE_MEANINGS: Record<DiscoveryProjectStage, string> = {
-  idea: "at the idea, research, or planning stage",
-  building: "actively being built",
-  launched: "launched, shipped, or live",
-  scaling: "scaling or growing past launch",
+  idea: "still an idea, named but not yet built",
+  building: "being built, with code or an address that does not answer yet",
+  live: "live, launched or shipped: a working page or production deploy",
 };
 
 export function parseDiscoveryQueryHeuristic(
@@ -220,11 +222,11 @@ export function parseDiscoveryQueryHeuristic(
     filters.minProjects = Number(minProjectMatch[1]);
   }
 
-  const stages = DISCOVERY_PROJECT_STAGES.filter((stage) =>
-    text.includes(stage),
+  const stages: DiscoveryProjectStage[] = DISCOVERY_PROJECT_STAGES.filter(
+    (stage) => new RegExp(`\\b${stage}\\b`, "u").test(text),
   );
-  if (text.includes("shipped") || text.includes("live product")) {
-    stages.push("launched");
+  if (/\b(?:shipped|launched|live product)\b/u.test(text)) {
+    stages.push("live");
   }
   if (stages.length) {
     filters.projectStage = Array.from(new Set(stages));
@@ -472,21 +474,6 @@ function normalizeParsedFilters(
   };
 }
 
-function normalizeProjectStage(
-  stage: Project["stage"],
-): DiscoveryProjectStage | null {
-  if (stage === "launching" || stage === "testing") {
-    return "launched";
-  }
-  if (stage === "research" || stage === "planning") {
-    return "idea";
-  }
-  if (stage === "idea" || stage === "building" || stage === "scaling") {
-    return stage;
-  }
-  return null;
-}
-
 function projectEvidenceTypes(
   project: Project,
   includeMetrics: boolean,
@@ -538,6 +525,7 @@ function buildCurrentDiscoveryProjection(
   projects: Project[],
   vouches: Vouch[],
   orgType: DiscoveryOrgType,
+  grid: ImportState | null = null,
 ): DiscoveryBuilderProjection | null {
   const discovery = currentDiscoverySettings(builder, orgType);
   if (!discovery) {
@@ -557,7 +545,7 @@ function buildCurrentDiscoveryProjection(
     id: project.id,
     slug: project.slug ?? null,
     title: project.title,
-    stage: normalizeProjectStage(project.stage),
+    stage: discoveryStageFor(project, grid),
     description: project.description,
     skills: uniq([...(project.primarySkills ?? []), project.category]),
     evidenceTypes: projectEvidenceTypes(
@@ -647,11 +635,19 @@ async function loadCurrentDiscoveryProjection(
     return null;
   }
   try {
-    const [projects, vouches] = await Promise.all([
+    const [projects, vouches, grid] = await Promise.all([
       getBuilderProjects(builderId),
       getVouchesForBuilder(builderId),
+      // An unreadable Grid drops Stages, never the builder.
+      readImportState(builderId).catch(() => null),
     ]);
-    return buildCurrentDiscoveryProjection(builder, projects, vouches, orgType);
+    return buildCurrentDiscoveryProjection(
+      builder,
+      projects,
+      vouches,
+      orgType,
+      grid,
+    );
   } catch (err) {
     logger.warn("Failed to read Organization Discovery compatibility data", {
       builderId,

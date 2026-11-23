@@ -2,7 +2,7 @@ import { Timestamp, type DocumentData } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import {
-  savedSearchFiltersSchema,
+  storedSavedSearchFiltersSchema,
   type SavedSearchFilters,
 } from "@/discovery/discoverySearchContract";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -24,7 +24,7 @@ function dateString(value: Date | Timestamp | null): string | null {
 
 const savedSearchRecordSchema = z.object({
   name: z.string().optional(),
-  filters: savedSearchFiltersSchema.catch({}),
+  filters: storedSavedSearchFiltersSchema.catch({}),
   createdAt: z
     .union([z.date(), z.instanceof(Timestamp)])
     .nullable()

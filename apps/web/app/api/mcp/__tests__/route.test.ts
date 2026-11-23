@@ -143,6 +143,22 @@ describe("/api/mcp", () => {
     ).toMatchObject({ readOnlyHint: false, destructiveHint: true });
   });
 
+  it("advertises only the Grid's public stages on search_builders", async () => {
+    const res = await POST(
+      makeRequest({ jsonrpc: "2.0", id: 4, method: "tools/list" }),
+    );
+    const data = await res.json();
+    const search = data.result.tools.find(
+      (tool: { name: string }) => tool.name === "search_builders",
+    );
+
+    expect(search.inputSchema.properties.projectStage.items.enum).toEqual([
+      "idea",
+      "building",
+      "live",
+    ]);
+  });
+
   it("advertises consent-scoped resources and a search-planning prompt", async () => {
     const resources = await POST(
       makeRequest({

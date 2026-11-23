@@ -12,6 +12,7 @@ import {
   saveDiscoverySearch,
 } from "@/discovery/discoverySavedSearchService";
 import {
+  DISCOVERY_PROJECT_STAGES,
   savedSearchFiltersSchema,
   searchBuildersInputSchema,
 } from "@/discovery/discoverySearchContract";
@@ -20,8 +21,11 @@ import {
   getDiscoveryBuilderProfileByHandle,
   searchBuildersForDiscovery,
 } from "@/discovery/discoverySearchService";
+import { discoveryStageFor } from "@/discovery/discoveryStage";
 import type { DiscoveryOrgType } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
+import type { ImportState } from "@/projectImport/model";
+import { readImportState } from "@/projectImport/store";
 import {
   getBuilderProjects,
   getProjectById,
@@ -78,7 +82,9 @@ export const discoveryMcpTools = [
         school: { type: "string" },
         projectStage: {
           type: "array",
-          items: { enum: ["idea", "building", "launched", "scaling"] },
+          description:
+            "The Stage read from each project's public evidence: idea, building or live.",
+          items: { enum: [...DISCOVERY_PROJECT_STAGES] },
         },
         evidenceTypes: { type: "array", items: { type: "string" } },
         minVouches: { type: "number" },
@@ -202,16 +208,20 @@ function isPublicProjectForBuilder(project: Project, builderId: string) {
  * but not part of an organization's discovery result. Keep the response as a
  * deliberate projection instead of spreading the Firestore-backed Project.
  */
-function publicProjectPayload(project: Project) {
+function publicProjectPayload(project: Project, grid: ImportState | null) {
   const payload: Record<string, unknown> = {
     id: project.id,
     title: project.title,
     description: project.description,
     skills: project.primarySkills ?? [],
   };
+  // Read from the Grid's evidence, never from a typed field.
+  const stage = discoveryStageFor(project, grid);
+  if (stage) {
+    payload["stage"] = stage;
+  }
   const optionalFields = [
     "slug",
-    "stage",
     "category",
     "currentAsk",
     "projectUrl",
@@ -234,6 +244,11 @@ function publicProjectPayload(project: Project) {
     payload["openRoles"] = project.openRoles;
   }
   return payload;
+}
+
+/** The owner's Grid; an outage drops Stages, never the answer. */
+function readGrid(builderId: string): Promise<ImportState | null> {
+  return readImportState(builderId).catch(() => null);
 }
 
 export async function callDiscoveryMcpTool(
@@ -308,9 +323,10 @@ export async function callDiscoveryMcpTool(
     }
     const { builderId, profile } = subject;
 
-    const [projects, vouches] = await Promise.all([
+    const [projects, vouches, grid] = await Promise.all([
       getBuilderProjects(builderId),
       getVouchesForBuilder(builderId),
+      readGrid(builderId),
     ]);
     const publicProjects = projects.filter((project) =>
       isPublicProjectForBuilder(project, builderId),
@@ -333,7 +349,7 @@ export async function callDiscoveryMcpTool(
           (vouch) => vouch.projectId === project.id,
         );
         return {
-          ...publicProjectPayload(project),
+          ...publicProjectPayload(project, grid),
           evidence: projectEvidence(project, projectVouches.length),
         };
       }),
@@ -375,19 +391,20 @@ export async function callDiscoveryMcpTool(
       throw new Error("Project not found or not public.");
     }
 
-    const [workEntries, vouches] = await Promise.all([
+    const [workEntries, vouches, grid] = await Promise.all([
       getWorkEntries(builderId, {
         projectId: project.id,
         publicOnly: true,
       }),
       getVouchesForBuilder(builderId),
+      readGrid(builderId),
     ]);
     const projectVouches = vouches.filter(
       (vouch) => vouch.projectId === project.id,
     );
 
     return {
-      ...publicProjectPayload(project),
+      ...publicProjectPayload(project, grid),
       evidence: projectEvidence(project, projectVouches.length),
       // Agent-drafted entries await the Builder's approval; never surface them.
       topMilestones: workEntries
