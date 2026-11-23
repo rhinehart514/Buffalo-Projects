@@ -30,16 +30,6 @@ export const projectCategorySchema = z.enum([
   "other",
 ]);
 
-export const projectStageSchema = z.enum([
-  "idea",
-  "research",
-  "planning",
-  "building",
-  "testing",
-  "launching",
-  "scaling",
-]);
-
 export const projectPrivacySchema = z.enum([
   "private",
   "link",
@@ -151,7 +141,6 @@ export const projectSchema = z.object({
     (value) => (value === null ? undefined : value),
     projectPrivacySchema.default("private"),
   ),
-  stage: optionalFromNull(projectStageSchema),
   builderRole: optionalFromNull(z.string()),
   category: optionalFromNull(projectCategorySchema),
   primarySkills: optionalFromNull(z.array(z.string().min(1))),
@@ -360,7 +349,6 @@ export const vouchSubmissionSchema = z
   });
 
 export type ProjectCategory = z.infer<typeof projectCategorySchema>;
-export type ProjectStage = z.infer<typeof projectStageSchema>;
 export type ProjectPrivacy = z.infer<typeof projectPrivacySchema>;
 export type ProjectRole = z.infer<typeof projectRoleSchema>;
 export type ProjectTemplateType = z.infer<typeof projectTemplateTypeSchema>;

@@ -132,7 +132,8 @@ describe("shared schemas", () => {
     });
     expect(parsed).not.toHaveProperty("shareToken");
     expect(parsed).not.toHaveProperty("applicationAssets");
-    expect(parsed.stage).toBeUndefined();
+    // A stored typed stage is ignored on read.
+    expect(parsed).not.toHaveProperty("stage");
     expect(parsed.collaborators?.[0]?.joinedAt).toBeInstanceOf(Date);
   });
 
