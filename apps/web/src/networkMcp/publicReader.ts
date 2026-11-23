@@ -516,6 +516,9 @@ export function createPublicReader(
           sourceCount: organization.sources.length,
           freshness: organization.freshness,
         });
+        if (results.length >= input.limit) {
+          break;
+        }
       }
       return results;
     },

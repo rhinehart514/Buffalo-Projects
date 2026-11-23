@@ -171,6 +171,37 @@ describe("public network MCP composition", () => {
     );
   });
 
+  it("completes Organization identifiers from published records", async () => {
+    const response = await post({
+      jsonrpc: "2.0",
+      id: 4,
+      method: "completion/complete",
+      params: {
+        ref: { type: "ref/resource", uri: "buffalo://organizations/{id}" },
+        argument: { name: "id", value: "Exam" },
+      },
+    });
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.result.completion.values).toEqual(["example"]);
+  });
+
+  it("returns no completions before anything is typed", async () => {
+    const response = await post({
+      jsonrpc: "2.0",
+      id: 5,
+      method: "completion/complete",
+      params: {
+        ref: { type: "ref/resource", uri: "buffalo://organizations/{id}" },
+        argument: { name: "id", value: "  " },
+      },
+    });
+    const body = await response.json();
+
+    expect(body.result.completion.values).toEqual([]);
+  });
+
   it("hydrates steward-authored Organization information in public MCP reads", async () => {
     const organization = organizationRecordFixture({
       authoredDescription: "The operator-maintained description.",

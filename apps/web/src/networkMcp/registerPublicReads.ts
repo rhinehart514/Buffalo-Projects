@@ -57,6 +57,33 @@ function publicResourceId(
   }
 }
 
+const COMPLETION_LIMIT = 10;
+
+/**
+ * Completion values for a `{id}` template variable: slugs of published
+ * records whose name matches what the agent has typed so far. Agents then
+ * read a real record instead of guessing an identifier.
+ */
+function completePublished(
+  search: (query: string) => Promise<readonly { slug: string }[]>,
+) {
+  return async (value: string): Promise<string[]> => {
+    const query = value.trim().slice(0, 240);
+    if (query.length === 0) {
+      return [];
+    }
+    try {
+      const results = await search(query);
+      return [...new Set(results.map((result) => result.slug))].slice(
+        0,
+        COMPLETION_LIMIT,
+      );
+    } catch {
+      return [];
+    }
+  };
+}
+
 export function registerPublicNetworkReads(
   server: McpServer,
   publicReader: PublicNetworkMcpReader,
@@ -292,7 +319,14 @@ export function registerPublicNetworkReads(
 
   server.registerResource(
     "organization",
-    new ResourceTemplate("buffalo://organizations/{id}", { list: undefined }),
+    new ResourceTemplate("buffalo://organizations/{id}", {
+      list: undefined,
+      complete: {
+        id: completePublished((query) =>
+          publicReader.findOrganizations({ query, limit: COMPLETION_LIMIT }),
+        ),
+      },
+    }),
     {
       title: "Public Organization",
       description: "A source-attributed public Organization projection.",
@@ -328,7 +362,14 @@ export function registerPublicNetworkReads(
 
   server.registerResource(
     "cohort",
-    new ResourceTemplate("buffalo://cohorts/{id}", { list: undefined }),
+    new ResourceTemplate("buffalo://cohorts/{id}", {
+      list: undefined,
+      complete: {
+        id: completePublished((query) =>
+          publicReader.listPublicCohorts({ query, limit: COMPLETION_LIMIT }),
+        ),
+      },
+    }),
     {
       title: "Public Cohort summary",
       description: "An intentionally public Cohort summary only.",
