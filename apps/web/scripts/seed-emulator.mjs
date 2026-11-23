@@ -18,6 +18,8 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { seedProfileStates } from "./seedProfileStates.mjs";
+
 const projectId =
   process.env["FIREBASE_PROJECT_ID"] ||
   process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ||
@@ -327,7 +329,7 @@ async function seedDevBuilder(db, uid) {
     },
   ];
   for (const entry of entries) {
-    await setDoc(doc(db, "builders", uid, "workEntries", entry.id), {
+    const record = {
       id: entry.id,
       builderId: uid,
       projectId: entry.projectId,
@@ -338,8 +340,15 @@ async function seedDevBuilder(db, uid) {
       dateKey: entry.occurredAt.toISOString().slice(0, 10),
       occurredAt: entry.occurredAt,
       createdAt: entry.occurredAt,
-      ...(entry.repoName ? { githubData: { repoName: entry.repoName } } : {}),
-    });
+    };
+    if (entry.repoName) {
+      // A GitHub entry names its repository and where to open it.
+      record.githubData = {
+        repoName: entry.repoName,
+        repoUrl: `https://github.com/${entry.repoName}`,
+      };
+    }
+    await setDoc(doc(db, "builders", uid, "workEntries", entry.id), record);
   }
 
   await setDoc(doc(db, "vouches", "dev-vouch-1"), {
@@ -618,6 +627,7 @@ async function main() {
       await seedDevBuilder(db, devUid);
       await seedProductRecord(db);
       await seedNetworkOrganizer(db, devUid);
+      await seedProfileStates(db, devUid);
 
       for (const entry of seed.builders) {
         const builder = entry.builder;
