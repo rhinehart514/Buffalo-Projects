@@ -14,11 +14,12 @@ import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import type { PresenceMark } from "@/presence/model";
-import { ProfileNights } from "@/presence/ProfileNights";
 import { marksFor } from "@/presence/store";
+import {
+  BesidePage,
+  visitorHasBesidePage,
+} from "@/profile/public/components/BesidePage";
 import { formatDisplayName } from "@/profile/public/components/builderPageHelpers";
-import { OrganizationCreditsTile } from "@/profile/public/components/OrganizationCreditsTile";
-import { ShownSkillsTile } from "@/profile/public/components/ShownSkillsTile";
 import { OwnerSwitch } from "@/profile/public/record/OwnerSwitch";
 import { visitorFacts } from "@/profile/public/record/recordFacts";
 import { RecordPage } from "@/profile/public/record/RecordPage";
@@ -228,24 +229,21 @@ export function createBuilderProofPage(
       }),
       "visitor",
     );
-    // What other modules show beside the page; drawn here, on the server.
-    const extras =
-      (projection.shownSkills?.length ?? 0) > 0 ||
-      projection.organizationCredits.length > 0 ||
-      choices.nights.length > 0 ? (
-        <>
-          <ShownSkillsTile
-            skills={projection.shownSkills ?? []}
-            handle={handle}
-            {...(profileToken ? { token: profileToken } : {})}
-          />
-          <OrganizationCreditsTile
-            credits={projection.organizationCredits}
-            {...(profileToken ? { token: profileToken } : {})}
-          />
-          <ProfileNights marks={choices.nights} />
-        </>
-      ) : null;
+    // What sits beside the page. A visitor gets it only when there is
+    // something to read; the owner always gets it, because their own credits
+    // that are still waiting for an Organization are theirs to see and answer.
+    const beside = { projection, nights: choices.nights };
+    const visitorExtras = visitorHasBesidePage(beside) ? (
+      <BesidePage {...beside} handle={handle} token={profileToken} />
+    ) : null;
+    const ownerExtras = (
+      <BesidePage
+        {...beside}
+        handle={handle}
+        token={profileToken}
+        ownHandle={handle}
+      />
+    );
 
     return (
       <>
@@ -253,8 +251,8 @@ export function createBuilderProofPage(
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
-        <OwnerSwitch handle={handle} extras={extras}>
-          <RecordPage view={view} nowMs={now.getTime()} rail={extras} />
+        <OwnerSwitch handle={handle} extras={ownerExtras}>
+          <RecordPage view={view} nowMs={now.getTime()} rail={visitorExtras} />
         </OwnerSwitch>
       </>
     );
