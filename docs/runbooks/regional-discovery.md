@@ -75,6 +75,7 @@ When a pass or a person changes a decision, the reason goes here and, if it is a
 - 11/22: NYS DEC law-enforcement offense counts by region and year (`h4jz-yspd`) are out. They're aggregate statistics, under the 11/20 rule.
 - 11/22: buffaloriverworks.com serves the same SiteGround `/.well-known/sgcaptcha` HTTP 202 as Buffalo Rising (11/20 line). Park its tasks too. The production events refresh's "not valid JSON" failure on the RiverWorks Tribe feed since 11/16 looks like this captcha, not a changed feed: the refresh's error shows the body starts with `<html><hea`, and so does the captcha page.
 - 11/23: buffalorising.com answered HTTP 200 with real article pages again; the captcha wasn't served. Its article tasks are now judged on what the page states, not parked for the block: an article with only Article markup and past events is `park` (source-discovery) or `unsupported` (integration, since a per-article prose extractor isn't worth building). The engine change for the 202 captcha is still wanted, because the wall can come back. The production RiverWorks feed read healthy the same day (22 events).
+- 11/24: Three more datasets are out under existing lines: the OMH Patient Characteristics Survey under a second id (`w8eu-45mn`, like `fyvf-c7s6` on 11/21), NYS biodiversity by county (`pswv-93hk`, like `i3mj-eh4m`) and DEC law-enforcement offense counts by zone (`h2cu-nt33`, like `h4jz-yspd`). They need `OUT_DATASETS` entries.
 
 ## The daily pass
 

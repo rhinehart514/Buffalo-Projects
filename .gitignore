@@ -165,3 +165,5 @@ status.html
 
 # Local buffalo CLI session state
 .buffalo/
+/design-plans/
+/.loupe/
