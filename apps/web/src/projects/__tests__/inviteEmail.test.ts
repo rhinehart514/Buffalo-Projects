@@ -18,7 +18,18 @@ afterEach(() => {
 });
 
 describe("Project invitation delivery", () => {
+  it("sends nothing unless PROJECT_INVITE_EMAILS=1", async () => {
+    vi.stubEnv("RESEND_API_KEY", "re_test");
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    expect(await sendProjectInviteEmail(input)).toBe("not_enabled");
+    vi.stubEnv("PROJECT_INVITE_EMAILS", "true");
+    expect(await sendProjectInviteEmail(input)).toBe("not_enabled");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it("delivers through Resend without SMTP and retains the feature template", async () => {
+    vi.stubEnv("PROJECT_INVITE_EMAILS", "1");
     vi.stubEnv("RESEND_API_KEY", "re_test");
     vi.stubEnv("SMTP_USER", "");
     vi.stubEnv("SMTP_PASS", "[SENSITIVE]");
@@ -41,6 +52,7 @@ describe("Project invitation delivery", () => {
   });
 
   it("reports missing configuration without attempting a delivery", async () => {
+    vi.stubEnv("PROJECT_INVITE_EMAILS", "1");
     vi.stubEnv("RESEND_API_KEY", "");
     vi.stubEnv("SMTP_USER", "");
     vi.stubEnv("SMTP_PASS", "");

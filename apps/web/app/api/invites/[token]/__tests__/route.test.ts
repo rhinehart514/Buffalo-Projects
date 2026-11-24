@@ -66,6 +66,7 @@ describe("/api/invites/[token]", () => {
     verifyBuilderSubject.mockResolvedValue({
       uid: "member-1",
       email: "member@example.com",
+      emailVerified: true,
     });
     getInviteByToken.mockResolvedValue(pendingInvite());
     acceptInvite.mockResolvedValue({ success: true });
@@ -134,6 +135,7 @@ describe("/api/invites/[token]", () => {
       "invite-1",
       "member-1",
       "owner-1",
+      "member@example.com",
     );
 
     declineInvite.mockResolvedValueOnce({ success: true });
@@ -152,6 +154,33 @@ describe("/api/invites/[token]", () => {
     const race = await POST(request({ action: "accept" }), params);
     expect(race.status).toBe(400);
     expect(await race.json()).toEqual({ error: "Invite has expired" });
+  });
+
+  it("hands the service only a verified email, and answers a mismatch with 403", async () => {
+    verifyBuilderSubject.mockResolvedValue({
+      uid: "member-1",
+      email: "member@example.com",
+      emailVerified: false,
+    });
+    await POST(request({ action: "accept" }), params);
+    expect(acceptInvite).toHaveBeenLastCalledWith(
+      "invite-1",
+      "member-1",
+      "owner-1",
+      null,
+    );
+
+    acceptInvite.mockResolvedValueOnce({
+      success: false,
+      error: "This co-owner invite was made for a different email address",
+      code: "invite_email_mismatch",
+    });
+    const refused = await POST(request({ action: "accept" }), params);
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({
+      error: "This co-owner invite was made for a different email address",
+      code: "invite_email_mismatch",
+    });
   });
 
   it("maps invitation persistence failures to safe responses", async () => {

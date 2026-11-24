@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import type { DocumentData } from "firebase-admin/firestore";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -154,7 +156,7 @@ const { store, fake, fieldValue, auth, sendEmail } = vi.hoisted(() => {
     },
   };
 
-  const auth = { uid: "" };
+  const auth = { uid: "", email: "", verified: true };
   const sendEmail = vi.fn(async () => "sent");
 
   return { store: docs, fake, fieldValue, auth, sendEmail };
@@ -167,16 +169,25 @@ vi.mock("@/services/firebaseAdmin", () => ({ adminDb: fake }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: Firebase ID-token verification is an external identity boundary; the stub honors requireBuilder against the store.
 vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: async (
-    _request: Request,
+    request: Request,
     options?: { requireBuilder?: boolean },
   ) => {
+    // Like a real ID-token check, an agent key is not a session.
+    if (request.headers.get("authorization")?.startsWith("Bearer bp_")) {
+      return null;
+    }
     if (!auth.uid) {
       return null;
     }
     if (options?.requireBuilder && !store.has(`builders/${auth.uid}`)) {
       return null;
     }
-    return { uid: auth.uid, email: null, emailVerified: true, isAdmin: false };
+    return {
+      uid: auth.uid,
+      email: auth.email || null,
+      emailVerified: auth.verified,
+      isAdmin: false,
+    };
   },
 }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: the distributed limiter is a network boundary; limits are covered in rateLimit.test.ts.
@@ -206,12 +217,13 @@ import {
   revokeInvite,
 } from "@/projects/invites";
 
-
 const OWNER = "owner-1";
 const CO_OWNER = "co-1";
 const COLLAB = "collab-1";
 const STRANGER = "stranger-1";
 const NEWCOMER = "new-1";
+const AGENT_KEY = "bp_agent";
+const NEWCOMER_EMAIL = "nia@example.com";
 const PROJECT = "project-1";
 const PROJECT_PATH = `builders/${OWNER}/projects/${PROJECT}`;
 
@@ -230,6 +242,11 @@ function seed() {
       privacy,
     });
   }
+  store.set(`builders/${OWNER}`, {
+    ...store.get(`builders/${OWNER}`),
+    apiKeyHash: createHash("sha256").update(AGENT_KEY).digest("hex"),
+    apiKeyExpiresAt: "2099-01-01T00:00:00.000Z",
+  });
   store.set(PROJECT_PATH, {
     title: "Shared Project",
     description: "Built together.",
@@ -262,6 +279,8 @@ function create(
     projectId: PROJECT,
     actorUid,
     kind,
+    role: null,
+    email: kind === "co_owner" ? NEWCOMER_EMAIL : null,
   });
 }
 
@@ -287,10 +306,12 @@ async function readJson(response: Response): Promise<DocumentData> {
 beforeEach(() => {
   seed();
   auth.uid = "";
+  auth.email = "";
+  auth.verified = true;
   sendEmail.mockClear();
+  vi.unstubAllEnvs();
   vi.useRealTimers();
 });
-
 
 describe("createInvite", () => {
   it("lets the owner and a co-owner create invites", async () => {
@@ -329,7 +350,9 @@ describe("create → accept", () => {
   it("collaborator invites grant collaborators + collaboratorIds only", async () => {
     const { token } = await create(OWNER);
     const invite = (await getInviteByToken(token))!;
-    await expect(acceptInvite(invite.id, NEWCOMER, OWNER)).resolves.toEqual({
+    await expect(
+      acceptInvite(invite.id, NEWCOMER, OWNER, NEWCOMER_EMAIL),
+    ).resolves.toEqual({
       success: true,
     });
     const after = project();
@@ -344,7 +367,9 @@ describe("create → accept", () => {
       status: "accepted",
     });
     // Single use.
-    await expect(acceptInvite(invite.id, STRANGER, OWNER)).resolves.toEqual({
+    await expect(
+      acceptInvite(invite.id, STRANGER, OWNER, NEWCOMER_EMAIL),
+    ).resolves.toEqual({
       success: false,
       error: "Invite already accepted",
     });
@@ -353,7 +378,9 @@ describe("create → accept", () => {
   it("co-owner invites grant coOwnerIds, hidden from the page by default", async () => {
     const { token } = await create(CO_OWNER, "co_owner");
     const invite = (await getInviteByToken(token))!;
-    await expect(acceptInvite(invite.id, NEWCOMER, OWNER)).resolves.toEqual({
+    await expect(
+      acceptInvite(invite.id, NEWCOMER, OWNER, NEWCOMER_EMAIL),
+    ).resolves.toEqual({
       success: true,
     });
     const after = project();
@@ -364,7 +391,9 @@ describe("create → accept", () => {
 
   it("upgrades a collaborator who accepts a co-owner invite", async () => {
     const { invite } = await create(OWNER, "co_owner");
-    await expect(acceptInvite(invite.id, COLLAB, OWNER)).resolves.toEqual({
+    await expect(
+      acceptInvite(invite.id, COLLAB, OWNER, NEWCOMER_EMAIL),
+    ).resolves.toEqual({
       success: true,
     });
     const after = project();
@@ -376,31 +405,92 @@ describe("create → accept", () => {
   it("rejects already-members", async () => {
     const a = await create(OWNER);
     await expect(
-      acceptInvite(a.invite.id, COLLAB, OWNER),
+      acceptInvite(a.invite.id, COLLAB, OWNER, NEWCOMER_EMAIL),
     ).resolves.toMatchObject({
       success: false,
       error: "Already a collaborator on this project",
     });
     const b = await create(OWNER);
     await expect(
-      acceptInvite(b.invite.id, CO_OWNER, OWNER),
+      acceptInvite(b.invite.id, CO_OWNER, OWNER, NEWCOMER_EMAIL),
     ).resolves.toMatchObject({
       success: false,
       error: "Already a co-owner of this project",
     });
     const c = await create(OWNER, "co_owner");
     await expect(
-      acceptInvite(c.invite.id, CO_OWNER, OWNER),
+      acceptInvite(c.invite.id, CO_OWNER, OWNER, NEWCOMER_EMAIL),
     ).resolves.toMatchObject({
       success: false,
     });
     const d = await create(OWNER);
     await expect(
-      acceptInvite(d.invite.id, OWNER, OWNER),
+      acceptInvite(d.invite.id, OWNER, OWNER, NEWCOMER_EMAIL),
     ).resolves.toMatchObject({
       success: false,
       error: "Cannot join your own project",
     });
+  });
+});
+
+describe("co-owner invites are bound to the invitee email", () => {
+  it("requires an email to create one, but not for a collaborator", async () => {
+    await expect(
+      createInvite({
+        storageOwnerId: OWNER,
+        projectId: PROJECT,
+        actorUid: OWNER,
+        kind: "co_owner",
+        role: null,
+        email: "  ",
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(create(OWNER)).resolves.toMatchObject({
+      invite: { kind: "collaborator", inviteeEmail: null },
+    });
+  });
+
+  it("refuses a forwarded link at the accept route and leaves it usable", async () => {
+    const { invite, token } = await create(OWNER, "co_owner");
+    const accept = () =>
+      respondToInvite(
+        jsonRequest(`/api/invites/${token}`, "POST", { action: "accept" }),
+        tokenParams(token),
+      );
+
+    auth.uid = STRANGER;
+    auth.email = "sam@example.com";
+    const refused = await accept();
+    expect(refused.status).toBe(403);
+    await expect(refused.json()).resolves.toMatchObject({
+      code: "invite_email_mismatch",
+    });
+    expect(project()["coOwnerIds"]).not.toContain(STRANGER);
+
+    auth.email = "nia@example.com";
+    auth.verified = false;
+    expect((await accept()).status).toBe(403);
+
+    auth.uid = NEWCOMER;
+    auth.email = "NIA@example.com";
+    auth.verified = true;
+    expect((await accept()).status).toBe(200);
+    expect(project()["coOwnerIds"]).toContain(NEWCOMER);
+    expect(store.get(`project_invites/${invite.id}`)!["status"]).toBe(
+      "accepted",
+    );
+  });
+
+  it("lets anyone signed in accept a collaborator link", async () => {
+    const { token } = await create(OWNER);
+    auth.uid = STRANGER;
+    auth.email = "sam@example.com";
+    const response = await respondToInvite(
+      jsonRequest(`/api/invites/${token}`, "POST", { action: "accept" }),
+      tokenParams(token),
+    );
+    expect(response.status).toBe(200);
+    expect(project()["collaboratorIds"]).toContain(STRANGER);
   });
 });
 
@@ -429,7 +519,9 @@ describe("revokeInvite", () => {
   it("revoked invites cannot be accepted and leave the pending list", async () => {
     const { invite, token } = await create(OWNER);
     await revokeInvite(OWNER, PROJECT, invite.id, OWNER);
-    await expect(acceptInvite(invite.id, NEWCOMER, OWNER)).resolves.toEqual({
+    await expect(
+      acceptInvite(invite.id, NEWCOMER, OWNER, NEWCOMER_EMAIL),
+    ).resolves.toEqual({
       success: false,
       error: "Invite already revoked",
     });
@@ -448,7 +540,9 @@ describe("expiry", () => {
     const { invite, token } = await create(OWNER);
     vi.setSystemTime(new Date("2026-10-16T12:00:00Z"));
     await expect(listInvites(OWNER, PROJECT)).resolves.toEqual([]);
-    await expect(acceptInvite(invite.id, NEWCOMER, OWNER)).resolves.toEqual({
+    await expect(
+      acceptInvite(invite.id, NEWCOMER, OWNER, NEWCOMER_EMAIL),
+    ).resolves.toEqual({
       success: false,
       error: "Invite has expired",
     });
@@ -510,6 +604,41 @@ describe("listProjectMembers", () => {
   });
 });
 
+describe("agent keys cannot send or revoke invites", () => {
+  const keyRequest = (url: string, method: string, body?: DocumentData) =>
+    new Request(`https://buffaloprojects.com${url}`, {
+      method,
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${AGENT_KEY}`,
+      },
+      body: body ? JSON.stringify(body) : null,
+    });
+  const invitesUrl = `/api/builder/projects/${PROJECT}/invites`;
+
+  it("refuses create and revoke by key, allows reading", async () => {
+    const { invite } = await create(OWNER);
+    const created = await createRoute(
+      keyRequest(invitesUrl, "POST", {
+        kind: "collaborator",
+        email: "x@example.com",
+      }),
+      routeParams,
+    );
+    expect(created.status).toBe(401);
+    expect(sendEmail).not.toHaveBeenCalled();
+    const revoked = await revokeRoute(
+      keyRequest(`${invitesUrl}?id=${invite.id}`, "DELETE"),
+      routeParams,
+    );
+    expect(revoked.status).toBe(401);
+    expect(store.get(`project_invites/${invite.id}`)!["status"]).toBe(
+      "pending",
+    );
+    const listed = await listRoute(keyRequest(invitesUrl, "GET"), routeParams);
+    expect(listed.status).toBe(200);
+  });
+});
 
 describe("invite routes end-to-end", () => {
   it("creates via POST, lists via GET, and accepts via /api/invites/[token]", async () => {
@@ -550,6 +679,7 @@ describe("invite routes end-to-end", () => {
     expect(JSON.stringify(listBody)).not.toContain(token);
 
     auth.uid = NEWCOMER;
+    auth.email = "nia@example.com";
     const accepted = await respondToInvite(
       jsonRequest(`/api/invites/${token}`, "POST", { action: "accept" }),
       tokenParams(token),

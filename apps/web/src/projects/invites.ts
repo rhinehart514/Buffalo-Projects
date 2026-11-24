@@ -37,13 +37,11 @@ import {
 } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
 
-
 const INVITES_COLLECTION = "project_invites";
 
 const persistedInviteSchema = projectInviteSchema.extend({
   kind: projectInviteKindSchema.default("collaborator"),
 });
-
 
 function invitesRef() {
   return adminDb.collection(INVITES_COLLECTION);
@@ -218,7 +216,6 @@ async function refreshInviteExpiry(
   });
 }
 
-
 /**
  * Look up an invite by its token.
  */
@@ -256,13 +253,22 @@ export async function getInviteByToken(
 }
 
 /**
- * Accept an invite. Adds the user as a collaborator on the project.
+ * Accept an invite. Adds the user as a collaborator, or as a co-owner when the
+ * invite says so. Co-ownership is equal edit authority, so a forwarded link
+ * must not carry it: the accepting account's verified email (null when it has
+ * none or it is unverified) has to be the address the invite was made for.
+ * Collaborator invites stay link-based.
  */
 export async function acceptInvite(
   inviteId: string,
   builderId: string,
   expectedOwnerId: string,
-): Promise<{ success: boolean; error?: string }> {
+  verifiedEmail: string | null,
+): Promise<{
+  success: boolean;
+  error?: string;
+  code?: "invite_email_mismatch";
+}> {
   const inviteRef = invitesRef().doc(inviteId);
   const result = await adminDb.runTransaction(async (transaction) => {
     const inviteDoc = await transaction.get(inviteRef);
@@ -364,6 +370,22 @@ export async function acceptInvite(
 
     const kind: ProjectInviteKind = invite.kind ?? "collaborator";
     if (kind === "co_owner") {
+      const stored = z
+        .string()
+        .min(1)
+        .safeParse(inviteDoc.data()?.["inviteeEmail"]);
+      const inviteeEmail = stored.success ? stored.data : null;
+      if (
+        !inviteeEmail ||
+        !verifiedEmail ||
+        inviteeEmail.toLowerCase() !== verifiedEmail.toLowerCase()
+      ) {
+        return {
+          success: false as const,
+          error: "This co-owner invite was made for a different email address",
+          code: "invite_email_mismatch" as const,
+        };
+      }
       // Co-ownership grants equal edit rights. Public page presence is a
       // separate explicit opt-in and starts hidden. The denormalized
       // coOwnerIds array drives both the Firestore co-owner read/write rule and
@@ -530,7 +552,6 @@ export async function declineInvite(
   return { success: true };
 }
 
-
 /** Authority or state failure a route can map straight to an HTTP status. */
 export class ProjectInviteError extends Error {
   constructor(
@@ -647,6 +668,12 @@ export async function createInvite(input: CreateInviteInput): Promise<{
   const createdAt = new Date();
   const role = input.role ?? "other";
   const inviteeEmail = input.email?.trim().toLowerCase() || null;
+  if (input.kind === "co_owner" && !inviteeEmail) {
+    throw new ProjectInviteError(
+      "A co-owner invite needs the email of the person it is for.",
+      400,
+    );
+  }
 
   const pending = await invitesRef()
     .where("projectId", "==", input.projectId)
