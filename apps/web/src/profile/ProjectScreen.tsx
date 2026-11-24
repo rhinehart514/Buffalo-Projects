@@ -13,6 +13,7 @@ import { shortcutAllowed } from "./keys";
 import { recentDays } from "./modelShared";
 import { OpensTimeline } from "./OpensTimeline";
 import { jobHref, pictureMorph } from "./paths";
+import { ProjectAsksSection } from "./ProjectAsksSection";
 import bold from "./ProjectBold.module.css";
 import { ProjectModelSection } from "./ProjectModelSection";
 import { RenameSheet } from "./ProjectNaming";
@@ -363,6 +364,13 @@ export function ProjectScreen({
             </label>
           )}
         </header>
+
+        {row.workProjectId && !row.owner ? (
+          <ProjectAsksSection
+            projectId={row.workProjectId}
+            isPublic={row.sharing.level === "public"}
+          />
+        ) : null}
 
         {opened || hosts.length > 0 ? (
           <div

@@ -30,7 +30,6 @@ const project = {
   description: "A student ordering workflow for three dining halls.",
   privacy: "link",
   shareToken: "project-token",
-  currentAsk: "Review this project for internship fit.",
   proofStatements: [
     "I shipped a working ordering flow and can explain the implementation.",
   ],
@@ -110,11 +109,9 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     expect(screen.getAllByText("Live").length).toBeGreaterThan(0);
     expect(screen.getByText("Link-only")).toBeInTheDocument();
 
-    // The builder's real ask reads inline — no platform-voice "how to read
-    // this page" instructions.
-    expect(
-      screen.getByText("Asking: Review this project for internship fit."),
-    ).toBeInTheDocument();
+    // Nothing the owner has not approved as an ask is read as one.
+    expect(screen.queryByText(/Asking:/)).toBeNull();
+    expect(screen.queryByText("Asks")).toBeNull();
 
     // The calm panel uses dividers, not a section rail / sticky bar. The old
     // platform-voice labels are gone.
@@ -190,6 +187,83 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     );
     expect(screen.getByText(/Used by/)).toHaveTextContent(
       "Used by Corner Cafe",
+    );
+  });
+
+  it("shows approved asks as they stand, open or ended, with how an ended one ended", () => {
+    const ask = {
+      kind: "need" as const,
+      reach: null,
+      updatedAt: "2026-11-01T12:00:00.000Z",
+      revision: 2,
+      responseUrl: null,
+    };
+    render(
+      <ProjectPage
+        builder={builder}
+        project={{
+          ...project,
+          privacy: "public",
+          asks: [
+            {
+              ...ask,
+              id: "done",
+              title: "A reviewer for the ordering flow",
+              text: "Someone to try the ordering flow.",
+              expiresOn: "2026-11-30",
+              status: "resolved",
+              resolution: "Found two reviewers",
+              url: "https://buffaloprojects.com/asks/done",
+            },
+            {
+              ...ask,
+              id: "now",
+              kind: "offer",
+              reach: "Anyone who runs a cafe",
+              title: "Free setup help",
+              text: "An hour on the menu import.",
+              expiresOn: "2026-12-20",
+              status: "open",
+              resolution: null,
+              url: "https://buffaloprojects.com/asks/now",
+              responseUrl: "https://buffaloprojects.com/asks/now#respond",
+            },
+            {
+              ...ask,
+              id: "old",
+              title: "Beta testers",
+              text: "Five people for the demo.",
+              expiresOn: "2026-10-01",
+              status: "expired",
+              resolution: null,
+              url: "https://buffaloprojects.com/asks/old",
+            },
+          ],
+        }}
+        vouches={[]}
+        workEntries={[]}
+        handle="jordan"
+        builderHref="/b/jordan"
+        gitHubActivity={null}
+      />,
+    );
+    expect(screen.getByText("Asks")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Free setup help" }),
+    ).toHaveAttribute("href", "/asks/now");
+    expect(screen.getByText("Open until Dec 20")).toBeInTheDocument();
+    expect(screen.getByText("For Anyone who runs a cafe")).toBeInTheDocument();
+    expect(screen.getByText("Resolved")).toBeInTheDocument();
+    expect(
+      screen.getByText("How it ended: Found two reviewers"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Expired Oct 1. No longer taking replies."),
+    ).toBeInTheDocument();
+    // An open ask comes first.
+    const links = screen.getAllByRole("link").map((link) => link.textContent);
+    expect(links.indexOf("Free setup help")).toBeLessThan(
+      links.indexOf("A reviewer for the ordering flow"),
     );
   });
 });

@@ -1,0 +1,172 @@
+/*
+ * A project's asks, on its owner's page. Rows, not tiles: each ask is the
+ * owner's own words with its state said as a word, and whatever they do to it
+ * opens in place under it. Everything reads the Instrument's own tokens.
+ */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin-inline: -8px;
+}
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 8px;
+  border-radius: var(--fi-r-control);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.name {
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  overflow-wrap: anywhere;
+}
+
+.kind {
+  margin-inline-end: 8px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  font-weight: var(--fi-w-name);
+}
+
+.state {
+  flex: none;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+  white-space: nowrap;
+}
+
+.state[data-tone="good"] {
+  color: var(--fi-good);
+}
+
+.state[data-tone="bad"] {
+  color: var(--fi-danger);
+}
+
+.text {
+  margin: 0;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.reach,
+.resolution {
+  margin: 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+}
+
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+/* What an owner does to an ask opens here, under it: not modal, nothing trapped. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--fi-r-sheet);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-float);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panelWords {
+  margin: 0;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+}
+
+.exact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--fi-r-control);
+  background: var(--fi-field);
+}
+
+/* A white field with one edge, like every field in the product. */
+.field {
+  width: 100%;
+  border: 0;
+  border-radius: var(--fi-r-control);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-ring-edge);
+  color: var(--fi-ink);
+  font: inherit;
+  font-size: var(--fi-type-name);
+}
+
+.tall {
+  height: auto;
+  min-height: 88px;
+  padding: 10px 12px;
+  line-height: var(--fi-lh-body);
+  resize: vertical;
+}
+
+.chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .head {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+.panelFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.problem {
+  margin: 0;
+  color: var(--fi-danger);
+  font-size: var(--fi-type-label);
+}
+
+.empty {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+}

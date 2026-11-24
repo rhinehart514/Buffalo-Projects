@@ -12,6 +12,8 @@ import { Bot, Github, PenLine, Terminal } from "@/icons";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import { ProjectFooter } from "@/profile/public/project/components/ProjectFooter";
 import { toEntryDate } from "@/profile/public/project/components/workEntryHelpers";
+import type { PublicAsk } from "@/projectAsks/core";
+import { dayWords } from "@/projectAsks/ui/askWords";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 
 type PublicProofVisibility = "public" | "link-only" | "private";
@@ -96,6 +98,65 @@ function EvidenceLink({
         {display}
       </span>
     </a>
+  );
+}
+
+/** How an ask stands, in the words a visitor reads under it. */
+function askStanding(ask: PublicAsk): string {
+  if (ask.status === "open") {
+    return `Open until ${dayWords(ask.expiresOn)}`;
+  }
+  return ask.status === "resolved"
+    ? "Resolved"
+    : `Expired ${dayWords(ask.expiresOn)}. No longer taking replies.`;
+}
+
+/**
+ * What the owner said this project needs or offers, in their words and as
+ * they approved them. An ask that ended stays, saying how it ended.
+ */
+function AskList({ asks }: { asks: readonly PublicAsk[] }) {
+  const ordered = [...asks].sort(
+    (a, b) =>
+      Number(b.status === "open") - Number(a.status === "open") ||
+      a.expiresOn.localeCompare(b.expiresOn),
+  );
+  return (
+    <ul className="flex flex-col gap-5">
+      {ordered.map((ask) => (
+        <li key={ask.id} className="flex flex-col gap-1.5">
+          <p className="text-[15px] font-medium text-foreground">
+            <span className="mr-2 text-[12px] font-normal text-foreground-tertiary">
+              {ask.kind === "need" ? "Needs" : "Offers"}
+            </span>
+            <Link
+              href={`/asks/${ask.id}`}
+              className="focus-ring rounded-sm hover:underline"
+            >
+              {ask.title}
+            </Link>
+          </p>
+          <p className="max-w-[68ch] whitespace-pre-line text-sm leading-6 text-foreground-secondary">
+            {ask.text}
+          </p>
+          {ask.reach ? (
+            <p className="text-[12px] text-foreground-tertiary">
+              For {ask.reach}
+            </p>
+          ) : null}
+          <p
+            className={`text-[12px] ${ask.status === "open" ? "font-medium text-success" : "text-foreground-tertiary"}`}
+          >
+            {askStanding(ask)}
+          </p>
+          {ask.resolution ? (
+            <p className="text-[12px] text-foreground-secondary">
+              How it ended: {ask.resolution}
+            </p>
+          ) : null}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -298,12 +359,6 @@ export function ProjectPage({
             </span>
           ) : null}
           <span>{VISIBILITY_LABEL[visibility]}</span>
-          {project.currentAsk ? (
-            <>
-              <span className="text-foreground-tertiary">·</span>
-              <span>Asking: {project.currentAsk}</span>
-            </>
-          ) : null}
         </p>
         {project.description ? (
           <p className="mt-5 max-w-[68ch] text-[15px] leading-7 text-foreground-secondary">
@@ -318,6 +373,14 @@ export function ProjectPage({
       </header>
 
       <div className="mt-8 flex flex-col gap-6">
+        {project.asks && project.asks.length > 0 ? (
+          <div>
+            <PanelSection label="Asks">
+              <AskList asks={project.asks} />
+            </PanelSection>
+          </div>
+        ) : null}
+
         {/* ── Evidence — Mono links, sanitized ───────────────────── */}
         {hasEvidence ? (
           <div>
