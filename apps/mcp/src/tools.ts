@@ -1,4 +1,6 @@
 import {
+  askRecordSchema,
+  type AskCommand,
   mcpProjectBriefResponseSchema as projectBriefResponseSchema,
   mcpProjectModelResponseSchema as projectModelResponseSchema,
   mcpProjectFocusResponseSchema as projectFocusResponseSchema,
@@ -11,7 +13,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { content, evidenceInput } from "./format.js";
 import { retryProjectModelChange } from "@buffalo/project-client";
 import { createScanIgnoreClient, httpTimeoutMs } from "@buffalo/project-client";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   draftProject,
   suggestEvidence,
@@ -33,6 +35,10 @@ import {
   addProjectsInputSchema,
   agentTaskDecideInputSchema,
   agentTaskListInputSchema,
+  listAsksInputSchema,
+  resolveAskInputSchema,
+  saveAskInputSchema,
+  withdrawAskInputSchema,
   agentTaskRequestInputSchema,
   authStatusInputSchema,
   buildEvidenceGraphInputSchema,
@@ -129,7 +135,6 @@ interface CreatedProjectResponse {
 interface ProjectUpdateBody {
   description?: string;
   primarySkills?: string[];
-  currentAsk?: string;
   proofStatements?: string[];
   githubRepoUrl?: string;
   evidenceBindings?: { customUrls: string[] };
@@ -179,6 +184,32 @@ function readProjectModel(projectId: string) {
     `/api/project-model?${projectQuery(projectId)}`,
     "read the Project model",
     projectModelResponseSchema,
+  );
+}
+
+const asksResponseSchema = z.object({ asks: z.array(askRecordSchema) });
+const askResponseSchema = z.object({ ask: askRecordSchema });
+
+/** One of the builder's own asks, by id: its revision is what a change is checked against. */
+async function ownAsk(askId: string) {
+  const { asks } = await hostedJson(
+    "/api/building/asks",
+    "read your asks",
+    asksResponseSchema,
+  );
+  const ask = asks.find((candidate) => candidate.id === askId);
+  if (!ask) {
+    throw new Error("No ask of yours has that id.");
+  }
+  return ask;
+}
+
+function changeAsk(command: AskCommand, action: string) {
+  return hostedJson(
+    "/api/building/asks",
+    action,
+    askResponseSchema,
+    JSON.stringify(command),
   );
 }
 
@@ -634,7 +665,7 @@ export const buffaloTools = {
     readOnly: false,
     summary: (_, input) => `✓ updated Project ${input.projectId}.`,
     description:
-      "Add builder-provided detail to an existing Buffalo project — description, skills, current ask, proof statements, evidence links, repo URL. Nothing is scored or gated. Requires a server-configured Buffalo account connection.",
+      "Add builder-provided detail to an existing Buffalo project — description, skills, proof statements, evidence links, repo URL. Asks are their own records: use buffalo.save_ask. Nothing is scored or gated. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof updateProjectInputSchema>) => {
       const body: ProjectUpdateBody = {};
       if (input.description !== undefined) {
@@ -642,9 +673,6 @@ export const buffaloTools = {
       }
       if (input.primarySkills) {
         body["primarySkills"] = input.primarySkills;
-      }
-      if (input.currentAsk !== undefined) {
-        body["currentAsk"] = input.currentAsk;
       }
       if (input.proofStatements) {
         body["proofStatements"] = input.proofStatements;
@@ -675,6 +703,87 @@ export const buffaloTools = {
       }
       const result: UpdatedProjectResponse = await response.json();
       return result;
+    },
+  }),
+  "buffalo.list_asks": defineTool({
+    name: "buffalo.list_asks",
+    title: "List a Buffalo Project's asks",
+    schema: listAsksInputSchema,
+    readOnly: true,
+    summary: (result) => `${result.asks.length} ask(s) on this Project.`,
+    description:
+      "Read every ask on one of the Builder's own Projects, with its state: draft, published, resolved, withdrawn, and its day. An ask is the owner's own words about what the Project needs or offers; a Project can have three open at once. Read-only.",
+    handler: (input: z.infer<typeof listAsksInputSchema>) =>
+      hostedJson(
+        `/api/building/asks?${new URLSearchParams({ projectId: input.projectId })}`,
+        "read the Project's asks",
+        asksResponseSchema,
+      ),
+  }),
+  "buffalo.save_ask": defineTool({
+    name: "buffalo.save_ask",
+    title: "Save a draft ask on a Buffalo Project",
+    schema: saveAskInputSchema,
+    readOnly: false,
+    destructive: false,
+    summary: (result) =>
+      `✓ saved a draft ask. Only its owner can see it; they publish it on the Project page.`,
+    description: `Save the owner's own words as a private draft ask on one of their Projects: what it needs or offers, who it hopes to reach, and the day it stops (within 90 days). Pass askId to change an ask already saved; a changed ask goes back to a draft. Use only words the Builder gave you. A draft shows to no one: the owner reads it on their Project page and publishes it there, approving its exact words. ${OWNER_RULE}`,
+    handler: async (input: z.infer<typeof saveAskInputSchema>) => {
+      const known = input.askId ? await ownAsk(input.askId) : null;
+      return changeAsk(
+        {
+          action: "save",
+          id: input.askId ?? randomUUID(),
+          expectedRevision: known?.revision ?? 0,
+          projectId: input.projectId,
+          kind: input.kind,
+          title: input.title,
+          text: input.text,
+          reach: input.reach ?? null,
+          expiresOn: input.expiresOn,
+        },
+        "save the ask",
+      );
+    },
+  }),
+  "buffalo.resolve_ask": defineTool({
+    name: "buffalo.resolve_ask",
+    title: "Mark a Buffalo ask resolved",
+    schema: resolveAskInputSchema,
+    readOnly: false,
+    destructive: false,
+    summary: () => "✓ marked the ask resolved.",
+    description:
+      "Mark one of the Builder's own asks resolved, with how it ended in their words. A published ask stays on the Project page as resolved. Say it only when the Builder has said so.",
+    handler: async (input: z.infer<typeof resolveAskInputSchema>) => {
+      const known = await ownAsk(input.askId);
+      return changeAsk(
+        {
+          action: "resolve",
+          id: input.askId,
+          expectedRevision: known.revision,
+          resolution: input.resolution ?? "",
+        },
+        "resolve the ask",
+      );
+    },
+  }),
+  "buffalo.withdraw_ask": defineTool({
+    name: "buffalo.withdraw_ask",
+    title: "Withdraw a Buffalo ask",
+    schema: withdrawAskInputSchema,
+    readOnly: false,
+    destructive: true,
+    summary: () => "✓ withdrew the ask. It is off the Project page.",
+    description:
+      "Take one of the Builder's own asks off the Project page, or discard a draft. Say it only when the Builder has asked you to.",
+    handler: async (input: z.infer<typeof withdrawAskInputSchema>) => {
+      const known = await ownAsk(input.askId);
+      return changeAsk(
+        { action: "withdraw", id: input.askId, expectedRevision: known.revision },
+        "withdraw the ask",
+      );
     },
   }),
   "buffalo.project_brief": defineTool({
