@@ -117,7 +117,7 @@ function approvedRecord(
     return { ok: false, fieldErrors: { host: "Name who hosts the event" } };
   }
   if (message.route.kind === "person") {
-    // A person's event is theirs (ADR 0007): their name hosts it, and their
+    // A person's event is theirs (ADR 0008): their name hosts it, and their
     // own words describe it, which the admin form doesn't carry.
     const draft = message.candidates.find(({ id }) => id === candidateId);
     return {

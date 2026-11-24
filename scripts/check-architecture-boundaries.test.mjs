@@ -71,7 +71,7 @@ test("rejects infrastructure dependencies and ambient I/O in core", async () => 
   assert.ok(result.includes("core-ambient-io"));
 });
 
-test("keeps ADR 0007 contract and runtime packages pure", async () => {
+test("keeps the contract and runtime packages pure", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "packages/module-contracts/package.json": JSON.stringify({
@@ -100,7 +100,7 @@ test("keeps ADR 0007 contract and runtime packages pure", async () => {
   assert.ok(result.includes("pure-package-environment-access"));
 });
 
-test("enforces the ADR 0007 package dependency direction", async () => {
+test("enforces the shared package dependency direction", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "packages/module-contracts/package.json": JSON.stringify({

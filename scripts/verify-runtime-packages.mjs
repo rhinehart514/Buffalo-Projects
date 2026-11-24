@@ -116,5 +116,5 @@ const compiled = surfaceRuntime
 
 assert.equal(compiled.ok, true);
 console.log(
-  "ADR 0007 runtime packages: clean build and exported runtime verified.",
+  "Runtime packages: clean build and exported runtime verified.",
 );

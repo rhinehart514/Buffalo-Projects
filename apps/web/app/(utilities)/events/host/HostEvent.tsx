@@ -59,7 +59,7 @@ function statusWord(status: Requests[number]["status"]): string {
 
 /**
  * Anyone signed in can ask to host an event. It is reviewed at the end of
- * the day and goes live only once approved (ADR 0007); until then nothing
+ * the day and goes live only once approved (ADR 0008); until then nothing
  * about it is public, and this page is the only place it shows.
  */
 export function HostEvent() {
