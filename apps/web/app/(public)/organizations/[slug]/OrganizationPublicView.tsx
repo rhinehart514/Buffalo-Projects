@@ -40,8 +40,8 @@ import {
 } from "@/profile/OrganizationTeam";
 import { YouAndOrganization } from "@/profile/YouAndOrganization";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
-import type { RecordEvent } from "@/record/personPulse";
 import { SinceVisit } from "@/record/SinceVisit";
+import type { RecordEvent } from "@/record/visitMemory";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
 export interface OrganizationSpaceLink {

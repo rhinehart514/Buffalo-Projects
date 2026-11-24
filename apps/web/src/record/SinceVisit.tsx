@@ -3,8 +3,11 @@
 import { useEffect, useState } from "react";
 
 import { dayLabel, describeAge } from "./freshness";
-import type { RecordEvent } from "./personPulse";
-import { visitRecord, type SinceVisitResult } from "./visitMemory";
+import {
+  visitRecord,
+  type RecordEvent,
+  type SinceVisitResult,
+} from "./visitMemory";
 
 /**
  * "Since you were here": what changed in this Record since this browser last
