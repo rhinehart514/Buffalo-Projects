@@ -21,7 +21,7 @@ Owners the Profile reads that have no glossary yet: Exchanges (defined in Record
 ## Relationships
 
 - **Grid → Profile**: the Grid owns Imported projects, Sharing levels, Site checks, Results and commits by day. The Profile reads them and writes back only through the Grid's own routes.
-- **Work → Profile**: Work owns Projects and WorkEntries. A Project may name the repository that is its evidence; that name is the only tie between a Project and an Imported project.
+- **Work → Profile**: Work owns Projects and WorkEntries. The Grid stores the id of the Project each Imported project is (`projectImport/workProject.ts`); that stored id is the only tie between a Project and an Imported project.
 - **Exchanges → Profile**: Exchanges owns every dated move between two parties, and the words for what one asks of its owner. Send, Open and an agreement are the Profile's words for kinds of Exchange.
 - **Exchanges → Notices**: Notices tells a person when an Exchange needs them, in Exchanges' words. It reads nothing from the Profile.
 - **Jobs, Events, Doors → Calls → Profile**: each source owns its own reading. Calls decides what a Call is and where it stands for one person. The Profile shows it.
