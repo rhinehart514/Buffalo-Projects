@@ -52,6 +52,21 @@ Jacob authorized the Opportunity-to-Action drop and its deployment: use regional
 
 Count verified opportunities, builders taking meaningful action, created outputs and evidenced real outcomes separately. Generated ideas, starts, downloads, synthetic journeys and unaccepted agent drafts are not adoption or real-world outcomes. Preserve self-reports and operator verification as distinct evidence. This does not authorize new spending, dependencies, outside messages, automatic submissions, new prices or partnerships. See [operations](../runbooks/opportunity-to-action.md).
 
+## Taking part in projects (November 24, 2026)
+
+Jacob decided how people take part in each other's projects. Buffalo Projects is the ground here, not a studio: it never picks projects, places people, sets terms, takes a stake or matches anyone. It takes part the same way an Organization does, through ordinary roles. The analysis behind this is in `founder/product-model/participation-decisions/` (local notes).
+
+- **One project identity.** Everything an outsider does attaches to the Work Project. An Idea or a mural is the same kind of thing as a repo. A Grid entry points to its Work Project by a stored id, not by the repository name. Adding an Idea quietly creates a private Work Project.
+- **Opening is an ask.** Most projects stay closed. A project is open to others only through a published ask, the owner's own words about what it needs or offers, approved by its exact content. A project can carry a short list of asks. An ask that expires or resolves stays visible as that. Raw `currentAsk` text is no longer shown publicly without that approval.
+- **Confirmed roles for people and Organizations.** Project engagements take a person or an Organization as the other party. Either side may propose, and the other confirms. The roles are requester, host, user, attester and contributor (helped make the work). A person becomes a requester by answering their own published need ask. Credit shows on both pages only while both sides keep it.
+- **Edit rights are not credit.** Co-ownership and collaboration are grants. Public credit for helping is a confirmed engagement.
+- **One place for what comes in.** Responses to a project's asks are Exchanges every co-owner sees. The Exchange kind for a question is called a question. Invites keep their own single-use flow until Exchange links can be single-use, revocable and accepted by a signed-in person. The grant always stays its own explicit step.
+- **Vouches are labeled.** A vouch stays a named, one-sided statement, shown as not confirmed. The witness can take it back, and the owner can hide it. Confirmed testimony is an attester engagement.
+- **No ranking by testimony.** Vouch counts don't order, filter or decorate people or projects.
+- **Agents.** Public MCP reads everything public about projects, asks and confirmed roles. Agents act on someone's behalf only after `/network-mcp` has OAuth, with approval at the moment of action. Until then, agent keys can't send invites or email.
+
+On November 24, a read-only production count found 21 Work Projects, all private, across 4 builders. It also found 10 Exchanges, 5 unredeemed vouches, and no asks, exhibits, weekly outputs, invites, engagements or ask responses. No migration has to keep earlier approvals compatible. The public gates stay closed until Jacob opens them.
+
 ## Boundaries that hold for every change
 
 - People control their project direction, publication and relationships. Joining a cohort, using MCP, visiting a room or being photographed doesn't grant permission to publish. A public project doesn't make all its work entries or contributors public.
