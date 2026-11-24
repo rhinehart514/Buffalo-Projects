@@ -61,6 +61,12 @@ export async function finishJobAskDoor(
       said: `${employer} no longer lists this role, so there was nothing to ask. It has closed.`,
     };
   }
+  if (result.kind !== "asked") {
+    // Only a question about a project can come back unplaced; this one names none.
+    return {
+      said: "That question couldn't be saved. Try again from the role.",
+    };
+  }
   return {
     said: result.pooled
       ? `Asked ${employer}, along with everyone else who wondered. Their answer lands on your profile.`

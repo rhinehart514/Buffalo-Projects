@@ -87,6 +87,7 @@
     "alerts:digest": "tsx --conditions=react-server scripts/alerts-digest.ts",
     "seo:freshness": "tsx scripts/seo-freshness.ts",
     "network:migrate": "tsx scripts/migrate-network-foundations.ts",
+    "project-identity:migrate": "tsx --conditions=react-server scripts/migrate-project-identity.ts",
     "firebase:legacy:delete": "tsx scripts/delete-legacy-accounts.ts",
     "coverage:check": "vitest run --coverage",
     "coverage:hotspots": "node scripts/coverage-summary.mjs 80",

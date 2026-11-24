@@ -67,6 +67,18 @@ export async function listExchanges(
   });
 }
 
+/** Point one Exchange at a different project, leaving everything else as it is. */
+export async function retargetProject(
+  uid: string,
+  exchangeId: string,
+  projectId: string,
+  db: Firestore = adminDb,
+): Promise<void> {
+  await exchanges(uid, db)
+    .doc(exchangeId)
+    .set({ about: { projectId } }, { merge: true });
+}
+
 export async function createExchange(
   uid: string,
   input: OpenExchange,

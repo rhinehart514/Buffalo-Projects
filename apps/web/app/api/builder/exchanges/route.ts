@@ -1,6 +1,7 @@
 import { openExchangeSchema } from "@/exchanges/contracts";
 import { recordRequest } from "@/exchanges/http";
 import { listExchanges } from "@/exchanges/store";
+import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { readBuildBody } from "@/lib/http/body";
 import { buildJson } from "@/lib/http/response";
 import { openExchangeAndAsk } from "@/organizations/askAboutRole";
@@ -24,16 +25,27 @@ export function GET(request: Request) {
 export function POST(request: Request) {
   return recordRequest(request, async (uid) => {
     const input = await readBuildBody(request, openExchangeSchema);
-    const result = await openExchangeAndAsk(uid, input);
-    if (result.kind === "closed") {
-      return buildJson(
-        {
-          error: `${result.employer} no longer lists this role, so there is nothing to ask. It has closed.`,
-        },
-        409,
-      );
+    try {
+      const result = await openExchangeAndAsk(uid, input);
+      if (result.kind === "no-project") {
+        return buildJson({ error: "That project isn't one of yours." }, 404);
+      }
+      if (result.kind === "closed") {
+        return buildJson(
+          {
+            error: `${result.employer} no longer lists this role, so there is nothing to ask. It has closed.`,
+          },
+          409,
+        );
+      }
+      const { exchange, pooled } = result;
+      return buildJson({ exchange, pooled }, 201);
+    } catch (error) {
+      // Naming a Grid entry makes its Work Project, which the limit can refuse.
+      if (error instanceof BuilderCapError) {
+        return builderCapResponse(error);
+      }
+      throw error;
     }
-    const { exchange, pooled } = result;
-    return buildJson({ exchange, pooled }, 201);
   });
 }

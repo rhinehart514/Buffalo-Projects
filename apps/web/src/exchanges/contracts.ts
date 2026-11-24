@@ -70,6 +70,7 @@ export const counterpartySchema = z.object({
 
 export const exchangeAboutSchema = z.object({
   jobId: z.string().trim().min(1).max(200).optional(),
+  /** The Work Project this is about. */
   projectId: z.string().trim().min(1).max(200).optional(),
 });
 

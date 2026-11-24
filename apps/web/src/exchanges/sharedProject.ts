@@ -6,6 +6,7 @@ import type { ImportedProject } from "@/projectImport/github";
 import {
   LINKED_OWNER,
   choiceFor,
+  findByWorkProject,
   findProject,
   sharingOf,
   type ImportState,
@@ -78,7 +79,14 @@ async function sharedWith(
     return null;
   }
   const state = await readImportState(uid);
-  const project = state ? findProject(state, projectId) : undefined;
+  // TRANSITION: an Exchange written before Work Project ids were tied names
+  // its Grid entry ("owner/repo", "link/slug"); a Work Project id never holds
+  // a slash. Delete the fallback once `pnpm project-identity:migrate
+  // --apply` has run in production.
+  const project = state
+    ? (findByWorkProject(state, projectId) ??
+      (projectId.includes("/") ? findProject(state, projectId) : undefined))
+    : undefined;
   if (!state || !project) {
     return null;
   }
