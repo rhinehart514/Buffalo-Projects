@@ -27,6 +27,7 @@ const grid: ImportState = {
   importedAt: recent,
   source: "oauth",
   choices: { "jordan/ride-match": { show: true, public: true } },
+  workProjectIds: { "jordan/ride-match": "project-1" },
   linked: [],
   projects: [
     {

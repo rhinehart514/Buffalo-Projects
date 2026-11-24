@@ -41,7 +41,8 @@ const defaults: WorkProjectDependencies = {
   // Whether the record is there; its content is not needed to tie to it.
   readProject: async (uid, id) =>
     (await projectDocument(uid, id).get()).exists ? { id } : null,
-  createProject: createOrReadReservedProject,
+  createProject: (uid, input, id) =>
+    createOrReadReservedProject(uid, input, id),
   tie: (uid, gridId, id) => tieWorkProject(uid, gridId, id),
 };
 
