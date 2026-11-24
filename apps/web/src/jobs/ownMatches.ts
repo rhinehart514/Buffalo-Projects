@@ -56,7 +56,6 @@ function unmatched(job: PublishedJob): JobMatch {
   return {
     projectId: null,
     projectTitle: "",
-    projectRepo: null,
     jobTitle: job.title ?? "Untitled opening",
     employer: employerName(job),
     location: publicLocationName(job),

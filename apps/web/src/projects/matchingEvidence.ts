@@ -6,15 +6,13 @@ type ProjectMatchInput = Pick<
   Project,
   "id" | "title" | "description" | "currentAsk" | "primarySkills"
 > &
-  Partial<Pick<Project, "category" | "githubRepoUrl">>;
+  Partial<Pick<Project, "category">>;
 
 /** Something of yours that published work can be read against. */
 export interface MatchSource {
   /** `null` for the introduction itself. */
   projectId: string | null;
   title: string;
-  /** The repository the Project names as its evidence, as `owner/name`. */
-  repo?: string | null;
   text: readonly (string | null | undefined)[];
 }
 
@@ -35,7 +33,6 @@ export function builderMatchSources(
   const sources: MatchSource[] = projects.map((project) => ({
     projectId: project.id,
     title: project.title,
-    repo: repositoryOf(project.githubRepoUrl),
     text: [
       project.title,
       project.description,

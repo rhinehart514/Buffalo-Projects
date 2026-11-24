@@ -1,19 +1,15 @@
 import { projectPath } from "./paths";
 
-const GITHUB_REPO =
-  /^https?:\/\/(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/?#].*)?$/iu;
+import { gridIdOf, type ImportState } from "@/projectImport/model";
 
 /**
- * Where a stored Project opens now: the page of the repository it names. A
- * Project and its repository are tied by that address, never by name. With no
- * repository there is no page to open, so this is null.
+ * Where a stored Work Project opens now: the page of the Grid entry it was
+ * tied to. With no entry tied there is no page to open, so this is null.
  */
 export function legacyProjectPath(
-  project: { readonly githubRepoUrl?: string | undefined } | null | undefined,
+  workProjectId: string,
+  state: Pick<ImportState, "workProjectIds"> | null,
 ): string | null {
-  const match = GITHUB_REPO.exec(project?.githubRepoUrl ?? "");
-  if (!match) {
-    return null;
-  }
-  return projectPath({ id: `${match[1]}/${match[2]}` });
+  const gridId = state ? gridIdOf(state, workProjectId) : undefined;
+  return gridId ? projectPath({ id: gridId }) : null;
 }

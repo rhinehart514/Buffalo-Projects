@@ -51,9 +51,11 @@ import { papersStatements } from "@/papers/statements";
 import type { ImportedProject } from "@/projectImport/github";
 import {
   choiceFor,
+  gridIdOf,
   LINKED_OWNER,
   needsYou,
   sharingOf,
+  workProjectIdOf,
   type ImportState,
   type SharingLevel,
 } from "@/projectImport/model";
@@ -563,13 +565,11 @@ function projectRow(
     ...project.people.filter((login) => login.toLowerCase() !== own),
     ...(choice.team ?? []),
   ].map((name) => person(name, undefined, logins));
-  // A role is matched to a Project. When that Project names its repository,
-  // the repository decides which row it belongs to; only a Project that names
-  // none falls back to carrying the same name.
-  const roles = (input.roles ?? []).filter((role) =>
-    role.projectRepo
-      ? role.projectRepo.toLowerCase() === project.fullName.toLowerCase()
-      : role.projectTitle.trim().toLowerCase() === name.trim().toLowerCase(),
+  // A role is matched to a Project, and a row is the Project its Grid entry is
+  // tied to. Nothing is placed by a repository or a name.
+  const workProjectId = workProjectIdOf(state, project.fullName);
+  const roles = (input.roles ?? []).filter(
+    (role) => workProjectId !== undefined && role.projectId === workProjectId,
   );
   const handoff = input.handoffs.find(
     (item) => item.repo === project.fullName && OPEN_HANDOFF.has(item.status),
@@ -966,7 +966,28 @@ function teammateRows(input: TableInput): ProjectRow[] {
   );
 }
 
-export function composeTable(input: TableInput): TableModel {
+/**
+ * An exchange says which project it is about by its Work Project; the rows of
+ * this table are the Grid's entries. One left as it was written before the two
+ * were tied names an entry already.
+ */
+function inGridTerms(exchange: Exchange, state: ImportState | null): Exchange {
+  const gridId =
+    exchange.about?.projectId && state
+      ? gridIdOf(state, exchange.about.projectId)
+      : undefined;
+  return gridId
+    ? { ...exchange, about: { ...exchange.about, projectId: gridId } }
+    : exchange;
+}
+
+export function composeTable(given: TableInput): TableModel {
+  const input = {
+    ...given,
+    exchanges: given.exchanges.map((exchange) =>
+      inGridTerms(exchange, given.state),
+    ),
+  };
   const { nowMs, state } = input;
   const today = todayIso(new Date(nowMs));
   const shown = state

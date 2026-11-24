@@ -121,7 +121,6 @@ describe("live brief dependencies", () => {
       {
         projectId: "project-1",
         title: "Transit map",
-        repo: null,
         text: ["Transit map", "Bus arrivals", "Need a designer", "maps"],
       },
       {
@@ -143,7 +142,6 @@ describe("live brief dependencies", () => {
       {
         projectId: "p",
         title: "Solo",
-        repo: null,
         text: ["Solo", undefined, undefined],
       },
     ]);

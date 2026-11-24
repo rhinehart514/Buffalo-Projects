@@ -76,11 +76,21 @@ export const importStateSchema = z.object({
    * Kept apart from `projects`, which every GitHub read replaces whole.
    */
   linked: z.array(importedProjectSchema).max(40).default([]),
+  /**
+   * Which Work Project each entry is, by the entry's id. The server writes it
+   * when either side is made, so a read that replaces `projects` never loses
+   * it, and a person's choices can't point an entry at someone else's record.
+   */
+  workProjectIds: z.record(z.string(), z.string().min(1).max(200)).default({}),
 });
 export type ImportState = Omit<
   z.infer<typeof importStateSchema>,
-  "projects" | "linked"
-> & { projects: ImportedProject[]; linked?: ImportedProject[] };
+  "projects" | "linked" | "workProjectIds"
+> & {
+  projects: ImportedProject[];
+  linked?: ImportedProject[];
+  workProjectIds?: Record<string, string>;
+};
 
 /** The owner segment of a project that was added by its address. */
 export const LINKED_OWNER = "link";
@@ -93,6 +103,33 @@ export function findProject(
   return [...state.projects, ...(state.linked ?? [])].find(
     (project) => project.fullName === id,
   );
+}
+
+/** The Work Project a Grid entry is, once one has been tied to it. */
+export function workProjectIdOf(
+  state: Pick<ImportState, "workProjectIds">,
+  gridId: string,
+): string | undefined {
+  return state.workProjectIds?.[gridId];
+}
+
+/** The Grid entry a Work Project is, by the id stored when they were tied. */
+export function gridIdOf(
+  state: Pick<ImportState, "workProjectIds">,
+  workProjectId: string,
+): string | undefined {
+  return Object.entries(state.workProjectIds ?? {}).find(
+    ([, id]) => id === workProjectId,
+  )?.[0];
+}
+
+/** One of the person's Grid entries by the Work Project it is. */
+export function findByWorkProject(
+  state: ImportState,
+  workProjectId: string,
+): ImportedProject | undefined {
+  const gridId = gridIdOf(state, workProjectId);
+  return gridId ? findProject(state, gridId) : undefined;
 }
 
 export function checkId(repo: string, analysis: CheckKey): string {

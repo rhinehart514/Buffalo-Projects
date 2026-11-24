@@ -570,6 +570,7 @@ export function createProjectService(
   return {
     createProject,
     createProjectIdempotent,
+    createOrReadReservedProject,
     ensureOnboardingDefaultProject,
     updateProject,
     deleteProject,
@@ -583,6 +584,8 @@ export const ensureOnboardingDefaultProject =
   defaultProjectService.ensureOnboardingDefaultProject;
 export const createProjectIdempotent =
   defaultProjectService.createProjectIdempotent;
+export const createOrReadReservedProject =
+  defaultProjectService.createOrReadReservedProject;
 export const updateProject = defaultProjectService.updateProject;
 export const deleteProject = defaultProjectService.deleteProject;
 export const setOwnerProjectSettings =

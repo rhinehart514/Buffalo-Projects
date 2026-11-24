@@ -7,6 +7,7 @@ import { githubRepoOf, normalizeAddress } from "@/projectImport/linkAddress";
 import { readLinkedProject } from "@/projectImport/links";
 import { LINKED_OWNER } from "@/projectImport/model";
 import { addLinkedProject, removeLinkedProject } from "@/projectImport/store";
+import { ensureWorkProjectQuietly } from "@/projectImport/workProject";
 import { markWaitlistProject } from "@/waitlist/store";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +40,7 @@ export function POST(request: Request) {
       undefined,
       repo ? [`${repo.owner}/${repo.repo}`] : [],
     );
+    await ensureWorkProjectQuietly(uid, existing?.id ?? read.project.fullName);
     await markWaitlistProject(uid);
     return existing
       ? buildJson({ ...existing, existing: true }, 200)

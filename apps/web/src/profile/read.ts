@@ -11,6 +11,7 @@ import { readOwnMatches } from "@/jobs/ownMatches";
 import { readNoticeSetting } from "@/notices/store";
 import { readPapers } from "@/papers/store";
 import { projectImportEnabledFor } from "@/projectImport/http";
+import { workProjectIdOf } from "@/projectImport/model";
 import { listChecks, readImportState } from "@/projectImport/store";
 import type { MatchSource } from "@/projects/matchingEvidence";
 import { readTeam, teamsOf } from "@/teams/store";
@@ -46,13 +47,16 @@ async function readGrid(uid: string): Promise<Grid> {
 
 /**
  * What the person is making that roles can be read against: their own ideas
- * and the things they added by address, by name and their own line.
+ * and the things they added by address, by name and their own line. Each is
+ * its Work Project once one is tied to it, so a role lands on one row.
  */
 function makingSources(state: Grid["state"]): MatchSource[] {
-  return (state?.linked ?? []).map((project) => ({
-    projectId: null,
+  if (!state) {
+    return [];
+  }
+  return (state.linked ?? []).map((project) => ({
+    projectId: workProjectIdOf(state, project.fullName) ?? null,
     title: project.name,
-    repo: null,
     text: [project.name, project.description],
   }));
 }

@@ -81,6 +81,19 @@ export async function setChoice(
   await stateDoc(uid, db).set({ choices: { [repo]: choice } }, { merge: true });
 }
 
+/** Tie a Grid entry to the Work Project it is. Only the server writes this. */
+export async function tieWorkProject(
+  uid: string,
+  gridId: string,
+  workProjectId: string,
+  db: Firestore = adminDb,
+): Promise<void> {
+  await stateDoc(uid, db).set(
+    { workProjectIds: { [gridId]: workProjectId } },
+    { merge: true },
+  );
+}
+
 /**
  * Add a project by its address, or replace the one already at that address.
  * Someone who never connected GitHub gets a record to hold it: no login, and
