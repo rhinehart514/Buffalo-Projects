@@ -61,8 +61,7 @@ export function SharingMenu({
   const chosen = useRef<HTMLButtonElement>(null);
   const [failed, setFailed] = useState(false);
   const projectId = row.projectId;
-  // A public project that is also open to calls still reads as public here.
-  const current = row.sharing.level === "open" ? "public" : row.sharing.level;
+  const current = row.sharing.level;
   // While public pages are closed, Public reaches no one: it is offered only
   // to a project already set to it, so that choice can still be seen and left.
   const publicOpen = usePublicPagesOpen();

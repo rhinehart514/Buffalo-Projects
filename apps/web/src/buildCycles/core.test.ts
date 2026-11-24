@@ -10,7 +10,6 @@ const cycle = cycleRecordSchema.parse({
   createdAt: "2026-10-13T16:00:00Z",
   updatedAt: "2026-10-13T16:00:00Z",
   project: { ownerId: "person", projectId: "project" },
-  mode: "own-project",
   startedOn: "2026-10-13",
   durationWeeks: 12,
   status: "running",
@@ -96,7 +95,6 @@ describe("rolling individual build cycles", () => {
         id: "cycle",
         expectedRevision: 0,
         project: cycle.project,
-        mode: "own-project",
         startedOn: "2020-01-01",
       }).success,
     ).toBe(false);

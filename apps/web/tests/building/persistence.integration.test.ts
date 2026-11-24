@@ -290,7 +290,6 @@ describe.sequential(
           id: `${prefix}-${suffix}`,
           expectedRevision: 0,
           project,
-          mode: "own-project",
         }),
       );
       const results = await Promise.allSettled(
@@ -306,46 +305,20 @@ describe.sequential(
       ).toHaveLength(1);
     });
 
-    it("does not turn cycle participation into Project access, and allows departure after grant revocation", async () => {
-      await expect(
-        executeBuildCycle(
-          outsider,
-          cycleCommandSchema.parse({
-            action: "start",
-            id: `${prefix}-denied`,
-            expectedRevision: 0,
-            project,
-            mode: "join-project",
-          }),
-        ),
-      ).rejects.toBeInstanceOf(BuildForbidden);
-      const cycle = await executeBuildCycle(
-        collaborator,
-        cycleCommandSchema.parse({
-          action: "start",
-          id: `${prefix}-member-cycle`,
-          expectedRevision: 0,
-          project,
-          mode: "join-project",
-        }),
-      );
-      await projectRef().update({ collaboratorIds: [] });
-      await expect(
-        executeBuildCycle(collaborator, {
-          action: "pause",
-          id: cycle.id,
-          expectedRevision: cycle.revision,
-        }),
-      ).rejects.toBeInstanceOf(BuildForbidden);
-      expect(
-        (
-          await executeBuildCycle(collaborator, {
-            action: "withdraw",
-            id: cycle.id,
-            expectedRevision: cycle.revision,
-          })
-        ).status,
-      ).toBe("withdrawn");
+    it("starts a cycle only on a Project the person owns", async () => {
+      for (const actor of [outsider, collaborator]) {
+        await expect(
+          executeBuildCycle(
+            actor,
+            cycleCommandSchema.parse({
+              action: "start",
+              id: `${prefix}-denied-${actor}`,
+              expectedRevision: 0,
+              project,
+            }),
+          ),
+        ).rejects.toBeInstanceOf(BuildForbidden);
+      }
     });
 
     it("publishes one canonical ask without exposing source account IDs", async () => {

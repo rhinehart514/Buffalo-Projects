@@ -18,13 +18,7 @@ export const CHECK_STALE_DAYS = 30;
  * How far a project is let out, narrowest first. Each level includes the ones
  * before it: a public project still opens from a link.
  */
-export const sharingLevelSchema = z.enum([
-  "private",
-  "team",
-  "link",
-  "public",
-  "open",
-]);
+export const sharingLevelSchema = z.enum(["private", "team", "link", "public"]);
 export type SharingLevel = z.infer<typeof sharingLevelSchema>;
 
 export const projectChoiceSchema = z.object({
@@ -35,7 +29,7 @@ export const projectChoiceSchema = z.object({
   description: z.string().trim().min(1).max(140).optional(),
   /** On the owner's public profile. Off until the owner turns it on. */
   public: z.boolean().optional(),
-  /** Parked. Shown apart, with a dashed edge; public ones invite help. */
+  /** Parked. Shown apart, with a dashed edge. */
   backBurner: z.boolean().optional(),
   /** How far the owner has let it out. Unset reads from `public`. */
   sharing: sharingLevelSchema.optional(),
@@ -60,7 +54,7 @@ export function atLevel(
   return {
     ...choice,
     sharing,
-    public: sharing === "public" || sharing === "open",
+    public: sharing === "public",
   };
 }
 

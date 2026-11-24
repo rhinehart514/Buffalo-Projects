@@ -4,7 +4,6 @@ import { getPrivateCohort } from "./capabilities";
 import { cohortMeetingCreateCommandSchema } from "./contracts";
 import { createFirestoreCohortRepository } from "./repository";
 import { publishCohortSession } from "./sessions";
-import { listCohortWork, shareCohortWork, withdrawCohortWork } from "./work";
 
 import { spaceRequestFixture } from "@/spaces/testFixtures";
 
@@ -30,15 +29,6 @@ async function setup() {
   );
   return { ...fixture, repository, cohort };
 }
-const contribution = {
-  id: "6239bd13-3bdd-4d55-ab4c-396f6ddcc021",
-  title: "A bottleneck",
-  authorName: "Alex",
-  body: "The reviewed text only",
-  kind: "ask" as const,
-  url: null,
-  meetingId: null,
-};
 
 describe("cohort integration boundaries", () => {
   it("supports physical sessions without video links, with a required location", () => {
@@ -64,39 +54,6 @@ describe("cohort integration boundaries", () => {
         provider: "external",
       }).success,
     ).toBe(false);
-  });
-  it("keeps selected work inside membership, supports retries, and allows only the author to withdraw", async () => {
-    const { db } = await setup();
-    await shareCohortWork("test-cohort", "host", contribution, db);
-    await shareCohortWork("test-cohort", "host", contribution, db);
-    const visible = await listCohortWork("test-cohort", "host", db);
-    expect(visible).toHaveLength(1);
-    expect(visible[0]).not.toHaveProperty("subjectId");
-    await expect(listCohortWork("test-cohort", "outsider", db)).rejects.toThrow(
-      "unavailable",
-    );
-    await expect(
-      shareCohortWork("test-cohort", "outsider", contribution, db),
-    ).rejects.toThrow("unavailable");
-    await expect(
-      withdrawCohortWork("test-cohort", "outsider", contribution.id, db),
-    ).rejects.toThrow("unavailable");
-    await withdrawCohortWork("test-cohort", "host", contribution.id, db);
-    expect(await listCohortWork("test-cohort", "host", db)).toEqual([]);
-    await expect(
-      shareCohortWork("test-cohort", "host", contribution, db),
-    ).rejects.toThrow("withdrawn");
-  });
-  it("rejects references to a session outside the group", async () => {
-    const { db } = await setup();
-    await expect(
-      shareCohortWork(
-        "test-cohort",
-        "host",
-        { ...contribution, meetingId: "other-session" },
-        db,
-      ),
-    ).rejects.toThrow("Choose a session");
   });
   it("recomputes the next meeting when sessions complete or cancel", async () => {
     const { repository } = await setup();
@@ -240,23 +197,6 @@ describe("cohort integration boundaries", () => {
     await expect(
       publishCohortSession("test-cohort", "host", input, db),
     ).rejects.toThrow("Space must accept");
-  });
-  it("removes shared-work access when the author leaves while retaining author withdrawal", async () => {
-    const { db, repository, values } = await setup();
-    await shareCohortWork("test-cohort", "host", contribution, db);
-    const grant = (await repository.listGrants("test-cohort"))[0]!;
-    values.set(`cohortsV2/test-cohort/grants/${grant.id}`, {
-      ...grant,
-      status: "revoked",
-      revokedAt: now,
-    });
-    await expect(listCohortWork("test-cohort", "host", db)).rejects.toThrow(
-      "unavailable",
-    );
-    await withdrawCohortWork("test-cohort", "host", contribution.id, db);
-    expect(values.has(`cohortsV2/test-cohort/work/${contribution.id}`)).toBe(
-      false,
-    );
   });
   it("lets an active group publish and a paused group resume", async () => {
     const { repository } = await setup();

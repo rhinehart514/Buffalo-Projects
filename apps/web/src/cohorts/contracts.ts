@@ -576,22 +576,6 @@ export const cohortExportSchema = z
         meetings: z.array(cohortMeetingSchema),
         grants: z.array(cohortGrantSchema),
         invitations: z.array(cohortRedactedInvitationSchema),
-        sharedWork: z
-          .array(
-            z
-              .object({
-                id: z.string().uuid(),
-                title: z.string(),
-                authorName: z.string(),
-                kind: z.enum(["ask", "progress", "resource", "decision"]),
-                body: z.string(),
-                url: z.string().url().nullable(),
-                meetingId: cohortIdSchema.nullable(),
-                createdAt: cohortTimestampSchema,
-              })
-              .strict(),
-          )
-          .optional(),
       })
       .strict(),
   })

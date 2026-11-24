@@ -311,7 +311,6 @@ const LEVEL_WORDS: Record<SharingLevel, { word: string; tone: Tone }> = {
   team: { word: "Team", tone: "ink" },
   link: { word: "Link only", tone: "quiet" },
   public: { word: "Public", tone: "ink" },
-  open: { word: "Public", tone: "ink" },
 };
 
 /** Opens per day across some exchanges, oldest day first, today last. */
