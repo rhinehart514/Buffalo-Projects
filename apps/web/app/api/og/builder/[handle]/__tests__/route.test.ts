@@ -145,11 +145,11 @@ describe("GET /api/og/builder/[handle]", () => {
     expect(text).toContain("Jordan Builder");
     expect(text).toContain("Public project page.");
     expect(text).toContain("1 Project");
-    expect(text).toContain("1 Vouch");
+    // A quote, never a count: testimony does not decorate or rank people.
+    expect(text).not.toMatch(/\d+ Vouch/);
     expect(text).not.toContain("Link-only project page.");
     expect(text).not.toContain("Hidden project page.");
     expect(text).not.toContain("2 Projects");
-    expect(text).not.toContain("2 Vouches");
   });
 
   it("keeps public cards publicly cacheable without a token", async () => {

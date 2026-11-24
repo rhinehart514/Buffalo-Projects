@@ -670,6 +670,16 @@ describe("GET /b/[handle]/json", () => {
         },
         lastActiveAt: new Date("2026-05-09T12:00:00.000Z"),
       },
+      {
+        // Plenty of testimony, no inspectable evidence: must not outrank.
+        id: "project-2",
+        builderId: "builder-1",
+        slug: "quoted",
+        title: "Quoted",
+        description: "Praised, nothing to open.",
+        privacy: "public",
+        lastActiveAt: new Date("2026-05-08T12:00:00.000Z"),
+      },
     ] as any);
     vi.mocked(getWorkEntries).mockResolvedValue([
       {
@@ -693,6 +703,14 @@ describe("GET /b/[handle]/json", () => {
         outcome: "Working demo.",
         completedAt: new Date("2026-05-10T14:00:00.000Z"),
       },
+      ...["a", "b", "c", "d", "e"].map((id) => ({
+        id: `quoted-${id}`,
+        projectId: "project-2",
+        authorName: id,
+        authorRole: "Peer",
+        text: "Good work.",
+        completedAt: new Date("2026-05-10T14:00:00.000Z"),
+      })),
     ] as any);
 
     const res = await GET(
@@ -734,11 +752,11 @@ describe("GET /b/[handle]/json", () => {
       title: "RideMatch",
       pageUrl: "https://buffalo.test/b/jordan/ride-match",
       why: "Has inspectable live work or a source repository.",
-      evidenceCount: 9,
+      evidenceCount: 7,
     });
     expect(data.agentBrief.recentVelocity.activeSourceTypes).toEqual(["mcp"]);
     expect(data.trustGraph.loggedByMcp).toBe(1);
-    expect(data.trustGraph.vouchedByPerson).toBe(1);
+    expect(data.trustGraph.vouchedByPerson).toBe(6);
     expect(data.interfaces.builderMcp.package).toBe("buffalo-projects-mcp");
     expect(data.interfaces).not.toHaveProperty("hostedDiscoveryMcp");
     expect(data.projects[0]?.pageUrl).toBe(

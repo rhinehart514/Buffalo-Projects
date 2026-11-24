@@ -54,7 +54,6 @@ export interface DiscoveryParsedFilters {
   region?: "wny";
   projectStage?: DiscoveryProjectStage[];
   evidenceTypes?: string[];
-  minVouches?: number;
   minProjects?: number;
   hasLiveDemo?: boolean;
 }
@@ -208,11 +207,6 @@ export function parseDiscoveryQueryHeuristic(
   const yearMatch = text.match(/\b(20[2-4]\d)\b/);
   if (yearMatch?.[1]) {
     filters.graduationYear = Number(yearMatch[1]);
-  }
-
-  const minVouchMatch = text.match(/(?:at least|min(?:imum)?)\s+(\d+)\s+vouch/);
-  if (minVouchMatch?.[1]) {
-    filters.minVouches = Number(minVouchMatch[1]);
   }
 
   const minProjectMatch = text.match(
@@ -464,9 +458,6 @@ function normalizeParsedFilters(
     ...(filters.evidenceTypes?.length
       ? { evidenceTypes: uniq(filters.evidenceTypes).slice(0, 12) }
       : {}),
-    ...(typeof filters.minVouches === "number" && filters.minVouches > 0
-      ? { minVouches: Math.min(Math.floor(filters.minVouches), 50) }
-      : {}),
     ...(typeof filters.minProjects === "number" && filters.minProjects > 0
       ? { minProjects: Math.min(Math.floor(filters.minProjects), 50) }
       : {}),
@@ -699,9 +690,6 @@ function getMatchReasons(
   ) {
     reasons.push("Has requested evidence signals");
   }
-  if (filters.minVouches && index.vouchCount >= filters.minVouches) {
-    reasons.push(`${index.vouchCount} vouches`);
-  }
   if (filters.minProjects && index.publicProjectCount >= filters.minProjects) {
     reasons.push(`${index.publicProjectCount} public projects`);
   }
@@ -757,9 +745,6 @@ function matchesFilters(
     filters.evidenceTypes?.length &&
     !filters.evidenceTypes.some((type) => index.evidenceTypes.includes(type))
   ) {
-    return false;
-  }
-  if (filters.minVouches && index.vouchCount < filters.minVouches) {
     return false;
   }
   if (filters.minProjects && index.publicProjectCount < filters.minProjects) {

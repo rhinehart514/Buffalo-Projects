@@ -18,7 +18,6 @@ export const searchBuildersInputSchema = z.object({
   school: z.string().optional(),
   projectStage: z.array(projectStageSchema).optional(),
   evidenceTypes: z.array(z.string()).optional(),
-  minVouches: z.number().int().positive().optional(),
   minProjects: z.number().int().positive().optional(),
   limit: z.number().int().min(1).max(100).optional(),
   offset: z.number().int().min(0).optional(),

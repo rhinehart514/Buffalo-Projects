@@ -87,7 +87,6 @@ export const discoveryMcpTools = [
           items: { enum: [...DISCOVERY_PROJECT_STAGES] },
         },
         evidenceTypes: { type: "array", items: { type: "string" } },
-        minVouches: { type: "number" },
         minProjects: { type: "number" },
         limit: { type: "number", default: 20, maximum: 100 },
         offset: { type: "number", default: 0 },

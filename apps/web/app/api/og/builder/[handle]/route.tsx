@@ -116,12 +116,6 @@ export async function GET(
     if (builder.metricLabel && builder.metricValue) {
       stats.push({ label: builder.metricLabel, value: builder.metricValue });
     }
-    if (visibleVouches.length > 0) {
-      stats.push({
-        label: visibleVouches.length === 1 ? "Vouch" : "Vouches",
-        value: String(visibleVouches.length),
-      });
-    }
 
     return new ImageResponse(
       <div

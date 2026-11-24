@@ -161,9 +161,10 @@ function evidenceForProject(
   ].filter((item): item is NonNullable<typeof item> => Boolean(item));
 }
 
+// Orders one person's own projects by inspectable evidence. What other people
+// said about a project never weighs in: testimony does not rank.
 function scoreProject(
   project: PublicProjectClient,
-  vouches: readonly PublicVouchClient[],
   entries: readonly PublicWorkEntryClient[],
 ) {
   return (
@@ -171,7 +172,6 @@ function scoreProject(
     (project.githubRepoUrl ? 2 : 0) +
     safeUrls(project.evidenceBindings?.customUrls).length +
     (project.proofStatements?.length ?? 0) +
-    vouches.length * 2 +
     entries.length +
     (project.metricLabel && project.metricValue ? 2 : 0)
   );
@@ -303,7 +303,6 @@ function buildAgentBrief({
       project,
       score: scoreProject(
         project,
-        vouches.filter((vouch) => vouch.projectId === project.id),
         workEntries.filter((entry) => entry.projectId === project.id),
       ),
     }))
@@ -337,7 +336,6 @@ function buildAgentBrief({
             : "Has the strongest visible source density in this record.",
         evidenceCount: scoreProject(
           strongest,
-          vouches.filter((vouch) => vouch.projectId === strongest.id),
           workEntries.filter((entry) => entry.projectId === strongest.id),
         ),
       }
