@@ -109,8 +109,11 @@ test.describe("Responsive — Mobile Viewport", () => {
 
     const bar = page.locator("header[data-public-shell-nav]");
     await expect(bar).toBeVisible();
-    // Every control except the skip link, which shows only on focus.
-    const targets = bar.locator('a:not([href="#main-content"]), button, input');
+    // Every control except the skip link, which shows only on focus, and the
+    // search's aria-hidden form value, which nobody taps.
+    const targets = bar.locator(
+      'a:not([href="#main-content"]), button, input:not([aria-hidden="true"])',
+    );
     expect(await targets.count()).toBeGreaterThan(4);
     for (const target of await targets.all()) {
       if (!(await target.isVisible())) continue;

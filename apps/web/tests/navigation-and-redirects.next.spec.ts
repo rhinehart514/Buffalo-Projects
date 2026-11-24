@@ -30,7 +30,7 @@ test.describe("Navigation", () => {
       bar.getByRole("link", { name: "Buffalo Projects home" }),
     ).toBeVisible();
     await expect(
-      bar.getByRole("searchbox", { name: "Search the Buffalo map" }),
+      bar.getByRole("combobox", { name: "Search the Buffalo map" }),
     ).toBeVisible();
     // The weekly night is not promoted in the bar.
     await expect(
