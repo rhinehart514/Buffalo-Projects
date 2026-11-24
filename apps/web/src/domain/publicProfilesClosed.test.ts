@@ -59,16 +59,8 @@ describe("builder profiles while closed", () => {
   it("treats no Project as public, so asks, exhibits and weekly production close", async () => {
     closeProfiles();
     const reference = { ownerId: "owner", projectId: "thing" };
-    await expect(
-      currentPublicProject(reference, "print", undefined, () => "print"),
-    ).resolves.toBe(false);
-    await expect(
-      currentPublicProjects(
-        [{ reference, fingerprint: "print" }],
-        undefined,
-        () => "print",
-      ),
-    ).resolves.toEqual([false]);
+    await expect(currentPublicProject(reference)).resolves.toBeNull();
+    await expect(currentPublicProjects([reference])).resolves.toEqual([null]);
     await expect(getPublicAsk("ask1")).resolves.toBeNull();
     await expect(listPublicAsks(null)).resolves.toMatchObject({ asks: [] });
     await expect(getPublicExhibit("exhibit1")).resolves.toBeNull();

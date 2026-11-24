@@ -1,7 +1,13 @@
+import { createHash } from "node:crypto";
+
 import type { ExhibitRecord } from "./contracts";
 
 export function publicExhibit(exhibit: ExhibitRecord) {
-  if (exhibit.publication !== "published" || !exhibit.approvedAt) {
+  if (
+    exhibit.publication !== "published" ||
+    !exhibit.approvedAt ||
+    exhibit.sourceFingerprint !== exhibitFingerprint(exhibit)
+  ) {
     return null;
   }
   return {
@@ -26,4 +32,34 @@ export function publicExhibit(exhibit: ExhibitRecord) {
     approvedAt: exhibit.approvedAt,
     url: `https://buffaloprojects.com/exhibits/${exhibit.id}`,
   };
+}
+
+/**
+ * What the owner approved: every word a reader is shown, the Project's name
+ * as it stood and the ask it points to. Work evidence is checked separately,
+ * against the entries themselves.
+ */
+export function exhibitFingerprint(
+  exhibit: Pick<ExhibitRecord, "title" | "details" | "evidence" | "askId">,
+): string {
+  const { details } = exhibit;
+  return createHash("sha256")
+    .update(
+      JSON.stringify([
+        exhibit.title,
+        [
+          details.format,
+          details.question,
+          details.before,
+          details.now,
+          details.learned,
+          details.nextNeed,
+          details.demoUrl,
+          details.allowScienceFairDisplay,
+        ],
+        exhibit.evidence.map(({ title, links }) => [title, links]),
+        exhibit.askId,
+      ]),
+    )
+    .digest("hex");
 }

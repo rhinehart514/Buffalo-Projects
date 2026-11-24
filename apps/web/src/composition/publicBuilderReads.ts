@@ -28,6 +28,8 @@ import {
 import type { Project } from "@/domain/projectContract";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
+import type { PublicAsk } from "@/projectAsks/core";
+import { listPublicAsksByProject } from "@/projectAsks/service";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { listProfileCredits } from "@/projectEngagements/service";
 import type { ImportState } from "@/projectImport/model";
@@ -126,6 +128,8 @@ export interface PublicBuilderReadDependencies {
   getOrganizationCredits: typeof listProfileCredits;
   /** The owner's Grid, which alone decides a Project's Stage. */
   getImportState?: (uid: string) => Promise<ImportState | null>;
+  /** The owner's approved asks on the Projects named, which are public. */
+  getAsks?: typeof listPublicAsksByProject;
 }
 
 const DEFAULT_DEPENDENCIES: PublicBuilderReadDependencies = {
@@ -140,7 +144,22 @@ const DEFAULT_DEPENDENCIES: PublicBuilderReadDependencies = {
   shareRoom: shareSkillsRoom,
   getOrganizationCredits: listProfileCredits,
   getImportState: (uid) => readImportState(uid),
+  getAsks: listPublicAsksByProject,
 };
+
+/** Asks are additive: an outage drops them, never the page. */
+async function readAsks(
+  dependencies: PublicBuilderReadDependencies,
+  ownerId: string,
+  publicProjectIds: readonly string[],
+): Promise<Awaited<ReturnType<typeof listPublicAsksByProject>>> {
+  try {
+    return (await dependencies.getAsks?.(ownerId, publicProjectIds)) ?? {};
+  } catch (error) {
+    console.error("[profile] asks unavailable", error);
+    return {};
+  }
+}
 
 /** The owner's Grid, or none: an outage drops Stages, never the page. */
 async function readGrid(
@@ -197,6 +216,30 @@ function identityProjection(
     projection.profileToken = token;
   }
   return projection;
+}
+
+async function projectAsks(
+  dependencies: PublicBuilderReadDependencies,
+  ownerId: string,
+  project: Project,
+): Promise<{ asks?: PublicAsk[] }> {
+  if (project.privacy !== "public") {
+    return {};
+  }
+  const asks = (await readAsks(dependencies, ownerId, [project.id]))[
+    project.id
+  ];
+  return asks ? { asks } : {};
+}
+
+function withAsks(
+  projects: PublicProjectClient[],
+  asks: Readonly<Record<string, PublicAsk[]>>,
+): PublicProjectClient[] {
+  return projects.map((project) => {
+    const approved = asks[project.id];
+    return approved ? { ...project, asks: approved } : project;
+  });
 }
 
 function publicOwnerCredits(
@@ -326,9 +369,18 @@ async function fullBuilderRecordProjection(
       ...identity,
       cacheScope: input.readerUid ? "private" : identity.cacheScope,
       shownSkills,
-      projects: toPublicClientProjects(
-        visibleProjects,
-        await readGrid(dependencies, builder.uid),
+      projects: withAsks(
+        toPublicClientProjects(
+          visibleProjects,
+          await readGrid(dependencies, builder.uid),
+        ),
+        await readAsks(
+          dependencies,
+          builder.uid,
+          visibleProjects
+            .filter((project) => project.privacy === "public")
+            .map((project) => project.id),
+        ),
       ),
       vouches: toPublicClientVouches(visibleVouches),
       workEntries: toPublicClientWorkEntries(workEntries),
@@ -497,10 +549,13 @@ export async function resolvePublicProjectRecord(
         : null;
   const base = {
     builder: toPublicClientBuilder(builder, { githubStats: undefined }),
-    project: toPublicClientProject(
-      project,
-      await readGrid(dependencies, builder.uid),
-    ),
+    project: {
+      ...toPublicClientProject(
+        project,
+        await readGrid(dependencies, builder.uid),
+      ),
+      ...(await projectAsks(dependencies, builder.uid, project)),
+    },
     builderHref,
     projectPath: project.slug || project.id,
     cacheScope: routeToken ? ("private" as const) : ("public" as const),

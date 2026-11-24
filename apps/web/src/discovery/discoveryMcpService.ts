@@ -222,7 +222,6 @@ function publicProjectPayload(project: Project, grid: ImportState | null) {
   const optionalFields = [
     "slug",
     "category",
-    "currentAsk",
     "projectUrl",
     "githubRepoUrl",
     "projectUrlStatus",
@@ -238,9 +237,6 @@ function publicProjectPayload(project: Project, grid: ImportState | null) {
   }
   if (project.proofStatements?.length) {
     payload["proofStatements"] = project.proofStatements;
-  }
-  if (project.openRoles?.length) {
-    payload["openRoles"] = project.openRoles;
   }
   return payload;
 }

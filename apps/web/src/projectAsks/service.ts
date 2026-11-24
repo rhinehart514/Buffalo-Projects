@@ -1,12 +1,24 @@
 import "server-only";
 
-import { createHash } from "node:crypto";
+import { randomUUID } from "node:crypto";
 
+import type { ProjectReference } from "@buffalo/schema";
 import type { Transaction } from "firebase-admin/firestore";
 
-import { askRecordSchema, type AskCommand } from "./contracts";
-import { askIsOpen, publicAsk, validateAskExpiry } from "./core";
-import { askSourceFingerprint } from "./sourceEvidence";
+import {
+  askRecordSchema,
+  MAX_OPEN_ASKS,
+  type AskCommand,
+  type ProjectAsk,
+} from "./contracts";
+import {
+  askFingerprint,
+  publicAsk,
+  validateAskExpiry,
+  type AskStatusFilter,
+  type PublicAsk,
+} from "./core";
+import { askIsLive } from "./lifecycle";
 
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
@@ -17,42 +29,72 @@ import {
 } from "@/projects/authority";
 import { createPublishedStore } from "@/projects/ownedRecords";
 import { adminDb } from "@/services/firebaseAdmin";
+import { addDays, calendarDay } from "@/time/buffaloDate";
 
 export const askStore = createPublishedStore(
   "projectAskPublications",
   askRecordSchema,
 );
+const records = () => adminDb.collection("projectAskPublications");
+
+function projectAsksQuery(reference: ProjectReference) {
+  return records()
+    .where("ownerId", "==", reference.ownerId)
+    .where("project.projectId", "==", reference.projectId)
+    .limit(50);
+}
+
+/** An ask to link to must be this owner's, on the same Project. */
 export async function readAskLinkSource(id: string, transaction: Transaction) {
-  const document = await transaction.get(
-    adminDb.collection("projectAskPublications").doc(id),
-  );
+  const document = await transaction.get(records().doc(id));
   const parsed = askRecordSchema.safeParse(document.data());
-  return parsed.success ? { ownerId: parsed.data.ownerId } : null;
+  return parsed.success
+    ? { ownerId: parsed.data.ownerId, project: parsed.data.project }
+    : null;
 }
 
 export async function listOwnedAsks(actorId: string) {
   return askStore.listOwner(actorId);
 }
 
-export function projectAskId(ownerId: string, projectId: string): string {
-  return createHash("sha256")
-    .update(JSON.stringify([ownerId, projectId]))
-    .digest("hex");
+/** Every ask on one Project, whatever its state. Only its owner reads this. */
+export async function listProjectAsks(
+  actorId: string,
+  reference: ProjectReference,
+): Promise<ProjectAsk[]> {
+  if (reference.ownerId !== actorId) {
+    throw new BuildForbidden();
+  }
+  const snapshot = await projectAsksQuery(reference).get();
+  return snapshot.docs.flatMap((document) => {
+    const parsed = askRecordSchema.safeParse(document.data());
+    return parsed.success && parsed.data.id === document.id
+      ? [parsed.data]
+      : [];
+  });
+}
+
+async function liveAsksOnProject(
+  transaction: Transaction,
+  reference: ProjectReference,
+  now: Date,
+): Promise<ProjectAsk[]> {
+  const snapshot = await transaction.get(projectAsksQuery(reference));
+  return snapshot.docs.flatMap((document) => {
+    const parsed = askRecordSchema.safeParse(document.data());
+    return parsed.success && askIsLive(parsed.data, now) ? [parsed.data] : [];
+  });
 }
 
 export async function executeAsk(actorId: string, command: AskCommand) {
   const now = new Date();
-  const id =
-    command.action === "save"
-      ? projectAskId(command.project.ownerId, command.project.projectId)
-      : command.id;
   return askStore.mutate(
-    id,
+    command.id,
     actorId,
     command.expectedRevision,
     async (current, transaction) => {
       const meta = {
-        id,
+        id: command.id,
         ownerId: actorId,
         revision: command.expectedRevision + 1,
         createdAt: current?.createdAt ?? now.toISOString(),
@@ -76,66 +118,87 @@ export async function executeAsk(actorId: string, command: AskCommand) {
         };
       }
       const reference =
-        command.action === "save" ? command.project : current?.project;
+        command.action === "save"
+          ? { ownerId: actorId, projectId: command.projectId }
+          : current?.project;
       if (!reference) {
         throw new BuildForbidden();
+      }
+      if (
+        current &&
+        (reference.ownerId !== current.project.ownerId ||
+          reference.projectId !== current.project.projectId)
+      ) {
+        throw new BuildInvalid("An ask cannot be moved to a different Project");
       }
       const project = await requireProjectAccess(
         transaction,
         reference,
         actorId,
       );
-      const text = project.currentAsk?.trim();
-      if (!text) {
-        throw new BuildInvalid("Add the current ask to your Project first");
+      if (current?.lifecycle === "resolved") {
+        throw new BuildInvalid(
+          "A resolved ask stays as it is. Make a new ask instead",
+        );
       }
-      const expiresOn =
-        command.action === "save" ? command.expiresOn : current?.expiresOn;
-      if (!expiresOn) {
+      const content =
+        command.action === "save"
+          ? {
+              kind: command.kind,
+              title: command.title,
+              text: command.text,
+              reach: command.reach,
+              expiresOn: command.expiresOn,
+            }
+          : current;
+      if (!content) {
         throw new BuildForbidden();
       }
       try {
-        validateAskExpiry(expiresOn, now);
+        validateAskExpiry(content.expiresOn, now);
       } catch (error) {
         throw new BuildInvalid(
           error instanceof Error ? error.message : "Invalid expiry",
         );
       }
-      if (command.action === "publish") {
+      if (command.action === "save") {
+        const others = (
+          await liveAsksOnProject(transaction, reference, now)
+        ).filter((ask) => ask.id !== command.id);
+        if (others.length >= MAX_OPEN_ASKS) {
+          throw new BuildInvalid(
+            `A Project can have ${MAX_OPEN_ASKS} open asks. Resolve or withdraw one first`,
+          );
+        }
+      } else {
         if (
           !current ||
-          current.sourceFingerprint !== askSourceFingerprint(project)
+          current.publication === "withdrawn" ||
+          current.sourceFingerprint !== askFingerprint(current)
         ) {
-          throw new BuildInvalid(
-            "The Project changed. Save and review the ask again before publishing",
-          );
+          throw new BuildInvalid("Save the ask again before publishing it");
         }
         if (project.privacy !== "public") {
           throw new BuildInvalid(
-            "The source Project must be public before this ask is published",
+            "The Project must be public before an ask on it is published",
           );
-        }
-        if (current.lifecycle !== "open") {
-          throw new BuildInvalid("Save a new draft to reopen a resolved ask");
         }
       }
       return {
         ...meta,
         project: reference,
-        title: project.title,
-        text,
-        kind:
-          command.action === "save"
-            ? command.kind
-            : (current?.kind ?? ("need" as const)),
-        expiresOn,
+        kind: content.kind,
+        title: content.title,
+        text: content.text,
+        reach: content.reach,
+        expiresOn: content.expiresOn,
         publication:
           command.action === "publish"
             ? ("published" as const)
             : ("draft" as const),
         lifecycle: "open" as const,
         resolution: null,
-        sourceFingerprint: askSourceFingerprint(project),
+        sourceFingerprint: askFingerprint(content),
         approvedAt: command.action === "publish" ? now.toISOString() : null,
       };
     },
@@ -146,15 +209,23 @@ export async function executeAsk(actorId: string, command: AskCommand) {
 const MAX_SEARCH_PAGES = 5;
 const SEARCH_PAGE_TARGET = 50;
 
-export async function listPublicAsks(cursor: string | null, query = "") {
+/**
+ * Approved asks on public Projects. By default only the ones still open; with
+ * "all", expired and resolved ones too, each carrying its status, so a reader
+ * who saw an ask can learn how it ended.
+ */
+export async function listPublicAsks(
+  cursor: string | null,
+  query = "",
+  status: AskStatusFilter = "open",
+) {
   if (!publicProfilesOpen()) {
     return { asks: [], nextCursor: null };
   }
   const now = new Date();
   const words = query.trim().toLowerCase().split(/\s+/u).filter(Boolean);
-  const candidates: Awaited<
-    ReturnType<typeof askStore.listPublished>
-  >["records"] = [];
+  const candidates: PublicAsk[] = [];
+  const sources: ProjectAsk[] = [];
   let nextCursor = cursor;
   let pages = 0;
   // Without a query this reads one page, as before. With a query it keeps
@@ -163,15 +234,21 @@ export async function listPublicAsks(cursor: string | null, query = "") {
     const page = await askStore.listPublished(nextCursor);
     pages += 1;
     nextCursor = page.nextCursor;
-    candidates.push(
-      ...page.records.filter(
-        (ask) =>
-          askIsOpen(ask, now) &&
-          words.every((word) =>
-            `${ask.title} ${ask.text}`.toLowerCase().includes(word),
-          ),
-      ),
-    );
+    for (const ask of page.records) {
+      const shown = publicAsk(ask, now);
+      if (
+        shown &&
+        (status === "all" || shown.status === "open") &&
+        words.every((word) =>
+          `${ask.title} ${ask.text} ${ask.reach ?? ""}`
+            .toLowerCase()
+            .includes(word),
+        )
+      ) {
+        candidates.push(shown);
+        sources.push(ask);
+      }
+    }
   } while (
     words.length > 0 &&
     nextCursor !== null &&
@@ -179,37 +256,119 @@ export async function listPublicAsks(cursor: string | null, query = "") {
     pages < MAX_SEARCH_PAGES
   );
   const visible = await currentPublicProjects(
-    candidates.map((ask) => ({
-      reference: ask.project,
-      fingerprint: ask.sourceFingerprint,
-    })),
-    undefined,
-    askSourceFingerprint,
+    sources.map((ask) => ask.project),
   );
   return {
-    asks: candidates
-      .filter((_, index) => visible[index] === true)
-      .map((ask) => publicAsk(ask, now))
-      .filter((ask) => ask !== null),
+    asks: candidates.filter((_, index) => visible[index] !== null),
     nextCursor,
   };
 }
 
-export async function getPublicAsk(id: string) {
+export async function getPublicAsk(id: string): Promise<PublicAsk | null> {
   if (!publicProfilesOpen()) {
     return null;
   }
   const ask = await askStore.get(id);
-  if (
-    !ask ||
-    !(await currentPublicProject(
-      ask.project,
-      ask.sourceFingerprint,
-      undefined,
-      askSourceFingerprint,
-    ))
-  ) {
+  if (!ask || !(await currentPublicProject(ask.project))) {
     return null;
   }
   return publicAsk(ask, new Date());
+}
+
+/** The approved asks on one public Project, open or ended, for its page. */
+export async function listPublicProjectAsks(
+  reference: ProjectReference,
+): Promise<PublicAsk[]> {
+  if (!(await currentPublicProject(reference))) {
+    return [];
+  }
+  const now = new Date();
+  const snapshot = await projectAsksQuery(reference).get();
+  return snapshot.docs
+    .flatMap((document) => {
+      const parsed = askRecordSchema.safeParse(document.data());
+      return parsed.success && parsed.data.id === document.id
+        ? [parsed.data]
+        : [];
+    })
+    .map((ask) => publicAsk(ask, now))
+    .filter((ask) => ask !== null);
+}
+
+/**
+ * Approved asks on a builder's public Projects, by Project id. The caller
+ * names the Projects it is already showing as public; nothing else is read
+ * into the result.
+ */
+export async function listPublicAsksByProject(
+  ownerId: string,
+  projectIds: readonly string[],
+): Promise<Record<string, PublicAsk[]>> {
+  if (!publicProfilesOpen() || projectIds.length === 0) {
+    return {};
+  }
+  const now = new Date();
+  const shown = new Set(projectIds);
+  const byProject: Record<string, PublicAsk[]> = {};
+  for (const ask of await askStore.listOwner(ownerId)) {
+    const asked = publicAsk(ask, now);
+    if (asked && shown.has(ask.project.projectId)) {
+      (byProject[ask.project.projectId] ??= []).push(asked);
+    }
+  }
+  return byProject;
+}
+
+/** How long a draft from a file stays open unless its owner picks a day. */
+const DRAFT_FROM_FILE_DAYS = 30;
+
+/**
+ * Asks a project.md names become private drafts, never published. One that
+ * matches an ask the Project already has is left alone, so pushing the same
+ * file twice adds nothing.
+ */
+export async function draftAsksFromFile(
+  actorId: string,
+  ownerId: string,
+  projectId: string,
+  asks: readonly Pick<ProjectAsk, "kind" | "title" | "text" | "reach">[],
+): Promise<{ drafted: number; skipped: string[] }> {
+  // Asks are the owner's alone to draft; a co-owner's file leaves them be.
+  if (actorId !== ownerId) {
+    return { drafted: 0, skipped: ["Only the Project's owner can add asks"] };
+  }
+  const reference = { ownerId, projectId };
+  const existing = await listProjectAsks(actorId, reference);
+  const skipped: string[] = [];
+  let drafted = 0;
+  for (const ask of asks) {
+    if (
+      existing.some(
+        (known) =>
+          known.kind === ask.kind &&
+          known.title === ask.title &&
+          known.text === ask.text &&
+          known.reach === ask.reach,
+      )
+    ) {
+      continue;
+    }
+    try {
+      await executeAsk(actorId, {
+        action: "save",
+        id: randomUUID(),
+        expectedRevision: 0,
+        projectId: reference.projectId,
+        ...ask,
+        expiresOn: addDays(calendarDay(new Date()), DRAFT_FROM_FILE_DAYS),
+      });
+      drafted += 1;
+    } catch (error) {
+      if (!(error instanceof BuildInvalid)) {
+        throw error;
+      }
+      skipped.push(`${ask.title}: ${error.message}`);
+    }
+  }
+  return { drafted, skipped };
 }

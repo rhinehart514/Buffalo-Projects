@@ -316,7 +316,6 @@ describe.sequential(
         title: "Synthetic CAD prototype",
         description: "Integration fixture",
         privacy: "public",
-        currentAsk: "Need CAD enclosure fabrication help",
         collaboratorIds: [],
         coOwnerIds: [],
         createdAt: new Date(),
@@ -326,9 +325,13 @@ describe.sequential(
         owner,
         askCommandSchema.parse({
           action: "save",
+          id: `${prefix}-ask`,
           expectedRevision: 0,
-          project,
+          projectId: project.projectId,
           kind: "need",
+          title: "CAD enclosure fabrication",
+          text: "Need CAD enclosure fabrication help",
+          reach: null,
           expiresOn: addDays(calendarDay(new Date()), 30),
         }),
       );

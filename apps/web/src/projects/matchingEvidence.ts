@@ -4,7 +4,7 @@ import type { Project } from "@/domain/projectContract";
 export type MatchIntroduction = Pick<BuilderReadModel, "oneLiner" | "tags">;
 type ProjectMatchInput = Pick<
   Project,
-  "id" | "title" | "description" | "currentAsk" | "primarySkills"
+  "id" | "title" | "description" | "primarySkills"
 > &
   Partial<Pick<Project, "category">>;
 
@@ -36,7 +36,6 @@ export function builderMatchSources(
     text: [
       project.title,
       project.description,
-      project.currentAsk,
       ...(includeCategory ? [project.category] : []),
       ...(project.primarySkills ?? []),
     ],

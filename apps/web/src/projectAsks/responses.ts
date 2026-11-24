@@ -9,7 +9,6 @@ import {
 } from "./contracts";
 import { askIsOpen } from "./core";
 import { responseForParticipant } from "./responseProjection";
-import { askSourceFingerprint } from "./sourceEvidence";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
@@ -76,10 +75,7 @@ async function mutateAskResponse(actorId: string, command: ResponseCommand) {
           ask.data.project,
           ask.data.ownerId,
         );
-        if (
-          project.privacy !== "public" ||
-          askSourceFingerprint(project) !== ask.data.sourceFingerprint
-        ) {
+        if (project.privacy !== "public") {
           throw new BuildForbidden();
         }
         return {

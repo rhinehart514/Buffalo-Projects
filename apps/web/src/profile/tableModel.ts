@@ -122,6 +122,8 @@ export interface ProjectRow {
   readonly id: string;
   /** Set when the row is a project something can be sent or asked about. */
   readonly projectId?: string | undefined;
+  /** The Work Project this row is, once one is tied to it. Asks live on it. */
+  readonly workProjectId?: string | undefined;
   readonly name: string;
   /** One line about it: the owner's own, else what its page says of itself. */
   readonly line: string | null;
@@ -667,6 +669,7 @@ function projectRow(
     }),
     id: project.fullName,
     projectId: project.fullName,
+    workProjectId,
     name,
     line: choice.description ?? project.description ?? null,
     named: Boolean(choice.title),

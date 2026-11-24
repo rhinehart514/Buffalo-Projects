@@ -42,14 +42,22 @@ export function registerPublicBuildTools(
     {
       title: "Find public project asks and offers",
       description:
-        "Find current, owner-approved requests and offers. Expired, resolved, withdrawn or stale-source asks are omitted. Non-identifying criteria only. Follow nextCursor even when a filtered page is empty. This does not contact anyone.",
+        "Find owner-approved requests and offers, each with its status: open, expired or resolved (with the owner's resolution). By default only open ones; pass status all to see how earlier ones ended. Withdrawn asks and asks on Projects no longer public are never returned. Non-identifying criteria only. Follow nextCursor even when a filtered page is empty. This does not contact anyone.",
       inputSchema: z
-        .object({ query: z.string().trim().max(120).default(""), cursor })
+        .object({
+          query: z.string().trim().max(120).default(""),
+          status: z.enum(["open", "all"]).default("open"),
+          cursor,
+        })
         .strict(),
       annotations: readOnly,
     },
     async (input) => {
-      const result = await reader.listAsks(input.cursor ?? null, input.query);
+      const result = await reader.listAsks(
+        input.cursor ?? null,
+        input.query,
+        input.status,
+      );
       return {
         structuredContent: result,
         content: [{ type: "text", text: JSON.stringify(result) }],
@@ -61,7 +69,7 @@ export function registerPublicBuildTools(
     {
       title: "Inspect a public project ask",
       description:
-        "Recheck a canonical ask before responding or redistributing it. A null result means it is unavailable, not permission to reconstruct withdrawn content. Response links are owner-controlled; this tool sends no response.",
+        "Recheck a canonical ask before responding or redistributing it. It carries its status (open, expired or resolved) and the owner's resolution. A null result means it is unavailable, not permission to reconstruct withdrawn content. responseUrl is null once the ask is no longer open; this tool sends no response.",
       inputSchema: identifier,
       annotations: readOnly,
     },

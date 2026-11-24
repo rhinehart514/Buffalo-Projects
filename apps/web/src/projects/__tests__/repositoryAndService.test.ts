@@ -587,7 +587,6 @@ describe("createProject", () => {
       privacy: "public",
       projectUrl: "https://myproject.com",
       githubRepoUrl: "https://github.com/me/project",
-      openRoles: ["developer", "designer"],
     });
 
     expect(result).toMatchObject({
@@ -879,13 +878,13 @@ describe("updateProject", () => {
       "builder-1",
       "proj-1",
       { title: "Still here" },
-      { deleteFields: ["currentAsk", "projectUrl"] },
+      { deleteFields: ["category", "projectUrl"] },
     );
 
     expect(mockDocRef.update).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "Still here",
-        currentAsk: { _delete: true },
+        category: { _delete: true },
         projectUrl: { _delete: true },
         lastActiveAt: "SERVER_TIMESTAMP",
       }),

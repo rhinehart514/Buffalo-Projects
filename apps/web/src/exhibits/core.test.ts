@@ -1,15 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { exhibitCommandSchema, exhibitRecordSchema } from "./contracts";
-import { publicExhibit } from "./core";
+import { exhibitFingerprint, publicExhibit } from "./core";
 
-const record = exhibitRecordSchema.parse({
-  id: "fixture",
-  ownerId: "private-owner",
-  revision: 1,
-  createdAt: "2026-10-13T12:00:00Z",
-  updatedAt: "2026-10-13T12:00:00Z",
-  project: { ownerId: "private-owner", projectId: "private-project" },
+const content = {
   title: "A working prototype",
   details: {
     format: "hardware",
@@ -30,19 +24,34 @@ const record = exhibitRecordSchema.parse({
     },
   ],
   askId: null,
+} as const;
+const record = exhibitRecordSchema.parse({
+  id: "fixture",
+  ownerId: "private-owner",
+  revision: 1,
+  createdAt: "2026-10-13T12:00:00Z",
+  updatedAt: "2026-10-13T12:00:00Z",
+  project: { ownerId: "private-owner", projectId: "private-project" },
+  ...content,
   publication: "published",
-  sourceFingerprint: "private-source-hash",
+  sourceFingerprint: exhibitFingerprint(content),
   approvedAt: "2026-10-13T12:00:00Z",
 });
+/** The same exhibit with its words changed and the approval signed over them. */
+function approved(change: Partial<typeof content>) {
+  const next = { ...content, ...change };
+  return exhibitRecordSchema.parse({
+    ...record,
+    ...next,
+    sourceFingerprint: exhibitFingerprint(next),
+  });
+}
 
 describe("owner-approved science-fair exhibits", () => {
   it.each(["software", "hardware", "research", "service", "other"])(
     "supports %s without venture or pitch fields",
     (format) => {
-      const parsed = exhibitRecordSchema.parse({
-        ...record,
-        details: { ...record.details, format },
-      });
+      const parsed = approved({ details: { ...content.details, format } });
       expect(publicExhibit(parsed)?.format).toBe(format);
     },
   );
@@ -59,8 +68,18 @@ describe("owner-approved science-fair exhibits", () => {
     expect(publicExhibit({ ...record, publication: "withdrawn" })).toBeNull();
     expect(publicExhibit({ ...record, approvedAt: null })).toBeNull();
   });
+  it("does not show words changed after the owner approved them", () => {
+    expect(
+      publicExhibit({
+        ...record,
+        details: { ...record.details, now: "Something never approved" },
+      }),
+    ).toBeNull();
+    expect(publicExhibit({ ...record, title: "A renamed project" })).toBeNull();
+    expect(publicExhibit({ ...record, askId: "another" })).toBeNull();
+  });
   it("links follow-up to the existing canonical ask, not an event-only profile", () => {
-    expect(publicExhibit({ ...record, askId: "fixture-ask" })?.askUrl).toBe(
+    expect(publicExhibit(approved({ askId: "fixture-ask" }))?.askUrl).toBe(
       "https://buffaloprojects.com/asks/fixture-ask",
     );
     expect(publicExhibit(record)?.url).toBe(

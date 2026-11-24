@@ -191,8 +191,6 @@ async function seedDevBuilder(db, uid) {
         "Captured and stored a full game of shot data on the first deploy.",
       ],
       supportingUrls: ["https://example.com/pucktracker-demo"],
-      currentAsk:
-        "Looking for a hockey-ops mentor to pressure-test the heatmap model before next season.",
       metricLabel: "Games tracked",
       metricValue: "12",
     },
@@ -220,7 +218,6 @@ async function seedDevBuilder(db, uid) {
       order: i,
       collaborators: [],
       collaboratorIds: [],
-      openRoles: [],
       pageConfig: {
         showMetrics: true,
         showActivity: true,
@@ -408,7 +405,6 @@ async function seedProductRecord(db) {
     order: 0,
     collaborators: [],
     collaboratorIds: [],
-    openRoles: [],
     pageConfig: {
       showMetrics: true,
       showActivity: true,
@@ -654,7 +650,6 @@ async function main() {
           order: 0,
           collaborators: [],
           collaboratorIds: [],
-          openRoles: project.openRoles ?? [],
           pageConfig: {
             showMetrics: true,
             showActivity: true,

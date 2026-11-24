@@ -57,28 +57,24 @@ export async function requireProjectAccess(
  * distinct owner and Project instead of two reads per record.
  */
 export async function currentPublicProjects(
-  entries: readonly {
-    readonly reference: ProjectReference;
-    readonly fingerprint: string;
-  }[],
+  references: readonly ProjectReference[],
   database: Firestore = adminDb,
-  fingerprintFor: (project: ProjectAuthority) => string,
-): Promise<boolean[]> {
-  if (entries.length === 0) {
+): Promise<(ProjectAuthority | null)[]> {
+  if (references.length === 0) {
     return [];
   }
   // While public pages are closed, no Project is public to anyone.
   if (!publicProfilesOpen()) {
-    return entries.map(() => false);
+    return references.map(() => null);
   }
   const ownerRefs = new Map(
-    entries.map(({ reference }) => [
+    references.map((reference) => [
       reference.ownerId,
       database.collection("builders").doc(reference.ownerId),
     ]),
   );
   const projectRefs = new Map(
-    entries.map(({ reference }) => [
+    references.map((reference) => [
       `${reference.ownerId}/${reference.projectId}`,
       projectDocument(reference.ownerId, reference.projectId, database),
     ]),
@@ -90,46 +86,42 @@ export async function currentPublicProjects(
   const byPath = new Map(
     documents.map((document) => [document.ref.path, document]),
   );
-  return entries.map(({ reference, fingerprint }) => {
+  return references.map((reference) => {
     const owner = byPath.get(ownerRefs.get(reference.ownerId)?.path ?? "");
     const document = byPath.get(
       projectRefs.get(`${reference.ownerId}/${reference.projectId}`)?.path ??
         "",
     );
     if (!owner?.exists || !document?.exists) {
-      return false;
+      return null;
     }
     const project = projectAuthoritySchema.safeParse(document.data());
-    return (
-      !isBuilderAccountDisabled(owner.data() ?? {}) &&
+    return !isBuilderAccountDisabled(owner.data() ?? {}) &&
       project.success &&
-      project.data.privacy === "public" &&
-      fingerprintFor(project.data) === fingerprint
-    );
+      project.data.privacy === "public"
+      ? project.data
+      : null;
   });
 }
 
 /** Every public read checks current source visibility; no CDN stores private authority. */
 export async function currentPublicProject(
   reference: ProjectReference,
-  fingerprint: string,
   database: Firestore = adminDb,
-  fingerprintFor: (project: ProjectAuthority) => string,
-): Promise<boolean> {
+): Promise<ProjectAuthority | null> {
   if (!publicProfilesOpen()) {
-    return false;
+    return null;
   }
   const [owner, document] = await Promise.all([
     database.collection("builders").doc(reference.ownerId).get(),
     projectDocument(reference.ownerId, reference.projectId, database).get(),
   ]);
   const project = projectAuthoritySchema.safeParse(document.data());
-  return (
-    owner.exists &&
+  return owner.exists &&
     !isBuilderAccountDisabled(owner.data() ?? {}) &&
     document.exists &&
     project.success &&
-    project.data.privacy === "public" &&
-    fingerprintFor(project.data) === fingerprint
-  );
+    project.data.privacy === "public"
+    ? project.data
+    : null;
 }

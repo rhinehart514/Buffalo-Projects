@@ -11,7 +11,6 @@ export const workspaceProjectSchema = z.object({
   builderId: z.string(),
   title: z.string(),
   privacy: z.enum(["public", "private", "link", "encrypted"]),
-  currentAsk: z.string().nullish(),
   description: z.string().nullish(),
 });
 

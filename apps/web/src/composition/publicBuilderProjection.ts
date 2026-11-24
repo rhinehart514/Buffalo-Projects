@@ -153,9 +153,6 @@ export function toPublicClientProject(
   if (project.primarySkills !== undefined) {
     projection.primarySkills = [...project.primarySkills];
   }
-  if (project.currentAsk !== undefined) {
-    projection.currentAsk = project.currentAsk;
-  }
   if (project.proofStatements !== undefined) {
     projection.proofStatements = [...project.proofStatements];
   }

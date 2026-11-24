@@ -27,6 +27,7 @@ import { GET, PUT } from "../route";
 
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { verifyApiKey } from "@/lib/http/apiKeyAuth";
+import * as asks from "@/projectAsks/service";
 import { ProjectWriteConflictError } from "@/projects/errors";
 import {
   getProject,
@@ -35,6 +36,9 @@ import {
 } from "@/projects/repository";
 import { updateProject } from "@/projects/service";
 
+const draftAsksFromFile = vi
+  .spyOn(asks, "draftAsksFromFile")
+  .mockResolvedValue({ drafted: 1, skipped: [] });
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
 const context = { params: Promise.resolve({ projectId: "project-1" }) };
 const existingProject = {
@@ -48,7 +52,6 @@ const existingProject = {
   category: "software",
   primarySkills: ["React"],
   proofStatements: ["Built the first draft.", "Collected reviewer feedback."],
-  currentAsk: "I want feedback on the launch narrative.",
   createdAt: new Date("2026-05-01T00:00:00Z"),
   lastActiveAt: new Date("2026-05-02T00:00:00Z"),
 };
@@ -136,7 +139,7 @@ describe("/api/buffalo/projects/[projectId]/project-md", () => {
           "## Skills demonstrated",
           "- Product writing: clarified the narrative.",
           "",
-          "## Current ask",
+          "### Need: A mentor's read",
           "I want feedback from a mentor.",
           "",
         ].join("\n"),
@@ -154,6 +157,23 @@ describe("/api/buffalo/projects/[projectId]/project-md", () => {
         githubRepoUrl: "https://github.com/example/launch-kit",
       }),
       expect.objectContaining({ deleteFields: expect.any(Array) }),
+    );
+    expect(vi.mocked(updateProject).mock.calls[0]?.[3]).not.toHaveProperty(
+      "currentAsk",
+    );
+    // An ask in the file becomes a private draft; the owner publishes it on the site.
+    expect(draftAsksFromFile).toHaveBeenCalledWith(
+      "builder-1",
+      "builder-1",
+      "project-1",
+      [
+        {
+          kind: "need",
+          title: "A mentor's read",
+          text: "I want feedback from a mentor.",
+          reach: null,
+        },
+      ],
     );
   });
 
@@ -512,7 +532,6 @@ describe("/api/buffalo/projects/[projectId]/project-md", () => {
       templateType: "engineering",
       stage: "testing",
       category: "software",
-      currentAsk: "Review the release.",
       projectUrl: "https://example.com/demo",
       githubRepoUrl: "https://github.com/example/launch-kit",
       coverImageUrl: "https://example.com/cover.png",
@@ -535,9 +554,6 @@ describe("/api/buffalo/projects/[projectId]/project-md", () => {
           "## Summary",
           existingProject.description,
           "",
-          "## Current ask",
-          "Add the next action you want from a reviewer.",
-          "",
           "<!-- buffalo",
           "template:",
           "category:",
@@ -556,7 +572,6 @@ describe("/api/buffalo/projects/[projectId]/project-md", () => {
     expect(options?.deleteFields).toEqual([
       "templateType",
       "category",
-      "currentAsk",
       "projectUrl",
       "githubRepoUrl",
       "coverImageUrl",

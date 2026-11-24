@@ -35,10 +35,7 @@ export interface BriefsSources {
   getBuilderProjects: (
     uid: string,
   ) => Promise<
-    readonly Pick<
-      Project,
-      "id" | "title" | "description" | "currentAsk" | "primarySkills"
-    >[]
+    readonly Pick<Project, "id" | "title" | "description" | "primarySkills">[]
   >;
   readBriefs: () => Promise<PublishedBrief[]>;
   readOwnSkills: (uid: string) => Promise<{ shown: readonly ShownSkill[] }>;

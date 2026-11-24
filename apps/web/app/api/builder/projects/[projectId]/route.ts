@@ -53,7 +53,6 @@ const ALLOWED_FIELDS = [
   "builderRole",
   "category",
   "primarySkills",
-  "currentAsk",
   "proofStatements",
   "skillEvidence",
   "projectUrl",
@@ -61,7 +60,6 @@ const ALLOWED_FIELDS = [
   "coverImageUrl",
   "metricLabel",
   "metricValue",
-  "openRoles",
   "order",
   "curation",
   "evidenceBindings",
@@ -173,8 +171,6 @@ export async function PUT(request: Request, context: RouteContext) {
             sanitized["customUrls"] = sanitizeEvidenceUrls(eb["customUrls"]);
           }
           updates[field] = sanitized;
-        } else if (field === "openRoles") {
-          updates[field] = val;
         } else if (field === "primarySkills" || field === "proofStatements") {
           if (!Array.isArray(val)) {
             return jsonResponse(

@@ -19,7 +19,13 @@ import {
   askCommandSchema,
   responseCommandSchema,
 } from "@/projectAsks/contracts";
-import { executeAsk, getPublicAsk } from "@/projectAsks/service";
+import { askFingerprint } from "@/projectAsks/core";
+import {
+  executeAsk,
+  getPublicAsk,
+  listProjectAsks,
+  listPublicAsks,
+} from "@/projectAsks/service";
 import { executeAskResponse, listAskResponses } from "@/projectAsks/responses";
 import { adminDb, adminAuth } from "@/services/firebaseAdmin";
 import { productionCommandSchema } from "@/weeklyProduction/contracts";
@@ -92,7 +98,6 @@ beforeAll(async () => {
     title: "Fixture physical prototype",
     description: "Isolated fixture",
     privacy: "private",
-    currentAsk: "Looking for a prototype reviewer",
     collaboratorIds: [collaborator],
     coOwnerIds: [],
     createdAt: new Date(),
@@ -153,27 +158,41 @@ function outputCommand(id: string) {
   });
 }
 
-async function publishAsk() {
-  const draft = await executeAsk(
-    owner,
-    askCommandSchema.parse({
-      action: "save",
-      expectedRevision: 0,
-      project,
-      kind: "need",
-      expiresOn: addDays(today, 30),
-    }),
-  );
-  await projectRef().update({ privacy: "public" });
+const words = {
+  kind: "need" as const,
+  title: "A prototype reviewer",
+  text: "Looking for a prototype reviewer",
+  reach: "Someone who has shipped hardware",
+  expiresOn: addDays(today, 30),
+};
+
+function saveCommand(id: string, expectedRevision: number, change = {}) {
+  return askCommandSchema.parse({
+    action: "save",
+    id,
+    expectedRevision,
+    projectId: project.projectId,
+    ...words,
+    ...change,
+  });
+}
+
+function approve(id: string, expectedRevision: number) {
   return executeAsk(
     owner,
     askCommandSchema.parse({
       action: "publish",
-      id: draft.id,
-      expectedRevision: draft.revision,
+      id,
+      expectedRevision,
       approveExactContent: true,
     }),
   );
+}
+
+async function publishAsk() {
+  const draft = await executeAsk(owner, saveCommand(`${prefix}-ask`, 0));
+  await projectRef().update({ privacy: "public" });
+  return approve(draft.id, draft.revision);
 }
 
 let publishedAskId = "";
@@ -364,10 +383,14 @@ describe.sequential(
       ).toBe(false);
     });
 
-    it("rejects a response when the source ask was edited after approval", async () => {
-      await projectRef().update({
-        currentAsk: "Changed request requiring review",
-      });
+    it("takes an edited ask off the page until its new words are approved, and refuses replies meanwhile", async () => {
+      const edited = await executeAsk(
+        owner,
+        saveCommand(publishedAskId, 2, {
+          text: "Changed request requiring review",
+        }),
+      );
+      expect(edited.publication).toBe("draft");
       expect(await getPublicAsk(publishedAskId)).toBeNull();
       await expect(
         executeAskResponse(
@@ -382,9 +405,106 @@ describe.sequential(
           }),
         ),
       ).rejects.toBeInstanceOf(BuildForbidden);
-      await projectRef().update({
-        currentAsk: "Looking for a prototype reviewer",
+      const again = await approve(publishedAskId, edited.revision);
+      expect((await getPublicAsk(publishedAskId))?.text).toBe(
+        "Changed request requiring review",
+      );
+      expect(again.id).toBe(publishedAskId);
+    });
+
+    it("hides an ask whose stored words differ from the ones approved", async () => {
+      const askDoc = adminDb
+        .collection("projectAskPublications")
+        .doc(publishedAskId);
+      const before = (await askDoc.get()).get("text");
+      await askDoc.update({ text: "Words nobody approved" });
+      expect(await getPublicAsk(publishedAskId)).toBeNull();
+      await askDoc.update({ text: before });
+      expect(await getPublicAsk(publishedAskId)).not.toBeNull();
+    });
+
+    it("keeps three open asks at most, each approved on its own, and lists them for the Project", async () => {
+      const second = await executeAsk(
+        owner,
+        saveCommand(`${prefix}-ask-2`, 0, {
+          title: "Studio hours",
+          kind: "offer",
+        }),
+      );
+      const third = await executeAsk(
+        owner,
+        saveCommand(`${prefix}-ask-3`, 0, { title: "A tester" }),
+      );
+      await expect(
+        executeAsk(
+          owner,
+          saveCommand(`${prefix}-ask-4`, 0, { title: "One too many" }),
+        ),
+      ).rejects.toThrow("open asks");
+      // Approving one leaves the others as drafts.
+      await approve(second.id, second.revision);
+      expect((await getPublicAsk(second.id))?.status).toBe("open");
+      expect(await getPublicAsk(third.id)).toBeNull();
+      expect(
+        (await listProjectAsks(owner, project)).map((ask) => ask.id).sort(),
+      ).toEqual([publishedAskId, second.id, third.id].sort());
+      // A withdrawn ask frees its place.
+      await executeAsk(owner, {
+        action: "withdraw",
+        id: third.id,
+        expectedRevision: third.revision,
       });
+      await executeAsk(
+        owner,
+        saveCommand(`${prefix}-ask-4`, 0, { title: "Now there is room" }),
+      );
+    });
+
+    it("keeps an ended ask visible as ended, and out of the default list", async () => {
+      const second = (await listProjectAsks(owner, project)).find(
+        (ask) => ask.id === `${prefix}-ask-2`,
+      );
+      if (!second) {
+        throw new Error("Expected the second ask");
+      }
+      const resolved = await executeAsk(owner, {
+        action: "resolve",
+        id: second.id,
+        expectedRevision: second.revision,
+        resolution: "Found someone",
+      });
+      expect(await getPublicAsk(second.id)).toMatchObject({
+        status: "resolved",
+        resolution: "Found someone",
+        responseUrl: null,
+      });
+      const open = await listPublicAsks(null, "studio");
+      expect(open.asks).toEqual([]);
+      const all = await listPublicAsks(null, "studio", "all");
+      expect(all.asks.map((ask) => ask.status)).toEqual(["resolved"]);
+      await expect(
+        executeAsk(owner, saveCommand(resolved.id, resolved.revision)),
+      ).rejects.toThrow("resolved ask stays as it is");
+      // Past its day, it says expired and still reads. Time passing is not an
+      // edit, so the approved words and their day stay as they were.
+      const approved = await getPublicAsk(publishedAskId);
+      const stored = adminDb
+        .collection("projectAskPublications")
+        .doc(publishedAskId);
+      const ended = addDays(today, -1);
+      const current = (await stored.get()).data();
+      await stored.update({
+        expiresOn: ended,
+        sourceFingerprint: askFingerprint({
+          kind: words.kind,
+          title: words.title,
+          text: approved?.text ?? "",
+          reach: words.reach,
+          expiresOn: ended,
+        }),
+      });
+      expect((await getPublicAsk(publishedAskId))?.status).toBe("expired");
+      await stored.set({ ...current });
     });
 
     it("publishes selected approved WorkEntries and revokes the exhibit when evidence becomes private", async () => {

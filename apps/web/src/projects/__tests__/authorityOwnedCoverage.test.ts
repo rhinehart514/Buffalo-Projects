@@ -65,41 +65,30 @@ describe("current project authority", () => {
     await expect(access("owner")).rejects.toThrow("Project is unavailable");
   });
 
-  it("checks current publication and fingerprint on single and batched public reads", async () => {
+  it("reads a Project only while it is public, on single and batched reads", async () => {
     const fixture = setup();
-    const fingerprint = (value: { title: string }) => value.title;
-    const read = () =>
-      currentPublicProject(reference, "App", fixture.db, fingerprint);
-    expect(await read()).toBe(true);
-    expect(await currentPublicProjects([], fixture.db, fingerprint)).toEqual(
-      [],
-    );
-    const entries = [
-      { reference, fingerprint: "App" },
-      { reference, fingerprint: "stale" },
-      {
-        reference: { ownerId: "missing", projectId: "app" },
-        fingerprint: "App",
-      },
-    ];
+    const read = () => currentPublicProject(reference, fixture.db);
+    expect(await read()).toMatchObject({ title: "App", privacy: "public" });
+    expect(await currentPublicProjects([], fixture.db)).toEqual([]);
+    const missing = { ownerId: "missing", projectId: "app" };
     expect(
-      await currentPublicProjects(entries, fixture.db, fingerprint),
-    ).toEqual([true, false, false]);
+      await currentPublicProjects([reference, missing], fixture.db),
+    ).toEqual([expect.objectContaining({ title: "App" }), null]);
     fixture.seed(path, { ...project, privacy: "private" });
-    expect(await read()).toBe(false);
+    expect(await read()).toBeNull();
     expect(
-      await currentPublicProjects(entries, fixture.db, fingerprint),
-    ).toEqual([false, false, false]);
+      await currentPublicProjects([reference, missing], fixture.db),
+    ).toEqual([null, null]);
     fixture.seed(path, project);
     fixture.seed("builders/owner", { disabled: true });
-    expect(await read()).toBe(false);
+    expect(await read()).toBeNull();
     fixture.values.delete("builders/owner");
-    expect(await read()).toBe(false);
+    expect(await read()).toBeNull();
     fixture.seed("builders/owner", {});
     fixture.seed(path, { title: 42 });
-    expect(await read()).toBe(false);
+    expect(await read()).toBeNull();
     fixture.values.delete(path);
-    expect(await read()).toBe(false);
+    expect(await read()).toBeNull();
   });
 });
 

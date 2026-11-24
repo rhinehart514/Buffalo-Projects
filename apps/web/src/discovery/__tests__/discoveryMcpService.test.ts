@@ -88,7 +88,6 @@ const publicProject = {
   stage: "building" as const,
   category: "software" as const,
   primarySkills: ["TypeScript"],
-  currentAsk: "Feedback on the onboarding flow",
   proofStatements: ["Reduced setup time"],
   projectUrl: "https://example.com/launch-kit",
   githubRepoUrl: "https://github.com/acme/launch-kit",
@@ -307,13 +306,14 @@ describe("discovery MCP project responses", () => {
       description: "A public project.",
       category: "software",
       skills: ["TypeScript"],
-      currentAsk: "Feedback on the onboarding flow",
       proofStatements: ["Reduced setup time"],
       projectUrl: "https://example.com/launch-kit",
       githubRepoUrl: "https://github.com/acme/launch-kit",
     });
     // Its typed stage never shows; with no Grid there is no evidence.
     expect(result).not.toHaveProperty("stage");
+    // Asks reach agents through the public ask tools, not this payload.
+    expect(result).not.toHaveProperty("currentAsk");
     expect(result).not.toHaveProperty("builderId");
     expect(result).not.toHaveProperty("privacy");
     expect(result).not.toHaveProperty("shareToken");

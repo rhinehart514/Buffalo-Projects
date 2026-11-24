@@ -124,10 +124,10 @@ describe("actual public capability registration", () => {
       expect(reader.getAsk).toHaveBeenCalledWith("missing");
       const asks = await client.callTool({
         name: "list_project_asks",
-        arguments: { cursor: "next", query: "reviewer" },
+        arguments: { cursor: "next", query: "reviewer", status: "all" },
       });
       expect(asks.structuredContent).toEqual({ asks: [], nextCursor: null });
-      expect(reader.listAsks).toHaveBeenCalledWith("next", "reviewer");
+      expect(reader.listAsks).toHaveBeenCalledWith("next", "reviewer", "all");
     } finally {
       await client.close();
       await server.close();

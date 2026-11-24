@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { exhibitCommandSchema } from "./contracts";
 import { executeExhibit, getPublicExhibit } from "./service";
 
-import { projectAskId } from "@/projectAsks/service";
 import {
   installAdminNetworkFixture,
   restoreAdminNetworkFixture,
@@ -100,57 +99,79 @@ describe("Exhibit source reads through their owners", () => {
     });
   }
 
-  it("preserves missing-work and linked-ask failure messages", async () => {
+  it("preserves the missing-work failure message", async () => {
     const { fixture, save } = setup();
     fixture.values.delete("builders/owner/workEntries/work");
     await expect(executeExhibit("owner", save)).rejects.toThrow(
       "Selected work evidence is missing, private, unapproved or belongs to another Project",
     );
-    if (save.action !== "save") {
-      throw new Error("Expected save command");
-    }
-    await expect(
-      executeExhibit("owner", { ...save, workEntryIds: [], askId: "other" }),
-    ).rejects.toThrow("The follow-up ask must belong to this Project");
-    const askId = projectAskId("owner", "project");
-    await expect(
-      executeExhibit("owner", { ...save, workEntryIds: [], askId }),
-    ).rejects.toThrow("Save the Project ask before linking it");
   });
 
-  it("links only a valid saved ask owned by the actor, preserving legacy stored identity admission", async () => {
+  it("links only one of this Project's own saved asks", async () => {
     const { fixture, save } = setup();
     if (save.action !== "save") {
       throw new Error("Expected save command");
     }
-    const askId = projectAskId("owner", "project");
     const ask = {
-      id: "legacy-record-id",
+      id: "ask-1",
       ownerId: "owner",
       revision: 1,
       createdAt: "2026-10-01T12:00:00.000Z",
       updatedAt: "2026-10-01T12:00:00.000Z",
       project: save.project,
-      title: "Prototype",
-      text: "Feedback",
       kind: "need",
+      title: "Prototype feedback",
+      text: "Feedback",
+      reach: null,
       expiresOn: "2026-10-15",
       publication: "draft",
       lifecycle: "open",
       resolution: null,
-      sourceFingerprint: "legacy",
+      sourceFingerprint: "unused-until-published",
       approvedAt: null,
     };
-    fixture.seed(`projectAskPublications/${askId}`, {
+    const refused = "The follow-up ask must be one of this Project's asks";
+    // No such ask, someone else's ask, and another Project's ask are all refused.
+    await expect(
+      executeExhibit("owner", { ...save, askId: "ask-1" }),
+    ).rejects.toThrow(refused);
+    fixture.seed("projectAskPublications/ask-1", { ...ask, ownerId: "other" });
+    await expect(
+      executeExhibit("owner", { ...save, askId: "ask-1" }),
+    ).rejects.toThrow(refused);
+    fixture.seed("projectAskPublications/ask-1", {
       ...ask,
-      ownerId: "other",
+      project: { ownerId: "owner", projectId: "other-project" },
     });
-    await expect(executeExhibit("owner", { ...save, askId })).rejects.toThrow(
-      "Save the Project ask before linking it",
-    );
-    fixture.seed(`projectAskPublications/${askId}`, ask);
-    expect((await executeExhibit("owner", { ...save, askId })).askId).toBe(
-      askId,
-    );
+    await expect(
+      executeExhibit("owner", { ...save, askId: "ask-1" }),
+    ).rejects.toThrow(refused);
+    fixture.seed("projectAskPublications/ask-1", ask);
+    expect(
+      (await executeExhibit("owner", { ...save, askId: "ask-1" })).askId,
+    ).toBe("ask-1");
+  });
+
+  it("hides an exhibit whose Project was renamed or whose words were edited after approval", async () => {
+    const { fixture, save, publish } = setup();
+    await executeExhibit("owner", save);
+    await executeExhibit("owner", publish);
+    expect(await getPublicExhibit("exhibit")).not.toBeNull();
+    fixture.seed("builders/owner/projects/project", {
+      title: "Renamed",
+      privacy: "public",
+    });
+    expect(await getPublicExhibit("exhibit")).toBeNull();
+    fixture.seed("builders/owner/projects/project", {
+      title: "Prototype",
+      privacy: "public",
+    });
+    expect(await getPublicExhibit("exhibit")).not.toBeNull();
+    const stored = fixture.values.get("projectExhibits/exhibit");
+    fixture.seed("projectExhibits/exhibit", {
+      ...stored,
+      details: { ...stored?.["details"], now: "Never approved" },
+    });
+    expect(await getPublicExhibit("exhibit")).toBeNull();
   });
 });

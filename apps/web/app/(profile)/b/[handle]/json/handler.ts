@@ -15,6 +15,7 @@ import type {
 } from "@/composition/publicBuilderTypes";
 import { toIsoDate as toIso } from "@/lib/toIsoDate";
 import { withProfileToken } from "@/profile/public/sharing";
+import type { PublicAsk } from "@/projectAsks/core";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { getSiteUrl } from "@/utils/env";
 
@@ -177,6 +178,21 @@ function scoreProject(
   );
 }
 
+function askPacket(ask: PublicAsk) {
+  return {
+    id: ask.id,
+    kind: ask.kind,
+    title: ask.title,
+    text: ask.text,
+    reach: ask.reach,
+    status: ask.status,
+    expiresOn: ask.expiresOn,
+    resolution: ask.resolution,
+    url: ask.url,
+    responseUrl: ask.responseUrl,
+  };
+}
+
 function visibleProjectLabel(project: PublicProjectClient) {
   return project.privacy === "public" ? "public" : "token_visible";
 }
@@ -212,7 +228,7 @@ function buildProjectPacket({
     stageQuiet: project.stageQuiet ?? null,
     category: project.category ?? null,
     primarySkills: project.primarySkills ?? [],
-    currentAsk: project.currentAsk ?? null,
+    asks: (project.asks ?? []).map(askPacket),
     proofClaims: project.proofStatements ?? [],
     urls: {
       live: project.projectUrl ?? null,
@@ -594,7 +610,7 @@ export function createBuilderJsonHandler(
         stageQuiet: p.stageQuiet,
         category: p.category,
         primarySkills: p.primarySkills,
-        currentAsk: p.currentAsk,
+        asks: p.asks,
         proofClaims: p.proofClaims,
         projectUrl: p.urls.live,
         githubRepoUrl: p.urls.github,

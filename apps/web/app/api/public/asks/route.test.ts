@@ -51,7 +51,11 @@ describe("/api/public/asks", () => {
       asks: [],
       nextCursor: null,
     });
-    expect(list).toHaveBeenCalledWith("ask-2", "robotics");
+    expect(list).toHaveBeenCalledWith("ask-2", "robotics", "open");
+
+    await GET(new Request(`${url}?status=all`));
+    expect(list).toHaveBeenLastCalledWith(null, "", "all");
+    expect((await GET(new Request(`${url}?status=resolved`))).status).toBe(400);
 
     list.mockRejectedValueOnce(new Error("firestore down"));
     expect((await GET(new Request(url))).status).toBe(503);
