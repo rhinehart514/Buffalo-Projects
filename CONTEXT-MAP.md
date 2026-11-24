@@ -10,6 +10,7 @@ Where each context's language is written down, and how the contexts on the profi
 - [Calls](apps/web/src/calls/CONTEXT.md): what in Buffalo a person's work could go to, and where each stands for them.
 - [Teams](apps/web/src/teams/CONTEXT.md): people who let each other see their work.
 - [Project model](apps/web/src/projectModel/CONTEXT.md): the private, live picture of one Project. Part of Work.
+- [Project asks](apps/web/src/projectAsks/CONTEXT.md): what a Project's owner says it needs or offers, approved by its exact words. Part of Work.
 - [Agent delegation](apps/web/src/agentDelegation/CONTEXT.md): starting work on an agent a person already pays for.
 - [Project engagements](apps/web/src/projectEngagements/CONTEXT.md): one Organization's role in one Project.
 - [Grid](apps/web/src/projectImport/CONTEXT.md): the projects a builder brings in, the checks run on them, and where each Project stands (its Stage). Part of Work.
