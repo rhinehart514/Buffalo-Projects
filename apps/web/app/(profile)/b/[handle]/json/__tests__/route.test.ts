@@ -798,7 +798,7 @@ describe("GET /b/[handle]/json", () => {
         strongestWork: { title: string; pageUrl: string };
         recentVelocity: { activeSourceTypes: string[] };
       };
-      trustGraph: { loggedByMcp: number; vouchedByPerson: number };
+      trustGraph: { loggedByMcp: number };
       interfaces: {
         builderMcp: { package: string };
         hostedDiscoveryMcp?: unknown;
@@ -826,11 +826,15 @@ describe("GET /b/[handle]/json", () => {
       title: "RideMatch",
       pageUrl: "https://buffalo.test/b/jordan/ride-match",
       why: "Has inspectable live work or a source repository.",
-      evidenceCount: 7,
+      // The five items under this project's own evidence, not its ordering score.
+      evidenceCount: 5,
     });
     expect(data.agentBrief.recentVelocity.activeSourceTypes).toEqual(["mcp"]);
     expect(data.trustGraph.loggedByMcp).toBe(1);
-    expect(data.trustGraph.vouchedByPerson).toBe(6);
+    // Testimony is shown, never tallied.
+    expect(data.trustGraph).not.toHaveProperty("vouchedByPerson");
+    expect(data).not.toHaveProperty("vouchCount");
+    expect(data.projects[0]).not.toHaveProperty("vouchCount");
     expect(data.interfaces.builderMcp.package).toBe("buffalo-projects-mcp");
     expect(data.interfaces).not.toHaveProperty("hostedDiscoveryMcp");
     expect(data.projects[0]?.pageUrl).toBe(
@@ -987,8 +991,7 @@ describe("GET /b/[handle]/json", () => {
         recentCommits: Array<{ message: string }>;
       } | null;
       workLog: Array<{ github?: { message?: string | null } }>;
-      vouches: Array<{ text: string | null }>;
-      vouchCount: number;
+      vouches: Array<{ text: string | null; confirmed: boolean }>;
     };
 
     expect(publicData.github?.topRepos.map((repo) => repo.name)).toEqual([
@@ -1009,7 +1012,12 @@ describe("GET /b/[handle]/json", () => {
       "Saw the public project.",
       "Saw the builder work.",
     ]);
-    expect(publicData.vouchCount).toBe(2);
+    expect(publicData).not.toHaveProperty("vouchCount");
+    // A typed name is marked unconfirmed in the data, not only on the page.
+    expect(publicData.vouches.map((vouch) => vouch.confirmed)).toEqual([
+      false,
+      false,
+    ]);
 
     const privateRes = await GET(
       new Request("https://buffalo.test/b/jordan/json?token=private-token"),
@@ -1021,8 +1029,7 @@ describe("GET /b/[handle]/json", () => {
         recentCommits: Array<{ message: string }>;
       } | null;
       workLog: Array<{ github?: { message?: string | null } }>;
-      vouches: Array<{ text: string | null }>;
-      vouchCount: number;
+      vouches: Array<{ text: string | null; confirmed: boolean }>;
     };
 
     expect(privateData.github?.topRepos.map((repo) => repo.name)).toEqual([
@@ -1040,6 +1047,6 @@ describe("GET /b/[handle]/json", () => {
       "Saw the public project.",
       "Saw the builder work.",
     ]);
-    expect(privateData.vouchCount).toBe(2);
+    expect(privateData).not.toHaveProperty("vouchCount");
   });
 });

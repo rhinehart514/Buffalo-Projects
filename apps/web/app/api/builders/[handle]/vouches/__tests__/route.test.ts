@@ -129,7 +129,7 @@ describe("GET /api/builders/[handle]/vouches", () => {
   it("filters project-linked vouches to public projects", async () => {
     const res = await GET(request(), params);
     const data = (await res.json()) as {
-      vouches: Array<{ id: string; text: string | null }>;
+      vouches: Array<{ id: string; text: string | null; confirmed: boolean }>;
     };
 
     expect(res.status).toBe(200);
@@ -137,6 +137,8 @@ describe("GET /api/builders/[handle]/vouches", () => {
       "profile-vouch",
       "public-project-vouch",
     ]);
+    // A typed name is never presented as checked.
+    expect(data.vouches.every((vouch) => vouch.confirmed === false)).toBe(true);
   });
 
   it("serializes SDK timestamps as ISO strings and malformed values as null", async () => {

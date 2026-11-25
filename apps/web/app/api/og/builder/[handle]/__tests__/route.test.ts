@@ -144,6 +144,9 @@ describe("GET /api/og/builder/[handle]", () => {
 
     expect(text).toContain("Jordan Builder");
     expect(text).toContain("Public project page.");
+    // The name is typed by the witness, so the card says so.
+    expect(text).toContain("Reviewer");
+    expect(text).toContain("not confirmed");
     expect(text).toContain("1 Project");
     // A quote, never a count: testimony does not decorate or rank people.
     expect(text).not.toMatch(/\d+ Vouch/);

@@ -264,10 +264,12 @@ describe("discovery MCP project responses", () => {
     expect(result).toMatchObject({
       projects: [{ id: "project-1" }],
       vouches: [
-        { relationship: "Builder-level relationship" },
-        { relationship: "Public relationship" },
+        { relationship: "Builder-level relationship", confirmed: false },
+        { relationship: "Public relationship", confirmed: false },
       ],
     });
+    // Testimony is listed, never tallied for an organization to sort by.
+    expect(JSON.stringify(result)).not.toMatch(/"vouches":\d/u);
     expect(JSON.stringify(result)).not.toContain("PRIVATE_VOUCH_SENTINEL");
     expect(JSON.stringify(result)).not.toContain("LINK_VOUCH_SENTINEL");
     expect(JSON.stringify(result)).not.toContain("HIDDEN_VOUCH_SENTINEL");

@@ -342,7 +342,7 @@ export async function GET(
                   marginTop: 8,
                 }}
               >
-                — {completedVouch.authorName}
+                — {completedVouch.authorName}, not confirmed
               </span>
             )}
           </div>

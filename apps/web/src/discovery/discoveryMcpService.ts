@@ -171,14 +171,13 @@ function evidenceSummary(project: { evidenceTypes?: string[] }): string {
     : "public project evidence";
 }
 
-function projectEvidence(project: Project, vouchCount: number) {
+function projectEvidence(project: Project) {
   const evidence: Record<string, string | number | boolean> = {
     revenue: Boolean(
       `${project.metricLabel ?? ""} ${project.metricValue ?? ""}`
         .toLowerCase()
         .includes("revenue") || project.metricValue?.includes("$"),
     ),
-    vouches: vouchCount,
   };
   if (project.githubRepoUrl) {
     evidence["githubUrl"] = project.githubRepoUrl;
@@ -340,18 +339,16 @@ export async function callDiscoveryMcpTool(
       location: profile.location,
       skills: profile.skills,
       projects: publicProjects.map((project) => {
-        const projectVouches = publicVouches.filter(
-          (vouch) => vouch.projectId === project.id,
-        );
         return {
           ...publicProjectPayload(project, grid),
-          evidence: projectEvidence(project, projectVouches.length),
+          evidence: projectEvidence(project),
         };
       }),
       vouches: publicVouches.map((vouch) => ({
         relationship: vouch.relationship,
         contribution: vouch.contribution,
         outcome: vouch.outcome,
+        confirmed: false,
       })),
     };
   }
@@ -400,7 +397,7 @@ export async function callDiscoveryMcpTool(
 
     return {
       ...publicProjectPayload(project, grid),
-      evidence: projectEvidence(project, projectVouches.length),
+      evidence: projectEvidence(project),
       // Agent-drafted entries await the Builder's approval; never surface them.
       topMilestones: workEntries
         .filter((entry) => entry.narrative && entry.agentDrafted !== true)
@@ -417,6 +414,7 @@ export async function callDiscoveryMcpTool(
         relationship: vouch.relationship,
         contribution: vouch.contribution,
         outcome: vouch.outcome,
+        confirmed: false,
       })),
     };
   }

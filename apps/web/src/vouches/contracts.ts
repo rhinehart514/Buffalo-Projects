@@ -31,6 +31,7 @@ const ownerVouchSchema = z.object({
   text: z.string().nullable(),
   // Older servers omit it; absent means the vouch was never hidden.
   visible: z.boolean().default(true),
+  hiddenBy: z.enum(["owner", "moderation"]).nullable().default(null),
 });
 export type OwnerVouch = z.infer<typeof ownerVouchSchema>;
 export const ownerVouchesResponseSchema = z.object({

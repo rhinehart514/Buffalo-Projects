@@ -55,6 +55,8 @@ export async function GET(request: Request, { params }: Params) {
       authorRole: v.authorRole,
       text: v.text,
       completedAt: toIsoDate(v.completedAt),
+      // A typed name, never checked.
+      confirmed: false,
     }));
 
   return jsonResponse({ vouches: publicVouches });

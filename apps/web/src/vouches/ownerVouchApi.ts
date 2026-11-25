@@ -50,11 +50,17 @@ export const ownerVouchApi: OwnerVouchApi = {
 
 /** Plain-language answer to "who can see this vouch?" */
 export function vouchVisibility(
-  vouch: Pick<OwnerVouch, "visible" | "projectId">,
+  vouch: Pick<OwnerVouch, "visible" | "projectId" | "hiddenBy">,
   project: VouchProject | undefined,
 ): { shown: boolean; label: string } {
   if (!vouch.visible) {
-    return { shown: false, label: "Hidden by Buffalo Projects moderation" };
+    return {
+      shown: false,
+      label:
+        vouch.hiddenBy === "owner"
+          ? "Hidden by you. Show it again from your page"
+          : "Hidden by Buffalo Projects moderation",
+    };
   }
   if (!vouch.projectId) {
     return { shown: true, label: "Shown on your Public page" };

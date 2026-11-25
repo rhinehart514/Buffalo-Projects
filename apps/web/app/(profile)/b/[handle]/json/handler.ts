@@ -144,10 +144,10 @@ function evidenceForProject(
     projectVouches.length > 0
       ? {
           type: "vouch",
-          label: `${projectVouches.length} vouch${
-            projectVouches.length === 1 ? "" : "es"
-          }`,
+          label: "Vouched by a named person",
           trust: "vouched_by_person",
+          // The name is whatever the witness typed. Nothing checked it.
+          confirmed: false,
         }
       : null,
     projectWorkEntries.length > 0
@@ -241,7 +241,6 @@ function buildProjectPacket({
         : null,
     evidence: evidenceForProject(project, projectVouches, projectWorkEntries),
     workEntryCount: projectWorkEntries.length,
-    vouchCount: projectVouches.filter((vouch) => vouch.completedAt).length,
     lastActiveAt: toIso(project.lastActiveAt),
     // Shared projects expose all owners so an agent can tell co-built work
     // from solo work, and attribute each person's contribution.
@@ -384,15 +383,13 @@ function buildAgentBrief({
   const sourceTypes = Array.from(
     new Set(workEntries.map((entry) => entry.source)),
   );
-  const completedVouches = vouches.filter((vouch) => vouch.completedAt);
+  const hasVouches = vouches.some((vouch) => vouch.completedAt);
 
   const summary = `${builder.name}'s Buffalo Projects record shows ${
     projects.length
-  } visible project${projects.length === 1 ? "" : "s"}, ${
+  } visible project${projects.length === 1 ? "" : "s"} and ${
     workEntries.length
-  } public work entr${workEntries.length === 1 ? "y" : "ies"}, and ${
-    completedVouches.length
-  } completed vouch${completedVouches.length === 1 ? "" : "es"}.`;
+  } public work entr${workEntries.length === 1 ? "y" : "ies"}.`;
 
   const strongestWork = strongest
     ? {
@@ -402,10 +399,13 @@ function buildAgentBrief({
           strongest.projectUrl || strongest.githubRepoUrl
             ? "Has inspectable live work or a source repository."
             : "Has the strongest visible source density in this record.",
-        evidenceCount: scoreProject(
+        // The items listed under this project's own `evidence`, not the
+        // weighted score that picked it.
+        evidenceCount: evidenceForProject(
           strongest,
+          vouches.filter((vouch) => vouch.projectId === strongest.id),
           workEntries.filter((entry) => entry.projectId === strongest.id),
-        ),
+        ).length,
       }
     : null;
 
@@ -422,7 +422,6 @@ function buildAgentBrief({
         .length,
       projectsWithGithub: projects.filter((project) => project.githubRepoUrl)
         .length,
-      completedVouches: completedVouches.length,
       sourceTypes,
     },
     suggestedNextQuestions: [
@@ -430,8 +429,8 @@ function buildAgentBrief({
         ? `Inspect ${strongest.title} first and compare the live work against its work signals.`
         : "Ask the builder for one inspectable work source.",
       "Ask what changed most recently and which source proves it.",
-      completedVouches.length > 0
-        ? "Use vouches to validate role, contribution, and outcome."
+      hasVouches
+        ? "Read vouches as what a named person said, not confirmed, about role, contribution and outcome."
         : "Ask for a vouch from someone who saw the work happen.",
     ],
     caveats: [
@@ -494,7 +493,6 @@ export function createBuilderJsonHandler(
       partyCredits,
     } = projection;
     const visibleGithubStats = builder.githubStats ?? null;
-    const completedVisibleVouches = visibleVouches.filter((v) => v.completedAt);
     const projectPackets = visibleProjects.map((project) =>
       buildProjectPacket({
         project,
@@ -539,7 +537,6 @@ export function createBuilderJsonHandler(
       loggedByAgent: sourceCounts["agent"] ?? 0,
       loggedByCli: sourceCounts["cli"] ?? 0,
       addedManually: sourceCounts["manual"] ?? 0,
-      vouchedByPerson: completedVisibleVouches.length,
       creditedByOrganization: organizationCredits.length,
       creditedByPerson: personCredits.length,
       creditedOnOthersProjects: partyCredits.length,
@@ -639,9 +636,9 @@ export function createBuilderJsonHandler(
           contribution: v.contribution ?? null,
           outcome: v.outcome ?? null,
           completedAt: toIso(v.completedAt),
+          // A typed name is not a checked one, so say so in the data too.
+          confirmed: false,
         })),
-
-      vouchCount: completedVisibleVouches.length,
 
       organizationCredits: organizationCreditPackets(
         organizationCredits,
@@ -683,7 +680,6 @@ export function createBuilderJsonHandler(
         metric: p.metric,
         evidence: p.evidence,
         workEntryCount: p.workEntryCount,
-        vouchCount: p.vouchCount,
         lastActiveAt: p.lastActiveAt,
       })),
 
