@@ -433,7 +433,7 @@ export const buffaloTools = {
     readOnly: false,
     summary: (result) => `✓ vouch link created — ${result.url}`,
     description:
-      "Create a vouch request link for the authenticated builder or a specific project. Use after meaningful work is logged and the builder wants external validation.",
+      "Create a vouch request link for the authenticated builder or a specific project. Use after meaningful work is logged and the builder wants someone who saw it to say so. Vouches show as not confirmed.",
     handler: async (input: z.infer<typeof requestVouchInputSchema>) => {
       const response = await hostedFetch("/api/builder/me/vouch-tokens", {
         method: "POST",
