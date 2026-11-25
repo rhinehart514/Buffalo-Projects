@@ -39,6 +39,7 @@ import {
 } from "./core";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
 import {
   BuildConflict,
@@ -1264,4 +1265,79 @@ export async function listProfileCredits(
   return credits
     .filter((value) => value !== null)
     .sort((a, b) => b.creditedAt.localeCompare(a.creditedAt));
+}
+
+/** A builder by handle, only while their profile is public and pages are open. */
+async function publicBuilderByHandle(database: Firestore, handle: string) {
+  if (!publicProfilesOpen()) {
+    return null;
+  }
+  const found = await database
+    .collection("builders")
+    .where("handle", "==", handle.replace(/^@/u, ""))
+    .limit(1)
+    .get();
+  const owner = found.docs[0];
+  return owner &&
+    !isBuilderAccountDisabled(owner.data()) &&
+    publicCreditOwnerIsPublic(owner.data())
+    ? owner
+    : null;
+}
+
+/**
+ * The credits both sides kept on one public Project, for readers that arrive
+ * by handle and Project reference (agents). Same gates as the Project page:
+ * pages open, the owner's profile public, the Project public, the party
+ * public.
+ */
+export async function listPublicProjectCredits(
+  handle: string,
+  projectRef: string,
+  database: Firestore = adminDb,
+): Promise<PublicEngagementCredit[]> {
+  return (await publicBuilderByHandle(database, handle))
+    ? listProjectCreditsForHandle(handle, projectRef, database)
+    : [];
+}
+
+/**
+ * What a public builder's page says about taking part: credits on their own
+ * public Projects, and what they are credited for on others'. Both read
+ * exactly as the page reads them.
+ */
+export async function listPublicBuilderCredits(
+  handle: string,
+  database: Firestore = adminDb,
+): Promise<{
+  onProjects: PublicEngagementCredit[];
+  asParty: PublicEngagementCredit[];
+}> {
+  const owner = await publicBuilderByHandle(database, handle);
+  if (!owner) {
+    return { onProjects: [], asParty: [] };
+  }
+  const records = (
+    await queryEngagements(database, [["ownerId", owner.id]])
+  ).filter(isPubliclyCredited);
+  const partyOf = partyReader(database);
+  const onProjects = (
+    await Promise.all(
+      records.map(async (record) => {
+        const [path, party] = await Promise.all([
+          publicProjectCreditPath(
+            database,
+            record.ownerId,
+            record.projectId,
+            "admitted-project",
+          ),
+          partyOf(record.partyKind, record.partyId),
+        ]);
+        return path && party ? credit(record, party, path) : null;
+      }),
+    )
+  )
+    .filter((value) => value !== null)
+    .sort((a, b) => b.creditedAt.localeCompare(a.creditedAt));
+  return { onProjects, asParty: await listPartyCredits(owner.id, database) };
 }

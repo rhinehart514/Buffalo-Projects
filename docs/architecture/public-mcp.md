@@ -4,14 +4,14 @@ Which endpoint a client should use and what each can do. Verified live on Novemb
 
 ## Endpoint map
 
-| Endpoint or package | Intended use | Authority |
-| --- | --- | --- |
-| `/mcp` | Canonical public discovery: network, Jobs, Events, build records and the vision | Accountless, rate-limited, public projections only |
-| `/api/jobs/mcp` | Compatible Jobs-only remote endpoint | Accountless; optional organization-key attribution/fair-use limits remain unchanged |
-| `/api/mcp` | Existing organization Discovery service | Organization bearer key required; not a public alias |
-| `/network-mcp` | Future protected network operations | Default OAuth adapter and command service absent; intentionally unavailable |
-| `apps/mcp`, `apps/cli` | Builder project/work continuity | Local/owner-authorized access, not accountless publication |
-| `buffalo-projects-tools` | Separate public job-application MCP | Local candidate state and host-mediated action; not this transport |
+| Endpoint or package      | Intended use                                                                    | Authority                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `/mcp`                   | Canonical public discovery: network, Jobs, Events, build records and the vision | Accountless, rate-limited, public projections only                                  |
+| `/api/jobs/mcp`          | Compatible Jobs-only remote endpoint                                            | Accountless; optional organization-key attribution/fair-use limits remain unchanged |
+| `/api/mcp`               | Existing organization Discovery service                                         | Organization bearer key required; not a public alias                                |
+| `/network-mcp`           | Future protected network operations                                             | Default OAuth adapter and command service absent; intentionally unavailable         |
+| `apps/mcp`, `apps/cli`   | Builder project/work continuity                                                 | Local/owner-authorized access, not accountless publication                          |
+| `buffalo-projects-tools` | Separate public job-application MCP                                             | Local candidate state and host-mediated action; not this transport                  |
 
 Use the remote Streamable HTTP URL `https://buffaloprojects.com/mcp` in a compatible client. JSON configuration fields vary by client. Do not present local stdio configuration as working in a browser-hosted assistant. Host subscriptions and capabilities are separate from Buffalo access.
 
@@ -23,18 +23,29 @@ Network tools: `find_what_matters`, `network_find_organization`, `network_get_or
 
 The three Jobs tool registrations also compose into `/mcp`: `search_jobs`, `get_job`, `list_job_sources`. Their argument schemas and output shapes remain compatible with the [Jobs-only endpoint](../jobs-mcp.md). The Jobs-only endpoint also registers `report_job_issue`, which stores a listing report through the `jobReports` store and budget that `POST /api/jobs/reports` uses; `/mcp` stays read-only and does not register it.
 
-The four Events tools, `search_events`, `get_event`, `get_event_history` and `list_event_sources`, are the same registrations served by the Events-only endpoint `/api/events/mcp` (`src/events/mcp.ts`). Build tools (`list_project_asks`, `get_project_ask`, `list_weekly_outputs`, `get_weekly_output`, `list_project_exhibits`, `get_project_exhibit`) add public build records, With the discovery renderer `show_buffalo_opportunities` and the vision tool, that makes 23 read tools on `/mcp`. Intelligence tools are registered only when `BUFFALO_INTELLIGENCE_ENABLED=1`. Existing network resource templates remain with the public network reader.
+The four Events tools, `search_events`, `get_event`, `get_event_history` and `list_event_sources`, are the same registrations served by the Events-only endpoint `/api/events/mcp` (`src/events/mcp.ts`). Build tools (`list_project_asks`, `get_project_ask`, `list_project_credits`, `list_builder_credits`, `list_weekly_outputs`, `get_weekly_output`, `list_project_exhibits`, `get_project_exhibit`) add public build records, With the discovery renderer `show_buffalo_opportunities` and the vision tool, that makes 25 read tools on `/mcp`. Intelligence tools are registered only when `BUFFALO_INTELLIGENCE_ENABLED=1`. Existing network resource templates remain with the public network reader.
 
 `get_buffalo_projects_vision` (`src/buildSeason/mcp.ts`) is registered on `/mcp`, `/api/jobs/mcp` and `/api/events/mcp`, and each server's instructions point to it. It takes no input and returns what the /vision page says: each piece with the stage its folder shows (from `BUILD_SEASON_PIECE_STAGES`), the email list URL, and the weekly Tuesday nights with the next three dates, holiday weeks skipped. It signs no one up. It answers questions about Build Season, the page's former name, so assistants send people to /vision. The standalone aliases therefore list four tools each.
 
 Example tool arguments:
 
 ```json
-{"name":"search_events","arguments":{"query":"manufacturing","from":"2026-10-13","to":"2026-11-01","limit":20}}
+{
+  "name": "search_events",
+  "arguments": {
+    "query": "manufacturing",
+    "from": "2026-10-13",
+    "to": "2026-11-01",
+    "limit": 20
+  }
+}
 ```
 
 ```json
-{"name":"search_jobs","arguments":{"sector":"manufacturing","limit":20}}
+{
+  "name": "search_jobs",
+  "arguments": { "sector": "manufacturing", "limit": 20 }
+}
 ```
 
 These are examples of tool-call payloads, not claims that results exist for those criteria. Fetch an Event by the exact returned ID with `get_event`.

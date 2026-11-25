@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   engagementId,
@@ -8,6 +8,8 @@ import {
   listOwnedEngagements,
   listPartyCredits,
   listPartyEngagements,
+  listPublicBuilderCredits,
+  listPublicProjectCredits,
   listProfileCredits,
   listProjectCredits,
 } from "./service";
@@ -671,5 +673,88 @@ describe("a withdrawn Organization", () => {
         NOW,
       ),
     ).rejects.toThrow("isn't available");
+  });
+});
+
+describe("public reads for agents", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  async function agreed() {
+    const fixture = setup();
+    const proposed = await executeBuilderEngagement(
+      "maya",
+      namedHelper,
+      fixture.db,
+      NOW,
+    );
+    await executeBuilderEngagement(
+      "dan",
+      confirm(proposed.id, 1),
+      fixture.db,
+      NOW,
+    );
+    return fixture;
+  }
+
+  it("reads a project's credits and a builder's, on both sides, as the pages do", async () => {
+    const { db } = await agreed();
+    expect(await listPublicProjectCredits("maya", "mural-wall", db)).toEqual([
+      expect.objectContaining({
+        label: "Made with",
+        party: expect.objectContaining({ id: "dan", name: "Dan Reyes" }),
+      }),
+    ]);
+    const maya = await listPublicBuilderCredits("maya", db);
+    expect(maya.onProjects).toHaveLength(1);
+    expect(maya.asParty).toEqual([]);
+    const dan = await listPublicBuilderCredits("@dan", db);
+    expect(dan.onProjects).toEqual([]);
+    expect(dan.asParty).toEqual([
+      expect.objectContaining({
+        partyLabel: "Helped make",
+        builderName: "Maya",
+      }),
+    ]);
+  });
+
+  it("reads nothing while pages are closed, or when the profile or project is not public", async () => {
+    const fixture = await agreed();
+    const { db } = fixture;
+    vi.stubEnv("PUBLIC_PROFILES_OPEN", "false");
+    expect(await listPublicProjectCredits("maya", "mural-wall", db)).toEqual(
+      [],
+    );
+    expect(await listPublicBuilderCredits("dan", db)).toEqual({
+      onProjects: [],
+      asParty: [],
+    });
+    vi.unstubAllEnvs();
+
+    fixture.seed("builders/maya", {
+      handle: "maya",
+      name: "Maya",
+      privacy: "link",
+    });
+    expect(await listPublicProjectCredits("maya", "mural-wall", db)).toEqual(
+      [],
+    );
+    expect((await listPublicBuilderCredits("maya", db)).onProjects).toEqual([]);
+    fixture.seed("builders/maya", {
+      handle: "maya",
+      name: "Maya",
+      privacy: "public",
+    });
+    fixture.seed("builders/maya/projects/mural", {
+      ...fixture.values.get("builders/maya/projects/mural"),
+      privacy: "private",
+    });
+    expect(await listPublicProjectCredits("maya", "mural-wall", db)).toEqual(
+      [],
+    );
+    expect((await listPublicBuilderCredits("maya", db)).onProjects).toEqual([]);
+    expect(await listPublicBuilderCredits("nobody", db)).toEqual({
+      onProjects: [],
+      asParty: [],
+    });
   });
 });

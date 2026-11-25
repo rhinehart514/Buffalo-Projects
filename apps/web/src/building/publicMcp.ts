@@ -4,6 +4,10 @@ import { z } from "zod";
 
 import { getPublicExhibit, listPublicExhibits } from "@/exhibits/service";
 import { getPublicAsk, listPublicAsks } from "@/projectAsks/service";
+import {
+  listPublicBuilderCredits,
+  listPublicProjectCredits,
+} from "@/projectEngagements/service";
 import { getPublicOutput, listPublicOutputs } from "@/weeklyProduction/service";
 
 export interface PublicBuildReader {
@@ -13,6 +17,8 @@ export interface PublicBuildReader {
   readonly getOutput: typeof getPublicOutput;
   readonly listExhibits: typeof listPublicExhibits;
   readonly getExhibit: typeof getPublicExhibit;
+  readonly listProjectCredits: typeof listPublicProjectCredits;
+  readonly listBuilderCredits: typeof listPublicBuilderCredits;
 }
 
 const defaultReader: PublicBuildReader = {
@@ -22,6 +28,8 @@ const defaultReader: PublicBuildReader = {
   getOutput: getPublicOutput,
   listExhibits: listPublicExhibits,
   getExhibit: getPublicExhibit,
+  listProjectCredits: listPublicProjectCredits,
+  listBuilderCredits: listPublicBuilderCredits,
 };
 const readOnly = {
   readOnlyHint: true,
@@ -75,6 +83,49 @@ export function registerPublicBuildTools(
     },
     async ({ id }) => {
       const result = { ask: await reader.getAsk(id) };
+      return {
+        structuredContent: result,
+        content: [{ type: "text", text: JSON.stringify(result) }],
+      };
+    },
+  );
+  server.registerTool(
+    "list_project_credits",
+    {
+      title: "Who took part in a public project",
+      description:
+        "The credits both sides kept on one public Project: who it was built for, supported by, used by, confirmed by or made with, each a person or an Organization. A credit appears only while the Project's builder and the other side both show it, and is rechecked on every read. Takes the builder's handle and the project's address segment from its page (/b/{handle}/{project}). An empty list means nothing is shown, not that nobody took part. This does not contact anyone.",
+      inputSchema: z
+        .object({
+          handle: z.string().trim().min(1).max(100),
+          project: z.string().trim().min(1).max(200),
+        })
+        .strict(),
+      annotations: readOnly,
+    },
+    async ({ handle, project }) => {
+      const result = {
+        credits: await reader.listProjectCredits(handle, project),
+      };
+      return {
+        structuredContent: result,
+        content: [{ type: "text", text: JSON.stringify(result) }],
+      };
+    },
+  );
+  server.registerTool(
+    "list_builder_credits",
+    {
+      title: "Credits on a public builder's page",
+      description:
+        "What a public builder's page says about taking part: credits on their own projects (onProjects), and what they are credited for on other builders' projects (asParty). Each is signed by both sides and rechecked on every read. Takes the handle from /b/{handle}. Private or link-only profiles return empty lists.",
+      inputSchema: z
+        .object({ handle: z.string().trim().min(1).max(100) })
+        .strict(),
+      annotations: readOnly,
+    },
+    async ({ handle }) => {
+      const result = await reader.listBuilderCredits(handle);
       return {
         structuredContent: result,
         content: [{ type: "text", text: JSON.stringify(result) }],
