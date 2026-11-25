@@ -69,7 +69,8 @@ beforeAll(async () => {
         name: "Isolated test builder",
         handle: uid,
         email: `${uid}@fixture.invalid`,
-        privacy: "private",
+        // The owner's page is public: a Project is open only where its page is.
+        privacy: uid === owner ? "public" : "private",
         status: "active",
         tags: [],
         track: "builder",
@@ -79,7 +80,7 @@ beforeAll(async () => {
       });
     const customToken = await adminAuth.createCustomToken(uid);
     const response = await fetch(
-      "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=emulator",
+      `http://${process.env["FIREBASE_AUTH_EMULATOR_HOST"] ?? "127.0.0.1:9099"}/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=emulator`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -434,7 +435,7 @@ describe.sequential(
       expect(await getPublicAsk(publishedAskId)).not.toBeNull();
     });
 
-    it("keeps three open asks at most, each approved on its own, and lists them for the Project", async () => {
+    it("keeps three asks at most, drafts included, each approved on its own, and lists them for the Project", async () => {
       const second = await executeAsk(
         owner,
         saveCommand(`${prefix}-ask-2`, 0, {
@@ -451,7 +452,7 @@ describe.sequential(
           owner,
           saveCommand(`${prefix}-ask-4`, 0, { title: "One too many" }),
         ),
-      ).rejects.toThrow("open asks");
+      ).rejects.toThrow("asks at once");
       // Approving one leaves the others as drafts.
       await approve(second.id, second.revision);
       expect((await getPublicAsk(second.id))?.status).toBe("open");
