@@ -9,20 +9,16 @@ import { previewTakeBack, withdrawVouch } from "@/vouches/vouchService";
 export interface TakeBackDependencies {
   readonly previewTakeBack: typeof previewTakeBack;
   readonly withdrawVouch: typeof withdrawVouch;
-  readonly builderName: (builderId: string) => Promise<string | null>;
-  readonly projectTitle: (
-    builderId: string,
-    projectId: string,
-  ) => Promise<string | null>;
+  readonly getBuilder: typeof getBuilder;
+  readonly getProjectById: typeof getProjectById;
   readonly enforce: typeof enforce;
 }
 
 const DEFAULT_DEPENDENCIES: TakeBackDependencies = {
   previewTakeBack,
   withdrawVouch,
-  builderName: async (builderId) => (await getBuilder(builderId))?.name ?? null,
-  projectTitle: async (builderId, projectId) =>
-    (await getProjectById(builderId, projectId))?.title ?? null,
+  getBuilder,
+  getProjectById,
   enforce,
 };
 
@@ -49,12 +45,14 @@ export async function readTakeBack(
         { status: 404, headers: noStore },
       );
     }
-    const [builderName, projectName] = await Promise.all([
-      deps.builderName(preview.builderId),
+    const [builder, project] = await Promise.all([
+      deps.getBuilder(preview.builderId),
       preview.projectId
-        ? deps.projectTitle(preview.builderId, preview.projectId)
+        ? deps.getProjectById(preview.builderId, preview.projectId)
         : null,
     ]);
+    const builderName = builder?.name ?? null;
+    const projectName = project?.title ?? null;
     return jsonResponse(
       {
         builderName: builderName ?? "a Buffalo Builder",

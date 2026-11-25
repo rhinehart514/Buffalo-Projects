@@ -6,13 +6,38 @@ import {
   type TakeBackDependencies,
 } from "../handler";
 
+import { hydrateBuilderDocument } from "@/domain/builderHydration";
+
 const deps = {
   previewTakeBack: vi.fn<TakeBackDependencies["previewTakeBack"]>(),
   withdrawVouch: vi.fn<TakeBackDependencies["withdrawVouch"]>(),
-  builderName: vi.fn<TakeBackDependencies["builderName"]>(),
-  projectTitle: vi.fn<TakeBackDependencies["projectTitle"]>(),
+  getBuilder: vi.fn<TakeBackDependencies["getBuilder"]>(),
+  getProjectById: vi.fn<TakeBackDependencies["getProjectById"]>(),
   enforce: vi.fn<TakeBackDependencies["enforce"]>(),
 };
+const now = new Date("2026-11-24T12:00:00.000Z");
+const maya = hydrateBuilderDocument("b1", {
+  name: "Maya",
+  handle: "maya",
+  email: "maya@example.com",
+  track: "builder",
+  role: "builder",
+  mode: "solo",
+  tags: [],
+  privacy: "public",
+  createdAt: now,
+  lastActiveAt: now,
+});
+const mural = {
+  id: "p1",
+  builderId: "b1",
+  title: "Mural",
+  description: "",
+  privacy: "public",
+  order: 0,
+  createdAt: now,
+  lastActiveAt: now,
+} as const;
 const request = (method: string) =>
   new Request("https://buffaloprojects.com/api/vouch/take-back/secret-1", {
     method,
@@ -24,8 +49,8 @@ describe("a witness's take-back link", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     deps.enforce.mockResolvedValue(null);
-    deps.builderName.mockResolvedValue("Maya");
-    deps.projectTitle.mockResolvedValue("Mural");
+    deps.getBuilder.mockResolvedValue(maya);
+    deps.getProjectById.mockResolvedValue(mural);
   });
 
   it("shows the witness their words and whose page they are on", async () => {
