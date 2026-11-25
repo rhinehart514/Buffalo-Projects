@@ -29,10 +29,17 @@ vi.mock("@/utils/env", () => ({
 }));
 
 import ProjectDetailPage, { generateMetadata } from "../page";
+import { ProjectPageRoute } from "@/profile/public/project/ProjectPageRoute";
 import { getProjectById } from "@/projects/repository";
 import { getBuilderByHandle } from "@/builders/service";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
 import { getWorkEntries } from "@/projects/workEntries";
+
+/** The route hands its read to ProjectPageRoute; render through both. */
+async function renderRoute(props: Parameters<typeof ProjectDetailPage>[0]) {
+  const element = await ProjectDetailPage(props);
+  return ProjectPageRoute(element.props);
+}
 
 const baseProps = {
   params: Promise.resolve({ handle: "jordan", project: "project-1" }),
@@ -129,7 +136,7 @@ describe("project page metadata", () => {
     const metadata = await generateMetadata(props);
 
     expect(metadata.title).toBe("Project Not Found");
-    await expect(ProjectDetailPage(props)).rejects.toThrow();
+    await expect(renderRoute(props)).rejects.toThrow();
   });
 
   it("does not expose public project metadata when the profile is private", async () => {
@@ -227,7 +234,7 @@ describe("project page metadata", () => {
     const metadata = await generateMetadata(props);
 
     expect(metadata.title).toBe("Project Not Found");
-    await expect(ProjectDetailPage(props)).rejects.toThrow();
+    await expect(renderRoute(props)).rejects.toThrow();
   });
 });
 
@@ -248,7 +255,7 @@ describe("project page aggregates", () => {
       );
       vi.mocked(successfulRead).mockResolvedValue([]);
 
-      await expect(ProjectDetailPage(baseProps)).rejects.toThrow(
+      await expect(renderRoute(baseProps)).rejects.toThrow(
         "Public Project record is temporarily unavailable",
       );
     },
@@ -258,7 +265,7 @@ describe("project page aggregates", () => {
     vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
     vi.mocked(getWorkEntries).mockResolvedValue([]);
 
-    const result = await ProjectDetailPage(baseProps);
+    const result = await renderRoute(baseProps);
     const children = (result as { props: { children: unknown[] } }).props
       .children;
     const projectPage = children[1] as {

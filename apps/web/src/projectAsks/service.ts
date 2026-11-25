@@ -322,6 +322,24 @@ export async function getPublicAsk(id: string): Promise<PublicAsk | null> {
   return publicAsk(ask, new Date());
 }
 
+/**
+ * A public ask with the Project it belongs to, so its own address can show
+ * it on that Project's page.
+ */
+export async function getPublicAskPlace(
+  id: string,
+): Promise<{ ask: PublicAsk; project: ProjectReference } | null> {
+  if (!publicProfilesOpen()) {
+    return null;
+  }
+  const stored = await askStore.get(id);
+  if (!stored || !(await currentPublicProject(stored.project))) {
+    return null;
+  }
+  const ask = publicAsk(stored, new Date());
+  return ask ? { ask, project: stored.project } : null;
+}
+
 /** The approved asks on one public Project, open or ended, for its page. */
 export async function listPublicProjectAsks(
   reference: ProjectReference,
