@@ -57,3 +57,5 @@ _Avoid_: Uptime, health, monitor
 - Nothing on a Track is inferred. A mark exists because a source reported it on that day.
 - What a Call is, and where it stands, is decided by Calls. The Profile shows it.
 - What came in on a project (responses to its asks, and the invites still waiting) shows on that project's page, under its asks, for the people who own it. Exchanges owns the responses and Projects owns the invites; the Profile lists them and moves nothing but a reply or a close.
+- A Project the person co-owns but did not start is a row in their list that opens to what came in and who took part, read for its starter. Asks stay the starter's alone, and sending, sharing and the picture belong to the starter's Grid, so none of them show on a co-owned row.
+- The credits both sides kept reach the owner's Statements through the Profile read (`credits`), from `projectEngagements/`; the Profile stores none of them.
