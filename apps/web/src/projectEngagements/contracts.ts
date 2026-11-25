@@ -124,7 +124,6 @@ export const engagementSchema = z
     partyId: idSchema,
     ownerId: idSchema,
     projectId: idSchema,
-    projectTitle: z.string().max(300),
     role: engagementRoleSchema,
     brief: engagementBriefSchema.nullable(),
     state: engagementStateSchema,
@@ -343,6 +342,8 @@ export const engagementViewSchema = engagementSchema.extend({
   counterpart: z
     .object({ name: z.string(), path: z.string().nullable() })
     .strict(),
+  /** The Project's title as it reads now; the record keeps none. */
+  projectTitle: z.string(),
   projectPath: z.string().nullable(),
 });
 export type EngagementView = z.infer<typeof engagementViewSchema>;

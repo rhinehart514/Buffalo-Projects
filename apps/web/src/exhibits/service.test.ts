@@ -12,6 +12,11 @@ afterEach(restoreAdminNetworkFixture);
 
 function setup() {
   const fixture = installAdminNetworkFixture("owner", "owner@example.com");
+  fixture.seed("builders/owner", {
+    status: "active",
+    email: "owner@example.com",
+    privacy: "public",
+  });
   fixture.seed("builders/owner/projects/project", {
     title: "Prototype",
     privacy: "public",

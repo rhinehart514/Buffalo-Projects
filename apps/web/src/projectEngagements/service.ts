@@ -53,11 +53,16 @@ import { readOpenOrganizationBrief } from "@/organizations/publishedOfferings";
 import { organizationFromSnapshot } from "@/organizations/repository";
 import { ORGANIZATIONS_COLLECTION } from "@/organizations/storagePaths";
 import { readOpenAsk } from "@/projectAsks/service";
-import { requireProjectAccess } from "@/projects/authority";
+import {
+  projectPageIsPublic,
+  requireProjectAccess,
+  type ProjectAccess,
+} from "@/projects/authority";
 import {
   projectCreditSourceSchema,
   publicCreditOwnerIsPublic,
   publicProjectCreditPath,
+  type PublicCreditProject,
 } from "@/projects/publicCredits";
 import {
   projectAuthoritySchema,
@@ -74,14 +79,16 @@ import { adminDb } from "@/services/firebaseAdmin";
 export const ENGAGEMENTS_COLLECTION = "projectEngagements";
 const LIST_LIMIT = 200;
 
-/** One record per party, Project, role and answered brief. */
+/**
+ * One record per party, Project and role. A second brief answered in the same
+ * role reopens the record once it is closed; it never makes a second one.
+ */
 export function engagementId(input: {
   partyKind: PartyKind;
   partyId: string;
   ownerId: string;
   projectId: string;
   role: EngagementRole;
-  briefId: string | null;
 }): string {
   return createHash("sha256")
     .update(
@@ -91,7 +98,6 @@ export function engagementId(input: {
         input.ownerId,
         input.projectId,
         input.role,
-        input.briefId ?? "",
       ]),
     )
     .digest("hex");
@@ -117,25 +123,25 @@ async function readEngagement(
   return parseEngagement(await transaction.get(engagements(database).doc(id)));
 }
 
-function sortRecent(records: ProjectEngagement[]): ProjectEngagement[] {
-  return records.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-}
-
+/**
+ * The most recently changed engagements that match, newest first. The order
+ * is applied before the limit, so a long history drops its oldest records,
+ * not arbitrary ones. Each filter combination has an index in
+ * firestore.indexes.json.
+ */
 async function queryEngagements(
   database: Firestore,
   filters: ReadonlyArray<readonly [string, string]>,
 ): Promise<ProjectEngagement[]> {
-  let query = engagements(database).limit(LIST_LIMIT);
+  let query = engagements(database).orderBy("updatedAt", "desc");
   for (const [field, value] of filters) {
     query = query.where(field, "==", value);
   }
-  const snapshot = await query.get();
-  return sortRecent(
-    snapshot.docs.flatMap((document) => {
-      const record = parseEngagement(document);
-      return record ? [record] : [];
-    }),
-  );
+  const snapshot = await query.limit(LIST_LIMIT).get();
+  return snapshot.docs.flatMap((document) => {
+    const record = parseEngagement(document);
+    return record ? [record] : [];
+  });
 }
 
 function expectRevision(
@@ -191,8 +197,33 @@ function underRules<T>(
 }
 
 const buildRule = (message: string) => new BuildInvalid(message);
+
+const BOTH_SIDES =
+  "You act for both sides of this engagement. Someone else has to sign for the other side.";
+
+/** Nobody signs for an Organization and for a Project it is engaged with. */
+async function refuseOrganizationGrantHolder(
+  transaction: Transaction,
+  database: Firestore,
+  organizationId: string,
+  actorId: string,
+  refuse: Error,
+) {
+  const { allowed } = await readPartyAuthority(
+    transaction,
+    database,
+    { kind: "organization", id: organizationId },
+    { uid: actorId, emailVerified: true },
+    "read",
+  );
+  if (allowed) {
+    throw refuse;
+  }
+}
 const organizationRule = (message: string) =>
   new OrganizationTeamError(message, 422);
+
+const projectTitleSchema = z.object({ title: z.string() });
 
 const builderFieldsSchema = z.object({
   name: z.string().trim().min(1).optional(),
@@ -216,7 +247,7 @@ async function readProject(
   transaction: Transaction,
   database: Firestore,
   reference: ProjectReference,
-): Promise<ProjectAuthority | null> {
+): Promise<ProjectAccess | null> {
   const [owner, document] = await Promise.all([
     transaction.get(database.collection("builders").doc(reference.ownerId)),
     transaction.get(
@@ -228,7 +259,14 @@ async function readProject(
     !isBuilderAccountDisabled(owner.data() ?? {}) &&
     document.exists &&
     parsed.success
-    ? parsed.data
+    ? {
+        ...parsed.data,
+        pageIsPublic: projectPageIsPublic(
+          reference.ownerId,
+          owner.data(),
+          parsed.data,
+        ),
+      }
     : null;
 }
 
@@ -246,7 +284,7 @@ async function readOpenAskBrief(
     throw unavailable("This brief is no longer open");
   }
   const project = await readProject(transaction, database, ask.project);
-  if (project?.privacy !== "public") {
+  if (!project?.pageIsPublic) {
     throw unavailable("This brief is no longer open");
   }
   return {
@@ -396,6 +434,15 @@ async function proposeAsProject(
           project,
           command.project.ownerId,
         );
+  if (party.kind === "organization") {
+    await refuseOrganizationGrantHolder(
+      transaction,
+      database,
+      party.id,
+      actorId,
+      new BuildInvalid(BOTH_SIDES),
+    );
+  }
   const brief = command.briefId
     ? await readOpenBrief(
         transaction,
@@ -413,13 +460,11 @@ async function proposeAsProject(
       ownerId: command.project.ownerId,
       projectId: command.project.projectId,
       role: command.role,
-      briefId: brief?.id ?? null,
     }),
     partyKind: party.kind,
     partyId: party.id,
     ownerId: command.project.ownerId,
     projectId: command.project.projectId,
-    projectTitle: project.title,
     role: command.role,
     brief,
   };
@@ -443,6 +488,10 @@ async function proposeFromAsk(
   actor: EngagementActor,
   conflict: () => Error,
 ): Promise<ProjectEngagement> {
+  // While public pages are closed, an ask takes no one new.
+  if (!publicProfilesOpen()) {
+    throw new BuildInvalid("This ask is no longer open");
+  }
   const ask = await readOpenAsk(
     command.askId,
     transaction,
@@ -452,7 +501,7 @@ async function proposeFromAsk(
   const project = ask
     ? await readProject(transaction, database, ask.project)
     : null;
-  if (!ask || project?.privacy !== "public") {
+  if (!ask || !project?.pageIsPublic) {
     throw new BuildInvalid("This ask is no longer open");
   }
   const person = await transaction.get(
@@ -488,13 +537,11 @@ async function proposeFromAsk(
       ownerId: ask.project.ownerId,
       projectId: ask.project.projectId,
       role: command.role,
-      briefId: brief?.id ?? null,
     }),
     partyKind: "builder",
     partyId: actorId,
     ownerId: ask.project.ownerId,
     projectId: ask.project.projectId,
-    projectTitle: project.title,
     role: command.role,
     brief,
   };
@@ -543,6 +590,15 @@ async function builderSide(
     "edit",
     database,
   );
+  if (current.partyKind === "organization") {
+    await refuseOrganizationGrantHolder(
+      transaction,
+      database,
+      current.partyId,
+      actorId,
+      new BuildForbidden("Engagement is unavailable"),
+    );
+  }
   return "project";
 }
 
@@ -647,7 +703,7 @@ async function resolvePublicProject(
   transaction: Transaction,
   database: Firestore,
   projectUrl: string,
-): Promise<{ reference: ProjectReference; title: string }> {
+): Promise<{ reference: ProjectReference }> {
   const unavailable = () =>
     new OrganizationTeamError(
       "Paste the link to a public Buffalo Projects project page.",
@@ -689,8 +745,23 @@ async function resolvePublicProject(
   }
   return {
     reference: { ownerId: resolved.storageOwnerId, projectId: snapshot.id },
-    title: project.data.title,
   };
+}
+
+/** Whoever owns or co-owns a Project cannot also answer for an Organization engaged with it. */
+async function refuseProjectOwner(
+  transaction: Transaction,
+  database: Firestore,
+  reference: ProjectReference,
+  actorId: string,
+) {
+  const project = await readProject(transaction, database, reference);
+  const relationship = project
+    ? projectRelationship(reference.ownerId, project, actorId)
+    : null;
+  if (relationship === "owner" || relationship === "co_owner") {
+    throw new OrganizationTeamError(BOTH_SIDES, 422);
+  }
 }
 
 export async function executeOrganizationEngagement(
@@ -726,6 +797,12 @@ export async function executeOrganizationEngagement(
         database,
         command.projectUrl,
       );
+      await refuseProjectOwner(
+        transaction,
+        database,
+        project.reference,
+        subject.uid,
+      );
       const facts: ProposalFacts = {
         id: engagementId({
           partyKind: "organization",
@@ -733,13 +810,11 @@ export async function executeOrganizationEngagement(
           ownerId: project.reference.ownerId,
           projectId: project.reference.projectId,
           role: command.role,
-          briefId: null,
         }),
         partyKind: "organization",
         partyId: organizationId,
         ownerId: project.reference.ownerId,
         projectId: project.reference.projectId,
-        projectTitle: project.title,
         role: command.role,
         brief: null,
       };
@@ -761,6 +836,12 @@ export async function executeOrganizationEngagement(
     ) {
       throw new OrganizationTeamError("Engagement unavailable.", 404);
     }
+    await refuseProjectOwner(
+      transaction,
+      database,
+      { ownerId: current.ownerId, projectId: current.projectId },
+      subject.uid,
+    );
     expectRevision(current, command.expectedRevision, conflict);
     const next = underRules(
       () => applyEngagementCommand(current, command, actor),
@@ -861,7 +942,7 @@ function partyReader(database: Firestore) {
 function credit(
   engagement: ProjectEngagement,
   party: PublicParty,
-  projectPath: string,
+  project: PublicCreditProject,
   builderName: string | null = null,
 ): PublicEngagementCredit {
   return {
@@ -871,8 +952,8 @@ function credit(
     label: engagementRoleLabels[engagement.role],
     partyLabel: engagementPartyRoleLabels[engagement.role],
     party,
-    projectTitle: engagement.projectTitle,
-    projectPath,
+    projectTitle: project.title,
+    projectPath: project.path,
     creditedAt: creditedAt(engagement),
   };
 }
@@ -929,7 +1010,7 @@ async function engagementViews(
       ),
     ),
   ];
-  const [peopleDocs, organizationDocs, paths] = await Promise.all([
+  const [peopleDocs, organizationDocs, projectDocs, paths] = await Promise.all([
     people.length
       ? database.getAll(
           ...people.map((id) => database.collection("builders").doc(id)),
@@ -939,6 +1020,13 @@ async function engagementViews(
       ? database.getAll(
           ...organizationIds.map((id) =>
             database.collection(ORGANIZATIONS_COLLECTION).doc(id),
+          ),
+        )
+      : [],
+    records.length
+      ? database.getAll(
+          ...records.map((record) =>
+            projectDocument(record.ownerId, record.projectId, database),
           ),
         )
       : [],
@@ -979,8 +1067,15 @@ async function engagementViews(
     if (!counterpart) {
       return [];
     }
+    const title = projectTitleSchema.safeParse(projectDocs[index]?.data());
     return [
-      { ...record, viewer, counterpart, projectPath: paths[index] ?? null },
+      {
+        ...record,
+        viewer,
+        counterpart,
+        projectTitle: title.success ? title.data.title : "A removed project",
+        projectPath: paths[index]?.path ?? null,
+      },
     ];
   });
 }
@@ -992,7 +1087,9 @@ export async function listProjectEngagements(
 ): Promise<EngagementView[]> {
   await database.runTransaction(async (transaction) => {
     await requireActiveBuilder(transaction, database, actorId);
-    await requireProjectAccess(transaction, project, actorId, "read", database);
+    // What the two sides said to each other is for the people who sign for the
+    // Project, not for those who only collaborate on it.
+    await requireProjectAccess(transaction, project, actorId, "edit", database);
   });
   return engagementViews(
     database,
@@ -1237,7 +1334,7 @@ export async function listProfileCredits(
       ),
     )
   ).flat();
-  const paths = new Map<string, Promise<string | null>>();
+  const paths = new Map<string, Promise<PublicCreditProject | null>>();
   const partyOf = partyReader(database);
   const credits = await Promise.all(
     records.map(async (record) => {
@@ -1258,7 +1355,10 @@ export async function listProfileCredits(
         partyOf(record.partyKind, record.partyId),
       ]);
       return path && party
-        ? credit(record, party, admittedPaths.get(projectKey) ?? path)
+        ? credit(record, party, {
+            ...path,
+            path: admittedPaths.get(projectKey) ?? path.path,
+          })
         : null;
     }),
   );

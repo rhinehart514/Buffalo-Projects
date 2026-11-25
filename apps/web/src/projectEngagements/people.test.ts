@@ -139,7 +139,6 @@ describe("a person as the other party", () => {
         partyId: "dan",
         ...project,
         role: "contributor",
-        briefId: null,
       }),
     );
     // Only the named person sees it, and nothing is public yet.
@@ -176,7 +175,6 @@ describe("a person as the other party", () => {
     expect(await listPartyCredits("dan", db)).toEqual([
       expect.objectContaining({
         partyLabel: "Helped make",
-        projectTitle: "Mural wall",
         projectPath: "/b/maya/mural-wall",
         builderName: "Maya",
       }),
@@ -398,7 +396,6 @@ describe("a person answers a Project's open ask", () => {
       partyId: "dan",
       ownerId: "maya",
       projectId: "mural",
-      projectTitle: "Mural wall",
       proposal: { side: "party", actorId: "dan" },
       credit: { project: false, party: true },
     });

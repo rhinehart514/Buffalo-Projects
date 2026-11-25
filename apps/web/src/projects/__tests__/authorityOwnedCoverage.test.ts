@@ -34,7 +34,7 @@ const record = {
 
 function setup() {
   const fixture = createFirestoreFixture();
-  fixture.seed("builders/owner", { status: "active" });
+  fixture.seed("builders/owner", { status: "active", privacy: "public" });
   fixture.seed(path, project);
   return fixture;
 }
@@ -79,6 +79,17 @@ describe("current project authority", () => {
     expect(
       await currentPublicProjects([reference, missing], fixture.db),
     ).toEqual([null, null]);
+    fixture.seed(path, project);
+    // Public means readable on the owner's own page: not a private profile,
+    // and not a Project the owner took off it.
+    fixture.seed("builders/owner", { status: "active", privacy: "private" });
+    expect(await read()).toBeNull();
+    fixture.seed("builders/owner", { status: "active", privacy: "public" });
+    fixture.seed(path, { ...project, ownerPageHidden: ["owner"] });
+    expect(await read()).toBeNull();
+    expect(await currentPublicProjects([reference], fixture.db)).toEqual([
+      null,
+    ]);
     fixture.seed(path, project);
     fixture.seed("builders/owner", { disabled: true });
     expect(await read()).toBeNull();

@@ -124,7 +124,6 @@ describe("project engagements", () => {
       role: "requester",
       partyKind: "organization",
       partyId: ORG,
-      projectTitle: "Room booking",
       brief: { source: "offering", id: "brief", title: "Booking page" },
       credit: { project: true, party: false },
     });
@@ -134,7 +133,6 @@ describe("project engagements", () => {
         partyId: ORG,
         ...project,
         role: "requester",
-        briefId: "brief",
       }),
     );
 
@@ -248,7 +246,6 @@ describe("project engagements", () => {
           name: "The Hub",
           path: "/organizations/the-hub",
         },
-        projectTitle: "Room booking",
         projectPath: "/b/maker/room-booking",
         creditedAt: NOW.toISOString(),
       }),
@@ -391,7 +388,13 @@ describe("project engagements", () => {
     ).rejects.toBeInstanceOf(BuildInvalid);
 
     expect(await listOrganizationEngagements(ORG, steward, db)).toHaveLength(1);
-    expect(await listProjectEngagements("helper", project, db)).toHaveLength(1);
+    expect(await listProjectEngagements("partner", project, db)).toHaveLength(
+      1,
+    );
+    // A collaborator may edit, but what the two sides said is not theirs to read.
+    await expect(
+      listProjectEngagements("helper", project, db),
+    ).rejects.toBeInstanceOf(BuildForbidden);
     await expect(
       listProjectEngagements("stranger", project, db),
     ).rejects.toBeInstanceOf(BuildForbidden);
@@ -662,7 +665,6 @@ describe("profile credits", () => {
           name: "The Hub",
           path: "/organizations/the-hub",
         }),
-        projectTitle: "Room booking",
         projectPath: "/b/maker/room-booking",
       }),
     ]);
@@ -836,7 +838,6 @@ describe("credits signed by both sides", () => {
         state: "proposed",
         viewer: "party",
         counterpart: { name: "Maker", path: "/b/maker" },
-        projectTitle: "Room booking",
         projectPath: "/b/maker/room-booking",
         proposal: expect.objectContaining({
           message: "Ran the booking pilot with their front desk.",
@@ -892,7 +893,6 @@ describe("credits signed by both sides", () => {
       expect.objectContaining({
         builderName: "Maker",
         party: expect.objectContaining({ name: "The Hub" }),
-        projectTitle: "Room booking",
       }),
     ]);
     expect(await listProjectCredits(project, db)).toHaveLength(1);

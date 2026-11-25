@@ -34,6 +34,11 @@ const words = {
 function setup(privacy = "public") {
   vi.stubEnv("PUBLIC_PROFILES_OPEN", "true");
   const fixture = installAdminNetworkFixture("owner", "owner@example.com");
+  fixture.seed("builders/owner", {
+    status: "active",
+    email: "owner@example.com",
+    privacy: "public",
+  });
   fixture.seed("builders/owner/projects/project", { title: "Mural", privacy });
   fixture.seed("builders/owner/projects/other", { title: "Zine", privacy });
   return fixture;

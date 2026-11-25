@@ -200,9 +200,9 @@ export async function executeAsk(actorId: string, command: AskCommand) {
         ) {
           throw new BuildInvalid("Save the ask again before publishing it");
         }
-        if (project.privacy !== "public") {
+        if (!project.pageIsPublic) {
           throw new BuildInvalid(
-            "The Project must be public before an ask on it is published",
+            "The Project must be public, and on your page, before an ask on it is published",
           );
         }
       }

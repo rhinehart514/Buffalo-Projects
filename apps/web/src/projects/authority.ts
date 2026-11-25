@@ -1,7 +1,11 @@
 import "server-only";
 
 import type { ProjectReference } from "@buffalo/schema";
-import type { Firestore, Transaction } from "firebase-admin/firestore";
+import type {
+  DocumentData,
+  Firestore,
+  Transaction,
+} from "firebase-admin/firestore";
 
 import {
   projectAuthoritySchema,
@@ -12,8 +16,43 @@ import {
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { BuildForbidden } from "@/lib/operationErrors";
-import { projectDocument } from "@/projects/repository";
+import { publicCreditOwnerIsPublic } from "@/projects/publicCredits";
+import {
+  isProjectVisibleOnBuilderPage,
+  projectDocument,
+} from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
+
+/**
+ * One rule for "open to others": a Project is open only where its own page is
+ * publicly readable. Its owner is active with a public profile, the Project is
+ * public, and the owner has not taken it off their page.
+ */
+export function projectPageIsPublic(
+  ownerId: string,
+  owner: DocumentData | undefined,
+  project: ProjectAuthority,
+): boolean {
+  return (
+    owner !== undefined &&
+    !isBuilderAccountDisabled(owner) &&
+    publicCreditOwnerIsPublic(owner) &&
+    project.privacy === "public" &&
+    isProjectVisibleOnBuilderPage(
+      {
+        builderId: ownerId,
+        ownerPageHidden: project.ownerPageHidden,
+        ownerPageVisible: project.ownerPageVisible,
+      },
+      ownerId,
+    )
+  );
+}
+
+export type ProjectAccess = ProjectAuthority & {
+  /** Whether the Project's own page is publicly readable right now. */
+  readonly pageIsPublic: boolean;
+};
 
 /** Grant and account state are read inside the same transaction as the write. */
 export async function requireProjectAccess(
@@ -22,7 +61,7 @@ export async function requireProjectAccess(
   actorId: string,
   access: "owner" | "edit" | "read" = "owner",
   database: Firestore = adminDb,
-): Promise<ProjectAuthority> {
+): Promise<ProjectAccess> {
   const [owner, document] = await Promise.all([
     transaction.get(database.collection("builders").doc(reference.ownerId)),
     transaction.get(
@@ -49,7 +88,10 @@ export async function requireProjectAccess(
   ) {
     throw new BuildForbidden("Project access is required");
   }
-  return project;
+  return {
+    ...project,
+    pageIsPublic: projectPageIsPublic(reference.ownerId, owner.data(), project),
+  };
 }
 
 /**
@@ -96,9 +138,8 @@ export async function currentPublicProjects(
       return null;
     }
     const project = projectAuthoritySchema.safeParse(document.data());
-    return !isBuilderAccountDisabled(owner.data() ?? {}) &&
-      project.success &&
-      project.data.privacy === "public"
+    return project.success &&
+      projectPageIsPublic(reference.ownerId, owner.data(), project.data)
       ? project.data
       : null;
   });
@@ -118,10 +159,9 @@ export async function currentPublicProject(
   ]);
   const project = projectAuthoritySchema.safeParse(document.data());
   return owner.exists &&
-    !isBuilderAccountDisabled(owner.data() ?? {}) &&
     document.exists &&
     project.success &&
-    project.data.privacy === "public"
+    projectPageIsPublic(reference.ownerId, owner.data(), project.data)
     ? project.data
     : null;
 }

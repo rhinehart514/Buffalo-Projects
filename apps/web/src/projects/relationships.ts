@@ -8,6 +8,8 @@ export const projectAuthoritySchema = storedProjectSchema
     privacy: true,
     coOwnerIds: true,
     collaboratorIds: true,
+    ownerPageHidden: true,
+    ownerPageVisible: true,
   })
   .extend({
     coOwnerIds: storedProjectSchema.shape.coOwnerIds.nullish(),

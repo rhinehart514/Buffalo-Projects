@@ -25,7 +25,6 @@ export interface ProposalFacts {
   readonly partyId: string;
   readonly ownerId: string;
   readonly projectId: string;
-  readonly projectTitle: string;
   readonly role: EngagementRole;
   readonly brief: EngagementBrief | null;
 }
@@ -72,6 +71,9 @@ export function allowedEngagementActions(
       actions.push("update");
       if (side === "party") {
         actions.push("accept", "request_changes");
+      } else {
+        // A delivery the requester never answers must not hold the record open.
+        actions.push("end");
       }
       break;
     default:
@@ -258,11 +260,20 @@ export function applyEngagementCommand(
   return engagementSchema.parse(next);
 }
 
-/** The state in which a role's relationship has been agreed and can be credited. */
+/**
+ * The state in which a role's relationship has been agreed and can be
+ * credited. A relationship that was active and then ended stays credited:
+ * that it happened is still true. One never confirmed (declined, withdrawn)
+ * has no `confirmedAt` and never is.
+ */
 export function isCreditedState(engagement: ProjectEngagement): boolean {
-  return engagement.role === "requester"
-    ? engagement.state === "accepted"
-    : engagement.state === "active";
+  if (engagement.role === "requester") {
+    return engagement.state === "accepted";
+  }
+  return (
+    engagement.state === "active" ||
+    (engagement.state === "ended" && engagement.confirmedAt !== null)
+  );
 }
 
 /** Both sides opted in and the relationship reached its credited state. */

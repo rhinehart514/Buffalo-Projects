@@ -94,7 +94,7 @@ export async function executeResponse(
         "owner",
         db,
       );
-      if (project.privacy !== "public") {
+      if (!project.pageIsPublic) {
         throw new BuildForbidden();
       }
       const side = projectRelationship(ask.project.ownerId, project, actorId);
