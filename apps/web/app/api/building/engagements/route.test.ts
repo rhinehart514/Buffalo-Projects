@@ -2,6 +2,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BuildConflict, BuildForbidden } from "@/lib/operationErrors";
+import * as invalidation from "@/organizations/invalidation";
 import * as engagements from "@/projectEngagements/service";
 import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
 
@@ -16,6 +17,9 @@ const forProject = vi
   .spyOn(engagements, "listProjectEngagements")
   .mockResolvedValue([]);
 const execute = vi.spyOn(engagements, "executeBuilderEngagement");
+const refresh = vi
+  .spyOn(invalidation, "invalidateOrganizationById")
+  .mockImplementation(() => undefined);
 const { GET, POST } = await import("./route");
 const url = "https://buffaloprojects.com/api/building/engagements";
 const deliver = JSON.stringify({
@@ -87,6 +91,25 @@ describe("/api/building/engagements", () => {
       );
     }
     expect(execute).toHaveBeenCalledTimes(3);
+  });
+
+  it("refreshes an Organization's page after a write that names it, and not one that names a person", async () => {
+    // SAFETY: the route only reads the party off the service result.
+    execute.mockResolvedValueOnce({
+      id: "e1",
+      partyKind: "organization",
+      partyId: "organization:hub",
+    } as never);
+    await POST(jsonRequest(url, deliver));
+    expect(refresh).toHaveBeenCalledWith("organization:hub");
+    // SAFETY: the route only reads the party off the service result.
+    execute.mockResolvedValueOnce({
+      id: "e2",
+      partyKind: "builder",
+      partyId: "dan",
+    } as never);
+    await POST(jsonRequest(url, deliver));
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it("executes commands and maps conflicts and invalid bodies", async () => {

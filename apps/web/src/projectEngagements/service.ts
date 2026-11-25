@@ -129,7 +129,7 @@ async function readEngagement(
  * not arbitrary ones. Each filter combination has an index in
  * firestore.indexes.json.
  */
-async function queryEngagements(
+export async function queryEngagements(
   database: Firestore,
   filters: ReadonlyArray<readonly [string, string]>,
 ): Promise<ProjectEngagement[]> {

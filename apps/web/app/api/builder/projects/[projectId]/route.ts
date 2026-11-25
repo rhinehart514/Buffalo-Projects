@@ -5,6 +5,7 @@ import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import { readJsonBody } from "@/lib/http/body";
 import { jsonResponse } from "@/lib/http/response";
+import { projectVisibilityChanged } from "@/projectEngagements/visibility";
 import { ProjectLifecycleConflictError } from "@/projects/errors";
 import {
   getProject,
@@ -228,6 +229,12 @@ export async function PUT(request: Request, context: RouteContext) {
       decoded.uid,
       updates,
     );
+    if ("privacy" in updates) {
+      await projectVisibilityChanged({
+        ownerId: resolved.storageOwnerId,
+        projectId,
+      });
+    }
     const updated = await getProject(resolved.storageOwnerId, projectId);
     return jsonResponse({
       project: projectSchema.parse(updated),

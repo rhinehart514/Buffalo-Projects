@@ -248,7 +248,6 @@ export async function seedEngagements(db, devUid, participantUid) {
   const dev = {
     ownerId: devUid,
     projectId: DEV_PROJECT,
-    projectTitle: "PuckTracker",
   };
   const rows = [
     // Delivered to the Organization: its team accepts or asks for changes.
@@ -323,7 +322,6 @@ export async function seedEngagements(db, devUid, participantUid) {
     engagement(now, {
       ownerId: "fixture-maya",
       projectId: "mural",
-      projectTitle: "Mural wall",
       partyKind: "builder",
       partyId: "fixture-dan",
       role: "contributor",
@@ -380,7 +378,6 @@ export async function seedEngagements(db, devUid, participantUid) {
     engagement(now, {
       ownerId: "fixture-maya",
       projectId: "mural",
-      projectTitle: "Mural wall",
       partyKind: "builder",
       partyId: devUid,
       role: "contributor",
