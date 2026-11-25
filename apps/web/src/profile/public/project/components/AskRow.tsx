@@ -63,7 +63,7 @@ export function AskRow({
             <p className={styles["sub"]}>How it ended: {ask.resolution}</p>
           ) : null}
         </td>
-        <td data-cell="line" className={styles["muted"]}>
+        <td data-cell="side" className={styles["muted"]}>
           {ask.reach ?? "Anyone"}
         </td>
         <td className={styles["fit"]} data-cell="side">
