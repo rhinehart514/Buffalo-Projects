@@ -13,6 +13,7 @@ import {
 import styles from "../ProjectPage.module.css";
 
 import { valueOf } from "@/building/ui/Fields";
+import { DetailRow, DetailWord } from "@/components/patterns/Detail";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -24,12 +25,11 @@ import { publicAskState } from "@/projectAsks/ui/askWords";
 import { AskTakePartForm } from "@/projectEngagements/ui/AskTakePartForm";
 import { useAuthStore } from "@/stores/authStore";
 
-const COLUMNS = 5;
-
 /**
- * One ask as a row of the project's asks table: whether it needs or offers,
- * what, for whom, where it stands, and the way to answer. Answering opens
- * in place in the row under it. A row whose ask ended stays, saying how.
+ * One ask as a row of the project's asks: a mark for where it stands, its
+ * title, and whether it needs or offers and until when. Pressing it opens
+ * the owner's words and the way to answer in place under it. An ask that
+ * ended stays, saying how.
  */
 export function AskRow({
   ask,
@@ -39,77 +39,59 @@ export function AskRow({
   ask: PublicAsk;
   /** Who reads an answer: the project's maker. */
   makerName: string;
-  /** The page was opened for this ask: its answer starts open. */
+  /** The page was opened for this ask: it starts open. */
   focused?: boolean;
 }) {
   const open = ask.status === "open";
-  const [answering, setAnswering] = useState(focused && open);
+  const [expanded, setExpanded] = useState(focused);
   // Opened by a press, focus follows into the answer; opened by the page's
   // address, it waits for the reader.
   const [pressed, setPressed] = useState(false);
   const { word, tone } = publicAskState(ask);
-  const answerId = useId();
+  const bodyId = useId();
 
   return (
-    <>
-      <tr
-        id={`ask-${ask.id}`}
-        data-focus={focused ? "" : undefined}
-        data-ended={open ? undefined : ""}
-      >
-        <td className={styles["fit"]} data-cell="side">
-          {ask.kind === "need" ? "Needs" : "Offers"}
-        </td>
-        <td data-cell="lead">
-          <div className={styles["strong"]}>
-            {focused ? (
-              ask.title
-            ) : (
-              <Link href={`/asks/${ask.id}`}>{ask.title}</Link>
-            )}
-          </div>
-          <p className={`${styles["sub"]} ${styles["pre"]}`}>{ask.text}</p>
-          {ask.resolution ? (
-            <p className={styles["sub"]}>How it ended: {ask.resolution}</p>
-          ) : null}
-        </td>
-        <td data-cell="side" className={styles["muted"]}>
-          {ask.reach ?? "Anyone"}
-        </td>
-        <td className={styles["fit"]} data-cell="side">
-          <span className={styles["word"]} data-tone={tone}>
+    <DetailRow
+      id={`ask-${ask.id}`}
+      state={open ? "open" : ask.status === "resolved" ? "done" : "ended"}
+      title={ask.title}
+      open={expanded}
+      controls={bodyId}
+      onToggle={() => {
+        setPressed(!expanded);
+        setExpanded(!expanded);
+      }}
+      meta={
+        <>
+          <span>{ask.kind === "need" ? "Needs" : "Offers"}</span>
+          <DetailWord
+            tone={tone === "open" ? "live" : tone === "good" ? "good" : "quiet"}
+          >
             {word}
-          </span>
-        </td>
-        <td className={styles["fit"]} data-cell="act">
-          {open && !answering ? (
-            <Button
-              size="sm"
-              aria-expanded={false}
-              aria-controls={answerId}
-              onClick={() => {
-                setPressed(true);
-                setAnswering(true);
-              }}
-            >
-              {ask.kind === "need" ? "Offer to help" : "Ask about it"}
-            </Button>
+          </DetailWord>
+        </>
+      }
+    >
+      {expanded ? (
+        <div className={styles["askBody"]}>
+          <p className={styles["askText"]}>{ask.text}</p>
+          <p className={styles["askFacts"]}>
+            <span>For {ask.reach ?? "anyone"}</span>
+            <Link href={`/asks/${ask.id}`}>Its own link</Link>
+          </p>
+          {ask.resolution ? (
+            <p className={styles["askText"]}>How it ended: {ask.resolution}</p>
           ) : null}
-        </td>
-      </tr>
-      {open && answering ? (
-        <tr className={styles["answerRow"]} id={answerId}>
-          <td colSpan={COLUMNS} data-cell="line">
+          {open ? (
             <AskAnswer
               askId={ask.id}
               makerName={makerName}
               takeFocus={pressed}
-              onClose={focused ? undefined : () => setAnswering(false)}
             />
-          </td>
-        </tr>
+          ) : null}
+        </div>
       ) : null}
-    </>
+    </DetailRow>
   );
 }
 
@@ -128,13 +110,11 @@ function AskAnswer({
   askId,
   makerName,
   takeFocus,
-  onClose,
 }: {
   askId: string;
   makerName: string;
   /** Move focus into the answer once it can be typed in. */
   takeFocus: boolean;
-  onClose: (() => void) | undefined;
 }) {
   const initialize = useAuthStore((state) => state.initialize);
   const user = useAuthStore((state) => state.user);
@@ -308,11 +288,6 @@ function AskAnswer({
               Only {firstName} and the people who run this project read it. It
               grants no access and sends no email.
             </p>
-            {onClose ? (
-              <Button type="button" variant="ghost" onClick={onClose}>
-                Cancel
-              </Button>
-            ) : null}
             <Button type="submit" status={busy ? "pending" : "idle"}>
               Send to {firstName}
             </Button>

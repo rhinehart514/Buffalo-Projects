@@ -1,11 +1,21 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { AskRow } from "./components/AskRow";
 import { OwnerOr } from "./components/ProjectOwnerTools";
 import { toEntryDate } from "./components/workEntryHelpers";
 import styles from "./ProjectPage.module.css";
 
-import { Display } from "@/components/ui/Display";
+import {
+  DetailEvent,
+  DetailFeed,
+  DetailHead,
+  DetailPage,
+  DetailProperties,
+  DetailProperty,
+  DetailRows,
+  DetailSection,
+  DetailWord,
+} from "@/components/patterns/Detail";
 import type {
   PublicBuilderClient,
   PublicGitHubActivity,
@@ -26,7 +36,7 @@ interface Props {
   handle: string;
   builderHref: string | null;
   gitHubActivity?: PublicGitHubActivity | null;
-  /** Opened from one ask's own address: that ask leads, its answer open. */
+  /** Opened from one ask's own address: that ask leads, open. */
   focusAskId?: string;
 }
 
@@ -49,29 +59,42 @@ function format(formatter: Intl.DateTimeFormat, value: Date | string | null) {
   return Number.isNaN(date.getTime()) ? "" : formatter.format(date);
 }
 
-function sourceWord(source: PublicWorkEntryClient["source"]): string {
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/u).filter(Boolean);
+  const letters =
+    parts.length > 1
+      ? `${parts[0]?.[0] ?? ""}${parts[parts.length - 1]?.[0] ?? ""}`
+      : (parts[0]?.slice(0, 2) ?? "");
+  return letters.toUpperCase() || "?";
+}
+
+/** Where a logged entry came from, and the mark its line carries. */
+function sourceOf(
+  source: PublicWorkEntryClient["source"],
+  maker: string,
+): { word: string; mark: string } {
   switch (source) {
     case "github_commit":
     case "github_release":
     case "github_pr":
     case "github_issue":
-      return "GitHub";
+      return { word: "from GitHub", mark: "GH" };
     case "agent":
-      return "An agent";
+      return { word: "by an agent", mark: "AI" };
     case "cli":
-      return "The CLI";
+      return { word: "from the CLI", mark: "CL" };
     case "mcp":
-      return "MCP";
+      return { word: "over MCP", mark: "AI" };
     case "rss":
-      return "RSS";
+      return { word: "from RSS", mark: "RS" };
     case "webhook":
-      return "A webhook";
+      return { word: "from a webhook", mark: "WH" };
     case "calendar":
-      return "Calendar";
+      return { word: "from a calendar", mark: "CA" };
     case "linear":
-      return "Linear";
+      return { word: "from Linear", mark: "LI" };
     default:
-      return "By hand";
+      return { word: "by hand", mark: initialsOf(maker) };
   }
 }
 
@@ -89,11 +112,21 @@ function orderAsks(asks: readonly PublicAsk[], focusAskId?: string) {
   );
 }
 
+interface Happening {
+  id: string;
+  at: Date | null;
+  mark: string;
+  line: ReactNode;
+  note?: string | null;
+  quote?: string | null;
+}
+
 /**
- * One project's page, for everyone, as a sheet of tables: what it asks for,
- * who took part, and the work, each with its columns named and one row per
- * thing. An ask's answer opens under its row. The owner gets the same page
- * with their controls in the same places.
+ * One project's page, for everyone, read as a detail view: what it is and
+ * what it asks for down the middle with everything that has happened under
+ * it, and its properties (status, links, who took part) down the side. An
+ * ask opens in place. The owner gets the same page with their controls in
+ * the same places.
  */
 export function ProjectPage({
   builder,
@@ -108,6 +141,8 @@ export function ProjectPage({
 }: Props) {
   const isPublic = project.privacy === "public";
   const live = project.projectUrlStatus === "live";
+  const firstName = builder.name.split(/\s+/u)[0] ?? builder.name;
+  const makerHref = builderHref ?? `/b/${handle}`;
   // A vouch with no project belongs to the person's page, not to each project.
   const witnesses = vouches.filter(
     (vouch) => vouch.authorName && vouch.projectId === project.id,
@@ -116,331 +151,237 @@ export function ProjectPage({
   const openAsks = asks.filter((ask) => ask.status === "open").length;
   const signals = project.proofStatements ?? [];
 
-  const links: Array<{ word: string; href: string }> = [];
+  const links: Array<{ label: string; href: string }> = [];
   if (project.projectUrl) {
-    links.push({ word: live ? "Live at" : "Site", href: project.projectUrl });
+    links.push({ label: "Site", href: project.projectUrl });
   }
   if (project.githubRepoUrl) {
-    links.push({ word: "Code", href: project.githubRepoUrl });
+    links.push({ label: "Code", href: project.githubRepoUrl });
   }
   if (
     project.evidenceBindings?.githubRepo &&
     !project.githubRepoUrl?.includes(project.evidenceBindings.githubRepo)
   ) {
     links.push({
-      word: "Code",
+      label: "Code",
       href: `https://github.com/${project.evidenceBindings.githubRepo}`,
     });
   }
   for (const url of sanitizeEvidenceUrls(
     project.evidenceBindings?.customUrls,
   )) {
-    links.push({ word: "Source", href: url });
+    links.push({ label: "Source", href: url });
   }
 
-  // One ledger, newest first: what the maker logged and what GitHub released.
-  const ledger = [
-    ...workEntries.map((entry) => ({
-      id: entry.id,
-      at: toEntryDate(entry),
-      title: entry.title,
-      note: entry.annotation ?? null,
-      source: sourceWord(entry.source),
-    })),
+  // Everything that has happened, newest first: logged work, releases,
+  // credit both sides confirmed, and what witnesses said.
+  const happenings: Happening[] = [
+    ...workEntries.map((entry) => {
+      const source = sourceOf(entry.source, builder.name);
+      return {
+        id: entry.id,
+        at: toEntryDate(entry),
+        mark: source.mark,
+        line: (
+          <>
+            <strong>{entry.title}</strong>, logged {source.word}
+          </>
+        ),
+        note: entry.annotation ?? null,
+      };
+    }),
     ...(gitHubActivity?.releases ?? []).map((release) => ({
       id: `release:${release.repo}:${release.tag}`,
       at: new Date(release.date),
-      title: `Released ${release.name || release.tag}`,
-      note: null,
-      source: "GitHub",
+      mark: "GH",
+      line: (
+        <>
+          <strong>Released {release.name || release.tag}</strong>, from GitHub
+        </>
+      ),
     })),
-  ].sort((a, b) => b.at.getTime() - a.at.getTime());
+    ...credits.map((credit) => ({
+      id: `credit:${credit.id}`,
+      at: new Date(credit.creditedAt),
+      mark: initialsOf(credit.party.name),
+      line: (
+        <>
+          <strong>{credit.party.name}</strong> credited as{" "}
+          {credit.label.toLowerCase()}, confirmed by both
+        </>
+      ),
+    })),
+    ...witnesses.map((vouch) => ({
+      id: `vouch:${vouch.id}`,
+      at: vouch.completedAt ? new Date(vouch.completedAt) : null,
+      mark: initialsOf(vouch.authorName ?? ""),
+      line: (
+        <>
+          <strong>{vouch.authorName}</strong>
+          {vouch.authorRole ? `, ${vouch.authorRole},` : ""} saw it happen (not
+          confirmed)
+        </>
+      ),
+      quote: vouch.text,
+    })),
+  ].sort((a, b) => (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0));
+  const lastLogged = workEntries
+    .map((entry) => toEntryDate(entry))
+    .sort((a, b) => b.getTime() - a.getTime())[0];
 
-  const asksTable =
-    asks.length > 0 ? (
-      <section
-        className={`${styles["plate"]} ${styles["wide"]}`}
-        aria-labelledby="project-asks"
-      >
-        <div className={styles["plateHead"]}>
-          <h2 className={styles["plateTitle"]} id="project-asks">
-            Asks
-          </h2>
-          <p className={styles["plateNote"]}>
-            {openAsks === 0
-              ? "Nothing open right now"
-              : openAsks === 1
-                ? "1 open to others"
-                : `${openAsks} open to others`}
-          </p>
-        </div>
-        <table className={styles["table"]}>
-          <thead>
-            <tr>
-              <th scope="col">Kind</th>
-              <th scope="col">What</th>
-              <th scope="col">For</th>
-              <th scope="col">Standing</th>
-              <th scope="col">
-                <span className="sr-only">Answer</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {asks.map((ask) => (
-              <AskRow
-                key={ask.id}
-                ask={ask}
-                makerName={builder.name}
-                focused={ask.id === focusAskId}
-              />
-            ))}
-          </tbody>
-        </table>
-      </section>
-    ) : null;
-
-  const peopleTable = (
-    <section className={styles["plate"]} aria-labelledby="project-people">
-      <div className={styles["plateHead"]}>
-        <h2 className={styles["plateTitle"]} id="project-people">
-          Who took part
-        </h2>
-        <p className={styles["plateNote"]}>
-          Credit shows once both sides confirm
-        </p>
-      </div>
-      <table className={styles["table"]}>
-        <thead>
-          <tr>
-            <th scope="col">Who</th>
-            <th scope="col">Part</th>
-            <th scope="col">Standing</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td data-cell="lead" className={styles["strong"]}>
-              {builderHref ? (
-                <Link href={builderHref}>{builder.name}</Link>
-              ) : (
-                builder.name
-              )}
-            </td>
-            <td data-cell="line" className={styles["muted"]}>
-              Makes it
-            </td>
-            <td className={styles["fit"]} data-cell="side">
-              Owner
-            </td>
-          </tr>
-          {credits.map((credit) => (
-            <tr key={credit.id}>
-              <td data-cell="lead" className={styles["strong"]}>
-                {credit.party.path ? (
-                  <Link href={credit.party.path}>{credit.party.name}</Link>
-                ) : (
-                  credit.party.name
-                )}
-              </td>
-              <td data-cell="line" className={styles["muted"]}>
-                {credit.label}
-              </td>
-              <td className={styles["fit"]} data-cell="side">
-                <span className={styles["word"]} data-tone="good">
-                  Confirmed
-                </span>
-                <span className={styles["muted"]}>
-                  {" "}
-                  {format(MONTH, credit.creditedAt)}
-                </span>
-              </td>
-            </tr>
-          ))}
-          {witnesses.map((vouch) => (
-            <tr key={vouch.id}>
-              <td data-cell="lead">
-                <div className={styles["strong"]}>{vouch.authorName}</div>
-                {vouch.authorRole ? (
-                  <p className={styles["sub"]}>{vouch.authorRole}</p>
-                ) : null}
-              </td>
-              <td data-cell="line">
-                <span className={styles["muted"]}>
-                  Saw it happen
-                  {vouch.relationship
-                    ? `, as ${vouch.relationship.toLowerCase()}`
-                    : ""}
-                </span>
-                {vouch.text ? (
-                  <p className={styles["sub"]}>&ldquo;{vouch.text}&rdquo;</p>
-                ) : null}
-              </td>
-              <td className={styles["fit"]} data-cell="side">
-                <span className={styles["word"]} data-tone="quiet">
-                  Not confirmed
-                </span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  );
-
-  const workTable = (
-    <section className={styles["plate"]} aria-labelledby="project-work">
-      <div className={styles["plateHead"]}>
-        <h2 className={styles["plateTitle"]} id="project-work">
-          The work
-        </h2>
-        {ledger.length > 0 ? (
-          <p className={styles["plateNote"]}>
-            {ledger.length === 1 ? "1 entry" : `${ledger.length} entries`}
-          </p>
+  const side = (
+    <>
+      <DetailProperties>
+        {live ? (
+          <DetailProperty label="Status">
+            <DetailWord tone="live">Live</DetailWord>
+          </DetailProperty>
         ) : null}
-      </div>
-      {ledger.length > 0 || signals.length > 0 ? (
-        <table className={styles["table"]}>
-          <thead>
-            <tr>
-              <th scope="col">Day</th>
-              <th scope="col">What happened</th>
-              <th scope="col">From</th>
-            </tr>
-          </thead>
-          <tbody>
-            {signals.map((statement) => (
-              <tr key={statement}>
-                <td className={styles["num"]} data-cell="side">
-                  Ongoing
-                </td>
-                <td data-cell="lead">{statement}</td>
-                <td
-                  className={`${styles["fit"]} ${styles["muted"]}`}
-                  data-cell="line"
-                >
-                  In {builder.name.split(/\s+/u)[0]}’s words
-                </td>
-              </tr>
-            ))}
-            {ledger.map((entry) => (
-              <tr key={entry.id}>
-                <td className={styles["num"]} data-cell="side">
-                  {format(DAY, entry.at)}
-                </td>
-                <td data-cell="lead">
-                  {entry.title}
-                  {entry.note ? (
-                    <p className={styles["sub"]}>{entry.note}</p>
-                  ) : null}
-                </td>
-                <td
-                  className={`${styles["fit"]} ${styles["muted"]}`}
-                  data-cell="line"
-                >
-                  {entry.source}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p className={styles["quiet"]}>
-          {builder.name} hasn’t logged work on this yet. What they log, by hand,
-          from GitHub or from an agent, shows here with where it came from.
+        <DetailProperty label="Seen by">
+          {isPublic ? "Anyone" : "Anyone with the link"}
+        </DetailProperty>
+        <DetailProperty label="Maker">
+          <a href={makerHref}>{builder.name}</a>
+        </DetailProperty>
+        {links.map((link, index) => (
+          <DetailProperty key={`${link.href}-${index}`} label={link.label}>
+            <a
+              href={
+                link.href.startsWith("http")
+                  ? link.href
+                  : `https://${link.href}`
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {hostOf(link.href)}
+            </a>
+          </DetailProperty>
+        ))}
+        {lastLogged ? (
+          <DetailProperty label="Last logged">
+            {format(DAY, lastLogged)}
+          </DetailProperty>
+        ) : null}
+        <DetailProperty label="Asks">
+          {openAsks > 0 ? (
+            <DetailWord tone="live">{openAsks} open</DetailWord>
+          ) : (
+            <DetailWord tone="quiet">None open</DetailWord>
+          )}
+        </DetailProperty>
+      </DetailProperties>
+      <DetailProperties title="Who took part">
+        <DetailProperty label="Makes it">
+          <a href={makerHref}>{builder.name}</a>
+        </DetailProperty>
+        {credits.map((credit) => (
+          <DetailProperty key={credit.id} label={credit.label}>
+            {credit.party.path ? (
+              <a href={credit.party.path}>{credit.party.name}</a>
+            ) : (
+              credit.party.name
+            )}{" "}
+            <DetailWord tone="good">
+              Confirmed {format(MONTH, credit.creditedAt)}
+            </DetailWord>
+          </DetailProperty>
+        ))}
+        {witnesses.map((vouch) => (
+          <DetailProperty key={vouch.id} label="Saw it">
+            <span>{vouch.authorName}</span>
+            <DetailWord tone="quiet">Not confirmed</DetailWord>
+          </DetailProperty>
+        ))}
+      </DetailProperties>
+      {credits.length === 0 ? (
+        <p className={styles["sideNote"]}>
+          Someone who helps shows here once {firstName} and they both confirm
+          it.
         </p>
-      )}
-    </section>
+      ) : null}
+    </>
   );
 
   return (
-    <div className={styles["page"]}>
-      <header
-        className={styles["head"]}
-        style={{ viewTransitionName: `vt-project-${project.id}` }}
-      >
-        {builderHref ? (
-          <Link href={builderHref} className={styles["maker"]}>
-            {builder.name}
-          </Link>
-        ) : (
-          <span className={styles["maker"]}>{builder.name}</span>
-        )}
-        <Display as="h1" size="md" className={styles["title"]}>
-          {project.title}
-        </Display>
-        {project.description ? (
-          <p className={styles["description"]}>{project.description}</p>
+    <DetailPage
+      trail={[
+        { label: builder.name, href: makerHref },
+        { label: project.title },
+      ]}
+      side={side}
+    >
+      <DetailHead title={project.title} lede={project.description || null}>
+        {signals.length > 0 ? (
+          <ul className={styles["signals"]}>
+            {signals.map((statement) => (
+              <li key={statement}>{statement}</li>
+            ))}
+          </ul>
         ) : null}
-        <ul className={styles["facts"]}>
-          {live ? (
-            <li className={styles["fact"]}>
-              <span className={styles["factWord"]} data-tone="live">
-                Live
-              </span>
-            </li>
-          ) : null}
-          <li className={styles["fact"]}>
-            <span className={styles["factWord"]}>
-              {isPublic ? "Public" : "Shared by link"}
-            </span>
-          </li>
-          {ledger[0] ? (
-            <li className={styles["fact"]}>
-              <span>Last logged</span>
-              <span className={styles["factWord"]}>
-                {format(DAY, ledger[0].at)}
-              </span>
-            </li>
-          ) : null}
-          {links.map((link, index) => (
-            <li key={`${link.href}-${index}`} className={styles["fact"]}>
-              <span>{link.word}</span>
-              <a
-                className={styles["factLink"]}
-                href={
-                  link.href.startsWith("http")
-                    ? link.href
-                    : `https://${link.href}`
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {hostOf(link.href)}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </header>
+      </DetailHead>
 
-      <div className={styles["sheet"]}>
-        <OwnerOr
-          handle={handle}
-          part="asks"
-          projectId={project.id}
-          isPublic={isPublic}
-          className={styles["wide"]}
-        >
-          {asksTable}
-        </OwnerOr>
-        <OwnerOr
-          handle={handle}
-          part="people"
-          projectId={project.id}
-          isPublic={isPublic}
-        >
-          {peopleTable}
-        </OwnerOr>
-        {workTable}
-      </div>
+      <OwnerOr
+        handle={handle}
+        part="asks"
+        projectId={project.id}
+        isPublic={isPublic}
+      >
+        {asks.length > 0 ? (
+          <DetailSection
+            id="project-asks"
+            title="Asks"
+            count={asks.length}
+            aside={openAsks > 0 ? `${openAsks} open to others` : "None open"}
+          >
+            <DetailRows>
+              {asks.map((ask) => (
+                <AskRow
+                  key={ask.id}
+                  ask={ask}
+                  makerName={builder.name}
+                  focused={ask.id === focusAskId}
+                />
+              ))}
+            </DetailRows>
+          </DetailSection>
+        ) : null}
+      </OwnerOr>
 
-      <footer className={styles["foot"]}>
-        <Link href={builderHref ?? `/b/${handle}`}>
-          Everything {builder.name} makes
-        </Link>
-        <Link href="/">Buffalo Projects</Link>
-      </footer>
-    </div>
+      <OwnerOr
+        handle={handle}
+        part="people"
+        projectId={project.id}
+        isPublic={isPublic}
+      >
+        {null}
+      </OwnerOr>
+
+      <DetailSection
+        id="project-activity"
+        title="Activity"
+        count={happenings.length}
+      >
+        {happenings.length > 0 ? (
+          <DetailFeed>
+            {happenings.map((happening) => (
+              <DetailEvent
+                key={happening.id}
+                mark={happening.mark}
+                line={happening.line}
+                when={happening.at ? format(DAY, happening.at) : undefined}
+                note={happening.note}
+                quote={happening.quote}
+              />
+            ))}
+          </DetailFeed>
+        ) : (
+          <p className={styles["empty"]}>
+            Nothing logged yet. What {firstName} logs, by hand, from GitHub or
+            from an agent, shows here with where it came from.
+          </p>
+        )}
+      </DetailSection>
+    </DetailPage>
   );
 }

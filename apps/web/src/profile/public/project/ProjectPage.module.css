@@ -1,381 +1,77 @@
 /*
- * One project's page, the same object for its visitors and its owner, laid
- * out as a sheet of tables (Jacob, 2026-11-25: "some level of table
- * dashboard"): what it asks for, who took part, and the work, each a real
- * table with its columns named and one row per thing. A wider window sets
- * the tables side by side, never wider rows. An ask's answer opens in place
- * under its row, the way a tab hangs off a notice on a co-op's board.
- *
- * Lake foundation only: ground, white plates with one shadow, one blue.
- * No hairlines; rows part by room and a hover ground. Type sizes and weights
- * are the ones DESIGN.md declares, two weights.
+ * The parts of a project's page the detail view does not draw itself: what
+ * an ask says when it opens, the way to answer it, and the owner's own
+ * controls in the same places. Lake roles only.
  */
 
-.page {
-  --pp-body: 16px;
-  --pp-label: 14px;
-  --pp-meta: 13px;
-  --pp-small: 12px;
-  --pp-strong: var(--font-weight-semibold);
-
+.signals {
   display: grid;
-  gap: 16px;
-  align-content: start;
-  min-height: 100dvh;
-  padding: 20px 16px 160px;
-  background: var(--surface-ground);
-  color: var(--ink-primary);
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: var(--pp-label);
-  line-height: var(--leading-normal);
-}
-
-@media (min-width: 900px) {
-  .page {
-    padding: 32px 40px 176px;
-  }
-}
-
-/* ── The project: name, what it is, and what can be checked ── */
-
-.head {
-  display: grid;
-  gap: 10px;
-  padding: 4px 0 8px;
-  min-width: 0;
-}
-
-.maker {
-  width: fit-content;
-  border-radius: var(--radius-badge);
-  color: var(--ink-secondary);
-  font-size: var(--pp-label);
-  text-decoration: none;
-}
-
-.maker:hover {
-  color: var(--ink-primary);
-  text-decoration: underline;
-}
-
-.title {
-  margin: 0;
-  max-width: 32ch;
-  overflow-wrap: anywhere;
-}
-
-.description {
-  margin: 0;
-  max-width: 72ch;
-  color: var(--ink-secondary);
-  font-size: var(--pp-body);
-  line-height: var(--leading-normal);
-}
-
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 24px;
+  gap: 6px;
   margin: 4px 0 0;
   padding: 0;
   list-style: none;
-}
-
-.fact {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-  color: var(--ink-secondary);
-}
-
-.factWord {
   color: var(--ink-primary);
-  font-weight: var(--pp-strong);
 }
 
-.factWord[data-tone="live"] {
-  color: var(--accent-ink);
-}
-
-.factLink {
-  min-width: 0;
-  max-width: 36ch;
-  overflow: hidden;
-  border-radius: var(--radius-badge);
-  color: var(--ink-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--ink-tertiary);
-  text-underline-offset: 3px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.factLink:hover {
-  text-decoration-color: currentColor;
-}
-
-/* ── The sheet: tables side by side as the window widens ── */
-
-.sheet {
-  display: grid;
-  gap: 16px;
-  align-items: start;
-  min-width: 0;
-}
-
-@media (min-width: 1280px) {
-  .sheet {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
-  }
-
-  .wide {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (min-width: 1920px) {
-  .sheet {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr);
-  }
-
-  .wide {
-    grid-column: 1 / 2;
-    grid-row: 1 / span 2;
-  }
-}
-
-.plate {
-  min-width: 0;
-  padding: 20px 8px 12px;
-  border-radius: 24px;
-  background: var(--surface-plate);
-  box-shadow: var(--elevation-plate);
-}
-
-@media (min-width: 900px) {
-  .plate {
-    padding: 24px 16px 16px;
-  }
-}
-
-.plateHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-  padding: 0 12px 12px;
-}
-
-.plateTitle {
-  margin: 0;
-  font-size: var(--pp-body);
-  font-weight: var(--pp-strong);
-  line-height: var(--leading-tight);
-}
-
-.plateNote {
+.sideNote,
+.empty {
   margin: 0;
   color: var(--ink-secondary);
-  font-size: var(--pp-meta);
-}
-
-.quiet {
-  margin: 0;
-  padding: 4px 12px 8px;
-  color: var(--ink-secondary);
-  font-size: var(--pp-label);
-}
-
-/* ── Tables ─────────────────────────────────────────────── */
-
-.table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: var(--pp-label);
-}
-
-.table th {
-  padding: 0 12px 6px;
-  color: var(--ink-secondary);
-  font-size: var(--pp-small);
-  font-weight: var(--font-weight-normal);
-  text-align: left;
-  white-space: nowrap;
-}
-
-.table td {
-  padding: 10px 12px;
-  vertical-align: top;
-}
-
-.table tbody tr:not(.answerRow):hover td {
-  background: var(--surface-hover);
-}
-
-.table tbody tr td:first-child {
-  border-top-left-radius: 12px;
-  border-bottom-left-radius: 12px;
-}
-
-.table tbody tr td:last-child {
-  border-top-right-radius: 12px;
-  border-bottom-right-radius: 12px;
-}
-
-.table tr[data-focus] td {
-  background: var(--surface-sunk);
-}
-
-.num {
-  width: 1%;
-  color: var(--ink-secondary);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.strong {
-  font-weight: var(--pp-strong);
-  overflow-wrap: anywhere;
-}
-
-.strong a,
-.cellLink {
-  color: inherit;
-  border-radius: var(--radius-badge);
-  text-decoration: none;
-}
-
-.strong a:hover,
-.cellLink:hover {
-  text-decoration: underline;
-}
-
-.sub {
-  margin: 2px 0 0;
-  max-width: 72ch;
-  color: var(--ink-secondary);
-  font-size: var(--pp-meta);
+  font-size: var(--text-sm);
   line-height: var(--leading-normal);
-  overflow-wrap: anywhere;
 }
 
-/* The owner's own line breaks, kept as they wrote them. */
-.pre {
+.empty {
+  padding: 12px 8px;
+}
+
+/* ── An ask, opened ──────────────────────────────────── */
+
+.askBody {
+  display: grid;
+  gap: 10px;
+}
+
+.askText {
+  margin: 0;
+  max-width: 64ch;
+  color: var(--ink-primary);
+  line-height: var(--leading-relaxed);
   white-space: pre-line;
 }
 
-.muted {
+.askFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
   color: var(--ink-secondary);
+  font-size: var(--text-xs);
 }
 
-.fit {
-  width: 1%;
-  white-space: nowrap;
+.askFacts a {
+  border-radius: var(--radius-badge);
+  color: inherit;
 }
 
-.fit > * {
-  white-space: nowrap;
+.askFacts a:hover {
+  color: var(--ink-primary);
 }
 
-.word[data-tone="open"] {
-  color: var(--accent-ink);
-  font-weight: var(--pp-strong);
-}
-
-.word[data-tone="good"] {
-  color: var(--status-live-ink);
-  font-weight: var(--pp-strong);
-}
-
-.word[data-tone="quiet"],
-.word[data-tone="bad"] {
-  color: var(--ink-secondary);
-}
-
-/* A row whose ask has ended stays, set back. */
-tr[data-ended] .strong {
-  color: var(--ink-secondary);
-}
-
-/* Narrow windows: each row reads as a block. Its lead line runs full width,
-   the short columns sit on one line under it, and the rest follow. */
-@media (max-width: 719px) {
-  .table thead {
-    display: none;
-  }
-
-  .table,
-  .table tbody {
-    display: grid;
-    gap: 2px;
-  }
-
-  .table tr {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 12px;
-    padding: 10px 12px;
-    border-radius: 12px;
-  }
-
-  .table tbody tr:not(.answerRow):hover {
-    background: var(--surface-hover);
-  }
-
-  .table tbody tr:not(.answerRow):hover td,
-  .table tr[data-focus] td {
-    background: none;
-  }
-
-  .table tr[data-focus] {
-    background: var(--surface-sunk);
-  }
-
-  .table td {
-    padding: 0;
-    width: auto;
-  }
-
-  .table td[data-cell="lead"] {
-    flex-basis: 100%;
-    order: -1;
-  }
-
-  .table td[data-cell="line"],
-  .table td[data-cell="act"] {
-    flex-basis: 100%;
-  }
-
-  .table td[data-cell="act"]:empty {
-    display: none;
-  }
-
-  .table td[data-cell="act"] {
-    margin-top: 4px;
-  }
-
-  .table .answerRow {
-    padding: 0;
-  }
-}
-
-/* ── Answering an ask, in place under its row ─────────── */
-
-.answerRow td {
-  padding: 4px 0 12px;
-}
+/* ── Answering an ask ───────────────────────────────── */
 
 .answer {
   display: grid;
   gap: 12px;
+  margin-top: 4px;
   padding: 16px;
-  border-radius: 16px;
-  background: var(--surface-sunk);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-control);
+  background: var(--surface-plate);
+}
+
+.answer:focus {
+  outline: none;
 }
 
 .answerTo {
@@ -385,7 +81,7 @@ tr[data-ended] .strong {
 
 .answerTo strong {
   color: var(--ink-primary);
-  font-weight: var(--pp-strong);
+  font-weight: var(--font-weight-medium);
 }
 
 .form {
@@ -396,7 +92,7 @@ tr[data-ended] .strong {
 .fieldLabel {
   display: block;
   margin-bottom: 6px;
-  font-weight: var(--pp-strong);
+  font-weight: var(--font-weight-medium);
 }
 
 .actions {
@@ -408,10 +104,10 @@ tr[data-ended] .strong {
 }
 
 .fine {
-  margin: 0;
   flex: 1 1 220px;
+  margin: 0;
   color: var(--ink-secondary);
-  font-size: var(--pp-meta);
+  font-size: var(--text-xs);
   line-height: var(--leading-normal);
 }
 
@@ -421,7 +117,7 @@ tr[data-ended] .strong {
 }
 
 .said strong {
-  font-weight: var(--pp-strong);
+  font-weight: var(--font-weight-medium);
 }
 
 .alert {
@@ -432,62 +128,31 @@ tr[data-ended] .strong {
 /* ── The owner's own parts, in the same places ─────────── */
 
 /* They are the Instrument's parts: the scope gives them their colours, and
-   their scale is read here at the sizes this page declares. */
+   their scale is read here at this page's sizes. */
 .owner {
-  --fi-type-section: var(--pp-body);
-  --fi-type-lead: var(--pp-body);
-  --fi-type-name: 15px;
-  --fi-type-body: var(--pp-label);
-  --fi-type-label: var(--pp-meta);
-  --fi-type-mono: var(--pp-small);
+  --fi-type-section: var(--text-sm);
+  --fi-type-lead: var(--text-base);
+  --fi-type-name: var(--text-sm);
+  --fi-type-body: var(--text-sm);
+  --fi-type-label: var(--text-xs);
+  --fi-type-mono: var(--text-xs);
   --fi-w-body: var(--font-weight-normal);
-  --fi-w-name: var(--pp-strong);
-  --fi-w-title: var(--pp-strong);
-  --fi-lh-body: 1.5;
-  --fi-lh-label: 1.4;
-  --fi-r-control: 12px;
-  --fi-r-sheet: 24px;
-  --fi-row: 44px;
+  --fi-w-name: var(--font-weight-medium);
+  --fi-w-title: var(--font-weight-medium);
+  --fi-lh-body: var(--leading-normal);
+  --fi-lh-label: var(--leading-snug);
+  --fi-r-control: var(--radius-control);
+  --fi-r-sheet: var(--radius-control);
+  --fi-row: 40px;
   --fi-ring-edge: inset 0 0 0 1px var(--fi-edge);
 
   display: grid;
-  gap: 16px;
-  padding: 20px;
-  background: var(--surface-plate);
+  gap: 24px;
+  margin-top: 32px;
+  background: transparent;
   color: var(--ink-primary);
-}
-
-@media (min-width: 900px) {
-  .owner {
-    padding: 24px 28px 20px;
-  }
 }
 
 .owner a {
   color: var(--accent-ink);
-}
-
-/* ── Back to the person ─────────────────────────────────── */
-
-.foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding: 8px 4px;
-  color: var(--ink-secondary);
-}
-
-.foot a {
-  color: inherit;
-  border-radius: var(--radius-badge);
-}
-
-.foot a:hover {
-  color: var(--ink-primary);
-}
-
-.page :where(a, button):focus-visible {
-  outline: 2px solid var(--focus-ring, var(--accent-fill));
-  outline-offset: 2px;
 }

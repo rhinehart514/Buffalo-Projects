@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ProjectPage } from "@/profile/public/project/ProjectPage";
@@ -99,7 +99,9 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     );
 
     // Identity: title + description lead the panel.
-    expect(screen.getByText("Campus Food Prototype")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Campus Food Prototype" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("A student ordering workflow for three dining halls."),
     ).toBeInTheDocument();
@@ -107,11 +109,11 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     // Live status (projectUrlStatus === "live") + link-only visibility read in
     // the identity facts line. Blue is rationed to the live truth.
     expect(screen.getAllByText("Live").length).toBeGreaterThan(0);
-    expect(screen.getByText("Shared by link")).toBeInTheDocument();
+    expect(screen.getByText("Anyone with the link")).toBeInTheDocument();
 
     // Nothing the owner has not approved as an ask is read as one.
     expect(screen.queryByText(/Asking:/)).toBeNull();
-    expect(screen.queryByText("Asks")).toBeNull();
+    expect(screen.queryByRole("heading", { name: /^Asks/ })).toBeNull();
 
     // The old platform-voice labels are gone.
     expect(screen.queryByText("Project work record")).toBeNull();
@@ -130,8 +132,8 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     ).toBeInTheDocument();
 
     // A witness is listed by name with who took part, as not confirmed.
-    expect(screen.getByText(/Riley Mentor/)).toBeInTheDocument();
-    expect(screen.getByText("Not confirmed")).toBeInTheDocument();
+    expect(screen.getAllByText(/Riley Mentor/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Not confirmed").length).toBeGreaterThan(0);
 
     // Evidence sanitization: the safe sources render (Mono, host-stripped),
     // the unsafe / non-URL entries never appear.
@@ -214,13 +216,16 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
         ]}
       />,
     );
-    expect(screen.getByText("Who took part")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "The Hub" })).toHaveAttribute(
+    const side = within(
+      screen.getByRole("complementary", { name: "Properties" }),
+    );
+    expect(side.getByText("Who took part")).toBeInTheDocument();
+    expect(side.getByRole("link", { name: "The Hub" })).toHaveAttribute(
       "href",
       "/organizations/the-hub",
     );
     // One row per party: who, their part, and that both sides confirmed.
-    const cafe = screen.getByText("Corner Cafe").closest("tr");
+    const cafe = side.getByText("Corner Cafe").closest("div");
     expect(cafe).toHaveTextContent("Used by");
     expect(cafe).toHaveTextContent("Confirmed");
   });
@@ -282,21 +287,30 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
         gitHubActivity={null}
       />,
     );
-    expect(screen.getByText("Asks")).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Free setup help" }),
-    ).toHaveAttribute("href", "/asks/now");
+    expect(screen.getByRole("heading", { name: /^Asks/ })).toBeInTheDocument();
     expect(screen.getByText("Open until Dec 20")).toBeInTheDocument();
-    expect(screen.getByText("Anyone who runs a cafe")).toBeInTheDocument();
     expect(screen.getByText("Resolved")).toBeInTheDocument();
+    expect(screen.getByText("Expired Oct 1")).toBeInTheDocument();
+    // An open ask comes first.
+    const titles = screen
+      .getAllByRole("button", { expanded: false })
+      .map((button) => button.textContent);
+    expect(titles.indexOf("Free setup help")).toBeLessThan(
+      titles.indexOf("A reviewer for the ordering flow"),
+    );
+    // Opening an ask shows the owner's words, who it is for, its own link,
+    // and how an ended one ended.
+    fireEvent.click(screen.getByRole("button", { name: "Free setup help" }));
+    expect(screen.getByText("For Anyone who runs a cafe")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Its own link" })).toHaveAttribute(
+      "href",
+      "/asks/now",
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "A reviewer for the ordering flow" }),
+    );
     expect(
       screen.getByText("How it ended: Found two reviewers"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Expired Oct 1")).toBeInTheDocument();
-    // An open ask comes first.
-    const links = screen.getAllByRole("link").map((link) => link.textContent);
-    expect(links.indexOf("Free setup help")).toBeLessThan(
-      links.indexOf("A reviewer for the ordering flow"),
-    );
   });
 });

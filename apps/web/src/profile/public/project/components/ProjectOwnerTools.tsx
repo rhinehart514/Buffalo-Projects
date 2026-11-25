@@ -41,7 +41,7 @@ export function OwnerOr({
   if (!owner) {
     return <>{children}</>;
   }
-  const place = `${styles["plate"]} ${styles["owner"]} ${className ?? ""}`;
+  const place = `${styles["owner"]} ${className ?? ""}`;
   if (part === "people") {
     return (
       <section className={place} data-instrument="" aria-label="Who took part">
