@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 
 import { seedEngagements } from "./seedEngagements.mjs";
 import { seedProfileStates } from "./seedProfileStates.mjs";
+import { seedVouches } from "./seedVouches.mjs";
 
 const projectId =
   process.env["FIREBASE_PROJECT_ID"] ||
@@ -626,6 +627,7 @@ async function main() {
       await seedNetworkOrganizer(db, devUid);
       await seedProfileStates(db, devUid);
       await seedEngagements(db, devUid);
+      await seedVouches(db, devUid);
 
       for (const entry of seed.builders) {
         const builder = entry.builder;
