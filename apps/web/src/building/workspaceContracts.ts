@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 import { cycleRecordSchema } from "@/buildCycles/contracts";
+import { responseViewSchema } from "@/exchanges/projectContracts";
 import { exhibitRecordSchema } from "@/exhibits/contracts";
 import { askRecordSchema } from "@/projectAsks/contracts";
-import { responseViewSchema } from "@/projectAsks/responseProjection";
 import { productionRecordSchema } from "@/weeklyProduction/contracts";
 
 export const workspaceProjectSchema = z.object({

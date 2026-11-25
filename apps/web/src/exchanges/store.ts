@@ -44,6 +44,10 @@ const linkSchema = z.object({
 // exchangeAttention/{uid}   set when someone other than the owner moves on one of their exchanges
 const attention = (db: Firestore) => db.collection("exchangeAttention");
 
+/** The marker a move by someone else leaves, so the notice run finds this person. */
+export const attentionRef = (uid: string, db: Firestore = adminDb) =>
+  attention(db).doc(uid);
+
 const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 

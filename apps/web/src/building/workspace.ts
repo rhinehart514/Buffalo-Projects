@@ -7,8 +7,12 @@ import {
 
 import { listBuildCycles } from "@/buildCycles/service";
 import { getBuilder } from "@/builders/service";
+import { responseView } from "@/exchanges/projectCore";
+import {
+  listIncomingResponses,
+  listSentResponses,
+} from "@/exchanges/projectStore";
 import { listOwnedExhibits } from "@/exhibits/service";
-import { listAskResponses } from "@/projectAsks/responses";
 import { listOwnedAsks } from "@/projectAsks/service";
 import { getBuilderProjects } from "@/projects/repository";
 import { getCollaboratingProjects } from "@/projects/repository";
@@ -25,7 +29,8 @@ export async function loadBuildWorkspace(
     cycles,
     asks,
     exhibits,
-    responses,
+    sent,
+    received,
     outputs,
   ] = await Promise.all([
     getBuilder(actorId),
@@ -34,7 +39,8 @@ export async function loadBuildWorkspace(
     listBuildCycles(actorId),
     listOwnedAsks(actorId),
     listOwnedExhibits(actorId),
-    listAskResponses(actorId),
+    listSentResponses(actorId),
+    listIncomingResponses(actorId),
     teamOperator ? listOwnedOutputs(actorId) : Promise.resolve([]),
   ]);
   if (!builder) {
@@ -65,7 +71,10 @@ export async function loadBuildWorkspace(
     asks,
     exhibits,
     outputs,
-    responses,
+    responses: {
+      sent: sent.map(responseView),
+      received: received.map(responseView),
+    },
     loadedAt: new Date().toISOString(),
     recordLimit: 100,
   });

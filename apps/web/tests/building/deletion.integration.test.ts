@@ -60,9 +60,9 @@ describe("build records in the existing account-deletion lifecycle", () => {
         message: "Other person's work",
       });
     }
-    await fixture(`projectAskResponses/${prefix}-received`, {
+    await fixture(`projectExchanges/${prefix}-sent`, {
       ownerId: other,
-      recipientId: deleting,
+      responderId: deleting,
       message: "Shared private exchange",
     });
     await fixture(`builders/${deleting}/buildCycleState/current`, {
@@ -88,12 +88,8 @@ describe("build records in the existing account-deletion lifecycle", () => {
       ).toBe(true);
     }
     expect(
-      (
-        await adminDb
-          .collection("projectAskResponses")
-          .doc(`${prefix}-received`)
-          .get()
-      ).exists,
+      (await adminDb.collection("projectExchanges").doc(`${prefix}-sent`).get())
+        .exists,
     ).toBe(false);
     expect(
       (await adminDb.doc(`builders/${deleting}/buildCycleState/current`).get())

@@ -29,9 +29,9 @@ const PARTS: readonly { role: EngagementRole; words: string }[] = [
 ];
 
 /**
- * The front door to being credited on a project: a person who took part asks
- * its owner to confirm it, from the project's open ask. Nothing shows on any
- * page until the owner confirms and both keep it.
+ * The second step on an ask's page: a person who took part asks its owner to
+ * confirm it. It is a request, never implied by a response. Nothing shows on
+ * any page until the owner confirms and both keep it.
  */
 export function AskTakePartForm({ askId }: { askId: string }) {
   const [role, setRole] = useState<EngagementRole>("contributor");
@@ -74,8 +74,7 @@ export function AskTakePartForm({ askId }: { askId: string }) {
   }
 
   return (
-    <section id="take-part" className="build-panel build-no-print">
-      <h2>Took part in this project?</h2>
+    <div id="take-part">
       {sent ? (
         <p role="status">
           Sent to the project’s owner. It shows on your page and theirs only if
@@ -144,6 +143,6 @@ export function AskTakePartForm({ askId }: { askId: string }) {
           {error ? <p role="alert">{error}</p> : null}
         </form>
       )}
-    </section>
+    </div>
   );
 }

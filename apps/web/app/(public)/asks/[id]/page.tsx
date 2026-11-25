@@ -1,10 +1,9 @@
 import { recordIdSchema } from "@buffalo/schema";
 import { notFound } from "next/navigation";
 
-import { AskResponseForm } from "@/building/ui/AskResponseForm";
 import { PublicBuildFrame } from "@/building/ui/PublicBuildViews";
 import { getPublicAsk } from "@/projectAsks/service";
-import { AskTakePartForm } from "@/projectEngagements/ui/AskTakePartForm";
+import { AskParticipation } from "@/projectEngagements/ui/AskParticipation";
 
 export const dynamic = "force-dynamic";
 export default async function AskPage({
@@ -37,10 +36,7 @@ export default async function AskPage({
           request. Responding is not a commitment, referral or grant of access.
         </small>
         {ask.status === "open" ? (
-          <>
-            <AskResponseForm askId={ask.id} />
-            <AskTakePartForm askId={ask.id} />
-          </>
+          <AskParticipation askId={ask.id} />
         ) : (
           <p>This ask is {ask.status}; new responses are closed.</p>
         )}

@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  askCommandSchema,
-  askRecordSchema,
-  responseCommandSchema,
-} from "./contracts";
+import { askCommandSchema, askRecordSchema } from "./contracts";
 import {
   askFingerprint,
   askIsOpen,
@@ -14,6 +10,8 @@ import {
   validateAskExpiry,
 } from "./core";
 import { askIsLive, projectIsOpen } from "./lifecycle";
+
+import { responseCommandSchema } from "@/exchanges/projectContracts";
 
 const now = new Date("2026-10-14T02:00:00Z");
 const words = {
@@ -125,7 +123,6 @@ describe("public asks and partner distribution", () => {
       responseCommandSchema.safeParse({
         action: "respond",
         askId: "fixture",
-        expectedRevision: 0,
         senderName: "Person",
         message: "I can help",
       }).success,
@@ -134,7 +131,6 @@ describe("public asks and partner distribution", () => {
       responseCommandSchema.safeParse({
         action: "respond",
         askId: "fixture",
-        expectedRevision: 0,
         senderName: "Person",
         message: "I can help",
         shareWithProjectOwner: true,

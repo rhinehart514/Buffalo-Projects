@@ -15,10 +15,12 @@ import { cycleCommandSchema } from "@/buildCycles/contracts";
 import { executeBuildCycle, listBuildCycles } from "@/buildCycles/service";
 import { exhibitCommandSchema } from "@/exhibits/contracts";
 import { executeExhibit, getPublicExhibit } from "@/exhibits/service";
+import { askCommandSchema } from "@/projectAsks/contracts";
+import { responseCommandSchema } from "@/exchanges/projectContracts";
 import {
-  askCommandSchema,
-  responseCommandSchema,
-} from "@/projectAsks/contracts";
+  executeResponse,
+  listProjectResponses,
+} from "@/exchanges/projectStore";
 import { askFingerprint } from "@/projectAsks/core";
 import {
   executeAsk,
@@ -26,7 +28,6 @@ import {
   listProjectAsks,
   listPublicAsks,
 } from "@/projectAsks/service";
-import { executeAskResponse, listAskResponses } from "@/projectAsks/responses";
 import { adminDb, adminAuth } from "@/services/firebaseAdmin";
 import { productionCommandSchema } from "@/weeklyProduction/contracts";
 import { executeProduction, getPublicOutput } from "@/weeklyProduction/service";
@@ -47,10 +48,6 @@ const today = calendarDay(new Date());
 const now = new Date().toISOString();
 const tokens = new Map<string, string>();
 const tokenSchema = z.object({ idToken: z.string() });
-const responseIdentitySchema = z.object({
-  id: z.string(),
-  revision: z.number(),
-});
 
 beforeAll(async () => {
   for (const uid of users) {
@@ -353,32 +350,33 @@ describe.sequential(
       expect(text).not.toContain("sourceFingerprint");
     });
 
-    it("accepts a private response without granting any Project role and supports withdrawal", async () => {
-      const response = await executeAskResponse(
+    it("keeps a private response on the Project without granting any Project role, and supports withdrawal", async () => {
+      const response = await executeResponse(
         outsider,
         responseCommandSchema.parse({
           action: "respond",
           askId: publishedAskId,
-          expectedRevision: 0,
           senderName: "Fixture reviewer",
           message: "I can review the prototype",
           shareWithProjectOwner: true,
         }),
       );
-      const identity = responseIdentitySchema.parse(response);
       const doc = await projectRef().get();
       expect(doc.get("collaboratorIds")).not.toContain(outsider);
-      const inbox = await listAskResponses(owner);
-      expect(inbox.received.some((item) => item.id === identity.id)).toBe(true);
-      const withdrawn = await executeAskResponse(outsider, {
+      expect(doc.get("coOwnerIds") ?? []).not.toContain(outsider);
+      const inbox = await listProjectResponses(owner, project);
+      expect(inbox.some((item) => item.id === response.id)).toBe(true);
+      await expect(
+        listProjectResponses(outsider, project),
+      ).rejects.toBeInstanceOf(BuildForbidden);
+      const withdrawn = await executeResponse(outsider, {
         action: "withdraw",
-        id: identity.id,
-        expectedRevision: identity.revision,
+        id: response.id,
       });
       expect(withdrawn.message).toBe("");
       expect(
-        (await listAskResponses(owner)).received.some(
-          (item) => item.id === identity.id,
+        (await listProjectResponses(owner, project)).some(
+          (item) => item.id === response.id,
         ),
       ).toBe(false);
     });
@@ -393,12 +391,11 @@ describe.sequential(
       expect(edited.publication).toBe("draft");
       expect(await getPublicAsk(publishedAskId)).toBeNull();
       await expect(
-        executeAskResponse(
+        executeResponse(
           collaborator,
           responseCommandSchema.parse({
             action: "respond",
             askId: publishedAskId,
-            expectedRevision: 0,
             senderName: "Fixture",
             message: "Helping",
             shareWithProjectOwner: true,

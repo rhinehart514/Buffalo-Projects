@@ -4,9 +4,10 @@ import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { cycleRecordSchema } from "@/buildCycles/contracts";
+import { projectExchangeSchema } from "@/exchanges/projectContracts";
+import { responseView } from "@/exchanges/projectCore";
 import { exhibitRecordSchema } from "@/exhibits/contracts";
-import { askRecordSchema, responseRecordSchema } from "@/projectAsks/contracts";
-import { responseForParticipant } from "@/projectAsks/responseProjection";
+import { askRecordSchema } from "@/projectAsks/contracts";
 import { adminDb } from "@/services/firebaseAdmin";
 import { productionRecordSchema } from "@/weeklyProduction/contracts";
 
@@ -24,8 +25,8 @@ const exportSources = {
   cycles: { collection: "rollingBuildCycles", field: "ownerId" },
   asks: { collection: "projectAskPublications", field: "ownerId" },
   exhibits: { collection: "projectExhibits", field: "ownerId" },
-  sent: { collection: "projectAskResponses", field: "ownerId" },
-  received: { collection: "projectAskResponses", field: "recipientId" },
+  sent: { collection: "projectExchanges", field: "responderId" },
+  received: { collection: "projectExchanges", field: "ownerId" },
 } as const;
 export const BUILDING_ACCOUNT_LINKS = [
   ...new Set(Object.values(exportSources).map((source) => source.collection)),
@@ -47,7 +48,7 @@ const exportRecordSchema = z.union([
 ]);
 type ExportRecord =
   | z.infer<typeof exportRecordSchema>
-  | ReturnType<typeof responseForParticipant>;
+  | ReturnType<typeof responseView>;
 
 /** Each bounded page is owner-authorized; absence of a cursor is never presented as a full export. */
 export async function readBuildExport(
@@ -70,16 +71,19 @@ export async function readBuildExport(
   const records: ExportRecord[] = [];
   for (const document of page) {
     if (section === "sent" || section === "received") {
-      const response = responseRecordSchema.parse(document.data());
+      const response = projectExchangeSchema.parse(document.data());
       if (
         response.id !== document.id ||
-        (section === "sent" ? response.ownerId : response.recipientId) !==
+        (section === "sent" ? response.responderId : response.ownerId) !==
           actorId
       ) {
         throw new Error("Export ownership mismatch");
       }
-      if (section !== "received" || response.status !== "withdrawn") {
-        records.push(responseForParticipant(response));
+      if (
+        section !== "received" ||
+        responseView(response).status !== "withdrawn"
+      ) {
+        records.push(responseView(response));
       }
     } else {
       const record = exportRecordSchema.parse(document.data());
