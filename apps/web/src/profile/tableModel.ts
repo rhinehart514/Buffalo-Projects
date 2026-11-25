@@ -991,7 +991,7 @@ function coOwnedRows(input: TableInput): ProjectRow[] {
     const level: SharingLevel =
       project.privacy === "encrypted" ? "private" : project.privacy;
     return {
-      id: `co:${project.ownerId}:${project.projectId}`,
+      id: `co-owned/${project.projectId}`,
       workProjectId: project.projectId,
       name: project.title,
       line: project.description || null,

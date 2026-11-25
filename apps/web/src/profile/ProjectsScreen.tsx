@@ -296,7 +296,8 @@ function Row({
     onOpen(mine === part ? null : { row: row.id, part });
   const [fit] = row.fits;
   const more = row.people.length - FACES_SHOWN;
-  const href = row.projectId ? projectPath(row) : "/app?view=people";
+  const opens = Boolean(row.projectId || row.coOwnerOf);
+  const href = opens ? projectPath(row) : "/app?view=people";
   const onward = onwardStep(row);
   return (
     <div
@@ -337,7 +338,7 @@ function Row({
           mark={row.icon}
           morph={row.projectId ? pictureMorph(row) : undefined}
         />
-        {row.projectId ? (
+        {opens ? (
           <Link href={href} className={styles["name"]} title={row.name}>
             {row.name}
           </Link>

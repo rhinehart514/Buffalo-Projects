@@ -40,7 +40,57 @@ import { todayIso } from "@/time/buffaloDate";
  * out, the one move (share it) and the picture they see. Below it, who it
  * went to and who opened it, who to send it to next, and what it fits.
  */
-export function ProjectScreen({
+export function ProjectScreen(props: {
+  row: ProjectRow;
+  model: TableModel;
+  actions: ProfileActions;
+}) {
+  return props.row.coOwnerOf ? (
+    <CoOwnedProject row={props.row} />
+  ) : (
+    <OwnProjectScreen {...props} />
+  );
+}
+
+/**
+ * A project someone else started and the person co-owns. What comes in and who
+ * took part read as they do for its starter; sending, sharing and the picture
+ * are the starter's Grid, so they do not appear.
+ */
+function CoOwnedProject({ row }: { row: ProjectRow }) {
+  const { workProjectId, coOwnerOf } = row;
+  return (
+    <div className={styles["holder"]}>
+      <article className={styles["held"]}>
+        <header className={bold["head"]}>
+          <div className={bold["title"]}>
+            {row.domain ? (
+              <span className={bold["domain"]}>{row.domain}</span>
+            ) : null}
+            <h1 className={bold["name"]}>{row.name}</h1>
+            {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
+            <p className={bold["brought"]}>{row.next.text}</p>
+          </div>
+        </header>
+        {workProjectId && coOwnerOf ? (
+          <>
+            <ProjectIncomingSection
+              projectId={workProjectId}
+              ownerId={coOwnerOf}
+            />
+            <ProjectParticipationSection
+              projectId={workProjectId}
+              ownerId={coOwnerOf}
+              isPublic={row.sharing.level === "public"}
+            />
+          </>
+        ) : null}
+      </article>
+    </div>
+  );
+}
+
+function OwnProjectScreen({
   row,
   model,
   actions,
@@ -367,21 +417,15 @@ export function ProjectScreen({
           )}
         </header>
 
-        {row.workProjectId && (!row.owner || row.coOwnerOf) ? (
+        {row.workProjectId && !row.owner ? (
           <>
-            {row.coOwnerOf ? null : (
-              <ProjectAsksSection
-                projectId={row.workProjectId}
-                isPublic={row.sharing.level === "public"}
-              />
-            )}
-            <ProjectIncomingSection
+            <ProjectAsksSection
               projectId={row.workProjectId}
-              ownerId={row.coOwnerOf}
+              isPublic={row.sharing.level === "public"}
             />
+            <ProjectIncomingSection projectId={row.workProjectId} />
             <ProjectParticipationSection
               projectId={row.workProjectId}
-              ownerId={row.coOwnerOf}
               isPublic={row.sharing.level === "public"}
             />
           </>

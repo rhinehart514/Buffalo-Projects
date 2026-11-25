@@ -57,7 +57,7 @@ export function Panel({
   useEffect(() => {
     const element = node.current;
     if (closes && element && !element.contains(document.activeElement)) {
-      element.focus({ preventScroll: true });
+      element.focus();
     }
   }, [closes]);
   // SAFETY: both are block elements taking the same motion props; only the tag differs.
