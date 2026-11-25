@@ -1,6 +1,11 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 
+import { AskRow } from "./components/AskRow";
+import { OwnerOr } from "./components/ProjectOwnerTools";
+import { toEntryDate } from "./components/workEntryHelpers";
+import styles from "./ProjectPage.module.css";
+
+import { Display } from "@/components/ui/Display";
 import type {
   PublicBuilderClient,
   PublicGitHubActivity,
@@ -8,27 +13,9 @@ import type {
   PublicVouchClient,
   PublicWorkEntryClient,
 } from "@/composition/publicBuilderTypes";
-import { Bot, Github, PenLine, Terminal } from "@/icons";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
-import { ProjectFooter } from "@/profile/public/project/components/ProjectFooter";
-import { toEntryDate } from "@/profile/public/project/components/workEntryHelpers";
 import type { PublicAsk } from "@/projectAsks/core";
-import { dayWords } from "@/projectAsks/ui/askWords";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
-
-type PublicProofVisibility = "public" | "link-only" | "private";
-
-function publicProofVisibility(
-  project: PublicProjectClient,
-): PublicProofVisibility {
-  if (project.privacy === "public") {
-    return "public";
-  }
-  if (project.privacy === "link") {
-    return "link-only";
-  }
-  return "private";
-}
 
 interface Props {
   builder: PublicBuilderClient;
@@ -39,146 +26,30 @@ interface Props {
   handle: string;
   builderHref: string | null;
   gitHubActivity?: PublicGitHubActivity | null;
+  /** Opened from one ask's own address: that ask leads, its answer open. */
+  focusAskId?: string;
 }
 
-const VISIBILITY_LABEL: Record<string, string> = {
-  public: "Public",
-  "link-only": "Link-only",
-  private: "Private",
-};
+const DAY = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "America/New_York",
+});
+const MONTH = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  year: "numeric",
+  timeZone: "America/New_York",
+});
 
-function PanelSection({
-  label,
-  count,
-  action,
-  children,
-}: {
-  label: string;
-  count?: string;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section className="border-t border-border pt-6">
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <p className="eyebrow-strong">{label}</p>
-        {count ? (
-          <span className="text-[11px] text-foreground-tertiary">{count}</span>
-        ) : null}
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function EvidenceLink({
-  href,
-  label,
-  live,
-}: {
-  href: string;
-  label: string;
-  live?: boolean;
-}) {
-  const display = href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-  return (
-    <a
-      href={href.startsWith("http") ? href : `https://${href}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="focus-ring inline-flex items-center gap-1.5 rounded-card border border-border px-2.5 py-1.5 font-sans text-[12px] text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
-    >
-      <span
-        className={`size-1.5 rounded-full ${live ? "bg-success" : "bg-foreground-tertiary"}`}
-        aria-hidden
-      />
-      <span className="font-semibold text-foreground">{label}</span>
-      <span className="max-w-[220px] truncate text-foreground/40">
-        {display}
-      </span>
-    </a>
-  );
-}
-
-/** How an ask stands, in the words a visitor reads under it. */
-function askStanding(ask: PublicAsk): string {
-  if (ask.status === "open") {
-    return `Open until ${dayWords(ask.expiresOn)}`;
+function format(formatter: Intl.DateTimeFormat, value: Date | string | null) {
+  if (value === null) {
+    return "";
   }
-  return ask.status === "resolved"
-    ? "Resolved"
-    : `Expired ${dayWords(ask.expiresOn)}. No longer taking replies.`;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : formatter.format(date);
 }
 
-/**
- * What the owner said this project needs or offers, in their words and as
- * they approved them. An ask that ended stays, saying how it ended.
- */
-function AskList({ asks }: { asks: readonly PublicAsk[] }) {
-  const ordered = [...asks].sort(
-    (a, b) =>
-      Number(b.status === "open") - Number(a.status === "open") ||
-      a.expiresOn.localeCompare(b.expiresOn),
-  );
-  return (
-    <ul className="flex flex-col gap-5">
-      {ordered.map((ask) => (
-        <li key={ask.id} className="flex flex-col gap-1.5">
-          <p className="text-[15px] font-medium text-foreground">
-            <span className="mr-2 text-[12px] font-normal text-foreground-tertiary">
-              {ask.kind === "need" ? "Needs" : "Offers"}
-            </span>
-            <Link
-              href={`/asks/${ask.id}`}
-              className="focus-ring rounded-sm hover:underline"
-            >
-              {ask.title}
-            </Link>
-          </p>
-          <p className="max-w-[68ch] whitespace-pre-line text-sm leading-6 text-foreground-secondary">
-            {ask.text}
-          </p>
-          {ask.reach ? (
-            <p className="text-[12px] text-foreground-tertiary">
-              For {ask.reach}
-            </p>
-          ) : null}
-          <p
-            className={`text-[12px] ${ask.status === "open" ? "font-medium text-success" : "text-foreground-tertiary"}`}
-          >
-            {askStanding(ask)}
-          </p>
-          {ask.resolution ? (
-            <p className="text-[12px] text-foreground-secondary">
-              How it ended: {ask.resolution}
-            </p>
-          ) : null}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function sourceGlyph(source: PublicWorkEntryClient["source"]) {
-  switch (source) {
-    case "github_commit":
-    case "github_release":
-    case "github_pr":
-    case "github_issue":
-      return <Github size={12} strokeWidth={1.6} aria-hidden />;
-    case "agent":
-      return (
-        <Bot size={12} strokeWidth={1.6} className="text-success" aria-hidden />
-      );
-    case "cli":
-      return <Terminal size={12} strokeWidth={1.6} aria-hidden />;
-    default:
-      return <PenLine size={12} strokeWidth={1.6} aria-hidden />;
-  }
-}
-
-function sourceLabel(source: PublicWorkEntryClient["source"]): string {
+function sourceWord(source: PublicWorkEntryClient["source"]): string {
   switch (source) {
     case "github_commit":
     case "github_release":
@@ -186,15 +57,15 @@ function sourceLabel(source: PublicWorkEntryClient["source"]): string {
     case "github_issue":
       return "GitHub";
     case "agent":
-      return "Agent";
+      return "An agent";
     case "cli":
-      return "CLI";
+      return "The CLI";
     case "mcp":
       return "MCP";
     case "rss":
       return "RSS";
     case "webhook":
-      return "Webhook";
+      return "A webhook";
     case "calendar":
       return "Calendar";
     case "linear":
@@ -204,32 +75,25 @@ function sourceLabel(source: PublicWorkEntryClient["source"]): string {
   }
 }
 
-function formatEntryDate(date: Date): string {
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "America/New_York",
-  });
+function hostOf(href: string): string {
+  return href.replace(/^https?:\/\/(www\.)?/u, "").replace(/\/$/u, "");
 }
 
-function formatGitHubDate(value: string): string {
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) {
-    return "";
-  }
-  return d.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "America/New_York",
-  });
+/** The focused ask first, then open ones soonest to close, then ended ones. */
+function orderAsks(asks: readonly PublicAsk[], focusAskId?: string) {
+  return [...asks].sort(
+    (a, b) =>
+      Number(b.id === focusAskId) - Number(a.id === focusAskId) ||
+      Number(b.status === "open") - Number(a.status === "open") ||
+      a.expiresOn.localeCompare(b.expiresOn),
+  );
 }
 
 /**
- * Public Project detail. Sections require real content, organization credits
- * require both parties' consent, and source links retain their provenance.
+ * One project's page, for everyone, as a sheet of tables: what it asks for,
+ * who took part, and the work, each with its columns named and one row per
+ * thing. An ask's answer opens under its row. The owner gets the same page
+ * with their controls in the same places.
  */
 export function ProjectPage({
   builder,
@@ -240,322 +104,335 @@ export function ProjectPage({
   handle,
   builderHref,
   gitHubActivity,
+  focusAskId,
 }: Props) {
+  const isPublic = project.privacy === "public";
+  const live = project.projectUrlStatus === "live";
   // A vouch with no project belongs to the person's page, not to each project.
-  const projectVouches = vouches.filter(
+  const witnesses = vouches.filter(
     (vouch) => vouch.authorName && vouch.projectId === project.id,
   );
-  const visibility = publicProofVisibility(project);
-  const live = project.projectUrlStatus === "live";
+  const asks = orderAsks(project.asks ?? [], focusAskId);
+  const openAsks = asks.filter((ask) => ask.status === "open").length;
+  const signals = project.proofStatements ?? [];
 
-  // Only the builder's own statements appear — generated stand-ins read as
-  // filler to the reviewer the page exists for. No statements = no section.
-  const proofStatements = project.proofStatements?.length
-    ? project.proofStatements
-    : [];
-
-  const customUrls = sanitizeEvidenceUrls(project.evidenceBindings?.customUrls);
-  const evidence: Array<{ label: string; href: string; live?: boolean }> = [];
+  const links: Array<{ word: string; href: string }> = [];
   if (project.projectUrl) {
-    evidence.push({ label: "Live", href: project.projectUrl, live });
+    links.push({ word: live ? "Live at" : "Site", href: project.projectUrl });
   }
   if (project.githubRepoUrl) {
-    evidence.push({ label: "Repo", href: project.githubRepoUrl });
+    links.push({ word: "Code", href: project.githubRepoUrl });
   }
   if (
     project.evidenceBindings?.githubRepo &&
     !project.githubRepoUrl?.includes(project.evidenceBindings.githubRepo)
   ) {
-    evidence.push({
-      label: "Repo",
+    links.push({
+      word: "Code",
       href: `https://github.com/${project.evidenceBindings.githubRepo}`,
     });
   }
-  for (const url of customUrls) {
-    evidence.push({ label: "Source", href: url });
+  for (const url of sanitizeEvidenceUrls(
+    project.evidenceBindings?.customUrls,
+  )) {
+    links.push({ word: "Source", href: url });
   }
 
-  const sortedWorkEntries = [...workEntries].sort(
-    (a, b) => toEntryDate(b).getTime() - toEntryDate(a).getTime(),
+  // One ledger, newest first: what the maker logged and what GitHub released.
+  const ledger = [
+    ...workEntries.map((entry) => ({
+      id: entry.id,
+      at: toEntryDate(entry),
+      title: entry.title,
+      note: entry.annotation ?? null,
+      source: sourceWord(entry.source),
+    })),
+    ...(gitHubActivity?.releases ?? []).map((release) => ({
+      id: `release:${release.repo}:${release.tag}`,
+      at: new Date(release.date),
+      title: `Released ${release.name || release.tag}`,
+      note: null,
+      source: "GitHub",
+    })),
+  ].sort((a, b) => b.at.getTime() - a.at.getTime());
+
+  const asksTable =
+    asks.length > 0 ? (
+      <section
+        className={`${styles["plate"]} ${styles["wide"]}`}
+        aria-labelledby="project-asks"
+      >
+        <div className={styles["plateHead"]}>
+          <h2 className={styles["plateTitle"]} id="project-asks">
+            Asks
+          </h2>
+          <p className={styles["plateNote"]}>
+            {openAsks === 0
+              ? "Nothing open right now"
+              : openAsks === 1
+                ? "1 open to others"
+                : `${openAsks} open to others`}
+          </p>
+        </div>
+        <table className={styles["table"]}>
+          <thead>
+            <tr>
+              <th scope="col">Kind</th>
+              <th scope="col">What</th>
+              <th scope="col">For</th>
+              <th scope="col">Standing</th>
+              <th scope="col">
+                <span className="sr-only">Answer</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {asks.map((ask) => (
+              <AskRow
+                key={ask.id}
+                ask={ask}
+                makerName={builder.name}
+                focused={ask.id === focusAskId}
+              />
+            ))}
+          </tbody>
+        </table>
+      </section>
+    ) : null;
+
+  const peopleTable = (
+    <section className={styles["plate"]} aria-labelledby="project-people">
+      <div className={styles["plateHead"]}>
+        <h2 className={styles["plateTitle"]} id="project-people">
+          Who took part
+        </h2>
+        <p className={styles["plateNote"]}>
+          Credit shows once both sides confirm
+        </p>
+      </div>
+      <table className={styles["table"]}>
+        <thead>
+          <tr>
+            <th scope="col">Who</th>
+            <th scope="col">Part</th>
+            <th scope="col">Standing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-cell="lead" className={styles["strong"]}>
+              {builderHref ? (
+                <Link href={builderHref}>{builder.name}</Link>
+              ) : (
+                builder.name
+              )}
+            </td>
+            <td data-cell="line" className={styles["muted"]}>
+              Makes it
+            </td>
+            <td className={styles["fit"]} data-cell="side">
+              Owner
+            </td>
+          </tr>
+          {credits.map((credit) => (
+            <tr key={credit.id}>
+              <td data-cell="lead" className={styles["strong"]}>
+                {credit.party.path ? (
+                  <Link href={credit.party.path}>{credit.party.name}</Link>
+                ) : (
+                  credit.party.name
+                )}
+              </td>
+              <td data-cell="line" className={styles["muted"]}>
+                {credit.label}
+              </td>
+              <td className={styles["fit"]} data-cell="side">
+                <span className={styles["word"]} data-tone="good">
+                  Confirmed
+                </span>
+                <span className={styles["muted"]}>
+                  {" "}
+                  {format(MONTH, credit.creditedAt)}
+                </span>
+              </td>
+            </tr>
+          ))}
+          {witnesses.map((vouch) => (
+            <tr key={vouch.id}>
+              <td data-cell="lead">
+                <div className={styles["strong"]}>{vouch.authorName}</div>
+                {vouch.authorRole ? (
+                  <p className={styles["sub"]}>{vouch.authorRole}</p>
+                ) : null}
+              </td>
+              <td data-cell="line">
+                <span className={styles["muted"]}>
+                  Saw it happen
+                  {vouch.relationship
+                    ? `, as ${vouch.relationship.toLowerCase()}`
+                    : ""}
+                </span>
+                {vouch.text ? (
+                  <p className={styles["sub"]}>&ldquo;{vouch.text}&rdquo;</p>
+                ) : null}
+              </td>
+              <td className={styles["fit"]} data-cell="side">
+                <span className={styles["word"]} data-tone="quiet">
+                  Not confirmed
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 
-  const githubItems = gitHubActivity
-    ? [
-        ...gitHubActivity.releases.map((r) => ({
-          type: "release" as const,
-          label: r.name || r.tag,
-          repo: r.repo,
-          date: r.date,
-        })),
-        ...gitHubActivity.commits.map((c) => ({
-          type: "commit" as const,
-          label: c.message,
-          repo: c.repo,
-          date: c.date,
-          sha: c.sha,
-        })),
-      ]
-        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-        .slice(0, 6)
-    : [];
-
-  const hasEvidence = evidence.length > 0;
-  const hasSignals = proofStatements.length > 0;
-  const hasWorkLog = sortedWorkEntries.length > 0;
-  const hasGitHub = githubItems.length > 0;
-  const hasVouches = projectVouches.length > 0;
-
-  // The single "at a glance" facts line — the only place counts live. Built
-  // from what actually exists; nothing renders if the project is bare.
-  const glance = [
-    hasSignals
-      ? `${proofStatements.length} work signal${proofStatements.length === 1 ? "" : "s"}`
-      : null,
-    hasWorkLog
-      ? `${sortedWorkEntries.length} work ${sortedWorkEntries.length === 1 ? "entry" : "entries"}`
-      : null,
-    customUrls.length > 0
-      ? `${customUrls.length} source link${customUrls.length === 1 ? "" : "s"}`
-      : null,
-  ].filter((item): item is string => Boolean(item));
-
-  return (
-    <div className="relative mx-auto flex max-w-[1000px] flex-col px-6 pb-20 pt-6 sm:px-8 sm:pb-28 sm:pt-8">
-      {/* ── Back to the builder's record ─────────────────────────── */}
-      {builderHref ? (
-        <Link
-          href={builderHref}
-          className="focus-ring inline-flex w-fit items-center gap-1.5 rounded-sm text-xs text-foreground-secondary transition-colors hover:text-foreground"
-        >
-          ← {builder.name}
-        </Link>
-      ) : (
-        <p className="text-xs text-foreground-secondary">{builder.name}</p>
-      )}
-
-      {/* ── Identity ─────────────────────────────────────────────── */}
-      <header
-        className="mt-8"
-        style={{ viewTransitionName: `vt-project-${project.id}` }}
-      >
-        <div className="flex items-center gap-2.5">
-          {live ? (
-            <span
-              className="size-2 shrink-0 rounded-full bg-success"
-              aria-hidden
-            />
-          ) : null}
-          <h1 className="text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
-            {project.title}
-          </h1>
-        </div>
-        <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-foreground-secondary">
-          {live ? (
-            <span className="font-medium uppercase tracking-[0.12em] text-success">
-              Live
-            </span>
-          ) : null}
-          <span>{VISIBILITY_LABEL[visibility]}</span>
-        </p>
-        {project.description ? (
-          <p className="mt-5 max-w-[68ch] text-[15px] leading-7 text-foreground-secondary">
-            {project.description}
+  const workTable = (
+    <section className={styles["plate"]} aria-labelledby="project-work">
+      <div className={styles["plateHead"]}>
+        <h2 className={styles["plateTitle"]} id="project-work">
+          The work
+        </h2>
+        {ledger.length > 0 ? (
+          <p className={styles["plateNote"]}>
+            {ledger.length === 1 ? "1 entry" : `${ledger.length} entries`}
           </p>
-        ) : null}
-        {glance.length > 0 ? (
-          <p className="mt-5 text-[12px] text-foreground-tertiary">
-            {glance.join("  ·  ")}
-          </p>
-        ) : null}
-      </header>
-
-      <div className="mt-8 flex flex-col gap-6">
-        {project.asks && project.asks.length > 0 ? (
-          <div>
-            <PanelSection label="Asks">
-              <AskList asks={project.asks} />
-            </PanelSection>
-          </div>
-        ) : null}
-
-        {/* ── Evidence — Mono links, sanitized ───────────────────── */}
-        {hasEvidence ? (
-          <div>
-            <PanelSection label="Evidence">
-              <div className="flex flex-wrap gap-2">
-                {evidence.map((item, i) => (
-                  <EvidenceLink key={`${item.href}-${i}`} {...item} />
-                ))}
-              </div>
-            </PanelSection>
-          </div>
-        ) : null}
-
-        {/* ── Worked with — credit both sides agreed to show ──────── */}
-        {credits.length > 0 ? (
-          <div>
-            <PanelSection label="Worked with">
-              <ul className="flex flex-col gap-2 text-sm">
-                {credits.map((credit) => (
-                  <li key={credit.id}>
-                    {credit.label}{" "}
-                    {credit.party.path ? (
-                      <Link
-                        href={credit.party.path}
-                        className="underline underline-offset-2"
-                      >
-                        {credit.party.name}
-                      </Link>
-                    ) : (
-                      credit.party.name
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </PanelSection>
-          </div>
-        ) : null}
-
-        {/* ── Work signals — the builder's own statements ────────── */}
-        {hasSignals ? (
-          <div>
-            <PanelSection label="Work signals">
-              <ul className="flex flex-col gap-2">
-                {proofStatements.map((statement) => (
-                  <li
-                    key={statement}
-                    className="flex gap-2.5 text-[14px] leading-6 text-foreground"
-                  >
-                    <span
-                      className="mt-2.5 size-1 shrink-0 rounded-full bg-foreground-tertiary"
-                      aria-hidden
-                    />
-                    <span className="max-w-[68ch]">{statement}</span>
-                  </li>
-                ))}
-              </ul>
-            </PanelSection>
-          </div>
-        ) : null}
-
-        {/* ── Per-project work log — actor + source; agent = Bot ─── */}
-        {hasWorkLog ? (
-          <div>
-            <PanelSection
-              label="Work log"
-              count={`${sortedWorkEntries.length} update${sortedWorkEntries.length === 1 ? "" : "s"}`}
-            >
-              <div className="flex flex-col divide-y divide-border/60">
-                {sortedWorkEntries.map((entry) => (
-                  <div key={entry.id} className="flex items-start gap-3 py-2.5">
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
-                      {sourceGlyph(entry.source)}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[13px] leading-5 text-foreground">
-                        {entry.title}
-                      </span>
-                      {entry.annotation ? (
-                        <span className="mt-0.5 block text-[12px] leading-5 text-foreground-secondary">
-                          {entry.annotation}
-                        </span>
-                      ) : null}
-                      <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-foreground-tertiary">
-                        <span>{formatEntryDate(toEntryDate(entry))}</span>
-                        <span className="opacity-70">
-                          {sourceLabel(entry.source)}
-                        </span>
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </PanelSection>
-          </div>
-        ) : null}
-
-        {/* ── GitHub activity — quiet, only if connected ─────────── */}
-        {hasGitHub ? (
-          <div>
-            <PanelSection label="Recent GitHub activity">
-              <ul className="flex flex-col divide-y divide-border/60">
-                {githubItems.map((item, i) => (
-                  <li
-                    key={`${item.type}-${i}`}
-                    className="flex items-start gap-3 py-2.5"
-                  >
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
-                      <Github size={12} strokeWidth={1.6} aria-hidden />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] leading-5 text-foreground">
-                        {item.label}
-                      </span>
-                      <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-foreground-tertiary">
-                        <span>{formatGitHubDate(item.date)}</span>
-                        <span className="font-sans opacity-70">
-                          {item.type === "release" ? "release" : "commit"}
-                          {"sha" in item && item.sha
-                            ? ` ${item.sha.slice(0, 7)}`
-                            : ""}
-                        </span>
-                        <span className="font-sans opacity-70">
-                          {item.repo}
-                        </span>
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </PanelSection>
-          </div>
-        ) : null}
-
-        {/* ── Witnessed work — vouches, only if present ──────────── */}
-        {hasVouches ? (
-          <div>
-            <PanelSection label="Witnessed">
-              <ul className="flex flex-col gap-4">
-                {projectVouches.map((v) => (
-                  <li key={v.id} className="text-[14px] leading-7">
-                    {v.text ? (
-                      <p className="max-w-[68ch] text-foreground">
-                        &ldquo;{v.text}&rdquo;
-                      </p>
-                    ) : null}
-                    {v.contribution ? (
-                      <p className="mt-1 text-[12px] leading-5 text-foreground-secondary">
-                        {v.contribution}
-                      </p>
-                    ) : null}
-                    <p className="mt-1.5 text-[12px] font-medium text-foreground">
-                      {v.authorName}
-                      {v.authorRole ? (
-                        <span className="font-normal text-foreground-secondary">
-                          {" "}
-                          / {v.authorRole}
-                        </span>
-                      ) : null}
-                      {v.relationship ? (
-                        <span className="font-normal text-foreground-tertiary">
-                          {" "}
-                          · {v.relationship}
-                        </span>
-                      ) : null}
-                      <span className="font-normal text-foreground-tertiary">
-                        {" "}
-                        · not confirmed
-                      </span>
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </PanelSection>
-          </div>
         ) : null}
       </div>
+      {ledger.length > 0 || signals.length > 0 ? (
+        <table className={styles["table"]}>
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">What happened</th>
+              <th scope="col">From</th>
+            </tr>
+          </thead>
+          <tbody>
+            {signals.map((statement) => (
+              <tr key={statement}>
+                <td className={styles["num"]} data-cell="side">
+                  Ongoing
+                </td>
+                <td data-cell="lead">{statement}</td>
+                <td
+                  className={`${styles["fit"]} ${styles["muted"]}`}
+                  data-cell="line"
+                >
+                  In {builder.name.split(/\s+/u)[0]}’s words
+                </td>
+              </tr>
+            ))}
+            {ledger.map((entry) => (
+              <tr key={entry.id}>
+                <td className={styles["num"]} data-cell="side">
+                  {format(DAY, entry.at)}
+                </td>
+                <td data-cell="lead">
+                  {entry.title}
+                  {entry.note ? (
+                    <p className={styles["sub"]}>{entry.note}</p>
+                  ) : null}
+                </td>
+                <td
+                  className={`${styles["fit"]} ${styles["muted"]}`}
+                  data-cell="line"
+                >
+                  {entry.source}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className={styles["quiet"]}>
+          {builder.name} hasn’t logged work on this yet. What they log, by hand,
+          from GitHub or from an agent, shows here with where it came from.
+        </p>
+      )}
+    </section>
+  );
 
-      <ProjectFooter handle={handle} builderHref={builderHref} />
+  return (
+    <div className={styles["page"]}>
+      <header
+        className={styles["head"]}
+        style={{ viewTransitionName: `vt-project-${project.id}` }}
+      >
+        {builderHref ? (
+          <Link href={builderHref} className={styles["maker"]}>
+            {builder.name}
+          </Link>
+        ) : (
+          <span className={styles["maker"]}>{builder.name}</span>
+        )}
+        <Display as="h1" size="md" className={styles["title"]}>
+          {project.title}
+        </Display>
+        {project.description ? (
+          <p className={styles["description"]}>{project.description}</p>
+        ) : null}
+        <ul className={styles["facts"]}>
+          {live ? (
+            <li className={styles["fact"]}>
+              <span className={styles["factWord"]} data-tone="live">
+                Live
+              </span>
+            </li>
+          ) : null}
+          <li className={styles["fact"]}>
+            <span className={styles["factWord"]}>
+              {isPublic ? "Public" : "Shared by link"}
+            </span>
+          </li>
+          {links.map((link, index) => (
+            <li key={`${link.href}-${index}`} className={styles["fact"]}>
+              <span>{link.word}</span>
+              <a
+                className={styles["factLink"]}
+                href={
+                  link.href.startsWith("http")
+                    ? link.href
+                    : `https://${link.href}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {hostOf(link.href)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </header>
+
+      <div className={styles["sheet"]}>
+        <OwnerOr
+          handle={handle}
+          part="asks"
+          projectId={project.id}
+          isPublic={isPublic}
+          className={styles["wide"]}
+        >
+          {asksTable}
+        </OwnerOr>
+        <OwnerOr
+          handle={handle}
+          part="people"
+          projectId={project.id}
+          isPublic={isPublic}
+        >
+          {peopleTable}
+        </OwnerOr>
+        {workTable}
+      </div>
+
+      <footer className={styles["foot"]}>
+        <Link href={builderHref ?? `/b/${handle}`}>
+          Everything {builder.name} makes
+        </Link>
+        <Link href="/">Buffalo Projects</Link>
+      </footer>
     </div>
   );
 }

@@ -107,14 +107,13 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     // Live status (projectUrlStatus === "live") + link-only visibility read in
     // the identity facts line. Blue is rationed to the live truth.
     expect(screen.getAllByText("Live").length).toBeGreaterThan(0);
-    expect(screen.getByText("Link-only")).toBeInTheDocument();
+    expect(screen.getByText("Shared by link")).toBeInTheDocument();
 
     // Nothing the owner has not approved as an ask is read as one.
     expect(screen.queryByText(/Asking:/)).toBeNull();
     expect(screen.queryByText("Asks")).toBeNull();
 
-    // The calm panel uses dividers, not a section rail / sticky bar. The old
-    // platform-voice labels are gone.
+    // The old platform-voice labels are gone.
     expect(screen.queryByText("Project work record")).toBeNull();
     expect(screen.queryByText("Sources visible")).toBeNull();
     expect(
@@ -130,9 +129,9 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
       ),
     ).toBeInTheDocument();
 
-    // Witnessed work renders the named voucher, as said and not confirmed.
+    // A witness is listed by name with who took part, as not confirmed.
     expect(screen.getByText(/Riley Mentor/)).toBeInTheDocument();
-    expect(screen.getByText(/not confirmed/)).toBeInTheDocument();
+    expect(screen.getByText("Not confirmed")).toBeInTheDocument();
 
     // Evidence sanitization: the safe sources render (Mono, host-stripped),
     // the unsafe / non-URL entries never appear.
@@ -168,7 +167,7 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     );
     expect(screen.queryByText(/Pat Profile/)).toBeNull();
     expect(screen.queryByText(/Olly Other/)).toBeNull();
-    expect(screen.queryByText("Witnessed")).toBeNull();
+    expect(screen.queryByText("Not confirmed")).toBeNull();
   });
 
   it("lists everyone both sides agreed to credit", () => {
@@ -215,14 +214,15 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
         ]}
       />,
     );
-    expect(screen.getByText("Worked with")).toBeInTheDocument();
+    expect(screen.getByText("Who took part")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "The Hub" })).toHaveAttribute(
       "href",
       "/organizations/the-hub",
     );
-    expect(screen.getByText(/Used by/)).toHaveTextContent(
-      "Used by Corner Cafe",
-    );
+    // One row per party: who, their part, and that both sides confirmed.
+    const cafe = screen.getByText("Corner Cafe").closest("tr");
+    expect(cafe).toHaveTextContent("Used by");
+    expect(cafe).toHaveTextContent("Confirmed");
   });
 
   it("shows approved asks as they stand, open or ended, with how an ended one ended", () => {
@@ -287,14 +287,12 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
       screen.getByRole("link", { name: "Free setup help" }),
     ).toHaveAttribute("href", "/asks/now");
     expect(screen.getByText("Open until Dec 20")).toBeInTheDocument();
-    expect(screen.getByText("For Anyone who runs a cafe")).toBeInTheDocument();
+    expect(screen.getByText("Anyone who runs a cafe")).toBeInTheDocument();
     expect(screen.getByText("Resolved")).toBeInTheDocument();
     expect(
       screen.getByText("How it ended: Found two reviewers"),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("Expired Oct 1. No longer taking replies."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Expired Oct 1")).toBeInTheDocument();
     // An open ask comes first.
     const links = screen.getAllByRole("link").map((link) => link.textContent);
     expect(links.indexOf("Free setup help")).toBeLessThan(
