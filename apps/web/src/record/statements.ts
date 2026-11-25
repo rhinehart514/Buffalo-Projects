@@ -12,8 +12,9 @@ import { describeAge, type Freshness } from "./freshness";
 
 /**
  * Where a statement comes from. The first four are re-checked by a machine.
- * `exchange` is what the other side of an Exchange did or said, and `you` is
- * what the owner said about themselves; both hold until re-said, and fade.
+ * `exchange` is what the other side of an Exchange did or said, `credit` is a
+ * project engagement both sides kept, and `you` is what the owner said about
+ * themselves; all three hold until re-said, and fade.
  */
 export type StatementSource =
   | "site"
@@ -21,6 +22,7 @@ export type StatementSource =
   | "deploy"
   | "agent-check"
   | "exchange"
+  | "credit"
   | "you";
 
 /** The six kinds of fact a person's Record holds. */

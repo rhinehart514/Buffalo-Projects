@@ -1121,7 +1121,9 @@ export function composeTable(given: TableInput): TableModel {
       id: statement.id,
       lead: statement.says,
       detail: `${statement.about} · ${statement.standsBehind}${statement.simulated ? ", simulated" : ""} · ${
-        statement.source === "you" || statement.source === "exchange"
+        statement.source === "you" ||
+        statement.source === "exchange" ||
+        statement.source === "credit"
           ? "said"
           : "checked"
       } ${standing(statement, nowMs).checked.ago}`,

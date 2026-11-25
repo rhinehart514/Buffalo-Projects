@@ -21,14 +21,21 @@ const credit: PublicEngagementCredit = {
   creditedAt: "2026-10-07T15:00:00.000Z",
 };
 
-const empty = { projection: { organizationCredits: [] }, nights: [] };
+const empty = {
+  projection: { organizationCredits: [], personCredits: [], partyCredits: [] },
+  nights: [],
+};
 
 describe("what sits beside a builder's page", () => {
   it("shows a visitor nothing when there is nothing to read", () => {
     expect(visitorHasBesidePage(empty)).toBe(false);
     expect(
       visitorHasBesidePage({
-        projection: { organizationCredits: [credit] },
+        projection: {
+          organizationCredits: [credit],
+          personCredits: [],
+          partyCredits: [],
+        },
         nights: [],
       }),
     ).toBe(true);
@@ -37,7 +44,11 @@ describe("what sits beside a builder's page", () => {
   it("draws only confirmed credits for a visitor, with no controls", () => {
     render(
       <BesidePage
-        projection={{ organizationCredits: [credit] }}
+        projection={{
+          organizationCredits: [credit],
+          personCredits: [],
+          partyCredits: [],
+        }}
         nights={[]}
         handle="jordan"
         token={undefined}
@@ -60,5 +71,23 @@ describe("what sits beside a builder's page", () => {
     // Their waiting credits load in the browser for the signed-in owner only;
     // until then, and for anyone else, the tile has nothing to show.
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("has something to read when the person is credited on someone else's project", () => {
+    const projection = {
+      organizationCredits: [],
+      personCredits: [],
+      partyCredits: [credit],
+    };
+    expect(visitorHasBesidePage({ projection, nights: [] })).toBe(true);
+    render(
+      <BesidePage
+        projection={projection}
+        nights={[]}
+        handle="dan"
+        token={undefined}
+      />,
+    );
+    expect(screen.getByText("Worked on")).toBeInTheDocument();
   });
 });

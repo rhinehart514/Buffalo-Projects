@@ -1,7 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { OrganizationCreditsTile } from "@/profile/public/components/OrganizationCreditsTile";
+import {
+  CreditsOnOthersProjects,
+  CreditsTile,
+} from "@/profile/public/components/CreditsTile";
 
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 
@@ -26,10 +29,10 @@ function credit(
   };
 }
 
-describe("OrganizationCreditsTile", () => {
+describe("CreditsTile", () => {
   it("names each organization and the work it credited", () => {
     render(
-      <OrganizationCreditsTile
+      <CreditsTile
         credits={[
           credit(),
           credit({
@@ -65,7 +68,7 @@ describe("OrganizationCreditsTile", () => {
   });
 
   it("keeps a link-only profile's token on Project links", () => {
-    render(<OrganizationCreditsTile credits={[credit()]} token="a b" />);
+    render(<CreditsTile credits={[credit()]} token="a b" />);
     expect(screen.getByRole("link", { name: "Room booking" })).toHaveAttribute(
       "href",
       "/b/jordan/room-booking?token=a%20b",
@@ -73,7 +76,61 @@ describe("OrganizationCreditsTile", () => {
   });
 
   it("renders nothing without credits", () => {
-    const { container } = render(<OrganizationCreditsTile credits={[]} />);
+    const { container } = render(<CreditsTile credits={[]} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("names a person as the party beside Organizations", () => {
+    render(
+      <CreditsTile
+        credits={[
+          credit({
+            id: "engagement-3",
+            role: "contributor",
+            label: "Made with",
+            party: {
+              kind: "builder",
+              id: "dan",
+              name: "Dan Reyes",
+              path: "/b/dan",
+            },
+          }),
+        ]}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Dan Reyes" })).toHaveAttribute(
+      "href",
+      "/b/dan",
+    );
+    expect(screen.getByText("Confirmed by Dan Reyes")).toBeInTheDocument();
+  });
+});
+
+describe("CreditsOnOthersProjects", () => {
+  it("says what the person helped make, and who confirmed it", () => {
+    render(
+      <CreditsOnOthersProjects
+        credits={[
+          credit({
+            partyLabel: "Helped make",
+            builderName: "Maya Chen",
+            projectTitle: "Mural wall",
+            projectPath: "/b/maya/mural-wall",
+          }),
+        ]}
+        token="a b"
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Mural wall" })).toHaveAttribute(
+      "href",
+      "/b/maya/mural-wall?token=a%20b",
+    );
+    expect(screen.getByText(/Helped make/)).toBeInTheDocument();
+    expect(screen.getByText(/Confirmed by Maya Chen/)).toBeInTheDocument();
+  });
+
+  it("renders nothing without credits", () => {
+    const { container } = render(<CreditsOnOthersProjects credits={[]} />);
     expect(container).toBeEmptyDOMElement();
   });
 });
