@@ -12,7 +12,7 @@ Where each context's language is written down, and how the contexts on the profi
 - [Project model](apps/web/src/projectModel/CONTEXT.md): the private, live picture of one Project. Part of Work.
 - [Project asks](apps/web/src/projectAsks/CONTEXT.md): what a Project's owner says it needs or offers, approved by its exact words. Part of Work.
 - [Agent delegation](apps/web/src/agentDelegation/CONTEXT.md): starting work on an agent a person already pays for.
-- [Project engagements](apps/web/src/projectEngagements/CONTEXT.md): one party's role in one Project; the party is a person or an Organization.
+- [Project engagements](apps/web/src/projectEngagements/CONTEXT.md): one person's or Organization's role in one Project, confirmed by both sides.
 - [Grid](apps/web/src/projectImport/CONTEXT.md): the projects a builder brings in, the checks run on them, and where each Project stands (its Stage). Part of Work.
 - [Connections](apps/web/src/connections/CONTEXT.md): outside systems a person lets read their numbers. Read-only.
 - [Agent skills](apps/web/src/agentSkills/CONTEXT.md): what a person's agents can run, by name and description only. Not a person's skills.

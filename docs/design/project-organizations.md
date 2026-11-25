@@ -1,6 +1,6 @@
 # Projects and Organizations
 
-Status: built on branch `feat/project-organizations` (October 7, 2026), not merged or deployed. Widened on November 24, 2026 on `participation-foundation`: the other party can be a person, there is a fifth role (contributor), and every role can finish through the site. Where this page says Organization for the other side, read party. Glossary: [`apps/web/src/projectEngagements/CONTEXT.md`](../../apps/web/src/projectEngagements/CONTEXT.md).
+Status: built on branch `feat/project-organizations` (October 7, 2026), not merged or deployed. Widened on November 24, 2026 on `participation-foundation`: the other side can be a person, there is a fifth role (contributor), and every role can finish through the site. Where this page says Organization for the other side, read person or Organization. Glossary: [`apps/web/src/projectEngagements/CONTEXT.md`](../../apps/web/src/projectEngagements/CONTEXT.md).
 
 ## Why
 
@@ -54,8 +54,8 @@ Accepted work is final. Either side can still hide its public credit.
 
 ## Authority
 
-- **Project side:** acting needs Project edit authority (owner or co-owner). Collaborators can read engagements but not act.
-- **Party side:** a person acts for themself while their account is active and they hold no owner or co-owner grant on that Project. An Organization is acted for by its grant holders (ADR 0005, 0006), with a verified email to write. `projectEngagements/authority.ts` replaces the Organization-only check.
+- **The Project's owners:** acting and reading need Project edit authority (owner or co-owner). Collaborators can neither read nor act.
+- **The other side:** a person acts for themself while their account is active and they hold no owner or co-owner grant on that Project. An Organization is acted for by its grant holders (ADR 0005, 0006), with a verified email to write. `projectEngagements/authority.ts` replaces the Organization-only check.
 - **Person parties:** a person proposes from a public Project's open, approved ask, or the owner names them by handle. Either way the other side confirms. A person's brief is their own published need ask; an Organization's is a published project Offering.
 - **Organization side:** acting needs the `publish` operation, which owners and stewards hold, plus a verified email. Listing needs `read`.
 - **Who can reach whom:**
