@@ -77,6 +77,36 @@ async function seedAsk(db, now, { id, ownerId, projectId, kind, title, text }) {
   });
 }
 
+/** The same hash the service uses, so a seeded response is the one the screens find. */
+function responseId(askId, responderId) {
+  return createHash("sha256")
+    .update(JSON.stringify([askId, responderId]))
+    .digest("hex");
+}
+
+function response(now, fields) {
+  const at = (days) => new Date(now.getTime() - days * DAY).toISOString();
+  const { askId, responderId, message, reply, replyDid, subject, ...rest } =
+    fields;
+  const moves = [{ at: at(2), by: "responder", did: "sent", note: message }];
+  if (replyDid) {
+    moves.push({ at: at(1), by: "project", did: replyDid, note: reply });
+  }
+  return {
+    id: responseId(askId, responderId),
+    kind: "response",
+    askId,
+    askRevision: 2,
+    subject,
+    responderId,
+    moves,
+    seenAt: null,
+    createdAt: at(2),
+    updatedAt: at(replyDid ? 1 : 2),
+    ...rest,
+  };
+}
+
 function engagement(now, fields) {
   const at = (days) => new Date(now.getTime() - days * DAY).toISOString();
   const base = {
@@ -353,4 +383,56 @@ export async function seedEngagements(db, devUid) {
   for (const row of rows) {
     await setDoc(doc(db, "projectEngagements", row.id), row);
   }
+
+  // What came in on the dev builder's project: one waiting, one answered, and
+  // an invite still pending. And the dev builder's own answered response to
+  // Dan's ask, with a reply they have not looked at yet.
+  const responses = [
+    response(now, {
+      ownerId: devUid,
+      projectId: DEV_PROJECT,
+      askId: "ask-dev-help",
+      subject: "A second pair of hands at the rink",
+      responderId: "fixture-dan",
+      responderName: "Dan Reyes",
+      message: "I can tag shots on Saturdays through April.",
+    }),
+    response(now, {
+      ownerId: devUid,
+      projectId: DEV_PROJECT,
+      askId: "ask-dev-help",
+      subject: "A second pair of hands at the rink",
+      responderId: "fixture-maya",
+      responderName: "Maya Chen",
+      message: "I have a camera and free weekday evenings.",
+      replyDid: "answered",
+      reply: "Thanks. Saturdays are the gap, but I will keep you in mind.",
+    }),
+    response(now, {
+      ownerId: "fixture-dan",
+      projectId: "stall",
+      askId: "ask-dan-stall",
+      subject: "Someone to track the stall's takings",
+      responderId: devUid,
+      responderName: "Dev Builder",
+      message: "I can build the counter this month.",
+      replyDid: "answered",
+      reply: "Yes please. Come by the market on Saturday and we can plan it.",
+    }),
+  ];
+  for (const row of responses) {
+    await setDoc(doc(db, "projectExchanges", row.id), row);
+  }
+  await setDoc(doc(db, "project_invites", "invite-dev-pending"), {
+    projectId: DEV_PROJECT,
+    ownerId: devUid,
+    inviterId: devUid,
+    inviteTokenHash: createHash("sha256").update("seeded-invite").digest("hex"),
+    role: "other",
+    kind: "co_owner",
+    status: "pending",
+    createdAt: new Date(now.getTime() - DAY),
+    expiresAt: new Date(now.getTime() + 13 * DAY),
+    inviteeEmail: "partner@example.org",
+  });
 }
