@@ -52,7 +52,7 @@ describe("what sits beside a builder's page", () => {
         token={undefined}
       />,
     );
-    expect(screen.getByText("Confirmed by The Hub")).toBeInTheDocument();
+    expect(screen.getByText(/Confirmed by The Hub/u)).toBeInTheDocument();
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByText(/Waiting for/)).toBeNull();
   });

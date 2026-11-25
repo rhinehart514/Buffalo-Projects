@@ -23,6 +23,7 @@ import {
 import { TextEditor } from "./Statement";
 
 import { backgroundSchema, type Background } from "@/background/contracts";
+import { DetailProperties } from "@/components/patterns/Detail";
 import { Button } from "@/components/ui/Button";
 import type { BuilderPrivacy } from "@/domain/builderPrivacy";
 import { GripVertical } from "@/icons";
@@ -553,18 +554,13 @@ export function OwnerRecord({
           </p>
         )}
       </section>
-      <section className={styles["plate"]} aria-labelledby="record-reads">
-        <div className={styles["plateHead"]}>
-          <h2 className={styles["plateTitle"]} id="record-reads">
-            How visitors read it
-          </h2>
-        </div>
+      <DetailProperties title="How visitors read it">
         <p className={styles["quiet"]}>
           {pageReachesVisitors(facts)
             ? `Anyone with the address sees ${reads.join(", ")}. Nothing else on this page reaches them.`
             : `Right now no one but you can open this page. Once it’s public, a visitor sees ${reads.join(", ")}.`}
         </p>
-      </section>
+      </DetailProperties>
       {extras}
     </>
   );

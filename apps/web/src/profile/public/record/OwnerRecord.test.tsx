@@ -193,7 +193,7 @@ describe("OwnerSwitch", () => {
       "public",
       ["Sam"],
     );
-    const work = screen.getByRole("region", { name: "Work" });
+    const work = screen.getByRole("region", { name: /^Work/u });
     expect(within(work).getByText("rink-model")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(writes.setSharing).toHaveBeenLastCalledWith(
@@ -208,9 +208,9 @@ describe("OwnerSwitch", () => {
     serve({ owner: true, facts: WITH_VOUCHES });
     const writes = api();
     renderSwitch(writes);
-    const work = await screen.findByRole("region", { name: "Witnessed" });
+    const work = await screen.findByRole("region", { name: /^Witnessed/u });
     expect(
-      within(work).getAllByText(/Not confirmed/u).length,
+      within(work).getAllByText(/not confirmed/iu).length,
     ).toBeGreaterThanOrEqual(1);
 
     await userEvent.click(
@@ -227,7 +227,7 @@ describe("OwnerSwitch", () => {
     serve({ owner: true, facts: WITH_VOUCHES });
     const writes = api();
     renderSwitch(writes);
-    const work = await screen.findByRole("region", { name: "Witnessed" });
+    const work = await screen.findByRole("region", { name: /^Witnessed/u });
     await userEvent.click(
       within(work).getByRole("button", {
         name: /Shipped the first version\.: only you can see it/u,
@@ -248,9 +248,9 @@ describe("OwnerSwitch", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "View as visitor" }),
     );
-    const work = screen.getByRole("region", { name: "Witnessed" });
+    const work = screen.getByRole("region", { name: /^Witnessed/u });
     expect(within(work).getByText(/Built the intake form/u)).toBeVisible();
-    expect(within(work).getByText(/Not confirmed/u)).toBeVisible();
+    expect(within(work).getAllByText(/not confirmed/iu)[0]).toBeVisible();
     expect(within(work).queryByText(/Shipped the first version/u)).toBeNull();
     expect(within(work).queryByRole("button")).toBeNull();
   });

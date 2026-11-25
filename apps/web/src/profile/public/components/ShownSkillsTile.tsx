@@ -84,7 +84,7 @@ export function ShownSkillsTile({
       >
         Shown in the work
       </Heading>
-      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+      <div className="mt-4 grid gap-6">
         {visible.map((skill) => (
           <article
             key={skill.skill}

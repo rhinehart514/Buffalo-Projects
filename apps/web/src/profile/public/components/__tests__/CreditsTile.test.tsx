@@ -46,30 +46,21 @@ describe("CreditsTile", () => {
         ]}
       />,
     );
-    const items = screen.getAllByRole("listitem");
-    expect(items[0]).toHaveTextContent("Built for The Hub");
+    const items = screen.getAllByRole("definition");
+    expect(screen.getAllByRole("term")[0]).toHaveTextContent("Built for");
+    expect(items[0]).toHaveTextContent("The Hub");
     expect(
       within(items[0]!).getByRole("link", { name: "The Hub" }),
     ).toHaveAttribute("href", "/organizations/the-hub");
-    expect(
-      within(items[0]!).getByRole("link", { name: "Room booking" }),
-    ).toHaveAttribute("href", "/b/jordan/room-booking");
+    expect(items[0]).toHaveTextContent("Room booking");
     expect(items[0]).toHaveTextContent("Oct 2026");
     // One statement, two signers: the Organization's confirmation is said.
     expect(items[0]).toHaveTextContent("Confirmed by The Hub");
     // An Organization without a public page is named, not linked.
-    expect(items[1]).toHaveTextContent("Used by Westside Works");
+    expect(items[1]).toHaveTextContent("Westside Works");
     expect(
       within(items[1]!).queryByRole("link", { name: "Westside Works" }),
     ).toBeNull();
-  });
-
-  it("keeps a link-only profile's token on Project links", () => {
-    render(<CreditsTile credits={[credit()]} token="a b" />);
-    expect(screen.getByRole("link", { name: "Room booking" })).toHaveAttribute(
-      "href",
-      "/b/jordan/room-booking?token=a%20b",
-    );
   });
 
   it("renders nothing without credits", () => {
@@ -99,6 +90,6 @@ describe("CreditsTile", () => {
       "href",
       "/b/dan",
     );
-    expect(screen.getByText("Confirmed by Dan Reyes")).toBeInTheDocument();
+    expect(screen.getByText(/Confirmed by Dan Reyes/u)).toBeInTheDocument();
   });
 });

@@ -4,6 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 
+import {
+  DetailProperties,
+  DetailProperty,
+  DetailWord,
+} from "@/components/patterns/Detail";
 import { Button } from "@/components/ui/Button";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { useProfileOwner } from "@/profile/owner";
@@ -97,91 +102,75 @@ export function OwnCredits({
   };
 
   return (
-    <section className={styles["plate"]} aria-label="Worked with">
-      <div className={styles["plateHead"]}>
-        <h3 className={styles["plateTitle"]}>Worked with</h3>
-        <p className={styles["plateNote"]}>
-          Shown once both sides confirm. A waiting one is only yours.
-        </p>
-      </div>
-      <ul className={styles["statements"]}>
-        {confirmed.map((engagement) => (
-          <li key={engagement.id} className={styles["row"]}>
-            <p className={styles["rowName"]}>
-              {engagementRoleLabels[engagement.role]}{" "}
-              {engagement.counterpart.path ? (
-                <Link href={engagement.counterpart.path}>
-                  {engagement.counterpart.name}
-                </Link>
-              ) : (
-                engagement.counterpart.name
-              )}
-            </p>
-            <p className={styles["rowLine"]}>{engagement.projectTitle}</p>
-            <p className={styles["rowLine"]}>
-              <span className={styles["word"]} data-tone="good">
-                Confirmed by {engagement.counterpart.name}
-              </span>
-              {engagement.confirmedAt
-                ? ` ${monthYear(engagement.confirmedAt)}`
-                : ""}
-            </p>
-            <p className={styles["rowMoves"]}>
-              <Button
-                variant="surface"
-                className={styles["textMove"]}
-                disabled={working === engagement.id}
-                onClick={() =>
-                  void act(engagement, {
-                    action: "credit",
-                    id: engagement.id,
-                    expectedRevision: engagement.revision,
-                    show: false,
-                  })
-                }
-              >
-                Take back
-              </Button>
-            </p>
-          </li>
-        ))}
-        {waiting.map((engagement) => (
-          <li key={engagement.id} className={styles["row"]}>
-            <p className={styles["rowName"]}>
-              {engagementRoleLabels[engagement.role]}{" "}
+    <DetailProperties title="Worked with">
+      {confirmed.map((engagement) => (
+        <DetailProperty
+          key={engagement.id}
+          label={engagementRoleLabels[engagement.role]}
+        >
+          {engagement.counterpart.path ? (
+            <Link href={engagement.counterpart.path}>
               {engagement.counterpart.name}
-            </p>
-            <p className={styles["rowLine"]}>{engagement.projectTitle}</p>
-            <p className={styles["rowLine"]}>
-              <span className={styles["word"]} data-tone="quiet">
-                Waiting for {engagement.counterpart.name}, only you see this
-              </span>
-            </p>
-            <p className={styles["rowMoves"]}>
-              <Button
-                variant="surface"
-                className={styles["textMove"]}
-                disabled={working === engagement.id}
-                onClick={() =>
-                  void act(engagement, {
-                    action: "withdraw",
-                    id: engagement.id,
-                    expectedRevision: engagement.revision,
-                    note: "",
-                  })
-                }
-              >
-                Withdraw
-              </Button>
-            </p>
-          </li>
-        ))}
-      </ul>
+            </Link>
+          ) : (
+            engagement.counterpart.name
+          )}
+          <DetailWord tone="quiet">{engagement.projectTitle}</DetailWord>
+          <DetailWord tone="good">
+            Confirmed by {engagement.counterpart.name}
+            {engagement.confirmedAt
+              ? ` ${monthYear(engagement.confirmedAt)}`
+              : ""}
+          </DetailWord>
+          <Button
+            variant="surface"
+            className={styles["textMove"]}
+            disabled={working === engagement.id}
+            onClick={() =>
+              void act(engagement, {
+                action: "credit",
+                id: engagement.id,
+                expectedRevision: engagement.revision,
+                show: false,
+              })
+            }
+          >
+            Take back
+          </Button>
+        </DetailProperty>
+      ))}
+      {waiting.map((engagement) => (
+        <DetailProperty
+          key={engagement.id}
+          label={engagementRoleLabels[engagement.role]}
+        >
+          {engagement.counterpart.name}
+          <DetailWord tone="quiet">{engagement.projectTitle}</DetailWord>
+          <DetailWord tone="quiet">
+            Waiting for {engagement.counterpart.name}, only you see this
+          </DetailWord>
+          <Button
+            variant="surface"
+            className={styles["textMove"]}
+            disabled={working === engagement.id}
+            onClick={() =>
+              void act(engagement, {
+                action: "withdraw",
+                id: engagement.id,
+                expectedRevision: engagement.revision,
+                note: "",
+              })
+            }
+          >
+            Withdraw
+          </Button>
+        </DetailProperty>
+      ))}
       {problem ? (
-        <p role="alert" className={styles["quiet"]}>
-          {problem}
-        </p>
+        <DetailProperty label="Problem">
+          <span role="alert">{problem}</span>
+        </DetailProperty>
       ) : null}
-    </section>
+    </DetailProperties>
   );
 }

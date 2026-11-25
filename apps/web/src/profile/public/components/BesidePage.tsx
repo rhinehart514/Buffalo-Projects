@@ -66,7 +66,6 @@ export function BesidePage({
       />
       <CreditsTile
         credits={creditsOnProjects(projection)}
-        {...(token ? { token } : {})}
         {...(ownHandle ? { handle: ownHandle } : {})}
       />
       {ownHandle ? <OwnPartyEngagements handle={ownHandle} /> : null}

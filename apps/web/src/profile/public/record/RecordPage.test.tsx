@@ -41,15 +41,15 @@ const FACTS: RecordFacts = {
 };
 
 describe("RecordPage", () => {
-  it("lists what a person made and what they helped make as rows of one table", () => {
+  it("lists what a person made and what they helped make as rows of one section", () => {
     render(
       <RecordPage
         view={recordView(FACTS, "visitor")}
         nowMs={Date.parse("2026-11-25T12:00:00.000Z")}
       />,
     );
-    const work = screen.getByRole("region", { name: "Work" });
-    const rows = within(work).getAllByRole("row").slice(1);
+    const work = screen.getByRole("region", { name: /^Work/u });
+    const rows = within(work).getAllByRole("listitem");
     expect(rows).toHaveLength(2);
     expect(
       within(rows[0]!).getByRole("link", { name: "Market stall" }),

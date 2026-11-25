@@ -54,17 +54,15 @@ export function OwnPartyEngagements({ handle }: { handle: string }) {
           Projects that name you. Only you see this until you both say yes.
         </p>
       </div>
-      <div className={record["inset"]}>
-        <div
-          data-instrument=""
-          className={cn(instrument["screen"], engagements["layer"])}
-        >
-          <EngagementRows
-            views={views}
-            send={send}
-            onChanged={() => void read()}
-          />
-        </div>
+      <div
+        data-instrument=""
+        className={cn(instrument["screen"], engagements["layer"])}
+      >
+        <EngagementRows
+          views={views}
+          send={send}
+          onChanged={() => void read()}
+        />
       </div>
     </section>
   );

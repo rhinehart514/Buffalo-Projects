@@ -105,7 +105,7 @@ export function OwnerSwitch({
   }
   if (state.kind === "opening") {
     return (
-      <div className={styles["page"]} aria-busy="true">
+      <div className={styles["scope"]} aria-busy="true">
         <p className={styles["quiet"]} role="status">
           Opening your page…
         </p>
