@@ -1140,12 +1140,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(typeof filters.minVouches === \"number\" && filters.minVouches > 0",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/builders/service.ts",
         "context": "...(avatarUrl ? { avatarUrl } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
@@ -4630,12 +4624,6 @@
       {
         "file": "apps/web/src/discovery/discoverySearchService.ts",
         "context": "...(typeof filters.minProjects === \"number\" && filters.minProjects > 0",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(typeof filters.minVouches === \"number\" && filters.minVouches > 0",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
