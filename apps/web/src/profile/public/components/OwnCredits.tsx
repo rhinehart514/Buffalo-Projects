@@ -1,13 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 
-import { BentoTile } from "@/components/composition/Bento";
 import { Button } from "@/components/ui/Button";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { useProfileOwner } from "@/profile/owner";
+import styles from "@/profile/public/record/Record.module.css";
 import {
+  engagementRoleLabels,
   engagementViewSchema,
   type BuilderEngagementCommand,
   type EngagementView,
@@ -95,26 +97,39 @@ export function OwnCredits({
   };
 
   return (
-    <BentoTile span={2} className="self-start">
-      <h3 className="text-sm font-medium text-foreground">Organizations</h3>
-      <ul className="mt-3 flex flex-col gap-3">
+    <section className={styles["plate"]} aria-label="Worked with">
+      <div className={styles["plateHead"]}>
+        <h3 className={styles["plateTitle"]}>Worked with</h3>
+        <p className={styles["plateNote"]}>
+          Shown once both sides confirm. A waiting one is only yours.
+        </p>
+      </div>
+      <ul className={styles["statements"]}>
         {confirmed.map((engagement) => (
-          <li key={engagement.id} className="text-[13px] leading-6">
-            <p className="text-foreground">
-              {engagement.projectTitle} with {engagement.counterpart.name}
+          <li key={engagement.id} className={styles["row"]}>
+            <p className={styles["rowName"]}>
+              {engagementRoleLabels[engagement.role]}{" "}
+              {engagement.counterpart.path ? (
+                <Link href={engagement.counterpart.path}>
+                  {engagement.counterpart.name}
+                </Link>
+              ) : (
+                engagement.counterpart.name
+              )}
             </p>
-            <p className="text-foreground-tertiary">
-              Said by you ·{" "}
-              <span className="font-medium text-success">
+            <p className={styles["rowLine"]}>{engagement.projectTitle}</p>
+            <p className={styles["rowLine"]}>
+              <span className={styles["word"]} data-tone="good">
                 Confirmed by {engagement.counterpart.name}
               </span>
               {engagement.confirmedAt
-                ? ` · ${monthYear(engagement.confirmedAt)}`
-                : ""}{" "}
-              ·{" "}
+                ? ` ${monthYear(engagement.confirmedAt)}`
+                : ""}
+            </p>
+            <p className={styles["rowMoves"]}>
               <Button
                 variant="surface"
-                className="inline underline-offset-2 hover:underline focus-blue"
+                className={styles["textMove"]}
                 disabled={working === engagement.id}
                 onClick={() =>
                   void act(engagement, {
@@ -131,16 +146,21 @@ export function OwnCredits({
           </li>
         ))}
         {waiting.map((engagement) => (
-          <li key={engagement.id} className="text-[13px] leading-6">
-            <p className="text-foreground">
-              {engagement.projectTitle} with {engagement.counterpart.name}
+          <li key={engagement.id} className={styles["row"]}>
+            <p className={styles["rowName"]}>
+              {engagementRoleLabels[engagement.role]}{" "}
+              {engagement.counterpart.name}
             </p>
-            <p className="text-foreground-tertiary">
-              Said by you · Waiting for {engagement.counterpart.name} · only you
-              see this ·{" "}
+            <p className={styles["rowLine"]}>{engagement.projectTitle}</p>
+            <p className={styles["rowLine"]}>
+              <span className={styles["word"]} data-tone="quiet">
+                Waiting for {engagement.counterpart.name}, only you see this
+              </span>
+            </p>
+            <p className={styles["rowMoves"]}>
               <Button
                 variant="surface"
-                className="inline underline-offset-2 hover:underline focus-blue"
+                className={styles["textMove"]}
                 disabled={working === engagement.id}
                 onClick={() =>
                   void act(engagement, {
@@ -158,10 +178,10 @@ export function OwnCredits({
         ))}
       </ul>
       {problem ? (
-        <p role="alert" className="mt-2 text-[12px] text-destructive">
+        <p role="alert" className={styles["quiet"]}>
           {problem}
         </p>
       ) : null}
-    </BentoTile>
+    </section>
   );
 }

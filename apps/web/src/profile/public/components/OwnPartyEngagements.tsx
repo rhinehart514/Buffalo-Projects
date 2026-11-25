@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { BentoTile } from "@/components/composition/Bento";
 import { cn } from "@/lib/utils";
 import {
   PARTY_ENGAGEMENTS,
@@ -15,7 +14,10 @@ import { EngagementRows } from "@/profile/EngagementRows";
 import engagements from "@/profile/Engagements.module.css";
 import instrument from "@/profile/Instrument.module.css";
 import { useProfileOwner } from "@/profile/owner";
+import record from "@/profile/public/record/Record.module.css";
 import type { EngagementView } from "@/projectEngagements/contracts";
+
+import "@/tokens/profileInstrument.css";
 
 /**
  * What other builders' projects have named this person in, for the page's
@@ -45,21 +47,25 @@ export function OwnPartyEngagements({ handle }: { handle: string }) {
   const send = (command: EngagementMove) =>
     sendEngagement(BUILDER_ENGAGEMENTS, command);
   return (
-    <BentoTile span={2} className="self-start">
-      <h3 className="text-sm font-medium text-foreground">Taking part</h3>
-      <p className="mt-1 text-[12px] text-foreground-tertiary">
-        Projects that name you. Only you see this until you both say yes.
-      </p>
-      <div
-        data-instrument=""
-        className={cn(instrument["screen"], engagements["layer"], "mt-3")}
-      >
-        <EngagementRows
-          views={views}
-          send={send}
-          onChanged={() => void read()}
-        />
+    <section className={record["plate"]} aria-label="Taking part">
+      <div className={record["plateHead"]}>
+        <h3 className={record["plateTitle"]}>Taking part</h3>
+        <p className={record["plateNote"]}>
+          Projects that name you. Only you see this until you both say yes.
+        </p>
       </div>
-    </BentoTile>
+      <div className={record["inset"]}>
+        <div
+          data-instrument=""
+          className={cn(instrument["screen"], engagements["layer"])}
+        >
+          <EngagementRows
+            views={views}
+            send={send}
+            onChanged={() => void read()}
+          />
+        </div>
+      </div>
+    </section>
   );
 }

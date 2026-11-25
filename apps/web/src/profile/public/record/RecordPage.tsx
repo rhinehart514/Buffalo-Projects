@@ -110,6 +110,12 @@ export function RecordPage({
       </section>
     ) : null;
 
+  // A lone table has the whole row, so a long one is set as two side by side.
+  const alone =
+    view.witnessed.length === 0 &&
+    !(wants && (owner || wants.statements.length > 0)) &&
+    !(roles && (owner || roles.statements.length > 0));
+
   const workPlate =
     owner || view.work.length > 0 ? (
       <section
@@ -137,11 +143,25 @@ export function RecordPage({
           ) : null}
         </div>
         {view.work.length > 0 ? (
-          <WorkTable
-            rows={view.work}
-            nowMs={nowMs}
-            onToggle={owner?.toggleWork}
-          />
+          <div
+            className={styles["halves"]}
+            data-split={alone && view.work.length >= 6 ? "" : undefined}
+          >
+            {(alone && view.work.length >= 6
+              ? [
+                  view.work.slice(0, Math.ceil(view.work.length / 2)),
+                  view.work.slice(Math.ceil(view.work.length / 2)),
+                ]
+              : [view.work]
+            ).map((rows) => (
+              <WorkTable
+                key={rows[0]?.id}
+                rows={rows}
+                nowMs={nowMs}
+                onToggle={owner?.toggleWork}
+              />
+            ))}
+          </div>
         ) : owner ? (
           <p className={styles["quiet"]}>
             Nothing here yet. Show a project from your shelf, or{" "}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import { BentoTile } from "@/components/composition/Bento";
 import { OwnCredits } from "@/profile/public/components/OwnCredits";
+import styles from "@/profile/public/record/Record.module.css";
 import { withProfileToken } from "@/profile/public/sharing";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 
@@ -44,55 +44,46 @@ export function CreditsTile({
   const shown = credits.slice(0, MAX_SHOWN);
   const more = credits.length - shown.length;
   const list = (
-    <BentoTile span={2} className="self-start">
-      <Heading className="text-sm font-medium text-foreground">
-        Worked with
-      </Heading>
-      <ul className="mt-3 flex flex-col gap-3">
+    <section className={styles["plate"]} aria-label="Worked with">
+      <div className={styles["plateHead"]}>
+        <Heading className={styles["plateTitle"]}>Worked with</Heading>
+        <p className={styles["plateNote"]}>Shown once both sides confirm</p>
+      </div>
+      <ul className={styles["statements"]}>
         {shown.map((credit) => (
-          <li key={credit.id} className="text-[13px] leading-6">
-            <p className="text-foreground">
+          <li key={credit.id} className={styles["row"]}>
+            <p className={styles["rowName"]}>
               {credit.label}{" "}
               {credit.party.path ? (
-                <Link
-                  href={credit.party.path}
-                  className="font-medium underline-offset-2 hover:underline focus-blue"
-                >
-                  {credit.party.name}
-                </Link>
+                <Link href={credit.party.path}>{credit.party.name}</Link>
               ) : (
-                <span className="font-medium">{credit.party.name}</span>
+                credit.party.name
               )}
             </p>
-            <p className="text-foreground-tertiary">
+            <p className={styles["rowLine"]}>
               {credit.projectPath ? (
-                <Link
-                  href={withProfileToken(credit.projectPath, token)}
-                  className="underline-offset-2 hover:underline focus-blue"
-                >
+                <Link href={withProfileToken(credit.projectPath, token)}>
                   {credit.projectTitle}
                 </Link>
               ) : (
                 credit.projectTitle
               )}
             </p>
-            <p className="text-foreground-tertiary">
-              <span className="font-medium text-success">
+            <p className={styles["rowLine"]}>
+              <span className={styles["word"]} data-tone="good">
                 Confirmed by {credit.party.name}
               </span>
               {creditedOn(credit.creditedAt)
-                ? ` · ${creditedOn(credit.creditedAt)}`
+                ? ` ${creditedOn(credit.creditedAt)}`
                 : null}
             </p>
           </li>
         ))}
       </ul>
       {more > 0 ? (
-        <p className="mt-3 text-[12px] text-foreground-tertiary">
-          {more} more on project pages
-        </p>
+        <p className={styles["quiet"]}>{more} more on project pages</p>
       ) : null}
-    </BentoTile>
+    </section>
   );
   return handle ? <OwnCredits handle={handle} fallback={list} /> : list;
 }

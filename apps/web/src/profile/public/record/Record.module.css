@@ -329,6 +329,20 @@
   border-bottom-right-radius: var(--radius-control);
 }
 
+/* A long lone table, set as two in a window wide enough for both. */
+.halves {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+@container (min-width: 1500px) {
+  .halves[data-split] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
 .strong {
   font-weight: var(--font-weight-semibold);
   overflow-wrap: anywhere;
@@ -356,6 +370,11 @@
 
 .muted {
   color: var(--ink-secondary);
+}
+
+.table td[data-cell="part"] {
+  width: 1%;
+  white-space: nowrap;
 }
 
 .fit {
@@ -693,7 +712,81 @@ textarea.editorField,
   outline-offset: 2px;
 }
 
-/* ---------- Rail: the shelf and how visitors read it ---------- */
+/* ---------- Rail: the shelf, how visitors read it, who worked with them ---------- */
+
+/* One thing in a rail plate: its name, then what it is and where it stands
+   as words, stacked, because a rail is too narrow for columns. */
+.row {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  font-size: var(--rp-label);
+}
+
+.row:hover {
+  background: var(--surface-sunk);
+}
+
+.row a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.row a:hover {
+  text-decoration: underline;
+}
+
+.rowName {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.rowLine {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: var(--rp-meta);
+  overflow-wrap: anywhere;
+}
+
+/* Rows drawn by another part of the profile line up with the plate's own. */
+.inset {
+  padding-inline: 4px;
+}
+
+.rowMoves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 2px 0 0;
+}
+
+.textMove {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: var(--rp-meta);
+  cursor: pointer;
+}
+
+.textMove:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.textMove:focus-visible {
+  outline: 2px solid var(--accent-fill);
+  outline-offset: 2px;
+  border-radius: var(--radius-badge);
+}
+
+.textMove:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
 
 .shelf {
   display: grid;
