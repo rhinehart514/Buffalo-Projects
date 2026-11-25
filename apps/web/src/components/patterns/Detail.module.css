@@ -301,6 +301,11 @@
   border-radius: 50%;
 }
 
+/* A plain row keeps the mark's room, so its title stays in its column. */
+.mark[data-state="plain"] {
+  visibility: hidden;
+}
+
 .mark[data-state="open"] {
   border-color: var(--accent-fill);
   box-shadow: inset 0 0 0 2.5px var(--surface-plate);

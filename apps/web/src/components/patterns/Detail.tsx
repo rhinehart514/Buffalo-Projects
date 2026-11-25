@@ -143,12 +143,7 @@ export function DetailRow({
   return (
     <li id={id} className={styles["row"]} data-open={open ? "" : undefined}>
       <div className={styles["rowLine"]}>
-        <span
-          className={styles["mark"]}
-          data-state={state}
-          aria-hidden="true"
-          hidden={state === "plain"}
-        >
+        <span className={styles["mark"]} data-state={state} aria-hidden="true">
           {state === "done" ? <Icon name="check" size={12} /> : null}
         </span>
         {onToggle ? (
