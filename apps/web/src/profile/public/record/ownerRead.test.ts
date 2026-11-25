@@ -41,6 +41,8 @@ const PREVIEW = {
   workEntries: [],
   ownerCreditsByProject: {},
   organizationCredits: [],
+  personCredits: [],
+  partyCredits: [],
   hiddenProjectCount: 0,
 } satisfies PublicBuilderRecordProjection;
 

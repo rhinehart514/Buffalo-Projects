@@ -3,7 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 
 import type { ProjectReference } from "@buffalo/schema";
-import type { Transaction } from "firebase-admin/firestore";
+import type { Firestore, Transaction } from "firebase-admin/firestore";
 
 import {
   askRecordSchema,
@@ -13,6 +13,7 @@ import {
 } from "./contracts";
 import {
   askFingerprint,
+  askIsOpen,
   publicAsk,
   validateAskExpiry,
   type AskStatusFilter,
@@ -50,6 +51,27 @@ export async function readAskLinkSource(id: string, transaction: Transaction) {
   const parsed = askRecordSchema.safeParse(document.data());
   return parsed.success
     ? { ownerId: parsed.data.ownerId, project: parsed.data.project }
+    : null;
+}
+
+/**
+ * An ask a reader may act on: approved by its owner, still the words they
+ * approved, and not resolved or past its day. Null otherwise.
+ */
+export async function readOpenAsk(
+  id: string,
+  transaction: Transaction,
+  now: Date,
+  database: Firestore = adminDb,
+): Promise<ProjectAsk | null> {
+  const document = await transaction.get(
+    database.collection("projectAskPublications").doc(id),
+  );
+  const parsed = askRecordSchema.safeParse(document.data());
+  return parsed.success &&
+    parsed.data.id === document.id &&
+    askIsOpen(parsed.data, now)
+    ? parsed.data
     : null;
 }
 

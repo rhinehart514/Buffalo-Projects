@@ -132,9 +132,10 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   fields: readonly string[];
 }> = [
   ...BUILDING_ACCOUNT_LINKS,
-  // Engagements belong to their Project's storage owner; mentions by a
-  // departing co-owner never authorize deleting another owner's exchange.
-  { collection: "projectEngagements", fields: ["ownerId"] },
+  // An engagement goes with its Project's storage owner, or with the person
+  // it names as the party (an Organization id never equals an account id).
+  // A departing co-owner's mentions never delete another owner's engagement.
+  { collection: "projectEngagements", fields: ["ownerId", "partyId"] },
   // Links the account handed out to the other side of its Exchanges. The
   // Exchanges themselves live under builders/{uid} and go with that tree.
   { collection: "exchangeLinks", fields: ["uid"] },

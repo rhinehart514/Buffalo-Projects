@@ -20,6 +20,7 @@ import {
 } from "@/composition/publicBuilderReads";
 import type { BuilderReadModel } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 
 const getBuilderByHandle = vi.fn<PublicBuilderReadDependencies["getBuilder"]>();
 const getBuilderProjects =
@@ -29,6 +30,8 @@ const getVouchesForBuilder =
 const getWorkEntries = vi.fn<PublicBuilderReadDependencies["getProjectWork"]>();
 const listProfileCredits =
   vi.fn<PublicBuilderReadDependencies["getOrganizationCredits"]>();
+const listPartyCredits =
+  vi.fn<NonNullable<PublicBuilderReadDependencies["getPartyCredits"]>>();
 const dependencies: PublicBuilderReadDependencies = {
   getBuilder: getBuilderByHandle,
   getProjects: getBuilderProjects,
@@ -37,6 +40,7 @@ const dependencies: PublicBuilderReadDependencies = {
   getProjectWork: getWorkEntries,
   getOwnerCredits: vi.fn(async () => []),
   getOrganizationCredits: listProfileCredits,
+  getPartyCredits: listPartyCredits,
   getShownSkills: vi.fn(async () => []),
   getPublicWork: async (builderId, options) => {
     const entries = await getWorkEntries(builderId, {
@@ -58,18 +62,47 @@ const GET = createBuilderJsonHandler((input) =>
 
 const params = { params: Promise.resolve({ handle: "jordan" }) };
 
-const builtFor = {
+const builtFor: PublicEngagementCredit = {
   id: "engagement-1",
-  role: "requester" as const,
+  role: "requester",
   label: "Built for",
-  organizationId: "organization:hub",
-  organizationName: "The Hub",
-  organizationSlug: "the-hub",
+  partyLabel: "Asked for",
+  party: {
+    kind: "organization",
+    id: "organization:hub",
+    name: "The Hub",
+    path: "/organizations/the-hub",
+  },
   projectTitle: "Room booking",
   projectPath: "/b/jordan/room-booking",
   creditedAt: "2026-10-07T15:00:00.000Z",
 };
-
+const madeWith: PublicEngagementCredit = {
+  id: "engagement-2",
+  role: "contributor",
+  label: "Made with",
+  partyLabel: "Helped make",
+  party: { kind: "builder", id: "dan", name: "Dan Reyes", path: "/b/dan" },
+  projectTitle: "Room booking",
+  projectPath: "/b/jordan/room-booking",
+  creditedAt: "2026-10-08T15:00:00.000Z",
+};
+const helped: PublicEngagementCredit = {
+  id: "engagement-3",
+  role: "contributor",
+  label: "Made with",
+  partyLabel: "Helped make",
+  builderName: "Maya Chen",
+  party: {
+    kind: "builder",
+    id: "builder-1",
+    name: "Jordan Builder",
+    path: "/b/jordan",
+  },
+  projectTitle: "Mural wall",
+  projectPath: "/b/maya/mural-wall",
+  creditedAt: "2026-10-09T15:00:00.000Z",
+};
 describe("GET /b/[handle]/json GitHub wire bytes", () => {
   const stats = {
     commitActivity: [0, 1, 2],
@@ -137,6 +170,8 @@ describe("GET /b/[handle]/json GitHub wire bytes", () => {
         workEntries: [],
         ownerCreditsByProject: {},
         organizationCredits: [],
+        personCredits: [],
+        partyCredits: [],
       };
       const handler = createBuilderJsonHandler(async () => ({
         status: "found",
@@ -159,6 +194,7 @@ describe("GET /b/[handle]/json organization credits", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     listProfileCredits.mockResolvedValue([]);
+    listPartyCredits.mockResolvedValue([]);
     vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
     vi.mocked(getWorkEntries).mockResolvedValue([]);
     vi.mocked(getBuilderProjects).mockResolvedValue([
@@ -177,7 +213,8 @@ describe("GET /b/[handle]/json organization credits", () => {
       },
       { id: "private-project", title: "Private", privacy: "private" },
     ] as Project[]);
-    vi.mocked(listProfileCredits).mockResolvedValue([builtFor]);
+    vi.mocked(listProfileCredits).mockResolvedValue([builtFor, madeWith]);
+    listPartyCredits.mockResolvedValue([helped]);
   });
 
   it("lists accepted work and asks only about visible public Projects", async () => {
@@ -197,7 +234,13 @@ describe("GET /b/[handle]/json organization credits", () => {
     // SAFETY: the route returns this JSON shape; the assertions below check every field read.
     const data = (await res.json()) as {
       organizationCredits: unknown[];
-      trustGraph: { creditedByOrganization: number };
+      personCredits: unknown[];
+      creditsOnOthersProjects: unknown[];
+      trustGraph: {
+        creditedByOrganization: number;
+        creditedByPerson: number;
+        creditedOnOthersProjects: number;
+      };
     };
 
     // The link-only Project is visible through its token but carries no credit.
@@ -226,6 +269,37 @@ describe("GET /b/[handle]/json organization credits", () => {
       },
     ]);
     expect(data.trustGraph.creditedByOrganization).toBe(1);
+    // Credits from people ride beside the Organization ones, never inside them.
+    expect(data.personCredits).toEqual([
+      {
+        id: madeWith.id,
+        role: "contributor",
+        label: "Made with",
+        trust: "confirmed_by_person",
+        person: { name: "Dan Reyes", url: "https://buffalo.test/b/dan" },
+        project: {
+          title: "Room booking",
+          pageUrl: "https://buffalo.test/b/jordan/room-booking",
+        },
+        creditedAt: "2026-10-08T15:00:00.000Z",
+      },
+    ]);
+    expect(data.creditsOnOthersProjects).toEqual([
+      {
+        id: helped.id,
+        role: "contributor",
+        label: "Helped make",
+        trust: "confirmed_by_project_builder",
+        projectBuilder: "Maya Chen",
+        project: {
+          title: "Mural wall",
+          pageUrl: "https://buffalo.test/b/maya/mural-wall",
+        },
+        creditedAt: "2026-10-09T15:00:00.000Z",
+      },
+    ]);
+    expect(data.trustGraph.creditedByPerson).toBe(1);
+    expect(data.trustGraph.creditedOnOthersProjects).toBe(1);
   });
 
   it("keeps a link-only profile's token on credited Project links", async () => {

@@ -8,13 +8,15 @@ import { Button } from "@/components/ui/Button";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { useProfileOwner } from "@/profile/owner";
 import {
-  engagementSchema,
+  engagementViewSchema,
   type BuilderEngagementCommand,
-  type ProjectEngagement,
+  type EngagementView,
 } from "@/projectEngagements/contracts";
 import { isPubliclyCredited } from "@/projectEngagements/core";
 
-const engagementsSchema = z.object({ engagements: z.array(engagementSchema) });
+const engagementsSchema = z.object({
+  engagements: z.array(engagementViewSchema),
+});
 
 const monthYear = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", {
@@ -39,7 +41,7 @@ export function OwnCredits({
 }) {
   const owner = useProfileOwner(handle);
   const [engagements, setEngagements] = useState<
-    readonly ProjectEngagement[] | null
+    readonly EngagementView[] | null
   >(null);
   const [working, setWorking] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -66,14 +68,14 @@ export function OwnCredits({
   }
   const waiting = engagements.filter(
     (engagement) =>
-      engagement.state === "proposed" && engagement.proposal.side === "builder",
+      engagement.state === "proposed" && engagement.proposal.side === "project",
   );
   const confirmed = engagements.filter(isPubliclyCredited);
   if (waiting.length + confirmed.length === 0) {
     return <>{fallback}</>;
   }
   const act = async (
-    engagement: ProjectEngagement,
+    engagement: EngagementView,
     command: BuilderEngagementCommand,
   ) => {
     setWorking(engagement.id);
@@ -99,12 +101,12 @@ export function OwnCredits({
         {confirmed.map((engagement) => (
           <li key={engagement.id} className="text-[13px] leading-6">
             <p className="text-foreground">
-              {engagement.projectTitle} with {engagement.organizationName}
+              {engagement.projectTitle} with {engagement.counterpart.name}
             </p>
             <p className="text-foreground-tertiary">
               Said by you ·{" "}
               <span className="font-medium text-success">
-                Confirmed by {engagement.organizationName}
+                Confirmed by {engagement.counterpart.name}
               </span>
               {engagement.confirmedAt
                 ? ` · ${monthYear(engagement.confirmedAt)}`
@@ -131,10 +133,10 @@ export function OwnCredits({
         {waiting.map((engagement) => (
           <li key={engagement.id} className="text-[13px] leading-6">
             <p className="text-foreground">
-              {engagement.projectTitle} with {engagement.organizationName}
+              {engagement.projectTitle} with {engagement.counterpart.name}
             </p>
             <p className="text-foreground-tertiary">
-              Said by you · Waiting for {engagement.organizationName} · only you
+              Said by you · Waiting for {engagement.counterpart.name} · only you
               see this ·{" "}
               <Button
                 variant="surface"

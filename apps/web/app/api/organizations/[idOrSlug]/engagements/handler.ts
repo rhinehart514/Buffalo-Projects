@@ -9,26 +9,26 @@ import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { invalidateOrganizationById } from "@/organizations/invalidation";
 import { OrganizationTeamError } from "@/organizations/managementErrors";
-import { organizationCreditCommandSchema } from "@/projectEngagements/contracts";
+import { organizationEngagementCommandSchema } from "@/projectEngagements/contracts";
 import {
-  answerOrganizationCredit,
-  listOrganizationCreditViews,
+  executeOrganizationEngagement,
+  listOrganizationEngagementViews,
 } from "@/projectEngagements/service";
 
-export interface OrganizationCreditsDependencies {
+export interface OrganizationEngagementsDependencies {
   readonly authenticate: (request: Request) => Promise<NetworkSubject | null>;
   readonly rateLimit: typeof enforceApiRateLimit;
-  readonly list: typeof listOrganizationCreditViews;
-  readonly answer: typeof answerOrganizationCredit;
-  /** Credits show on the cached page: clear it after one changes. */
+  readonly list: typeof listOrganizationEngagementViews;
+  readonly answer: typeof executeOrganizationEngagement;
+  /** Credits show on the cached page: clear it after an engagement changes. */
   readonly invalidate: (organizationId: string) => void;
 }
 
-const defaults = (): OrganizationCreditsDependencies => ({
+const defaults = (): OrganizationEngagementsDependencies => ({
   authenticate: verifyNetworkSubject,
   rateLimit: enforceApiRateLimit,
-  list: listOrganizationCreditViews,
-  answer: answerOrganizationCredit,
+  list: listOrganizationEngagementViews,
+  answer: executeOrganizationEngagement,
   invalidate: invalidateOrganizationById,
 });
 
@@ -43,12 +43,14 @@ function failure(error: Error): Response {
 }
 
 /**
- * Builders who say they worked with an Organization, as its team answers
- * them on its page. The engagement service checks grants on every call; a
- * person without one is told nothing is here.
+ * An Organization's engagements with Projects, as its team works them on its
+ * page: answer a proposal, propose one, accept or ask for changes on
+ * delivered work, post an update, end it, or take a credit back. The
+ * engagement service checks grants on every call; a person without one is
+ * told nothing is here.
  */
-export function createOrganizationCreditsHandlers(
-  overrides: Partial<OrganizationCreditsDependencies> = {},
+export function createOrganizationEngagementsHandlers(
+  overrides: Partial<OrganizationEngagementsDependencies> = {},
 ) {
   const deps = { ...defaults(), ...overrides };
 
@@ -58,7 +60,9 @@ export function createOrganizationCreditsHandlers(
       return privateJson({ error: "Sign in first." }, 401);
     }
     try {
-      return privateJson({ credits: await deps.list(organizationId, subject) });
+      return privateJson({
+        engagements: await deps.list(organizationId, subject),
+      });
     } catch (error) {
       return failure(error instanceof Error ? error : new Error(String(error)));
     }
@@ -71,13 +75,13 @@ export function createOrganizationCreditsHandlers(
     }
     const limit = await deps.rateLimit(
       request,
-      `organization-credits:${subject.uid}`,
+      `organization-engagements:${subject.uid}`,
     );
     if (!limit.allowed) {
       return limit.response ?? privateJson({ error: "Too many requests" }, 429);
     }
     try {
-      const command = organizationCreditCommandSchema.parse(
+      const command = organizationEngagementCommandSchema.parse(
         await readJsonRecord(request),
       );
       const engagement = await deps.answer(organizationId, subject, command);

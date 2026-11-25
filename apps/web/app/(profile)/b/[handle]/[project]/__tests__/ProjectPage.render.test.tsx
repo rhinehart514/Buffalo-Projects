@@ -144,7 +144,7 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     expect(screen.queryByText("javascript:alert('nope')")).toBeNull();
   });
 
-  it("lists the organizations both sides agreed to credit", () => {
+  it("lists everyone both sides agreed to credit", () => {
     render(
       <ProjectPage
         builder={builder}
@@ -159,9 +159,13 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
             id: "engagement-1",
             role: "requester",
             label: "Built for",
-            organizationId: "organization:hub",
-            organizationName: "The Hub",
-            organizationSlug: "the-hub",
+            partyLabel: "Asked for",
+            party: {
+              kind: "organization",
+              id: "organization:hub",
+              name: "The Hub",
+              path: "/organizations/the-hub",
+            },
             projectTitle: "Campus Food Prototype",
             projectPath: "/b/jordan/campus-food",
             creditedAt: "2026-10-07T15:00:00.000Z",
@@ -170,9 +174,13 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
             id: "engagement-2",
             role: "user",
             label: "Used by",
-            organizationId: "organization:cafe",
-            organizationName: "Corner Cafe",
-            organizationSlug: null,
+            partyLabel: "Uses",
+            party: {
+              kind: "organization",
+              id: "organization:cafe",
+              name: "Corner Cafe",
+              path: null,
+            },
             projectTitle: "Campus Food Prototype",
             projectPath: "/b/jordan/campus-food",
             creditedAt: "2026-10-07T15:00:00.000Z",
@@ -180,7 +188,7 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
         ]}
       />,
     );
-    expect(screen.getByText("Organizations")).toBeInTheDocument();
+    expect(screen.getByText("Worked with")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "The Hub" })).toHaveAttribute(
       "href",
       "/organizations/the-hub",

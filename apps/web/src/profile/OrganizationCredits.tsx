@@ -15,10 +15,11 @@ import { Face } from "@/components/ui/Face";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
 import {
-  organizationCreditViewSchema,
-  type OrganizationCreditCommand,
-  type OrganizationCreditView,
+  engagementViewSchema,
+  type EngagementView,
+  type OrganizationEngagementCommand,
 } from "@/projectEngagements/contracts";
+import { isPubliclyCredited } from "@/projectEngagements/core";
 
 const DAY = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -27,8 +28,8 @@ const DAY = new Intl.DateTimeFormat("en-US", {
 });
 const day = (iso: string) => DAY.format(new Date(iso));
 
-const creditsSchema = z.object({
-  credits: z.array(organizationCreditViewSchema),
+const engagementsSchema = z.object({
+  engagements: z.array(engagementViewSchema),
 });
 
 /**
@@ -39,7 +40,7 @@ const creditsSchema = z.object({
  */
 export function TeamCredits() {
   const team = useOrganizationTeam();
-  const [credits, setCredits] = useState<readonly OrganizationCreditView[]>([]);
+  const [credits, setCredits] = useState<readonly EngagementView[]>([]);
   const [working, setWorking] = useState<string | null>(null);
   const waitingId = useId();
   const confirmedId = useId();
@@ -49,13 +50,13 @@ export function TeamCredits() {
       return;
     }
     try {
-      const body = creditsSchema.parse(
+      const body = engagementsSchema.parse(
         await clientRequest<unknown>(
-          `/api/organizations/${encodeURIComponent(organizationId)}/credits`,
+          `/api/organizations/${encodeURIComponent(organizationId)}/engagements`,
           { cache: "no-store" },
         ),
       );
-      setCredits(body.credits);
+      setCredits(body.engagements);
     } catch {
       // Credits are additive: the page reads the same without them.
       setCredits([]);
@@ -68,34 +69,55 @@ export function TeamCredits() {
   if (!team) {
     return null;
   }
-  const waiting = credits.filter((credit) => credit.state === "waiting");
-  const confirmed = credits.filter((credit) => credit.state === "confirmed");
-  if (credits.length === 0) {
+  const waiting = credits.filter(
+    (credit) =>
+      credit.state === "proposed" && credit.proposal.side === "project",
+  );
+  const confirmed = credits.filter(isPubliclyCredited);
+  if (waiting.length + confirmed.length === 0) {
     return null;
   }
   const act = async (
-    credit: OrganizationCreditView,
-    action: OrganizationCreditCommand["action"],
+    credit: EngagementView,
+    action: "confirm" | "decline" | "withdraw",
   ) => {
+    const command: OrganizationEngagementCommand =
+      action === "withdraw"
+        ? {
+            action: "credit",
+            id: credit.id,
+            expectedRevision: credit.revision,
+            show: false,
+          }
+        : action === "confirm"
+          ? {
+              action: "confirm",
+              id: credit.id,
+              expectedRevision: credit.revision,
+              note: "",
+              showCredit: true,
+            }
+          : {
+              action: "decline",
+              id: credit.id,
+              expectedRevision: credit.revision,
+              note: "",
+            };
     setWorking(credit.id);
     try {
       await clientRequest<unknown>(
-        `/api/organizations/${encodeURIComponent(team.organizationId)}/credits`,
+        `/api/organizations/${encodeURIComponent(team.organizationId)}/engagements`,
         {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            action,
-            id: credit.id,
-            expectedRevision: credit.revision,
-          } satisfies OrganizationCreditCommand),
+          body: JSON.stringify(command),
         },
       );
       say({
         irreversible: true,
         text:
           action === "confirm"
-            ? `Confirmed. ${credit.builder.name}’s credit shows on both pages.`
+            ? `Confirmed. ${credit.counterpart.name}’s credit shows on both pages.`
             : action === "decline"
               ? `Declined. Nothing shows for ${credit.projectTitle}.`
               : `Taken back. It no longer shows on either page.`,
@@ -136,26 +158,26 @@ export function TeamCredits() {
             {waiting.map((credit) => (
               <li key={credit.id} className={cn(t["row"], t["creditRow"])}>
                 <Face
-                  person={person(credit.builder.name, undefined)}
+                  person={person(credit.counterpart.name, undefined)}
                   size={28}
                 />
                 <div className={t["rowText"]}>
                   <p className={t["rowName"]}>
-                    {credit.builder.name} says they worked with you on{" "}
+                    {credit.counterpart.name} says they worked with you on{" "}
                     {credit.projectTitle}
                   </p>
-                  {credit.message ? (
-                    <p className={t["rowFacts"]}>“{credit.message}”</p>
+                  {credit.proposal.message ? (
+                    <p className={t["rowFacts"]}>“{credit.proposal.message}”</p>
                   ) : null}
                   <p className={t["rowSource"]}>
-                    Asked {day(credit.askedAt)} · in their words
+                    Asked {day(credit.proposal.at)} · in their words
                   </p>
                 </div>
                 <div className={t["rowMoves"]}>
                   <Button
                     variant="ghost"
                     disabled={working === credit.id}
-                    aria-label={`Decline ${credit.builder.name}’s credit for ${credit.projectTitle}`}
+                    aria-label={`Decline ${credit.counterpart.name}’s credit for ${credit.projectTitle}`}
                     onClick={() => void act(credit, "decline")}
                   >
                     Decline
@@ -163,7 +185,7 @@ export function TeamCredits() {
                   <Button
                     variant="move-quiet"
                     working={working === credit.id ? "Saving" : undefined}
-                    aria-label={`Confirm ${credit.builder.name}’s credit for ${credit.projectTitle}`}
+                    aria-label={`Confirm ${credit.counterpart.name}’s credit for ${credit.projectTitle}`}
                     onClick={() => void act(credit, "confirm")}
                   >
                     Confirm
@@ -192,15 +214,15 @@ export function TeamCredits() {
             {confirmed.map((credit) => (
               <li key={credit.id} className={cn(t["row"], t["creditRow"])}>
                 <Face
-                  person={person(credit.builder.name, undefined)}
+                  person={person(credit.counterpart.name, undefined)}
                   size={28}
                 />
                 <div className={t["rowText"]}>
                   <p className={t["rowName"]}>
-                    {credit.builder.name} · {credit.projectTitle}
+                    {credit.counterpart.name} · {credit.projectTitle}
                   </p>
                   <p className={t["rowSource"]}>
-                    Said by {credit.builder.name} ·{" "}
+                    Said by {credit.counterpart.name} ·{" "}
                     <span className={t["confirmed"]}>Confirmed by you</span>
                     {credit.confirmedAt ? ` · ${day(credit.confirmedAt)}` : ""}
                   </p>

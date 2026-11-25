@@ -76,6 +76,8 @@ const PROJECTION = {
   workEntries: [],
   ownerCreditsByProject: {},
   organizationCredits: [],
+  personCredits: [],
+  partyCredits: [],
   hiddenProjectCount: 3,
 } satisfies PublicBuilderRecordProjection;
 

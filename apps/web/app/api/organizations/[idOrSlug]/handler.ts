@@ -4,7 +4,10 @@ import {
   OrganizationCapabilityError,
   type FindOrganizationResult,
 } from "@/organizations/capabilities";
-import { organizationPublicJsonSchema } from "@/organizations/publicJson";
+import {
+  organizationCreditJson,
+  organizationPublicJsonSchema,
+} from "@/organizations/publicJson";
 import { listOrganizationCredits } from "@/projectEngagements/service";
 
 const IDENTIFIER_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,199}$/u;
@@ -65,7 +68,7 @@ export function createPublicOrganizationHandler({
       );
       const body = organizationPublicJsonSchema.parse({
         ...result.projection,
-        organizationCredits,
+        organizationCredits: organizationCredits.map(organizationCreditJson),
       });
       return jsonResponse(body, {
         headers: {

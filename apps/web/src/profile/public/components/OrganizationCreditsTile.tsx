@@ -46,22 +46,22 @@ export function OrganizationCreditsTile({
   const list = (
     <BentoTile span={2} className="self-start">
       <Heading className="text-sm font-medium text-foreground">
-        Organizations
+        Worked with
       </Heading>
       <ul className="mt-3 flex flex-col gap-3">
         {shown.map((credit) => (
           <li key={credit.id} className="text-[13px] leading-6">
             <p className="text-foreground">
               {credit.label}{" "}
-              {credit.organizationSlug ? (
+              {credit.party.path ? (
                 <Link
-                  href={`/organizations/${encodeURIComponent(credit.organizationSlug)}`}
+                  href={credit.party.path}
                   className="font-medium underline-offset-2 hover:underline focus-blue"
                 >
-                  {credit.organizationName}
+                  {credit.party.name}
                 </Link>
               ) : (
-                <span className="font-medium">{credit.organizationName}</span>
+                <span className="font-medium">{credit.party.name}</span>
               )}
             </p>
             <p className="text-foreground-tertiary">
@@ -78,7 +78,7 @@ export function OrganizationCreditsTile({
             </p>
             <p className="text-foreground-tertiary">
               <span className="font-medium text-success">
-                Confirmed by {credit.organizationName}
+                Confirmed by {credit.party.name}
               </span>
               {creditedOn(credit.creditedAt)
                 ? ` · ${creditedOn(credit.creditedAt)}`

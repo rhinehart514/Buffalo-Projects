@@ -31,7 +31,10 @@ import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import type { PublicAsk } from "@/projectAsks/core";
 import { listPublicAsksByProject } from "@/projectAsks/service";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
-import { listProfileCredits } from "@/projectEngagements/service";
+import {
+  listPartyCredits,
+  listProfileCredits,
+} from "@/projectEngagements/service";
 import type { ImportState } from "@/projectImport/model";
 import { readImportState } from "@/projectImport/store";
 import {
@@ -101,6 +104,10 @@ export interface PublicBuilderRecordProjection extends PublicBuilderIdentityProj
   readonly shownSkills?: readonly ShownSkill[];
   /** Organization credits on visible public Projects, rechecked at read time. */
   readonly organizationCredits: readonly PublicEngagementCredit[];
+  /** Credits from other people on visible public Projects, rechecked the same way. */
+  readonly personCredits: readonly PublicEngagementCredit[];
+  /** What this builder is credited for on other builders' Projects. */
+  readonly partyCredits: readonly PublicEngagementCredit[];
 }
 
 export interface PublicProjectRecordProjection {
@@ -126,6 +133,7 @@ export interface PublicBuilderReadDependencies {
   getShownSkills?: (uid: string, reader: SkillReader) => Promise<ShownSkill[]>;
   shareRoom?: (builderId: string, readerId: string) => Promise<boolean>;
   getOrganizationCredits: typeof listProfileCredits;
+  getPartyCredits?: typeof listPartyCredits;
   /** The owner's Grid, which alone decides a Project's Stage. */
   getImportState?: (uid: string) => Promise<ImportState | null>;
   /** The owner's approved asks on the Projects named, which are public. */
@@ -143,6 +151,7 @@ const DEFAULT_DEPENDENCIES: PublicBuilderReadDependencies = {
   getShownSkills: skillsService.readShownSkills,
   shareRoom: shareSkillsRoom,
   getOrganizationCredits: listProfileCredits,
+  getPartyCredits: listPartyCredits,
   getImportState: (uid) => readImportState(uid),
   getAsks: listPublicAsksByProject,
 };
@@ -346,9 +355,10 @@ async function fullBuilderRecordProjection(
         ),
     );
     // Credits are additive: an outage drops them, never the profile.
-    let organizationCredits: readonly PublicEngagementCredit[] = [];
+    let projectCredits: readonly PublicEngagementCredit[] = [];
+    let partyCredits: readonly PublicEngagementCredit[] = [];
     try {
-      organizationCredits = await dependencies.getOrganizationCredits(
+      projectCredits = await dependencies.getOrganizationCredits(
         visibleProjects
           .filter((project) => project.privacy === "public")
           .map((project) => ({
@@ -359,6 +369,11 @@ async function fullBuilderRecordProjection(
       );
     } catch (error) {
       console.error("[profile] organization credits unavailable", error);
+    }
+    try {
+      partyCredits = (await dependencies.getPartyCredits?.(builder.uid)) ?? [];
+    } catch (error) {
+      console.error("[profile] credits as a party unavailable", error);
     }
     const identity = identityProjection(
       builder,
@@ -387,7 +402,13 @@ async function fullBuilderRecordProjection(
       ownerCreditsByProject: Object.fromEntries(
         credits.filter(([, owners]) => owners.length > 0),
       ),
-      organizationCredits,
+      organizationCredits: projectCredits.filter(
+        (credit) => credit.party.kind === "organization",
+      ),
+      personCredits: projectCredits.filter(
+        (credit) => credit.party.kind === "builder",
+      ),
+      partyCredits,
     };
     // Only the owner's preview or a valid share-token holder learns that
     // hidden Projects exist; anonymous readers get no count at all.

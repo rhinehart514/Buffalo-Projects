@@ -268,9 +268,6 @@ function organizationCreditPackets(
   siteUrl: string,
   profileToken?: string,
 ) {
-  const tokenQuery = profileToken
-    ? `?token=${encodeURIComponent(profileToken)}`
-    : "";
   return credits.map((credit) => ({
     id: credit.id,
     role: credit.role,
@@ -280,17 +277,72 @@ function organizationCreditPackets(
         ? "accepted_by_organization"
         : "confirmed_by_organization",
     organization: {
-      name: credit.organizationName,
-      url: credit.organizationSlug
-        ? `${siteUrl}/organizations/${encodeURIComponent(credit.organizationSlug)}`
-        : null,
+      name: credit.party.name,
+      url: credit.party.path ? `${siteUrl}${credit.party.path}` : null,
     },
-    project: {
-      title: credit.projectTitle,
-      pageUrl: credit.projectPath
-        ? `${siteUrl}${credit.projectPath}${tokenQuery}`
-        : null,
+    project: projectOfCredit(credit, siteUrl, profileToken),
+    creditedAt: credit.creditedAt,
+  }));
+}
+
+function projectOfCredit(
+  credit: PublicEngagementCredit,
+  siteUrl: string,
+  profileToken?: string,
+) {
+  const tokenQuery = profileToken
+    ? `?token=${encodeURIComponent(profileToken)}`
+    : "";
+  return {
+    title: credit.projectTitle,
+    pageUrl: credit.projectPath
+      ? `${siteUrl}${credit.projectPath}${tokenQuery}`
+      : null,
+  };
+}
+
+/**
+ * A sibling of `organizationCredits`, so what agents already read keeps its
+ * shape. Credits on this builder's Projects from other people, each signed by
+ * both of them.
+ */
+function personCreditPackets(
+  credits: readonly PublicEngagementCredit[],
+  siteUrl: string,
+  profileToken?: string,
+) {
+  return credits.map((credit) => ({
+    id: credit.id,
+    role: credit.role,
+    label: credit.label,
+    trust:
+      credit.role === "requester"
+        ? "accepted_by_person"
+        : "confirmed_by_person",
+    person: {
+      name: credit.party.name,
+      url: credit.party.path ? `${siteUrl}${credit.party.path}` : null,
     },
+    project: projectOfCredit(credit, siteUrl, profileToken),
+    creditedAt: credit.creditedAt,
+  }));
+}
+
+/**
+ * What this builder is credited for on other builders' Projects, each line
+ * signed by the Project's builder and by this one.
+ */
+function partyCreditPackets(
+  credits: readonly PublicEngagementCredit[],
+  siteUrl: string,
+) {
+  return credits.map((credit) => ({
+    id: credit.id,
+    role: credit.role,
+    label: credit.partyLabel,
+    trust: "confirmed_by_project_builder",
+    projectBuilder: credit.builderName ?? null,
+    project: projectOfCredit(credit, siteUrl),
     creditedAt: credit.creditedAt,
   }));
 }
@@ -438,6 +490,8 @@ export function createBuilderJsonHandler(
       jsonUrl,
       agentIdentity,
       organizationCredits,
+      personCredits,
+      partyCredits,
     } = projection;
     const visibleGithubStats = builder.githubStats ?? null;
     const completedVisibleVouches = visibleVouches.filter((v) => v.completedAt);
@@ -487,6 +541,8 @@ export function createBuilderJsonHandler(
       addedManually: sourceCounts["manual"] ?? 0,
       vouchedByPerson: completedVisibleVouches.length,
       creditedByOrganization: organizationCredits.length,
+      creditedByPerson: personCredits.length,
+      creditedOnOthersProjects: partyCredits.length,
       visibleEvidenceLinks:
         supportingLinkCount +
         visibleProjects.filter((project) => project.projectUrl).length,
@@ -592,6 +648,12 @@ export function createBuilderJsonHandler(
         siteUrl,
         projection.profileToken,
       ),
+      personCredits: personCreditPackets(
+        personCredits,
+        siteUrl,
+        projection.profileToken,
+      ),
+      creditsOnOthersProjects: partyCreditPackets(partyCredits, siteUrl),
 
       linkedin: builder.linkedinProfile
         ? {

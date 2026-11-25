@@ -6,13 +6,17 @@ import { builderEngagementCommandSchema } from "@/projectEngagements/contracts";
 import {
   executeBuilderEngagement,
   listOwnedEngagements,
+  listPartyEngagements,
   listProjectEngagements,
 } from "@/projectEngagements/service";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-/** One Project's engagements (any Project reader), or every engagement on Projects you own. */
+/**
+ * One Project's engagements (any Project reader), every engagement on
+ * Projects you own, or with `?as=party` every one that names you.
+ */
 export function GET(request: Request) {
   return authenticatedBuildRequest(request, async (actorId) => {
     const params = new URL(request.url).searchParams;
@@ -20,6 +24,9 @@ export function GET(request: Request) {
     const projectId = params.get("projectId");
     if (Boolean(ownerId) !== Boolean(projectId)) {
       throw new BuildInvalid("Send both ownerId and projectId");
+    }
+    if (params.get("as") === "party") {
+      return buildJson({ engagements: await listPartyEngagements(actorId) });
     }
     return buildJson({
       engagements:

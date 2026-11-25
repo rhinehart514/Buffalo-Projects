@@ -32,6 +32,7 @@ const supportRoleHelp: Record<EngagementRole, string> = {
   host: "They gave space, equipment, a program or money.",
   user: "They use what this project made.",
   attester: "They can confirm the work happened.",
+  contributor: "They helped make it.",
 };
 
 interface ConnectProjectProps {
@@ -126,10 +127,10 @@ export function ConnectProjectForm({
           method: "POST",
           body: JSON.stringify({
             action: "propose",
-            organizationId: organization.id,
+            party: { kind: "organization", organizationId: organization.id },
             project: { ownerId: project.builderId, projectId: project.id },
             role,
-            offeringId: brief?.offeringId ?? null,
+            briefId: brief?.id ?? null,
             message: message.trim(),
             showCredit,
           }),

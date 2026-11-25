@@ -28,20 +28,23 @@ const params = { params: Promise.resolve({ idOrSlug: "missing" }) };
 
 it("asks a signed-out visitor to sign in", async () => {
   const response = await GET(
-    new Request("https://example.org/credits"),
+    new Request("https://example.org/engagements"),
     params,
   );
   expect(response.status).toBe(401);
 });
 
-it("reads no credits for a page that isn't there", async () => {
-  const response = await GET(signedIn("https://example.org/credits"), params);
+it("reads no engagements for a page that isn't there", async () => {
+  const response = await GET(
+    signedIn("https://example.org/engagements"),
+    params,
+  );
   expect(response.status).toBe(404);
 });
 
 it("refuses an answer it can't read", async () => {
   const response = await POST(
-    signedIn("https://example.org/credits", {
+    signedIn("https://example.org/engagements", {
       method: "POST",
       body: "{}",
       headers: { "content-type": "application/json" },

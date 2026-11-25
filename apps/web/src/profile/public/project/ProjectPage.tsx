@@ -394,23 +394,23 @@ export function ProjectPage({
           </div>
         ) : null}
 
-        {/* ── Organizations — credit both sides agreed to show ───── */}
+        {/* ── Worked with — credit both sides agreed to show ──────── */}
         {credits.length > 0 ? (
           <div>
-            <PanelSection label="Organizations">
+            <PanelSection label="Worked with">
               <ul className="flex flex-col gap-2 text-sm">
                 {credits.map((credit) => (
                   <li key={credit.id}>
                     {credit.label}{" "}
-                    {credit.organizationSlug ? (
+                    {credit.party.path ? (
                       <Link
-                        href={`/organizations/${credit.organizationSlug}`}
+                        href={credit.party.path}
                         className="underline underline-offset-2"
                       >
-                        {credit.organizationName}
+                        {credit.party.name}
                       </Link>
                     ) : (
-                      credit.organizationName
+                      credit.party.name
                     )}
                   </li>
                 ))}

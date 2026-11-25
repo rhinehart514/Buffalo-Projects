@@ -39,7 +39,8 @@ export default async function ConnectProjectPage({
       brief={
         offering
           ? {
-              offeringId: offering.id,
+              source: "offering" as const,
+              id: offering.id,
               title: offering.title,
               description: offering.description,
               deadline: offering.deadline,

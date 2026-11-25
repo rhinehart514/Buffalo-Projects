@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  createOrganizationCreditsHandlers,
-  type OrganizationCreditsDependencies,
+  createOrganizationEngagementsHandlers,
+  type OrganizationEngagementsDependencies,
 } from "./handler";
 
 import type { NetworkSubject } from "@/lib/http/networkAuth";
@@ -23,7 +23,7 @@ function handlers(subject: NetworkSubject | null) {
   // The engagement service checks grants; this stands in for that check.
   const refuse = () =>
     Promise.reject(new OrganizationTeamError("Organization unavailable.", 404));
-  const deps: Partial<OrganizationCreditsDependencies> = {
+  const deps: Partial<OrganizationEngagementsDependencies> = {
     authenticate: () => Promise.resolve(subject),
     rateLimit: () => Promise.resolve({ allowed: true }),
     list: (_id, who) =>
@@ -35,27 +35,82 @@ function handlers(subject: NetworkSubject | null) {
         : refuse(),
     invalidate: (id) => invalidated.push(id),
   };
-  return { ...createOrganizationCreditsHandlers(deps), invalidated };
+  return { ...createOrganizationEngagementsHandlers(deps), invalidated };
 }
 
 const confirm = () =>
-  new Request("https://bp.test/api/organizations/org:lakeside/credits", {
+  new Request("https://bp.test/api/organizations/org:lakeside/engagements", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       action: "confirm",
       id: "engagement-1",
       expectedRevision: 1,
+      note: "",
     }),
   });
 
-describe("the page's credit requests", () => {
+describe("the page's engagement requests", () => {
   it("let a grant holder confirm, and clear the cached page", async () => {
     const mine = handlers(steward);
     const response = await mine.act(confirm(), "org:lakeside");
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ state: "active" });
     expect(mine.invalidated).toEqual(["org:lakeside"]);
+  });
+
+  it("let a grant holder propose, accept delivered work, and ask for changes", async () => {
+    const mine = handlers(steward);
+    for (const body of [
+      {
+        action: "propose",
+        projectUrl: "https://buffaloprojects.com/b/maker/room-booking",
+        role: "host",
+        showCredit: true,
+      },
+      { action: "accept", id: "engagement-1", expectedRevision: 5 },
+      {
+        action: "request_changes",
+        id: "engagement-1",
+        expectedRevision: 5,
+        note: "Add a cancel button",
+      },
+    ]) {
+      const response = await mine.act(
+        new Request(
+          "https://bp.test/api/organizations/org:lakeside/engagements",
+          {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(body),
+          },
+        ),
+        "org:lakeside",
+      );
+      expect(response.status).toBe(200);
+    }
+    expect(mine.invalidated).toHaveLength(3);
+  });
+
+  it("refuse a body that is not one of the commands", async () => {
+    const mine = handlers(steward);
+    const response = await mine.act(
+      new Request(
+        "https://bp.test/api/organizations/org:lakeside/engagements",
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            action: "deliver",
+            id: "x",
+            expectedRevision: 1,
+          }),
+        },
+      ),
+      "org:lakeside",
+    );
+    expect(response.status).toBe(400);
+    expect(mine.invalidated).toEqual([]);
   });
 
   it("tell anyone without a grant nothing is here", async () => {
