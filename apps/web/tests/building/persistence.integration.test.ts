@@ -19,6 +19,7 @@ import { askCommandSchema } from "@/projectAsks/contracts";
 import { responseCommandSchema } from "@/exchanges/projectContracts";
 import {
   executeResponse,
+  listIncomingResponses,
   listProjectResponses,
 } from "@/exchanges/projectStore";
 import { askFingerprint } from "@/projectAsks/core";
@@ -36,7 +37,8 @@ const prefix = `staged-${randomUUID()}`;
 const owner = `${prefix}-owner`;
 const collaborator = `${prefix}-member`;
 const outsider = `${prefix}-outside`;
-const users = [owner, collaborator, outsider];
+const coOwner = `${prefix}-coowner`;
+const users = [owner, collaborator, outsider, coOwner];
 const project = { ownerId: owner, projectId: `${prefix}-project` };
 const projectRef = () =>
   adminDb
@@ -366,6 +368,18 @@ describe.sequential(
       expect(doc.get("coOwnerIds") ?? []).not.toContain(outsider);
       const inbox = await listProjectResponses(owner, project);
       expect(inbox.some((item) => item.id === response.id)).toBe(true);
+      // A co-owner reads the same record, by the Project and across Projects.
+      await projectRef().update({ coOwnerIds: [coOwner] });
+      expect(
+        (await listProjectResponses(coOwner, project)).map((item) => item.id),
+      ).toContain(response.id);
+      expect(
+        (await listIncomingResponses(coOwner)).map((item) => item.id),
+      ).toContain(response.id);
+      await expect(
+        listProjectResponses(collaborator, project),
+      ).rejects.toBeInstanceOf(BuildForbidden);
+      await projectRef().update({ coOwnerIds: [] });
       await expect(
         listProjectResponses(outsider, project),
       ).rejects.toBeInstanceOf(BuildForbidden);
