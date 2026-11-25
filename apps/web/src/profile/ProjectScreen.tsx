@@ -15,6 +15,7 @@ import { OpensTimeline } from "./OpensTimeline";
 import { jobHref, pictureMorph } from "./paths";
 import { ProjectAsksSection } from "./ProjectAsksSection";
 import bold from "./ProjectBold.module.css";
+import { ProjectIncomingSection } from "./ProjectIncoming";
 import { ProjectModelSection } from "./ProjectModelSection";
 import { RenameSheet } from "./ProjectNaming";
 import { ProjectParticipationSection } from "./ProjectParticipation";
@@ -372,6 +373,7 @@ export function ProjectScreen({
               projectId={row.workProjectId}
               isPublic={row.sharing.level === "public"}
             />
+            <ProjectIncomingSection projectId={row.workProjectId} />
             <ProjectParticipationSection
               projectId={row.workProjectId}
               isPublic={row.sharing.level === "public"}
