@@ -57,6 +57,7 @@ const vouchSubmitSchema = z.object({
   // Other reasons (self_vouch, invalid_submission, ...) show their message.
   reason: z.string().optional(),
   publicPageUrl: z.string().nullable().optional(),
+  takeBackPath: z.string().nullable().optional(),
 });
 
 export function VouchForm({ token }: { token: string }) {
@@ -72,6 +73,7 @@ export function VouchForm({ token }: { token: string }) {
   const [projectName, setProjectName] = useState<string | null>(null);
   const [witnessNote, setWitnessNote] = useState<string | null>(null);
   const [publicPageUrl, setPublicPageUrl] = useState<string | null>(null);
+  const [takeBackPath, setTakeBackPath] = useState<string | null>(null);
 
   const [relationship, setRelationship] = useState("");
   const [contribution, setContribution] = useState("");
@@ -188,6 +190,7 @@ export function VouchForm({ token }: { token: string }) {
 
       const data = vouchSubmitSchema.parse(await res.json());
       setPublicPageUrl(data.publicPageUrl ?? publicPageUrl);
+      setTakeBackPath(data.takeBackPath ?? null);
       setStatus("done");
     } catch (err) {
       logger.error("Failed to submit vouch:", err);
@@ -263,6 +266,7 @@ export function VouchForm({ token }: { token: string }) {
         builderName={builderName}
         projectName={projectName}
         publicPageUrl={publicPageUrl}
+        takeBackPath={takeBackPath}
       />
     );
   }
@@ -488,7 +492,8 @@ export function VouchForm({ token }: { token: string }) {
       </Card>
 
       <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
-        Buffalo Projects · Vouches are visible on their project-backed profile
+        Buffalo Projects · Your name and words show on their page, marked not
+        confirmed. You can take them back after.
       </p>
     </Shell>
   );

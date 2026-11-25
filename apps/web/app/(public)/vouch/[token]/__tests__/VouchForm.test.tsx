@@ -7,7 +7,10 @@ import { VouchForm } from "../VouchForm";
 function vouchFetch() {
   return vi.fn<typeof fetch>(async (_input, init) => {
     if (init?.method === "POST") {
-      return Response.json({ publicPageUrl: "/b/jamie" });
+      return Response.json({
+        publicPageUrl: "/b/jamie",
+        takeBackPath: "/vouch/take-back/s3cret",
+      });
     }
     return Response.json({
       builderName: "Jamie",
@@ -55,5 +58,8 @@ describe("VouchForm", () => {
       contribution: "Built the intake form at build night.",
       outcome: "",
     });
+    expect(
+      await screen.findByRole("link", { name: "Take it back now" }),
+    ).toHaveAttribute("href", "/vouch/take-back/s3cret");
   }, 30_000);
 });

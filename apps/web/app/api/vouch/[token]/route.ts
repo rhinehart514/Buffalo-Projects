@@ -145,20 +145,28 @@ export async function POST(request: Request, { params }: Params) {
       );
     }
 
-    // Redemption stays anonymous. A signed-in caller is checked only so a
-    // Builder cannot vouch for themselves from their own session.
-    if (request.headers.has("Authorization")) {
-      const subject = await verifyNetworkSubject(request);
-      if (subject?.uid === vouch.builderId) {
-        return jsonResponse(
-          {
-            error:
-              "You can't vouch for your own work. Send this link to someone who saw it.",
-            reason: "self_vouch",
-          },
-          { status: 403 },
-        );
-      }
+    // Redemption stays anonymous. A witness has no account, so this cannot
+    // stop a Builder who signs out first; it stops the ordinary mistake, and
+    // the "not confirmed" label carries the rest. Nothing about who was signed
+    // in is kept, so a vouch never implies the witness was checked.
+    const subject = await verifyNetworkSubject(request);
+    const project =
+      subject && vouch.projectId
+        ? await getProjectById(vouch.builderId, vouch.projectId)
+        : null;
+    if (
+      subject &&
+      (subject.uid === vouch.builderId ||
+        project?.coOwnerIds?.includes(subject.uid))
+    ) {
+      return jsonResponse(
+        {
+          error:
+            "You can't vouch for your own work. Send this link to someone who saw it.",
+          reason: "self_vouch",
+        },
+        { status: 403 },
+      );
     }
 
     const submission = vouchSubmissionSchema.safeParse(
@@ -208,6 +216,8 @@ export async function POST(request: Request, { params }: Params) {
       builderName: builder?.name ?? "the builder",
       projectId: vouch.projectId ?? null,
       publicPageUrl,
+      // Shown once. Only its hash is kept, so it can't be shown again.
+      takeBackPath: `/vouch/take-back/${redemption.takeBackSecret}`,
     });
   } catch (err) {
     logger.error("Error submitting vouch:", err);
