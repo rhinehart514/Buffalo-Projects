@@ -44,13 +44,16 @@ function snapshotFromJson(data: HostedProjectWire): ProjectRemoteSnapshot {
   }
 
   const asks = projectFileAsksNoteSchema.safeParse(data["asks"]);
-  return {
+  const snapshot: ProjectRemoteSnapshot = {
     markdown,
     hash,
     url: isString(data["url"]) ? data["url"] : undefined,
     updatedAt: isString(data["updatedAt"]) ? data["updatedAt"] : undefined,
-    asks: asks.success ? asks.data : undefined,
   };
+  if (asks.success) {
+    snapshot.asks = asks.data;
+  }
+  return snapshot;
 }
 
 export function createHttpProjectSyncRepository(
