@@ -166,6 +166,7 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   // Retired product collections stay in the ownership-deletion map until a
   // production retention/export migration confirms that no records remain.
   { collection: "externalProjectRefs", fields: ["builderId", "userId"] },
+  // A Vouch document also holds its witness's take-back hash, so it leaves with it.
   { collection: "vouches", fields: ["builderId"] },
   { collection: "vouchTokens", fields: ["builderId"] },
   {
