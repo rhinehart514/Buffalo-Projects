@@ -97,6 +97,8 @@ export interface PublicVouchClient {
   contribution?: string | null;
   outcome?: string | null;
   completedAt: string | null;
+  /** Set only on the owner's own read, which includes what was hidden. */
+  hiddenBy?: "owner" | "moderation" | undefined;
 }
 
 export interface PublicGitHubActivity {

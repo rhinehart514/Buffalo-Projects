@@ -241,9 +241,9 @@ export function ProjectPage({
   builderHref,
   gitHubActivity,
 }: Props) {
+  // A vouch with no project belongs to the person's page, not to each project.
   const projectVouches = vouches.filter(
-    (vouch) =>
-      vouch.authorName && (!vouch.projectId || vouch.projectId === project.id),
+    (vouch) => vouch.authorName && vouch.projectId === project.id,
   );
   const visibility = publicProofVisibility(project);
   const live = project.projectUrlStatus === "live";
@@ -548,6 +548,10 @@ export function ProjectPage({
                           · {v.relationship}
                         </span>
                       ) : null}
+                      <span className="font-normal text-foreground-tertiary">
+                        {" "}
+                        · not confirmed
+                      </span>
                     </p>
                   </li>
                 ))}

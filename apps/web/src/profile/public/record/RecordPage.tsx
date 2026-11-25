@@ -152,7 +152,9 @@ export function RecordPage({
                   about={statement.text}
                   leading={workMark(statement)}
                   onReach={
-                    owner && statement.id.startsWith("made:")
+                    owner &&
+                    (statement.id.startsWith("made:") ||
+                      (statement.id.startsWith("vouch:") && !statement.held))
                       ? () => owner.toggleWork(statement.id)
                       : undefined
                   }

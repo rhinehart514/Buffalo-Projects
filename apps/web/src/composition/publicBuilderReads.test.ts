@@ -80,6 +80,50 @@ describe("resolveOwnerBuilderPreviewRecord", () => {
     expect(result.value.profileToken).toBeUndefined();
   });
 
+  it("keeps what the owner hid only on the page they edit, never in a preview", async () => {
+    const owner = builder();
+    const base = dependencies(owner);
+    const vouch = (id: string, hidden: boolean) => ({
+      id,
+      builderId: owner.uid,
+      token: `${id}-token`,
+      authorName: "Sam",
+      authorRole: null,
+      text: "Built it with us.",
+      createdAt: now,
+      completedAt: now,
+      visible: hidden ? false : undefined,
+      hiddenBy: hidden ? ("owner" as const) : undefined,
+    });
+    const deps: PublicBuilderReadDependencies = {
+      ...base,
+      getVouches: vi.fn(async (_uid, options) =>
+        options?.includeHidden
+          ? [vouch("shown", false), vouch("hidden", true)]
+          : [vouch("shown", false)],
+      ),
+    };
+    const input = {
+      uid: owner.uid,
+      handle: owner.handle,
+      siteUrl: "https://buffaloprojects.com",
+    };
+
+    const preview = await resolveOwnerBuilderPreviewRecord(input, deps);
+    const edit = await resolveOwnerBuilderPreviewRecord(
+      { ...input, includeHiddenVouches: true },
+      deps,
+    );
+
+    expect(preview.status === "found" && preview.value.vouches).toEqual([
+      expect.objectContaining({ id: "shown" }),
+    ]);
+    expect(
+      edit.status === "found" &&
+        edit.value.vouches.map(({ id, hiddenBy }) => ({ id, hiddenBy })),
+    ).toEqual([{ id: "shown" }, { id: "hidden", hiddenBy: "owner" }]);
+  });
+
   it("refuses a preview when the authenticated uid does not own the handle", async () => {
     const result = await resolveOwnerBuilderPreviewRecord(
       {

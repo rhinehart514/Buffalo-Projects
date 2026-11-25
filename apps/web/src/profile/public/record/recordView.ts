@@ -32,6 +32,8 @@ export interface Signer {
   readonly who: string;
   /** ISO time, or null when the source gives none. */
   readonly at: string | null;
+  /** A name someone typed, never checked: the line says so. */
+  readonly unconfirmed?: true;
 }
 
 export interface StatementModel {
@@ -41,6 +43,8 @@ export interface StatementModel {
   /** Present for the owner only. */
   readonly reach?: Reach | undefined;
   readonly href?: string | null;
+  /** Hidden by Buffalo Projects: the owner has no control to change it. */
+  readonly held?: true | undefined;
 }
 
 /** One piece of work the person stands behind, or someone stands behind for them. */
@@ -66,6 +70,8 @@ export interface WorkFact {
   readonly detail?: string | null | undefined;
   /** The people the owner named on it, kept when its sharing changes. */
   readonly team?: readonly string[] | undefined;
+  /** Hidden by Buffalo Projects, so only Buffalo Projects can show it again. */
+  readonly held?: true | undefined;
 }
 
 export interface RecordFacts {
@@ -132,6 +138,7 @@ export const recordFactsSchema: z.ZodType<RecordFacts> = z.object({
       at: iso,
       detail: z.string().nullable().optional(),
       team: z.array(z.string()).optional(),
+      held: z.literal(true).optional(),
     }),
   ),
   hiddenProjects: z.number().int().min(0),
@@ -229,7 +236,12 @@ function workStatement(
     fact.source.by === "github"
       ? { verb: "Reported by", who: "GitHub", at: fact.at }
       : fact.source.by === "vouch"
-        ? { verb: "Vouched by", who: fact.source.name, at: fact.at }
+        ? {
+            verb: "Vouched by",
+            who: fact.source.name,
+            at: fact.at,
+            unconfirmed: true,
+          }
         : { verb: "Said by", who: personWord(facts, audience), at: fact.at };
   const text =
     fact.kind === "vouch"
@@ -242,6 +254,7 @@ function workStatement(
     text,
     signer,
     href: fact.href,
+    held: fact.held,
     reach:
       audience === "owner"
         ? fact.isPublic
@@ -302,8 +315,9 @@ export function recordView(facts: RecordFacts, audience: Audience): RecordView {
         }
       : null;
 
+  // A vouch the owner hid stays on their own page so they can show it again.
   const work = facts.work
-    .filter((fact) => fact.isPublic)
+    .filter((fact) => fact.isPublic || (owner && fact.kind === "vouch"))
     .map((fact) => workStatement(fact, facts, audience));
 
   return {

@@ -123,6 +123,7 @@ function SignerLine({
     <p className={styles["signer"]} id={id}>
       {statement.signer.verb} <b>{statement.signer.who}</b>
       {when ? ` · ${when}` : null}
+      {statement.signer.unconfirmed ? " · not confirmed" : null}
     </p>
   );
 }

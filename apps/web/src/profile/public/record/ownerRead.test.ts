@@ -84,6 +84,14 @@ describe("readOwnerPage", () => {
     }
   });
 
+  it("asks for what the owner hid, which only their own page keeps", async () => {
+    const deps = dependencies();
+    await readOwnerPage(SUBJECT, "jreyes", deps);
+    expect(deps.readPreview).toHaveBeenCalledWith(
+      expect.objectContaining({ includeHiddenVouches: true }),
+    );
+  });
+
   it("matches the handle whatever its case", async () => {
     expect(
       (await readOwnerPage(SUBJECT, "JReyes", dependencies())).status,

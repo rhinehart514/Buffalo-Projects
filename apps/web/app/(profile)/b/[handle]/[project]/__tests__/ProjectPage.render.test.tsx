@@ -130,8 +130,9 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
       ),
     ).toBeInTheDocument();
 
-    // Witnessed work renders the named voucher.
+    // Witnessed work renders the named voucher, as said and not confirmed.
     expect(screen.getByText(/Riley Mentor/)).toBeInTheDocument();
+    expect(screen.getByText(/not confirmed/)).toBeInTheDocument();
 
     // Evidence sanitization: the safe sources render (Mono, host-stripped),
     // the unsafe / non-URL entries never appear.
@@ -142,6 +143,32 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     expect(screen.queryByText("not a reviewable source")).toBeNull();
     expect(screen.queryByText("ftp://files.example.com/private")).toBeNull();
     expect(screen.queryByText("javascript:alert('nope')")).toBeNull();
+  });
+
+  it("keeps a vouch with no project, and one for another project, off this page", () => {
+    const { projectId: _projectId, ...profileLevel } = vouches[0];
+    render(
+      <ProjectPage
+        builder={builder}
+        project={project}
+        vouches={[
+          { ...profileLevel, id: "v-profile", authorName: "Pat Profile" },
+          {
+            ...vouches[0],
+            id: "v-other",
+            projectId: "project-2",
+            authorName: "Olly Other",
+          },
+        ]}
+        workEntries={workEntries}
+        handle="jordan"
+        builderHref="/b/jordan"
+        gitHubActivity={null}
+      />,
+    );
+    expect(screen.queryByText(/Pat Profile/)).toBeNull();
+    expect(screen.queryByText(/Olly Other/)).toBeNull();
+    expect(screen.queryByText("Witnessed")).toBeNull();
   });
 
   it("lists everyone both sides agreed to credit", () => {

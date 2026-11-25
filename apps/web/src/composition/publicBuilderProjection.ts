@@ -231,6 +231,8 @@ export function toPublicClientVouches(
       : {}),
     ...(vouch.outcome !== undefined ? { outcome: vouch.outcome } : {}),
     completedAt: serializePublicDate(vouch.completedAt) ?? null,
+    hiddenBy:
+      vouch.visible === false ? (vouch.hiddenBy ?? "moderation") : undefined,
   }));
 }
 

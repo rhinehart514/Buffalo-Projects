@@ -89,9 +89,10 @@ export function recordWork(
             title: vouch.authorName,
             line: vouch.text,
             href: null,
-            isPublic: true,
+            isPublic: vouch.hiddenBy === undefined,
             source: { by: "vouch", name: vouch.authorName },
             at: vouch.completedAt,
+            held: vouch.hiddenBy === "moderation" ? true : undefined,
           },
         ]
       : [],

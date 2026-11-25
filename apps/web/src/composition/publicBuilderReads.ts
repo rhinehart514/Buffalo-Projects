@@ -270,13 +270,18 @@ async function fullBuilderRecordProjection(
     readonly siteUrl: string;
     readonly readerUid?: string;
     readonly includeHiddenProjectCount?: boolean;
+    /** The owner's own page keeps what they hid, so they can show it again. */
+    readonly includeHiddenVouches?: boolean;
   },
   dependencies: PublicBuilderReadDependencies,
 ): Promise<PublicReadResult<PublicBuilderRecordProjection>> {
   try {
     const [projects, vouches] = await Promise.all([
       dependencies.getProjects(builder.uid),
-      dependencies.getVouches(builder.uid),
+      dependencies.getVouches(
+        builder.uid,
+        input.includeHiddenVouches ? { includeHidden: true } : undefined,
+      ),
     ]);
     const visibleIds = new Set(
       visibleBuilderProjects(builder.uid, projects, input.token).map(
@@ -474,6 +479,8 @@ export async function resolveOwnerBuilderPreviewRecord(
     readonly uid: string;
     readonly handle: string;
     readonly siteUrl: string;
+    /** For the owner's editable page only; a preview shows what visitors read. */
+    readonly includeHiddenVouches?: boolean;
   },
   dependencies: PublicBuilderReadDependencies = DEFAULT_DEPENDENCIES,
 ): Promise<PublicReadResult<PublicBuilderRecordProjection>> {
@@ -607,7 +614,10 @@ export async function resolvePublicProjectRecord(
     const value: PublicProjectRecordProjection = {
       ...base,
       ...tokenFields,
-      vouches: toPublicClientVouches(vouches),
+      // Only what was said about this project; a person's own vouches stay on their page.
+      vouches: toPublicClientVouches(
+        vouches.filter((vouch) => vouch.projectId === project.id),
+      ),
       workEntries: toPublicClientWorkEntries(workEntries),
       gitHubActivity: projectGithubActivity(project, builder.githubStats),
     };
