@@ -2,7 +2,8 @@ import type { ProjectAsk } from "../contracts";
 
 import { addDays, calendarDay } from "@/time/buffaloDate";
 
-export type AskTone = "good" | "quiet" | "bad";
+/** "open" is live: said in the accent ink, the way the brand says live or new. */
+export type AskTone = "open" | "good" | "quiet" | "bad";
 
 const DAY_WORDS = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -30,11 +31,24 @@ export function askState(
   if (ask.publication === "published") {
     return ended
       ? { word: `Expired ${dayWords(ask.expiresOn)}`, tone: "quiet" }
-      : { word: `Open until ${dayWords(ask.expiresOn)}`, tone: "good" };
+      : { word: `Open until ${dayWords(ask.expiresOn)}`, tone: "open" };
   }
   return ended
     ? { word: "Draft, past its day", tone: "bad" }
     : { word: "Draft, only you see it", tone: "quiet" };
+}
+
+/** Where a published ask stands for a visitor, in the owner's same words. */
+export function publicAskState(ask: {
+  status: "open" | "resolved" | "expired";
+  expiresOn: string;
+}): { word: string; tone: AskTone } {
+  if (ask.status === "resolved") {
+    return { word: "Resolved", tone: "good" };
+  }
+  return ask.status === "expired"
+    ? { word: `Expired ${dayWords(ask.expiresOn)}`, tone: "quiet" }
+    : { word: `Open until ${dayWords(ask.expiresOn)}`, tone: "open" };
 }
 
 /** The days an ask can stay open for, from today; none is past 90. */

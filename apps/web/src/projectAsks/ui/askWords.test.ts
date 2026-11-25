@@ -42,7 +42,7 @@ describe("what an owner reads about their ask", () => {
     });
     expect(askState({ ...ask, publication: "published" }, now)).toEqual({
       word: "Open until Dec 4",
-      tone: "good",
+      tone: "open",
     });
     expect(
       askState(
