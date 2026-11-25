@@ -62,7 +62,7 @@ interface FakeRedemptionResult {
 }
 
 function createHarness(overrides: Partial<VouchServiceDependencies> = {}) {
-  const vouches = new Map<string, Vouch>();
+  const vouches = new Map<string, Vouch & { takeBackHash?: string }>();
   const tokens = new Map<string, Record<string, unknown>>();
   const builders = new Map<string, Record<string, unknown>>([
     ["builder-1", { status: "active" }],
@@ -76,6 +76,9 @@ function createHarness(overrides: Partial<VouchServiceDependencies> = {}) {
   const dependencies: VouchServiceDependencies = {
     findByToken: async (token) =>
       [...vouches.values()].find((vouch) => vouch.token === token) ?? null,
+    findByTakeBackHash: async (hash) =>
+      [...vouches.values()].find((vouch) => vouch.takeBackHash === hash) ??
+      null,
     runTransaction: async (callback) =>
       callback({
         getStates: async (vouchId, token) => ({
@@ -269,13 +272,17 @@ describe("vouch service", () => {
       harness.service.redeemVouch("token-1", "vouch-1", submission),
     ).resolves.toEqual({
       ok: true,
+      takeBackSecret: expect.stringMatching(/^[\w-]{32}$/u),
     });
 
     expect(harness.transactionUpdates).toHaveLength(2);
     expect(harness.transactionUpdates[0]).toEqual(
       expect.objectContaining({
         ref: "vouch-1",
-        data: expect.objectContaining({ authorName: "A witness" }),
+        data: expect.objectContaining({
+          authorName: "A witness",
+          takeBackHash: expect.stringMatching(/^[0-9a-f]{64}$/u),
+        }),
       }),
     );
     expect(harness.transactionUpdates[1]).toEqual(
@@ -305,7 +312,7 @@ describe("vouch service", () => {
         ...submission,
         authorRole: null,
       }),
-    ).resolves.toEqual({ ok: true });
+    ).resolves.toMatchObject({ ok: true });
 
     expect(harness.transactionUpdates[0]).toEqual(
       expect.objectContaining({
@@ -667,6 +674,149 @@ describe("vouch service", () => {
         note: "Please speak to this work.",
       }),
     ]);
+  });
+
+  describe("a witness taking back what they said", () => {
+    async function redeemed() {
+      harness.vouches.set("vouch-1", completedVouch("vouch-1"));
+      harness.vouches.get("vouch-1")!.completedAt = null;
+      harness.vouches.get("vouch-1")!.token = "token-1";
+      harness.tokens.set("token-1", {
+        builderId: "builder-1",
+        vouchId: "vouch-1",
+        expiresAt: new Date(Date.now() + 86_400_000),
+      });
+      const result = await harness.service.redeemVouch(
+        "token-1",
+        "vouch-1",
+        submission,
+      );
+      if (!result.ok) {
+        throw new Error("fixture did not redeem");
+      }
+      // The fake transaction records writes; apply the hash like Firestore would.
+      const write = harness.transactionUpdates[0]!.data;
+      Object.assign(harness.vouches.get("vouch-1")!, {
+        takeBackHash: write["takeBackHash"],
+        completedAt: new Date(),
+      });
+      harness.transactionUpdates.length = 0;
+      return result.takeBackSecret;
+    }
+
+    it("shows the witness their own words and deletes them on withdrawal", async () => {
+      const secret = await redeemed();
+
+      await expect(harness.service.previewTakeBack(secret)).resolves.toEqual({
+        builderId: "builder-1",
+        projectId: null,
+        authorName: "A witness",
+        text: expect.any(String),
+      });
+      await expect(harness.service.withdrawVouch(secret)).resolves.toEqual({
+        ok: true,
+      });
+      expect(harness.transactionDeletes).toEqual(["vouch-1"]);
+      expect(harness.transactionUpdates).toEqual([
+        {
+          ref: "token-1",
+          data: { withdrawnAt: expect.anything() },
+        },
+      ]);
+    });
+
+    it("stores only a hash, so the link's secret is not in storage", async () => {
+      const secret = await redeemed();
+      const stored = harness.vouches.get("vouch-1")!.takeBackHash;
+      expect(stored).toMatch(/^[0-9a-f]{64}$/u);
+      expect(stored).not.toContain(secret);
+    });
+
+    it("does nothing for a link that matches no vouch", async () => {
+      await expect(harness.service.withdrawVouch("nope")).resolves.toEqual({
+        ok: false,
+        reason: "not_found",
+      });
+      await expect(harness.service.previewTakeBack("nope")).resolves.toBeNull();
+      expect(harness.transactionDeletes).toHaveLength(0);
+    });
+
+    it("refuses when the vouch changed between lookup and write", async () => {
+      const secret = await redeemed();
+      const other = createHarness({
+        findByTakeBackHash: async () => harness.vouches.get("vouch-1")!,
+      });
+      // The transaction sees no such vouch: nothing is deleted.
+      await expect(other.service.withdrawVouch(secret)).resolves.toEqual({
+        ok: false,
+        reason: "not_found",
+      });
+      expect(other.transactionDeletes).toHaveLength(0);
+    });
+  });
+
+  describe("the owner hiding a vouch on their own page", () => {
+    it("hides one of their own and shows it again", async () => {
+      harness.vouches.set("v", completedVouch("v"));
+
+      await expect(
+        harness.service.setOwnVouchVisibility({
+          builderId: "builder-1",
+          id: "v",
+          visible: false,
+        }),
+      ).resolves.toEqual({ ok: true });
+      expect(harness.transactionUpdates.at(-1)).toEqual({
+        ref: "v",
+        data: { visible: false, hiddenBy: "owner" },
+      });
+
+      harness.vouches.set("v", {
+        ...completedVouch("v", false),
+        hiddenBy: "owner",
+      });
+      await expect(
+        harness.service.setOwnVouchVisibility({
+          builderId: "builder-1",
+          id: "v",
+          visible: true,
+        }),
+      ).resolves.toEqual({ ok: true });
+      expect(harness.transactionUpdates.at(-1)?.data["visible"]).toBe(true);
+    });
+
+    it("cannot show what moderation hid", async () => {
+      harness.vouches.set("v", completedVouch("v", false));
+      await expect(
+        harness.service.setOwnVouchVisibility({
+          builderId: "builder-1",
+          id: "v",
+          visible: true,
+        }),
+      ).resolves.toEqual({ ok: false, reason: "held_by_moderation" });
+      expect(harness.transactionUpdates).toHaveLength(0);
+    });
+
+    it("does not touch another builder's vouch or a pending request", async () => {
+      harness.vouches.set("v", completedVouch("v"));
+      const pending = completedVouch("p");
+      pending.completedAt = null;
+      harness.vouches.set("p", pending);
+      for (const [builderId, id] of [
+        ["builder-2", "v"],
+        ["builder-1", "p"],
+        ["builder-1", "missing"],
+      ] as const) {
+        await expect(
+          harness.service.setOwnVouchVisibility({
+            builderId,
+            id,
+            visible: false,
+          }),
+        ).resolves.toEqual({ ok: false, reason: "not_found" });
+      }
+      expect(harness.transactionUpdates).toHaveLength(0);
+    });
   });
 
   it("tells the owner when moderation hid a received vouch", async () => {
@@ -1186,7 +1336,7 @@ describe("vouch service", () => {
       });
       await expect(
         redeemVouch("token-1", "default-vouch", submission),
-      ).resolves.toEqual({ ok: true });
+      ).resolves.toMatchObject({ ok: true });
       await expect(revokeVouchToken("builder-1", "token-1")).resolves.toEqual({
         ok: true,
       });

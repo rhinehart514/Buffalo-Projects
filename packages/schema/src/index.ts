@@ -267,6 +267,11 @@ export const vouchSchema = z.object({
   completedAt: z.coerce.date().nullable(),
   /** Owners may hide an attestation from their public profile. */
   visible: z.boolean().optional(),
+  /**
+   * Who hid it. Only the owner can show what the owner hid; a vouch hidden
+   * without this field was hidden by moderation.
+   */
+  hiddenBy: z.enum(["owner", "moderation"]).optional(),
 });
 
 export const VOUCH_SUBMISSION_LIMITS = {

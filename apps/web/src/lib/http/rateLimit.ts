@@ -30,6 +30,7 @@ export type RateLimitClass =
   | "api.oauth-callback" // 5/hour per uid
   | "api.vouch-read-public" // 60/hour per IP
   | "api.vouch-public" //   5/hour per IP (vouch submit)
+  | "api.vouch-take-back" // 20/hour per IP (a witness withdraws)
   | "api.exchange-link-read" // 120/hour per IP (the other side opens a link)
   | "api.exchange-link-move" //  20/hour per IP (the other side answers or signs)
   | "api.handle-check-public" // 90/min per IP
@@ -165,6 +166,12 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.vouch-public": {
     backend: "firestore",
     limit: 5,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
+  "api.vouch-take-back": {
+    backend: "open",
+    limit: 20,
     window: "3600 s",
     windowSeconds: 3600,
   },
