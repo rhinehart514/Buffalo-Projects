@@ -56,3 +56,4 @@ _Avoid_: Uptime, health, monitor
 - The Profile never reads a private WorkEntry to show someone else.
 - Nothing on a Track is inferred. A mark exists because a source reported it on that day.
 - What a Call is, and where it stands, is decided by Calls. The Profile shows it.
+- What came in on a project (responses to its asks, and the invites still waiting) shows on that project's page, under its asks, for the people who own it. Exchanges owns the responses and Projects owns the invites; the Profile lists them and moves nothing but a reply or a close.

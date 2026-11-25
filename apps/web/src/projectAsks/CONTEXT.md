@@ -34,4 +34,5 @@ An ask its owner took down. It shows nowhere.
 - An ask can be published only on a public Project, and every public read checks that the Project is still public and that the stored words are the approved ones.
 - An ask keeps one id for good. A resolved ask is not reopened; a new ask gets a new id.
 - Nothing is suggested, drafted for the owner or matched to a person. A project.md can name asks, and they arrive as drafts.
-- A response to an ask goes to its owner. It grants nothing on the Project.
+- A response to an ask is an Exchange kept on the Project (`exchanges/projectStore.ts`), not on one person: every owner and co-owner of the Project reads it and may reply or close it, and a collaborator sees none. The responder is a signed-in account and sees their own response and its reply on the ask's page. A response grants nothing on the Project and credits nobody: asking to be credited is a separate request on the same page, an engagement the owner confirms. An agent key can read what came in on a Project it owns, never respond or reply.
+- Pending invites show beside what came in, read-only. An invite stays its own single-use link and is never an Exchange.

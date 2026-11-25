@@ -29,8 +29,8 @@ Which of six parts of a person's Record a Statement belongs to: work, skill, pap
 _Avoid_: Category, section, tag
 
 **Exchange**:
-One thing between a person and another party, kept as dated moves: a question asked, a question received, an application, an agreement. Owned by `exchanges/`. When the other side takes part, what they did becomes a Statement they stand behind; what the owner only recorded is the owner's word and says so.
-_Avoid_: Request, thread, deal, engagement
+One thing between a person and another party, kept as dated moves: a question asked, a question received, an application, an agreement. Owned by `exchanges/`. A response to a Project's ask is the one Exchange kept on a Work Project instead of a person: every owner and co-owner of the Project reads it, and the responder, a signed-in account, reads their own. When the other side takes part, what they did becomes a Statement they stand behind; what the owner only recorded is the owner's word and says so.
+_Avoid_: Request, thread, deal, engagement. The kind for a question is `question`; "ask" means a Project's ask (see projectAsks).
 
 **Freshness**:
 How old the newest Evidence is, in plain words. Reported at every age; a Record never hides that it is old.
