@@ -1,15 +1,14 @@
 import type { ReactNode } from "react";
 
 import styles from "./Record.module.css";
-import type { RecordView, StatementModel } from "./recordView";
+import type { RecordView } from "./recordView";
 import {
   EditableName,
   ReachWord,
   Statement,
   type StatementEdit,
 } from "./Statement";
-
-import "@/tokens/profileInstrument.css";
+import { WitnessTable, WorkTable } from "./WorkTables";
 
 /** What the owner can do on their page. Absent for a visitor. */
 export interface OwnerControls {
@@ -47,17 +46,6 @@ function Prompt({
       nowMs={nowMs}
       edit={edit}
     />
-  );
-}
-
-function workMark(statement: StatementModel): ReactNode {
-  if (statement.signer.verb !== "Vouched by") {
-    return undefined;
-  }
-  return (
-    <span className={styles["mark"]} aria-hidden="true">
-      {statement.signer.who.trim()[0]?.toUpperCase() ?? "?"}
-    </span>
   );
 }
 
@@ -140,28 +128,20 @@ export function RecordPage({
                 ? "Drop it to show it on your page"
                 : "Drag from your shelf to add"}
             </p>
+          ) : view.work.length > 0 ? (
+            <p className={styles["plateNote"]}>
+              {view.work.length === 1
+                ? "1 thing"
+                : `${view.work.length} things`}
+            </p>
           ) : null}
         </div>
         {view.work.length > 0 ? (
-          <ul className={styles["statements"]}>
-            {view.work.map((statement) => (
-              <li key={statement.id}>
-                <Statement
-                  statement={statement}
-                  nowMs={nowMs}
-                  about={statement.text}
-                  leading={workMark(statement)}
-                  onReach={
-                    owner &&
-                    (statement.id.startsWith("made:") ||
-                      (statement.id.startsWith("vouch:") && !statement.held))
-                      ? () => owner.toggleWork(statement.id)
-                      : undefined
-                  }
-                />
-              </li>
-            ))}
-          </ul>
+          <WorkTable
+            rows={view.work}
+            nowMs={nowMs}
+            onToggle={owner?.toggleWork}
+          />
         ) : owner ? (
           <p className={styles["quiet"]}>
             Nothing here yet. Show a project from your shelf, or{" "}
@@ -180,6 +160,27 @@ export function RecordPage({
             </a>
           </p>
         ) : null}
+      </section>
+    ) : null;
+
+  const witnessedPlate =
+    view.witnessed.length > 0 ? (
+      <section
+        className={styles["plate"]}
+        data-part="witnessed"
+        aria-labelledby="record-witnessed"
+      >
+        <div className={styles["plateHead"]}>
+          <h2 className={styles["plateTitle"]} id="record-witnessed">
+            Witnessed
+          </h2>
+          <p className={styles["plateNote"]}>In their words, not confirmed</p>
+        </div>
+        <WitnessTable
+          rows={view.witnessed}
+          nowMs={nowMs}
+          onToggle={owner?.toggleWork}
+        />
       </section>
     ) : null;
 
@@ -226,11 +227,7 @@ export function RecordPage({
     ) : null;
 
   return (
-    <div
-      className={styles["page"]}
-      data-instrument=""
-      data-rail={rail ? "" : undefined}
-    >
+    <div className={styles["page"]} data-rail={rail ? "" : undefined}>
       <div className={styles["main"]}>
         <header className={styles["head"]}>
           <div className={styles["face"]} aria-hidden="true">
@@ -269,10 +266,19 @@ export function RecordPage({
             ) : null}
           </div>
         </header>
-        <div className={styles["columns"]}>
-          {wantsPlate}
+        <div
+          className={styles["columns"]}
+          data-about={wantsPlate || rolesPlate ? "" : undefined}
+          data-seen={witnessedPlate ? "" : undefined}
+        >
+          {wantsPlate || rolesPlate ? (
+            <div className={styles["about"]}>
+              {wantsPlate}
+              {rolesPlate}
+            </div>
+          ) : null}
           {workPlate}
-          {rolesPlate}
+          {witnessedPlate}
         </div>
       </div>
       {rail ? (

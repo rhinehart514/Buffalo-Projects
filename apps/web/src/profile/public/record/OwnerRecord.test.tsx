@@ -41,6 +41,7 @@ const FACTS: RecordFacts = {
       team: ["Sam"],
     },
   ],
+  credits: [],
   hiddenProjects: 0,
 };
 
@@ -205,9 +206,9 @@ describe("OwnerSwitch", () => {
     serve({ owner: true, facts: WITH_VOUCHES });
     const writes = api();
     renderSwitch(writes);
-    const work = await screen.findByRole("region", { name: "Work" });
+    const work = await screen.findByRole("region", { name: "Witnessed" });
     expect(
-      within(work).getAllByText(/not confirmed/u).length,
+      within(work).getAllByText(/Not confirmed/u).length,
     ).toBeGreaterThanOrEqual(1);
 
     await userEvent.click(
@@ -224,7 +225,7 @@ describe("OwnerSwitch", () => {
     serve({ owner: true, facts: WITH_VOUCHES });
     const writes = api();
     renderSwitch(writes);
-    const work = await screen.findByRole("region", { name: "Work" });
+    const work = await screen.findByRole("region", { name: "Witnessed" });
     await userEvent.click(
       within(work).getByRole("button", {
         name: /Shipped the first version\.: only you can see it/u,
@@ -245,9 +246,9 @@ describe("OwnerSwitch", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "View as visitor" }),
     );
-    const work = screen.getByRole("region", { name: "Work" });
+    const work = screen.getByRole("region", { name: "Witnessed" });
     expect(within(work).getByText(/Built the intake form/u)).toBeVisible();
-    expect(within(work).getByText(/not confirmed/u)).toBeVisible();
+    expect(within(work).getByText(/Not confirmed/u)).toBeVisible();
     expect(within(work).queryByText(/Shipped the first version/u)).toBeNull();
     expect(within(work).queryByRole("button")).toBeNull();
   });

@@ -3,7 +3,7 @@
 // `visitorFacts` takes only public projections and drops anything the owner
 // has not let out, so a visitor's facts never hold a private line.
 
-import type { RecordFacts, WorkFact } from "./recordView";
+import type { CreditFact, RecordFacts, WorkFact } from "./recordView";
 
 import type { Background } from "@/background/contracts";
 import type { PublicBuilderRecordProjection } from "@/composition/publicBuilderReads";
@@ -101,6 +101,22 @@ export function recordWork(
   return [...projects, ...vouches];
 }
 
+/** What they are credited for on others' projects, as both sides agreed to show it. */
+export function creditFacts(
+  projection: Pick<PublicBuilderRecordProjection, "partyCredits">,
+): CreditFact[] {
+  return [...projection.partyCredits]
+    .sort((a, b) => b.creditedAt.localeCompare(a.creditedAt))
+    .map((credit) => ({
+      id: credit.id,
+      part: credit.partyLabel,
+      title: credit.projectTitle,
+      href: credit.projectPath,
+      of: credit.builderName ?? null,
+      at: credit.creditedAt,
+    }));
+}
+
 /**
  * Everything the person made, once each. A Grid entry that has been tied to a
  * Work Project is that Project, so only the Grid entry is listed, and it opens
@@ -173,6 +189,7 @@ export function visitorFacts(input: {
     work: pageWork(projection, input.grid, "public").filter(
       (fact) => fact.isPublic,
     ),
+    credits: creditFacts(projection),
     hiddenProjects: 0,
   };
 }
@@ -208,6 +225,7 @@ export function ownerFacts(input: {
       saidAt: background.saidAt,
     },
     work: pageWork(projection, input.grid, "owner"),
+    credits: creditFacts(projection),
     hiddenProjects: projection.hiddenProjectCount ?? 0,
   };
 }

@@ -570,7 +570,7 @@ export function OwnerRecord({
   );
 
   return (
-    <div ref={pageRef} data-instrument="">
+    <div ref={pageRef}>
       <div>
         <RecordPage
           view={view}

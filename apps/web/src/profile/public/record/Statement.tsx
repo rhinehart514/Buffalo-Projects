@@ -13,6 +13,7 @@ import styles from "./Record.module.css";
 import { whenWords, type Reach, type StatementModel } from "./recordView";
 
 import { Button } from "@/components/ui/Button";
+import { Display } from "@/components/ui/Display";
 import { Input } from "@/components/ui/Input";
 import { Tag } from "@/components/ui/Tag";
 import { Textarea } from "@/components/ui/Textarea";
@@ -122,8 +123,7 @@ function SignerLine({
   return (
     <p className={styles["signer"]} id={id}>
       {statement.signer.verb} <b>{statement.signer.who}</b>
-      {when ? ` · ${when}` : null}
-      {statement.signer.unconfirmed ? " · not confirmed" : null}
+      {when ? `, ${when}` : null}
     </p>
   );
 }
@@ -421,7 +421,11 @@ export function EditableName({
   }, [editing]);
 
   if (!edit) {
-    return <h1 className={styles["name"]}>{name}</h1>;
+    return (
+      <Display as="h1" size="md" className={styles["name"]}>
+        {name}
+      </Display>
+    );
   }
   if (editing) {
     return (
@@ -438,7 +442,7 @@ export function EditableName({
     );
   }
   return (
-    <h1 className={styles["name"]}>
+    <Display as="h1" size="md" className={styles["name"]}>
       <Button
         ref={opener}
         variant="surface"
@@ -448,7 +452,7 @@ export function EditableName({
         <span className={styles["srOnly"]}>Edit your name: </span>
         {name}
       </Button>
-    </h1>
+    </Display>
   );
 }
 

@@ -46,7 +46,7 @@ describe("Statement", () => {
     );
     expect(screen.getByText(said.text)).toBeInTheDocument();
     expect(screen.getByText(/Said by/u)).toHaveTextContent(
-      "Said by Jordan · Nov 3",
+      "Said by Jordan, Nov 3",
     );
     expect(screen.queryByRole("button")).toBeNull();
     expect(container.querySelector("[data-state]")).toHaveAttribute(

@@ -42,6 +42,7 @@ const FACTS: RecordFacts = {
     saidAt: "2026-11-03T15:00:00.000Z",
   },
   work: [made("jreyes/pucktracker", true), made("jreyes/dotfiles", false)],
+  credits: [],
   hiddenProjects: 2,
 };
 
@@ -51,12 +52,12 @@ describe("recordView", () => {
     expect(view.wants).toBeNull();
     expect(view.roles).toBeNull();
     expect(view.shelf).toEqual([]);
-    expect(view.work.map((statement) => statement.id)).toEqual([
-      "made:jreyes/pucktracker",
-    ]);
+    expect(view.work.map((row) => row.id)).toEqual(["made:jreyes/pucktracker"]);
     // No visibility word anywhere a visitor reads.
-    const statements = [view.oneLiner, ...view.work].filter(Boolean);
-    expect(statements.every((statement) => !statement?.reach)).toBe(true);
+    const said = [view.oneLiner, ...view.work, ...view.witnessed].filter(
+      Boolean,
+    );
+    expect(said.every((one) => !one?.reach)).toBe(true);
     expect(JSON.stringify(view)).not.toContain("Skills: Python");
   });
 
@@ -90,10 +91,7 @@ describe("recordView", () => {
     expect(view.wants?.reach).toBe("Only you");
     expect(view.roles?.reach).toBe("Hidden");
     expect(view.work[0]?.reach).toBe("Public");
-    expect(view.work[0]?.signer).toMatchObject({
-      verb: "Reported by",
-      who: "GitHub",
-    });
+    expect(view.work[0]?.standing.word).toBe("Reported by GitHub");
     expect(view.shelf.map((fact) => fact.id)).toEqual(["jreyes/dotfiles"]);
   });
 
@@ -105,6 +103,73 @@ describe("recordView", () => {
       recordView({ ...FACTS, privacy: "public", profilesOpen: true }, "owner")
         .oneLiner?.reach,
     ).toBe("Public");
+  });
+});
+
+const VOUCH: WorkFact = {
+  id: "v1",
+  kind: "vouch",
+  title: "Sam Ortiz",
+  line: "Watched the rink-side demo and asked for it twice.",
+  href: null,
+  isPublic: true,
+  source: { by: "vouch", name: "Sam Ortiz" },
+  at: "2026-11-22T13:00:00.000Z",
+};
+
+const CREDIT = {
+  id: "c1",
+  part: "Helped make",
+  title: "Mural wall",
+  href: "/b/maya-chen/mural-wall",
+  of: "Maya Chen",
+  at: "2026-11-17T13:00:00.000Z",
+};
+
+describe("recordView: what others made with them and what others saw", () => {
+  const facts: RecordFacts = {
+    ...FACTS,
+    work: [made("jreyes/pucktracker", true), VOUCH],
+    credits: [CREDIT],
+  };
+
+  it("puts a credit on someone else's project in the work, as confirmed by that builder", () => {
+    const row = recordView(facts, "visitor").work.find(
+      (one) => one.id === "credit:c1",
+    );
+    expect(row).toMatchObject({
+      title: "Mural wall",
+      href: "/b/maya-chen/mural-wall",
+      part: "Helped make",
+      of: "Maya Chen",
+      standing: { word: "Confirmed by Maya Chen", tone: "good" },
+    });
+  });
+
+  it("keeps a vouch out of the work and says it is not confirmed", () => {
+    const view = recordView(facts, "visitor");
+    expect(view.work.map((row) => row.id)).toEqual([
+      "made:jreyes/pucktracker",
+      "credit:c1",
+    ]);
+    expect(view.witnessed).toEqual([
+      expect.objectContaining({
+        who: "Sam Ortiz",
+        standing: expect.objectContaining({ word: "Not confirmed" }),
+      }),
+    ]);
+  });
+
+  it("gives the owner no way to hide a credit the other side confirmed", () => {
+    const row = recordView(facts, "owner").work.find(
+      (one) => one.id === "credit:c1",
+    );
+    expect(row).toMatchObject({ reach: "Public", fixed: true });
+  });
+
+  it("counts both when saying what a visitor would read", () => {
+    expect(draftBar(facts)?.detail).toContain("2 pieces of work");
+    expect(draftBar(facts)?.detail).toContain("1 person who saw it");
   });
 });
 

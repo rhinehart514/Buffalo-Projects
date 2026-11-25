@@ -1,4 +1,4 @@
-import { CreditsOnOthersProjects, CreditsTile } from "./CreditsTile";
+import { CreditsTile } from "./CreditsTile";
 import { OwnPartyEngagements } from "./OwnPartyEngagements";
 import { ShownSkillsTile } from "./ShownSkillsTile";
 
@@ -10,7 +10,7 @@ import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 interface BesidePageInput {
   projection: Pick<
     PublicBuilderRecordProjection,
-    "shownSkills" | "organizationCredits" | "personCredits" | "partyCredits"
+    "shownSkills" | "organizationCredits" | "personCredits"
   >;
   nights: PresenceMark[];
 }
@@ -24,7 +24,6 @@ export function visitorHasBesidePage({
     (projection.shownSkills?.length ?? 0) > 0 ||
     projection.organizationCredits.length > 0 ||
     projection.personCredits.length > 0 ||
-    projection.partyCredits.length > 0 ||
     nights.length > 0
   );
 }
@@ -40,7 +39,8 @@ function creditsOnProjects(
 
 /**
  * What sits beside a builder's page: skills, credits from Organizations and
- * people, what they are credited for on others' projects, nights.
+ * people, nights. What they are credited for on others' projects is work, so
+ * it is a row in the page's Work table, not here.
  * Passing `ownHandle` is for the page's owner only. It lets them see and
  * answer credits that are still waiting for an Organization, which nobody
  * else is ever shown; for everyone else the tile draws the confirmed credits
@@ -68,10 +68,6 @@ export function BesidePage({
         credits={creditsOnProjects(projection)}
         {...(token ? { token } : {})}
         {...(ownHandle ? { handle: ownHandle } : {})}
-      />
-      <CreditsOnOthersProjects
-        credits={projection.partyCredits}
-        {...(token ? { token } : {})}
       />
       {ownHandle ? <OwnPartyEngagements handle={ownHandle} /> : null}
       <ProfileNights marks={nights} />

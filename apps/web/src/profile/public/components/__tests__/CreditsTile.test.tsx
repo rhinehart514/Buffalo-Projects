@@ -1,10 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  CreditsOnOthersProjects,
-  CreditsTile,
-} from "@/profile/public/components/CreditsTile";
+import { CreditsTile } from "@/profile/public/components/CreditsTile";
 
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 
@@ -103,34 +100,5 @@ describe("CreditsTile", () => {
       "/b/dan",
     );
     expect(screen.getByText("Confirmed by Dan Reyes")).toBeInTheDocument();
-  });
-});
-
-describe("CreditsOnOthersProjects", () => {
-  it("says what the person helped make, and who confirmed it", () => {
-    render(
-      <CreditsOnOthersProjects
-        credits={[
-          credit({
-            partyLabel: "Helped make",
-            builderName: "Maya Chen",
-            projectTitle: "Mural wall",
-            projectPath: "/b/maya/mural-wall",
-          }),
-        ]}
-        token="a b"
-      />,
-    );
-    expect(screen.getByRole("link", { name: "Mural wall" })).toHaveAttribute(
-      "href",
-      "/b/maya/mural-wall?token=a%20b",
-    );
-    expect(screen.getByText(/Helped make/)).toBeInTheDocument();
-    expect(screen.getByText(/Confirmed by Maya Chen/)).toBeInTheDocument();
-  });
-
-  it("renders nothing without credits", () => {
-    const { container } = render(<CreditsOnOthersProjects credits={[]} />);
-    expect(container).toBeEmptyDOMElement();
   });
 });

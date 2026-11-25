@@ -22,7 +22,7 @@ const credit: PublicEngagementCredit = {
 };
 
 const empty = {
-  projection: { organizationCredits: [], personCredits: [], partyCredits: [] },
+  projection: { organizationCredits: [], personCredits: [] },
   nights: [],
 };
 
@@ -34,7 +34,6 @@ describe("what sits beside a builder's page", () => {
         projection: {
           organizationCredits: [credit],
           personCredits: [],
-          partyCredits: [],
         },
         nights: [],
       }),
@@ -47,7 +46,6 @@ describe("what sits beside a builder's page", () => {
         projection={{
           organizationCredits: [credit],
           personCredits: [],
-          partyCredits: [],
         }}
         nights={[]}
         handle="jordan"
@@ -71,23 +69,5 @@ describe("what sits beside a builder's page", () => {
     // Their waiting credits load in the browser for the signed-in owner only;
     // until then, and for anyone else, the tile has nothing to show.
     expect(container).toBeEmptyDOMElement();
-  });
-
-  it("has something to read when the person is credited on someone else's project", () => {
-    const projection = {
-      organizationCredits: [],
-      personCredits: [],
-      partyCredits: [credit],
-    };
-    expect(visitorHasBesidePage({ projection, nights: [] })).toBe(true);
-    render(
-      <BesidePage
-        projection={projection}
-        nights={[]}
-        handle="dan"
-        token={undefined}
-      />,
-    );
-    expect(screen.getByText("Worked on")).toBeInTheDocument();
   });
 });
