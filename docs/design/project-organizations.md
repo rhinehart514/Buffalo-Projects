@@ -1,6 +1,6 @@
 # Projects and Organizations
 
-Status: built on branch `feat/project-organizations` (October 7, 2026), not merged or deployed. Glossary: [`apps/web/src/projectEngagements/CONTEXT.md`](../../apps/web/src/projectEngagements/CONTEXT.md).
+Status: built on branch `feat/project-organizations` (October 7, 2026), not merged or deployed. Widened on November 24, 2026 on `participation-foundation`: the other party can be a person, there is a fifth role (contributor), and every role can finish through the site. Where this page says Organization for the other side, read party. Glossary: [`apps/web/src/projectEngagements/CONTEXT.md`](../../apps/web/src/projectEngagements/CONTEXT.md).
 
 ## Why
 
@@ -14,12 +14,12 @@ The Requester role is the main reason the Projects side exists: it pushes people
 
 One record says what one Organization is to one Project:
 
-| Role | Organization's wording | Public credit wording | Credited when |
-| --- | --- | --- | --- |
-| Requester | We asked for this | Built for | The Organization accepts delivered work |
-| Host | We supported this | Supported by | Confirmed by the other side |
-| User | We use this | Used by | Confirmed by the other side |
-| Attester | We confirm this | Confirmed by | Confirmed by the other side |
+| Role      | Organization's wording | Public credit wording | Credited when                           |
+| --------- | ---------------------- | --------------------- | --------------------------------------- |
+| Requester | We asked for this      | Built for             | The Organization accepts delivered work |
+| Host      | We supported this      | Supported by          | Confirmed by the other side             |
+| User      | We use this            | Used by               | Confirmed by the other side             |
+| Attester  | We confirm this        | Confirmed by          | Confirmed by the other side             |
 
 ```mermaid
 stateDiagram-v2
@@ -54,7 +54,9 @@ Accepted work is final. Either side can still hide its public credit.
 
 ## Authority
 
-- **Builder side:** acting needs Project edit authority (owner or co-owner). Collaborators can read engagements but not act.
+- **Project side:** acting needs Project edit authority (owner or co-owner). Collaborators can read engagements but not act.
+- **Party side:** a person acts for themself while their account is active and they hold no owner or co-owner grant on that Project. An Organization is acted for by its grant holders (ADR 0005, 0006), with a verified email to write. `projectEngagements/authority.ts` replaces the Organization-only check.
+- **Person parties:** a person proposes from a public Project's open, approved ask, or the owner names them by handle. Either way the other side confirms. A person's brief is their own published need ask; an Organization's is a published project Offering.
 - **Organization side:** acting needs the `publish` operation, which owners and stewards hold, plus a verified email. Listing needs `read`.
 - **Who can reach whom:**
   - Builders can only propose to public, stewarded Organizations, so a person can answer.
@@ -70,7 +72,8 @@ Accepted work is final. Either side can still hide its public credit.
 
 - **Domain:** `apps/web/src/projectEngagements/`, with `contracts.ts`, a pure state machine in `core.ts`, and Firestore transactions in `service.ts`.
 - **Builder API:** `GET`/`POST /api/building/engagements`. `GET` with `ownerId` and `projectId` lists one Project's engagements.
-- **Organization API:** `GET`/`POST /api/organizations/[id]/credits` (ADR 0007): the Organization page's team sees builders waiting on its word and the credits both sides signed (`listOrganizationCreditViews`), and confirms, declines or takes one back (`answerOrganizationCredit`, which goes through `executeOrganizationEngagement` and its grant check). The old `/api/manage/organizations/[id]/engagements` was deleted with `/manage` on November 15, 2026 (ADR 0006).
+- **Organization API:** `GET`/`POST /api/organizations/[id]/engagements` (ADR 0007): the Organization page's team lists engagements and sends any command in `organizationEngagementCommandSchema` (propose by project link, confirm, decline, withdraw, accept, ask for changes, update, end, take a credit back). Every call goes through `executeOrganizationEngagement` and its grant check. The old `/api/manage/organizations/[id]/engagements` was deleted with `/manage` on November 15, 2026 (ADR 0006).
+- **Builder API:** also `GET ?as=party` for what names the signed-in builder, and the commands `propose_from_ask`, `accept` and `request_changes`. A session is required; agent keys cannot write engagements.
 - **Screens:**
   - Builder: the Organizations panel in the Project workspace, and `/app/connect/[organization]`.
   - Organization: on its own public page, for grant holders only (`profile/OrganizationCredits.tsx`): "N builders say they worked with you" with Decline and Confirm, and Confirmed credits with Take back.
@@ -80,10 +83,20 @@ Accepted work is final. Either side can still hide its public credit.
 
 - Notifications. Neither side is emailed when the other acts; each sees the change on its next visit.
 - Sharing the Project model (goals, parts, next moves) with a Requester.
-- Engagements in the public MCP and Builder discovery.
+- Engagement writes through any MCP. Acting toward another party waits for `/network-mcp` OAuth. Reads of confirmed credits are public (`list_project_credits`, `list_builder_credits`); an owner's private proposals are not yet read through the builder MCP.
 - Payment, stipends and contracts. Engagements record agreement about work, not money.
 - Buffalo Projects' own Organization posting briefs. That is a production data step that needs owner authorization.
 
 ## Verification
 
 Recorded in the PR for this branch: domain, route and component tests; typecheck; lint; anti-slop; and a local emulator and browser journey where available.
+
+## Profile JSON
+
+`/b/[handle]/json` keeps `organizationCredits` and `trustGraph.creditedByOrganization` exactly as before; the role enum gains `contributor`. Beside them, additively:
+
+- `personCredits[]`: credits from other people on this builder's projects. `{ id, role, label, trust: "confirmed_by_person" | "accepted_by_person", person: { name, url }, project: { title, pageUrl }, creditedAt }`.
+- `creditsOnOthersProjects[]`: what this builder is credited for on other builders' projects. `{ id, role, label, trust: "confirmed_by_project_builder", projectBuilder, project, creditedAt }`, with the label worded from this builder's side ("Helped make").
+- `trustGraph.creditedByPerson` and `trustGraph.creditedOnOthersProjects`: counts of those lists.
+
+Every line is signed by both sides and rechecked on each read. `/api/organizations/[id]` keeps its `organizationCredits` shape.
