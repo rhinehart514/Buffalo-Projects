@@ -48,6 +48,8 @@ import { exchangesStatements } from "@/exchanges/statements";
 import type { JobMatch, SkillJobMatch } from "@/jobs/projectMatchContract";
 import type { Papers } from "@/papers/contracts";
 import { papersStatements } from "@/papers/statements";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
+import { engagementStatements } from "@/projectEngagements/statements";
 import type { ImportedProject } from "@/projectImport/github";
 import {
   choiceFor,
@@ -285,6 +287,11 @@ export interface TableInput {
   /** What the person has done, in their own lines. */
   readonly background?: Background;
   readonly papers: Papers;
+  /** Credits both sides kept: on the person's own Projects, and where they are the party. */
+  readonly credits?: {
+    readonly onProjects: readonly PublicEngagementCredit[];
+    readonly asParty: readonly PublicEngagementCredit[];
+  };
   /** Open roles whose title shares words with one of the person's projects. */
   readonly roles?: readonly JobMatch[];
   /** Openings matched on skills the person's work shows, with both quotes. */
@@ -1114,6 +1121,8 @@ export function composeTable(given: TableInput): TableModel {
       ...wantsStatements(input.wants, "You"),
       ...backgroundStatements(input.background ?? NO_BACKGROUND, "You"),
       ...papersStatements(input.papers, "You", today),
+      ...engagementStatements(input.credits?.onProjects ?? [], "project"),
+      ...engagementStatements(input.credits?.asParty ?? [], "party"),
     ],
     nowMs,
   ).map(

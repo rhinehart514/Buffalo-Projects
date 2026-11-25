@@ -1090,3 +1090,25 @@ describe("what your agent is doing on a project", () => {
     );
   });
 });
+
+describe("what both sides kept", () => {
+  const credit = {
+    id: "e1",
+    role: "requester",
+    label: "Built for",
+    partyLabel: "Asked for",
+    party: { kind: "organization", id: "hub", name: "The Hub", path: null },
+    projectTitle: "Mural wall",
+    projectPath: null,
+    creditedAt: "2026-11-20T15:00:00.000Z",
+  } as const;
+
+  it("puts a credit on the person's record, with the other side standing behind it", () => {
+    const line = composeTable({
+      ...base,
+      credits: { onProjects: [credit], asParty: [] },
+    }).record.find((entry) => entry.id === "credit:e1:project");
+    expect(line?.lead).toBe("Built for The Hub.");
+    expect(line?.detail).toContain("The Hub");
+  });
+});

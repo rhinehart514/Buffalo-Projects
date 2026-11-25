@@ -15,6 +15,7 @@ import {
   skillJobMatchSchema,
 } from "@/jobs/projectMatchContract";
 import { papersSchema } from "@/papers/contracts";
+import { publicEngagementCreditSchema } from "@/projectEngagements/contracts";
 import { importedProjectSchema } from "@/projectImport/github";
 import { importStateSchema, projectChoiceSchema } from "@/projectImport/model";
 import { wantsSchema } from "@/wants/contracts";
@@ -46,6 +47,13 @@ export const profileReadBodySchema = z.object({
   /** What the person has done, in their own lines. Absent from older servers. */
   background: backgroundSchema.default(NO_BACKGROUND),
   papers: papersSchema,
+  /** Credits both sides kept: on the person's own Projects, and where they are the party. */
+  credits: z
+    .object({
+      onProjects: z.array(publicEngagementCreditSchema),
+      asParty: z.array(publicEngagementCreditSchema),
+    })
+    .default({ onProjects: [], asParty: [] }),
   roles: z.array(jobMatchSchema),
   skillMatches: z.array(skillJobMatchSchema),
   events: z.array(callEventSchema),

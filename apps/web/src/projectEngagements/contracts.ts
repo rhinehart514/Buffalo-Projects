@@ -313,6 +313,24 @@ export interface PublicEngagementCredit {
   readonly creditedAt: string;
 }
 
+export const publicEngagementCreditSchema: z.ZodType<PublicEngagementCredit> =
+  z.object({
+    id: z.string(),
+    builderName: z.string().nullable().optional(),
+    role: engagementRoleSchema,
+    label: z.string(),
+    partyLabel: z.string(),
+    party: z.object({
+      kind: partyKindSchema,
+      id: z.string(),
+      name: z.string(),
+      path: z.string().nullable(),
+    }),
+    projectTitle: z.string(),
+    projectPath: z.string().nullable(),
+    creditedAt: z.string(),
+  });
+
 /**
  * One engagement as one of its sides reads it: the other side by name, and
  * the Project's page when it has one. Shown only to the people who may act

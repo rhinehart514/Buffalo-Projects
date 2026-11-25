@@ -1267,6 +1267,48 @@ export async function listProfileCredits(
     .sort((a, b) => b.creditedAt.localeCompare(a.creditedAt));
 }
 
+/**
+ * What a person's own Profile says both sides kept: credits on their own
+ * Projects and credits where they are the party. Read for the owner, so a
+ * Project or party that is not public still counts; the credit's signers are
+ * the same two the public reads require.
+ */
+export async function listOwnCredits(
+  builderId: string,
+  database: Firestore = adminDb,
+): Promise<{
+  onProjects: PublicEngagementCredit[];
+  asParty: PublicEngagementCredit[];
+}> {
+  const [owned, party] = await Promise.all([
+    listOwnedEngagements(builderId, database),
+    listPartyEngagements(builderId, database),
+  ]);
+  const read = (views: readonly EngagementView[]) =>
+    views
+      .filter(isPubliclyCredited)
+      .map(
+        (view): PublicEngagementCredit => ({
+          id: view.id,
+          builderName: view.viewer === "party" ? view.counterpart.name : null,
+          role: view.role,
+          label: engagementRoleLabels[view.role],
+          partyLabel: engagementPartyRoleLabels[view.role],
+          party: {
+            kind: view.partyKind,
+            id: view.partyId,
+            name: view.viewer === "project" ? view.counterpart.name : "You",
+            path: view.viewer === "project" ? view.counterpart.path : null,
+          },
+          projectTitle: view.projectTitle,
+          projectPath: view.projectPath,
+          creditedAt: creditedAt(view),
+        }),
+      )
+      .sort((a, b) => b.creditedAt.localeCompare(a.creditedAt));
+  return { onProjects: read(owned), asParty: read(party) };
+}
+
 /** A builder by handle, only while their profile is public and pages are open. */
 async function publicBuilderByHandle(database: Firestore, handle: string) {
   if (!publicProfilesOpen()) {

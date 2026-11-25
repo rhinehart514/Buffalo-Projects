@@ -10,6 +10,7 @@ import { listExchanges } from "@/exchanges/store";
 import { readOwnMatches } from "@/jobs/ownMatches";
 import { readNoticeSetting } from "@/notices/store";
 import { readPapers } from "@/papers/store";
+import { listOwnCredits } from "@/projectEngagements/service";
 import { projectImportEnabledFor } from "@/projectImport/http";
 import { workProjectIdOf } from "@/projectImport/model";
 import { listChecks, readImportState } from "@/projectImport/store";
@@ -92,7 +93,7 @@ async function readTeamWork(uid: string): Promise<ProfileReadBody["team"]> {
  * it can never show more than the owner could read from those directly.
  */
 export async function readProfile(uid: string): Promise<ProfileReadBody> {
-  const [grid, exchanges, wants, papers, background, notices, team] =
+  const [grid, exchanges, wants, papers, background, notices, team, credits] =
     await Promise.all([
       readGrid(uid),
       listExchanges(uid),
@@ -101,6 +102,7 @@ export async function readProfile(uid: string): Promise<ProfileReadBody> {
       orElse("background", readBackground(uid), NO_BACKGROUND),
       orElse("notices", readNoticeSetting(uid), { muted: false }),
       orElse("team", readTeamWork(uid), null),
+      orElse("credits", listOwnCredits(uid), { onProjects: [], asParty: [] }),
     ]);
   // What the person is after and what they've done choose the calls.
   const [matched, events] = await Promise.all([
@@ -126,6 +128,7 @@ export async function readProfile(uid: string): Promise<ProfileReadBody> {
     wants,
     background,
     papers,
+    credits,
     roles: matched.matches,
     skillMatches: matched.skillMatches,
     events,
