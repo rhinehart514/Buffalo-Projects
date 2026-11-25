@@ -98,7 +98,7 @@ export function ProjectAsksSection({
   return (
     <section className={styles["section"]} aria-label="Asks">
       <div className={styles["sectionHead"]}>
-        <span className={styles["label"]}>Asks</span>
+        <h2 className={local["title"]}>Asks</h2>
         <span className={styles["label"]}>
           {projectIsOpen(asks, now) ? "Open to others" : "Closed to others"}
         </span>

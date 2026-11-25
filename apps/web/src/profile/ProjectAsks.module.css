@@ -4,10 +4,20 @@
  * opens in place under it. Everything reads the Instrument's own tokens.
  */
 
+/* A section's own name: the heading its plate or screen reads under. */
+.title {
+  margin: 0;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-section);
+  font-weight: var(--fi-w-title);
+  line-height: var(--leading-tight);
+}
+
 .list {
   display: flex;
   flex-direction: column;
   margin-inline: -8px;
+  container-type: inline-size;
 }
 
 .ask {
@@ -49,6 +59,10 @@
 
 .state[data-tone="good"] {
   color: var(--fi-good);
+}
+
+.state[data-tone="open"] {
+  color: var(--fi-blue-text);
 }
 
 .state[data-tone="bad"] {
@@ -169,4 +183,17 @@
   color: var(--fi-text-2);
   font-size: var(--fi-type-body);
   line-height: var(--fi-lh-body);
+}
+
+/* In a narrow place (a phone, or the rail beside a project's page) the
+   state goes under the name instead of squeezing it. */
+@container (max-width: 520px) {
+  .head {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .state {
+    white-space: normal;
+  }
 }

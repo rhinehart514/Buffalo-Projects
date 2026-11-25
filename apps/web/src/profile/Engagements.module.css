@@ -25,6 +25,7 @@
   display: flex;
   flex-direction: column;
   margin-inline: -8px;
+  container-type: inline-size;
 }
 
 .row {
@@ -179,5 +180,18 @@
   .head {
     flex-direction: column;
     gap: 2px;
+  }
+}
+
+/* In a narrow place (a phone, or the rail beside a project's page) the
+   state goes under the name instead of squeezing it. */
+@container (max-width: 520px) {
+  .head {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .state {
+    white-space: normal;
   }
 }

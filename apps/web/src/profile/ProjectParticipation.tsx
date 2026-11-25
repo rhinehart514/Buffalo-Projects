@@ -102,7 +102,7 @@ export function ProjectParticipationSection({
   return (
     <section className={styles["section"]} aria-label="Who took part">
       <div className={styles["sectionHead"]}>
-        <span className={styles["label"]}>Who took part</span>
+        <h2 className={local["title"]}>Who took part</h2>
         <span className={styles["label"]}>
           {isPublic ? "Shows once both sides agree" : "Private until public"}
         </span>

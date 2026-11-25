@@ -90,7 +90,7 @@ export function ProjectIncomingSection({
   return (
     <section className={styles["section"]} aria-label="Coming in">
       <div className={styles["sectionHead"]}>
-        <span className={styles["label"]}>Coming in</span>
+        <h2 className={local["title"]}>Coming in</h2>
         <span className={styles["label"]}>
           {waiting > 0 ? `${waiting} waiting for a reply` : "Nothing waiting"}
         </span>
