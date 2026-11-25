@@ -43,6 +43,7 @@ describe("MCP tools/list contract", () => {
       "buffalo.add_projects",
       "buffalo.update_project",
       "buffalo.list_asks",
+      "buffalo.list_project_responses",
       "buffalo.save_ask",
       "buffalo.resolve_ask",
       "buffalo.withdraw_ask",

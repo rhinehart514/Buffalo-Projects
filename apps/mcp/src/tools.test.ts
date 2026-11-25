@@ -277,6 +277,37 @@ describe("ask tools", () => {
     ]);
   });
 
+  it("reads what came in on a Project and never responds or replies", async () => {
+    const calls = stubHosted({
+      "GET /api/building/responses": () =>
+        Response.json({
+          responses: [
+            {
+              id: "response-1",
+              askId: "ask-1",
+              subject: "A second pair of hands",
+              senderName: "Dan",
+              message: "I can prime on Saturdays.",
+              reply: null,
+              status: "sent",
+              createdAt: "2026-11-24T15:00:00.000Z",
+            },
+          ],
+          invites: [],
+        }),
+    });
+    await withHostedRequestContext(hosted, async () => {
+      const read = await buffaloTools["buffalo.list_project_responses"].handler(
+        { projectId: "project-1" },
+      );
+      expect(read.responses.map((item) => item.senderName)).toEqual(["Dan"]);
+    });
+    expect(calls[0]?.search.get("projectId")).toBe("project-1");
+    expect(
+      Object.keys(buffaloTools).filter((name) => /respon|reply/u.test(name)),
+    ).toEqual(["buffalo.list_project_responses"]);
+  });
+
   it("changes an ask against the revision it just read", async () => {
     const calls = stubHosted({
       "GET /api/building/asks": () => Response.json({ asks: [storedAsk] }),

@@ -190,6 +190,30 @@ function readProjectModel(projectId: string) {
 const asksResponseSchema = z.object({ asks: z.array(askRecordSchema) });
 const askResponseSchema = z.object({ ask: askRecordSchema });
 
+/** What came in on one of the builder's Projects: responses to its asks, and pending invites. */
+const incomingResponseSchema = z.object({
+  responses: z.array(
+    z.object({
+      id: z.string(),
+      askId: z.string(),
+      subject: z.string(),
+      senderName: z.string(),
+      message: z.string(),
+      reply: z.string().nullable(),
+      status: z.enum(["sent", "replied", "closed", "withdrawn"]),
+      createdAt: z.string(),
+    }),
+  ),
+  invites: z.array(
+    z.object({
+      id: z.string(),
+      kind: z.enum(["collaborator", "co_owner"]),
+      inviteeEmail: z.string().nullable(),
+      expiresAt: z.string(),
+    }),
+  ),
+});
+
 /** One of the builder's own asks, by id: its revision is what a change is checked against. */
 async function ownAsk(askId: string) {
   const { asks } = await hostedJson(
@@ -718,6 +742,22 @@ export const buffaloTools = {
         `/api/building/asks?${new URLSearchParams({ projectId: input.projectId })}`,
         "read the Project's asks",
         asksResponseSchema,
+      ),
+  }),
+  "buffalo.list_project_responses": defineTool({
+    name: "buffalo.list_project_responses",
+    title: "List what came in on a Buffalo Project",
+    schema: listAsksInputSchema,
+    readOnly: true,
+    summary: (result) =>
+      `${result.responses.length} response(s) and ${result.invites.length} pending invite(s).`,
+    description:
+      "Read what people sent in answer to one of the Builder's own Projects' asks, with each reply, and the invites still waiting, for a Project the Builder owns or co-owns. Read-only: responding and replying are people's own acts, never an agent's.",
+    handler: (input: z.infer<typeof listAsksInputSchema>) =>
+      hostedJson(
+        `/api/building/responses?${new URLSearchParams({ projectId: input.projectId })}`,
+        "read what came in on the Project",
+        incomingResponseSchema,
       ),
   }),
   "buffalo.save_ask": defineTool({
