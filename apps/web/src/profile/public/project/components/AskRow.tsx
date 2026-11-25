@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 
 import styles from "../ProjectPage.module.css";
 
@@ -37,6 +44,9 @@ export function AskRow({
 }) {
   const open = ask.status === "open";
   const [answering, setAnswering] = useState(focused && open);
+  // Opened by a press, focus follows into the answer; opened by the page's
+  // address, it waits for the reader.
+  const [pressed, setPressed] = useState(false);
   const { word, tone } = publicAskState(ask);
   const answerId = useId();
 
@@ -75,10 +85,12 @@ export function AskRow({
           {open && !answering ? (
             <Button
               size="sm"
-              variant="secondary"
               aria-expanded={false}
               aria-controls={answerId}
-              onClick={() => setAnswering(true)}
+              onClick={() => {
+                setPressed(true);
+                setAnswering(true);
+              }}
             >
               {ask.kind === "need" ? "Offer to help" : "Ask about it"}
             </Button>
@@ -91,6 +103,7 @@ export function AskRow({
             <AskAnswer
               askId={ask.id}
               makerName={makerName}
+              takeFocus={pressed}
               onClose={focused ? undefined : () => setAnswering(false)}
             />
           </td>
@@ -114,10 +127,13 @@ const SAID: Record<ResponseView["status"], string> = {
 function AskAnswer({
   askId,
   makerName,
+  takeFocus,
   onClose,
 }: {
   askId: string;
   makerName: string;
+  /** Move focus into the answer once it can be typed in. */
+  takeFocus: boolean;
   onClose: (() => void) | undefined;
 }) {
   const initialize = useAuthStore((state) => state.initialize);
@@ -129,6 +145,7 @@ function AskAnswer({
   const [crediting, setCrediting] = useState(false);
   const nameId = useId();
   const messageId = useId();
+  const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     void initialize();
@@ -190,11 +207,23 @@ function AskAnswer({
     );
   }
 
+  // The button that opened the answer is gone; focus goes to the first
+  // thing to type in, or the answer itself until sign-in is known.
+  useEffect(() => {
+    if (!takeFocus || !panel.current) {
+      return;
+    }
+    const field = panel.current.querySelector<HTMLElement>(
+      "textarea, input:not([type=hidden])",
+    );
+    (field ?? panel.current).focus();
+  }, [takeFocus, initialized, user]);
+
   const firstName = makerName.split(/\s+/u)[0] ?? makerName;
   const live = mine && mine.status !== "withdrawn" ? mine : null;
 
   return (
-    <div className={styles["answer"]}>
+    <div className={styles["answer"]} ref={panel} tabIndex={-1}>
       <p className={styles["answerTo"]}>
         To <strong>{makerName}</strong> and the people who run this project
       </p>
@@ -210,6 +239,7 @@ function AskAnswer({
             offering.
           </p>
           <EmailDoorField
+            startOpen
             actionLabel="Sign in to answer"
             returnTo={`/asks/${askId}`}
             sentNote="Open the link and you land back on this ask, ready to answer."

@@ -386,6 +386,14 @@ export function ProjectPage({
               {isPublic ? "Public" : "Shared by link"}
             </span>
           </li>
+          {ledger[0] ? (
+            <li className={styles["fact"]}>
+              <span>Last logged</span>
+              <span className={styles["factWord"]}>
+                {format(DAY, ledger[0].at)}
+              </span>
+            </li>
+          ) : null}
           {links.map((link, index) => (
             <li key={`${link.href}-${index}`} className={styles["fact"]}>
               <span>{link.word}</span>
