@@ -18,6 +18,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { seedEngagements } from "./seedEngagements.mjs";
 import { seedProfileStates } from "./seedProfileStates.mjs";
 
 const projectId =
@@ -624,6 +625,7 @@ async function main() {
       await seedProductRecord(db);
       await seedNetworkOrganizer(db, devUid);
       await seedProfileStates(db, devUid);
+      await seedEngagements(db, devUid);
 
       for (const entry of seed.builders) {
         const builder = entry.builder;

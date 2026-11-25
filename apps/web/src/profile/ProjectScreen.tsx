@@ -17,6 +17,7 @@ import { ProjectAsksSection } from "./ProjectAsksSection";
 import bold from "./ProjectBold.module.css";
 import { ProjectModelSection } from "./ProjectModelSection";
 import { RenameSheet } from "./ProjectNaming";
+import { ProjectParticipationSection } from "./ProjectParticipation";
 import { hostsToSend, projectSends } from "./projectSends";
 import { ProjectStage } from "./ProjectStage";
 import { SendPanel } from "./SendPanel";
@@ -366,10 +367,16 @@ export function ProjectScreen({
         </header>
 
         {row.workProjectId && !row.owner ? (
-          <ProjectAsksSection
-            projectId={row.workProjectId}
-            isPublic={row.sharing.level === "public"}
-          />
+          <>
+            <ProjectAsksSection
+              projectId={row.workProjectId}
+              isPublic={row.sharing.level === "public"}
+            />
+            <ProjectParticipationSection
+              projectId={row.workProjectId}
+              isPublic={row.sharing.level === "public"}
+            />
+          </>
         ) : null}
 
         {opened || hosts.length > 0 ? (
