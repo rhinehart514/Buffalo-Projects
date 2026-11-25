@@ -276,4 +276,25 @@ describe("tieWorkProject", () => {
     const state = await readImportState("u1", fixture.db);
     expect(state?.workProjectIds).toEqual({ "me/app": "w1" });
   });
+
+  it("ties an entry once: a second request settles on the first's, and only a gone record is replaced", async () => {
+    const fixture = createFirestoreFixture();
+    await saveImport(
+      "u1",
+      { login: "me", source: "oauth", projects: [importedProject] },
+      fixture.db,
+    );
+    const first = await tieWorkProject("u1", "me/app", "w1", fixture.db);
+    const second = await tieWorkProject("u1", "me/app", "w2", fixture.db);
+    expect(first).toBe("w1");
+    expect(second).toBe("w1");
+    expect((await readImportState("u1", fixture.db))?.workProjectIds).toEqual({
+      "me/app": first,
+    });
+    // A tie to a record that has gone is replaced only by naming it.
+    expect(await tieWorkProject("u1", "me/app", "w3", fixture.db)).toBe(first);
+    expect(await tieWorkProject("u1", "me/app", "w3", fixture.db, first)).toBe(
+      "w3",
+    );
+  });
 });

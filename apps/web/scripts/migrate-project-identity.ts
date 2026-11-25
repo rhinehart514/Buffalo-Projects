@@ -45,24 +45,35 @@ const owners = states.docs
   .flatMap((doc) => (doc.ref.parent.parent ? [doc.ref.parent.parent.id] : []));
 
 const reports = [];
+const failures: { uid: string; error: string }[] = [];
 for (const uid of owners) {
-  reports.push(
-    await migrateProjectIdentity(uid, apply, {
-      readState: (owner) => readImportState(owner),
-      listProjects: getProjects,
-      readProject: async (owner, id) =>
-        (await projectDocument(owner, id).get()).exists ? { id } : null,
-      createProject: createOrReadReservedProject,
-      tie: (owner, gridId, id) => tieWorkProject(owner, gridId, id),
-      exchangeProjects: async (owner) =>
-        (await listExchanges(owner)).flatMap((exchange) =>
-          exchange.about?.projectId
-            ? [{ id: exchange.id, projectId: exchange.about.projectId }]
-            : [],
-        ),
-      retarget: (owner, id, projectId) => retargetProject(owner, id, projectId),
-    }),
-  );
+  // One builder's bad record must not stop the others.
+  try {
+    reports.push(
+      await migrateProjectIdentity(uid, apply, {
+        readState: (owner) => readImportState(owner),
+        listProjects: getProjects,
+        readProject: async (owner, id) =>
+          (await projectDocument(owner, id).get()).exists ? { id } : null,
+        createProject: createOrReadReservedProject,
+        tie: (owner, gridId, id, replacing) =>
+          tieWorkProject(owner, gridId, id, undefined, replacing),
+        exchangeProjects: async (owner) =>
+          (await listExchanges(owner)).flatMap((exchange) =>
+            exchange.about?.projectId
+              ? [{ id: exchange.id, projectId: exchange.about.projectId }]
+              : [],
+          ),
+        retarget: (owner, id, projectId) =>
+          retargetProject(owner, id, projectId),
+      }),
+    );
+  } catch (error) {
+    failures.push({
+      uid,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
 }
 
 console.log(
@@ -73,9 +84,15 @@ console.log(
       entries: reports.flatMap((report) => report.entries).length,
       exchangesPointed: reports.flatMap((report) => report.exchanges).length,
       unresolved: reports.flatMap((report) => report.unresolved).length,
+      failures,
       reports,
     },
     null,
     2,
   ),
 );
+
+// Safe to run again: what succeeded is kept, and only the failures are redone.
+if (failures.length > 0) {
+  process.exitCode = 1;
+}

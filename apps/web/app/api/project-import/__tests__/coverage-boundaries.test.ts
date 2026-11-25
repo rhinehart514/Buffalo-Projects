@@ -229,7 +229,7 @@ describe("owner import HTTP boundaries", () => {
           }),
         ),
       ),
-    ).toEqual({ ok: true });
+    ).toEqual({ ok: true, workProjectId: null, privacy: null });
     expect(await body(grid.GET(request()))).toEqual({
       rows: [],
       choices: { "owner/app": { show: true, public: false, title: "My app" } },

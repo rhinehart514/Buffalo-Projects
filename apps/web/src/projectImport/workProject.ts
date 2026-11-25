@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 
 import type { ImportedProject } from "./github";
 import {
+  choiceFor,
   findProject,
   workProjectIdOf,
   LINKED_OWNER,
@@ -32,18 +33,28 @@ export interface WorkProjectDependencies {
     input: CreateProjectInput,
     id: string,
   ) => Promise<{ id: string }>;
-  tie: (uid: string, gridId: string, workProjectId: string) => Promise<void>;
+  /**
+   * Ties the entry unless it already has a tie, and says which Work Project it
+   * is tied to. `replacing` names a tie to a record that has gone.
+   */
+  tie: (
+    uid: string,
+    gridId: string,
+    workProjectId: string,
+    replacing?: string,
+  ) => Promise<string>;
 }
 
-const defaults: WorkProjectDependencies = {
+export const workProjectDefaults: WorkProjectDependencies = {
   readState: (uid) => readImportState(uid),
-  listProjects: getProjects,
+  listProjects: (uid) => getProjects(uid),
   // Whether the record is there; its content is not needed to tie to it.
   readProject: async (uid, id) =>
     (await projectDocument(uid, id).get()).exists ? { id } : null,
   createProject: (uid, input, id) =>
     createOrReadReservedProject(uid, input, id),
-  tie: (uid, gridId, id) => tieWorkProject(uid, gridId, id),
+  tie: (uid, gridId, id, replacing) =>
+    tieWorkProject(uid, gridId, id, undefined, replacing),
 };
 
 /**
@@ -94,7 +105,7 @@ function newWorkProject(
 export async function ensureWorkProject(
   uid: string,
   gridId: string,
-  deps: WorkProjectDependencies = defaults,
+  deps: WorkProjectDependencies = workProjectDefaults,
 ): Promise<string | null> {
   const state = await deps.readState(uid);
   const entry = state ? findProject(state, gridId) : undefined;
@@ -121,8 +132,7 @@ export async function ensureWorkProject(
         reservedWorkProjectId(uid, entry.fullName),
       )
     ).id;
-  await deps.tie(uid, entry.fullName, id);
-  return id;
+  return deps.tie(uid, entry.fullName, id, stored);
 }
 
 /**
@@ -133,7 +143,7 @@ export async function ensureWorkProject(
 export async function workProjectNamed(
   uid: string,
   name: string,
-  deps: WorkProjectDependencies = defaults,
+  deps: WorkProjectDependencies = workProjectDefaults,
 ): Promise<string | null> {
   if (name.includes("/")) {
     return ensureWorkProject(uid, name, deps);
@@ -149,7 +159,7 @@ export async function workProjectNamed(
 export async function tieNewWorkProject(
   uid: string,
   project: NamedProject,
-  deps: WorkProjectDependencies = defaults,
+  deps: WorkProjectDependencies = workProjectDefaults,
 ): Promise<void> {
   const repository = repositoryOf(project.githubRepoUrl)?.toLowerCase();
   if (!repository) {
@@ -179,11 +189,33 @@ export async function tieNewWorkProject(
 export async function ensureWorkProjectQuietly(
   uid: string,
   gridId: string,
-  deps: WorkProjectDependencies = defaults,
+  deps: WorkProjectDependencies = workProjectDefaults,
 ): Promise<void> {
   try {
     await ensureWorkProject(uid, gridId, deps);
   } catch (error) {
     logger.error("Could not make the Work Project for a Grid entry:", error);
+  }
+}
+
+/**
+ * Every entry the owner's Grid shows has its Work Project once an import
+ * lands, so a row made from a repository can be asked about and answered like
+ * an Idea. Entries the owner keeps off the Grid wait: they get theirs when
+ * they are shown. A Work Project that can't be made now is made when anything
+ * first needs it.
+ */
+export async function ensureShownWorkProjects(
+  uid: string,
+  deps: WorkProjectDependencies = workProjectDefaults,
+): Promise<void> {
+  const state = await deps.readState(uid);
+  if (!state) {
+    return;
+  }
+  for (const entry of [...state.projects, ...(state.linked ?? [])]) {
+    if (choiceFor(state, entry).show) {
+      await ensureWorkProjectQuietly(uid, entry.fullName, deps);
+    }
   }
 }

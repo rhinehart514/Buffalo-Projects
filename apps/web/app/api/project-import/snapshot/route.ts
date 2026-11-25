@@ -5,6 +5,7 @@ import { buildJson } from "@/lib/http/response";
 import { importedProjectSchema } from "@/projectImport/github";
 import { projectImportRequest } from "@/projectImport/http";
 import { saveImport } from "@/projectImport/store";
+import { ensureShownWorkProjects } from "@/projectImport/workProject";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -43,6 +44,7 @@ export function POST(request: Request) {
       source: "push",
       projects: parsed.data.projects,
     });
+    await ensureShownWorkProjects(uid);
     return buildJson({ count: parsed.data.projects.length });
   });
 }

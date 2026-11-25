@@ -69,7 +69,8 @@ function world() {
       return { id };
     },
     tie: async (_uid, gridId, id) => {
-      written.tied[gridId] = id;
+      written.tied[gridId] ??= id;
+      return written.tied[gridId] ?? id;
     },
     exchangeProjects: async () => exchanges,
     retarget: async (_uid, id, projectId) => {

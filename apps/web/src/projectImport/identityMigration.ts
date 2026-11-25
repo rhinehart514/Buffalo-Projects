@@ -62,11 +62,9 @@ export async function migrateProjectIdentity(
       did = "made one";
       return apply ? deps.createProject(owner, input, id) : { id };
     },
-    tie: async (owner, gridId, id) => {
+    tie: async (owner, gridId, id, replacing) => {
       did = did === "made one" ? did : "tied to the Work Project that names it";
-      if (apply) {
-        await deps.tie(owner, gridId, id);
-      }
+      return apply ? deps.tie(owner, gridId, id, replacing) : id;
     },
   };
   const resolved = new Map<string, string>();

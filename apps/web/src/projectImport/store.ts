@@ -81,17 +81,40 @@ export async function setChoice(
   await stateDoc(uid, db).set({ choices: { [repo]: choice } }, { merge: true });
 }
 
-/** Tie a Grid entry to the Work Project it is. Only the server writes this. */
+const tiesSchema = z.object({
+  workProjectIds: z.record(z.string(), z.string()).optional(),
+});
+
+/**
+ * Tie a Grid entry to the Work Project it is, and say which Work Project it is
+ * tied to. Only the server writes this, and only when the entry has no tie, so
+ * two requests that both made a Work Project settle on the first one's. An
+ * entry tied to a record that has since gone passes that id as `replacing`.
+ */
 export async function tieWorkProject(
   uid: string,
   gridId: string,
   workProjectId: string,
   db: Firestore = adminDb,
-): Promise<void> {
-  await stateDoc(uid, db).set(
-    { workProjectIds: { [gridId]: workProjectId } },
-    { merge: true },
-  );
+  replacing?: string,
+): Promise<string> {
+  const ref = stateDoc(uid, db);
+  return db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    const stored = tiesSchema.safeParse(snapshot.data());
+    const tied = stored.success
+      ? stored.data.workProjectIds?.[gridId]
+      : undefined;
+    if (tied && tied !== replacing) {
+      return tied;
+    }
+    transaction.set(
+      ref,
+      { workProjectIds: { [gridId]: workProjectId } },
+      { merge: true },
+    );
+    return workProjectId;
+  });
 }
 
 /**

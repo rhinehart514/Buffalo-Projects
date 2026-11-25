@@ -4,6 +4,7 @@ import { importedProjectSchema, type ImportedProject } from "./github";
 import type { ImportState } from "./model";
 import { namedProject } from "./named";
 import {
+  ensureShownWorkProjects,
   ensureWorkProject,
   reservedWorkProjectId,
   tieNewWorkProject,
@@ -71,7 +72,8 @@ function fake(
       return { id };
     },
     tie: async (_uid, gridId, id) => {
-      tied[gridId] = id;
+      tied[gridId] ??= id;
+      return tied[gridId] ?? id;
     },
   };
   return { deps, made, tied };
@@ -214,5 +216,64 @@ describe("tieNewWorkProject", () => {
     const { deps, tied } = fake(stateWith());
     await tieNewWorkProject("u1", { id: "w1" }, deps);
     expect(tied).toEqual({});
+  });
+});
+
+describe("ensureShownWorkProjects", () => {
+  it("makes the Work Project of every entry the Grid shows, and leaves a hidden one for when it is shown", async () => {
+    const { deps, made, tied } = fake(
+      stateWith({
+        choices: {
+          [repo.fullName]: { show: true },
+          [idea.fullName]: { show: false },
+        },
+      }),
+    );
+    await ensureShownWorkProjects("u1", deps);
+    expect(made.map((project) => project.input.title)).toEqual(["puckapi"]);
+    expect(Object.keys(tied)).toEqual([repo.fullName]);
+    // Run again with the repository tied: nothing more is made.
+    const again = fake(
+      stateWith({
+        choices: { [repo.fullName]: { show: true } },
+        workProjectIds: { [repo.fullName]: "w1" },
+      }),
+      [{ id: "w1" }],
+    );
+    await ensureShownWorkProjects("u1", {
+      ...again.deps,
+      readState: async () =>
+        stateWith({
+          choices: {
+            [repo.fullName]: { show: true },
+            [idea.fullName]: { show: false },
+          },
+          workProjectIds: { [repo.fullName]: "w1" },
+        }),
+    });
+    expect(again.made).toEqual([]);
+  });
+
+  it("goes on past an entry whose Work Project can't be made", async () => {
+    const { deps, tied } = fake(
+      stateWith({
+        choices: {
+          [repo.fullName]: { show: true },
+          [idea.fullName]: { show: true },
+        },
+      }),
+    );
+    let first = true;
+    await ensureShownWorkProjects("u1", {
+      ...deps,
+      createProject: async (uid, input, id) => {
+        if (first) {
+          first = false;
+          throw new Error("limit");
+        }
+        return deps.createProject(uid, input, id);
+      },
+    });
+    expect(Object.keys(tied)).toEqual([idea.fullName]);
   });
 });
