@@ -11,6 +11,8 @@ const ownerLinkSchema = z.object({
   createdAt: z.string().nullable(),
   expiresAt: z.string().nullable(),
   redeemed: z.boolean(),
+  /** The witness took their vouch back. Older servers omit it. */
+  withdrawn: z.boolean().default(false),
   revoked: z.boolean(),
 });
 export type OwnerVouchLink = z.infer<typeof ownerLinkSchema>;

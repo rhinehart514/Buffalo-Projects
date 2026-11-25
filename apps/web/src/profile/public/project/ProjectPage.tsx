@@ -317,9 +317,6 @@ export function ProjectPage({
     customUrls.length > 0
       ? `${customUrls.length} source link${customUrls.length === 1 ? "" : "s"}`
       : null,
-    hasVouches
-      ? `${projectVouches.length} vouch${projectVouches.length === 1 ? "" : "es"}`
-      : null,
   ].filter((item): item is string => Boolean(item));
 
   return (
@@ -517,10 +514,7 @@ export function ProjectPage({
         {/* ── Witnessed work — vouches, only if present ──────────── */}
         {hasVouches ? (
           <div>
-            <PanelSection
-              label="Witnessed"
-              count={`${projectVouches.length} vouch${projectVouches.length === 1 ? "" : "es"}`}
-            >
+            <PanelSection label="Witnessed">
               <ul className="flex flex-col gap-4">
                 {projectVouches.map((v) => (
                   <li key={v.id} className="text-[14px] leading-7">

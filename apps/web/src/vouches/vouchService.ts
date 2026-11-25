@@ -84,6 +84,8 @@ export interface OwnerVouchToken {
   readonly expiresAt: string | null;
   readonly redeemed: boolean;
   readonly redeemedAt: string | null;
+  /** The witness took their vouch back; the link stays used. */
+  readonly withdrawn: boolean;
   readonly revoked: boolean;
   readonly revokedAt: string | null;
 }
@@ -804,7 +806,13 @@ export function createVouchService(
       }
       if (
         !optionalOwnerTokenFields.safeParse(data).success ||
-        ["createdAt", "expiresAt", "redeemedAt", "revokedAt"].some(
+        [
+          "createdAt",
+          "expiresAt",
+          "redeemedAt",
+          "revokedAt",
+          "withdrawnAt",
+        ].some(
           (field) =>
             data[field] !== undefined &&
             data[field] !== null &&
@@ -815,6 +823,7 @@ export function createVouchService(
       }
       const revokedAt = timestampToIso(data["revokedAt"]);
       const redeemedAt = timestampToIso(data["redeemedAt"]);
+      const withdrawnAt = timestampToIso(data["withdrawnAt"]);
       return [
         {
           id: document.id,
@@ -823,10 +832,14 @@ export function createVouchService(
           note: asString(data["note"]),
           createdAt: timestampToIso(data["createdAt"]),
           expiresAt: timestampToIso(data["expiresAt"]),
+          // A link whose witness took their words back was used, but it
+          // stands for no vouch now: it reads as withdrawn, not redeemed.
           redeemed:
             !revokedAt &&
+            !withdrawnAt &&
             (data["redeemed"] === true || Boolean(data["redeemedVouchId"])),
           redeemedAt,
+          withdrawn: Boolean(withdrawnAt),
           revoked: Boolean(revokedAt),
           revokedAt,
         },

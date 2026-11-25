@@ -1,4 +1,4 @@
-import type { Vouch, WorkEntry } from "@buffalo/schema";
+import type { WorkEntry } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
 import { buildProofVisibilitySummary } from "@/composition/proofVisibility";
@@ -53,20 +53,6 @@ function entry(overrides: Partial<WorkEntry> = {}): WorkEntry {
   };
 }
 
-function vouch(overrides: Partial<Vouch> = {}): Vouch {
-  return {
-    id: "vouch-1",
-    builderId: "builder-1",
-    token: "token",
-    authorName: "Reviewer",
-    authorRole: "Mentor",
-    text: "I saw the work ship.",
-    createdAt: now,
-    completedAt: now,
-    ...overrides,
-  };
-}
-
 describe("buildProofVisibilitySummary", () => {
   it("summarizes only public-safe project signals", () => {
     const projects = [
@@ -81,11 +67,6 @@ describe("buildProofVisibilitySummary", () => {
         entry({ id: "private", visibility: "private" }),
         entry({ id: "hidden-project-entry", projectId: "private" }),
       ],
-      vouches: [
-        vouch(),
-        vouch({ id: "empty", text: null }),
-        vouch({ id: "hidden-project-vouch", projectId: "private" }),
-      ],
       visibleProjectIds: resolveVisibleProjectIds("builder-1", projects),
     });
 
@@ -95,9 +76,20 @@ describe("buildProofVisibilitySummary", () => {
       oneLiner: "Shipping useful tools",
       projectCount: 1,
       updateCount: 1,
-      readinessLabel: "Review-ready",
-      featuredReason: "Has a vouch from a named person",
+      readinessLabel: "In motion",
+      featuredReason: "Shows dated progress",
     });
+  });
+
+  it("does not read as ready or verified because someone vouched", () => {
+    const summary = buildProofVisibilitySummary({
+      builder: builder(),
+      projects: [project()],
+      workEntries: [entry()],
+      visibleProjectIds: new Set(["project-1"]),
+    });
+    expect(summary.readinessLabel).not.toMatch(/ready|verified/i);
+    expect(summary.featuredReason).not.toMatch(/vouch/i);
   });
 
   it("keeps empty builders honest", () => {
@@ -105,7 +97,6 @@ describe("buildProofVisibilitySummary", () => {
       builder: builder(),
       projects: [],
       workEntries: [],
-      vouches: [],
       visibleProjectIds: resolveVisibleProjectIds("builder-1", []),
     });
 
@@ -125,19 +116,14 @@ describe("buildProofVisibilitySummary", () => {
         entry({ id: "hidden", projectId: "hidden-project" }),
         entry({ id: "private", visibility: "private" }),
       ],
-      vouches: [
-        vouch({ id: "public-vouch", projectId: "public-project" }),
-        vouch({ id: "link-vouch", projectId: "link-only-project" }),
-        vouch({ id: "incomplete", completedAt: undefined }),
-      ],
       visibleProjectIds: new Set(["public-project"]),
     });
 
     expect(summary).toMatchObject({
       projectCount: 1,
       updateCount: 1,
-      readinessLabel: "Review-ready",
-      featuredReason: "Has a vouch from a named person",
+      readinessLabel: "In motion",
+      featuredReason: "Shows dated progress",
     });
   });
 
@@ -152,7 +138,6 @@ describe("buildProofVisibilitySummary", () => {
       builder: builder({ lastActiveAt: new Date("invalid") }),
       projects: [visibleProject],
       workEntries: [],
-      vouches: [],
       visibleProjectIds: visible,
     });
     expect(projectStarted.readinessLabel).toBe("Project started");
@@ -167,7 +152,6 @@ describe("buildProofVisibilitySummary", () => {
       builder: builder(),
       projects: [visibleProject],
       workEntries: [entry({ projectId: "project-1" })],
-      vouches: [],
       visibleProjectIds: visible,
     });
     expect(inMotion.readinessLabel).toBe("In motion");
@@ -183,7 +167,6 @@ describe("buildProofVisibilitySummary", () => {
       builder: builder({ lastActiveAt: timestamp }),
       projects: [],
       workEntries: [entry({ occurredAt: "not-a-date" })],
-      vouches: [],
       visibleProjectIds: new Set(),
     });
 

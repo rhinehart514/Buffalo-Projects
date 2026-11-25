@@ -2,7 +2,13 @@ import type { OwnerVouchLink } from "./contracts";
 
 /** A link the witness can still open: not used, not turned off, not expired. */
 export function isOpenLink(link: OwnerVouchLink, nowMs: number): boolean {
-  if (link.redeemed || link.revoked || !link.token || !link.expiresAt) {
+  if (
+    link.redeemed ||
+    link.withdrawn ||
+    link.revoked ||
+    !link.token ||
+    !link.expiresAt
+  ) {
     return false;
   }
   return Date.parse(link.expiresAt) > nowMs;
@@ -14,12 +20,16 @@ export function vouchLinkUrl(origin: string, token: string): string {
 }
 
 export function countOutstandingVouchTokens(
-  tokens: readonly Pick<OwnerVouchLink, "redeemed" | "revoked" | "expiresAt">[],
+  tokens: readonly Pick<
+    OwnerVouchLink,
+    "redeemed" | "withdrawn" | "revoked" | "expiresAt"
+  >[],
   now = Date.now(),
 ): number {
   return tokens.filter(
     (token) =>
       !token.redeemed &&
+      !token.withdrawn &&
       !token.revoked &&
       (token.expiresAt === null || Date.parse(token.expiresAt) > now),
   ).length;

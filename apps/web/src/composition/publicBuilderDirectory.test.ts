@@ -68,7 +68,6 @@ function deps(
     listPublicBuilders: async () => builders,
     getBuilderProjects: async (uid) => projects[uid] ?? [],
     getPublicWorkEntries: async (uid) => entries[uid] ?? [],
-    getVouches: async () => [],
   };
 }
 

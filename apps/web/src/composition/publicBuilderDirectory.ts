@@ -1,4 +1,4 @@
-import type { Vouch, WorkEntry } from "@buffalo/schema";
+import type { WorkEntry } from "@buffalo/schema";
 
 import { listPublicBuilders } from "@/builders/service";
 import { buildProofVisibilitySummary } from "@/composition/proofVisibility";
@@ -15,7 +15,6 @@ import {
 } from "@/projects/repository";
 import { resolveVisibleProjectIds } from "@/projects/visibility";
 import { getWorkEntries } from "@/projects/workEntries";
-import { getVouchesForBuilder } from "@/vouches/vouchService";
 
 /** Anonymous-safe summary of one opted-in Builder for directory surfaces. */
 export interface PublicBuilderDirectoryEntry {
@@ -43,7 +42,6 @@ export interface PublicBuilderDirectoryDependencies {
   readonly listPublicBuilders: () => Promise<BuilderReadModel[]>;
   readonly getBuilderProjects: (uid: string) => Promise<Project[]>;
   readonly getPublicWorkEntries: (uid: string) => Promise<WorkEntry[]>;
-  readonly getVouches: (uid: string) => Promise<Vouch[]>;
 }
 
 const defaultDependencies: PublicBuilderDirectoryDependencies = {
@@ -51,7 +49,6 @@ const defaultDependencies: PublicBuilderDirectoryDependencies = {
   getBuilderProjects,
   getPublicWorkEntries: (uid) =>
     getWorkEntries(uid, { publicOnly: true, limit: 20 }),
-  getVouches: getVouchesForBuilder,
 };
 
 /**
@@ -89,10 +86,9 @@ async function summarizeBuilder(
   builder: BuilderReadModel,
   deps: PublicBuilderDirectoryDependencies,
 ): Promise<PublicBuilderDirectoryEntry> {
-  const [projects, workEntries, vouches] = await Promise.all([
+  const [projects, workEntries] = await Promise.all([
     deps.getBuilderProjects(builder.uid),
     deps.getPublicWorkEntries(builder.uid),
-    deps.getVouches(builder.uid),
   ]);
   // An anonymous reader has no share token, so visibility resolves through
   // the single chokepoint with `token` omitted. The project list, counts, and
@@ -134,7 +130,6 @@ async function summarizeBuilder(
       builder,
       projects,
       workEntries: publicWorkEntries,
-      vouches,
       visibleProjectIds,
     }),
     lastActiveAt:

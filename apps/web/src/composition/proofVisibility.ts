@@ -1,4 +1,4 @@
-import type { Vouch, WorkEntry } from "@buffalo/schema";
+import type { WorkEntry } from "@buffalo/schema";
 
 import type { Builder, ProofVisibilitySummary } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
@@ -27,18 +27,11 @@ function hasVisibleProjectScope(
   return !projectId || visibleProjectIds.has(projectId);
 }
 
-function completedVouch(vouch: Vouch) {
-  return Boolean(vouch.completedAt && vouch.text?.trim());
-}
-
-function readinessLabel(args: {
-  projectCount: number;
-  updateCount: number;
-  vouchCount: number;
-}) {
-  if (args.projectCount > 0 && args.updateCount > 0 && args.vouchCount > 0) {
-    return "Review-ready";
-  }
+/**
+ * Read from dated work alone. A vouch is what a named person said, not
+ * confirmed, so it never makes a builder read as verified or ready.
+ */
+function readinessLabel(args: { projectCount: number; updateCount: number }) {
   if (args.projectCount > 0 && args.updateCount > 0) {
     return "In motion";
   }
@@ -48,14 +41,7 @@ function readinessLabel(args: {
   return "Getting started";
 }
 
-function featuredReason(args: {
-  projectCount: number;
-  updateCount: number;
-  vouchCount: number;
-}) {
-  if (args.vouchCount > 0) {
-    return "Has a vouch from a named person";
-  }
+function featuredReason(args: { projectCount: number; updateCount: number }) {
   if (args.updateCount > 0) {
     return "Shows dated progress";
   }
@@ -72,7 +58,6 @@ export function buildProofVisibilitySummary(args: {
   builder: Builder;
   projects: Project[];
   workEntries: WorkEntry[];
-  vouches: Vouch[];
   /**
    * The set of project ids visible to a public reader, resolved by the caller
    * through the single visibility chokepoint
@@ -91,15 +76,9 @@ export function buildProofVisibilitySummary(args: {
       entry.visibility !== "private" &&
       hasVisibleProjectScope(entry.projectId, visibleProjectIds),
   );
-  const completedVouches = args.vouches.filter(
-    (vouch) =>
-      completedVouch(vouch) &&
-      hasVisibleProjectScope(vouch.projectId, visibleProjectIds),
-  );
   const counts = {
     projectCount: publicProjects.length,
     updateCount: publicEntries.length,
-    vouchCount: completedVouches.length,
   };
 
   return {
@@ -115,7 +94,6 @@ export function buildProofVisibilitySummary(args: {
       args.builder.lastActiveAt,
       ...publicProjects.map((project) => project.lastActiveAt),
       ...publicEntries.map((entry) => entry.occurredAt ?? entry.createdAt),
-      ...completedVouches.map((vouch) => vouch.completedAt),
     ]),
   };
 }
