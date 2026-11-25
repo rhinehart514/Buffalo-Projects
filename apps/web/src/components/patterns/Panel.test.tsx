@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef, useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Panel } from "./Panel";
 
@@ -119,5 +119,33 @@ describe("Panel contract", () => {
     await user.click(screen.getByRole("button", { name: "Done" }));
 
     expect(opener).not.toHaveFocus();
+  });
+});
+
+describe("a panel that closes on Escape", () => {
+  it("takes focus when it opens and keeps Escape from reaching the page", async () => {
+    const user = userEvent.setup();
+    const onPage = vi.fn();
+    window.addEventListener("keydown", onPage);
+    function Closing() {
+      const [open, setOpen] = useState(false);
+      return (
+        <div>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open
+          </button>
+          {open ? (
+            <Panel aria-label="Closing" onEscape={() => setOpen(false)} />
+          ) : null}
+        </div>
+      );
+    }
+    render(<Closing />);
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    expect(screen.getByRole("dialog", { name: "Closing" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onPage).not.toHaveBeenCalled();
+    window.removeEventListener("keydown", onPage);
   });
 });

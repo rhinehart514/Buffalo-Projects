@@ -128,10 +128,25 @@ function engagement(now, fields) {
   };
 }
 
-export async function seedEngagements(db, devUid) {
+export async function seedEngagements(db, devUid, participantUid) {
   const now = new Date();
   const at = (days) => new Date(now.getTime() - days * DAY).toISOString();
 
+  // The verified participant co-owns the dev builder's project, so what comes
+  // in and who took part read the same from a second owner's chair.
+  await setDoc(
+    doc(db, "builders", participantUid),
+    publicBuilder(now, participantUid, {
+      name: "Invited Participant",
+      handle: "invited-participant",
+      email: "participant@buffaloprojects.test",
+    }),
+  );
+  await setDoc(
+    doc(db, "builders", devUid, "projects", DEV_PROJECT),
+    { coOwnerIds: [participantUid] },
+    { merge: true },
+  );
   await setDoc(
     doc(db, "builders", "fixture-dan"),
     publicBuilder(now, "fixture-dan", {

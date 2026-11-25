@@ -626,7 +626,7 @@ async function main() {
       await seedProductRecord(db);
       await seedNetworkOrganizer(db, devUid);
       await seedProfileStates(db, devUid);
-      await seedEngagements(db, devUid);
+      await seedEngagements(db, devUid, participantUid);
       await seedVouches(db, devUid);
 
       for (const entry of seed.builders) {

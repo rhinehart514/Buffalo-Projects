@@ -279,6 +279,7 @@ function AskRow({
       {doing === "edit" ? (
         <Panel
           aria-label={`Edit ${ask.title}`}
+          onEscape={close}
           className={local["panel"]}
           {...FLOAT}
         >
@@ -299,6 +300,7 @@ function AskRow({
       {doing === "publish" ? (
         <Panel
           aria-label={`Publish ${ask.title}`}
+          onEscape={close}
           className={local["panel"]}
           {...FLOAT}
         >
@@ -352,6 +354,7 @@ function AskRow({
       {doing === "resolve" ? (
         <Panel
           aria-label={`Resolve ${ask.title}`}
+          onEscape={close}
           className={local["panel"]}
           {...FLOAT}
         >

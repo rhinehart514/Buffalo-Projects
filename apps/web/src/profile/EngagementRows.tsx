@@ -385,6 +385,7 @@ function EngagementRow({
       {open && doing ? (
         <Panel
           aria-label={`${open.submit}: ${subject}`}
+          onEscape={close}
           className={local["panel"]}
           {...FLOAT}
         >

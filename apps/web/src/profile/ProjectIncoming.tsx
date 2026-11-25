@@ -184,6 +184,7 @@ function ResponseRow({
       {replying ? (
         <Panel
           aria-label={`Reply to ${response.senderName}`}
+          onEscape={() => setReplying(false)}
           className={local["panel"]}
           {...FLOAT}
         >

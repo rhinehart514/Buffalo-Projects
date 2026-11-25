@@ -1,7 +1,7 @@
 "use client";
 
 import { m, type HTMLMotionProps } from "motion/react";
-import { useCallback, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
 
 import { useReturnFocus } from "./useReturnFocus";
 
@@ -13,6 +13,11 @@ type PanelProps = Omit<HTMLMotionProps<"div">, "role" | "ref"> & {
    * Off for a panel that already decides where focus goes when it leaves.
    */
   readonly returnFocus?: boolean;
+  /**
+   * Escape inside the panel closes it and goes no further, so a page that
+   * goes back on Escape does not leave with the panel still open.
+   */
+  readonly onEscape?: () => void;
   /** The caller's handle on the panel, for focusing or measuring it. */
   readonly ref?: RefObject<HTMLElement | null>;
 };
@@ -30,6 +35,8 @@ type PanelProps = Omit<HTMLMotionProps<"div">, "role" | "ref"> & {
 export function Panel({
   as = "div",
   returnFocus = true,
+  onEscape,
+  onKeyDown,
   ref,
   ...props
 }: PanelProps) {
@@ -44,7 +51,31 @@ export function Panel({
     [ref],
   );
   useReturnFocus(returnFocus ? node : null);
+  // A panel that closes on Escape takes focus when it opens, so Escape from the
+  // control that opened it closes the panel rather than the page behind it.
+  const closes = Boolean(onEscape);
+  useEffect(() => {
+    const element = node.current;
+    if (closes && element && !element.contains(document.activeElement)) {
+      element.focus({ preventScroll: true });
+    }
+  }, [closes]);
   // SAFETY: both are block elements taking the same motion props; only the tag differs.
   const Element = as === "aside" ? (m.aside as typeof m.div) : m.div;
-  return <Element ref={into} role="dialog" {...props} />;
+  return (
+    <Element
+      ref={into}
+      role="dialog"
+      tabIndex={onEscape ? -1 : undefined}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (onEscape && event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          onEscape();
+        }
+      }}
+      {...props}
+    />
+  );
 }
