@@ -178,6 +178,7 @@ export async function seedEngagements(db, devUid, participantUid) {
     privacy: "public",
     slug: "market-stall",
     createdAt: new Date(now.getTime() - 30 * DAY),
+    order: 0,
     lastActiveAt: now,
   });
   await setDoc(
@@ -196,6 +197,7 @@ export async function seedEngagements(db, devUid, participantUid) {
     privacy: "public",
     slug: "mural-wall",
     createdAt: new Date(now.getTime() - 30 * DAY),
+    order: 0,
     lastActiveAt: now,
   });
 
@@ -472,6 +474,7 @@ export async function seedEngagements(db, devUid, participantUid) {
     privacy: "public",
     slug: "porch-sign",
     createdAt: new Date(now.getTime() - 3 * DAY),
+    order: 0,
     lastActiveAt: now,
   });
 
@@ -489,6 +492,7 @@ export async function seedEngagements(db, devUid, participantUid) {
     slug: longId,
     projectUrl: "https://example.net",
     createdAt: new Date(now.getTime() - 90 * DAY),
+    order: 0,
     lastActiveAt: now,
   });
   await seedAsk(db, now, {

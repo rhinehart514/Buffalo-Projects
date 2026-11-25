@@ -10,6 +10,7 @@ import type { PublicBuilderRecordProjection } from "@/composition/publicBuilderR
 import {
   choiceFor,
   LINKED_OWNER,
+  workProjectIdOf,
   type ImportState,
 } from "@/projectImport/model";
 import { gridProjects } from "@/projectImport/profileGrid";
@@ -101,6 +102,40 @@ export function recordWork(
 }
 
 /**
+ * Everything the person made, once each. A Grid entry that has been tied to a
+ * Work Project is that Project, so only the Grid entry is listed, and it opens
+ * the Project's page. A Work Project with no Grid entry stands on its own, and
+ * nobody's page lists a Project it may not show.
+ */
+export function pageWork(
+  projection: Pick<
+    PublicBuilderRecordProjection,
+    "builder" | "projects" | "vouches"
+  >,
+  grid: ImportState | null,
+  audience: "public" | "owner",
+): WorkFact[] {
+  const made = gridWork(grid, audience);
+  const projectOf = (gridId: string) => {
+    const projectId = grid ? workProjectIdOf(grid, gridId) : undefined;
+    return projectId
+      ? projection.projects.find((project) => project.id === projectId)
+      : undefined;
+  };
+  const tied = new Set(made.flatMap((fact) => projectOf(fact.id)?.id ?? []));
+  const handle = projection.builder.handle;
+  return [
+    ...recordWork(projection).filter(
+      (fact) => fact.kind !== "project" || !tied.has(fact.id),
+    ),
+    ...made.map((fact): WorkFact => {
+      const project = projectOf(fact.id);
+      return project ? { ...fact, href: projectHref(handle, project) } : fact;
+    }),
+  ];
+}
+
+/**
  * What a visitor's page is read from. Wants and past roles come through only
  * when the owner turned them on; the lines behind past roles never do.
  */
@@ -135,7 +170,7 @@ export function visitorFacts(input: {
           saidAt: background.saidAt,
         }
       : { list: [], lines: [], shown: false, saidAt: null },
-    work: [...recordWork(projection), ...gridWork(input.grid, "public")].filter(
+    work: pageWork(projection, input.grid, "public").filter(
       (fact) => fact.isPublic,
     ),
     hiddenProjects: 0,
@@ -172,7 +207,7 @@ export function ownerFacts(input: {
       shown: background.shown,
       saidAt: background.saidAt,
     },
-    work: [...recordWork(projection), ...gridWork(input.grid, "owner")],
+    work: pageWork(projection, input.grid, "owner"),
     hiddenProjects: projection.hiddenProjectCount ?? 0,
   };
 }
