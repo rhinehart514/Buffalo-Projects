@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { sendNotices, setNoticeMuted } from "./store";
 import { composeNotice } from "./notices";
 
 import { applyMove, openExchange, receiveQuestion } from "@/exchanges/core";
+import { executeResponse } from "@/exchanges/projectStore";
 import {
   askThroughLink,
   createAskLink,
@@ -15,6 +16,7 @@ import {
   peopleNeedingAttention,
 } from "@/exchanges/store";
 import type { OutgoingEmail } from "@/services/mailer";
+import { askFingerprint } from "@/projectAsks/core";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 const T0 = new Date("2026-11-10T15:00:00.000Z");
@@ -45,6 +47,8 @@ describe("composeNotice", () => {
   it("says nothing when nothing is the person's to do", () => {
     expect(
       composeNotice({
+        incoming: [],
+        sent: [],
         exchanges: [openExchange(ask, "a1", T0)],
         nowMs: day(1).getTime(),
         tableUrl: TABLE,
@@ -60,6 +64,8 @@ describe("composeNotice", () => {
       day(1),
     );
     const one = composeNotice({
+      incoming: [],
+      sent: [],
       exchanges: [answered],
       nowMs: day(2).getTime(),
       tableUrl: TABLE,
@@ -67,6 +73,8 @@ describe("composeNotice", () => {
     expect(one?.subject).toBe("Erie Pest answered: Yes.");
     expect(one?.text).toContain("Your table: https://buffaloprojects.com/app");
     const two = composeNotice({
+      incoming: [],
+      sent: [],
       exchanges: [
         answered,
         receiveQuestion(
@@ -176,5 +184,84 @@ describe("sendNotices", () => {
       }),
     ).toEqual([{ uid: "u1", outcome: "nothing" }]);
     expect(sent).toEqual([]);
+  });
+});
+
+describe("responses to a Project's ask", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("reach every owner once, and the responder once when they are answered", async () => {
+    vi.stubEnv("PUBLIC_PROFILES_OPEN", "true");
+    const fixture = createFirestoreFixture();
+    const { db } = fixture;
+    for (const uid of ["maya", "partner", "dan"]) {
+      fixture.seed(`builders/${uid}`, { name: uid });
+    }
+    fixture.seed("builders/maya/projects/mural", {
+      title: "Mural wall",
+      privacy: "public",
+      coOwnerIds: ["partner"],
+    });
+    const content = {
+      kind: "need",
+      title: "A second pair of hands",
+      text: "Priming the east wall.",
+      reach: null,
+      expiresOn: "2026-12-20",
+    };
+    fixture.seed("projectAskPublications/ask-1", {
+      id: "ask-1",
+      ownerId: "maya",
+      revision: 2,
+      createdAt: T0.toISOString(),
+      updatedAt: T0.toISOString(),
+      project: { ownerId: "maya", projectId: "mural" },
+      ...content,
+      publication: "published",
+      lifecycle: "open",
+      resolution: null,
+      sourceFingerprint: askFingerprint(content),
+      approvedAt: T0.toISOString(),
+    });
+    const { mailer, sent } = fakeMailer();
+    const run = (now: Date) =>
+      sendNotices({
+        mailer,
+        tableUrl: TABLE,
+        db,
+        now,
+        addressFor: (uid) => Promise.resolve(`${uid}@example.com`),
+      });
+
+    const response = await executeResponse(
+      "dan",
+      {
+        action: "respond",
+        askId: "ask-1",
+        senderName: "Dan",
+        message: "I can prime on Saturdays.",
+        shareWithProjectOwner: true,
+      },
+      { db, now: day(1) },
+    );
+    const first = await run(day(1));
+    expect(first.sort((a, b) => a.uid.localeCompare(b.uid))).toEqual([
+      { uid: "maya", outcome: "sent" },
+      { uid: "partner", outcome: "sent" },
+    ]);
+    expect(sent.map((email) => email.subject)).toEqual([
+      "Dan responded to your ask, A second pair of hands.",
+      "Dan responded to your ask, A second pair of hands.",
+    ]);
+
+    await executeResponse(
+      "partner",
+      { action: "reply", id: response.id, message: "Come Saturday." },
+      { db, now: day(2) },
+    );
+    expect(await run(day(2))).toEqual([{ uid: "dan", outcome: "sent" }]);
+    expect(sent.at(-1)?.subject).toBe(
+      "The owner of A second pair of hands replied to your response.",
+    );
   });
 });
