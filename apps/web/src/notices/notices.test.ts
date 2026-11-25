@@ -195,7 +195,7 @@ describe("responses to a Project's ask", () => {
     const fixture = createFirestoreFixture();
     const { db } = fixture;
     for (const uid of ["maya", "partner", "dan"]) {
-      fixture.seed(`builders/${uid}`, { name: uid });
+      fixture.seed(`builders/${uid}`, { name: uid, privacy: "public" });
     }
     fixture.seed("builders/maya/projects/mural", {
       title: "Mural wall",
