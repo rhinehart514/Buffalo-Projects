@@ -35,6 +35,8 @@ const FACTS: RecordFacts = {
       at: "2026-11-17T13:00:00.000Z",
     },
   ],
+  links: [],
+  lastActiveAt: null,
   hiddenProjects: 0,
 };
 

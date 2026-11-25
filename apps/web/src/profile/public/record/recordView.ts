@@ -64,6 +64,8 @@ export interface WorkFact {
   readonly at: string | null;
   /** What the shelf says about it: "9 commits in the last 30 days". */
   readonly detail?: string | null | undefined;
+  /** Its Stage as a word, read from the Grid: "Building", "Live". */
+  readonly stage?: string | null | undefined;
   /** The people the owner named on it, kept when its sharing changes. */
   readonly team?: readonly string[] | undefined;
   /** Hidden by Buffalo Projects, so only Buffalo Projects can show it again. */
@@ -86,12 +88,20 @@ export interface CreditFact {
   readonly at: string;
 }
 
+/** A place the person is elsewhere, as they gave it. */
+export interface LinkFact {
+  readonly label: string;
+  readonly href: string;
+}
+
 export interface RecordFacts {
   readonly handle: string;
   readonly name: string;
   readonly oneLiner: string | null;
   readonly avatarUrl: string | null;
   readonly privacy: BuilderPrivacy;
+  readonly links: readonly LinkFact[];
+  readonly lastActiveAt: string | null;
   /** PUBLIC_PROFILES_OPEN: whether any visitor can open a profile at all. */
   readonly profilesOpen: boolean;
   readonly wants: {
@@ -123,6 +133,8 @@ export const recordFactsSchema: z.ZodType<RecordFacts> = z.object({
   oneLiner: z.string().nullable(),
   avatarUrl: z.string().nullable(),
   privacy: builderPrivacySchema,
+  links: z.array(z.object({ label: z.string(), href: z.string() })),
+  lastActiveAt: iso,
   profilesOpen: z.boolean(),
   wants: z.object({
     kinds: z.array(wantKindSchema),
@@ -151,6 +163,7 @@ export const recordFactsSchema: z.ZodType<RecordFacts> = z.object({
       ]),
       at: iso,
       detail: z.string().nullable().optional(),
+      stage: z.string().nullable().optional(),
       team: z.array(z.string()).optional(),
       held: z.literal(true).optional(),
     }),
@@ -183,6 +196,8 @@ export interface WorkRow {
   readonly line: string | null;
   /** What the shelf says about it: "9 commits in the last 30 days". */
   readonly detail: string | null;
+  /** Its Stage as a word, when the Grid reads one. */
+  readonly stage: string | null;
   readonly href: string | null;
   /** Their part: "Makes it", "Helped make". */
   readonly part: string;
@@ -227,6 +242,9 @@ export interface RecordView {
   } | null;
   /** The owner's own projects not on the page yet. Empty for visitors. */
   readonly shelf: readonly WorkFact[];
+  /** Where they are elsewhere, as they gave it. */
+  readonly links: readonly LinkFact[];
+  readonly lastActiveAt: string | null;
 }
 
 /** Whether a visitor can open the page today. */
@@ -312,6 +330,7 @@ function workRow(
     title: fact.title,
     line: fact.line,
     detail: fact.detail ?? null,
+    stage: fact.stage ?? null,
     href: fact.href,
     part: "Makes it",
     of: null,
@@ -330,6 +349,7 @@ function creditRow(credit: CreditFact, audience: Audience): WorkRow {
     title: credit.title,
     line: null,
     detail: null,
+    stage: null,
     href: credit.href,
     part: credit.part,
     of: credit.of,
@@ -425,6 +445,8 @@ export function recordView(facts: RecordFacts, audience: Audience): RecordView {
     work,
     witnessed,
     roles,
+    links: facts.links,
+    lastActiveAt: facts.lastActiveAt,
     shelf: owner
       ? facts.work.filter((fact) => fact.kind === "made" && !fact.isPublic)
       : [],

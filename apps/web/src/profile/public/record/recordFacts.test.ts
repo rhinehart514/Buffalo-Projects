@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { gridWork, ownerFacts, pageWork, visitorFacts } from "./recordFacts";
+import {
+  gridWork,
+  linkFacts,
+  ownerFacts,
+  pageWork,
+  visitorFacts,
+} from "./recordFacts";
 
 import type { Background } from "@/background/contracts";
 import type { PublicBuilderRecordProjection } from "@/composition/publicBuilderReads";
@@ -245,5 +251,21 @@ describe("pageWork", () => {
       profilesOpen: true,
     });
     expect(facts.work).toEqual([]);
+  });
+});
+
+describe("linkFacts", () => {
+  it("lists only the addresses the person gave, with GitHub from their login", () => {
+    expect(
+      linkFacts({
+        ...PROJECTION.builder,
+        githubUsername: "jreyes",
+        socialLinks: { linkedin: "https://linkedin.com/in/jreyes" },
+      }),
+    ).toEqual([
+      { label: "GitHub", href: "https://github.com/jreyes" },
+      { label: "LinkedIn", href: "https://linkedin.com/in/jreyes" },
+    ]);
+    expect(linkFacts(PROJECTION.builder)).toEqual([]);
   });
 });

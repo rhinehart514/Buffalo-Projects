@@ -3,7 +3,7 @@
 // `visitorFacts` takes only public projections and drops anything the owner
 // has not let out, so a visitor's facts never hold a private line.
 
-import type { CreditFact, RecordFacts, WorkFact } from "./recordView";
+import type { CreditFact, LinkFact, RecordFacts, WorkFact } from "./recordView";
 
 import type { Background } from "@/background/contracts";
 import type { PublicBuilderRecordProjection } from "@/composition/publicBuilderReads";
@@ -79,6 +79,7 @@ export function recordWork(
       isPublic: project.privacy === "public",
       source: { by: "you" },
       at: project.lastActiveAt ?? null,
+      stage: project.stageWords ?? null,
     }),
   );
   const vouches = projection.vouches.flatMap((vouch): WorkFact[] =>
@@ -99,6 +100,25 @@ export function recordWork(
       : [],
   );
   return [...projects, ...vouches];
+}
+
+/** Where the person is elsewhere, from the addresses they gave. */
+export function linkFacts(
+  builder: PublicBuilderRecordProjection["builder"],
+): LinkFact[] {
+  const social = builder.socialLinks ?? {};
+  const github =
+    social.github ??
+    (builder.githubUsername
+      ? `https://github.com/${encodeURIComponent(builder.githubUsername)}`
+      : undefined);
+  const linkedin = social.linkedin ?? builder.linkedinProfile?.profileUrl;
+  return [
+    { label: "Site", href: social.website ?? builder.projectUrl },
+    { label: "GitHub", href: github },
+    { label: "LinkedIn", href: linkedin },
+    { label: "X", href: social.twitter },
+  ].flatMap(({ label, href }) => (href ? [{ label, href }] : []));
 }
 
 /** What they are credited for on others' projects, as both sides agreed to show it. */
@@ -146,7 +166,13 @@ export function pageWork(
     ),
     ...made.map((fact): WorkFact => {
       const project = projectOf(fact.id);
-      return project ? { ...fact, href: projectHref(handle, project) } : fact;
+      return project
+        ? {
+            ...fact,
+            href: projectHref(handle, project),
+            stage: project.stageWords ?? null,
+          }
+        : fact;
     }),
   ];
 }
@@ -169,6 +195,8 @@ export function visitorFacts(input: {
     oneLiner: projection.builder.oneLiner ?? null,
     avatarUrl: projection.builder.avatarUrl ?? null,
     privacy: projection.privacy,
+    links: linkFacts(projection.builder),
+    lastActiveAt: projection.builder.lastActiveAt ?? null,
     profilesOpen: input.profilesOpen,
     wants: wants.shown
       ? {
@@ -211,6 +239,8 @@ export function ownerFacts(input: {
     oneLiner: input.oneLiner,
     avatarUrl: projection.builder.avatarUrl ?? null,
     privacy: projection.privacy,
+    links: linkFacts(projection.builder),
+    lastActiveAt: projection.builder.lastActiveAt ?? null,
     profilesOpen: input.profilesOpen,
     wants: {
       kinds: wants.wants,

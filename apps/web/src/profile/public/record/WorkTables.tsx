@@ -10,6 +10,8 @@ import {
 } from "./recordView";
 import { ReachWord } from "./Statement";
 
+import { cn } from "@/lib/utils";
+
 /** A row's address: the person's own tab for a site, ours for a page. */
 function Name({
   href,
@@ -152,7 +154,7 @@ export function WitnessTable({
           <tr key={row.id}>
             <td
               data-cell="lead"
-              className={`${styles["strong"]} ${styles["fit"]}`}
+              className={cn(styles["strong"], styles["fit"])}
             >
               {row.who}
             </td>

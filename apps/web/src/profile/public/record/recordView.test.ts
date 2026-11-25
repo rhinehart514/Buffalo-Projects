@@ -43,6 +43,8 @@ const FACTS: RecordFacts = {
   },
   work: [made("jreyes/pucktracker", true), made("jreyes/dotfiles", false)],
   credits: [],
+  links: [],
+  lastActiveAt: null,
   hiddenProjects: 2,
 };
 

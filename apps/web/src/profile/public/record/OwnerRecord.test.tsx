@@ -42,6 +42,8 @@ const FACTS: RecordFacts = {
     },
   ],
   credits: [],
+  links: [],
+  lastActiveAt: null,
   hiddenProjects: 0,
 };
 

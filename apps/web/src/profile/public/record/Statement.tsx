@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/Input";
 import { Tag } from "@/components/ui/Tag";
 import { Textarea } from "@/components/ui/Textarea";
 import { Globe, Lock } from "@/icons";
+import { cn } from "@/lib/utils";
 
 /**
  * The five states one fact can be in. Draft and public are the owner's (the
@@ -187,7 +188,7 @@ export function Statement({
       <Button
         ref={opener}
         variant="surface"
-        className={`${styles["text"]} ${styles["editText"]}`}
+        className={cn(styles["text"], styles["editText"])}
         aria-describedby={prompt ? undefined : signerId}
         onClick={() => setEditing(true)}
       >
