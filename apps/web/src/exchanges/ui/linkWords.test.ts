@@ -93,7 +93,7 @@ describe("linkWords", () => {
   it("says nothing more is needed once it is over", () => {
     const ask = openExchange(
       {
-        kind: "ask",
+        kind: "question",
         subject: "Is Controls Engineer still open?",
         with: { kind: "organization", name: "Moog" },
         sent: true,

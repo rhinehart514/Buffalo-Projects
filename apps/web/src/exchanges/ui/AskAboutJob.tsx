@@ -120,7 +120,7 @@ export function AskAboutJob({
     return null;
   }
 
-  const asked = mine.find((exchange) => exchange.kind === "ask");
+  const asked = mine.find((exchange) => exchange.kind === "question");
   const applied = mine.find((exchange) => exchange.kind === "application");
 
   async function makeLink(exchangeId: string): Promise<string> {
@@ -146,10 +146,10 @@ export function AskAboutJob({
     }
   }
 
-  async function open(kind: "ask" | "application") {
+  async function open(kind: "question" | "application") {
     const input: OpenExchange = {
       kind,
-      subject: kind === "ask" ? `Is ${title} still open?` : title,
+      subject: kind === "question" ? `Is ${title} still open?` : title,
       with: { kind: "organization", name: employer, organizationSlug },
       about: { jobId },
       sent: true,
@@ -165,9 +165,9 @@ export function AskAboutJob({
         }),
       );
       setMine((current) => [...(current ?? []), exchange]);
-      if (kind === "ask" && pooled) {
+      if (kind === "question" && pooled) {
         setPooledAsk(true);
-      } else if (kind === "ask") {
+      } else if (kind === "question") {
         setLink(await makeLink(exchange.id));
       }
     } catch (error) {
@@ -190,7 +190,7 @@ export function AskAboutJob({
           variant="surface"
           className={styles["act"]}
           disabled={busy}
-          onClick={() => void open("ask")}
+          onClick={() => void open("question")}
         >
           Ask {employer} if it’s still open
         </Button>

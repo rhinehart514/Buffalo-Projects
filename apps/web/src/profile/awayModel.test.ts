@@ -126,7 +126,7 @@ describe("composeAway", () => {
         }),
         exchange({
           id: "a",
-          kind: "ask",
+          kind: "question",
           subject: "Intro?",
           moves: [
             {

@@ -22,7 +22,7 @@ const day = (n: number) => new Date(T0.getTime() + n * 86_400_000);
 const TABLE = "https://buffaloprojects.com/app";
 
 const ask = {
-  kind: "ask" as const,
+  kind: "question" as const,
   subject: "Would you try it on two routes?",
   with: { kind: "organization" as const, name: "Erie Pest" },
   sent: true,

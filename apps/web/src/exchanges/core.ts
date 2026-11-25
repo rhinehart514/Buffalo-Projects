@@ -41,7 +41,11 @@ const AWAITING_REPLY: readonly Step[] = [
 
 /** What may follow each move, per kind. A move with no entry ends the exchange. */
 const RULES: Record<ExchangeKind, Rules> = {
-  ask: { start: OUTBOUND_START, drafted: FROM_DRAFT, sent: AWAITING_REPLY },
+  question: {
+    start: OUTBOUND_START,
+    drafted: FROM_DRAFT,
+    sent: AWAITING_REPLY,
+  },
   application: {
     start: OUTBOUND_START,
     drafted: FROM_DRAFT,
@@ -87,7 +91,7 @@ const RULES: Record<ExchangeKind, Rules> = {
  * application) or may simply not return to it (a payment).
  */
 const OWNER_RECORDS: Record<ExchangeKind, readonly MoveKind[]> = {
-  ask: ["answered", "declined"],
+  question: ["answered", "declined"],
   application: ["answered", "declined"],
   answer: [],
   agreement: ["paid"],
@@ -96,7 +100,7 @@ const OWNER_RECORDS: Record<ExchangeKind, readonly MoveKind[]> = {
 
 /** Moves the other side makes from the link. An application has no link. */
 const LINK_MAKES: Record<ExchangeKind, readonly MoveKind[]> = {
-  ask: ["answered", "declined"],
+  question: ["answered", "declined"],
   application: [],
   answer: [],
   agreement: ["signed", "declined", "paid"],

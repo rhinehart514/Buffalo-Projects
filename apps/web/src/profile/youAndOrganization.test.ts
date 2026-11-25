@@ -9,7 +9,7 @@ const T0 = new Date("2026-11-10T15:00:00.000Z");
 const ask = (name: string, organizationSlug?: string) =>
   openExchange(
     {
-      kind: "ask",
+      kind: "question",
       subject: "Is it still open?",
       with: { kind: "organization", name, organizationSlug },
       sent: true,
@@ -68,7 +68,7 @@ describe("betweenYouAnd", () => {
   it("doesn't match a person who happens to share the Organization's name", () => {
     const person = openExchange(
       {
-        kind: "ask",
+        kind: "question",
         subject: "Hello?",
         with: { kind: "person", name: "Moog" },
         sent: true,

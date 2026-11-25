@@ -762,7 +762,7 @@ describe("the notices run", () => {
         call("/api/builder/exchanges", {
           method: "POST",
           body: {
-            kind: "ask",
+            kind: "question",
             subject: "Would you try it?",
             with: { kind: "person", name: "Dana" },
             sent: true,

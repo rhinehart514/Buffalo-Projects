@@ -30,7 +30,7 @@ export async function openExchangeAndAsk(
   const slug = input.with.organizationSlug;
   const jobId = input.about?.jobId;
   const asksEmployer =
-    input.kind === "ask" && input.sent && slug !== undefined && !!jobId;
+    input.kind === "question" && input.sent && slug !== undefined && !!jobId;
   const open =
     asksEmployer && slug && jobId
       ? await isRoleOpen({ organizationSlug: slug, jobId })

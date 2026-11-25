@@ -142,7 +142,7 @@ async function askAbout(
   const exchange = await createExchange(
     uid,
     {
-      kind: "ask",
+      kind: "question",
       subject: "Is Controls Engineer still open?",
       with: {
         kind: "organization",

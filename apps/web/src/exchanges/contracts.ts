@@ -11,7 +11,7 @@ import { z } from "zod";
  */
 
 export const exchangeKindSchema = z.enum([
-  "ask",
+  "question",
   "answer",
   "application",
   "agreement",
@@ -162,7 +162,7 @@ export type Exchange = z.infer<typeof exchangeSchema>;
 /** What an owner sends to open one. Only an agreement carries terms. */
 export const openExchangeSchema = z
   .object({
-    kind: z.enum(["ask", "application", "agreement", "share"]),
+    kind: z.enum(["question", "application", "agreement", "share"]),
     subject: exchangeSchema.shape.subject,
     note: exchangeSchema.shape.note,
     with: counterpartySchema,

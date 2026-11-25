@@ -15,7 +15,7 @@ const T0 = new Date("2026-11-10T15:00:00.000Z");
 const day = (n: number) => new Date(T0.getTime() + n * 86_400_000);
 
 const ask = (jobId: string, title: string) => ({
-  kind: "ask" as const,
+  kind: "question" as const,
   subject: `Is ${title} still open?`,
   with: {
     kind: "organization" as const,
@@ -131,7 +131,7 @@ describe("pooling and answering", () => {
     const personal = await createExchange(
       "u1",
       {
-        kind: "ask",
+        kind: "question",
         subject: "Would you use this?",
         with: { kind: "person", name: "Dana" },
         sent: true,

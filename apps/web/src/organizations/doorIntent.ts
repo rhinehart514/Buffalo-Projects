@@ -41,7 +41,8 @@ export async function finishJobAskDoor(
 ): Promise<{ said: string }> {
   const { jobId, title, employer, organizationSlug } = payload;
   const earlier = (await list(uid)).find(
-    (exchange) => exchange.kind === "ask" && exchange.about?.jobId === jobId,
+    (exchange) =>
+      exchange.kind === "question" && exchange.about?.jobId === jobId,
   );
   if (earlier) {
     return { said: `You already asked ${employer}. It's on your profile.` };
@@ -49,7 +50,7 @@ export async function finishJobAskDoor(
   const result = await open(
     uid,
     openExchangeSchema.parse({
-      kind: "ask",
+      kind: "question",
       subject: `Is ${title} still open?`,
       with: { kind: "organization", name: employer, organizationSlug },
       about: { jobId },

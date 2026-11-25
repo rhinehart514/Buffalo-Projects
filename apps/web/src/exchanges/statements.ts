@@ -47,7 +47,7 @@ function fact(
 export function exchangeStatements(exchange: Exchange): Statement[] {
   const find = (did: Move["did"]) =>
     exchange.moves.find((move) => move.did === did);
-  if (exchange.kind === "ask") {
+  if (exchange.kind === "question") {
     const answered = find("answered");
     return answered?.note
       ? [
