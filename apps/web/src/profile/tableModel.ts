@@ -27,6 +27,7 @@ import {
 } from "./modelShared";
 import { composePeople, personId, type PersonModel } from "./peopleModel";
 import type { TeamRead } from "./profileApi";
+import type { CoOwnedProject } from "./readContract";
 import {
   fallen,
   resultCell,
@@ -189,6 +190,8 @@ export interface ProjectRow {
   readonly results: readonly ResultCell[];
   /** A teammate's project: whose it is. Only its owner can act on it. */
   readonly owner: PersonRef | null;
+  /** Set on a Project the person co-owns: the builder whose collection holds it. */
+  readonly coOwnerOf?: string | undefined;
   /** What the person's agent is doing on it now, if anything. */
   readonly work: {
     readonly state: "queued" | "claimed" | "failed" | "done";
@@ -287,6 +290,8 @@ export interface TableInput {
   /** What the person has done, in their own lines. */
   readonly background?: Background;
   readonly papers: Papers;
+  /** Projects someone else started that the person co-owns. */
+  readonly coOwned?: readonly CoOwnedProject[];
   /** Credits both sides kept: on the person's own Projects, and where they are the party. */
   readonly credits?: {
     readonly onProjects: readonly PublicEngagementCredit[];
@@ -976,6 +981,64 @@ function teammateRows(input: TableInput): ProjectRow[] {
 }
 
 /**
+ * Projects the person co-owns but did not start. They read as the starter's
+ * rows do, and carry the Work Project so what comes in on it shows in place
+ * for every owner.
+ */
+function coOwnedRows(input: TableInput): ProjectRow[] {
+  const columns = resultColumns(allChecks(input));
+  return (input.coOwned ?? []).map((project): ProjectRow => {
+    const level: SharingLevel =
+      project.privacy === "encrypted" ? "private" : project.privacy;
+    return {
+      id: `co:${project.ownerId}:${project.projectId}`,
+      workProjectId: project.projectId,
+      name: project.title,
+      line: project.description || null,
+      domain: project.liveUrl ? hostOf(project.liveUrl) : null,
+      liveUrl: project.liveUrl,
+      picture: null,
+      icon: null,
+      sharing: { level, ...LEVEL_WORDS[level], team: [], named: [] },
+      product: null,
+      applied: 0,
+      going: 0,
+      linkShareId: null,
+      opens: Array.from({ length: WEEKS }, () => 0),
+      opensDaily: [],
+      commitsDaily: [],
+      opensTotal: 0,
+      people: [],
+      openers: [],
+      fits: [],
+      week: [],
+      next: {
+        text: `${project.ownerName}’s project, and yours`,
+        tone: "quiet",
+      },
+      unseen: [],
+      waiting: [],
+      needsYou: false,
+      sharedLines: [],
+      fitLines: [],
+      results: columns.map((column) =>
+        resultCell({
+          repo: project.projectId,
+          key: column.key,
+          checks: [],
+          handoffs: [],
+          nowMs: input.nowMs,
+        }),
+      ),
+      owner: person(project.ownerName, undefined),
+      coOwnerOf: project.ownerId,
+      work: null,
+      openedOn: [],
+    };
+  });
+}
+
+/**
  * An exchange says which project it is about by its Work Project; the rows of
  * this table are the Grid's entries. One left as it was written before the two
  * were tied names an entry already.
@@ -1078,7 +1141,12 @@ export function composeTable(given: TableInput): TableModel {
           },
         ]
       : [];
-  const rows = [...projectRows, ...teammateRows(input), ...elseRow]
+  const rows = [
+    ...projectRows,
+    ...teammateRows(input),
+    ...coOwnedRows(input),
+    ...elseRow,
+  ]
     .map((row, index) => ({ row, index }))
     .sort(
       (a, b) =>

@@ -1112,3 +1112,28 @@ describe("what both sides kept", () => {
     expect(line?.detail).toContain("The Hub");
   });
 });
+
+describe("a project the person co-owns", () => {
+  it("is a row of someone else's project that carries its Work Project", () => {
+    const row = composeTable({
+      ...base,
+      coOwned: [
+        {
+          ownerId: "maya",
+          ownerName: "Maya Chen",
+          projectId: "mural",
+          title: "Mural wall",
+          description: "",
+          privacy: "public",
+          liveUrl: null,
+        },
+      ],
+    }).rows.find((entry) => entry.workProjectId === "mural");
+    expect(row).toMatchObject({
+      name: "Mural wall",
+      coOwnerOf: "maya",
+      owner: { name: "Maya Chen" },
+      sharing: { level: "public" },
+    });
+  });
+});

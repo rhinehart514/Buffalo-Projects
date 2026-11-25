@@ -3,7 +3,7 @@
 // `profileApi.ts` parses it. Nothing here is stored: each field is what its
 // own context already holds for this person.
 
-import { storedCheckSchema } from "@buffalo/schema";
+import { projectPrivacySchema, storedCheckSchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { repositoryTaskSchema } from "@/agentDelegation/repositoryTaskContracts";
@@ -19,6 +19,19 @@ import { publicEngagementCreditSchema } from "@/projectEngagements/contracts";
 import { importedProjectSchema } from "@/projectImport/github";
 import { importStateSchema, projectChoiceSchema } from "@/projectImport/model";
 import { wantsSchema } from "@/wants/contracts";
+
+const coOwnedSchema = z.object({
+  /** Whose Projects collection holds it: the one who started it. */
+  ownerId: z.string(),
+  ownerName: z.string(),
+  projectId: z.string(),
+  title: z.string(),
+  description: z.string(),
+  privacy: projectPrivacySchema,
+  liveUrl: z.string().nullable(),
+});
+
+export type CoOwnedProject = z.infer<typeof coOwnedSchema>;
 
 const mateSchema = z.object({
   uid: z.string(),
@@ -47,6 +60,8 @@ export const profileReadBodySchema = z.object({
   /** What the person has done, in their own lines. Absent from older servers. */
   background: backgroundSchema.default(NO_BACKGROUND),
   papers: papersSchema,
+  /** Projects someone else started that the person co-owns. */
+  coOwned: z.array(coOwnedSchema).default([]),
   /** Credits both sides kept: on the person's own Projects, and where they are the party. */
   credits: z
     .object({

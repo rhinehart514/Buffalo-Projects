@@ -7,7 +7,7 @@ import type { Handoff, StoredCheck } from "@buffalo/schema";
 import { z } from "zod";
 
 import type { PendingQuestion } from "./contracts";
-import { profileReadBodySchema } from "./readContract";
+import { profileReadBodySchema, type CoOwnedProject } from "./readContract";
 
 import type { Background, BackgroundInput } from "@/background/contracts";
 import type { CallEvent } from "@/calls/eventContract";
@@ -70,6 +70,8 @@ export interface ProfileRead {
   /** What the person has done, in their own lines. */
   readonly background: Background;
   readonly papers: Papers;
+  /** Projects someone else started that the person co-owns. */
+  readonly coOwned: readonly CoOwnedProject[];
   /** Credits both sides kept, read for this person. */
   readonly credits: {
     readonly onProjects: readonly PublicEngagementCredit[];

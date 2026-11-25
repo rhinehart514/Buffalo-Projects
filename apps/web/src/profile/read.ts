@@ -1,10 +1,11 @@
 import "server-only";
 
-import type { ProfileReadBody } from "./readContract";
+import type { CoOwnedProject, ProfileReadBody } from "./readContract";
 
 import { listHandoffs } from "@/agentDelegation/repositoryTasks";
 import { NO_BACKGROUND } from "@/background/contracts";
 import { readBackground } from "@/background/store";
+import { getBuilder } from "@/builders/service";
 import { upcomingCallEvents } from "@/calls/events";
 import { listExchanges } from "@/exchanges/store";
 import { readOwnMatches } from "@/jobs/ownMatches";
@@ -15,6 +16,7 @@ import { projectImportEnabledFor } from "@/projectImport/http";
 import { workProjectIdOf } from "@/projectImport/model";
 import { listChecks, readImportState } from "@/projectImport/store";
 import type { MatchSource } from "@/projects/matchingEvidence";
+import { getCoOwnedProjects } from "@/projects/repository";
 import { readTeam, teamsOf } from "@/teams/store";
 import { teamProjects } from "@/teams/view";
 import { logger } from "@/utils/logger";
@@ -62,6 +64,26 @@ function makingSources(state: Grid["state"]): MatchSource[] {
   }));
 }
 
+/** Projects another builder keeps that the person co-owns, named for their owner. */
+async function readCoOwned(uid: string): Promise<CoOwnedProject[]> {
+  const projects = await getCoOwnedProjects(uid);
+  const owners = await Promise.all(
+    [...new Set(projects.map((project) => project.builderId))].map(
+      async (id) => [id, (await getBuilder(id))?.name ?? "A builder"] as const,
+    ),
+  );
+  const names = new Map(owners);
+  return projects.map((project) => ({
+    ownerId: project.builderId,
+    ownerName: names.get(project.builderId) ?? "A builder",
+    projectId: project.id,
+    title: project.title,
+    description: project.description,
+    privacy: project.privacy,
+    liveUrl: project.projectUrl ?? null,
+  }));
+}
+
 /** The first team the person is on, and what its other members share. */
 async function readTeamWork(uid: string): Promise<ProfileReadBody["team"]> {
   const [membership] = await teamsOf(uid);
@@ -93,17 +115,27 @@ async function readTeamWork(uid: string): Promise<ProfileReadBody["team"]> {
  * it can never show more than the owner could read from those directly.
  */
 export async function readProfile(uid: string): Promise<ProfileReadBody> {
-  const [grid, exchanges, wants, papers, background, notices, team, credits] =
-    await Promise.all([
-      readGrid(uid),
-      listExchanges(uid),
-      readWants(uid),
-      readPapers(uid),
-      orElse("background", readBackground(uid), NO_BACKGROUND),
-      orElse("notices", readNoticeSetting(uid), { muted: false }),
-      orElse("team", readTeamWork(uid), null),
-      orElse("credits", listOwnCredits(uid), { onProjects: [], asParty: [] }),
-    ]);
+  const [
+    grid,
+    exchanges,
+    wants,
+    papers,
+    background,
+    notices,
+    team,
+    coOwned,
+    credits,
+  ] = await Promise.all([
+    readGrid(uid),
+    listExchanges(uid),
+    readWants(uid),
+    readPapers(uid),
+    orElse("background", readBackground(uid), NO_BACKGROUND),
+    orElse("notices", readNoticeSetting(uid), { muted: false }),
+    orElse("team", readTeamWork(uid), null),
+    orElse("co-owned projects", readCoOwned(uid), []),
+    orElse("credits", listOwnCredits(uid), { onProjects: [], asParty: [] }),
+  ]);
   // What the person is after and what they've done choose the calls.
   const [matched, events] = await Promise.all([
     orElse(
@@ -129,6 +161,7 @@ export async function readProfile(uid: string): Promise<ProfileReadBody> {
     background,
     papers,
     credits,
+    coOwned,
     roles: matched.matches,
     skillMatches: matched.skillMatches,
     events,

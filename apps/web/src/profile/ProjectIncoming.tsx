@@ -39,20 +39,27 @@ const day = (iso: string) => dayWords(iso.slice(0, 10));
  * word; it grants nothing on the project. Invites are listed, not handled
  * here: each stays a single-use link of its own.
  */
-export function ProjectIncomingSection({ projectId }: { projectId: string }) {
+export function ProjectIncomingSection({
+  projectId,
+  ownerId,
+}: {
+  projectId: string;
+  /** Whose collection holds the project, when the reader co-owns it. */
+  ownerId?: string;
+}) {
   const [incoming, setIncoming] = useState<ProjectIncoming | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let live = true;
-    readIncoming(projectId).then(
+    readIncoming(projectId, ownerId).then(
       (found) => live && setIncoming(found),
       () => live && setFailed(true),
     );
     return () => {
       live = false;
     };
-  }, [projectId]);
+  }, [projectId, ownerId]);
 
   function put(saved: ResponseView) {
     setIncoming((current) =>

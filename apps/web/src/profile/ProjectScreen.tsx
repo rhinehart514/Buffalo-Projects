@@ -367,15 +367,21 @@ export function ProjectScreen({
           )}
         </header>
 
-        {row.workProjectId && !row.owner ? (
+        {row.workProjectId && (!row.owner || row.coOwnerOf) ? (
           <>
-            <ProjectAsksSection
+            {row.coOwnerOf ? null : (
+              <ProjectAsksSection
+                projectId={row.workProjectId}
+                isPublic={row.sharing.level === "public"}
+              />
+            )}
+            <ProjectIncomingSection
               projectId={row.workProjectId}
-              isPublic={row.sharing.level === "public"}
+              ownerId={row.coOwnerOf}
             />
-            <ProjectIncomingSection projectId={row.workProjectId} />
             <ProjectParticipationSection
               projectId={row.workProjectId}
+              ownerId={row.coOwnerOf}
               isPublic={row.sharing.level === "public"}
             />
           </>

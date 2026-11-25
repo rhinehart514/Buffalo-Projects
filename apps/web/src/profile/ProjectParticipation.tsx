@@ -54,27 +54,35 @@ export function askIdFrom(value: string): string | null {
  */
 export function ProjectParticipationSection({
   projectId,
+  ownerId: storageOwnerId,
   isPublic,
 }: {
   /** The Work Project the engagements belong to. */
   projectId: string;
+  /** Whose collection holds it, when the reader co-owns it rather than started it. */
+  ownerId?: string;
   /** Only a public project can show a credit. */
   isPublic: boolean;
 }) {
   const [views, setViews] = useState<EngagementView[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [naming, setNaming] = useState(false);
-  const ownerId = useAuthStore((state) => state.user?.uid ?? null);
+  const signedIn = useAuthStore((state) => state.user?.uid ?? null);
+  const ownerId = storageOwnerId ?? signedIn;
 
   const read = useCallback(async () => {
     try {
-      const all = await readEngagements(BUILDER_ENGAGEMENTS);
+      const all = await readEngagements(
+        storageOwnerId
+          ? `${BUILDER_ENGAGEMENTS}?ownerId=${encodeURIComponent(storageOwnerId)}&projectId=${encodeURIComponent(projectId)}`
+          : BUILDER_ENGAGEMENTS,
+      );
       setViews(all.filter((view) => view.projectId === projectId));
       setFailed(false);
     } catch {
       setFailed(true);
     }
-  }, [projectId]);
+  }, [projectId, storageOwnerId]);
   useEffect(() => {
     void read();
   }, [read]);

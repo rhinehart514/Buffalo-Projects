@@ -21,10 +21,11 @@ export async function readMyResponse(askId: string) {
   return mineSchema.parse(await response.json()).response;
 }
 
-/** What came in on one of the signed-in person's Projects, and its pending invites. */
-export async function readIncoming(projectId: string) {
+/** What came in on a Project the signed-in person owns or co-owns, and its pending invites. */
+export async function readIncoming(projectId: string, ownerId?: string) {
+  const owner = ownerId ? `&ownerId=${encodeURIComponent(ownerId)}` : "";
   const response = await authorizedRequest(
-    `/api/building/responses?projectId=${encodeURIComponent(projectId)}`,
+    `/api/building/responses?projectId=${encodeURIComponent(projectId)}${owner}`,
     { cache: "no-store" },
     "Couldn’t load what came in. Try again.",
   );
