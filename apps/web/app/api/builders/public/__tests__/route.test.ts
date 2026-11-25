@@ -163,7 +163,6 @@ describe("GET /api/builders/public", () => {
         avatarUrl: projectedAvatarUrl,
         projectCount: 1,
         updateCount: 0,
-        vouchCount: 0,
         readinessLabel: "Project started",
         featuredReason: "One public project is inspectable",
       },

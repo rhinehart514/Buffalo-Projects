@@ -192,7 +192,6 @@ describe("public discovery metadata", () => {
             name: "Mara",
             projectCount: 1,
             updateCount: 0,
-            vouchCount: 0,
             readinessLabel: "",
             featuredReason: "",
           },

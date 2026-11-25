@@ -76,7 +76,6 @@ interface DiscoveryBuilderProjection {
   projectStages: DiscoveryProjectStage[];
   evidenceTypes: string[];
   publicProjectCount: number;
-  vouchCount: number;
   searchableText: string;
   projects: Array<{
     id: string;
@@ -126,7 +125,6 @@ export interface DiscoverySearchResult {
     location?: string | null;
     skills: string[];
     projectCount: number;
-    vouchCount: number;
     matchReasons: string[];
     evidenceTypes: string[];
     projects: DiscoveryBuilderProjection["projects"];
@@ -606,7 +604,6 @@ function buildCurrentDiscoveryProjection(
     ),
     evidenceTypes,
     publicProjectCount: publicProjects.length,
-    vouchCount: discoverableVouches.length,
     searchableText,
     projects: indexedProjects.slice(0, 6),
   };
@@ -819,7 +816,6 @@ export async function searchBuildersForDiscovery(
       location: index.location,
       skills: index.skills.slice(0, 12),
       projectCount: index.publicProjectCount,
-      vouchCount: index.vouchCount,
       matchReasons: getMatchReasons(index, parsedFilters),
       evidenceTypes: index.evidenceTypes,
       projects: index.projects,
@@ -863,7 +859,6 @@ export async function getDiscoveryBuilderProfileByHandle(
       location: index.location,
       skills: index.skills.slice(0, 12),
       projectCount: index.publicProjectCount,
-      vouchCount: index.vouchCount,
       matchReasons: ["Consented to discovery for your organization type"],
       evidenceTypes: index.evidenceTypes,
       projects: index.projects,

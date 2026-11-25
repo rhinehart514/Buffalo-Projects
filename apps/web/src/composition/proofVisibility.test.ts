@@ -95,9 +95,8 @@ describe("buildProofVisibilitySummary", () => {
       oneLiner: "Shipping useful tools",
       projectCount: 1,
       updateCount: 1,
-      vouchCount: 1,
       readinessLabel: "Review-ready",
-      featuredReason: "Has outside validation",
+      featuredReason: "Has a vouch from a named person",
     });
   });
 
@@ -137,9 +136,8 @@ describe("buildProofVisibilitySummary", () => {
     expect(summary).toMatchObject({
       projectCount: 1,
       updateCount: 1,
-      vouchCount: 1,
       readinessLabel: "Review-ready",
-      featuredReason: "Has outside validation",
+      featuredReason: "Has a vouch from a named person",
     });
   });
 

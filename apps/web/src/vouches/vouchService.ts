@@ -594,13 +594,6 @@ export function createVouchService(
     return options?.includeHidden ? vouches : vouches.filter(isPublicVouch);
   }
 
-  /** Owner-facing completed total. Storage failures deliberately propagate. */
-  async function countCompletedVouchesForBuilder(
-    builderId: string,
-  ): Promise<number> {
-    return (await dependencies.getCompletedForBuilder(builderId)).length;
-  }
-
   async function listVouchesForBuilder(
     builderId: string,
   ): Promise<BuilderVouchSummary[]> {
@@ -919,7 +912,6 @@ export function createVouchService(
     setOwnVouchVisibility,
     revokeVouchToken,
     getVouchesForBuilder,
-    countCompletedVouchesForBuilder,
     listVouchesForBuilder,
   };
 }
@@ -976,8 +968,6 @@ export const withdrawVouch = defaultVouchService.withdrawVouch;
 export const setOwnVouchVisibility = defaultVouchService.setOwnVouchVisibility;
 export const revokeVouchToken = defaultVouchService.revokeVouchToken;
 export const getVouchesForBuilder = defaultVouchService.getVouchesForBuilder;
-export const countCompletedVouchesForBuilder =
-  defaultVouchService.countCompletedVouchesForBuilder;
 export const listVouchesForBuilder = defaultVouchService.listVouchesForBuilder;
 
 export const issueVouchToken = defaultVouchService.issueVouchToken;

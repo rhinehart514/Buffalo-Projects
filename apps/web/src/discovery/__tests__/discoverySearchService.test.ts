@@ -280,7 +280,8 @@ describe("discoverySearchService compatibility boundary", () => {
     );
     expect(result.total).toBe(1);
     expect(result.builders[0]?.projects).toHaveLength(2);
-    expect(result.builders[0]?.vouchCount).toBe(2);
+    // Testimony is a kind of evidence an organization can filter to, never a tally.
+    expect(result.builders[0]).not.toHaveProperty("vouchCount");
     expect(result.builders[0]?.evidenceTypes).toContain("vouch");
     expect(JSON.stringify(result)).not.toContain("Private Project");
     expect(JSON.stringify(result)).not.toContain("Link Project");

@@ -634,21 +634,6 @@ describe("vouch service", () => {
     ).resolves.toHaveLength(2);
   });
 
-  it("distinguishes a genuine zero completed count from storage failure", async () => {
-    await expect(
-      harness.service.countCompletedVouchesForBuilder("builder-1"),
-    ).resolves.toBe(0);
-
-    const unavailable = createHarness({
-      getCompletedForBuilder: async () => {
-        throw new Error("Firestore unavailable");
-      },
-    });
-    await expect(
-      unavailable.service.countCompletedVouchesForBuilder("builder-1"),
-    ).rejects.toThrow("Firestore unavailable");
-  });
-
   it("joins owner notes and sorts completed before live pending requests", async () => {
     const pending = completedVouch("pending");
     pending.completedAt = null;

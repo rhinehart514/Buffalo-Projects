@@ -54,7 +54,7 @@ function featuredReason(args: {
   vouchCount: number;
 }) {
   if (args.vouchCount > 0) {
-    return "Has outside validation";
+    return "Has a vouch from a named person";
   }
   if (args.updateCount > 0) {
     return "Shows dated progress";
@@ -107,7 +107,8 @@ export function buildProofVisibilitySummary(args: {
     name: args.builder.name,
     oneLiner: args.builder.oneLiner,
     avatarUrl: args.builder.avatarUrl,
-    ...counts,
+    projectCount: counts.projectCount,
+    updateCount: counts.updateCount,
     readinessLabel: readinessLabel(counts),
     featuredReason: featuredReason(counts),
     latestActivityAt: latestDate([

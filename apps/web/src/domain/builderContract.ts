@@ -66,7 +66,6 @@ export interface ProofVisibilitySummary {
   avatarUrl?: string;
   projectCount: number;
   updateCount: number;
-  vouchCount: number;
   readinessLabel: string;
   featuredReason: string;
   latestActivityAt?: Date;
