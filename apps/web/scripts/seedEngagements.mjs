@@ -56,11 +56,26 @@ function publicBuilder(now, uid, fields) {
   };
 }
 
-async function seedAsk(db, now, { id, ownerId, projectId, kind, title, text }) {
-  const expiresOn = new Date(now.getTime() + 20 * DAY)
+async function seedAsk(
+  db,
+  now,
+  {
+    id,
+    ownerId,
+    projectId,
+    kind,
+    title,
+    text,
+    reach = null,
+    days = 20,
+    lifecycle = "open",
+    resolution = null,
+  },
+) {
+  const expiresOn = new Date(now.getTime() + days * DAY)
     .toISOString()
     .slice(0, 10);
-  const content = { kind, title, text, reach: null, expiresOn };
+  const content = { kind, title, text, reach, expiresOn };
   await setDoc(doc(db, "projectAskPublications", id), {
     id,
     ownerId,
@@ -70,8 +85,8 @@ async function seedAsk(db, now, { id, ownerId, projectId, kind, title, text }) {
     project: { ownerId, projectId },
     ...content,
     publication: "published",
-    lifecycle: "open",
-    resolution: null,
+    lifecycle,
+    resolution,
     sourceFingerprint: askFingerprint(content),
     approvedAt: now.toISOString(),
   });
@@ -446,5 +461,65 @@ export async function seedEngagements(db, devUid, participantUid) {
     createdAt: new Date(now.getTime() - DAY),
     expiresAt: new Date(now.getTime() + 13 * DAY),
     inviteeEmail: "partner@example.org",
+  });
+
+  // A public project with nothing on it yet: no asks, credits or work.
+  await setDoc(doc(db, "builders", "fixture-dan", "projects", "porch-sign"), {
+    id: "porch-sign",
+    builderId: "fixture-dan",
+    title: "Porch sign",
+    description: "",
+    privacy: "public",
+    slug: "porch-sign",
+    createdAt: new Date(now.getTime() - 3 * DAY),
+    lastActiveAt: now,
+  });
+
+  // The long project: a long name and description, and the full list of
+  // asks in every way one can stand (open, resolved, expired).
+  const longId = "co-op-reconciliation";
+  await setDoc(doc(db, "builders", "fixture-long-record", "projects", longId), {
+    id: longId,
+    builderId: "fixture-long-record",
+    title:
+      "Cooperative inventory reconciliation between the register, the walk-in and supplier invoices",
+    description:
+      "Every night after closing it lines up what the register sold, what is left in the walk-in cooler and what the suppliers invoiced, then lists each difference with the shelf, the supplier and the day it started, so the morning shift fixes the count before the doors open.",
+    privacy: "public",
+    slug: longId,
+    projectUrl: "https://example.net",
+    createdAt: new Date(now.getTime() - 90 * DAY),
+    lastActiveAt: now,
+  });
+  await seedAsk(db, now, {
+    id: "ask-long-open",
+    ownerId: "fixture-long-record",
+    projectId: longId,
+    kind: "need",
+    title:
+      "A co-op bookkeeper who will read one month of reconciliation reports and say which differences matter",
+    text: "One month of nightly reports, about thirty pages. I want to know which kinds of difference a bookkeeper would chase and which ones are noise from the register rounding. An hour on a call is plenty, and I will bring coffee to wherever you work.",
+    reach: "Bookkeepers at food co-ops in Erie or Niagara county",
+    days: 41,
+  });
+  await seedAsk(db, now, {
+    id: "ask-long-offer",
+    ownerId: "fixture-long-record",
+    projectId: longId,
+    kind: "offer",
+    title: "Free nightly reconciliation for one more co-op this winter",
+    text: "I can run it for one more store through March at no cost if you can export the register each night.",
+    days: 12,
+    lifecycle: "resolved",
+    resolution: "Lexington Co-op took it on November 20.",
+  });
+  await seedAsk(db, now, {
+    id: "ask-long-expired",
+    ownerId: "fixture-long-record",
+    projectId: longId,
+    kind: "need",
+    title: "A walk-in cooler with a door sensor I can read",
+    text: "Looking for one store whose cooler logs door openings.",
+    days: -9,
   });
 }
