@@ -28,6 +28,12 @@ export const askRecordSchema = z
     resolution: z.string().max(1000).nullable(),
     sourceFingerprint: z.string(),
     approvedAt: z.string().datetime().nullable(),
+    /**
+     * Where a draft came from, when the owner's own file named it (a
+     * project.md heading). A push matches on it, so a draft the owner edited
+     * on the site is not drafted a second time.
+     */
+    source: z.string().min(1).max(240).nullable().optional(),
   })
   .strict();
 export type ProjectAsk = z.infer<typeof askRecordSchema>;
@@ -45,6 +51,7 @@ export const askCommandSchema = z.discriminatedUnion("action", [
       text: askRecordSchema.shape.text,
       reach: askRecordSchema.shape.reach,
       expiresOn: calendarDaySchema,
+      source: askRecordSchema.shape.source,
     })
     .strict(),
   z

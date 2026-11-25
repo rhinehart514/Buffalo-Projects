@@ -13,6 +13,7 @@ import {
 } from "./contracts";
 import {
   askFingerprint,
+  askIsApproved,
   askIsOpen,
   publicAsk,
   validateAskExpiry,
@@ -22,7 +23,11 @@ import {
 import { askIsLive } from "./lifecycle";
 
 import { publicProfilesOpen } from "@/domain/publicProfiles";
-import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
+import {
+  BuildConflict,
+  BuildForbidden,
+  BuildInvalid,
+} from "@/lib/operationErrors";
 import {
   currentPublicProject,
   currentPublicProjects,
@@ -45,12 +50,16 @@ function projectAsksQuery(reference: ProjectReference) {
     .limit(50);
 }
 
-/** An ask to link to must be this owner's, on the same Project. */
+/** An ask to link to must be this owner's, on the same Project, and published. */
 export async function readAskLinkSource(id: string, transaction: Transaction) {
   const document = await transaction.get(records().doc(id));
   const parsed = askRecordSchema.safeParse(document.data());
   return parsed.success
-    ? { ownerId: parsed.data.ownerId, project: parsed.data.project }
+    ? {
+        ownerId: parsed.data.ownerId,
+        project: parsed.data.project,
+        published: askIsApproved(parsed.data),
+      }
     : null;
 }
 
@@ -176,6 +185,13 @@ export async function executeAsk(actorId: string, command: AskCommand) {
       if (!content) {
         throw new BuildForbidden();
       }
+      // Saving the words already approved changes nothing, so it must not
+      // take an approved ask back to a draft.
+      const unchanged =
+        command.action === "save" &&
+        current !== null &&
+        askIsApproved(current) &&
+        askFingerprint(content) === current.sourceFingerprint;
       try {
         validateAskExpiry(content.expiresOn, now);
       } catch (error) {
@@ -189,7 +205,7 @@ export async function executeAsk(actorId: string, command: AskCommand) {
         ).filter((ask) => ask.id !== command.id);
         if (others.length >= MAX_OPEN_ASKS) {
           throw new BuildInvalid(
-            `A Project can have ${MAX_OPEN_ASKS} open asks. Resolve or withdraw one first`,
+            `A Project can have ${MAX_OPEN_ASKS} asks at once, drafts included. Resolve or withdraw one first`,
           );
         }
       } else {
@@ -215,13 +231,22 @@ export async function executeAsk(actorId: string, command: AskCommand) {
         reach: content.reach,
         expiresOn: content.expiresOn,
         publication:
-          command.action === "publish"
+          command.action === "publish" || unchanged
             ? ("published" as const)
             : ("draft" as const),
         lifecycle: "open" as const,
         resolution: null,
         sourceFingerprint: askFingerprint(content),
-        approvedAt: command.action === "publish" ? now.toISOString() : null,
+        approvedAt:
+          command.action === "publish"
+            ? now.toISOString()
+            : unchanged
+              ? current.approvedAt
+              : null,
+        source:
+          command.action === "save"
+            ? (command.source ?? current?.source ?? null)
+            : (current?.source ?? null),
       };
     },
   );
@@ -341,13 +366,66 @@ export async function listPublicAsksByProject(
   return byProject;
 }
 
+/**
+ * An ask shows only while its Project's page is public. When the Project stops
+ * being, its published asks are withdrawn, with no resolution recorded, so
+ * making the Project public again brings back nothing the owner has not
+ * approved afresh. Resolved asks stay as they ended.
+ */
+export async function withdrawPublishedAsks(
+  reference: ProjectReference,
+): Promise<number> {
+  const snapshot = await projectAsksQuery(reference).get();
+  let withdrawn = 0;
+  for (const document of snapshot.docs) {
+    const parsed = askRecordSchema.safeParse(document.data());
+    if (
+      !parsed.success ||
+      parsed.data.id !== document.id ||
+      parsed.data.publication !== "published" ||
+      parsed.data.lifecycle !== "open"
+    ) {
+      continue;
+    }
+    const ask = parsed.data;
+    try {
+      await askStore.mutate(ask.id, ask.ownerId, ask.revision, (current) => {
+        if (!current) {
+          throw new BuildForbidden();
+        }
+        return {
+          ...current,
+          revision: current.revision + 1,
+          updatedAt: new Date().toISOString(),
+          publication: "withdrawn" as const,
+        };
+      });
+      withdrawn += 1;
+    } catch (error) {
+      // Someone changed it a moment ago; the next change re-checks it.
+      if (!(error instanceof BuildConflict)) {
+        throw error;
+      }
+    }
+  }
+  return withdrawn;
+}
+
 /** How long a draft from a file stays open unless its owner picks a day. */
 const DRAFT_FROM_FILE_DAYS = 30;
 
+/** What a heading in a project.md is called, however its words are edited later. */
+function fileSource(ask: Pick<ProjectAsk, "kind" | "title">): string {
+  return `file:${ask.kind}:${ask.title.trim().toLowerCase()}`;
+}
+
 /**
- * Asks a project.md names become private drafts, never published. One that
- * matches an ask the Project already has is left alone, so pushing the same
- * file twice adds nothing.
+ * Asks a project.md names become private drafts, never published. An ask the
+ * Project already has is matched by its heading (kind and title), not its
+ * words, and left exactly as it is, whatever its state: pushing the file again
+ * adds nothing, never overwrites a draft the owner edited on the site, never
+ * changes approved words, and never brings a withdrawn or resolved ask back.
+ * An ask made on the site, with no heading, is matched by identical words.
  */
 export async function draftAsksFromFile(
   actorId: string,
@@ -364,13 +442,15 @@ export async function draftAsksFromFile(
   const skipped: string[] = [];
   let drafted = 0;
   for (const ask of asks) {
+    const source = fileSource(ask);
     if (
       existing.some(
         (known) =>
-          known.kind === ask.kind &&
-          known.title === ask.title &&
-          known.text === ask.text &&
-          known.reach === ask.reach,
+          known.source === source ||
+          (known.kind === ask.kind &&
+            known.title === ask.title &&
+            known.text === ask.text &&
+            known.reach === ask.reach),
       )
     ) {
       continue;
@@ -383,6 +463,7 @@ export async function draftAsksFromFile(
         projectId: reference.projectId,
         ...ask,
         expiresOn: addDays(calendarDay(new Date()), DRAFT_FROM_FILE_DAYS),
+        source,
       });
       drafted += 1;
     } catch (error) {

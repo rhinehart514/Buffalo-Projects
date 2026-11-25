@@ -10,7 +10,7 @@ import { exhibitFingerprint, publicExhibit } from "./core";
 
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
-import { readAskLinkSource } from "@/projectAsks/service";
+import { getPublicAsk, readAskLinkSource } from "@/projectAsks/service";
 import {
   currentPublicProject,
   requireProjectAccess,
@@ -121,12 +121,13 @@ export async function executeExhibit(actorId: string, command: ExhibitCommand) {
         const ask = await readAskLinkSource(askId, transaction);
         if (
           !ask ||
+          !ask.published ||
           ask.ownerId !== actorId ||
           ask.project.projectId !== reference.projectId ||
           ask.project.ownerId !== reference.ownerId
         ) {
           throw new BuildInvalid(
-            "The follow-up ask must be one of this Project's asks",
+            "The follow-up ask must be one of this Project's published asks",
           );
         }
       }
@@ -196,7 +197,11 @@ async function resolvePublicExhibit(
     }
     throw error;
   }
-  return publicExhibit(record);
+  // An ask that is no longer public is not linked: the link would be a 404.
+  const askIsPublic = record.askId
+    ? (await getPublicAsk(record.askId)) !== null
+    : true;
+  return publicExhibit(record, askIsPublic);
 }
 
 export async function getPublicExhibit(id: string) {

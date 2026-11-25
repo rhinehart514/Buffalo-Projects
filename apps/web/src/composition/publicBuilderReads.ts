@@ -170,6 +170,34 @@ async function readAsks(
   }
 }
 
+/**
+ * Asks belong to the Project's storage owner, who may be a co-owner's host
+ * rather than the builder whose page this is. Each Project's asks are read
+ * under its own owner, as credits are.
+ */
+async function readAsksOfProjects(
+  dependencies: PublicBuilderReadDependencies,
+  pageOwnerId: string,
+  projects: readonly Pick<Project, "id" | "builderId" | "privacy">[],
+): Promise<Record<string, PublicAsk[]>> {
+  const byOwner = new Map<string, string[]>();
+  for (const project of projects) {
+    if (project.privacy !== "public") {
+      continue;
+    }
+    const ownerId = project.builderId || pageOwnerId;
+    byOwner.set(ownerId, [...(byOwner.get(ownerId) ?? []), project.id]);
+  }
+  const reads = await Promise.all(
+    [...byOwner].map(([ownerId, ids]) => readAsks(dependencies, ownerId, ids)),
+  );
+  const merged: Record<string, PublicAsk[]> = {};
+  for (const read of reads) {
+    Object.assign(merged, read);
+  }
+  return merged;
+}
+
 /** The owner's Grid, or none: an outage drops Stages, never the page. */
 async function readGrid(
   dependencies: PublicBuilderReadDependencies,
@@ -235,7 +263,7 @@ async function projectAsks(
   if (project.privacy !== "public") {
     return {};
   }
-  const asks = (await readAsks(dependencies, ownerId, [project.id]))[
+  const asks = (await readAsksOfProjects(dependencies, ownerId, [project]))[
     project.id
   ];
   return asks ? { asks } : {};
@@ -394,13 +422,7 @@ async function fullBuilderRecordProjection(
           visibleProjects,
           await readGrid(dependencies, builder.uid),
         ),
-        await readAsks(
-          dependencies,
-          builder.uid,
-          visibleProjects
-            .filter((project) => project.privacy === "public")
-            .map((project) => project.id),
-        ),
+        await readAsksOfProjects(dependencies, builder.uid, visibleProjects),
       ),
       vouches: toPublicClientVouches(visibleVouches),
       workEntries: toPublicClientWorkEntries(workEntries),

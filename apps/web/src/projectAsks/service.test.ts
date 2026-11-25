@@ -8,6 +8,7 @@ import {
   listProjectAsks,
   listPublicAsks,
   listPublicProjectAsks,
+  withdrawPublishedAsks,
 } from "./service";
 
 import {
@@ -114,6 +115,78 @@ describe("a Project's asks", () => {
     );
   });
 
+  it("keeps a published ask published when it is saved with the same words", async () => {
+    setup();
+    const draft = await save("ask-1");
+    const published = await publish("ask-1", draft.revision);
+    const saved = await save("ask-1", published.revision);
+    expect(saved).toMatchObject({
+      publication: "published",
+      approvedAt: published.approvedAt,
+    });
+    expect(await getPublicAsk("ask-1")).toMatchObject({ status: "open" });
+  });
+
+  it("publishes only where the Project's own page is public", async () => {
+    const fixture = setup();
+    const draft = await save("ask-1");
+    fixture.seed("builders/owner/projects/project", {
+      title: "Mural",
+      privacy: "public",
+      ownerPageHidden: ["owner"],
+    });
+    await expect(publish("ask-1", draft.revision)).rejects.toThrow(
+      "must be public",
+    );
+    fixture.seed("builders/owner/projects/project", {
+      title: "Mural",
+      privacy: "public",
+    });
+    fixture.seed("builders/owner", {
+      status: "active",
+      email: "owner@example.com",
+      privacy: "private",
+    });
+    await expect(publish("ask-1", draft.revision)).rejects.toThrow(
+      "must be public",
+    );
+  });
+
+  it("withdraws what was published when the Project stops being public, without resolving it", async () => {
+    const fixture = setup();
+    const draft = await save("ask-1");
+    await publish("ask-1", draft.revision);
+    const resolvedDraft = await save("ask-2");
+    const second = await publish("ask-2", resolvedDraft.revision);
+    await executeAsk("owner", {
+      action: "resolve",
+      id: "ask-2",
+      expectedRevision: second.revision,
+      resolution: "Found two",
+    });
+    fixture.seed("builders/owner/projects/project", {
+      title: "Mural",
+      privacy: "private",
+    });
+    expect(await withdrawPublishedAsks(reference)).toBe(1);
+    fixture.seed("builders/owner/projects/project", {
+      title: "Mural",
+      privacy: "public",
+    });
+    // Public again, and nothing comes back without a fresh approval.
+    expect(await getPublicAsk("ask-1")).toBeNull();
+    const asks = await listProjectAsks("owner", reference);
+    expect(asks.find((ask) => ask.id === "ask-1")).toMatchObject({
+      publication: "withdrawn",
+      lifecycle: "open",
+      resolution: null,
+    });
+    expect(asks.find((ask) => ask.id === "ask-2")).toMatchObject({
+      publication: "published",
+      lifecycle: "resolved",
+    });
+  });
+
   it("publishes only on a public Project and only an ask that was saved", async () => {
     setup("private");
     const draft = await save("ask-1");
@@ -128,7 +201,9 @@ describe("a Project's asks", () => {
     await save("ask-1");
     await save("ask-2");
     await save("ask-3");
-    await expect(save("ask-4")).rejects.toThrow("3 open asks");
+    await expect(save("ask-4")).rejects.toThrow(
+      "3 asks at once, drafts included",
+    );
     const second = (await listProjectAsks("owner", reference)).find(
       (ask) => ask.id === "ask-2",
     );
@@ -235,6 +310,66 @@ describe("asks named in a project.md", () => {
     });
   });
 
+  it("match an ask by its heading, so editing it or pushing again never duplicates or overwrites it", async () => {
+    setup();
+    const file = {
+      kind: "need" as const,
+      title: "Studio hours",
+      text: "Tuesday nights.",
+      reach: null,
+    };
+    await draftAsksFromFile("owner", "owner", "project", [file]);
+    const [first] = await listProjectAsks("owner", reference);
+    if (!first) {
+      throw new Error("Expected a draft");
+    }
+    // The owner edits the draft on the site; the file's heading still names it.
+    const edited = await executeAsk(
+      "owner",
+      askCommandSchema.parse({
+        action: "save",
+        id: first.id,
+        expectedRevision: first.revision,
+        projectId: "project",
+        kind: "need",
+        title: "Studio hours, Tuesdays",
+        text: "Tuesday nights, doors at 6.",
+        reach: null,
+        expiresOn: first.expiresOn,
+      }),
+    );
+    expect(edited.source).toBe(first.source);
+    expect(
+      await draftAsksFromFile("owner", "owner", "project", [file]),
+    ).toEqual({ drafted: 0, skipped: [] });
+    expect(await listProjectAsks("owner", reference)).toEqual([edited]);
+
+    // Nor do a newer file's words change an approved ask.
+    const approved = await publish(edited.id, edited.revision);
+    expect(
+      await draftAsksFromFile("owner", "owner", "project", [
+        { ...file, text: "Changed in the file." },
+      ]),
+    ).toEqual({ drafted: 0, skipped: [] });
+    const [kept] = await listProjectAsks("owner", reference);
+    expect(kept).toMatchObject({
+      publication: "published",
+      text: "Tuesday nights, doors at 6.",
+      revision: approved.revision,
+    });
+
+    // A withdrawn ask does not come back from a push.
+    await executeAsk("owner", {
+      action: "withdraw",
+      id: approved.id,
+      expectedRevision: approved.revision,
+    });
+    expect(
+      await draftAsksFromFile("owner", "owner", "project", [file]),
+    ).toEqual({ drafted: 0, skipped: [] });
+    expect(await listProjectAsks("owner", reference)).toHaveLength(1);
+  });
+
   it("say why one was left out when the Project already has three open", async () => {
     setup();
     await save("ask-1");
@@ -244,6 +379,6 @@ describe("asks named in a project.md", () => {
       { kind: "need", title: "One more", text: "Please.", reach: null },
     ]);
     expect(result.drafted).toBe(0);
-    expect(result.skipped[0]).toContain("3 open asks");
+    expect(result.skipped[0]).toContain("3 asks at once, drafts included");
   });
 });

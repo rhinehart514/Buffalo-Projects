@@ -124,6 +124,61 @@ describe("resolveOwnerBuilderPreviewRecord", () => {
     ).toEqual([{ id: "shown" }, { id: "hidden", hiddenBy: "owner" }]);
   });
 
+  it("reads a co-owned Project's asks under the host that stores it", async () => {
+    const owner = builder("co-owner");
+    const asks = vi.fn(async (ownerId: string, ids: readonly string[]) =>
+      ownerId === "host" && ids.includes("shared")
+        ? {
+            shared: [
+              {
+                id: "ask-1",
+                revision: 2,
+                title: "Hands",
+                text: "Saturday priming.",
+                kind: "need" as const,
+                reach: null,
+                expiresOn: "2026-12-20",
+                status: "open" as const,
+                resolution: null,
+                updatedAt: now.toISOString(),
+                url: "https://buffaloprojects.com/asks/ask-1",
+                responseUrl: "https://buffaloprojects.com/asks/ask-1#respond",
+              },
+            ],
+          }
+        : {},
+    );
+    const result = await resolveOwnerBuilderPreviewRecord(
+      {
+        uid: owner.uid,
+        handle: owner.handle,
+        siteUrl: "https://buffaloprojects.com",
+      },
+      {
+        ...dependencies(owner),
+        getAsks: asks,
+        getProjects: vi.fn(async () => [
+          projectSchema.parse({
+            id: "shared",
+            builderId: "host",
+            title: "Shared mural",
+            description: "Co-owned",
+            privacy: "public",
+            coOwnerIds: [owner.uid],
+            ownerPageVisible: [owner.uid],
+            createdAt: now,
+            lastActiveAt: now,
+          }),
+        ]),
+      },
+    );
+
+    expect(asks).toHaveBeenCalledWith("host", ["shared"]);
+    expect(
+      result.status === "found" && result.value.projects[0]?.asks?.length,
+    ).toBe(1);
+  });
+
   it("refuses a preview when the authenticated uid does not own the handle", async () => {
     const result = await resolveOwnerBuilderPreviewRecord(
       {
