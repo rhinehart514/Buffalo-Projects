@@ -64,6 +64,10 @@ function hostOf(href: string): string {
   return href.replace(/^https?:\/\/(www\.)?/u, "").replace(/\/$/u, "");
 }
 
+function firstNameOf(name: string): string {
+  return name.trim().split(/\s+/u)[0] || name;
+}
+
 function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/u).filter(Boolean);
   const letters =
@@ -156,81 +160,87 @@ export function RecordPage({
       </DetailSection>
     ) : null;
 
-  const workSection =
-    owner || view.work.length > 0 ? (
-      <div
-        data-part="work"
-        className={styles["work"]}
-        data-drop={owner?.dropOver ? "over" : undefined}
+  // Work always shows, so a new member's page says plainly that nothing is
+  // public yet instead of reading as a name on an empty sheet.
+  const workSection = (
+    <div
+      data-part="work"
+      className={styles["work"]}
+      data-drop={owner?.dropOver ? "over" : undefined}
+    >
+      <DetailSection
+        id="record-work"
+        title="Work"
+        count={view.work.length || undefined}
+        aside={
+          owner
+            ? owner.dropOver
+              ? "Drop it to show it on your page"
+              : "Drag from your shelf to add"
+            : undefined
+        }
       >
-        <DetailSection
-          id="record-work"
-          title="Work"
-          count={view.work.length}
-          aside={
-            owner
-              ? owner.dropOver
-                ? "Drop it to show it on your page"
-                : "Drag from your shelf to add"
-              : undefined
-          }
-        >
-          {view.work.length > 0 ? (
-            <DetailRows>
-              {view.work.map((row) => {
-                const toggle =
-                  owner && row.id.startsWith("made:") && !row.fixed
-                    ? () => owner.toggleWork(row.id)
-                    : undefined;
-                const reach = row.reach ? (
-                  <ReachWord
-                    reach={row.reach}
-                    about={row.title}
-                    onToggle={toggle}
-                  />
-                ) : null;
-                return (
-                  <DetailRow
-                    key={row.id}
-                    title={row.title}
-                    {...(row.href ? { href: row.href } : {})}
-                    meta={workMeta(row, nowMs, reach)}
-                  >
-                    {row.line || row.detail ? (
-                      <>
-                        {row.line ? (
-                          <p className={styles["rowText"]}>{row.line}</p>
-                        ) : null}
-                        {row.detail ? (
-                          <p className={styles["rowText"]}>{row.detail}</p>
-                        ) : null}
-                      </>
-                    ) : null}
-                  </DetailRow>
-                );
-              })}
-            </DetailRows>
-          ) : (
-            <p className={styles["quiet"]}>
-              Nothing here yet. Show a project from your shelf, or{" "}
-              <a href="/app">add one in Projects</a>.
-            </p>
-          )}
-          {owner && owner.hiddenProjects > 0 ? (
-            <p className={styles["quiet"]}>
+        {view.work.length > 0 ? (
+          <DetailRows>
+            {view.work.map((row) => {
+              const toggle =
+                owner && row.id.startsWith("made:") && !row.fixed
+                  ? () => owner.toggleWork(row.id)
+                  : undefined;
+              const reach = row.reach ? (
+                <ReachWord
+                  reach={row.reach}
+                  about={row.title}
+                  onToggle={toggle}
+                />
+              ) : null;
+              return (
+                <DetailRow
+                  key={row.id}
+                  title={row.title}
+                  {...(row.href ? { href: row.href } : {})}
+                  meta={workMeta(row, nowMs, reach)}
+                >
+                  {row.line || row.detail ? (
+                    <>
+                      {row.line ? (
+                        <p className={styles["rowText"]}>{row.line}</p>
+                      ) : null}
+                      {row.detail ? (
+                        <p className={styles["rowText"]}>{row.detail}</p>
+                      ) : null}
+                    </>
+                  ) : null}
+                </DetailRow>
+              );
+            })}
+          </DetailRows>
+        ) : owner ? (
+          <p className={styles["quiet"]}>
+            Nothing here yet. Show a project from your shelf, or{" "}
+            <a href="/app">add one in Projects</a>.
+          </p>
+        ) : (
+          <p className={styles["quiet"]}>
+            Nothing public yet. Work shows here when {firstNameOf(view.name)}{" "}
+            publishes it.
+          </p>
+        )}
+        {owner && owner.hiddenProjects > 0 ? (
+          <p className={styles["quiet"]}>
+            {owner.hiddenProjects === 1
+              ? "1 more project is only yours."
+              : `${owner.hiddenProjects} more projects are only yours.`}{" "}
+            <a href="/app">
               {owner.hiddenProjects === 1
-                ? "1 more project is only yours."
-                : `${owner.hiddenProjects} more projects are only yours.`}{" "}
-              <a href="/app">
-                {owner.hiddenProjects === 1
-                  ? "Change who sees it in Projects"
-                  : "Change who sees them in Projects"}
-              </a>
-            </p>
-          ) : null}
-        </DetailSection>
-      </div>
-    ) : null;
+                ? "Change who sees it in Projects"
+                : "Change who sees them in Projects"}
+            </a>
+          </p>
+        ) : null}
+      </DetailSection>
+    </div>
+  );
 
   const rolesSection =
     roles && (owner || roles.statements.length > 0) ? (

@@ -61,4 +61,17 @@ describe("RecordPage", () => {
     expect(rows[1]).toHaveTextContent("Helped make");
     expect(rows[1]).toHaveTextContent("Confirmed by Maya Chen");
   });
+
+  it("tells a visitor plainly when a new member has nothing public yet", () => {
+    render(
+      <RecordPage
+        view={recordView({ ...FACTS, work: [], credits: [] }, "visitor")}
+        nowMs={Date.parse("2026-11-25T12:00:00.000Z")}
+      />,
+    );
+    const work = screen.getByRole("region", { name: /^Work/u });
+    expect(work).toHaveTextContent(
+      "Nothing public yet. Work shows here when Dan publishes it.",
+    );
+  });
 });
