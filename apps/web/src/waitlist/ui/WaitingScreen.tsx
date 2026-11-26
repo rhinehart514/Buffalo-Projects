@@ -6,6 +6,7 @@ import { WaitingBand } from "./WaitingBand";
 import css from "./WaitingScreen.module.css";
 
 import { Icon } from "@/components/ui/Icon";
+import { cn } from "@/lib/utils";
 import fi from "@/profile/Instrument.module.css";
 import { Screen } from "@/profile/Screen";
 
@@ -41,7 +42,7 @@ export function WaitingScreen({ place }: { place: number | null }) {
         <div className={css["lead"]}>
           <div className={fi["header"]}>
             <div className={fi["headerTitle"]}>
-              <h1 className={`${fi["title"]} ${css["title"]}`}>
+              <h1 className={cn(fi["title"], css["title"])}>
                 Your profile opens when you’re let in.
               </h1>
             </div>

@@ -27,6 +27,7 @@ import { CoverImage } from "@/components/ui/CoverImage";
 import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
 import { Thumb } from "@/components/ui/Thumb";
+import { cn } from "@/lib/utils";
 
 const WEEKDAY = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
@@ -341,7 +342,7 @@ export function WeekView({
     });
   return (
     <div className={w["page"]} data-open={opened ? "true" : undefined}>
-      <div className={`${w["main"]} ${enter["view"]}`}>
+      <div className={cn(w["main"], enter["view"])}>
         <ForYou items={todo} actions={actions} />
         <div className={w["bandWrap"]}>
           <div className={w["bandTools"]}>

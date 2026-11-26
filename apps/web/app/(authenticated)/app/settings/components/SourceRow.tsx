@@ -6,13 +6,14 @@ import s from "./Settings.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { AnimatedDisclosureIcon } from "@/icons";
+import { cn } from "@/lib/utils";
 
 export type SourceStatus = { word: string; good?: boolean };
 
 function StatusWord({ status }: { status: SourceStatus }) {
   return (
     <span
-      className={`${s["statusWord"]} ${status.good ? s["good"] : s["quietWord"]}`}
+      className={cn(s["statusWord"], status.good ? s["good"] : s["quietWord"])}
     >
       {status.word}
     </span>
@@ -70,7 +71,7 @@ export function SourceRow({
         aria-expanded={open}
         aria-controls={bodyId}
         onClick={() => setOpen((value) => !value)}
-        className={`focus-blue ${s["head"]}`}
+        className={cn("focus-blue", s["head"])}
       >
         <span className={s["headName"]}>{name}</span>
         {detail ? <span className={s["headDetail"]}>{detail}</span> : null}

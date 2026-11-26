@@ -34,7 +34,7 @@ export function PublicLegalPage({
   return (
     <article
       data-slot="public-legal-page"
-      className="bp-system mx-auto min-h-[calc(100dvh-3.5rem)] w-full max-w-[900px] bg-[var(--bp-field)] px-6 pb-6 pt-6 text-[var(--bp-text)] [box-shadow:0_0_0_100vmax_var(--bp-field)] [clip-path:inset(0_-100vmax)] sm:px-6 sm:pb-6 sm:pt-6"
+      className="bp-system mx-auto min-h-[calc(100dvh-3.5rem)] w-full max-w-225 bg-[var(--bp-field)] px-6 pb-6 pt-6 text-[var(--bp-text)] [box-shadow:0_0_0_100vmax_var(--bp-field)] [clip-path:inset(0_-100vmax)] sm:px-6 sm:pb-6 sm:pt-6"
     >
       <script
         type="application/ld+json"

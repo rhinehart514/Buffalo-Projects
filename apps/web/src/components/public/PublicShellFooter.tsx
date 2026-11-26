@@ -6,6 +6,7 @@ import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
 import { PUBLIC_FOOTER_LINKS } from "./publicNavigation";
 
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
 const focusRing =
@@ -24,14 +25,14 @@ function FooterAccount() {
     return (
       <Link
         href="/app"
-        className={`${linkClass} inline-flex min-h-11 w-fit items-center`}
+        className={cn(linkClass, "inline-flex min-h-11 w-fit items-center")}
       >
         Your projects →
       </Link>
     );
   }
   return (
-    <div className="grid max-w-[22rem] gap-2">
+    <div className="grid max-w-88 gap-2">
       <p className="text-[13px] leading-[1.45] text-[var(--bp-text-muted)]">
         Save jobs and events, and hear when something new opens.
       </p>
@@ -46,12 +47,15 @@ export function PublicShellFooter() {
       data-public-shell-footer
       className="bp-system bg-[var(--bp-field)] text-[var(--bp-text)] print:hidden"
     >
-      <div className="mx-auto grid max-w-[1180px] gap-8 px-6 py-6 sm:px-6 md:grid-cols-[minmax(12rem,0.7fr)_minmax(0,1.3fr)] md:items-start md:py-6">
+      <div className="mx-auto grid max-w-295 gap-8 px-6 py-6 sm:px-6 md:grid-cols-[minmax(12rem,0.7fr)_minmax(0,1.3fr)] md:items-start md:py-6">
         <div className="grid content-start gap-3">
           <Link
             href="/"
             data-brand-link
-            className={`inline-flex min-h-11 w-fit items-center gap-3 rounded-control text-[14px] font-semibold tracking-[-0.01em] text-[var(--bp-text)] ${focusRing}`}
+            className={cn(
+              "inline-flex min-h-11 w-fit items-center gap-3 rounded-control text-[14px] font-semibold tracking-[-0.01em] text-[var(--bp-text)]",
+              focusRing,
+            )}
           >
             <BuffaloProjectsMark className="size-8" />
             <span>Buffalo Projects</span>
@@ -64,7 +68,7 @@ export function PublicShellFooter() {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className={`${linkClass} inline-flex min-h-11 items-center`}
+                  className={cn(linkClass, "inline-flex min-h-11 items-center")}
                 >
                   {link.label}
                 </Link>
@@ -75,7 +79,7 @@ export function PublicShellFooter() {
                 href="https://x.com/buffaloprojects"
                 target="_blank"
                 rel="noreferrer"
-                className={`${linkClass} inline-flex min-h-11 items-center`}
+                className={cn(linkClass, "inline-flex min-h-11 items-center")}
               >
                 Updates on X ↗
               </a>
@@ -85,7 +89,7 @@ export function PublicShellFooter() {
                 href="https://www.linkedin.com/company/buffalo-projects/"
                 target="_blank"
                 rel="noreferrer"
-                className={`${linkClass} inline-flex min-h-11 items-center`}
+                className={cn(linkClass, "inline-flex min-h-11 items-center")}
               >
                 LinkedIn ↗
               </a>

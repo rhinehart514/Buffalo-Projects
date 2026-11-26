@@ -12,6 +12,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Textarea } from "@/components/ui/Textarea";
 import { Toggle } from "@/components/ui/toggle";
 import { ClientRequestError } from "@/lib/http/clientRequest";
+import { cn } from "@/lib/utils";
 import type { ProjectAsk } from "@/projectAsks/contracts";
 import { runAsk } from "@/projectAsks/ui/askClient";
 import {
@@ -79,7 +80,7 @@ function Fields({
       </Line>
       <Line label="In your words">
         <Textarea
-          className={`${sheet["text"]} ${local["tall"]}`}
+          className={cn(sheet["text"], local["tall"])}
           aria-label="In your words"
           rows={3}
           maxLength={2000}

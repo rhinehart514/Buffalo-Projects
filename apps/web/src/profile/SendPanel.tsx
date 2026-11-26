@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { cn } from "@/lib/utils";
 
 const LOGIN = /^@([a-z\d](?:[a-z\d-]{0,37}[a-z\d])?)$/i;
 const KNOWN_SHOWN = 5;
@@ -244,7 +245,7 @@ export function SendPanel({
                   <button
                     key={person.name}
                     type="button"
-                    className={`${sheet["chip"]} ${local["person"]}`}
+                    className={cn(sheet["chip"], local["person"])}
                     aria-pressed={to.trim() === person.name}
                     disabled={busy}
                     onClick={() => {
@@ -278,10 +279,7 @@ export function SendPanel({
         </div>
         <div className={sheet["foot"]}>
           {failed ? (
-            <p
-              className={`${sheet["promise"]} ${sheet["failed"]}`}
-              role="alert"
-            >
+            <p className={cn(sheet["promise"], sheet["failed"])} role="alert">
               That didn’t go through. Try again.
             </p>
           ) : (

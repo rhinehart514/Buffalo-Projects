@@ -18,6 +18,7 @@ import type {
 } from "@/exchanges/projectContracts";
 import { readIncoming, runResponse } from "@/exchanges/ui/responseClient";
 import { ClientRequestError } from "@/lib/http/clientRequest";
+import { cn } from "@/lib/utils";
 import { dayWords } from "@/projectAsks/ui/askWords";
 
 const STATE: Record<
@@ -193,7 +194,7 @@ function ResponseRow({
             the project and closes the conversation.
           </p>
           <Textarea
-            className={`${local["field"]} ${local["tall"]}`}
+            className={cn(local["field"], local["tall"])}
             aria-label="Your reply"
             rows={3}
             maxLength={2000}

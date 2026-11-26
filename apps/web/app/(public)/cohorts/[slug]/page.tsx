@@ -10,6 +10,7 @@ import { listPublishedCohortSessions } from "@/composition/publicCohortSessions"
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { cn } from "@/lib/utils";
 
 const SITE_URL = PUBLIC_SITE_URL;
 
@@ -84,7 +85,7 @@ export default async function PublicCohortPage({ params }: Params) {
     (event) => event.sourceId === `cohort:${summary.id}`,
   );
   return (
-    <article className={`${styles["page"]} bp-system`}>
+    <article className={cn(styles["page"], "bp-system")}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -100,7 +101,7 @@ export default async function PublicCohortPage({ params }: Params) {
           }),
         }}
       />
-      <header className={`${styles["frame"]} ${styles["hero"]}`}>
+      <header className={cn(styles["frame"], styles["hero"])}>
         <p className={styles["eyebrow"]}>Public Cohort summary</p>
         <p className={styles["status"]}>{summary.lifecycle}</p>
         <h1 className={styles["detailTitle"]}>{summary.name}</h1>

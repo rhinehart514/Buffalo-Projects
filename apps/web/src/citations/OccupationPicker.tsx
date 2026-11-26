@@ -46,7 +46,7 @@ export function OccupationPicker({
           {searching ? " Your search is in blue." : ""}
         </FigureCaption>
       </figure>
-      <div className="mt-10 max-w-[36rem]">
+      <div className="mt-10 max-w-144">
         <Input
           type="search"
           aria-label="Find an occupation"
@@ -63,7 +63,7 @@ export function OccupationPicker({
         {matches.map((occupation) => (
           <li key={occupation.socCode} className="break-inside-avoid">
             <Link
-              className="inline-flex min-h-[32px] items-center text-[14px] leading-6 text-[var(--bp-text)] underline-offset-4 hover:underline"
+              className="inline-flex min-h-8 items-center text-[14px] leading-6 text-[var(--bp-text)] underline-offset-4 hover:underline"
               href={citationKitPath(occupation.socCode)}
               onPointerEnter={() => setMarked(occupation.socCode)}
               onPointerLeave={() => setMarked(null)}

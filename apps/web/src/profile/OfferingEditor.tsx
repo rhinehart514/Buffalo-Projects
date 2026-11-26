@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Toggle } from "@/components/ui/toggle";
 import { ClientRequestError } from "@/lib/http/clientRequest";
+import { cn } from "@/lib/utils";
 import { listedMatches } from "@/organizations/listedRole";
 import type {
   OrganizationOffering,
@@ -413,7 +414,7 @@ export function OfferingEditor({
               }
             >
               <div
-                className={`${composer["times"]} ${composer["signups"]}`}
+                className={cn(composer["times"], composer["signups"])}
                 role="group"
                 aria-label="How people sign up"
               >

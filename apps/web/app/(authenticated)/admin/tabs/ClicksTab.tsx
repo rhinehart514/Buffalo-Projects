@@ -12,6 +12,7 @@ import {
   OutboundClickReportSchema,
   type OutboundClickReport,
 } from "@/lib/outboundClickReport";
+import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
 
 function clicks(count: number): string {
@@ -57,7 +58,7 @@ export function ClicksTab() {
 
   if (loading) {
     return (
-      <section className={`${ADMIN_PANEL_CLASS} font-sans`} aria-busy>
+      <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy>
         <p
           role="status"
           className="py-10 text-center text-sm text-foreground-secondary"
@@ -70,7 +71,7 @@ export function ClicksTab() {
 
   if (error || !report) {
     return (
-      <section className={`${ADMIN_PANEL_CLASS} font-sans`}>
+      <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
         <div className="flex flex-col items-center gap-3 py-10 text-center">
           <p role="alert" className="text-sm text-destructive">
             {error ?? "No outbound click data"}
@@ -90,7 +91,7 @@ export function ClicksTab() {
 
   const active = report.days.filter((day) => day.total > 0);
   return (
-    <section className={`${ADMIN_PANEL_CLASS} font-sans`}>
+    <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
       <div className="mb-6">
         <h2 className="text-base font-semibold text-foreground">
           Outbound clicks

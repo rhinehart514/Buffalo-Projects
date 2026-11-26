@@ -1,6 +1,8 @@
 import { REPORT_REASONS, REPORT_REQUEST } from "./content";
 import { Code, CodeBlock, DocSection, prose } from "./parts";
 
+import { cn } from "@/lib/utils";
+
 // INTEGRATION: confirm report_job_issue + /api/jobs/sources
 const REPORT_MCP_TOOL = "report_job_issue";
 const SOURCE_SCORECARD_PATH = "/api/jobs/sources";
@@ -12,7 +14,7 @@ export function ReportListing() {
       eyebrow="Corrections"
       title="Report a wrong listing."
     >
-      <p className={`mt-5 ${prose}`}>
+      <p className={cn("mt-5", prose)}>
         If a listing is closed, shows the wrong pay, place, or date, or
         isn&apos;t a real job, tell us. On any job page, choose{" "}
         <strong className="text-foreground">Something wrong?</strong>. No

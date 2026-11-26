@@ -166,7 +166,7 @@ export function ConfirmDialog({
           finalFocus={() =>
             returnFocus.current?.isConnected ? returnFocus.current : false
           }
-          className={`${dialogPopupClassName} focus:outline-hidden`}
+          className={cn(dialogPopupClassName, "focus:outline-hidden")}
         >
           <Dialog.Title className="text-base font-semibold text-foreground">
             {title}

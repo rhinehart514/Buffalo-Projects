@@ -35,7 +35,7 @@ export default function RootError({ error, reset }: RootErrorProps) {
       aria-live="assertive"
       className="relative flex min-h-dvh items-center justify-center bg-background px-5 py-12"
     >
-      <div className="relative w-full max-w-[440px]">
+      <div className="relative w-full max-w-110">
         <Plate
           variant="raised"
           radius="lg"

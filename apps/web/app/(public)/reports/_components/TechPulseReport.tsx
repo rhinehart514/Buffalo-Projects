@@ -24,6 +24,7 @@ import {
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { cn } from "@/lib/utils";
 import {
   PULSE_COMPARABLE_FROM,
   type PulseGroup,
@@ -171,7 +172,10 @@ function Table<Row>({
             <th
               key={column.heading}
               scope="col"
-              className={`py-2 pr-4 text-[11px] font-medium text-foreground-tertiary last:pr-0 ${column.numeric ? "text-right" : "text-left"}`}
+              className={cn(
+                "py-2 pr-4 text-[11px] font-medium text-foreground-tertiary last:pr-0",
+                column.numeric ? "text-right" : "text-left",
+              )}
             >
               {column.heading}
             </th>
@@ -184,7 +188,12 @@ function Table<Row>({
             {columns.map((column) => (
               <td
                 key={column.heading}
-                className={`py-2 pr-4 last:pr-0 ${column.numeric ? "text-right tabular-nums text-foreground" : "text-[var(--bp-text)]"}`}
+                className={cn(
+                  "py-2 pr-4 last:pr-0",
+                  column.numeric
+                    ? "text-right tabular-nums text-foreground"
+                    : "text-[var(--bp-text)]",
+                )}
               >
                 {column.cell(row)}
               </td>
@@ -216,7 +225,12 @@ function StatGrid({ edition }: { edition: TechPulseEdition }) {
   ].filter((stat): stat is [string, string] => stat !== null);
   return (
     <section
-      className={`mt-12 grid gap-x-10 gap-y-6 grid-cols-2 ${stats.length === 4 ? "lg:grid-cols-4 print:grid-cols-4" : "lg:grid-cols-4 print:grid-cols-2"}`}
+      className={cn(
+        "mt-12 grid gap-x-10 gap-y-6 grid-cols-2",
+        stats.length === 4
+          ? "lg:grid-cols-4 print:grid-cols-4"
+          : "lg:grid-cols-4 print:grid-cols-2",
+      )}
       aria-label="Edition totals"
     >
       {stats.map(([value, label]) => (
@@ -720,7 +734,9 @@ export function TechPulseReport({
   };
 
   return (
-    <article className={`bp-system ${reading["page"]} print:w-full print:py-0`}>
+    <article
+      className={cn("bp-system", reading["page"], "print:w-full print:py-0")}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}

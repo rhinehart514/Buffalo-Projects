@@ -11,6 +11,7 @@ import type { ProfileActions } from "./useProfile";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Thumb } from "@/components/ui/Thumb";
+import { cn } from "@/lib/utils";
 
 /**
  * Send one of your projects: with one to send, straight to the send sheet;
@@ -70,7 +71,7 @@ export function SendPick({
                 <button
                   key={row.id}
                   type="button"
-                  className={`${sheet["chip"]} ${list["pickChip"]}`}
+                  className={cn(sheet["chip"], list["pickChip"])}
                   aria-pressed={choice === row.id}
                   onClick={() => setChoice(row.id)}
                 >

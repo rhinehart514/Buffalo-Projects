@@ -12,6 +12,7 @@ import type { ProfileActions } from "./useProfile";
 
 import { say } from "@/components/patterns/Say/say";
 import { Icon } from "@/components/ui/Icon";
+import { cn } from "@/lib/utils";
 
 /** A state word that ends in a count ("Missing 2"): the count in Geist Mono. */
 export function stateWord(word: string) {
@@ -111,7 +112,7 @@ export function CallDetail({
   }
 
   return (
-    <div className={`${styles["laneDetail"]} ${styles["swap"]}`}>
+    <div className={cn(styles["laneDetail"], styles["swap"])}>
       {facts ? (
         <span className={styles["laneFacts"]}>
           <span className={styles["mono12"]}>{call.from}</span>

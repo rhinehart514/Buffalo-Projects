@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Textarea } from "@/components/ui/Textarea";
 import { ClientRequestError } from "@/lib/http/clientRequest";
+import { cn } from "@/lib/utils";
 import { MAX_OPEN_ASKS, type ProjectAsk } from "@/projectAsks/contracts";
 import { askIsLive, projectIsOpen } from "@/projectAsks/lifecycle";
 import { listProjectAsks, runAsk } from "@/projectAsks/ui/askClient";
@@ -362,7 +363,7 @@ function AskRow({
             It stays on the page as resolved, with whatever you say here.
           </p>
           <Textarea
-            className={`${local["field"]} ${local["tall"]}`}
+            className={cn(local["field"], local["tall"])}
             aria-label="How it ended"
             rows={2}
             maxLength={1000}

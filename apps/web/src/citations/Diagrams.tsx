@@ -60,7 +60,7 @@ export function FigureTile({
   return (
     <div
       className={cn(
-        "flex min-h-[148px] flex-1 flex-col justify-between p-5",
+        "flex min-h-37 flex-1 flex-col justify-between p-5",
         styles["tile"],
         styles["enter"],
       )}
@@ -83,12 +83,12 @@ export function FigureTile({
   );
 }
 
-const square = cn("size-[10px]", styles["rounded"]);
+const square = cn("size-2.5", styles["rounded"]);
 
 /** One square per block of jobs, drawn on the night plate. */
 export function JobUnitsDiagram({ units }: { units: JobUnits }) {
   return (
-    <div aria-hidden className="flex flex-wrap gap-[6px]">
+    <div aria-hidden className="flex flex-wrap gap-1.5">
       {Array.from({ length: units.steady }, (_, index) => (
         <span
           key={index}
@@ -125,7 +125,7 @@ export function PostingUnitsDiagram({
   withPay: number;
 }) {
   return (
-    <div aria-hidden className="flex flex-wrap gap-[6px]">
+    <div aria-hidden className="flex flex-wrap gap-1.5">
       {Array.from({ length: openings }, (_, index) => (
         <span
           key={index}
@@ -177,7 +177,7 @@ export function WageLadderDiagram({
           </span>
         ) : null}
       </p>
-      <div className="flex h-[240px] gap-4">
+      <div className="flex h-60 gap-4">
         <div className="flex w-12 shrink-0 flex-col justify-between text-[13px] leading-none text-[var(--bp-text-muted)]">
           <span>{thousands(ladder.high)}</span>
           <span>{thousands(middle)}</span>
@@ -193,7 +193,7 @@ export function WageLadderDiagram({
               href={citationKitPath(stroke.socCode)}
               // A pointer shortcut; the occupation list is the keyboard path.
               tabIndex={-1}
-              className="relative min-w-0 max-w-[15px] flex-1"
+              className="relative min-w-0 max-w-3.75 flex-1"
               onPointerEnter={() => setPointed(stroke.socCode)}
               onPointerDown={() => setPointed(stroke.socCode)}
             >
@@ -272,7 +272,7 @@ export function WageFieldDiagram({
   return (
     <div aria-hidden>
       <div
-        className={cn("flex h-[168px] items-end", styles["pointable"])}
+        className={cn("flex h-42 items-end", styles["pointable"])}
         onPointerMove={(event) => setPointed(under(event)?.socCode ?? null)}
         onPointerLeave={() => setPointed(null)}
         // A pointer shortcut; the occupation list is the keyboard path.

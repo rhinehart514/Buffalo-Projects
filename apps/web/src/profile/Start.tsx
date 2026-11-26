@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Thumb } from "@/components/ui/Thumb";
 import { ClientRequestError } from "@/lib/http/clientRequest";
+import { cn } from "@/lib/utils";
 import { WANT_WORDS, type WantKind } from "@/wants/contracts";
 
 /**
@@ -207,7 +208,7 @@ function KeptRoles({
       </ol>
       <button
         type="button"
-        className={`${styles["choice"]} ${start["choice"]}`}
+        className={cn(styles["choice"], start["choice"])}
         aria-pressed={kept.shown}
         onClick={() => {
           void actions.saveBackground({ shown: !kept.shown }).then(
@@ -443,7 +444,7 @@ export function Start({
             <li key={kind}>
               <button
                 type="button"
-                className={`${styles["choice"]} ${start["choice"]}`}
+                className={cn(styles["choice"], start["choice"])}
                 aria-pressed={want === kind}
                 onClick={() => choose(kind)}
                 onPointerEnter={() => setPeek(kind)}

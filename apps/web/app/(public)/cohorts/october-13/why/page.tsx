@@ -18,6 +18,7 @@ import {
 } from "@/incubator/weeklyNight";
 import { BUFFALO_PROJECTS_ORGANIZATION, serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import { todayIso } from "@/time/buffaloDate";
 
 const SITE_URL = PUBLIC_SITE_URL;
@@ -64,7 +65,7 @@ export default function EssayPage() {
   };
 
   return (
-    <article id="essay" className={`${o13["page"]} ${styles["essay"]}`}>
+    <article id="essay" className={cn(o13["page"], styles["essay"])}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
@@ -335,7 +336,7 @@ function Collapse() {
 function MondayToWednesday() {
   return (
     <div className={styles["flip"]} data-moment aria-hidden="true">
-      <span className={`${o13["flaps"]} ${styles["days"]}`}>
+      <span className={cn(o13["flaps"], styles["days"])}>
         {(
           [
             ["M", "W"],

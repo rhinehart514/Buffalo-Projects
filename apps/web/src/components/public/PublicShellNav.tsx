@@ -15,6 +15,7 @@ import { YouMenu, YouTrigger } from "./YouMenu";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { BookmarkSimple, MagnifyingGlass } from "@/icons";
+import { cn } from "@/lib/utils";
 
 /**
  * Off the Map, search is a plain form into the Map's own search: `/?q=` is the
@@ -89,7 +90,7 @@ export function PublicShellNav({
     <header
       data-public-shell-nav
       data-position={position}
-      className={`bp-system ${styles["header"]} print:hidden`}
+      className={cn("bp-system", styles["header"], "print:hidden")}
     >
       <a href="#main-content" className={styles["skip"]}>
         Skip to content

@@ -12,6 +12,7 @@ import { Panel } from "@/components/patterns/Panel";
 import { say } from "@/components/patterns/Say/say";
 import { Check } from "@/components/ui/Check";
 import { Key } from "@/components/ui/Key";
+import { cn } from "@/lib/utils";
 import { PAPER_WORDS, type HeldChange } from "@/papers/contracts";
 
 /** How long a typed date waits for the next key before it is saved. */
@@ -175,7 +176,7 @@ export function PaperPanel({
             </button>
             <span
               key={paper.word}
-              className={`${styles["word"]} ${styles["swap"]}`}
+              className={cn(styles["word"], styles["swap"])}
               data-tone={paper.tone}
             >
               {paper.word}

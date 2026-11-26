@@ -16,6 +16,7 @@ import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { ClientRequestError } from "@/lib/http/clientRequest";
+import { cn } from "@/lib/utils";
 import type { EngagementView } from "@/projectEngagements/contracts";
 import {
   allowedEngagementActions,
@@ -403,7 +404,7 @@ function EngagementRow({
           >
             <p className={local["panelWords"]}>{open.words}</p>
             <Textarea
-              className={`${local["field"]} ${local["tall"]}`}
+              className={cn(local["field"], local["tall"])}
               aria-label={open.field}
               rows={3}
               maxLength={1000}

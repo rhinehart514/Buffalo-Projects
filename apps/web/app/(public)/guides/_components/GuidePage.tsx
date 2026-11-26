@@ -11,6 +11,7 @@ import {
   breadcrumbList,
   serializeJsonLd,
 } from "@/lib/jsonLd";
+import { cn } from "@/lib/utils";
 
 interface GuideFaq {
   question: string;
@@ -86,7 +87,7 @@ export function GuidePage({
   };
 
   return (
-    <article className={`bp-system ${reading["page"]}`}>
+    <article className={cn("bp-system", reading["page"])}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
@@ -162,7 +163,7 @@ export function GuidePage({
               {source.href.startsWith("/") ? (
                 <Link
                   href={source.href}
-                  className="focus-blue inline-flex min-h-[24px] items-center text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
+                  className="focus-blue inline-flex min-h-6 items-center text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
                 >
                   {source.label}
                 </Link>
@@ -171,7 +172,7 @@ export function GuidePage({
                   href={source.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="focus-blue inline-flex min-h-[24px] items-center text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
+                  className="focus-blue inline-flex min-h-6 items-center text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
                 >
                   {source.label} ↗
                 </a>

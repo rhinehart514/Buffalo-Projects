@@ -17,6 +17,7 @@ import type { PersonalAgent } from "@/agentDelegation/repositoryHandoffs";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Thumb } from "@/components/ui/Thumb";
+import { cn } from "@/lib/utils";
 import { EmptyLine } from "@/profile/EmptyLine";
 import fi from "@/profile/Instrument.module.css";
 import { projectPath } from "@/profile/paths";
@@ -415,7 +416,7 @@ function LoadedScreen(props: {
               <li>
                 <button
                   type="button"
-                  className={`${fi["quiet"]} ${styles["more"]}`}
+                  className={cn(fi["quiet"], styles["more"])}
                   data-size="small"
                   onClick={() => setAll(true)}
                 >

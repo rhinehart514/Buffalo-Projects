@@ -7,6 +7,7 @@ import chrome from "./chrome/Chrome.module.css";
 import { showView, VIEWS, VIEW_KEYS, type View } from "./view";
 
 import { Key } from "@/components/ui/Key";
+import { cn } from "@/lib/utils";
 
 const LABELS: Record<View, string> = {
   week: "This week",
@@ -66,7 +67,7 @@ export function ViewSwitch({ view }: { view: View }) {
           aria-pressed={view === value}
           aria-keyshortcuts={VIEW_KEYS[value]}
           title={`${LABELS[value]} (${VIEW_KEYS[value]})`}
-          className={`${chrome["tab"]} ${chrome["hinted"]}`}
+          className={cn(chrome["tab"], chrome["hinted"])}
           onClick={() => showView(value)}
         >
           {view === value ? (

@@ -18,6 +18,7 @@ import {
   PUBLIC_SITE_URL as SITE_URL,
   publicPageMetadata,
 } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import { listPublicAsks } from "@/projectAsks/service";
 import { listShips } from "@/shipped/repository";
 import { shipWeek, type Ship } from "@/shipped/shipLog";
@@ -75,7 +76,7 @@ export default async function ShippedPage({
   const build = { asks, askQuery, exhibits, outputs };
 
   return (
-    <article className={`${presentation["page"]} ${styles["shipped"]}`}>
+    <article className={cn(presentation["page"], styles["shipped"])}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -94,7 +95,7 @@ export default async function ShippedPage({
             Every week · {WEEKLY_COHORT_NIGHT.day}s at{" "}
             {WEEKLY_COHORT_NIGHT.place}
           </p>
-          <h1 className={`${presentation["board"]} ${styles["word"]}`}>
+          <h1 className={cn(presentation["board"], styles["word"])}>
             <span className="sr-only">Shipped</span>
             <span className={presentation["flaps"]} aria-hidden="true">
               {[...WORD].map((char, index) => (
@@ -129,7 +130,7 @@ export default async function ShippedPage({
       <BuildSections data={build} />
 
       <footer className={styles["foot"]}>
-        <div className={`${presentation["frame"]} ${styles["footRow"]}`}>
+        <div className={cn(presentation["frame"], styles["footRow"])}>
           <p className={styles["muted"]}>
             {WEEKLY_COHORT_NIGHT.day}s, {WEEKLY_COHORT_NIGHT.hours},{" "}
             {WEEKLY_COHORT_NIGHT.address}. Free.

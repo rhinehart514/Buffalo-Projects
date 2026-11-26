@@ -10,6 +10,7 @@ import { Tag } from "@/components/ui/Tag";
 import { Toggle } from "@/components/ui/toggle";
 import { ScrollText } from "@/icons";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
 
 interface AdminLog {
@@ -76,7 +77,7 @@ export function LogsTab() {
   const categories: LogCategory[] = ["auth", "cron", "webhook", "error"];
 
   return (
-    <section className={`${ADMIN_PANEL_CLASS} font-sans`} aria-busy={loading}>
+    <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy={loading}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-foreground">
           Admin activity log

@@ -7,6 +7,7 @@ import styles from "./CohortSignup.module.css";
 import { NextNightDate } from "@/components/public/cohort/NextNightDate";
 import { isCohortInterestEnabled } from "@/incubator/interestAvailability";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import { CohortInterestForm } from "@/map/CohortInterestForm";
 
 export const metadata: Metadata = publicPageMetadata({
@@ -26,7 +27,7 @@ export default async function CohortSignupPage({
     group === "startup" || group === "business" ? [group] : [];
   const enabled = isCohortInterestEnabled();
   return (
-    <article className={`bp-system ${styles["page"]}`}>
+    <article className={cn("bp-system", styles["page"])}>
       <Link href="/?cohorts" className={styles["back"]}>
         Back to cohorts
       </Link>

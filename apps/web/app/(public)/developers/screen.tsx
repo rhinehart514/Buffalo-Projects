@@ -24,6 +24,7 @@ import { ReportListing } from "./ReportListing";
 import { ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
 import { JOBS_PARAMETERS } from "@/jobs/restParameters";
+import { cn } from "@/lib/utils";
 
 const cliPackageName = cliPackage.name;
 const mcpPackageName = mcpPackage.name;
@@ -53,7 +54,7 @@ function PackageLink({ name }: { name: string }) {
       href={`https://www.npmjs.com/package/${name}`}
       target="_blank"
       rel="noopener noreferrer"
-      className={`font-sans text-[13px] ${inlineLink}`}
+      className={cn("font-sans text-[13px]", inlineLink)}
     >
       {name} on npm
     </a>
@@ -108,7 +109,7 @@ function Limit({ title, children }: { title: string; children: ReactNode }) {
 function Hero() {
   return (
     <section className="border-b border-border">
-      <div className="mx-auto max-w-[1040px] px-6 pb-14 pt-20 md:px-10 md:pb-16 md:pt-28">
+      <div className="mx-auto max-w-260 px-6 pb-14 pt-20 md:px-10 md:pb-16 md:pt-28">
         <p className="eyebrow">Developers</p>
         <h1 className="mt-6 max-w-[16ch] text-balance text-[44px] font-semibold leading-[1.02] tracking-normal sm:text-[64px] md:text-[72px]">
           Build with Buffalo jobs and events.
@@ -165,13 +166,13 @@ function Surfaces() {
 function Quickstart() {
   return (
     <DocSection id="quickstart" eyebrow="Quickstart" title="Make a request.">
-      <p className={`mt-5 ${prose}`}>
+      <p className={cn("mt-5", prose)}>
         Ten current nursing openings that state their pay:
       </p>
       <div className="mt-6">
         <CodeBlock label="Jobs API request">{JOBS_CURL}</CodeBlock>
       </div>
-      <p className={`mt-5 ${prose}`}>
+      <p className={cn("mt-5", prose)}>
         When <Code>pagination.hasMore</Code> is true, pass{" "}
         <Code>pagination.nextCursor</Code> to get the next page:
       </p>
@@ -197,7 +198,7 @@ function McpSetup() {
       eyebrow="MCP"
       title="Give your AI assistant Buffalo jobs and events."
     >
-      <p className={`mt-5 ${prose}`}>
+      <p className={cn("mt-5", prose)}>
         The MCP servers are read-only and use Streamable HTTP. There is no
         sign-in: leave authentication off when your client asks.
       </p>
@@ -274,13 +275,13 @@ function McpSetup() {
           cohort tools such as <Code>network_find_organization</Code>.
         </li>
       </ul>
-      <p className={`mt-6 ${prose}`}>
+      <p className={cn("mt-6", prose)}>
         To test without a client, call a tool directly:
       </p>
       <div className="mt-4">
         <CodeBlock label="MCP tool call with curl">{MCP_CURL}</CodeBlock>
       </div>
-      <p className={`mt-5 ${prose}`}>
+      <p className={cn("mt-5", prose)}>
         Send search criteria only. The servers don&apos;t accept resumes, names,
         or contact details, and they never apply, register, or contact anyone.
       </p>
@@ -291,7 +292,7 @@ function McpSetup() {
 function JobsApiReference() {
   return (
     <DocSection id="jobs-api" eyebrow="Jobs API" title="GET /api/jobs">
-      <p className={`mt-5 ${prose}`}>
+      <p className={cn("mt-5", prose)}>
         Returns active openings, newest first. Every parameter is optional. An
         invalid value returns HTTP 400 with an <Code>error</Code> message that
         lists the allowed values.
@@ -303,7 +304,7 @@ function JobsApiReference() {
             <tr className="border-b border-border">
               <th
                 scope="col"
-                className="w-[38%] py-3 pr-4 font-semibold text-foreground sm:w-[170px] sm:pr-6"
+                className="w-[38%] py-3 pr-4 font-semibold text-foreground sm:w-42.5 sm:pr-6"
               >
                 Parameter
               </th>
@@ -332,7 +333,7 @@ function JobsApiReference() {
       <h3 className="mt-12 text-[16px] font-semibold text-foreground">
         Sample response
       </h3>
-      <p className={`mt-3 ${prose}`}>
+      <p className={cn("mt-3", prose)}>
         A real response from October 26, 2026, trimmed to one job and the main
         coverage fields. <Code>jobs</Code>, <Code>pagination</Code>, and{" "}
         <Code>coverage</Code> are always present.
@@ -342,7 +343,7 @@ function JobsApiReference() {
           {SAMPLE_RESPONSE}
         </CodeBlock>
       </div>
-      <p className={`mt-5 ${prose}`}>
+      <p className={cn("mt-5", prose)}>
         In this example the employer&apos;s hiring system has no pay field, so{" "}
         <Code>compensation</Code> is empty, while <Code>facts.pay</Code> holds
         the pay stated in the description with the sentence it came from. Read
@@ -359,7 +360,7 @@ function Organizations() {
       eyebrow="Organizations"
       title="GET /api/organizations/{idOrSlug}"
     >
-      <p className={`mt-5 ${prose}`}>
+      <p className={cn("mt-5", prose)}>
         The JSON form of an{" "}
         <Link className={inlineLink} href="/organizations">
           Organization page
@@ -383,14 +384,14 @@ function ShowingUp() {
       eyebrow="Showing up"
       title="Who is going, and going yourself."
     >
-      <p className={`mt-5 ${prose}`}>
+      <p className={cn("mt-5", prose)}>
         Anyone can read how many people are going to one night of an event, and
         the names and projects of the people who chose to be shown. No key is
         needed, and any site can call it. Use the event id from the event page
         URL.
       </p>
       <CodeBlock label="Who is going">{PRESENCE_READ_CURL}</CodeBlock>
-      <p className={`mt-5 ${prose}`}>
+      <p className={cn("mt-5", prose)}>
         A person’s own key (<Code>buffalo login</Code>, or an API key from
         Settings) lets their CLI, MCP client or agent mark them going, bring a
         project from their Grid, and read their nights with{" "}
@@ -410,7 +411,7 @@ function DataQuality() {
       eyebrow="Data quality and limits"
       title="What the data is, and isn't."
     >
-      <ul className="mt-9 max-w-[820px]">
+      <ul className="mt-9 max-w-205">
         <Limit title="Coverage is partial">
           We read a list of employer and public sources, not every employer in
           the region, so this is a fraction of all Western New York openings.{" "}
@@ -501,13 +502,13 @@ function AccountTools() {
   return (
     <>
       <section id="install" className="border-b border-border">
-        <div className="mx-auto max-w-[1040px] px-6 py-14 md:px-10 md:py-18">
+        <div className="mx-auto max-w-260 px-6 py-14 md:px-10 md:py-18">
           <span id="auth" aria-hidden="true" className="block scroll-mt-24" />
           <p className="eyebrow">Existing accounts</p>
           <h2 className="mt-5 max-w-[24ch] text-[28px] font-semibold leading-[1.12] sm:text-[36px]">
             Tools for existing accounts.
           </h2>
-          <p className={`mt-5 ${prose}`}>
+          <p className={cn("mt-5", prose)}>
             Both adapters use the same Buffalo Projects API token for hosted
             owner operations. Local inspection can remain local; authenticated
             reads and writes stay within the existing builder account contract.
@@ -555,7 +556,7 @@ function AccountTools() {
       </section>
 
       <section id="boundary" className="border-b border-border">
-        <div className="mx-auto grid max-w-[1040px] gap-10 px-6 py-14 md:grid-cols-[minmax(0,1fr)_minmax(280px,0.72fr)] md:px-10 md:py-18">
+        <div className="mx-auto grid max-w-260 gap-10 px-6 py-14 md:grid-cols-[minmax(0,1fr)_minmax(280px,0.72fr)] md:px-10 md:py-18">
           <div>
             <p className="eyebrow">Contract</p>
             <h2 className="mt-5 max-w-[26ch] text-[28px] font-semibold leading-[1.12] sm:text-[36px]">
@@ -586,17 +587,17 @@ function AccountTools() {
       </section>
 
       <section id="json" className="border-b border-border">
-        <div className="mx-auto max-w-[1040px] px-6 py-14 md:px-10 md:py-18">
+        <div className="mx-auto max-w-260 px-6 py-14 md:px-10 md:py-18">
           <p className="eyebrow">Public projection</p>
           <h2 className="mt-5 max-w-[28ch] text-[28px] font-semibold leading-[1.12] sm:text-[36px]">
             Structured JSON for shared builder records.
           </h2>
-          <p className={`mt-5 ${prose}`}>
+          <p className={cn("mt-5", prose)}>
             An inherited public builder record may expose an alternate JSON
             representation. Private Projects, raw work events, credentials, and
             account identifiers are not part of that projection.
           </p>
-          <div className="mt-7 max-w-[620px]">
+          <div className="mt-7 max-w-155">
             <CodeBlock>{jsonTwin}</CodeBlock>
           </div>
         </div>

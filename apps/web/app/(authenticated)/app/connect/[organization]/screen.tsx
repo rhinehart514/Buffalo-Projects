@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { clientRequest } from "@/lib/http/clientRequest";
+import { cn } from "@/lib/utils";
 import {
   BUILDER_ENGAGEMENTS,
   readEngagements,
@@ -95,7 +96,7 @@ function ConnectedProjects({
     <section
       data-instrument=""
       aria-label={`Your projects with ${organization.displayName}`}
-      className={`${instrument["screen"]} ${engagementStyles["layer"]}`}
+      className={cn(instrument["screen"], engagementStyles["layer"])}
     >
       <div className="mx-auto grid max-w-2xl gap-2 px-6 pb-10">
         <h2 className={engagementStyles["title"]}>
@@ -330,7 +331,7 @@ export function ConnectProjectForm({
           }
         />
         {error ? (
-          <p role="alert" className={`${styles["notice"]} ${styles["error"]}`}>
+          <p role="alert" className={cn(styles["notice"], styles["error"])}>
             {error}
           </p>
         ) : null}

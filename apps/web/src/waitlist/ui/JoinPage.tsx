@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { clientRequest } from "@/lib/http/clientRequest";
+import { cn } from "@/lib/utils";
 import styles from "@/profile/Instrument.module.css";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -146,7 +147,7 @@ export function JoinScreen({
   }, [api]);
 
   return (
-    <div className={`${styles["screen"]} ${local["page"]}`} data-instrument="">
+    <div className={cn(styles["screen"], local["page"])} data-instrument="">
       <div className={local["grid"]}>
         <div className={local["lead"]}>
           <p className={local["mark"]}>Profiles beta</p>

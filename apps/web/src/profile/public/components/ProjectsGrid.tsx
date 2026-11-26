@@ -22,6 +22,7 @@ import {
   type LucideIcon,
 } from "@/icons";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { cn } from "@/lib/utils";
 import { useProfileOwner } from "@/profile/owner";
 import type { GridMatches, ProfileGridRow } from "@/projectImport/profileGrid";
 
@@ -116,9 +117,10 @@ function IconButton({
       aria-haspopup="menu"
       aria-expanded={expanded}
       onClick={onClick}
-      className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-[6px] hover:bg-[#222726] focus-blue ${
-        expanded ? "text-[#5AB0F7]" : ink2
-      }`}
+      className={cn(
+        "inline-flex size-6.5 shrink-0 items-center justify-center rounded-[6px] hover:bg-[#222726] focus-blue",
+        expanded ? "text-[#5AB0F7]" : ink2,
+      )}
     >
       <Icon size={14} aria-hidden="true" />
     </button>
@@ -139,8 +141,8 @@ function SectionHead({
   return (
     <h2 id={id} className="flex items-center gap-2 text-xs">
       <Icon size={14} aria-hidden="true" className={ink2} />
-      <span className={`font-semibold ${ink}`}>{label}</span>
-      <span className={`font-normal tabular-nums ${ink2}`}>{count}</span>
+      <span className={cn("font-semibold", ink)}>{label}</span>
+      <span className={cn("font-normal tabular-nums", ink2)}>{count}</span>
     </h2>
   );
 }
@@ -148,11 +150,14 @@ function SectionHead({
 function Spark({ values }: { values: number[] }) {
   const max = Math.max(1, ...values);
   return (
-    <span aria-hidden="true" className="flex h-[18px] items-end gap-px">
+    <span aria-hidden="true" className="flex h-4.5 items-end gap-px">
       {values.map((value, index) => (
         <span
           key={index}
-          className={`w-[3px] shrink-0 rounded-[1px] ${value ? "bg-[#A2AAA6]" : "bg-[#2B312F]"}`}
+          className={cn(
+            "w-0.75 shrink-0 rounded-[1px]",
+            value ? "bg-[#A2AAA6]" : "bg-[#2B312F]",
+          )}
           style={{
             height: value
               ? `${Math.max(2, Math.round((value / max) * 18))}px`
@@ -175,14 +180,17 @@ function ProjectMark({ row }: { row: ProfileGridRow }) {
         width={18}
         height={18}
         onError={() => setFailed(true)}
-        className="size-[18px] shrink-0 rounded-[4px] object-cover"
+        className="size-4.5 shrink-0 rounded-[4px] object-cover"
       />
     );
   }
   return (
     <span
       aria-hidden="true"
-      className={`flex size-[18px] shrink-0 items-center justify-center rounded-[4px] bg-[#222726] text-[10px] font-medium ${ink2}`}
+      className={cn(
+        "flex size-4.5 shrink-0 items-center justify-center rounded-[4px] bg-[#222726] text-[10px] font-medium",
+        ink2,
+      )}
     >
       {row.title.slice(0, 1).toUpperCase()}
     </span>
@@ -200,7 +208,10 @@ function People({ logins, edge }: { logins: string[]; edge: string }) {
           title={login}
           width={20}
           height={20}
-          className={`size-5 rounded-full bg-[#222726] outline outline-2 -outline-offset-1 ${edge}`}
+          className={cn(
+            "size-5 rounded-full bg-[#222726] outline outline-2 -outline-offset-1",
+            edge,
+          )}
         />
       ))}
     </span>
@@ -213,7 +224,7 @@ function Commits({ row }: { row: ProfileGridRow }) {
       {row.commitsByDay.length > 0 ? (
         <Spark values={row.commitsByDay.slice(-28)} />
       ) : null}
-      <span className={`text-xs font-medium tabular-nums ${ink}`}>
+      <span className={cn("text-xs font-medium tabular-nums", ink)}>
         {row.commits30d}
         {row.commitsCapped ? "+" : ""}
       </span>
@@ -223,27 +234,31 @@ function Commits({ row }: { row: ProfileGridRow }) {
 
 function Deploys({ row }: { row: ProfileGridRow }) {
   if (row.deploys.length === 0) {
-    return <span className={`text-xs ${ink2}`}>No deploys</span>;
+    return <span className={cn("text-xs", ink2)}>No deploys</span>;
   }
   const ok = row.deploys.filter((mark) => mark === "s").length;
   return (
     <span className="flex items-center gap-2">
-      <span aria-hidden="true" className="flex gap-[2px]">
+      <span aria-hidden="true" className="flex gap-0.5">
         {[...row.deploys].reverse().map((mark, index) => (
           <span
             key={index}
-            className={`h-3.5 w-1 rounded-[1px] ${
+            className={cn(
+              "h-3.5 w-1 rounded-[1px]",
               mark === "s"
                 ? "bg-[#4CC08F]"
                 : mark === "f"
                   ? "bg-[#F07A6E]"
-                  : "bg-[#2B312F]"
-            }`}
+                  : "bg-[#2B312F]",
+            )}
           />
         ))}
       </span>
       <span
-        className={`text-xs font-medium tabular-nums ${ok === 0 ? "text-[#F07A6E]" : ink}`}
+        className={cn(
+          "text-xs font-medium tabular-nums",
+          ok === 0 ? "text-[#F07A6E]" : ink,
+        )}
       >
         {ok}/{row.deploys.length}
       </span>
@@ -263,11 +278,11 @@ function MatchList({
 }) {
   return (
     <div className="min-w-0">
-      <p className={`mb-1 text-[11px] ${ink2}`}>
+      <p className={cn("mb-1 text-[11px]", ink2)}>
         {title} <span className="tabular-nums">{matches.total}</span>
       </p>
       {matches.items.length === 0 ? (
-        <p className={`text-xs ${ink2}`}>None right now.</p>
+        <p className={cn("text-xs", ink2)}>None right now.</p>
       ) : (
         <ul>
           {matches.items.map((item) => (
@@ -276,10 +291,10 @@ function MatchList({
                 href={`${item.href}${suffix}`}
                 className="-mx-2 flex h-8 items-center justify-between gap-3 rounded-[6px] px-2 text-xs hover:bg-[#222726] focus-blue"
               >
-                <span className={`truncate font-medium ${ink}`}>
+                <span className={cn("truncate font-medium", ink)}>
                   {item.title}
                 </span>
-                <span className={`shrink-0 truncate ${ink2}`}>
+                <span className={cn("shrink-0 truncate", ink2)}>
                   {item.detail}
                 </span>
               </a>
@@ -316,16 +331,20 @@ function MenuItem({
       {checked !== undefined ? (
         <span
           aria-hidden="true"
-          className={`flex h-4 w-7 items-center rounded-full p-0.5 ${
-            checked ? "justify-end bg-[#5AB0F7]" : "justify-start bg-[#2B312F]"
-          }`}
+          className={cn(
+            "flex h-4 w-7 items-center rounded-full p-0.5",
+            checked ? "justify-end bg-[#5AB0F7]" : "justify-start bg-[#2B312F]",
+          )}
         >
           <span
-            className={`size-3 rounded-full ${checked ? "bg-[#0B1B29]" : "bg-[#A2AAA6]"}`}
+            className={cn(
+              "size-3 rounded-full",
+              checked ? "bg-[#0B1B29]" : "bg-[#A2AAA6]",
+            )}
           />
         </span>
       ) : hint ? (
-        <span className={`text-[11px] ${ink2}`}>{hint}</span>
+        <span className={cn("text-[11px]", ink2)}>{hint}</span>
       ) : null}
     </>
   );
@@ -360,7 +379,7 @@ function Menu({ children }: { children: ReactNode }) {
   return (
     <div
       role="menu"
-      className="absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]"
+      className="absolute right-0 top-8 z-30 flex w-70 max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]"
     >
       {children}
     </div>
@@ -505,7 +524,7 @@ export function ProjectsGrid({
     }
     return (
       <section className="flex items-center justify-between gap-4 rounded-[12px] bg-[#121514] p-4 text-xs">
-        <span className={`flex items-center gap-2 ${ink2}`}>
+        <span className={cn("flex items-center gap-2", ink2)}>
           <Folder size={14} aria-hidden="true" />
           Bring your projects in from GitHub to fill this grid.
         </span>
@@ -617,12 +636,16 @@ export function ProjectsGrid({
           href={row.liveUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={`truncate text-xs font-medium ${ink} hover:text-[#5AB0F7] focus-blue`}
+          className={cn(
+            "truncate text-xs font-medium",
+            ink,
+            "hover:text-[#5AB0F7] focus-blue",
+          )}
         >
           {row.title}
         </a>
       ) : (
-        <span className={`truncate text-xs font-medium ${ink}`}>
+        <span className={cn("truncate text-xs font-medium", ink)}>
           {row.title}
         </span>
       )}
@@ -667,7 +690,7 @@ export function ProjectsGrid({
         </div>
         <div className="flex items-center gap-1.5">
           {note ? (
-            <span role="status" className={`text-[11px] ${ink2}`}>
+            <span role="status" className={cn("text-[11px]", ink2)}>
               {note}
             </span>
           ) : null}
@@ -687,7 +710,12 @@ export function ProjectsGrid({
         >
           <div
             role="row"
-            className={`hidden h-7 items-center gap-3 border-b border-[#2B312F] px-3 text-[11px] ${ink2} md:grid ${ACTIVE_COLUMNS}`}
+            className={cn(
+              "hidden h-7 items-center gap-3 border-b border-[#2B312F] px-3 text-[11px]",
+              ink2,
+              "md:grid",
+              ACTIVE_COLUMNS,
+            )}
           >
             <span role="columnheader">Project</span>
             <span role="columnheader">People</span>
@@ -716,9 +744,11 @@ export function ProjectsGrid({
               >
                 <div
                   role="row"
-                  className={`grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-3 py-2 md:py-0 ${ACTIVE_COLUMNS} ${
-                    lit ? "bg-[#222726]" : ""
-                  }`}
+                  className={cn(
+                    "grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-3 py-2 md:py-0",
+                    ACTIVE_COLUMNS,
+                    lit ? "bg-[#222726]" : "",
+                  )}
                 >
                   {name(row)}
                   <span role="cell">
@@ -797,7 +827,7 @@ export function ProjectsGrid({
               label="Back burner"
               count={String(parked.length)}
             />
-            <span className={`hidden text-[11px] sm:inline ${ink2}`}>
+            <span className={cn("hidden text-[11px] sm:inline", ink2)}>
               Public ones take community help
             </span>
           </div>
@@ -811,7 +841,10 @@ export function ProjectsGrid({
                 key={row.repo}
                 id={anchor(row.repo)}
                 role="row"
-                className={`grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[8px] border border-dashed border-[#6A736F] px-3 py-2 md:py-0 ${ACTIVE_COLUMNS}`}
+                className={cn(
+                  "grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[8px] border border-dashed border-[#6A736F] px-3 py-2 md:py-0",
+                  ACTIVE_COLUMNS,
+                )}
               >
                 {name(row)}
                 <span role="cell">
@@ -822,7 +855,7 @@ export function ProjectsGrid({
                 </span>
                 <span
                   role="cell"
-                  className={`flex items-center gap-1.5 text-xs ${ink}`}
+                  className={cn("flex items-center gap-1.5 text-xs", ink)}
                 >
                   {row.isPublic ? (
                     <Globe size={12} aria-hidden="true" className={ink2} />

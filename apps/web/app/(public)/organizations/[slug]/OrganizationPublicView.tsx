@@ -9,6 +9,7 @@ import styles from "./OrganizationRecord.module.css";
 import { ButtonLink } from "@/components/ui/Button";
 import { postedEventId } from "@/events/organizationRecord";
 import { InterestControl } from "@/interest/InterestControl";
+import { cn } from "@/lib/utils";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
@@ -192,7 +193,7 @@ function ShareBars({
         style={{ "--share": share } as CSSProperties}
       />
       <span
-        className={`${styles["shareBar"]} ${styles["shareBarOthers"]}`}
+        className={cn(styles["shareBar"], styles["shareBarOthers"])}
         style={{ "--share": othersShare } as CSSProperties}
       />
     </span>
@@ -368,9 +369,9 @@ export function OrganizationPublicView({
   ) : null;
 
   const page = (
-    <article className={`${styles["recordPage"]} bp-system`}>
+    <article className={cn(styles["recordPage"], "bp-system")}>
       <div className={styles["hero"]}>
-        <div className={`${styles["recordFrame"]} ${styles["heroFrame"]}`}>
+        <div className={cn(styles["recordFrame"], styles["heroFrame"])}>
           <nav className={styles["breadcrumb"]} aria-label="Breadcrumb">
             <Link href="/organizations">Organizations</Link>
             <span aria-hidden="true">/</span>
@@ -728,7 +729,7 @@ export function OrganizationPublicView({
 
         {alsoComing.length > 0 ? (
           <section
-            className={`${styles["section"]} ${styles["also"]}`}
+            className={cn(styles["section"], styles["also"])}
             aria-labelledby="organization-also"
           >
             <div className={styles["sectionHeader"]}>

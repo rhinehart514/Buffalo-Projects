@@ -17,7 +17,7 @@ export function LeaveScreen({
   failed?: boolean;
 }) {
   return (
-    <div className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-6 px-6 py-16">
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-6 px-6 py-16">
       <p className="text-sm font-semibold text-foreground">Buffalo Projects</p>
       {view.kind === "invalid" ? (
         <>

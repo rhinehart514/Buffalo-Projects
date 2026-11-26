@@ -11,6 +11,7 @@ import { ShipRow, feedbackSchema } from "./ShipRow";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { flapDate, longDate } from "@/incubator/night";
+import { cn } from "@/lib/utils";
 import {
   ASK_MAX,
   LINK_MAX,
@@ -52,7 +53,7 @@ function merge(current: readonly Ship[], incoming: readonly Ship[]): Ship[] {
 function Flaps({ text, className }: { text: string; className?: string }) {
   return (
     <span
-      className={`${presentation["flaps"]} ${className ?? ""}`}
+      className={cn(presentation["flaps"], className ?? "")}
       aria-hidden="true"
     >
       {[...text].map((char, index) => (
@@ -228,7 +229,7 @@ export function ShipLog({
         </div>
       </section>
       <section className={styles["composer"]} aria-labelledby="post-heading">
-        <div className={`${presentation["frame"]} ${styles["composerFrame"]}`}>
+        <div className={cn(presentation["frame"], styles["composerFrame"])}>
           <h2 id="post-heading" className="sr-only">
             Post what you shipped
           </h2>

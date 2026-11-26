@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import styles from "@/projectImport/ui/ProjectGrid.module.css";
 
 export const metadata: Metadata = publicPageMetadata({
@@ -29,7 +30,7 @@ const STEPS = [
 
 export default function GridFrontDoor() {
   return (
-    <div className={`${styles["page"]} ${styles["publicPage"]}`}>
+    <div className={cn(styles["page"], styles["publicPage"])}>
       <section className={styles["door"]}>
         <h1 className={styles["display"]}>
           Everything you&apos;ve built, read from GitHub and checked every

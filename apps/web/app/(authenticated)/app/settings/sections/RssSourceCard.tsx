@@ -10,6 +10,7 @@ import { sourceFetch } from "./sourceFetch";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Trash2 } from "@/icons";
+import { cn } from "@/lib/utils";
 
 interface Feed {
   id: string;
@@ -91,11 +92,11 @@ export function RssSourceCard({
         {feeds.map((feed) => (
           <li key={feed.id} className={s["bodyRow"]}>
             <div className="min-w-0 flex-1">
-              <p className={`truncate ${s["name"]}`}>
+              <p className={cn("truncate", s["name"])}>
                 {feed.title ?? feed.feedUrl}
               </p>
               {feed.title ? (
-                <p className={`truncate ${s["note"]}`}>{feed.feedUrl}</p>
+                <p className={cn("truncate", s["note"])}>{feed.feedUrl}</p>
               ) : null}
             </div>
             <Button

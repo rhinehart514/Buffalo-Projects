@@ -14,6 +14,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import { DirectorySwitch } from "@/record/DirectorySwitch";
 import { todayIso } from "@/time/buffaloDate";
@@ -75,14 +76,14 @@ export default async function OrganizationsPage() {
   );
 
   return (
-    <article className={`${styles["page"]} bp-system`}>
+    <article className={cn(styles["page"], "bp-system")}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <section
         id="directory"
-        className={`${styles["frame"]} ${styles["directory"]}`}
+        className={cn(styles["frame"], styles["directory"])}
         aria-labelledby="directory-title"
         tabIndex={-1}
       >
@@ -100,7 +101,7 @@ export default async function OrganizationsPage() {
       </section>
 
       <section
-        className={`${styles["frame"]} ${styles["yours"]}`}
+        className={cn(styles["frame"], styles["yours"])}
         aria-labelledby="yours-title"
       >
         <div className={styles["yoursHead"]}>

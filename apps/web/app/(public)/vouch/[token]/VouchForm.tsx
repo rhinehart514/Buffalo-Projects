@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
 
 type Status =
@@ -290,7 +291,7 @@ export function VouchForm({ token }: { token: string }) {
           />
         ) : (
           <div
-            className="flex size-[72px] items-center justify-center rounded-full border border-border bg-muted font-sans text-[24px] font-semibold text-foreground-secondary"
+            className="flex size-18 items-center justify-center rounded-full border border-border bg-muted font-sans text-[24px] font-semibold text-foreground-secondary"
             aria-hidden
           >
             {builderName.charAt(0).toUpperCase() || "·"}
@@ -398,13 +399,14 @@ export function VouchForm({ token }: { token: string }) {
               id={contribCounterId}
               aria-live="polite"
               aria-atomic="true"
-              className={`text-right text-[12px] ${
+              className={cn(
+                "text-right text-[12px]",
                 contributionDanger
                   ? "text-destructive"
                   : contributionWarn
                     ? "text-warning"
-                    : "text-foreground-tertiary"
-              }`}
+                    : "text-foreground-tertiary",
+              )}
             >
               {contribution.length} / {CONTRIBUTION_MAX}
             </p>
@@ -436,13 +438,14 @@ export function VouchForm({ token }: { token: string }) {
               id={outcomeCounterId}
               aria-live="polite"
               aria-atomic="true"
-              className={`text-right text-[12px] ${
+              className={cn(
+                "text-right text-[12px]",
                 outcomeDanger
                   ? "text-destructive"
                   : outcomeWarn
                     ? "text-warning"
-                    : "text-foreground-tertiary"
-              }`}
+                    : "text-foreground-tertiary",
+              )}
             >
               {outcome.length} / {OUTCOME_MAX}
             </p>

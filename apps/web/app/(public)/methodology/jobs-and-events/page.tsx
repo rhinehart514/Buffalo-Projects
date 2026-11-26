@@ -9,6 +9,7 @@ import reading from "@/components/public/PublicReading.module.css";
 import { COVERAGE_LOG } from "@/jobs/coverageLog";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
 import { correctionLog } from "@/reports/corrections";
 
@@ -57,7 +58,7 @@ export default function MethodologyPage() {
   };
 
   return (
-    <article className={`bp-system ${reading["page"]}`}>
+    <article className={cn("bp-system", reading["page"])}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
@@ -75,7 +76,7 @@ export default function MethodologyPage() {
         </p>
       </header>
 
-      <ol className="mt-12 max-w-[940px] space-y-2">
+      <ol className="mt-12 max-w-235 space-y-2">
         {steps.map(([title, description], index) => (
           <li
             key={title}

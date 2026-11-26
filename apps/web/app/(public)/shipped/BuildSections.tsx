@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import type { listPublicExhibits } from "@/exhibits/service";
+import { cn } from "@/lib/utils";
 import type { listPublicAsks } from "@/projectAsks/service";
 import { logger } from "@/utils/logger";
 import type { listPublicOutputs } from "@/weeklyProduction/service";
@@ -68,7 +69,7 @@ function sectionCount(data: BuildAreaData, id: string): number | null {
 export function BuildAreaJump({ data }: { data: BuildAreaData }) {
   return (
     <nav aria-label="Build area" className={styles["jump"]}>
-      <div className={`${presentation["frame"]} ${styles["jumpRow"]}`}>
+      <div className={cn(presentation["frame"], styles["jumpRow"])}>
         {BUILD_AREA_SECTIONS.map((section) => {
           const count = sectionCount(data, section.id);
           return (

@@ -2,6 +2,7 @@ import { DetailTransition } from "./PublicDetail";
 import styles from "./PublicDetail.module.css";
 
 import { Skeleton } from "@/components/ui/Skeleton";
+import { cn } from "@/lib/utils";
 
 const FACT_ROWS = 6;
 
@@ -28,7 +29,7 @@ export function PublicDetailSkeleton({
             <Skeleton className="h-[1.43em] w-20" />
           </div>
           <div className={styles["hero"]} data-has-media="false">
-            <header className={`${styles["card"]} ${styles["copy"]}`}>
+            <header className={cn(styles["card"], styles["copy"])}>
               <div className={styles["eyebrow"]}>
                 <Skeleton className="h-[1.4em] w-48" />
               </div>
@@ -45,7 +46,7 @@ export function PublicDetailSkeleton({
           </div>
           <div className={styles["body"]}>
             <div className={styles["main"]}>
-              <section className={`${styles["card"]} ${styles["section"]}`}>
+              <section className={cn(styles["card"], styles["section"])}>
                 <Skeleton className="mb-2 h-7 w-40" />
                 <dl className={styles["facts"]} aria-hidden="true">
                   {Array.from({ length: FACT_ROWS }, (_, index) => (
@@ -65,7 +66,7 @@ export function PublicDetailSkeleton({
               </section>
             </div>
             <div className={styles["aside"]}>
-              <Skeleton className="h-[25px] w-32" />
+              <Skeleton className="h-6.25 w-32" />
               <Skeleton className="h-11 w-full" />
               <Skeleton className="h-11 w-full" />
             </div>

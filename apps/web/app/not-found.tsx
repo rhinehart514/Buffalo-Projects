@@ -6,6 +6,7 @@ import styles from "./not-found.module.css";
 import { PublicShellNav } from "@/components/public/PublicShellNav";
 import { ButtonLink } from "@/components/ui/Button";
 import { ArrowRight } from "@/icons";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export default function NotFound() {
   return (
     <>
       <PublicShellNav />
-      <main id="main-content" className={`${styles["page"]} bp-system`}>
+      <main id="main-content" className={cn(styles["page"], "bp-system")}>
         <div className={styles["content"]}>
           <svg
             className={styles["illustration"]}

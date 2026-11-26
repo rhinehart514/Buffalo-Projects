@@ -33,6 +33,7 @@ import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Icon } from "@/components/ui/Icon";
 import { Key } from "@/components/ui/Key";
 import { OwnPicture } from "@/components/ui/OwnPicture";
+import { cn } from "@/lib/utils";
 import { todayIso } from "@/time/buffaloDate";
 
 /**
@@ -433,7 +434,7 @@ function OwnProjectScreen({
 
         {opened || hosts.length > 0 ? (
           <div
-            className={`${bold["lower"]} ${enter["staged"]}`}
+            className={cn(bold["lower"], enter["staged"])}
             data-pair={opened && hosts.length > 0 ? "" : undefined}
           >
             {opened ? (

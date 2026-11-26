@@ -165,7 +165,7 @@ function PageError({
   return (
     <m.div
       data-slot="empty-page"
-      className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center"
+      className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-6 text-center"
       role="alert"
       variants={enter.resolve(prefersReduced ?? false)}
       initial="initial"

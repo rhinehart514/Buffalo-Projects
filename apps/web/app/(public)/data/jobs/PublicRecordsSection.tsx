@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import {
   PUBLIC_RECORD_MEASURES,
   PUBLIC_RECORDS_CSV_PATH,
@@ -42,7 +43,7 @@ export function PublicRecordsSection({
         Filings that come before a place opens or grows, counted for the region.
         These are counts of public records, not of jobs or openings.
       </p>
-      <div className={`mt-3 space-y-5 ${prose}`}>
+      <div className={cn("mt-3 space-y-5", prose)}>
         <p>
           <span className={strong}>
             {number(region.receivedOnPremises)} new on-premises liquor license
@@ -79,7 +80,7 @@ export function PublicRecordsSection({
             role="region"
             aria-label="Liquor license applications table"
           >
-            <table className="w-full min-w-[480px] border-collapse text-[13px] leading-5">
+            <table className="w-full min-w-120 border-collapse text-[13px] leading-5">
               <caption className="sr-only">
                 Pending liquor license applications and applications received in
                 the last 30 days, by county
@@ -134,7 +135,7 @@ export function PublicRecordsSection({
           </div>
         </>
       ) : null}
-      <ul className={`mt-5 list-disc space-y-3 pl-5 ${prose}`}>
+      <ul className={cn("mt-5 list-disc space-y-3 pl-5", prose)}>
         <li>
           A license application says a place applied to sell or serve alcohol,
           and nothing about jobs or staff. We publish counts only, with no
@@ -154,7 +155,7 @@ export function PublicRecordsSection({
       </ul>
       <p className="mt-4 text-[13px] leading-5 text-[var(--bp-text-muted)]">
         <a
-          className={`font-mono text-[var(--bp-signal-ink)] ${link}`}
+          className={cn("font-mono text-[var(--bp-signal-ink)]", link)}
           href={PUBLIC_RECORDS_CSV_PATH}
           download
         >

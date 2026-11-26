@@ -45,6 +45,7 @@ import { CoverImage } from "@/components/ui/CoverImage";
 import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
 import { Thumb } from "@/components/ui/Thumb";
+import { cn } from "@/lib/utils";
 
 export type ListView = "people" | "jobs";
 
@@ -823,7 +824,7 @@ export function ListsView({
   return (
     <>
       <div
-        className={`${list["split"]} ${enter["view"]}`}
+        className={cn(list["split"], enter["view"])}
         // With nothing to select there is no sheet, so the list takes the page.
         data-wide={sheetShown ? "true" : undefined}
       >

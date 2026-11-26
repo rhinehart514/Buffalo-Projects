@@ -16,6 +16,7 @@ import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import type { LinkView } from "@/exchanges/contracts";
+import { cn } from "@/lib/utils";
 
 const askedSchema = z.object({ url: z.string().url() });
 const refusalSchema = z.object({ error: z.string() });
@@ -118,7 +119,7 @@ export function SharedProject({
   if (view.ended) {
     return (
       <div className={styles["screen"]} data-instrument="">
-        <main className={`${local["page"]} ${local["ended"]}`}>
+        <main className={cn(local["page"], local["ended"])}>
           <h1 className={local["endedTitle"]}>
             {view.from} stopped sharing this.
           </h1>
@@ -183,7 +184,7 @@ export function SharedProject({
                 href={project.openUrl}
                 target="_blank"
                 rel="noreferrer"
-                className={`${styles["primary"]} ${local["openMove"]}`}
+                className={cn(styles["primary"], local["openMove"])}
               >
                 Open {project.name}
                 <Icon name="external" size={14} />
@@ -223,7 +224,7 @@ export function SharedProject({
                   readOnly
                   value={asked.url}
                   aria-label="Your link to the answer"
-                  className={`${sheet["text"]} ${local["linkText"]}`}
+                  className={cn(sheet["text"], local["linkText"])}
                   onFocus={(event) => event.currentTarget.select()}
                 />
                 <button
@@ -393,7 +394,7 @@ function PassOn({
                   readOnly
                   value={passed.url}
                   aria-label={`Link for ${passed.to}`}
-                  className={`${sheet["text"]} ${local["linkText"]}`}
+                  className={cn(sheet["text"], local["linkText"])}
                   onFocus={(event) => event.currentTarget.select()}
                 />
                 <Button

@@ -140,7 +140,7 @@ export function InviteScreen({
         className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-muted/45"
       />
 
-      <div className="relative z-10 w-full max-w-[440px]">
+      <div className="relative z-10 w-full max-w-110">
         <Plate padding="xl">
           <PlateHeader className="mb-5 gap-5">
             <div className="flex items-center gap-3">

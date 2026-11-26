@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { ClientRequestError } from "@/lib/http/clientRequest";
+import { cn } from "@/lib/utils";
 import {
   engagementRoleSchema,
   engagementRoleLabels,
@@ -264,7 +265,7 @@ function NameSomeoneSheet({
             aside={<span className={sheet["readBack"]}>optional</span>}
           >
             <Textarea
-              className={`${sheet["text"]} ${local["tall"]}`}
+              className={cn(sheet["text"], local["tall"])}
               aria-label="A note to them"
               rows={3}
               maxLength={1000}

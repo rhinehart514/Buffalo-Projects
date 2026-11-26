@@ -18,7 +18,7 @@ export default function Loading() {
       <div className="flex h-24 flex-none items-start gap-6 pt-2 md:h-14 md:items-center md:pt-0 bg-[var(--bp-surface-raised)] px-4 md:px-6">
         <Skeleton className="size-8" />
         <Skeleton className="hidden h-4 w-72 md:block" />
-        <Skeleton className="h-10 flex-1 md:mx-auto md:max-w-[560px]" />
+        <Skeleton className="h-10 flex-1 md:mx-auto md:max-w-140" />
         <Skeleton className="hidden h-4 w-32 md:block" />
       </div>
       <div className="relative min-h-0 flex-1">

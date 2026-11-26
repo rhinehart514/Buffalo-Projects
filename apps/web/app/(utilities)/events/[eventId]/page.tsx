@@ -59,6 +59,7 @@ import {
 } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { cn } from "@/lib/utils";
 import {
   organizationEntityId,
   organizationPageUrl,
@@ -358,7 +359,7 @@ function EndedEventListing({
         ),
       }}
       aside={
-        <aside className={`${styles["card"]} ${styles["aside"]}`}>
+        <aside className={cn(styles["card"], styles["aside"])}>
           <h2 className={styles["asideTitle"]}>What’s next</h2>
           {links.series ? (
             <Link href={links.series.path} className={styles["primary"]}>
@@ -419,7 +420,7 @@ function ClosedEventListing({ closed }: { closed: ClosedEvent }) {
           : [],
       }}
       aside={
-        <aside className={`${styles["card"]} ${styles["aside"]}`}>
+        <aside className={cn(styles["card"], styles["aside"])}>
           <h2 className={styles["asideTitle"]}>Keep looking</h2>
           <Link href="/events" className={styles["primary"]}>
             Browse all events
@@ -684,9 +685,9 @@ export default async function EventDetailPage({ params }: Props) {
         ),
       }}
       aside={
-        <aside className={`${styles["card"]} ${styles["aside"]}`}>
+        <aside className={cn(styles["card"], styles["aside"])}>
           {native ? (
-            <TakeASpot className={`${styles["primary"]} mb-5`} />
+            <TakeASpot className={cn(styles["primary"], "mb-5")} />
           ) : null}
           {upcomingDate && record.occurrenceDates.includes(upcomingDate) ? (
             <GoingPanel

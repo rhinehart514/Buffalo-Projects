@@ -6,6 +6,7 @@ import styles from "./PublicDetail.module.css";
 
 import { Inset } from "@/components/composition/SystemComposition";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { cn } from "@/lib/utils";
 
 interface PublicDetailProps {
   kind?: "job" | "event";
@@ -81,79 +82,79 @@ export function PublicDetail({
 }: PublicDetailProps) {
   return (
     <DetailTransition>
-    <main className={styles["page"]} data-kind={kind}>
-      {structuredData.map((value, index) => (
-        <script
-          key={index}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(value) }}
-        />
-      ))}
-      <div className={styles["wrap"]}>
-        <Link
-          href={backHref}
-          className={styles["back"]}
-          transitionTypes={["nav-back"]}
-        >
-          ← {backLabel}
-        </Link>
-        <div className={styles["hero"]} data-has-media={Boolean(media.src)}>
-          <Inset as="header" className={`${styles["card"]} ${styles["copy"]}`}>
-            <p className={styles["eyebrow"]}>{eyebrow}</p>
-            <h1
-              className={styles["title"]}
-              data-long-title={title.length > 52 || undefined}
-            >
-              {title}
-            </h1>
-            <p className={styles["subtitle"]}>{subtitle}</p>
-            <p className={styles["summary"]}>{summary}</p>
-          </Inset>
-          {media.src ? (
-            <div
-              className={`${styles["card"]} ${styles["media"]}`}
-              data-contain={String(Boolean(media.contain))}
-            >
-              <img
-                src={media.src}
-                alt={media.alt ?? ""}
-                fetchPriority="high"
-                decoding="async"
-              />
-            </div>
-          ) : null}
-        </div>
-        <div className={styles["body"]} data-first={first ? "" : undefined}>
-          <div className={styles["main"]}>
-            {first}
-            <section
-              className={`${styles["card"]} ${styles["section"]}`}
-              aria-labelledby={section.id}
-            >
-              <h2 id={section.id}>{section.title}</h2>
-              {section.lead ? (
-                <p className={styles["sectionLead"]}>{section.lead}</p>
-              ) : null}
-              <dl className={styles["facts"]}>
-                {section.facts.map(([label, value]) => (
-                  <div key={label} className={styles["fact"]}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
+      <main className={styles["page"]} data-kind={kind}>
+        {structuredData.map((value, index) => (
+          <script
+            key={index}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(value) }}
+          />
+        ))}
+        <div className={styles["wrap"]}>
+          <Link
+            href={backHref}
+            className={styles["back"]}
+            transitionTypes={["nav-back"]}
+          >
+            ← {backLabel}
+          </Link>
+          <div className={styles["hero"]} data-has-media={Boolean(media.src)}>
+            <Inset as="header" className={cn(styles["card"], styles["copy"])}>
+              <p className={styles["eyebrow"]}>{eyebrow}</p>
+              <h1
+                className={styles["title"]}
+                data-long-title={title.length > 52 || undefined}
+              >
+                {title}
+              </h1>
+              <p className={styles["subtitle"]}>{subtitle}</p>
+              <p className={styles["summary"]}>{summary}</p>
+            </Inset>
+            {media.src ? (
+              <div
+                className={cn(styles["card"], styles["media"])}
+                data-contain={String(Boolean(media.contain))}
+              >
+                <img
+                  src={media.src}
+                  alt={media.alt ?? ""}
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </div>
+            ) : null}
+          </div>
+          <div className={styles["body"]} data-first={first ? "" : undefined}>
+            <div className={styles["main"]}>
+              {first}
+              <section
+                className={cn(styles["card"], styles["section"])}
+                aria-labelledby={section.id}
+              >
+                <h2 id={section.id}>{section.title}</h2>
+                {section.lead ? (
+                  <p className={styles["sectionLead"]}>{section.lead}</p>
+                ) : null}
+                <dl className={styles["facts"]}>
+                  {section.facts.map(([label, value]) => (
+                    <div key={label} className={styles["fact"]}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {section.notices.map((notice, index) => (
+                  <div key={index} className={styles["notice"]}>
+                    {notice}
                   </div>
                 ))}
-              </dl>
-              {section.notices.map((notice, index) => (
-                <div key={index} className={styles["notice"]}>
-                  {notice}
-                </div>
-              ))}
-              {section.details}
-            </section>
+                {section.details}
+              </section>
+            </div>
+            {aside}
           </div>
-          {aside}
         </div>
-      </div>
-    </main>
+      </main>
     </DetailTransition>
   );
 }

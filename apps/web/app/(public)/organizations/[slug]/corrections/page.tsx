@@ -8,6 +8,7 @@ import { organizationPictures } from "../../pictures";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 
 export const dynamic = "force-dynamic";
@@ -68,7 +69,7 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
       };
 
   return (
-    <article className={`${styles["page"]} bp-system`}>
+    <article className={cn(styles["page"], "bp-system")}>
       <div className={styles["shell"]}>
         <Link className={styles["back"]} href={page}>
           <span aria-hidden="true">←</span> {organization.displayName}

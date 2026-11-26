@@ -75,6 +75,7 @@ import {
 } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { cn } from "@/lib/utils";
 import { answerLine } from "@/organizations/employerAnswer";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
 import { readRoleAnswers } from "@/organizations/roleAnswersRead";
@@ -549,7 +550,7 @@ export default async function JobDetailPage({ params }: Props) {
                 ? `/jobs/employer/${employerCollection.slug}`
                 : compiledJob.employerPath
             }
-            className={`${styles["employerLink"]} focus-blue`}
+            className={cn(styles["employerLink"], "focus-blue")}
           >
             {employer} careers
             {employerCollection

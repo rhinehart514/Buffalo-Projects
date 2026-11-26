@@ -37,7 +37,7 @@ export default function ReportsPage() {
     })),
   });
   return (
-    <article className="bp-system mx-auto w-full max-w-[860px] px-5 py-16 sm:px-8 sm:py-24">
+    <article className="bp-system mx-auto w-full max-w-215 px-5 py-16 sm:px-8 sm:py-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}

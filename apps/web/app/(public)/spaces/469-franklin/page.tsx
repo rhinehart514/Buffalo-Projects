@@ -13,6 +13,7 @@ import {
 } from "@/composition/publicSpaces";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import { LEGACY_469_SPACE_RECORD } from "@/spaces/publicIndex";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -60,7 +61,7 @@ function draftPage() {
   );
   const events = place ? fallbackEvents(place.id) : [];
   return (
-    <article className={`${styles["recordPage"]} bp-system`}>
+    <article className={cn(styles["recordPage"], "bp-system")}>
       <div className={styles["frame"]}>
         <nav className={styles["breadcrumb"]} aria-label="Breadcrumb">
           <Link href="/spaces">Spaces</Link>

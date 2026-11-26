@@ -22,6 +22,8 @@ import styles from "./EmailDoorField.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { cn } from "@/lib/utils";
+
 import "@/tokens/profileInstrument.css";
 
 export interface EmailDoorFieldProps {
@@ -195,7 +197,7 @@ export function EmailDoorField({
   if (phase === "sent") {
     const inboxes = inboxesFor(sentTo);
     return (
-      <div data-instrument className={`${styles["door"]} ${className ?? ""}`}>
+      <div data-instrument className={cn(styles["door"], className ?? "")}>
         <div className={styles["sent"]} ref={sentRef} tabIndex={-1}>
           <p className={styles["sentLine"]} role="status" aria-live="polite">
             Link sent to <strong>{sentTo}</strong>.
@@ -241,7 +243,7 @@ export function EmailDoorField({
           <Button
             variant="surface"
             type="button"
-            className={`${styles["text"]} ${styles["muted"]}`}
+            className={cn(styles["text"], styles["muted"])}
             onClick={useAnother}
           >
             Use another email
@@ -261,7 +263,7 @@ export function EmailDoorField({
   return (
     <form
       data-instrument
-      className={`${styles["door"]} ${className ?? ""}`}
+      className={cn(styles["door"], className ?? "")}
       onSubmit={onSubmit}
       noValidate
     >

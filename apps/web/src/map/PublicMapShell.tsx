@@ -92,6 +92,7 @@ import {
 import { boardDate } from "@/incubator/night";
 import { OPENING_NIGHT, openingNightPhase } from "@/incubator/openingNight";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
+import { cn } from "@/lib/utils";
 
 const PublicMapCanvas = dynamic(
   () => import("./PublicMapCanvas").then((module) => module.PublicMapCanvas),
@@ -1730,7 +1731,7 @@ export function PublicMapShell({
   return (
     <Field
       as="div"
-      className={`${styles["shell"]} bp-system`}
+      className={cn(styles["shell"], "bp-system")}
       data-cohorts={cohortsOpen ? "true" : undefined}
       data-bp-map-shell
       data-lens={activeLens}

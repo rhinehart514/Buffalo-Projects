@@ -9,6 +9,7 @@ import { SettingsInlineAction } from "./SettingsAtoms";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
+import { cn } from "@/lib/utils";
 import { initials } from "@/profile/modelShared";
 import { storage } from "@/services/firebase";
 import { logger } from "@/utils/logger";
@@ -186,7 +187,7 @@ export function AvatarUpload({
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
         aria-label="Change picture"
-        className={`focus-blue ${s["faceButton"]}`}
+        className={cn("focus-blue", s["faceButton"])}
       >
         {/* Their initials sit under the picture, so a missing or slow picture
             still shows a face. */}

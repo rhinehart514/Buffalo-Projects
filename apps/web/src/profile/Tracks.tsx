@@ -41,6 +41,7 @@ import { CoverImage } from "@/components/ui/CoverImage";
 import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
 import { Thumb } from "@/components/ui/Thumb";
+import { cn } from "@/lib/utils";
 
 /** What can be open under a track: its move, its agent's step, one face, its sharing. */
 export type TrackPart = "reply" | "sharing" | "work" | `face:${string}`;
@@ -186,7 +187,7 @@ function WorkPanel({
     <Panel
       ref={panel}
       tabIndex={-1}
-      className={`${styles["panel"]} ${styles["trackPanel"]}`}
+      className={cn(styles["panel"], styles["trackPanel"])}
       aria-label={`${work.agent} on ${row.name}`}
       {...FLOAT}
     >
@@ -336,7 +337,7 @@ function FaceSheet({
     <Panel
       ref={sheet}
       tabIndex={-1}
-      className={`${styles["panel"]} ${styles["trackSheet"]}`}
+      className={cn(styles["panel"], styles["trackSheet"])}
       aria-label={`${person.name} opened ${row.name}`}
       // SAFETY: a custom property is a valid style key that React's type omits.
       style={{ "--x": `${((at - 0.5) / COLUMNS) * 100}%` } as CSSProperties}
@@ -878,7 +879,7 @@ export function TracksView({
   const laneStops = useRovingStops(lane, false);
   return (
     <div
-      className={`${styles["tracks"]} ${enter["view"]}`}
+      className={cn(styles["tracks"], enter["view"])}
       role="table"
       aria-label="Your projects, two weeks back and two ahead"
       // SAFETY: a custom property is a valid style key that React's type omits.
@@ -915,7 +916,7 @@ export function TracksView({
         >
           <span role="rowheader" className={styles["trackLabel"]}>
             <span className={styles["trackName"]}>Coming up</span>
-            <span className={`${styles["label"]} ${styles["trackWide"]}`}>
+            <span className={cn(styles["label"], styles["trackWide"])}>
               {plural(model.ahead.length, "event", "events", true)}
             </span>
           </span>
