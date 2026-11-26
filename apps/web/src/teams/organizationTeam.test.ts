@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   acceptInvite,
@@ -89,6 +89,10 @@ function projection(): OrganizationPublicProjectionV1 {
 }
 
 describe("an Organization's team", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("starts with the first person granted the page, who owns it, and links the Organization to it", async () => {
     const { db } = createFirestoreFixture();
     const { teamId, started } = await joinOrganizationTeam(
@@ -142,6 +146,9 @@ describe("an Organization's team", () => {
   });
 
   it("lets a teammate invited by link see the Organization's roles and events, newest roles first and events at their next date", async () => {
+    // The view picks each event's next date from today, so today is pinned.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now);
     const { db } = createFirestoreFixture();
     const { teamId } = await joinOrganizationTeam(
       { ...moog, uid: "avery" },
