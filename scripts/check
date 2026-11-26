@@ -1,5 +1,5 @@
 #!/bin/sh
-# The fast gate: lint ratchets, architecture boundaries and script tests, in
+# The fast gate: lint ratchets, design-system lint, architecture boundaries and script tests, in
 # under a minute. `scripts/check --full` runs `pnpm verify:quick` as well.
 set -e
 cd "$(dirname "$0")/.."
@@ -14,6 +14,7 @@ fi
 
 pnpm --silent lint:anti-slop
 pnpm --silent lint:workspace
+pnpm --silent --filter @buffalo/web lint:design-system
 pnpm --silent test:scripts
 
 if [ "$1" = "--full" ]; then

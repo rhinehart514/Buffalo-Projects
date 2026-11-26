@@ -56,10 +56,10 @@
     "plugin:package": "node scripts/package-buffalo-plugin.mjs"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.78.0",
+    "@oxlint/plugins": "1.95.0",
     "@vitest/coverage-v8": "^3.2.7",
     "lefthook": "^1.13.6",
-    "oxlint": "1.78.0",
+    "oxlint": "1.95.0",
     "vitest": "^3.2.7"
   },
   "pnpm": {

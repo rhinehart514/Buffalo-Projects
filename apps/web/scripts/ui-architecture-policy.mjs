@@ -140,11 +140,9 @@ const IMPORT_PATTERNS = [
 ];
 const legacyReactWrapperPattern =
   /\b(?:(?:React\.)?forwardRef|(?:React\.)?useContext)\s*(?:<|\()/gu;
-const nativeProductControlPattern = /<(button|input|textarea|select)\b[^>]*>/gu;
 const drawnPathPattern = /<path\b[^>]*?\bd\s*=\s*["'][^"']+["']/gu;
 const namedImportPattern =
   /\bimport\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/gu;
-const NATIVE_CONTROL_EXEMPT_FILES = new Set(["app/global-error.tsx"]);
 
 // One overlay engine (blueprint §6.1): only the primitives and patterns write
 // an overlay role or a native <dialog>. Each finding's value names the fix.
@@ -170,7 +168,6 @@ export const UI_ARCHITECTURE_FINDING_NAMES = [
   "retired ui component import",
   "legacy React wrapper pattern",
   "ui primitive data-slot missing",
-  "native product control",
   "hand-rolled overlay",
   "inline svg icon",
   "retired profile part",
@@ -230,18 +227,6 @@ function expectsUiDataSlot(file) {
   );
 }
 
-function isAllowedNativeControl({ file, element, tag }) {
-  if (file.startsWith(UI_PREFIX) || NATIVE_CONTROL_EXEMPT_FILES.has(file)) {
-    return true;
-  }
-
-  return (
-    element === "input" &&
-    (/\btype\s*=\s*["']file["']/u.test(tag) ||
-      /\bdata-native-control\s*=\s*["']honeypot["']/u.test(tag))
-  );
-}
-
 export function collectUiArchitectureFindings({ file, source }) {
   const findings = [];
 
@@ -284,25 +269,6 @@ export function collectUiArchitectureFindings({ file, source }) {
           index: match.index ?? 0,
           name: "retired profile part",
           value: `${name} moved: import it from ${PROFILE_PART_HOMES[name] ?? "its own module (see src/profile)"}`,
-        }),
-      );
-    }
-  }
-
-  if (/\.[jt]sx$/u.test(file)) {
-    for (const match of source.matchAll(nativeProductControlPattern)) {
-      const element = match[1];
-      const tag = match[0];
-      if (!element || isAllowedNativeControl({ file, element, tag })) {
-        continue;
-      }
-      findings.push(
-        findingAt({
-          file,
-          source,
-          index: match.index ?? 0,
-          name: "native product control",
-          value: element,
         }),
       );
     }

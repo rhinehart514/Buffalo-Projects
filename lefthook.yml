@@ -12,6 +12,10 @@ pre-commit:
       root: "apps/web/"
       glob: "apps/web/{app,src}/**.{ts,tsx}"
       run: node --max-old-space-size=6144 ./node_modules/eslint/bin/eslint.js --max-warnings=0 --no-warn-ignored {staged_files}
+    design-system:
+      root: "apps/web/"
+      glob: "apps/web/{app,src}/**.tsx"
+      run: pnpm exec oxlint -c oxlint.design.config.ts {staged_files}
     anti-slop:
       glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
       run: node scripts/check-anti-slop-baseline.mjs --files {staged_files}

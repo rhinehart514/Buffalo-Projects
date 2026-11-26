@@ -86,7 +86,11 @@ VERCEL_ENV_VARS.txt
 
 # Lock files
 .playwright-mcp/
-.claude/
+# Local Claude state; the project's design-system skill is shared.
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/design-system/
 agents/
 !apps/web/src/services/agents/
 !apps/web/app/(public)/agents/

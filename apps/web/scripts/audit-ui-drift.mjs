@@ -111,10 +111,6 @@ const VISUAL_CHECKS = [
       /(?<![&a-z0-9])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![a-z0-9-])|(?:\b|(?<=_))(?:rgba?|hsla?|oklch)\((?!\s*var\()|\b(?:bg|text|border)-(?:white|black|slate|zinc|neutral|gray|stone|amber|orange|emerald|green|blue|indigo|purple|red|pink)-/giu,
   },
   {
-    name: "arbitrary radius",
-    pattern: /rounded-\[[^\]]+\]/g,
-  },
-  {
     name: "suppressed focus style",
     pattern: /focus-visible:ring-0|:focus-visible\s*\{\s*outline:\s*none/g,
   },

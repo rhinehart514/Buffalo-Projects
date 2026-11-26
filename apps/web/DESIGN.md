@@ -1,6 +1,6 @@
 # Web design system
 
-Use shared roles and primitives so each page inherits the same behavior and appearance. Paths below are relative to `apps/web`. The look is the lake foundation (November 2026): a cool grey-blue field, white raised planes, one blue. Controls are 40px high with a 12px radius, tags and badges 6px, frames 24px. Structure comes from tone, space and one shadow, not from borders, hairlines or glows. The before and after of every token and primitive is drawn in the Pen foundation file, sheets "Old to new".
+Use shared roles and primitives so each page inherits the same behavior and appearance. Paths below are relative to `apps/web`. The look is the lake foundation (November 2026): a cool grey-blue field, white raised planes, one blue. Controls are 40px high with a 12px radius, tags and badges 6px, frames 24px. The before and after of every token and primitive is drawn in the Pen foundation file, sheets "Old to new".
 
 ## Tokens and roles
 
@@ -58,31 +58,13 @@ Use `bg-background`/`text-foreground` for the page, `bg-card`/`text-card-foregro
 
 ## Choose an existing primitive
 
-Import directly from `@/components/ui/<file>`; behavior vendors belong behind these wrappers.
-
-| Job                     | Reach for                                                                                                                                                                                                                                                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Action                  | `Button`; on profile and org screens `variant="move"` / `"move-quiet"` with `hint` (its key) and `working` (its word while pending); `ConfirmButton` for a two-press action that can't be undone                                                                                                                                                  |
-| Form field              | `Field` with `Input`, `Textarea`, `Select`, `Checkbox` or `Switch`                                                                                                                                                                                                                                                                                |
-| Selection               | `SegmentedControl`, `ChoiceCard`, `tabs`; `Toggle` (`variant="filter"` or `"chip"`), grouped by `FilterToggleGroup` from `Filter`                                                                                                                                                                                                                 |
-| Compact label or status | `Tag` (`tone` default, `muted`, `success`, `warning` or `danger`; `fill="bare"`; `logo`; `onRemove` for a removable one); `StatusWord` states a status as a word in its tone, never a dot                                                                                                                                                         |
-| Object container        | `Plate`. The variant is its elevation role: `surface` (the white plane), `raised`, `selected`, `warning`, `success`, or `floating` (a sheet with its own fixed inset and stack). `padding` and `radius` set the plane's geometry. `PlateHeader`, `PlateTitle`, `PlateDescription`, `PlateContent`, `PlateFooter` and `PlateMeta` are its anatomy. |
-| Table without rules     | `Rows` and `Row`                                                                                                                                                                                                                                                                                                                                  |
-| Page frame              | `PageShell` and `PageHeader`                                                                                                                                                                                                                                                                                                                      |
-| Overlay or menu         | `Dialog`, `Popover`, `DropdownMenu`; `Tooltip` names a control on hover or focus, beside an `aria-label` and never instead of one, and never `title=` (`Tooltip.Provider` is in `SurfaceProviders`); `Autocomplete` for a text box with suggestions                                                                                                                                                                                                                                                                                                               |
-| Feedback                | `Skeleton`; anything that just happened goes through `say()` from `@/components/patterns/Say/say` (capsule by default, `look: "toast"` for the corner toast); `Empty` from `@/components/patterns/Empty` for a place with nothing to show: `nothing-yet`, `error` (announced, with a retry; `page` fills a route's error boundary) or `gated`; `LinkPending` inside a `Link` for a row that is on its way |
-| Icon, key, tick         | `Icon` (the product's drawn icons; vendor icons stay behind `@/icons`), `Key`, `Check`, `Count`                                                                                                                                                                                                                                                   |
-| Person or picture       | `Face`, `AgentFace`, `Thumb`, `CoverImage`, `OwnPicture`                                                                                                                                                                                                                                                                                          |
+Every primitive and pattern is listed by job, with when to pick its neighbour instead, in [`src/components/INDEX.md`](src/components/INDEX.md). Import directly from `@/components/ui/<file>` or `@/components/patterns/<file>`; behavior vendors belong behind these wrappers. The conventions and "not X, use Y" rules are in the `design-system` skill (`.claude/skills/design-system/SKILL.md`).
 
 `Card`, `Surface`, `Badge`, `Alert`, `EmptyState`, `ErrorState`, `Toaster`, the composition `Plate` and `Rows`, and the profile kit in `profile/parts.tsx` were merged into these. `pnpm verify:design-system` fails on an import of a retired path and names its replacement.
 
-## Page scope and guardrails
-
-Keep page-only aliases on that page's root in its colocated CSS module, referencing generated or semantic variables. For a genuinely distinct palette, author values in token sources, then bind them locally; Vision's `buildSeason` tokens are the existing example. Promote an alias to shared semantics only when unrelated features need the same role.
-
-Never add hardcoded colors (including arbitrary Tailwind color literals), a new global CSS file, or a duplicate primitive. Extend the owning tokens, existing stylesheet or existing primitive instead.
-
 ## Checks
+
+**Design-system lint.** `pnpm lint:design-system` runs [outtrue](https://github.com/jakubkrehel/outtrue) (Oxlint, `oxlint.design.config.ts`) over the Tailwind classes in `app/` and `src/`: raw lengths and colours, a raw `<button>`, `<input>`, `<select>` or `<textarea>` where a primitive exists, a `className` that restyles a primitive instead of placing it, classes built with template literals, a file in `components/ui` or `components/patterns` with no line in `src/components/INDEX.md` (`index-in-sync`), and the rest of outtrue's recommended set. Every error names its fix. It runs in `scripts/check` and on staged files at commit. Existing violations are counted per file in `scripts/design-system-baseline.json`; a file over or under its count fails, so after a fix run `pnpm lint:design-system:baseline` to record the lower count. CSS modules are outside its reach; the UI audit below still covers them.
 
 Run `pnpm --filter @buffalo/web verify:design-system` and `pnpm lint:workspace`. The UI audit (`scripts/audit-ui-drift.mjs`, token rules in `scripts/audit-ui-drift-tokens.mjs`) scans `app/` and `src/`, including tests and handwritten theme CSS, for hex/rgb/hsl/oklch literals and existing architecture rules. Hand-written token CSS and TS in `src/tokens/` (the surface palettes, `brand.ts`, `email.ts`, `buildSeason.ts`) is scanned like product code; only `src/tokens/source/`, `src/tokens/generated/`, `*.generated.*` and `src/tokens/profileInstrument.css` (moving into the token sources) are excluded. `hsl(var(--role))` and equivalent variable wrappers are allowed. The source ratchet rejects new or duplicated file/value/source-line findings; removals pass without refreshing the baseline.
 
@@ -103,28 +85,6 @@ One of each, enforced by the same audit with a message that names the fix:
 A primitive's own material lives in `styles/component-foundation.css`, keyed on its `data-slot`, never in a CSS module of its own: a module shared by public and profile pages regroups the CSS chunks Next emits, and every cross-file tie on the profile screens can flip. Profile screens still style kit parts in context by `[data-slot="key"]`, `"check"`, `"face"`, `"thumb"` and `"agent-face"`, and the move's material in `src/profile/Instrument.module.css` keys on `[data-variant="move"]`; these go when that sheet is split.
 
 `--update-baseline` explicitly accepts reviewed identities. A second guard compares each baseline category's occurrence total with merge-base/main; increases require branch commit trailers such as `UI-drift-growth: hardcoded-color +1 -- <reason>`. Rule names use hyphens. This shares the anti-slop growth helper and runs through workspace lint on every push. Lower totals pass freely. The global-file and duplicate-primitive rules still require review; the audit does not prove semantic reuse.
-
-## Profile and org surfaces
-
-The earlier rules for these screens were removed on 15 Nov 2026 (they are in git history before this change). They produced narrow, empty, hard-to-read screens. Two rules stand:
-
-- **A page has no width of its own.** No screen sets a page-level `max-width`. A wider window gets more beside what is there (a second list, the detail pane always open), never wider rows and never empty margin. Check every screen at 390, 1440, 1920 and 2560.
-- **The ground is near-white and a plate is white.** Depth is a plate's edge and shadow, never a grey field. Anything you type into is a white field with one edge: no grey fill, no inner shadow.
-- **A plate is an object, and plates stack 16 apart.** Home has one: the week. Team is two columns of them from 1320px, each headed by its own name with its one way to add at the far end. Settings is its sections down the leading side and the one in view on a plate.
-- **No hairlines.** Rows and sections are set apart by room and a hover ground, on the public organization page too.
-- **Making something opens a sheet over the page, never a form inside it.** Posting a role or an event is `OfferingComposer` in a dialog: the sheet's title, the name typed as the largest thing on it, then sections with a small name over one control, all on one edge, and the actions in a band at the foot with the one blue move at its far end. A day is a tile from the week ahead, a time a pressed chip or typed as said ("6:30"), pay a figure and its unit read back as the posting will say it, a place offered from where Buffalo already meets. What is missing is said under its own section in our words, never in a browser bubble.
-- **Overlays come from two patterns.** A sheet over the page is `Sheet` (`components/patterns/Sheet`, on the `Dialog` engine: focus trapped, given back to the opener, Escape closes unless it is locked for a save). A panel opened in place under its row is `Panel` (`components/patterns/Panel`: not modal, gives focus back when it closes). Nothing else writes `role="dialog"`, `role="menu"` or `<dialog>`; the `hand-rolled overlay` ratchet names the fix, and the three hand-rolled menus and the vision folder dialog it baselines only go down.
-- **Nothing of your own yet is never an empty screen.** A view with nothing personal to show leads with what is live in Buffalo for that person: real roles, events and organizations, never outlines or invented rows.
-
-## Getting in: the email door
-
-One email is the whole way in, everywhere a signed-out person acts (role and event pages, the You menu, alerts, cohort and Vision forms, `/signin`, `/join`). Use `EmailDoorField` from `src/emailDoor`; never build another sign-up form.
-
-- **Rest:** a Move pill in the person's words ("Ask if it's still open"). It opens in place into an `fi / Field` with a trailing "Send link" pill. The height is reserved, so nothing below moves. Esc closes it.
-- **Sent:** the same spot names the address and the next step on this page. Then quiet text actions: Open Gmail or Outlook, Resend (mono 30 s clock), Use another email.
-- **Done:** the link lands back where the person started, the action already finished, with one dark Say line (`DoorSaid`).
-- **Copy:** never "magic link" or "early access", and never a promise the product doesn't keep (an interest that notifies nobody says so).
-- **On a dark page:** rebind `--fi-ink`, `--fi-muted` and `--fi-blue-text` on the page root (see Vision).
 
 ## Proving a refactor changes nothing
 

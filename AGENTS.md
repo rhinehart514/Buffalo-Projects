@@ -150,15 +150,17 @@ Got corrected by the maintainer? Fix it, then make it impossible to happen again
 
 A rule gets a row here only once something actually fails when it's broken. Rules nobody enforces are vibes.
 
-| Rule | Enforced by |
-| --- | --- |
-| Checks run on the pinned Node version | `scripts/check` stops and names the `mise exec` command |
-| Lint debt only goes down | `pnpm lint:anti-slop` and `pnpm lint:workspace` (pre-commit, pre-push) |
-| Modules import only what their layer allows | `scripts/check-architecture-boundaries.mjs` through `pnpm lint:workspace` |
-| Colors come from tokens, not literals | ESLint `no-restricted-syntax` in `apps/web/eslint.config.mjs` and `pnpm --filter @buffalo/web verify:design-system` |
-| Every schema.org Dataset node names its license | `anti-slop/require-dataset-license` in `pnpm lint:anti-slop` |
-| No emoji in commit messages | lefthook `commit-msg` |
-| PR text free of names, emails and home paths | Nothing runs `scripts/check-pr-privacy.mjs` automatically |
+| Rule                                                                                                                                  | Enforced by                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Checks run on the pinned Node version                                                                                                 | `scripts/check` stops and names the `mise exec` command                                                                                                                                                           |
+| Lint debt only goes down                                                                                                              | `pnpm lint:anti-slop` and `pnpm lint:workspace` (pre-commit, pre-push)                                                                                                                                            |
+| Modules import only what their layer allows                                                                                           | `scripts/check-architecture-boundaries.mjs` through `pnpm lint:workspace`                                                                                                                                         |
+| Tailwind classes stay on the design system: no raw values, no rebuilt primitives, no restyled primitives, no template-literal classes | [outtrue](https://github.com/jakubkrehel/outtrue) through `pnpm --filter @buffalo/web lint:design-system` (`scripts/check`, pre-commit); existing debt per file in `apps/web/scripts/design-system-baseline.json` |
+| Every file in `components/ui` and `components/patterns` has a line in `apps/web/src/components/INDEX.md` | outtrue `index-in-sync` through `pnpm --filter @buffalo/web lint:design-system` |
+| Colors come from tokens, not literals                                                                                                 | ESLint `no-restricted-syntax` in `apps/web/eslint.config.mjs` and `pnpm --filter @buffalo/web verify:design-system`                                                                                               |
+| Every schema.org Dataset node names its license                                                                                       | `anti-slop/require-dataset-license` in `pnpm lint:anti-slop`                                                                                                                                                      |
+| No emoji in commit messages                                                                                                           | lefthook `commit-msg`                                                                                                                                                                                             |
+| PR text free of names, emails and home paths                                                                                          | Nothing runs `scripts/check-pr-privacy.mjs` automatically                                                                                                                                                         |
 
 ## Releasing
 
@@ -178,12 +180,15 @@ Before you create a file or folder, find its owner in the Domain ownership table
 
 AI reads are the fallback behind a zod contract per record, never the backbone, and there is no OpenAI dependency. The evidence is in `docs/typed-ingestion/`.
 
-## Taste
+## Design
 
-Design is the product. Not a coat of paint on it. Before you touch web UI, tokens or primitives, read the values in [DESIGN.md](DESIGN.md), the composition rules in the [design system guide](apps/web/DESIGN.md), and the `buffalo-projects-brand` skill (`.agents/skills/buffalo-projects-brand/SKILL.md`) for what a token can't say.
+Read the `design-system` skill (`.claude/skills/design-system/SKILL.md`) before building any UI. Read the [component index](apps/web/src/components/INDEX.md) before deciding a component doesn't exist.
 
-- Spatial. One clear hierarchy. Structure comes from tone, space and one shadow. Not borders, not hairlines, not glows.
-- Blue is an accent. No blue gradients. No full blue backgrounds. Nothing checks this yet, so you have to.
-- No bento grids. No empty-feeling screens. No dots. If you could swap our logo for someone else's and nobody would notice, it's slop. Start over.
-- Making something opens a sheet, never an inline form. Sign-in is `EmailDoorField`. Never say "magic link".
-- Use the primitives and tokens that exist. No hardcoded colors. No global CSS file. No duplicate primitives.
+Primitives live in `apps/web/src/components/ui`, patterns in `apps/web/src/components/patterns`, composites in their domain. Values live in the token sources (`apps/web/src/tokens/source`), mirrored in [DESIGN.md](DESIGN.md); the [design system guide](apps/web/DESIGN.md) holds token tiers and the parity tools.
+
+- `ui` and `patterns` never import a domain. A composite moves down once a second domain needs it.
+- `className` on a primitive places it. A new look is a variant in the component's file.
+- No colour literals and no arbitrary lengths. Use a role from `roles.tokens.json`.
+- A new primitive or pattern gets its index line in the same change; `pnpm lint:design-system` fails without it.
+
+**A redesign is underway in [pen.dev](https://pen.dev).** The design system lives in `output/design-system/buffalo-design-system.pen` (Foundations, Controls, Overlays and feedback; reusable Button, Field, SegmentedControl, ChoiceCard, Badge, Tag). It is the reference for new and reworked screens. Ship it through the tokens and primitives above, never around them. `.pen` files are encrypted: read and edit them only through the pencil MCP, never `Read` or `grep`. Everything else under `output/` is exploration or archive, not a decision.
