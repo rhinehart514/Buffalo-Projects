@@ -44,6 +44,7 @@ import {
 } from "./tableModel";
 import { TracksView, type TrackPart } from "./Tracks";
 import type { ProfileActions } from "./useProfile";
+import { BoardVariants, useBoardVariant } from "./variants/BoardVariants";
 import { useView, type View } from "./view";
 import { ViewSwitch } from "./ViewSwitch";
 import { WeekView } from "./Week";
@@ -56,6 +57,7 @@ import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
 import { Key } from "@/components/ui/Key";
 import { Thumb } from "@/components/ui/Thumb";
+import { cn } from "@/lib/utils";
 import type { SharingLevel } from "@/projectImport/model";
 import { WANT_WORDS, wantKindSchema, type WantKind } from "@/wants/contracts";
 
@@ -372,7 +374,7 @@ function Row({
             >
               <span
                 key={row.sharing.word}
-                className={`${styles["word"]} ${styles["swap"]}`}
+                className={cn(styles["word"], styles["swap"])}
                 data-tone={row.sharing.tone}
               >
                 {row.sharing.word}
@@ -628,7 +630,9 @@ export function ProjectsScreen({
   useEffect(() => keepLayout(layout), [layout]);
   // Projects, or the same days by person or by call.
   const view = useView();
-  const lanes = view !== "projects";
+  // HARNESS: board variants replace the table while ?__variant= is set.
+  const boardVariant = useBoardVariant();
+  const lanes = view !== "projects" || boardVariant !== null;
   // The tab's title and focus follow the view, which changes without a page load.
   const heading = useRef<HTMLHeadingElement>(null);
   const shownView = useRef(view);
@@ -1086,7 +1090,11 @@ export function ProjectsScreen({
           {view === "people" || view === "jobs" ? null : (
             <button
               type="button"
-              className={`${styles["primary"]} ${styles["newProject"]} ${chrome["hinted"]}`}
+              className={cn(
+                styles["primary"],
+                styles["newProject"],
+                chrome["hinted"],
+              )}
               style={{ "--hint-gap": "8px" } as CSSProperties}
               aria-expanded={adding}
               aria-keyshortcuts="n"
@@ -1147,6 +1155,9 @@ export function ProjectsScreen({
         </p>
       ) : null}
       {view === "week" ? <WeekView model={model} actions={actions} /> : null}
+      {view === "projects" && boardVariant ? (
+        <BoardVariants rows={model.rows} active={boardVariant} />
+      ) : null}
       {view === "people" || view === "jobs" ? (
         <ListsView key={view} view={view} model={model} actions={actions} />
       ) : null}
@@ -1176,7 +1187,11 @@ export function ProjectsScreen({
       <div
         data-offstage={layout === "tracks" || lanes ? "" : undefined}
         inert={layout === "tracks" || lanes}
-        className={`${styles["table"]} ${layout === "tracks" || lanes ? "" : enter["view"]} ${layout === "results" ? styles["resultsTable"] : ""}`}
+        className={cn(
+          styles["table"],
+          layout === "tracks" || lanes ? "" : enter["view"],
+          layout === "results" ? styles["resultsTable"] : "",
+        )}
         role="table"
         aria-label="Your projects"
         data-empty-people={noPeople ? "" : undefined}
