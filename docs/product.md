@@ -16,6 +16,7 @@ Buffalo Projects is **startup ecosystem infrastructure**: the foundation that ma
 
 Newest first. Strategy notes in the untracked `founder/` folder are not commitments until recorded here.
 
+- **11/29: builders get the record before the network.** Two months of participation features (asks, credits, responses, vouches, teams, the waitlist) produced 1 recent non-admin account, 0 recent non-admin work entries and 0 outside MCP callers in 7 days. `/builders` and `/asks` are empty, and every builder button ends at the closed beta. The ten drafts built by hand from public evidence (11/26) were too thin and too old to be worth having. So the builder side stops building for a network and builds what one person gets alone. The full rules are under [Builders](#builders).
 - **11/29: Opportunity to Action retired** in favor of the 11/17 frame. The `/shipped` Build area, exhibit and production pages left the public site (see [Frozen](#frozen)).
 - **11/24: how people take part in projects.** Buffalo Projects is the ground, not a studio: it never picks projects, places people, sets terms, takes a stake or matches anyone.
   - **One project identity.** Everything an outsider does attaches to the Work Project. A Grid entry points to it by stored id, not repository name.
@@ -62,12 +63,37 @@ Anyone, or any agent, finds what is open in WNY right now (a role, an event, an 
 
 ### Builders
 
-One place for what a person is making, kept true from evidence (commits, sites, Results, confirmed roles) rather than self-description. Worth having on day one for one person. Makers of every kind count: a mural is a Project as much as a repo.
+One place for what a person is making, kept true from evidence (commits, sites, deploys, a shop, a page someone else wrote about them, confirmed roles) rather than self-description. Makers of every kind count: a mural is a Project as much as a repo.
+
+**What one builder gets alone, on day one.** Their work, read from evidence they already have and checked every night, private until they publish. They use it three ways:
+
+1. **Know where things stand.** What is live, what broke, what shipped this week, on the site and in their own agent (`buffalo check`, `buffalo context`, `buffalo recall`). This works with no one else on the platform.
+2. **Hand it over instead of retyping it.** One link, or one agent read, that a program, employer, customer or collaborator can trust because every line shows its source and when it was last checked.
+3. **Ask when they need something.** An ask on a Project is the only way others come in. The owner writes it and approves it.
+
+**Order of work.** Each step ships only after the one before it works for real people.
+
+1. **One honest door.** `/builders` is the single place a builder starts: published builders, open asks, and the way in. The site bar says Builders, not Asks or Opportunities. Every button tells the truth about the beta: while it is closed, the way in is the waitlist.
+2. **Coders first, through tools they already run.** GitHub, the CLI and the builder MCP, because that evidence is machine-readable and the tools already work every day.
+3. **Other makers by confirming what's theirs.** We put together a private draft from public evidence, and the person accepts or rejects each line. Nothing is shown to anyone until they do. This needs Statements that can hold a third-party page, a URL, a partial date and an end date before any draft is shown.
+4. **Agents read people the day people are public.** The public MCP gets builder and Project reads in the same change that opens public profiles.
+
+**Opening, each step Jacob's switch.** First, ten builders let in by hand, starting with Tuesday-night regulars. Then public profiles, once those ten have published something they chose. Then the waitlist, in batches we can look after.
+
+**What we count.** Weekly, non-admin only:
+- builders whose record updated from evidence in the last seven days
+- published records opened by someone other than the owner
+- asks answered
+
+Not signups, waitlist size or page views.
+
+**What stops.** No new participation features (engagements, responses beyond asks, team features, vouches) until ten builders publish. No public page about a person who hasn't confirmed it. No matching, ranking, leaderboards or counts of people.
+
+**When to re-decide.** If by February 28, 2027 fewer than ten non-admin builders keep a record current for four straight weeks, the builder side is re-decided: fold it into organizations and discovery, or keep it as the builder tools alone.
 
 - Stage is computed from evidence, never typed. Credit needs both sides. Vouches are labeled, never ranked.
 - One Project, many places. A Grid entry, a profile row and a Team view are the same Work Project, never copies.
 - Owners edit in place as a private draft and publish on purpose.
-- Don't build for a network that doesn't exist. Ask what a single builder gets alone.
 - Gates: public profiles sit behind `PUBLIC_PROFILES_OPEN`; `/app` sits behind the beta gate.
 
 ### Organizations
@@ -128,6 +154,7 @@ Built, but no new work until a real builder pulls on them. Ask Jacob before exte
 
 - **Exhibit, Weekly output, Ship log, Vouch.** Parallel proof-of-work containers next to Stage and Credits. Off the public site: the `/shipped` Build area, exhibit and production pages and their public APIs and MCP tools are removed, and public reads carry no vouches. Owner-side tools and stored records remain.
 - **Brief, Delivery, Acceptance, Engagement update.** The requester state machine inside Project engagements. Credit's proposed-to-confirmed path is the live one.
+- **Teams, Project engagements beyond Credit, and Exchanges beyond ask responses.** Frozen 11/29 until ten builders publish (see [Builders](#builders)).
 
 ## Jobs terms
 
@@ -152,3 +179,5 @@ Regional terms: use "Western New York (WNY)" for the eight counties. Avoid Great
 - The first transaction the infrastructure enables end to end.
 - Which institutions pay for derived intelligence, and what they need first.
 - Completeness targets for the company register.
+- Whether `/start` stays public. It still lists the build invitations retired on 11/29, which propose work to builders. Removing a public URL is Jacob's call.
+- Who the first ten builders are, and when the beta lets them in.
