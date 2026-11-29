@@ -133,6 +133,25 @@ function rootFiles(ref, repoRoot) {
     )}\n`,
     "pnpm-workspace.yaml": 'packages:\n  - "apps/*"\n  - "packages/*"\n',
     ".gitignore": "node_modules\ndist\n*.log\n.DS_Store\ncoverage\n",
+    ".github/workflows/ci.yml": `name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test
+      - run: pnpm typecheck
+      - run: pnpm smoke
+`,
     "README.md": `# Buffalo Projects MCP and CLI
 
 The agent tools for [Buffalo Projects](https://buffaloprojects.com), the live, sourced record of startups, builders and opportunities in Buffalo and Western New York.
@@ -191,6 +210,7 @@ export function exportPublic({ ref = "origin/main", out, repoRoot }) {
   writeFileSync(join(out, "vitest.packages.config.ts"), vitestConfig);
 
   for (const [path, text] of Object.entries(rootFiles(ref, repoRoot))) {
+    mkdirSync(dirname(join(out, path)), { recursive: true });
     writeFileSync(join(out, path), text);
   }
   for (const manifest of ["apps/mcp/package.json", "apps/cli/package.json"]) {
