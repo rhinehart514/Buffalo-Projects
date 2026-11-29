@@ -35,18 +35,18 @@ export function generateStaticParams() {
 
 async function loadPage(slug: string) {
   const topic = findEventTopic(slug);
-  return topic
-    ? buildTopicPage(
-        topic,
-        (await readEventContext()).events,
-        todayIso(),
-        hostSlugLookup(),
-      )
-    : null;
+  if (!topic) {
+    return null;
+  }
+  const { events } = await readEventContext();
+  return {
+    page: buildTopicPage(topic, events, todayIso(), hostSlugLookup()),
+    events,
+  };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const page = await loadPage((await params).topic);
+  const page = (await loadPage((await params).topic))?.page;
   if (!page) {
     return {
       title: "Event topic not found",
@@ -62,18 +62,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EventTopicPage({ params }: Props) {
-  const page = await loadPage((await params).topic);
-  if (!page) {
+  const loaded = await loadPage((await params).topic);
+  if (!loaded) {
     notFound();
   }
+  const { page, events } = loaded;
   const { topic } = page;
   const path = eventTopicPath(topic.slug);
   const heading = topic.searchTitle;
   const calendarPath = `/events/calendar.ics?topic=${topic.slug}`;
-  const holidays = seasonalEvents(
-    (await readEventContext()).events,
-    todayIso(),
-  ).some((section) => section.rows.length > 0);
+  const holidays = seasonalEvents(events, todayIso()).some(
+    (section) => section.rows.length > 0,
+  );
   return (
     <>
       <script

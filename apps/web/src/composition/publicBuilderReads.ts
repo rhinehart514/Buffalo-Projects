@@ -319,10 +319,6 @@ async function fullBuilderRecordProjection(
     const visibleProjects = projects.filter((project) =>
       visibleIds.has(project.id),
     );
-    const workEntries = await dependencies.getPublicWork(builder.uid, {
-      visibleProjectIds: visibleIds,
-      limit: 50,
-    });
     const visibleVouches = vouches.filter((vouch) =>
       hasVisibleProjectScope(vouch.projectId, visibleIds),
     );
@@ -340,74 +336,105 @@ async function fullBuilderRecordProjection(
             .map((project) => project.id)
         : [],
     );
-    const roomMember =
-      input.readerUid && dependencies.shareRoom
-        ? await dependencies
-            .shareRoom(builder.uid, input.readerUid)
-            .catch(() => {
-              console.error("[public-builder] room membership unavailable", {
-                builderId: builder.uid,
-              });
-              return false;
-            })
-        : false;
-    const skillReader: SkillReader = {
-      kind: "public",
-      visibleProjectIds: new Set([...visibleIds, ...memberProjectIds]),
-      community: memberProjectIds.size > 0 || roomMember,
-    };
-    const shownSkills =
-      (await dependencies
-        .getShownSkills?.(builder.uid, skillReader)
-        .catch(() => {
-          console.error("[public-builder] optional evidence unavailable", {
-            builderId: builder.uid,
-          });
-          return [];
-        })) ?? [];
-
-    const credits = await Promise.all(
-      visibleProjects
-        .filter((project) => (project.coOwnerIds?.length ?? 0) > 0)
-        .map(
-          async (project) =>
-            [
-              project.id,
-              publicOwnerCredits(
-                await dependencies
-                  .getOwnerCredits(project, { pageOwnerUid: builder.uid })
-                  .catch(() => {
-                    console.error(
-                      "[public-builder] optional evidence unavailable",
-                      { builderId: builder.uid },
-                    );
-                    return [];
-                  }),
-              ),
-            ] as const,
-        ),
-    );
-    // Credits are additive: an outage drops them, never the profile.
-    let projectCredits: readonly PublicEngagementCredit[] = [];
-    let partyCredits: readonly PublicEngagementCredit[] = [];
-    try {
-      projectCredits = await dependencies.getOrganizationCredits(
-        visibleProjects
-          .filter((project) => project.privacy === "public")
-          .map((project) => ({
-            ownerId: project.builderId || builder.uid,
-            projectId: project.id,
-            projectPath: `/b/${encodeURIComponent(builder.handle)}/${encodeURIComponent(project.slug || project.id)}`,
-          })),
+    const readShownSkills = async () => {
+      const roomMember =
+        input.readerUid && dependencies.shareRoom
+          ? await dependencies
+              .shareRoom(builder.uid, input.readerUid)
+              .catch(() => {
+                console.error("[public-builder] room membership unavailable", {
+                  builderId: builder.uid,
+                });
+                return false;
+              })
+          : false;
+      const skillReader: SkillReader = {
+        kind: "public",
+        visibleProjectIds: new Set([...visibleIds, ...memberProjectIds]),
+        community: memberProjectIds.size > 0 || roomMember,
+      };
+      return (
+        (await dependencies
+          .getShownSkills?.(builder.uid, skillReader)
+          .catch(() => {
+            console.error("[public-builder] optional evidence unavailable", {
+              builderId: builder.uid,
+            });
+            return [];
+          })) ?? []
       );
-    } catch (error) {
-      console.error("[profile] organization credits unavailable", error);
-    }
-    try {
-      partyCredits = (await dependencies.getPartyCredits?.(builder.uid)) ?? [];
-    } catch (error) {
-      console.error("[profile] credits as a party unavailable", error);
-    }
+    };
+    // Credits are additive: an outage drops them, never the profile.
+    const readProjectCredits = async (): Promise<
+      readonly PublicEngagementCredit[]
+    > => {
+      try {
+        return await dependencies.getOrganizationCredits(
+          visibleProjects
+            .filter((project) => project.privacy === "public")
+            .map((project) => ({
+              ownerId: project.builderId || builder.uid,
+              projectId: project.id,
+              projectPath: `/b/${encodeURIComponent(builder.handle)}/${encodeURIComponent(project.slug || project.id)}`,
+            })),
+        );
+      } catch (error) {
+        console.error("[profile] organization credits unavailable", error);
+        return [];
+      }
+    };
+    const readPartyCredits = async (): Promise<
+      readonly PublicEngagementCredit[]
+    > => {
+      try {
+        return (await dependencies.getPartyCredits?.(builder.uid)) ?? [];
+      } catch (error) {
+        console.error("[profile] credits as a party unavailable", error);
+        return [];
+      }
+    };
+    // Every read below needs only the Projects; each optional one absorbs its
+    // own outage, so only the work read can fail the record.
+    const [
+      workEntries,
+      shownSkills,
+      credits,
+      projectCredits,
+      partyCredits,
+      grid,
+      asks,
+    ] = await Promise.all([
+      dependencies.getPublicWork(builder.uid, {
+        visibleProjectIds: visibleIds,
+        limit: 50,
+      }),
+      readShownSkills(),
+      Promise.all(
+        visibleProjects
+          .filter((project) => (project.coOwnerIds?.length ?? 0) > 0)
+          .map(
+            async (project) =>
+              [
+                project.id,
+                publicOwnerCredits(
+                  await dependencies
+                    .getOwnerCredits(project, { pageOwnerUid: builder.uid })
+                    .catch(() => {
+                      console.error(
+                        "[public-builder] optional evidence unavailable",
+                        { builderId: builder.uid },
+                      );
+                      return [];
+                    }),
+                ),
+              ] as const,
+          ),
+      ),
+      readProjectCredits(),
+      readPartyCredits(),
+      readGrid(dependencies, builder.uid),
+      readAsksOfProjects(dependencies, builder.uid, visibleProjects),
+    ]);
     const identity = identityProjection(
       builder,
       input,
@@ -417,13 +444,7 @@ async function fullBuilderRecordProjection(
       ...identity,
       cacheScope: input.readerUid ? "private" : identity.cacheScope,
       shownSkills,
-      projects: withAsks(
-        toPublicClientProjects(
-          visibleProjects,
-          await readGrid(dependencies, builder.uid),
-        ),
-        await readAsksOfProjects(dependencies, builder.uid, visibleProjects),
-      ),
+      projects: withAsks(toPublicClientProjects(visibleProjects, grid), asks),
       vouches: toPublicClientVouches(visibleVouches),
       workEntries: toPublicClientWorkEntries(workEntries),
       ownerCreditsByProject: Object.fromEntries(
@@ -597,14 +618,15 @@ export async function resolvePublicProjectRecord(
       : profileToken
         ? `/b/${input.handle}?token=${encodeURIComponent(profileToken)}`
         : null;
+  const [grid, asks] = await Promise.all([
+    readGrid(dependencies, builder.uid),
+    projectAsks(dependencies, builder.uid, project),
+  ]);
   const base = {
     builder: toPublicClientBuilder(builder, { githubStats: undefined }),
     project: {
-      ...toPublicClientProject(
-        project,
-        await readGrid(dependencies, builder.uid),
-      ),
-      ...(await projectAsks(dependencies, builder.uid, project)),
+      ...toPublicClientProject(project, grid),
+      ...asks,
     },
     builderHref,
     projectPath: project.slug || project.id,

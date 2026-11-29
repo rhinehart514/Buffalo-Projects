@@ -13,7 +13,7 @@ import {
 import {
   buildMapAreaGroups,
   createMarkerImage,
-  keepMarkerInsideMapFrame,
+  keepMarkersInsideMapFrame,
   randomMemberId,
   updateAreaMarkerContent,
   type MapAreaGroup,
@@ -361,8 +361,8 @@ export function PublicMapCanvas({
       const showOpportunities = map.getZoom() > 10;
       for (const entry of logoMarkersRef.current.values()) {
         entry.element.hidden = !entry.persistent && !showOpportunities;
-        keepMarkerInsideMapFrame(map, entry.element, entry.coordinates);
       }
+      keepMarkersInsideMapFrame(map, logoMarkersRef.current.values());
     };
     syncVisibility();
     map.on("zoom", syncVisibility);
@@ -525,8 +525,8 @@ export function PublicMapCanvas({
       const close = map.getZoom() >= 13.6;
       for (const entry of areaMarkersRef.current.values()) {
         entry.element.dataset["close"] = String(close);
-        keepMarkerInsideMapFrame(map, entry.element, entry.coordinates);
       }
+      keepMarkersInsideMapFrame(map, areaMarkersRef.current.values());
     };
     syncZoomTreatment();
     map.on("zoom", syncZoomTreatment);
@@ -585,8 +585,9 @@ export function PublicMapCanvas({
           (location !== undefined && hoveredLocations.has(location)),
       );
     }
+    const groupsByKey = new Map(areaGroups.map((group) => [group.key, group]));
     for (const [key, element] of areaMarkerElementsRef.current) {
-      const group = areaGroups.find((candidate) => candidate.key === key);
+      const group = groupsByKey.get(key);
       const selected =
         group?.members.some(({ item }) => item.id === selectedId) ?? false;
       element.dataset["selected"] = String(selected);

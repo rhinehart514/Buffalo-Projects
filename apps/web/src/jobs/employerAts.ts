@@ -1043,9 +1043,12 @@ export function ownSiteJobListPrefix(
       counts.set(match[1]!, (counts.get(match[1]!) ?? 0) + 1);
     }
   }
-  const best = [...counts.entries()].sort(
-    (left, right) => right[1] - left[1],
-  )[0];
+  let best: [string, number] | undefined;
+  for (const entry of counts) {
+    if (!best || entry[1] > best[1]) {
+      best = entry;
+    }
+  }
   return best && best[1] >= 3 ? `/${best[0]}/` : null;
 }
 

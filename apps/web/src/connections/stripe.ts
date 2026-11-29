@@ -146,8 +146,14 @@ function paid(list: readonly Charge[]): {
     const code = charge.currency.toLowerCase();
     totals.set(code, (totals.get(code) ?? 0) + charge.amount);
   }
-  const [main] = [...totals.entries()].sort((a, b) => b[1] - a[1]);
-  const currency = main?.[0] ?? null;
+  let currency: string | null = null;
+  let largest = 0;
+  for (const [code, total] of totals) {
+    if (currency === null || total > largest) {
+      currency = code;
+      largest = total;
+    }
+  }
   const kept = succeeded.filter(
     (charge) => charge.currency.toLowerCase() === currency,
   );

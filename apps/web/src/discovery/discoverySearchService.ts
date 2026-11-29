@@ -190,6 +190,10 @@ const EVIDENCE_MEANINGS: Record<EvidenceType, string> = {
   liveDemo: "a live demo or product people can use today",
 };
 
+const STAGE_PATTERNS = DISCOVERY_PROJECT_STAGES.map(
+  (stage) => [stage, new RegExp(`\\b${stage}\\b`, "u")] as const,
+);
+
 const STAGE_MEANINGS: Record<DiscoveryProjectStage, string> = {
   idea: "still an idea, named but not yet built",
   building: "being built, with code or an address that does not answer yet",
@@ -214,8 +218,8 @@ export function parseDiscoveryQueryHeuristic(
     filters.minProjects = Number(minProjectMatch[1]);
   }
 
-  const stages: DiscoveryProjectStage[] = DISCOVERY_PROJECT_STAGES.filter(
-    (stage) => new RegExp(`\\b${stage}\\b`, "u").test(text),
+  const stages: DiscoveryProjectStage[] = STAGE_PATTERNS.flatMap(
+    ([stage, pattern]) => (pattern.test(text) ? [stage] : []),
   );
   if (/\b(?:shipped|launched|live product)\b/u.test(text)) {
     stages.push("live");

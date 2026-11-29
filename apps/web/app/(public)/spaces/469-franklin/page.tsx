@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { cache } from "react";
 
 import { loadSpaceRecordConnections } from "../spaceConnections";
 import { SpacePublicView } from "../SpacePublicView";
@@ -28,8 +29,11 @@ const DRAFT_DESCRIPTION =
 
 const DRAFT_SPACE_NAME = "469 Franklin";
 
+// One read per request serves both the metadata and the page body.
+const loadSpace = cache(() => resolvePublicSpaceProjection(SPACE_SLUG));
+
 export async function generateMetadata(): Promise<Metadata> {
-  const published = await resolvePublicSpaceProjection(SPACE_SLUG);
+  const published = await loadSpace();
   if (published) {
     const title = `${published.displayName} | Buffalo Projects`;
     return publicPageMetadata({
@@ -239,7 +243,7 @@ function draftPage() {
 }
 
 export default async function FranklinSpacePage() {
-  const published = await resolvePublicSpaceProjection(SPACE_SLUG);
+  const published = await loadSpace();
   if (published) {
     const connections = await loadSpaceRecordConnections(published);
     return <SpacePublicView space={published} connections={connections} />;

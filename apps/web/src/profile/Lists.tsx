@@ -58,17 +58,19 @@ const LONG_DAY = new Intl.DateTimeFormat("en-US", {
 
 const WIDE = "(min-width: 1100px)";
 
+// Kept outside the hook: a new subscribe each render makes React unsubscribe
+// and subscribe again every time.
+function onWideChange(changed: () => void): () => void {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", changed);
+  return () => query.removeEventListener("change", changed);
+}
+const wideNow = () => window.matchMedia(WIDE).matches;
+const wideOnServer = () => false;
+
 /** Room for the list and the sheet side by side, the way Mail and Contacts sit. */
 function useWide(): boolean {
-  return useSyncExternalStore(
-    (changed) => {
-      const query = window.matchMedia(WIDE);
-      query.addEventListener("change", changed);
-      return () => query.removeEventListener("change", changed);
-    },
-    () => window.matchMedia(WIDE).matches,
-    () => false,
-  );
+  return useSyncExternalStore(onWideChange, wideNow, wideOnServer);
 }
 
 /** A public role's place in the list's order, apart from a matched call's. */
@@ -513,11 +515,19 @@ export function ListsView({
   const wide = useWide();
   const [open, setOpen] = useState<string | null>(named);
   const [sending, setSending] = useState(false);
+  // A link that names another one opens it, set while rendering so the old
+  // one never paints again first.
+  const [linked, setLinked] = useState(named);
+  if (named !== linked) {
+    setLinked(named);
+    if (named) {
+      setOpen(named);
+    }
+  }
   useEffect(() => {
     if (!named) {
       return;
     }
-    setOpen(named);
     const row = [
       ...document.querySelectorAll<HTMLElement>("[data-lane-id]"),
     ].find((item) => item.dataset["laneId"] === named);

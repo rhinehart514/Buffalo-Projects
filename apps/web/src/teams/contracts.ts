@@ -134,9 +134,12 @@ export function ownerOf(members: readonly TeamMember[]): string | null {
   if (owner) {
     return owner.uid;
   }
-  const earliest = [...members].sort((a, b) =>
-    a.joinedAt.localeCompare(b.joinedAt),
-  )[0];
+  let earliest: TeamMember | undefined;
+  for (const member of members) {
+    if (!earliest || member.joinedAt.localeCompare(earliest.joinedAt) < 0) {
+      earliest = member;
+    }
+  }
   return earliest?.uid ?? null;
 }
 

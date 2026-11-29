@@ -146,7 +146,12 @@ export function previewRows(
       continue;
     }
     const employer = entry.job.employer ?? entry.job.source.organization ?? "";
-    byEmployer.set(employer, [...(byEmployer.get(employer) ?? []), entry]);
+    const existing = byEmployer.get(employer);
+    if (existing) {
+      existing.push(entry);
+    } else {
+      byEmployer.set(employer, [entry]);
+    }
   }
   const newestFirst = (
     left: (typeof live)[number],
@@ -157,7 +162,11 @@ export function previewRows(
   return [...byEmployer.values()]
     .sort((left, right) => right.length - left.length)
     .slice(0, count)
-    .map((jobs) => [...jobs].sort(newestFirst)[0]!)
+    .map((jobs) =>
+      jobs.reduce((newest, job) =>
+        newestFirst(job, newest) < 0 ? job : newest,
+      ),
+    )
     .map(({ job }) => ({
       id: job.id,
       title: job.title,
@@ -353,7 +362,12 @@ export function openJobsSummary(input: {
     const days = closedSpanDays(record, starts);
     allDays.push(...days);
     const sector = record.sector as Sector;
-    bySectorDays.set(sector, [...(bySectorDays.get(sector) ?? []), ...days]);
+    const existing = bySectorDays.get(sector);
+    if (existing) {
+      existing.push(...days);
+    } else {
+      bySectorDays.set(sector, [...days]);
+    }
   }
   const allMedian = median(allDays);
 

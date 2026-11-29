@@ -430,10 +430,35 @@ export async function listPublicOrganizationProjections(
 
   const listOrganizations = () =>
     repository.list?.() ?? Promise.resolve<readonly OrganizationRecordV1[]>([]);
-  const recordsRead = await boundedRead(
-    Promise.resolve().then(() => listOrganizations()),
-    readDeadlineMs,
-  );
+  // The three reads are independent and a bounded read never rejects, so they
+  // run at once and their failures are still reported in the order below.
+  // The third is one collection-group read that replaces a per-Organization
+  // source read when the repository supports it. Organizations whose sources
+  // are malformed keep the per-Organization read so the failure surfaces
+  // exactly as before.
+  const [recordsRead, resolutionsRead, sourceIndex] = await Promise.all([
+    boundedRead(
+      Promise.resolve().then(() => listOrganizations()),
+      readDeadlineMs,
+    ),
+    boundedRead(
+      options.resolutions
+        ? Promise.resolve(options.resolutions)
+        : optionalOrganizationList(
+            () => repository.listIdentityResolutions?.() ?? Promise.resolve([]),
+          ),
+      readDeadlineMs,
+    ),
+    !options.connectedSources && repository.listAllSourceConnections
+      ? boundedRead(
+          Promise.resolve().then(
+            () =>
+              repository.listAllSourceConnections?.() ?? Promise.resolve(null),
+          ),
+          readDeadlineMs,
+        )
+      : null,
+  ]);
   if (recordsRead.status !== "resolved") {
     throw new OrganizationCapabilityError(
       "repository_error",
@@ -444,14 +469,6 @@ export async function listPublicOrganizationProjections(
   }
 
   const records = recordsRead.value;
-  const resolutionsRead = await boundedRead(
-    options.resolutions
-      ? Promise.resolve(options.resolutions)
-      : optionalOrganizationList(
-          () => repository.listIdentityResolutions?.() ?? Promise.resolve([]),
-        ),
-    readDeadlineMs,
-  );
   if (resolutionsRead.status !== "resolved") {
     throw new OrganizationCapabilityError(
       "repository_error",
@@ -472,19 +489,6 @@ export async function listPublicOrganizationProjections(
     }
   }
 
-  // One collection-group read replaces a per-Organization source read when
-  // the repository supports it. Organizations whose sources are malformed keep
-  // the per-Organization read so the failure surfaces exactly as before.
-  const sourceIndex =
-    !options.connectedSources && repository.listAllSourceConnections
-      ? await boundedRead(
-          Promise.resolve().then(
-            () =>
-              repository.listAllSourceConnections?.() ?? Promise.resolve(null),
-          ),
-          readDeadlineMs,
-        )
-      : null;
   const indexedSources =
     sourceIndex?.status === "resolved" ? sourceIndex.value : null;
   const malformedSources = new Set(

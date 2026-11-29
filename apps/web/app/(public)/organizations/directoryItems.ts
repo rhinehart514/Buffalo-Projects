@@ -26,14 +26,18 @@ export function directoryItem(
   today: string,
   pictures: OrganizationPictures = NO_PICTURES,
 ): OrganizationIndexItem {
-  const next =
-    projection.events
-      .flatMap((event) =>
-        event.occurrenceDates
-          .filter((date) => date >= today)
-          .map((date) => ({ event, date })),
-      )
-      .sort((a, b) => a.date.localeCompare(b.date))[0] ?? null;
+  let next: { event: (typeof projection.events)[number]; date: string } | null =
+    null;
+  for (const event of projection.events) {
+    for (const date of event.occurrenceDates) {
+      if (
+        date >= today &&
+        (next === null || date.localeCompare(next.date) < 0)
+      ) {
+        next = { event, date };
+      }
+    }
+  }
   return {
     identityState: projection.organization.identityState,
     name: projection.organization.displayName,

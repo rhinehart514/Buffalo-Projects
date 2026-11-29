@@ -437,12 +437,11 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
           return;
         }
         const at = new Date().toISOString();
+        const looked = new Set(exchangeIds);
         change((read) => ({
           ...read,
           exchanges: read.exchanges.map((exchange) =>
-            exchangeIds.includes(exchange.id)
-              ? { ...exchange, seenAt: at }
-              : exchange,
+            looked.has(exchange.id) ? { ...exchange, seenAt: at } : exchange,
           ),
         }));
         for (const exchangeId of exchangeIds) {

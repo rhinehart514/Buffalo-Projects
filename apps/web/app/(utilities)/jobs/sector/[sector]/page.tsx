@@ -29,8 +29,10 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await ensureOrganizationRecord();
-  const { sector } = await params;
+  const [, { sector }] = await Promise.all([
+    ensureOrganizationRecord(),
+    params,
+  ]);
   const projection = getJobCollection("sector", sector);
   if (!projection) {
     return publicPageMetadata({ title: "Sector jobs not found" });
@@ -51,8 +53,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SectorJobsPage({ params }: Props) {
-  await ensureOrganizationRecord();
-  const { sector } = await params;
+  const [, { sector }] = await Promise.all([
+    ensureOrganizationRecord(),
+    params,
+  ]);
   const projection = getJobCollection("sector", sector);
   if (!projection) {
     notFound();

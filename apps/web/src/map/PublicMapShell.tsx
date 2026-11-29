@@ -11,6 +11,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  memo,
   useCallback,
   useDeferredValue,
   useEffect,
@@ -502,7 +503,16 @@ function prioritizeNearbyItems(
     .map(({ item }) => item);
 }
 
-function ResultRow({
+const TITLE_SPRING = {
+  type: "spring",
+  stiffness: 360,
+  damping: 38,
+  mass: 0.8,
+} as const;
+
+// Memoized with stable id callbacks, so hovering one row re-renders two rows
+// instead of the whole list.
+const ResultRow = memo(function ResultRow({
   item,
   timePresentation,
   active,
@@ -510,10 +520,10 @@ function ResultRow({
   accountSaves = false,
   hovered,
   hydrated,
-  onSelect,
-  onIntent,
-  onSave,
-  onHover,
+  onSelect: selectId,
+  onIntent: intendId,
+  onSave: saveId,
+  onHover: hoverId,
 }: {
   item: PublicMapFieldItem;
   timePresentation: EventTimePresentation | null;
@@ -522,12 +532,16 @@ function ResultRow({
   accountSaves?: boolean;
   hovered: boolean;
   hydrated: boolean;
-  onSelect: () => void;
+  onSelect: (id: string) => void;
   /** A press or focus that usually comes just before opening the row. */
-  onIntent: () => void;
-  onSave: () => void;
-  onHover: (hovered: boolean) => void;
+  onIntent: (id: string) => void;
+  onSave: (id: string) => void;
+  onHover: (id: string, hovered: boolean) => void;
 }) {
+  const onSelect = () => selectId(item.id);
+  const onIntent = () => intendId(item.id);
+  const onSave = () => saveId(item.id);
+  const onHover = (value: boolean) => hoverId(item.id, value);
   const reduce = useReducedMotion();
   // Server-rendered rows paint at once; only rows that arrive later animate.
   const [arrives] = useState(hydrated);
@@ -585,12 +599,7 @@ function ResultRow({
               ? undefined
               : `map-result-title-${item.id}`
           }
-          transition={{
-            type: "spring",
-            stiffness: 360,
-            damping: 38,
-            mass: 0.8,
-          }}
+          transition={TITLE_SPRING}
         >
           {item.title}
         </m.strong>
@@ -686,7 +695,7 @@ function ResultRow({
       </Button>
     </li>
   );
-}
+});
 
 function Inspector({
   item,
@@ -856,12 +865,7 @@ function Inspector({
       <div className={styles["inspectorBody"]}>
         <m.h2
           layoutId={reduce ? undefined : `map-result-title-${item.id}`}
-          transition={{
-            type: "spring",
-            stiffness: 360,
-            damping: 38,
-            mass: 0.8,
-          }}
+          transition={TITLE_SPRING}
         >
           {item.title}
         </m.h2>
@@ -1067,9 +1071,12 @@ export function PublicMapShell({
   const [eventOrder, setEventOrder] = useState<EventOrder>("soonest");
   const [now, setNow] = useState(() => new Date(nowIso));
   const [detailsOpen, setDetailsOpen] = useState(Boolean(selectedId));
-  useEffect(() => {
+  // A new selection resets the details during render, not an effect later.
+  const [detailsSelectedId, setDetailsSelectedId] = useState(selectedId);
+  if (detailsSelectedId !== selectedId) {
+    setDetailsSelectedId(selectedId);
     setDetailsOpen(Boolean(selectedId));
-  }, [selectedId]);
+  }
   const [inspectorProjection, setInspectorProjection] =
     useState<PublicMapObjectInspectorProjection | null>(null);
   const [inspectorState, setInspectorState] = useState<
@@ -1128,7 +1135,7 @@ export function PublicMapShell({
   );
   const mountMap = useMapMountWhenIdle();
   const [randomOrder, setRandomOrder] = useState<ReadonlyMap<string, number>>(
-    new Map(),
+    () => new Map(),
   );
   const inspectorRef = useRef<HTMLElement>(null);
   const composerRef = useRef<HTMLInputElement>(null);
@@ -1458,20 +1465,29 @@ export function PublicMapShell({
           })[0] ?? null)
       : null;
 
+    let openings = 0;
+    let events = 0;
+    let places = 0;
+    for (const item of resultItems) {
+      if (item.kind === "job") {
+        openings += item.recordCount;
+      } else if (item.kind === "event") {
+        events += 1;
+      }
+      if (publicMapItemLayers(item).includes("place")) {
+        places += 1;
+      }
+    }
+
     return {
       visibleResults: results,
       eventResultGroups: eventOnly
         ? groupEventResults(results, now, eventOrder)
         : [],
       temporalFocus: focus,
-      openingCount: resultItems.reduce(
-        (total, item) => total + (item.kind === "job" ? item.recordCount : 0),
-        0,
-      ),
-      eventCount: resultItems.filter((item) => item.kind === "event").length,
-      placeCount: resultItems.filter((item) =>
-        publicMapItemLayers(item).includes("place"),
-      ).length,
+      openingCount: openings,
+      eventCount: events,
+      placeCount: places,
     };
   }, [
     eventOnly,
@@ -1709,23 +1725,89 @@ export function PublicMapShell({
     syncUrl({ layers: next });
   }
 
+  // Rows get stable callbacks that always reach the latest handlers.
+  const rowActionsRef = useRef({ select: selectItem, save: saveItem });
+  useEffect(() => {
+    rowActionsRef.current = { select: selectItem, save: saveItem };
+  });
+  const selectRow = useCallback(
+    (id: string) => rowActionsRef.current.select(id),
+    [],
+  );
+  const saveRow = useCallback((id: string) => {
+    void rowActionsRef.current.save(id);
+  }, []);
+  const hoverRow = useCallback(
+    (id: string, hovered: boolean) => setHoveredId(hovered ? id : null),
+    [],
+  );
+  const timePresentations = useMemo(
+    () =>
+      new Map(
+        visibleResults.map((item) => [
+          item.id,
+          eventTimePresentation(item, now),
+        ]),
+      ),
+    [now, visibleResults],
+  );
+
   const renderResultRow = (item: PublicMapFieldItem) => (
     <ResultRow
       key={item.id}
       item={item}
-      timePresentation={eventTimePresentation(item, now)}
+      timePresentation={
+        timePresentations.get(item.id) ?? eventTimePresentation(item, now)
+      }
       active={item.id === selectedId}
       saved={saved.has(item.id)}
       accountSaves={accountSaves}
       hovered={hoveredId === item.id}
       hydrated={hydrated}
-      onSelect={() => selectItem(item.id)}
-      onIntent={() => prefetchInspector(item.id)}
-      onSave={() => {
-        void saveItem(item.id);
-      }}
-      onHover={(hovered) => setHoveredId(hovered ? item.id : null)}
+      onSelect={selectRow}
+      onIntent={prefetchInspector}
+      onSave={saveRow}
+      onHover={hoverRow}
     />
+  );
+  // The canvas diffs markers by identity; hovering must not hand it new props.
+  const canvasItems = useMemo(
+    () =>
+      introduction.open
+        ? items.filter(
+            (item) =>
+              item.kind !== "venue" || item.objectType === "organization",
+          )
+        : selected && !visibleItems.includes(selected)
+          ? [...visibleItems, selected]
+          : visibleItems,
+    [introduction.open, items, selected, visibleItems],
+  );
+  const canvasTemporalFocus = useMemo(
+    () =>
+      temporalFocus?.presentation?.markerLabel &&
+      (temporalFocus.presentation.state === "happening" ||
+        temporalFocus.presentation.state === "soon")
+        ? {
+            id: temporalFocus.item.id,
+            state: temporalFocus.presentation.state,
+            label: temporalFocus.presentation.markerLabel,
+            progress: temporalFocus.presentation.countdownProgress,
+          }
+        : null,
+    [temporalFocus],
+  );
+  const showOpeningNight = openingNight !== null;
+  const canvasFeatured = useMemo(
+    () =>
+      showOpeningNight
+        ? {
+            id: OPENING_NIGHT.mapItemId,
+            date: boardDate(OPENING_NIGHT.date),
+            label: "Opening night",
+          }
+        : null,
+    [showOpeningNight],
   );
 
   return (
@@ -2285,38 +2367,9 @@ export function PublicMapShell({
         <div className={styles["mapCanvas"]} data-bp-map-canvas>
           {mountMap ? (
             <PublicMapCanvas
-              items={
-                introduction.open
-                  ? items.filter(
-                      (item) =>
-                        item.kind !== "venue" ||
-                        item.objectType === "organization",
-                    )
-                  : selected && !visibleItems.includes(selected)
-                    ? [...visibleItems, selected]
-                    : visibleItems
-              }
-              temporalFocus={
-                temporalFocus?.presentation?.markerLabel &&
-                (temporalFocus.presentation.state === "happening" ||
-                  temporalFocus.presentation.state === "soon")
-                  ? {
-                      id: temporalFocus.item.id,
-                      state: temporalFocus.presentation.state,
-                      label: temporalFocus.presentation.markerLabel,
-                      progress: temporalFocus.presentation.countdownProgress,
-                    }
-                  : null
-              }
-              featured={
-                openingNight
-                  ? {
-                      id: OPENING_NIGHT.mapItemId,
-                      date: boardDate(OPENING_NIGHT.date),
-                      label: "Opening night",
-                    }
-                  : null
-              }
+              items={canvasItems}
+              temporalFocus={canvasTemporalFocus}
+              featured={canvasFeatured}
               selectedId={introduction.open ? null : selectedId}
               detailsOpen={detailsOpen}
               hoveredId={hoveredId}

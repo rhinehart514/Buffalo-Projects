@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  useMemo,
   useState,
   type CSSProperties,
   type PointerEvent,
@@ -246,20 +247,28 @@ export function WageFieldDiagram({
 }) {
   const router = useRouter();
   const [pointed, setPointed] = useState<string | null>(null);
-  const placed = occupations
-    .flatMap((occupation) =>
-      occupation.medianWage !== null && occupation.employment !== null
-        ? [
-            {
-              ...occupation,
-              wage: occupation.medianWage,
-              jobs: occupation.employment,
-            },
-          ]
-        : [],
-    )
-    .sort((left, right) => left.wage - right.wage);
-  const most = Math.sqrt(Math.max(1, ...placed.map((entry) => entry.jobs)));
+  // Every occupation, re-placed only when the list changes, not on each
+  // pointer move across the field.
+  const { placed, most } = useMemo(() => {
+    const sorted = occupations
+      .flatMap((occupation) =>
+        occupation.medianWage !== null && occupation.employment !== null
+          ? [
+              {
+                ...occupation,
+                wage: occupation.medianWage,
+                jobs: occupation.employment,
+              },
+            ]
+          : [],
+      )
+      .sort((left, right) => left.wage - right.wage);
+    let largest = 1;
+    for (const entry of sorted) {
+      largest = Math.max(largest, entry.jobs);
+    }
+    return { placed: sorted, most: Math.sqrt(largest) };
+  }, [occupations]);
   const active = pointed ?? marked;
   const named = placed.find((entry) => entry.socCode === active) ?? null;
   const under = (event: PointerEvent<HTMLDivElement>) => {

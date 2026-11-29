@@ -110,9 +110,17 @@ export function sameEventRequest(a: EventSourceRecord, b: EventSourceRecord) {
 export function eventAuthority(
   feeds: readonly EventFeed[],
 ): (record: EventSourceRecord) => number {
+  // First index per id, as findIndex would return.
+  const indexById = new Map<string, number>();
+  for (const [index, feed] of feeds.entries()) {
+    if (!indexById.has(feed.id)) {
+      indexById.set(feed.id, index);
+    }
+  }
   return (record) => {
-    const index = feeds.findIndex((feed) => feed.id === record.feedId);
-    if (index === -1) {
+    const index =
+      record.feedId === null ? undefined : indexById.get(record.feedId);
+    if (index === undefined) {
       return 0;
     }
     return (

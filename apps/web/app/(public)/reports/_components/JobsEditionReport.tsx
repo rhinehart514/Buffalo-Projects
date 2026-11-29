@@ -343,11 +343,11 @@ function EditionsFigure({
           </tr>
         </thead>
         <tbody>
-          {editions.map((entry) => {
+          {editions.map((entry, index) => {
             const coverage = editionCoverage(entry).total.coverage;
             const current = entry.edition === edition.edition;
             return (
-              <tr key={entry.edition} style={stagger(editions.indexOf(entry))}>
+              <tr key={entry.edition} style={stagger(index)}>
                 <th scope="row" className={post["rowLabel"]}>
                   {entry.monthLabel}
                   <span className={post["valueSub"]}>
@@ -767,13 +767,17 @@ function biggestCoverageGain(
   now: MarketCoverage,
   before: MarketCoverage,
 ): { group: MarketCoverage["groups"][number]; was: number } | null {
-  const best = now.groups
-    .map((group) => {
-      const was =
-        before.groups.find((entry) => entry.id === group.id)?.coverage ?? 0;
-      return { group, was, gain: (group.coverage ?? 0) - was };
-    })
-    .sort((left, right) => right.gain - left.gain)[0];
+  let best:
+    | { group: MarketCoverage["groups"][number]; was: number; gain: number }
+    | undefined;
+  for (const group of now.groups) {
+    const was =
+      before.groups.find((entry) => entry.id === group.id)?.coverage ?? 0;
+    const gain = (group.coverage ?? 0) - was;
+    if (best === undefined || gain > best.gain) {
+      best = { group, was, gain };
+    }
+  }
   return best && best.gain > 0.02 ? { group: best.group, was: best.was } : null;
 }
 

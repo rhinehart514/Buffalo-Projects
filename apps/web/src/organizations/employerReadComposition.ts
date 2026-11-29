@@ -17,7 +17,6 @@ import {
   type EmployerReadStore,
 } from "./employerReadStore";
 import { organizationOpenRoles, type OpenRoleJob } from "./openRoles";
-import type { OpenRolesRead } from "./openRolesRead";
 import { loadOrganizationPage } from "./pageRead";
 import type { RoleAnswers } from "./roleAnswers";
 import { readRoleAnswers } from "./roleAnswersRead";
@@ -81,23 +80,6 @@ export const employerReadDefaults = (): EmployerReadDependencies => ({
   tellAskers: (askIds, note, now) => answerPooledAsks(askIds, note, { now }),
   now: () => new Date(),
 });
-
-/** The Organization's roles as the reply screen reads them: ages, answers and all. */
-async function rolesOf(
-  link: EmployerReadLink,
-  dependencies: EmployerReadDependencies,
-): Promise<OpenRolesRead | null> {
-  const projection = await dependencies.loadPage(link.organizationSlug);
-  if (!projection || projection.organization.id !== link.organizationId) {
-    return null;
-  }
-  return organizationOpenRoles(projection, {
-    history: dependencies.history(),
-    changes: null,
-    jobs: dependencies.jobs(),
-    answers: new Map(),
-  });
-}
 
 export type CreateOutcome =
   | {
@@ -180,10 +162,16 @@ async function viewOf(
   dependencies: EmployerReadDependencies,
 ): Promise<EmployerReadView | null> {
   const projection = await dependencies.loadPage(link.organizationSlug);
-  const read = await rolesOf(link, dependencies);
-  if (!read || !projection) {
+  if (!projection || projection.organization.id !== link.organizationId) {
     return null;
   }
+  // The Organization's roles as the reply screen reads them: ages, answers and all.
+  const read = organizationOpenRoles(projection, {
+    history: dependencies.history(),
+    changes: null,
+    jobs: dependencies.jobs(),
+    answers: new Map(),
+  });
   const answers = await dependencies.roleAnswers(
     link.organizationId,
     projection.jobs,

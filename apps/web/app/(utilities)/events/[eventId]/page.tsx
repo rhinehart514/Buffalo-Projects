@@ -163,8 +163,10 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { eventId } = await params;
-  const context = await readEventContext();
+  const [{ eventId }, context] = await Promise.all([
+    params,
+    readEventContext(),
+  ]);
   const composed = composeEvent(
     context.events.find((event) => event.id === eventId),
   );
@@ -432,8 +434,10 @@ function ClosedEventListing({ closed }: { closed: ClosedEvent }) {
 }
 
 export default async function EventDetailPage({ params }: Props) {
-  const { eventId } = await params;
-  const context = await readEventContext();
+  const [{ eventId }, context] = await Promise.all([
+    params,
+    readEventContext(),
+  ]);
   const composed = composeEvent(
     context.events.find((event) => event.id === eventId),
   );
@@ -472,14 +476,17 @@ export default async function EventDetailPage({ params }: Props) {
   const venue = eventVenueLabel(view.venue, view.name);
   const topics = eventTopicsFor(record);
   const space = getPublicSpaceForEvent(record);
-  const hostOrganization = await findComposedOrganization(
-    record.organization.id,
-  ).catch(() => null);
-  const sourceContinuationUrl = view.continuationUrl ?? view.sourceUrl;
   // A native event: people take a spot on this page, not the organizer's.
-  const native =
-    Boolean(record.organizationRecord?.lineup) ||
-    Boolean(await nativeEventFor(record.id).catch(() => null));
+  const [hostOrganization, native] = await Promise.all([
+    findComposedOrganization(record.organization.id).catch(() => null),
+    record.organizationRecord?.lineup
+      ? true
+      : nativeEventFor(record.id).then(
+          (event) => Boolean(event),
+          () => false,
+        ),
+  ]);
+  const sourceContinuationUrl = view.continuationUrl ?? view.sourceUrl;
   const host = hostOrganization?.projection.organization;
   const pageUrl = `${SITE_URL}${view.detailPath}`;
   const today = todayIso();

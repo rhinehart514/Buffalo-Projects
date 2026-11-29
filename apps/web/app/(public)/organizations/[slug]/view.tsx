@@ -152,6 +152,27 @@ function alsoComingUp(
     }));
 }
 
+async function readOrganizationEventRecord(
+  organizationId: string,
+): Promise<string | null> {
+  try {
+    const context = await readEventContext();
+    return organizationEventHistory(
+      organizationId,
+      context.events,
+      context.today,
+      collectPastEventEntries(
+        context.today,
+        context.records,
+        context.firstSeen,
+      ),
+    );
+  } catch (error) {
+    console.error("[organizations] event history unavailable", error);
+    return null;
+  }
+}
+
 export function createOrganizationPage(
   readCredits: typeof listOrganizationCredits = listOrganizationCredits,
   readAnswers: ReadRoleAnswers = readPublishedAnswers,
@@ -175,22 +196,43 @@ export function createOrganizationPage(
       ),
     ].filter((name) => name && !/\bremote\b/iu.test(name));
     const description = organizationDescription(projection);
-    const spaces = await loadOrganizationSpaces(organization.id);
-    const offerings = await createOrganizationOfferings()
-      .list(organization.id)
-      .catch((error) => {
-        if (error instanceof OrganizationTeamError && error.status === 404) {
-          return [];
-        }
-        throw error;
-      });
-    let credits: PublicEngagementCredit[] = [];
-    try {
-      credits = await readCredits(organization.id);
-    } catch (error) {
-      // Credits are additive; the Organization page renders without them.
-      console.error("[organizations] project credits unavailable", error);
-    }
+    // Independent reads start together; each keeps its own failure handling.
+    const [spaces, offerings, credits, answers, eventRecord] =
+      await Promise.all([
+        loadOrganizationSpaces(organization.id),
+        createOrganizationOfferings()
+          .list(organization.id)
+          .catch((error) => {
+            if (
+              error instanceof OrganizationTeamError &&
+              error.status === 404
+            ) {
+              return [];
+            }
+            throw error;
+          }),
+        // Credits are additive; the Organization page renders without them.
+        readCredits(organization.id).catch(
+          (error): PublicEngagementCredit[] => {
+            console.error("[organizations] project credits unavailable", error);
+            return [];
+          },
+        ),
+        // So are the employer's own dated answers.
+        readAnswers(organization.id, projection.jobs).catch(
+          (error): ReadonlyMap<string, PublishedAnswer> => {
+            console.error(
+              "[organizations] employer answers unavailable",
+              error,
+            );
+            return new Map();
+          },
+        ),
+        // The host's past events on record are additive as well.
+        projection.events.length > 0
+          ? readOrganizationEventRecord(organization.id)
+          : null,
+      ]);
     const benchmarks = organizationBenchmarks(projection, {
       jobs: getPublicJobs(),
       events: getIndexableEvents(),
@@ -206,13 +248,6 @@ export function createOrganizationPage(
       history = null;
       console.error("[organizations] job history unavailable", error);
     }
-    // So are the employer's own dated answers.
-    let answers: ReadonlyMap<string, PublishedAnswer> = new Map();
-    try {
-      answers = await readAnswers(organization.id, projection.jobs);
-    } catch (error) {
-      console.error("[organizations] employer answers unavailable", error);
-    }
     const openRoles = organizationOpenRoles(projection, {
       history,
       changes,
@@ -220,25 +255,6 @@ export function createOrganizationPage(
       answers,
     });
     const newRecordIds = [...newRoleIds(projection.jobs, FIRST_SEEN_LEDGER)];
-    // The host's past events on record are additive as well.
-    let eventRecord: string | null = null;
-    if (projection.events.length > 0) {
-      try {
-        const context = await readEventContext();
-        eventRecord = organizationEventHistory(
-          organization.id,
-          context.events,
-          context.today,
-          collectPastEventEntries(
-            context.today,
-            context.records,
-            context.firstSeen,
-          ),
-        );
-      } catch (error) {
-        console.error("[organizations] event history unavailable", error);
-      }
-    }
     const sinceEvents = organizationRecordEvents(
       changes,
       projection.events,

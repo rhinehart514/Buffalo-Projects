@@ -131,7 +131,6 @@ export function createDelegationService(dependencies: DelegationDependencies) {
     );
   }
 
-
   async function connectAgent(
     actorId: string,
     input: z.input<typeof connectAgentRequestSchema>,
@@ -212,7 +211,6 @@ export function createDelegationService(dependencies: DelegationDependencies) {
       }),
     );
   }
-
 
   async function requestAgentTask(
     actorId: string,
@@ -410,21 +408,25 @@ export function createDelegationService(dependencies: DelegationDependencies) {
       throw new BuildInvalid(`No runner for ${task.runner}`);
     }
     try {
+      const modelRef = modelDocument(reference, database);
+      const projectRef = projectDocument(
+        reference.ownerId,
+        reference.projectId,
+        database,
+      );
+      // A revoked connection fails the run with its own message, so it is
+      // checked before the other reads start.
       const connection = await loadConnection(task);
-      const [modelRead, names] = await Promise.all([
-        modelDocument(reference, database).get(),
+      const [modelRead, names, titleSnapshot] = await Promise.all([
+        modelRef.get(),
         builderNames([task.requestedBy], database),
+        projectRef.get(),
       ]);
       const model = parseProjectModel(reference, modelRead.data());
       const move = model.moves.find((item) => item.id === task.moveId);
       if (!move) {
         throw new BuildInvalid("The next move no longer exists");
       }
-      const titleSnapshot = await projectDocument(
-        reference.ownerId,
-        reference.projectId,
-        database,
-      ).get();
       const prompt = buildTaskPrompt({
         taskId: task.id,
         projectTitle:

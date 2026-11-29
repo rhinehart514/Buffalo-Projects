@@ -119,7 +119,12 @@ export function openPostingAges(
     }
     for (const span of joinMisses(record).spans) {
       if (span.removedAt !== null) {
-        closings.set(group, [...(closings.get(group) ?? []), span.removedAt]);
+        const existing = closings.get(group);
+        if (existing) {
+          existing.push(span.removedAt);
+        } else {
+          closings.set(group, [span.removedAt]);
+        }
       }
     }
   }
@@ -167,7 +172,12 @@ export function repostReport(
   const sectors = new Map<string, OpenPostingAge[]>();
   for (const posting of postings) {
     const sector = posting.record.sector;
-    sectors.set(sector, [...(sectors.get(sector) ?? []), posting]);
+    const existing = sectors.get(sector);
+    if (existing) {
+      existing.push(posting);
+    } else {
+      sectors.set(sector, [posting]);
+    }
   }
   return {
     asOf,

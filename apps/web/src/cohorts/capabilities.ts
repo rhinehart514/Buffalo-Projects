@@ -218,14 +218,13 @@ export async function getPrivateCohort(
   if (!canRolePerform(role, "read-private")) {
     throw new CohortCapabilityError("unavailable", "Cohort is unavailable");
   }
-  const [participants, meetings] = await Promise.all([
+  const [participants, meetings, invitations] = await Promise.all([
     context.repository.listParticipants(cohort.id),
     context.repository.listMeetings(cohort.id),
-  ]);
-  const invitations =
     role === "convener" && context.repository.listInvitations
-      ? await context.repository.listInvitations(cohort.id)
-      : [];
+      ? context.repository.listInvitations(cohort.id)
+      : [],
+  ]);
   const visibleParticipants =
     role === "participant"
       ? participants.filter(

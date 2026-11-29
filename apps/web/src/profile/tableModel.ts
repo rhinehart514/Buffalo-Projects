@@ -798,9 +798,16 @@ function workOn(
   handoffs: readonly Handoff[],
   nowMs: number,
 ): ProjectRow["work"] {
-  const latest = handoffs
-    .filter((handoff) => handoff.repo === repo)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  // The newest hand-off for this project, the first of any tied.
+  let latest: Handoff | undefined;
+  for (const handoff of handoffs) {
+    if (
+      handoff.repo === repo &&
+      (!latest || handoff.createdAt.localeCompare(latest.createdAt) > 0)
+    ) {
+      latest = handoff;
+    }
+  }
   if (!latest) {
     return null;
   }
@@ -1071,8 +1078,21 @@ export function composeTable(given: TableInput): TableModel {
       state ? projectName(state, project) : project.name,
     ]),
   );
-  const forProject = (id: string) =>
-    input.exchanges.filter((exchange) => exchange.about?.projectId === id);
+  // Grouped once, so each row reads its own instead of scanning them all.
+  const byProject = new Map<string, Exchange[]>();
+  for (const exchange of input.exchanges) {
+    const id = exchange.about?.projectId;
+    if (id) {
+      const group = byProject.get(id);
+      if (group) {
+        group.push(exchange);
+      } else {
+        byProject.set(id, [exchange]);
+      }
+    }
+  }
+  const forProject = (id: string): readonly Exchange[] =>
+    byProject.get(id) ?? [];
   const loose = input.exchanges.filter(
     (exchange) =>
       !exchange.about?.projectId || !names.has(exchange.about.projectId),
