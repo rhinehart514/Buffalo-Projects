@@ -199,6 +199,7 @@ export function exportPublic({ ref = "origin/main", out, repoRoot }) {
     pkg.repository = { ...pkg.repository, url: `git+https://github.com/${PUBLIC_REPO}.git` };
     writeFileSync(path, `${JSON.stringify(pkg, null, 2)}\n`);
   }
+  execFileSync("pnpm", ["install", "--lockfile-only", "--ignore-scripts"], { cwd: out, stdio: "ignore" });
 
   const hits = walk(out).flatMap((path) => {
     const bytes = readFileSync(path);
