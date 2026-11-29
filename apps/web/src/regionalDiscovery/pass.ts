@@ -550,11 +550,16 @@ export async function proposeDuplicateResolutions(
           today,
           "2099-12-31",
         );
-        const last = ahead
-          .filter((event) => comparable(event.name) === comparable(title))
-          .map((event) => event.startDate)
-          .sort()
-          .pop();
+        const name = comparable(title);
+        let last: string | undefined;
+        for (const event of ahead) {
+          if (
+            comparable(event.name) === name &&
+            (last === undefined || event.startDate > last)
+          ) {
+            last = event.startDate;
+          }
+        }
         if (last && last < start) {
           resolutions.push({
             recordId,

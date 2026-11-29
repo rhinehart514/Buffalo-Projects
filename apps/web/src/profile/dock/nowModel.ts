@@ -83,16 +83,20 @@ export function nowLine(model: NowInput): NowLine | null {
   const today = buffaloDay(model.nowMs);
   const weekOut = buffaloDay(model.nowMs + 7 * DAY);
   const tomorrow = buffaloDay(model.nowMs + DAY);
-  const next = model.calls
-    .filter(
-      (call) =>
-        call.kind === "event" &&
-        call.going &&
-        call.closes !== undefined &&
-        call.closes >= today &&
-        call.closes <= weekOut,
-    )
-    .sort((a, b) => (a.closes ?? "").localeCompare(b.closes ?? ""))[0];
+  // The soonest event they're going to this week, the first of any tied.
+  let next: (typeof model.calls)[number] | undefined;
+  for (const call of model.calls) {
+    if (
+      call.kind === "event" &&
+      call.going &&
+      call.closes !== undefined &&
+      call.closes >= today &&
+      call.closes <= weekOut &&
+      (!next?.closes || call.closes.localeCompare(next.closes) < 0)
+    ) {
+      next = call;
+    }
+  }
   if (next?.closes) {
     return {
       lead:

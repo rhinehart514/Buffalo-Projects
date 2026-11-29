@@ -184,13 +184,18 @@ function counting(
   nowMs: number,
   days: number,
 ): StoredCheck | null {
-  const hits = checks.filter(
-    (check) =>
+  let latest: StoredCheck | null = null;
+  for (const check of checks) {
+    if (
       keys.includes(check.analysis) &&
       (check.measure?.value ?? 0) > 0 &&
-      within(check.runAt, nowMs, days),
-  );
-  return hits.sort((a, b) => b.runAt.localeCompare(a.runAt))[0] ?? null;
+      within(check.runAt, nowMs, days) &&
+      (!latest || check.runAt.localeCompare(latest.runAt) > 0)
+    ) {
+      latest = check;
+    }
+  }
+  return latest;
 }
 
 function answered(input: ProductStateInput): string | null {
@@ -270,7 +275,13 @@ function lastMoved(input: ProductStateInput): string | null {
   ].filter(
     (at): at is string => Boolean(at) && Number.isFinite(Date.parse(at!)),
   );
-  return instants.sort().at(-1) ?? null;
+  let latest: string | null = null;
+  for (const at of instants) {
+    if (latest === null || at > latest) {
+      latest = at;
+    }
+  }
+  return latest;
 }
 
 /**

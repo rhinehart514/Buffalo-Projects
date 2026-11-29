@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -44,7 +45,7 @@ import {
 } from "./tableModel";
 import { TracksView, type TrackPart } from "./Tracks";
 import type { ProfileActions } from "./useProfile";
-import { BoardVariants, useBoardVariant } from "./variants/BoardVariants";
+import { useBoardVariant } from "./variants/variant";
 import { useView, type View } from "./view";
 import { ViewSwitch } from "./ViewSwitch";
 import { WeekView } from "./Week";
@@ -73,6 +74,11 @@ type Opened = {
  */
 type Layout = "tracks" | "work" | "results";
 const LAYOUTS: readonly Layout[] = ["tracks", "work", "results"];
+
+// HARNESS: only someone comparing board structures needs these.
+const BoardVariants = dynamic(() =>
+  import("./variants/BoardVariants").then((mod) => mod.BoardVariants),
+);
 
 /** Where this browser keeps the last layout someone picked. */
 const LAYOUT_KEY = "bp:projects-layout";
@@ -301,6 +307,7 @@ function Row({
   const opens = Boolean(row.projectId || row.coOwnerOf);
   const href = opens ? projectPath(row) : "/app?view=people";
   const onward = onwardStep(row);
+  const brought = broughtWords(row);
   return (
     <div
       ref={self}
@@ -349,9 +356,7 @@ function Row({
             {row.name}
           </span>
         )}
-        {broughtWords(row) ? (
-          <span className={styles["label"]}>{broughtWords(row)}</span>
-        ) : null}
+        {brought ? <span className={styles["label"]}>{brought}</span> : null}
         {row.owner ? (
           <span
             className={styles["ownedBy"]}
@@ -661,7 +666,8 @@ export function ProjectsScreen({
     layout !== "results" && model.rows.every((row) => row.people.length === 0);
   const noFits =
     layout !== "results" && model.rows.every((row) => row.fits.length === 0);
-  const picked = pickable.filter((row) => selected.includes(row.id));
+  const chosen = new Set(selected);
+  const picked = pickable.filter((row) => chosen.has(row.id));
   const clear = () => {
     setSelected([]);
     setSending(false);
@@ -923,13 +929,13 @@ export function ProjectsScreen({
       : picked.length > 0
         ? "some"
         : "off";
-  const lastLifted = [...shown]
-    .reverse()
-    .find((row) => selected.includes(row.id));
+  // The row Tab lands on in the table: the cursor's, else the first.
+  const stopId = shown.some((one) => one.id === cursor) ? cursor : shown[0]?.id;
+  const lastLifted = [...shown].reverse().find((row) => chosen.has(row.id));
   const liftOf = (index: number): Lift | undefined => {
     const on = (at: number) => {
       const row = shown[at];
-      return row !== undefined && selected.includes(row.id);
+      return row !== undefined && chosen.has(row.id);
     };
     if (!on(index)) {
       return undefined;
@@ -1309,13 +1315,10 @@ export function ProjectsScreen({
             layout={layout}
             results={model.results}
             opened={opened}
-            selected={selected.includes(row.id)}
+            selected={chosen.has(row.id)}
             lift={liftOf(index)}
             cursor={cursor === row.id}
-            stop={
-              row.id ===
-              (shown.some((one) => one.id === cursor) ? cursor : shown[0]?.id)
-            }
+            stop={row.id === stopId}
             onCursor={() => setCursor(row.id)}
             onOpen={(next) => {
               // One popover at a time: a row's panel closes "Add a column".

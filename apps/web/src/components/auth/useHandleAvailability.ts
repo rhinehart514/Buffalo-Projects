@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { validateHandle } from "@/lib/handle";
 import { logger } from "@/utils/logger";
@@ -27,32 +27,31 @@ export interface HandleAvailability {
  *
  * Single source of truth for the check, used by HandleInput.
  */
+const IDLE: HandleAvailability = { status: "idle", error: null };
+const CHECKING: HandleAvailability = { status: "checking", error: null };
+
 export function useHandleAvailability(value: string): HandleAvailability {
-  const [status, setStatus] = useState<HandleStatus>("idle");
-  const [error, setError] = useState<string | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
+  // Only the network answer is state; idle, invalid and checking follow from
+  // `value` during render.
+  const [checked, setChecked] = useState<
+    (HandleAvailability & { value: string }) | null
+  >(null);
+  // A new value drops the last answer, so typing back to a handle checked
+  // earlier shows "checking" instead of a possibly stale "available".
+  const [answeredFor, setAnsweredFor] = useState(value);
+  if (answeredFor !== value) {
+    setAnsweredFor(value);
+    setChecked(null);
+  }
+  const validationError = value.length === 0 ? null : validateHandle(value);
+  const needsCheck = value.length > 0 && !validationError;
 
   useEffect(() => {
-    if (value.length === 0) {
-      setStatus("idle");
-      setError(null);
+    if (!needsCheck) {
       return;
     }
-
-    const validationError = validateHandle(value);
-    if (validationError) {
-      setStatus("invalid");
-      setError(validationError);
-      return;
-    }
-
-    setStatus("checking");
-    setError(null);
-
+    const controller = new AbortController();
     const id = setTimeout(() => {
-      abortRef.current?.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
       void (async () => {
         try {
           const res = await fetch(
@@ -63,29 +62,42 @@ export function useHandleAvailability(value: string): HandleAvailability {
             available: boolean;
             error?: string;
           };
-          if (data.available) {
-            setStatus("available");
-            setError(null);
-          } else {
-            setStatus("taken");
-            setError(data.error ?? `${value} is taken.`);
-          }
+          setChecked(
+            data.available
+              ? { value, status: "available", error: null }
+              : {
+                  value,
+                  status: "taken",
+                  error: data.error ?? `${value} is taken.`,
+                },
+          );
         } catch (err) {
           if ((err as Error)?.name === "AbortError") {
             return;
           }
           logger.error("Handle availability check failed:", err);
-          setStatus("invalid");
-          setError("Could not check availability.");
+          setChecked({
+            value,
+            status: "invalid",
+            error: "Could not check availability.",
+          });
         }
       })();
     }, 400);
 
     return () => {
       clearTimeout(id);
-      abortRef.current?.abort();
+      controller.abort();
     };
-  }, [value]);
+  }, [value, needsCheck]);
 
-  return { status, error };
+  if (value.length === 0) {
+    return IDLE;
+  }
+  if (validationError) {
+    return { status: "invalid", error: validationError };
+  }
+  return checked?.value === value
+    ? { status: checked.status, error: checked.error }
+    : CHECKING;
 }

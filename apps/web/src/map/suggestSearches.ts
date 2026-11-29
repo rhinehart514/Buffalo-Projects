@@ -14,6 +14,7 @@ export type SearchSuggestion =
 
 const RECENT_SHOWN = 3;
 const ITEMS_SHOWN = 6;
+const TITLE_WORD_BREAK = /[\s\-/&]+/;
 
 function itemDetail(item: PublicMapFieldItem): string {
   if (item.kind === "event") {
@@ -29,7 +30,7 @@ function titleMatches(title: string, text: string): boolean {
   const lower = title.toLowerCase();
   return (
     lower.startsWith(text) ||
-    lower.split(/[\s\-/&]+/).some((word) => word.startsWith(text))
+    lower.split(TITLE_WORD_BREAK).some((word) => word.startsWith(text))
   );
 }
 
@@ -73,13 +74,18 @@ export function searchSuggestions(
   // so the menu previews the results instead of only echoing the typing.
   const terms = searchTerms(query);
   const byName = items.filter((item) => titleMatches(item.title, text));
-  const byText = items.filter(
-    (item) =>
-      !byName.includes(item) &&
-      terms.length > 0 &&
-      terms.every((term) => item.searchText.includes(term)),
-  );
-  const named = [...byName, ...byText].slice(0, ITEMS_SHOWN).map(
+  const named = new Set(byName);
+  // Only the first ITEMS_SHOWN are listed, so text matches are skipped once
+  // names already fill the menu.
+  const byText =
+    terms.length === 0 || byName.length >= ITEMS_SHOWN
+      ? []
+      : items.filter(
+          (item) =>
+            !named.has(item) &&
+            terms.every((term) => item.searchText.includes(term)),
+        );
+  const shown = [...byName, ...byText].slice(0, ITEMS_SHOWN).map(
     (item): SearchSuggestion => ({
       kind: "item",
       id: `item:${item.id}`,
@@ -89,5 +95,5 @@ export function searchSuggestions(
       itemKind: item.kind,
     }),
   );
-  return [...searches, ...named];
+  return [...searches, ...shown];
 }

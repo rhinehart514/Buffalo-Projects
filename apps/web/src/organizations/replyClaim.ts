@@ -70,10 +70,12 @@ export async function claimFromReply(
   if (!link) {
     return { kind: "closed" };
   }
-  const answered = Object.values(link.published)
-    .map((item) => item.at)
-    .sort()
-    .at(-1);
+  let answered: string | undefined;
+  for (const item of Object.values(link.published)) {
+    if (answered === undefined || item.at > answered) {
+      answered = item.at;
+    }
+  }
   if (!answered) {
     return { kind: "answer-first" };
   }

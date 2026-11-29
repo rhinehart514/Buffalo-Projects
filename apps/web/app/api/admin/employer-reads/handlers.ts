@@ -100,7 +100,11 @@ export function createAdminReadHandlers(dependencies: AdminReadDependencies) {
         string,
         { organizationName: string; waiting: number; answered: number }
       >();
-      for (const ask of await dependencies.pooled()) {
+      const [pooled, recent] = await Promise.all([
+        dependencies.pooled(),
+        dependencies.store.recent(),
+      ]);
+      for (const ask of pooled) {
         const known = waiting.get(ask.organizationSlug) ?? {
           organizationName: ask.organizationName,
           waiting: 0,
@@ -113,22 +117,20 @@ export function createAdminReadHandlers(dependencies: AdminReadDependencies) {
         }
         waiting.set(ask.organizationSlug, known);
       }
-      const reads: ReadSummary[] = (await dependencies.store.recent()).map(
-        ({ id, link }) => ({
-          id,
-          organizationSlug: link.organizationSlug,
-          organizationName: link.organizationName,
-          recipientEmail: link.recipientEmail,
-          status: readStatus(link, now),
-          domain: recipientDomain(link.recipientEmail, link.siteDomain),
-          asked: Math.min(link.questions.length, 8),
-          published: Object.keys(link.published).length,
-          createdAt: link.createdAt,
-          expiresAt: link.expiresAt,
-          firstOpenedAt: link.firstOpenedAt,
-          lastPublishedAt: link.lastPublishedAt,
-        }),
-      );
+      const reads: ReadSummary[] = recent.map(({ id, link }) => ({
+        id,
+        organizationSlug: link.organizationSlug,
+        organizationName: link.organizationName,
+        recipientEmail: link.recipientEmail,
+        status: readStatus(link, now),
+        domain: recipientDomain(link.recipientEmail, link.siteDomain),
+        asked: Math.min(link.questions.length, 8),
+        published: Object.keys(link.published).length,
+        createdAt: link.createdAt,
+        expiresAt: link.expiresAt,
+        firstOpenedAt: link.firstOpenedAt,
+        lastPublishedAt: link.lastPublishedAt,
+      }));
       return jsonResponse({
         employers: [...waiting]
           .map(([organizationSlug, counts]) => ({

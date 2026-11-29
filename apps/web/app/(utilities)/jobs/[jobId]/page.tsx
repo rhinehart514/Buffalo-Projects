@@ -184,8 +184,7 @@ export function generateStaticParams(): Array<{ jobId: string }> {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await ensureOrganizationRecord();
-  const { jobId } = await params;
+  const [, { jobId }] = await Promise.all([ensureOrganizationRecord(), params]);
   const composed = findComposedJob(jobId);
   if (!composed) {
     const closed = findClosedJob(jobId);
@@ -361,8 +360,7 @@ function PausedJobListing({
 }
 
 export default async function JobDetailPage({ params }: Props) {
-  await ensureOrganizationRecord();
-  const { jobId } = await params;
+  const [, { jobId }] = await Promise.all([ensureOrganizationRecord(), params]);
   const composed = findComposedJob(jobId);
   if (!composed) {
     const closed = findClosedJob(jobId);

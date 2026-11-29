@@ -237,18 +237,17 @@ export async function listIncomingResponses(
   options: Options = {},
 ): Promise<ProjectExchange[]> {
   const db = options.db ?? adminDb;
-  const coOwned = await db
-    .collectionGroup("projects")
-    .where("coOwnerIds", "array-contains", uid)
-    .get();
+  const [coOwned, own] = await Promise.all([
+    db
+      .collectionGroup("projects")
+      .where("coOwnerIds", "array-contains", uid)
+      .get(),
+    records(db).where("ownerId", "==", uid).limit(LIST_LIMIT).get(),
+  ]);
   const projects = coOwned.docs.flatMap((doc) => {
     const ownerId = doc.ref.parent.parent?.id;
     return ownerId ? [{ ownerId, projectId: doc.id }] : [];
   });
-  const own = await records(db)
-    .where("ownerId", "==", uid)
-    .limit(LIST_LIMIT)
-    .get();
   const shared = await Promise.all(
     projects.map((reference) => onProject(reference, db)),
   );

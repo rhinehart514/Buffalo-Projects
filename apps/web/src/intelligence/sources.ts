@@ -354,19 +354,6 @@ export function createPublicCorpusReader(
   };
   return {
     async read(now): Promise<Corpus> {
-      const jobs = await sources.jobs(now);
-      const events = await sources.events(calendarDay(now));
-      const records = [
-        ...jobs.map(fromPublishedJob),
-        ...events.map(fromPublishedEvent),
-      ].filter((record) => record !== null);
-      const coverage: Coverage[] = ["job", "event"].map((kind) => ({
-        kind: kind as "job" | "event",
-        status: "available",
-        count: records.filter((record) => record.kind === kind).length,
-        detail:
-          "Current published snapshot, not a live crawl of all Buffalo sources.",
-      }));
       const tasks = [
         {
           kind: "ask" as const,
@@ -414,44 +401,64 @@ export function createPublicCorpusReader(
           }),
         },
       ];
-      await Promise.all(
-        tasks.map(async (task) => {
-          let timer: ReturnType<typeof setTimeout> | undefined;
-          try {
-            // A bounded public read degrades honestly rather than inventing an empty inventory.
-            const result = await Promise.race([
-              task.run(),
-              new Promise<never>((_, reject) => {
-                timer = setTimeout(
-                  () => reject(new Error("Source read deadline")),
-                  2500,
-                );
-              }),
-            ]);
-            records.push(...result.records);
-            coverage.push({
-              kind: task.kind,
-              status: result.partial ? "partial" : "available",
-              count: result.records.length,
-              detail: result.partial
-                ? "Only the first published page was searched; additional records are outside this candidate window."
-                : "Read through the source domain's current publication checks.",
-            });
-          } catch {
-            coverage.push({
-              kind: task.kind,
-              status: "unavailable",
-              count: 0,
-              detail:
-                "The source read failed or timed out. This does not mean no records exist.",
-            });
-          } finally {
-            if (timer) {
-              clearTimeout(timer);
+      const taskRecords: IntelligenceRecord[] = [];
+      const taskCoverage: Coverage[] = [];
+      // Snapshot reads and bounded source reads are independent, so they share one wait.
+      const [jobs, events] = await Promise.all([
+        sources.jobs(now),
+        sources.events(calendarDay(now)),
+        Promise.all(
+          tasks.map(async (task) => {
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            try {
+              // A bounded public read degrades honestly rather than inventing an empty inventory.
+              const result = await Promise.race([
+                task.run(),
+                new Promise<never>((_, reject) => {
+                  timer = setTimeout(
+                    () => reject(new Error("Source read deadline")),
+                    2500,
+                  );
+                }),
+              ]);
+              taskRecords.push(...result.records);
+              taskCoverage.push({
+                kind: task.kind,
+                status: result.partial ? "partial" : "available",
+                count: result.records.length,
+                detail: result.partial
+                  ? "Only the first published page was searched; additional records are outside this candidate window."
+                  : "Read through the source domain's current publication checks.",
+              });
+            } catch {
+              taskCoverage.push({
+                kind: task.kind,
+                status: "unavailable",
+                count: 0,
+                detail:
+                  "The source read failed or timed out. This does not mean no records exist.",
+              });
+            } finally {
+              if (timer) {
+                clearTimeout(timer);
+              }
             }
-          }
-        }),
-      );
+          }),
+        ),
+      ]);
+      const records = [
+        ...jobs.map(fromPublishedJob),
+        ...events.map(fromPublishedEvent),
+      ].filter((record) => record !== null);
+      const coverage: Coverage[] = ["job", "event"].map((kind) => ({
+        kind: kind as "job" | "event",
+        status: "available",
+        count: records.filter((record) => record.kind === kind).length,
+        detail:
+          "Current published snapshot, not a live crawl of all Buffalo sources.",
+      }));
+      records.push(...taskRecords);
+      coverage.push(...taskCoverage);
       for (const kind of DISCONNECTED_KINDS) {
         coverage.push({
           kind,

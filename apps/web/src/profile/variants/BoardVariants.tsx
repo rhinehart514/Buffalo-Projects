@@ -1,7 +1,8 @@
 "use client";
 
 // HARNESS: three structures for the Projects board, behind ?__variant=.
-// Only ProjectsScreen imports this. Deleted once one is chosen.
+// Only ProjectsScreen loads this, and only while a variant is set. Deleted
+// once one is chosen.
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -15,47 +16,13 @@ import type { ProjectRow } from "../tableModel";
 import { fromRow, SAMPLE, type BoardProject } from "./boardSample";
 import styles from "./BoardVariants.module.css";
 import picker from "./Picker.module.css";
+import { GROUPS, isVariant, ORDER, type VariantId } from "./variant";
 
 import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
 import { NativeSelect } from "@/components/ui/Select";
 import { Thumb } from "@/components/ui/Thumb";
 import { PRODUCT_STAGES } from "@/projectImport/productState";
-
-const GROUPS = [
-  {
-    id: "density",
-    heading: "Ledger density",
-    variants: [
-      { id: "tight", label: "Tight" },
-      { id: "owed", label: "Owed" },
-      { id: "full", label: "Full" },
-    ],
-  },
-  {
-    id: "structure",
-    heading: "Round 1: structure",
-    variants: [
-      { id: "ledger", label: "Ledger" },
-      { id: "path", label: "Path" },
-      { id: "shelf", label: "Shelf" },
-    ],
-  },
-] as const;
-
-type VariantId = (typeof GROUPS)[number]["variants"][number]["id"];
-const ORDER: readonly VariantId[] = GROUPS.flatMap((group) =>
-  group.variants.map((variant) => variant.id),
-);
-
-function isVariant(value: string | null): value is VariantId {
-  return ORDER.some((id) => id === value);
-}
-
-export function useBoardVariant(): VariantId | null {
-  const value = useSearchParams().get("__variant");
-  return isVariant(value) ? value : null;
-}
 
 export function BoardVariants({
   rows,

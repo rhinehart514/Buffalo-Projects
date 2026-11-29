@@ -50,9 +50,13 @@ export function EmployerReadSheet({
   const rows = useRef<(HTMLLIElement | null)[]>([]);
   const list = useRef<HTMLOListElement>(null);
 
-  const questions = expanded
-    ? current.questions
-    : current.questions.slice(0, current.asked);
+  // A stable list keeps the keyboard listener below from re-subscribing on
+  // every render.
+  const questions = useMemo(
+    () =>
+      expanded ? current.questions : current.questions.slice(0, current.asked),
+    [expanded, current],
+  );
   const hidden = current.questions.length - questions.length;
 
   const published = useMemo(() => startingAnswers(current), [current]);

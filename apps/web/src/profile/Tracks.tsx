@@ -868,11 +868,11 @@ export function TracksView({
     project: ProjectRow;
   } | null>(null);
   // A send panel belongs to the sheet that opened it: Escape closes both.
-  useEffect(() => {
-    if (!opened) {
-      setSendingTo(null);
-    }
-  }, [opened]);
+  // Put right during render, so the panel never paints once without its sheet.
+  if (!opened && sendingTo !== null) {
+    setSendingTo(null);
+  }
+  const chosen = new Set(selected);
   const stopId = rows.some((row) => row.id === cursor) ? cursor : rows[0]?.id;
   // Coming up is one stop too; its covers join the order once it has focus.
   const lane = useRef<HTMLDivElement>(null);
@@ -977,7 +977,7 @@ export function TracksView({
             actions={actions}
             opened={opened}
             onOpen={onOpen}
-            selected={selected.includes(row.id)}
+            selected={chosen.has(row.id)}
             lift={lifts[index]}
             cursor={cursor === row.id}
             stop={row.id === stopId}

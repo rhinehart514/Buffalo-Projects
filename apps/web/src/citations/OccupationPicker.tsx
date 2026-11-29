@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 
 import { FigureCaption, WageFieldDiagram } from "./Diagrams";
 import { citationKitPath } from "./kit";
@@ -24,14 +24,16 @@ export function OccupationPicker({
 }) {
   const [query, setQuery] = useState("");
   const [marked, setMarked] = useState<string | null>(null);
-  const searching = query.trim() !== "";
+  // The field keeps up with typing; the list and the blue strokes follow.
+  const shownQuery = useDeferredValue(query);
+  const searching = shownQuery.trim() !== "";
   const matches = useMemo(() => {
-    const words = query.toLowerCase().split(/\s+/u).filter(Boolean);
+    const words = shownQuery.toLowerCase().split(/\s+/u).filter(Boolean);
     return occupations.filter((occupation) => {
       const text = `${occupation.title} ${occupation.socCode}`.toLowerCase();
       return words.every((word) => text.includes(word));
     });
-  }, [occupations, query]);
+  }, [occupations, shownQuery]);
   const lit = useMemo(
     () => (searching ? new Set(matches.map((match) => match.socCode)) : null),
     [matches, searching],

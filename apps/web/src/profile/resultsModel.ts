@@ -138,12 +138,17 @@ export function resultCell(input: {
   const check = input.checks.find(
     (item) => item.repo === input.repo && item.analysis === input.key,
   );
-  const work = input.handoffs
-    .filter(
-      (handoff) =>
-        handoff.repo === input.repo && handoff.analysis === input.key,
-    )
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  // The newest hand-off for this cell, the first of any tied.
+  let work: Handoff | undefined;
+  for (const handoff of input.handoffs) {
+    if (
+      handoff.repo === input.repo &&
+      handoff.analysis === input.key &&
+      (!work || handoff.createdAt.localeCompare(work.createdAt) > 0)
+    ) {
+      work = handoff;
+    }
+  }
   const empty: ResultCell = {
     key: input.key,
     state: "none",
@@ -258,7 +263,12 @@ export function fallen(
       ? [{ label: column.label, delta: cell.delta.text, share }]
       : [];
   });
-  const [worst] = falls.sort((a, b) => b.share - a.share);
+  let worst: (typeof falls)[number] | undefined;
+  for (const fall of falls) {
+    if (!worst || fall.share > worst.share) {
+      worst = fall;
+    }
+  }
   return worst ? { label: worst.label, delta: worst.delta } : null;
 }
 

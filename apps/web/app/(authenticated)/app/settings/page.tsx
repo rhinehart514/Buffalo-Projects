@@ -83,7 +83,7 @@ export default function SettingsPage() {
         irreversible: true,
       });
     }
-  }, [params, router]);
+  }, [params]);
   useEffect(() => {
     let activeRequest = true;
     const controller = new AbortController();

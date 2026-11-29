@@ -225,9 +225,13 @@ export function ProjectPage({
       quote: vouch.text,
     })),
   ].sort((a, b) => (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0));
-  const lastLogged = workEntries
-    .map((entry) => toEntryDate(entry))
-    .sort((a, b) => b.getTime() - a.getTime())[0];
+  let lastLogged: Date | undefined;
+  for (const entry of workEntries) {
+    const at = toEntryDate(entry);
+    if (!lastLogged || at.getTime() > lastLogged.getTime()) {
+      lastLogged = at;
+    }
+  }
 
   const side = (
     <>

@@ -78,6 +78,7 @@ export function createIntelligenceRuntime(
       );
     },
     async view(ownerId: string): Promise<WorkspaceView> {
+      // The workspace read is the account gate, so the corpus waits for it.
       const workspace = await store.read(ownerId);
       const corpus = await reader.read(clock());
       const byId = new Map(corpus.records.map((record) => [record.id, record]));
@@ -167,11 +168,11 @@ export function createIntelligenceRuntime(
       const next = await store.update(ownerId, current.revision, (workspace) =>
         applyDiscovery(workspace, intentId, result, clock()),
       );
+      const seenIds = new Set(current.seen.map((item) => item.id));
       return {
         revision: next.revision,
-        added: next.receipts.filter(
-          (receipt) => !current.seen.some((item) => item.id === receipt.id),
-        ).length,
+        added: next.receipts.filter((receipt) => !seenIds.has(receipt.id))
+          .length,
         coverage: result.coverage,
         mode: result.mode,
       };

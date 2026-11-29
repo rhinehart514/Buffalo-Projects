@@ -49,16 +49,24 @@ function stateOccupation(soc: string): string | null {
 const openingsByOccupation = cache(() => {
   const projection = getBuffaloNowProjection();
   const groups = new Map<string, BuffaloNowJob[]>();
+  let latestCheck: string | undefined;
   for (const job of projection.data.jobs) {
+    if (latestCheck === undefined || job.checkedAt > latestCheck) {
+      latestCheck = job.checkedAt;
+    }
     const code = job.occupation
       ? stateOccupation(job.occupation.socCode)
       : null;
     if (code) {
-      groups.set(code, [...(groups.get(code) ?? []), job]);
+      const group = groups.get(code);
+      if (group) {
+        group.push(job);
+      } else {
+        groups.set(code, [job]);
+      }
     }
   }
-  const checks = projection.data.jobs.map((job) => job.checkedAt).sort();
-  return { groups, asOf: checks.at(-1) ?? projection.generatedAt };
+  return { groups, asOf: latestCheck ?? projection.generatedAt };
 });
 
 export interface CitationOccupation {

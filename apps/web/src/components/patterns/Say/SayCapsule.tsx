@@ -79,20 +79,26 @@ export function SayCapsule({
       }),
     [release],
   );
+  // Callers pass undoKeyAllowed inline; a ref keeps the z listener from
+  // re-subscribing on every parent render.
+  const undoKeyAllowedRef = useRef(undoKeyAllowed);
   useEffect(() => {
-    if (!said?.undo) {
+    undoKeyAllowedRef.current = undoKeyAllowed;
+  });
+  const undo = said?.undo;
+  useEffect(() => {
+    if (!undo) {
       return undefined;
     }
-    const { undo } = said;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "z" && undoKeyAllowed(event)) {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "z" && undoKeyAllowedRef.current(event)) {
         undo();
         setSaid(null);
       }
-    }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [said, undoKeyAllowed]);
+  }, [undo]);
   return (
     <div className={holderClassName} role="status" aria-live="polite">
       <AnimatePresence>

@@ -32,7 +32,7 @@ export function VouchesTab() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<VouchFilter>("all");
-  const [pending, setPending] = useState<Set<string>>(new Set());
+  const [pending, setPending] = useState<Set<string>>(() => new Set());
 
   const load = useCallback(async () => {
     setLoading(true);

@@ -45,9 +45,15 @@ export function editionGrowth(
   edition: JobsEdition,
   editions: readonly JobsEdition[],
 ): EditionGrowth | null {
-  const previous = [...editions]
-    .filter((entry) => entry.edition < edition.edition)
-    .sort((left, right) => right.edition.localeCompare(left.edition))[0];
+  let previous: JobsEdition | undefined;
+  for (const entry of editions) {
+    if (
+      entry.edition < edition.edition &&
+      (!previous || entry.edition.localeCompare(previous.edition) > 0)
+    ) {
+      previous = entry;
+    }
+  }
   if (!previous?.sources || !edition.sources) {
     return null;
   }

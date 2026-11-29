@@ -465,14 +465,18 @@ export function createPublicReader(
     if (!projection) {
       return null;
     }
-    const spaces = (await getSpaces()).flatMap((space) => {
+    const [allSpaces, allCohorts] = await Promise.all([
+      getSpaces(),
+      getPublishedCohorts(),
+    ]);
+    const spaces = allSpaces.flatMap((space) => {
       if (!space.operatorOrganizationIds.includes(projection.organization.id)) {
         return [];
       }
       const summary = publicSpaceSummary(space);
       return summary ? [summary] : [];
     });
-    const cohorts = (await getPublishedCohorts())
+    const cohorts = allCohorts
       .filter(
         (cohort) =>
           cohort.convenerOrganizationId === projection.organization.id,

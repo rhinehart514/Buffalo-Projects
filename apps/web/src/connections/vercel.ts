@@ -247,22 +247,24 @@ async function readProject(
     runBy: "Vercel",
     simulated: false,
   } as const;
-  const [latest] = await deployments(
-    token,
-    { projectId: mapping.external, target: "production", limit: "1" },
-    teamId,
-    fetchImpl,
-  );
-  const week = await deployments(
-    token,
-    {
-      projectId: mapping.external,
-      since: String(now.getTime() - 7 * DAY_MS),
-      limit: "100",
-    },
-    teamId,
-    fetchImpl,
-  );
+  const [[latest], week] = await Promise.all([
+    deployments(
+      token,
+      { projectId: mapping.external, target: "production", limit: "1" },
+      teamId,
+      fetchImpl,
+    ),
+    deployments(
+      token,
+      {
+        projectId: mapping.external,
+        since: String(now.getTime() - 7 * DAY_MS),
+        limit: "100",
+      },
+      teamId,
+      fetchImpl,
+    ),
+  ]);
   const checks: ProjectCheck[] = [];
   const name = mapping.name || "this project";
   if (latest) {

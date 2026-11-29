@@ -42,7 +42,6 @@ export async function handlePublicMcpRequest(
   request: Request,
   dependencies: PublicMcpRouteDependencies = defaultDependencies,
 ): Promise<Response> {
-  await syncLiveEvents();
   let admitted: Request;
   try {
     assertPublicMcpOrigin(request);
@@ -57,6 +56,8 @@ export async function handlePublicMcpRequest(
       ? failure(error.status, error.message)
       : failure(503, "Public MCP is temporarily unavailable");
   }
+  // Only admitted requests pay for the live-events load.
+  await syncLiveEvents();
   const server = dependencies.createServer();
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,

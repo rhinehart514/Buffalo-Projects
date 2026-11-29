@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { z } from "zod";
 
 import { VouchDoneState } from "./states/VouchDoneState";
@@ -60,6 +60,13 @@ const vouchSubmitSchema = z.object({
   publicPageUrl: z.string().nullable().optional(),
   takeBackPath: z.string().nullable().optional(),
 });
+
+const ambientGlow = (
+  <div
+    aria-hidden
+    className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-muted/45"
+  />
+);
 
 export function VouchForm({ token }: { token: string }) {
   const headingId = useId();
@@ -134,15 +141,12 @@ export function VouchForm({ token }: { token: string }) {
 
   // Three things make a vouch: who you are, how you know them, what you saw.
   // Role and outcome strengthen it but never block a favor-doer's submit.
-  const isComplete = useMemo(
-    () =>
-      relationship.trim() &&
-      contribution.trim() &&
-      authorName.trim() &&
-      contribution.length <= CONTRIBUTION_MAX &&
-      outcome.length <= OUTCOME_MAX,
-    [relationship, contribution, outcome, authorName],
-  );
+  const isComplete =
+    relationship.trim() &&
+    contribution.trim() &&
+    authorName.trim() &&
+    contribution.length <= CONTRIBUTION_MAX &&
+    outcome.length <= OUTCOME_MAX;
 
   const handleSubmit = async () => {
     if (!isComplete) {
@@ -199,13 +203,6 @@ export function VouchForm({ token }: { token: string }) {
       setStatus("ready");
     }
   };
-
-  const ambientGlow = (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-muted/45"
-    />
-  );
 
   if (status === "loading") {
     return <VouchLoadingState glow={ambientGlow} />;

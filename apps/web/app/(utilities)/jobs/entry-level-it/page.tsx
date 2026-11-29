@@ -54,8 +54,10 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function EntryLevelItJobsPage({ searchParams }: Props) {
-  await ensureOrganizationRecord();
-  const { credential } = await searchParams;
+  const [, { credential }] = await Promise.all([
+    ensureOrganizationRecord(),
+    searchParams,
+  ]);
   // A repeated parameter joins to a slug that matches nothing.
   const selected = credential ? findCredential(String(credential)) : null;
   return (
