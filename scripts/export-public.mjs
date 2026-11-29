@@ -29,6 +29,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PUBLIC_REPO = "rhinehart514/buffalo-projects-mcp";
+const PRIVATE_REPO_URL = "github.com/rhinehart514/Buffalo-Projects";
 
 export const INCLUDE = [
   "apps/mcp",
@@ -68,6 +69,7 @@ export const FORBIDDEN = [
   { pattern: /refresh\.env|PROFILES_BETA_EMAILS/, reason: "private ops detail" },
   { pattern: /\bfounder\//, reason: "points at founder notes" },
   { pattern: /\[SENSITIVE\]/, reason: "pulled env value" },
+  { pattern: /github\.com\/rhinehart514\/Buffalo-Projects\b/, reason: "links the private repo" },
   {
     pattern: /(\.\.\/)+web\/|apps\/web\/(src|scripts|app)\//,
     reason: "reaches into the private web app",
@@ -199,9 +201,13 @@ export function exportPublic({ ref = "origin/main", out, repoRoot }) {
   }
 
   const hits = walk(out).flatMap((path) => {
-    const text = readFileSync(path);
-    if (text.includes(0)) return [];
-    return findForbidden(relative(out, path), text.toString("utf8"));
+    const bytes = readFileSync(path);
+    if (bytes.includes(0)) return [];
+    // Links to this private repo would 404 for the public; fixtures that match
+    // a checkout's own remote (apps/mcp smoke) need the mirror's URL.
+    const text = bytes.toString("utf8").replaceAll(PRIVATE_REPO_URL, `github.com/${PUBLIC_REPO}`);
+    writeFileSync(path, text);
+    return findForbidden(relative(out, path), text);
   });
   const gitleaks = spawnSync("gitleaks", ["dir", out, "--no-banner", "--redact", "--exit-code", "3"], {
     encoding: "utf8",
