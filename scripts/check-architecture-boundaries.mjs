@@ -18,21 +18,21 @@ const NODE_BUILTINS = new Set([
   ...builtinModules.map((name) => `node:${name}`),
 ]);
 
-const ADR_0007_PURE_PACKAGES = new Map([
+const SHARED_PACKAGE_PURE_PACKAGES = new Map([
   ["@buffalo/module-contracts", "packages/module-contracts"],
   ["@buffalo/projection-contracts", "packages/projection-contracts"],
   ["@buffalo/capability-runtime", "packages/capability-runtime"],
   ["@buffalo/surface-runtime", "packages/surface-runtime"],
 ]);
 
-const ADR_0007_ALLOWED_PACKAGE_DEPENDENCIES = new Map([
+const SHARED_PACKAGE_ALLOWED_PACKAGE_DEPENDENCIES = new Map([
   ["@buffalo/module-contracts", new Set()],
   ["@buffalo/projection-contracts", new Set()],
   ["@buffalo/capability-runtime", new Set(["@buffalo/module-contracts"])],
   ["@buffalo/surface-runtime", new Set(["@buffalo/module-contracts"])],
 ]);
 
-const ADR_0007_PRODUCTION_COMPOSITION = new Map(productionCompositionPolicy);
+const SHARED_PACKAGE_PRODUCTION_COMPOSITION = new Map(productionCompositionPolicy);
 
 const APP_PACKAGE_SPECIFIER_PATTERNS = [
   /^(?:@buffalo\/(?:web|cli|mcp)|buffalo-projects(?:-mcp)?)(?:\/|$)/u,
@@ -727,10 +727,10 @@ function isMapRendererFile(path) {
   return isUnderPath(path, "apps/web/src/map") && !isTestOrScriptFile(path);
 }
 
-async function checkAdr0007Boundaries(root, files) {
+async function checkSharedPackageBoundaries(root, files) {
   const violations = [];
 
-  for (const [packageName, directory] of ADR_0007_PURE_PACKAGES) {
+  for (const [packageName, directory] of SHARED_PACKAGE_PURE_PACKAGES) {
     const packagePath = `${directory}/package.json`;
     let packageJson = null;
     try {
@@ -749,7 +749,7 @@ async function checkAdr0007Boundaries(root, files) {
 
     for (const dependency of packageDependencies(packageJson)) {
       const allowedWorkspaceDependencies =
-        ADR_0007_ALLOWED_PACKAGE_DEPENDENCIES.get(packageName) ?? new Set();
+        SHARED_PACKAGE_ALLOWED_PACKAGE_DEPENDENCIES.get(packageName) ?? new Set();
       if (
         dependency.startsWith("@buffalo/") &&
         !allowedWorkspaceDependencies.has(dependency)
@@ -759,7 +759,7 @@ async function checkAdr0007Boundaries(root, files) {
             "pure-package-dependency-direction",
             packageName,
             packagePath,
-            `workspace dependency ${dependency} points against the ADR 0007 dependency direction`,
+            `workspace dependency ${dependency} points against the shared-package dependency direction`,
           ),
         );
       }
@@ -1032,7 +1032,7 @@ async function checkAdr0007Boundaries(root, files) {
     }
   }
 
-  for (const [file, contract] of ADR_0007_PRODUCTION_COMPOSITION) {
+  for (const [file, contract] of SHARED_PACKAGE_PRODUCTION_COMPOSITION) {
     if (!files.includes(file)) {
       continue;
     }
@@ -1078,7 +1078,7 @@ async function checkAdr0007Boundaries(root, files) {
     }
   }
 
-  // A package manifest is checked above only for the three ADR 0007 pure
+  // A package manifest is checked above only for the pure
   // packages. Domain package dependencies still need the same directional
   // guard, even when the source has no direct import yet.
   const domainPackageDirectories = new Set(
@@ -1125,7 +1125,7 @@ async function checkAdr0007Boundaries(root, files) {
       .filter((directory) => isKernelOrContractsPackageDirectory(directory)),
   );
   for (const packageDir of kernelContractPackageDirectories) {
-    if (ADR_0007_PURE_PACKAGES.has(`@buffalo/${packageDir.split("/").pop()}`)) {
+    if (SHARED_PACKAGE_PURE_PACKAGES.has(`@buffalo/${packageDir.split("/").pop()}`)) {
       continue;
     }
     const packagePath = `${packageDir}/package.json`;
@@ -1434,7 +1434,7 @@ export async function collectArchitectureViolations(root = process.cwd()) {
   ].sort();
   return [
     ...(await checkCore(absoluteRoot, files)),
-    ...(await checkAdr0007Boundaries(absoluteRoot, files)),
+    ...(await checkSharedPackageBoundaries(absoluteRoot, files)),
     ...(await checkPersistenceBoundary(absoluteRoot, files)),
     ...(await checkSharedComponentLayers(absoluteRoot, files)),
     ...(await checkCanonicalRecordBoundaries(absoluteRoot, files)),

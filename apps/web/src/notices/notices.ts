@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { exchangeQuestion } from "@/exchanges/between";
 import type { Exchange } from "@/exchanges/contracts";
 import { turn } from "@/exchanges/core";
+import type { ProjectExchange } from "@/exchanges/projectContracts";
+import { responseNotice } from "@/exchanges/projectCore";
 
 /**
  * The one message that tells a person their table needs them. Pure: given
@@ -23,11 +25,19 @@ const MOST = 6;
 
 export function composeNotice(input: {
   readonly exchanges: readonly Exchange[];
+  /** Responses to asks on Projects this person owns or co-owns. */
+  readonly incoming: readonly ProjectExchange[];
+  /** Responses this person sent to other people's asks. */
+  readonly sent: readonly ProjectExchange[];
   readonly nowMs: number;
   /** Where the person's table is, as a full address. */
   readonly tableUrl: string;
 }): Notice | null {
-  const items = input.exchanges.flatMap((exchange) => {
+  const responses = [
+    ...input.incoming.map((exchange) => responseNotice(exchange, "project")),
+    ...input.sent.map((exchange) => responseNotice(exchange, "responder")),
+  ].flatMap((item) => (item ? [item] : []));
+  const fromExchanges = input.exchanges.flatMap((exchange) => {
     const question = exchangeQuestion(exchange, input.nowMs);
     return question && turn(exchange, input.nowMs) === "yours"
       ? [
@@ -39,6 +49,7 @@ export function composeNotice(input: {
         ]
       : [];
   });
+  const items = [...fromExchanges, ...responses];
   const [first] = items;
   if (!first) {
     return null;
@@ -66,7 +77,7 @@ export function composeNotice(input: {
       "",
       `Your table: ${input.tableUrl}`,
       "",
-      "You get this when someone opens a project you shared, passes it on, or asks you something. Turn it off at the foot of your table.",
+      "You get this when someone opens a project you shared, passes it on, asks you something, or responds to an ask on your project. Turn it off at the foot of your table.",
     ].join("\n"),
   };
 }

@@ -21,7 +21,7 @@
  * With --write, writes src/data/reports/jobs-accuracy-<week>.json and rebuilds
  * src/data/reports/jobs-accuracy-history.json, which the methodology page
  * reads. Prints a Markdown summary and, for each source over the alert
- * rate, a GitHub issue body to paste. Runbook: docs/runbooks/jobs-accuracy-audit.md.
+ * rate, a GitHub issue body to paste. Runbook: docs/operations.md#audits.
  *
  * JOBS_ACCURACY_AUDIT=off is the kill switch: the script exits without
  * fetching anything.

@@ -1,6 +1,8 @@
 import styles from "./CohortsIllustration.module.css";
 import { Sketch } from "./OrganizationIllustration";
 
+import { cn } from "@/lib/utils";
+
 /** One landing on entry; the final drawing remains still. */
 export function CohortsIllustration() {
   return (
@@ -74,16 +76,16 @@ export function CohortsIllustration() {
           <path d="m172 189-17-3m16 8-23 5m69-10 15-4m-14 9 23 4" />
         </g>
       </svg>
-      <div className={`${styles["taste"]} ${styles["wing"]}`}>
+      <div className={cn(styles["taste"], styles["wing"])}>
         <Sketch crop={[50, 830, 280, 330]} source="buffalo-sketches" />
       </div>
-      <div className={`${styles["taste"]} ${styles["weck"]}`}>
+      <div className={cn(styles["taste"], styles["weck"])}>
         <Sketch crop={[330, 830, 280, 330]} source="buffalo-sketches" />
       </div>
-      <div className={`${styles["taste"]} ${styles["cereal"]}`}>
+      <div className={cn(styles["taste"], styles["cereal"])}>
         <Sketch crop={[630, 470, 280, 330]} source="buffalo-sketches" />
       </div>
-      <div className={`${styles["taste"]} ${styles["candy"]}`}>
+      <div className={cn(styles["taste"], styles["candy"])}>
         <Sketch crop={[330, 470, 280, 330]} source="buffalo-sketches" />
       </div>
       <div className={styles["flag"]}>

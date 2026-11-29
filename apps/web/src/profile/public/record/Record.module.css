@@ -1,170 +1,71 @@
 /*
- * One person's page, the same for its owner and its visitors (DESIGN.md,
- * Profile and org surfaces). Near-white field, white plates 16 apart with one
- * shadow, no hairlines, no page width: a wider window adds a rail and then a
- * second column of plates, never wider rows. Colours are the profile roles
- * in src/tokens/profileInstrument.css.
+ * What a person's page adds to the Detail pattern: the owner's parts (the
+ * one-liner and each statement editable where it sits, a shelf, a bar at the
+ * foot) in the same lake roles. The layout itself, the bar, the column, the
+ * rows and the properties, is components/patterns/Detail. Sizes and weights
+ * are the ones DESIGN.md declares, two weights.
  */
 
-.page {
+.scope,
+.bar,
+.sayHolder {
+  --rp-body: 16px;
+  --rp-label: 14px;
+  --rp-meta: 13px;
+  --rp-small: 12px;
+  --rp-name: 15px;
+  --rp-title: 20px;
+  --rp-edge: hsl(var(--input));
+  --rp-dark-2: color-mix(
+    in srgb,
+    var(--ink-inverse) 14%,
+    var(--surface-inverse)
+  );
+  --rp-on-dark-muted: color-mix(
+    in srgb,
+    var(--ink-inverse) 70%,
+    var(--surface-inverse)
+  );
   --record-r-plate: 24px;
   --record-r-statement: 16px;
   --record-r-control: 12px;
-
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-  min-height: 100dvh;
-  padding: 24px 16px 168px;
-  background: var(--fi-field);
-  color: var(--fi-ink);
-  font-family: var(--font-inter), system-ui, sans-serif;
 }
 
-.main {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
+/* The name, when the owner can press it: the heading's own type. */
+.editName {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: text;
 }
 
-/* Below the two-column width the plates read wants, work, past roles. */
-.columns {
-  display: grid;
-  gap: 16px;
-  align-items: start;
+.editName:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--ink-tertiary);
+  text-underline-offset: 4px;
 }
 
-.rail {
-  display: grid;
-  gap: 16px;
-  align-content: start;
-  min-width: 0;
+/* A shelf project held over Work tints it. */
+.work[data-drop="over"] {
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: var(--radius-control);
+  background: var(--bp-signal-soft);
 }
 
-@media (min-width: 900px) {
-  .page[data-rail] {
-    grid-template-columns: minmax(0, 1fr) 360px;
-  }
-
-  .page {
-    column-gap: 32px;
-    padding: 40px 40px 176px;
-  }
-}
-
-@media (min-width: 1680px) {
-  .page[data-rail] {
-    grid-template-columns: minmax(0, 1fr) 400px;
-  }
-}
-
-/*
- * Work down the first column; what they're after and past roles beside it.
- * With nothing in the rail the second column comes sooner, so no window
- * leaves an empty margin where the rail would be.
- */
-@media (min-width: 1680px) {
-  .columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
-  }
-
-  .columns > [data-part="work"] {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-  }
-
-  .columns > [data-part="wants"] {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .columns > [data-part="roles"] {
-    grid-column: 2;
-    grid-row: 2;
-  }
-}
-
-@media (min-width: 1100px) {
-  .page:not([data-rail]) .columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
-  }
-
-  .page:not([data-rail]) .columns > [data-part="work"] {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-  }
-
-  .page:not([data-rail]) .columns > [data-part="wants"] {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .page:not([data-rail]) .columns > [data-part="roles"] {
-    grid-column: 2;
-    grid-row: 2;
-  }
-}
-
-/* ---------- Who ---------- */
-
-.head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-  padding: 8px 0 16px;
-}
-
-.face {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: var(--record-r-statement);
-  background: var(--fi-sunk);
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-statement);
-  font-weight: var(--font-weight-semibold);
-  overflow: hidden;
-}
-
-.face img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-@media (min-width: 900px) {
-  .face {
-    width: 96px;
-    height: 96px;
-    border-radius: var(--record-r-plate);
-    font-size: 28px;
-  }
-}
-
-.who {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.name {
+/* What a piece of work is, under its row. */
+.rowText {
   margin: 0;
-  font-size: var(--fi-type-title);
-  font-weight: 650;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  max-width: 72ch;
+  color: var(--ink-secondary);
+  font-size: var(--rp-meta);
+  line-height: var(--leading-normal);
   overflow-wrap: anywhere;
-}
-
-@media (min-width: 900px) {
-  .name {
-    font-size: 44px;
-  }
 }
 
 /* ---------- Plates ---------- */
@@ -173,16 +74,10 @@
   display: grid;
   gap: 4px;
   min-width: 0;
-  padding: 20px 12px 16px;
+  padding: 16px 8px 12px;
   border-radius: var(--record-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
-}
-
-@media (min-width: 900px) {
-  .plate {
-    padding: 28px 24px 24px;
-  }
+  background: var(--surface-plate);
+  box-shadow: var(--elevation-plate);
 }
 
 .plateHead {
@@ -196,22 +91,15 @@
 
 .plateTitle {
   margin: 0;
-  font-size: var(--fi-type-section);
+  font-size: var(--rp-body);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.3;
+  line-height: var(--leading-tight);
 }
 
 .plateNote {
   margin: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-}
-
-.plateActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  color: var(--ink-secondary);
+  font-size: var(--rp-meta);
 }
 
 .statements {
@@ -224,27 +112,21 @@
 
 .quiet {
   margin: 0;
-  padding: 8px 12px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
+  padding: 8px 8px;
+  color: var(--ink-secondary);
+  font-size: var(--rp-label);
   line-height: 1.45;
 }
 
 .quiet a,
 .textLink {
-  color: var(--fi-blue-text);
-  font-weight: var(--font-weight-medium);
+  color: var(--accent-ink);
   text-decoration: none;
 }
 
 .quiet a:hover,
 .textLink:hover {
   text-decoration: underline;
-}
-
-/* A drop target: the plate tints while a shelf project is held over it. */
-.plate[data-drop="over"] {
-  background: var(--fi-blue-soft);
 }
 
 /* ---------- Statement ---------- */
@@ -283,8 +165,8 @@
 
 .statement[data-state="editing"] {
   align-items: start;
-  background: var(--fi-plate);
-  box-shadow: 0 0 0 1.5px var(--fi-blue);
+  background: var(--surface-plate);
+  box-shadow: 0 0 0 1.5px var(--accent-fill);
 }
 
 .statement[data-lead] {
@@ -313,25 +195,25 @@
 
 .text {
   margin: 0;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-lead);
+  color: var(--ink-primary);
+  font-size: var(--rp-body);
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
 .statement[data-lead] .text {
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-section);
+  color: var(--ink-primary);
+  font-size: var(--rp-body);
 }
 
 @media (min-width: 900px) {
   .statement[data-lead] .text {
-    font-size: var(--fi-type-statement);
+    font-size: var(--rp-title);
   }
 }
 
 .statement[data-prompt] .text {
-  color: var(--fi-muted);
+  color: var(--ink-secondary);
 }
 
 a.text {
@@ -358,38 +240,26 @@ a.text:hover {
 }
 
 .editText:hover {
-  background: var(--fi-field);
+  background: var(--surface-ground);
 }
 
 .editText:focus-visible,
 .pill:focus-visible,
 .shelfItem:focus-visible,
 .barMove:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--accent-fill);
   outline-offset: 2px;
 }
 
 .signer {
   margin: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-body);
+  color: var(--ink-secondary);
+  font-size: var(--rp-meta);
+  line-height: var(--leading-normal);
 }
 
 .signer b {
-  color: var(--fi-text-2);
-  font-weight: var(--font-weight-semibold);
-}
-
-.mark {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  background: var(--fi-sunk);
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-name);
+  color: var(--ink-primary);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -402,11 +272,11 @@ a.text:hover {
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--fi-sunk);
-  color: var(--fi-text-2);
+  background: var(--surface-sunk);
+  color: var(--ink-primary);
   font: inherit;
-  font-size: var(--fi-type-body);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--rp-label);
+  font-weight: var(--font-weight-normal);
   white-space: nowrap;
 }
 
@@ -415,7 +285,7 @@ button.pill {
 }
 
 button.pill:hover {
-  background: var(--fi-sunk2);
+  background: var(--bp-surface-pressed);
 }
 
 /* ---------- Editors ---------- */
@@ -427,9 +297,9 @@ button.pill:hover {
 }
 
 .editorLabel {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  font-weight: var(--font-weight-medium);
+  color: var(--ink-secondary);
+  font-size: var(--rp-meta);
+  font-weight: var(--font-weight-normal);
 }
 
 .editor .editorField {
@@ -438,11 +308,11 @@ button.pill:hover {
   padding: 8px 12px;
   border: 0;
   border-radius: var(--record-r-control);
-  background: var(--fi-plate);
-  box-shadow: inset 0 0 0 1px var(--fi-edge);
-  color: var(--fi-ink);
+  background: var(--surface-plate);
+  box-shadow: inset 0 0 0 1px var(--rp-edge);
+  color: var(--ink-primary);
   font: inherit;
-  font-size: var(--fi-type-lead);
+  font-size: var(--rp-body);
   line-height: 1.45;
 }
 
@@ -453,7 +323,7 @@ textarea.editorField,
 }
 
 .editor .editorField:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--accent-fill);
   outline-offset: 1px;
 }
 
@@ -466,14 +336,14 @@ textarea.editorField,
 
 .editorHint {
   margin: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--ink-secondary);
+  font-size: var(--rp-meta);
 }
 
 .editorError {
   margin: 0;
-  color: var(--fi-danger);
-  font-size: var(--fi-type-label);
+  color: var(--status-failing-ink);
+  font-size: var(--rp-meta);
 }
 
 .terms {
@@ -506,31 +376,56 @@ textarea.editorField,
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--fi-sunk);
-  color: var(--fi-text-2);
+  background: var(--surface-sunk);
+  color: var(--ink-primary);
   font: inherit;
-  font-size: var(--fi-type-body);
+  font-size: var(--rp-label);
   cursor: pointer;
 }
 
 .chips .chip[aria-pressed="true"] {
-  background: var(--fi-dark);
-  color: var(--fi-on-dark);
+  background: var(--surface-inverse);
+  color: var(--ink-inverse);
 }
 
 .chips .chip:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--accent-fill);
   outline-offset: 2px;
 }
 
-/* ---------- Rail: the shelf and how visitors read it ---------- */
+/* ---------- Rail: the shelf, how visitors read it, who worked with them ---------- */
+
+.textMove {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: var(--rp-meta);
+  cursor: pointer;
+}
+
+.textMove:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.textMove:focus-visible {
+  outline: 2px solid var(--accent-fill);
+  outline-offset: 2px;
+  border-radius: var(--radius-badge);
+}
+
+.textMove:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
 
 .shelf {
   display: grid;
   gap: 8px;
   padding: 24px 16px 16px;
   border-radius: var(--record-r-plate);
-  background: var(--fi-sunk);
+  background: var(--surface-sunk);
 }
 
 .shelf .plateHead {
@@ -544,8 +439,8 @@ textarea.editorField,
   align-items: center;
   padding: 12px 12px 12px 8px;
   border-radius: var(--record-r-statement);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-raise);
+  background: var(--surface-plate);
+  box-shadow: var(--elevation-plate);
   cursor: grab;
 }
 
@@ -554,15 +449,15 @@ textarea.editorField,
 }
 
 .grip {
-  color: var(--fi-faint);
+  color: var(--ink-tertiary);
 }
 
 .repo {
   margin: 0;
   overflow: hidden;
-  color: var(--fi-ink);
+  color: var(--ink-primary);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: var(--fi-type-label);
+  font-size: var(--rp-meta);
   font-weight: var(--font-weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -575,8 +470,8 @@ textarea.editorField,
   align-items: center;
   justify-content: space-between;
   gap: 4px 8px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--ink-secondary);
+  font-size: var(--rp-meta);
 }
 
 /* ---------- The owner's bar ---------- */
@@ -594,9 +489,9 @@ textarea.editorField,
   margin-inline: auto;
   padding: 12px 12px 12px 20px;
   border-radius: 20px;
-  background: var(--fi-dark);
-  box-shadow: var(--fi-shadow-float);
-  color: var(--fi-on-dark);
+  background: var(--surface-inverse);
+  box-shadow: var(--elevation-float);
+  color: var(--ink-inverse);
 }
 
 .barWords {
@@ -608,16 +503,16 @@ textarea.editorField,
 
 .barTitle {
   margin: 0;
-  color: var(--fi-on-dark);
-  font-size: var(--fi-type-name);
+  color: var(--ink-inverse);
+  font-size: var(--rp-name);
   font-weight: var(--font-weight-semibold);
 }
 
 .barDetail {
   margin: 0;
-  color: var(--fi-on-dark-muted);
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-body);
+  color: var(--rp-on-dark-muted);
+  font-size: var(--rp-meta);
+  line-height: var(--leading-normal);
 }
 
 .barMoves {
@@ -633,15 +528,15 @@ textarea.editorField,
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--fi-on-dark);
+  color: var(--ink-inverse);
   font: inherit;
-  font-size: var(--fi-type-name);
+  font-size: var(--rp-name);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 
 .barMove:hover {
-  background: var(--fi-dark-2);
+  background: var(--rp-dark-2);
 }
 
 .publish {
@@ -674,10 +569,10 @@ textarea.editorField,
   max-width: 560px;
   padding: 6px 6px 6px 16px;
   border-radius: 999px;
-  background: var(--fi-dark-2);
-  box-shadow: var(--fi-shadow-float);
-  color: var(--fi-on-dark);
-  font-size: var(--fi-type-body);
+  background: var(--rp-dark-2);
+  box-shadow: var(--elevation-float);
+  color: var(--ink-inverse);
+  font-size: var(--rp-label);
   pointer-events: auto;
 }
 

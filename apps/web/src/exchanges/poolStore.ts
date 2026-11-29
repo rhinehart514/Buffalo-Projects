@@ -23,7 +23,7 @@ export async function joinPool(
 ): Promise<boolean> {
   const slug = exchange.with.organizationSlug;
   const jobId = exchange.about?.jobId;
-  if (exchange.kind !== "ask" || !slug || !jobId) {
+  if (exchange.kind !== "question" || !slug || !jobId) {
     return false;
   }
   const db = options.db ?? adminDb;

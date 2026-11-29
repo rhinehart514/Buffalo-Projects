@@ -10,6 +10,7 @@ import {
 } from "./useSavedOccupations";
 
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const muted = "text-[13px] leading-6 text-[var(--bp-text-muted)]";
@@ -96,7 +97,7 @@ export function SavedOccupationsContent({
           </li>
         ))}
       </ul>
-      <p role="status" className={`mt-3 ${muted}`}>
+      <p role="status" className={cn("mt-3", muted)}>
         {saved.error ?? ""}
       </p>
     </>

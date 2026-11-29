@@ -21,6 +21,10 @@ export function installAdminNetworkFixture(uid: string, email: string) {
     configurable: true,
     value: fixture.db.runTransaction.bind(fixture.db),
   });
+  Object.defineProperty(adminDb, "getAll", {
+    configurable: true,
+    value: fixture.db.getAll.bind(fixture.db),
+  });
   Object.defineProperty(adminDb, "batch", {
     configurable: true,
     value: fixture.db.batch.bind(fixture.db),
@@ -32,6 +36,7 @@ export function restoreAdminNetworkFixture() {
   Reflect.deleteProperty(adminAuth, "verifyIdToken");
   Reflect.deleteProperty(adminDb, "collection");
   Reflect.deleteProperty(adminDb, "collectionGroup");
+  Reflect.deleteProperty(adminDb, "getAll");
   Reflect.deleteProperty(adminDb, "batch");
   Reflect.deleteProperty(adminDb, "runTransaction");
 }

@@ -1,4 +1,10 @@
-import type { RecordEvent } from "./personPulse";
+/** One dated thing that happened on a Record, from public evidence only. */
+export interface RecordEvent {
+  readonly id: string;
+  /** Milliseconds since the epoch. */
+  readonly at: number;
+  readonly label: string;
+}
 
 /**
  * Per-browser memory of when a Record was last opened. It lives in this

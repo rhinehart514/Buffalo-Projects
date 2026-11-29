@@ -292,7 +292,12 @@ function groupBy(
       posting.closings.length > 0
     ) {
       const value = JOB_DIMENSIONS[dimension](posting.record);
-      groups.set(value, [...(groups.get(value) ?? []), posting]);
+      const existing = groups.get(value);
+      if (existing) {
+        existing.push(posting);
+      } else {
+        groups.set(value, [posting]);
+      }
     }
   }
   return [...groups]

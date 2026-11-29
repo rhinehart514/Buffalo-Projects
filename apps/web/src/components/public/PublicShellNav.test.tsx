@@ -198,7 +198,7 @@ describe("PublicShellNav bar", () => {
       "Buffalo Projects home",
       "Explore Buffalo",
       "Opportunities",
-      "Build",
+      "Asks",
       "Search Buffalo jobs, events and organizations",
       "Saved",
       "Your account",

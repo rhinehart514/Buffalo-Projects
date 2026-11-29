@@ -9,6 +9,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { Plate } from "@/components/ui/Plate";
 import { ANIMATIONS } from "@/lib/animations";
+import { cn } from "@/lib/utils";
 import fi from "@/profile/Instrument.module.css";
 
 interface DeleteAccountDialogProps {
@@ -50,7 +51,7 @@ export function DeleteAccountDialog({
           render={
             <m.div
               data-instrument=""
-              className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 font-sans focus:outline-hidden"
+              className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-110 -translate-x-1/2 -translate-y-1/2 font-sans focus:outline-hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: open ? 1 : 0 }}
               transition={
@@ -64,15 +65,15 @@ export function DeleteAccountDialog({
           }
         >
           <Plate radius="lg" padding="lg">
-            <Dialog.Title className={`text-foreground ${fi["setLead"]}`}>
+            <Dialog.Title className={cn("text-foreground", fi["setLead"])}>
               Type your handle to delete everything
             </Dialog.Title>
             <Dialog.Description
-              className={`mt-2 text-foreground-secondary ${fi["setBody"]}`}
+              className={cn("mt-2 text-foreground-secondary", fi["setBody"])}
             >
               Your account and everything in it is erased for good. To confirm,
               type{" "}
-              <span className={`text-foreground ${fi["setStrong"]}`}>
+              <span className={cn("text-foreground", fi["setStrong"])}>
                 {builderHandle}
               </span>
               .
@@ -92,7 +93,10 @@ export function DeleteAccountDialog({
                     type="button"
                     variant="ghost"
                     size="md"
-                    className={`text-foreground-secondary hover:text-foreground ${fi["setAction"]}`}
+                    className={cn(
+                      "text-foreground-secondary hover:text-foreground",
+                      fi["setAction"],
+                    )}
                   >
                     Cancel
                   </Button>
@@ -103,7 +107,7 @@ export function DeleteAccountDialog({
                 disabled={deleting || confirmText !== builderHandle}
                 onClick={onConfirm}
                 variant="surface"
-                className={`focus-blue ${s["erase"]}`}
+                className={cn("focus-blue", s["erase"])}
               >
                 {deleting ? "Deleting…" : "Delete forever"}
               </Button>

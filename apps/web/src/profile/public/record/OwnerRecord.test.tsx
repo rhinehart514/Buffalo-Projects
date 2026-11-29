@@ -41,6 +41,9 @@ const FACTS: RecordFacts = {
       team: ["Sam"],
     },
   ],
+  credits: [],
+  links: [],
+  lastActiveAt: null,
   hiddenProjects: 0,
 };
 
@@ -60,6 +63,7 @@ function api(): OwnerApi & Record<keyof OwnerApi, ReturnType<typeof vi.fn>> {
     saveBackground: vi.fn(async () => NO_BACKGROUND),
     setSharing: vi.fn(async () => undefined),
     setPrivacy: vi.fn(async () => undefined),
+    setVouchVisible: vi.fn(async () => undefined),
   };
 }
 
@@ -88,6 +92,44 @@ function renderSwitch(writes: OwnerApi) {
     </OwnerSwitch>,
   );
 }
+
+const WITH_VOUCHES: RecordFacts = {
+  ...FACTS,
+  work: [
+    ...FACTS.work,
+    {
+      id: "v-shown",
+      kind: "vouch",
+      title: "Sam Ortiz",
+      line: "Built the intake form with us.",
+      href: null,
+      isPublic: true,
+      source: { by: "vouch", name: "Sam Ortiz" },
+      at: "2026-11-12T12:00:00.000Z",
+    },
+    {
+      id: "v-hidden",
+      kind: "vouch",
+      title: "Lee Park",
+      line: "Shipped the first version.",
+      href: null,
+      isPublic: false,
+      source: { by: "vouch", name: "Lee Park" },
+      at: "2026-11-10T12:00:00.000Z",
+    },
+    {
+      id: "v-held",
+      kind: "vouch",
+      title: "Pat Doe",
+      line: "Hidden by Buffalo Projects.",
+      href: null,
+      isPublic: false,
+      source: { by: "vouch", name: "Pat Doe" },
+      at: "2026-11-09T12:00:00.000Z",
+      held: true,
+    },
+  ],
+};
 
 describe("OwnerSwitch", () => {
   beforeEach(() => {
@@ -151,7 +193,7 @@ describe("OwnerSwitch", () => {
       "public",
       ["Sam"],
     );
-    const work = screen.getByRole("region", { name: "Work" });
+    const work = screen.getByRole("region", { name: /^Work/u });
     expect(within(work).getByText("rink-model")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(writes.setSharing).toHaveBeenLastCalledWith(
@@ -160,6 +202,57 @@ describe("OwnerSwitch", () => {
       ["Sam"],
     );
     expect(await screen.findByText("Put back.")).toBeInTheDocument();
+  });
+
+  it("marks a vouch as not confirmed and lets the owner hide it in place", async () => {
+    serve({ owner: true, facts: WITH_VOUCHES });
+    const writes = api();
+    renderSwitch(writes);
+    const work = await screen.findByRole("region", { name: /^Witnessed/u });
+    expect(
+      within(work).getAllByText(/not confirmed/iu).length,
+    ).toBeGreaterThanOrEqual(1);
+
+    await userEvent.click(
+      within(work).getByRole("button", {
+        name: /Built the intake form with us\.: it's on your public page/u,
+      }),
+    );
+    expect(writes.setVouchVisible).toHaveBeenCalledWith("v-shown", false);
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(writes.setVouchVisible).toHaveBeenLastCalledWith("v-shown", true);
+  });
+
+  it("shows the owner what they hid so they can put it back, and gives no control over what Buffalo Projects hid", async () => {
+    serve({ owner: true, facts: WITH_VOUCHES });
+    const writes = api();
+    renderSwitch(writes);
+    const work = await screen.findByRole("region", { name: /^Witnessed/u });
+    await userEvent.click(
+      within(work).getByRole("button", {
+        name: /Shipped the first version\.: only you can see it/u,
+      }),
+    );
+    expect(writes.setVouchVisible).toHaveBeenCalledWith("v-hidden", true);
+    expect(
+      within(work).queryByRole("button", {
+        name: /Hidden by Buffalo Projects/u,
+      }),
+    ).toBeNull();
+    expect(within(work).getByText(/Hidden by Buffalo Projects/u)).toBeVisible();
+  });
+
+  it("gives a visitor the vouch with no controls and nothing the owner hid", async () => {
+    serve({ owner: true, facts: WITH_VOUCHES });
+    renderSwitch(api());
+    await userEvent.click(
+      await screen.findByRole("button", { name: "View as visitor" }),
+    );
+    const work = screen.getByRole("region", { name: /^Witnessed/u });
+    expect(within(work).getByText(/Built the intake form/u)).toBeVisible();
+    expect(within(work).getAllByText(/not confirmed/iu)[0]).toBeVisible();
+    expect(within(work).queryByText(/Shipped the first version/u)).toBeNull();
+    expect(within(work).queryByRole("button")).toBeNull();
   });
 
   it("shows the page as a visitor reads it, with no controls", async () => {

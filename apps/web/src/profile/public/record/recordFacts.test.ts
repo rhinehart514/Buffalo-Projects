@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { gridWork, ownerFacts, visitorFacts } from "./recordFacts";
+import {
+  gridWork,
+  linkFacts,
+  ownerFacts,
+  pageWork,
+  visitorFacts,
+} from "./recordFacts";
 
 import type { Background } from "@/background/contracts";
 import type { PublicBuilderRecordProjection } from "@/composition/publicBuilderReads";
@@ -76,6 +82,8 @@ const PROJECTION = {
   workEntries: [],
   ownerCreditsByProject: {},
   organizationCredits: [],
+  personCredits: [],
+  partyCredits: [],
   hiddenProjectCount: 3,
 } satisfies PublicBuilderRecordProjection;
 
@@ -186,5 +194,78 @@ describe("gridWork", () => {
       at: null,
     });
     expect(gridWork(null, "public")).toEqual([]);
+  });
+});
+
+describe("pageWork", () => {
+  const project = (
+    id: string,
+    slug: string,
+    privacy: "public" | "private",
+  ) => ({
+    id,
+    slug,
+    title: slug,
+    description: `${slug} says what it is`,
+    privacy,
+    order: 0,
+  });
+  const withProjects = {
+    ...PROJECTION,
+    projects: [
+      project("p-puck", "pucktracker", "public"),
+      project("p-stall", "market-stall", "public"),
+    ],
+    vouches: [],
+  };
+  const tied: ImportState = {
+    ...GRID,
+    workProjectIds: { "jreyes/pucktracker": "p-puck" },
+  };
+
+  it("lists a public Work Project that no Grid entry stands for", () => {
+    const work = pageWork(withProjects, tied, "public");
+    expect(work.map((fact) => [fact.kind, fact.id])).toEqual([
+      ["project", "p-stall"],
+      ["made", "jreyes/pucktracker"],
+    ]);
+  });
+
+  it("lists a tied Project once, as its Grid entry, opening the Project's page", () => {
+    const work = pageWork(withProjects, tied, "public");
+    expect(work.filter((fact) => fact.id === "p-puck")).toEqual([]);
+    expect(work.find((fact) => fact.id === "jreyes/pucktracker")?.href).toBe(
+      "/b/jreyes/pucktracker",
+    );
+  });
+
+  it("never lists a Project that is not public", () => {
+    const facts = visitorFacts({
+      projection: {
+        ...withProjects,
+        projects: [project("p-secret", "secret", "private")],
+      },
+      grid: null,
+      wants: WANTS,
+      background: BACKGROUND,
+      profilesOpen: true,
+    });
+    expect(facts.work).toEqual([]);
+  });
+});
+
+describe("linkFacts", () => {
+  it("lists only the addresses the person gave, with GitHub from their login", () => {
+    expect(
+      linkFacts({
+        ...PROJECTION.builder,
+        githubUsername: "jreyes",
+        socialLinks: { linkedin: "https://linkedin.com/in/jreyes" },
+      }),
+    ).toEqual([
+      { label: "GitHub", href: "https://github.com/jreyes" },
+      { label: "LinkedIn", href: "https://linkedin.com/in/jreyes" },
+    ]);
+    expect(linkFacts(PROJECTION.builder)).toEqual([]);
   });
 });

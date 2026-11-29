@@ -54,7 +54,6 @@ export interface DiscoveryParsedFilters {
   region?: "wny";
   projectStage?: DiscoveryProjectStage[];
   evidenceTypes?: string[];
-  minVouches?: number;
   minProjects?: number;
   hasLiveDemo?: boolean;
 }
@@ -77,7 +76,6 @@ interface DiscoveryBuilderProjection {
   projectStages: DiscoveryProjectStage[];
   evidenceTypes: string[];
   publicProjectCount: number;
-  vouchCount: number;
   searchableText: string;
   projects: Array<{
     id: string;
@@ -127,7 +125,6 @@ export interface DiscoverySearchResult {
     location?: string | null;
     skills: string[];
     projectCount: number;
-    vouchCount: number;
     matchReasons: string[];
     evidenceTypes: string[];
     projects: DiscoveryBuilderProjection["projects"];
@@ -193,6 +190,10 @@ const EVIDENCE_MEANINGS: Record<EvidenceType, string> = {
   liveDemo: "a live demo or product people can use today",
 };
 
+const STAGE_PATTERNS = DISCOVERY_PROJECT_STAGES.map(
+  (stage) => [stage, new RegExp(`\\b${stage}\\b`, "u")] as const,
+);
+
 const STAGE_MEANINGS: Record<DiscoveryProjectStage, string> = {
   idea: "still an idea, named but not yet built",
   building: "being built, with code or an address that does not answer yet",
@@ -210,11 +211,6 @@ export function parseDiscoveryQueryHeuristic(
     filters.graduationYear = Number(yearMatch[1]);
   }
 
-  const minVouchMatch = text.match(/(?:at least|min(?:imum)?)\s+(\d+)\s+vouch/);
-  if (minVouchMatch?.[1]) {
-    filters.minVouches = Number(minVouchMatch[1]);
-  }
-
   const minProjectMatch = text.match(
     /(?:at least|min(?:imum)?)\s+(\d+)\s+project/,
   );
@@ -222,8 +218,8 @@ export function parseDiscoveryQueryHeuristic(
     filters.minProjects = Number(minProjectMatch[1]);
   }
 
-  const stages: DiscoveryProjectStage[] = DISCOVERY_PROJECT_STAGES.filter(
-    (stage) => new RegExp(`\\b${stage}\\b`, "u").test(text),
+  const stages: DiscoveryProjectStage[] = STAGE_PATTERNS.flatMap(
+    ([stage, pattern]) => (pattern.test(text) ? [stage] : []),
   );
   if (/\b(?:shipped|launched|live product)\b/u.test(text)) {
     stages.push("live");
@@ -464,9 +460,6 @@ function normalizeParsedFilters(
     ...(filters.evidenceTypes?.length
       ? { evidenceTypes: uniq(filters.evidenceTypes).slice(0, 12) }
       : {}),
-    ...(typeof filters.minVouches === "number" && filters.minVouches > 0
-      ? { minVouches: Math.min(Math.floor(filters.minVouches), 50) }
-      : {}),
     ...(typeof filters.minProjects === "number" && filters.minProjects > 0
       ? { minProjects: Math.min(Math.floor(filters.minProjects), 50) }
       : {}),
@@ -615,7 +608,6 @@ function buildCurrentDiscoveryProjection(
     ),
     evidenceTypes,
     publicProjectCount: publicProjects.length,
-    vouchCount: discoverableVouches.length,
     searchableText,
     projects: indexedProjects.slice(0, 6),
   };
@@ -699,9 +691,6 @@ function getMatchReasons(
   ) {
     reasons.push("Has requested evidence signals");
   }
-  if (filters.minVouches && index.vouchCount >= filters.minVouches) {
-    reasons.push(`${index.vouchCount} vouches`);
-  }
   if (filters.minProjects && index.publicProjectCount >= filters.minProjects) {
     reasons.push(`${index.publicProjectCount} public projects`);
   }
@@ -757,9 +746,6 @@ function matchesFilters(
     filters.evidenceTypes?.length &&
     !filters.evidenceTypes.some((type) => index.evidenceTypes.includes(type))
   ) {
-    return false;
-  }
-  if (filters.minVouches && index.vouchCount < filters.minVouches) {
     return false;
   }
   if (filters.minProjects && index.publicProjectCount < filters.minProjects) {
@@ -834,7 +820,6 @@ export async function searchBuildersForDiscovery(
       location: index.location,
       skills: index.skills.slice(0, 12),
       projectCount: index.publicProjectCount,
-      vouchCount: index.vouchCount,
       matchReasons: getMatchReasons(index, parsedFilters),
       evidenceTypes: index.evidenceTypes,
       projects: index.projects,
@@ -878,7 +863,6 @@ export async function getDiscoveryBuilderProfileByHandle(
       location: index.location,
       skills: index.skills.slice(0, 12),
       projectCount: index.publicProjectCount,
-      vouchCount: index.vouchCount,
       matchReasons: ["Consented to discovery for your organization type"],
       evidenceTypes: index.evidenceTypes,
       projects: index.projects,

@@ -11,7 +11,7 @@ import { z } from "zod";
  */
 
 export const exchangeKindSchema = z.enum([
-  "ask",
+  "question",
   "answer",
   "application",
   "agreement",
@@ -70,6 +70,7 @@ export const counterpartySchema = z.object({
 
 export const exchangeAboutSchema = z.object({
   jobId: z.string().trim().min(1).max(200).optional(),
+  /** The Work Project this is about. */
   projectId: z.string().trim().min(1).max(200).optional(),
 });
 
@@ -161,7 +162,7 @@ export type Exchange = z.infer<typeof exchangeSchema>;
 /** What an owner sends to open one. Only an agreement carries terms. */
 export const openExchangeSchema = z
   .object({
-    kind: z.enum(["ask", "application", "agreement", "share"]),
+    kind: z.enum(["question", "application", "agreement", "share"]),
     subject: exchangeSchema.shape.subject,
     note: exchangeSchema.shape.note,
     with: counterpartySchema,

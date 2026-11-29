@@ -2,13 +2,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
-  countCompletedVouchesForBuilder,
   verifyBuilderSubject,
   verifyApiKey,
   listVouchesForBuilder,
   loggerError,
 } = vi.hoisted(() => ({
-  countCompletedVouchesForBuilder: vi.fn(),
   verifyBuilderSubject: vi.fn(),
   verifyApiKey: vi.fn(),
   listVouchesForBuilder: vi.fn(),
@@ -17,10 +15,7 @@ const {
 
 vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/lib/http/apiKeyAuth", () => ({ verifyApiKey }));
-vi.mock("@/vouches/vouchService", () => ({
-  countCompletedVouchesForBuilder,
-  listVouchesForBuilder,
-}));
+vi.mock("@/vouches/vouchService", () => ({ listVouchesForBuilder }));
 vi.mock("@/utils/logger", () => ({ logger: { error: loggerError } }));
 
 import { GET } from "../route";
@@ -30,7 +25,6 @@ describe("GET /api/builder/me/vouches", () => {
     vi.clearAllMocks();
     verifyBuilderSubject.mockResolvedValue({ uid: "builder-1" });
     verifyApiKey.mockResolvedValue(null);
-    countCompletedVouchesForBuilder.mockResolvedValue(1);
     listVouchesForBuilder.mockResolvedValue([
       {
         id: "vouch-1",
@@ -42,55 +36,35 @@ describe("GET /api/builder/me/vouches", () => {
     ]);
   });
 
-  it("counts only completed attestations, never active request shells", async () => {
+  it("lists the owner's own vouches, with no count view", async () => {
     const response = await GET(
-      new Request(
-        "https://buffaloprojects.com/api/builder/me/vouches?view=count",
-      ),
+      new Request("https://buffaloprojects.com/api/builder/me/vouches"),
     );
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ count: 1 });
-    expect(countCompletedVouchesForBuilder).toHaveBeenCalledWith("builder-1");
-    expect(listVouchesForBuilder).not.toHaveBeenCalled();
-  });
-
-  it("distinguishes a genuine zero from an unavailable count", async () => {
-    countCompletedVouchesForBuilder.mockResolvedValueOnce(0);
-    const empty = await GET(
-      new Request(
-        "https://buffaloprojects.com/api/builder/me/vouches?view=count",
-      ),
-    );
-    expect(empty.status).toBe(200);
-    await expect(empty.json()).resolves.toEqual({ count: 0 });
-
-    countCompletedVouchesForBuilder.mockRejectedValueOnce(
-      new Error("Firestore unavailable"),
-    );
-    const unavailable = await GET(
-      new Request(
-        "https://buffaloprojects.com/api/builder/me/vouches?view=count",
-      ),
-    );
-    expect(unavailable.status).toBe(503);
-    await expect(unavailable.json()).resolves.toEqual({
-      error: "Vouch count unavailable",
+    await expect(response.json()).resolves.toMatchObject({
+      vouches: [{ id: "vouch-1" }, { id: "vouch-2" }],
     });
+    expect(listVouchesForBuilder).toHaveBeenCalledWith("builder-1");
   });
 
-  it("requires Builder authentication for both list and count views", async () => {
+  it("falls back to an empty list rather than a false fact", async () => {
+    listVouchesForBuilder.mockRejectedValueOnce(new Error("unavailable"));
+    const response = await GET(
+      new Request("https://buffaloprojects.com/api/builder/me/vouches"),
+    );
+    await expect(response.json()).resolves.toEqual({ vouches: [] });
+  });
+
+  it("requires Builder authentication", async () => {
     verifyBuilderSubject.mockResolvedValue(null);
     verifyApiKey.mockResolvedValue(null);
 
     const response = await GET(
-      new Request(
-        "https://buffaloprojects.com/api/builder/me/vouches?view=count",
-      ),
+      new Request("https://buffaloprojects.com/api/builder/me/vouches"),
     );
 
     expect(response.status).toBe(401);
     expect(listVouchesForBuilder).not.toHaveBeenCalled();
-    expect(countCompletedVouchesForBuilder).not.toHaveBeenCalled();
   });
 });

@@ -78,8 +78,16 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     if (action === "accept") {
-      const result = await acceptInvite(invite.id, decoded.uid, invite.ownerId);
+      const result = await acceptInvite(
+        invite.id,
+        decoded.uid,
+        invite.ownerId,
+        decoded.emailVerified ? decoded.email : null,
+      );
       if (!result.success) {
+        if (result.code === "invite_email_mismatch") {
+          return noStoreJson({ error: result.error, code: result.code }, 403);
+        }
         return noStoreJson({ error: result.error }, 400);
       }
       return noStoreJson({ success: true, action: "accepted" });

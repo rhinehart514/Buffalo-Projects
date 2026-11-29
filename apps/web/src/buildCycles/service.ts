@@ -59,16 +59,10 @@ export async function executeBuildCycle(
             "Finish or withdraw your current cycle before starting another",
           );
         }
-        await requireProjectAccess(
-          transaction,
-          command.project,
-          actorId,
-          command.mode === "own-project" ? "owner" : "read",
-        );
+        await requireProjectAccess(transaction, command.project, actorId);
         const result = cycleRecordSchema.parse({
           ...meta,
           project: command.project,
-          mode: command.mode,
           startedOn: today,
           durationWeeks: 12,
           status: "running",
@@ -80,15 +74,6 @@ export async function executeBuildCycle(
       }
       if (!current || marker.activeCycleId !== current.id) {
         throw new BuildForbidden();
-      }
-      // Leaving remains possible after a collaborator grant has been withdrawn.
-      if (command.action === "pause" || command.action === "resume") {
-        await requireProjectAccess(
-          transaction,
-          current.project,
-          actorId,
-          "read",
-        );
       }
       try {
         const next = cycleRecordSchema.parse({

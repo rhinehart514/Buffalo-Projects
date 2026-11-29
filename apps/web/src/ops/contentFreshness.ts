@@ -58,7 +58,12 @@ function editionIssue(
   editions: readonly string[],
   expected: string,
 ): FreshnessIssue | null {
-  const newest = [...editions].sort().at(-1);
+  let newest: string | undefined;
+  for (const entry of editions) {
+    if (newest === undefined || entry > newest) {
+      newest = entry;
+    }
+  }
   if (newest && newest >= expected) {
     return null;
   }

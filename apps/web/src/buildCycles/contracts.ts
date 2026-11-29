@@ -7,16 +7,10 @@ import {
 } from "@buffalo/schema";
 import { z } from "zod";
 
-export const cycleModeSchema = z.enum([
-  "own-project",
-  "join-project",
-  "contribute",
-]);
 export const cycleRecordSchema = z
   .object({
     ...recordFields,
     project: projectReferenceSchema,
-    mode: cycleModeSchema,
     startedOn: calendarDaySchema,
     durationWeeks: z.literal(12),
     status: z.enum(["running", "paused", "completed", "withdrawn"]),
@@ -68,7 +62,6 @@ export const cycleCommandSchema = z.discriminatedUnion("action", [
       id: recordIdSchema,
       expectedRevision: z.literal(0),
       project: projectReferenceSchema,
-      mode: cycleModeSchema,
     })
     .strict(),
   z

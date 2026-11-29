@@ -1,0 +1,58 @@
+{
+  "measuredOn": "2026-11-27",
+  "base": "https://buffaloprojects.com",
+  "widths": [390, 1440],
+  "routes": [
+    "/",
+    "/about",
+    "/data/jobs",
+    "/data/jobs/cite",
+    "/events",
+    "/jobs",
+    "/methodology/jobs-and-events",
+    "/new-this-week",
+    "/organizations",
+    "/reports",
+    "/signin",
+    "/vision",
+    ":event",
+    ":job",
+    ":org"
+  ],
+  "counts": {
+    "390": {
+      "textStyle": 122,
+      "fontSize": 29,
+      "fontWeight": 8,
+      "fontFamily": 5,
+      "lineHeight": 33,
+      "letterSpacing": 31,
+      "color": 23,
+      "background": 21,
+      "radius": 12,
+      "shadow": 10,
+      "borderWidths": 4,
+      "padding": 25,
+      "margin": 25,
+      "gap": 24,
+      "controlHeight": 22
+    },
+    "1440": {
+      "textStyle": 124,
+      "fontSize": 37,
+      "fontWeight": 8,
+      "fontFamily": 5,
+      "lineHeight": 34,
+      "letterSpacing": 37,
+      "color": 23,
+      "background": 22,
+      "radius": 12,
+      "shadow": 12,
+      "borderWidths": 5,
+      "padding": 28,
+      "margin": 31,
+      "gap": 26,
+      "controlHeight": 20
+    }
+  }
+}

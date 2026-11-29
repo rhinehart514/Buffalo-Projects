@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
 interface Draft {
@@ -150,7 +151,7 @@ export function AddOrganization({
 
   const returnPath = `/organizations/add${name ? `?name=${encodeURIComponent(name)}` : ""}`;
   return (
-    <article className={`${styles["page"]} bp-system`}>
+    <article className={cn(styles["page"], "bp-system")}>
       <div className={styles["shell"]}>
         <Link className={styles["back"]} href="/organizations#directory">
           <span aria-hidden="true">←</span> Organizations

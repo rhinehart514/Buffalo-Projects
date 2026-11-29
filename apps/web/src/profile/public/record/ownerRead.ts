@@ -60,6 +60,7 @@ export async function readOwnerPage(
       uid: subject.uid,
       handle: builder.handle,
       siteUrl: getSiteUrl(),
+      includeHiddenVouches: true,
     }),
     dependencies.readWants(subject.uid),
     dependencies.readBackground(subject.uid),

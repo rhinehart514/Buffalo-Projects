@@ -1,15 +1,25 @@
 import type { ReactNode } from "react";
 
 import styles from "./Record.module.css";
-import type { RecordView, StatementModel } from "./recordView";
+import { whenWords, type RecordView, type WorkRow } from "./recordView";
 import {
-  EditableName,
   ReachWord,
+  RecordHead,
   Statement,
   type StatementEdit,
 } from "./Statement";
 
-import "@/tokens/profileInstrument.css";
+import {
+  DetailEvent,
+  DetailFeed,
+  DetailPage,
+  DetailProperties,
+  DetailProperty,
+  DetailRow,
+  DetailRows,
+  DetailSection,
+  DetailWord,
+} from "@/components/patterns/Detail";
 
 /** What the owner can do on their page. Absent for a visitor. */
 export interface OwnerControls {
@@ -50,20 +60,50 @@ function Prompt({
   );
 }
 
-function workMark(statement: StatementModel): ReactNode {
-  if (statement.signer.verb !== "Vouched by") {
-    return undefined;
-  }
+function hostOf(href: string): string {
+  return href.replace(/^https?:\/\/(www\.)?/u, "").replace(/\/$/u, "");
+}
+
+function firstNameOf(name: string): string {
+  return name.trim().split(/\s+/u)[0] || name;
+}
+
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/u).filter(Boolean);
+  const letters =
+    parts.length > 1
+      ? `${parts[0]?.[0] ?? ""}${parts[parts.length - 1]?.[0] ?? ""}`
+      : (parts[0]?.slice(0, 2) ?? "");
+  return letters.toUpperCase() || "?";
+}
+
+/** What else is true of a piece of work, said at the end of its row. */
+function workMeta(row: WorkRow, nowMs: number, reach: ReactNode) {
+  const when = whenWords(row.standing.at, nowMs);
   return (
-    <span className={styles["mark"]} aria-hidden="true">
-      {statement.signer.who.trim()[0]?.toUpperCase() ?? "?"}
-    </span>
+    <>
+      {row.of ? (
+        <span>
+          {row.part} {row.of}’s project
+        </span>
+      ) : row.stage ? (
+        <span>{row.stage}</span>
+      ) : null}
+      <DetailWord tone={row.standing.tone}>
+        {row.standing.word}
+        {when ? ` ${when}` : ""}
+      </DetailWord>
+      {reach}
+    </>
   );
 }
 
 /**
- * One person's page. The server draws it for visitors; the owner's page
- * draws the same parts with their controls, so what the owner sees as a
+ * One person's page, read as a detail view: what they make and help make,
+ * what they are after, their past roles and what people who saw the work
+ * said down the middle; where they are and who they worked with down the
+ * side. The server draws it for visitors; the owner's page draws the same
+ * parts with their controls in the same places, so what the owner sees as a
  * visitor is what a visitor gets.
  */
 export function RecordPage({
@@ -79,26 +119,24 @@ export function RecordPage({
 }) {
   const wants = view.wants;
   const roles = view.roles;
+  const afterShort = wants?.statements.find((one) => one.id === "wants");
+  const lastActive = whenWords(view.lastActiveAt, nowMs);
 
-  const wantsPlate =
+  const wantsSection =
     wants && (owner || wants.statements.length > 0) ? (
-      <section
-        className={styles["plate"]}
-        data-part="wants"
-        aria-labelledby="record-wants"
-      >
-        <div className={styles["plateHead"]}>
-          <h2 className={styles["plateTitle"]} id="record-wants">
-            {owner ? "What I’m after" : "Looking for"}
-          </h2>
-          {owner && wants.reach && wants.statements.length > 0 ? (
+      <DetailSection
+        id="record-wants"
+        title={owner ? "What I’m after" : "Looking for"}
+        aside={
+          owner && wants.reach && wants.statements.length > 0 ? (
             <ReachWord
               reach={wants.reach}
               about="What you're after"
               onToggle={owner.toggleWants}
             />
-          ) : null}
-        </div>
+          ) : undefined
+        }
+      >
         {wants.statements.length > 0 ? (
           <ul className={styles["statements"]}>
             {wants.statements.map((statement) => (
@@ -119,53 +157,75 @@ export function RecordPage({
             edit={owner.wantsEdit}
           />
         ) : null}
-      </section>
+      </DetailSection>
     ) : null;
 
-  const workPlate =
-    owner || view.work.length > 0 ? (
-      <section
-        className={styles["plate"]}
-        data-part="work"
-        aria-labelledby="record-work"
-        data-drop={owner?.dropOver ? "over" : undefined}
+  // Work always shows, so a new member's page says plainly that nothing is
+  // public yet instead of reading as a name on an empty sheet.
+  const workSection = (
+    <div
+      data-part="work"
+      className={styles["work"]}
+      data-drop={owner?.dropOver ? "over" : undefined}
+    >
+      <DetailSection
+        id="record-work"
+        title="Work"
+        count={view.work.length || undefined}
+        aside={
+          owner
+            ? owner.dropOver
+              ? "Drop it to show it on your page"
+              : "Drag from your shelf to add"
+            : undefined
+        }
       >
-        <div className={styles["plateHead"]}>
-          <h2 className={styles["plateTitle"]} id="record-work">
-            Work
-          </h2>
-          {owner ? (
-            <p className={styles["plateNote"]}>
-              {owner.dropOver
-                ? "Drop it to show it on your page"
-                : "Drag from your shelf to add"}
-            </p>
-          ) : null}
-        </div>
         {view.work.length > 0 ? (
-          <ul className={styles["statements"]}>
-            {view.work.map((statement) => (
-              <li key={statement.id}>
-                <Statement
-                  statement={statement}
-                  nowMs={nowMs}
-                  about={statement.text}
-                  leading={workMark(statement)}
-                  onReach={
-                    owner && statement.id.startsWith("made:")
-                      ? () => owner.toggleWork(statement.id)
-                      : undefined
-                  }
+          <DetailRows>
+            {view.work.map((row) => {
+              const toggle =
+                owner && row.id.startsWith("made:") && !row.fixed
+                  ? () => owner.toggleWork(row.id)
+                  : undefined;
+              const reach = row.reach ? (
+                <ReachWord
+                  reach={row.reach}
+                  about={row.title}
+                  onToggle={toggle}
                 />
-              </li>
-            ))}
-          </ul>
+              ) : null;
+              return (
+                <DetailRow
+                  key={row.id}
+                  title={row.title}
+                  {...(row.href ? { href: row.href } : {})}
+                  meta={workMeta(row, nowMs, reach)}
+                >
+                  {row.line || row.detail ? (
+                    <>
+                      {row.line ? (
+                        <p className={styles["rowText"]}>{row.line}</p>
+                      ) : null}
+                      {row.detail ? (
+                        <p className={styles["rowText"]}>{row.detail}</p>
+                      ) : null}
+                    </>
+                  ) : null}
+                </DetailRow>
+              );
+            })}
+          </DetailRows>
         ) : owner ? (
           <p className={styles["quiet"]}>
             Nothing here yet. Show a project from your shelf, or{" "}
             <a href="/app">add one in Projects</a>.
           </p>
-        ) : null}
+        ) : (
+          <p className={styles["quiet"]}>
+            Nothing public yet. Work shows here when {firstNameOf(view.name)}{" "}
+            publishes it.
+          </p>
+        )}
         {owner && owner.hiddenProjects > 0 ? (
           <p className={styles["quiet"]}>
             {owner.hiddenProjects === 1
@@ -178,28 +238,25 @@ export function RecordPage({
             </a>
           </p>
         ) : null}
-      </section>
-    ) : null;
+      </DetailSection>
+    </div>
+  );
 
-  const rolesPlate =
+  const rolesSection =
     roles && (owner || roles.statements.length > 0) ? (
-      <section
-        className={styles["plate"]}
-        data-part="roles"
-        aria-labelledby="record-roles"
-      >
-        <div className={styles["plateHead"]}>
-          <h2 className={styles["plateTitle"]} id="record-roles">
-            Past roles
-          </h2>
-          {owner && roles.reach && roles.statements.length > 0 ? (
+      <DetailSection
+        id="record-roles"
+        title="Past roles"
+        aside={
+          owner && roles.reach && roles.statements.length > 0 ? (
             <ReachWord
               reach={roles.reach}
               about="Past roles"
               onToggle={owner.toggleRoles}
             />
-          ) : null}
-        </div>
+          ) : undefined
+        }
+      >
         {roles.statements.length > 0 ? (
           <ul className={styles["statements"]}>
             {roles.statements.map((statement) => (
@@ -220,64 +277,93 @@ export function RecordPage({
             edit={owner.rolesEdit}
           />
         ) : null}
-      </section>
+      </DetailSection>
+    ) : null;
+
+  const witnessedSection =
+    view.witnessed.length > 0 ? (
+      <DetailSection
+        id="record-witnessed"
+        title="Witnessed"
+        count={view.witnessed.length}
+        aside="In their words, not confirmed"
+      >
+        <DetailFeed>
+          {view.witnessed.map((row) => (
+            <DetailEvent
+              key={row.id}
+              mark={initialsOf(row.who)}
+              line={
+                <>
+                  <strong>{row.who}</strong> saw it happen (not confirmed)
+                </>
+              }
+              when={whenWords(row.standing.at, nowMs) ?? undefined}
+              quote={row.said}
+              note={
+                row.reach ? (
+                  <ReachWord
+                    reach={row.reach}
+                    about={row.said}
+                    onToggle={
+                      owner && !row.held
+                        ? () => owner.toggleWork(row.id)
+                        : undefined
+                    }
+                  />
+                ) : undefined
+              }
+            />
+          ))}
+        </DetailFeed>
+      </DetailSection>
+    ) : null;
+
+  const who =
+    view.links.length > 0 || afterShort || lastActive ? (
+      <DetailProperties>
+        {view.links.map((link) => (
+          <DetailProperty key={link.href} label={link.label}>
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {hostOf(link.href)}
+            </a>
+          </DetailProperty>
+        ))}
+        {afterShort ? (
+          <DetailProperty label="Looking for">{afterShort.text}</DetailProperty>
+        ) : null}
+        {lastActive ? (
+          <DetailProperty label="Last active">{lastActive}</DetailProperty>
+        ) : null}
+      </DetailProperties>
     ) : null;
 
   return (
-    <div
-      className={styles["page"]}
-      data-instrument=""
-      data-rail={rail ? "" : undefined}
-    >
-      <div className={styles["main"]}>
-        <header className={styles["head"]}>
-          <div className={styles["face"]} aria-hidden="true">
-            {view.avatarUrl ? (
-              // A remote picture the person chose; next/image would need its host allowed.
-              <img src={view.avatarUrl} alt="" />
-            ) : (
-              view.initials
-            )}
-          </div>
-          <div className={styles["who"]}>
-            <EditableName
-              name={view.name}
-              edit={owner ? { onSave: owner.saveName } : undefined}
-            />
-            {view.oneLiner ? (
-              <Statement
-                statement={view.oneLiner}
-                nowMs={nowMs}
-                about="Your one-liner"
-                lead
-                edit={owner?.oneLinerEdit}
-              />
-            ) : owner ? (
-              <Statement
-                statement={{
-                  id: "one-liner",
-                  text: "Add one line about what you make or are working toward",
-                  signer: { verb: "Said by", who: "you", at: null },
-                }}
-                prompt
-                lead
-                nowMs={nowMs}
-                edit={owner.oneLinerEdit}
-              />
-            ) : null}
-          </div>
-        </header>
-        <div className={styles["columns"]}>
-          {wantsPlate}
-          {workPlate}
-          {rolesPlate}
-        </div>
-      </div>
-      {rail ? (
-        <aside className={styles["rail"]} aria-label="Beside the page">
-          {rail}
-        </aside>
-      ) : null}
+    <div className={styles["scope"]}>
+      <DetailPage
+        trail={[{ label: "Buffalo Projects", href: "/" }, { label: view.name }]}
+        side={
+          <>
+            {who}
+            {rail}
+          </>
+        }
+      >
+        <RecordHead
+          name={view.name}
+          oneLiner={view.oneLiner}
+          nowMs={nowMs}
+          edit={
+            owner
+              ? { saveName: owner.saveName, oneLiner: owner.oneLinerEdit }
+              : undefined
+          }
+        />
+        {workSection}
+        {wantsSection}
+        {rolesSection}
+        {witnessedSection}
+      </DetailPage>
     </div>
   );
 }

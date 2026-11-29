@@ -6,6 +6,7 @@ import {
   type EngagementRole,
   type EngagementSide,
   type EngagementState,
+  type PartyKind,
   type ProjectEngagement,
 } from "./contracts";
 
@@ -20,11 +21,10 @@ export interface EngagementActor {
 /** Facts the adapter resolved and authorized before a proposal. */
 export interface ProposalFacts {
   readonly id: string;
-  readonly organizationId: string;
-  readonly organizationName: string;
+  readonly partyKind: PartyKind;
+  readonly partyId: string;
   readonly ownerId: string;
   readonly projectId: string;
-  readonly projectTitle: string;
   readonly role: EngagementRole;
   readonly brief: EngagementBrief | null;
 }
@@ -63,14 +63,17 @@ export function allowedEngagementActions(
       break;
     case "active":
       actions.push("update", "end");
-      if (engagement.role === "requester" && side === "builder") {
+      if (engagement.role === "requester" && side === "project") {
         actions.push("deliver");
       }
       break;
     case "delivered":
       actions.push("update");
-      if (side === "organization") {
+      if (side === "party") {
         actions.push("accept", "request_changes");
+      } else {
+        // A delivery the requester never answers must not hold the record open.
+        actions.push("end");
       }
       break;
     default:
@@ -96,9 +99,9 @@ export function proposeEngagement(
         : "This engagement is already open.",
     );
   }
-  if (facts.role === "requester" && actor.side === "builder" && !facts.brief) {
+  if (facts.role === "requester" && actor.side === "project" && !facts.brief) {
     throw new EngagementRuleBroken(
-      "Answer one of the organization's published project briefs to record work it asked for.",
+      "Answer a brief they published to record work they asked for.",
     );
   }
   if (facts.brief && facts.role !== "requester") {
@@ -123,8 +126,8 @@ export function proposeEngagement(
     delivery: null,
     updates: [],
     credit: {
-      builder: actor.side === "builder" ? command.showCredit : false,
-      organization: actor.side === "organization" ? command.showCredit : false,
+      project: actor.side === "project" ? command.showCredit : false,
+      party: actor.side === "party" ? command.showCredit : false,
     },
     confirmedAt: null,
     acceptedAt: null,
@@ -257,18 +260,27 @@ export function applyEngagementCommand(
   return engagementSchema.parse(next);
 }
 
-/** The state in which a role's relationship has been agreed and can be credited. */
+/**
+ * The state in which a role's relationship has been agreed and can be
+ * credited. A relationship that was active and then ended stays credited:
+ * that it happened is still true. One never confirmed (declined, withdrawn)
+ * has no `confirmedAt` and never is.
+ */
 export function isCreditedState(engagement: ProjectEngagement): boolean {
-  return engagement.role === "requester"
-    ? engagement.state === "accepted"
-    : engagement.state === "active";
+  if (engagement.role === "requester") {
+    return engagement.state === "accepted";
+  }
+  return (
+    engagement.state === "active" ||
+    (engagement.state === "ended" && engagement.confirmedAt !== null)
+  );
 }
 
 /** Both sides opted in and the relationship reached its credited state. */
 export function isPubliclyCredited(engagement: ProjectEngagement): boolean {
   return (
-    engagement.credit.builder &&
-    engagement.credit.organization &&
+    engagement.credit.project &&
+    engagement.credit.party &&
     isCreditedState(engagement)
   );
 }

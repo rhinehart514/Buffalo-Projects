@@ -57,58 +57,48 @@ function state(
 }
 
 describe("publicStageFor", () => {
-  const grid = state(
-    [
-      repo("maker/shop", {
-        liveUrl: "https://shop.example.com",
-        liveStatus: 200,
-      }),
-      repo("maker/secret"),
-    ],
-    {
-      "maker/shop": { show: true, public: true },
-      "maker/secret": { show: true, public: false },
+  const grid: ImportState = {
+    ...state(
+      [
+        repo("maker/shop", {
+          liveUrl: "https://shop.example.com",
+          liveStatus: 200,
+        }),
+        repo("maker/secret"),
+      ],
+      {
+        "maker/shop": { show: true, public: true },
+        "maker/secret": { show: true, public: false },
+        "link/mural": { show: true, public: true },
+      },
+    ),
+    linked: [repo("link/mural", { owner: "link" })],
+    workProjectIds: {
+      "maker/shop": "wp-shop",
+      "maker/secret": "wp-secret",
+      "link/mural": "wp-mural",
     },
-  );
+  };
 
-  it("reads the Grid's Stage for the repository a Project names", () => {
-    const read = publicStageFor(
-      { githubRepoUrl: "https://github.com/Maker/Shop" },
-      grid,
-      NOW,
-    );
+  it("reads the Grid's Stage for the repository the Project is tied to", () => {
+    const read = publicStageFor({ id: "wp-shop" }, grid, NOW);
     expect(read?.stage).toBe("live");
     expect(read?.word).toBe("Live");
   });
 
-  it("falls back to the evidence binding", () => {
-    expect(
-      publicStageFor(
-        { evidenceBindings: { githubRepo: "maker/shop" } },
-        grid,
-        NOW,
-      )?.stage,
-    ).toBe("live");
-  });
-
   it("shows nothing for a repository the owner kept private", () => {
-    expect(
-      publicStageFor(
-        { githubRepoUrl: "https://github.com/maker/secret" },
-        grid,
-        NOW,
-      ),
-    ).toBeNull();
+    expect(publicStageFor({ id: "wp-secret" }, grid, NOW)).toBeNull();
   });
 
-  it("shows nothing without a repository or a Grid", () => {
-    expect(publicStageFor({}, grid, NOW)).toBeNull();
-    expect(
-      publicStageFor(
-        { githubRepoUrl: "https://github.com/maker/shop" },
-        null,
-        NOW,
-      ),
-    ).toBeNull();
+  it("shows nothing for a thing added by address or by name", () => {
+    expect(publicStageFor({ id: "wp-mural" }, grid, NOW)).toBeNull();
+  });
+
+  it("does not read a Stage from a repository name the Project only resembles", () => {
+    expect(publicStageFor({ id: "maker-shop" }, grid, NOW)).toBeNull();
+  });
+
+  it("shows nothing without a Grid", () => {
+    expect(publicStageFor({ id: "wp-shop" }, null, NOW)).toBeNull();
   });
 });

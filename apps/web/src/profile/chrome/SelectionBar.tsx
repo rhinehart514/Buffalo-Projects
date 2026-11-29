@@ -8,6 +8,7 @@ import { ChromeMenu } from "./ChromeMenu";
 import { Count } from "@/components/ui/Count";
 import { Icon } from "@/components/ui/Icon";
 import { Key } from "@/components/ui/Key";
+import { cn } from "@/lib/utils";
 
 /** What putting one project in This Week can do now, and why not. */
 export interface ThisWeekState {
@@ -31,7 +32,7 @@ function Act({
   return (
     <button
       type="button"
-      className={`${styles["act"]} ${styles["hinted"]}`}
+      className={cn(styles["act"], styles["hinted"])}
       disabled={disabled}
       aria-keyshortcuts={hint}
       aria-label={full}
@@ -167,7 +168,7 @@ export function SelectionBar({
       />
       <button
         type="button"
-        className={`${styles["act"]} ${styles["clear"]} ${styles["hinted"]}`}
+        className={cn(styles["act"], styles["clear"], styles["hinted"])}
         aria-label="Clear the selection"
         aria-keyshortcuts="Escape"
         title="Clear (esc)"

@@ -7,7 +7,7 @@ import { type HostRequestStore, personHostOf } from "@/inbox/hostRequestStore";
 /**
  * A native event: one people sign up for on its own page. Either an
  * Organization's Team posted it with a lineup (ADR 0006), or a person's
- * request to host it was approved (ADR 0007). Only events the index lists
+ * request to host it was approved (ADR 0008). Only events the index lists
  * count, so a request waiting for review has no lineup and no stage.
  */
 export interface NativeEventReads {

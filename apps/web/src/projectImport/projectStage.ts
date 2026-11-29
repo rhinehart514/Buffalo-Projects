@@ -1,8 +1,6 @@
-import type { ImportState } from "./model";
+import { LINKED_OWNER, gridIdOf, type ImportState } from "./model";
 import { importedStage, type ProductStage, stageWords } from "./productState";
 import { gridProjects } from "./profileGrid";
-
-import { repositoryOf } from "@/projects/matchingEvidence";
 
 /** A Project's Stage as a public read may show it. */
 export interface PublicStage {
@@ -14,38 +12,31 @@ export interface PublicStage {
   readonly line: string;
 }
 
-/** What a Project names as its evidence on the Grid. */
+/** A Project, by the id its Grid entry was tied to. */
 export interface StagedProject {
-  readonly githubRepoUrl?: string | null;
-  readonly evidenceBindings?: { readonly githubRepo?: string | null } | null;
-}
-
-function repoOf(project: StagedProject): string | null {
-  return (
-    repositoryOf(project.githubRepoUrl) ??
-    project.evidenceBindings?.githubRepo?.trim() ??
-    null
-  );
+  readonly id: string;
 }
 
 /**
  * The Stage a public read shows for a Project: the Grid's, read from the
- * repository the Project names, and only when the owner let that repository
+ * repository its Grid entry is, and only when the owner let that repository
  * out. A Project with no public repository on the Grid has no public Stage;
- * nobody's word stands in for it. Opens, answers and Results stay the
- * owner's, so a public read never reaches Used or Paid.
+ * nobody's word stands in for it, and a thing added by address or by name
+ * has none either. Opens, answers and Results stay the owner's, so a public
+ * read never reaches Used or Paid.
  */
 export function publicStageFor(
   project: StagedProject,
   state: ImportState | null,
   nowMs: number,
 ): PublicStage | null {
-  const repo = repoOf(project)?.toLowerCase();
-  if (!repo || !state) {
+  const gridId = state ? gridIdOf(state, project.id) : undefined;
+  if (!gridId || !state) {
     return null;
   }
   const row = gridProjects(state, "public").find(
-    (entry) => entry.project.fullName.toLowerCase() === repo,
+    (entry) =>
+      entry.project.fullName === gridId && entry.project.owner !== LINKED_OWNER,
   );
   if (!row) {
     return null;

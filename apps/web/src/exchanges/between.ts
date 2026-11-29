@@ -31,7 +31,7 @@ function waited(exchange: Exchange, nowMs: number): string {
 }
 
 const KIND_WORD: Record<Exchange["kind"], string> = {
-  ask: "question",
+  question: "question",
   answer: "question",
   application: "application",
   agreement: "agreement",

@@ -22,6 +22,7 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Key } from "@/components/ui/Key";
+import { cn } from "@/lib/utils";
 
 /** What an empty cell is, said plainly. */
 const EMPTY_CELL =
@@ -198,7 +199,7 @@ export function ResultPanel({
   const busy = cell.state === "running" || cell.state === "fixing";
   return (
     <Panel
-      className={`${styles["panel"]} ${styles["resultPanel"]}`}
+      className={cn(styles["panel"], styles["resultPanel"])}
       aria-label={`${column.label} for ${row.name}`}
       {...FLOAT}
     >
@@ -359,7 +360,7 @@ export function AddCheck({
   };
   return (
     <Panel
-      className={`${styles["panel"]} ${styles["addCheck"]}`}
+      className={cn(styles["panel"], styles["addCheck"])}
       aria-label="Add a column"
       {...FLOAT}
     >

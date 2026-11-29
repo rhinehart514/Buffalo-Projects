@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 
 import styles from "./BetaScreen.module.css";
 
+import { cn } from "@/lib/utils";
+
 import "@/tokens/profileInstrument.css";
 
 /**
@@ -122,8 +124,8 @@ function City() {
           )}
         </span>
       ))}
-      <span className={`${styles["line"]} ${styles["shore"]}`}>{SHORE}</span>
-      <span className={`${styles["line"]} ${styles["lake"]}`}>{swell}</span>
+      <span className={cn(styles["line"], styles["shore"])}>{SHORE}</span>
+      <span className={cn(styles["line"], styles["lake"])}>{swell}</span>
     </pre>
   );
 }

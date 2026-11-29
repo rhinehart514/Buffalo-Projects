@@ -87,7 +87,6 @@ export const discoveryMcpTools = [
           items: { enum: [...DISCOVERY_PROJECT_STAGES] },
         },
         evidenceTypes: { type: "array", items: { type: "string" } },
-        minVouches: { type: "number" },
         minProjects: { type: "number" },
         limit: { type: "number", default: 20, maximum: 100 },
         offset: { type: "number", default: 0 },
@@ -172,14 +171,13 @@ function evidenceSummary(project: { evidenceTypes?: string[] }): string {
     : "public project evidence";
 }
 
-function projectEvidence(project: Project, vouchCount: number) {
+function projectEvidence(project: Project) {
   const evidence: Record<string, string | number | boolean> = {
     revenue: Boolean(
       `${project.metricLabel ?? ""} ${project.metricValue ?? ""}`
         .toLowerCase()
         .includes("revenue") || project.metricValue?.includes("$"),
     ),
-    vouches: vouchCount,
   };
   if (project.githubRepoUrl) {
     evidence["githubUrl"] = project.githubRepoUrl;
@@ -223,7 +221,6 @@ function publicProjectPayload(project: Project, grid: ImportState | null) {
   const optionalFields = [
     "slug",
     "category",
-    "currentAsk",
     "projectUrl",
     "githubRepoUrl",
     "projectUrlStatus",
@@ -239,9 +236,6 @@ function publicProjectPayload(project: Project, grid: ImportState | null) {
   }
   if (project.proofStatements?.length) {
     payload["proofStatements"] = project.proofStatements;
-  }
-  if (project.openRoles?.length) {
-    payload["openRoles"] = project.openRoles;
   }
   return payload;
 }
@@ -345,18 +339,16 @@ export async function callDiscoveryMcpTool(
       location: profile.location,
       skills: profile.skills,
       projects: publicProjects.map((project) => {
-        const projectVouches = publicVouches.filter(
-          (vouch) => vouch.projectId === project.id,
-        );
         return {
           ...publicProjectPayload(project, grid),
-          evidence: projectEvidence(project, projectVouches.length),
+          evidence: projectEvidence(project),
         };
       }),
       vouches: publicVouches.map((vouch) => ({
         relationship: vouch.relationship,
         contribution: vouch.contribution,
         outcome: vouch.outcome,
+        confirmed: false,
       })),
     };
   }
@@ -405,7 +397,7 @@ export async function callDiscoveryMcpTool(
 
     return {
       ...publicProjectPayload(project, grid),
-      evidence: projectEvidence(project, projectVouches.length),
+      evidence: projectEvidence(project),
       // Agent-drafted entries await the Builder's approval; never surface them.
       topMilestones: workEntries
         .filter((entry) => entry.narrative && entry.agentDrafted !== true)
@@ -422,6 +414,7 @@ export async function callDiscoveryMcpTool(
         relationship: vouch.relationship,
         contribution: vouch.contribution,
         outcome: vouch.outcome,
+        confirmed: false,
       })),
     };
   }

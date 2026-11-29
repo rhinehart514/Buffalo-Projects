@@ -15,6 +15,7 @@ import type {
 } from "@/composition/publicBuilderTypes";
 import { toIsoDate as toIso } from "@/lib/toIsoDate";
 import { withProfileToken } from "@/profile/public/sharing";
+import type { PublicAsk } from "@/projectAsks/core";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { getSiteUrl } from "@/utils/env";
 
@@ -143,10 +144,10 @@ function evidenceForProject(
     projectVouches.length > 0
       ? {
           type: "vouch",
-          label: `${projectVouches.length} vouch${
-            projectVouches.length === 1 ? "" : "es"
-          }`,
+          label: "Vouched by a named person",
           trust: "vouched_by_person",
+          // The name is whatever the witness typed. Nothing checked it.
+          confirmed: false,
         }
       : null,
     projectWorkEntries.length > 0
@@ -161,9 +162,10 @@ function evidenceForProject(
   ].filter((item): item is NonNullable<typeof item> => Boolean(item));
 }
 
+// Orders one person's own projects by inspectable evidence. What other people
+// said about a project never weighs in: testimony does not rank.
 function scoreProject(
   project: PublicProjectClient,
-  vouches: readonly PublicVouchClient[],
   entries: readonly PublicWorkEntryClient[],
 ) {
   return (
@@ -171,10 +173,24 @@ function scoreProject(
     (project.githubRepoUrl ? 2 : 0) +
     safeUrls(project.evidenceBindings?.customUrls).length +
     (project.proofStatements?.length ?? 0) +
-    vouches.length * 2 +
     entries.length +
     (project.metricLabel && project.metricValue ? 2 : 0)
   );
+}
+
+function askPacket(ask: PublicAsk) {
+  return {
+    id: ask.id,
+    kind: ask.kind,
+    title: ask.title,
+    text: ask.text,
+    reach: ask.reach,
+    status: ask.status,
+    expiresOn: ask.expiresOn,
+    resolution: ask.resolution,
+    url: ask.url,
+    responseUrl: ask.responseUrl,
+  };
 }
 
 function visibleProjectLabel(project: PublicProjectClient) {
@@ -212,7 +228,7 @@ function buildProjectPacket({
     stageQuiet: project.stageQuiet ?? null,
     category: project.category ?? null,
     primarySkills: project.primarySkills ?? [],
-    currentAsk: project.currentAsk ?? null,
+    asks: (project.asks ?? []).map(askPacket),
     proofClaims: project.proofStatements ?? [],
     urls: {
       live: project.projectUrl ?? null,
@@ -225,7 +241,6 @@ function buildProjectPacket({
         : null,
     evidence: evidenceForProject(project, projectVouches, projectWorkEntries),
     workEntryCount: projectWorkEntries.length,
-    vouchCount: projectVouches.filter((vouch) => vouch.completedAt).length,
     lastActiveAt: toIso(project.lastActiveAt),
     // Shared projects expose all owners so an agent can tell co-built work
     // from solo work, and attribute each person's contribution.
@@ -252,9 +267,6 @@ function organizationCreditPackets(
   siteUrl: string,
   profileToken?: string,
 ) {
-  const tokenQuery = profileToken
-    ? `?token=${encodeURIComponent(profileToken)}`
-    : "";
   return credits.map((credit) => ({
     id: credit.id,
     role: credit.role,
@@ -264,17 +276,72 @@ function organizationCreditPackets(
         ? "accepted_by_organization"
         : "confirmed_by_organization",
     organization: {
-      name: credit.organizationName,
-      url: credit.organizationSlug
-        ? `${siteUrl}/organizations/${encodeURIComponent(credit.organizationSlug)}`
-        : null,
+      name: credit.party.name,
+      url: credit.party.path ? `${siteUrl}${credit.party.path}` : null,
     },
-    project: {
-      title: credit.projectTitle,
-      pageUrl: credit.projectPath
-        ? `${siteUrl}${credit.projectPath}${tokenQuery}`
-        : null,
+    project: projectOfCredit(credit, siteUrl, profileToken),
+    creditedAt: credit.creditedAt,
+  }));
+}
+
+function projectOfCredit(
+  credit: PublicEngagementCredit,
+  siteUrl: string,
+  profileToken?: string,
+) {
+  const tokenQuery = profileToken
+    ? `?token=${encodeURIComponent(profileToken)}`
+    : "";
+  return {
+    title: credit.projectTitle,
+    pageUrl: credit.projectPath
+      ? `${siteUrl}${credit.projectPath}${tokenQuery}`
+      : null,
+  };
+}
+
+/**
+ * A sibling of `organizationCredits`, so what agents already read keeps its
+ * shape. Credits on this builder's Projects from other people, each signed by
+ * both of them.
+ */
+function personCreditPackets(
+  credits: readonly PublicEngagementCredit[],
+  siteUrl: string,
+  profileToken?: string,
+) {
+  return credits.map((credit) => ({
+    id: credit.id,
+    role: credit.role,
+    label: credit.label,
+    trust:
+      credit.role === "requester"
+        ? "accepted_by_person"
+        : "confirmed_by_person",
+    person: {
+      name: credit.party.name,
+      url: credit.party.path ? `${siteUrl}${credit.party.path}` : null,
     },
+    project: projectOfCredit(credit, siteUrl, profileToken),
+    creditedAt: credit.creditedAt,
+  }));
+}
+
+/**
+ * What this builder is credited for on other builders' Projects, each line
+ * signed by the Project's builder and by this one.
+ */
+function partyCreditPackets(
+  credits: readonly PublicEngagementCredit[],
+  siteUrl: string,
+) {
+  return credits.map((credit) => ({
+    id: credit.id,
+    role: credit.role,
+    label: credit.partyLabel,
+    trust: "confirmed_by_project_builder",
+    projectBuilder: credit.builderName ?? null,
+    project: projectOfCredit(credit, siteUrl),
     creditedAt: credit.creditedAt,
   }));
 }
@@ -303,7 +370,6 @@ function buildAgentBrief({
       project,
       score: scoreProject(
         project,
-        vouches.filter((vouch) => vouch.projectId === project.id),
         workEntries.filter((entry) => entry.projectId === project.id),
       ),
     }))
@@ -317,15 +383,13 @@ function buildAgentBrief({
   const sourceTypes = Array.from(
     new Set(workEntries.map((entry) => entry.source)),
   );
-  const completedVouches = vouches.filter((vouch) => vouch.completedAt);
+  const hasVouches = vouches.some((vouch) => vouch.completedAt);
 
   const summary = `${builder.name}'s Buffalo Projects record shows ${
     projects.length
-  } visible project${projects.length === 1 ? "" : "s"}, ${
+  } visible project${projects.length === 1 ? "" : "s"} and ${
     workEntries.length
-  } public work entr${workEntries.length === 1 ? "y" : "ies"}, and ${
-    completedVouches.length
-  } completed vouch${completedVouches.length === 1 ? "" : "es"}.`;
+  } public work entr${workEntries.length === 1 ? "y" : "ies"}.`;
 
   const strongestWork = strongest
     ? {
@@ -335,11 +399,13 @@ function buildAgentBrief({
           strongest.projectUrl || strongest.githubRepoUrl
             ? "Has inspectable live work or a source repository."
             : "Has the strongest visible source density in this record.",
-        evidenceCount: scoreProject(
+        // The items listed under this project's own `evidence`, not the
+        // weighted score that picked it.
+        evidenceCount: evidenceForProject(
           strongest,
           vouches.filter((vouch) => vouch.projectId === strongest.id),
           workEntries.filter((entry) => entry.projectId === strongest.id),
-        ),
+        ).length,
       }
     : null;
 
@@ -356,7 +422,6 @@ function buildAgentBrief({
         .length,
       projectsWithGithub: projects.filter((project) => project.githubRepoUrl)
         .length,
-      completedVouches: completedVouches.length,
       sourceTypes,
     },
     suggestedNextQuestions: [
@@ -364,8 +429,8 @@ function buildAgentBrief({
         ? `Inspect ${strongest.title} first and compare the live work against its work signals.`
         : "Ask the builder for one inspectable work source.",
       "Ask what changed most recently and which source proves it.",
-      completedVouches.length > 0
-        ? "Use vouches to validate role, contribution, and outcome."
+      hasVouches
+        ? "Read vouches as what a named person said, not confirmed, about role, contribution and outcome."
         : "Ask for a vouch from someone who saw the work happen.",
     ],
     caveats: [
@@ -424,9 +489,10 @@ export function createBuilderJsonHandler(
       jsonUrl,
       agentIdentity,
       organizationCredits,
+      personCredits,
+      partyCredits,
     } = projection;
     const visibleGithubStats = builder.githubStats ?? null;
-    const completedVisibleVouches = visibleVouches.filter((v) => v.completedAt);
     const projectPackets = visibleProjects.map((project) =>
       buildProjectPacket({
         project,
@@ -442,16 +508,16 @@ export function createBuilderJsonHandler(
         token,
       }),
     );
+    const projectUrlStatusById = new Map(
+      visibleProjects.map((project) => [project.id, project.projectUrlStatus]),
+    );
     const projectPacketsById = new Map(
       projectPackets.map((project) => [project.id, project]),
     );
-    const sourceCounts = visibleWorkEntries.reduce<Record<string, number>>(
-      (counts, entry) => ({
-        ...counts,
-        [entry.source]: (counts[entry.source] ?? 0) + 1,
-      }),
-      {},
-    );
+    const sourceCounts: Record<string, number> = {};
+    for (const entry of visibleWorkEntries) {
+      sourceCounts[entry.source] = (sourceCounts[entry.source] ?? 0) + 1;
+    }
     const supportingLinkCount = visibleProjects.reduce(
       (count, project) =>
         count + safeUrls(project.evidenceBindings?.customUrls).length,
@@ -471,8 +537,9 @@ export function createBuilderJsonHandler(
       loggedByAgent: sourceCounts["agent"] ?? 0,
       loggedByCli: sourceCounts["cli"] ?? 0,
       addedManually: sourceCounts["manual"] ?? 0,
-      vouchedByPerson: completedVisibleVouches.length,
       creditedByOrganization: organizationCredits.length,
+      creditedByPerson: personCredits.length,
+      creditedOnOthersProjects: partyCredits.length,
       visibleEvidenceLinks:
         supportingLinkCount +
         visibleProjects.filter((project) => project.projectUrl).length,
@@ -569,15 +636,21 @@ export function createBuilderJsonHandler(
           contribution: v.contribution ?? null,
           outcome: v.outcome ?? null,
           completedAt: toIso(v.completedAt),
+          // A typed name is not a checked one, so say so in the data too.
+          confirmed: false,
         })),
-
-      vouchCount: completedVisibleVouches.length,
 
       organizationCredits: organizationCreditPackets(
         organizationCredits,
         siteUrl,
         projection.profileToken,
       ),
+      personCredits: personCreditPackets(
+        personCredits,
+        siteUrl,
+        projection.profileToken,
+      ),
+      creditsOnOthersProjects: partyCreditPackets(partyCredits, siteUrl),
 
       linkedin: builder.linkedinProfile
         ? {
@@ -596,18 +669,15 @@ export function createBuilderJsonHandler(
         stageQuiet: p.stageQuiet,
         category: p.category,
         primarySkills: p.primarySkills,
-        currentAsk: p.currentAsk,
+        asks: p.asks,
         proofClaims: p.proofClaims,
         projectUrl: p.urls.live,
         githubRepoUrl: p.urls.github,
-        projectUrlStatus:
-          visibleProjects.find((project) => project.id === p.id)
-            ?.projectUrlStatus ?? "unknown",
+        projectUrlStatus: projectUrlStatusById.get(p.id) ?? "unknown",
         supportingUrls: p.urls.supporting,
         metric: p.metric,
         evidence: p.evidence,
         workEntryCount: p.workEntryCount,
-        vouchCount: p.vouchCount,
         lastActiveAt: p.lastActiveAt,
       })),
 

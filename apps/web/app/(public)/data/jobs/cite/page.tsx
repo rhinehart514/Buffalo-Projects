@@ -11,6 +11,7 @@ import {
   publicPageUrl,
   PUBLIC_SITE_URL,
 } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import { STATE_REGION_COUNTIES } from "@/reports/occupationBenchmarks";
 import { DATA_JOBS_PATH } from "@/reports/openJobsData";
 
@@ -61,7 +62,7 @@ export default function Page() {
           ),
         }}
       />
-      <article className="bp-system mx-auto w-full max-w-[1376px] px-5 pb-24 pt-12 sm:px-8 sm:pt-16 lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-8">
+      <article className="bp-system mx-auto w-full max-w-344 px-5 pb-24 pt-12 sm:px-8 sm:pt-16 lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-8">
         <header className="mb-10 lg:sticky lg:top-24 lg:mb-0 lg:self-start">
           <p className={muted}>
             <Link
@@ -78,26 +79,26 @@ export default function Page() {
             Pick an occupation. Copy a paragraph for a grant, a story or a
             report, with the figures behind it and a citation for each source.
           </p>
-          <p className={`mt-6 ${muted}`}>Free. No account needed to copy.</p>
+          <p className={cn("mt-6", muted)}>Free. No account needed to copy.</p>
         </header>
 
         <div className="space-y-4 lg:space-y-8">
           <OccupationPicker occupations={occupations} />
 
-          <section aria-labelledby="yours" className={`${row} pt-10`}>
+          <section aria-labelledby="yours" className={cn(row, "pt-10")}>
             <h2 id="yours" className={label}>
               Your occupations
             </h2>
-            <div className="max-w-[44rem] lg:col-span-3">
+            <div className="max-w-176 lg:col-span-3">
               <SavedOccupations />
             </div>
           </section>
 
-          <section aria-labelledby="sources" className={`${row} pt-10`}>
+          <section aria-labelledby="sources" className={cn(row, "pt-10")}>
             <h2 id="sources" className={label}>
               Where the figures come from
             </h2>
-            <div className={`max-w-[44rem] space-y-3 lg:col-span-3 ${muted}`}>
+            <div className={cn("max-w-176 space-y-3 lg:col-span-3", muted)}>
               <p>
                 Employment, wages and the ten-year outlook are the New York
                 State Department of Labor’s, for its Western New York region:{" "}

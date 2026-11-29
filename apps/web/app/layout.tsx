@@ -15,6 +15,7 @@ import { franklin } from "@/fonts/franklin";
 import { inter } from "@/fonts/inter";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SUMMARY } from "@/lib/siteIdentity";
+import { cn } from "@/lib/utils";
 import { ANALYTICS_CONSENT_STORED_SCRIPT } from "@/services/analyticsConsent";
 import { BUFFALO_BRAND } from "@/tokens";
 
@@ -73,7 +74,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`dark bg-background ${inter.variable} ${franklin.variable}`}
+      className={cn("dark bg-background", inter.variable, franklin.variable)}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

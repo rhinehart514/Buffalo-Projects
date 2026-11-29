@@ -46,15 +46,19 @@ export async function readTeamOnPage(
   if (!organization || !decision.allowed || !decision.grant) {
     return null;
   }
-  const [adjustments, offerings, page] = await Promise.all([
+  // Role answers wait only on the page's jobs, not on the other two reads.
+  const [adjustments, offerings, answers] = await Promise.all([
     createOrganizationAdjustments(db).list(organizationId),
     createOrganizationOfferings(db).list(organizationId, subject),
-    findPublicOrganization({ idOrSlug: organizationId }).catch(() => null),
+    findPublicOrganization({ idOrSlug: organizationId })
+      .catch(() => null)
+      .then((read) =>
+        readRoleAnswers(
+          organizationId,
+          read?.found && read.projection ? read.projection.jobs : [],
+        ),
+      ),
   ]);
-  const answers = await readRoleAnswers(
-    organizationId,
-    page?.found && page.projection ? page.projection.jobs : [],
-  );
   const people = new Set(
     grants
       .filter(

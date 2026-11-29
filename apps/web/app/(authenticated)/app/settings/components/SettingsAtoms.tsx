@@ -136,7 +136,7 @@ export function SettingsInput({
       placeholder={placeholder}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className={`h-10 px-3 py-0 font-sans ${fi["setName"]}`}
+      className={cn("h-10 px-3 py-0 font-sans", fi["setName"])}
     />
   );
 }

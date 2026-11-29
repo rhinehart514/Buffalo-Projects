@@ -57,7 +57,7 @@ async function readHostRequest(request: Request) {
 
 /**
  * /api/events/host: a signed-in person asks to host an event, and reads back
- * where their requests stand. Their event waits for review (ADR 0007).
+ * where their requests stand. Their event waits for review (ADR 0008).
  */
 export function createHostRequestHandler(deps: HostRequestDeps) {
   async function signedIn(request: Request) {

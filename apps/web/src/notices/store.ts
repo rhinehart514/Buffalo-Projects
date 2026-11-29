@@ -7,6 +7,10 @@ import { composeNotice } from "./notices";
 
 import { getBuilder } from "@/builders/service";
 import {
+  listIncomingResponses,
+  listSentResponses,
+} from "@/exchanges/projectStore";
+import {
   clearAttention,
   listExchanges,
   peopleNeedingAttention,
@@ -93,6 +97,8 @@ export async function sendNotices(input: {
     const setting = saved.success ? saved.data : {};
     const notice = composeNotice({
       exchanges: await listExchanges(uid, db),
+      incoming: await listIncomingResponses(uid, { db }),
+      sent: await listSentResponses(uid, { db }),
       nowMs: now.getTime(),
       tableUrl: input.tableUrl,
     });

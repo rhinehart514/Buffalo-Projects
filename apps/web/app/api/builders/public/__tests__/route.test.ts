@@ -163,7 +163,6 @@ describe("GET /api/builders/public", () => {
         avatarUrl: projectedAvatarUrl,
         projectCount: 1,
         updateCount: 0,
-        vouchCount: 0,
         readinessLabel: "Project started",
         featuredReason: "One public project is inspectable",
       },
@@ -210,7 +209,8 @@ describe("GET /api/builders/public", () => {
       publicOnly: true,
       limit: 20,
     });
-    expect(getVouchesForBuilder).toHaveBeenCalledWith("u1");
+    // A vouch is not confirmed, so the directory neither reads nor weighs one.
+    expect(getVouchesForBuilder).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -227,13 +227,6 @@ describe("GET /api/builders/public", () => {
         vi
           .mocked(getWorkEntries)
           .mockRejectedValueOnce(new Error("work unavailable")),
-    ],
-    [
-      "Vouch",
-      () =>
-        vi
-          .mocked(getVouchesForBuilder)
-          .mockRejectedValueOnce(new Error("vouches unavailable")),
     ],
   ])(
     "returns explicit unavailability when one Builder's %s aggregate fails",

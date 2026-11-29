@@ -307,21 +307,22 @@ function organizationProjection(
     .sort((left, right) => left.title.localeCompare(right.title));
 
   const today = todayIso();
+  // Each event's next date is found once, not on every comparison.
   const events = (index.events.get(canonicalId) ?? [])
-    .map(publicEventReference)
-    .sort((left, right) => {
-      const leftDate =
-        left.occurrenceDates.find((date) => date >= today) ??
-        left.occurrenceDates[0] ??
+    .map((record) => {
+      const event = publicEventReference(record);
+      const next =
+        event.occurrenceDates.find((date) => date >= today) ??
+        event.occurrenceDates[0] ??
         "";
-      const rightDate =
-        right.occurrenceDates.find((date) => date >= today) ??
-        right.occurrenceDates[0] ??
-        "";
-      return (
-        leftDate.localeCompare(rightDate) || left.name.localeCompare(right.name)
-      );
-    });
+      return { event, next };
+    })
+    .sort(
+      (left, right) =>
+        left.next.localeCompare(right.next) ||
+        left.event.name.localeCompare(right.event.name),
+    )
+    .map(({ event }) => event);
 
   const observedLocations = uniqueSorted([
     ...jobs.map((job) => job.locationLabel),

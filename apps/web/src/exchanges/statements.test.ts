@@ -10,7 +10,7 @@ const T3 = new Date("2026-11-28T15:00:00.000Z");
 
 const ask = openExchange(
   {
-    kind: "ask",
+    kind: "question",
     subject: "Is Controls Engineer still open?",
     with: { kind: "organization", name: "Moog" },
     sent: true,

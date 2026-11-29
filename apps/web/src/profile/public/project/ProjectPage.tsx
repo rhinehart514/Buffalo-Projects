@@ -1,6 +1,21 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AskRow } from "./components/AskRow";
+import { OwnerOr } from "./components/ProjectOwnerTools";
+import { toEntryDate } from "./components/workEntryHelpers";
+import styles from "./ProjectPage.module.css";
+
+import {
+  DetailEvent,
+  DetailFeed,
+  DetailHead,
+  DetailPage,
+  DetailProperties,
+  DetailProperty,
+  DetailRows,
+  DetailSection,
+  DetailWord,
+} from "@/components/patterns/Detail";
 import type {
   PublicBuilderClient,
   PublicGitHubActivity,
@@ -8,25 +23,9 @@ import type {
   PublicVouchClient,
   PublicWorkEntryClient,
 } from "@/composition/publicBuilderTypes";
-import { Bot, Github, PenLine, Terminal } from "@/icons";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
-import { ProjectFooter } from "@/profile/public/project/components/ProjectFooter";
-import { toEntryDate } from "@/profile/public/project/components/workEntryHelpers";
+import type { PublicAsk } from "@/projectAsks/core";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
-
-type PublicProofVisibility = "public" | "link-only" | "private";
-
-function publicProofVisibility(
-  project: PublicProjectClient,
-): PublicProofVisibility {
-  if (project.privacy === "public") {
-    return "public";
-  }
-  if (project.privacy === "link") {
-    return "link-only";
-  }
-  return "private";
-}
 
 interface Props {
   builder: PublicBuilderClient;
@@ -37,138 +36,97 @@ interface Props {
   handle: string;
   builderHref: string | null;
   gitHubActivity?: PublicGitHubActivity | null;
+  /** Opened from one ask's own address: that ask leads, open. */
+  focusAskId?: string;
 }
 
-const VISIBILITY_LABEL: Record<string, string> = {
-  public: "Public",
-  "link-only": "Link-only",
-  private: "Private",
-};
+const DAY = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "America/New_York",
+});
+const MONTH = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  year: "numeric",
+  timeZone: "America/New_York",
+});
 
-function PanelSection({
-  label,
-  count,
-  action,
-  children,
-}: {
-  label: string;
-  count?: string;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section className="border-t border-border pt-6">
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <p className="eyebrow-strong">{label}</p>
-        {count ? (
-          <span className="text-[11px] text-foreground-tertiary">{count}</span>
-        ) : null}
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function EvidenceLink({
-  href,
-  label,
-  live,
-}: {
-  href: string;
-  label: string;
-  live?: boolean;
-}) {
-  const display = href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-  return (
-    <a
-      href={href.startsWith("http") ? href : `https://${href}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="focus-ring inline-flex items-center gap-1.5 rounded-card border border-border px-2.5 py-1.5 font-sans text-[12px] text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
-    >
-      <span
-        className={`size-1.5 rounded-full ${live ? "bg-success" : "bg-foreground-tertiary"}`}
-        aria-hidden
-      />
-      <span className="font-semibold text-foreground">{label}</span>
-      <span className="max-w-[220px] truncate text-foreground/40">
-        {display}
-      </span>
-    </a>
-  );
-}
-
-function sourceGlyph(source: PublicWorkEntryClient["source"]) {
-  switch (source) {
-    case "github_commit":
-    case "github_release":
-    case "github_pr":
-    case "github_issue":
-      return <Github size={12} strokeWidth={1.6} aria-hidden />;
-    case "agent":
-      return (
-        <Bot size={12} strokeWidth={1.6} className="text-success" aria-hidden />
-      );
-    case "cli":
-      return <Terminal size={12} strokeWidth={1.6} aria-hidden />;
-    default:
-      return <PenLine size={12} strokeWidth={1.6} aria-hidden />;
+function format(formatter: Intl.DateTimeFormat, value: Date | string | null) {
+  if (value === null) {
+    return "";
   }
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : formatter.format(date);
 }
 
-function sourceLabel(source: PublicWorkEntryClient["source"]): string {
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/u).filter(Boolean);
+  const letters =
+    parts.length > 1
+      ? `${parts[0]?.[0] ?? ""}${parts[parts.length - 1]?.[0] ?? ""}`
+      : (parts[0]?.slice(0, 2) ?? "");
+  return letters.toUpperCase() || "?";
+}
+
+/** Where a logged entry came from, and the mark its line carries. */
+function sourceOf(
+  source: PublicWorkEntryClient["source"],
+  maker: string,
+): { word: string; mark: string } {
   switch (source) {
     case "github_commit":
     case "github_release":
     case "github_pr":
     case "github_issue":
-      return "GitHub";
+      return { word: "from GitHub", mark: "GH" };
     case "agent":
-      return "Agent";
+      return { word: "by an agent", mark: "AI" };
     case "cli":
-      return "CLI";
+      return { word: "from the CLI", mark: "CL" };
     case "mcp":
-      return "MCP";
+      return { word: "over MCP", mark: "AI" };
     case "rss":
-      return "RSS";
+      return { word: "from RSS", mark: "RS" };
     case "webhook":
-      return "Webhook";
+      return { word: "from a webhook", mark: "WH" };
     case "calendar":
-      return "Calendar";
+      return { word: "from a calendar", mark: "CA" };
     case "linear":
-      return "Linear";
+      return { word: "from Linear", mark: "LI" };
     default:
-      return "By hand";
+      return { word: "by hand", mark: initialsOf(maker) };
   }
 }
 
-function formatEntryDate(date: Date): string {
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "America/New_York",
-  });
+function hostOf(href: string): string {
+  return href.replace(/^https?:\/\/(www\.)?/u, "").replace(/\/$/u, "");
 }
 
-function formatGitHubDate(value: string): string {
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) {
-    return "";
-  }
-  return d.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "America/New_York",
-  });
+/** The focused ask first, then open ones soonest to close, then ended ones. */
+function orderAsks(asks: readonly PublicAsk[], focusAskId?: string) {
+  return [...asks].sort(
+    (a, b) =>
+      Number(b.id === focusAskId) - Number(a.id === focusAskId) ||
+      Number(b.status === "open") - Number(a.status === "open") ||
+      a.expiresOn.localeCompare(b.expiresOn),
+  );
+}
+
+interface Happening {
+  id: string;
+  at: Date | null;
+  mark: string;
+  line: ReactNode;
+  note?: string | null;
+  quote?: string | null;
 }
 
 /**
- * Public Project detail. Sections require real content, organization credits
- * require both parties' consent, and source links retain their provenance.
+ * One project's page, for everyone, read as a detail view: what it is and
+ * what it asks for down the middle with everything that has happened under
+ * it, and its properties (status, links, who took part) down the side. An
+ * ask opens in place. The owner gets the same page with their controls in
+ * the same places.
  */
 export function ProjectPage({
   builder,
@@ -179,322 +137,255 @@ export function ProjectPage({
   handle,
   builderHref,
   gitHubActivity,
+  focusAskId,
 }: Props) {
-  const projectVouches = vouches.filter(
-    (vouch) =>
-      vouch.authorName && (!vouch.projectId || vouch.projectId === project.id),
-  );
-  const visibility = publicProofVisibility(project);
+  const isPublic = project.privacy === "public";
   const live = project.projectUrlStatus === "live";
+  const firstName = builder.name.split(/\s+/u)[0] ?? builder.name;
+  const makerHref = builderHref ?? `/b/${handle}`;
+  // A vouch with no project belongs to the person's page, not to each project.
+  const witnesses = vouches.filter(
+    (vouch) => vouch.authorName && vouch.projectId === project.id,
+  );
+  const asks = orderAsks(project.asks ?? [], focusAskId);
+  const openAsks = asks.filter((ask) => ask.status === "open").length;
+  const signals = project.proofStatements ?? [];
 
-  // Only the builder's own statements appear — generated stand-ins read as
-  // filler to the reviewer the page exists for. No statements = no section.
-  const proofStatements = project.proofStatements?.length
-    ? project.proofStatements
-    : [];
-
-  const customUrls = sanitizeEvidenceUrls(project.evidenceBindings?.customUrls);
-  const evidence: Array<{ label: string; href: string; live?: boolean }> = [];
+  const links: Array<{ label: string; href: string }> = [];
   if (project.projectUrl) {
-    evidence.push({ label: "Live", href: project.projectUrl, live });
+    links.push({ label: "Site", href: project.projectUrl });
   }
   if (project.githubRepoUrl) {
-    evidence.push({ label: "Repo", href: project.githubRepoUrl });
+    links.push({ label: "Code", href: project.githubRepoUrl });
   }
   if (
     project.evidenceBindings?.githubRepo &&
     !project.githubRepoUrl?.includes(project.evidenceBindings.githubRepo)
   ) {
-    evidence.push({
-      label: "Repo",
+    links.push({
+      label: "Code",
       href: `https://github.com/${project.evidenceBindings.githubRepo}`,
     });
   }
-  for (const url of customUrls) {
-    evidence.push({ label: "Source", href: url });
+  for (const url of sanitizeEvidenceUrls(
+    project.evidenceBindings?.customUrls,
+  )) {
+    links.push({ label: "Source", href: url });
   }
 
-  const sortedWorkEntries = [...workEntries].sort(
-    (a, b) => toEntryDate(b).getTime() - toEntryDate(a).getTime(),
+  // Everything that has happened, newest first: logged work, releases,
+  // credit both sides confirmed, and what witnesses said.
+  const happenings: Happening[] = [
+    ...workEntries.map((entry) => {
+      const source = sourceOf(entry.source, builder.name);
+      return {
+        id: entry.id,
+        at: toEntryDate(entry),
+        mark: source.mark,
+        line: (
+          <>
+            <strong>{entry.title}</strong>, logged {source.word}
+          </>
+        ),
+        note: entry.annotation ?? null,
+      };
+    }),
+    ...(gitHubActivity?.releases ?? []).map((release) => ({
+      id: `release:${release.repo}:${release.tag}`,
+      at: new Date(release.date),
+      mark: "GH",
+      line: (
+        <>
+          <strong>Released {release.name || release.tag}</strong>, from GitHub
+        </>
+      ),
+    })),
+    ...credits.map((credit) => ({
+      id: `credit:${credit.id}`,
+      at: new Date(credit.creditedAt),
+      mark: initialsOf(credit.party.name),
+      line: (
+        <>
+          <strong>{credit.party.name}</strong> credited as{" "}
+          {credit.label.toLowerCase()}, confirmed by both
+        </>
+      ),
+    })),
+    ...witnesses.map((vouch) => ({
+      id: `vouch:${vouch.id}`,
+      at: vouch.completedAt ? new Date(vouch.completedAt) : null,
+      mark: initialsOf(vouch.authorName ?? ""),
+      line: (
+        <>
+          <strong>{vouch.authorName}</strong>
+          {vouch.authorRole ? `, ${vouch.authorRole},` : ""} saw it happen (not
+          confirmed)
+        </>
+      ),
+      quote: vouch.text,
+    })),
+  ].sort((a, b) => (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0));
+  let lastLogged: Date | undefined;
+  for (const entry of workEntries) {
+    const at = toEntryDate(entry);
+    if (!lastLogged || at.getTime() > lastLogged.getTime()) {
+      lastLogged = at;
+    }
+  }
+
+  const side = (
+    <>
+      <DetailProperties>
+        {live ? (
+          <DetailProperty label="Status">
+            <DetailWord tone="live">Live</DetailWord>
+          </DetailProperty>
+        ) : null}
+        <DetailProperty label="Seen by">
+          {isPublic ? "Anyone" : "Anyone with the link"}
+        </DetailProperty>
+        <DetailProperty label="Maker">
+          <a href={makerHref}>{builder.name}</a>
+        </DetailProperty>
+        {links.map((link, index) => (
+          <DetailProperty key={`${link.href}-${index}`} label={link.label}>
+            <a
+              href={
+                link.href.startsWith("http")
+                  ? link.href
+                  : `https://${link.href}`
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {hostOf(link.href)}
+            </a>
+          </DetailProperty>
+        ))}
+        {lastLogged ? (
+          <DetailProperty label="Last logged">
+            {format(DAY, lastLogged)}
+          </DetailProperty>
+        ) : null}
+        <DetailProperty label="Asks">
+          {openAsks > 0 ? (
+            <DetailWord tone="live">{openAsks} open</DetailWord>
+          ) : (
+            <DetailWord tone="quiet">None open</DetailWord>
+          )}
+        </DetailProperty>
+      </DetailProperties>
+      <DetailProperties title="Who took part">
+        <DetailProperty label="Makes it">
+          <a href={makerHref}>{builder.name}</a>
+        </DetailProperty>
+        {credits.map((credit) => (
+          <DetailProperty key={credit.id} label={credit.label}>
+            {credit.party.path ? (
+              <a href={credit.party.path}>{credit.party.name}</a>
+            ) : (
+              credit.party.name
+            )}{" "}
+            <DetailWord tone="good">
+              Confirmed {format(MONTH, credit.creditedAt)}
+            </DetailWord>
+          </DetailProperty>
+        ))}
+        {witnesses.map((vouch) => (
+          <DetailProperty key={vouch.id} label="Saw it">
+            <span>{vouch.authorName}</span>
+            <DetailWord tone="quiet">Not confirmed</DetailWord>
+          </DetailProperty>
+        ))}
+      </DetailProperties>
+      {credits.length === 0 ? (
+        <p className={styles["sideNote"]}>
+          Someone who helps shows here once {firstName} and they both confirm
+          it.
+        </p>
+      ) : null}
+    </>
   );
 
-  const githubItems = gitHubActivity
-    ? [
-        ...gitHubActivity.releases.map((r) => ({
-          type: "release" as const,
-          label: r.name || r.tag,
-          repo: r.repo,
-          date: r.date,
-        })),
-        ...gitHubActivity.commits.map((c) => ({
-          type: "commit" as const,
-          label: c.message,
-          repo: c.repo,
-          date: c.date,
-          sha: c.sha,
-        })),
-      ]
-        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-        .slice(0, 6)
-    : [];
-
-  const hasEvidence = evidence.length > 0;
-  const hasSignals = proofStatements.length > 0;
-  const hasWorkLog = sortedWorkEntries.length > 0;
-  const hasGitHub = githubItems.length > 0;
-  const hasVouches = projectVouches.length > 0;
-
-  // The single "at a glance" facts line — the only place counts live. Built
-  // from what actually exists; nothing renders if the project is bare.
-  const glance = [
-    hasSignals
-      ? `${proofStatements.length} work signal${proofStatements.length === 1 ? "" : "s"}`
-      : null,
-    hasWorkLog
-      ? `${sortedWorkEntries.length} work ${sortedWorkEntries.length === 1 ? "entry" : "entries"}`
-      : null,
-    customUrls.length > 0
-      ? `${customUrls.length} source link${customUrls.length === 1 ? "" : "s"}`
-      : null,
-    hasVouches
-      ? `${projectVouches.length} vouch${projectVouches.length === 1 ? "" : "es"}`
-      : null,
-  ].filter((item): item is string => Boolean(item));
-
   return (
-    <div className="relative mx-auto flex max-w-[1000px] flex-col px-6 pb-20 pt-6 sm:px-8 sm:pb-28 sm:pt-8">
-      {/* ── Back to the builder's record ─────────────────────────── */}
-      {builderHref ? (
-        <Link
-          href={builderHref}
-          className="focus-ring inline-flex w-fit items-center gap-1.5 rounded-sm text-xs text-foreground-secondary transition-colors hover:text-foreground"
-        >
-          ← {builder.name}
-        </Link>
-      ) : (
-        <p className="text-xs text-foreground-secondary">{builder.name}</p>
-      )}
+    <DetailPage
+      trail={[
+        { label: builder.name, href: makerHref },
+        { label: project.title },
+      ]}
+      side={side}
+    >
+      <DetailHead title={project.title} lede={project.description || null}>
+        {signals.length > 0 ? (
+          <ul className={styles["signals"]}>
+            {signals.map((statement) => (
+              <li key={statement}>{statement}</li>
+            ))}
+          </ul>
+        ) : null}
+      </DetailHead>
 
-      {/* ── Identity ─────────────────────────────────────────────── */}
-      <header
-        className="mt-8"
-        style={{ viewTransitionName: `vt-project-${project.id}` }}
+      <OwnerOr
+        handle={handle}
+        part="asks"
+        projectId={project.id}
+        isPublic={isPublic}
       >
-        <div className="flex items-center gap-2.5">
-          {live ? (
-            <span
-              className="size-2 shrink-0 rounded-full bg-success"
-              aria-hidden
-            />
-          ) : null}
-          <h1 className="text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
-            {project.title}
-          </h1>
-        </div>
-        <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-foreground-secondary">
-          {live ? (
-            <span className="font-medium uppercase tracking-[0.12em] text-success">
-              Live
-            </span>
-          ) : null}
-          <span>{VISIBILITY_LABEL[visibility]}</span>
-          {project.currentAsk ? (
-            <>
-              <span className="text-foreground-tertiary">·</span>
-              <span>Asking: {project.currentAsk}</span>
-            </>
-          ) : null}
-        </p>
-        {project.description ? (
-          <p className="mt-5 max-w-[68ch] text-[15px] leading-7 text-foreground-secondary">
-            {project.description}
+        {asks.length > 0 ? (
+          <DetailSection
+            id="project-asks"
+            title="Asks"
+            count={asks.length}
+            aside={openAsks > 0 ? `${openAsks} open to others` : "None open"}
+          >
+            <DetailRows>
+              {asks.map((ask) => (
+                <AskRow
+                  key={ask.id}
+                  ask={ask}
+                  makerName={builder.name}
+                  focused={ask.id === focusAskId}
+                />
+              ))}
+            </DetailRows>
+          </DetailSection>
+        ) : null}
+      </OwnerOr>
+
+      <OwnerOr
+        handle={handle}
+        part="people"
+        projectId={project.id}
+        isPublic={isPublic}
+      >
+        {null}
+      </OwnerOr>
+
+      <DetailSection
+        id="project-activity"
+        title="Activity"
+        count={happenings.length}
+      >
+        {happenings.length > 0 ? (
+          <DetailFeed>
+            {happenings.map((happening) => (
+              <DetailEvent
+                key={happening.id}
+                mark={happening.mark}
+                line={happening.line}
+                when={happening.at ? format(DAY, happening.at) : undefined}
+                note={happening.note}
+                quote={happening.quote}
+              />
+            ))}
+          </DetailFeed>
+        ) : (
+          <p className={styles["empty"]}>
+            Nothing logged yet. What {firstName} logs, by hand, from GitHub or
+            from an agent, shows here with where it came from.
           </p>
-        ) : null}
-        {glance.length > 0 ? (
-          <p className="mt-5 text-[12px] text-foreground-tertiary">
-            {glance.join("  ·  ")}
-          </p>
-        ) : null}
-      </header>
-
-      <div className="mt-8 flex flex-col gap-6">
-        {/* ── Evidence — Mono links, sanitized ───────────────────── */}
-        {hasEvidence ? (
-          <div>
-            <PanelSection label="Evidence">
-              <div className="flex flex-wrap gap-2">
-                {evidence.map((item, i) => (
-                  <EvidenceLink key={`${item.href}-${i}`} {...item} />
-                ))}
-              </div>
-            </PanelSection>
-          </div>
-        ) : null}
-
-        {/* ── Organizations — credit both sides agreed to show ───── */}
-        {credits.length > 0 ? (
-          <div>
-            <PanelSection label="Organizations">
-              <ul className="flex flex-col gap-2 text-sm">
-                {credits.map((credit) => (
-                  <li key={credit.id}>
-                    {credit.label}{" "}
-                    {credit.organizationSlug ? (
-                      <Link
-                        href={`/organizations/${credit.organizationSlug}`}
-                        className="underline underline-offset-2"
-                      >
-                        {credit.organizationName}
-                      </Link>
-                    ) : (
-                      credit.organizationName
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </PanelSection>
-          </div>
-        ) : null}
-
-        {/* ── Work signals — the builder's own statements ────────── */}
-        {hasSignals ? (
-          <div>
-            <PanelSection label="Work signals">
-              <ul className="flex flex-col gap-2">
-                {proofStatements.map((statement) => (
-                  <li
-                    key={statement}
-                    className="flex gap-2.5 text-[14px] leading-6 text-foreground"
-                  >
-                    <span
-                      className="mt-2.5 size-1 shrink-0 rounded-full bg-foreground-tertiary"
-                      aria-hidden
-                    />
-                    <span className="max-w-[68ch]">{statement}</span>
-                  </li>
-                ))}
-              </ul>
-            </PanelSection>
-          </div>
-        ) : null}
-
-        {/* ── Per-project work log — actor + source; agent = Bot ─── */}
-        {hasWorkLog ? (
-          <div>
-            <PanelSection
-              label="Work log"
-              count={`${sortedWorkEntries.length} update${sortedWorkEntries.length === 1 ? "" : "s"}`}
-            >
-              <div className="flex flex-col divide-y divide-border/60">
-                {sortedWorkEntries.map((entry) => (
-                  <div key={entry.id} className="flex items-start gap-3 py-2.5">
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
-                      {sourceGlyph(entry.source)}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[13px] leading-5 text-foreground">
-                        {entry.title}
-                      </span>
-                      {entry.annotation ? (
-                        <span className="mt-0.5 block text-[12px] leading-5 text-foreground-secondary">
-                          {entry.annotation}
-                        </span>
-                      ) : null}
-                      <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-foreground-tertiary">
-                        <span>{formatEntryDate(toEntryDate(entry))}</span>
-                        <span className="opacity-70">
-                          {sourceLabel(entry.source)}
-                        </span>
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </PanelSection>
-          </div>
-        ) : null}
-
-        {/* ── GitHub activity — quiet, only if connected ─────────── */}
-        {hasGitHub ? (
-          <div>
-            <PanelSection label="Recent GitHub activity">
-              <ul className="flex flex-col divide-y divide-border/60">
-                {githubItems.map((item, i) => (
-                  <li
-                    key={`${item.type}-${i}`}
-                    className="flex items-start gap-3 py-2.5"
-                  >
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
-                      <Github size={12} strokeWidth={1.6} aria-hidden />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] leading-5 text-foreground">
-                        {item.label}
-                      </span>
-                      <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-foreground-tertiary">
-                        <span>{formatGitHubDate(item.date)}</span>
-                        <span className="font-sans opacity-70">
-                          {item.type === "release" ? "release" : "commit"}
-                          {"sha" in item && item.sha
-                            ? ` ${item.sha.slice(0, 7)}`
-                            : ""}
-                        </span>
-                        <span className="font-sans opacity-70">
-                          {item.repo}
-                        </span>
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </PanelSection>
-          </div>
-        ) : null}
-
-        {/* ── Witnessed work — vouches, only if present ──────────── */}
-        {hasVouches ? (
-          <div>
-            <PanelSection
-              label="Witnessed"
-              count={`${projectVouches.length} vouch${projectVouches.length === 1 ? "" : "es"}`}
-            >
-              <ul className="flex flex-col gap-4">
-                {projectVouches.map((v) => (
-                  <li key={v.id} className="text-[14px] leading-7">
-                    {v.text ? (
-                      <p className="max-w-[68ch] text-foreground">
-                        &ldquo;{v.text}&rdquo;
-                      </p>
-                    ) : null}
-                    {v.contribution ? (
-                      <p className="mt-1 text-[12px] leading-5 text-foreground-secondary">
-                        {v.contribution}
-                      </p>
-                    ) : null}
-                    <p className="mt-1.5 text-[12px] font-medium text-foreground">
-                      {v.authorName}
-                      {v.authorRole ? (
-                        <span className="font-normal text-foreground-secondary">
-                          {" "}
-                          / {v.authorRole}
-                        </span>
-                      ) : null}
-                      {v.relationship ? (
-                        <span className="font-normal text-foreground-tertiary">
-                          {" "}
-                          · {v.relationship}
-                        </span>
-                      ) : null}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </PanelSection>
-          </div>
-        ) : null}
-      </div>
-
-      <ProjectFooter handle={handle} builderHref={builderHref} />
-    </div>
+        )}
+      </DetailSection>
+    </DetailPage>
   );
 }

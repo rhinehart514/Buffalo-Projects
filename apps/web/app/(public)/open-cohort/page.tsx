@@ -97,7 +97,7 @@ export default async function OpenCohortPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <header className="mx-auto w-full max-w-[1180px] px-5 pb-12 pt-12 sm:px-8 sm:pt-20">
+      <header className="mx-auto w-full max-w-295 px-5 pb-12 pt-12 sm:px-8 sm:pt-20">
         <Link
           href={OPEN_COHORT_INTEREST.spacePath}
           className="text-sm text-[var(--bp-text-muted)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--bp-focus)]"
@@ -107,14 +107,14 @@ export default async function OpenCohortPage({
         <p className="mt-8 text-sm text-[var(--bp-signal-ink)]">
           Cohorts · {intakeEnabled ? "Register interest" : "Signup unavailable"}
         </p>
-        <h1 className="mt-4 max-w-[860px] text-[48px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[72px]">
+        <h1 className="mt-4 max-w-215 text-[48px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[72px]">
           Find your people.
         </h1>
-        <p className="mt-6 max-w-[680px] text-lg leading-8 text-[var(--bp-text-muted)]">
+        <p className="mt-6 max-w-170 text-lg leading-8 text-[var(--bp-text-muted)]">
           Cohorts for startup people and business leaders. Bring a challenge to
           work through together in person. No selling.
         </p>
-        <div className="mt-8 max-w-[680px] border-l-2 border-[var(--bp-signal-active)] pl-5 text-sm leading-7 text-[var(--bp-text-muted)]">
+        <div className="mt-8 max-w-170 border-l-2 border-[var(--bp-signal-active)] pl-5 text-sm leading-7 text-[var(--bp-text-muted)]">
           {OPEN_COHORT_INTEREST.planningWindow}, at {OPEN_COHORT_INTEREST.place}
           . Free; just come.
           <NextNightDate />
@@ -127,7 +127,7 @@ export default async function OpenCohortPage({
         id="interest"
         className="scroll-mt-24 border-t border-[var(--bp-border)]"
       >
-        <div className="mx-auto grid w-full max-w-[1180px] gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(280px,.72fr)_minmax(0,1fr)] lg:gap-24">
+        <div className="mx-auto grid w-full max-w-295 gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(280px,.72fr)_minmax(0,1fr)] lg:gap-24">
           <div className="scroll-reveal">
             <h2 className="max-w-[480px] text-[40px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[54px]">
               {intakeEnabled
@@ -166,7 +166,7 @@ export default async function OpenCohortPage({
       </section>
 
       <section className="border-t border-[var(--bp-border)]">
-        <div className="mx-auto w-full max-w-[900px] px-5 py-16 sm:px-8 sm:py-20">
+        <div className="mx-auto w-full max-w-225 px-5 py-16 sm:px-8 sm:py-20">
           <h2 className="text-[32px] font-semibold tracking-[-0.035em] sm:text-[40px]">
             About the planned cohorts.
           </h2>

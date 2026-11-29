@@ -36,10 +36,10 @@ function building(): PublicBuildReader {
   return {
     listAsks: vi.fn().mockResolvedValue({ asks: [], nextCursor: null }),
     getAsk: vi.fn().mockResolvedValue(null),
-    listOutputs: vi.fn().mockResolvedValue({ outputs: [], nextCursor: null }),
-    getOutput: vi.fn().mockResolvedValue(null),
-    listExhibits: vi.fn().mockResolvedValue({ exhibits: [], nextCursor: null }),
-    getExhibit: vi.fn().mockResolvedValue(null),
+    listProjectCredits: vi.fn().mockResolvedValue([]),
+    listBuilderCredits: vi
+      .fn()
+      .mockResolvedValue({ onProjects: [], asParty: [] }),
   };
 }
 function factory(reader = building()) {
@@ -48,10 +48,10 @@ function factory(reader = building()) {
 }
 
 describe("actual public capability registration", () => {
-  it("reflects twenty-three read tools without invoking private or public record readers", async () => {
+  it("reflects twenty-one read tools without invoking private or public record readers", async () => {
     const reader = building();
     const manifest = await describePublicMcp(factory(reader));
-    expect(manifest.tools).toHaveLength(23);
+    expect(manifest.tools).toHaveLength(21);
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_jobs");
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_events");
     expect(manifest.tools.map((tool) => tool.name)).toContain(
@@ -63,8 +63,6 @@ describe("actual public capability registration", () => {
     expect(manifest.canonicalWrites).toBe(false);
     expect(manifest.authenticationRequired).toBe(false);
     expect(reader.listAsks).not.toHaveBeenCalled();
-    expect(reader.listOutputs).not.toHaveBeenCalled();
-    expect(reader.listExhibits).not.toHaveBeenCalled();
   });
   it("produces the same content revision for the same registrations", async () => {
     expect((await describePublicMcp(factory())).revision).toBe(
@@ -115,7 +113,7 @@ describe("actual public capability registration", () => {
       const manifest = z
         .object({ tools: z.array(z.object({ name: z.string() })) })
         .parse(JSON.parse(content.text));
-      expect(manifest.tools).toHaveLength(23);
+      expect(manifest.tools).toHaveLength(21);
       const result = await client.callTool({
         name: "get_project_ask",
         arguments: { id: "missing" },
@@ -124,10 +122,34 @@ describe("actual public capability registration", () => {
       expect(reader.getAsk).toHaveBeenCalledWith("missing");
       const asks = await client.callTool({
         name: "list_project_asks",
-        arguments: { cursor: "next", query: "reviewer" },
+        arguments: { cursor: "next", query: "reviewer", status: "all" },
       });
       expect(asks.structuredContent).toEqual({ asks: [], nextCursor: null });
-      expect(reader.listAsks).toHaveBeenCalledWith("next", "reviewer");
+      expect(reader.listAsks).toHaveBeenCalledWith("next", "reviewer", "all");
+      const credits = await client.callTool({
+        name: "list_project_credits",
+        arguments: { handle: "maya-chen", project: "mural-wall" },
+      });
+      expect(credits.structuredContent).toEqual({ credits: [] });
+      expect(reader.listProjectCredits).toHaveBeenCalledWith(
+        "maya-chen",
+        "mural-wall",
+      );
+      const builder = await client.callTool({
+        name: "list_builder_credits",
+        arguments: { handle: "dan-reyes" },
+      });
+      expect(builder.structuredContent).toEqual({
+        onProjects: [],
+        asParty: [],
+      });
+      expect(reader.listBuilderCredits).toHaveBeenCalledWith("dan-reyes");
+      // Writes and loose arguments are refused at the protocol.
+      const loose = await client.callTool({
+        name: "list_builder_credits",
+        arguments: { handle: "dan-reyes", propose: true },
+      });
+      expect(loose.isError).toBe(true);
     } finally {
       await client.close();
       await server.close();

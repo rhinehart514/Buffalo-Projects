@@ -10,8 +10,6 @@ export const jobMatchSchema = z.object({
   /** `null` for the introduction itself. */
   projectId: z.string().nullable(),
   projectTitle: z.string(),
-  /** The repository that Project names as its evidence, as `owner/name`. */
-  projectRepo: z.string().nullable().optional(),
   jobTitle: z.string(),
   employer: z.string(),
   location: z.string(),

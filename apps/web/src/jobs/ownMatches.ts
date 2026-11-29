@@ -32,6 +32,23 @@ export interface OwnMatchContext {
   readonly making?: readonly MatchSource[] | undefined;
 }
 
+/** Where the person's own evidence and the open roles are read from. */
+export interface OwnMatchReads {
+  readonly builder: typeof getBuilder;
+  readonly projects: typeof getBuilderProjects;
+  readonly skills: (
+    uid: string,
+  ) => ReturnType<typeof skillsService.readOwnSkills>;
+  readonly jobs: typeof getPublicJobs;
+}
+
+const OWN_READS: OwnMatchReads = {
+  builder: getBuilder,
+  projects: getBuilderProjects,
+  skills: (uid) => skillsService.readOwnSkills(uid),
+  jobs: getPublicJobs,
+};
+
 const INTERNSHIPS = 6;
 
 function isInternship(job: PublishedJob): boolean {
@@ -56,7 +73,6 @@ function unmatched(job: PublishedJob): JobMatch {
   return {
     projectId: null,
     projectTitle: "",
-    projectRepo: null,
     jobTitle: job.title ?? "Untitled opening",
     employer: employerName(job),
     location: publicLocationName(job),
@@ -87,13 +103,14 @@ function internships(
 export async function readOwnMatches(
   uid: string,
   context: OwnMatchContext = {},
+  reads: OwnMatchReads = OWN_READS,
 ): Promise<{ matches: JobMatch[]; skillMatches: SkillJobMatch[] }> {
   const [introduction, projects, skills] = await Promise.all([
-    getBuilder(uid),
-    getBuilderProjects(uid),
-    skillsService.readOwnSkills(uid).catch(() => null),
+    reads.builder(uid),
+    reads.projects(uid),
+    reads.skills(uid).catch(() => null),
   ]);
-  const jobs = getPublicJobs();
+  const jobs = reads.jobs();
   const background = context.background;
   const fromWork = [
     ...builderMatchSources(introduction, projects, true),

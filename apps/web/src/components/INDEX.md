@@ -1,0 +1,67 @@
+# Component index
+
+Every shared component, by job. Read this before deciding a component does not exist. Primitives are in `ui/` and know nothing about the product; patterns in `patterns/` compose primitives into one way the product reads or behaves. `pnpm lint:design-system` (`index-in-sync`) fails when a file in `ui/` or `patterns/` is missing here or a line names a file that is gone.
+
+## Actions
+
+- Button: runs an action; `variant="move"` / `"move-quiet"` on profile and org screens, with `hint` (its key) and `working` (its word while pending). Use ConfirmButton when the action can't be undone. `@/components/ui/Button`
+- ConfirmButton: an action that can't be undone, asked twice in place. Use ConfirmDialog from Dialog only when the consequence needs a paragraph to explain. `@/components/ui/ConfirmButton`
+- LinkPending: inside a `next/link` `Link`, the row's quiet "on its way" state while navigation is pending. `@/components/ui/LinkPending`
+
+## Forms
+
+- Field: the label, description and error around one control: `Field.Root`, `Field.Label`, `Field.Description`, `Field.Error`, `Field.Control`. `@/components/ui/Field`
+- Input: one line of text. Use Autocomplete once it offers suggestions. `@/components/ui/Input`
+- Textarea: more than one line of text. `@/components/ui/Textarea`
+- Autocomplete: a text box that suggests while someone types and still accepts free text. Use Select when the answer must be one of a short fixed list. `@/components/ui/Autocomplete`
+- Select: picks one from a short fixed list in a menu. Use SegmentedControl for two to four options that fit on one line, Autocomplete once the list needs search. `@/components/ui/Select`
+- Checkbox: a yes/no that is submitted with a form. Use Switch for a setting that takes effect the moment it is flipped. `@/components/ui/Checkbox`
+- Switch: a setting that takes effect the moment it is flipped. Use Checkbox inside a form that saves on submit. `@/components/ui/Switch`
+
+## Selection
+
+- SegmentedControl: one of two to four options, all visible on one line. Use ChoiceCard when each option needs a sentence, tabs when the choice swaps a panel below. `@/components/ui/SegmentedControl`
+- ChoiceCard: one of a few options that each need a title and a sentence. Use SegmentedControl when a word per option is enough. `@/components/ui/ChoiceCard`
+- tabs: switches between panels of one place: `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`. Use SegmentedControl when the choice filters one list rather than swapping panels. `@/components/ui/tabs`
+- Toggle: one pressed or unpressed control, `variant="filter"` or `"chip"`. Group several with FilterToggleGroup. `@/components/ui/toggle`
+- Filter: `FilterToggleGroup`, a row of Toggles that filter one list, one or many on. `@/components/ui/Filter`
+- Check: the tick a picked row shows (off, on, some). A mark, never the control itself; the row is what you press. `@/components/ui/Check`
+
+## Labels and status
+
+- Tag: a word or two on a quiet fill: `tone` default, `muted`, `success`, `warning` or `danger`; `fill="bare"`; `logo`; `onRemove`. Use StatusWord for a status and Toggle for anything pressed. `@/components/ui/Tag`
+- StatusWord: a status said as a word in its tone, never a dot, pill or box. Use Tag for a label that is not a status. `@/components/ui/StatusWord`
+- Count: a number that counts up when it appears and steps when it changes. `@/components/ui/Count`
+- Key: a key cap beside the move it answers to; `on` names what it sits on, which decides how it is cut. `@/components/ui/Key`
+- Icon: the product's own drawn line icons; vendor icons stay behind `@/icons`. A new glyph is an entry in this file, never an inline `<path>`. `@/components/ui/Icon`
+
+## Containers and layout
+
+- Plate: the one object container. `variant` is its elevation role (`surface`, `raised`, `selected`, `warning`, `success`, `floating`); `padding` and `radius` set its geometry; `PlateHeader`, `PlateTitle`, `PlateDescription`, `PlateContent`, `PlateFooter` and `PlateMeta` are its anatomy. Use Rows for a list of like things inside it. `@/components/ui/Plate`
+- Rows: `Rows` and `Row`, a table without rules, set apart by room and a hover ground. Use DetailRows inside a Detail page. `@/components/ui/Rows`
+- PageShell: `PageShell` and `PageHeader`, the frame and heading of an ordinary page. Use DetailPage for one record. `@/components/ui/PageShell`
+- Detail: one record read as a detail view: `DetailPage` (the bar with the way back, the reading column, properties down the side), `DetailHead`, `DetailSection`, `DetailRows`, `DetailRow`, `DetailFeed`, `DetailEvent`, `DetailProperties`, `DetailProperty`, `DetailWord`. The project page and a person's page are built from it. Use PageShell for a page that is not one record. `@/components/patterns/Detail`
+- Display: the editorial display-scale headline, for a page argument or an editorial moment. Use `PlateTitle` or `DetailHead` for ordinary UI. `@/components/ui/Display`
+- Skeleton: a static placeholder shaped like what it reserves; the owning region announces loading. `@/components/ui/Skeleton`
+
+## Overlays
+
+- Sheet: the modal sheet anything is made or changed on, with its own title; a drawer at the foot of a phone. Lay out its inside with the exported `sheet` styles. Use Panel when the page around it must stay in reach. `@/components/patterns/Sheet`
+- Panel: a non-modal panel opened in place, under its row or beside a list; gives focus back when it closes. Use Sheet to make or change something, DropdownMenu for a list of actions. `@/components/patterns/Panel`
+- Dialog: the modal engine (`Dialog.Root`, `.Trigger`, `.Portal`, `.Backdrop`, `.Popup`, `.Title`, `.Description`, `.Close`), with `Drawer` for the phone and `ConfirmDialog`. Build on Sheet rather than assembling a Dialog in a feature. `@/components/ui/Dialog`
+- Popover: a small surface hung from a control: `Popover.Root`, `.Trigger`, `.Content`, `.Title`, `.Description`, `.Close`. Use DropdownMenu when it holds only actions, Tooltip when it only names the control. `@/components/ui/Popover`
+- DropdownMenu: a list of actions from one control. Use Popover when it holds anything other than actions. `@/components/ui/DropdownMenu`
+- Tooltip: names a control on hover or focus, beside its `aria-label` and never instead of one, never `title=`. `Tooltip.Provider` is already in `SurfaceProviders`. `@/components/ui/Tooltip`
+
+## Feedback
+
+- Say: `say()` for anything that just happened; a capsule by default, `look: "toast"` for the corner toast. Every call carries `undo` or `irreversible: true`. The only place `sonner` is imported. Import `say` from `@/components/patterns/Say/say`, never the capsule or toaster files.
+- Empty: a place with nothing to show: `nothing-yet`, `error` (announced, with a retry; `page` fills a route's error boundary) or `gated`. `@/components/patterns/Empty`
+
+## People and pictures
+
+- Face: a person: their picture, else their initials on one of six quiet grounds. Use AgentFace for an agent. `@/components/ui/Face`
+- AgentFace: a team's agent, a rounded square with a prompt in it; `working` breathes the cursor. Use Face for a person. `@/components/ui/AgentFace`
+- Thumb: a project, as the picture its own page offers, else its site's mark, else its first letter. `@/components/ui/Thumb`
+- CoverImage: an event's cover inside its frame, the host's letter until it draws. `@/components/ui/CoverImage`
+- OwnPicture: the picture layer Face and Thumb share. Use Face or Thumb in a feature, never this directly. `@/components/ui/OwnPicture`

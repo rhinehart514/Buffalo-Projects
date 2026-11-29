@@ -181,7 +181,7 @@
     }
   ],
   [
-    "apps/web/app/(profile)/b/[handle]/[project]/page.tsx",
+    "apps/web/src/profile/public/project/ProjectPageRoute.tsx",
     {
       "from": "@/composition/publicBuilderReads",
       "required": [

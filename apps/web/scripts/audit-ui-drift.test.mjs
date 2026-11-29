@@ -49,7 +49,6 @@ test("detects vendor escapes while allowing the owned Base UI and icon boundarie
   const report = collectUiDrift(root);
   assert.equal(report.totals.get("direct behavior primitive import"), 2);
   assert.equal(report.totals.get("direct icon vendor import"), 1);
-  assert.equal(report.totals.get("arbitrary radius"), 1);
   assert.equal(report.totals.get("hardcoded color"), 1);
 });
 
@@ -132,26 +131,6 @@ test("ratchets React 18 wrappers and missing slots inside owned UI primitives", 
   const report = collectUiDrift(root);
   assert.equal(report.totals.get("legacy React wrapper pattern"), 2);
   assert.equal(report.totals.get("ui primitive data-slot missing"), 1);
-});
-
-test("keeps native product controls behind owned UI primitives", async () => {
-  const root = await fixture({
-    "src/styles/globals.css":
-      ":focus-visible { outline: 2px solid currentColor; }\n",
-    "src/components/ui/Button.tsx":
-      'export function Button() { return <button data-slot="button" />; }\n',
-    "app/page.tsx":
-      'export default function Page() { return <><button>Save</button><input aria-label="Name" /></>; }\n',
-    "app/upload.tsx":
-      'export function Upload() { return <input type="file" className="hidden" />; }\n',
-    "app/form.tsx":
-      'export function Form() { return <input data-native-control="honeypot" type="text" />; }\n',
-    "app/global-error.tsx":
-      "export default function GlobalError() { return <button>Retry</button>; }\n",
-  });
-
-  const report = collectUiDrift(root);
-  assert.equal(report.totals.get("native product control"), 2);
 });
 
 test("keeps overlay roles inside the owned primitives and patterns", async () => {

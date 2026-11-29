@@ -5,6 +5,7 @@ import styles from "./HubPage.module.css";
 
 import { LinkPending } from "@/components/ui/LinkPending";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { cn } from "@/lib/utils";
 
 export interface HubCrumb {
   readonly label: string;
@@ -51,7 +52,7 @@ export function HubPage({
   children: ReactNode;
 }) {
   return (
-    <main className={`${styles["page"]} bp-system`}>
+    <main className={cn(styles["page"], "bp-system")}>
       {structuredData ? (
         <script
           type="application/ld+json"

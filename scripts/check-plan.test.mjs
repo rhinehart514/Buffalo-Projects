@@ -25,6 +25,7 @@ test("deep checks retain the release obligations without duplicate web typecheck
     "style:lint",
     "verify:launch-surface",
     "verify:design-system",
+    "lint:design-system",
     "knip",
     "cycles",
     "depcheck",

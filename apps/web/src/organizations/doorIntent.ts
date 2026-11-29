@@ -41,7 +41,8 @@ export async function finishJobAskDoor(
 ): Promise<{ said: string }> {
   const { jobId, title, employer, organizationSlug } = payload;
   const earlier = (await list(uid)).find(
-    (exchange) => exchange.kind === "ask" && exchange.about?.jobId === jobId,
+    (exchange) =>
+      exchange.kind === "question" && exchange.about?.jobId === jobId,
   );
   if (earlier) {
     return { said: `You already asked ${employer}. It's on your profile.` };
@@ -49,7 +50,7 @@ export async function finishJobAskDoor(
   const result = await open(
     uid,
     openExchangeSchema.parse({
-      kind: "ask",
+      kind: "question",
       subject: `Is ${title} still open?`,
       with: { kind: "organization", name: employer, organizationSlug },
       about: { jobId },
@@ -59,6 +60,12 @@ export async function finishJobAskDoor(
   if (result.kind === "closed") {
     return {
       said: `${employer} no longer lists this role, so there was nothing to ask. It has closed.`,
+    };
+  }
+  if (result.kind !== "asked") {
+    // Only a question about a project can come back unplaced; this one names none.
+    return {
+      said: "That question couldn't be saved. Try again from the role.",
     };
   }
   return {

@@ -1,20 +1,29 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 
-import { BentoTile } from "@/components/composition/Bento";
+import {
+  DetailProperties,
+  DetailProperty,
+  DetailWord,
+} from "@/components/patterns/Detail";
 import { Button } from "@/components/ui/Button";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { useProfileOwner } from "@/profile/owner";
+import styles from "@/profile/public/record/Record.module.css";
 import {
-  engagementSchema,
+  engagementRoleLabels,
+  engagementViewSchema,
   type BuilderEngagementCommand,
-  type ProjectEngagement,
+  type EngagementView,
 } from "@/projectEngagements/contracts";
 import { isPubliclyCredited } from "@/projectEngagements/core";
 
-const engagementsSchema = z.object({ engagements: z.array(engagementSchema) });
+const engagementsSchema = z.object({
+  engagements: z.array(engagementViewSchema),
+});
 
 const monthYear = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", {
@@ -39,7 +48,7 @@ export function OwnCredits({
 }) {
   const owner = useProfileOwner(handle);
   const [engagements, setEngagements] = useState<
-    readonly ProjectEngagement[] | null
+    readonly EngagementView[] | null
   >(null);
   const [working, setWorking] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -66,14 +75,14 @@ export function OwnCredits({
   }
   const waiting = engagements.filter(
     (engagement) =>
-      engagement.state === "proposed" && engagement.proposal.side === "builder",
+      engagement.state === "proposed" && engagement.proposal.side === "project",
   );
   const confirmed = engagements.filter(isPubliclyCredited);
   if (waiting.length + confirmed.length === 0) {
     return <>{fallback}</>;
   }
   const act = async (
-    engagement: ProjectEngagement,
+    engagement: EngagementView,
     command: BuilderEngagementCommand,
   ) => {
     setWorking(engagement.id);
@@ -93,73 +102,75 @@ export function OwnCredits({
   };
 
   return (
-    <BentoTile span={2} className="self-start">
-      <h3 className="text-sm font-medium text-foreground">Organizations</h3>
-      <ul className="mt-3 flex flex-col gap-3">
-        {confirmed.map((engagement) => (
-          <li key={engagement.id} className="text-[13px] leading-6">
-            <p className="text-foreground">
-              {engagement.projectTitle} with {engagement.organizationName}
-            </p>
-            <p className="text-foreground-tertiary">
-              Said by you ·{" "}
-              <span className="font-medium text-success">
-                Confirmed by {engagement.organizationName}
-              </span>
-              {engagement.confirmedAt
-                ? ` · ${monthYear(engagement.confirmedAt)}`
-                : ""}{" "}
-              ·{" "}
-              <Button
-                variant="surface"
-                className="inline underline-offset-2 hover:underline focus-blue"
-                disabled={working === engagement.id}
-                onClick={() =>
-                  void act(engagement, {
-                    action: "credit",
-                    id: engagement.id,
-                    expectedRevision: engagement.revision,
-                    show: false,
-                  })
-                }
-              >
-                Take back
-              </Button>
-            </p>
-          </li>
-        ))}
-        {waiting.map((engagement) => (
-          <li key={engagement.id} className="text-[13px] leading-6">
-            <p className="text-foreground">
-              {engagement.projectTitle} with {engagement.organizationName}
-            </p>
-            <p className="text-foreground-tertiary">
-              Said by you · Waiting for {engagement.organizationName} · only you
-              see this ·{" "}
-              <Button
-                variant="surface"
-                className="inline underline-offset-2 hover:underline focus-blue"
-                disabled={working === engagement.id}
-                onClick={() =>
-                  void act(engagement, {
-                    action: "withdraw",
-                    id: engagement.id,
-                    expectedRevision: engagement.revision,
-                    note: "",
-                  })
-                }
-              >
-                Withdraw
-              </Button>
-            </p>
-          </li>
-        ))}
-      </ul>
+    <DetailProperties title="Worked with">
+      {confirmed.map((engagement) => (
+        <DetailProperty
+          key={engagement.id}
+          label={engagementRoleLabels[engagement.role]}
+        >
+          {engagement.counterpart.path ? (
+            <Link href={engagement.counterpart.path}>
+              {engagement.counterpart.name}
+            </Link>
+          ) : (
+            engagement.counterpart.name
+          )}
+          <DetailWord tone="quiet">{engagement.projectTitle}</DetailWord>
+          <DetailWord tone="good">
+            Confirmed by {engagement.counterpart.name}
+            {engagement.confirmedAt
+              ? ` ${monthYear(engagement.confirmedAt)}`
+              : ""}
+          </DetailWord>
+          <Button
+            variant="surface"
+            className={styles["textMove"]}
+            disabled={working === engagement.id}
+            onClick={() =>
+              void act(engagement, {
+                action: "credit",
+                id: engagement.id,
+                expectedRevision: engagement.revision,
+                show: false,
+              })
+            }
+          >
+            Take back
+          </Button>
+        </DetailProperty>
+      ))}
+      {waiting.map((engagement) => (
+        <DetailProperty
+          key={engagement.id}
+          label={engagementRoleLabels[engagement.role]}
+        >
+          {engagement.counterpart.name}
+          <DetailWord tone="quiet">{engagement.projectTitle}</DetailWord>
+          <DetailWord tone="quiet">
+            Waiting for {engagement.counterpart.name}, only you see this
+          </DetailWord>
+          <Button
+            variant="surface"
+            className={styles["textMove"]}
+            disabled={working === engagement.id}
+            onClick={() =>
+              void act(engagement, {
+                action: "withdraw",
+                id: engagement.id,
+                expectedRevision: engagement.revision,
+                note: "",
+              })
+            }
+          >
+            Withdraw
+          </Button>
+        </DetailProperty>
+      ))}
       {problem ? (
-        <p role="alert" className="mt-2 text-[12px] text-destructive">
-          {problem}
-        </p>
+        <DetailProperty label="Problem">
+          <span role="alert">{problem}</span>
+        </DetailProperty>
       ) : null}
-    </BentoTile>
+    </DetailProperties>
   );
 }

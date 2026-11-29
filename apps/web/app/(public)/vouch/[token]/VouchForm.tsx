@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { z } from "zod";
 
 import { VouchDoneState } from "./states/VouchDoneState";
@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
 
 type Status =
@@ -57,7 +58,15 @@ const vouchSubmitSchema = z.object({
   // Other reasons (self_vouch, invalid_submission, ...) show their message.
   reason: z.string().optional(),
   publicPageUrl: z.string().nullable().optional(),
+  takeBackPath: z.string().nullable().optional(),
 });
+
+const ambientGlow = (
+  <div
+    aria-hidden
+    className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-muted/45"
+  />
+);
 
 export function VouchForm({ token }: { token: string }) {
   const headingId = useId();
@@ -72,6 +81,7 @@ export function VouchForm({ token }: { token: string }) {
   const [projectName, setProjectName] = useState<string | null>(null);
   const [witnessNote, setWitnessNote] = useState<string | null>(null);
   const [publicPageUrl, setPublicPageUrl] = useState<string | null>(null);
+  const [takeBackPath, setTakeBackPath] = useState<string | null>(null);
 
   const [relationship, setRelationship] = useState("");
   const [contribution, setContribution] = useState("");
@@ -131,15 +141,12 @@ export function VouchForm({ token }: { token: string }) {
 
   // Three things make a vouch: who you are, how you know them, what you saw.
   // Role and outcome strengthen it but never block a favor-doer's submit.
-  const isComplete = useMemo(
-    () =>
-      relationship.trim() &&
-      contribution.trim() &&
-      authorName.trim() &&
-      contribution.length <= CONTRIBUTION_MAX &&
-      outcome.length <= OUTCOME_MAX,
-    [relationship, contribution, outcome, authorName],
-  );
+  const isComplete =
+    relationship.trim() &&
+    contribution.trim() &&
+    authorName.trim() &&
+    contribution.length <= CONTRIBUTION_MAX &&
+    outcome.length <= OUTCOME_MAX;
 
   const handleSubmit = async () => {
     if (!isComplete) {
@@ -188,6 +195,7 @@ export function VouchForm({ token }: { token: string }) {
 
       const data = vouchSubmitSchema.parse(await res.json());
       setPublicPageUrl(data.publicPageUrl ?? publicPageUrl);
+      setTakeBackPath(data.takeBackPath ?? null);
       setStatus("done");
     } catch (err) {
       logger.error("Failed to submit vouch:", err);
@@ -195,13 +203,6 @@ export function VouchForm({ token }: { token: string }) {
       setStatus("ready");
     }
   };
-
-  const ambientGlow = (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-muted/45"
-    />
-  );
 
   if (status === "loading") {
     return <VouchLoadingState glow={ambientGlow} />;
@@ -263,6 +264,7 @@ export function VouchForm({ token }: { token: string }) {
         builderName={builderName}
         projectName={projectName}
         publicPageUrl={publicPageUrl}
+        takeBackPath={takeBackPath}
       />
     );
   }
@@ -286,7 +288,7 @@ export function VouchForm({ token }: { token: string }) {
           />
         ) : (
           <div
-            className="flex size-[72px] items-center justify-center rounded-full border border-border bg-muted font-sans text-[24px] font-semibold text-foreground-secondary"
+            className="flex size-18 items-center justify-center rounded-full border border-border bg-muted font-sans text-[24px] font-semibold text-foreground-secondary"
             aria-hidden
           >
             {builderName.charAt(0).toUpperCase() || "·"}
@@ -394,13 +396,14 @@ export function VouchForm({ token }: { token: string }) {
               id={contribCounterId}
               aria-live="polite"
               aria-atomic="true"
-              className={`text-right text-[12px] ${
+              className={cn(
+                "text-right text-[12px]",
                 contributionDanger
                   ? "text-destructive"
                   : contributionWarn
                     ? "text-warning"
-                    : "text-foreground-tertiary"
-              }`}
+                    : "text-foreground-tertiary",
+              )}
             >
               {contribution.length} / {CONTRIBUTION_MAX}
             </p>
@@ -432,13 +435,14 @@ export function VouchForm({ token }: { token: string }) {
               id={outcomeCounterId}
               aria-live="polite"
               aria-atomic="true"
-              className={`text-right text-[12px] ${
+              className={cn(
+                "text-right text-[12px]",
                 outcomeDanger
                   ? "text-destructive"
                   : outcomeWarn
                     ? "text-warning"
-                    : "text-foreground-tertiary"
-              }`}
+                    : "text-foreground-tertiary",
+              )}
             >
               {outcome.length} / {OUTCOME_MAX}
             </p>
@@ -488,7 +492,8 @@ export function VouchForm({ token }: { token: string }) {
       </Card>
 
       <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
-        Buffalo Projects · Vouches are visible on their project-backed profile
+        Buffalo Projects · Your name and words show on their page, marked not
+        confirmed. You can take them back after.
       </p>
     </Shell>
   );

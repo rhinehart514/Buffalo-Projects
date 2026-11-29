@@ -5,7 +5,18 @@ import { escapeHtml } from "@/services/emailHtml";
 import { configuredMailer } from "@/services/mailer";
 import { logger } from "@/utils/logger";
 
-export type ProjectInviteEmailDelivery = "sent" | "failed" | "not_configured";
+export type ProjectInviteEmailDelivery =
+  | "sent"
+  | "failed"
+  | "not_configured"
+  | "not_enabled";
+
+/** PROJECT_INVITE_EMAILS=1 lets a Project invite email its link. Off, nothing is sent. */
+export function projectInviteEmailsEnabled(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env["PROJECT_INVITE_EMAILS"]?.trim() === "1";
+}
 
 /**
  * Email a Project invite link through the shared mail transport. The link is a
@@ -20,6 +31,9 @@ export async function sendProjectInviteEmail(input: {
   projectTitle: string;
   kind: "collaborator" | "co_owner";
 }): Promise<ProjectInviteEmailDelivery> {
+  if (!projectInviteEmailsEnabled()) {
+    return "not_enabled";
+  }
   try {
     const mailer = await configuredMailer();
     if (!mailer) {

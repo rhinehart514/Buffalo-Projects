@@ -75,7 +75,7 @@ export function SourceQualityTable({
         role="region"
         aria-label="Source quality table"
       >
-        <table className="w-full min-w-[640px] border-collapse text-[13px] leading-5">
+        <table className="w-full min-w-160 border-collapse text-[13px] leading-5">
           <caption className="sr-only">
             Completeness and accuracy check status for each job source
           </caption>

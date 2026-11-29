@@ -1,6 +1,6 @@
 /*
  * /app/import: the repositories GitHub was read for, one row each, in the
- * profile's own language (DESIGN.md, "Profile and org surfaces"). Tokens come
+ * profile's own language (root DESIGN.md). Tokens come
  * from the profile screen it sits inside; nothing here sets a colour, size or
  * radius of its own.
  */

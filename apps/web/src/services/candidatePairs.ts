@@ -18,11 +18,16 @@ const BASE_STOPWORDS = [
   "with",
 ];
 
+const BASE_STOPWORD_SET: ReadonlySet<string> = new Set(BASE_STOPWORDS);
+
 export function tokenSet(
   text: string,
   stopwords: readonly string[] = [],
 ): Set<string> {
-  const skip = new Set([...BASE_STOPWORDS, ...stopwords]);
+  const skip =
+    stopwords.length === 0
+      ? BASE_STOPWORD_SET
+      : new Set([...BASE_STOPWORDS, ...stopwords]);
   return new Set(
     text
       .normalize("NFKD")
@@ -74,8 +79,14 @@ export function candidatePairs<T>(
   const blocks = new Map<string, T[]>();
   for (const item of items) {
     const key = options.block(item);
-    if (key !== null) {
-      blocks.set(key, [...(blocks.get(key) ?? []), item]);
+    if (key === null) {
+      continue;
+    }
+    const block = blocks.get(key);
+    if (block) {
+      block.push(item);
+    } else {
+      blocks.set(key, [item]);
     }
   }
   const pairs: CandidatePair<T>[] = [];

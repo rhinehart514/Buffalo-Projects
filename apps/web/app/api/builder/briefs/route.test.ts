@@ -87,7 +87,6 @@ function sources(overrides: Partial<BriefsSources> = {}): BriefsSources {
         id: "project-1",
         title: "Transit map",
         description: "Bus arrivals",
-        currentAsk: "Need a designer",
         primarySkills: ["maps"],
       },
     ],
@@ -121,8 +120,7 @@ describe("live brief dependencies", () => {
       {
         projectId: "project-1",
         title: "Transit map",
-        repo: null,
-        text: ["Transit map", "Bus arrivals", "Need a designer", "maps"],
+        text: ["Transit map", "Bus arrivals", "maps"],
       },
       {
         projectId: null,
@@ -143,8 +141,7 @@ describe("live brief dependencies", () => {
       {
         projectId: "p",
         title: "Solo",
-        repo: null,
-        text: ["Solo", undefined, undefined],
+        text: ["Solo", undefined],
       },
     ]);
   });

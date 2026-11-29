@@ -15,7 +15,8 @@ const organization = {
   displayName: "The Hub",
 };
 const brief = {
-  offeringId: "brief",
+  source: "offering" as const,
+  id: "brief",
   title: "Booking page",
   description: "A page where neighbors book the community room.",
   deadline: "2026-12-01T00:00:00.000Z",
@@ -74,10 +75,10 @@ describe("ConnectProjectForm", () => {
     const proposal = JSON.parse(String(request.mock.calls[2]?.[1]?.body));
     expect(proposal).toEqual({
       action: "propose",
-      organizationId: "organization:hub",
+      party: { kind: "organization", organizationId: "organization:hub" },
       project: { ownerId: "maker", projectId: "new-1" },
       role: "requester",
-      offeringId: "brief",
+      briefId: "brief",
       message: "Two Tuesdays",
       showCredit: true,
     });
@@ -130,7 +131,7 @@ describe("ConnectProjectForm", () => {
     const proposal = JSON.parse(String(request.mock.calls[1]?.[1]?.body));
     expect(proposal).toMatchObject({
       role: "host",
-      offeringId: null,
+      briefId: null,
       showCredit: false,
       project: { ownerId: "maker", projectId: "p1" },
     });

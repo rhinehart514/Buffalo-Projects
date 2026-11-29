@@ -7,6 +7,7 @@ import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { readJsonBody } from "@/lib/http/body";
 import { enforce } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
+import { tieNewWorkProject } from "@/projectImport/workProject";
 import { getProjects } from "@/projects/repository";
 import { createProject } from "@/projects/service";
 
@@ -132,7 +133,9 @@ export async function POST(request: Request) {
       continue;
     }
     try {
-      created.push(await createProject(decoded.uid, input));
+      const project = await createProject(decoded.uid, input);
+      await tieNewWorkProject(decoded.uid, project);
+      created.push(project);
     } catch (error) {
       if (!(error instanceof BuilderCapError)) {
         throw error;

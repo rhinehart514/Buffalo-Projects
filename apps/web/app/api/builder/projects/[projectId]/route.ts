@@ -1,10 +1,16 @@
-import { projectSchema, projectUpdateInputSchema } from "@buffalo/schema";
+import {
+  projectPrivacySchema,
+  projectSchema,
+  projectUpdateInputSchema,
+} from "@buffalo/schema";
 
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import { readJsonBody } from "@/lib/http/body";
 import { jsonResponse } from "@/lib/http/response";
+import { projectVisibilityChanged } from "@/projectEngagements/visibility";
+import { followWorkProjectPrivacy } from "@/projectImport/gridChoice";
 import { ProjectLifecycleConflictError } from "@/projects/errors";
 import {
   getProject,
@@ -53,7 +59,6 @@ const ALLOWED_FIELDS = [
   "builderRole",
   "category",
   "primarySkills",
-  "currentAsk",
   "proofStatements",
   "skillEvidence",
   "projectUrl",
@@ -61,7 +66,6 @@ const ALLOWED_FIELDS = [
   "coverImageUrl",
   "metricLabel",
   "metricValue",
-  "openRoles",
   "order",
   "curation",
   "evidenceBindings",
@@ -173,8 +177,6 @@ export async function PUT(request: Request, context: RouteContext) {
             sanitized["customUrls"] = sanitizeEvidenceUrls(eb["customUrls"]);
           }
           updates[field] = sanitized;
-        } else if (field === "openRoles") {
-          updates[field] = val;
         } else if (field === "primarySkills" || field === "proofStatements") {
           if (!Array.isArray(val)) {
             return jsonResponse(
@@ -232,6 +234,26 @@ export async function PUT(request: Request, context: RouteContext) {
       decoded.uid,
       updates,
     );
+    if ("privacy" in updates) {
+      // A Project a Grid entry is changes that entry's level with it.
+      const privacy = projectPrivacySchema.safeParse(updates["privacy"]);
+      if (privacy.success && resolved.storageOwnerId === decoded.uid) {
+        try {
+          await followWorkProjectPrivacy(decoded.uid, projectId, privacy.data);
+        } catch (error) {
+          // The Project is already changed. A Grid entry that missed it reads
+          // wider than the Project is, never narrower, and the next change fixes it.
+          logger.error(
+            "Could not carry a privacy change to its Grid entry:",
+            error,
+          );
+        }
+      }
+      await projectVisibilityChanged({
+        ownerId: resolved.storageOwnerId,
+        projectId,
+      });
+    }
     const updated = await getProject(resolved.storageOwnerId, projectId);
     return jsonResponse({
       project: projectSchema.parse(updated),

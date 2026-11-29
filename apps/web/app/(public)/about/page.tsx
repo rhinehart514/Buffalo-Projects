@@ -14,6 +14,7 @@ import {
   SITE_STATEMENT,
   SITE_SUMMARY,
 } from "@/lib/siteIdentity";
+import { cn } from "@/lib/utils";
 
 const SITE_URL = PUBLIC_SITE_URL;
 const ABOUT_DESCRIPTION = SITE_SUMMARY;
@@ -52,7 +53,7 @@ export default function AboutPage() {
   };
 
   return (
-    <article className={`bp-system ${styles["page"]}`}>
+    <article className={cn("bp-system", styles["page"])}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}

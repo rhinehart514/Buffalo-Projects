@@ -6,12 +6,11 @@ import type { Transaction } from "firebase-admin/firestore";
 import type { z } from "zod";
 
 import { exhibitRecordSchema, type ExhibitCommand } from "./contracts";
-import { publicExhibit } from "./core";
-import { exhibitSourceFingerprint } from "./sourceEvidence";
+import { exhibitFingerprint, publicExhibit } from "./core";
 
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
-import { projectAskId, readAskLinkSource } from "@/projectAsks/service";
+import { getPublicAsk, readAskLinkSource } from "@/projectAsks/service";
 import {
   currentPublicProject,
   requireProjectAccess,
@@ -119,14 +118,17 @@ export async function executeExhibit(actorId: string, command: ExhibitCommand) {
       const askId =
         command.action === "save" ? command.askId : (current?.askId ?? null);
       if (askId) {
-        if (askId !== projectAskId(reference.ownerId, reference.projectId)) {
-          throw new BuildInvalid(
-            "The follow-up ask must belong to this Project",
-          );
-        }
         const ask = await readAskLinkSource(askId, transaction);
-        if (!ask || ask.ownerId !== actorId) {
-          throw new BuildInvalid("Save the Project ask before linking it");
+        if (
+          !ask ||
+          !ask.published ||
+          ask.ownerId !== actorId ||
+          ask.project.projectId !== reference.projectId ||
+          ask.project.ownerId !== reference.ownerId
+        ) {
+          throw new BuildInvalid(
+            "The follow-up ask must be one of this Project's published asks",
+          );
         }
       }
       if (command.action === "publish") {
@@ -136,7 +138,8 @@ export async function executeExhibit(actorId: string, command: ExhibitCommand) {
           );
         }
         if (
-          current.sourceFingerprint !== exhibitSourceFingerprint(project) ||
+          current.title !== project.title ||
+          current.sourceFingerprint !== exhibitFingerprint(current) ||
           JSON.stringify(evidence) !== JSON.stringify(current.evidence)
         ) {
           throw new BuildInvalid(
@@ -149,7 +152,7 @@ export async function executeExhibit(actorId: string, command: ExhibitCommand) {
       if (!details) {
         throw new BuildForbidden();
       }
-      return {
+      const saved = {
         ...meta,
         project: reference,
         title: project.title,
@@ -160,9 +163,9 @@ export async function executeExhibit(actorId: string, command: ExhibitCommand) {
           command.action === "publish"
             ? ("published" as const)
             : ("draft" as const),
-        sourceFingerprint: exhibitSourceFingerprint(project),
         approvedAt: command.action === "publish" ? now : null,
       };
+      return { ...saved, sourceFingerprint: exhibitFingerprint(saved) };
     },
   );
 }
@@ -170,15 +173,11 @@ export async function executeExhibit(actorId: string, command: ExhibitCommand) {
 async function resolvePublicExhibit(
   record: z.infer<typeof exhibitRecordSchema>,
 ) {
-  if (
-    record.publication !== "published" ||
-    !(await currentPublicProject(
-      record.project,
-      record.sourceFingerprint,
-      undefined,
-      exhibitSourceFingerprint,
-    ))
-  ) {
+  if (record.publication !== "published") {
+    return null;
+  }
+  const project = await currentPublicProject(record.project);
+  if (project?.title !== record.title) {
     return null;
   }
   try {
@@ -198,7 +197,11 @@ async function resolvePublicExhibit(
     }
     throw error;
   }
-  return publicExhibit(record);
+  // An ask that is no longer public is not linked: the link would be a 404.
+  const askIsPublic = record.askId
+    ? (await getPublicAsk(record.askId)) !== null
+    : true;
+  return publicExhibit(record, askIsPublic);
 }
 
 export async function getPublicExhibit(id: string) {

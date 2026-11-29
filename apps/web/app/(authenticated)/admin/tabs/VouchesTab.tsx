@@ -32,7 +32,7 @@ export function VouchesTab() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<VouchFilter>("all");
-  const [pending, setPending] = useState<Set<string>>(new Set());
+  const [pending, setPending] = useState<Set<string>>(() => new Set());
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -127,7 +127,7 @@ export function VouchesTab() {
   }, [vouches, filter]);
 
   return (
-    <section className={`${ADMIN_PANEL_CLASS} font-sans`} aria-busy={loading}>
+    <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy={loading}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-foreground">Vouches</h2>
         <FilterToggleGroup value={filter} onValueChange={setFilter}>

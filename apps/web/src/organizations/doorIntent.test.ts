@@ -33,7 +33,7 @@ describe("job ask door intent", () => {
     const { open, list } = setup();
     const result = await finishJobAskDoor(parsed, context, open, list);
     expect(open).toHaveBeenCalledWith("ana", {
-      kind: "ask",
+      kind: "question",
       subject: "Is Registered Nurse still open?",
       with: {
         kind: "organization",
@@ -48,7 +48,7 @@ describe("job ask door intent", () => {
 
   it("is idempotent: an ask already standing for this role is not opened again", async () => {
     const { open, list } = setup(undefined, [
-      { kind: "ask", about: { jobId: "nurse-1" } },
+      { kind: "question", about: { jobId: "nurse-1" } },
     ]);
     const result = await finishJobAskDoor(parsed, context, open, list);
     expect(open).not.toHaveBeenCalled();

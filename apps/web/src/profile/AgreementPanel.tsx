@@ -17,6 +17,7 @@ import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { cn } from "@/lib/utils";
 
 /** A list in a sentence: "a, b and c". */
 function inWords(words: readonly string[]): string {
@@ -160,7 +161,7 @@ export function AgreementPanel({
                 <button
                   key={value}
                   type="button"
-                  className={`${sheet["chip"]} ${list["pickChip"]}`}
+                  className={cn(sheet["chip"], list["pickChip"])}
                   aria-pressed={fields.for === value}
                   onClick={() =>
                     setFields((current) => ({ ...current, for: value }))
@@ -202,7 +203,7 @@ export function AgreementPanel({
             problem={tried || fields.services ? draft.problem : null}
           >
             <textarea
-              className={`${sheet["text"]} ${list["area"]}`}
+              className={cn(sheet["text"], list["area"])}
               rows={3}
               placeholder={
                 goods
@@ -295,7 +296,7 @@ export function AgreementPanel({
                     <button
                       key={project.id || "none"}
                       type="button"
-                      className={`${sheet["chip"]} ${list["pickChip"]}`}
+                      className={cn(sheet["chip"], list["pickChip"])}
                       aria-pressed={fields.projectId === project.id}
                       onClick={() =>
                         setFields((current) => ({

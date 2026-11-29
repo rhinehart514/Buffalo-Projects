@@ -32,7 +32,7 @@ export function PageShell({
       className={cn(
         // Route-owned navigation needs the centered gutter; an inline nav uses flex spacing.
         "relative z-10 w-full px-6 py-6 sm:px-6 sm:py-6",
-        nav ? "min-w-0 flex-1" : "mx-auto max-w-[1180px] md:pl-6",
+        nav ? "min-w-0 flex-1" : "mx-auto max-w-295 md:pl-6",
         contentClassName,
       )}
     >
@@ -58,7 +58,7 @@ export function PageShell({
       {nav ? (
         <div
           data-slot="page-shell-layout"
-          className="relative z-10 mx-auto flex w-full max-w-[1180px] gap-6 sm:gap-8"
+          className="relative z-10 mx-auto flex w-full max-w-295 gap-6 sm:gap-8"
         >
           <div
             data-slot="page-shell-navigation"
@@ -106,14 +106,14 @@ export function PageHeader({
         </p>
         <h1
           data-slot="page-header-title"
-          className="mt-4 max-w-[780px] text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground [text-wrap:balance] sm:text-[42px]"
+          className="mt-4 max-w-195 text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground [text-wrap:balance] sm:text-[42px]"
         >
           {title}
         </h1>
         {description && (
           <p
             data-slot="page-header-description"
-            className="mt-4 max-w-[660px] text-[15px] leading-6 text-foreground-secondary [text-wrap:pretty]"
+            className="mt-4 max-w-165 text-[15px] leading-6 text-foreground-secondary [text-wrap:pretty]"
           >
             {description}
           </p>

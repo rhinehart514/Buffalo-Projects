@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install (or remove with --uninstall) the daily 7:17 AM data refresh on macOS.
 # The installed wrapper runs main's scripts/refresh-data.sh, and stands down when
-# REFRESH_RUNNER=sandbox (see docs/runbooks/release.md).
+# REFRESH_RUNNER=sandbox (see docs/operations.md#refresh).
 # launchd runs a missed job when the Mac wakes, so a sleeping laptop catches up.
 set -euo pipefail
 

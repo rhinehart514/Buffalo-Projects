@@ -2,120 +2,6 @@
   "version": 1,
   "description": "Reviewed UI drift findings. Removed findings are allowed; new entries fail the ratchet.",
   "categories": {
-    "arbitrary radius": [
-      {
-        "file": "src/presence/ProfileNights.tsx",
-        "value": "rounded-[12px]",
-        "context": "className=\"mt-3 space-y-3 rounded-[12px] bg-[#121514] p-3 sm:p-4\"",
-        "sample": "className=\"mt-3 space-y-3 rounded-[12px] bg-[#121514] p-3 sm:p-4\"",
-        "count": 1
-      },
-      {
-        "file": "src/presence/ProfileNights.tsx",
-        "value": "rounded-[8px]",
-        "context": "<ul className=\"rounded-[8px] bg-[#191D1C]\">",
-        "sample": "<ul className=\"rounded-[8px] bg-[#191D1C]\">",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[10px]",
-        "context": "className=\"absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
-        "sample": "className=\"absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[12px]",
-        "context": "<section className=\"flex items-center justify-between gap-4 rounded-[12px] bg-[#121514] p-4 text-xs\">",
-        "sample": "<section className=\"flex items-center justify-between gap-4 rounded-[12px] bg-[#121514] p-4 text-xs\">",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[12px]",
-        "context": "className=\"min-w-0 space-y-3 rounded-[12px] bg-[#121514] p-3 sm:p-4\"",
-        "sample": "className=\"min-w-0 space-y-3 rounded-[12px] bg-[#121514] p-3 sm:p-4\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[1px]",
-        "context": "className={`h-3.5 w-1 rounded-[1px] ${",
-        "sample": "className={`h-3.5 w-1 rounded-[1px] ${",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[1px]",
-        "context": "className={`w-[3px] shrink-0 rounded-[1px] ${value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\"}`}",
-        "sample": "className={`w-[3px] shrink-0 rounded-[1px] ${value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\"}`}",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[4px]",
-        "context": "className=\"size-[18px] shrink-0 rounded-[4px] object-cover\"",
-        "sample": "className=\"size-[18px] shrink-0 rounded-[4px] object-cover\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[4px]",
-        "context": "className={`flex size-[18px] shrink-0 items-center justify-center rounded-[4px] bg-[#222726] text-[10px] font-medium ${ink2}`}",
-        "sample": "className={`flex size-[18px] shrink-0 items-center justify-center rounded-[4px] bg-[#222726] text-[10px] font-medium ${ink2}`}",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[6px]",
-        "context": "className=\"-mx-2 flex h-8 items-center justify-between gap-3 rounded-[6px] px-2 text-xs hover:bg-[#222726] focus-blue\"",
-        "sample": "className=\"-mx-2 flex h-8 items-center justify-between gap-3 rounded-[6px] px-2 text-xs hover:bg-[#222726] focus-blue\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[6px]",
-        "context": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[6px] bg-[#5AB0F7] px-2.5 text-xs font-medium text-[#0B1B29] focus-blue\"",
-        "sample": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[6px] bg-[#5AB0F7] px-2.5 text-xs font-medium text-[#0B1B29] focus-blue\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[6px]",
-        "context": "className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-[6px] hover:bg-[#222726] focus-blue ${",
-        "sample": "className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-[6px] hover:bg-[#222726] focus-blue ${",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[6px]",
-        "context": "const className = `flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left text-xs ${ink} hover:bg-[#191D1C] disabled:opacity-50 focus-blue`;",
-        "sample": "const className = `flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left text-xs ${ink} hover:bg-[#191D1C] disabled:opacity-50 focus-blue`;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[6px]",
-        "context": "const className = `inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2 text-xs ${ink} hover:bg-[#222726] focus-blue ${",
-        "sample": "const className = `inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2 text-xs ${ink} hover:bg-[#222726] focus-blue ${",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[8px]",
-        "context": "className=\"rounded-[8px] bg-[#191D1C]\"",
-        "sample": "className=\"rounded-[8px] bg-[#191D1C]\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "rounded-[8px]",
-        "context": "className={`grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[8px] border border-dashed border-[#6A736F] px-3 py-2 md:py-0 ${ACTIVE_COLUMNS}`}",
-        "sample": "className={`grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[8px] border border-dashed border-[#6A736F] px-3 py-2 md:py-0 ${ACTIVE_COLUMNS}`}",
-        "count": 1
-      }
-    ],
     "blue gradient": [
       {
         "file": "src/map/PublicMapCanvas.module.css",
@@ -348,8 +234,15 @@
       {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
         "value": "#00000066",
-        "context": "className=\"absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
-        "sample": "className=\"absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
+        "context": "className=\"absolute right-0 top-8 z-30 flex w-70 max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
+        "sample": "className=\"absolute right-0 top-8 z-30 flex w-70 max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/public/components/ProjectsGrid.tsx",
+        "value": "#0B1B29",
+        "context": "checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\",",
+        "sample": "checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\",",
         "count": 1
       },
       {
@@ -357,13 +250,6 @@
         "value": "#0B1B29",
         "context": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[6px] bg-[#5AB0F7] px-2.5 text-xs font-medium text-[#0B1B29] focus-blue\"",
         "sample": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[6px] bg-[#5AB0F7] px-2.5 text-xs font-medium text-[#0B1B29] focus-blue\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#0B1B29",
-        "context": "className={`size-3 rounded-full ${checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\"}`}",
-        "sample": "className={`size-3 rounded-full ${checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\"}`}",
         "count": 1
       },
       {
@@ -411,6 +297,27 @@
       {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
         "value": "#222726",
+        "context": "\"flex size-4.5 shrink-0 items-center justify-center rounded-[4px] bg-[#222726] text-[10px] font-medium\",",
+        "sample": "\"flex size-4.5 shrink-0 items-center justify-center rounded-[4px] bg-[#222726] text-[10px] font-medium\",",
+        "count": 1
+      },
+      {
+        "file": "src/profile/public/components/ProjectsGrid.tsx",
+        "value": "#222726",
+        "context": "\"inline-flex size-6.5 shrink-0 items-center justify-center rounded-[6px] hover:bg-[#222726] focus-blue\",",
+        "sample": "\"inline-flex size-6.5 shrink-0 items-center justify-center rounded-[6px] hover:bg-[#222726] focus-blue\",",
+        "count": 1
+      },
+      {
+        "file": "src/profile/public/components/ProjectsGrid.tsx",
+        "value": "#222726",
+        "context": "\"size-5 rounded-full bg-[#222726] outline outline-2 -outline-offset-1\",",
+        "sample": "\"size-5 rounded-full bg-[#222726] outline outline-2 -outline-offset-1\",",
+        "count": 1
+      },
+      {
+        "file": "src/profile/public/components/ProjectsGrid.tsx",
+        "value": "#222726",
         "context": "active ? \"bg-[#222726]\" : \"\"",
         "sample": "active ? \"bg-[#222726]\" : \"\"",
         "count": 1
@@ -425,29 +332,8 @@
       {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
         "value": "#222726",
-        "context": "className=\"absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
-        "sample": "className=\"absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#222726",
-        "context": "className={`flex size-[18px] shrink-0 items-center justify-center rounded-[4px] bg-[#222726] text-[10px] font-medium ${ink2}`}",
-        "sample": "className={`flex size-[18px] shrink-0 items-center justify-center rounded-[4px] bg-[#222726] text-[10px] font-medium ${ink2}`}",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#222726",
-        "context": "className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-[6px] hover:bg-[#222726] focus-blue ${",
-        "sample": "className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-[6px] hover:bg-[#222726] focus-blue ${",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#222726",
-        "context": "className={`size-5 rounded-full bg-[#222726] outline outline-2 -outline-offset-1 ${edge}`}",
-        "sample": "className={`size-5 rounded-full bg-[#222726] outline outline-2 -outline-offset-1 ${edge}`}",
+        "context": "className=\"absolute right-0 top-8 z-30 flex w-70 max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
+        "sample": "className=\"absolute right-0 top-8 z-30 flex w-70 max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
         "count": 1
       },
       {
@@ -467,15 +353,22 @@
       {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
         "value": "#222726",
-        "context": "lit ? \"bg-[#222726]\" : \"\"",
-        "sample": "lit ? \"bg-[#222726]\" : \"\"",
+        "context": "lit ? \"bg-[#222726]\" : \"\",",
+        "sample": "lit ? \"bg-[#222726]\" : \"\",",
         "count": 1
       },
       {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
         "value": "#2B312F",
-        "context": ": \"bg-[#2B312F]\"",
-        "sample": ": \"bg-[#2B312F]\"",
+        "context": ": \"bg-[#2B312F]\",",
+        "sample": ": \"bg-[#2B312F]\",",
+        "count": 1
+      },
+      {
+        "file": "src/profile/public/components/ProjectsGrid.tsx",
+        "value": "#2B312F",
+        "context": "\"hidden h-7 items-center gap-3 border-b border-[#2B312F] px-3 text-[11px]\",",
+        "sample": "\"hidden h-7 items-center gap-3 border-b border-[#2B312F] px-3 text-[11px]\",",
         "count": 1
       },
       {
@@ -488,8 +381,8 @@
       {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
         "value": "#2B312F",
-        "context": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\"",
-        "sample": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\"",
+        "context": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\",",
+        "sample": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\",",
         "count": 1
       },
       {
@@ -502,22 +395,15 @@
       {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
         "value": "#2B312F",
-        "context": "className={`hidden h-7 items-center gap-3 border-b border-[#2B312F] px-3 text-[11px] ${ink2} md:grid ${ACTIVE_COLUMNS}`}",
-        "sample": "className={`hidden h-7 items-center gap-3 border-b border-[#2B312F] px-3 text-[11px] ${ink2} md:grid ${ACTIVE_COLUMNS}`}",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#2B312F",
-        "context": "className={`w-[3px] shrink-0 rounded-[1px] ${value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\"}`}",
-        "sample": "className={`w-[3px] shrink-0 rounded-[1px] ${value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\"}`}",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#2B312F",
         "context": "return <div className=\"my-0.5 h-px bg-[#2B312F]\" />;",
         "sample": "return <div className=\"my-0.5 h-px bg-[#2B312F]\" />;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/public/components/ProjectsGrid.tsx",
+        "value": "#2B312F",
+        "context": "value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\",",
+        "sample": "value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\",",
         "count": 1
       },
       {
@@ -530,8 +416,15 @@
       {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
         "value": "#5AB0F7",
-        "context": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\"",
-        "sample": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\"",
+        "context": "\"hover:text-[#5AB0F7] focus-blue\",",
+        "sample": "\"hover:text-[#5AB0F7] focus-blue\",",
+        "count": 1
+      },
+      {
+        "file": "src/profile/public/components/ProjectsGrid.tsx",
+        "value": "#5AB0F7",
+        "context": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\",",
+        "sample": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\",",
         "count": 1
       },
       {
@@ -544,36 +437,22 @@
       {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
         "value": "#5AB0F7",
-        "context": "className={`truncate text-xs font-medium ${ink} hover:text-[#5AB0F7] focus-blue`}",
-        "sample": "className={`truncate text-xs font-medium ${ink} hover:text-[#5AB0F7] focus-blue`}",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#5AB0F7",
-        "context": "expanded ? \"text-[#5AB0F7]\" : ink2",
-        "sample": "expanded ? \"text-[#5AB0F7]\" : ink2",
+        "context": "expanded ? \"text-[#5AB0F7]\" : ink2,",
+        "sample": "expanded ? \"text-[#5AB0F7]\" : ink2,",
         "count": 1
       },
       {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
         "value": "#6A736F",
-        "context": "className={`grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[8px] border border-dashed border-[#6A736F] px-3 py-2 md:py-0 ${ACTIVE_COLUMNS}`}",
-        "sample": "className={`grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[8px] border border-dashed border-[#6A736F] px-3 py-2 md:py-0 ${ACTIVE_COLUMNS}`}",
+        "context": "\"grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[8px] border border-dashed border-[#6A736F] px-3 py-2 md:py-0\",",
+        "sample": "\"grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[8px] border border-dashed border-[#6A736F] px-3 py-2 md:py-0\",",
         "count": 1
       },
       {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
         "value": "#A2AAA6",
-        "context": "className={`size-3 rounded-full ${checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\"}`}",
-        "sample": "className={`size-3 rounded-full ${checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\"}`}",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#A2AAA6",
-        "context": "className={`w-[3px] shrink-0 rounded-[1px] ${value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\"}`}",
-        "sample": "className={`w-[3px] shrink-0 rounded-[1px] ${value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\"}`}",
+        "context": "checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\",",
+        "sample": "checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\",",
         "count": 1
       },
       {
@@ -581,6 +460,13 @@
         "value": "#A2AAA6",
         "context": "const ink2 = \"text-[#A2AAA6]\";",
         "sample": "const ink2 = \"text-[#A2AAA6]\";",
+        "count": 1
+      },
+      {
+        "file": "src/profile/public/components/ProjectsGrid.tsx",
+        "value": "#A2AAA6",
+        "context": "value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\",",
+        "sample": "value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\",",
         "count": 1
       },
       {
@@ -600,8 +486,8 @@
       {
         "file": "src/profile/public/components/ProjectsGrid.tsx",
         "value": "#F07A6E",
-        "context": "className={`text-xs font-medium tabular-nums ${ok === 0 ? \"text-[#F07A6E]\" : ink}`}",
-        "sample": "className={`text-xs font-medium tabular-nums ${ok === 0 ? \"text-[#F07A6E]\" : ink}`}",
+        "context": "ok === 0 ? \"text-[#F07A6E]\" : ink,",
+        "sample": "ok === 0 ? \"text-[#F07A6E]\" : ink,",
         "count": 1
       },
       {
@@ -2546,42 +2432,42 @@
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Presentation.module.css",
+        "file": "app/(public)/asks/Presentation.module.css",
         "value": "animation-delay: 26ms",
         "context": "animation-delay: calc(55ms + var(--i, 0) * 26ms);",
         "sample": "animation-delay: calc(55ms + var(--i, 0) * 26ms);",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Presentation.module.css",
+        "file": "app/(public)/asks/Presentation.module.css",
         "value": "animation-delay: 30ms",
         "context": "animation-delay: calc(var(--step) + var(--flap) * 30ms);",
         "sample": "animation-delay: calc(var(--step) + var(--flap) * 30ms);",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Presentation.module.css",
+        "file": "app/(public)/asks/Presentation.module.css",
         "value": "animation-delay: 55ms",
         "context": "animation-delay: calc(55ms + var(--i, 0) * 26ms);",
         "sample": "animation-delay: calc(55ms + var(--i, 0) * 26ms);",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Presentation.module.css",
+        "file": "app/(public)/asks/Presentation.module.css",
         "value": "animation-duration: 320ms",
         "context": "animation-duration: 320ms;",
         "sample": "animation-duration: 320ms;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Presentation.module.css",
+        "file": "app/(public)/asks/Presentation.module.css",
         "value": "animation: 300ms",
         "context": "animation: fade 300ms linear both;",
         "sample": "animation: fade 300ms linear both;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Shipped.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "animation-delay: 400ms",
         "context": "animation-delay: 400ms;",
         "sample": "animation-delay: 400ms;",
@@ -2609,7 +2495,7 @@
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Shipped.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "animation: 600ms",
         "context": "animation: rise 600ms var(--ease-out) both;",
         "sample": "animation: rise 600ms var(--ease-out) both;",
@@ -6125,154 +6011,154 @@
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "font-size: 0.75rem",
         "context": "font-size: 0.75rem;",
         "sample": "font-size: 0.75rem;",
         "count": 2
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "font-size: 0.875rem",
         "context": "font-size: 0.875rem;",
         "sample": "font-size: 0.875rem;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "font-size: 0.9375rem",
         "context": "font-size: 0.9375rem;",
         "sample": "font-size: 0.9375rem;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "font-size: 1.0625rem",
         "context": "font-size: 1.0625rem;",
         "sample": "font-size: 1.0625rem;",
         "count": 2
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "font-size: 1.125rem",
         "context": "font-size: 1.125rem;",
         "sample": "font-size: 1.125rem;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "font-size: clamp(1.25rem, 2.4cqi, 1.75rem)",
         "context": "font-size: clamp(1.25rem, 2.4cqi, 1.75rem);",
         "sample": "font-size: clamp(1.25rem, 2.4cqi, 1.75rem);",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "font-size: clamp(1.75rem, 4cqi, 2.75rem)",
         "context": "font-size: clamp(1.75rem, 4cqi, 2.75rem);",
         "sample": "font-size: clamp(1.75rem, 4cqi, 2.75rem);",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "font-weight: 500",
         "context": "font-weight: 500;",
         "sample": "font-weight: 500;",
         "count": 4
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "font-weight: 600",
         "context": "font-weight: 600;",
         "sample": "font-weight: 600;",
         "count": 3
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "letter-spacing: -0.02em",
         "context": "letter-spacing: -0.02em;",
         "sample": "letter-spacing: -0.02em;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "letter-spacing: -0.03em",
         "context": "letter-spacing: -0.03em;",
         "sample": "letter-spacing: -0.03em;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "letter-spacing: 0.05em",
         "context": "letter-spacing: 0.05em;",
         "sample": "letter-spacing: 0.05em;",
         "count": 2
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "line-height: 1.1",
         "context": "line-height: 1.1;",
         "sample": "line-height: 1.1;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "line-height: 1.25",
         "context": "line-height: 1.25;",
         "sample": "line-height: 1.25;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "line-height: 1.45",
         "context": "line-height: 1.45;",
         "sample": "line-height: 1.45;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "line-height: 1.5",
         "context": "line-height: 1.5;",
         "sample": "line-height: 1.5;",
         "count": 2
       },
       {
-        "file": "app/(public)/shipped/BuildArea.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "line-height: 1.55",
         "context": "line-height: 1.55;",
         "sample": "line-height: 1.55;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Presentation.module.css",
+        "file": "app/(public)/asks/Presentation.module.css",
         "value": "font-size: 0.75rem",
         "context": "font-size: 0.75rem;",
         "sample": "font-size: 0.75rem;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Presentation.module.css",
+        "file": "app/(public)/asks/Presentation.module.css",
         "value": "font-weight: 500",
         "context": "font-weight: 500;",
         "sample": "font-weight: 500;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Presentation.module.css",
+        "file": "app/(public)/asks/Presentation.module.css",
         "value": "font-weight: 600",
         "context": "font-weight: 600;",
         "sample": "font-weight: 600;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Presentation.module.css",
+        "file": "app/(public)/asks/Presentation.module.css",
         "value": "letter-spacing: 0.05em",
         "context": "letter-spacing: 0.05em;",
         "sample": "letter-spacing: 0.05em;",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Presentation.module.css",
+        "file": "app/(public)/asks/Presentation.module.css",
         "value": "line-height: 1",
         "context": "line-height: 1;",
         "sample": "line-height: 1;",
@@ -6363,14 +6249,14 @@
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Shipped.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "font-size: clamp(2.25rem, 5.4cqi, 4.25rem)",
         "context": "font-size: clamp(2.25rem, 5.4cqi, 4.25rem);",
         "sample": "font-size: clamp(2.25rem, 5.4cqi, 4.25rem);",
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Shipped.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "font-size: clamp(2.5rem, 12cqi, 9.5rem)",
         "context": "font-size: clamp(2.5rem, 12cqi, 9.5rem);",
         "sample": "font-size: clamp(2.5rem, 12cqi, 9.5rem);",
@@ -6426,7 +6312,7 @@
         "count": 1
       },
       {
-        "file": "app/(public)/shipped/Shipped.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "letter-spacing: -0.04em",
         "context": "letter-spacing: -0.04em;",
         "sample": "letter-spacing: -0.04em;",
@@ -6440,7 +6326,7 @@
         "count": 4
       },
       {
-        "file": "app/(public)/shipped/Shipped.module.css",
+        "file": "app/(public)/asks/Asks.module.css",
         "value": "line-height: 1",
         "context": "line-height: 1;",
         "sample": "line-height: 1;",
@@ -11190,414 +11076,6 @@
         "value": "line-height: 1.5",
         "context": "line-height: 1.5;",
         "sample": "line-height: 1.5;",
-        "count": 1
-      }
-    ],
-    "native product control": [
-      {
-        "file": "app/(authenticated)/app/import/AgentPanels.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 9
-      },
-      {
-        "file": "app/(authenticated)/app/import/AgentPanels.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 2
-      },
-      {
-        "file": "app/(authenticated)/app/import/ImportScreen.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 4
-      },
-      {
-        "file": "app/(authenticated)/app/import/ImportScreen.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" onClick={props.onDisconnect}>",
-        "sample": "<button type=\"button\" onClick={props.onDisconnect}>",
-        "count": 1
-      },
-      {
-        "file": "app/(authenticated)/app/ProfileRoute.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onRetry}>",
-        "sample": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onRetry}>",
-        "count": 1
-      },
-      {
-        "file": "app/(authenticated)/app/settings/components/SettingsAtoms.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "app/(authenticated)/app/settings/components/SettingsNavigation.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/screen.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/screen.tsx",
-        "value": "input",
-        "context": "<input type=\"checkbox\" name=\"consent\" required />",
-        "sample": "<input type=\"checkbox\" name=\"consent\" required />",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/screen.tsx",
-        "value": "select",
-        "context": "<select id=\"early-lightcast\" name=\"lightcast\" defaultValue=\"exploring\">",
-        "sample": "<select id=\"early-lightcast\" name=\"lightcast\" defaultValue=\"exploring\">",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/screen.tsx",
-        "value": "textarea",
-        "context": "<textarea",
-        "sample": "<textarea",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/CopyCitation.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" className={className} onClick={() => void copy(text)}>",
-        "sample": "<button type=\"button\" className={className} onClick={() => void copy(text)}>",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/Waitlist.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/components/patterns/Say/SayCapsule.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/components/patterns/Say/SayCapsule.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" onClick={() => setSaid(null)}>",
-        "sample": "<button type=\"button\" onClick={() => setSaid(null)}>",
-        "count": 1
-      },
-      {
-        "file": "src/connections/ui/ConnectionsPanel.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 10
-      },
-      {
-        "file": "src/presence/GoingPanel.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 5
-      },
-      {
-        "file": "src/presence/GoingPanel.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 1
-      },
-      {
-        "file": "src/presence/GoingPanel.tsx",
-        "value": "select",
-        "context": "<select",
-        "sample": "<select",
-        "count": 1
-      },
-      {
-        "file": "src/profile/AddProject.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 3
-      },
-      {
-        "file": "src/profile/AgreementPanel.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 2
-      },
-      {
-        "file": "src/profile/AgreementPanel.tsx",
-        "value": "textarea",
-        "context": "<textarea",
-        "sample": "<textarea",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Away.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/CallDetail.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 4
-      },
-      {
-        "file": "src/profile/Choice.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/chrome/ChromeMenu.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/chrome/ColumnHead.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/chrome/DisplayMenu.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/chrome/KeysSheet.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 2
-      },
-      {
-        "file": "src/profile/chrome/SelectionBar.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 3
-      },
-      {
-        "file": "src/profile/EmptyLine.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" className={styles[\"emptyAction\"]} onClick={onAct}>",
-        "sample": "<button type=\"button\" className={styles[\"emptyAction\"]} onClick={onAct}>",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Find.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Find.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Lines.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 2
-      },
-      {
-        "file": "src/profile/Lists.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/OfferingComposer.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 6
-      },
-      {
-        "file": "src/profile/PaperPanel.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/PaperPanel.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onClose}>",
-        "sample": "<button type=\"button\" className={styles[\"quiet\"]} onClick={onClose}>",
-        "count": 1
-      },
-      {
-        "file": "src/profile/PaperPanel.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 1
-      },
-      {
-        "file": "src/profile/PersonDetail.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/ProjectModelSection.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/ProjectScreen.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 3
-      },
-      {
-        "file": "src/profile/ProjectsScreen.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 9
-      },
-      {
-        "file": "src/profile/ProjectsScreen.tsx",
-        "value": "button",
-        "context": "<button type=\"button\" onClick={() => setChanging(true)}>",
-        "sample": "<button type=\"button\" onClick={() => setChanging(true)}>",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 3
-      },
-      {
-        "file": "src/profile/Reply.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Reply.tsx",
-        "value": "textarea",
-        "context": "<textarea",
-        "sample": "<textarea",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Results.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 3
-      },
-      {
-        "file": "src/profile/Results.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 1
-      },
-      {
-        "file": "src/profile/SendPanel.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/SendPick.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/SharedProject.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/SharingMenu.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 2
-      },
-      {
-        "file": "src/profile/Start.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 2
-      },
-      {
-        "file": "src/profile/Start.tsx",
-        "value": "textarea",
-        "context": "<textarea",
-        "sample": "<textarea",
-        "count": 1
-      },
-      {
-        "file": "src/profile/TeamScreen.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Tracks.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 6
-      },
-      {
-        "file": "src/profile/ViewSwitch.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
         "count": 1
       }
     ],

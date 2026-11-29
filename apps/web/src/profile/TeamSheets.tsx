@@ -9,6 +9,7 @@ import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { cn } from "@/lib/utils";
 import { teamClient } from "@/teams/client";
 import { TEAM_INVITE_DAYS } from "@/teams/contracts";
 
@@ -180,7 +181,7 @@ export function InviteSheet({
               <Input
                 variant="surface"
                 readOnly
-                className={`${sheet["text"]} ${t["link"]}`}
+                className={cn(sheet["text"], t["link"])}
                 aria-label="The invite link"
                 value={made.url}
                 onFocus={(event) => event.currentTarget.select()}

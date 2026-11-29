@@ -47,7 +47,7 @@ export function DocSection({
 }) {
   return (
     <section id={id} className="scroll-mt-24 border-b border-border">
-      <div className="mx-auto max-w-[1040px] px-6 py-14 md:px-10 md:py-18">
+      <div className="mx-auto max-w-260 px-6 py-14 md:px-10 md:py-18">
         <p className="eyebrow">{eyebrow}</p>
         <h2 className="mt-5 max-w-[28ch] text-[28px] font-semibold leading-[1.12] sm:text-[36px]">
           {title}

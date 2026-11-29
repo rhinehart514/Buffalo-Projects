@@ -6,7 +6,6 @@ const HOSTS = new Set(["buffaloprojects.com", "www.buffaloprojects.com"]);
 const TARGETS = [
   [/^\/jobs\/[a-z0-9-]+\/?$/, "Job"],
   [/^\/events\/[a-z0-9-]+\/?$/, "Event"],
-  [/^\/exhibits\/[A-Za-z0-9_-]+\/?$/, "Project"],
   [/^\/asks\/[A-Za-z0-9_-]+\/?$/, "Project ask"],
 ];
 

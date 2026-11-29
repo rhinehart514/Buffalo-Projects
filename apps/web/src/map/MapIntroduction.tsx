@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { ArrowRight, X } from "@/icons";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
 const CohortInterestForm = dynamic(
@@ -103,7 +104,7 @@ export function MapIntroduction({
       <Dialog.Portal>
         <Dialog.Backdrop className={styles["backdrop"]} />
         <Dialog.Popup
-          className={`${styles["introduction"]} bp-system`}
+          className={cn(styles["introduction"], "bp-system")}
           initialFocus={cohortHeadingRef}
           finalFocus={returnFocus}
         >

@@ -44,6 +44,7 @@ export function InviteScreen({
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
   const [responding, setResponding] = useState(false);
+  const [wrongEmail, setWrongEmail] = useState(false);
 
   const isCoOwner = invite.kind === "co_owner";
   const roleLabel = ROLE_LABELS[invite.role] ?? "Team member";
@@ -82,6 +83,10 @@ export function InviteScreen({
             error?: string;
             code?: string;
           };
+          if (data.code === "invite_email_mismatch") {
+            setWrongEmail(true);
+            return;
+          }
           if (data.code === "profile_required") {
             // Signed in but no Builder profile yet: finish setup, then come
             // back here to accept.
@@ -135,7 +140,7 @@ export function InviteScreen({
         className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-muted/45"
       />
 
-      <div className="relative z-10 w-full max-w-[440px]">
+      <div className="relative z-10 w-full max-w-110">
         <Plate padding="xl">
           <PlateHeader className="mb-5 gap-5">
             <div className="flex items-center gap-3">
@@ -184,6 +189,22 @@ export function InviteScreen({
           </PlateHeader>
 
           <PlateContent>
+            {wrongEmail && (
+              <div
+                role="alert"
+                className="flex flex-col gap-1.5 border-t border-border pt-4"
+              >
+                <p className="eyebrow-strong text-foreground-tertiary">
+                  This invite is for a different email
+                </p>
+                <p className="text-xs leading-5 text-foreground-secondary">
+                  Co-ownership goes only to the address {inviter.name} typed.
+                  Sign in with that address, or ask {inviter.name} for a new
+                  link.
+                </p>
+              </div>
+            )}
+
             {isLoggedIn === false && (
               <div className="flex flex-col gap-1.5 border-t border-border pt-4">
                 <p className="eyebrow-strong text-foreground-tertiary">
@@ -204,7 +225,7 @@ export function InviteScreen({
             ) : null}
           </PlateContent>
 
-          {isLoggedIn !== null && (
+          {isLoggedIn !== null && !wrongEmail && (
             <PlateFooter className="flex-col items-stretch gap-3">
               <Button
                 variant="continuation"

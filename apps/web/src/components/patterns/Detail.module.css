@@ -1,0 +1,477 @@
+/*
+ * One record read as a detail view: a thin bar with the way back, a
+ * centred reading column, and the record's properties down the side. One
+ * quiet surface; hairlines part rows and panes; type stays small and dense
+ * so a whole record fits a screen. Values are the lake roles.
+ */
+
+.page {
+  --d-line: hsl(var(--border));
+  --d-row: 40px;
+
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: calc(100dvh - 56px);
+  background: var(--surface-plate);
+  color: var(--ink-primary);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+/* ── The bar ─────────────────────────────────────────── */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--d-line);
+  background: var(--surface-plate);
+}
+
+.trail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+}
+
+.trail li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.trail li:last-child {
+  color: var(--ink-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.trail li:last-child span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trail a {
+  border-radius: var(--radius-badge);
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.trail a:hover {
+  color: var(--ink-primary);
+}
+
+.barActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Panes ───────────────────────────────────────────── */
+
+.panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .panes {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    min-height: 100%;
+  }
+}
+
+@media (min-width: 1680px) {
+  .panes {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+.main {
+  width: 100%;
+  max-width: 820px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 32px 20px 120px;
+}
+
+@media (min-width: 1024px) {
+  .main {
+    padding: 48px 48px 160px;
+  }
+}
+
+.side {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 20px 24px;
+  border-top: 1px solid var(--d-line);
+  background: var(--surface-ground);
+}
+
+@media (min-width: 1024px) {
+  .side {
+    position: sticky;
+    top: 44px;
+    align-self: stretch;
+    min-height: calc(100dvh - 100px);
+    padding: 24px 24px 48px;
+    border-top: 0;
+    border-left: 1px solid var(--d-line);
+  }
+}
+
+/* ── The record's head ───────────────────────────────── */
+
+.head {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  overflow-wrap: anywhere;
+}
+
+.lede {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+}
+
+/* ── Sections and rows ───────────────────────────────── */
+
+.section {
+  margin-top: 32px;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-badge);
+  background: var(--surface-ground);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.count {
+  color: var(--ink-secondary);
+  font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.sectionAside {
+  color: var(--ink-secondary);
+  font-size: var(--text-xs);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  border-bottom: 1px solid var(--d-line);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.rowLine {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  min-height: var(--d-row);
+  padding: 6px 8px;
+  border-radius: var(--radius-badge);
+}
+
+.row[data-open] .rowLine,
+.rowLine:hover {
+  background: var(--surface-ground);
+}
+
+.rowTitle {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowLine > button.rowTitle {
+  display: block;
+  white-space: nowrap;
+  min-height: 0;
+  color: inherit;
+  font-weight: var(--font-weight-normal);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rowTitle:hover {
+  text-decoration: underline;
+}
+
+.rowMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.rowBody {
+  padding: 4px 8px 16px 38px;
+}
+
+@media (max-width: 639px) {
+  .rowLine {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+
+  .rowMeta {
+    grid-column: 2;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding-bottom: 2px;
+  }
+
+  .rowTitle {
+    white-space: normal;
+  }
+
+  .rowBody {
+    padding-left: 8px;
+  }
+}
+
+/* A status mark drawn from the row's state, not an icon. */
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--ink-secondary);
+  border-radius: 50%;
+}
+
+/* A plain row keeps the mark's room, so its title stays in its column. */
+.mark[data-state="plain"] {
+  visibility: hidden;
+}
+
+.mark[data-state="open"] {
+  border-color: var(--accent-fill);
+  box-shadow: inset 0 0 0 2.5px var(--surface-plate);
+  background: var(--accent-fill);
+}
+
+.mark[data-state="done"] {
+  border-color: var(--status-live-ink);
+  background: var(--status-live-ink);
+  color: var(--ink-inverse);
+}
+
+.mark[data-state="ended"] {
+  border-style: dashed;
+}
+
+/* ── The activity feed ───────────────────────────────── */
+
+.feed {
+  position: relative;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feed::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 17px;
+  width: 1px;
+  background: var(--d-line);
+}
+
+.event {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 8px;
+}
+
+.eventMark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface-plate);
+  box-shadow: 0 0 0 1px var(--d-line);
+  color: var(--ink-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.eventHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eventWhen {
+  flex: none;
+  color: var(--ink-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.eventLine {
+  margin: 0;
+  padding-top: 1px;
+  color: var(--ink-secondary);
+}
+
+.eventLine strong {
+  color: var(--ink-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.eventNote {
+  margin: 4px 0 0;
+  color: var(--ink-secondary);
+}
+
+.quote {
+  margin: 8px 0 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--d-line);
+  border-radius: var(--radius-control);
+  background: var(--surface-plate);
+  color: var(--ink-primary);
+}
+
+/* ── Properties ──────────────────────────────────────── */
+
+.properties {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 16px;
+}
+
+.propertiesTitle {
+  margin: 8px 0 6px;
+  color: var(--ink-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.property {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  min-height: 32px;
+  padding: 6px 0;
+}
+
+.property dt {
+  color: var(--ink-secondary);
+}
+
+.property dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.property a {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-badge);
+  color: var(--ink-primary);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+/* A word about the value (confirmed, not confirmed) sits under it. */
+.property dd .tone:not(:first-child) {
+  display: block;
+  font-size: var(--text-xs);
+}
+
+.property a:hover {
+  text-decoration: underline;
+}
+
+.tone[data-tone="live"] {
+  color: var(--accent-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.tone[data-tone="good"] {
+  color: var(--status-live-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.tone[data-tone="quiet"] {
+  color: var(--ink-secondary);
+}
+
+.page :where(a, button):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

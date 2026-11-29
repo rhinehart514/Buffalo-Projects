@@ -6,12 +6,12 @@ export const projectAuthoritySchema = storedProjectSchema
   .pick({
     title: true,
     privacy: true,
-    currentAsk: true,
     coOwnerIds: true,
     collaboratorIds: true,
+    ownerPageHidden: true,
+    ownerPageVisible: true,
   })
   .extend({
-    currentAsk: storedProjectSchema.shape.currentAsk.nullish(),
     coOwnerIds: storedProjectSchema.shape.coOwnerIds.nullish(),
     collaboratorIds: storedProjectSchema.shape.collaboratorIds.nullish(),
   });

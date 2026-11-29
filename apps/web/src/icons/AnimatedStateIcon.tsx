@@ -19,40 +19,45 @@ export function AnimatedActionStatusIcon({
 }: AnimatedIconProps & { status: "pending" | "success" }) {
   const success = status === "success";
 
+  // The spin runs on a wrapper so the browser can composite it; the svg stays
+  // mounted across states so the check still draws in.
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
+    <span
       className={cn(
-        "overflow-visible",
+        "inline-flex",
         !success && "animate-spin motion-reduce:animate-none",
-        className,
       )}
-      style={{ width: size, height: size }}
-      {...props}
     >
-      <circle
-        cx="12"
-        cy="12"
-        r="9"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeDasharray={success ? undefined : "38 19"}
-        className={cn(stateTransition, success ? "opacity-40" : "opacity-70")}
-      />
-      <path
-        d="m7.8 12.2 2.75 2.75 5.8-6.1"
-        pathLength="1"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeDasharray="1"
-        strokeDashoffset={success ? 0 : 1}
-        className={cn(stateTransition, success ? "opacity-100" : "opacity-0")}
-      />
-    </svg>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        className={cn("overflow-visible", className)}
+        style={{ width: size, height: size }}
+        {...props}
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeDasharray={success ? undefined : "38 19"}
+          className={cn(stateTransition, success ? "opacity-40" : "opacity-70")}
+        />
+        <path
+          d="m7.8 12.2 2.75 2.75 5.8-6.1"
+          pathLength="1"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="1"
+          strokeDashoffset={success ? 0 : 1}
+          className={cn(stateTransition, success ? "opacity-100" : "opacity-0")}
+        />
+      </svg>
+    </span>
   );
 }
 

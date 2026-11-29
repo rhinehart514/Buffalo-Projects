@@ -114,11 +114,13 @@ export function jobPageTitle(job: {
   // The role alone runs too long to fit. Cutting it would merge postings
   // that differ only at the end ("… (R5 Niagara Co) PERMANENT"), so it stays
   // whole and search results cut it for display.
-  const shortest = distinctions
-    .map(({ text, town: needsTown }) =>
-      [needsTown ? place : null, text].filter(Boolean).join(", "),
-    )
-    .sort((left, right) => left.length - right.length)[0];
+  let shortest: string | undefined;
+  for (const { text, town: needsTown } of distinctions) {
+    const label = [needsTown ? place : null, text].filter(Boolean).join(", ");
+    if (shortest === undefined || label.length < shortest.length) {
+      shortest = label;
+    }
+  }
   return `${job.title}${shortest ? ` (${shortest})` : ""} at ${shortestEmployer}`;
 }
 

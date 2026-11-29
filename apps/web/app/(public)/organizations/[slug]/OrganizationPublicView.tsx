@@ -9,6 +9,7 @@ import styles from "./OrganizationRecord.module.css";
 import { ButtonLink } from "@/components/ui/Button";
 import { postedEventId } from "@/events/organizationRecord";
 import { InterestControl } from "@/interest/InterestControl";
+import { cn } from "@/lib/utils";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
@@ -40,8 +41,8 @@ import {
 } from "@/profile/OrganizationTeam";
 import { YouAndOrganization } from "@/profile/YouAndOrganization";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
-import type { RecordEvent } from "@/record/personPulse";
 import { SinceVisit } from "@/record/SinceVisit";
+import type { RecordEvent } from "@/record/visitMemory";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
 export interface OrganizationSpaceLink {
@@ -192,7 +193,7 @@ function ShareBars({
         style={{ "--share": share } as CSSProperties}
       />
       <span
-        className={`${styles["shareBar"]} ${styles["shareBarOthers"]}`}
+        className={cn(styles["shareBar"], styles["shareBarOthers"])}
         style={{ "--share": othersShare } as CSSProperties}
       />
     </span>
@@ -347,10 +348,15 @@ export function OrganizationPublicView({
   const additionalLinks = organization.authoredLinks.filter(
     (link) => link.url !== officialWebsite,
   );
-  const nextEvent =
-    [...events]
-      .map((event) => ({ event, date: nextOccurrence(event) ?? "" }))
-      .sort((a, b) => a.date.localeCompare(b.date))[0]?.event ?? null;
+  let nextEvent: (typeof events)[number] | null = null;
+  let nextDate = "";
+  for (const event of events) {
+    const date = nextOccurrence(event) ?? "";
+    if (nextEvent === null || date.localeCompare(nextDate) < 0) {
+      nextEvent = event;
+      nextDate = date;
+    }
+  }
   const primary =
     jobs.length > 0
       ? { href: "#organization-jobs", label: "See open roles" }
@@ -368,9 +374,9 @@ export function OrganizationPublicView({
   ) : null;
 
   const page = (
-    <article className={`${styles["recordPage"]} bp-system`}>
+    <article className={cn(styles["recordPage"], "bp-system")}>
       <div className={styles["hero"]}>
-        <div className={`${styles["recordFrame"]} ${styles["heroFrame"]}`}>
+        <div className={cn(styles["recordFrame"], styles["heroFrame"])}>
           <nav className={styles["breadcrumb"]} aria-label="Breadcrumb">
             <Link href="/organizations">Organizations</Link>
             <span aria-hidden="true">/</span>
@@ -728,7 +734,7 @@ export function OrganizationPublicView({
 
         {alsoComing.length > 0 ? (
           <section
-            className={`${styles["section"]} ${styles["also"]}`}
+            className={cn(styles["section"], styles["also"])}
             aria-labelledby="organization-also"
           >
             <div className={styles["sectionHeader"]}>

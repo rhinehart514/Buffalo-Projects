@@ -109,7 +109,9 @@ const {
             name === "projectEngagements"
               ? [...engagementDocuments.entries()]
                   .filter(
-                    ([, data]) => field === "ownerId" && data.ownerId === value,
+                    ([, data]) =>
+                      (field === "ownerId" || field === "partyId") &&
+                      data[field] === value,
                   )
                   .map(([path]) => ({ ref: makeRef(path) }))
               : name === "projects"
@@ -435,6 +437,36 @@ describe("deleteAccountData", () => {
     expect(remainingEngagementPaths()).toEqual([
       "projectEngagements/shared-other-owner",
       "projectEngagements/unrelated-engagement",
+    ]);
+  });
+
+  it("deletes engagements that name the deleted account as the person party, and keeps an Organization's", async () => {
+    setEngagementDocuments([
+      {
+        path: "projectEngagements/as-party",
+        data: { ownerId: "maya", partyKind: "builder", partyId: "builder-1" },
+      },
+      {
+        path: "projectEngagements/other-party",
+        data: { ownerId: "maya", partyKind: "builder", partyId: "dan" },
+      },
+      {
+        path: "projectEngagements/organization-party",
+        data: {
+          ownerId: "maya",
+          partyKind: "organization",
+          partyId: "organization:hub",
+        },
+      },
+    ]);
+
+    await deleteAccountData("builder-1", "builder-one", listStorageFiles);
+
+    expect(queryCalls).toContain("projectEngagements.partyId");
+    expect(deletedPaths).toContain("projectEngagements/as-party");
+    expect(remainingEngagementPaths()).toEqual([
+      "projectEngagements/other-party",
+      "projectEngagements/organization-party",
     ]);
   });
 

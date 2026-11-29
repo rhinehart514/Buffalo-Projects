@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { outputDetailsSchema, productionRecordSchema } from "./contracts";
-import { publicOutput, validateOutputDates } from "./core";
+import { outputFingerprint, publicOutput, validateOutputDates } from "./core";
 
 const now = new Date("2026-10-20T02:00:00.000Z");
 const details = outputDetailsSchema.parse({
@@ -27,7 +27,7 @@ const record = productionRecordSchema.parse({
   project: { ownerId: "owner", projectId: "project" },
   details,
   publication: "published",
-  sourceFingerprint: "fixture-hash",
+  sourceFingerprint: outputFingerprint(details),
   approvedAt: now.toISOString(),
 });
 
@@ -75,12 +75,20 @@ describe("weekly production", () => {
     const both = productionRecordSchema.parse({
       ...record,
       details: { ...details, opened },
+      sourceFingerprint: outputFingerprint({ ...details, opened }),
     });
     expect(publicOutput(both)).toMatchObject({ shipped: true, opened: true });
   });
   it("exposes no owner IDs, private references or publication drafts", () => {
     expect(publicOutput({ ...record, publication: "withdrawn" })).toBeNull();
     expect(publicOutput({ ...record, approvedAt: null })).toBeNull();
+    // Words changed after approval, with no new approval, are not shown.
+    expect(
+      publicOutput({
+        ...record,
+        details: { ...details, result: "A result nobody approved." },
+      }),
+    ).toBeNull();
     expect(JSON.stringify(publicOutput(record))).not.toContain("ownerId");
     expect(JSON.stringify(publicOutput(record))).not.toContain(
       "sourceFingerprint",

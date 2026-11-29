@@ -177,7 +177,6 @@ export function hydrateProject(input: HydrateProjectInput): Project {
     builderRole: data["builderRole"],
     category: data["category"],
     primarySkills: data["primarySkills"],
-    currentAsk: data["currentAsk"],
     proofStatements: data["proofStatements"],
     skillEvidence: data["skillEvidence"],
     projectUrl: data["projectUrl"],
@@ -208,7 +207,6 @@ export function hydrateProject(input: HydrateProjectInput): Project {
     ownerPageHidden: data["ownerPageHidden"],
     ownerPageVisible: data["ownerPageVisible"],
     curation: data["curation"],
-    openRoles: data["openRoles"],
     createdAt: requirePersistedDate(data["createdAt"], record, "createdAt"),
     lastActiveAt: requirePersistedDate(
       data["lastActiveAt"],
@@ -245,6 +243,5 @@ export function hydrateProject(input: HydrateProjectInput): Project {
       ]),
     ),
     ownerPageVisible,
-    openRoles: parsed.data.openRoles ?? [],
   };
 }

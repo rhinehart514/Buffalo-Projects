@@ -84,16 +84,17 @@ export function ShownSkillsTile({
       >
         Shown in the work
       </Heading>
-      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+      <div className="mt-4 grid gap-6">
         {visible.map((skill) => (
           <article
             key={skill.skill}
-            aria-label={`${skill.label}, ${skill.strength}`}
+            aria-label={skill.label}
             className="min-w-0"
           >
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-medium text-foreground">{skill.label}</h3>
-              <Tag>{skill.strength === "vouched" ? "Vouched" : "Shown"}</Tag>
+              {/* Vouches reach only the owner's own page. */}
+              {skill.strength === "vouched" ? <Tag>Vouched</Tag> : null}
             </div>
             {skill.evidence.map((line) => (
               <figure

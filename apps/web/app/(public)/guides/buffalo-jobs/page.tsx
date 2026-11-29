@@ -44,7 +44,7 @@ function CollectionLinks({
           <li key={collection.slug}>
             <Link
               href={`/jobs/${route}/${collection.slug}`}
-              className="focus-blue inline-flex min-h-[32px] items-center text-[14px] text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
+              className="focus-blue inline-flex min-h-8 items-center text-[14px] text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
             >
               {formatLabel(collection.label)}
             </Link>{" "}
@@ -157,7 +157,7 @@ export default function BuffaloJobsGuide() {
         <p className="mt-8">
           <Link
             href="/jobs/pay"
-            className="focus-blue inline-flex min-h-[32px] items-center underline decoration-[var(--bp-border-strong)] underline-offset-4"
+            className="focus-blue inline-flex min-h-8 items-center underline decoration-[var(--bp-border-strong)] underline-offset-4"
           >
             See the pay Buffalo employers posted, by role
           </Link>

@@ -1,0 +1,154 @@
+# Product
+
+Buffalo Projects is the live, verified record of every startup, builder and opportunity in Buffalo and Western New York, open to people and to any agent. Convictions and safeguards live in [AGENTS.md](../AGENTS.md). Code ownership is in [architecture.md](architecture.md), running things in [operations.md](operations.md), endpoints in [mcp.md](mcp.md).
+
+## The frame (decided November 17, 2026)
+
+Buffalo Projects is **startup ecosystem infrastructure**: the foundation that makes Buffalo a better place to start, operate and grow a company. It is not a startup studio, a founder copilot or a set of services for individual builders. Where an earlier decision conflicts, this one wins.
+
+- **A programmable ecosystem.** Common identity, permissions, verified information and shared context. Builders bring their own agents; organizations bring their own systems; everyone stays independent.
+- **Our agents operate the foundation.** They discover, connect, verify and keep current what used to take large organizations and staff. The agents are not the product.
+- **Builders own their ambition.** They decide what to make, who to serve and how to grow. We do no opportunity hunting, idea generation, lead generation or consulting for anyone.
+- **Profiles, jobs, events and Tuesday nights** are ways to experience the infrastructure, not the whole product.
+- **The test for any feature:** shared foundation for every builder, or work done for one? Build the first.
+
+## Decisions
+
+Newest first. Strategy notes in the untracked `founder/` folder are not commitments until recorded here.
+
+- **11/29: Opportunity to Action retired** in favor of the 11/17 frame. The `/shipped` Build area, exhibit and production pages left the public site (see [Frozen](#frozen)).
+- **11/24: how people take part in projects.** Buffalo Projects is the ground, not a studio: it never picks projects, places people, sets terms, takes a stake or matches anyone.
+  - **One project identity.** Everything an outsider does attaches to the Work Project. A Grid entry points to it by stored id, not repository name.
+  - **Opening is an ask.** Most projects stay closed. A project opens only through a published ask: the owner's words, approved by exact content, at most three at a time (drafts count). It is open only while the project's own page is public; otherwise it is withdrawn and needs approving again. Ended asks stay visible, with how they ended.
+  - **Publishing is the owner's approval, in person.** An agent key can save drafts, resolve and withdraw, never publish.
+  - **Roles are confirmed by both sides.** Requester, host, user, attester, contributor, for people or Organizations. Credit shows on both pages only while both keep it.
+  - **Edit rights are not credit.** Co-ownership and collaboration are grants; public credit is a confirmed engagement.
+  - **Responses are Exchanges** every co-owner sees. A response credits nobody. Granting access stays its own explicit step.
+  - **Vouches are labeled** as one-sided and not confirmed. The witness can take one back; the owner can hide it. Counts never order, filter or decorate people or projects.
+  - **Agents** read everything public. They act for someone only after `/network-mcp` has OAuth, with approval at the moment of action. Until then `/network-mcp` returns 503 and agent keys cannot send invites or email.
+  - Public gates stay closed until Jacob opens them.
+- **11/17: startup ecosystem infrastructure** (the frame above).
+- **11/10: Slack pilot scope.** The WNY Startup Slack is not an active community (about 27 posts in 90 days). Authorized: a two-person private pilot, Claude Haiku 5.5 reading only messages addressed to the bot, the Anthropic SDK, and an `employer` filter on public job search. Not authorized: community-wide rollout, posting outside the private channel, reading channel history (Slack's API terms bar exporting it and running LLMs over it). Ops: [operations.md](operations.md).
+- **11/4: discovery direction.** A regional discovery engine is the acquisition direction: find information-producing systems, tie evidence to real entities, observe change, and use verified finds to reach more sources. Jobs and events are outputs of it. This is a direction, not a claim of coverage or a paid offer. Source facts, detected differences and hypotheses stay distinct. Pricing, buyers and new outputs are separate decisions.
+- **10/14: show only what the source says.** Pay appears only when the employer posted it. Nothing inferred about an organization goes public without its say. Employers can opt out (`apps/web/src/jobs/employerOptOuts.ts`).
+- **10/14: Tuesday nights are a check-in, not co-working.** Everyone shares what got done and what's next, then open time for feedback. Weekly since October 13. Schedule and cancellations: `apps/web/src/incubator/weeklyNight.ts`.
+- **469 Franklin is independently operated.** Its operator approves equipment, access, safety and participation. Public copy says "independently operated" and never that Buffalo Projects owns or runs the space.
+- **9/29: not profit-driven.** Jobs and labor data are open, attributed civic data, published under CC BY 4.0. Legal nonprofit status is unconfirmed; check before relying on any nonprofit-only license.
+- **9/29, 10/22: discovery is free.** Jobs, events and public MCP access need no account or payment, and there is no paywall on the jobs API. Free discovery does not promise free admission to someone else's event, unlimited compute or unrestricted redistribution of licensed data. Institutions may pay later for derived data; nothing is for sale and no price is set.
+- **9/21: rolling participation.** A 12-week arc instead of synchronized batches. A public day should feel like a science fair: real work, talk to its makers. The weekly obligation (ship a project or open-source a useful one) belongs to the team, never to participants, customers or partners.
+
+## Boundaries
+
+Hold for every change.
+
+- People control their project direction, publication and relationships. Joining a cohort, using MCP, visiting a room or being photographed grants no permission to publish. A public project doesn't make all its work entries or contributors public.
+- Organizations control their own submissions. Sources stay authoritative for jobs, events and applications. Partnership interest is not permission to ingest private messages, contact members, use logos or announce an agreement.
+- No automatically assigned relationships. No public ranking of people.
+- Never create activity, contributor counts, adoption or partner participation to make a page feel complete.
+- A plan, a commit, a tested capability, a deployed change and an observed outcome are different things. Say which one you have.
+- Count verified opportunities, builders taking action and evidenced outcomes separately. Generated ideas, starts and synthetic journeys are not adoption.
+
+## Products
+
+### Discovery
+
+Anyone, or any agent, finds what is open in WNY right now (a role, an event, an organization) without signing up, and trusts it enough to act. Every source read also grows the record.
+
+- A fix for one source becomes a capability every source can use. Prefer reusable access mechanisms and validators over one-off scrapers.
+- Coverage is the product. Report coverage or like-for-like sources, never a raw count read as hiring.
+- A failed fetch is not a closure; a grant is not hiring.
+- Every new public view reaches MCP, the API, the sitemap and JSON-LD in the same change, and respects employer opt-outs.
+- The discovery engine runs locally and publishes nothing directly. Procedures: [operations.md](operations.md).
+
+### Builders
+
+One place for what a person is making, kept true from evidence (commits, sites, Results, confirmed roles) rather than self-description. Worth having on day one for one person. Makers of every kind count: a mural is a Project as much as a repo.
+
+- Stage is computed from evidence, never typed. Credit needs both sides. Vouches are labeled, never ranked.
+- One Project, many places. A Grid entry, a profile row and a Team view are the same Work Project, never copies.
+- Owners edit in place as a private draft and publish on purpose.
+- Don't build for a network that doesn't exist. Ask what a single builder gets alone.
+- Gates: public profiles sit behind `PUBLIC_PROFILES_OPEN`; `/app` sits behind the beta gate.
+
+### Organizations
+
+A page for each named body we know through evidence: employers, nonprofits, programs, groups. It shows who the organization is and what it has open, built from its own sources, and the organization can claim, correct and add to it.
+
+- A page reads only what its sources and its Team said. Never add a description, size or category we inferred.
+- An Organization speaks through a Team and takes part in projects through the same confirmed roles as a person ([rules](architecture.md)).
+- Opt-outs hold on every surface, MCP included.
+- Claim and employer-reply emails are off by default; send switches are in [operations.md](operations.md).
+
+### Agent access
+
+The record from whatever agent a builder or institution already runs, free and without an account. If a person can read it on the site, an agent can reach it. Endpoints and tools: [mcp.md](mcp.md).
+
+- A new public read ships to MCP in the same change, with a protocol test and a production tool-list check after deploy.
+- Answer usage questions with `pnpm --filter @buffalo/web mcp:usage`, never raw request counts.
+- Return what an agent can act on (source, freshness, coverage gaps), not dumps. Never resell or bulk-republish job descriptions.
+- A public read never gets private authority.
+- Gate: `/chat` and private watches are built but off (`BUFFALO_INTELLIGENCE_ENABLED`).
+
+## Nouns
+
+Two tiers. People see the first; only code and docs use the second. If you'd have to explain a word to someone at 469 Franklin, it isn't on the screen. New nouns pass the gate in [AGENTS.md](../AGENTS.md).
+
+### What people see
+
+| Noun         | Meaning                                                                                                                                                                |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Builder      | A person with a profile at `/b/[handle]`. Every kind of maker counts.                                                                                                  |
+| Organization | A named body we know through evidence.                                                                                                                                 |
+| Project      | One thing a person is making, with optional connected sources (GitHub, an address, Stripe, Vercel).                                                                    |
+| Stage        | Idea, Building, Live, Used, Paid. Computed from evidence, never typed.                                                                                                 |
+| Job, Event   | An open role, something happening, each as its source states it.                                                                                                       |
+| Team         | Up to twenty people who see each other's shared projects.                                                                                                              |
+| Ask          | What a Project's owner says it needs or offers.                                                                                                                        |
+| Credit       | One person's or Organization's part in a Project, proposed by one side and confirmed by the other. Shown as Built for, Made with, Used by, Supported by, Confirmed by. |
+| WNY          | Erie, Niagara, Chautauqua, Cattaraugus, Allegany, Wyoming, Genesee and Orleans counties.                                                                               |
+
+What I'm looking for (Wants) and Background are profile sections in plain copy, not nouns. Proof of work is Stage plus Credits, with updates as dated notes.
+
+### Code only
+
+Each earns its name by a real boundary. None appears in UI copy, navigation or public docs.
+
+| Code word                                      | Boundary it holds                                                    | What people see                                            |
+| ---------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Record, Statement, Pulse, Fact kind, Freshness | Computed from evidence, stores nothing; who stands behind each fact  | A page of dated facts, "checked 3 days ago"                |
+| Grid, Imported project, Linked project, Idea   | Read-only evidence from a source vs. the owner's Project             | Project, and its connected sources                         |
+| Exchange                                       | Dated two-party moves, each side under its own authority             | Question, Shared link, Application, Agreement              |
+| Call                                           | One reading across Jobs, Events and Doors                            | Events on the week, roles on Jobs, "Selling to government" |
+| Door, Paper                                    | A public buyer's published rule, and what it asks the person to hold | "Selling to government", Documents                         |
+| Project engagement                             | Both sides confirm; neither speaks for the other                     | Credit                                                     |
+
+### Frozen
+
+Built, but no new work until a real builder pulls on them. Ask Jacob before extending or retiring any.
+
+- **Exhibit, Weekly output, Ship log, Vouch.** Parallel proof-of-work containers next to Stage and Credits. Off the public site: the `/shipped` Build area, exhibit and production pages and their public APIs and MCP tools are removed, and public reads carry no vouches. Owner-side tools and stored records remain.
+- **Brief, Delivery, Acceptance, Engagement update.** The requester state machine inside Project engagements. Credit's proposed-to-confirmed path is the live one.
+
+## Jobs terms
+
+| Term                | Meaning                                                                                                                                                                                   | Avoid                                                           |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Opening             | A role an employer is trying to fill.                                                                                                                                                     | vacancy, req                                                    |
+| Posting             | A Job Source's record of one or more openings. One posting can stand for several; some openings are never posted.                                                                         | listing, job ad                                                 |
+| Employer            | The organization a posting names as hiring. On a shared board it is the one named, not the board's owner.                                                                                 | company, hiring org                                             |
+| Job Source          | A reviewed board of postings, run by an employer or public body, read on a schedule.                                                                                                      | feed, scraper, board (alone), adapter (the code that reads one) |
+| Source Candidate    | A board found but not reviewed. Nothing from it is published.                                                                                                                             | lead, target, prospect                                          |
+| Paused Source       | A Job Source we stopped reading because its owner's rules for automated readers disallow it. Returns only when the rules change or the owner says yes.                                    | blocked source, dead source                                     |
+| Read                | An employer is read when a Job Source names it. One reached only through a many-employer board is not counted.                                                                            | covered, indexed, tracked                                       |
+| Organization (jobs) | Known through a posting, an event or an Employer Filing. Gets a public page only with published postings or events, or when its own people maintain it.                                   | company, entity, account                                        |
+| Employer Filing     | A public federal benefit-plan report showing an organization employs people, filed from a WNY address. Participant count covers the whole plan, so it ranks by size, not local headcount. | employer record, headcount                                      |
+| Market coverage     | Open postings against the openings public labor data implies. How much of the market the index reaches.                                                                                   | market share, completeness                                      |
+| Employer coverage   | Share of organizations with an Employer Filing that are read. Shows which employers are missing.                                                                                          | penetration, source coverage                                    |
+
+Regional terms: use "Western New York (WNY)" for the eight counties. Avoid Greater Buffalo, Buffalo area, Buffalo-Niagara; each names a smaller place.
+
+## Open
+
+- The first transaction the infrastructure enables end to end.
+- Which institutions pay for derived intelligence, and what they need first.
+- Completeness targets for the company register.

@@ -66,7 +66,12 @@ function groupByRekey<T>(
   for (const record of records) {
     const value = rekey(record);
     if (value !== null) {
-      groups.set(value, [...(groups.get(value) ?? []), record]);
+      const existing = groups.get(value);
+      if (existing) {
+        existing.push(record);
+      } else {
+        groups.set(value, [record]);
+      }
     }
   }
   return groups;

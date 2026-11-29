@@ -1,8 +1,8 @@
 /**
  * What is worth reading for Buffalo Projects, as code. The engine reads widely
  * and keeps every observation; this rule decides what earns acquisition
- * priority and what becomes work for an agent. The prose version and its
- * corrections live in docs/runbooks/regional-discovery.md.
+ * priority and what becomes work for an agent. The prose version lives in
+ * docs/operations.md#whats-worth-reading.
  *
  * The rule names what is out rather than what is in: discovery explores
  * broadly (operating model), so an unanticipated record type stays worth

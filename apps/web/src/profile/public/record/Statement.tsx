@@ -12,11 +12,13 @@ import {
 import styles from "./Record.module.css";
 import { whenWords, type Reach, type StatementModel } from "./recordView";
 
+import { DetailHead } from "@/components/patterns/Detail";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Tag } from "@/components/ui/Tag";
 import { Textarea } from "@/components/ui/Textarea";
 import { Globe, Lock } from "@/icons";
+import { cn } from "@/lib/utils";
 
 /**
  * The five states one fact can be in. Draft and public are the owner's (the
@@ -122,7 +124,7 @@ function SignerLine({
   return (
     <p className={styles["signer"]} id={id}>
       {statement.signer.verb} <b>{statement.signer.who}</b>
-      {when ? ` · ${when}` : null}
+      {when ? `, ${when}` : null}
     </p>
   );
 }
@@ -186,7 +188,7 @@ export function Statement({
       <Button
         ref={opener}
         variant="surface"
-        className={`${styles["text"]} ${styles["editText"]}`}
+        className={cn(styles["text"], styles["editText"])}
         aria-describedby={prompt ? undefined : signerId}
         onClick={() => setEditing(true)}
       >
@@ -401,13 +403,27 @@ export function TextEditor({
   );
 }
 
-/** A heading the owner can rename in place: the person's name. */
-export function EditableName({
+/**
+ * The head of a person's page: their name as the record's title and their
+ * one-liner under it. The owner presses either to change it where it is; the
+ * editor opens under the title, so the title stays a heading.
+ */
+export function RecordHead({
   name,
+  oneLiner,
+  nowMs,
   edit,
 }: {
   name: string;
-  edit?: { onSave: (value: string) => Promise<void> } | undefined;
+  /** Null when there is nothing to say yet and the reader cannot add it. */
+  oneLiner: StatementModel | null;
+  nowMs: number;
+  edit?:
+    | {
+        saveName: (value: string) => Promise<void>;
+        oneLiner: StatementEdit;
+      }
+    | undefined;
 }) {
   const [editing, setEditing] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
@@ -419,35 +435,54 @@ export function EditableName({
     wasEditing.current = editing;
   }, [editing]);
 
-  if (!edit) {
-    return <h1 className={styles["name"]}>{name}</h1>;
-  }
-  if (editing) {
-    return (
-      <div className={styles["statement"]} data-state="editing">
-        <TextEditor
-          label="Your name"
-          value={name}
-          maxLength={100}
-          required
-          onSave={edit.onSave}
-          onDone={() => setEditing(false)}
-        />
-      </div>
-    );
-  }
-  return (
-    <h1 className={styles["name"]}>
+  const title =
+    edit && !editing ? (
       <Button
         ref={opener}
         variant="surface"
-        className={styles["editText"]}
+        className={styles["editName"]}
         onClick={() => setEditing(true)}
       >
         <span className={styles["srOnly"]}>Edit your name: </span>
         {name}
       </Button>
-    </h1>
+    ) : (
+      name
+    );
+  const said =
+    oneLiner ??
+    (edit
+      ? {
+          id: "one-liner",
+          text: "Add one line about what you make or are working toward",
+          signer: { verb: "Said by", who: "you", at: null },
+        }
+      : null);
+  return (
+    <DetailHead title={title}>
+      {edit && editing ? (
+        <div className={styles["statement"]} data-state="editing">
+          <TextEditor
+            label="Your name"
+            value={name}
+            maxLength={100}
+            required
+            onSave={edit.saveName}
+            onDone={() => setEditing(false)}
+          />
+        </div>
+      ) : null}
+      {said ? (
+        <Statement
+          statement={said}
+          nowMs={nowMs}
+          about="Your one-liner"
+          lead
+          prompt={oneLiner === null}
+          edit={edit?.oneLiner}
+        />
+      ) : null}
+    </DetailHead>
   );
 }
 

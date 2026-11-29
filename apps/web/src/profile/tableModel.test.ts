@@ -478,12 +478,11 @@ describe("the projects table", () => {
     ]);
   });
 
-  it("puts a role on the project whose repository its Project names, whatever it is called", () => {
+  it("puts a role on the project its Work Project is tied to, whatever either is called", () => {
     const role = {
       projectId: "p1",
       // The Project's own title is not the repository's name.
       projectTitle: "Hockey numbers",
-      projectRepo: "me/puckapi",
       jobTitle: "API Engineer",
       employer: "Moog",
       location: "East Aurora",
@@ -494,16 +493,52 @@ describe("the projects table", () => {
     const shown = {
       ...state([project({})]),
       choices: { "me/puckapi": { show: true, sharing: "public" as const } },
+      workProjectIds: { "me/puckapi": "p1" },
     };
     const fits = (roles: (typeof role)[]) =>
       composeTable({ ...base, state: shown, roles }).rows[0]?.fits.map(
         (fit) => fit.name,
       );
     expect(fits([role])).toEqual(["API Engineer"]);
-    // A Project that names another repository is not this row, even with its name.
+    // Another Work Project is not this row, even when it shares the row's name.
     expect(
-      fits([{ ...role, projectTitle: "Puckapi", projectRepo: "me/other" }]),
+      fits([{ ...role, projectId: "p2", projectTitle: "puckapi" }]),
     ).toEqual([]);
+    // And a project nothing is tied to is not placed by its name.
+    expect(
+      composeTable({
+        ...base,
+        state: { ...shown, workProjectIds: {} },
+        roles: [{ ...role, projectTitle: "puckapi" }],
+      }).rows[0]?.fits,
+    ).toEqual([]);
+  });
+
+  it("puts what was shared about a Work Project on the row it is tied to", () => {
+    const shared = {
+      ...share("Tasha Okafor", 20),
+      about: { projectId: "p1" },
+    };
+    const tied = composeTable({
+      ...base,
+      state: {
+        ...state([project({})]),
+        workProjectIds: { "me/puckapi": "p1" },
+      },
+      exchanges: [shared],
+    });
+    expect(tied.rows.map((row) => row.name)).toEqual(["puckapi"]);
+    expect(tied.rows[0]?.opensTotal).toBe(0);
+    expect(tied.rows[0]?.people.map((person) => person.name)).toContain(
+      "Tasha Okafor",
+    );
+    // One written before the two were tied still names its entry.
+    expect(
+      composeTable({
+        ...base,
+        exchanges: [share("Tasha Okafor", 20)],
+      }).rows.map((row) => row.name),
+    ).toEqual(["puckapi"]);
   });
 
   it("names the first role a project fits and how many more", () => {
@@ -531,6 +566,7 @@ describe("the projects table", () => {
       state: {
         ...state([project({})]),
         choices: { "me/puckapi": { show: true, sharing: "link" } },
+        workProjectIds: { "me/puckapi": "p1" },
       },
       roles,
       skillMatches: [
@@ -639,6 +675,7 @@ describe("calls", () => {
     );
     const table = composeTable({
       ...base,
+      state: { ...base.state!, workProjectIds: { "me/puckapi": "p1" } },
       exchanges: [applied],
       wants: { wants: ["skill"], terms: {}, saidAt: at(20).toISOString() },
       roles: [
@@ -1051,5 +1088,52 @@ describe("what your agent is doing on a project", () => {
     expect(rowWith([handoff({ title: "SEO check" })])?.next.text).toBe(
       "Queued for your agent: SEO check",
     );
+  });
+});
+
+describe("what both sides kept", () => {
+  const credit = {
+    id: "e1",
+    role: "requester",
+    label: "Built for",
+    partyLabel: "Asked for",
+    party: { kind: "organization", id: "hub", name: "The Hub", path: null },
+    projectTitle: "Mural wall",
+    projectPath: null,
+    creditedAt: "2026-11-20T15:00:00.000Z",
+  } as const;
+
+  it("puts a credit on the person's record, with the other side standing behind it", () => {
+    const line = composeTable({
+      ...base,
+      credits: { onProjects: [credit], asParty: [] },
+    }).record.find((entry) => entry.id === "credit:e1:project");
+    expect(line?.lead).toBe("Built for The Hub.");
+    expect(line?.detail).toContain("The Hub");
+  });
+});
+
+describe("a project the person co-owns", () => {
+  it("is a row of someone else's project that carries its Work Project", () => {
+    const row = composeTable({
+      ...base,
+      coOwned: [
+        {
+          ownerId: "maya",
+          ownerName: "Maya Chen",
+          projectId: "mural",
+          title: "Mural wall",
+          description: "",
+          privacy: "public",
+          liveUrl: null,
+        },
+      ],
+    }).rows.find((entry) => entry.workProjectId === "mural");
+    expect(row).toMatchObject({
+      name: "Mural wall",
+      coOwnerOf: "maya",
+      owner: { name: "Maya Chen" },
+      sharing: { level: "public" },
+    });
   });
 });

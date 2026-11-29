@@ -128,9 +128,11 @@ export function evidenceFor(
   failureText: readonly string[],
 ): string[] {
   const quotes: string[] = [];
+  const patterns = RUNBOOK[cause].evidence.map(
+    (pattern) => new RegExp(pattern.source, `${pattern.flags}g`),
+  );
   for (const line of failureText) {
-    for (const pattern of RUNBOOK[cause].evidence) {
-      const global = new RegExp(pattern.source, `${pattern.flags}g`);
+    for (const global of patterns) {
       for (const match of line.matchAll(global)) {
         const quote = match[0].trim();
         if (!quotes.includes(quote)) {

@@ -1,48 +1,68 @@
 # Buffalo Projects
 
-Buffalo Projects is the live, sourced record of the builders, companies and opportunities in Buffalo and Western New York, open to people and to any agent. This repository contains the public discovery site, owner-controlled project tools, organization records and the agent interfaces.
+The live, sourced record of the builders, companies and opportunities in Buffalo and Western New York, open to people and to any agent.
 
-Live today: a map of Buffalo jobs and events, refreshed daily, with open data (`/data/jobs`), monthly jobs reports and a free public MCP server (`/mcp`). Public builder profiles are closed (`PUBLIC_PROFILES_OPEN`), and the signed-in app (`/app`) and organization claims sit behind a beta gate.
+Small regions don't get the data infrastructure big cities buy. We build it with agents: read every public source, keep each fact tied to where it came from, and hand it out free.
 
-## Start here
+## What's live
 
-- [Product decisions and boundaries](docs/product/operating-model.md)
-- [Codebase map and data flow](docs/architecture/codebase.md)
-- [Release, deploy and the daily refresh](docs/runbooks/release.md)
-- [Public MCP endpoints and tools](docs/architecture/public-mcp.md)
-- [Contributing and verification](CONTRIBUTING.md)
-- [Reporting a vulnerability](SECURITY.md)
+| Surface                                        | Where                                                    |
+| ---------------------------------------------- | -------------------------------------------------------- |
+| Jobs and events across WNY, refreshed daily    | [buffaloprojects.com](https://buffaloprojects.com)       |
+| Open jobs data (CC BY 4.0) and monthly reports | `/data/jobs`, `/api/jobs`, `/reports`                    |
+| Public MCP server, no account needed           | `https://buffaloprojects.com/mcp` ([tools](docs/mcp.md)) |
+| Organization pages, claimable                  | `/organizations`                                         |
 
-## Workspaces
+Builder profiles and the signed-in app (`/app`) are built and gated off.
 
-| Path | Responsibility |
-| --- | --- |
-| `apps/web` | Next.js website, HTTP routes, public discovery, domain services and management views |
-| `apps/mcp` | Local builder MCP for authorized project and work continuity |
-| `apps/cli` | Terminal access to builder workflows |
-| `packages/schema` | Shared Project, WorkEntry and organization contracts |
-| `packages/core`, `projectmd`, `project-client`, `scanner`, `density` | Builder tooling and portable project support |
-| `packages/module-contracts`, `capability-runtime`, `projection-contracts`, `surface-runtime` | Domain capability and rendering boundaries |
-| `packages/ui` | Shared UI primitives |
-| `plugins/buffalo-discovery` | Assistant plugin for public jobs and events discovery |
-| `gtm` | Curated job-source registry and local events directory read by the refresh scripts |
+## Run it
 
-The public [Buffalo Projects Tools repository](https://github.com/rhinehart514/buffalo-projects-tools) is a separate local job-application MCP. This private monorepo is not made public by its MIT license file.
-
-## Development
-
-Use the versions pinned in `package.json` and `.nvmrc`. At the documented baseline they are Node 24.18.0 and pnpm 10.33.4. Firebase emulator workflows also need Java 21.
+Node 24.18.0 (`.nvmrc`), pnpm 10.33.4, Java 21 for the Firebase emulators.
 
 ```sh
 corepack enable
 pnpm install --frozen-lockfile
+cp apps/web/.env.example apps/web/.env.local
 pnpm dev
 ```
 
-For isolated local work, use `pnpm emulators`, `pnpm seed:emulator`, and `pnpm dev:emulator` in the appropriate terminals. Do not substitute production credentials for emulator configuration. Read [Contributing](CONTRIBUTING.md) before running tests, imports, migrations or release commands.
+Real flows need local data. Run each in its own terminal:
 
-## Status is evidence, not a label
+```sh
+pnpm emulators
+pnpm seed:emulator
+pnpm dev:emulator
+```
 
-Code on a branch, passing tests, a successful build, and a verified production deployment are different states. Only the last one is live.
+Never point local work at production credentials.
 
-Individuals remain in charge of their work. Organizations and independently operated Spaces retain their own publishing, participation and access decisions.
+## Check it
+
+| Command             | What it runs                                                                              |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| `scripts/check`     | Lint ratchets, design-system lint, architecture boundaries, script tests (under a minute) |
+| `pnpm verify:quick` | Typecheck, lint, unit tests                                                               |
+| `pnpm verify`       | Everything, plus audit, coverage, production build and E2E. The gate for `main`           |
+
+Lefthook runs lint on commit and typecheck plus related tests on push. There is no hosted CI: `main` deploys to production on merge.
+
+## Workspaces
+
+| Path                        | What it is                                                          |
+| --------------------------- | ------------------------------------------------------------------- |
+| `apps/web`                  | Next.js site, HTTP and MCP routes, every domain                     |
+| `apps/mcp`, `apps/cli`      | Owner-authorized builder tools                                      |
+| `packages/schema`           | Shared Project, WorkEntry and Organization contracts                |
+| `packages/*`                | Builder tooling, capability and rendering boundaries, UI primitives |
+| `plugins/buffalo-discovery` | Assistant plugin for jobs and events                                |
+| `gtm`                       | Job-source registry and events directory read by the refresh        |
+
+## Docs
+
+- [Product](docs/product.md): decisions, boundaries, the nouns
+- [Architecture](docs/architecture.md): who owns what, and the rules each domain keeps
+- [Operations](docs/operations.md): release, the daily refresh, sources, audits
+- [MCP](docs/mcp.md): endpoints and tools
+- [AGENTS.md](AGENTS.md): rules for anyone, human or agent, changing this repo
+
+Security issues: see [SECURITY.md](SECURITY.md). Don't open a public issue.

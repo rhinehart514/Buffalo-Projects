@@ -1,0 +1,197 @@
+/*
+ * Who took part in a project, kept where its two sides already look at it.
+ * Rows, not tiles: each engagement says who, in what part, and where it
+ * stands as a word. Whatever either side does opens in place under the row.
+ * Everything reads the Instrument's own tokens.
+ */
+
+/* On a page that is not itself an Instrument screen, the tokens come with it. */
+.layer[data-instrument] {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  container-type: normal;
+}
+
+.title {
+  margin: 0 0 4px;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-section);
+  font-weight: var(--fi-w-title);
+  letter-spacing: var(--fi-track-name);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin-inline: -8px;
+  container-type: inline-size;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 8px;
+  border-radius: var(--fi-r-control);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.name {
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+  overflow-wrap: anywhere;
+}
+
+.name a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.part {
+  margin-inline-end: 8px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  font-weight: var(--fi-w-name);
+}
+
+.state {
+  flex: none;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+  white-space: nowrap;
+}
+
+.state[data-tone="good"] {
+  color: var(--fi-good);
+}
+
+.state[data-tone="yours"] {
+  color: var(--fi-blue-text);
+}
+
+.text,
+.note {
+  margin: 0;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.facts {
+  margin: 0;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  overflow-wrap: anywhere;
+}
+
+.updates {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--fi-r-sheet);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-float);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panelWords {
+  margin: 0;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+}
+
+.field {
+  width: 100%;
+  border: 0;
+  border-radius: var(--fi-r-control);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-ring-edge);
+  color: var(--fi-ink);
+  font: inherit;
+  font-size: var(--fi-type-name);
+}
+
+.tall {
+  height: auto;
+  min-height: 88px;
+  padding: 10px 12px;
+  line-height: var(--fi-lh-body);
+  resize: vertical;
+}
+
+.panelFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.problem {
+  margin: 0;
+  color: var(--fi-danger);
+  font-size: var(--fi-type-label);
+}
+
+.empty {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-body);
+  line-height: var(--fi-lh-body);
+}
+
+@media (max-width: 640px) {
+  .head {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+/* In a narrow place (a phone, or the rail beside a project's page) the
+   state goes under the name instead of squeezing it. */
+@container (max-width: 520px) {
+  .head {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .state {
+    white-space: normal;
+  }
+}

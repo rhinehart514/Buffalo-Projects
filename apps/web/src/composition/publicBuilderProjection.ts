@@ -153,9 +153,6 @@ export function toPublicClientProject(
   if (project.primarySkills !== undefined) {
     projection.primarySkills = [...project.primarySkills];
   }
-  if (project.currentAsk !== undefined) {
-    projection.currentAsk = project.currentAsk;
-  }
   if (project.proofStatements !== undefined) {
     projection.proofStatements = [...project.proofStatements];
   }
@@ -234,6 +231,8 @@ export function toPublicClientVouches(
       : {}),
     ...(vouch.outcome !== undefined ? { outcome: vouch.outcome } : {}),
     completedAt: serializePublicDate(vouch.completedAt) ?? null,
+    hiddenBy:
+      vouch.visible === false ? (vouch.hiddenBy ?? "moderation") : undefined,
   }));
 }
 

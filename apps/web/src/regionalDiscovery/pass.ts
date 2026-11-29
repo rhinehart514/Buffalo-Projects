@@ -16,7 +16,7 @@ import {
 } from "./worthReading";
 
 /**
- * The daily discovery pass (docs/runbooks/regional-discovery.md): clear the
+ * The daily discovery pass (docs/operations.md#the-daily-pass): clear the
  * queue of work the worth-reading rule rejects, take a fixed batch, re-read its
  * sources, resolve likely duplicates, and check the pass is done.
  */
@@ -550,11 +550,16 @@ export async function proposeDuplicateResolutions(
           today,
           "2099-12-31",
         );
-        const last = ahead
-          .filter((event) => comparable(event.name) === comparable(title))
-          .map((event) => event.startDate)
-          .sort()
-          .pop();
+        const name = comparable(title);
+        let last: string | undefined;
+        for (const event of ahead) {
+          if (
+            comparable(event.name) === name &&
+            (last === undefined || event.startDate > last)
+          ) {
+            last = event.startDate;
+          }
+        }
         if (last && last < start) {
           resolutions.push({
             recordId,

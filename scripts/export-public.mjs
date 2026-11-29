@@ -44,8 +44,6 @@ export const INCLUDE = [
   "packages/ui",
   "plugins/buffalo-discovery",
   "tools/oxlint",
-  "docs/jobs-mcp.md",
-  "docs/events-mcp.md",
   "scripts/clean-package-dist.mjs",
   "scripts/rewrite-relative-esm-imports.mjs",
   "LICENSE",
@@ -163,7 +161,7 @@ The agent tools for [Buffalo Projects](https://buffaloprojects.com), the live, s
 - \`plugins/buffalo-discovery\`: a plugin for finding Buffalo jobs and events from an AI assistant.
 - \`tools/oxlint\`: lint rules we use to keep agent-written TypeScript honest.
 
-Jobs and events are also open to any agent without an account: see [jobs MCP](docs/jobs-mcp.md) and [events MCP](docs/events-mcp.md).
+Jobs and events are also open to any agent without an account: see [the developer docs](https://buffaloprojects.com/developers).
 
 ## Develop
 

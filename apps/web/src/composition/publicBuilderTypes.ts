@@ -2,6 +2,7 @@ import type { ProjectCuration } from "@buffalo/schema";
 import type { WorkEntry } from "@buffalo/schema";
 
 import type { GitHubStats, Track } from "@/domain/builderContract";
+import type { PublicAsk } from "@/projectAsks/core";
 import type { ProductStage } from "@/projectImport/productState";
 
 /** Visibility states allowed to cross the public Builder projection boundary. */
@@ -49,7 +50,8 @@ export interface PublicProjectClient {
   description: string;
   privacy: PublicProjectVisibility;
   primarySkills?: string[];
-  currentAsk?: string;
+  /** The owner's approved asks on this Project, open or ended. Public Projects only. */
+  asks?: PublicAsk[];
   proofStatements?: string[];
   projectUrl?: string;
   githubRepoUrl?: string;
@@ -95,6 +97,8 @@ export interface PublicVouchClient {
   contribution?: string | null;
   outcome?: string | null;
   completedAt: string | null;
+  /** Set only on the owner's own read, which includes what was hidden. */
+  hiddenBy?: "owner" | "moderation" | undefined;
 }
 
 export interface PublicGitHubActivity {

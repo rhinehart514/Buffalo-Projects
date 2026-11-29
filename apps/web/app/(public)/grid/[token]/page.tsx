@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { listChecksForLink } from "@/connections/linkChecks";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import { checkOpacity, choiceFor, isPreviewUrl } from "@/projectImport/model";
 import { importedStage, stageWords } from "@/projectImport/productState";
 import { ownerForShare, readImportState } from "@/projectImport/store";
@@ -49,7 +50,7 @@ export default async function SharedGrid({
   );
 
   return (
-    <div className={`${styles["page"]} ${styles["publicPage"]}`}>
+    <div className={cn(styles["page"], styles["publicPage"])}>
       <div className={styles["main"]}>
         <header className={styles["head"]}>
           <h1 className={styles["title"]}>{state.login}&apos;s projects</h1>
@@ -97,15 +98,13 @@ export default async function SharedGrid({
                 : null;
             return (
               <div key={project.fullName} className={styles["row"]} role="row">
-                <span
-                  className={`${styles["projectCol"]} ${styles["project"]}`}
-                >
+                <span className={cn(styles["projectCol"], styles["project"])}>
                   <span>
                     <strong>{site ? <a href={site}>{name}</a> : name}</strong>
                     <em>{stageWords(importedStage(project, Date.now()))}</em>
                   </span>
                 </span>
-                <span className={`${styles["siteCol"]} ${styles["mono"]}`}>
+                <span className={cn(styles["siteCol"], styles["mono"])}>
                   {site ? (project.liveStatus ?? "—") : "—"}
                 </span>
                 <span className={styles["deployCol"]}>
@@ -126,7 +125,7 @@ export default async function SharedGrid({
                   return check ? (
                     <span
                       key={analysis.key}
-                      className={`${styles["cellCol"]} ${styles["cell"]}`}
+                      className={cn(styles["cellCol"], styles["cell"])}
                       style={{ opacity: checkOpacity(check) }}
                     >
                       <span
@@ -145,7 +144,7 @@ export default async function SharedGrid({
                   ) : (
                     <span
                       key={analysis.key}
-                      className={`${styles["cellCol"]} ${styles["empty"]}`}
+                      className={cn(styles["cellCol"], styles["empty"])}
                     />
                   );
                 })}

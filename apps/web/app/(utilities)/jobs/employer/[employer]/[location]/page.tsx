@@ -47,8 +47,10 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await ensureOrganizationRecord();
-  const { employer, location } = await params;
+  const [, { employer, location }] = await Promise.all([
+    ensureOrganizationRecord(),
+    params,
+  ]);
   const found = getCollection(employer, location);
   if (!found) {
     return publicPageMetadata({ title: "Employer jobs not found" });
@@ -64,8 +66,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EmployerLocationJobsPage({ params }: Props) {
-  await ensureOrganizationRecord();
-  const { employer, location } = await params;
+  const [, { employer, location }] = await Promise.all([
+    ensureOrganizationRecord(),
+    params,
+  ]);
   const found = getCollection(employer, location);
   if (!found) {
     notFound();

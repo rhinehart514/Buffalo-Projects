@@ -13,13 +13,20 @@
  *
  * Exits 1 when any source would be blocked or its robots.txt is unreadable.
  * Do not change a collector config to get around a block; list it for the
- * source owner (docs/runbooks/robots.md).
+ * source owner (docs/operations.md#robotstxt).
  */
 import { collectConfiguredSource } from "../src/jobs/acquisition";
 import { AUTOMATED_COLLECTOR_CONFIGS } from "../src/jobs/collectorConfigs";
 import { collectConsiderJobsResult } from "../src/jobs/collectors/consider";
-import { createRobotsGuard, robotsRefusalMessage, type RobotsGuard } from "@/lib/http/robots";
-import { DEFAULT_USER_AGENT, type CollectorFetcher } from "@/lib/http/collectionTypes";
+import {
+  createRobotsGuard,
+  robotsRefusalMessage,
+  type RobotsGuard,
+} from "@/lib/http/robots";
+import {
+  DEFAULT_USER_AGENT,
+  type CollectorFetcher,
+} from "@/lib/http/collectionTypes";
 import { FORTY_THREE_NORTH_SOURCE_ID } from "../src/jobs/sourceRegistry";
 import { EVENT_FEEDS } from "../src/events/feeds";
 import { readEventFeed } from "../src/events/sourceReader";

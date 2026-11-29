@@ -1,9 +1,9 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { retiredBuildAreaRedirect } from "@/components/public/asksIndex";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
-import { legacyBuildAreaRedirect } from "@/components/public/buildArea";
 import { legacyAppRedirect } from "@/profile/legacyAppPaths";
 import { legacyJobsEditionPath } from "@/reports/jobsEditionPaths";
 
@@ -49,6 +49,26 @@ function isAccountHandoff(request: NextRequest): boolean {
   const redirect = request.nextUrl.searchParams.get("redirect");
   return Boolean(redirect?.startsWith("/") && !redirect.startsWith("//"));
 }
+
+const PROTECTED_PATHS = ["/app", "/admin"] as const;
+
+function isProtectedPath(path: string): boolean {
+  return PROTECTED_PATHS.some(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`),
+  );
+}
+
+// Cookie presence only improves navigation. Every API route verifies the
+// identity and resource authority on the server before reading or writing.
+function hasAuthCookie(incoming: NextRequest): boolean {
+  if (incoming.cookies.get("buffalo-auth")?.value === "1") {
+    return true;
+  }
+  const session = incoming.cookies.get("__session")?.value;
+  return Boolean(session && session.length > 20);
+}
+
+const MANAGE_OPERATOR_PAGE = /^\/manage\/(intelligence|actions)\/?$/u;
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -118,10 +138,10 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  // Asks, exhibits, the science fair and the production record are sections
-  // of the Build area now. Their old index URLs land on the matching section,
-  // with search and page cursors carried over. Detail pages are unchanged.
-  const buildArea = legacyBuildAreaRedirect(request.nextUrl);
+  // The Build area (ship log, exhibits, the science fair, production) is off
+  // the public site. Its addresses land on the asks index, with the old
+  // hub's ask search and cursor carried over.
+  const buildArea = retiredBuildAreaRedirect(request.nextUrl);
   if (buildArea) {
     return applySecurityHeaders(NextResponse.redirect(buildArea, 308));
   }
@@ -146,9 +166,7 @@ export function proxy(request: NextRequest) {
   // The /manage workspace was retired on November 15, 2026 (ADR 0006). Its two
   // operator pages moved under /admin; everything else lands on the team page.
   if (pathname === "/manage" || pathname.startsWith("/manage/")) {
-    const operatorPage = /^\/manage\/(intelligence|actions)\/?$/u.exec(
-      pathname,
-    );
+    const operatorPage = MANAGE_OPERATOR_PAGE.exec(pathname);
     const destination = new URL(
       operatorPage ? `/admin/${operatorPage[1]}` : "/app/team",
       request.url,
@@ -172,22 +190,6 @@ export function proxy(request: NextRequest) {
   // ============================================
   // NORMAL AUTH MIDDLEWARE
   // ============================================
-  const PROTECTED_PATHS = ["/app", "/admin"] as const;
-  const isProtectedPath = (path: string): boolean =>
-    PROTECTED_PATHS.some(
-      (prefix) => path === prefix || path.startsWith(`${prefix}/`),
-    );
-
-  // Cookie presence only improves navigation. Every API route verifies the
-  // identity and resource authority on the server before reading or writing.
-  const hasAuthCookie = (incoming: NextRequest): boolean => {
-    if (incoming.cookies.get("buffalo-auth")?.value === "1") {
-      return true;
-    }
-    const session = incoming.cookies.get("__session")?.value;
-    return Boolean(session && session.length > 20);
-  };
-
   if (!isProtectedPath(pathname)) {
     return applySecurityHeaders(NextResponse.next());
   }

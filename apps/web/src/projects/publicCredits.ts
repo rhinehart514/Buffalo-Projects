@@ -6,7 +6,7 @@ import type {
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { projectDocument } from "./repository";
+import { isProjectVisibleOnBuilderPage, projectDocument } from "./repository";
 
 import {
   builderPrivacySchema,
@@ -55,11 +55,18 @@ function ownerProfileIsPublicAndListed(ownerData: DocumentData): boolean {
   );
 }
 
+export interface PublicCreditProject {
+  readonly path: string;
+  /** The Project's title as it reads now, so a rename reaches every credit. */
+  readonly title: string;
+}
+
 /**
- * The public path of a Project whose credit may be shown. Readers that have
+ * The public path and current title of a Project whose credit may be shown. Readers that have
  * not already passed the profile's own visibility check (an Organization page)
  * also require the owner's profile to be public and listed in the directory,
  * so a link-only, private, or unlisted profile's work never surfaces there.
+ * A Project its owner took off their own page shows no credit anywhere.
  */
 export async function publicProjectCreditPath(
   database: Firestore,
@@ -67,7 +74,7 @@ export async function publicProjectCreditPath(
   projectId: string,
   audience: "directory" | "admitted-project",
   preloaded?: readonly [DocumentSnapshot, DocumentSnapshot],
-): Promise<string | null> {
+): Promise<PublicCreditProject | null> {
   const [owner, project] =
     preloaded ??
     (await Promise.all([
@@ -85,11 +92,18 @@ export async function publicProjectCreditPath(
     isBuilderAccountDisabled(ownerData) ||
     (audience === "directory" && !ownerProfileIsPublicAndListed(ownerData)) ||
     !parsed?.success ||
-    parsed.data.privacy !== "public"
+    parsed.data.privacy !== "public" ||
+    !isProjectVisibleOnBuilderPage(
+      { ...parsed.data, builderId: ownerId },
+      ownerId,
+    )
   ) {
     return null;
   }
-  return `/b/${encodeURIComponent(handle.data.handle)}/${encodeURIComponent(
-    parsed.data.slug || projectId,
-  )}`;
+  return {
+    path: `/b/${encodeURIComponent(handle.data.handle)}/${encodeURIComponent(
+      parsed.data.slug || projectId,
+    )}`,
+    title: parsed.data.title,
+  };
 }

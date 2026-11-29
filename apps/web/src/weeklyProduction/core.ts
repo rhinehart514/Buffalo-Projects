@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import type { OutputDetails, ProductionRecord } from "./contracts";
 
 import { addDays, calendarDay, dayNumber, weekStart } from "@/time/buffaloDate";
@@ -19,7 +21,7 @@ export function validateOutputDates(details: OutputDetails, now: Date): void {
 }
 
 export function publicOutput(record: ProductionRecord) {
-  if (record.publication !== "published" || !record.approvedAt) {
+  if (!outputIsApproved(record)) {
     return null;
   }
   return {
@@ -41,4 +43,46 @@ export function publicOutput(record: ProductionRecord) {
     evidenceStatus: "publisher-attested" as const,
     url: `https://buffaloprojects.com/production/${record.id}`,
   };
+}
+
+/** An output shows only what its owner wrote, so that is all the approval covers. */
+export function outputFingerprint(details: OutputDetails): string {
+  return createHash("sha256")
+    .update(
+      JSON.stringify([
+        details.week,
+        details.title,
+        details.result,
+        details.qualifiedOn,
+        details.artifactUrl,
+        details.artifactVersion,
+        details.maintainer,
+        details.shipment && [
+          details.shipment.deliveryEvidenceUrl,
+          details.shipment.usableResult,
+        ],
+        details.opened && [
+          details.opened.sourceUrl,
+          details.opened.license,
+          details.opened.licenseUrl,
+          details.opened.readmeUrl,
+          details.opened.instructionsUrl,
+          details.opened.limitations,
+          details.opened.contributionUrl,
+          details.opened.rightsConfirmed,
+          details.opened.cleanCheckoutVerified,
+        ],
+      ]),
+    )
+    .digest("hex");
+}
+
+export function outputIsApproved(
+  record: ProductionRecord,
+): record is ProductionRecord & { approvedAt: string } {
+  return (
+    record.publication === "published" &&
+    record.approvedAt !== null &&
+    record.sourceFingerprint === outputFingerprint(record.details)
+  );
 }

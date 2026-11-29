@@ -141,8 +141,14 @@ function acceptInvite(
   inviteId: string,
   builderId: string,
   expectedOwnerId = "owner-1",
+  verifiedEmail: string | null = "invitee@example.com",
 ) {
-  return acceptPersistedInvite(inviteId, builderId, expectedOwnerId);
+  return acceptPersistedInvite(
+    inviteId,
+    builderId,
+    expectedOwnerId,
+    verifiedEmail,
+  );
 }
 
 function declineInvite(inviteId: string, expectedOwnerId = "owner-1") {
@@ -765,7 +771,12 @@ describe("acceptInvite co-ownership", () => {
     setDocSnap({
       exists: true,
       id: "invite-1",
-      data: () => makePendingInvite({ kind: "co_owner", ownerId: "owner-1" }),
+      data: () =>
+        makePendingInvite({
+          kind: "co_owner",
+          ownerId: "owner-1",
+          inviteeEmail: "invitee@example.com",
+        }),
     });
 
     const result = await acceptInvite("invite-1", "builder-1");
@@ -793,6 +804,75 @@ describe("acceptInvite co-ownership", () => {
     expect(wroteCollaborators).toBe(false);
   });
 
+  it.each([
+    ["a different address", "someone-else@example.com"],
+    ["no verified email", null],
+  ])("refuses a co_owner invite for %s", async (_label, verifiedEmail) => {
+    setDocSnap({
+      exists: true,
+      id: "invite-1",
+      data: () =>
+        makePendingInvite({
+          kind: "co_owner",
+          inviteeEmail: "invitee@example.com",
+        }),
+    });
+
+    const result = await acceptInvite(
+      "invite-1",
+      "builder-1",
+      "owner-1",
+      verifiedEmail,
+    );
+
+    expect(result).toMatchObject({
+      success: false,
+      code: "invite_email_mismatch",
+    });
+    expect(mockTransaction.update).not.toHaveBeenCalled();
+  });
+
+  it("matches the invitee email ignoring case", async () => {
+    setDocSnap({
+      exists: true,
+      id: "invite-1",
+      data: () =>
+        makePendingInvite({
+          kind: "co_owner",
+          inviteeEmail: "invitee@example.com",
+        }),
+    });
+
+    await expect(
+      acceptInvite("invite-1", "builder-1", "owner-1", "Invitee@Example.COM"),
+    ).resolves.toEqual({ success: true });
+  });
+
+  it("refuses a co_owner invite that was never bound to an email", async () => {
+    setDocSnap({
+      exists: true,
+      id: "invite-1",
+      data: () => makePendingInvite({ kind: "co_owner" }),
+    });
+
+    await expect(acceptInvite("invite-1", "builder-1")).resolves.toMatchObject({
+      success: false,
+      code: "invite_email_mismatch",
+    });
+  });
+
+  it("lets a collaborator invite stay link-based", async () => {
+    setDocSnap({
+      exists: true,
+      id: "invite-1",
+      data: () => makePendingInvite({ inviteeEmail: "invitee@example.com" }),
+    });
+
+    await expect(
+      acceptInvite("invite-1", "builder-1", "owner-1", null),
+    ).resolves.toEqual({ success: true });
+  });
+
   it("fails when already a co-owner", async () => {
     setDocSnap({
       exists: true,
@@ -801,6 +881,7 @@ describe("acceptInvite co-ownership", () => {
         makePendingInvite({
           kind: "co_owner",
           ownerId: "owner-1",
+          inviteeEmail: "invitee@example.com",
           coOwnerIds: ["builder-1"],
         }),
     });

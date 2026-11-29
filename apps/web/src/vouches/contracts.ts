@@ -11,6 +11,8 @@ const ownerLinkSchema = z.object({
   createdAt: z.string().nullable(),
   expiresAt: z.string().nullable(),
   redeemed: z.boolean(),
+  /** The witness took their vouch back. Older servers omit it. */
+  withdrawn: z.boolean().default(false),
   revoked: z.boolean(),
 });
 export type OwnerVouchLink = z.infer<typeof ownerLinkSchema>;
@@ -31,6 +33,7 @@ const ownerVouchSchema = z.object({
   text: z.string().nullable(),
   // Older servers omit it; absent means the vouch was never hidden.
   visible: z.boolean().default(true),
+  hiddenBy: z.enum(["owner", "moderation"]).nullable().default(null),
 });
 export type OwnerVouch = z.infer<typeof ownerVouchSchema>;
 export const ownerVouchesResponseSchema = z.object({

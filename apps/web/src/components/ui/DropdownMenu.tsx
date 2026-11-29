@@ -80,7 +80,7 @@ function DropdownMenuContent({
           ref={ref}
           data-slot="dropdown-menu-content"
           className={cn(
-            "min-w-[180px] overflow-hidden p-6 text-foreground",
+            "min-w-45 overflow-hidden p-6 text-foreground",
             popupMotion,
             className,
           )}

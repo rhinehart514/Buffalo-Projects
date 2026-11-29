@@ -9,23 +9,25 @@ function open(read: Parameters<typeof OpenLegacyProject>[0]["read"]) {
   return replace;
 }
 
-it("opens the repository page of a project the viewer may read", async () => {
+it("opens the Grid entry a project of the viewer's was tied to", async () => {
   const read = vi.fn(async () => ({
-    githubRepoUrl: "https://github.com/ada/engine",
+    workProjectIds: { "ada/engine": "p1" },
   }));
   const replace = open(read);
   await waitFor(() =>
     expect(replace).toHaveBeenCalledWith("/app/project/ada/engine"),
   );
-  expect(read).toHaveBeenCalledWith("p1", expect.any(AbortSignal));
+  expect(read).toHaveBeenCalledWith(expect.any(AbortSignal));
 });
 
-it("goes to Projects when the project has no repository", async () => {
-  const replace = open(async () => ({}));
+it("goes to Projects when nothing on the Grid is that project", async () => {
+  const replace = open(async () => ({
+    workProjectIds: { "ada/engine": "p2" },
+  }));
   await waitFor(() => expect(replace).toHaveBeenCalledWith("/app"));
 });
 
-it("goes to Projects when there is no such project", async () => {
+it("goes to Projects when there is no Grid", async () => {
   const replace = open(async () => null);
   await waitFor(() => expect(replace).toHaveBeenCalledWith("/app"));
 });

@@ -15,6 +15,7 @@ import styles from "./Dock.module.css";
 import { Face } from "@/components/ui/Face";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Key } from "@/components/ui/Key";
+import { cn } from "@/lib/utils";
 
 /** Each place's glyph: its fill part takes a soft fill when it is current. */
 const GLYPH: Record<DockHref, IconName> = {
@@ -81,7 +82,7 @@ export function Dock({ items, pathname, you }: DockProps) {
           aria-label="Settings"
           aria-current={inSettings ? "page" : undefined}
         >
-          <span className={`${styles["glyph"]} ${styles["you"]}`}>
+          <span className={cn(styles["glyph"], styles["you"])}>
             {you ? (
               <Face person={you} size={28} />
             ) : (

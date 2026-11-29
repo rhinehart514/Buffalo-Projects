@@ -136,7 +136,7 @@ export default async function Page({ params }: Props) {
           }),
         }}
       />
-      <article className="bp-system mx-auto w-full max-w-[1376px] px-5 pb-24 pt-12 sm:px-8 sm:pt-16 lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-8">
+      <article className="bp-system mx-auto w-full max-w-344 px-5 pb-24 pt-12 sm:px-8 sm:pt-16 lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-8">
         <header className="mb-10 lg:sticky lg:top-24 lg:mb-0 lg:self-start">
           <p className={muted}>
             <Link
@@ -187,7 +187,7 @@ export default async function Page({ params }: Props) {
             <div className={row}>
               <figure
                 className={cn(
-                  "flex min-h-[420px] flex-col justify-between gap-10 p-6 sm:p-8 lg:col-span-3",
+                  "flex min-h-105 flex-col justify-between gap-10 p-6 sm:p-8 lg:col-span-3",
                   styles["plate"],
                   styles["enter"],
                 )}
@@ -216,7 +216,7 @@ export default async function Page({ params }: Props) {
                   </p>
                   <p
                     className={cn(
-                      "mt-3 max-w-[34rem] text-[15px] leading-6",
+                      "mt-3 max-w-136 text-[15px] leading-6",
                       styles["plateMuted"],
                     )}
                   >

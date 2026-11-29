@@ -6,7 +6,10 @@ import { getBuilder } from "@/builders/service";
 import { readJsonBody } from "@/lib/http/body";
 import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
 import { enforce } from "@/lib/http/rateLimit";
-import { sendProjectInviteEmail } from "@/projects/inviteEmail";
+import {
+  sendProjectInviteEmail,
+  type ProjectInviteEmailDelivery,
+} from "@/projects/inviteEmail";
 import {
   createInvite,
   listInvites,
@@ -30,8 +33,14 @@ const createInviteSchema = z
   })
   .strict();
 
-async function authenticate(request: Request) {
-  return await selectBuilderIdentity(request, "session-or-key", {
+// Reading who is on a Project is fine for an agent. Creating or revoking an
+// invite is not: an invite emails a stranger as the person, and keys carry no
+// scopes or per-action approval yet.
+async function authenticate(
+  request: Request,
+  mode: "session" | "session-or-key",
+) {
+  return await selectBuilderIdentity(request, mode, {
     requireBuilder: true,
   });
 }
@@ -45,7 +54,7 @@ function inviteErrorResponse(err: ProjectInviteError) {
  * Members and pending invites, for the Project's owners and co-owners.
  */
 export async function GET(request: Request, context: RouteContext) {
-  const decoded = await authenticate(request);
+  const decoded = await authenticate(request, "session-or-key");
   if (!decoded) {
     return noStoreJson({ error: "Unauthorized" }, 401);
   }
@@ -84,11 +93,13 @@ export async function GET(request: Request, context: RouteContext) {
 /**
  * POST /api/builder/projects/[projectId]/invites
  * Body: { kind: "collaborator" | "co_owner", role?, email? }
- * Returns the invite link once. When an email is given and SMTP is configured,
- * the link is also emailed; `emailDelivery` reports what happened.
+ * Returns the invite link once. A co-owner invite needs the invitee's email,
+ * and only that account can accept it. When an email is given, SMTP is
+ * configured and PROJECT_INVITE_EMAILS=1, the link is also emailed;
+ * `emailDelivery` reports what happened. Session only.
  */
 export async function POST(request: Request, context: RouteContext) {
-  const decoded = await authenticate(request);
+  const decoded = await authenticate(request, "session");
   if (!decoded) {
     return noStoreJson({ error: "Unauthorized" }, 401);
   }
@@ -135,7 +146,7 @@ export async function POST(request: Request, context: RouteContext) {
     });
     const inviteUrl = `${getSiteUrl()}/invite/${created.token}`;
 
-    let emailDelivery: "sent" | "failed" | "not_configured" | "not_requested" =
+    let emailDelivery: ProjectInviteEmailDelivery | "not_requested" =
       "not_requested";
     if (created.invite.inviteeEmail) {
       const inviter = await getBuilder(decoded.uid).catch(() => null);
@@ -164,10 +175,10 @@ export async function POST(request: Request, context: RouteContext) {
 
 /**
  * DELETE /api/builder/projects/[projectId]/invites?id=X
- * Revoke a pending invite. Owners and co-owners only.
+ * Revoke a pending invite. Owners and co-owners only. Session only.
  */
 export async function DELETE(request: Request, context: RouteContext) {
-  const decoded = await authenticate(request);
+  const decoded = await authenticate(request, "session");
   if (!decoded) {
     return noStoreJson({ error: "Unauthorized" }, 401);
   }

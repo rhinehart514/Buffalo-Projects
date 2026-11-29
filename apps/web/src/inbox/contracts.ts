@@ -46,7 +46,7 @@ export const InboxRouteSchema = z.discriminatedUnion("kind", [
   }),
   z.strictObject({ kind: z.literal("tip") }),
   /**
-   * A signed-in person asking to host an event (ADR 0007). Their name is the
+   * A signed-in person asking to host an event (ADR 0008). Their name is the
    * host; their uid stays here and never reaches the published record.
    */
   z.strictObject({
@@ -112,7 +112,7 @@ export const InboxCandidateSchema = z.strictObject({
   ),
   status: z.enum(["pending", "approved", "rejected"]),
   /**
-   * A person's event that takes its lineup on its own page (ADR 0007): the
+   * A person's event that takes its lineup on its own page (ADR 0008): the
    * slot length and the instants the night runs, which the record's wording
    * doesn't keep.
    */

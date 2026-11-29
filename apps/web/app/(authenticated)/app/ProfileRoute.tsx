@@ -63,7 +63,11 @@ export function ProfileRoute({
   }
   const { model, actions } = profile;
   if (screen === "project") {
-    const row = model.rows.find((item) => item.projectId === projectId);
+    const row = model.rows.find(
+      (item) =>
+        item.projectId === projectId ||
+        (item.coOwnerOf !== undefined && item.id === projectId),
+    );
     return (
       <Screen
         you={model.you}

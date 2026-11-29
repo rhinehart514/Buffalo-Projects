@@ -15,12 +15,20 @@ import { cycleCommandSchema } from "@/buildCycles/contracts";
 import { executeBuildCycle, listBuildCycles } from "@/buildCycles/service";
 import { exhibitCommandSchema } from "@/exhibits/contracts";
 import { executeExhibit, getPublicExhibit } from "@/exhibits/service";
+import { askCommandSchema } from "@/projectAsks/contracts";
+import { responseCommandSchema } from "@/exchanges/projectContracts";
 import {
-  askCommandSchema,
-  responseCommandSchema,
-} from "@/projectAsks/contracts";
-import { executeAsk, getPublicAsk } from "@/projectAsks/service";
-import { executeAskResponse, listAskResponses } from "@/projectAsks/responses";
+  executeResponse,
+  listIncomingResponses,
+  listProjectResponses,
+} from "@/exchanges/projectStore";
+import { askFingerprint } from "@/projectAsks/core";
+import {
+  executeAsk,
+  getPublicAsk,
+  listProjectAsks,
+  listPublicAsks,
+} from "@/projectAsks/service";
 import { adminDb, adminAuth } from "@/services/firebaseAdmin";
 import { productionCommandSchema } from "@/weeklyProduction/contracts";
 import { executeProduction, getPublicOutput } from "@/weeklyProduction/service";
@@ -29,7 +37,8 @@ const prefix = `staged-${randomUUID()}`;
 const owner = `${prefix}-owner`;
 const collaborator = `${prefix}-member`;
 const outsider = `${prefix}-outside`;
-const users = [owner, collaborator, outsider];
+const coOwner = `${prefix}-coowner`;
+const users = [owner, collaborator, outsider, coOwner];
 const project = { ownerId: owner, projectId: `${prefix}-project` };
 const projectRef = () =>
   adminDb
@@ -41,10 +50,6 @@ const today = calendarDay(new Date());
 const now = new Date().toISOString();
 const tokens = new Map<string, string>();
 const tokenSchema = z.object({ idToken: z.string() });
-const responseIdentitySchema = z.object({
-  id: z.string(),
-  revision: z.number(),
-});
 
 beforeAll(async () => {
   for (const uid of users) {
@@ -64,7 +69,8 @@ beforeAll(async () => {
         name: "Isolated test builder",
         handle: uid,
         email: `${uid}@fixture.invalid`,
-        privacy: "private",
+        // The owner's page is public: a Project is open only where its page is.
+        privacy: uid === owner ? "public" : "private",
         status: "active",
         tags: [],
         track: "builder",
@@ -74,7 +80,7 @@ beforeAll(async () => {
       });
     const customToken = await adminAuth.createCustomToken(uid);
     const response = await fetch(
-      "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=emulator",
+      `http://${process.env["FIREBASE_AUTH_EMULATOR_HOST"] ?? "127.0.0.1:9099"}/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=emulator`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -92,7 +98,6 @@ beforeAll(async () => {
     title: "Fixture physical prototype",
     description: "Isolated fixture",
     privacy: "private",
-    currentAsk: "Looking for a prototype reviewer",
     collaboratorIds: [collaborator],
     coOwnerIds: [],
     createdAt: new Date(),
@@ -153,27 +158,41 @@ function outputCommand(id: string) {
   });
 }
 
-async function publishAsk() {
-  const draft = await executeAsk(
-    owner,
-    askCommandSchema.parse({
-      action: "save",
-      expectedRevision: 0,
-      project,
-      kind: "need",
-      expiresOn: addDays(today, 30),
-    }),
-  );
-  await projectRef().update({ privacy: "public" });
+const words = {
+  kind: "need" as const,
+  title: "A prototype reviewer",
+  text: "Looking for a prototype reviewer",
+  reach: "Someone who has shipped hardware",
+  expiresOn: addDays(today, 30),
+};
+
+function saveCommand(id: string, expectedRevision: number, change = {}) {
+  return askCommandSchema.parse({
+    action: "save",
+    id,
+    expectedRevision,
+    projectId: project.projectId,
+    ...words,
+    ...change,
+  });
+}
+
+function approve(id: string, expectedRevision: number) {
   return executeAsk(
     owner,
     askCommandSchema.parse({
       action: "publish",
-      id: draft.id,
-      expectedRevision: draft.revision,
+      id,
+      expectedRevision,
       approveExactContent: true,
     }),
   );
+}
+
+async function publishAsk() {
+  const draft = await executeAsk(owner, saveCommand(`${prefix}-ask`, 0));
+  await projectRef().update({ privacy: "public" });
+  return approve(draft.id, draft.revision);
 }
 
 let publishedAskId = "";
@@ -290,7 +309,6 @@ describe.sequential(
           id: `${prefix}-${suffix}`,
           expectedRevision: 0,
           project,
-          mode: "own-project",
         }),
       );
       const results = await Promise.allSettled(
@@ -306,46 +324,20 @@ describe.sequential(
       ).toHaveLength(1);
     });
 
-    it("does not turn cycle participation into Project access, and allows departure after grant revocation", async () => {
-      await expect(
-        executeBuildCycle(
-          outsider,
-          cycleCommandSchema.parse({
-            action: "start",
-            id: `${prefix}-denied`,
-            expectedRevision: 0,
-            project,
-            mode: "join-project",
-          }),
-        ),
-      ).rejects.toBeInstanceOf(BuildForbidden);
-      const cycle = await executeBuildCycle(
-        collaborator,
-        cycleCommandSchema.parse({
-          action: "start",
-          id: `${prefix}-member-cycle`,
-          expectedRevision: 0,
-          project,
-          mode: "join-project",
-        }),
-      );
-      await projectRef().update({ collaboratorIds: [] });
-      await expect(
-        executeBuildCycle(collaborator, {
-          action: "pause",
-          id: cycle.id,
-          expectedRevision: cycle.revision,
-        }),
-      ).rejects.toBeInstanceOf(BuildForbidden);
-      expect(
-        (
-          await executeBuildCycle(collaborator, {
-            action: "withdraw",
-            id: cycle.id,
-            expectedRevision: cycle.revision,
-          })
-        ).status,
-      ).toBe("withdrawn");
+    it("starts a cycle only on a Project the person owns", async () => {
+      for (const actor of [outsider, collaborator]) {
+        await expect(
+          executeBuildCycle(
+            actor,
+            cycleCommandSchema.parse({
+              action: "start",
+              id: `${prefix}-denied-${actor}`,
+              expectedRevision: 0,
+              project,
+            }),
+          ),
+        ).rejects.toBeInstanceOf(BuildForbidden);
+      }
     });
 
     it("publishes one canonical ask without exposing source account IDs", async () => {
@@ -361,57 +353,170 @@ describe.sequential(
       expect(text).not.toContain("sourceFingerprint");
     });
 
-    it("accepts a private response without granting any Project role and supports withdrawal", async () => {
-      const response = await executeAskResponse(
+    it("keeps a private response on the Project without granting any Project role, and supports withdrawal", async () => {
+      const response = await executeResponse(
         outsider,
         responseCommandSchema.parse({
           action: "respond",
           askId: publishedAskId,
-          expectedRevision: 0,
           senderName: "Fixture reviewer",
           message: "I can review the prototype",
           shareWithProjectOwner: true,
         }),
       );
-      const identity = responseIdentitySchema.parse(response);
       const doc = await projectRef().get();
       expect(doc.get("collaboratorIds")).not.toContain(outsider);
-      const inbox = await listAskResponses(owner);
-      expect(inbox.received.some((item) => item.id === identity.id)).toBe(true);
-      const withdrawn = await executeAskResponse(outsider, {
+      expect(doc.get("coOwnerIds") ?? []).not.toContain(outsider);
+      const inbox = await listProjectResponses(owner, project);
+      expect(inbox.some((item) => item.id === response.id)).toBe(true);
+      // A co-owner reads the same record, by the Project and across Projects.
+      await projectRef().update({ coOwnerIds: [coOwner] });
+      expect(
+        (await listProjectResponses(coOwner, project)).map((item) => item.id),
+      ).toContain(response.id);
+      expect(
+        (await listIncomingResponses(coOwner)).map((item) => item.id),
+      ).toContain(response.id);
+      await expect(
+        listProjectResponses(collaborator, project),
+      ).rejects.toBeInstanceOf(BuildForbidden);
+      await projectRef().update({ coOwnerIds: [] });
+      await expect(
+        listProjectResponses(outsider, project),
+      ).rejects.toBeInstanceOf(BuildForbidden);
+      const withdrawn = await executeResponse(outsider, {
         action: "withdraw",
-        id: identity.id,
-        expectedRevision: identity.revision,
+        id: response.id,
       });
       expect(withdrawn.message).toBe("");
       expect(
-        (await listAskResponses(owner)).received.some(
-          (item) => item.id === identity.id,
+        (await listProjectResponses(owner, project)).some(
+          (item) => item.id === response.id,
         ),
       ).toBe(false);
     });
 
-    it("rejects a response when the source ask was edited after approval", async () => {
-      await projectRef().update({
-        currentAsk: "Changed request requiring review",
-      });
+    it("takes an edited ask off the page until its new words are approved, and refuses replies meanwhile", async () => {
+      const edited = await executeAsk(
+        owner,
+        saveCommand(publishedAskId, 2, {
+          text: "Changed request requiring review",
+        }),
+      );
+      expect(edited.publication).toBe("draft");
       expect(await getPublicAsk(publishedAskId)).toBeNull();
       await expect(
-        executeAskResponse(
+        executeResponse(
           collaborator,
           responseCommandSchema.parse({
             action: "respond",
             askId: publishedAskId,
-            expectedRevision: 0,
             senderName: "Fixture",
             message: "Helping",
             shareWithProjectOwner: true,
           }),
         ),
       ).rejects.toBeInstanceOf(BuildForbidden);
-      await projectRef().update({
-        currentAsk: "Looking for a prototype reviewer",
+      const again = await approve(publishedAskId, edited.revision);
+      expect((await getPublicAsk(publishedAskId))?.text).toBe(
+        "Changed request requiring review",
+      );
+      expect(again.id).toBe(publishedAskId);
+    });
+
+    it("hides an ask whose stored words differ from the ones approved", async () => {
+      const askDoc = adminDb
+        .collection("projectAskPublications")
+        .doc(publishedAskId);
+      const before = (await askDoc.get()).get("text");
+      await askDoc.update({ text: "Words nobody approved" });
+      expect(await getPublicAsk(publishedAskId)).toBeNull();
+      await askDoc.update({ text: before });
+      expect(await getPublicAsk(publishedAskId)).not.toBeNull();
+    });
+
+    it("keeps three asks at most, drafts included, each approved on its own, and lists them for the Project", async () => {
+      const second = await executeAsk(
+        owner,
+        saveCommand(`${prefix}-ask-2`, 0, {
+          title: "Studio hours",
+          kind: "offer",
+        }),
+      );
+      const third = await executeAsk(
+        owner,
+        saveCommand(`${prefix}-ask-3`, 0, { title: "A tester" }),
+      );
+      await expect(
+        executeAsk(
+          owner,
+          saveCommand(`${prefix}-ask-4`, 0, { title: "One too many" }),
+        ),
+      ).rejects.toThrow("asks at once");
+      // Approving one leaves the others as drafts.
+      await approve(second.id, second.revision);
+      expect((await getPublicAsk(second.id))?.status).toBe("open");
+      expect(await getPublicAsk(third.id)).toBeNull();
+      expect(
+        (await listProjectAsks(owner, project)).map((ask) => ask.id).sort(),
+      ).toEqual([publishedAskId, second.id, third.id].sort());
+      // A withdrawn ask frees its place.
+      await executeAsk(owner, {
+        action: "withdraw",
+        id: third.id,
+        expectedRevision: third.revision,
       });
+      await executeAsk(
+        owner,
+        saveCommand(`${prefix}-ask-4`, 0, { title: "Now there is room" }),
+      );
+    });
+
+    it("keeps an ended ask visible as ended, and out of the default list", async () => {
+      const second = (await listProjectAsks(owner, project)).find(
+        (ask) => ask.id === `${prefix}-ask-2`,
+      );
+      if (!second) {
+        throw new Error("Expected the second ask");
+      }
+      const resolved = await executeAsk(owner, {
+        action: "resolve",
+        id: second.id,
+        expectedRevision: second.revision,
+        resolution: "Found someone",
+      });
+      expect(await getPublicAsk(second.id)).toMatchObject({
+        status: "resolved",
+        resolution: "Found someone",
+        responseUrl: null,
+      });
+      const open = await listPublicAsks(null, "studio");
+      expect(open.asks).toEqual([]);
+      const all = await listPublicAsks(null, "studio", "all");
+      expect(all.asks.map((ask) => ask.status)).toEqual(["resolved"]);
+      await expect(
+        executeAsk(owner, saveCommand(resolved.id, resolved.revision)),
+      ).rejects.toThrow("resolved ask stays as it is");
+      // Past its day, it says expired and still reads. Time passing is not an
+      // edit, so the approved words and their day stay as they were.
+      const approved = await getPublicAsk(publishedAskId);
+      const stored = adminDb
+        .collection("projectAskPublications")
+        .doc(publishedAskId);
+      const ended = addDays(today, -1);
+      const current = (await stored.get()).data();
+      await stored.update({
+        expiresOn: ended,
+        sourceFingerprint: askFingerprint({
+          kind: words.kind,
+          title: words.title,
+          text: approved?.text ?? "",
+          reach: words.reach,
+          expiresOn: ended,
+        }),
+      });
+      expect((await getPublicAsk(publishedAskId))?.status).toBe("expired");
+      await stored.set({ ...current });
     });
 
     it("publishes selected approved WorkEntries and revokes the exhibit when evidence becomes private", async () => {

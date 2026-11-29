@@ -27,6 +27,7 @@ import {
 } from "./modelShared";
 import { composePeople, personId, type PersonModel } from "./peopleModel";
 import type { TeamRead } from "./profileApi";
+import type { CoOwnedProject } from "./readContract";
 import {
   fallen,
   resultCell,
@@ -48,12 +49,16 @@ import { exchangesStatements } from "@/exchanges/statements";
 import type { JobMatch, SkillJobMatch } from "@/jobs/projectMatchContract";
 import type { Papers } from "@/papers/contracts";
 import { papersStatements } from "@/papers/statements";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
+import { engagementStatements } from "@/projectEngagements/statements";
 import type { ImportedProject } from "@/projectImport/github";
 import {
   choiceFor,
+  gridIdOf,
   LINKED_OWNER,
   needsYou,
   sharingOf,
+  workProjectIdOf,
   type ImportState,
   type SharingLevel,
 } from "@/projectImport/model";
@@ -120,6 +125,8 @@ export interface ProjectRow {
   readonly id: string;
   /** Set when the row is a project something can be sent or asked about. */
   readonly projectId?: string | undefined;
+  /** The Work Project this row is, once one is tied to it. Asks live on it. */
+  readonly workProjectId?: string | undefined;
   readonly name: string;
   /** One line about it: the owner's own, else what its page says of itself. */
   readonly line: string | null;
@@ -183,6 +190,8 @@ export interface ProjectRow {
   readonly results: readonly ResultCell[];
   /** A teammate's project: whose it is. Only its owner can act on it. */
   readonly owner: PersonRef | null;
+  /** Set on a Project the person co-owns: the builder whose collection holds it. */
+  readonly coOwnerOf?: string | undefined;
   /** What the person's agent is doing on it now, if anything. */
   readonly work: {
     readonly state: "queued" | "claimed" | "failed" | "done";
@@ -281,6 +290,13 @@ export interface TableInput {
   /** What the person has done, in their own lines. */
   readonly background?: Background;
   readonly papers: Papers;
+  /** Projects someone else started that the person co-owns. */
+  readonly coOwned?: readonly CoOwnedProject[];
+  /** Credits both sides kept: on the person's own Projects, and where they are the party. */
+  readonly credits?: {
+    readonly onProjects: readonly PublicEngagementCredit[];
+    readonly asParty: readonly PublicEngagementCredit[];
+  };
   /** Open roles whose title shares words with one of the person's projects. */
   readonly roles?: readonly JobMatch[];
   /** Openings matched on skills the person's work shows, with both quotes. */
@@ -309,7 +325,6 @@ const LEVEL_WORDS: Record<SharingLevel, { word: string; tone: Tone }> = {
   team: { word: "Team", tone: "ink" },
   link: { word: "Link only", tone: "quiet" },
   public: { word: "Public", tone: "ink" },
-  open: { word: "Public", tone: "ink" },
 };
 
 /** Opens per day across some exchanges, oldest day first, today last. */
@@ -563,13 +578,11 @@ function projectRow(
     ...project.people.filter((login) => login.toLowerCase() !== own),
     ...(choice.team ?? []),
   ].map((name) => person(name, undefined, logins));
-  // A role is matched to a Project. When that Project names its repository,
-  // the repository decides which row it belongs to; only a Project that names
-  // none falls back to carrying the same name.
-  const roles = (input.roles ?? []).filter((role) =>
-    role.projectRepo
-      ? role.projectRepo.toLowerCase() === project.fullName.toLowerCase()
-      : role.projectTitle.trim().toLowerCase() === name.trim().toLowerCase(),
+  // A role is matched to a Project, and a row is the Project its Grid entry is
+  // tied to. Nothing is placed by a repository or a name.
+  const workProjectId = workProjectIdOf(state, project.fullName);
+  const roles = (input.roles ?? []).filter(
+    (role) => workProjectId !== undefined && role.projectId === workProjectId,
   );
   const handoff = input.handoffs.find(
     (item) => item.repo === project.fullName && OPEN_HANDOFF.has(item.status),
@@ -668,6 +681,7 @@ function projectRow(
     }),
     id: project.fullName,
     projectId: project.fullName,
+    workProjectId,
     name,
     line: choice.description ?? project.description ?? null,
     named: Boolean(choice.title),
@@ -784,9 +798,16 @@ function workOn(
   handoffs: readonly Handoff[],
   nowMs: number,
 ): ProjectRow["work"] {
-  const latest = handoffs
-    .filter((handoff) => handoff.repo === repo)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  // The newest hand-off for this project, the first of any tied.
+  let latest: Handoff | undefined;
+  for (const handoff of handoffs) {
+    if (
+      handoff.repo === repo &&
+      (!latest || handoff.createdAt.localeCompare(latest.createdAt) > 0)
+    ) {
+      latest = handoff;
+    }
+  }
   if (!latest) {
     return null;
   }
@@ -966,7 +987,86 @@ function teammateRows(input: TableInput): ProjectRow[] {
   );
 }
 
-export function composeTable(input: TableInput): TableModel {
+/**
+ * Projects the person co-owns but did not start. They read as the starter's
+ * rows do, and carry the Work Project so what comes in on it shows in place
+ * for every owner.
+ */
+function coOwnedRows(input: TableInput): ProjectRow[] {
+  const columns = resultColumns(allChecks(input));
+  return (input.coOwned ?? []).map((project): ProjectRow => {
+    const level: SharingLevel =
+      project.privacy === "encrypted" ? "private" : project.privacy;
+    return {
+      id: `co-owned/${project.projectId}`,
+      workProjectId: project.projectId,
+      name: project.title,
+      line: project.description || null,
+      domain: project.liveUrl ? hostOf(project.liveUrl) : null,
+      liveUrl: project.liveUrl,
+      picture: null,
+      icon: null,
+      sharing: { level, ...LEVEL_WORDS[level], team: [], named: [] },
+      product: null,
+      applied: 0,
+      going: 0,
+      linkShareId: null,
+      opens: Array.from({ length: WEEKS }, () => 0),
+      opensDaily: [],
+      commitsDaily: [],
+      opensTotal: 0,
+      people: [],
+      openers: [],
+      fits: [],
+      week: [],
+      next: {
+        text: `${project.ownerName}’s project, and yours`,
+        tone: "quiet",
+      },
+      unseen: [],
+      waiting: [],
+      needsYou: false,
+      sharedLines: [],
+      fitLines: [],
+      results: columns.map((column) =>
+        resultCell({
+          repo: project.projectId,
+          key: column.key,
+          checks: [],
+          handoffs: [],
+          nowMs: input.nowMs,
+        }),
+      ),
+      owner: person(project.ownerName, undefined),
+      coOwnerOf: project.ownerId,
+      work: null,
+      openedOn: [],
+    };
+  });
+}
+
+/**
+ * An exchange says which project it is about by its Work Project; the rows of
+ * this table are the Grid's entries. One left as it was written before the two
+ * were tied names an entry already.
+ */
+function inGridTerms(exchange: Exchange, state: ImportState | null): Exchange {
+  const gridId =
+    exchange.about?.projectId && state
+      ? gridIdOf(state, exchange.about.projectId)
+      : undefined;
+  return gridId
+    ? { ...exchange, about: { ...exchange.about, projectId: gridId } }
+    : exchange;
+}
+
+export function composeTable(given: TableInput): TableModel {
+  const input = {
+    ...given,
+    exchanges: given.exchanges.map((exchange) =>
+      inGridTerms(exchange, given.state),
+    ),
+  };
   const { nowMs, state } = input;
   const today = todayIso(new Date(nowMs));
   const shown = state
@@ -978,8 +1078,21 @@ export function composeTable(input: TableInput): TableModel {
       state ? projectName(state, project) : project.name,
     ]),
   );
-  const forProject = (id: string) =>
-    input.exchanges.filter((exchange) => exchange.about?.projectId === id);
+  // Grouped once, so each row reads its own instead of scanning them all.
+  const byProject = new Map<string, Exchange[]>();
+  for (const exchange of input.exchanges) {
+    const id = exchange.about?.projectId;
+    if (id) {
+      const group = byProject.get(id);
+      if (group) {
+        group.push(exchange);
+      } else {
+        byProject.set(id, [exchange]);
+      }
+    }
+  }
+  const forProject = (id: string): readonly Exchange[] =>
+    byProject.get(id) ?? [];
   const loose = input.exchanges.filter(
     (exchange) =>
       !exchange.about?.projectId || !names.has(exchange.about.projectId),
@@ -1048,7 +1161,12 @@ export function composeTable(input: TableInput): TableModel {
           },
         ]
       : [];
-  const rows = [...projectRows, ...teammateRows(input), ...elseRow]
+  const rows = [
+    ...projectRows,
+    ...teammateRows(input),
+    ...coOwnedRows(input),
+    ...elseRow,
+  ]
     .map((row, index) => ({ row, index }))
     .sort(
       (a, b) =>
@@ -1091,6 +1209,8 @@ export function composeTable(input: TableInput): TableModel {
       ...wantsStatements(input.wants, "You"),
       ...backgroundStatements(input.background ?? NO_BACKGROUND, "You"),
       ...papersStatements(input.papers, "You", today),
+      ...engagementStatements(input.credits?.onProjects ?? [], "project"),
+      ...engagementStatements(input.credits?.asParty ?? [], "party"),
     ],
     nowMs,
   ).map(
@@ -1098,7 +1218,9 @@ export function composeTable(input: TableInput): TableModel {
       id: statement.id,
       lead: statement.says,
       detail: `${statement.about} · ${statement.standsBehind}${statement.simulated ? ", simulated" : ""} · ${
-        statement.source === "you" || statement.source === "exchange"
+        statement.source === "you" ||
+        statement.source === "exchange" ||
+        statement.source === "credit"
           ? "said"
           : "checked"
       } ${standing(statement, nowMs).checked.ago}`,

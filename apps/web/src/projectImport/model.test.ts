@@ -6,8 +6,10 @@ import { gridToChecks, verdictFor } from "./gridSeed";
 import {
   checkOpacity,
   defaultChoice,
+  gridIdOf,
   leadingFailures,
   needsYou,
+  workProjectIdOf,
 } from "./model";
 import { importedStage } from "./productState";
 
@@ -212,5 +214,23 @@ describe("grid seed", () => {
       source: "Automation Grid, report 17",
       nextStep: "First money ask to a pilot",
     });
+  });
+});
+
+describe("Work Project ids", () => {
+  const state = {
+    workProjectIds: { "me/app": "w1", "link/named-idea": "w2" },
+  };
+
+  it("finds each way from the other", () => {
+    expect(workProjectIdOf(state, "link/named-idea")).toBe("w2");
+    expect(gridIdOf(state, "w1")).toBe("me/app");
+    expect(workProjectIdOf(state, "me/other")).toBeUndefined();
+    expect(gridIdOf(state, "w3")).toBeUndefined();
+  });
+
+  it("reads a state that never stored any", () => {
+    expect(workProjectIdOf({}, "me/app")).toBeUndefined();
+    expect(gridIdOf({}, "w1")).toBeUndefined();
   });
 });

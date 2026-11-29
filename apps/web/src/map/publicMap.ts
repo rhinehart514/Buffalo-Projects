@@ -294,8 +294,17 @@ function collapseEventOccurrences(
   sourceIdsByItem?: Map<string, readonly string[]>,
 ): PublicMapItem[] {
   const eventSeries = new Map<string, PublicMapEventInput[]>();
+  const sourceIdsById = new Map<string, string[]>();
 
   for (const event of events) {
+    if (sourceIdsByItem) {
+      const sourceIds = sourceIdsById.get(event.id);
+      if (sourceIds) {
+        sourceIds.push(event.sourceId);
+      } else {
+        sourceIdsById.set(event.id, [event.sourceId]);
+      }
+    }
     const identity = eventIdentity(event) || event.id;
     const occurrences = eventSeries.get(identity);
     if (occurrences) {
@@ -331,12 +340,7 @@ function collapseEventOccurrences(
       );
     })[0]!;
     const item = buildEvent(nextOccurrence, spacesByPlaceId);
-    sourceIdsByItem?.set(
-      item.id,
-      events
-        .filter((event) => event.id === nextOccurrence.id)
-        .map((event) => event.sourceId),
-    );
+    sourceIdsByItem?.set(item.id, sourceIdsById.get(nextOccurrence.id) ?? []);
 
     return occurrences.length > 1
       ? { ...item, freshnessLabel: "Next occurrence" }

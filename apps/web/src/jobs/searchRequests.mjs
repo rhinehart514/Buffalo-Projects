@@ -156,6 +156,16 @@ const ROLES = [
   "finance",
 ];
 
+const wordPattern = (word) => [word, new RegExp(`\\b${word}\\b`)];
+const PLACE_PATTERNS = PLACES.map(wordPattern);
+const ROLE_PATTERNS = ROLES.map(wordPattern);
+const COUNT_BEFORE_NOUN = new RegExp(
+  `\\b${COUNT}\\s+(?:[a-z-]+\\s+){0,3}?(?:jobs?|roles?|openings?|positions?|results?|internships?|apprenticeships?|ones?)\\b`,
+);
+const COUNT_AFTER_VERB = new RegExp(
+  `\\b(?:give|show|find|get|want|need|list)\\s+(?:me\\s+)?${COUNT}\\b`,
+);
+
 const UNSUPPORTED =
   /\b(?:part[- ]?time|full[- ]?time|night shifts?|weekends? only|benefits|visa|sponsorship|near me|within \d+ ?(?:miles|mi|minutes)|\d+ ?miles|commute|bus line|best|top rated|highest paying|summer|winter|spring|fall)\b/;
 
@@ -365,17 +375,7 @@ export function interpretJobRequest(
   const trailing = rest.match(/[\s,]+(\d{1,2})\s*$/);
   if (trailing && !/\$|k\b/.test(rest.slice(-6)))
     rest = rest.replace(trailing[0], ` show ${trailing[1]}`);
-  const count =
-    rest.match(
-      new RegExp(
-        `\\b${COUNT}\\s+(?:[a-z-]+\\s+){0,3}?(?:jobs?|roles?|openings?|positions?|results?|internships?|apprenticeships?|ones?)\\b`,
-      ),
-    ) ||
-    rest.match(
-      new RegExp(
-        `\\b(?:give|show|find|get|want|need|list)\\s+(?:me\\s+)?${COUNT}\\b`,
-      ),
-    );
+  const count = rest.match(COUNT_BEFORE_NOUN) || rest.match(COUNT_AFTER_VERB);
   if (count) {
     const limit = COUNTS[count[1]] || Number(count[1]);
     if (!(Number.isInteger(limit) && limit >= 1 && limit <= 10))
@@ -430,9 +430,9 @@ export function interpretJobRequest(
       criteria.sector = sector;
     }
 
-  const named = PLACES.filter(
-    (place) => new RegExp(`\\b${place}\\b`).test(rest) && place !== "buffalo",
-  );
+  const named = PLACE_PATTERNS.filter(
+    ([place, pattern]) => pattern.test(rest) && place !== "buffalo",
+  ).map(([place]) => place);
   if (
     named.length > 1 &&
     !named.some((place) =>
@@ -442,8 +442,8 @@ export function interpretJobRequest(
     return {
       help: "I can search one town at a time. Ask for each, like “marketing jobs in West Seneca”.",
     };
-  for (const place of PLACES)
-    if (take(new RegExp(`\\b${place}\\b`))) {
+  for (const [place, pattern] of PLACE_PATTERNS)
+    if (take(pattern)) {
       // "Buffalo" alone means the region; a different named town is a filter.
       if (place !== "buffalo" || /\bin buffalo\b/.test(clean(text)))
         criteria.location = place.replace(/\b\w/g, (letter) =>
@@ -452,8 +452,8 @@ export function interpretJobRequest(
     }
 
   const roles = [];
-  for (const role of ROLES)
-    if (take(new RegExp(`\\b${role}\\b`))) roles.push(role);
+  for (const [role, pattern] of ROLE_PATTERNS)
+    if (take(pattern)) roles.push(role);
   if (roles.length) criteria.role = roles.slice(0, 3).join(" ");
 
   const stray = rest.match(/\$?\b\d{1,3}(?:,\d{3})+\b|\$\d+/);

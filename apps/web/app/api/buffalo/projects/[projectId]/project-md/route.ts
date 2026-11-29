@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 
-import { projectFromMarkdown, projectToMarkdown } from "@buffalo/projectmd";
+import {
+  projectAsksFromMarkdown,
+  projectFromMarkdown,
+  projectToMarkdown,
+} from "@buffalo/projectmd";
 import {
   projectSchema,
   type ProjectEvidence,
@@ -11,6 +15,7 @@ import { z } from "zod";
 import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { readJsonBody } from "@/lib/http/body";
 import { jsonResponse } from "@/lib/http/response";
+import { draftAsksFromFile } from "@/projectAsks/service";
 import { ProjectWriteConflictError } from "@/projects/errors";
 import {
   getProject,
@@ -34,11 +39,16 @@ async function verifyProjectSyncRequest(request: Request) {
   });
 }
 
-function projectMarkdownResponse(markdown: string, projectId: string) {
+function projectMarkdownResponse(
+  markdown: string,
+  projectId: string,
+  asks?: { drafted: number; skipped: string[] },
+) {
   return jsonResponse({
     markdown,
     hash: sha256(markdown),
     url: `/api/buffalo/projects/${encodeURIComponent(projectId)}/project-md`,
+    asks,
   });
 }
 
@@ -235,7 +245,6 @@ export async function PUT(request: Request, context: RouteContext) {
     const clearableFields = [
       "templateType",
       "category",
-      "currentAsk",
       "projectUrl",
       "githubRepoUrl",
       "coverImageUrl",
@@ -257,7 +266,6 @@ export async function PUT(request: Request, context: RouteContext) {
           templateType: parsed.templateType,
           category: parsed.category,
           primarySkills: parsed.primarySkills,
-          currentAsk: parsed.currentAsk,
           proofStatements: parsed.proofStatements,
           skillEvidence: parsed.skillEvidence,
           projectUrl: parsed.projectUrl,
@@ -301,7 +309,18 @@ export async function PUT(request: Request, context: RouteContext) {
     }
     const markdown = projectToMarkdown(projectSchema.parse(updated));
 
-    return projectMarkdownResponse(markdown, projectId);
+    const named = projectAsksFromMarkdown(body.markdown);
+    const asks =
+      named.length === 0
+        ? undefined
+        : await draftAsksFromFile(
+            decoded.uid,
+            resolved.storageOwnerId,
+            projectId,
+            named,
+          );
+
+    return projectMarkdownResponse(markdown, projectId, asks);
   } catch (error) {
     logger.error("Error writing project.md sync route:", error);
     return jsonResponse(

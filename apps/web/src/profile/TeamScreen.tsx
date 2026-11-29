@@ -34,6 +34,7 @@ import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { Thumb } from "@/components/ui/Thumb";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam, type SharedWork } from "@/teams/client";
 import type { TeamView } from "@/teams/contracts";
@@ -91,7 +92,7 @@ export function TeamScreen() {
   const { view, teams, shared } = load;
   const owner = view.you === "owner";
   return (
-    <div className={`${styles["teamPage"]} ${enter["staged"]}`}>
+    <div className={cn(styles["teamPage"], enter["staged"])}>
       <header className={styles["teamHead"]}>
         <div>
           <Title
@@ -159,7 +160,7 @@ export function TeamScreen() {
                   {member.role === "owner" ? "owner" : "member"}
                 </span>
                 <span
-                  className={`${styles["teamWork"]} ${own["work"]}`}
+                  className={cn(styles["teamWork"], own["work"])}
                   title={work.map((project) => project.name).join(", ")}
                 >
                   {fewNames(work.map((project) => project.name))}
@@ -243,7 +244,7 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
     }
   };
   return (
-    <div className={`${own["start"]} ${enter["staged"]}`}>
+    <div className={cn(own["start"], enter["staged"])}>
       <div className={own["startAsk"]}>
         <ClaimOutcomes />
         <h1 className={styles["title"]}>Start a team</h1>
@@ -263,7 +264,7 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
             variant="surface"
             ref={field}
             id="team-start-name"
-            className={`${sheet["text"]} ${own["startField"]}`}
+            className={cn(sheet["text"], own["startField"])}
             aria-invalid={Boolean(problem)}
             aria-describedby={problem ? "team-start-problem" : undefined}
             maxLength={60}

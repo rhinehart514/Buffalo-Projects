@@ -13,7 +13,7 @@ import type { EventSourceRecord } from "@/events/schema";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 
 /**
- * A person asks to host an event (ADR 0007). The request is an Inbox message
+ * A person asks to host an event (ADR 0008). The request is an Inbox message
  * with one drafted event, so it waits in the same review queue as tips and
  * newsletters and goes live only when an admin approves it. Nothing about it
  * is public before then: no record, no page, no feed.

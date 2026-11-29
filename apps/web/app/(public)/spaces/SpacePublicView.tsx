@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import styles from "./SpaceRecord.module.css";
 
 import type { PublishedEventRead } from "@/composition/publicReads";
+import { cn } from "@/lib/utils";
 import type { PublicSpaceProjection } from "@/spaces/projections";
 
 export interface SpaceOperatorLink {
@@ -69,7 +70,7 @@ export function SpacePublicView({
     "An operator-approved Space connected to local activity.";
 
   return (
-    <article className={`${styles["recordPage"]} bp-system`}>
+    <article className={cn(styles["recordPage"], "bp-system")}>
       <div className={styles["frame"]}>
         <nav className={styles["breadcrumb"]} aria-label="Breadcrumb">
           <Link href="/spaces">Spaces</Link>

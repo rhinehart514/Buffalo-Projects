@@ -3,6 +3,7 @@ import { cronAuthorized } from "@/lib/http/cronAuth";
 import { buildJson } from "@/lib/http/response";
 import { projectImportEnabledFor } from "@/projectImport/http";
 import { buildersWithImportToken, runImport } from "@/projectImport/store";
+import { ensureShownWorkProjects } from "@/projectImport/workProject";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -29,6 +30,9 @@ export async function GET(request: Request) {
     }
     try {
       const result = await runImport(uid);
+      if (!("error" in result)) {
+        await ensureShownWorkProjects(uid);
+      }
       results.push({
         uid,
         outcome: "error" in result ? result.error : `${result.count} projects`,

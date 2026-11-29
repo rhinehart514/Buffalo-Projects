@@ -44,6 +44,7 @@ function vouch(overrides: Partial<OwnerVouch>): OwnerVouch {
     outcome: null,
     text: null,
     visible: true,
+    hiddenBy: null,
     ...overrides,
   };
 }
@@ -144,10 +145,31 @@ describe("VouchesPanel", () => {
 describe("vouchVisibility", () => {
   it("treats an unscoped vouch as shown and a missing project as not shown", () => {
     expect(
-      vouchVisibility({ visible: true, projectId: null }, undefined),
+      vouchVisibility(
+        { visible: true, hiddenBy: null, projectId: null },
+        undefined,
+      ),
     ).toEqual({ shown: true, label: "Shown on your Public page" });
     expect(
-      vouchVisibility({ visible: true, projectId: "gone" }, undefined).shown,
+      vouchVisibility(
+        { visible: true, hiddenBy: null, projectId: "gone" },
+        undefined,
+      ).shown,
     ).toBe(false);
+  });
+
+  it("says who hid a vouch, since only its owner can show their own", () => {
+    expect(
+      vouchVisibility(
+        { visible: false, hiddenBy: "owner", projectId: null },
+        undefined,
+      ).label,
+    ).toBe("Hidden by you. Show it again from your page");
+    expect(
+      vouchVisibility(
+        { visible: false, hiddenBy: "moderation", projectId: null },
+        undefined,
+      ).label,
+    ).toBe("Hidden by Buffalo Projects moderation");
   });
 });

@@ -159,7 +159,8 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
 
   it.each([
     { category: "platform" },
-    { openRoles: ["administrator"] },
+    { openRoles: ["designer"] },
+    { currentAsk: "Review this project" },
     { projectUrl: "javascript:alert(1)" },
     { applicationAssets: { resumeBullet: "Retired" } },
     { evidenceBindings: { instagramHandle: "retired" } },
@@ -186,21 +187,6 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
       "project-1",
       "builder-1",
       { slug: "my-proof-project" },
-    );
-  });
-
-  it("updates bounded canonical open roles", async () => {
-    const res = await PATCH(
-      makePatchRequest({ openRoles: ["designer", "developer"] }),
-      context,
-    );
-
-    expect(res.status).toBe(200);
-    expect(updateProject).toHaveBeenCalledWith(
-      "builder-1",
-      "project-1",
-      "builder-1",
-      { openRoles: ["designer", "developer"] },
     );
   });
 

@@ -1,5 +1,5 @@
 {
-  "base": "http://localhost:3123",
+  "base": "http://localhost:3480",
   "designMd": "DESIGN.md",
   "widths": [
     390,
@@ -30,6 +30,27 @@
         },
         "error": {
           "na": "A failed record read throws to the (profile) error boundary on the server; a browser route mock cannot reach it and malformed records 404 by design, so it is checked in the error boundary's own tests."
+        }
+      },
+      "bold": false
+    },
+    "project-page": {
+      "files": [
+        "apps/web/app/(profile)/b/[handle]/[project]/**",
+        "apps/web/app/(public)/asks/[id]/**",
+        "apps/web/src/profile/public/project/**",
+        "apps/web/src/projectEngagements/ui/**"
+      ],
+      "states": {
+        "default": "/b/dev-builder/dev-proj-public",
+        "one": "/b/maya-chen/mural",
+        "empty": "/b/dan-reyes/porch-sign",
+        "long": "/b/long-record/co-op-reconciliation",
+        "loading": {
+          "na": "Server-rendered with no loading boundary in this segment: the HTML arrives whole; the owner tools load only for a signed-in owner, which the gate never is."
+        },
+        "error": {
+          "na": "A failed project read throws to the (profile) error boundary on the server, which a browser route mock cannot reach; it is covered by that boundary's own tests."
         }
       },
       "bold": false

@@ -1,6 +1,7 @@
 import { buildJson } from "@/lib/http/response";
 import { projectImportRequest } from "@/projectImport/http";
 import { runImport } from "@/projectImport/store";
+import { ensureShownWorkProjects } from "@/projectImport/workProject";
 import { markWaitlistProject } from "@/waitlist/store";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export function POST(request: Request) {
         result.error === "not_connected" ? 409 : 502,
       );
     }
+    await ensureShownWorkProjects(uid);
     await markWaitlistProject(uid);
     return buildJson(result);
   });

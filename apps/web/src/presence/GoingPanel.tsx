@@ -15,6 +15,7 @@ import {
 
 import styles from "@/components/public/PublicDetail.module.css";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
+import { cn } from "@/lib/utils";
 
 const mineSchema = presenceOwnerSchema.pick({ upcoming: true, projects: true });
 
@@ -331,7 +332,7 @@ export function GoingPanel({
               onClick={() =>
                 void save().catch(() => setNote("That didn’t save. Try again."))
               }
-              className={`${styles["primary"]} flex-1 disabled:opacity-60`}
+              className={cn(styles["primary"], "flex-1 disabled:opacity-60")}
             >
               {mine ? "Save" : "I'm going"}
             </button>

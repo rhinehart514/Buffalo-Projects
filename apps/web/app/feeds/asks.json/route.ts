@@ -2,7 +2,7 @@ import { recordIdSchema } from "@buffalo/schema";
 
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { buildJson } from "@/lib/http/response";
-import { askJsonFeed } from "@/projectAsks/core";
+import { askJsonFeed, askStatusFilter } from "@/projectAsks/core";
 import { listPublicAsks } from "@/projectAsks/service";
 
 export const dynamic = "force-dynamic";
@@ -15,14 +15,16 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const cursor = params.get("cursor");
   const query = params.get("query") ?? "";
+  const status = askStatusFilter(params.get("status"));
   if (
+    !status ||
     (cursor && !recordIdSchema.safeParse(cursor).success) ||
     query.length > 120
   ) {
     return buildJson({ error: "Invalid query" }, 400);
   }
   try {
-    const page = await listPublicAsks(cursor, query);
+    const page = await listPublicAsks(cursor, query, status);
     const feed = askJsonFeed(page.asks, page.nextCursor);
     return new Response(JSON.stringify(feed), {
       headers: {

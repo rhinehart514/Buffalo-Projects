@@ -75,6 +75,7 @@ import {
 } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { cn } from "@/lib/utils";
 import { answerLine } from "@/organizations/employerAnswer";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
 import { readRoleAnswers } from "@/organizations/roleAnswersRead";
@@ -183,8 +184,7 @@ export function generateStaticParams(): Array<{ jobId: string }> {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await ensureOrganizationRecord();
-  const { jobId } = await params;
+  const [, { jobId }] = await Promise.all([ensureOrganizationRecord(), params]);
   const composed = findComposedJob(jobId);
   if (!composed) {
     const closed = findClosedJob(jobId);
@@ -360,8 +360,7 @@ function PausedJobListing({
 }
 
 export default async function JobDetailPage({ params }: Props) {
-  await ensureOrganizationRecord();
-  const { jobId } = await params;
+  const [, { jobId }] = await Promise.all([ensureOrganizationRecord(), params]);
   const composed = findComposedJob(jobId);
   if (!composed) {
     const closed = findClosedJob(jobId);
@@ -549,7 +548,7 @@ export default async function JobDetailPage({ params }: Props) {
                 ? `/jobs/employer/${employerCollection.slug}`
                 : compiledJob.employerPath
             }
-            className={`${styles["employerLink"]} focus-blue`}
+            className={cn(styles["employerLink"], "focus-blue")}
           >
             {employer} careers
             {employerCollection

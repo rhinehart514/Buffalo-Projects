@@ -20,6 +20,7 @@ import {
 } from "@/composition/publicBuilderReads";
 import type { BuilderReadModel } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 
 const getBuilderByHandle = vi.fn<PublicBuilderReadDependencies["getBuilder"]>();
 const getBuilderProjects =
@@ -29,6 +30,8 @@ const getVouchesForBuilder =
 const getWorkEntries = vi.fn<PublicBuilderReadDependencies["getProjectWork"]>();
 const listProfileCredits =
   vi.fn<PublicBuilderReadDependencies["getOrganizationCredits"]>();
+const listPartyCredits =
+  vi.fn<NonNullable<PublicBuilderReadDependencies["getPartyCredits"]>>();
 const dependencies: PublicBuilderReadDependencies = {
   getBuilder: getBuilderByHandle,
   getProjects: getBuilderProjects,
@@ -37,6 +40,7 @@ const dependencies: PublicBuilderReadDependencies = {
   getProjectWork: getWorkEntries,
   getOwnerCredits: vi.fn(async () => []),
   getOrganizationCredits: listProfileCredits,
+  getPartyCredits: listPartyCredits,
   getShownSkills: vi.fn(async () => []),
   getPublicWork: async (builderId, options) => {
     const entries = await getWorkEntries(builderId, {
@@ -58,18 +62,47 @@ const GET = createBuilderJsonHandler((input) =>
 
 const params = { params: Promise.resolve({ handle: "jordan" }) };
 
-const builtFor = {
+const builtFor: PublicEngagementCredit = {
   id: "engagement-1",
-  role: "requester" as const,
+  role: "requester",
   label: "Built for",
-  organizationId: "organization:hub",
-  organizationName: "The Hub",
-  organizationSlug: "the-hub",
+  partyLabel: "Asked for",
+  party: {
+    kind: "organization",
+    id: "organization:hub",
+    name: "The Hub",
+    path: "/organizations/the-hub",
+  },
   projectTitle: "Room booking",
   projectPath: "/b/jordan/room-booking",
   creditedAt: "2026-10-07T15:00:00.000Z",
 };
-
+const madeWith: PublicEngagementCredit = {
+  id: "engagement-2",
+  role: "contributor",
+  label: "Made with",
+  partyLabel: "Helped make",
+  party: { kind: "builder", id: "dan", name: "Dan Reyes", path: "/b/dan" },
+  projectTitle: "Room booking",
+  projectPath: "/b/jordan/room-booking",
+  creditedAt: "2026-10-08T15:00:00.000Z",
+};
+const helped: PublicEngagementCredit = {
+  id: "engagement-3",
+  role: "contributor",
+  label: "Made with",
+  partyLabel: "Helped make",
+  builderName: "Maya Chen",
+  party: {
+    kind: "builder",
+    id: "builder-1",
+    name: "Jordan Builder",
+    path: "/b/jordan",
+  },
+  projectTitle: "Mural wall",
+  projectPath: "/b/maya/mural-wall",
+  creditedAt: "2026-10-09T15:00:00.000Z",
+};
 describe("GET /b/[handle]/json GitHub wire bytes", () => {
   const stats = {
     commitActivity: [0, 1, 2],
@@ -137,6 +170,8 @@ describe("GET /b/[handle]/json GitHub wire bytes", () => {
         workEntries: [],
         ownerCreditsByProject: {},
         organizationCredits: [],
+        personCredits: [],
+        partyCredits: [],
       };
       const handler = createBuilderJsonHandler(async () => ({
         status: "found",
@@ -159,6 +194,7 @@ describe("GET /b/[handle]/json organization credits", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     listProfileCredits.mockResolvedValue([]);
+    listPartyCredits.mockResolvedValue([]);
     vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
     vi.mocked(getWorkEntries).mockResolvedValue([]);
     vi.mocked(getBuilderProjects).mockResolvedValue([
@@ -177,7 +213,8 @@ describe("GET /b/[handle]/json organization credits", () => {
       },
       { id: "private-project", title: "Private", privacy: "private" },
     ] as Project[]);
-    vi.mocked(listProfileCredits).mockResolvedValue([builtFor]);
+    vi.mocked(listProfileCredits).mockResolvedValue([builtFor, madeWith]);
+    listPartyCredits.mockResolvedValue([helped]);
   });
 
   it("lists accepted work and asks only about visible public Projects", async () => {
@@ -197,7 +234,13 @@ describe("GET /b/[handle]/json organization credits", () => {
     // SAFETY: the route returns this JSON shape; the assertions below check every field read.
     const data = (await res.json()) as {
       organizationCredits: unknown[];
-      trustGraph: { creditedByOrganization: number };
+      personCredits: unknown[];
+      creditsOnOthersProjects: unknown[];
+      trustGraph: {
+        creditedByOrganization: number;
+        creditedByPerson: number;
+        creditedOnOthersProjects: number;
+      };
     };
 
     // The link-only Project is visible through its token but carries no credit.
@@ -226,6 +269,37 @@ describe("GET /b/[handle]/json organization credits", () => {
       },
     ]);
     expect(data.trustGraph.creditedByOrganization).toBe(1);
+    // Credits from people ride beside the Organization ones, never inside them.
+    expect(data.personCredits).toEqual([
+      {
+        id: madeWith.id,
+        role: "contributor",
+        label: "Made with",
+        trust: "confirmed_by_person",
+        person: { name: "Dan Reyes", url: "https://buffalo.test/b/dan" },
+        project: {
+          title: "Room booking",
+          pageUrl: "https://buffalo.test/b/jordan/room-booking",
+        },
+        creditedAt: "2026-10-08T15:00:00.000Z",
+      },
+    ]);
+    expect(data.creditsOnOthersProjects).toEqual([
+      {
+        id: helped.id,
+        role: "contributor",
+        label: "Helped make",
+        trust: "confirmed_by_project_builder",
+        projectBuilder: "Maya Chen",
+        project: {
+          title: "Mural wall",
+          pageUrl: "https://buffalo.test/b/maya/mural-wall",
+        },
+        creditedAt: "2026-10-09T15:00:00.000Z",
+      },
+    ]);
+    expect(data.trustGraph.creditedByPerson).toBe(1);
+    expect(data.trustGraph.creditedOnOthersProjects).toBe(1);
   });
 
   it("keeps a link-only profile's token on credited Project links", async () => {
@@ -374,18 +448,14 @@ describe("GET /b/[handle]/json", () => {
     vi.mocked(getWorkEntries).mockResolvedValue([]);
   });
 
-  it.each(["projects", "vouches"])(
+  it.each(["projects"])(
     "returns an explicit unavailable response when the %s aggregate cannot be read",
-    async (aggregate) => {
+    async () => {
       const indexError = Object.assign(
         new Error("9 FAILED_PRECONDITION: The query requires an index."),
         { code: 9 },
       );
-      if (aggregate === "projects") {
-        vi.mocked(getBuilderProjects).mockRejectedValue(indexError);
-      } else {
-        vi.mocked(getVouchesForBuilder).mockRejectedValue(indexError);
-      }
+      vi.mocked(getBuilderProjects).mockRejectedValue(indexError);
 
       const response = await GET(
         new Request("https://buffalo.test/b/jordan/json"),
@@ -466,7 +536,7 @@ describe("GET /b/[handle]/json", () => {
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
   });
 
-  it("never serializes Firestore timestamp internals in public Vouches", async () => {
+  it("never reads or serializes Vouches on the public record", async () => {
     const completedAt = new Date("2026-05-10T14:00:00.000Z");
     vi.mocked(getBuilderProjects).mockResolvedValue([]);
     vi.mocked(getVouchesForBuilder).mockResolvedValue([
@@ -502,9 +572,9 @@ describe("GET /b/[handle]/json", () => {
       vouches: Array<{ completedAt: string | null }>;
     };
 
-    expect(body.vouches.map((vouch) => vouch.completedAt)).toEqual([
-      completedAt.toISOString(),
-    ]);
+    // Vouches are off the public record, so none are read or serialized.
+    expect(body.vouches).toEqual([]);
+    expect(getVouchesForBuilder).not.toHaveBeenCalled();
     expect(JSON.stringify(body)).not.toMatch(/_seconds|_nanoseconds/);
   });
 
@@ -670,6 +740,16 @@ describe("GET /b/[handle]/json", () => {
         },
         lastActiveAt: new Date("2026-05-09T12:00:00.000Z"),
       },
+      {
+        // Plenty of testimony, no inspectable evidence: must not outrank.
+        id: "project-2",
+        builderId: "builder-1",
+        slug: "quoted",
+        title: "Quoted",
+        description: "Praised, nothing to open.",
+        privacy: "public",
+        lastActiveAt: new Date("2026-05-08T12:00:00.000Z"),
+      },
     ] as any);
     vi.mocked(getWorkEntries).mockResolvedValue([
       {
@@ -693,6 +773,14 @@ describe("GET /b/[handle]/json", () => {
         outcome: "Working demo.",
         completedAt: new Date("2026-05-10T14:00:00.000Z"),
       },
+      ...["a", "b", "c", "d", "e"].map((id) => ({
+        id: `quoted-${id}`,
+        projectId: "project-2",
+        authorName: id,
+        authorRole: "Peer",
+        text: "Good work.",
+        completedAt: new Date("2026-05-10T14:00:00.000Z"),
+      })),
     ] as any);
 
     const res = await GET(
@@ -706,7 +794,7 @@ describe("GET /b/[handle]/json", () => {
         strongestWork: { title: string; pageUrl: string };
         recentVelocity: { activeSourceTypes: string[] };
       };
-      trustGraph: { loggedByMcp: number; vouchedByPerson: number };
+      trustGraph: { loggedByMcp: number };
       interfaces: {
         builderMcp: { package: string };
         hostedDiscoveryMcp?: unknown;
@@ -734,11 +822,16 @@ describe("GET /b/[handle]/json", () => {
       title: "RideMatch",
       pageUrl: "https://buffalo.test/b/jordan/ride-match",
       why: "Has inspectable live work or a source repository.",
-      evidenceCount: 9,
+      // The four items under this project's own evidence, not its ordering
+      // score. Its vouch stays off the public record.
+      evidenceCount: 4,
     });
     expect(data.agentBrief.recentVelocity.activeSourceTypes).toEqual(["mcp"]);
     expect(data.trustGraph.loggedByMcp).toBe(1);
-    expect(data.trustGraph.vouchedByPerson).toBe(1);
+    // Testimony is shown, never tallied.
+    expect(data.trustGraph).not.toHaveProperty("vouchedByPerson");
+    expect(data).not.toHaveProperty("vouchCount");
+    expect(data.projects[0]).not.toHaveProperty("vouchCount");
     expect(data.interfaces.builderMcp.package).toBe("buffalo-projects-mcp");
     expect(data.interfaces).not.toHaveProperty("hostedDiscoveryMcp");
     expect(data.projects[0]?.pageUrl).toBe(
@@ -748,7 +841,6 @@ describe("GET /b/[handle]/json", () => {
       "live_artifact",
       "source_repository",
       "supporting_link",
-      "vouch",
       "work_log",
     ]);
     expect(data.workLog[0]).toMatchObject({
@@ -763,7 +855,7 @@ describe("GET /b/[handle]/json", () => {
     });
   });
 
-  it("filters project-linked work logs and vouches to visible projects", async () => {
+  it("filters project-linked work logs to visible projects and shows no vouches", async () => {
     vi.mocked(getBuilderByHandle).mockResolvedValue({
       uid: "builder-1",
       name: "Jordan Builder",
@@ -895,8 +987,7 @@ describe("GET /b/[handle]/json", () => {
         recentCommits: Array<{ message: string }>;
       } | null;
       workLog: Array<{ github?: { message?: string | null } }>;
-      vouches: Array<{ text: string | null }>;
-      vouchCount: number;
+      vouches: Array<{ text: string | null; confirmed: boolean }>;
     };
 
     expect(publicData.github?.topRepos.map((repo) => repo.name)).toEqual([
@@ -913,11 +1004,8 @@ describe("GET /b/[handle]/json", () => {
       undefined,
       "public commit",
     ]);
-    expect(publicData.vouches.map((vouch) => vouch.text)).toEqual([
-      "Saw the public project.",
-      "Saw the builder work.",
-    ]);
-    expect(publicData.vouchCount).toBe(2);
+    expect(publicData.vouches).toEqual([]);
+    expect(publicData).not.toHaveProperty("vouchCount");
 
     const privateRes = await GET(
       new Request("https://buffalo.test/b/jordan/json?token=private-token"),
@@ -929,8 +1017,7 @@ describe("GET /b/[handle]/json", () => {
         recentCommits: Array<{ message: string }>;
       } | null;
       workLog: Array<{ github?: { message?: string | null } }>;
-      vouches: Array<{ text: string | null }>;
-      vouchCount: number;
+      vouches: Array<{ text: string | null; confirmed: boolean }>;
     };
 
     expect(privateData.github?.topRepos.map((repo) => repo.name)).toEqual([
@@ -944,10 +1031,7 @@ describe("GET /b/[handle]/json", () => {
       undefined,
       "public commit",
     ]);
-    expect(privateData.vouches.map((vouch) => vouch.text)).toEqual([
-      "Saw the public project.",
-      "Saw the builder work.",
-    ]);
-    expect(privateData.vouchCount).toBe(2);
+    expect(privateData.vouches).toEqual([]);
+    expect(privateData).not.toHaveProperty("vouchCount");
   });
 });

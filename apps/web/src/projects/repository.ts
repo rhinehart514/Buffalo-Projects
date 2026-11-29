@@ -278,6 +278,30 @@ export async function getBuilderProjects(
   return [...own, ...coOwned];
 }
 
+/** Projects another builder keeps that this one co-owns, most recently active first. */
+export async function getCoOwnedProjects(
+  builderId: string,
+  database: Firestore = adminDb,
+): Promise<Project[]> {
+  const snapshot = await database
+    .collectionGroup("projects")
+    .where("coOwnerIds", "array-contains", builderId)
+    .get();
+  return snapshot.docs
+    .flatMap((doc) => {
+      const ownerId = doc.ref.parent.parent?.id;
+      const project =
+        ownerId && ownerId !== builderId
+          ? safeProjectFromSnapshot(doc, ownerId)
+          : null;
+      return project ? [project] : [];
+    })
+    .sort(
+      (left, right) =>
+        right.lastActiveAt.getTime() - left.lastActiveAt.getTime(),
+    );
+}
+
 type ProjectPagePresence = Pick<
   Project,
   "builderId" | "coOwnerIds" | "ownerPageHidden" | "ownerPageVisible"

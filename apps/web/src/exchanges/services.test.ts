@@ -108,7 +108,7 @@ describe("an agreement with the listed contents", () => {
     const answered = applyMove(
       openExchange(
         {
-          kind: "ask",
+          kind: "question",
           subject: "Open?",
           with: { kind: "person", name: "Dana" },
           sent: true,

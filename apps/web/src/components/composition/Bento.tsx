@@ -50,7 +50,7 @@ export function Bento({
 
 const bentoTileVariants = cva(
   // Keep column spans as literal classes so Tailwind includes them in the build.
-  "flex min-h-[10.5rem] flex-col overflow-hidden rounded-control border border-border",
+  "flex min-h-42 flex-col overflow-hidden rounded-control border border-border",
   {
     variants: {
       // How many of the 4 columns this tile occupies at `lg`. Everything is

@@ -27,6 +27,7 @@ import { CoverImage } from "@/components/ui/CoverImage";
 import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
 import { Thumb } from "@/components/ui/Thumb";
+import { cn } from "@/lib/utils";
 
 const WEEKDAY = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
@@ -284,8 +285,11 @@ export function WeekView({
   const opened = eventId
     ? model.calls.find((call) => call.id === eventId)
     : undefined;
+  // On whether a sheet is open, not on the call: a fresh read makes a new
+  // object for the same call, which is no reason to bind the key again.
+  const isOpen = opened !== undefined;
   useEffect(() => {
-    if (!opened) {
+    if (!isOpen) {
       return undefined;
     }
     function onKey(event: KeyboardEvent) {
@@ -295,7 +299,7 @@ export function WeekView({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [opened]);
+  }, [isOpen]);
   // The sheet takes focus when it opens and hands it back to the event that
   // opened it when it closes, so the keyboard never gets lost behind it.
   const sheet = useRef<HTMLElement>(null);
@@ -341,7 +345,7 @@ export function WeekView({
     });
   return (
     <div className={w["page"]} data-open={opened ? "true" : undefined}>
-      <div className={`${w["main"]} ${enter["view"]}`}>
+      <div className={cn(w["main"], enter["view"])}>
         <ForYou items={todo} actions={actions} />
         <div className={w["bandWrap"]}>
           <div className={w["bandTools"]}>

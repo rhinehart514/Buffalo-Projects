@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 import { cycleRecordSchema } from "@/buildCycles/contracts";
+import { responseViewSchema } from "@/exchanges/projectContracts";
 import { exhibitRecordSchema } from "@/exhibits/contracts";
 import { askRecordSchema } from "@/projectAsks/contracts";
-import { responseViewSchema } from "@/projectAsks/responseProjection";
 import { productionRecordSchema } from "@/weeklyProduction/contracts";
 
 export const workspaceProjectSchema = z.object({
@@ -11,7 +11,6 @@ export const workspaceProjectSchema = z.object({
   builderId: z.string(),
   title: z.string(),
   privacy: z.enum(["public", "private", "link", "encrypted"]),
-  currentAsk: z.string().nullish(),
   description: z.string().nullish(),
 });
 

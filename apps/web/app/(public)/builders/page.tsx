@@ -12,6 +12,7 @@ import {
 import { builderProfileStartPath } from "@/lib/builderProfileGuard";
 import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import { DirectorySwitch } from "@/record/DirectorySwitch";
 import { logger } from "@/utils/logger";
 
@@ -161,12 +162,12 @@ export default async function BuildersPage() {
   });
 
   return (
-    <article className={`${styles["page"]} bp-system`}>
+    <article className={cn(styles["page"], "bp-system")}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <header className={`${styles["frame"]} ${styles["hero"]}`}>
+      <header className={cn(styles["frame"], styles["hero"])}>
         <DirectorySwitch current="builders" />
         <h1 className={styles["title"]}>Builders in Buffalo</h1>
         <p className={styles["lede"]}>

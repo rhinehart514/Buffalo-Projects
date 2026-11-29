@@ -12,6 +12,7 @@ import { Panel } from "@/components/patterns/Panel";
 import { say } from "@/components/patterns/Say/say";
 import { Check } from "@/components/ui/Check";
 import { Key } from "@/components/ui/Key";
+import { cn } from "@/lib/utils";
 import { PAPER_WORDS, type HeldChange } from "@/papers/contracts";
 
 /** How long a typed date waits for the next key before it is saved. */
@@ -122,7 +123,7 @@ export function PaperPanel({
     });
     actions.hold(paper.kind, to).catch(() =>
       say({
-        text: "Couldn’t save that paper. Nothing changed. Try again.",
+        text: "Couldn’t save that document. Nothing changed. Try again.",
         keep: true,
         irreversible: true,
       }),
@@ -145,7 +146,7 @@ export function PaperPanel({
           {door.lead.word}
         </span>
       </p>
-      <ul className={styles["papers"]} aria-label="Papers it asks for">
+      <ul className={styles["papers"]} aria-label="Documents it asks for">
         {door.papers.map((paper) => (
           <li key={paper.kind} className={styles["paper"]}>
             <button
@@ -175,7 +176,7 @@ export function PaperPanel({
             </button>
             <span
               key={paper.word}
-              className={`${styles["word"]} ${styles["swap"]}`}
+              className={cn(styles["word"], styles["swap"])}
               data-tone={paper.tone}
             >
               {paper.word}

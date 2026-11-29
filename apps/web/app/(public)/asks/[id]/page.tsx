@@ -1,46 +1,65 @@
 import { recordIdSchema } from "@buffalo/schema";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
-import { AskResponseForm } from "@/building/ui/AskResponseForm";
-import { PublicBuildFrame } from "@/building/ui/PublicBuildViews";
-import { getPublicAsk } from "@/projectAsks/service";
+import { getBuilder } from "@/builders/service";
+import { publicPageMetadata } from "@/lib/publicPages";
+import { ProjectPageRoute } from "@/profile/public/project/ProjectPageRoute";
+import { getPublicAskPlace } from "@/projectAsks/service";
 
 export const dynamic = "force-dynamic";
+
+/** An ask and the handle of the person whose Project it is on. */
+const readAsk = cache(async (id: string) => {
+  if (!recordIdSchema.safeParse(id).success) {
+    return null;
+  }
+  const place = await getPublicAskPlace(id);
+  if (!place) {
+    return null;
+  }
+  const owner = await getBuilder(place.project.ownerId);
+  return owner?.handle ? { ...place, handle: owner.handle } : null;
+});
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const found = await readAsk(id);
+  if (!found) {
+    return publicPageMetadata({ title: "Ask not found" });
+  }
+  const { ask } = found;
+  return publicPageMetadata({
+    title: ask.title,
+    description: ask.text,
+    alternates: { canonical: ask.url },
+  });
+}
+
+/**
+ * An ask's own address is its Project's page with that ask leading and its
+ * answer open: one object, not a second page about it.
+ */
 export default async function AskPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!recordIdSchema.safeParse(id).success) {
-    notFound();
-  }
-  const ask = await getPublicAsk(id);
-  if (!ask) {
+  const found = await readAsk(id);
+  if (!found) {
     notFound();
   }
   return (
-    <PublicBuildFrame
-      title={ask.title}
-      description={`${ask.kind === "need" ? "Request" : "Offer"} · ${ask.status} · expires ${ask.expiresOn}`}
-    >
-      <article className="build-exhibit">
-        <p className="build-preview">{ask.text}</p>
-        {ask.resolution ? (
-          <p>
-            <strong>Resolution:</strong> {ask.resolution}
-          </p>
-        ) : null}
-        <small>
-          Last updated {ask.updatedAt}. The source Project owner controls this
-          request. Responding is not a commitment, referral or grant of access.
-        </small>
-        {ask.status === "open" ? (
-          <AskResponseForm askId={ask.id} />
-        ) : (
-          <p>This ask is {ask.status}; new responses are closed.</p>
-        )}
-      </article>
-    </PublicBuildFrame>
+    <ProjectPageRoute
+      handle={found.handle}
+      projectRef={found.project.projectId}
+      focusAskId={found.ask.id}
+    />
   );
 }

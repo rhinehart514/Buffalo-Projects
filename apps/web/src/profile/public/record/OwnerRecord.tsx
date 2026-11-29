@@ -23,6 +23,7 @@ import {
 import { TextEditor } from "./Statement";
 
 import { backgroundSchema, type Background } from "@/background/contracts";
+import { DetailProperties } from "@/components/patterns/Detail";
 import { Button } from "@/components/ui/Button";
 import type { BuilderPrivacy } from "@/domain/builderPrivacy";
 import { GripVertical } from "@/icons";
@@ -48,6 +49,8 @@ export interface OwnerApi {
     team: readonly string[],
   ): Promise<void>;
   setPrivacy(privacy: BuilderPrivacy): Promise<void>;
+  /** Hide or show one vouch the person received. */
+  setVouchVisible(id: string, visible: boolean): Promise<void>;
 }
 
 const JSON_HEADERS = { "content-type": "application/json" };
@@ -86,6 +89,17 @@ export const ownerApi: OwnerApi = {
           repo,
           choice: atLevel({ show: true, team: [...team] }, level),
         }),
+      },
+      "That didn’t save. Nothing changed.",
+    );
+  },
+  async setVouchVisible(id, visible) {
+    await clientRequest(
+      `/api/builder/me/vouches/${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ visible }),
       },
       "That didn’t save. Nothing changed.",
     );
@@ -232,6 +246,34 @@ export function OwnerRecord({
               ? `${fact.title} is on your page.`
               : `${fact.title} is on your page. Only you can see it until you publish.`
             : `${fact.title} is back on your shelf.`,
+      ).catch(() => undefined),
+    [api, change],
+  );
+
+  const setVouch = useCallback(
+    (fact: WorkFact, isPublic: boolean) =>
+      change(
+        (now) => ({
+          ...now,
+          work: now.work.map((item) =>
+            item.id === fact.id && item.kind === "vouch"
+              ? { ...item, isPublic }
+              : item,
+          ),
+        }),
+        (now) =>
+          api.setVouchVisible(
+            fact.id,
+            now.work.find(
+              (item) => item.id === fact.id && item.kind === "vouch",
+            )?.isPublic === true,
+          ),
+        (now) =>
+          isPublic
+            ? pageReachesVisitors(now)
+              ? `What ${fact.title} said is on your page.`
+              : `What ${fact.title} said is on your page. Only you can see it until you publish.`
+            : `What ${fact.title} said is hidden from your page.`,
       ).catch(() => undefined),
     [api, change],
   );
@@ -423,6 +465,8 @@ export function OwnerRecord({
       );
       if (fact?.kind === "made") {
         void setWork(fact, !fact.isPublic);
+      } else if (fact?.kind === "vouch" && !fact.held) {
+        void setVouch(fact, !fact.isPublic);
       }
     },
     dropOver: over,
@@ -510,24 +554,19 @@ export function OwnerRecord({
           </p>
         )}
       </section>
-      <section className={styles["plate"]} aria-labelledby="record-reads">
-        <div className={styles["plateHead"]}>
-          <h2 className={styles["plateTitle"]} id="record-reads">
-            How visitors read it
-          </h2>
-        </div>
+      <DetailProperties title="How visitors read it">
         <p className={styles["quiet"]}>
           {pageReachesVisitors(facts)
             ? `Anyone with the address sees ${reads.join(", ")}. Nothing else on this page reaches them.`
             : `Right now no one but you can open this page. Once it’s public, a visitor sees ${reads.join(", ")}.`}
         </p>
-      </section>
+      </DetailProperties>
       {extras}
     </>
   );
 
   return (
-    <div ref={pageRef} data-instrument="">
+    <div ref={pageRef}>
       <div>
         <RecordPage
           view={view}

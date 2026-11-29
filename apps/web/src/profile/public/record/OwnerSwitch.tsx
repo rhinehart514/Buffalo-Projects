@@ -10,8 +10,6 @@ import { recordFactsSchema, type RecordFacts } from "./recordView";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { useProfileOwner, type SubscribeToOwnerAuth } from "@/profile/owner";
 
-import "@/tokens/profileInstrument.css";
-
 const ownerPageResponse = z.object({
   owner: z.boolean(),
   facts: recordFactsSchema.optional(),
@@ -107,7 +105,7 @@ export function OwnerSwitch({
   }
   if (state.kind === "opening") {
     return (
-      <div className={styles["page"]} data-instrument="" aria-busy="true">
+      <div className={styles["scope"]} aria-busy="true">
         <p className={styles["quiet"]} role="status">
           Opening your page…
         </p>

@@ -113,7 +113,7 @@ export function HandleInput({
       <div
         id={`${id}-status`}
         aria-live="polite"
-        className="min-h-[1rem] text-[12px]"
+        className="min-h-4 text-[12px]"
       >
         <AnimatePresence initial={false}>
           {showAvailable && (

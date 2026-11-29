@@ -77,9 +77,12 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 function typicalPostedPay(
   pay: readonly PostedPaySummary[],
 ): { range: string; unit: string } | null {
-  const largest = [...pay].sort(
-    (left, right) => right.postings - left.postings,
-  )[0];
+  let largest: PostedPaySummary | undefined;
+  for (const summary of pay) {
+    if (!largest || summary.postings > largest.postings) {
+      largest = summary;
+    }
+  }
   if (!largest || largest.medianLow === null || largest.medianHigh === null) {
     return null;
   }

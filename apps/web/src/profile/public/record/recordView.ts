@@ -28,7 +28,7 @@ export type Reach = "Only you" | "Public" | "Shown" | "Hidden";
 
 /** Who stands behind a statement, and when they said it. */
 export interface Signer {
-  readonly verb: "Said by" | "Reported by" | "Vouched by";
+  readonly verb: "Said by" | "Reported by";
   readonly who: string;
   /** ISO time, or null when the source gives none. */
   readonly at: string | null;
@@ -64,8 +64,34 @@ export interface WorkFact {
   readonly at: string | null;
   /** What the shelf says about it: "9 commits in the last 30 days". */
   readonly detail?: string | null | undefined;
+  /** Its Stage as a word, read from the Grid: "Building", "Live". */
+  readonly stage?: string | null | undefined;
   /** The people the owner named on it, kept when its sharing changes. */
   readonly team?: readonly string[] | undefined;
+  /** Hidden by Buffalo Projects, so only Buffalo Projects can show it again. */
+  readonly held?: true | undefined;
+}
+
+/**
+ * What the person is credited for on someone else's project, once both the
+ * project's builder and the person agreed to show it. Never the person's own.
+ */
+export interface CreditFact {
+  readonly id: string;
+  /** Their part, from their side: "Helped make". */
+  readonly part: string;
+  readonly title: string;
+  /** The project's page, when it has one. */
+  readonly href: string | null;
+  /** The project's builder, who confirmed it. */
+  readonly of: string | null;
+  readonly at: string;
+}
+
+/** A place the person is elsewhere, as they gave it. */
+export interface LinkFact {
+  readonly label: string;
+  readonly href: string;
 }
 
 export interface RecordFacts {
@@ -74,6 +100,8 @@ export interface RecordFacts {
   readonly oneLiner: string | null;
   readonly avatarUrl: string | null;
   readonly privacy: BuilderPrivacy;
+  readonly links: readonly LinkFact[];
+  readonly lastActiveAt: string | null;
   /** PUBLIC_PROFILES_OPEN: whether any visitor can open a profile at all. */
   readonly profilesOpen: boolean;
   readonly wants: {
@@ -90,6 +118,8 @@ export interface RecordFacts {
     readonly saidAt: string | null;
   };
   readonly work: readonly WorkFact[];
+  /** Credits on others' projects: work too, but never theirs to hide. */
+  readonly credits: readonly CreditFact[];
   /** Work Projects only the owner can see; a count, never their titles. */
   readonly hiddenProjects: number;
 }
@@ -103,6 +133,8 @@ export const recordFactsSchema: z.ZodType<RecordFacts> = z.object({
   oneLiner: z.string().nullable(),
   avatarUrl: z.string().nullable(),
   privacy: builderPrivacySchema,
+  links: z.array(z.object({ label: z.string(), href: z.string() })),
+  lastActiveAt: iso,
   profilesOpen: z.boolean(),
   wants: z.object({
     kinds: z.array(wantKindSchema),
@@ -131,11 +163,63 @@ export const recordFactsSchema: z.ZodType<RecordFacts> = z.object({
       ]),
       at: iso,
       detail: z.string().nullable().optional(),
+      stage: z.string().nullable().optional(),
       team: z.array(z.string()).optional(),
+      held: z.literal(true).optional(),
+    }),
+  ),
+  credits: z.array(
+    z.object({
+      id: z.string(),
+      part: z.string(),
+      title: z.string(),
+      href: z.string().nullable(),
+      of: z.string().nullable(),
+      at: z.string(),
     }),
   ),
   hiddenProjects: z.number().int().min(0),
 });
+
+/** Where a row stands, said as words: who stands behind it, and when. */
+export interface Standing {
+  readonly word: string;
+  readonly tone: "good" | "quiet";
+  readonly at: string | null;
+}
+
+export interface WorkRow {
+  /** `${kind}:${id}`, as the owner's controls name it. */
+  readonly id: string;
+  readonly title: string;
+  /** What it is, in its own words. */
+  readonly line: string | null;
+  /** What the shelf says about it: "9 commits in the last 30 days". */
+  readonly detail: string | null;
+  /** Its Stage as a word, when the Grid reads one. */
+  readonly stage: string | null;
+  readonly href: string | null;
+  /** Their part: "Makes it", "Helped make". */
+  readonly part: string;
+  /** Whose project it is, when it is not theirs. */
+  readonly of: string | null;
+  readonly standing: Standing;
+  /** Present for the owner only. */
+  readonly reach?: Reach | undefined;
+  /** A credit is shown by both sides, so the owner cannot hide it here. */
+  readonly fixed?: true | undefined;
+}
+
+export interface WitnessRow {
+  readonly id: string;
+  readonly who: string;
+  readonly said: string;
+  readonly standing: Standing;
+  /** Present for the owner only. */
+  readonly reach?: Reach | undefined;
+  /** Hidden by Buffalo Projects: the owner has no control to change it. */
+  readonly held?: true | undefined;
+}
 
 export interface RecordView {
   readonly audience: Audience;
@@ -148,13 +232,19 @@ export interface RecordView {
     readonly statements: readonly StatementModel[];
     readonly reach?: Reach | undefined;
   } | null;
-  readonly work: readonly StatementModel[];
+  /** One row per thing they made or helped make. */
+  readonly work: readonly WorkRow[];
+  /** What others who saw the work said, kept apart from the work itself. */
+  readonly witnessed: readonly WitnessRow[];
   readonly roles: {
     readonly statements: readonly StatementModel[];
     readonly reach?: Reach | undefined;
   } | null;
   /** The owner's own projects not on the page yet. Empty for visitors. */
   readonly shelf: readonly WorkFact[];
+  /** Where they are elsewhere, as they gave it. */
+  readonly links: readonly LinkFact[];
+  readonly lastActiveAt: string | null;
 }
 
 /** Whether a visitor can open the page today. */
@@ -220,34 +310,67 @@ function roleText(role: PastRole): string {
     .join(" · ");
 }
 
-function workStatement(
+function whoWord(facts: RecordFacts, audience: Audience, fact: WorkFact) {
+  return fact.source.by === "github"
+    ? "Reported by GitHub"
+    : `Said by ${personWord(facts, audience)}`;
+}
+
+function reachOf(isPublic: boolean, audience: Audience): Reach | undefined {
+  return audience === "owner" ? (isPublic ? "Public" : "Only you") : undefined;
+}
+
+function workRow(
   fact: WorkFact,
   facts: RecordFacts,
   audience: Audience,
-): StatementModel {
-  const signer: Signer =
-    fact.source.by === "github"
-      ? { verb: "Reported by", who: "GitHub", at: fact.at }
-      : fact.source.by === "vouch"
-        ? { verb: "Vouched by", who: fact.source.name, at: fact.at }
-        : { verb: "Said by", who: personWord(facts, audience), at: fact.at };
-  const text =
-    fact.kind === "vouch"
-      ? (fact.line ?? fact.title)
-      : fact.line
-        ? `${fact.title}: ${fact.line}`
-        : fact.title;
+): WorkRow {
   return {
     id: `${fact.kind}:${fact.id}`,
-    text,
-    signer,
+    title: fact.title,
+    line: fact.line,
+    detail: fact.detail ?? null,
+    stage: fact.stage ?? null,
     href: fact.href,
-    reach:
-      audience === "owner"
-        ? fact.isPublic
-          ? "Public"
-          : "Only you"
-        : undefined,
+    part: "Makes it",
+    of: null,
+    standing: {
+      word: whoWord(facts, audience, fact),
+      tone: "quiet",
+      at: fact.at,
+    },
+    reach: reachOf(fact.isPublic, audience),
+  };
+}
+
+function creditRow(credit: CreditFact, audience: Audience): WorkRow {
+  return {
+    id: `credit:${credit.id}`,
+    title: credit.title,
+    line: null,
+    detail: null,
+    stage: null,
+    href: credit.href,
+    part: credit.part,
+    of: credit.of,
+    standing: {
+      word: credit.of ? `Confirmed by ${credit.of}` : "Confirmed",
+      tone: "good",
+      at: credit.at,
+    },
+    reach: audience === "owner" ? "Public" : undefined,
+    fixed: true,
+  };
+}
+
+function witnessRow(fact: WorkFact, audience: Audience): WitnessRow {
+  return {
+    id: `vouch:${fact.id}`,
+    who: fact.title,
+    said: fact.line ?? fact.title,
+    standing: { word: "Not confirmed", tone: "quiet", at: fact.at },
+    reach: reachOf(fact.isPublic, audience),
+    held: fact.held,
   };
 }
 
@@ -302,10 +425,16 @@ export function recordView(facts: RecordFacts, audience: Audience): RecordView {
         }
       : null;
 
-  const work = facts.work
-    .filter((fact) => fact.isPublic)
-    .map((fact) => workStatement(fact, facts, audience));
-
+  // A vouch the owner hid stays on their own page so they can show it again.
+  const work = [
+    ...facts.work
+      .filter((fact) => fact.kind !== "vouch" && fact.isPublic)
+      .map((fact) => workRow(fact, facts, audience)),
+    ...facts.credits.map((credit) => creditRow(credit, audience)),
+  ];
+  const witnessed = facts.work
+    .filter((fact) => fact.kind === "vouch" && (fact.isPublic || owner))
+    .map((fact) => witnessRow(fact, audience));
   return {
     audience,
     name: facts.name,
@@ -314,7 +443,10 @@ export function recordView(facts: RecordFacts, audience: Audience): RecordView {
     oneLiner,
     wants,
     work,
+    witnessed,
     roles,
+    links: facts.links,
+    lastActiveAt: facts.lastActiveAt,
     shelf: owner
       ? facts.work.filter((fact) => fact.kind === "made" && !fact.isPublic)
       : [],
@@ -343,6 +475,11 @@ export function visitorReads(facts: RecordFacts): string[] {
   }
   if (view.work.length > 0) {
     parts.push(plural(view.work.length, "piece of work", "pieces of work"));
+  }
+  if (view.witnessed.length > 0) {
+    parts.push(
+      plural(view.witnessed.length, "person who saw it", "people who saw it"),
+    );
   }
   if (view.roles) {
     parts.push(plural(view.roles.statements.length, "past role", "past roles"));

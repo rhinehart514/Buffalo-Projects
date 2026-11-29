@@ -18,7 +18,9 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { seedEngagements } from "./seedEngagements.mjs";
 import { seedProfileStates } from "./seedProfileStates.mjs";
+import { seedVouches } from "./seedVouches.mjs";
 
 const projectId =
   process.env["FIREBASE_PROJECT_ID"] ||
@@ -191,8 +193,6 @@ async function seedDevBuilder(db, uid) {
         "Captured and stored a full game of shot data on the first deploy.",
       ],
       supportingUrls: ["https://example.com/pucktracker-demo"],
-      currentAsk:
-        "Looking for a hockey-ops mentor to pressure-test the heatmap model before next season.",
       metricLabel: "Games tracked",
       metricValue: "12",
     },
@@ -220,7 +220,6 @@ async function seedDevBuilder(db, uid) {
       order: i,
       collaborators: [],
       collaboratorIds: [],
-      openRoles: [],
       pageConfig: {
         showMetrics: true,
         showActivity: true,
@@ -408,7 +407,6 @@ async function seedProductRecord(db) {
     order: 0,
     collaborators: [],
     collaboratorIds: [],
-    openRoles: [],
     pageConfig: {
       showMetrics: true,
       showActivity: true,
@@ -628,6 +626,8 @@ async function main() {
       await seedProductRecord(db);
       await seedNetworkOrganizer(db, devUid);
       await seedProfileStates(db, devUid);
+      await seedEngagements(db, devUid, participantUid);
+      await seedVouches(db, devUid);
 
       for (const entry of seed.builders) {
         const builder = entry.builder;
@@ -654,7 +654,6 @@ async function main() {
           order: 0,
           collaborators: [],
           collaboratorIds: [],
-          openRoles: project.openRoles ?? [],
           pageConfig: {
             showMetrics: true,
             showActivity: true,

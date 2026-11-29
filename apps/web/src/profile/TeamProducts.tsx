@@ -16,6 +16,7 @@ import { useProfile } from "./useProfile";
 
 import { Face } from "@/components/ui/Face";
 import { Thumb } from "@/components/ui/Thumb";
+import { cn } from "@/lib/utils";
 
 function Line({ line }: { line: ProductLine }) {
   const { row, owner } = line;
@@ -106,7 +107,11 @@ export function TeamProducts() {
         </span>
       </h2>
       <div
-        className={`${stage["products"]} ${styles["teamProducts"]} ${own["products"]}`}
+        className={cn(
+          stage["products"],
+          styles["teamProducts"],
+          own["products"],
+        )}
       >
         {groups.map((group) => (
           <Group key={group.stage} group={group} named={groups.length > 1} />

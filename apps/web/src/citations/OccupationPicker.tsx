@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 
 import { FigureCaption, WageFieldDiagram } from "./Diagrams";
 import { citationKitPath } from "./kit";
@@ -24,14 +24,16 @@ export function OccupationPicker({
 }) {
   const [query, setQuery] = useState("");
   const [marked, setMarked] = useState<string | null>(null);
-  const searching = query.trim() !== "";
+  // The field keeps up with typing; the list and the blue strokes follow.
+  const shownQuery = useDeferredValue(query);
+  const searching = shownQuery.trim() !== "";
   const matches = useMemo(() => {
-    const words = query.toLowerCase().split(/\s+/u).filter(Boolean);
+    const words = shownQuery.toLowerCase().split(/\s+/u).filter(Boolean);
     return occupations.filter((occupation) => {
       const text = `${occupation.title} ${occupation.socCode}`.toLowerCase();
       return words.every((word) => text.includes(word));
     });
-  }, [occupations, query]);
+  }, [occupations, shownQuery]);
   const lit = useMemo(
     () => (searching ? new Set(matches.map((match) => match.socCode)) : null),
     [matches, searching],
@@ -46,7 +48,7 @@ export function OccupationPicker({
           {searching ? " Your search is in blue." : ""}
         </FigureCaption>
       </figure>
-      <div className="mt-10 max-w-[36rem]">
+      <div className="mt-10 max-w-144">
         <Input
           type="search"
           aria-label="Find an occupation"
@@ -63,7 +65,7 @@ export function OccupationPicker({
         {matches.map((occupation) => (
           <li key={occupation.socCode} className="break-inside-avoid">
             <Link
-              className="inline-flex min-h-[32px] items-center text-[14px] leading-6 text-[var(--bp-text)] underline-offset-4 hover:underline"
+              className="inline-flex min-h-8 items-center text-[14px] leading-6 text-[var(--bp-text)] underline-offset-4 hover:underline"
               href={citationKitPath(occupation.socCode)}
               onPointerEnter={() => setMarked(occupation.socCode)}
               onPointerLeave={() => setMarked(null)}

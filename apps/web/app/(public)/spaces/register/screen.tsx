@@ -11,6 +11,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
+import { cn } from "@/lib/utils";
 import { watchSignedIn } from "@/presence/clientAuth";
 
 const LEAD =
@@ -157,7 +158,7 @@ function Received() {
 export function SpaceRegistration() {
   const [received, setReceived] = useState(false);
   return (
-    <article className={`${styles["page"]} bp-system`}>
+    <article className={cn(styles["page"], "bp-system")}>
       <div className={styles["plate"]}>
         <Link href="/spaces" className={styles["back"]}>
           ← Spaces
@@ -215,7 +216,7 @@ export function RegisterSpaceSheet({ className }: { className?: string }) {
       >
         <Dialog.Portal>
           <Dialog.Backdrop className={styles["backdrop"]} />
-          <Dialog.Popup className={`${styles["sheet"]} bp-system`}>
+          <Dialog.Popup className={cn(styles["sheet"], "bp-system")}>
             <Dialog.Title className={styles["sheetTitle"]}>
               {received ? "Space registered" : "Register your space"}
             </Dialog.Title>

@@ -9,8 +9,7 @@ import type { SelectionRule } from "@/services/propose";
  * were. For duplicate postings, `accept` merges, `reject` keeps both, and the
  * band between is listed in the refresh report for a person.
  *
- * Reviewed 2026-09-25 against the calibration table from `pnpm jobs:eval`
- * (docs/typed-ingestion/entries/jev-jobs.md). Re-run the eval before moving
+ * Reviewed 2026-09-25 against the calibration table from `pnpm jobs:eval`. Re-run the eval before moving
  * a threshold.
  */
 export const JOB_DECISION_GATES = {
@@ -44,9 +43,8 @@ export const JOB_DECISION_GATES = {
  * `floor` (experience then publishes the smallest number of years).
  *
  * Tuned 2026-09-25 by `tuneRules` (best F0.5, strictest tied rule) on the
- * tune half of 52 labeled postings; held-out numbers are in
- * docs/typed-ingestion/entries/propose-pick.md. Re-run `pnpm jobs:eval`
- * before moving a value.
+ * tune half of 52 labeled postings; `pnpm jobs:eval` prints the held-out
+ * numbers. Re-run it before moving a value.
  */
 export const JOB_FACT_RULES = {
   // Pay spans at 0.5-0.7 are the labeled pay 27% of the time; the margin

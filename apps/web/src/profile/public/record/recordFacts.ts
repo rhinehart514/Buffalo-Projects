@@ -3,13 +3,14 @@
 // `visitorFacts` takes only public projections and drops anything the owner
 // has not let out, so a visitor's facts never hold a private line.
 
-import type { RecordFacts, WorkFact } from "./recordView";
+import type { CreditFact, LinkFact, RecordFacts, WorkFact } from "./recordView";
 
 import type { Background } from "@/background/contracts";
 import type { PublicBuilderRecordProjection } from "@/composition/publicBuilderReads";
 import {
   choiceFor,
   LINKED_OWNER,
+  workProjectIdOf,
   type ImportState,
 } from "@/projectImport/model";
 import { gridProjects } from "@/projectImport/profileGrid";
@@ -78,6 +79,7 @@ export function recordWork(
       isPublic: project.privacy === "public",
       source: { by: "you" },
       at: project.lastActiveAt ?? null,
+      stage: project.stageWords ?? null,
     }),
   );
   const vouches = projection.vouches.flatMap((vouch): WorkFact[] =>
@@ -89,14 +91,90 @@ export function recordWork(
             title: vouch.authorName,
             line: vouch.text,
             href: null,
-            isPublic: true,
+            isPublic: vouch.hiddenBy === undefined,
             source: { by: "vouch", name: vouch.authorName },
             at: vouch.completedAt,
+            held: vouch.hiddenBy === "moderation" ? true : undefined,
           },
         ]
       : [],
   );
   return [...projects, ...vouches];
+}
+
+/** Where the person is elsewhere, from the addresses they gave. */
+export function linkFacts(
+  builder: PublicBuilderRecordProjection["builder"],
+): LinkFact[] {
+  const social = builder.socialLinks ?? {};
+  const github =
+    social.github ??
+    (builder.githubUsername
+      ? `https://github.com/${encodeURIComponent(builder.githubUsername)}`
+      : undefined);
+  const linkedin = social.linkedin ?? builder.linkedinProfile?.profileUrl;
+  return [
+    { label: "Site", href: social.website ?? builder.projectUrl },
+    { label: "GitHub", href: github },
+    { label: "LinkedIn", href: linkedin },
+    { label: "X", href: social.twitter },
+  ].flatMap(({ label, href }) => (href ? [{ label, href }] : []));
+}
+
+/** What they are credited for on others' projects, as both sides agreed to show it. */
+export function creditFacts(
+  projection: Pick<PublicBuilderRecordProjection, "partyCredits">,
+): CreditFact[] {
+  return [...projection.partyCredits]
+    .sort((a, b) => b.creditedAt.localeCompare(a.creditedAt))
+    .map((credit) => ({
+      id: credit.id,
+      part: credit.partyLabel,
+      title: credit.projectTitle,
+      href: credit.projectPath,
+      of: credit.builderName ?? null,
+      at: credit.creditedAt,
+    }));
+}
+
+/**
+ * Everything the person made, once each. A Grid entry that has been tied to a
+ * Work Project is that Project, so only the Grid entry is listed, and it opens
+ * the Project's page. A Work Project with no Grid entry stands on its own, and
+ * nobody's page lists a Project it may not show.
+ */
+export function pageWork(
+  projection: Pick<
+    PublicBuilderRecordProjection,
+    "builder" | "projects" | "vouches"
+  >,
+  grid: ImportState | null,
+  audience: "public" | "owner",
+): WorkFact[] {
+  const made = gridWork(grid, audience);
+  const projectOf = (gridId: string) => {
+    const projectId = grid ? workProjectIdOf(grid, gridId) : undefined;
+    return projectId
+      ? projection.projects.find((project) => project.id === projectId)
+      : undefined;
+  };
+  const tied = new Set(made.flatMap((fact) => projectOf(fact.id)?.id ?? []));
+  const handle = projection.builder.handle;
+  return [
+    ...recordWork(projection).filter(
+      (fact) => fact.kind !== "project" || !tied.has(fact.id),
+    ),
+    ...made.map((fact): WorkFact => {
+      const project = projectOf(fact.id);
+      return project
+        ? {
+            ...fact,
+            href: projectHref(handle, project),
+            stage: project.stageWords ?? null,
+          }
+        : fact;
+    }),
+  ];
 }
 
 /**
@@ -117,6 +195,8 @@ export function visitorFacts(input: {
     oneLiner: projection.builder.oneLiner ?? null,
     avatarUrl: projection.builder.avatarUrl ?? null,
     privacy: projection.privacy,
+    links: linkFacts(projection.builder),
+    lastActiveAt: projection.builder.lastActiveAt ?? null,
     profilesOpen: input.profilesOpen,
     wants: wants.shown
       ? {
@@ -134,9 +214,10 @@ export function visitorFacts(input: {
           saidAt: background.saidAt,
         }
       : { list: [], lines: [], shown: false, saidAt: null },
-    work: [...recordWork(projection), ...gridWork(input.grid, "public")].filter(
+    work: pageWork(projection, input.grid, "public").filter(
       (fact) => fact.isPublic,
     ),
+    credits: creditFacts(projection),
     hiddenProjects: 0,
   };
 }
@@ -158,6 +239,8 @@ export function ownerFacts(input: {
     oneLiner: input.oneLiner,
     avatarUrl: projection.builder.avatarUrl ?? null,
     privacy: projection.privacy,
+    links: linkFacts(projection.builder),
+    lastActiveAt: projection.builder.lastActiveAt ?? null,
     profilesOpen: input.profilesOpen,
     wants: {
       kinds: wants.wants,
@@ -171,7 +254,8 @@ export function ownerFacts(input: {
       shown: background.shown,
       saidAt: background.saidAt,
     },
-    work: [...recordWork(projection), ...gridWork(input.grid, "owner")],
+    work: pageWork(projection, input.grid, "owner"),
+    credits: creditFacts(projection),
     hiddenProjects: projection.hiddenProjectCount ?? 0,
   };
 }

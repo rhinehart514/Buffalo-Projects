@@ -1,5 +1,7 @@
 // Firestore CRUD for vouches collection
 
+import { createHash, randomBytes } from "node:crypto";
+
 import {
   vouchSchema,
   vouchSubmissionSchema,
@@ -36,7 +38,7 @@ const optionalOwnerTokenFields = z.object({
   redeemedVouchId: z.string().optional(),
 });
 type RedemptionResult =
-  | { ok: true }
+  | { ok: true; takeBackSecret: string }
   | {
       ok: false;
       reason: "already_redeemed" | "invalid_submission" | "invalid_token";
@@ -44,6 +46,27 @@ type RedemptionResult =
 type RevocationResult =
   | { ok: true }
   | { ok: false; reason: "not_found" | "not_authorized" };
+type WithdrawalResult = { ok: true } | { ok: false; reason: "not_found" };
+type OwnerVisibilityResult =
+  | { ok: true }
+  | { ok: false; reason: "not_found" | "held_by_moderation" };
+
+/**
+ * What a witness who took part sees when they come back to withdraw: their
+ * own words and whose page they are on. Nothing the owner or a visitor could
+ * not already read.
+ */
+export interface TakeBackPreview {
+  readonly builderId: string;
+  readonly projectId: string | null;
+  readonly authorName: string | null;
+  readonly text: string | null;
+}
+
+/** The secret is shown to the witness once; only its hash is stored. */
+function hashTakeBackSecret(secret: string): string {
+  return createHash("sha256").update(secret).digest("hex");
+}
 
 export type VouchTokenState =
   | { state: "missing" }
@@ -61,6 +84,8 @@ export interface OwnerVouchToken {
   readonly expiresAt: string | null;
   readonly redeemed: boolean;
   readonly redeemedAt: string | null;
+  /** The witness took their vouch back; the link stays used. */
+  readonly withdrawn: boolean;
   readonly revoked: boolean;
   readonly revokedAt: string | null;
 }
@@ -97,6 +122,7 @@ interface VouchTransaction {
 
 export interface VouchServiceDependencies {
   findByToken: (token: string) => Promise<Vouch | null>;
+  findByTakeBackHash: (hash: string) => Promise<Vouch | null>;
   runTransaction: <T>(
     callback: (transaction: VouchTransaction) => Promise<T>,
   ) => Promise<T>;
@@ -127,6 +153,7 @@ export function hydrateVouch(id: string, raw: Record<string, unknown>): Vouch {
     createdAt: requirePersistedDate(raw["createdAt"], record, "createdAt"),
     completedAt,
     visible: raw["visible"],
+    hiddenBy: raw["hiddenBy"],
   });
   if (!parsed.success) {
     throw new PersistedRecordError(
@@ -160,6 +187,18 @@ function createFirestoreVouchDependencies(
       const snap = await database
         .collection("vouches")
         .where("token", "==", token)
+        .limit(1)
+        .get();
+      if (snap.empty) {
+        return null;
+      }
+      const d = snap.docs[0]!;
+      return safeHydrateVouch(d.id, d.data());
+    },
+    findByTakeBackHash: async (hash) => {
+      const snap = await database
+        .collection("vouches")
+        .where("takeBackHash", "==", hash)
         .limit(1)
         .get();
       if (snap.empty) {
@@ -380,8 +419,10 @@ export function createVouchService(
       if (!expiresAtDate || expiresAtDate.getTime() <= Date.now()) {
         return { ok: false, reason: "invalid_token" };
       }
+      const takeBackSecret = randomBytes(24).toString("base64url");
       transaction.updateVouch(vouchId, {
         ...submissionUpdates(submission.data),
+        takeBackHash: hashTakeBackSecret(takeBackSecret),
         completedAt: FieldValue.serverTimestamp(),
       });
       transaction.updateToken(token, {
@@ -389,6 +430,84 @@ export function createVouchService(
         redeemedAt: FieldValue.serverTimestamp(),
         redeemedVouchId: vouchId,
       });
+      return { ok: true, takeBackSecret };
+    });
+  }
+
+  /** What the witness's take-back link would remove, or null if it no longer matches. */
+  async function previewTakeBack(
+    secret: string,
+  ): Promise<TakeBackPreview | null> {
+    const vouch = await dependencies.findByTakeBackHash(
+      hashTakeBackSecret(secret),
+    );
+    if (!vouch?.completedAt) {
+      return null;
+    }
+    return {
+      builderId: vouch.builderId,
+      projectId: vouch.projectId ?? null,
+      authorName: vouch.authorName,
+      text: vouch.text,
+    };
+  }
+
+  /**
+   * The witness withdraws what they said. The words are deleted, not hidden,
+   * so no page, export or agent read can bring them back. The link's token
+   * stays redeemed, so it can't be used to vouch again.
+   */
+  async function withdrawVouch(secret: string): Promise<WithdrawalResult> {
+    const hash = hashTakeBackSecret(secret);
+    const found = await dependencies.findByTakeBackHash(hash);
+    if (!found) {
+      return { ok: false, reason: "not_found" };
+    }
+    return dependencies.runTransaction(async (transaction) => {
+      const snapshot = await transaction.getVouch(found.id);
+      // Reread inside the transaction so a vouch that changed since the
+      // lookup is judged by what is stored now.
+      if (!snapshot.exists || snapshot.data()["takeBackHash"] !== hash) {
+        return { ok: false, reason: "not_found" };
+      }
+      transaction.deleteVouch(found.id);
+      if (found.token) {
+        transaction.updateToken(found.token, {
+          withdrawnAt: FieldValue.serverTimestamp(),
+        });
+      }
+      return { ok: true };
+    });
+  }
+
+  /**
+   * The owner hides or shows one received vouch on their own page. What
+   * moderation hid stays hidden until moderation shows it.
+   */
+  async function setOwnVouchVisibility(input: {
+    readonly builderId: string;
+    readonly id: string;
+    readonly visible: boolean;
+  }): Promise<OwnerVisibilityResult> {
+    return dependencies.runTransaction(async (transaction) => {
+      const snapshot = await transaction.getVouch(input.id);
+      const data = snapshot.data();
+      if (
+        !snapshot.exists ||
+        data["builderId"] !== input.builderId ||
+        !data["completedAt"]
+      ) {
+        return { ok: false, reason: "not_found" };
+      }
+      if (data["visible"] === false && data["hiddenBy"] !== "owner") {
+        return { ok: false, reason: "held_by_moderation" };
+      }
+      transaction.updateVouch(
+        input.id,
+        input.visible
+          ? { visible: true, hiddenBy: FieldValue.delete() }
+          : { visible: false, hiddenBy: "owner" },
+      );
       return { ok: true };
     });
   }
@@ -477,13 +596,6 @@ export function createVouchService(
     return options?.includeHidden ? vouches : vouches.filter(isPublicVouch);
   }
 
-  /** Owner-facing completed total. Storage failures deliberately propagate. */
-  async function countCompletedVouchesForBuilder(
-    builderId: string,
-  ): Promise<number> {
-    return (await dependencies.getCompletedForBuilder(builderId)).length;
-  }
-
   async function listVouchesForBuilder(
     builderId: string,
   ): Promise<BuilderVouchSummary[]> {
@@ -548,6 +660,8 @@ export function createVouchService(
             outcome: vouch.outcome ?? null,
             text: vouch.text,
             visible: isPublicVouch(vouch),
+            hiddenBy:
+              vouch.hiddenBy ?? (isPublicVouch(vouch) ? null : "moderation"),
           },
         ];
       });
@@ -692,7 +806,13 @@ export function createVouchService(
       }
       if (
         !optionalOwnerTokenFields.safeParse(data).success ||
-        ["createdAt", "expiresAt", "redeemedAt", "revokedAt"].some(
+        [
+          "createdAt",
+          "expiresAt",
+          "redeemedAt",
+          "revokedAt",
+          "withdrawnAt",
+        ].some(
           (field) =>
             data[field] !== undefined &&
             data[field] !== null &&
@@ -703,6 +823,7 @@ export function createVouchService(
       }
       const revokedAt = timestampToIso(data["revokedAt"]);
       const redeemedAt = timestampToIso(data["redeemedAt"]);
+      const withdrawnAt = timestampToIso(data["withdrawnAt"]);
       return [
         {
           id: document.id,
@@ -711,10 +832,14 @@ export function createVouchService(
           note: asString(data["note"]),
           createdAt: timestampToIso(data["createdAt"]),
           expiresAt: timestampToIso(data["expiresAt"]),
+          // A link whose witness took their words back was used, but it
+          // stands for no vouch now: it reads as withdrawn, not redeemed.
           redeemed:
             !revokedAt &&
+            !withdrawnAt &&
             (data["redeemed"] === true || Boolean(data["redeemedVouchId"])),
           redeemedAt,
+          withdrawn: Boolean(withdrawnAt),
           revoked: Boolean(revokedAt),
           revokedAt,
         },
@@ -780,6 +905,7 @@ export function createVouchService(
     }
     await reference.update({
       visible: input.visible,
+      hiddenBy: input.visible ? FieldValue.delete() : "moderation",
       visibilityUpdatedAt: FieldValue.serverTimestamp(),
       visibilityUpdatedBy: input.moderatorId,
     });
@@ -794,9 +920,11 @@ export function createVouchService(
     setVouchVisibility,
     getVouchByToken,
     redeemVouch,
+    previewTakeBack,
+    withdrawVouch,
+    setOwnVouchVisibility,
     revokeVouchToken,
     getVouchesForBuilder,
-    countCompletedVouchesForBuilder,
     listVouchesForBuilder,
   };
 }
@@ -814,8 +942,10 @@ export interface BuilderVouchSummary {
   contribution: string | null;
   outcome: string | null;
   text: string | null;
-  /** False when moderation hid the vouch; project privacy still applies. */
+  /** False when hidden; project privacy still applies. */
   visible: boolean;
+  /** Who hid it: the owner can show their own, never moderation's. */
+  hiddenBy: "owner" | "moderation" | null;
 }
 
 function timestampToIso(value: unknown): string | null {
@@ -846,10 +976,11 @@ const defaultVouchService = createVouchService();
 
 export const getVouchByToken = defaultVouchService.getVouchByToken;
 export const redeemVouch = defaultVouchService.redeemVouch;
+export const previewTakeBack = defaultVouchService.previewTakeBack;
+export const withdrawVouch = defaultVouchService.withdrawVouch;
+export const setOwnVouchVisibility = defaultVouchService.setOwnVouchVisibility;
 export const revokeVouchToken = defaultVouchService.revokeVouchToken;
 export const getVouchesForBuilder = defaultVouchService.getVouchesForBuilder;
-export const countCompletedVouchesForBuilder =
-  defaultVouchService.countCompletedVouchesForBuilder;
 export const listVouchesForBuilder = defaultVouchService.listVouchesForBuilder;
 
 export const issueVouchToken = defaultVouchService.issueVouchToken;

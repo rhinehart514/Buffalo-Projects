@@ -4,6 +4,7 @@ import { z } from "zod";
 import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { readJsonBody } from "@/lib/http/body";
 import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
+import { projectVisibilityChanged } from "@/projectEngagements/visibility";
 import { ProjectLifecycleConflictError } from "@/projects/errors";
 import { resolveEditableProject, getProject } from "@/projects/repository";
 import { setOwnerProjectSettings } from "@/projects/service";
@@ -65,6 +66,12 @@ export async function PATCH(request: Request, context: RouteContext) {
       decoded.uid,
       settings,
     );
+    if (settings.hidden !== undefined) {
+      await projectVisibilityChanged({
+        ownerId: resolved.storageOwnerId,
+        projectId,
+      });
+    }
     const updated = await getProject(resolved.storageOwnerId, projectId);
     return noStoreJson({ project: projectSchema.parse(updated) });
   } catch (err) {

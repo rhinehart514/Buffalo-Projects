@@ -1,5 +1,5 @@
 // SKILLS (Work context), client-safe public interface.
-// Server-only operations live in "@/projects/skills/server". See README.md.
+// Server-only operations live in "@/projects/skills/server". Rules: docs/architecture.md#work-grid-stage.
 
 export {
   CREDENTIAL_TAGS,

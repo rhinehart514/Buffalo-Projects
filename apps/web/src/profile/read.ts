@@ -1,18 +1,22 @@
 import "server-only";
 
-import type { ProfileReadBody } from "./readContract";
+import type { CoOwnedProject, ProfileReadBody } from "./readContract";
 
 import { listHandoffs } from "@/agentDelegation/repositoryTasks";
 import { NO_BACKGROUND } from "@/background/contracts";
 import { readBackground } from "@/background/store";
+import { getBuilder } from "@/builders/service";
 import { upcomingCallEvents } from "@/calls/events";
 import { listExchanges } from "@/exchanges/store";
 import { readOwnMatches } from "@/jobs/ownMatches";
 import { readNoticeSetting } from "@/notices/store";
 import { readPapers } from "@/papers/store";
+import { listOwnCredits } from "@/projectEngagements/service";
 import { projectImportEnabledFor } from "@/projectImport/http";
+import { workProjectIdOf } from "@/projectImport/model";
 import { listChecks, readImportState } from "@/projectImport/store";
 import type { MatchSource } from "@/projects/matchingEvidence";
+import { getCoOwnedProjects } from "@/projects/repository";
 import { readTeam, teamsOf } from "@/teams/store";
 import { teamProjects } from "@/teams/view";
 import { logger } from "@/utils/logger";
@@ -46,14 +50,37 @@ async function readGrid(uid: string): Promise<Grid> {
 
 /**
  * What the person is making that roles can be read against: their own ideas
- * and the things they added by address, by name and their own line.
+ * and the things they added by address, by name and their own line. Each is
+ * its Work Project once one is tied to it, so a role lands on one row.
  */
 function makingSources(state: Grid["state"]): MatchSource[] {
-  return (state?.linked ?? []).map((project) => ({
-    projectId: null,
+  if (!state) {
+    return [];
+  }
+  return (state.linked ?? []).map((project) => ({
+    projectId: workProjectIdOf(state, project.fullName) ?? null,
     title: project.name,
-    repo: null,
     text: [project.name, project.description],
+  }));
+}
+
+/** Projects another builder keeps that the person co-owns, named for their owner. */
+async function readCoOwned(uid: string): Promise<CoOwnedProject[]> {
+  const projects = await getCoOwnedProjects(uid);
+  const owners = await Promise.all(
+    [...new Set(projects.map((project) => project.builderId))].map(
+      async (id) => [id, (await getBuilder(id))?.name ?? "A builder"] as const,
+    ),
+  );
+  const names = new Map(owners);
+  return projects.map((project) => ({
+    ownerId: project.builderId,
+    ownerName: names.get(project.builderId) ?? "A builder",
+    projectId: project.id,
+    title: project.title,
+    description: project.description,
+    privacy: project.privacy,
+    liveUrl: project.projectUrl ?? null,
   }));
 }
 
@@ -88,16 +115,27 @@ async function readTeamWork(uid: string): Promise<ProfileReadBody["team"]> {
  * it can never show more than the owner could read from those directly.
  */
 export async function readProfile(uid: string): Promise<ProfileReadBody> {
-  const [grid, exchanges, wants, papers, background, notices, team] =
-    await Promise.all([
-      readGrid(uid),
-      listExchanges(uid),
-      readWants(uid),
-      readPapers(uid),
-      orElse("background", readBackground(uid), NO_BACKGROUND),
-      orElse("notices", readNoticeSetting(uid), { muted: false }),
-      orElse("team", readTeamWork(uid), null),
-    ]);
+  const [
+    grid,
+    exchanges,
+    wants,
+    papers,
+    background,
+    notices,
+    team,
+    coOwned,
+    credits,
+  ] = await Promise.all([
+    readGrid(uid),
+    listExchanges(uid),
+    readWants(uid),
+    readPapers(uid),
+    orElse("background", readBackground(uid), NO_BACKGROUND),
+    orElse("notices", readNoticeSetting(uid), { muted: false }),
+    orElse("team", readTeamWork(uid), null),
+    orElse("co-owned projects", readCoOwned(uid), []),
+    orElse("credits", listOwnCredits(uid), { onProjects: [], asParty: [] }),
+  ]);
   // What the person is after and what they've done choose the calls.
   const [matched, events] = await Promise.all([
     orElse(
@@ -122,6 +160,8 @@ export async function readProfile(uid: string): Promise<ProfileReadBody> {
     wants,
     background,
     papers,
+    credits,
+    coOwned,
     roles: matched.matches,
     skillMatches: matched.skillMatches,
     events,

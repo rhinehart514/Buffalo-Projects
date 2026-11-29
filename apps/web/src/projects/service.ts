@@ -239,7 +239,6 @@ export function createProjectService(
       builderRole: input.builderRole,
       category: input.category,
       primarySkills: input.primarySkills ?? [],
-      currentAsk: input.currentAsk,
       proofStatements: input.proofStatements ?? [],
       skillEvidence: [],
       projectUrl: input.projectUrl,
@@ -247,7 +246,6 @@ export function createProjectService(
       coverImageUrl: input.coverImageUrl,
       order,
       evidenceBindings: input.evidenceBindings ?? {},
-      openRoles: input.openRoles ?? [],
       collaborators: [],
       collaboratorIds: [],
       coOwnerIds: [],
@@ -266,7 +264,6 @@ export function createProjectService(
       builderRole: project.builderRole ?? null,
       category: project.category ?? null,
       primarySkills: project.primarySkills ?? [],
-      currentAsk: project.currentAsk ?? null,
       proofStatements: project.proofStatements ?? [],
       skillEvidence: project.skillEvidence ?? [],
       ...(shareToken ? { shareToken } : {}),
@@ -276,7 +273,6 @@ export function createProjectService(
       metricLabel: null,
       metricValue: null,
       evidenceBindings: project.evidenceBindings ?? {},
-      openRoles: project.openRoles ?? [],
       collaborators: [],
       collaboratorIds: [],
       // Co-ownership starts empty; co-owners are added via co_owner invites.
@@ -366,7 +362,6 @@ export function createProjectService(
       deleteFields?: readonly (
         | "templateType"
         | "category"
-        | "currentAsk"
         | "projectUrl"
         | "githubRepoUrl"
         | "coverImageUrl"
@@ -570,6 +565,7 @@ export function createProjectService(
   return {
     createProject,
     createProjectIdempotent,
+    createOrReadReservedProject,
     ensureOnboardingDefaultProject,
     updateProject,
     deleteProject,
@@ -583,6 +579,8 @@ export const ensureOnboardingDefaultProject =
   defaultProjectService.ensureOnboardingDefaultProject;
 export const createProjectIdempotent =
   defaultProjectService.createProjectIdempotent;
+export const createOrReadReservedProject =
+  defaultProjectService.createOrReadReservedProject;
 export const updateProject = defaultProjectService.updateProject;
 export const deleteProject = defaultProjectService.deleteProject;
 export const setOwnerProjectSettings =

@@ -29,6 +29,7 @@ import type { Builder } from "@/domain/builderContract";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { RECENT_AUTH_REQUIRED_CODE } from "@/lib/http/recentAuth";
+import { cn } from "@/lib/utils";
 import bridge from "@/profile/Bridge.module.css";
 import fi from "@/profile/Instrument.module.css";
 import { useAuthStore } from "@/stores/authStore";
@@ -82,7 +83,7 @@ export default function SettingsPage() {
         irreversible: true,
       });
     }
-  }, [params, router]);
+  }, [params]);
   useEffect(() => {
     let activeRequest = true;
     const controller = new AbortController();
@@ -370,7 +371,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className={`${fi["settingsPage"]} ${bridge["bridge"]}`}>
+    <div className={cn(fi["settingsPage"], bridge["bridge"])}>
       <header className={fi["headerTitle"]}>
         <h1 className={fi["title"]}>Settings</h1>
       </header>

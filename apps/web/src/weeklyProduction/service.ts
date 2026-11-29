@@ -1,8 +1,7 @@
 import "server-only";
 
 import { productionRecordSchema, type ProductionCommand } from "./contracts";
-import { publicOutput, validateOutputDates } from "./core";
-import { outputSourceFingerprint } from "./sourceEvidence";
+import { outputFingerprint, publicOutput, validateOutputDates } from "./core";
 
 import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import {
@@ -91,7 +90,7 @@ export async function executeProduction(
           command.action === "publish"
             ? ("published" as const)
             : ("draft" as const),
-        sourceFingerprint: outputSourceFingerprint(project),
+        sourceFingerprint: outputFingerprint(details),
         approvedAt: command.action === "publish" ? now.toISOString() : null,
       };
     },
@@ -102,12 +101,7 @@ export async function listPublicOutputs(cursor: string | null) {
   const page = await store.listPublished(cursor);
   const admitted = await Promise.all(
     page.records.map(async (record) =>
-      (await currentPublicProject(
-        record.project,
-        record.sourceFingerprint,
-        undefined,
-        outputSourceFingerprint,
-      ))
+      (await currentPublicProject(record.project))
         ? publicOutput(record)
         : null,
     ),
@@ -120,15 +114,7 @@ export async function listPublicOutputs(cursor: string | null) {
 
 export async function getPublicOutput(id: string) {
   const record = await store.get(id);
-  if (
-    !record ||
-    !(await currentPublicProject(
-      record.project,
-      record.sourceFingerprint,
-      undefined,
-      outputSourceFingerprint,
-    ))
-  ) {
+  if (!record || !(await currentPublicProject(record.project))) {
     return null;
   }
   return publicOutput(record);

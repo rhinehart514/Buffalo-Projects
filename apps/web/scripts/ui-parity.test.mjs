@@ -5,13 +5,16 @@ import {
   STYLE_FIELDS,
   compareMeasures,
   diffSnapshots,
+  distinctCounts,
   formatSnapshotDiff,
   frequencyTables,
   gridShare,
+  lowerBaseline,
   mergeTables,
   parseArgs,
   pickDetailHref,
   pixelDelta,
+  ratchetRises,
   tableDelta,
   widthsFlag,
 } from "./ui-parity.mjs";
@@ -120,6 +123,7 @@ describe("frequency tables", () => {
       ),
     ]);
     assert.deepEqual(tables.fontSize, { "14px": 1 });
+    assert.deepEqual(tables.textStyle, { "Inter 14px  1.43": 1 });
     assert.deepEqual(tables.fontFamily, { Inter: 1 });
     assert.deepEqual(tables.lineHeight, { 1.43: 1 });
     assert.deepEqual(tables.background, { "rgb(255, 255, 255)": 1 });
@@ -175,6 +179,41 @@ describe("compareMeasures", () => {
       ["a", 1, 0],
       ["c", 0, 1],
     ]);
+  });
+});
+
+describe("distinct-value ratchet", () => {
+  const measure = (fontSize, textStyle) => ({
+    site: { 390: { tables: { fontSize, textStyle } } },
+  });
+
+  it("counts distinct values per width and table", () => {
+    assert.deepEqual(
+      distinctCounts(
+        measure({ "14px": 3, "16px": 1 }, { "Inter 14px 400 1.4": 4 }),
+      ),
+      { 390: { textStyle: 1, fontSize: 2 } },
+    );
+  });
+
+  it("names a table whose count rose and ignores one the baseline lacks", () => {
+    const rises = ratchetRises(
+      { 390: { fontSize: 2 } },
+      { 390: { fontSize: 3, textStyle: 9 }, 1440: { fontSize: 5 } },
+    );
+    assert.deepEqual(rises, [
+      { width: 390, name: "fontSize", allowed: 2, count: 3 },
+    ]);
+  });
+
+  it("only ever lowers a recorded count", () => {
+    assert.deepEqual(
+      lowerBaseline(
+        { 390: { fontSize: 4, color: 10 } },
+        { 390: { fontSize: 3, color: 12, textStyle: 7 } },
+      ),
+      { 390: { fontSize: 3, color: 10, textStyle: 7 } },
+    );
   });
 });
 

@@ -430,7 +430,10 @@ describe("/api/vouch/[token]", () => {
       projectId: "project-1",
       completedAt: null,
     });
-    mockRedeemVouch.mockResolvedValue({ ok: true });
+    mockRedeemVouch.mockResolvedValue({
+      ok: true,
+      takeBackSecret: "secret-1",
+    });
 
     const res = await POST(
       new Request("http://test.local", {
@@ -445,10 +448,12 @@ describe("/api/vouch/[token]", () => {
       }),
       params,
     );
-    const body = (await res.json()) as { success?: boolean };
 
     expect(res.status).toBe(200);
-    expect(body.success).toBe(true);
+    await expect(res.json()).resolves.toMatchObject({
+      success: true,
+      takeBackPath: "/vouch/take-back/secret-1",
+    });
     expect(mockRedeemVouch).toHaveBeenCalledWith("vouch-token", "vouch-1", {
       authorName: "Alex",
       authorRole: "Mentor",
@@ -482,6 +487,29 @@ describe("/api/vouch/[token]", () => {
     expect(mockRedeemVouch).not.toHaveBeenCalled();
   });
 
+  it("refuses a co-owner of the vouched project, who is also its author", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockGetProjectById.mockResolvedValue({ coOwnerIds: ["partner-1"] });
+    mockVerifyIdToken.mockResolvedValue({ uid: "partner-1" });
+
+    const res = await POST(
+      new Request("http://test.local", {
+        method: "POST",
+        headers: { Authorization: "Bearer partner-token" },
+        body: JSON.stringify(validSubmission()),
+      }),
+      params,
+    );
+
+    expect(res.status).toBe(403);
+    expect(mockRedeemVouch).not.toHaveBeenCalled();
+  });
+
   it("lets another signed-in person redeem", async () => {
     mockGetVouchByToken.mockResolvedValue({
       id: "vouch-1",
@@ -490,7 +518,10 @@ describe("/api/vouch/[token]", () => {
       completedAt: null,
     });
     mockVerifyIdToken.mockResolvedValue({ uid: "mentor-1" });
-    mockRedeemVouch.mockResolvedValue({ ok: true });
+    mockRedeemVouch.mockResolvedValue({
+      ok: true,
+      takeBackSecret: "secret-1",
+    });
 
     const res = await POST(
       new Request("http://test.local", {
@@ -512,7 +543,10 @@ describe("/api/vouch/[token]", () => {
       projectId: "project-1",
       completedAt: null,
     });
-    mockRedeemVouch.mockResolvedValue({ ok: true });
+    mockRedeemVouch.mockResolvedValue({
+      ok: true,
+      takeBackSecret: "secret-1",
+    });
 
     const res = await POST(
       new Request("http://test.local", {
@@ -543,7 +577,10 @@ describe("/api/vouch/[token]", () => {
       projectId: "project-1",
       completedAt: null,
     });
-    mockRedeemVouch.mockResolvedValue({ ok: true });
+    mockRedeemVouch.mockResolvedValue({
+      ok: true,
+      takeBackSecret: "secret-1",
+    });
 
     const response = await POST(
       new Request("http://test.local", {

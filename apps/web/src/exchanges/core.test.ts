@@ -19,7 +19,7 @@ const later = (days: number) =>
   new Date(T0.getTime() + days * 24 * 60 * 60 * 1000);
 
 const ask: OpenExchange = {
-  kind: "ask",
+  kind: "question",
   subject: "Is Controls Engineer still open?",
   with: { kind: "organization", name: "Moog", organizationSlug: "moog" },
   sent: true,

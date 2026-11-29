@@ -10,6 +10,7 @@ import { ClaimOrganizationScreen } from "./ClaimOrganizationScreen";
 
 import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 import { BetaScreen } from "@/profile/BetaScreen";
 
@@ -56,7 +57,7 @@ export default async function ClaimOrganizationPage({ params }: Props) {
   }
 
   return (
-    <article className={`${styles["page"]} bp-system`}>
+    <article className={cn(styles["page"], "bp-system")}>
       <div className={styles["shell"]}>
         <Link
           className={styles["back"]}

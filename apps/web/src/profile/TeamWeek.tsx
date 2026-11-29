@@ -11,6 +11,7 @@ import { useProfile } from "./useProfile";
 
 import { Button } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
+import { cn } from "@/lib/utils";
 
 /**
  * This week on the team's projects: every day something was sent, opened,
@@ -27,7 +28,7 @@ export function TeamWeek() {
   const shown = all ? entries : entries.slice(0, WEEK_SHOWN);
   return (
     <section
-      className={`${styles["teamGroup"]} ${own["week"]}`}
+      className={cn(styles["teamGroup"], own["week"])}
       aria-labelledby="team-week"
     >
       <h2 id="team-week" className={styles["groupLabel"]}>

@@ -144,7 +144,6 @@ export function matchShownSkills(
   return scored.slice(0, limit).map(({ match }) => match);
 }
 
-
 const MIN_ALONGSIDE = 3;
 
 function evidenceToAdd(tag: string, label: string): string {
@@ -214,9 +213,16 @@ export function reachableSkills(input: ReachableInput): ReachableSkill[] {
       return [];
     }
     const project = input.projectListed.get(tag) ?? null;
-    const best = [...(together.get(tag)?.entries() ?? [])].sort(
-      (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
-    )[0];
+    let best: [string, number] | undefined;
+    for (const entry of together.get(tag) ?? []) {
+      if (
+        !best ||
+        entry[1] > best[1] ||
+        (entry[1] === best[1] && entry[0].localeCompare(best[0]) < 0)
+      ) {
+        best = entry;
+      }
+    }
     const alongside =
       best && best[1] >= MIN_ALONGSIDE
         ? { skill: best[0], label: skillLabel(best[0]), openings: best[1] }

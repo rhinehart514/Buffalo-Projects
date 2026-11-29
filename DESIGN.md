@@ -171,20 +171,20 @@ components:
 
 ## Overview
 
-A person in Buffalo looks up a builder, a company or an opportunity and needs to trust what they read; the off-screen source is a public record, a ledger where every line says who stands behind it and when it was last checked. Values are owned by the token pipeline: `apps/web/src/tokens/source/*.tokens.json` builds `apps/web/src/styles/tokens.generated.css` (`pnpm --filter @buffalo/web tokens:build`). This file mirrors the lake foundation those tokens produce; change a value there first, then here. Rules for composing screens live in `apps/web/DESIGN.md` and the `buffalo-projects-brand` skill.
+A person in Buffalo looks up a builder, a company or an opportunity and needs to trust what they read; the off-screen source is a public record, a ledger where every line says who stands behind it and when it was last checked. Values are owned by the token pipeline: `apps/web/src/tokens/source/*.tokens.json` builds `apps/web/src/styles/tokens.generated.css` (`pnpm --filter @buffalo/web tokens:build`). This file mirrors the lake foundation those tokens produce; change a value there first, then here.
 
 ## Colors
 
-| Token | Role | Never |
-| --- | --- | --- |
-| `primary` | The one action color: the main move on a screen, focus rings, links that act | A full background, a gradient, decoration |
-| `canvas` | The page ground, a cool near-white field | A plate or a card |
-| `surface` | A raised white plate that holds one object | The page ground |
-| `text` / `text-secondary` | Reading ink / supporting lines and metadata | Disabled states (use opacity on the control) |
-| `border` | A field's single edge | Section dividers or hairlines between rows |
-| `signal` / `signal-ink` / `winter-sky` | The lake blue as an accent: a selected chip, a live mark | Body text or large fills |
-| `success` / `warning` / `error` | Status said as a word in its tone | Dots |
-| `instrument-blue` / `on-instrument-blue` / `instrument-ink` | The Frontier Instrument palette (`apps/web/src/tokens/profileInstrument.css`) as the email door and owner surfaces use it. A second blue beside `primary`; reconciling the two is open | New uses on lake surfaces |
+| Token | Role |
+| --- | --- |
+| `primary` | The action colour |
+| `canvas` | The page ground |
+| `surface` | A plate that holds one object |
+| `text` / `text-secondary` | Reading ink / supporting lines and metadata |
+| `border` | A field's edge |
+| `signal` / `signal-ink` / `winter-sky` | The lake blue as an accent |
+| `success` / `warning` / `error` | Status tones |
+| `instrument-blue` / `on-instrument-blue` / `instrument-ink` | The Frontier Instrument palette (`apps/web/src/tokens/profileInstrument.css`) used by the email door and owner surfaces |
 
 ## Typography
 
@@ -201,4 +201,4 @@ A person in Buffalo looks up a builder, a company or an opportunity and needs to
 
 ## Shape and depth
 
-Controls are 40px high with the `control` radius, tags use `tag`, frames use `frame`. Depth is one shadow (`control`, `hover`, `floating`, `overlay`), never a border or a glow.
+Controls are 40px high with the `control` radius, tags use `tag`, frames use `frame`. Shadows are `control`, `hover`, `floating` and `overlay`.

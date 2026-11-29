@@ -20,6 +20,7 @@ import { say } from "@/components/patterns/Say/say";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
 import { clientRequest } from "@/lib/http/clientRequest";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
 const FREQUENCIES: ReadonlyArray<{ value: DigestFrequency; label: string }> = [
@@ -123,7 +124,7 @@ export function AlertsSection({
           ) : null}
           <SettingsRow>
             <p className={s["name"]}>New matches for saved searches</p>
-            <p className={`mb-3 ${s["says"]}`}>
+            <p className={cn("mb-3", s["says"])}>
               One email with new jobs and events that fit what you saved.
             </p>
             <SegmentedControl

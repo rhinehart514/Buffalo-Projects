@@ -10,33 +10,44 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import type { PublicSpaceProjection } from "@/spaces/projections";
 
+export type SpaceDirectoryItem = Pick<
+  PublicSpaceProjection,
+  | "id"
+  | "displayName"
+  | "place"
+  | "links"
+  | "authoredDescription"
+  | "publicAccessSummary"
+  | "publicCapabilities"
+  | "cohortRequests"
+>;
+
 export function SpaceDirectory({
   spaces,
 }: {
-  readonly spaces: readonly PublicSpaceProjection[];
+  readonly spaces: readonly SpaceDirectoryItem[];
 }) {
   const [query, setQuery] = useState("");
   const [requestsOnly, setRequestsOnly] = useState(false);
-  const filtered = useMemo(
-    () =>
-      spaces.filter((space) => {
-        const searchable = [
-          space.displayName,
-          space.place.label,
-          space.authoredDescription,
-          ...space.publicCapabilities.map(
-            (item) => `${item.name} ${item.description}`,
-          ),
-        ]
-          .join(" ")
-          .toLocaleLowerCase();
-        return (
-          searchable.includes(query.trim().toLocaleLowerCase()) &&
-          (!requestsOnly || space.cohortRequests === "open")
-        );
-      }),
-    [spaces, query, requestsOnly],
-  );
+  const filtered = useMemo(() => {
+    const normalized = query.trim().toLocaleLowerCase();
+    return spaces.filter((space) => {
+      const searchable = [
+        space.displayName,
+        space.place.label,
+        space.authoredDescription,
+        ...space.publicCapabilities.map(
+          (item) => `${item.name} ${item.description}`,
+        ),
+      ]
+        .join(" ")
+        .toLocaleLowerCase();
+      return (
+        searchable.includes(normalized) &&
+        (!requestsOnly || space.cohortRequests === "open")
+      );
+    });
+  }, [spaces, query, requestsOnly]);
   return (
     <>
       <div className={styles["directoryControls"]}>

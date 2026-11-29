@@ -8,13 +8,13 @@ import {
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { readBuildBody } from "@/lib/http/body";
 import { buildJson } from "@/lib/http/response";
+import { setGridChoice } from "@/projectImport/gridChoice";
 import { projectImportRequest } from "@/projectImport/http";
 import { projectChoiceSchema } from "@/projectImport/model";
 import {
   listChecks,
   readGitHubImportToken,
   readImportState,
-  setChoice,
 } from "@/projectImport/store";
 
 export const dynamic = "force-dynamic";
@@ -51,11 +51,19 @@ const patchSchema = z.object({
   choice: projectChoiceSchema,
 });
 
-/** PATCH /api/project-import: show or hide one project, or rename it. */
+/**
+ * PATCH /api/project-import: show or hide one project, rename it, or let it
+ * out as far as a level. The Work Project it is changes in the same request,
+ * and the reply says what it is now.
+ */
 export function PATCH(request: Request) {
   return projectImportRequest(request, async (uid) => {
     const body = await readBuildBody(request, patchSchema);
-    await setChoice(uid, body.repo, body.choice);
-    return buildJson({ ok: true });
+    const { workProjectId, privacy } = await setGridChoice(
+      uid,
+      body.repo,
+      body.choice,
+    );
+    return buildJson({ ok: true, workProjectId, privacy });
   });
 }

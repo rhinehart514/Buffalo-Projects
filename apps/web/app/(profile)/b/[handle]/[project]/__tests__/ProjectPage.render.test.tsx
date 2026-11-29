@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ProjectPage } from "@/profile/public/project/ProjectPage";
@@ -30,7 +30,6 @@ const project = {
   description: "A student ordering workflow for three dining halls.",
   privacy: "link",
   shareToken: "project-token",
-  currentAsk: "Review this project for internship fit.",
   proofStatements: [
     "I shipped a working ordering flow and can explain the implementation.",
   ],
@@ -100,7 +99,9 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     );
 
     // Identity: title + description lead the panel.
-    expect(screen.getByText("Campus Food Prototype")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Campus Food Prototype" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("A student ordering workflow for three dining halls."),
     ).toBeInTheDocument();
@@ -108,16 +109,13 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     // Live status (projectUrlStatus === "live") + link-only visibility read in
     // the identity facts line. Blue is rationed to the live truth.
     expect(screen.getAllByText("Live").length).toBeGreaterThan(0);
-    expect(screen.getByText("Link-only")).toBeInTheDocument();
+    expect(screen.getByText("Anyone with the link")).toBeInTheDocument();
 
-    // The builder's real ask reads inline — no platform-voice "how to read
-    // this page" instructions.
-    expect(
-      screen.getByText("Asking: Review this project for internship fit."),
-    ).toBeInTheDocument();
+    // Nothing the owner has not approved as an ask is read as one.
+    expect(screen.queryByText(/Asking:/)).toBeNull();
+    expect(screen.queryByRole("heading", { name: /^Asks/ })).toBeNull();
 
-    // The calm panel uses dividers, not a section rail / sticky bar. The old
-    // platform-voice labels are gone.
+    // The old platform-voice labels are gone.
     expect(screen.queryByText("Project work record")).toBeNull();
     expect(screen.queryByText("Sources visible")).toBeNull();
     expect(
@@ -133,8 +131,9 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
       ),
     ).toBeInTheDocument();
 
-    // Witnessed work renders the named voucher.
-    expect(screen.getByText(/Riley Mentor/)).toBeInTheDocument();
+    // A witness is listed by name with who took part, as not confirmed.
+    expect(screen.getAllByText(/Riley Mentor/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Not confirmed").length).toBeGreaterThan(0);
 
     // Evidence sanitization: the safe sources render (Mono, host-stripped),
     // the unsafe / non-URL entries never appear.
@@ -147,7 +146,33 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     expect(screen.queryByText("javascript:alert('nope')")).toBeNull();
   });
 
-  it("lists the organizations both sides agreed to credit", () => {
+  it("keeps a vouch with no project, and one for another project, off this page", () => {
+    const { projectId: _projectId, ...profileLevel } = vouches[0];
+    render(
+      <ProjectPage
+        builder={builder}
+        project={project}
+        vouches={[
+          { ...profileLevel, id: "v-profile", authorName: "Pat Profile" },
+          {
+            ...vouches[0],
+            id: "v-other",
+            projectId: "project-2",
+            authorName: "Olly Other",
+          },
+        ]}
+        workEntries={workEntries}
+        handle="jordan"
+        builderHref="/b/jordan"
+        gitHubActivity={null}
+      />,
+    );
+    expect(screen.queryByText(/Pat Profile/)).toBeNull();
+    expect(screen.queryByText(/Olly Other/)).toBeNull();
+    expect(screen.queryByText("Not confirmed")).toBeNull();
+  });
+
+  it("lists everyone both sides agreed to credit", () => {
     render(
       <ProjectPage
         builder={builder}
@@ -162,9 +187,13 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
             id: "engagement-1",
             role: "requester",
             label: "Built for",
-            organizationId: "organization:hub",
-            organizationName: "The Hub",
-            organizationSlug: "the-hub",
+            partyLabel: "Asked for",
+            party: {
+              kind: "organization",
+              id: "organization:hub",
+              name: "The Hub",
+              path: "/organizations/the-hub",
+            },
             projectTitle: "Campus Food Prototype",
             projectPath: "/b/jordan/campus-food",
             creditedAt: "2026-10-07T15:00:00.000Z",
@@ -173,9 +202,13 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
             id: "engagement-2",
             role: "user",
             label: "Used by",
-            organizationId: "organization:cafe",
-            organizationName: "Corner Cafe",
-            organizationSlug: null,
+            partyLabel: "Uses",
+            party: {
+              kind: "organization",
+              id: "organization:cafe",
+              name: "Corner Cafe",
+              path: null,
+            },
             projectTitle: "Campus Food Prototype",
             projectPath: "/b/jordan/campus-food",
             creditedAt: "2026-10-07T15:00:00.000Z",
@@ -183,13 +216,101 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
         ]}
       />,
     );
-    expect(screen.getByText("Organizations")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "The Hub" })).toHaveAttribute(
+    const side = within(
+      screen.getByRole("complementary", { name: "Properties" }),
+    );
+    expect(side.getByText("Who took part")).toBeInTheDocument();
+    expect(side.getByRole("link", { name: "The Hub" })).toHaveAttribute(
       "href",
       "/organizations/the-hub",
     );
-    expect(screen.getByText(/Used by/)).toHaveTextContent(
-      "Used by Corner Cafe",
+    // One row per party: who, their part, and that both sides confirmed.
+    const cafe = side.getByText("Corner Cafe").closest("div");
+    expect(cafe).toHaveTextContent("Used by");
+    expect(cafe).toHaveTextContent("Confirmed");
+  });
+
+  it("shows approved asks as they stand, open or ended, with how an ended one ended", () => {
+    const ask = {
+      kind: "need" as const,
+      reach: null,
+      updatedAt: "2026-11-01T12:00:00.000Z",
+      revision: 2,
+      responseUrl: null,
+    };
+    render(
+      <ProjectPage
+        builder={builder}
+        project={{
+          ...project,
+          privacy: "public",
+          asks: [
+            {
+              ...ask,
+              id: "done",
+              title: "A reviewer for the ordering flow",
+              text: "Someone to try the ordering flow.",
+              expiresOn: "2026-11-30",
+              status: "resolved",
+              resolution: "Found two reviewers",
+              url: "https://buffaloprojects.com/asks/done",
+            },
+            {
+              ...ask,
+              id: "now",
+              kind: "offer",
+              reach: "Anyone who runs a cafe",
+              title: "Free setup help",
+              text: "An hour on the menu import.",
+              expiresOn: "2026-12-20",
+              status: "open",
+              resolution: null,
+              url: "https://buffaloprojects.com/asks/now",
+              responseUrl: "https://buffaloprojects.com/asks/now#respond",
+            },
+            {
+              ...ask,
+              id: "old",
+              title: "Beta testers",
+              text: "Five people for the demo.",
+              expiresOn: "2026-10-01",
+              status: "expired",
+              resolution: null,
+              url: "https://buffaloprojects.com/asks/old",
+            },
+          ],
+        }}
+        vouches={[]}
+        workEntries={[]}
+        handle="jordan"
+        builderHref="/b/jordan"
+        gitHubActivity={null}
+      />,
     );
+    expect(screen.getByRole("heading", { name: /^Asks/ })).toBeInTheDocument();
+    expect(screen.getByText("Open until Dec 20")).toBeInTheDocument();
+    expect(screen.getByText("Resolved")).toBeInTheDocument();
+    expect(screen.getByText("Expired Oct 1")).toBeInTheDocument();
+    // An open ask comes first.
+    const titles = screen
+      .getAllByRole("button", { expanded: false })
+      .map((button) => button.textContent);
+    expect(titles.indexOf("Free setup help")).toBeLessThan(
+      titles.indexOf("A reviewer for the ordering flow"),
+    );
+    // Opening an ask shows the owner's words, who it is for, its own link,
+    // and how an ended one ended.
+    fireEvent.click(screen.getByRole("button", { name: "Free setup help" }));
+    expect(screen.getByText("For Anyone who runs a cafe")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Its own link" })).toHaveAttribute(
+      "href",
+      "/asks/now",
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "A reviewer for the ordering flow" }),
+    );
+    expect(
+      screen.getByText("How it ended: Found two reviewers"),
+    ).toBeInTheDocument();
   });
 });

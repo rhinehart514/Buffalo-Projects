@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Toggle } from "@/components/ui/toggle";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { cn } from "@/lib/utils";
 import { watchSignedIn } from "@/presence/clientAuth";
 import instrument from "@/profile/Instrument.module.css";
 import { Line, PlaceField, WhenPicker } from "@/profile/OfferingComposer";
@@ -59,7 +60,7 @@ function statusWord(status: Requests[number]["status"]): string {
 
 /**
  * Anyone signed in can ask to host an event. It is reviewed at the end of
- * the day and goes live only once approved (ADR 0007); until then nothing
+ * the day and goes live only once approved (ADR 0008); until then nothing
  * about it is public, and this page is the only place it shows.
  */
 export function HostEvent() {
@@ -156,7 +157,7 @@ export function HostEvent() {
   }
 
   return (
-    <main data-instrument className={`${instrument["screen"]} ${h["page"]}`}>
+    <main data-instrument className={cn(instrument["screen"], h["page"])}>
       <div className={h["intro"]}>
         <p className={h["back"]}>
           <Link href="/events">Buffalo events</Link>
@@ -184,7 +185,7 @@ export function HostEvent() {
 
       {signedIn ? (
         <form
-          className={`${composer["composer"]} ${h["form"]}`}
+          className={cn(composer["composer"], h["form"])}
           noValidate
           aria-label="Host an event"
           onSubmit={(event) => void submit(event)}
@@ -235,7 +236,7 @@ export function HostEvent() {
             </Line>
             <Line label="How people sign up">
               <div
-                className={`${composer["times"]} ${composer["signups"]}`}
+                className={cn(composer["times"], composer["signups"])}
                 role="group"
                 aria-label="How people sign up"
               >

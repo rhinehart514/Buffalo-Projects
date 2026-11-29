@@ -10,6 +10,7 @@ import type { ProfileActions } from "./useProfile";
 import { say } from "@/components/patterns/Say/say";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Icon } from "@/components/ui/Icon";
+import { cn } from "@/lib/utils";
 
 function LineMove({
   line,
@@ -157,7 +158,7 @@ export function Lines({
               {line.state ? (
                 <span
                   key={line.state.word}
-                  className={`${styles["word"]} ${styles["swap"]}`}
+                  className={cn(styles["word"], styles["swap"])}
                   data-tone={line.state.tone}
                 >
                   {line.state.word}

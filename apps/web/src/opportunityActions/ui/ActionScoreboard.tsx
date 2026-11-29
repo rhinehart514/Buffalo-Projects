@@ -10,6 +10,7 @@ import styles from "./OpportunityActions.module.css";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { authenticatedJsonRequest as buildingRequest } from "@/lib/http/authenticatedJsonRequest";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
 const measures = [
@@ -77,7 +78,7 @@ function ScoreboardSession({
     };
   }, [reload]);
   return (
-    <article className={`${styles["page"]} ${styles["workspace"]}`}>
+    <article className={cn(styles["page"], styles["workspace"])}>
       <Link className={styles["back"]} href="/start">
         View opportunities
       </Link>

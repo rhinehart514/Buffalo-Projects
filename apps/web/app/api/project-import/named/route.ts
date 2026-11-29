@@ -5,6 +5,7 @@ import { buildJson } from "@/lib/http/response";
 import { projectImportRequest } from "@/projectImport/http";
 import { namedProject } from "@/projectImport/named";
 import { addLinkedProject } from "@/projectImport/store";
+import { ensureWorkProjectQuietly } from "@/projectImport/workProject";
 import { markWaitlistProject } from "@/waitlist/store";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,7 @@ export function POST(request: Request) {
     const input = await readBuildBody(request, addSchema);
     const project = namedProject(input, new Date());
     const { existing } = await addLinkedProject(uid, project);
+    await ensureWorkProjectQuietly(uid, existing?.id ?? project.fullName);
     await markWaitlistProject(uid);
     return existing
       ? buildJson({ ...existing, existing: true }, 200)

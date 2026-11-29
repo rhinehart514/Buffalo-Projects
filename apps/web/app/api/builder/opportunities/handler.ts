@@ -21,7 +21,7 @@ const NO_STORE = { "Cache-Control": CACHE_CONTROL.noStore };
 
 export type ProjectForMatching = Pick<
   Project,
-  "id" | "title" | "description" | "currentAsk" | "category" | "primarySkills"
+  "id" | "title" | "description" | "category" | "primarySkills"
 >;
 export type IntroductionForMatching = Pick<
   BuilderReadModel,

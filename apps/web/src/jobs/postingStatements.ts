@@ -889,14 +889,11 @@ function readDegree(lines: readonly Line[]): Found<DegreeLevel> | null {
         continue;
       }
       // Paths in one clause ("Associate's and 2 years, or Bachelor's"): the least.
-      const [least] = [...levels].sort(
-        (a, b) => DEGREE_RANK[a.level] - DEGREE_RANK[b.level],
+      const least = levels.reduce((lowest, level) =>
+        DEGREE_RANK[level.level] < DEGREE_RANK[lowest.level] ? level : lowest,
       );
       // Separate requirements add up: the most any one asks.
-      if (
-        least &&
-        (!best || DEGREE_RANK[least.level] > DEGREE_RANK[best.value])
-      ) {
+      if (!best || DEGREE_RANK[least.level] > DEGREE_RANK[best.value]) {
         best = {
           value: least.level,
           quote: around(

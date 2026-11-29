@@ -8,6 +8,7 @@ import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 import { Button } from "@/components/ui/Button";
 import { DemandReportSchema, type DemandReport } from "@/demand/contracts";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
 
 function results(count: number): string {
@@ -57,7 +58,7 @@ export function DemandTab() {
 
   if (loading) {
     return (
-      <section className={`${ADMIN_PANEL_CLASS} font-sans`} aria-busy>
+      <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy>
         <p
           role="status"
           className="py-10 text-center text-sm text-foreground-secondary"
@@ -70,7 +71,7 @@ export function DemandTab() {
 
   if (error) {
     return (
-      <section className={`${ADMIN_PANEL_CLASS} font-sans`}>
+      <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
         <div className="flex flex-col items-center gap-3 py-10 text-center">
           <p role="alert" className="text-sm text-destructive">
             {error}
@@ -90,7 +91,7 @@ export function DemandTab() {
 
   if (!report) {
     return (
-      <section className={`${ADMIN_PANEL_CLASS} font-sans`}>
+      <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
         <p className="py-10 text-center text-sm text-foreground-secondary">
           No demand report yet. The daily refresh writes one after
           <code className="mx-1">pnpm data:demand</code>runs.
@@ -100,7 +101,7 @@ export function DemandTab() {
   }
 
   return (
-    <section className={`${ADMIN_PANEL_CLASS} font-sans`}>
+    <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
       <div className="mb-6">
         <h2 className="text-base font-semibold text-foreground">
           Search demand

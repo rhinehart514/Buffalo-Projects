@@ -7,7 +7,7 @@ import type { Handoff, StoredCheck } from "@buffalo/schema";
 import { z } from "zod";
 
 import type { PendingQuestion } from "./contracts";
-import { profileReadBodySchema } from "./readContract";
+import { profileReadBodySchema, type CoOwnedProject } from "./readContract";
 
 import type { Background, BackgroundInput } from "@/background/contracts";
 import type { CallEvent } from "@/calls/eventContract";
@@ -19,6 +19,7 @@ import {
 import type { JobMatch, SkillJobMatch } from "@/jobs/projectMatchContract";
 import { clientRequest } from "@/lib/http/clientRequest";
 import type { Papers, PapersInput } from "@/papers/contracts";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import type { ImportedProject } from "@/projectImport/github";
 import {
   atLevel,
@@ -69,6 +70,13 @@ export interface ProfileRead {
   /** What the person has done, in their own lines. */
   readonly background: Background;
   readonly papers: Papers;
+  /** Projects someone else started that the person co-owns. */
+  readonly coOwned: readonly CoOwnedProject[];
+  /** Credits both sides kept, read for this person. */
+  readonly credits: {
+    readonly onProjects: readonly PublicEngagementCredit[];
+    readonly asParty: readonly PublicEngagementCredit[];
+  };
   readonly roles: readonly JobMatch[];
   readonly skillMatches: readonly SkillJobMatch[];
   /** Events coming up that a project could be brought to. */

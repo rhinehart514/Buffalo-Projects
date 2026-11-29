@@ -13,6 +13,7 @@ import { flapDate, monthDay, nightTime, nextNight } from "@/incubator/night";
 import { WEEKLY_COHORT_NIGHT, upcomingTuesdays } from "@/incubator/weeklyNight";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import { todayIso } from "@/time/buffaloDate";
 
 const SITE_URL = PUBLIC_SITE_URL;
@@ -204,7 +205,7 @@ export default function October13Page() {
         className={styles["section"]}
         aria-labelledby="faq-heading"
       >
-        <div className={`${styles["frame"]} ${styles["learn"]}`}>
+        <div className={cn(styles["frame"], styles["learn"])}>
           <div data-reveal="self">
             <p className={styles["label"]}>Questions</p>
             <h2 id="faq-heading" className={styles["sectionTitle"]}>
@@ -229,7 +230,7 @@ export default function October13Page() {
         aria-labelledby="learn-heading"
       >
         <div
-          className={`${styles["frame"]} ${styles["learn"]}`}
+          className={cn(styles["frame"], styles["learn"])}
           data-reveal="group"
         >
           <div style={stagger(0)}>

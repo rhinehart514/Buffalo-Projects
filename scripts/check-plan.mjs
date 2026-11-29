@@ -85,6 +85,7 @@ export function checkPlan(
     web("style:lint"),
     web("verify:launch-surface"),
     web("verify:design-system"),
+    web("lint:design-system"),
     ...(profile === "deep"
       ? [
           web("knip"),

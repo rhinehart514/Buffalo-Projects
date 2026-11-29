@@ -1,0 +1,182 @@
+/* The asks index: a split-flap word over the standard, then one list of
+   open asks split by soft rules. */
+
+.hero {
+  padding-block: clamp(3rem, 7cqi, 5rem) clamp(2rem, 4cqi, 3rem);
+}
+
+.word {
+  margin-top: 1rem;
+  font-size: clamp(2.5rem, 12cqi, 9.5rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.standard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-top: clamp(2rem, 4cqi, 3rem);
+}
+
+.rule {
+  font-size: clamp(2.25rem, 5.4cqi, 4.25rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.lead {
+  width: min(26rem, 100%);
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.section {
+  padding-block: 0 clamp(3rem, 7cqi, 5rem);
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.itemTitle {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.4cqi, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.itemTitle a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .itemTitle a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.text {
+  max-width: 44rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.action {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .action:hover {
+    opacity: 0.6;
+  }
+}
+
+/* Empty and failed sections keep their place and say how to get on them. */
+.empty {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding-block: 1.5rem;
+}
+
+.empty p {
+  max-width: 40rem;
+  color: var(--muted);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1.25rem;
+}
+
+.more a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .more a:hover {
+    opacity: 0.6;
+  }
+}
+
+.search {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 36rem;
+  padding-top: 1.5rem;
+}
+
+.searchRow {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.searchRow > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.searchRow > button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+@container (max-width: 44rem) {
+  .searchRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .standard {
+    animation: rise 600ms var(--ease-out) both;
+    animation-delay: 400ms;
+  }
+}

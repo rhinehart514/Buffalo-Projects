@@ -3,38 +3,32 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
 
-import { clientRequest } from "@/lib/http/clientRequest";
 import fi from "@/profile/Instrument.module.css";
 import { legacyProjectPath } from "@/profile/legacyProjectPath";
+import { profileApi } from "@/profile/profileApi";
+import type { ImportState } from "@/projectImport/model";
 
-type ReadProject = (
-  projectId: string,
+type ReadGrid = (
   signal: AbortSignal,
-) => Promise<{ githubRepoUrl?: string | undefined } | null>;
+) => Promise<Pick<ImportState, "workProjectIds"> | null>;
 
-/** The server answers only for projects the viewer may read. */
-const readProject: ReadProject = async (projectId, signal) =>
-  (
-    await clientRequest<{ project?: { githubRepoUrl?: string } }>(
-      `/api/builder/projects/${encodeURIComponent(projectId)}`,
-      { signal },
-    )
-  ).project ?? null;
+/** The person's own Grid: only they can read which entries are theirs. */
+const readGrid: ReadGrid = async () => (await profileApi.read()).state;
 
-/** Opens the repository page a stored project names, else Projects. */
+/** Opens the Grid entry a stored project was tied to, else Projects. */
 export function OpenLegacyProject({
   projectId,
   read,
   replace,
 }: {
   projectId: string;
-  read: ReadProject;
+  read: ReadGrid;
   replace: (path: string) => void;
 }) {
   useEffect(() => {
     const controller = new AbortController();
-    read(projectId, controller.signal)
-      .then((project) => replace(legacyProjectPath(project) ?? "/app"))
+    read(controller.signal)
+      .then((grid) => replace(legacyProjectPath(projectId, grid) ?? "/app"))
       .catch(() => {
         if (!controller.signal.aborted) {
           replace("/app");
@@ -59,7 +53,7 @@ export function LegacyProjectRedirect({ projectId }: { projectId: string }) {
   return (
     <OpenLegacyProject
       projectId={projectId}
-      read={readProject}
+      read={readGrid}
       replace={replace}
     />
   );

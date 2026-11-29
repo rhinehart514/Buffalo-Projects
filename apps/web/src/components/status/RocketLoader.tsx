@@ -1,5 +1,7 @@
 import styles from "./RocketLoader.module.css";
 
+import { cn } from "@/lib/utils";
+
 /** Delayed, indeterminate loading mark. Content never waits for the animation. */
 export function RocketLoader({
   message = "Loading Buffalo Projects",
@@ -10,7 +12,7 @@ export function RocketLoader({
 }) {
   return (
     <div
-      className={`${styles["loader"]} ${compact ? styles["compact"] : ""}`}
+      className={cn(styles["loader"], compact ? styles["compact"] : "")}
       role="status"
       aria-label={message}
     >

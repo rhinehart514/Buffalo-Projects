@@ -627,7 +627,7 @@ const EVENT_SOURCE_DEFINITIONS: readonly {
       audience: "founders, builders, and startup operators",
     }),
   },
-  // Holiday-season sources, November 19, 2026. See SOURCES.md.
+  // Holiday-season sources, November 19, 2026. Withheld candidates: docs/operations.md#withheld-and-rejected-sources.
   {
     priority: 35,
     feed: tribeCalendar(

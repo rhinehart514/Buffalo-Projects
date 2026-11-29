@@ -7,6 +7,7 @@ import { publicPage } from "./publicPage";
 
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 
 const SITE_URL = PUBLIC_SITE_URL;
 const SERVER_URL = `${SITE_URL}/mcp`;
@@ -32,7 +33,7 @@ export default function ChatGPTPage() {
     description: DESCRIPTION,
   });
   return (
-    <article className={`bp-system ${styles["page"]}`}>
+    <article className={cn("bp-system", styles["page"])}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}

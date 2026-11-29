@@ -61,11 +61,15 @@ export function readPublicJobs(
   const known = snapshot.jobs.filter((job) => isKnownPublicJob(job, now));
   const jobs = known.filter((job) => isJobEvidenceCurrent(job.checkedAt, now));
   const expiredPostingCount = known.length - jobs.length;
-  const checkedAt =
-    known
-      .map((job) => job.checkedAt)
-      .filter((value) => !Number.isNaN(new Date(value).getTime()))
-      .sort((left, right) => right.localeCompare(left))[0] ?? null;
+  let checkedAt: string | null = null;
+  for (const { checkedAt: value } of known) {
+    if (
+      !Number.isNaN(new Date(value).getTime()) &&
+      (checkedAt === null || value.localeCompare(checkedAt) > 0)
+    ) {
+      checkedAt = value;
+    }
+  }
   const healthySourceCount = snapshot.sourceRuns.filter(
     (run) =>
       run.status === "healthy" &&

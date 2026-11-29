@@ -72,7 +72,7 @@ describe("ShownSkillsTile", () => {
     );
     expect(container).toBeEmptyDOMElement();
   });
-  it("keeps hidden witness quotes out and labels the claim Shown", () => {
+  it("keeps hidden witness quotes out and marks nothing Vouched", () => {
     const skills = shownSkillsForReader(
       shown.map((skill) => ({
         ...skill,
@@ -81,7 +81,10 @@ describe("ShownSkillsTile", () => {
       { kind: "public", visibleProjectIds: new Set(["sensor"]) },
     );
     render(<ShownSkillsTile skills={skills} handle="avery" preview />);
-    expect(screen.getByText("Shown")).toBeInTheDocument();
+    expect(screen.queryByText("Vouched")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Shown in the work" }),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Dana, Neighbor")).not.toBeInTheDocument();
   });
 });

@@ -149,12 +149,11 @@ describe("discoverySearchService compatibility boundary", () => {
   });
 
   it("parses minimum counts, location, demos, and evidence terms", () => {
-    expect(
-      parseDiscoveryQueryHeuristic(
-        "at least 3 vouches and at least 2 projects in Buffalo with a live demo, sales, and references",
-      ),
-    ).toMatchObject({
-      minVouches: 3,
+    const parsed = parseDiscoveryQueryHeuristic(
+      "at least 3 vouches and at least 2 projects in Buffalo with a live demo, sales, and references",
+    );
+    expect(parsed).not.toHaveProperty("minVouches");
+    expect(parsed).toMatchObject({
       minProjects: 2,
       location: "buffalo",
       hasLiveDemo: true,
@@ -182,8 +181,9 @@ describe("discoverySearchService compatibility boundary", () => {
       evidenceTypes: ["users"],
       school: "University at Buffalo",
       graduationYear: 2027,
-      minVouches: 2,
     });
+    // Testimony never filters or ranks people.
+    expect(filters).not.toHaveProperty("minVouches");
     const request = vi.mocked(run).mock.calls[0]![0];
     expect(request.state).toContain("UB students");
   });
@@ -280,7 +280,8 @@ describe("discoverySearchService compatibility boundary", () => {
     );
     expect(result.total).toBe(1);
     expect(result.builders[0]?.projects).toHaveLength(2);
-    expect(result.builders[0]?.vouchCount).toBe(2);
+    // Testimony is a kind of evidence an organization can filter to, never a tally.
+    expect(result.builders[0]).not.toHaveProperty("vouchCount");
     expect(result.builders[0]?.evidenceTypes).toContain("vouch");
     expect(JSON.stringify(result)).not.toContain("Private Project");
     expect(JSON.stringify(result)).not.toContain("Link Project");
@@ -389,7 +390,6 @@ describe("discoverySearchService compatibility boundary", () => {
       region: "wny",
       projectStage: ["launched"],
       evidenceTypes: ["github"],
-      minVouches: 3,
       minProjects: 2,
       hasLiveDemo: true,
       limit: 1,

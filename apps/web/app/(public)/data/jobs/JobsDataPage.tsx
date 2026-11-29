@@ -10,6 +10,7 @@ import { formatPay } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { Sector } from "@/jobs/schema";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { cn } from "@/lib/utils";
 import type { PublicRecordCounts } from "@/publicRecords/counts";
 import type { JobsAccuracyWeek } from "@/reports/jobsAccuracy";
 import {
@@ -100,7 +101,7 @@ function Preview({
         role="region"
         aria-label="Today’s jobs table"
       >
-        <table className="w-full min-w-[560px] border-collapse text-[13px] leading-5">
+        <table className="w-full min-w-140 border-collapse text-[13px] leading-5">
           <caption className="sr-only">
             The newest jobs in the jobs file
           </caption>
@@ -242,7 +243,7 @@ function Findings({ summary }: { summary: OpenJobsSummary }) {
   return (
     <section aria-labelledby="findings">
       <Heading id="findings">What the data shows</Heading>
-      <div className={`mt-3 space-y-5 ${prose}`}>
+      <div className={cn("mt-3 space-y-5", prose)}>
         <p>
           <span className={strong}>
             {percent(live.payPosted.count, live.payPosted.of)} of postings state
@@ -294,7 +295,7 @@ function Coverage({ coverage }: { coverage: RegionalCoverage }) {
   return (
     <section aria-labelledby="coverage">
       <Heading id="coverage">How much of WNY hiring we read</Heading>
-      <div className={`mt-3 space-y-5 ${prose}`}>
+      <div className={cn("mt-3 space-y-5", prose)}>
         <p>
           <span className={strong}>
             We read {number(employers.read)} of the {number(employers.filed)}{" "}
@@ -327,19 +328,19 @@ function Coverage({ coverage }: { coverage: RegionalCoverage }) {
           ]),
         )}
       />
-      <h3 className={`mt-6 ${strong}`}>Method</h3>
-      <ul className={`mt-2 list-disc space-y-2 pl-5 ${prose}`}>
+      <h3 className={cn("mt-6", strong)}>Method</h3>
+      <ul className={cn("mt-2 list-disc space-y-2 pl-5", prose)}>
         {coverage.method.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
-      <h3 className={`mt-6 ${strong}`}>Limits</h3>
-      <ul className={`mt-2 list-disc space-y-2 pl-5 ${prose}`}>
+      <h3 className={cn("mt-6", strong)}>Limits</h3>
+      <ul className={cn("mt-2 list-disc space-y-2 pl-5", prose)}>
         {coverage.limits.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
-      <p className={`mt-4 ${prose}`}>
+      <p className={cn("mt-4", prose)}>
         Sources:{" "}
         {coverage.sources.map((source, index) => (
           <span key={source.url}>
@@ -366,7 +367,7 @@ function Notes({
   return (
     <section aria-labelledby="notes">
       <Heading id="notes">Notes and limits</Heading>
-      <ul className={`mt-3 list-disc space-y-3 pl-5 ${prose}`}>
+      <ul className={cn("mt-3 list-disc space-y-3 pl-5", prose)}>
         <li>
           Each posting comes from the employer’s own hiring system (Workday,
           UKG, iCIMS and others), read every day. A posting leaves the data when
@@ -412,7 +413,7 @@ function Notes({
           .
         </li>
       </ul>
-      <p className={`mt-4 ${prose}`}>
+      <p className={cn("mt-4", prose)}>
         Full rules:{" "}
         <Link
           className="underline underline-offset-4"
@@ -590,7 +591,7 @@ export function JobsDataPage({
 }) {
   const { live, history } = summary;
   return (
-    <article className="bp-system mx-auto w-full max-w-[1120px] px-5 pb-20 pt-14 sm:px-8 sm:pt-20">
+    <article className="bp-system mx-auto w-full max-w-280 px-5 pb-20 pt-14 sm:px-8 sm:pt-20">
       <header className="max-w-[44rem]">
         <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.035em] text-[var(--bp-text)] sm:text-[42px]">
           Buffalo Jobs Data

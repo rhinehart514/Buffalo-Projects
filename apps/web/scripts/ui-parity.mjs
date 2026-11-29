@@ -172,6 +172,7 @@ export function pickDetailHref(hrefs, prefix, endsInId = false) {
 // Frequency tables (measure-ui)
 
 export const TABLE_NAMES = [
+  "textStyle",
   "fontSize",
   "fontWeight",
   "fontFamily",
@@ -213,6 +214,15 @@ export function frequencyTables(elements) {
   for (const element of elements) {
     const style = element.s;
     if (element.text) {
+      increment(
+        tables.textStyle,
+        [
+          firstFamily(style.fontFamily),
+          style.fontSize,
+          style.fontWeight,
+          lineHeightRatio(style),
+        ].join(" "),
+      );
       increment(tables.fontSize, style.fontSize);
       increment(tables.fontWeight, style.fontWeight);
       increment(tables.fontFamily, firstFamily(style.fontFamily));
@@ -355,6 +365,70 @@ export function compareMeasures(before, after) {
     }
   }
   return { identical: lines.length === 0, lines };
+}
+
+// ---------------------------------------------------------------------------
+// Distinct-value ratchet (ui-ratchet)
+
+/**
+ * How many distinct values each site-wide table holds, per width: the number a
+ * change may lower and may not raise. A text style is family, size, weight and
+ * line height together, so `textStyle` is the count a type scale is judged by.
+ *
+ * @param {{ site: Record<string, { tables: Record<string, Record<string, number>> }> }} measure
+ * @returns {Record<string, Record<string, number>>}
+ */
+export function distinctCounts(measure) {
+  const counts = {};
+  for (const [width, { tables }] of Object.entries(measure.site)) {
+    counts[width] = Object.fromEntries(
+      TABLE_NAMES.filter((name) => tables[name]).map((name) => [
+        name,
+        Object.keys(tables[name]).length,
+      ]),
+    );
+  }
+  return counts;
+}
+
+/**
+ * Every table whose distinct count rose above the baseline. A width or table
+ * the baseline does not hold yet is not a rise: recording it is `--write`.
+ *
+ * @param {Record<string, Record<string, number>>} baseline
+ * @param {Record<string, Record<string, number>>} current
+ */
+export function ratchetRises(baseline, current) {
+  const rises = [];
+  for (const [width, tables] of Object.entries(current)) {
+    for (const [name, count] of Object.entries(tables)) {
+      const allowed = baseline[width]?.[name];
+      if (allowed !== undefined && count > allowed) {
+        rises.push({ width: Number(width), name, allowed, count });
+      }
+    }
+  }
+  return rises;
+}
+
+/**
+ * The baseline after a run: each count drops to what was measured and never
+ * rises, so `--write` can only record progress.
+ *
+ * @param {Record<string, Record<string, number>>} baseline
+ * @param {Record<string, Record<string, number>>} current
+ */
+export function lowerBaseline(baseline, current) {
+  const next = structuredClone(baseline);
+  for (const [width, tables] of Object.entries(current)) {
+    next[width] ??= {};
+    for (const [name, count] of Object.entries(tables)) {
+      const allowed = next[width][name];
+      next[width][name] =
+        allowed === undefined ? count : Math.min(allowed, count);
+    }
+  }
+  return next;
 }
 
 /** Per-value count changes between two frequency tables. */

@@ -17,6 +17,7 @@ import type { PersonalAgent } from "@/agentDelegation/repositoryHandoffs";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Thumb } from "@/components/ui/Thumb";
+import { cn } from "@/lib/utils";
 import { EmptyLine } from "@/profile/EmptyLine";
 import fi from "@/profile/Instrument.module.css";
 import { projectPath } from "@/profile/paths";
@@ -144,13 +145,18 @@ export function ImportScreen() {
     if (!data?.state) {
       return;
     }
-    setData({
-      ...data,
-      state: {
-        ...data.state,
-        choices: { ...data.state.choices, [repo]: choice },
-      },
-    });
+    // Two quick choices both land: each builds on the latest state.
+    setData((current) =>
+      current?.state
+        ? {
+            ...current,
+            state: {
+              ...current.state,
+              choices: { ...current.state.choices, [repo]: choice },
+            },
+          }
+        : current,
+    );
     try {
       await call("/api/project-import", {
         method: "PATCH",
@@ -309,14 +315,14 @@ function LoadedScreen(props: {
     (project: ImportedProject) => choiceFor(state, project, checked),
     [state, checked],
   );
-  const added = useMemo(
-    () => state.projects.filter((project) => choice(project).show),
-    [state.projects, choice],
-  );
-  const rest = useMemo(
-    () => state.projects.filter((project) => !choice(project).show),
-    [state.projects, choice],
-  );
+  const { added, rest } = useMemo(() => {
+    const shown: ImportedProject[] = [];
+    const hidden: ImportedProject[] = [];
+    for (const project of state.projects) {
+      (choice(project).show ? shown : hidden).push(project);
+    }
+    return { added: shown, rest: hidden };
+  }, [state.projects, choice]);
   const attention = useMemo(() => {
     const map = new Map<string, NeedsYou>();
     for (const item of needsYou(state.projects, choice)) {
@@ -415,7 +421,7 @@ function LoadedScreen(props: {
               <li>
                 <button
                   type="button"
-                  className={`${fi["quiet"]} ${styles["more"]}`}
+                  className={cn(fi["quiet"], styles["more"])}
                   data-size="small"
                   onClick={() => setAll(true)}
                 >

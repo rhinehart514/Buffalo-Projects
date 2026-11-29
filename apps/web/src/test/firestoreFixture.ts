@@ -159,6 +159,12 @@ export function createFirestoreFixture() {
     };
     return {
       get,
+      count: () => ({
+        get: async () => {
+          const { docs } = await get();
+          return { data: () => ({ count: docs.length }) };
+        },
+      }),
       where: (field: string, operator: string, value: string) =>
         query({
           ...state,

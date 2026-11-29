@@ -163,38 +163,29 @@ describe("proxy", () => {
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
   it.each([
-    ["/asks", "https://buffaloprojects.com/shipped#asks"],
+    ["/shipped", "https://buffaloprojects.com/asks"],
     [
-      "/asks?query=design&cursor=abc123",
-      "https://buffaloprojects.com/shipped?askQuery=design&askCursor=abc123#asks",
+      "/shipped?askQuery=design&askCursor=abc123#asks",
+      "https://buffaloprojects.com/asks?query=design&cursor=abc123",
     ],
-    ["/exhibits", "https://buffaloprojects.com/shipped#exhibits"],
-    [
-      "/exhibits?cursor=abc123",
-      "https://buffaloprojects.com/shipped?exhibitCursor=abc123#exhibits",
-    ],
-    ["/science-fair", "https://buffaloprojects.com/shipped#science-fair"],
-    [
-      "/science-fair?cursor=abc123",
-      "https://buffaloprojects.com/shipped?exhibitCursor=abc123#science-fair",
-    ],
-    ["/production", "https://buffaloprojects.com/shipped#production"],
-    [
-      "/production?cursor=abc123",
-      "https://buffaloprojects.com/shipped?outputCursor=abc123#production",
-    ],
-  ])("permanently moves %s into the Build area", (path, location) => {
+    ["/shipped?exhibitCursor=abc123", "https://buffaloprojects.com/asks"],
+    ["/exhibits", "https://buffaloprojects.com/asks"],
+    ["/exhibits/abc123", "https://buffaloprojects.com/asks"],
+    ["/science-fair?cursor=abc123", "https://buffaloprojects.com/asks"],
+    ["/production", "https://buffaloprojects.com/asks"],
+    ["/production/abc123", "https://buffaloprojects.com/asks"],
+  ])("permanently moves the retired %s to the asks index", (path, location) => {
     const response = proxy(request(path));
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe(location);
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
   it.each([
+    "/asks",
+    "/asks?query=design",
     "/asks/abc123",
-    "/exhibits/abc123",
-    "/production/abc123",
-    "/shipped",
     "/asks-and-offers",
+    "/shipped-goods",
     "/vision",
   ])("leaves %s where it is", (path) => {
     expect(proxy(request(path)).headers.has("location")).toBe(false);

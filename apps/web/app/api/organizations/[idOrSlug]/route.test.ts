@@ -135,6 +135,23 @@ const credit: PublicEngagementCredit = {
   id: "engagement-1",
   role: "requester",
   label: "Built for",
+  partyLabel: "Asked for",
+  party: {
+    kind: "organization",
+    id: "organization:test",
+    name: "Test Organization",
+    path: "/organizations/test-organization",
+  },
+  projectTitle: "Booking page",
+  projectPath: "/b/maker/booking-page",
+  creditedAt: "2026-10-07T15:00:00.000Z",
+};
+
+/** The fields agents already read: this shape does not change. */
+const creditJson = {
+  id: "engagement-1",
+  role: "requester",
+  label: "Built for",
   organizationId: "organization:test",
   organizationName: "Test Organization",
   organizationSlug: "test-organization",
@@ -158,7 +175,7 @@ it("includes only explicit public credit fields from the canonical public credit
   });
   const response = await GET("test-organization");
   const body = organizationPublicJsonSchema.parse(await response.json());
-  expect(body.organizationCredits).toEqual([credit]);
+  expect(body.organizationCredits).toEqual([creditJson]);
   expect(readCredits).toHaveBeenCalledWith("organization:test");
   expect(response.headers.get("Cache-Control")).toBe("no-store");
 });
@@ -175,7 +192,7 @@ it("rereads credits after withdrawal instead of serving a cached consent decisio
   const first = await GET("test-organization");
   expect(
     organizationPublicJsonSchema.parse(await first.json()).organizationCredits,
-  ).toEqual([credit]);
+  ).toEqual([creditJson]);
   const second = await GET("test-organization");
   expect(
     organizationPublicJsonSchema.parse(await second.json()).organizationCredits,

@@ -42,8 +42,10 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await ensureOrganizationRecord();
-  const { employer } = await params;
+  const [, { employer }] = await Promise.all([
+    ensureOrganizationRecord(),
+    params,
+  ]);
   const projection = getJobCollection("employer", employer);
   if (!projection) {
     const unread = unreadEmployerSource(employer);
@@ -64,8 +66,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EmployerJobsPage({ params }: Props) {
-  await ensureOrganizationRecord();
-  const { employer } = await params;
+  const [, { employer }] = await Promise.all([
+    ensureOrganizationRecord(),
+    params,
+  ]);
   const projection = getJobCollection("employer", employer);
   if (!projection) {
     const unread = unreadEmployerSource(employer);

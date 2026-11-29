@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -10,11 +10,21 @@ import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { clientRequest } from "@/lib/http/clientRequest";
+import { cn } from "@/lib/utils";
+import {
+  BUILDER_ENGAGEMENTS,
+  readEngagements,
+  sendEngagement,
+} from "@/profile/engagementClient";
+import { EngagementRows } from "@/profile/EngagementRows";
+import engagementStyles from "@/profile/Engagements.module.css";
+import instrument from "@/profile/Instrument.module.css";
 import {
   engagementRoleLabels,
   engagementRoleSchema,
   type EngagementBrief,
   type EngagementRole,
+  type EngagementView,
 } from "@/projectEngagements/contracts";
 import styles from "@/projectEngagements/ui/Engagements.module.css";
 
@@ -32,6 +42,7 @@ const supportRoleHelp: Record<EngagementRole, string> = {
   host: "They gave space, equipment, a program or money.",
   user: "They use what this project made.",
   attester: "They can confirm the work happened.",
+  contributor: "They helped make it.",
 };
 
 interface ConnectProjectProps {
@@ -42,7 +53,62 @@ interface ConnectProjectProps {
 export function ConnectProjectScreen(props: ConnectProjectProps) {
   const router = useRouter();
   return (
-    <ConnectProjectForm {...props} navigate={(path) => router.push(path)} />
+    <>
+      <ConnectProjectForm {...props} navigate={(path) => router.push(path)} />
+      <ConnectedProjects organization={props.organization} />
+    </>
+  );
+}
+
+/**
+ * What this builder's projects already have with this Organization, with
+ * every move each side may make next: deliver, update, end, or take a credit
+ * back. Nothing here when there is none.
+ */
+function ConnectedProjects({
+  organization,
+}: {
+  organization: ConnectProjectProps["organization"];
+}) {
+  const [views, setViews] = useState<readonly EngagementView[]>([]);
+  const read = useCallback(async () => {
+    try {
+      const owned = await readEngagements(BUILDER_ENGAGEMENTS);
+      setViews(
+        owned.filter(
+          (view) =>
+            view.partyKind === "organization" &&
+            view.partyId === organization.id,
+        ),
+      );
+    } catch {
+      // These are additive: the form above works without them.
+      setViews([]);
+    }
+  }, [organization.id]);
+  useEffect(() => {
+    void read();
+  }, [read]);
+  if (views.length === 0) {
+    return null;
+  }
+  return (
+    <section
+      data-instrument=""
+      aria-label={`Your projects with ${organization.displayName}`}
+      className={cn(instrument["screen"], engagementStyles["layer"])}
+    >
+      <div className="mx-auto grid max-w-2xl gap-2 px-6 pb-10">
+        <h2 className={engagementStyles["title"]}>
+          Your projects with {organization.displayName}
+        </h2>
+        <EngagementRows
+          views={views}
+          send={(command) => sendEngagement(BUILDER_ENGAGEMENTS, command)}
+          onChanged={() => void read()}
+        />
+      </div>
+    </section>
   );
 }
 
@@ -126,10 +192,10 @@ export function ConnectProjectForm({
           method: "POST",
           body: JSON.stringify({
             action: "propose",
-            organizationId: organization.id,
+            party: { kind: "organization", organizationId: organization.id },
             project: { ownerId: project.builderId, projectId: project.id },
             role,
-            offeringId: brief?.offeringId ?? null,
+            briefId: brief?.id ?? null,
             message: message.trim(),
             showCredit,
           }),
@@ -265,7 +331,7 @@ export function ConnectProjectForm({
           }
         />
         {error ? (
-          <p role="alert" className={`${styles["notice"]} ${styles["error"]}`}>
+          <p role="alert" className={cn(styles["notice"], styles["error"])}>
             {error}
           </p>
         ) : null}

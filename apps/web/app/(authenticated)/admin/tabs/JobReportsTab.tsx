@@ -14,6 +14,7 @@ import {
   type JobReportSummary,
 } from "@/jobs/reports/schema";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
 
 function reports(count: number): string {
@@ -66,7 +67,7 @@ export function JobReportsTab() {
 
   if (loading) {
     return (
-      <section className={`${ADMIN_PANEL_CLASS} font-sans`} aria-busy>
+      <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy>
         <p
           role="status"
           className="py-10 text-center text-sm text-foreground-secondary"
@@ -79,7 +80,7 @@ export function JobReportsTab() {
 
   if (error || !summary) {
     return (
-      <section className={`${ADMIN_PANEL_CLASS} font-sans`}>
+      <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
         <div className="flex flex-col items-center gap-3 py-10 text-center">
           <p role="alert" className="text-sm text-destructive">
             {error ?? "Failed to load job reports"}
@@ -98,7 +99,7 @@ export function JobReportsTab() {
   }
 
   return (
-    <section className={`${ADMIN_PANEL_CLASS} font-sans`}>
+    <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-foreground">

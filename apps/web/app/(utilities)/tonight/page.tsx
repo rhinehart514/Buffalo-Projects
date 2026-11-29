@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 
 import { HubNote, HubPage, HubRow, HubRows } from "../_components/HubPage";
 
 import { readEventContext } from "@/events/readContext";
 import { selectTonight } from "@/events/tonight";
-import { isCohortNightDate } from "@/incubator/weeklyNight";
 import { publicPageMetadata } from "@/lib/publicPages";
 import {
   localWallMinutes as buffaloMinutes,
@@ -28,16 +26,12 @@ function longDay(date: string): string {
 }
 
 /**
- * The printed QR at the Tuesday nights points here. On a cohort night it
- * still sends the room to the ship log (a 307, so the target can change
- * without reprinting); every other day it answers "what's on tonight?".
+ * The printed QR at the Tuesday nights points here. Every night, that one
+ * included, it answers "what's on tonight?".
  */
 export default async function TonightPage() {
   const now = new Date();
   const today = todayIso(now);
-  if (isCohortNightDate(today)) {
-    redirect("/shipped");
-  }
   const context = await readEventContext(today);
   const selection = selectTonight(context.events, today, buffaloMinutes(now));
   const title =
