@@ -448,18 +448,14 @@ describe("GET /b/[handle]/json", () => {
     vi.mocked(getWorkEntries).mockResolvedValue([]);
   });
 
-  it.each(["projects", "vouches"])(
+  it.each(["projects"])(
     "returns an explicit unavailable response when the %s aggregate cannot be read",
-    async (aggregate) => {
+    async () => {
       const indexError = Object.assign(
         new Error("9 FAILED_PRECONDITION: The query requires an index."),
         { code: 9 },
       );
-      if (aggregate === "projects") {
-        vi.mocked(getBuilderProjects).mockRejectedValue(indexError);
-      } else {
-        vi.mocked(getVouchesForBuilder).mockRejectedValue(indexError);
-      }
+      vi.mocked(getBuilderProjects).mockRejectedValue(indexError);
 
       const response = await GET(
         new Request("https://buffalo.test/b/jordan/json"),
@@ -540,7 +536,7 @@ describe("GET /b/[handle]/json", () => {
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
   });
 
-  it("never serializes Firestore timestamp internals in public Vouches", async () => {
+  it("never reads or serializes Vouches on the public record", async () => {
     const completedAt = new Date("2026-05-10T14:00:00.000Z");
     vi.mocked(getBuilderProjects).mockResolvedValue([]);
     vi.mocked(getVouchesForBuilder).mockResolvedValue([
@@ -576,9 +572,9 @@ describe("GET /b/[handle]/json", () => {
       vouches: Array<{ completedAt: string | null }>;
     };
 
-    expect(body.vouches.map((vouch) => vouch.completedAt)).toEqual([
-      completedAt.toISOString(),
-    ]);
+    // Vouches are off the public record, so none are read or serialized.
+    expect(body.vouches).toEqual([]);
+    expect(getVouchesForBuilder).not.toHaveBeenCalled();
     expect(JSON.stringify(body)).not.toMatch(/_seconds|_nanoseconds/);
   });
 
@@ -826,8 +822,9 @@ describe("GET /b/[handle]/json", () => {
       title: "RideMatch",
       pageUrl: "https://buffalo.test/b/jordan/ride-match",
       why: "Has inspectable live work or a source repository.",
-      // The five items under this project's own evidence, not its ordering score.
-      evidenceCount: 5,
+      // The four items under this project's own evidence, not its ordering
+      // score. Its vouch stays off the public record.
+      evidenceCount: 4,
     });
     expect(data.agentBrief.recentVelocity.activeSourceTypes).toEqual(["mcp"]);
     expect(data.trustGraph.loggedByMcp).toBe(1);
@@ -844,7 +841,6 @@ describe("GET /b/[handle]/json", () => {
       "live_artifact",
       "source_repository",
       "supporting_link",
-      "vouch",
       "work_log",
     ]);
     expect(data.workLog[0]).toMatchObject({
@@ -859,7 +855,7 @@ describe("GET /b/[handle]/json", () => {
     });
   });
 
-  it("filters project-linked work logs and vouches to visible projects", async () => {
+  it("filters project-linked work logs to visible projects and shows no vouches", async () => {
     vi.mocked(getBuilderByHandle).mockResolvedValue({
       uid: "builder-1",
       name: "Jordan Builder",
@@ -1008,16 +1004,8 @@ describe("GET /b/[handle]/json", () => {
       undefined,
       "public commit",
     ]);
-    expect(publicData.vouches.map((vouch) => vouch.text)).toEqual([
-      "Saw the public project.",
-      "Saw the builder work.",
-    ]);
+    expect(publicData.vouches).toEqual([]);
     expect(publicData).not.toHaveProperty("vouchCount");
-    // A typed name is marked unconfirmed in the data, not only on the page.
-    expect(publicData.vouches.map((vouch) => vouch.confirmed)).toEqual([
-      false,
-      false,
-    ]);
 
     const privateRes = await GET(
       new Request("https://buffalo.test/b/jordan/json?token=private-token"),
@@ -1043,10 +1031,7 @@ describe("GET /b/[handle]/json", () => {
       undefined,
       "public commit",
     ]);
-    expect(privateData.vouches.map((vouch) => vouch.text)).toEqual([
-      "Saw the public project.",
-      "Saw the builder work.",
-    ]);
+    expect(privateData.vouches).toEqual([]);
     expect(privateData).not.toHaveProperty("vouchCount");
   });
 });

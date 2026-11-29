@@ -244,22 +244,25 @@ describe("project page aggregates", () => {
     mockPublicProject();
   });
 
-  it.each([
-    ["vouch", getVouchesForBuilder, getWorkEntries],
-    ["work-entry", getWorkEntries, getVouchesForBuilder],
-  ])(
-    "propagates a %s read failure instead of rendering false emptiness",
-    async (_label, failingRead, successfulRead) => {
-      vi.mocked(failingRead).mockRejectedValue(
-        new Error("aggregate unavailable"),
-      );
-      vi.mocked(successfulRead).mockResolvedValue([]);
+  it("propagates a work-entry read failure instead of rendering false emptiness", async () => {
+    vi.mocked(getWorkEntries).mockRejectedValue(
+      new Error("aggregate unavailable"),
+    );
 
-      await expect(renderRoute(baseProps)).rejects.toThrow(
-        "Public Project record is temporarily unavailable",
-      );
-    },
-  );
+    await expect(renderRoute(baseProps)).rejects.toThrow(
+      "Public Project record is temporarily unavailable",
+    );
+  });
+
+  it("never reads vouches: they are off the public record", async () => {
+    vi.mocked(getVouchesForBuilder).mockRejectedValue(
+      new Error("aggregate unavailable"),
+    );
+    vi.mocked(getWorkEntries).mockResolvedValue([]);
+
+    await expect(renderRoute(baseProps)).resolves.toBeDefined();
+    expect(getVouchesForBuilder).not.toHaveBeenCalled();
+  });
 
   it("renders genuine empty aggregates as empty", async () => {
     vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
