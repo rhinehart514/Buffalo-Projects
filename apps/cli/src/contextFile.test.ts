@@ -101,7 +101,7 @@ describe("context file", () => {
     expect(scrubSecrets("key sk-abcdefghijklmnopqrstuv here")).toBe(
       "key [redacted] here",
     );
-    const leaky = brief({ ambition: "use token=abcdef123456789" });
+    const leaky = brief({ ambition: "use token=abcdef123456789" }); // gitleaks:allow (fake token the scrubber must drop)
     expect(
       renderContextFile({ brief: leaky, previous: null }, now).text,
     ).not.toContain("abcdef123456789");
