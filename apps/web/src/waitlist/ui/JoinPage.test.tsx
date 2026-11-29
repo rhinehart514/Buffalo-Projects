@@ -84,10 +84,12 @@ describe("JoinScreen", () => {
       screen.getByText(/a free profile for whatever you’re making/),
     ).toBeVisible();
     expect(screen.getByText("It’s free and in beta.")).toBeVisible();
-    expect(screen.getByRole("link", { name: "Start here." })).toHaveAttribute(
-      "href",
-      "/start",
-    );
+    expect(
+      screen.getByText(
+        "Haven’t made anything yet? Join anyway. An idea counts.",
+      ),
+    ).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Start here." })).toBeNull();
     for (const name of ["What you get", "When you get in", "What it costs"]) {
       expect(screen.getByRole("heading", { name })).toBeVisible();
     }

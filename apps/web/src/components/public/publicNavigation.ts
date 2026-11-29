@@ -1,19 +1,24 @@
-import { ASKS_PATH, isAsksPath } from "@/components/public/asksIndex";
+import { isAsksPath } from "@/components/public/asksIndex";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 
-// The three places in the one site bar, on the Map and off it. Asks is the
-// public list of what Projects need and offer. Cohorts and Spaces are reached
-// from the footer.
+// The two places in the one site bar, on the Map and off it: what is open in
+// WNY, and the people making things. Asks sit inside Builders because every
+// ask comes from a builder's Project. Cohorts and Spaces are in the footer.
+export const BUILDERS_PATH = "/builders";
+
 export const PUBLIC_UTILITY_LINKS = [
   { href: "/", label: "Explore Buffalo" },
-  { href: "/start", label: "Opportunities" },
-  { href: ASKS_PATH, label: "Asks" },
+  { href: BUILDERS_PATH, label: "Builders" },
 ] as const;
+
+// Where a builder reads, joins or starts: the directory, a builder's page,
+// asks, and the two ways in.
+const BUILDER_PATH = /^\/(?:builders|b|grid|beta)(?:\/|$)/u;
 
 /**
  * Jobs and Events are views of discovery, including their detail routes.
- * Each ask's own page sits inside Asks.
+ * Builders holds builder pages and asks.
  */
 export function isPublicNavigationCurrent(
   href: string,
@@ -22,8 +27,8 @@ export function isPublicNavigationCurrent(
   if (href === "/") {
     return pathname === "/" || /^\/(?:jobs|events)(?:\/|$)/u.test(pathname);
   }
-  if (href === ASKS_PATH) {
-    return isAsksPath(pathname);
+  if (href === BUILDERS_PATH) {
+    return BUILDER_PATH.test(pathname) || isAsksPath(pathname);
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -31,10 +36,8 @@ export function isPublicNavigationCurrent(
 // Every sitemap page needs an inbound link, or search engines treat it as an
 // orphan and leave it unindexed. These links are the only path to several.
 export const PUBLIC_FOOTER_LINKS = [
-  { href: "/start", label: "Opportunities to act on" },
   { href: "/spaces", label: "Spaces" },
   { href: "/organizations", label: "Organizations" },
-  // Builders returns to this list when builder profiles reopen.
   { href: WEEKLY_COHORT_NIGHT.path, label: "Cohorts" },
   { href: "/open-cohort", label: "Open cohort" },
   { href: "/vision", label: "Vision" },
@@ -60,7 +63,6 @@ export const PUBLIC_FOOTER_LINKS = [
 // The Map has no footer, so its results end with the pages a visitor or a
 // crawler otherwise reaches only from deeper pages.
 const MAP_SITE_HREFS = new Set<string>([
-  "/start",
   "/spaces",
   "/about",
   "/guides/buffalo-jobs",

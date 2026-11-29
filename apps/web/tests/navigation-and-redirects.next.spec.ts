@@ -159,7 +159,7 @@ test.describe("Mobile Navigation", () => {
       page.getByRole("link", { name: "Buffalo Projects home" }),
     ).toBeVisible();
     const bar = page.locator("header[data-public-shell-nav]");
-    for (const place of ["Explore Buffalo", "Opportunities", "Build"]) {
+    for (const place of ["Explore Buffalo", "Builders"]) {
       await expect(bar.getByRole("link", { name: place })).toBeVisible();
     }
     await expect(page.getByRole("radio", { name: "Events" })).toBeVisible();

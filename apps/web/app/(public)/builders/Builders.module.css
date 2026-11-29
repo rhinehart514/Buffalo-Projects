@@ -181,6 +181,68 @@
   color: var(--bp-text-muted);
 }
 
+.reasons {
+  display: grid;
+  gap: 20px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reasons h3 {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-tight);
+  color: var(--bp-text);
+}
+
+.empty .reasons p {
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+}
+
+.empty .aside {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.asks {
+  max-width: 40rem;
+  margin-bottom: 48px;
+}
+
+.asks h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+}
+
+.asks ul {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.asks li a {
+  color: var(--bp-text);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .asks li a:hover {
+    color: var(--bp-signal-ink);
+  }
+}
+
+.asks li p {
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  color: var(--bp-text-muted);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

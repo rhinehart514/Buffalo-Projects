@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import type { MyWaitlistView } from "../contracts";
@@ -86,10 +85,7 @@ export function MakingAnswer({
             ) : null}
             {entry.startingFresh ? (
               <p className={local["sentenceSaid"]}>
-                Nothing yet. You want to start.{" "}
-                <Link href="/start" className={local["inline"]}>
-                  Find something to start from
-                </Link>
+                Nothing yet. You want to start.
               </p>
             ) : null}
             {entry.organization ? (

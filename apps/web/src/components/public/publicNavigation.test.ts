@@ -21,14 +21,16 @@ describe("connected public navigation", () => {
     ).toBe(true);
   });
 
-  it("keeps opportunity detail pages under Opportunities", () => {
-    expect(PUBLIC_UTILITY_LINKS).toContainEqual({
-      href: "/start",
-      label: "Opportunities",
-    });
-    expect(isPublicNavigationCurrent("/start", "/start/example")).toBe(true);
-    expect(isPublicNavigationCurrent("/start", "/start-extra")).toBe(false);
-    expect(isPublicNavigationCurrent("/", "/start/example")).toBe(false);
+  it("shows two places in the site bar, and no retired build invitations", () => {
+    expect(PUBLIC_UTILITY_LINKS).toEqual([
+      { href: "/", label: "Explore Buffalo" },
+      { href: "/builders", label: "Builders" },
+    ]);
+    expect(
+      [...PUBLIC_UTILITY_LINKS, ...PUBLIC_FOOTER_LINKS].filter(
+        ({ href }) => href === "/start" || href.startsWith("/start/"),
+      ),
+    ).toEqual([]);
   });
 
   it("does not select discovery or resource links for unrelated route prefixes", () => {
@@ -40,20 +42,32 @@ describe("connected public navigation", () => {
     );
   });
 
-  it("puts the asks index and each ask's page under Asks", () => {
-    for (const path of ["/asks", "/asks/abc123"]) {
-      expect(isPublicNavigationCurrent("/asks", path)).toBe(true);
+  it("puts builder pages, asks and the ways in under Builders", () => {
+    for (const path of [
+      "/builders",
+      "/b/someone",
+      "/b/someone/a-project",
+      "/asks",
+      "/asks/abc123",
+      "/grid",
+      "/beta",
+    ]) {
+      expect(isPublicNavigationCurrent("/builders", path)).toBe(true);
     }
-    for (const path of ["/", "/jobs", "/vision", "/asks-and-offers"]) {
-      expect(isPublicNavigationCurrent("/asks", path)).toBe(false);
+    for (const path of [
+      "/",
+      "/jobs",
+      "/vision",
+      "/asks-and-offers",
+      "/beta-test",
+      "/bread",
+      "/start",
+    ]) {
+      expect(isPublicNavigationCurrent("/builders", path)).toBe(false);
     }
   });
 
-  it("links Asks from the primary nav and the vision page only from the footer", () => {
-    expect(PUBLIC_UTILITY_LINKS).toContainEqual({
-      href: "/asks",
-      label: "Asks",
-    });
+  it("links the vision page only from the footer", () => {
     expect(
       PUBLIC_UTILITY_LINKS.filter(({ href }) => href.startsWith("/vision")),
     ).toEqual([]);
