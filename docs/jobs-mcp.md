@@ -80,7 +80,7 @@ An unknown `jobId`, an unknown `reason`, or an exhausted budget returns a tool e
 ```bash
 curl -X POST https://buffaloprojects.com/api/jobs/reports \
   -H 'Content-Type: application/json' \
-  -d '{"jobId":"43north-jobs-43north-org-jobs:40335","reason":"closed"}'
+  -d '{"jobId":"delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55343","reason":"closed"}'
 ```
 
 | Status | Body                                          | Meaning                                                                       |

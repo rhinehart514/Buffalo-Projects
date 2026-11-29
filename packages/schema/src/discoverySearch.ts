@@ -107,7 +107,7 @@ export const searchJobsMcpInputSchema = z
       .max(100)
       .optional()
       .describe(
-        'Only openings from this employer or job board, such as "M&T Bank" or "43North" (matches the posting\'s employer or the organization whose board listed it).',
+        'Only openings from this employer or job board, such as "M&T Bank" or "Delaware North" (matches the posting\'s employer or the organization whose board listed it).',
       ),
     opportunityKind: z.enum(OPPORTUNITY_KINDS).optional(),
     sector: z.enum(SECTORS).optional(),
@@ -232,7 +232,7 @@ export const searchEventsMcpInputSchema = z
       .string()
       .max(120)
       .optional()
-      .describe("Organizer, host, or event series text, such as 43North."),
+      .describe("Organizer, host, or event series text, such as a meetup or venue name."),
     type: z
       .string()
       .max(80)
