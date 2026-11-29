@@ -70,7 +70,7 @@ const getEventHistoryInputSchema = z
       .min(1)
       .max(120)
       .describe(
-        "The host exactly as search_events returns it in `host`, such as 43North. Case does not matter.",
+        "The host exactly as search_events returns it in `host`, such as a meetup or venue name. Case does not matter.",
       ),
   })
   .strict();
