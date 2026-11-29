@@ -1,7 +1,7 @@
 import type { EventsRefreshReport, JobsRefreshReport } from "../reports";
 
 /**
- * Failure shapes from docs/typed-ingestion/build-log.md, with the reason
+ * Failure shapes seen in real refreshes, with the reason
  * strings the collectors produce for them.
  */
 export const JOBS_REPORT: JobsRefreshReport = {

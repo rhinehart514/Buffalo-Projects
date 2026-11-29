@@ -123,7 +123,7 @@ export function PaperPanel({
     });
     actions.hold(paper.kind, to).catch(() =>
       say({
-        text: "Couldn’t save that paper. Nothing changed. Try again.",
+        text: "Couldn’t save that document. Nothing changed. Try again.",
         keep: true,
         irreversible: true,
       }),
@@ -146,7 +146,7 @@ export function PaperPanel({
           {door.lead.word}
         </span>
       </p>
-      <ul className={styles["papers"]} aria-label="Papers it asks for">
+      <ul className={styles["papers"]} aria-label="Documents it asks for">
         {door.papers.map((paper) => (
           <li key={paper.kind} className={styles["paper"]}>
             <button

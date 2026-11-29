@@ -80,7 +80,7 @@ describe("resolveOwnerBuilderPreviewRecord", () => {
     expect(result.value.profileToken).toBeUndefined();
   });
 
-  it("keeps what the owner hid only on the page they edit, never in a preview", async () => {
+  it("reads vouches only on the page the owner edits, never in a preview or a public read", async () => {
     const owner = builder();
     const base = dependencies(owner);
     const vouch = (id: string, hidden: boolean) => ({
@@ -115,9 +115,7 @@ describe("resolveOwnerBuilderPreviewRecord", () => {
       deps,
     );
 
-    expect(preview.status === "found" && preview.value.vouches).toEqual([
-      expect.objectContaining({ id: "shown" }),
-    ]);
+    expect(preview.status === "found" && preview.value.vouches).toEqual([]);
     expect(
       edit.status === "found" &&
         edit.value.vouches.map(({ id, hiddenBy }) => ({ id, hiddenBy })),

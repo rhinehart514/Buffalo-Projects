@@ -119,16 +119,12 @@ const expectedTools = [
   "get_project_ask",
   "list_project_credits",
   "list_builder_credits",
-  "list_weekly_outputs",
-  "get_weekly_output",
-  "list_project_exhibits",
-  "get_project_exhibit",
   "show_buffalo_opportunities",
   "get_buffalo_projects_vision",
 ].sort();
 
 describe("public MCP domain composition", () => {
-  it("exposes twenty-five read tools without authentication or private mutation", async () => {
+  it("exposes twenty-one read tools without authentication or private mutation", async () => {
     const response = await post("tools/list");
     const body = await response.json();
     expect(response.status).toBe(200);

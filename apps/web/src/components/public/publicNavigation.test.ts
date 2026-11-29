@@ -40,24 +40,19 @@ describe("connected public navigation", () => {
     );
   });
 
-  it("puts the ship log and ask, exhibit and output pages under Build", () => {
-    for (const path of [
-      "/shipped",
-      "/asks/abc123",
-      "/exhibits/abc123",
-      "/production/abc123",
-    ]) {
-      expect(isPublicNavigationCurrent("/shipped", path)).toBe(true);
+  it("puts the asks index and each ask's page under Asks", () => {
+    for (const path of ["/asks", "/asks/abc123"]) {
+      expect(isPublicNavigationCurrent("/asks", path)).toBe(true);
     }
-    for (const path of ["/", "/jobs", "/vision", "/app/team"]) {
-      expect(isPublicNavigationCurrent("/shipped", path)).toBe(false);
+    for (const path of ["/", "/jobs", "/vision", "/asks-and-offers"]) {
+      expect(isPublicNavigationCurrent("/asks", path)).toBe(false);
     }
   });
 
-  it("links Build from the primary nav and the vision page only from the footer", () => {
+  it("links Asks from the primary nav and the vision page only from the footer", () => {
     expect(PUBLIC_UTILITY_LINKS).toContainEqual({
-      href: "/shipped",
-      label: "Build",
+      href: "/asks",
+      label: "Asks",
     });
     expect(
       PUBLIC_UTILITY_LINKS.filter(({ href }) => href.startsWith("/vision")),

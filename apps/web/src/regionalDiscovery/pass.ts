@@ -16,7 +16,7 @@ import {
 } from "./worthReading";
 
 /**
- * The daily discovery pass (docs/runbooks/regional-discovery.md): clear the
+ * The daily discovery pass (docs/operations.md#the-daily-pass): clear the
  * queue of work the worth-reading rule rejects, take a fixed batch, re-read its
  * sources, resolve likely duplicates, and check the pass is done.
  */

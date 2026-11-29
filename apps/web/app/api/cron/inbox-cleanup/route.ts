@@ -9,7 +9,7 @@ export const maxDuration = 60;
 
 /**
  * Purges Buffalo Inbox email content past its 30-day expiry; drafted events
- * and their quotes stay. Not scheduled: see docs/operations/buffalo-inbox.md
+ * and their quotes stay. Not scheduled: see docs/operations.md#setup-and-switches
  * before adding it to the Vercel cron config.
  */
 export async function GET(request: Request) {

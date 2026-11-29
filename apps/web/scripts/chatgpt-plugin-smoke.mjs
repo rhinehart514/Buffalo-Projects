@@ -28,10 +28,6 @@ export const publicToolNames = [
   "get_project_ask",
   "list_project_credits",
   "list_builder_credits",
-  "list_weekly_outputs",
-  "get_weekly_output",
-  "list_project_exhibits",
-  "get_project_exhibit",
   "show_buffalo_opportunities",
   "get_buffalo_projects_vision",
 ].sort();

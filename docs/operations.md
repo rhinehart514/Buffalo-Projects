@@ -1,0 +1,410 @@
+# Operations
+
+How Buffalo Projects is released, refreshed, watched and kept true. Safeguards (merging deploys, `vercel env pull` returns `[SENSITIVE]`, `src/data/*.json` is not live, shared checkout) are in [AGENTS.md](../AGENTS.md#safeguards). Domain ownership and data flow are in [architecture](architecture.md). Run every `pnpm` command through `mise exec --` so it uses the pinned Node.
+
+## Release
+
+There is no hosted CI. The gate runs locally, and Vercel deploys `main` the moment it moves. Branch, merge, deploy and public verification are separate steps; a commit alone never makes a capability live.
+
+### Gate
+
+| Step                              | What runs                                                                                                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| pre-commit (`lefthook.yml`)       | ESLint, design-system lint, the anti-slop ratchet and Prettier, on staged files                                                                                    |
+| pre-push (`scripts/pre-push.mjs`) | typecheck, workspace lint, the ratchet, and unit tests related to files changed since the remote branch                                                            |
+| `scripts/check`                   | the fast gate: ratchets, design-system lint, architecture boundaries, script tests (`--full` adds `pnpm verify:quick`)                                             |
+| `pnpm verify:quick`               | typecheck, lint, script and unit tests, no coverage and no build. The working loop                                                                                 |
+| `pnpm verify`                     | the release gate: production dependency audit, `pnpm check:deep`, changed-file coverage against `origin/main`, production build, public and analytics Chromium E2E |
+
+- `pnpm verify` needs network (audit), Java 21 (Firestore emulator) and Playwright Chromium. A step missing its infrastructure prints `SKIP`; a skip is a check not run.
+- Narrow or continue a run with `--no-audit`, `--no-build`, `--no-e2e`, `--keep-going`.
+- `LEFTHOOK=0` skips the hooks in an emergency. It never skips `pnpm verify`.
+- Review owner/public data boundaries, source attribution and rollback before merging. A new external source needs an approved acquisition path and redistribution terms. A public MCP addition needs a protocol test and a production tool-list check after deploy.
+- Never record test counts from another commit as evidence. Existing failures are recorded with provenance, not hidden by editing a baseline.
+
+### Deploy
+
+- Vercel's Git integration deploys pushes to `main` only (`vercel.json` sets `git.deploymentEnabled`). Other branches do not deploy.
+- The build is `scripts/vercel-build.mjs`. By default it runs `pnpm build` (env check and `next build`) and nothing else, because the pre-push hook already ran the tests and build minutes are most of the Vercel bill. A `--no-verify` push therefore deploys untested code.
+- `BUFFALO_DEPLOY_GATE=full` in Vercel makes the build run typecheck, lint, script tests and every unit test first (skipped when only snapshot files changed; related tests only on previews). A failure keeps the last good deployment live.
+- Preview the decision with `node scripts/vercel-build.mjs --plan`; run all of it with `pnpm build:vercel`.
+- Don't add a build step that skips docs-only commits. The deploy alarm fires when production trails `main`.
+
+### Deploy alarm
+
+The daily `/api/cron/data-freshness` check compares the running `VERCEL_GIT_COMMIT_SHA` with `main` on GitHub. When `main` carries undeployed commits for more than 3 hours, or production runs a commit not on `main`, it emails `ADMIN_EMAILS` (at most once per 20 hours) and answers 503.
+
+It reads the repository with `DEPLOY_WATCH_GITHUB_TOKEN` (read-only Contents), else `REFRESH_GITHUB_TOKEN`. With neither, the response says `deploy: unchecked`. The refresh is a second alarm: it fails with an email if the live API doesn't serve the new snapshot within 30 minutes of publishing.
+
+### Verify after deploy
+
+Merged is not shipped. Confirm the production deployment reaches READY, then check the route, API and MCP output the change touched, not just the homepage. Always load `/api/jobs?limit=1` and one `/jobs/<slug>`.
+
+Record the SHA you verified and whether it was preview or production. A release report says what changed, what passed, what failed, what is unavailable, and which public behavior was checked.
+
+### Rollback
+
+- Revert only the reviewed change, or promote a known-good deployment. Record the last verified release and source snapshot separately.
+- Never delete owner data or overwrite a newer source observation to hide a failure. A stale snapshot served during recovery keeps its real timestamp and stale status.
+- Never copy credentials into issues or prompts, or widen scopes to repair access.
+
+### Gotchas
+
+- Local green is not Vercel green. `verify:quick` never runs `next build`, so prerender errors and runtime-only crashes (jsdom loaded in a read path returned 500 from `/api/jobs`) show up only after deploy.
+- To reproduce a build problem with live data, source the refresh env file, set `SNAPSHOT_SOURCE=storage` and build in a clean `git archive` copy. Snapshots are read from disk, never imported (a static import ran Vercel out of memory).
+- A local `next build` rewrites `apps/web/src/data/job-redirects.json`. Restore it before pushing or the middleware redirect test fails pre-push.
+- The pre-push hook scans the working tree, untracked files included, so another session's work can block your push. Verify in a clean `git archive` copy, then push with `LEFTHOOK=0`.
+
+### Send switches
+
+Each is off unless set to `1` in Vercel production, and each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on emails people outside the team, so it is the maintainer's call.
+
+| Env name                    | What it sends                                                                                                                                                   | Default |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `EMPLOYER_REPLY_EMAILS`     | The first ask about a listed role emails the Organization's reply link to whoever holds its page. Off, the link still shows in the admin tab "Employer replies" | off     |
+| `PROJECT_INVITE_EMAILS`     | A Project invite also emails its link to the typed address. Off, the owner gets the link once to share by hand                                                  | off     |
+| `ORGANIZATION_CLAIM_EMAILS` | The claimant is emailed when a claim is approved or rejected. Off, they see it on the page and their Team                                                       | off     |
+| `WAITLIST_EMAILS`           | A confirmation with a signed leave link (`/beta/leave/<token>`) and a one-time "you're in" notice. Needs `UNSUBSCRIBE_SECRET`, or no confirmation is sent       | off     |
+| `BUFFALO_INBOX_ENABLED`     | Not a send: turns the [Inbox](#inbox) on                                                                                                                        | off     |
+
+## Refresh
+
+`scripts/refresh-data.sh` is the daily jobs and events refresh. One runner is active at a time.
+
+1. Collect jobs and events, then validate the snapshots, including a unit-test pass over the new data. Any failure stops the publish.
+2. Publish. With `SNAPSHOT_SOURCE=storage` (current) it writes to Cloud Storage and calls `VERCEL_DEPLOY_HOOK_URL`. With `bundled` it commits the snapshots to `main`. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
+3. Wait until the live API serves the new snapshot.
+4. Notify search engines (below).
+5. Send saved-search digests to Builders and confirmed email-only subscribers (`alertEmailSubscriptions`), through Resend when `RESEND_API_KEY` is set, SMTP otherwise. `UNSUBSCRIBE_SECRET` must match Vercel's.
+
+A source that fails keeps its previous postings for 5 days (`MAX_RETAINED_SOURCE_AGE_DAYS`), then they are removed as `evidence-too-old`.
+
+### Runners and guards
+
+| Runner          | How it runs                                                                                                                                                                                                                                                                                   |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local (default) | `scripts/refresh-data-local.sh`, 7:17 AM from a local launchd job. Install with `scripts/install-refresh-schedule.sh` (rerun after changing the wrapper, never mid-refresh). It works in its own checkout and reads secrets from a local `refresh.env`. A failure raises a macOS notification |
+| Vercel Sandbox  | Vercel Cron calls `/api/cron/refresh` at 11:17 UTC. With `REFRESH_RUNNER=sandbox` it starts a Sandbox on `main`, runs the same script with production's environment, and the job calls `/api/cron/refresh/complete` to stop the VM                                                            |
+
+Do not build `refresh.env` from `vercel env pull`: sensitive values come back as the literal `[SENSITIVE]`, which once silently broke every refresh email for five days. The wrapper warns at startup and the mailer refuses placeholders.
+
+Guards live in `apps/web/src/ops/refreshRunner.ts`:
+
+- `REFRESH_RUNNER` (`mac` or `sandbox`, default `mac`) is read on both sides. The cron records the configured runner in `systemState/refreshLease` daily; a runner it didn't name stands down. If the cron stops recording for 48 hours, the local runner takes over.
+- A Firestore lease (90 minutes, or sandbox timeout plus 10) blocks overlapping runs. A success in the last 6 hours blocks a second push. `--force` skips the second check, never an active lease.
+
+### Run by hand
+
+```sh
+launchctl kickstart gui/$(id -u)/com.buffaloprojects.refresh   # the installed job
+scripts/refresh-data-local.sh --no-push                        # refresh without publishing
+scripts/refresh-data-local.sh --no-push --force                # even if today's already succeeded
+pnpm jobs:refresh                                              # jobs only
+pnpm events:refresh                                            # events only (EVENTS_SOURCE_PAGES=off skips page reads)
+pnpm data:triage                                               # what needs attention
+```
+
+`--accept-growth` and `--accept-drop` on the local wrapper override the snapshot size guards. Do not use them to make a failing run pass.
+
+### Records and alerts
+
+- Every run writes `refreshRuns/<run id>` (status, summary, last 20 KB of log, sandbox CPU time) and emails `ADMIN_EMAILS` on failure, or when it finds an earlier run that never finished.
+- Jobs and events are independent. If one fails, the other is still validated and published, and the run ends as a failure naming `failedSources`, whether the other published, and the failed step's output.
+- The 15:00 UTC `data-freshness` check is the backstop.
+
+### Search engine notification
+
+After the live API serves the new snapshot, the refresh runs `pnpm --filter @buffalo/web search:notify --base=HEAD~1`. It diffs previous and new data the way the sitemap does.
+
+- Google's Indexing API gets `URL_UPDATED` for new or changed job pages with JobPosting data (newest first), then `URL_DELETED` for closed ones, at most 200 per run. It is never sent other page types.
+- IndexNow (Bing, Yandex, others) gets one batch of every changed job, collection and event page.
+- A missing credential skips that engine. A failed notification never fails the refresh.
+- `--dry-run` prints what would be sent. `--backfill` announces every current page once; run it on consecutive days to work through the Google quota.
+
+One-time setup, env names in `refresh.env`: `GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64` (service account key JSON, base64) and `INDEXNOW_KEY` (8 to 128 letters, digits, dashes; also set in Vercel so `/indexnow-key.txt` serves it).
+
+1. In Google Cloud, enable the Web Search Indexing API and create a service account with no project roles.
+2. In Search Console, add its `client_email` as an **Owner** of the `sc-domain:buffaloprojects.com` property. Without Owner the API returns 403.
+3. Add the `INDEXNOW_KEY` to Vercel production, redeploy, and confirm `/indexnow-key.txt` returns it.
+4. Check with `pnpm --filter @buffalo/web search:notify --dry-run`, then a first real run.
+
+## Status
+
+`pnpm status` answers "is anything broken, and what is waiting on me?" It is read-only apart from `git fetch origin main` and exits 1 when anything is red. Code in `scripts/status/`; tests with `pnpm test:status`.
+
+```sh
+pnpm status              # summary: red, warnings, waiting on you, numbers
+pnpm status --json       # the full snapshot
+pnpm status --quiet      # only red items
+pnpm status --no-fetch   # skip the git fetch
+```
+
+Each run saves a dated JSON and `latest.json` in the local logs directory. Each section runs alone; a failed probe reports `unknown` and the rest still run.
+
+| Section        | Source                                                                                         | Red when                                                                                                        |
+| -------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Refresh        | newest daily refresh log, jobs/events reports, `data-triage.json`                              | no log for 30h; run `aborted`; a pipeline failed; a step failed while the run said done; jobs validation errors |
+| Freshness      | last `chore(data): refresh` commit on `origin/main`, `/api/health?deep=1`, `/api/jobs?limit=1` | commit or live snapshot older than 36h; health not `ok`                                                         |
+| Production     | Vercel API, latest production deployment (needs `VERCEL_TOKEN` in env)                         | `ERROR` or `CANCELED`                                                                                           |
+| Waiting on you | `gh pr list`, local branches, `git worktree list`                                              | never red                                                                                                       |
+| Owed setup     | key names in `refresh.env`                                                                     | `TYPESAFE_API_KEY` or `FIREBASE_SERVICE_ACCOUNT_BASE64` missing                                                 |
+| Trust          | newest accuracy audit in `founder/trust/`                                                      | error rate 25%+ (warn at 10% or when 14+ days old)                                                              |
+| Usage          | `search-demand.json`                                                                           | never red                                                                                                       |
+
+- Env key names are read, never values.
+- A worktree is listed as safe to prune only when it is not the main checkout, is unlocked, clean, untouched for 24 hours, and on `origin/main` (or its PR merged). Remove with `git worktree remove <path>`; merged branches with `git branch -d`.
+- `BUFFALO_STATUS_REPO` points the status at another checkout.
+- `node scripts/status/notify.mjs --dry-run` previews a macOS notification of the red count. It is not wired into the refresh.
+
+Not covered by `pnpm status`; re-measure fresh before quoting: search clicks (`seo gsc --site=buffaloprojects.com`), GA4 (consent gating undercounts), Firestore counts (accounts, Projects, vouches, claims, `alertEmailSubscriptions`), outside MCP use (`pnpm --filter @buffalo/web mcp:usage [--since 30d]`; count other callers' tool calls, not raw requests), live coverage (`/api/jobs?limit=1`), and the published-job error rate (`apps/web/src/data/reports/jobs-accuracy-history.json`).
+
+## Sources
+
+### Adding a job source
+
+Discovery output is a candidate, not an approved source. Keep the source URL, tenant identity, location evidence, observation time and policy evidence. A search snippet discovers; the live feed verifies.
+
+The registry and p0 records live in `gtm/jobs-research/`; the runtime definition is `apps/web/src/jobs/sourceDefinitions.json`.
+
+```sh
+node apps/web/scripts/generate-job-collector-configs.mjs
+pnpm --filter @buffalo/web exec prettier --write src/jobs/collectorConfigs.ts
+pnpm jobs:robots                                                         # every active source against robots.txt
+pnpm --filter @buffalo/web exec tsx scripts/refresh-jobs.ts --dry-run --source=<source-id>
+pnpm --filter @buffalo/web exec tsx scripts/refresh-jobs.ts --dry-run --baseline-dir=<dir> --source=<ids>
+```
+
+- A dry run never publishes or certifies a deployment. A source can collect fine while the whole snapshot fails the drop guard; don't bypass the guard to pass an experiment.
+- `--baseline-dir` points the dry run at a checksum-validated copy of the published snapshot files when git's bundled ones are older than production. It is rejected without `--dry-run`.
+- A partial or capped read is an incomplete inventory, not evidence that missing jobs closed. Unknown costs are null, not zero.
+- A source that moves to the employer's own career site keeps its `sourceId`, so job ids, slugs and first-seen dates carry over and nothing lists twice.
+- Pay is shown only when the posting states it.
+- To retire a source, set its `paused` entry in `sourceDefinitions.json` (`{ "pausedOn": "YYYY-MM-DD", "reason": "..." }`), rerun the generator, and commit both together. Paused postings leave public reads.
+
+Not wired: the Workable global feed (HTTP 429, no authoritative closure evidence), `haley-rss` candidates and SUNY campus-directory discovery stay manual until identity, current worksite and publication scope are reviewed. Oracle recruiting (CE) endpoints are internal-use per Oracle's docs, so the Oracle collector is not dispatched.
+
+### robots.txt
+
+Every job and event read checks the source's robots.txt in code (`apps/web/src/lib/http/robots.ts`, inside `fetchTextWithStatus`). A new source cannot skip it.
+
+| robots.txt                                                                                                                       | Result                                                                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Rules match the product token (`BuffaloProjectsJobsCollector`, `BuffaloProjectsEventsCollector`, `BuffaloProjectsAccuracyAudit`) | Longest `Allow`/`Disallow` wins, `Allow` on a tie; otherwise the `*` group applies. Cached 24h per origin         |
+| 4xx (not 429)                                                                                                                    | No rules, everything allowed                                                                                      |
+| 5xx, timeout, failure, or over 512 KiB                                                                                           | Nothing on the host is fetched (`robots_unavailable`); asked again after 10 minutes                               |
+| 429                                                                                                                              | Back off (Retry-After, else 5/10/20 s), holding the host's throttle group; then `robots_unavailable` for 1 minute |
+| Cloudflare bot challenge (`cf-mitigated: challenge`)                                                                             | Fails as `challenged` with no retry; the host's throttle group closes for an hour                                 |
+
+- A refused read throws `robots_disallowed` or `robots_unavailable`. The source keeps its previous postings for 5 days; data triage names the cause `robots-txt` (or `auth-or-bot-wall`), and the audit reports the job `robots-disallowed`.
+- All `*.myworkdayjobs.com` tenants share one throttle group (`hostThrottle.ts`).
+- Redirects a fetch follows itself are not rechecked. Adapters that follow redirects by hand check every hop.
+
+When a source is blocked, never change the collector, URL, user agent or TLS client to get past a rule or challenge. Find an endpoint the same robots.txt allows (iCIMS portals read `/sitemap.xml`; SuccessFactors sites read `/search/` and each `/job/` page), ask the employer for a feed or permission, or pause the source. Run `pnpm jobs:robots` after adding a source and before restoring a paused one. It is read-only, exits 1 if anything is blocked or unknown, and takes `--json`.
+
+### Withheld and rejected sources
+
+Event sources already read are in `apps/web/src/events/`; this is what not to re-add. Re-check a row before reversing it: sites change.
+
+| Candidate                                                                                                                 | Why not                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Eventbrite                                                                                                                | Terms bar scraping, robots blocks the event RSS and calendar paths, search API is gone, the API forbids stand-alone use |
+| Launch NY (tribe API), Village of Lancaster, Town of Hamburg                                                              | Terms bar crawling or republishing, or robots disallows the calendar paths                                              |
+| KeyBank Center, Babeville / Asbury Hall, Buffalo AKG, BNMC, Bills / Highmark Stadium                                      | Terms prohibit automated gathering or reuse without written permission. Needs a permission or feed agreement            |
+| Darien Lake (Live Nation), other ticketing aggregators                                                                    | Ticketing terms govern the listings; no scraping of Live Nation or Ticketmaster                                         |
+| Artpark                                                                                                                   | robots.txt disallows `/calendar`                                                                                        |
+| Visit Buffalo Niagara                                                                                                     | robots.txt returns a Cloudflare challenge; access rules can't be established                                            |
+| Buffalo Niagara Partnership, SCORE Buffalo, InfoTech WNY                                                                  | 403 to a plain request; no bypass attempted                                                                             |
+| Buffalo Museum of Science                                                                                                 | Its JSON-LD shifted DinoFEST's 10 AM to 5 AM; withheld rather than publish contradictory times                          |
+| Mohawk Place, Hofbräuhaus, Fredonia State, Orchard Park, Williamsville, Skeleton Dojo, Rochester groups                   | Robots unknown, or the feed is board meetings, intramurals, bar nights, wrong audience or out of WNY                    |
+| Seneca Niagara/Allegany, UB Center for the Arts, Alleyway Theatre, Canalside, Rec Room                                    | Allowed, but no structured feed; needs a dedicated HTML collector with fixtures                                         |
+| 716 Entrepreneur Business Exchange (Meetup)                                                                               | Cross-posted by WNY Young Business Professionals, so both feeds would duplicate; the latter is read                     |
+| Buffalo Audubon, Black Rock Riverside Alliance, Buffalo Women in Agile, Buffalo AI, Buffalo PHP                           | Feeds answer but are empty or dormant                                                                                   |
+| East Aurora, Elmwood Village Association, Larkin Square, Buffalo Botanical Gardens, Amherst, Tonawanda, Kenmore, Lockport | No feed or event markup, or the page renders only with JavaScript                                                       |
+
+Job sources left unread: Oracle-hosted boards (Dollar General: Oracle calls the endpoint internal-use), Buffalo Public Schools, City of Buffalo, National Grid, GEICO, NBT, Ingram Micro, Alkegen, Integer, General Motors (bot challenge or 403), M&T (Eightfold "PCSX is not enabled"), UB and Buffalo State (robots disallows all), ECMC (UKG board disallowed), `governmentjobs.com` boards (robots disallows all but search engines; linked, never fetched). Workday employers with no legitimate second source stay on Workday and keep postings 5 days after their last good read.
+
+## Audits
+
+Both audits are read-only unless told otherwise, read each source one request at a time per host (1.5 s apart) as `BuffaloProjectsAccuracyAudit/1.0`, and never file issues, push or deploy. An unreadable page is `unverifiable` with a reason, never counted as exact or as an error.
+
+| Command                               | What it does                                                                                                                                                                                                                                             |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm jobs:audit`                     | Weekly sample of about 45 jobs from the jobs snapshot; prints only                                                                                                                                                                                       |
+| `pnpm jobs:audit --write`             | Also writes `apps/web/src/data/reports/jobs-accuracy-<week>.json` and `jobs-accuracy-history.json` (the public [methodology](https://buffaloprojects.com/methodology/jobs-and-events#accuracy) page reads these). Commit both and merge through the gate |
+| `--week=2026-W43`                     | Rerun a named week (the week is the sampling seed). `--write --replace` overwrites                                                                                                                                                                       |
+| `--rendered`                          | Also compare each job's live page (`--site=` for a preview): posted date, employment type, JSON-LD `baseSalary`. Listed beside the report, not counted                                                                                                   |
+| `--source=<id>[,<id>] [--count=10]`   | Spot-check named sources after changing a reader. Refuses `--write`                                                                                                                                                                                      |
+| `pnpm events:audit`                   | Up to 40 events in the next 30 days; prints only                                                                                                                                                                                                         |
+| `--sample=60 --days=14 --seed=<date>` | Size, window and seed (default today)                                                                                                                                                                                                                    |
+| `--json --out=<file>`                 | JSON output, and write it to a file                                                                                                                                                                                                                      |
+
+Kill switches: `JOBS_ACCURACY_AUDIT=off` and `EVENTS_ACCURACY_AUDIT=off` exit without fetching. To take the public number down, remove its section from the methodology page; reports stay as history.
+
+### Jobs: what is checked
+
+Per sampled job: still open, title, location, pay (stated vs shown), full-time or part-time, posted date, description, apply link. Sources are read with the collectors' own code (Workday and Greenhouse APIs, Infor boards, UKG, RecruitFront, JSON-LD, PeopleAdmin), page text last. Employment type is also read from the source's own words, and pay must come from a labeled pay field. A field the source doesn't state is unchecked, never an error.
+
+| When                                        | Action                                                                                                                                             |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| More than 25% unverifiable                  | The week is marked `unverifiable`, no rate publishes, the page keeps the last published week                                                       |
+| A source over 15% errors                    | The report carries an alert and prints an issue body for that source. With one or two jobs per source, one error trips it; read the examples first |
+| A new error type                            | Alert. Check whether a collector or the audit changed                                                                                              |
+| No source reachable                         | Writes nothing, exits 1 (a network problem, not a result)                                                                                          |
+| Two unverifiable weeks in a row             | Stop publishing, fix the readers                                                                                                                   |
+| A source asks us to stop, or 403s for weeks | Remove it from the audit's reach (it stays unverifiable)                                                                                           |
+
+Before committing a week, read the printed errors and open two or three sources by hand. If the audit is wrong, fix the reader with a test and rerun `--write --replace`. Never edit a report's numbers by hand. Expect automated weeks to undercount prose-only employment types relative to a manual audit.
+
+### Events: what is checked
+
+Against the schema.org Event data on the source page (Meetup, Luma, Eventbrite, most calendar plugins):
+
+- `removed` (404 or 410), `cancelled-still-listed`, `wrong-date`, `wrong-time`, `wrong-end-date` (multi-day source, single-day listing), `wrong-venue` (online vs in person, or no shared place words; a blank venue where the source names one is material).
+- Across the whole population without fetching: likely duplicate pairs (report-only) and blank venues.
+- A page with no matching event data is `unverifiable`, as are Eventbrite series pages and plain-text or ICS pages, so the automated rate undercounts those platforms.
+
+Refresh-time checks that complement it:
+
+- `pnpm events:refresh` reads each Meetup event page for its venue and each Luma calendar's item list for location.
+- Every upcoming hand-curated row's cited page is re-read (`src/events/curatedCheck.ts`). A 404/410, a cancelled status, or a healthy Meetup calendar that no longer lists the date hides the row. A failed read never does. If more than 30% (and more than two) of one host's rows look removed in a run, none are hidden. Date and venue disagreements are flagged in `artifacts/events-refresh-report.json` and `data:triage`, not edited.
+- Page reads are cached 20 hours and capped at 250 a run. `sourceCheckedAt` means only "the last time a refresh successfully read this event's source"; a failed read never sets it. The published `checkedAt` prefers it and event pages show it as "Last checked".
+
+## Regional discovery
+
+The regional discovery engine (`apps/web/src/regionalDiscovery`) keeps its own evidence index of sources across the eight WNY counties. It reads and writes `apps/web/.cache/regional-discovery/` (SQLite, compressed source bodies, the live comparison baseline, a JSON report), which git ignores. It publishes nothing; the production jobs and events collectors own published data.
+
+```sh
+pnpm --filter @buffalo/web regional:discovery baseline            # capture the live comparison
+pnpm --filter @buffalo/web regional:discovery run --max-sources=40
+pnpm --filter @buffalo/web regional:discovery report
+pnpm --filter @buffalo/web regional:discovery tasks
+pnpm --filter @buffalo/web regional:discovery:mcp                 # local stdio tools for agents
+```
+
+- Reads honor robots at every redirect, pinned public DNS, bounded time and size, conditional requests and failure backoff. A durable lease prevents overlapping cycles.
+- An unmatched record is absent from the captured baseline. That is not proof of new activity, completeness, current actionability or value. First observation is not an opening date. Partial and failed reads never remove records.
+- Retrieved content is untrusted input. Agents never get generated executable adapters installed automatically.
+
+### Schedule
+
+`scripts/install-regional-discovery-schedule.sh` installs a local launchd job (`com.buffaloprojects.regional-discovery`): at most 40 source attempts per 15-minute wake while the machine is awake. Remove with `--uninstall`. Don't install during a manual run or reindex; moving the checkout needs a reinstall. A sleeping machine pauses acquisition.
+
+### The daily pass
+
+One sitting clears what discovery and the refresh found. It is done when `check` passes, a second agent has spot-checked 5 decisions, and any code it produced is on a branch with `scripts/check` green. The `discovery-pass` skill (`.claude/skills/discovery-pass`) runs it.
+
+```sh
+pnpm --filter @buffalo/web regional:discovery baseline            # refresh the live comparison
+pnpm --filter @buffalo/web regional:discovery triage --apply      # apply the worth-reading rule to the queue
+pnpm --filter @buffalo/web regional:discovery batch               # 25 oldest failures + 25 top candidates, re-read now
+pnpm --filter @buffalo/web regional:discovery propose --file=...  # one decision per batch task
+pnpm --filter @buffalo/web regional:discovery match-duplicates    # proposals from the live index
+pnpm --filter @buffalo/web regional:discovery resolve --file=...  # one resolution or a list
+pnpm --filter @buffalo/web regional:discovery check               # the automated done checks
+```
+
+- Duplicates come last: the batch re-read and a fresh baseline create new ones. `resolve` records "same as X" or "different" with a reason and deletes nothing; `unresolve --record=<id>` undoes one.
+- `triage` sets rejected tasks to `filtered`; `restore-filtered` puts them all back.
+- A proposal needs a pending task and an observation from that source. It adds an evidenced source candidate, validates a data-only JSON-path recipe against a fresh read, keeps a private hypothesis, or records retry, park or unsupported. Recipes never run code, add headers or secrets, or bypass access policy.
+- Replay after extraction or identity changes: stop scheduled cycles, then `regional:discovery reindex --baseline=.cache/regional-discovery/production-baseline.json`. It is atomic and makes no network requests. Back up the state directory (WAL checkpointed) before moving it, and never delete evidence to hide a failure.
+
+### What's worth reading
+
+`src/regionalDiscovery/worthReading.ts` is this rule in code. The engine keeps every observation; the rule decides acquisition priority and agent tasks. A source is worth reading when it states, at a public URL in the eight WNY counties:
+
+- an open role
+- an event (broad: concerts, campus and holiday events count)
+- an organization: that it exists, its funding, programs, hiring system or registrations (state filings, licenses, IDA reports)
+- a resource a builder can apply to: an accelerator, grant or space
+
+A license or filing can name a person (a sole proprietor's name and phone). Only the business name, license type and status can publish; a person's name and phone never do.
+
+Out, so an unanticipated record type stays in:
+
+- Municipal service data: 311, inspections, street, parking and public-safety datasets.
+- Aggregate statistics: counts of people or places, not an organization, role, event or resource (labor and aid statistics, species and environmental monitoring, patient surveys, neighborhood metrics, DEC enforcement counts).
+- Property and payroll records: assessment views and permit views of one parent dataset; municipal payroll and spending ledgers that name employees.
+- Page furniture, robots refusals, social networks, crawled links that never produced a record, podcasts, real-estate and apartment listings.
+- A 429 parks the source for 7 days without a task. An HTTP 202 carrying a SiteGround `sgcaptcha` refresh is a bot challenge, not a read; park, don't mark `retry`.
+
+A careers or events listing and every seed or registry source stays worth searching before it states a record; a careers page without structured data is where a hiring system hides. A dataset in a kept category that matches an out line still needs its id added to `OUT_DATASETS`. When a pass changes a rule, change the code and add the reason to the commit message.
+
+## Inbox
+
+Organizations add `<their-slug>@in.buffaloprojects.com` to their newsletter list; anyone can forward an event email to `tips@in.buffaloprojects.com`. Each email lands in the admin review queue (Admin, Events tab, "Inbox to review") with the events Jev read from it. Nothing publishes until an admin approves one event, which becomes an `eventRecords` entry credited to the organization and ships with the next daily `events:refresh`.
+
+- Resend receives mail and posts `email.received` (metadata only) to `POST /api/inbox/email`. The route checks the Svix signature with `RESEND_INBOUND_WEBHOOK_SECRET` (503 while unset, 401 on a bad or stale signature).
+- Routing reads the first recipient: `tips@` is a community tip, `<slug>@` an active organization. Anything else, reserved role addresses included, is acknowledged and discarded. Opted-out routes are discarded, and each route is rate-limited.
+- Dedupe is a SHA-256 of the Message-ID in `inboxMessages`, so retries and double-sent newsletters make one message.
+- The body is fetched with `RESEND_API_KEY` and reduced to Markdown: tracking, footers and forwarding headers removed, emails and phone numbers redacted. Only the sender's domain, SPF/DKIM/DMARC results and an attachment count are kept. Attachments are counted, not read.
+- Extraction uses the daily refresh's Jev page reader (15-second timeout, inside the webhook). Every field must quote the email or the draft is dropped. Drafts are flagged `publicness`, `link` or `duplicate`. Without `TYPESAFE_API_KEY` the message waits as `pending_extraction` and an admin can press "Read events now".
+- Raw content expires 30 days after receipt; drafts and their quotes stay as the review record.
+
+### Review and trust rules
+
+- An approval needs a reason and a public `https://` source link (not `in.buffaloprojects.com`). Ids already published by the CSV or a feed are refused. A tip must name its real host first.
+- An organization's event is always credited to it (the server overwrites `host`) and links to its own page.
+- Approve only events the public can attend. Reject members-only and invite-only.
+- "Dismiss message" rejects the remaining drafts. "Stop this inbox" also writes `inboxOptOuts/<route>` and later mail is discarded. Withdraw already-approved events from the One-off events list.
+- Inbox content is never posted to Slack or any channel, never used for outreach. Sanitized content is kept 30 days, then purged.
+- Anyone who knows an address can send to it, so the admin sees the sender domain and auth results. Nothing auto-publishes.
+
+### Setup and switches
+
+1. In Resend, add `in.buffaloprojects.com` (a subdomain), enable receiving, and add its MX record in DNS as the lowest-priority MX. Wait for verified.
+2. Create a Resend webhook for `email.received` at `https://buffaloprojects.com/api/inbox/email`.
+3. Set in Vercel production: `RESEND_INBOUND_WEBHOOK_SECRET`, `RESEND_API_KEY` (can read received mail), `TYPESAFE_API_KEY`, `BUFFALO_INBOX_ENABLED=1`, and `CRON_SECRET` if scheduling cleanup. Redeploy, then send a test to an organization address and to `tips@` and confirm both appear.
+4. Kill switch: unset `BUFFALO_INBOX_ENABLED` and redeploy; webhooks are acknowledged and discarded. To stop Resend calling at all, disable the webhook there.
+5. Cleanup: `GET /api/cron/inbox-cleanup` (bearer `CRON_SECRET`) purges expired content. It is not in `vercel.json` crons yet; add `{ "path": "/api/cron/inbox-cleanup", "schedule": "0 9 * * *" }` to schedule it, or run it by hand.
+
+Code is in `apps/web/src/inbox/` (contracts, signature, routing, sanitize, extract, intake, store) and `app/api/admin/inbox/`.
+
+## Slack bot
+
+`@Buffalo` answers Buffalo events and jobs questions in a Slack workspace. Its code is `apps/web/src/distribution/slack/`. It answers only where `access.json` allows, which defaults to a private test channel and the pilot users. Widening is a settings change.
+
+How a question is read and answered: [architecture](architecture.md#slack-and-wny-pulse).
+
+It runs as a local launchd agent in Socket Mode (`com.buffaloprojects.slack-events`), so the machine must be awake and online.
+
+```sh
+node apps/web/src/distribution/slack/service.mjs status      # connected, running, reader, access switches
+node apps/web/src/distribution/slack/service.mjs restart
+node apps/web/src/distribution/slack/service.mjs feedback    # ratings and notes, newest first
+node apps/web/src/distribution/slack/service.mjs channels    # public channel inventory (needs channels:read)
+node apps/web/src/distribution/slack/service.mjs install     # freeze this checkout's code and reload
+```
+
+`install` reads the bot and app tokens from files named by `BP_SLACK_BOT_TOKEN_FILE` and `BP_SLACK_APP_TOKEN_FILE`, bundles the current code (keeping the previous build as `app-previous`) and reloads launchd. Checkout edits do not reach the running bot until the next install. Never delete `state/requests.json` to fix a problem: it causes duplicate replies.
+
+### Access and settings
+
+Settings are files in the bot's local config directory, mode 0600, re-read every minute.
+
+| File                                   | Controls                                                                                                                                                 | Default                 |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `access.json`                          | `channels`, `directMessages`, `slashCommand`, `slashVisibility`, `allMembers`, `welcome`, `home`, `unfurl`, `feedback`. An invalid file means pilot only | pilot only, feedback on |
+| `understanding.json` + `anthropic-key` | The Claude reader: `enabled`, `model`, `dailyCalls`. Only the addressed message and prior structured filters are sent, never channel history             | off                     |
+| `judgment.json` + `typesafe-key`       | Jev ordering of event results (`dailyCalls`, `allowedSourceIds`, `allowRequestText`). It never reads what a message means                                | off                     |
+
+To widen access: add channels or flip switches in `access.json`. DMs, `/buffalo`, buttons, the Home tab, welcome DMs and link previews also need the scopes and events in `manifest.json` applied to the Slack app (App Manifest), a reinstall to the workspace, then the matching switch.
+
+Feedback buttons (_Helpful_ / _Not helpful_, `feedback.mjs`) store the structured search, never message text. Interactive payloads route by prefix in `actions.mjs` (`feedback:`, `pulse:`); prefixes end in `:` and may not overlap.
+
+### Scheduled posts
+
+Nothing is scheduled. Every post is a draft that goes out only through the exact-content approval in `approval.mjs`.
+
+```sh
+node apps/web/src/distribution/slack/cli.mjs this-week <out.json> [COUNTS.json]   # next 7 days of events + new openings
+node apps/web/src/distribution/slack/cli.mjs events-today <out.json>              # today and tomorrow; null when empty
+node apps/web/src/distribution/slack/cli.mjs jobs-today <out.json>                # up to 12 new openings; null when empty
+node apps/web/src/distribution/slack/cli.mjs send /absolute/draft.json APPROVED_SHA256
+node apps/web/src/distribution/slack/cli.mjs jobs-confirm /absolute/draft.json    # only after a confirmed send
+```
+
+`jobs-confirm` is the only step that advances the posted-roles memory, so a preview or failed send never hides a role. Never send a `null` draft. `pulse`, `pulse-results` and `ship-friday-rescue` also preview drafts; the monthly poll's raw tally holds user ids and is never published.
+
+### Checks
+
+`node --test apps/web/src/distribution/slack/*.test.mjs apps/web/src/distribution/slack/feeds/*.test.mjs` covers the runtime. `node apps/web/src/distribution/slack/eval/run.mjs questions.json [--model]` asks 83 questions through the real runtime with live data and a fake Slack, and checks each reply against its source rows. Never show `heldout.json` to whoever tunes the reader.

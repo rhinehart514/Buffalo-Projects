@@ -1,22 +1,19 @@
-import {
-  BUILD_AREA_PATH,
-  isBuildAreaPath,
-} from "@/components/public/buildArea";
+import { ASKS_PATH, isAsksPath } from "@/components/public/asksIndex";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 
-// The three places in the one site bar, on the Map and off it. Build is the
-// one way into the building side: the ship log, asks, exhibits, the science
-// fair and production. Cohorts and Spaces are reached from the footer.
+// The three places in the one site bar, on the Map and off it. Asks is the
+// public list of what Projects need and offer. Cohorts and Spaces are reached
+// from the footer.
 export const PUBLIC_UTILITY_LINKS = [
   { href: "/", label: "Explore Buffalo" },
   { href: "/start", label: "Opportunities" },
-  { href: BUILD_AREA_PATH, label: "Build" },
+  { href: ASKS_PATH, label: "Asks" },
 ] as const;
 
 /**
  * Jobs and Events are views of discovery, including their detail routes.
- * Ask, exhibit and output detail pages sit inside Build.
+ * Each ask's own page sits inside Asks.
  */
 export function isPublicNavigationCurrent(
   href: string,
@@ -25,8 +22,8 @@ export function isPublicNavigationCurrent(
   if (href === "/") {
     return pathname === "/" || /^\/(?:jobs|events)(?:\/|$)/u.test(pathname);
   }
-  if (href === BUILD_AREA_PATH) {
-    return isBuildAreaPath(pathname);
+  if (href === ASKS_PATH) {
+    return isAsksPath(pathname);
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }

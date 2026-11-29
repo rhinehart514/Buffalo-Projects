@@ -33,13 +33,13 @@ import {
   organizationPublicPages,
 } from "@/organizations/publicPages";
 import { builderPublicPages } from "@/profile/public/publicPages";
+import { asksIndexPage } from "@/projectAsks/publicPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 import { listIndexableJobFacetPages } from "@/queries/jobFacets";
 import { listJobRoles, payByRole } from "@/queries/jobRoles";
 import { reportPublicPages } from "@/reports/publicPages";
-import { shippedIndexPage } from "@/shipped/publicPage";
 
 export const revalidate = 3600;
 
@@ -54,7 +54,7 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     organizationIndexPage(),
     spaceIndexPage,
     openCohort!,
-    shippedIndexPage(),
+    asksIndexPage(),
     visionPage,
     betaPage,
     weeklyNight!,

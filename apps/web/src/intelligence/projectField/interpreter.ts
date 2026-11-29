@@ -62,9 +62,8 @@ const PROJECT_FIELD_QUESTIONS = {
  * The reviewed thresholds. A candidate is matched when Jev's fit is not
  * "unrelated" and has at least `fit` confidence. Impact and effort are Jev's
  * expected scores on a 0 to 2 rubric, shown as low, medium, or high at these
- * cut points. Not calibrated on labeled intents: set from a live probe (see
- * docs/typed-ingestion/entries/pages-no-openai.md) to show less rather than
- * more.
+ * cut points. Not calibrated on labeled intents: set from a live probe to
+ * show less rather than more.
  */
 export const PROJECT_FIELD_GATE = {
   fit: 0.6,

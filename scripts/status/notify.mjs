@@ -4,7 +4,7 @@
 // count and the first red item. It never fails the caller: any error exits 0.
 //
 // Add one line to ~/.buffalo-projects/refresh-data-local.sh, right after
-// `step "Done: $summary"` (see docs/runbooks/status.md):
+// `step "Done: $summary"` (see docs/operations.md#status):
 //
 //   BUFFALO_STATUS_REPO="$HOME/Desktop/Buffalo-Projects" node scripts/status/notify.mjs || true
 //

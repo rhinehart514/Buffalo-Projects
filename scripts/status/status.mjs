@@ -8,7 +8,7 @@
 //
 // Writes ~/Library/Logs/buffalo-projects/status/status-YYYY-MM-DD.json and
 // latest.json (history is kept). Exits 1 when any item is red.
-// See docs/runbooks/status.md.
+// See docs/operations.md#status.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

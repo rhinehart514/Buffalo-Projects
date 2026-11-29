@@ -1,9 +1,9 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { retiredBuildAreaRedirect } from "@/components/public/asksIndex";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
-import { legacyBuildAreaRedirect } from "@/components/public/buildArea";
 import { legacyAppRedirect } from "@/profile/legacyAppPaths";
 import { legacyJobsEditionPath } from "@/reports/jobsEditionPaths";
 
@@ -118,10 +118,10 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  // Asks, exhibits, the science fair and the production record are sections
-  // of the Build area now. Their old index URLs land on the matching section,
-  // with search and page cursors carried over. Detail pages are unchanged.
-  const buildArea = legacyBuildAreaRedirect(request.nextUrl);
+  // The Build area (ship log, exhibits, the science fair, production) is off
+  // the public site. Its addresses land on the asks index, with the old
+  // hub's ask search and cursor carried over.
+  const buildArea = retiredBuildAreaRedirect(request.nextUrl);
   if (buildArea) {
     return applySecurityHeaders(NextResponse.redirect(buildArea, 308));
   }

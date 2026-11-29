@@ -304,12 +304,14 @@ async function fullBuilderRecordProjection(
   dependencies: PublicBuilderReadDependencies,
 ): Promise<PublicReadResult<PublicBuilderRecordProjection>> {
   try {
+    // Vouches are off the public record: only the owner's own editable page
+    // reads them, so they can still show or hide each one.
+    const ownerPage = input.includeHiddenVouches === true;
     const [projects, vouches] = await Promise.all([
       dependencies.getProjects(builder.uid),
-      dependencies.getVouches(
-        builder.uid,
-        input.includeHiddenVouches ? { includeHidden: true } : undefined,
-      ),
+      ownerPage
+        ? dependencies.getVouches(builder.uid, { includeHidden: true })
+        : Promise.resolve([]),
     ]);
     const visibleIds = new Set(
       visibleBuilderProjects(builder.uid, projects, input.token).map(
@@ -356,7 +358,7 @@ async function fullBuilderRecordProjection(
       visibleProjectIds: new Set([...visibleIds, ...memberProjectIds]),
       community: memberProjectIds.size > 0 || roomMember,
     };
-    const shownSkills =
+    const readSkills =
       (await dependencies
         .getShownSkills?.(builder.uid, skillReader)
         .catch(() => {
@@ -365,6 +367,15 @@ async function fullBuilderRecordProjection(
           });
           return [];
         })) ?? [];
+    // A skill another person vouched for reads as shown, without their words,
+    // everywhere but the owner's own page.
+    const shownSkills = ownerPage
+      ? readSkills
+      : readSkills.map((skill) => ({
+          ...skill,
+          strength: "shown" as const,
+          vouches: [],
+        }));
 
     const credits = await Promise.all(
       visibleProjects
@@ -625,21 +636,16 @@ export async function resolvePublicProjectRecord(
   }
 
   try {
-    const [vouches, workEntries] = await Promise.all([
-      dependencies.getVouches(builder.uid),
-      dependencies.getProjectWork(builder.uid, {
-        publicOnly: true,
-        projectId: project.id,
-        limit: 30,
-      }),
-    ]);
+    const workEntries = await dependencies.getProjectWork(builder.uid, {
+      publicOnly: true,
+      projectId: project.id,
+      limit: 30,
+    });
     const value: PublicProjectRecordProjection = {
       ...base,
       ...tokenFields,
-      // Only what was said about this project; a person's own vouches stay on their page.
-      vouches: toPublicClientVouches(
-        vouches.filter((vouch) => vouch.projectId === project.id),
-      ),
+      // Vouches are off the public record.
+      vouches: [],
       workEntries: toPublicClientWorkEntries(workEntries),
       gitHubActivity: projectGithubActivity(project, builder.githubStats),
     };
