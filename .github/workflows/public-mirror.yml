@@ -1,0 +1,41 @@
+# Syncs the builder tools to the public mirror after every push to main.
+# scripts/export-public.mjs decides what leaves and stops on any scan hit.
+name: public-mirror
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-mirror
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - name: Install gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            | sudo tar -xz -C /usr/local/bin gitleaks
+          gitleaks version
+      - name: Clone the mirror
+        env:
+          DEPLOY_KEY: ${{ secrets.PUBLIC_MIRROR_DEPLOY_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/mirror && chmod 600 ~/.ssh/mirror
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/mirror -o IdentitiesOnly=yes" \
+            git clone git@github.com:rhinehart514/buffalo-projects-mcp.git "$RUNNER_TEMP/mirror"
+          git -C "$RUNNER_TEMP/mirror" config core.sshCommand "ssh -i ~/.ssh/mirror -o IdentitiesOnly=yes"
+          git -C "$RUNNER_TEMP/mirror" config user.name "github-actions[bot]"
+          git -C "$RUNNER_TEMP/mirror" config user.email "41898319+github-actions[bot]@users.noreply.github.com"
+      - name: Export and push
+        run: node scripts/export-public.mjs --ref HEAD --out "$RUNNER_TEMP/export" --push "$RUNNER_TEMP/mirror"

@@ -9,9 +9,10 @@
  *   node scripts/export-public.mjs --push <clone-of-public-repo>
  *
  * Only paths in INCLUDE leave. Every exported file is scanned for FORBIDDEN
- * content and, when gitleaks is installed, for secrets; any hit stops the
- * export before anything is pushed. --push replaces the clone's tree with the
- * export and commits it as one sync commit.
+ * content and by gitleaks for secrets; a hit, or a scan that did not finish,
+ * stops the export before anything is pushed. --push replaces the clone's tree
+ * with the export, commits it as one sync commit, and pushes whatever the clone
+ * has not published yet.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import {
@@ -233,12 +234,20 @@ export function exportPublic({ ref = "origin/main", out, repoRoot }) {
   const gitleaks = spawnSync("gitleaks", ["dir", out, "--no-banner", "--redact", "--exit-code", "3"], {
     encoding: "utf8",
   });
-  if (gitleaks.error) hits.push("gitleaks is not installed; install it before exporting");
-  else if (gitleaks.status === 3) hits.push(`gitleaks found secrets:\n${gitleaks.stdout}${gitleaks.stderr}`);
+  const scanProblem = gitleaksProblem(gitleaks);
+  if (scanProblem) hits.push(scanProblem);
   if (hits.length > 0) {
     throw new Error(`Export stopped. Remove these before publishing:\n${hits.join("\n")}`);
   }
   return git(["rev-parse", "--short", ref], repoRoot).trim();
+}
+
+/** Only a scan that ran to completion and found nothing lets the export through. */
+export function gitleaksProblem({ error, status, signal, stdout = "", stderr = "" }) {
+  if (error) return "gitleaks did not start; install it before exporting";
+  if (status === 0) return null;
+  if (status === 3) return `gitleaks found secrets:\n${stdout}${stderr}`;
+  return `gitleaks did not finish (${signal ?? `exit ${status}`}):\n${stderr}`;
 }
 
 export function pushExport({ out, clone, sourceSha }) {
@@ -247,10 +256,11 @@ export function pushExport({ out, clone, sourceSha }) {
   }
   cpSync(out, clone, { recursive: true });
   git(["add", "-A"], clone);
-  if (git(["status", "--porcelain"], clone).trim() === "") return false;
-  git(["commit", "-m", `Sync from source ${sourceSha}`], clone);
+  const changed = git(["status", "--porcelain"], clone).trim() !== "";
+  if (changed) git(["commit", "-m", `Sync from source ${sourceSha}`], clone);
+  // Push even with nothing new: an earlier run may have committed and failed to push.
   git(["push", "origin", "HEAD"], clone);
-  return true;
+  return changed;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -266,7 +276,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const sourceSha = exportPublic({ ref: option("--ref"), out, repoRoot });
     console.log(`Exported ${sourceSha} to ${out}; scan clean.`);
     if (clone) {
-      console.log(pushExport({ out, clone, sourceSha }) ? `Pushed to ${clone}.` : "No changes to push.");
+      const changed = pushExport({ out, clone, sourceSha });
+      console.log(changed ? `Pushed ${sourceSha} to the mirror.` : "Mirror already matches; pushed any pending commit.");
     }
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);

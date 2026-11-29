@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, renameSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import { findForbidden, prunePaths } from "./export-public.mjs";
+import { findForbidden, gitleaksProblem, prunePaths, pushExport } from "./export-public.mjs";
 
 test("a neighbor's name, a home path or a personal email stops the export", () => {
   assert.deepEqual(findForbidden("docs/a.md", 'such as "43North"'), ["docs/a.md: names a neighbor"]);
@@ -30,4 +34,34 @@ test("path aliases for packages that stayed private are dropped", () => {
     "@buffalo/schema",
     "@buffalo/core/*",
   ]);
+});
+
+test("only a gitleaks scan that finished clean lets the export through", () => {
+  assert.equal(gitleaksProblem({ status: 0 }), null);
+  assert.match(gitleaksProblem({ status: 3, stdout: "leak" }), /found secrets/);
+  assert.match(gitleaksProblem({ status: 1, stderr: "bad flag" }), /did not finish \(exit 1\)/);
+  assert.match(gitleaksProblem({ status: null, signal: "SIGKILL" }), /did not finish \(SIGKILL\)/);
+  assert.match(gitleaksProblem({ error: new Error("ENOENT") }), /did not start/);
+});
+
+test("a sync whose push failed is pushed by the next run", () => {
+  const root = mkdtempSync(join(tmpdir(), "export-push-"));
+  const git = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  const remote = join(root, "remote.git");
+  const clone = join(root, "clone");
+  const out = join(root, "out");
+  git(root, "init", "-q", "--bare", remote);
+  git(root, "init", "-q", "-b", "main", clone);
+  git(clone, "config", "user.name", "test");
+  git(clone, "config", "user.email", "test@example.com");
+  git(clone, "remote", "add", "origin", remote);
+  mkdirSync(out);
+  writeFileSync(join(out, "README.md"), "mirror\n");
+
+  renameSync(remote, `${remote}.away`);
+  assert.throws(() => pushExport({ out, clone, sourceSha: "abc1234" }));
+  renameSync(`${remote}.away`, remote);
+
+  assert.equal(pushExport({ out, clone, sourceSha: "abc1234" }), false);
+  assert.equal(git(remote, "log", "-1", "--format=%s", "main"), "Sync from source abc1234");
 });
