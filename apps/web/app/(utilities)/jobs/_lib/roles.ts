@@ -10,11 +10,16 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
 // Share one role list between metadata and rendering within a request.
 export const getJobRoles = cache(() => {
   const projection = getBuffaloNowProjection();
-  const checks = projection.data.jobs.map((job) => job.checkedAt).sort();
+  let newestCheck: string | undefined;
+  for (const job of projection.data.jobs) {
+    if (newestCheck === undefined || job.checkedAt > newestCheck) {
+      newestCheck = job.checkedAt;
+    }
+  }
   return {
     roles: listJobRoles(projection),
     /** The newest source check behind the figures. */
-    checkedAt: checks.at(-1) ?? projection.generatedAt,
+    checkedAt: newestCheck ?? projection.generatedAt,
   };
 });
 

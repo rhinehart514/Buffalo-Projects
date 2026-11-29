@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 import { Stage } from "./Stage";
 
@@ -8,12 +9,15 @@ import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 
 export const dynamic = "force-dynamic";
 
+// The metadata and the page read the same event once per request.
+const readNativeEvent = cache((eventId: string) => nativeEventFor(eventId));
+
 interface Props {
   params: Promise<{ eventId: string }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const event = await nativeEventFor((await params).eventId);
+  const event = await readNativeEvent((await params).eventId);
   return {
     title: event ? `${event.name} — stage` : "Stage",
     robots: { index: false, follow: false },
@@ -27,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function StagePage({ params }: Props) {
   const { eventId } = await params;
-  const event = await nativeEventFor(eventId);
+  const event = await readNativeEvent(eventId);
   if (!event) {
     notFound();
   }

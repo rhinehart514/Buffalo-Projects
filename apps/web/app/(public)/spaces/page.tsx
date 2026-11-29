@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { spaceIndexPage } from "./publicPages";
 import { RegisterSpaceSheet } from "./register/screen";
-import { SpaceDirectory } from "./SpaceDirectory";
+import { SpaceDirectory, type SpaceDirectoryItem } from "./SpaceDirectory";
 import styles from "./Spaces.module.css";
 
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
@@ -12,11 +12,26 @@ import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
+import type { PublicSpaceProjection } from "@/spaces/projections";
 
 const SITE_URL = PUBLIC_SITE_URL;
 const OPERATOR_SITE = OPEN_COHORT_INTEREST.operatorSite;
 const DESCRIPTION =
   "Browse operator-published Spaces in Buffalo and Western New York, with the capabilities, access, and participation routes each place chooses to share.";
+
+/** Only what a directory row shows crosses to the client. */
+function directoryItem(space: PublicSpaceProjection): SpaceDirectoryItem {
+  return {
+    id: space.id,
+    displayName: space.displayName,
+    place: space.place,
+    links: space.links,
+    authoredDescription: space.authoredDescription,
+    publicAccessSummary: space.publicAccessSummary,
+    publicCapabilities: space.publicCapabilities,
+    cohortRequests: space.cohortRequests,
+  };
+}
 
 export const metadata: Metadata = publicPageMetadata({
   title: { absolute: "Spaces in Buffalo | Buffalo Projects" },
@@ -70,7 +85,7 @@ export default async function SpacesPage() {
             <h2 id="current-spaces" className="sr-only">
               Spaces
             </h2>
-            <SpaceDirectory spaces={spaces} />
+            <SpaceDirectory spaces={spaces.map(directoryItem)} />
           </div>
         </section>
       ) : null}

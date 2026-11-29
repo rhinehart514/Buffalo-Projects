@@ -508,16 +508,16 @@ export function createBuilderJsonHandler(
         token,
       }),
     );
+    const projectUrlStatusById = new Map(
+      visibleProjects.map((project) => [project.id, project.projectUrlStatus]),
+    );
     const projectPacketsById = new Map(
       projectPackets.map((project) => [project.id, project]),
     );
-    const sourceCounts = visibleWorkEntries.reduce<Record<string, number>>(
-      (counts, entry) => ({
-        ...counts,
-        [entry.source]: (counts[entry.source] ?? 0) + 1,
-      }),
-      {},
-    );
+    const sourceCounts: Record<string, number> = {};
+    for (const entry of visibleWorkEntries) {
+      sourceCounts[entry.source] = (sourceCounts[entry.source] ?? 0) + 1;
+    }
     const supportingLinkCount = visibleProjects.reduce(
       (count, project) =>
         count + safeUrls(project.evidenceBindings?.customUrls).length,
@@ -673,9 +673,7 @@ export function createBuilderJsonHandler(
         proofClaims: p.proofClaims,
         projectUrl: p.urls.live,
         githubRepoUrl: p.urls.github,
-        projectUrlStatus:
-          visibleProjects.find((project) => project.id === p.id)
-            ?.projectUrlStatus ?? "unknown",
+        projectUrlStatus: projectUrlStatusById.get(p.id) ?? "unknown",
         supportingUrls: p.urls.supporting,
         metric: p.metric,
         evidence: p.evidence,

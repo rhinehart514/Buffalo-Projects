@@ -84,6 +84,20 @@ export function deriveTeamAgentSkills(
     );
 }
 
+/** The first item with the latest instant, in one pass. */
+function latestBy<T>(
+  items: readonly T[],
+  at: (item: T) => string,
+): T | undefined {
+  let latest: T | undefined;
+  for (const item of items) {
+    if (latest === undefined || at(item).localeCompare(at(latest)) > 0) {
+      latest = item;
+    }
+  }
+  return latest;
+}
+
 function skillRow(
   row: Accum,
   results: {
@@ -100,14 +114,11 @@ function skillRow(
       keys.has(handoff.analysis ?? "") &&
       (handoff.status === "done" || handoff.status === "failed"),
   );
-  const latestCheck = [...mine].sort((a, b) =>
-    b.runAt.localeCompare(a.runAt),
-  )[0];
-  const latestHandoff = [...finished].sort((a, b) =>
-    (b.result?.finishedAt ?? b.createdAt).localeCompare(
-      a.result?.finishedAt ?? a.createdAt,
-    ),
-  )[0];
+  const latestCheck = latestBy(mine, (check) => check.runAt);
+  const latestHandoff = latestBy(
+    finished,
+    (handoff) => handoff.result?.finishedAt ?? handoff.createdAt,
+  );
   const handoffAt = latestHandoff
     ? (latestHandoff.result?.finishedAt ?? latestHandoff.createdAt)
     : "";
@@ -133,9 +144,10 @@ function skillRow(
     ? mine.find((check) => check.analysis === row.posts[0])
     : latestCheck;
   const columnKey = row.posts[0] ?? latestCheck?.analysis;
-  const trendSource = [...mine]
-    .filter((check) => check.measure)
-    .sort((a, b) => b.runAt.localeCompare(a.runAt))[0];
+  const trendSource = latestBy(
+    mine.filter((check) => check.measure),
+    (check) => check.runAt,
+  );
   return {
     name: row.name,
     description: row.description,

@@ -348,10 +348,15 @@ export function OrganizationPublicView({
   const additionalLinks = organization.authoredLinks.filter(
     (link) => link.url !== officialWebsite,
   );
-  const nextEvent =
-    [...events]
-      .map((event) => ({ event, date: nextOccurrence(event) ?? "" }))
-      .sort((a, b) => a.date.localeCompare(b.date))[0]?.event ?? null;
+  let nextEvent: (typeof events)[number] | null = null;
+  let nextDate = "";
+  for (const event of events) {
+    const date = nextOccurrence(event) ?? "";
+    if (nextEvent === null || date.localeCompare(nextDate) < 0) {
+      nextEvent = event;
+      nextDate = date;
+    }
+  }
   const primary =
     jobs.length > 0
       ? { href: "#organization-jobs", label: "See open roles" }

@@ -140,46 +140,49 @@ export async function profileGridRows(
   if (chosen.length === 0) {
     return [];
   }
-  const events = await finders.builderEvents();
   const jobsBySkill = new Map<string, Promise<GridMatches>>();
-  const rows = await Promise.all(
-    chosen.map(async ({ project, title, isPublic, backBurner }) => {
-      // The language with the most Buffalo postings asking for it leads.
-      let jobs: GridMatches | null = null;
-      for (const { language, skill } of skillsFor(project).slice(0, 3)) {
-        const pending = jobsBySkill.get(skill) ?? finders.jobsForSkill(skill);
-        jobsBySkill.set(skill, pending);
-        const found = await pending;
-        if (!jobs || found.total > jobs.total) {
-          jobs = { ...found, basis: language };
+  const [events, rows] = await Promise.all([
+    finders.builderEvents(),
+    Promise.all(
+      chosen.map(async ({ project, title, isPublic, backBurner }) => {
+        // The language with the most Buffalo postings asking for it leads.
+        let jobs: GridMatches | null = null;
+        for (const { language, skill } of skillsFor(project).slice(0, 3)) {
+          const pending = jobsBySkill.get(skill) ?? finders.jobsForSkill(skill);
+          jobsBySkill.set(skill, pending);
+          const found = await pending;
+          if (!jobs || found.total > jobs.total) {
+            jobs = { ...found, basis: language };
+          }
         }
-      }
-      const row: ProfileGridRow = {
-        repo: project.fullName,
-        title,
-        stage: stageWords(importedStage(project, Date.now())),
-        liveUrl:
-          project.liveUrl && !isPreviewUrl(project.liveUrl)
-            ? project.liveUrl
-            : null,
-        iconHost: iconHost(project.liveUrl),
-        people: project.people.slice(0, 4),
-        commitsByDay: project.commitsByDay ?? [],
-        commits30d: project.commits30d,
-        commitsCapped: project.commitsCapped,
-        deploys: project.deployHistory,
-        isPublic,
-        backBurner,
-        repoUrl:
-          project.private || project.owner === LINKED_OWNER
-            ? null
-            : `https://github.com/${project.fullName}`,
-        line: project.description,
-        jobs,
-        events,
-      };
-      return row;
-    }),
-  );
-  return rows.sort((a, b) => rank(a) - rank(b));
+        const row: Omit<ProfileGridRow, "events"> = {
+          repo: project.fullName,
+          title,
+          stage: stageWords(importedStage(project, Date.now())),
+          liveUrl:
+            project.liveUrl && !isPreviewUrl(project.liveUrl)
+              ? project.liveUrl
+              : null,
+          iconHost: iconHost(project.liveUrl),
+          people: project.people.slice(0, 4),
+          commitsByDay: project.commitsByDay ?? [],
+          commits30d: project.commits30d,
+          commitsCapped: project.commitsCapped,
+          deploys: project.deployHistory,
+          isPublic,
+          backBurner,
+          repoUrl:
+            project.private || project.owner === LINKED_OWNER
+              ? null
+              : `https://github.com/${project.fullName}`,
+          line: project.description,
+          jobs,
+        };
+        return row;
+      }),
+    ),
+  ]);
+  return rows
+    .map((row): ProfileGridRow => ({ ...row, events }))
+    .sort((a, b) => rank(a) - rank(b));
 }

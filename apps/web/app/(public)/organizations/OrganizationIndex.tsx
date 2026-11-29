@@ -115,30 +115,36 @@ export function OrganizationIndex({
 }) {
   const [query, setQuery] = useState("");
   const [activity, setActivity] = useState<Activity>("all");
+  // Built once per directory, not once per organization per keystroke.
+  const searchText = useMemo(
+    () =>
+      organizations.map((organization) =>
+        `${organization.name} ${(organization.aliases ?? []).join(" ")} ${organization.location ?? ""} ${organization.website ?? ""}`.toLocaleLowerCase(),
+      ),
+    [organizations],
+  );
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
     return organizations.filter(
-      (organization) =>
-        (!normalized ||
-          `${organization.name} ${(organization.aliases ?? []).join(" ")} ${organization.location ?? ""} ${organization.website ?? ""}`
-            .toLocaleLowerCase()
-            .includes(normalized)) &&
+      (organization, index) =>
+        (!normalized || searchText[index]?.includes(normalized)) &&
         (activity === "all" ||
           (activity === "jobs"
             ? organization.jobCount > 0
             : organization.eventCount > 0)),
     );
-  }, [organizations, query, activity]);
+  }, [organizations, searchText, query, activity]);
   // Organizations with something open lead; the rest follow under their own
   // heading, so a long directory reads as two groups, then pages.
   const [shown, setShown] = useState(PAGE);
   const searching = query.trim().length > 0;
   const limit = searching ? filtered.length : shown;
   const groups = useMemo(() => {
-    const open = filtered.filter((organization) => rowWords(organization).open);
-    const quiet = filtered.filter(
-      (organization) => !rowWords(organization).open,
-    );
+    const open: OrganizationIndexItem[] = [];
+    const quiet: OrganizationIndexItem[] = [];
+    for (const organization of filtered) {
+      (rowWords(organization).open ? open : quiet).push(organization);
+    }
     return [
       { key: "open", title: "Open now", items: open },
       { key: "quiet", title: "Nothing open right now", items: quiet },

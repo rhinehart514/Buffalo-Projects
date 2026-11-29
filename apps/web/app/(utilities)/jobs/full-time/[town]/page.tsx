@@ -28,16 +28,15 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await ensureOrganizationRecord();
-  const page = getFullTimeTown((await params).town);
+  const [, { town }] = await Promise.all([ensureOrganizationRecord(), params]);
+  const page = getFullTimeTown(town);
   return page
     ? facetMetadata(page)
     : { title: "Jobs not found", robots: { index: false, follow: true } };
 }
 
 export default async function FullTimeTownJobsPage({ params }: Props) {
-  await ensureOrganizationRecord();
-  const { town } = await params;
+  const [, { town }] = await Promise.all([ensureOrganizationRecord(), params]);
   const page = getFullTimeTown(town);
   if (!page) {
     if (listJobCollectionSlugs("location", getBuffaloNow()).includes(town)) {

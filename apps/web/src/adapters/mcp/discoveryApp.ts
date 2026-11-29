@@ -123,16 +123,18 @@ export function registerDiscoveryAppTools(
     async (input) => {
       await ensureOrganizationRecord();
       const getJob = options.getJob ?? getPublishedJobById;
-      const jobs = await Promise.all(
-        input.jobs.map(async (id) => {
-          const job = await getJob(id);
-          return job?.id === id ? toAgentJob(job) : null;
-        }),
-      );
-      const snapshot =
+      const [jobs, snapshot] = await Promise.all([
+        Promise.all(
+          input.jobs.map(async (id) => {
+            const job = await getJob(id);
+            return job?.id === id ? toAgentJob(job) : null;
+          }),
+        ),
         options.events?.snapshot ??
-        (await (await import("@/events/readContext")).readEventContext())
-          .snapshot;
+          import("@/events/readContext").then(
+            async ({ readEventContext }) => (await readEventContext()).snapshot,
+          ),
+      ]);
       const from = (options.events?.today ?? todayIso)();
       const events = input.events.map((id) => {
         const candidate = snapshot.events.find((event) => event.id === id);

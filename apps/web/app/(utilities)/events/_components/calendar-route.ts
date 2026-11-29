@@ -10,7 +10,6 @@ export function createCalendarFeedRoute(
   // Next validates a route's GET signature at build time; an optional
   // request is rejected there even though tsc accepts it.
   return async function GET(request: Request) {
-    const context = await readEventContext();
     // ?topic=tech narrows the feed to one event topic. Cohort sessions are
     // Buffalo Projects' own and belong only to the full calendar.
     const topicSlug = new URL(request.url).searchParams.get("topic");
@@ -21,7 +20,10 @@ export function createCalendarFeedRoute(
         headers: { "Content-Type": "text/plain; charset=utf-8" },
       });
     }
-    const sessions = topic ? [] : await listSessions();
+    const [context, sessions] = await Promise.all([
+      readEventContext(),
+      topic ? [] : listSessions(),
+    ]);
     const events = context.events;
     return new Response(
       buildCalendarFeed(

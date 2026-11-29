@@ -96,14 +96,11 @@ export function createAdminEventHandlers(
         );
       }
       try {
-        const existing = await dependencies.store.listEventRecords();
-        if (
-          !canUseAdminEventId(
-            parsed.data.id,
-            existing,
-            await dependencies.publishedIds(),
-          )
-        ) {
+        const [existing, publishedIds] = await Promise.all([
+          dependencies.store.listEventRecords(),
+          dependencies.publishedIds(),
+        ]);
+        if (!canUseAdminEventId(parsed.data.id, existing, publishedIds)) {
           return json(
             {
               error: "Event is invalid",

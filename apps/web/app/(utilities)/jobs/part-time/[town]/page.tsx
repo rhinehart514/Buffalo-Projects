@@ -29,8 +29,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await ensureOrganizationRecord();
-  const { town } = await params;
+  const [, { town }] = await Promise.all([ensureOrganizationRecord(), params]);
   const page = getPartTimeTown(town);
   return page
     ? facetMetadata(page)
@@ -38,8 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PartTimeTownJobsPage({ params }: Props) {
-  await ensureOrganizationRecord();
-  const { town } = await params;
+  const [, { town }] = await Promise.all([ensureOrganizationRecord(), params]);
   const page = getPartTimeTown(town);
   if (!page) {
     // A town whose part-time openings all closed: its own jobs page, if any.

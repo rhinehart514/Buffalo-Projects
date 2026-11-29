@@ -74,14 +74,16 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const context = await readEventContext();
+  const [context, cohorts, organizations, spaces, builders] = await Promise.all(
+    [
+      readEventContext(),
+      cohortPublicPages(),
+      organizationPublicPages(),
+      spacePublicPages(),
+      builderPublicPages(),
+    ],
+  );
   const events = await eventPublicPages(context);
-  const [cohorts, organizations, spaces, builders] = await Promise.all([
-    cohortPublicPages(),
-    organizationPublicPages(),
-    spacePublicPages(),
-    builderPublicPages(),
-  ]);
   const projection = getBuffaloNowProjection(
     context.today,
     undefined,

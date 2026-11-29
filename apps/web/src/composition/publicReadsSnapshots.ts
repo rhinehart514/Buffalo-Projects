@@ -167,12 +167,14 @@ export async function publishSnapshots(
     SnapshotName,
     SnapshotPointer["files"][SnapshotName]
   >;
-  for (const name of SNAPSHOT_NAMES) {
-    const body = bodies.get(name)!;
-    const key = `${VERSIONS_PREFIX}${version}/${SNAPSHOT_FILES[name].file}`;
-    await backend.write(key, body, "application/json");
-    files[name] = { key, sha256: sha256(body), bytes: body.length };
-  }
+  await Promise.all(
+    SNAPSHOT_NAMES.map(async (name) => {
+      const body = bodies.get(name)!;
+      const key = `${VERSIONS_PREFIX}${version}/${SNAPSHOT_FILES[name].file}`;
+      await backend.write(key, body, "application/json");
+      files[name] = { key, sha256: sha256(body), bytes: body.length };
+    }),
+  );
   const pointer = SnapshotPointerSchema.parse({
     schemaVersion: 1,
     version,
@@ -215,9 +217,10 @@ async function pruneVersions(
   const doomed = versions
     .slice(0, Math.max(0, versions.length - keep))
     .filter((version) => !protectedVersions.has(version));
+  const doomedSet = new Set(doomed);
   for (const key of keys) {
     const version = key.slice(VERSIONS_PREFIX.length).split("/")[0]!;
-    if (doomed.includes(version)) {
+    if (doomedSet.has(version)) {
       await backend.remove(key);
     }
   }
@@ -248,10 +251,13 @@ export async function pullSnapshots(
       `No ${CURRENT_KEY} in the snapshot store; run the backfill (pnpm snapshots publish) first`,
     );
   }
+  const downloads = await Promise.all(
+    SNAPSHOT_NAMES.map((name) => backend.read(pointer.files[name].key)),
+  );
   const bodies = new Map<SnapshotName, Buffer>();
-  for (const name of SNAPSHOT_NAMES) {
+  for (const [index, name] of SNAPSHOT_NAMES.entries()) {
     const stored = pointer.files[name];
-    const body = await backend.read(stored.key);
+    const body = downloads[index];
     if (!body) {
       throw new Error(`Snapshot store is missing ${stored.key}`);
     }

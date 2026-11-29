@@ -111,6 +111,25 @@ function matchesQuery(
   query: JobSearchQuery,
   includeDisplay: boolean,
 ): boolean {
+  // Field comparisons first: word matching is the costly part of the scan.
+  if (
+    query.opportunityKind !== null &&
+    posting.opportunityKind !== query.opportunityKind
+  ) {
+    return false;
+  }
+  if (query.sector !== null && posting.sector !== query.sector) {
+    return false;
+  }
+  if (query.sourceTier !== null && posting.sourceTier !== query.sourceTier) {
+    return false;
+  }
+  if (
+    query.newSince !== null &&
+    Date.parse(key.firstSeenAt) <= query.newSince.getTime()
+  ) {
+    return false;
+  }
   if (
     query.search &&
     !matchesWords(searchableFields(posting, includeDisplay), query.search)
@@ -130,18 +149,6 @@ function matchesQuery(
       query.employer,
     )
   ) {
-    return false;
-  }
-  if (
-    query.opportunityKind !== null &&
-    posting.opportunityKind !== query.opportunityKind
-  ) {
-    return false;
-  }
-  if (query.sector !== null && posting.sector !== query.sector) {
-    return false;
-  }
-  if (query.sourceTier !== null && posting.sourceTier !== query.sourceTier) {
     return false;
   }
   if (
@@ -167,12 +174,6 @@ function matchesQuery(
     if (annual === null || annual < query.minAnnualPay) {
       return false;
     }
-  }
-  if (
-    query.newSince !== null &&
-    Date.parse(key.firstSeenAt) <= query.newSince.getTime()
-  ) {
-    return false;
   }
   return true;
 }

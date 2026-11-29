@@ -1,20 +1,10 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 
-import { AccessBoundariesTab } from "./tabs/AccessBoundariesTab";
-import { ClicksTab } from "./tabs/ClicksTab";
 import { CohortsTab } from "./tabs/CohortsTab";
-import { DemandTab } from "./tabs/DemandTab";
-import { DiscoveryOrgsTab } from "./tabs/DiscoveryOrgsTab";
-import { EmployerReadsTab } from "./tabs/EmployerReadsTab";
-import { EventsTab } from "./tabs/EventsTab";
-import { JobReportsTab } from "./tabs/JobReportsTab";
-import { LogsTab } from "./tabs/LogsTab";
-import { OrganizationClaimsTab } from "./tabs/OrganizationClaimsTab";
-import { UsersTab } from "./tabs/UsersTab";
-import { VouchesTab } from "./tabs/VouchesTab";
 import type { BuilderItem, Tab } from "./types";
 
 import { say } from "@/components/patterns/Say/say";
@@ -26,7 +16,46 @@ import { enter } from "@/lib/animations";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
-import { AdminWaitlist } from "@/waitlist/ui/AdminWaitlist";
+
+// One tab shows at a time; the rest load when an operator opens them.
+const AccessBoundariesTab = dynamic(() =>
+  import("./tabs/AccessBoundariesTab").then((mod) => mod.AccessBoundariesTab),
+);
+const ClicksTab = dynamic(() =>
+  import("./tabs/ClicksTab").then((mod) => mod.ClicksTab),
+);
+const DemandTab = dynamic(() =>
+  import("./tabs/DemandTab").then((mod) => mod.DemandTab),
+);
+const DiscoveryOrgsTab = dynamic(() =>
+  import("./tabs/DiscoveryOrgsTab").then((mod) => mod.DiscoveryOrgsTab),
+);
+const EmployerReadsTab = dynamic(() =>
+  import("./tabs/EmployerReadsTab").then((mod) => mod.EmployerReadsTab),
+);
+const EventsTab = dynamic(() =>
+  import("./tabs/EventsTab").then((mod) => mod.EventsTab),
+);
+const JobReportsTab = dynamic(() =>
+  import("./tabs/JobReportsTab").then((mod) => mod.JobReportsTab),
+);
+const LogsTab = dynamic(() =>
+  import("./tabs/LogsTab").then((mod) => mod.LogsTab),
+);
+const OrganizationClaimsTab = dynamic(() =>
+  import("./tabs/OrganizationClaimsTab").then(
+    (mod) => mod.OrganizationClaimsTab,
+  ),
+);
+const UsersTab = dynamic(() =>
+  import("./tabs/UsersTab").then((mod) => mod.UsersTab),
+);
+const VouchesTab = dynamic(() =>
+  import("./tabs/VouchesTab").then((mod) => mod.VouchesTab),
+);
+const AdminWaitlist = dynamic(() =>
+  import("@/waitlist/ui/AdminWaitlist").then((mod) => mod.AdminWaitlist),
+);
 
 interface DestructiveAction {
   title: string;
@@ -53,7 +82,7 @@ const TABS: { key: Tab; label: string }[] = [
 ];
 
 export function AdminDashboard() {
-  const user = useAuthStore((state) => state.user);
+  const uid = useAuthStore((state) => state.user?.uid);
   const [tab, setTab] = useState<Tab>("cohort");
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
@@ -67,7 +96,7 @@ export function AdminDashboard() {
   const [buildersError, setBuildersError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) {
+    if (!uid) {
       setIsAdmin(false);
       return;
     }
@@ -92,10 +121,10 @@ export function AdminDashboard() {
       }
     };
     void checkAdmin();
-  }, [user]);
+  }, [uid]);
 
   const reloadBuilders = useCallback(async () => {
-    if (!user) {
+    if (!uid) {
       return;
     }
     setBuildersLoading(true);
@@ -121,14 +150,14 @@ export function AdminDashboard() {
     } finally {
       setBuildersLoading(false);
     }
-  }, [user]);
+  }, [uid]);
 
   useEffect(() => {
-    if ((tab !== "users" && tab !== "access") || !user) {
+    if ((tab !== "users" && tab !== "access") || !uid) {
       return;
     }
     void reloadBuilders();
-  }, [tab, user, reloadBuilders]);
+  }, [tab, uid, reloadBuilders]);
 
   const onConfirmDestructive = async () => {
     if (!pendingDestructive) {

@@ -195,6 +195,27 @@ function makeEntity(
  * independent certification of a publisher's assertions. Name similarity and
  * parent-source geography never create an entity match or a locality claim.
  */
+
+// An engine passes the same terms array for every record it resolves.
+const regionPatternCache = new WeakMap<readonly string[], readonly RegExp[]>();
+function regionPatternsFor(regionTerms: readonly string[]): readonly RegExp[] {
+  const cached = regionPatternCache.get(regionTerms);
+  if (cached) {
+    return cached;
+  }
+  const patterns = regionTerms
+    .filter((term) => term.trim())
+    .map(
+      (term) =>
+        new RegExp(
+          `(?:^|[^\\p{L}\\p{N}])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^\\p{L}\\p{N}])`,
+          "iu",
+        ),
+    );
+  regionPatternCache.set(regionTerms, patterns);
+  return patterns;
+}
+
 export function resolveRecord(
   record: ExtractedRecord,
   sourceUrl: string,
@@ -250,22 +271,13 @@ export function resolveRecord(
   const entities = new Map<string, ResolvedEntity>();
   const relationships: EvidencedRelationship[] = [];
   const localityEvidence = new Set<string>();
-  const regionPatterns = regionTerms
-    .filter((term) => term.trim())
-    .map(
-      (term) =>
-        new RegExp(
-          `(?:^|[^\\p{L}\\p{N}])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^\\p{L}\\p{N}])`,
-          "iu",
-        ),
-    );
+  const regionPatterns = regionPatternsFor(regionTerms);
   function locality(value: string | undefined, path: string) {
-    if (
-      value &&
-      regionPatterns.some((pattern) =>
-        pattern.test(value.replace(/data\.[\w.[\]-]+:\s*/g, "")),
-      )
-    ) {
+    if (!value) {
+      return;
+    }
+    const text = value.replace(/data\.[\w.[\]-]+:\s*/g, "");
+    if (regionPatterns.some((pattern) => pattern.test(text))) {
       localityEvidence.add(`${path}: ${value.slice(0, 1500)}`);
     }
   }

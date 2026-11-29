@@ -21,24 +21,37 @@ export function createMarkerImage(src: string): HTMLImageElement {
   return image;
 }
 
-export function keepMarkerInsideMapFrame(
+/**
+ * Hides markers whose box would cross the map frame. Every marker is measured
+ * before any is written, so a zoom frame forces one layout instead of one per
+ * marker.
+ */
+export function keepMarkersInsideMapFrame(
   map: MapLibreMap,
-  element: HTMLButtonElement,
-  coordinates: readonly [number, number],
+  entries: Iterable<{
+    readonly element: HTMLButtonElement;
+    readonly coordinates: readonly [number, number];
+  }>,
 ): void {
-  const point = map.project([...coordinates] as [number, number]);
   const container = map.getContainer();
-  const halfWidth = Math.max(element.offsetWidth / 2, 24);
-  const halfHeight = Math.max(element.offsetHeight / 2, 24);
+  const width = container.clientWidth;
+  const height = container.clientHeight;
   const edgeGap = 8;
-  const contained =
-    point.x >= halfWidth + edgeGap &&
-    point.x <= container.clientWidth - halfWidth - edgeGap &&
-    point.y >= halfHeight + edgeGap &&
-    point.y <= container.clientHeight - halfHeight - edgeGap;
-
-  element.dataset["edgeHidden"] = String(!contained);
-  element.tabIndex = contained ? 0 : -1;
+  const measured = Array.from(entries, ({ element, coordinates }) => {
+    const point = map.project([...coordinates] as [number, number]);
+    const halfWidth = Math.max(element.offsetWidth / 2, 24);
+    const halfHeight = Math.max(element.offsetHeight / 2, 24);
+    const contained =
+      point.x >= halfWidth + edgeGap &&
+      point.x <= width - halfWidth - edgeGap &&
+      point.y >= halfHeight + edgeGap &&
+      point.y <= height - halfHeight - edgeGap;
+    return { element, contained };
+  });
+  for (const { element, contained } of measured) {
+    element.dataset["edgeHidden"] = String(!contained);
+    element.tabIndex = contained ? 0 : -1;
+  }
 }
 
 export interface MapAreaGroup {

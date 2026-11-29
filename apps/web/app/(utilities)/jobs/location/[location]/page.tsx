@@ -59,8 +59,10 @@ function placeName(projection: JobCollectionProjection): string {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await ensureOrganizationRecord();
-  const { location } = await params;
+  const [, { location }] = await Promise.all([
+    ensureOrganizationRecord(),
+    params,
+  ]);
   const projection = getJobCollection("location", location);
   if (!projection) {
     return publicPageMetadata({ title: "Location jobs not found" });
@@ -71,8 +73,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function LocationJobsPage({ params }: Props) {
-  await ensureOrganizationRecord();
-  const { location } = await params;
+  const [, { location }] = await Promise.all([
+    ensureOrganizationRecord(),
+    params,
+  ]);
   const projection = getJobCollection("location", location);
   if (!projection) {
     notFound();

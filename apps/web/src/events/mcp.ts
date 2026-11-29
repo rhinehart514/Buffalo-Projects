@@ -303,20 +303,20 @@ export function registerEventsMcpTools(
     },
     async ({ host }) => {
       const day = today();
-      const snapshot = await readSnapshot();
-      const past =
+      const [snapshot, past] = await Promise.all([
+        readSnapshot(),
         options.past ??
-        (await (async () => {
-          const context = await (
-            await import("./readContext")
-          ).readEventContext(day);
-          const { collectPastEventEntries } = await import("./history");
-          return collectPastEventEntries(
-            day,
-            context.records,
-            context.firstSeen,
-          );
-        })());
+          (async () => {
+            const [{ readEventContext }, { collectPastEventEntries }] =
+              await Promise.all([import("./readContext"), import("./history")]);
+            const context = await readEventContext(day);
+            return collectPastEventEntries(
+              day,
+              context.records,
+              context.firstSeen,
+            );
+          })(),
+      ]);
       const record = hostHistory(host, snapshot.events, day, past);
       const result = getEventHistoryMcpOutputSchema.parse({
         history: record

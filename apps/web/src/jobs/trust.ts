@@ -23,6 +23,30 @@ interface SnapshotRunEvidence {
   readonly sourceRuns: readonly JobSourceRun[];
 }
 
+// A list read confirms every job against the same snapshot; index its runs once.
+const runsBySource = new WeakMap<
+  readonly JobSourceRun[],
+  ReadonlyMap<string, JobSourceRun>
+>();
+
+function sourceRun(
+  runs: readonly JobSourceRun[],
+  sourceId: string,
+): JobSourceRun | undefined {
+  let index = runsBySource.get(runs);
+  if (!index) {
+    const bySource = new Map<string, JobSourceRun>();
+    for (const run of runs) {
+      if (!bySource.has(run.sourceId)) {
+        bySource.set(run.sourceId, run);
+      }
+    }
+    runsBySource.set(runs, bySource);
+    index = bySource;
+  }
+  return index.get(sourceId);
+}
+
 function validTime(value: string | null | undefined): value is string {
   return Boolean(value) && !Number.isNaN(new Date(value as string).getTime());
 }
@@ -39,9 +63,7 @@ export function jobSourceConfirmation(
   >,
   snapshot: SnapshotRunEvidence,
 ): JobSourceConfirmation {
-  const run = snapshot.sourceRuns.find(
-    (entry) => entry.sourceId === job.sourceId,
-  );
+  const run = sourceRun(snapshot.sourceRuns, job.sourceId);
   const employer = job.employer ?? job.source.organization ?? "the employer";
   const sourceName = job.source.organization ?? employer;
   const current =

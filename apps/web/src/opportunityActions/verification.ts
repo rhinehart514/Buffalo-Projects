@@ -125,10 +125,11 @@ export async function verifyOpportunity(
       } catch {
         document = null;
       }
+      let text: string | undefined;
       const passed = source.checks.every((check) =>
         check.kind === "json-field"
           ? Object.is(atPath(document, check.path), check.expected)
-          : normalized(body).includes(normalized(check.expected)),
+          : (text ??= normalized(body)).includes(normalized(check.expected)),
       );
       return {
         id: source.id,

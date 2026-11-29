@@ -42,7 +42,12 @@ export async function loadPublishedEvents(
     return null;
   }
   const stored = pointer.files.events;
-  const body = await backend.read(stored.key);
+  const ledgerFile = pointer.files.firstSeen;
+  // Both files are named by the pointer, so they download together.
+  const [body, ledgerBody] = await Promise.all([
+    backend.read(stored.key),
+    backend.read(ledgerFile.key),
+  ]);
   if (!body) {
     throw new Error(`Snapshot ${pointer.version} names a missing events file`);
   }
@@ -53,8 +58,6 @@ export async function loadPublishedEvents(
     );
   }
   const parsed = EventsArtifactSchema.parse(JSON.parse(body.toString("utf8")));
-  const ledgerFile = pointer.files.firstSeen;
-  const ledgerBody = await backend.read(ledgerFile.key);
   if (
     !ledgerBody ||
     createHash("sha256").update(ledgerBody).digest("hex") !== ledgerFile.sha256
@@ -148,7 +151,19 @@ export async function syncLiveEvents(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<void> {
   // What Organizations say about events (and jobs) comes in with the feeds.
-  await ensureOrganizationRecord();
+  // It never rejects, and it loads alongside the events file: callers only
+  // need both settled by the time this returns.
+  const organizationRecord = ensureOrganizationRecord();
+  try {
+    await adoptStoredEvents(env);
+  } finally {
+    await organizationRecord;
+  }
+}
+
+async function adoptStoredEvents(
+  env: Readonly<Record<string, string | undefined>>,
+): Promise<void> {
   let source: SnapshotSource;
   try {
     source = snapshotSource(env);
