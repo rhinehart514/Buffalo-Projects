@@ -2,8 +2,10 @@ import { readPublicBuilder } from "@/builders/publicAdmission";
 import {
   getBuilderByHandle,
   getProjectOwnerCredits,
+  listPublicBuilders,
   type ProjectOwnerCredit,
 } from "@/builders/service";
+import { isListableBuilder } from "@/composition/publicBuilderDirectory";
 import {
   serializePublicDate,
   toPublicClientBuilder,
@@ -678,4 +680,64 @@ export async function resolvePublicProjectRecord(
   } catch {
     return { status: "unavailable", cause: "aggregates" };
   }
+}
+
+export interface PublicProjectListing {
+  readonly handle: string;
+  readonly builderName: string;
+  readonly project: PublicProjectClient;
+}
+
+/**
+ * Every public Project on a listed builder's page, projected exactly as that
+ * page draws it (Stage from the Grid, approved asks). Link-only and unlisted
+ * profiles never appear, and nothing is served while profiles are closed.
+ * A builder whose read fails is left out and counted in `unreadBuilders`, so
+ * a reader knows the list is short rather than complete.
+ */
+export async function listPublicProjectRecords(
+  listBuilders: () => Promise<BuilderReadModel[]> = listPublicBuilders,
+  dependencies: PublicBuilderReadDependencies = DEFAULT_DEPENDENCIES,
+): Promise<{
+  readonly listings: PublicProjectListing[];
+  readonly unreadBuilders: number;
+}> {
+  if (!publicProfilesOpen()) {
+    return { listings: [], unreadBuilders: 0 };
+  }
+  const builders = (await listBuilders()).filter(isListableBuilder);
+  const perBuilder = await Promise.all(
+    builders.map(async (builder): Promise<PublicProjectListing[] | null> => {
+      try {
+        const projects = visibleBuilderProjects(
+          builder.uid,
+          await dependencies.getProjects(builder.uid),
+        ).filter((project) => project.privacy === "public");
+        if (projects.length === 0) {
+          return [];
+        }
+        const [grid, asks] = await Promise.all([
+          readGrid(dependencies, builder.uid),
+          readAsksOfProjects(dependencies, builder.uid, projects),
+        ]);
+        return withAsks(toPublicClientProjects(projects, grid), asks).map(
+          (project) => ({
+            handle: builder.handle,
+            builderName: builder.name,
+            project,
+          }),
+        );
+      } catch (error) {
+        console.error("[public-projects] builder unavailable", {
+          builderId: builder.uid,
+          error,
+        });
+        return null;
+      }
+    }),
+  );
+  return {
+    listings: perBuilder.flatMap((listings) => listings ?? []),
+    unreadBuilders: perBuilder.filter((listings) => listings === null).length,
+  };
 }

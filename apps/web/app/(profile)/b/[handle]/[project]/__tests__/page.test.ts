@@ -5,6 +5,7 @@ vi.mock("@/builders/service", () => ({
   getBuilder: vi.fn(),
   getBuilderByHandle: vi.fn(),
   getProjectOwnerCredits: vi.fn(async () => []),
+  listPublicBuilders: vi.fn(async () => []),
 }));
 
 // oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical persistence boundary.
