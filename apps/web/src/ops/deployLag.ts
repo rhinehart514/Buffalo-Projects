@@ -1,12 +1,13 @@
 /**
- * A failed Vercel build keeps the previous deployment live. Compare its
- * VERCEL_GIT_COMMIT_SHA with main's head and alert once undeployed commits
- * have waited longer than a build plus slack.
+ * A failed build keeps the previous deployment live. Compare the deployed
+ * commit with main's head and alert once undeployed commits have waited
+ * longer than a build plus slack. The deployed commit is read from Vercel's
+ * VERCEL_GIT_COMMIT_SHA; Firebase App Hosting exposes no equivalent, so on
+ * App Hosting the check reports "unchecked" and never alerts.
  *
  * The repository is private, so the GitHub lookup needs a token that can read
  * it: DEPLOY_WATCH_GITHUB_TOKEN (a fine-grained token with read-only Contents
- * on this repository), else REFRESH_GITHUB_TOKEN, which the sandbox refresh
- * already uses. Without either the check reports "unchecked" and sends nothing.
+ * on this repository), else REFRESH_GITHUB_TOKEN. Without either the check reports "unchecked" and sends nothing.
  */
 import { sendOperationalAlert, sendAfterQuietPeriod } from "./alerts";
 import { DEPLOY_REPO, DEPLOY_BRANCH } from "./repository";
@@ -69,7 +70,10 @@ export async function checkDeployLag(
 ): Promise<DeployLagResult> {
   const { env } = deps;
   if (env["VERCEL_ENV"] !== "production") {
-    return { status: "unchecked", reason: "not a production deployment" };
+    return {
+      status: "unchecked",
+      reason: "the host does not expose the deployed commit",
+    };
   }
   const deployedSha = env["VERCEL_GIT_COMMIT_SHA"]?.trim();
   if (!deployedSha) {
@@ -235,10 +239,8 @@ export function deployLagAlertText(
       ? `- The oldest undeployed commit landed ${Math.floor(lag.lagHours)} hours ago.`
       : null,
     "",
-    "A failed Vercel build keeps the last good deployment live. Open the",
-    "Vercel project's deployments, read the failed build's log, fix it on a",
-    "branch, and run `pnpm verify` before merging.",
-    "Builds run scripts/vercel-build.mjs: typecheck, lint, unit tests, next build.",
+    "A failed build keeps the last good deployment live. Read the failed",
+    "build's log, fix it on a branch, and run `pnpm verify` before merging.",
   ]
     .filter((line): line is string => line !== null)
     .join("\n");

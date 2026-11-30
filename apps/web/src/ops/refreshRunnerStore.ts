@@ -1,7 +1,6 @@
 /**
  * Firestore and mail wiring for the refresh runner. Kept apart from
- * refreshRunner.ts so the decisions stay pure and the routes and the CLI can
- * swap these out in tests.
+ * refreshRunner.ts so the decisions stay pure.
  */
 import { prepareOperationalAlert } from "./alerts";
 import {
@@ -14,14 +13,12 @@ import {
 } from "./refreshRunner";
 
 export interface RunStore {
-  get(runId: string): Promise<RefreshRunRecord | null>;
   save(record: Partial<RefreshRunRecord> & { runId: string }): Promise<void>;
 }
 
 export interface RefreshStores {
   lease: LeaseStore;
   runs: RunStore;
-  peekLease(): Promise<LeaseState | null>;
 }
 
 export async function refreshStores(): Promise<RefreshStores> {
@@ -41,18 +38,7 @@ export async function refreshStores(): Promise<RefreshStores> {
           return result;
         }),
     },
-    peekLease: async () => {
-      const snapshot = await leaseRef.get();
-      return snapshot.exists ? (snapshot.data() as LeaseState) : null;
-    },
     runs: {
-      get: async (runId) => {
-        const snapshot = await adminDb
-          .collection(RUNS_COLLECTION)
-          .doc(runId)
-          .get();
-        return snapshot.exists ? (snapshot.data() as RefreshRunRecord) : null;
-      },
       save: async (record) => {
         await adminDb
           .collection(RUNS_COLLECTION)

@@ -28,8 +28,6 @@ const fixture = {
   SMTP_USER: "",
   SMTP_PASS: "",
   RESEND_API_KEY: "",
-  VERCEL: "",
-  VERCEL_ENV: "",
   NODE_ENV: "test",
 };
 function verify(args, overrides = {}) {
@@ -42,21 +40,13 @@ function verify(args, overrides = {}) {
     },
   );
 }
-test("remote preflight defers redacted secret validation", () => {
-  const result = verify(["--production", "--allow-redacted"]);
-  assert.equal(result.status, 0, result.stdout);
-  assert.match(result.stdout, /format checked during remote build/);
-});
-test("production build rejects redacted secrets even with the preflight option", () => {
-  const result = verify(["--allow-redacted"], {
-    VERCEL: "1",
-    VERCEL_ENV: "production",
-  });
+test("a production build rejects redacted secrets", () => {
+  const result = verify([], { NODE_ENV: "production" });
   assert.equal(result.status, 1);
   assert.match(result.stdout, /COHORT_INTEREST_ID_SECRET is not set/);
 });
-test("enabled intake requires email credentials during preflight", () => {
-  const result = verify(["--production", "--allow-redacted"], {
+test("enabled intake requires email credentials", () => {
+  const result = verify(["--production"], {
     COHORT_INTEREST_ENABLED: "true",
   });
   assert.equal(result.status, 1);

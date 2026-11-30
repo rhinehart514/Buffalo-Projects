@@ -1,10 +1,10 @@
 # Operations
 
-How Buffalo Projects is released, refreshed, watched and kept true. Safeguards (merging deploys, `vercel env pull` returns `[SENSITIVE]`, `src/data/*.json` is not live, shared checkout) are in [AGENTS.md](../AGENTS.md#safeguards). Domain ownership and data flow are in [architecture](architecture.md). Run every `pnpm` command through `mise exec --` so it uses the pinned Node.
+How Buffalo Projects is released, refreshed, watched and kept true. Safeguards (merging deploys, Secret Manager holds the env values, `src/data/*.json` is not live, shared checkout) are in [AGENTS.md](../AGENTS.md#safeguards). Domain ownership and data flow are in [architecture](architecture.md). Run every `pnpm` command through `mise exec --` so it uses the pinned Node.
 
 ## Release
 
-There is no hosted CI. The gate runs locally, and Firebase App Hosting deploys `main` the moment it moves (Vercel too, until the cutover below). Branch, merge, deploy and public verification are separate steps; a commit alone never makes a capability live.
+There is no hosted CI. The gate runs locally, and Firebase App Hosting deploys `main` the moment it moves. Branch, merge, deploy and public verification are separate steps; a commit alone never makes a capability live.
 
 ### Gate
 
@@ -24,51 +24,44 @@ There is no hosted CI. The gate runs locally, and Firebase App Hosting deploys `
 
 ### Deploy
 
-Production is moving from Vercel to Firebase App Hosting (backend `web`, `us-central1`, project `buffalo-projects-4ca32`). Until DNS moves, both build `main`; `buffaloprojects.com` still points at Vercel.
+Production is Firebase App Hosting: backend `web`, `us-central1`, project `buffalo-projects-4ca32`. DNS is on Cloudflare.
 
 - `apphosting.yaml` at the repository root is the App Hosting config. The backend's root is the repository, because the Next.js adapter wants a lockfile beside the app; the build is `pnpm run build` and the server is Next's standalone output via `apps/web/scripts/start-standalone.mjs`.
 - Every value lives in Secret Manager under its env name; `apphosting.yaml` only names it. To change one: `gcloud secrets versions add NAME --data-file=-`, then roll out. A new secret also needs `firebase apphosting:secrets:grantaccess NAME --backend web`.
 - Roll out by hand with `firebase apphosting:rollouts:create web --git-branch main`.
 - pnpm overrides live in `pnpm-workspace.yaml`, and the root `package.json` keeps an empty `dependencies`: App Hosting rewrites `package.json` before installing, which drops the `pnpm` field and turns a missing `dependencies` into null.
-- Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh` (same routes and UTC schedules as `vercel.json`, bearer `CRON_SECRET` from Secret Manager). They are created paused; `--resume` turns them on at cutover, when the Vercel crons go.
+- The build runs no tests; the pre-push hook already did. A `--no-verify` push therefore deploys untested code.
+- Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh` (UTC schedules, bearer `CRON_SECRET` from Secret Manager). A new job is created paused; `--resume` turns every job on.
 - Rate limits read the client from `x-fah-client-ip` on App Hosting (`proxyAddress.ts`).
-
-On Vercel:
-
-- Vercel's Git integration deploys pushes to `main` only (`vercel.json` sets `git.deploymentEnabled`). Other branches do not deploy.
-- The build is `scripts/vercel-build.mjs`. By default it runs `pnpm build` (env check and `next build`) and nothing else, because the pre-push hook already ran the tests and build minutes are most of the Vercel bill. A `--no-verify` push therefore deploys untested code.
-- `BUFFALO_DEPLOY_GATE=full` in Vercel makes the build run typecheck, lint, script tests and every unit test first (skipped when only snapshot files changed; related tests only on previews). A failure keeps the last good deployment live.
-- Preview the decision with `node scripts/vercel-build.mjs --plan`; run all of it with `pnpm build:vercel`.
-- Don't add a build step that skips docs-only commits. The deploy alarm fires when production trails `main`.
 
 ### Deploy alarm
 
-The daily `/api/cron/data-freshness` check compares the running `VERCEL_GIT_COMMIT_SHA` with `main` on GitHub. When `main` carries undeployed commits for more than 3 hours, or production runs a commit not on `main`, it emails `ADMIN_EMAILS` (at most once per 20 hours) and answers 503.
+Off. The daily `/api/cron/data-freshness` check (`ops/deployLag.ts`) would compare the deployed commit with `main` on GitHub and email `ADMIN_EMAILS` when `main` carries undeployed commits for more than 3 hours, but it reads the commit from `VERCEL_GIT_COMMIT_SHA`, which App Hosting does not set. Until the deployed SHA is exposed to the runtime, the response says `deploy: unchecked` with the reason "the host does not expose the deployed commit".
 
-It reads the repository with `DEPLOY_WATCH_GITHUB_TOKEN` (read-only Contents), else `REFRESH_GITHUB_TOKEN`. With neither, the response says `deploy: unchecked`. The refresh is a second alarm: it fails with an email if the live API doesn't serve the new snapshot within 30 minutes of publishing.
+The refresh is the alarm that works: it fails with an email if the live API doesn't serve the new snapshot within 30 minutes of publishing.
 
 ### Verify after deploy
 
-Merged is not shipped. Confirm the production deployment reaches READY, then check the route, API and MCP output the change touched, not just the homepage. Always load `/api/jobs?limit=1` and one `/jobs/<slug>`.
+Merged is not shipped. Confirm the App Hosting rollout for the merge commit succeeded (Firebase console, App Hosting, backend `web`), then check the route, API and MCP output the change touched, not just the homepage. Always load `/api/jobs?limit=1` and one `/jobs/<slug>`.
 
 Record the SHA you verified and whether it was preview or production. A release report says what changed, what passed, what failed, what is unavailable, and which public behavior was checked.
 
 ### Rollback
 
-- Revert only the reviewed change, or promote a known-good deployment. Record the last verified release and source snapshot separately.
+- Revert only the reviewed change, or roll out a known-good commit (`firebase apphosting:rollouts:create web --git-commit <sha>`). Record the last verified release and source snapshot separately.
 - Never delete owner data or overwrite a newer source observation to hide a failure. A stale snapshot served during recovery keeps its real timestamp and stale status.
 - Never copy credentials into issues or prompts, or widen scopes to repair access.
 
 ### Gotchas
 
-- Local green is not Vercel green. `verify:quick` never runs `next build`, so prerender errors and runtime-only crashes (jsdom loaded in a read path returned 500 from `/api/jobs`) show up only after deploy.
-- To reproduce a build problem with live data, source the refresh env file, set `SNAPSHOT_SOURCE=storage` and build in a clean `git archive` copy. Snapshots are read from disk, never imported (a static import ran Vercel out of memory).
+- Local green is not production green. `verify:quick` never runs `next build`, so prerender errors and runtime-only crashes (jsdom loaded in a read path returned 500 from `/api/jobs`) show up only after deploy.
+- To reproduce a build problem with live data, source the refresh env file, set `SNAPSHOT_SOURCE=storage` and build in a clean `git archive` copy. Snapshots are read from disk, never imported (a static import ran the build out of memory).
 - A local `next build` rewrites `apps/web/src/data/job-redirects.json`. Restore it before pushing or the middleware redirect test fails pre-push.
 - The pre-push hook scans the working tree, untracked files included, so another session's work can block your push. Verify in a clean `git archive` copy, then push with `LEFTHOOK=0`.
 
 ### Send switches
 
-Each is off unless set to `1` in Vercel production, and each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on emails people outside the team, so it is the maintainer's call.
+Each is off unless set to `1` in production (Secret Manager), and each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on emails people outside the team, so it is the maintainer's call.
 
 | Env name                    | What it sends                                                                                                                                                   | Default |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -80,29 +73,25 @@ Each is off unless set to `1` in Vercel production, and each needs mail configur
 
 ## Refresh
 
-`scripts/refresh-data.sh` is the daily jobs and events refresh. One runner is active at a time.
+`scripts/refresh-data.sh` is the daily jobs and events refresh.
 
 1. Collect jobs and events, then validate the snapshots, including a unit-test pass over the new data. Any failure stops the publish.
-2. Publish. With `SNAPSHOT_SOURCE=storage` (current) it writes to Cloud Storage and redeploys `main`: an App Hosting rollout when `APPHOSTING_BACKEND` is set (the runner's gcloud credentials), and `VERCEL_DEPLOY_HOOK_URL` when set. With `bundled` it commits the snapshots to `main`. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
+2. Publish. With `SNAPSHOT_SOURCE=storage` (current) it writes to Cloud Storage and redeploys `main` with an App Hosting rollout of `APPHOSTING_BACKEND`, which storage mode requires (the runner's gcloud credentials). With `bundled` it commits the snapshots to `main`. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
 3. Wait until the live API serves the new snapshot.
 4. Notify search engines (below).
-5. Send saved-search digests to Builders and confirmed email-only subscribers (`alertEmailSubscriptions`), through Resend when `RESEND_API_KEY` is set, SMTP otherwise. `UNSUBSCRIBE_SECRET` must match Vercel's.
+5. Send saved-search digests to Builders and confirmed email-only subscribers (`alertEmailSubscriptions`), through Resend when `RESEND_API_KEY` is set, SMTP otherwise. `UNSUBSCRIBE_SECRET` must match production's.
 
 A source that fails keeps its previous postings for 5 days (`MAX_RETAINED_SOURCE_AGE_DAYS`), then they are removed as `evidence-too-old`.
 
-### Runners and guards
+### Runner and guards
 
-| Runner          | How it runs                                                                                                                                                                                                                                                                                   |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Local (default) | `scripts/refresh-data-local.sh`, 7:17 AM from a local launchd job. Install with `scripts/install-refresh-schedule.sh` (rerun after changing the wrapper, never mid-refresh). It works in its own checkout and reads secrets from a local `refresh.env`. A failure raises a macOS notification |
-| Vercel Sandbox  | Vercel Cron calls `/api/cron/refresh` at 11:17 UTC. With `REFRESH_RUNNER=sandbox` it starts a Sandbox on `main`, runs the same script with production's environment, and the job calls `/api/cron/refresh/complete` to stop the VM                                                            |
+The refresh runs on a maintainer's Mac: `scripts/refresh-data-local.sh`, 7:17 AM from a local launchd job. Install with `scripts/install-refresh-schedule.sh` (rerun after changing the wrapper, never mid-refresh). It works in its own checkout, reads secrets from a local `refresh.env`, and runs `scripts/refresh-data.sh --runner=mac`. A failure raises a macOS notification.
 
-Do not build `refresh.env` from `vercel env pull`: sensitive values come back as the literal `[SENSITIVE]`, which once silently broke every refresh email for five days. The wrapper warns at startup and the mailer refuses placeholders.
+Build `refresh.env` from Secret Manager (`gcloud secrets versions access latest --secret=NAME`). A value copied from a host's env download can be a placeholder like `[SENSITIVE]`, which once silently broke every refresh email for five days. The wrapper warns at startup and the mailer refuses placeholders.
 
 Guards live in `apps/web/src/ops/refreshRunner.ts`:
 
-- `REFRESH_RUNNER` (`mac` or `sandbox`, default `mac`) is read on both sides. The cron records the configured runner in `systemState/refreshLease` daily; a runner it didn't name stands down. If the cron stops recording for 48 hours, the local runner takes over.
-- A Firestore lease (90 minutes, or sandbox timeout plus 10) blocks overlapping runs. A success in the last 6 hours blocks a second push. `--force` skips the second check, never an active lease.
+- A Firestore lease (`systemState/refreshLease`, 90 minutes) blocks overlapping runs. A success in the last 6 hours blocks a second push. `--force` skips the second check, never an active lease.
 
 ### Run by hand
 
@@ -119,7 +108,7 @@ pnpm data:triage                                               # what needs atte
 
 ### Records and alerts
 
-- Every run writes `refreshRuns/<run id>` (status, summary, last 20 KB of log, sandbox CPU time) and emails `ADMIN_EMAILS` on failure, or when it finds an earlier run that never finished.
+- Every run writes `refreshRuns/<run id>` (status, summary, last 20 KB of log) and emails `ADMIN_EMAILS` on failure, or when it finds an earlier run that never finished.
 - Jobs and events are independent. If one fails, the other is still validated and published, and the run ends as a failure naming `failedSources`, whether the other published, and the failed step's output.
 - The 15:00 UTC `data-freshness` check is the backstop.
 
@@ -132,11 +121,11 @@ After the live API serves the new snapshot, the refresh runs `pnpm --filter @buf
 - A missing credential skips that engine. A failed notification never fails the refresh.
 - `--dry-run` prints what would be sent. `--backfill` announces every current page once; run it on consecutive days to work through the Google quota.
 
-One-time setup, env names in `refresh.env`: `GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64` (service account key JSON, base64) and `INDEXNOW_KEY` (8 to 128 letters, digits, dashes; also set in Vercel so `/indexnow-key.txt` serves it).
+One-time setup, env names in `refresh.env`: `GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64` (service account key JSON, base64) and `INDEXNOW_KEY` (8 to 128 letters, digits, dashes; also set in production so `/indexnow-key.txt` serves it).
 
 1. In Google Cloud, enable the Web Search Indexing API and create a service account with no project roles.
 2. In Search Console, add its `client_email` as an **Owner** of the `sc-domain:buffaloprojects.com` property. Without Owner the API returns 403.
-3. Add the `INDEXNOW_KEY` to Vercel production, redeploy, and confirm `/indexnow-key.txt` returns it.
+3. Add the `INDEXNOW_KEY` to production (Secret Manager, named in `apphosting.yaml`), roll out, and confirm `/indexnow-key.txt` returns it.
 4. Check with `pnpm --filter @buffalo/web search:notify --dry-run`, then a first real run.
 
 ## Status
@@ -364,9 +353,9 @@ Organizations add `<their-slug>@in.buffaloprojects.com` to their newsletter list
 
 1. In Resend, add `in.buffaloprojects.com` (a subdomain), enable receiving, and add its MX record in DNS as the lowest-priority MX. Wait for verified.
 2. Create a Resend webhook for `email.received` at `https://buffaloprojects.com/api/inbox/email`.
-3. Set in Vercel production: `RESEND_INBOUND_WEBHOOK_SECRET`, `RESEND_API_KEY` (can read received mail), `TYPESAFE_API_KEY`, `BUFFALO_INBOX_ENABLED=1`, and `CRON_SECRET` if scheduling cleanup. Redeploy, then send a test to an organization address and to `tips@` and confirm both appear.
-4. Kill switch: unset `BUFFALO_INBOX_ENABLED` and redeploy; webhooks are acknowledged and discarded. To stop Resend calling at all, disable the webhook there.
-5. Cleanup: `GET /api/cron/inbox-cleanup` (bearer `CRON_SECRET`) purges expired content. It is not in `vercel.json` crons yet; add `{ "path": "/api/cron/inbox-cleanup", "schedule": "0 9 * * *" }` to schedule it, or run it by hand.
+3. Set in production (Secret Manager, named in `apphosting.yaml`): `RESEND_INBOUND_WEBHOOK_SECRET`, `RESEND_API_KEY` (can read received mail), `TYPESAFE_API_KEY`, `BUFFALO_INBOX_ENABLED=1`, and `CRON_SECRET` if scheduling cleanup. Roll out, then send a test to an organization address and to `tips@` and confirm both appear.
+4. Kill switch: unset `BUFFALO_INBOX_ENABLED` and roll out; webhooks are acknowledged and discarded. To stop Resend calling at all, disable the webhook there.
+5. Cleanup: `GET /api/cron/inbox-cleanup` (bearer `CRON_SECRET`) purges expired content. It is not scheduled yet; add `"inbox-cleanup|0 9 * * *|/api/cron/inbox-cleanup|60s"` to `scripts/schedule-crons.sh` to schedule it, or run it by hand.
 
 Code is in `apps/web/src/inbox/` (contracts, signature, routing, sanitize, extract, intake, store) and `app/api/admin/inbox/`.
 

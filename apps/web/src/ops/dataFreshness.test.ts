@@ -99,7 +99,7 @@ describe("a refresh that published but never deployed", () => {
     expect(jobs?.publishedGeneratedAt).toBe("2026-10-16T11:30:00.000Z");
     const text = freshnessAlertText(result.snapshots.filter((s) => s.stale));
     expect(text).toContain("production isn't deploying it");
-    expect(text).toContain("vercel inspect");
+    expect(text).toContain("App Hosting");
     expect(text).not.toContain("launchctl");
   });
 

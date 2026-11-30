@@ -1,25 +1,22 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { acquireLease, configuredRunner, decideAcquire, decideRelease, DEFAULT_LEASE_TTL_MS, leaseBusy, memoryLeaseStore, recordScheduleOwner, refreshFailureAlertText, releaseLease, type LeaseState } from "./refreshRunner";
-import { cronAuthorized } from "@/lib/http/cronAuth";
+import {
+  acquireLease,
+  decideAcquire,
+  decideRelease,
+  DEFAULT_LEASE_TTL_MS,
+  memoryLeaseStore,
+  refreshFailureAlertText,
+  releaseLease,
+  type LeaseState,
+} from "./refreshRunner";
 
 const now = new Date("2026-10-19T11:17:00Z");
 const minutes = (n: number) => new Date(now.getTime() + n * 60_000);
 
-describe("configuredRunner (the kill switch)", () => {
-  it("keeps the Mac in charge unless the value is exactly sandbox", () => {
-    expect(configuredRunner(undefined)).toBe("mac");
-    expect(configuredRunner("")).toBe("mac");
-    expect(configuredRunner("mac")).toBe("mac");
-    expect(configuredRunner("sandbx")).toBe("mac");
-    expect(configuredRunner("sandbox")).toBe("sandbox");
-    expect(configuredRunner(" Sandbox ")).toBe("sandbox");
-  });
-});
-
 describe("decideAcquire", () => {
-  const request = { runId: "refresh-a", runner: "sandbox" as const, now };
+  const request = { runId: "mac-a", runner: "mac" as const, now };
 
   it("takes a free lease with an expiry", () => {
     const decision = decideAcquire(null, request);
@@ -27,8 +24,8 @@ describe("decideAcquire", () => {
     if (!decision.ok) {
       throw new Error("expected ok");
     }
-    expect(decision.next.holder).toBe("refresh-a");
-    expect(decision.next.holderRunner).toBe("sandbox");
+    expect(decision.next.holder).toBe("mac-a");
+    expect(decision.next.holderRunner).toBe("mac");
     expect(Date.parse(decision.next.expiresAt ?? "")).toBe(
       now.getTime() + DEFAULT_LEASE_TTL_MS,
     );
@@ -62,22 +59,6 @@ describe("decideAcquire", () => {
     });
   });
 
-  it("stands down when production scheduled the other runner recently", () => {
-    const state: LeaseState = {
-      scheduledRunner: "sandbox",
-      scheduledAt: minutes(-60 * 24).toISOString(),
-    };
-    const mac = { runId: "mac-2", runner: "mac" as const, now };
-    expect(decideAcquire(state, mac)).toMatchObject({
-      ok: false,
-      reason: "other-runner",
-    });
-    expect(decideAcquire(state, { ...mac, force: true }).ok).toBe(true);
-    // The cron stopped recording for two days: the Mac takes over again.
-    const stale = { ...state, scheduledAt: minutes(-60 * 49).toISOString() };
-    expect(decideAcquire(stale, mac).ok).toBe(true);
-  });
-
   it("stops a second push after a recent success, but not after a failure", () => {
     const succeeded: LeaseState = {
       lastSuccessAt: minutes(-60).toISOString(),
@@ -100,7 +81,7 @@ describe("decideAcquire", () => {
 describe("decideRelease", () => {
   const held: LeaseState = {
     holder: "refresh-a",
-    holderRunner: "sandbox",
+    holderRunner: "mac",
     expiresAt: minutes(60).toISOString(),
     lastSuccessAt: "2026-10-18T11:40:00.000Z",
   };
@@ -135,7 +116,7 @@ describe("decideRelease", () => {
       lastStatus: "failure",
       lastSuccessAt: "2026-10-18T11:40:00.000Z",
     });
-    expect(leaseBusy(failed, now)).toBe(false);
+    expect(failed?.expiresAt).toBeNull();
   });
 
   it("does not count a --no-push run as today's refresh", () => {
@@ -152,12 +133,12 @@ describe("decideRelease", () => {
 describe("lease store", () => {
   it("lets exactly one of two simultaneous runs in", async () => {
     const store = memoryLeaseStore();
-    const [mac, sandbox] = await Promise.all([
+    const [first, second] = await Promise.all([
       acquireLease(store, { runId: "mac-1", runner: "mac", now }),
-      acquireLease(store, { runId: "refresh-a", runner: "sandbox", now }),
+      acquireLease(store, { runId: "mac-2", runner: "mac", now }),
     ]);
-    expect([mac.ok, sandbox.ok].filter(Boolean)).toHaveLength(1);
-    expect(leaseBusy(store.state(), now)).toBe(true);
+    expect([first.ok, second.ok].filter(Boolean)).toHaveLength(1);
+    expect(store.state()?.holder).toMatch(/^mac-[12]$/);
   });
 
   it("frees the lease on release and blocks a same-morning rerun", async () => {
@@ -173,7 +154,7 @@ describe("lease store", () => {
     expect(
       await releaseLease(store, { runId: "mac-1", status: "success", now }),
     ).toBe(true);
-    expect(leaseBusy(store.state(), minutes(1))).toBe(false);
+    expect(store.state()?.holder).toBeNull();
     const again = await acquireLease(store, {
       runId: "refresh-b",
       runner: "mac",
@@ -181,44 +162,18 @@ describe("lease store", () => {
     });
     expect(again).toMatchObject({ ok: false, reason: "recent-success" });
   });
-
-  it("records the schedule owner without disturbing a held lease", async () => {
-    const store = memoryLeaseStore();
-    await acquireLease(store, { runId: "mac-1", runner: "mac", now });
-    await recordScheduleOwner(store, "sandbox", now);
-    expect(store.state()).toMatchObject({
-      holder: "mac-1",
-      scheduledRunner: "sandbox",
-    });
-  });
-});
-
-describe("cronAuthorized", () => {
-  const request = (authorization?: string) =>
-    new Request("https://buffaloprojects.com/api/cron/refresh", {
-      headers: authorization ? { Authorization: authorization } : {},
-    });
-
-  it("requires the exact bearer secret", () => {
-    expect(cronAuthorized(request("Bearer s3cret"), "s3cret")).toBe(true);
-    expect(cronAuthorized(request(), "s3cret")).toBe(false);
-    expect(cronAuthorized(request("Bearer s3cres"), "s3cret")).toBe(false);
-    expect(cronAuthorized(request("bearer s3cret"), "s3cret")).toBe(false);
-    expect(cronAuthorized(request("Bearer "), "")).toBe(false);
-    expect(cronAuthorized(request("Bearer s3cret"), "")).toBe(false);
-  });
 });
 
 describe("refreshFailureAlertText", () => {
   it("names the run, the reason, and where the record lives", () => {
     const text = refreshFailureAlertText({
       runId: "refresh-a",
-      runner: "sandbox",
+      runner: "mac",
       status: "failure",
       summary: "jobs failure, events success, changed 0, live skipped",
       logTail: "error: boom",
     });
-    expect(text).toContain("refresh-a on sandbox ended with failure");
+    expect(text).toContain("refresh-a on mac ended with failure");
     expect(text).toContain("refreshRuns/refresh-a");
     expect(text).toContain("error: boom");
     expect(text).toContain("Production keeps serving the last published");

@@ -58,7 +58,7 @@ async function readPublished(): Promise<Record<string, string>> {
   }
 }
 
-// Vercel Cron calls this daily. The response holds only public snapshot
+// Cloud Scheduler calls this daily (scripts/schedule-crons.sh). The response holds only public snapshot
 // timestamps and deployed commit hashes, and alerts are throttled, so it
 // needs no secret.
 export async function GET(): Promise<Response> {

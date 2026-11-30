@@ -1,14 +1,5 @@
-import { pathToFileURL } from "node:url";
-import { resolve } from "node:path";
+// Prints the published snapshot files, one per line, for scripts/refresh-data.sh.
 import snapshotFiles from "../apps/web/src/data/snapshotFiles.json" with { type: "json" };
 
-export const DATA_FILES = Object.values(snapshotFiles).map(
-  (file) => `apps/web/src/data/${file}`,
-);
-
-if (
-  process.argv[1] &&
-  pathToFileURL(resolve(process.argv[1])).href === import.meta.url
-) {
-  process.stdout.write(`${DATA_FILES.join("\n")}\n`);
-}
+const files = Object.values(snapshotFiles).map((file) => `apps/web/src/data/${file}`);
+process.stdout.write(`${files.join("\n")}\n`);

@@ -24,7 +24,6 @@ export interface McpUsageEvent {
   clientVersion: string | null;
   userAgent: string | null;
   caller: string;
-  country: string | null;
 }
 
 type McpUsageContext = Omit<
@@ -109,7 +108,6 @@ export async function logMcpUsage(
       endpoint,
       userAgent: clip(request.headers.get("user-agent"), 120),
       caller: hashMcpCaller(ipIdentifier(request), mcpUsageSalt()),
-      country: clip(request.headers.get("x-vercel-ip-country"), 4),
     });
     for (const event of events) {
       // Production usage record read back by `pnpm mcp:usage`; logger.info is dev-only.

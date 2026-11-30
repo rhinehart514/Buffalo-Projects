@@ -13,7 +13,7 @@ beforeEach(() => {
 
 const record: RefreshRunRecord = {
   runId: "run_1",
-  runner: "sandbox",
+  runner: "mac",
   status: "failure",
   startedAt: "2026-10-19T11:00:00Z",
 };
@@ -51,7 +51,7 @@ describe("sendRefreshAlert", () => {
     expect(url).toBe("https://api.resend.com/emails");
     expect(JSON.parse(String(init?.body))).toMatchObject({
       to: ["a@example.org", "b@example.org"],
-      subject: "Buffalo Projects refresh failure (sandbox)",
+      subject: "Buffalo Projects refresh failure (mac)",
     });
   });
 

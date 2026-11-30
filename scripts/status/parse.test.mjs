@@ -30,7 +30,7 @@ Failed to read job reports Error: unavailable
 
 == Commit validated snapshots (07:29:36)
 
-== Wait for Vercel to serve the new snapshot (07:29:39)
+== Wait for production to serve the new snapshot (07:29:39)
 Expected 2026-10-16T11:17:14.277Z; public API serves 2026-10-16T11:17:14.277Z
 
 == Send saved-search digests (07:36:51)
@@ -77,7 +77,7 @@ describe("parseRefreshLog", () => {
       "Record changes and validate",
       "Triage sources",
       "Commit validated snapshots",
-      "Wait for Vercel to serve the new snapshot",
+      "Wait for production to serve the new snapshot",
       "Send saved-search digests",
       "Summarize search demand",
     ]);
@@ -115,9 +115,9 @@ describe("parseRefreshLog", () => {
 
   it("fails the wait step when the public API serves an older snapshot", () => {
     const parsed = parseRefreshLog(
-      "== Wait for Vercel to serve the new snapshot (07:00:00)\nExpected 2026-10-19T11:17:10.495Z; public API serves 2026-10-18T11:17:16.925Z\n== Done: jobs success, events success, changed 1, live failure (07:20:00)\n",
+      "== Wait for production to serve the new snapshot (07:00:00)\nExpected 2026-10-19T11:17:10.495Z; public API serves 2026-10-18T11:17:16.925Z\n== Done: jobs success, events success, changed 1, live failure (07:20:00)\n",
     );
-    expect(parsed.failedSteps).toEqual(["Wait for Vercel to serve the new snapshot"]);
+    expect(parsed.failedSteps).toEqual(["Wait for production to serve the new snapshot"]);
     expect(parsed.overall).toBe("needs-attention");
   });
 

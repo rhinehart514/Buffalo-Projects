@@ -15,9 +15,7 @@ const validateFirebaseConfig = () => {
     ? []
     : validation.error.issues.map((issue) => String(issue.path[0]));
 
-  const isBuildPhase =
-    process.env["NEXT_PHASE"] === "phase-production-build" ||
-    (process.env["VERCEL"] === "1" && typeof window === "undefined");
+  const isBuildPhase = process.env["NEXT_PHASE"] === "phase-production-build";
 
   if (!useEmulator && missing.length > 0) {
     const isDev = process.env.NODE_ENV === "development";

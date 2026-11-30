@@ -108,14 +108,12 @@ const securityHeaders = [
   },
 ];
 
-const PLATFORM_HOSTS = "(.*\\.vercel\\.app|.*\\.hosted\\.app|.*\\.run\\.app)";
+const PLATFORM_HOSTS = "(.*\\.hosted\\.app|.*\\.run\\.app)";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   experimental: {
-    // scripts/vercel-build.mjs caps build workers by the container's memory.
-    cpus: Number(process.env.NEXT_BUILD_CPUS) || undefined,
     webpackMemoryOptimizations: true,
   },
   // Let verification builds avoid colliding with a running `next dev` cache.

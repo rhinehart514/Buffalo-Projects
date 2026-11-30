@@ -119,9 +119,8 @@ export function freshnessAlertText(stale: SnapshotAge[]): string {
           `- ${snapshot.name}: generated ${snapshot.publishedGeneratedAt}`,
       ),
       "",
-      "Check the latest production deployment's build log:",
-      "vercel ls buffaloprojects",
-      "vercel inspect <deployment url> --logs",
+      "Check the latest rollout's build log: Firebase console, App Hosting,",
+      "backend web (project buffalo-projects-4ca32).",
       "",
       "Jobs drop off the board 14 days after their last successful check.",
     ].join("\n");
