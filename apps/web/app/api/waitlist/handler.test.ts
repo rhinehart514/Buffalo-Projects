@@ -19,13 +19,21 @@ const maker: NetworkSubject = {
 
 function handlers(
   subject: NetworkSubject | null = maker,
-  overrides: { limited?: Response } = {},
+  overrides: {
+    limited?: Response;
+    budgets?: string[];
+    codes?: readonly string[];
+  } = {},
 ) {
   const { db } = createFirestoreFixture();
   return createWaitlistHandlers({
     verify: async () => subject,
-    limit: async () => overrides.limited ?? null,
+    limit: async (budget) => {
+      overrides.budgets?.push(budget);
+      return overrides.limited ?? null;
+    },
     createdAt: async () => "2026-11-30T00:00:00.000Z",
+    codes: () => overrides.codes ?? ["tuesday-1201"],
     store: { db, notices: quiet, openedAt: "2026-11-18T05:00:00.000Z" },
   });
 }
@@ -80,6 +88,35 @@ describe("/api/waitlist", () => {
     expect(
       (await (await waitlist.read(send("GET"))).json()).entry,
     ).toMatchObject({ status: "removed", place: null, makingSentence: null });
+  });
+
+  it("lets me in with a room code on its own budget, and refuses a wrong one", async () => {
+    const budgets: string[] = [];
+    const waitlist = handlers(maker, { budgets });
+
+    const wrong = await waitlist.redeem(send("POST", { code: "monday" }));
+    expect(wrong.status).toBe(400);
+    expect(await wrong.json()).toEqual({
+      error: "That code didn’t work. Check it with whoever gave it to you.",
+    });
+    expect((await waitlist.redeem(send("POST", {}))).status).toBe(400);
+
+    const right = await waitlist.redeem(send("POST", { code: "TUESDAY-1201" }));
+    expect(right.status).toBe(200);
+    expect(await right.json()).toMatchObject({
+      entry: { status: "admitted", place: null },
+    });
+    expect(new Set(budgets)).toEqual(new Set(["code"]));
+  });
+
+  it("lets no one in by code while no code is set", async () => {
+    const waitlist = handlers(maker, { codes: [] });
+    expect((await waitlist.redeem(send("POST", { code: "" }))).status).toBe(
+      400,
+    );
+    expect(
+      (await waitlist.redeem(send("POST", { code: "tuesday-1201" }))).status,
+    ).toBe(400);
   });
 
   it("refuses an answer the rules do not accept, with words a person can act on", async () => {

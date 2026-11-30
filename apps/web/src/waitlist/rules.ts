@@ -27,6 +27,31 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+/**
+ * The room codes PROFILES_BETA_CODES lists (comma-separated), trimmed and
+ * lowercased. Anyone holding one of them gets in without waiting.
+ */
+export function betaCodesFrom(raw: string | undefined): string[] {
+  return (raw ?? "")
+    .split(",")
+    .map((code) => code.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/** The listed code this input is, ignoring case and spaces at the ends, or null. */
+export function matchBetaCode(
+  input: string,
+  codes: readonly string[],
+): string | null {
+  const typed = input.trim().toLowerCase();
+  return codes.find((code) => code === typed) ?? null;
+}
+
+/** What `admittedBy` says for someone a code let in: `code:tuesday-1201`. */
+export function codeAdmittedBy(code: string): string {
+  return `code:${code}`;
+}
+
 export function statusOf(
   entry: Pick<WaitlistEntry, "admittedAt" | "removedAt">,
 ): WaitlistStatus {

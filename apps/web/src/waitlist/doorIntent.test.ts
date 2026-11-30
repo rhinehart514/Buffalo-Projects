@@ -12,41 +12,68 @@ import { handlerFor, phraseFor } from "@/emailDoor/intents";
 const context = { uid: "u1", email: "ana@example.org" };
 const createdAt = () => Promise.resolve("2026-11-19T00:00:00.000Z");
 
-function joined(value: boolean) {
-  return vi.fn(() =>
-    Promise.resolve({
-      // SAFETY: the door reads only `joined`; the entry's shape is the store's concern.
-      entry: {} as WaitlistEntry,
-      joined: value,
-    }),
-  );
+// SAFETY: the door reads nothing from an entry; its shape is the store's concern.
+const entry = {} as WaitlistEntry;
+
+function deps(joinedNow: boolean, codes: readonly string[] = []) {
+  return {
+    join: vi.fn(() => Promise.resolve({ entry, joined: joinedNow })),
+    admit: vi.fn(() => Promise.resolve(entry)),
+    createdAt,
+    codes: () => codes,
+  };
 }
 
 describe("joining the waitlist from the sign-in link", () => {
   it("joins whoever opened the link, from where they came, and says so once", async () => {
-    const join = joined(true);
+    const first = deps(true);
     expect(
       await finishWaitlistDoor(
         waitlistDoorPayloadSchema.parse({ source: "film" }),
         context,
-        join,
-        createdAt,
+        first,
       ),
     ).toEqual({ said: "You're on the waitlist." });
-    expect(join).toHaveBeenCalledWith({
+    expect(first.join).toHaveBeenCalledWith({
       uid: "u1",
       email: "ana@example.org",
       source: "film",
       createdAt: "2026-11-19T00:00:00.000Z",
     });
     expect(
-      await finishWaitlistDoor(
-        { source: "direct" },
-        context,
-        joined(false),
-        createdAt,
-      ),
+      await finishWaitlistDoor({ source: "direct" }, context, deps(false)),
     ).toBeUndefined();
+  });
+
+  it("lets someone in with a room code they typed before asking for the link", async () => {
+    const door = deps(true, ["tuesday-1201"]);
+    expect(
+      await finishWaitlistDoor(
+        waitlistDoorPayloadSchema.parse({ code: " Tuesday-1201 " }),
+        context,
+        door,
+      ),
+    ).toEqual({ said: "You're in." });
+    expect(door.admit).toHaveBeenCalledWith(
+      expect.objectContaining({ uid: "u1", source: "direct" }),
+      "tuesday-1201",
+    );
+    expect(door.join).not.toHaveBeenCalled();
+  });
+
+  it("puts someone with a wrong code in the line and tells them", async () => {
+    const door = deps(true, ["tuesday-1201"]);
+    expect(
+      await finishWaitlistDoor(
+        { source: "direct", code: "nope" },
+        context,
+        door,
+      ),
+    ).toEqual({
+      said: "That code didn't work, so you're on the waitlist instead.",
+    });
+    expect(door.admit).not.toHaveBeenCalled();
+    expect(door.join).toHaveBeenCalled();
   });
 
   it("defaults to direct and refuses anything else in the payload", async () => {

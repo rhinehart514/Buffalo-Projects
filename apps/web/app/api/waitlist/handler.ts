@@ -9,23 +9,33 @@ import { jsonResponse } from "@/lib/http/response";
 import { BuildConflict } from "@/lib/operationErrors";
 import { logger } from "@/utils/logger";
 import {
+  codeInputSchema,
   joinInputSchema,
   makingInputSchema,
   type MyWaitlistView,
 } from "@/waitlist/contracts";
-import { checkMaking, myView, publicCount } from "@/waitlist/rules";
+import {
+  checkMaking,
+  matchBetaCode,
+  myView,
+  publicCount,
+} from "@/waitlist/rules";
 import {
   accountCreatedAt,
+  admitWithCode,
   joinWaitlist,
   leaveWaitlist,
   readMyWaitlistEntry,
   updateMaking,
   waitingCount,
+  waitlistCodes,
   type WaitlistAccount,
   type WaitlistStoreOptions,
 } from "@/waitlist/store";
 
 const BODY_LIMIT = { maxBytes: 8_192 };
+const CODE_DID_NOT_WORK =
+  "That code didn’t work. Check it with whoever gave it to you.";
 const PRIVATE = { "Cache-Control": CACHE_CONTROL.privateNoStore };
 
 function json<T>(body: T, status = 200, headers: HeadersInit = PRIVATE) {
@@ -36,21 +46,31 @@ export interface WaitlistDependencies {
   readonly verify: (request: Request) => Promise<NetworkSubject | null>;
   /** A Response when the caller must wait. */
   readonly limit: (
-    budget: "read" | "write",
+    budget: Budget,
     identifier: string,
   ) => Promise<Response | null>;
   readonly createdAt: (uid: string) => Promise<string | null>;
+  /** The room codes that let people in now. */
+  readonly codes: () => readonly string[];
   readonly store: WaitlistStoreOptions;
 }
+
+type Budget = "read" | "write" | "code";
+
+const BUDGETS = {
+  read: "api.read",
+  write: "api.write",
+  code: "api.waitlist-code",
+} as const;
 
 function dependencies(
   overrides: Partial<WaitlistDependencies>,
 ): WaitlistDependencies {
   return {
     verify: verifyNetworkSubject,
-    limit: (budget, identifier) =>
-      enforce(budget === "read" ? "api.read" : "api.write", identifier),
+    limit: (budget, identifier) => enforce(BUDGETS[budget], identifier),
     createdAt: accountCreatedAt,
+    codes: waitlistCodes,
     store: {},
     ...overrides,
   };
@@ -59,7 +79,8 @@ function dependencies(
 /**
  * The signed-in person's own waitlist routes. Every one needs a verified
  * email: the line is keyed by address, and admission trusts only a verified
- * one. Reads ride the read budget, changes the write budget.
+ * one. Reads ride the read budget, changes the write budget, and room codes
+ * their own small one so a code can't be guessed.
  */
 export function createWaitlistHandlers(
   overrides: Partial<WaitlistDependencies> = {},
@@ -68,7 +89,7 @@ export function createWaitlistHandlers(
 
   async function asAccount(
     request: Request,
-    budget: "read" | "write",
+    budget: Budget,
     operation: (account: WaitlistAccount) => Promise<Response>,
   ): Promise<Response> {
     const subject = await deps.verify(request);
@@ -161,7 +182,32 @@ export function createWaitlistHandlers(
     });
   }
 
-  return { read, join, update, remove };
+  /** POST /api/waitlist/code: get in now with a room code. */
+  function redeem(request: Request) {
+    return asAccount(request, "code", async (account) => {
+      const parsed = codeInputSchema.safeParse(
+        await readJsonBody(request, BODY_LIMIT).catch(() => null),
+      );
+      const code = parsed.success
+        ? matchBetaCode(parsed.data.code, deps.codes())
+        : null;
+      if (!parsed.success || !code) {
+        return json({ error: CODE_DID_NOT_WORK }, 400);
+      }
+      await admitWithCode(
+        {
+          ...account,
+          source: parsed.data.source,
+          createdAt: await deps.createdAt(account.uid),
+        },
+        code,
+        deps.store,
+      );
+      return json({ entry: await view(account) });
+    });
+  }
+
+  return { read, join, update, remove, redeem };
 }
 
 /** GET /api/waitlist/count: how many people are waiting, once it is at least 25. */

@@ -113,6 +113,17 @@ export const joinInputSchema = z
   .object({ source: joinSourceSchema.default("direct") })
   .strict();
 
+/** The longest room code anyone types. */
+export const BETA_CODE_MAX = 64;
+
+/** POST /api/waitlist/code: get in with a room code. */
+export const codeInputSchema = z
+  .object({
+    code: z.string().trim().min(1).max(BETA_CODE_MAX),
+    source: joinSourceSchema.default("direct"),
+  })
+  .strict();
+
 /** What the person sees of their own entry. `place` is shown only to them. */
 export const myWaitlistViewSchema = z.object({
   status: z.enum(["waiting", "admitted", "removed"]),

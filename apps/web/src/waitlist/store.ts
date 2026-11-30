@@ -19,6 +19,8 @@ import {
   type WaitlistNotices,
 } from "./notices";
 import {
+  betaCodesFrom,
+  codeAdmittedBy,
   DEFAULT_WAITLIST_OPENED_AT,
   normalizeEmail,
   placesById,
@@ -266,25 +268,7 @@ export async function joinWaitlist(
       transaction.set(ref, stored(linked));
       return { entry: linked, joined: false };
     }
-    const entry: WaitlistEntry = {
-      id,
-      email,
-      uid: account.uid,
-      joinedAt: at,
-      source: account.source,
-      prior,
-      makingLink: null,
-      makingSentence: null,
-      startingFresh: false,
-      organization: null,
-      projectAt: existing?.projectAt ?? null,
-      // Rejoining never earns a second "you're in" email.
-      noticeAdmittedAt: existing?.noticeAdmittedAt ?? null,
-      admittedAt: null,
-      admittedBy: null,
-      removedAt: null,
-      updatedAt: at,
-    };
+    const entry = freshEntry(id, email, account, prior, existing, at);
     transaction.set(ref, stored(entry));
     return { entry, joined: true };
   });
@@ -293,6 +277,89 @@ export async function joinWaitlist(
     await tell(notices.onJoined, result.entry, "joined");
   }
   return result;
+}
+
+/** A new place at the end of the line (or the front, for someone here before). */
+function freshEntry(
+  id: string,
+  email: string,
+  account: WaitlistAccount & { readonly source: JoinSource },
+  prior: Prior | null,
+  existing: WaitlistEntry | null,
+  at: string,
+): WaitlistEntry {
+  return {
+    id,
+    email,
+    uid: account.uid,
+    joinedAt: at,
+    source: account.source,
+    prior,
+    makingLink: null,
+    makingSentence: null,
+    startingFresh: false,
+    organization: null,
+    projectAt: existing?.projectAt ?? null,
+    // Rejoining never earns a second "you're in" email.
+    noticeAdmittedAt: existing?.noticeAdmittedAt ?? null,
+    admittedAt: null,
+    admittedBy: null,
+    removedAt: null,
+    updatedAt: at,
+  };
+}
+
+/** The room codes that let people in now (PROFILES_BETA_CODES). */
+export function waitlistCodes(): string[] {
+  return betaCodesFrom(process.env["PROFILES_BETA_CODES"]);
+}
+
+/**
+ * Let the signed-in account in with a room code, already matched against
+ * waitlistCodes(). Someone waiting keeps what they told us; someone not in
+ * the line (or who left it) gets an entry that is let in from the start.
+ * `admittedBy` names the code, so the owner sees which room brought whom.
+ * Someone already let in stays as they were. Sends nothing.
+ */
+export async function admitWithCode(
+  account: WaitlistAccount & {
+    readonly source: JoinSource;
+    readonly createdAt: string | null;
+  },
+  code: string,
+  options: WaitlistStoreOptions = {},
+): Promise<WaitlistEntry> {
+  const { db = adminDb, now = new Date() } = options;
+  const email = normalizeEmail(account.email);
+  const id = waitlistEntryId(email);
+  const ref = entries(db).doc(id);
+  const prior = await recognizePrior({ ...account, email }, options);
+  const at = now.toISOString();
+
+  return db.runTransaction(async (transaction) => {
+    const existing = parse(id, (await transaction.get(ref)).data());
+    const status = existing ? statusOf(existing) : null;
+    if (existing && status === "admitted") {
+      if (existing.uid === account.uid) {
+        return existing;
+      }
+      const linked = { ...existing, uid: account.uid, updatedAt: at };
+      transaction.set(ref, stored(linked));
+      return linked;
+    }
+    const base =
+      existing && status === "waiting"
+        ? { ...existing, uid: account.uid }
+        : freshEntry(id, email, account, prior, existing, at);
+    const entry: WaitlistEntry = {
+      ...base,
+      admittedAt: at,
+      admittedBy: codeAdmittedBy(code),
+      updatedAt: at,
+    };
+    transaction.set(ref, stored(entry));
+    return entry;
+  });
 }
 
 /** Replace the answer to "What are you making?" on a waiting or admitted entry. */

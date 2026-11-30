@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { waitlistClient } from "../client";
 import {
+  BETA_CODE_MAX,
   betaAdmissionResponseSchema,
   type JoinSource,
   type MakingInput,
@@ -18,6 +19,7 @@ import { problemFrom } from "./MakingSheet";
 import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
 import { Button } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { Input } from "@/components/ui/Input";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
@@ -32,6 +34,8 @@ export interface JoinApi {
   join(source: JoinSource): Promise<MyWaitlistView | null>;
   saveMaking(input: MakingInput): Promise<MyWaitlistView | null>;
   leave(): Promise<void>;
+  /** Get in now with a room code. Throws with what to say when it doesn't work. */
+  redeem(code: string, source: JoinSource): Promise<MyWaitlistView | null>;
   /** The real number waiting, or null when the API won't say. */
   count(): Promise<number | null>;
 }
@@ -47,6 +51,7 @@ export const liveJoinApi: JoinApi = {
   join: (source) => waitlistClient.join(source),
   saveMaking: (input) => waitlistClient.saveMaking(input),
   leave: () => waitlistClient.leave(),
+  redeem: (code, source) => waitlistClient.redeem(code, source),
   count: () => waitlistClient.count(),
 };
 
@@ -79,6 +84,7 @@ export function JoinPage({ film }: { film: JoinFilm | null }) {
   const loading = useAuthStore((store) => store.loading);
   const initialize = useAuthStore((store) => store.initialize);
   const [source, setSource] = useState<JoinSource>("direct");
+  const [code, setCode] = useState("");
 
   useEffect(() => {
     void initialize();
@@ -86,6 +92,7 @@ export function JoinPage({ film }: { film: JoinFilm | null }) {
 
   useEffect(() => {
     setSource(joinSourceFrom(window.location.search));
+    setCode(new URLSearchParams(window.location.search).get("code") ?? "");
   }, []);
 
   const account: JoinAccount =
@@ -101,6 +108,7 @@ export function JoinPage({ film }: { film: JoinFilm | null }) {
     <JoinScreen
       account={account}
       source={source}
+      code={code}
       film={film}
       api={liveJoinApi}
     />
@@ -121,11 +129,14 @@ export function joinSourceFrom(search: string | URLSearchParams): JoinSource {
 export function JoinScreen({
   account,
   source,
+  code = "",
   film,
   api,
 }: {
   account: JoinAccount;
   source: JoinSource;
+  /** A room code from `?code=`, so a QR code in the room fills it in. */
+  code?: string;
   film: JoinFilm | null;
   api: JoinApi;
 }) {
@@ -179,7 +190,13 @@ export function JoinScreen({
             </figure>
           ) : null}
           <div className={local["step"]}>
-            <Step account={account} source={source} api={api} />
+            <Step
+              key={code}
+              account={account}
+              source={source}
+              code={code}
+              api={api}
+            />
           </div>
           <div className={local["notes"]}>
             <p className={local["firstTime"]}>
@@ -201,8 +218,9 @@ export function JoinScreen({
             events stay open to you while you wait.
           </Answer>
           <Answer title="When you get in">
-            We let people in by hand, a few at a time. People who signed up
-            earlier go first.
+            Right away with a code from one of our events. Otherwise we let
+            people in by hand, a few at a time, and people who signed up earlier
+            go first.
           </Answer>
           <Answer title="What it costs">Nothing. It’s free.</Answer>
         </section>
@@ -224,13 +242,16 @@ function Answer({ title, children }: { title: string; children: string }) {
 function Step({
   account,
   source,
+  code: given,
   api,
 }: {
   account: JoinAccount;
   source: JoinSource;
+  code: string;
   api: JoinApi;
 }) {
   const [standing, setStanding] = useState<Standing>({ kind: "loading" });
+  const [code, setCode] = useState(given);
   const signedIn = account.kind === "signed-in";
 
   const load = useCallback(async () => {
@@ -260,15 +281,31 @@ function Step({
     return <Holding />;
   }
   if (account.kind === "signed-out") {
+    const typed = code.trim();
+    // A code the link carried comes first; otherwise it waits under the field.
+    const codeField = (
+      <CodeField value={code} onChange={setCode} startOpen={given !== ""} />
+    );
     return (
-      <EmailDoorField
-        className={local["door"]}
-        startOpen
-        actionLabel="Join the waitlist"
-        submitLabel="Join the waitlist"
-        intent={{ kind: "waitlist", payload: { source } }}
-        sentNote="Open the link in that email and you’re on the list. There’s nothing else to fill in."
-      />
+      <div className={local["signIn"]}>
+        {given ? codeField : null}
+        <EmailDoorField
+          className={local["door"]}
+          startOpen
+          actionLabel={typed ? "Get in" : "Join the waitlist"}
+          submitLabel={typed ? "Get in" : "Join the waitlist"}
+          intent={{
+            kind: "waitlist",
+            payload: typed ? { source, code: typed } : { source },
+          }}
+          sentNote={
+            typed
+              ? "Open the link in that email and you’re in. There’s nothing else to fill in."
+              : "Open the link in that email and you’re on the list. There’s nothing else to fill in."
+          }
+        />
+        {given ? null : codeField}
+      </div>
     );
   }
   if (account.kind === "unverified") {
@@ -316,22 +353,155 @@ function Step({
         </div>
       );
     case "line":
-      return standing.entry?.status === "waiting" ? (
-        <Waiting
-          entry={standing.entry}
-          api={api}
-          onChange={(entry) => setStanding({ kind: "line", entry })}
-        />
-      ) : (
-        <NotYet
-          left={standing.entry?.status === "removed"}
-          email={account.email}
-          source={source}
-          api={api}
-          onJoined={(entry) => setStanding({ kind: "line", entry })}
-        />
+      return (
+        <div className={local["line"]}>
+          {standing.entry?.status === "waiting" ? (
+            <Waiting
+              entry={standing.entry}
+              api={api}
+              onChange={(entry) => setStanding({ kind: "line", entry })}
+            />
+          ) : (
+            <NotYet
+              left={standing.entry?.status === "removed"}
+              email={account.email}
+              source={source}
+              api={api}
+              onJoined={(entry) => setStanding({ kind: "line", entry })}
+            />
+          )}
+          <Redeem
+            code={code}
+            onCode={setCode}
+            startOpen={given !== ""}
+            source={source}
+            api={api}
+            onIn={() => setStanding({ kind: "admitted" })}
+          />
+        </div>
       );
   }
+}
+
+/**
+ * The room code, folded behind "Have a code?" until someone has one. Opens
+ * on its own when the link already carried it.
+ */
+function CodeField({
+  value,
+  onChange,
+  startOpen,
+  children,
+}: {
+  value: string;
+  onChange: (code: string) => void;
+  startOpen: boolean;
+  children?: ReactNode;
+}) {
+  const [open, setOpen] = useState(startOpen);
+  if (!open) {
+    return (
+      <Button
+        variant="surface"
+        size="content"
+        className={local["haveCode"]}
+        onClick={() => setOpen(true)}
+      >
+        Have a code?
+      </Button>
+    );
+  }
+  return (
+    <div className={local["code"]}>
+      <label className={local["codeLabel"]} htmlFor="room-code">
+        Code
+      </label>
+      <div className={local["codeRow"]}>
+        <Input
+          id="room-code"
+          variant="surface"
+          className={local["codeInput"]}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={BETA_CODE_MAX}
+          placeholder="From the event"
+          autoFocus={!startOpen}
+        />
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Signed in and not let in yet: a room code gets them in now. */
+function Redeem({
+  code,
+  onCode,
+  startOpen,
+  source,
+  api,
+  onIn,
+}: {
+  code: string;
+  onCode: (code: string) => void;
+  startOpen: boolean;
+  source: JoinSource;
+  api: JoinApi;
+  onIn: () => void;
+}) {
+  const [working, setWorking] = useState<string | undefined>();
+  const [problem, setProblem] = useState<string | null>(null);
+  const typed = code.trim();
+
+  async function redeem() {
+    setWorking("Checking");
+    setProblem(null);
+    try {
+      await api.redeem(typed, source);
+      onIn();
+    } catch (error) {
+      setProblem(problemFrom(error instanceof Error ? error : null));
+      setWorking(undefined);
+    }
+  }
+
+  return (
+    <form
+      className={local["redeem"]}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (typed && !working) {
+          void redeem();
+        }
+      }}
+    >
+      <CodeField
+        value={code}
+        onChange={(next) => {
+          onCode(next);
+          setProblem(null);
+        }}
+        startOpen={startOpen}
+      >
+        <Button
+          type="submit"
+          variant="move"
+          working={working}
+          disabled={!typed}
+        >
+          Get in
+        </Button>
+      </CodeField>
+      {problem ? (
+        <p className={local["problem"]} role="alert">
+          {problem}
+        </p>
+      ) : null}
+    </form>
+  );
 }
 
 /** Room for the step while it is read, so nothing below moves. */
