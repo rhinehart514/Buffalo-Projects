@@ -183,10 +183,7 @@ export function JoinScreen({
           </div>
           <div className={local["notes"]}>
             <p className={local["firstTime"]}>
-              Haven’t built anything yet?{" "}
-              <Link href="/start" className={local["inline"]}>
-                Start here.
-              </Link>
+              Haven’t made anything yet? Join anyway. An idea counts.
             </p>
             <p className={local["status"]}>It’s free and in beta.</p>
             {count !== null ? (

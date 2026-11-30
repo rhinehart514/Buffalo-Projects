@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import styles from "./Asks.module.css";
 import presentation from "./Presentation.module.css";
@@ -12,12 +12,12 @@ import {
 } from "@/components/public/asksIndex";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import {
   PUBLIC_SITE_URL as SITE_URL,
   publicPageMetadata,
 } from "@/lib/publicPages";
-import { cn } from "@/lib/utils";
 import {
   readAsksParams,
   type AsksSearchParams,
@@ -49,8 +49,8 @@ export const metadata: Metadata = publicPageMetadata({
   },
 });
 
-const WORD = "ASKS";
-const YOUR_PROJECTS = "/app";
+// Asks come from Projects, and /builders is where a builder starts one.
+const BUILDERS = "/builders";
 
 type AskPage = Awaited<ReturnType<typeof listPublicAsks>>;
 
@@ -92,7 +92,9 @@ export default async function AsksPage({
   searchParams: Promise<AsksSearchParams>;
 }) {
   const { query, cursor } = readAsksParams(await searchParams);
-  const asks = await readAsks(cursor, query);
+  // Asks live on public Project pages, so none can show while those are closed.
+  const open = publicProfilesOpen();
+  const asks = open ? await readAsks(cursor, query) : null;
 
   return (
     <article className={presentation["page"]}>
@@ -111,50 +113,41 @@ export default async function AsksPage({
       <header className={styles["hero"]}>
         <div className={presentation["frame"]}>
           <p className={presentation["label"]}>Asks and offers</p>
-          <h1 className={cn(presentation["board"], styles["word"])}>
-            <span className="sr-only">Asks</span>
-            <span className={presentation["flaps"]} aria-hidden="true">
-              {[...WORD].map((char, index) => (
-                <span
-                  key={`${char}-${index}`}
-                  className={presentation["flap"]}
-                  style={{ "--flap": index } as CSSProperties}
-                >
-                  <span className={presentation["char"]}>{char}</span>
-                </span>
-              ))}
-            </span>
-          </h1>
-          <div className={styles["standard"]}>
-            <p className={styles["rule"]}>Help someone, or ask for help.</p>
-            <p className={styles["lead"]}>
-              Requests and offers from people working on Projects. A response
-              goes privately to the owner. No account is needed to look.
-            </p>
-          </div>
+          <h1 className={styles["rule"]}>Help someone, or ask for help.</h1>
+          <p className={styles["lead"]}>
+            Requests and offers from people working on Projects. A response goes
+            privately to the owner. No account is needed to look.
+          </p>
         </div>
       </header>
 
       <section className={styles["section"]} aria-label="Open asks and offers">
         <div className={presentation["frame"]}>
-          <form className={styles["search"]} action={ASKS_PATH} role="search">
-            <label htmlFor="ask-query" className={presentation["label"]}>
-              Search asks and offers
-            </label>
-            <div className={styles["searchRow"]}>
-              <Input
-                id="ask-query"
-                name={ASKS_PARAMS.query}
-                defaultValue={query}
-                maxLength={120}
-                placeholder="design feedback, a tester, a ride to the space…"
-              />
-              <Button type="submit" variant="outline">
-                Search
-              </Button>
-            </div>
-          </form>
-          {!asks ? (
+          {open ? (
+            <form className={styles["search"]} action={ASKS_PATH} role="search">
+              <label htmlFor="ask-query" className={presentation["label"]}>
+                Search asks and offers
+              </label>
+              <div className={styles["searchRow"]}>
+                <Input
+                  id="ask-query"
+                  name={ASKS_PARAMS.query}
+                  defaultValue={query}
+                  maxLength={120}
+                  placeholder="design feedback, a tester, a ride to the space…"
+                />
+                <Button type="submit" variant="outline">
+                  Search
+                </Button>
+              </div>
+            </form>
+          ) : null}
+          {!open ? (
+            <Empty action={{ href: BUILDERS, label: "See how to get in" }}>
+              Asks show up here once builder pages are public. Builders are
+              being let in a few at a time.
+            </Empty>
+          ) : !asks ? (
             <Empty>
               Asks didn’t load just now. Reload the page to try again.
             </Empty>
@@ -164,9 +157,9 @@ export default async function AsksPage({
                 Nothing open matches “{query}”.
               </Empty>
             ) : (
-              <Empty action={{ href: YOUR_PROJECTS, label: "Publish an ask" }}>
+              <Empty action={{ href: BUILDERS, label: "Start from your work" }}>
                 No open asks right now. Stuck on something, or have time to
-                give? Publish an ask from your Project and it shows up here.
+                give? An ask comes from one of your Projects and shows up here.
               </Empty>
             )
           ) : (
@@ -198,7 +191,7 @@ export default async function AsksPage({
               </Link>
             ) : null}
             {asks && asks.asks.length > 0 ? (
-              <Link href={YOUR_PROJECTS}>Publish an ask from your Project</Link>
+              <Link href={BUILDERS}>Ask from your own Project</Link>
             ) : null}
             <a href="/feeds/asks.json">JSON feed for partners</a>
           </p>

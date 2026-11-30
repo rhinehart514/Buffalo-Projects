@@ -4,15 +4,20 @@ import { cache } from "react";
 
 import styles from "./Builders.module.css";
 
+import { ASKS_PATH } from "@/components/public/asksIndex";
 import { ButtonLink } from "@/components/ui/Button";
 import {
   type PublicBuilderDirectoryEntry,
   listPublicBuilderDirectory,
 } from "@/composition/publicBuilderDirectory";
+import { profilesBetaOpen } from "@/domain/profilesBeta";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { builderProfileStartPath } from "@/lib/builderProfileGuard";
 import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
+import type { PublicAsk } from "@/projectAsks/core";
+import { listPublicAsks } from "@/projectAsks/service";
 import { DirectorySwitch } from "@/record/DirectorySwitch";
 import { logger } from "@/utils/logger";
 
@@ -36,6 +41,38 @@ const readDirectory = cache(async (): Promise<DirectoryRead> => {
     return { status: "unavailable" };
   }
 });
+
+// Up to three open asks lead into the full list. A failed read shows none.
+async function readOpenAsks(): Promise<PublicAsk[]> {
+  try {
+    return (await listPublicAsks(null)).asks.slice(0, 3);
+  } catch (error) {
+    logger.error("Open asks read failed on the builders page:", error);
+    return [];
+  }
+}
+
+function OpenAsks({ asks }: { asks: readonly PublicAsk[] }) {
+  return (
+    <section className={styles["asks"]} aria-labelledby="open-asks">
+      <h2 id="open-asks">Open asks</h2>
+      <ul>
+        {asks.map((ask) => (
+          <li key={ask.id}>
+            <Link href={`/asks/${ask.id}`}>{ask.title}</Link>
+            <p>
+              {ask.kind === "need" ? "Needs help" : "Offering help"} · open
+              until {ask.expiresOn}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <Link className={styles["textLink"]} href={ASKS_PATH}>
+        All asks
+      </Link>
+    </section>
+  );
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const directory = await readDirectory();
@@ -117,40 +154,92 @@ function BuilderRow({ entry }: { entry: PublicBuilderDirectoryEntry }) {
   );
 }
 
-function EmptyDirectory({ unavailable }: { unavailable: boolean }) {
+// What one builder gets alone, before anyone else is here.
+const WHAT_YOU_GET = [
+  [
+    "See where things stand",
+    "What’s live, what broke and what shipped this week, read from GitHub, your live site or Stripe and checked every night. Your own agent can read it too.",
+  ],
+  [
+    "Hand it over in one link",
+    "A program, employer or customer sees each line with where it came from and when it was last checked. Nothing to retype.",
+  ],
+  [
+    "Ask when you need something",
+    "Put an ask on a project: a tester, feedback, a hand. Answers come to you privately.",
+  ],
+] as const;
+
+/** The way in, told as it is: the waitlist while the beta is closed. */
+function startAction(betaOpen: boolean): { href: string; label: string } {
+  return betaOpen
+    ? { href: builderProfileStartPath("/app"), label: "Start your record" }
+    : { href: "/beta", label: "Join the waitlist" };
+}
+
+function BuilderDoor({
+  publicOpen,
+  betaOpen,
+}: {
+  publicOpen: boolean;
+  betaOpen: boolean;
+}) {
+  const action = startAction(betaOpen);
   return (
     <div className={styles["empty"]}>
       <h2>
-        {unavailable
-          ? "The directory is taking a moment."
-          : "No one has published yet."}
+        {publicOpen
+          ? "No one has published yet."
+          : "Builder pages aren’t public yet."}
       </h2>
       <p>
-        {unavailable
-          ? "We couldn’t load published builders right now. Reload in a minute."
-          : "Builders show up here once they publish their record. Start a project, log what you ship, and publish when you’re ready. Nothing goes public until you say so."}
+        Bring what you’re making: code, a shop, a show, a mural. It stays
+        private until you publish it.
       </p>
+      <ol className={styles["reasons"]}>
+        {WHAT_YOU_GET.map(([name, detail]) => (
+          <li key={name}>
+            <h3>{name}</h3>
+            <p>{detail}</p>
+          </li>
+        ))}
+      </ol>
       <div className={styles["actions"]}>
-        {unavailable ? (
-          <ButtonLink render={<Link href="/builders" />} variant="secondary">
-            Reload
-          </ButtonLink>
-        ) : (
-          <ButtonLink render={<Link href={builderProfileStartPath("/app")} />}>
-            Start a project
-          </ButtonLink>
-        )}
-        <Link className={styles["textLink"]} href="/organizations">
-          See organizations in Buffalo
-        </Link>
+        <ButtonLink render={<Link href={action.href} />}>
+          {action.label}
+        </ButtonLink>
+        <p className={styles["aside"]}>
+          {betaOpen
+            ? "Free."
+            : "Free. We let people in by hand, a few at a time."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function DirectoryUnavailable() {
+  return (
+    <div className={styles["empty"]}>
+      <h2>The directory is taking a moment.</h2>
+      <p>We couldn’t load published builders right now. Reload in a minute.</p>
+      <div className={styles["actions"]}>
+        <ButtonLink render={<Link href="/builders" />} variant="secondary">
+          Reload
+        </ButtonLink>
       </div>
     </div>
   );
 }
 
 export default async function BuildersPage() {
-  const directory = await readDirectory();
+  const [directory, openAsks] = await Promise.all([
+    readDirectory(),
+    readOpenAsks(),
+  ]);
   const entries = directory.status === "ready" ? directory.entries : [];
+  const betaOpen = profilesBetaOpen();
+  const wayIn = startAction(betaOpen);
   const structuredData = collectionPageJsonLd({
     url: `${SITE_URL}/builders`,
     name: "Builders in Buffalo",
@@ -174,9 +263,15 @@ export default async function BuildersPage() {
           People in Buffalo making things, shown on their own terms. Every
           record here was published by its builder.
         </p>
+        {entries.length > 0 ? (
+          <Link className={styles["textLink"]} href={wayIn.href}>
+            Making something? {wayIn.label}
+          </Link>
+        ) : null}
       </header>
       <section className={styles["section"]} aria-label="Published builders">
         <div className={styles["frame"]}>
+          {openAsks.length > 0 ? <OpenAsks asks={openAsks} /> : null}
           {entries.length > 0 ? (
             <>
               <p className={styles["resultCount"]}>
@@ -188,8 +283,13 @@ export default async function BuildersPage() {
                 ))}
               </ul>
             </>
+          ) : directory.status === "unavailable" ? (
+            <DirectoryUnavailable />
           ) : (
-            <EmptyDirectory unavailable={directory.status === "unavailable"} />
+            <BuilderDoor
+              publicOpen={publicProfilesOpen()}
+              betaOpen={betaOpen}
+            />
           )}
         </div>
       </section>

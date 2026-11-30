@@ -187,7 +187,7 @@ describe("PublicShellNav bar", () => {
     signedIn = null;
   });
 
-  it("keeps brand, the three places, search, Saved and You in one order", () => {
+  it("keeps brand, the two places, search, Saved and You in one order", () => {
     renderNavigation("/jobs/role/nurse");
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     const names = [...nav.querySelectorAll("a, input, button")].map(
@@ -197,8 +197,7 @@ describe("PublicShellNav bar", () => {
     expect(names).toEqual([
       "Buffalo Projects home",
       "Explore Buffalo",
-      "Opportunities",
-      "Asks",
+      "Builders",
       "Search Buffalo jobs, events and organizations",
       "Saved",
       "Your account",
