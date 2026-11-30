@@ -129,7 +129,7 @@ export function VouchesTab() {
   return (
     <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy={loading}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-foreground">Vouches</h2>
+        <h2 className="text-body font-medium text-ink">Vouches</h2>
         <FilterToggleGroup value={filter} onValueChange={setFilter}>
           {(["all", "visible", "hidden"] as const).map((f) => (
             <Toggle
@@ -147,15 +147,12 @@ export function VouchesTab() {
       </div>
 
       {loading ? (
-        <p
-          role="status"
-          className="py-10 text-center text-sm text-foreground-secondary"
-        >
+        <p role="status" className="py-10 text-center text-body text-ink-2">
           Loading vouches…
         </p>
       ) : error ? (
         <div className="flex flex-col items-center gap-3 py-10 text-center">
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-body text-error-ink">
             {error}
           </p>
           <Button
@@ -172,15 +169,13 @@ export function VouchesTab() {
           <ShieldCheck
             size={32}
             strokeWidth={1.5}
-            className="text-foreground-secondary"
+            className="text-ink-2"
             aria-hidden
           />
-          <p className="text-sm text-foreground-secondary">
-            No vouches match this filter.
-          </p>
+          <p className="text-body text-ink-2">No vouches match this filter.</p>
         </div>
       ) : (
-        <ul className="divide-y divide-border/60">
+        <ul className="divide-y divide-line/60">
           {filtered.map((v) => {
             const isPending = pending.has(v.id);
             return (
@@ -188,16 +183,16 @@ export function VouchesTab() {
                 key={v.id}
                 className={cn(
                   "flex flex-wrap items-start gap-4 py-4",
-                  !v.visible && "opacity-secondary",
+                  !v.visible && "opacity-70",
                 )}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-medium text-foreground">
+                    <span className="text-body font-medium text-ink">
                       {v.authorName ?? "Unknown"}
                     </span>
                     {v.authorRole && (
-                      <span className="text-xs text-foreground-secondary">
+                      <span className="text-meta text-ink-2">
                         · {v.authorRole}
                       </span>
                     )}
@@ -211,11 +206,11 @@ export function VouchesTab() {
                     )}
                   </div>
                   {v.text && (
-                    <p className="mt-1.5 line-clamp-2 text-sm text-foreground-secondary">
+                    <p className="mt-1.5 line-clamp-2 text-body text-ink-2">
                       {v.text}
                     </p>
                   )}
-                  <p className="mt-1.5 text-xs text-foreground-secondary">
+                  <p className="mt-1.5 text-meta text-ink-2">
                     {formatTimestamp(v.createdAt)}
                   </p>
                 </div>
@@ -228,7 +223,7 @@ export function VouchesTab() {
                   onClick={() => void toggleVisibility(v)}
                   variant="ghost"
                   size="icon"
-                  className="shrink-0 text-foreground-secondary hover:text-foreground"
+                  className="shrink-0 text-ink-2 hover:text-ink"
                 >
                   {v.visible ? (
                     <Eye size={16} strokeWidth={1.5} />

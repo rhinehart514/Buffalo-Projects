@@ -6,24 +6,24 @@ function ContinuationButtonStudy() {
     <main className="mx-auto grid max-w-3xl gap-8 py-6">
       <header className="max-w-2xl">
         <p className="eyebrow-strong">Selected button direction</p>
-        <h1 className="mt-4 text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-5xl">
+        <h1 className="mt-4 text-page font-medium leading-tight tracking-display sm:text-hero">
           Continuation
         </h1>
-        <p className="mt-4 text-sm leading-6 text-[var(--bp-text-muted)]">
+        <p className="mt-4 text-body leading-body text-ink-2">
           The Buffalo-blue capsule marks the clearest next move. It belongs at
           prepare, confirm, and move-forward moments—not on every utility
           action.
         </p>
       </header>
 
-      <section className="grid gap-6 rounded-control bg-[var(--bp-surface)] p-6 shadow-[var(--bp-shadow-floating)] sm:p-6">
+      <section className="grid gap-6 rounded-control bg-card p-6 shadow-float sm:p-6">
         <div className="flex flex-wrap items-center gap-4">
-          <Button variant="continuation" className="px-6 font-semibold">
+          <Button variant="continuation" className="px-6 font-medium">
             Move this forward <ArrowRight aria-hidden />
           </Button>
           <Button
             variant="ghost"
-            className="rounded-control border-transparent bg-transparent px-6 text-[var(--bp-text-muted)] shadow-none hover:!translate-y-0 hover:bg-[var(--bp-signal-faint)] hover:text-[var(--bp-signal-ink)] active:!scale-[0.97]"
+            className="rounded-control border-transparent bg-transparent px-6 text-ink-2 shadow-none hover:!translate-y-0 hover:bg-live-tint hover:text-link active:!scale-[0.97]"
           >
             See the source
           </Button>
@@ -36,7 +36,7 @@ function ContinuationButtonStudy() {
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 rounded-control bg-[var(--bp-field-secondary)] p-6">
+        <div className="flex flex-wrap items-center gap-4 rounded-control bg-hover p-6">
           <Button variant="continuation" className="px-6" disabled>
             Unavailable
           </Button>
@@ -48,13 +48,13 @@ function ContinuationButtonStudy() {
           </Button>
           <Button
             variant="ghost"
-            className="rounded-control border-transparent bg-[color-mix(in_srgb,var(--bp-destructive)_12%,transparent)] text-[var(--bp-destructive)] shadow-none hover:!translate-y-0 hover:bg-[color-mix(in_srgb,var(--bp-destructive)_18%,transparent)] active:!scale-[0.97]"
+            className="rounded-control border-transparent bg-[color-mix(in_srgb,var(--color-error-ink)_12%,transparent)] text-error-ink shadow-none hover:!translate-y-0 hover:bg-[color-mix(in_srgb,var(--color-error-ink)_18%,transparent)] active:!scale-[0.97]"
           >
             Remove
           </Button>
         </div>
 
-        <p className="text-xs leading-5 text-[var(--bp-text-faint)]">
+        <p className="text-meta leading-body text-ink-3">
           Press feedback is immediate at 0.97 scale. Release settles over the
           shared 150ms micro duration. Pending remains static; success replaces
           content without looping motion.

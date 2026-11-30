@@ -47,10 +47,10 @@ export function SaveSearchButtonContent({
           align="end"
           className="flex w-80 max-w-[calc(100vw-32px)] flex-col gap-2 p-4"
         >
-          <Popover.Title className="text-sm font-semibold">
+          <Popover.Title className="text-body font-medium">
             Email me new matches
           </Popover.Title>
-          <Popover.Description className="text-xs text-foreground-secondary">
+          <Popover.Description className="text-meta text-ink-2">
             {`New jobs and events for “${query.trim()}”, sent to your inbox.`}
           </Popover.Description>
           <EmailAlertForm query={query} layers={layers} />

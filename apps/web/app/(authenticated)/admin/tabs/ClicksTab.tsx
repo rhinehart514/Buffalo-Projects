@@ -59,10 +59,7 @@ export function ClicksTab() {
   if (loading) {
     return (
       <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy>
-        <p
-          role="status"
-          className="py-10 text-center text-sm text-foreground-secondary"
-        >
+        <p role="status" className="py-10 text-center text-body text-ink-2">
           Loading outbound clicks…
         </p>
       </section>
@@ -73,7 +70,7 @@ export function ClicksTab() {
     return (
       <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
         <div className="flex flex-col items-center gap-3 py-10 text-center">
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-body text-error-ink">
             {error ?? "No outbound click data"}
           </p>
           <Button
@@ -93,10 +90,8 @@ export function ClicksTab() {
   return (
     <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
       <div className="mb-6">
-        <h2 className="text-base font-semibold text-foreground">
-          Outbound clicks
-        </h2>
-        <p className="mt-1 text-sm text-foreground-secondary">
+        <h2 className="text-body font-medium text-ink">Outbound clicks</h2>
+        <p className="mt-1 text-body text-ink-2">
           {clicks(report.total)} from {report.since} to {report.until}; a
           typical day has {report.medianDaily.toLocaleString("en-US")}. Counts
           browser navigations once per visitor, listing and link a day;
@@ -108,10 +103,10 @@ export function ClicksTab() {
         </p>
       </div>
 
-      <h3 className="mb-2 text-sm font-semibold text-foreground">By day</h3>
+      <h3 className="mb-2 text-body font-medium text-ink">By day</h3>
       {active.length ? (
-        <table className="mb-8 w-full text-left text-sm">
-          <thead className="text-foreground-secondary">
+        <table className="mb-8 w-full text-left text-body">
+          <thead className="text-ink-2">
             <tr>
               <th className="py-1 font-medium">Day</th>
               <th className="py-1 text-right font-medium">Total</th>
@@ -124,11 +119,11 @@ export function ClicksTab() {
           </thead>
           <tbody>
             {active.map((day) => (
-              <tr key={day.date} className="border-t border-border">
+              <tr key={day.date} className="border-t border-line">
                 <td className="py-1">
                   {day.date}
                   {day.spike ? (
-                    <span className="ml-2 text-xs text-destructive">
+                    <span className="ml-2 text-meta text-error-ink">
                       spike: check before reading as demand
                     </span>
                   ) : null}
@@ -144,12 +139,12 @@ export function ClicksTab() {
           </tbody>
         </table>
       ) : (
-        <p className="mb-8 text-sm text-foreground-secondary">
+        <p className="mb-8 text-body text-ink-2">
           No outbound clicks in this window.
         </p>
       )}
 
-      <h3 className="mb-2 text-sm font-semibold text-foreground">
+      <h3 className="mb-2 text-body font-medium text-ink">
         Most-followed listings
       </h3>
       {report.topListings.length ? (
@@ -157,23 +152,23 @@ export function ClicksTab() {
           {report.topListings.map((listing) => (
             <li
               key={`${listing.kind}:${listing.listingId}`}
-              className="flex justify-between gap-4 border-b border-border pb-1 text-sm last:border-b-0"
+              className="flex justify-between gap-4 border-b border-line pb-1 text-body last:border-b-0"
             >
               <span className="min-w-0 truncate">
                 <Link
                   href={listing.detailPath}
-                  className="text-foreground underline-offset-2 hover:underline"
+                  className="text-ink underline-offset-2 hover:underline"
                 >
                   {listing.listingId}
                 </Link>
                 {listing.organization ? (
-                  <span className="text-foreground-secondary">
+                  <span className="text-ink-2">
                     {" · "}
                     {listing.organization}
                   </span>
                 ) : null}
               </span>
-              <span className="shrink-0 tabular-nums text-foreground-secondary">
+              <span className="shrink-0 tabular-nums text-ink-2">
                 {clicks(listing.clicks)} ({listing.apply} apply,{" "}
                 {listing.source} source) over {listing.days}{" "}
                 {listing.days === 1 ? "day" : "days"}

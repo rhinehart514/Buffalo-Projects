@@ -12,7 +12,7 @@
   position: fixed;
   z-index: 50;
   inset: 0;
-  background: color-mix(in srgb, var(--fi-dark) 36%, transparent);
+  background: color-mix(in srgb, var(--color-ink) 36%, transparent);
 }
 
 .modal {
@@ -28,11 +28,11 @@
   flex-direction: column;
   margin: auto;
   padding: 0;
-  border: 1px solid var(--fi-plate-edge, transparent);
-  border-radius: var(--fi-r-sheet);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-float);
-  color: var(--fi-ink);
+  border: 1px solid var(--color-line, transparent);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
 }
 
 /* It mounts already open, so its arrival is an animation, not a transition:
@@ -143,10 +143,10 @@
 
 .modalTitle {
   margin: 0;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-section);
-  font-weight: var(--fi-w-title);
-  letter-spacing: var(--fi-track-name);
+  color: var(--color-ink);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 .close {
@@ -157,14 +157,14 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .close:hover {
-    background: var(--fi-sunk);
-    color: var(--fi-ink);
+    background: var(--color-well);
+    color: var(--color-ink);
   }
 }
 
@@ -200,24 +200,24 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--fi-ink);
+  color: var(--color-ink);
   font: inherit;
 }
 
 /* The largest thing on the sheet: it is what the posting will be called.
    Two classes, so the phone rule that sets typing to 16 px leaves it be. */
 .modal .name {
-  font-size: 24px;
-  font-weight: var(--fi-w-title);
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+  font-size: var(--text-number);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-snug);
 }
 
 .about {
   min-height: 44px;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-name);
-  line-height: 1.5;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   resize: none;
   field-sizing: content;
 }
@@ -226,14 +226,14 @@
    words, not the blue box a field wears. */
 .modal .name:focus-visible,
 .modal .about:focus-visible {
-  border-radius: var(--fi-r-inner);
-  outline: 1.5px solid var(--fi-edge);
+  border-radius: var(--radius-control);
+  outline: 1.5px solid var(--color-line-strong);
   outline-offset: 6px;
 }
 
 .name::placeholder,
 .about::placeholder {
-  color: var(--fi-faint);
+  color: var(--color-ink-3);
 }
 
 /* ── A section: its name, then one control ──────────────────────────── */
@@ -253,15 +253,15 @@
 }
 
 .label {
-  color: var(--fi-ink);
-  font-size: var(--fi-type-label);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
 }
 
 .problem {
   margin: 0;
-  color: var(--fi-danger);
-  font-size: var(--fi-type-label);
+  color: var(--color-error-ink);
+  font-size: var(--text-control);
 }
 
 /* A field: white, one edge, 40 high, like every field in the product. */
@@ -269,12 +269,12 @@
 .timeField {
   height: 40px;
   border: 0;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-ring-edge);
-  color: var(--fi-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: var(--color-ink);
   font: inherit;
-  font-size: var(--fi-type-name);
+  font-size: var(--text-body);
 }
 
 .text {
@@ -285,18 +285,18 @@
 .text::placeholder,
 .timeField::placeholder,
 .money > input::placeholder {
-  color: var(--fi-faint);
+  color: var(--color-ink-3);
 }
 
 .modal .text:focus-visible,
 .modal .timeField:focus-visible,
 .modal .money > input:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 1px;
 }
 
 .line[data-bad] :is(.text, .money > input) {
-  box-shadow: inset 0 0 0 1.5px var(--fi-danger);
+  box-shadow: inset 0 0 0 1.5px var(--color-error-ink);
 }
 
 /* ── Day ────────────────────────────────────────────────────────────── */
@@ -317,28 +317,28 @@
   gap: 4px;
   padding: 0;
   border: 0;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-field);
-  color: var(--fi-muted);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  color: var(--color-ink-2);
   cursor: pointer;
-  font-size: 11px;
-  line-height: 1;
+  font-size: var(--text-micro);
+  line-height: var(--leading-tight);
   transition:
-    background-color var(--fi-quick) ease-out,
-    scale var(--fi-quick) ease-out;
+    background-color var(--duration-micro) ease-out,
+    scale var(--duration-micro) ease-out;
 }
 
 .day > b {
-  color: var(--fi-ink);
-  font-size: var(--fi-type-section);
+  color: var(--color-ink);
+  font-size: var(--text-title);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--fi-w-name);
-  line-height: 1;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
 }
 
 @media (hover: hover) {
   .day:hover {
-    background: var(--fi-sunk2);
+    background: var(--color-hover);
   }
 }
 
@@ -349,28 +349,28 @@
 }
 
 .day[aria-pressed="true"] {
-  background: var(--fi-ink);
-  color: var(--fi-on-dark-muted);
+  background: var(--color-ink);
+  color: var(--color-ink-3);
 }
 
 .day[aria-pressed="true"] > b {
-  color: var(--fi-plate);
+  color: var(--color-card);
 }
 
 /* Any later date: quiet words at the end of the section's name. */
 .otherDay {
   position: relative;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   cursor: pointer;
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
   text-decoration: underline;
-  text-decoration-color: var(--fi-sunk2);
+  text-decoration-color: var(--color-hover);
   text-underline-offset: 3px;
 }
 
 .otherDay[data-on] {
-  color: var(--fi-ink);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
 }
 
@@ -386,7 +386,7 @@
 
 @media (hover: hover) {
   .otherDay:hover {
-    color: var(--fi-ink);
+    color: var(--color-ink);
   }
 }
 
@@ -396,9 +396,9 @@
 .unit:focus-visible,
 .close:focus-visible,
 .textMove:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
-  border-radius: var(--fi-r-inner);
+  border-radius: var(--radius-control);
 }
 
 /* ── Time, and the places offered under Where ───────────────────────── */
@@ -418,42 +418,42 @@
   height: 40px;
   padding: 0 4px;
   border: 0;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-field);
-  color: var(--fi-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   cursor: pointer;
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   transition:
-    background-color var(--fi-quick) ease-out,
-    color var(--fi-quick) ease-out,
-    scale var(--fi-quick) ease-out;
+    background-color var(--duration-micro) ease-out,
+    color var(--duration-micro) ease-out,
+    scale var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
   .chip:hover {
-    background: var(--fi-sunk2);
+    background: var(--color-hover);
   }
 }
 
 .chip[aria-pressed="true"] {
-  background: var(--fi-ink);
-  color: var(--fi-plate);
-  font-weight: var(--fi-w-name);
+  background: var(--color-ink);
+  color: var(--color-card);
+  font-weight: var(--font-weight-medium);
 }
 
 .timeField {
   width: 100%;
   min-width: 0;
   padding: 0 8px;
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
   text-align: center;
 }
 
 .readBack {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   font-variant-numeric: tabular-nums;
 }
 
@@ -472,8 +472,8 @@
 .offers > .chip {
   height: 30px;
   padding: 0 12px;
-  border-radius: var(--fi-r-pill);
-  color: var(--fi-text-2);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-2);
 }
 
 /* The places Buffalo already meets show while you are on the field. */
@@ -509,7 +509,7 @@
   bottom: 0;
   display: grid;
   place-items: center;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   inset-inline-start: 12px;
   pointer-events: none;
 }
@@ -520,18 +520,18 @@
   height: 40px;
   padding: 0 12px 0 24px;
   border: 0;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-ring-edge);
-  color: var(--fi-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: var(--color-ink);
   font: inherit;
-  font-size: var(--fi-type-name);
+  font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
 }
 
 .to {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 .units {
@@ -540,8 +540,8 @@
   align-items: center;
   margin-inline-start: 4px;
   padding: 3px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-field);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
 }
 
 .unit {
@@ -550,17 +550,17 @@
   border: 0;
   border-radius: 9px;
   background: none;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   cursor: pointer;
-  font-size: var(--fi-type-label);
-  transition: scale var(--fi-quick) ease-out;
+  font-size: var(--text-control);
+  transition: scale var(--duration-micro) ease-out;
 }
 
 .unit[aria-pressed="true"] {
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-key);
-  color: var(--fi-ink);
-  font-weight: var(--fi-w-name);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
 }
 
 .pay > .readBack,
@@ -572,18 +572,18 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   cursor: pointer;
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
   text-align: start;
   text-decoration: underline;
-  text-decoration-color: var(--fi-sunk2);
+  text-decoration-color: var(--color-hover);
   text-underline-offset: 3px;
 }
 
 @media (hover: hover) {
   .textMove:hover {
-    color: var(--fi-ink);
+    color: var(--color-ink);
   }
 }
 
@@ -595,21 +595,21 @@
   align-items: center;
   gap: 8px;
   padding: 12px 16px 12px 24px;
-  background: var(--fi-field);
+  background: var(--color-canvas);
 }
 
 .promise {
   min-width: 0;
   flex: 1;
   margin: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 .failed {
   margin: 0;
-  color: var(--fi-danger);
-  font-size: var(--fi-type-body);
+  color: var(--color-error-ink);
+  font-size: var(--text-body);
 }
 
 /* A phone: the sheet rises from the foot, and typing is 16 px. */
@@ -620,7 +620,7 @@
     width: 100vw;
     max-height: calc(100dvh - 24px);
     margin: 0;
-    border-radius: var(--fi-r-sheet) var(--fi-r-sheet) 0 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
   }
 
   .body {
@@ -638,7 +638,7 @@
      low enough or closed. The bar at the top is where to take hold. */
   .held {
     transform: translateY(var(--drawer-swipe-movement-y, 0px));
-    transition: transform var(--bp-motion-layer) cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform var(--duration-settle) cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .held .modalHead::before {
@@ -648,7 +648,7 @@
     width: 36px;
     height: 4px;
     border-radius: 2px;
-    background: var(--fi-edge);
+    background: var(--color-line-strong);
     content: "";
     translate: -50% 0;
   }
@@ -667,7 +667,8 @@
   .held[data-ending-style] {
     animation: none;
     transform: translateY(100%);
-    transition: transform calc(var(--bp-motion-state) * var(--drawer-swipe-strength, 1))
+    transition: transform
+      calc(var(--duration-snap) * var(--drawer-swipe-strength, 1))
       cubic-bezier(0.32, 0.72, 0, 1);
   }
 
@@ -694,7 +695,7 @@
   .money > input,
   .text,
   .about {
-    font-size: 16px;
+    font-size: var(--text-body);
   }
 }
 
@@ -704,8 +705,8 @@
 .chip,
 .unit {
   transition:
-    background-color var(--fi-quick) ease-out,
-    color var(--fi-quick) ease-out,
+    background-color var(--duration-micro) ease-out,
+    color var(--duration-micro) ease-out,
     scale 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -713,7 +714,7 @@
 .chip:active,
 .unit:active {
   scale: 0.96;
-  transition-duration: var(--fi-quick), var(--fi-quick), 70ms;
+  transition-duration: var(--duration-micro), var(--duration-micro), 70ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -729,13 +730,13 @@
 /* A chip drawn by the shared Toggle keeps this sheet's look: its own ground,
    and the pressed one in ink, over the Toggle's default selection tones. */
 .chip.chip:not([aria-pressed="true"]) {
-  background: var(--fi-field);
-  color: var(--fi-ink);
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 .chip.chip[aria-pressed="true"] {
-  background: var(--fi-ink);
-  color: var(--fi-plate);
+  background: var(--color-ink);
+  color: var(--color-card);
 }
 
 /* "Still hiring: <role>" offered instead of a copy: it wraps, never spills. */

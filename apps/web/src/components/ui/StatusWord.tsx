@@ -17,12 +17,12 @@ interface StatusWordProps extends ComponentPropsWithoutRef<"span"> {
 // Status is a word in its tone ink: no dot, pill or box. Blue stays rationed
 // to what is genuinely live.
 const TONE_INK: Record<TelemetryTone, string> = {
-  live: "text-[var(--bp-signal-ink)]",
-  done: "text-[var(--bp-success)]",
-  building: "text-[var(--bp-warning)]",
-  queued: "text-[var(--bp-text-muted)]",
-  failed: "text-[var(--bp-destructive)]",
-  idle: "text-[var(--bp-text-muted)]",
+  live: "text-link",
+  done: "text-link",
+  building: "text-warn-ink",
+  queued: "text-ink-2",
+  failed: "text-error-ink",
+  idle: "text-ink-2",
 };
 
 const DEFAULT_WORD: Record<TelemetryTone, string> = {

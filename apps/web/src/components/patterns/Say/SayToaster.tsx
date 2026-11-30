@@ -8,7 +8,7 @@
  *
  * The toast surface (opaque fill, one shadow, radius) comes from the shared
  * `[data-sonner-toast]` rule in the global styles; status icons use
- * the `success` / `destructive` / `foreground-secondary` channels.
+ * the `live` / `error` / `inverse` roles.
  */
 
 "use client";
@@ -40,18 +40,18 @@ export function SayToaster({ className, ...props }: ToasterProps) {
       toastOptions={{
         classNames: {
           toast:
-            "group toast group-[.toaster]:text-foreground group-[.toaster]:transition-[transform,opacity] group-[.toaster]:duration-[var(--bp-motion-micro)] group-[.toaster]:ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
-          title: "group-[.toast]:text-sm group-[.toast]:font-medium",
-          description: "group-[.toast]:text-foreground-secondary",
+            "group toast group-[.toaster]:text-inverse group-[.toaster]:transition-[transform,opacity] group-[.toaster]:duration-[var(--duration-micro)] group-[.toaster]:ease-[var(--ease-out)] motion-reduce:transition-none",
+          title: "group-[.toast]:text-control group-[.toast]:font-medium",
+          description: "group-[.toast]:text-inverse/70",
           actionButton:
-            "group-[.toast]:h-auto group-[.toast]:rounded-control group-[.toast]:bg-foreground group-[.toast]:px-6 group-[.toast]:text-background",
+            "group-[.toast]:h-auto group-[.toast]:rounded-control group-[.toast]:bg-inverse/12 group-[.toast]:px-3 group-[.toast]:text-inverse",
           cancelButton:
-            "group-[.toast]:h-auto group-[.toast]:rounded-control group-[.toast]:bg-transparent group-[.toast]:px-6 group-[.toast]:text-foreground-secondary",
+            "group-[.toast]:h-auto group-[.toast]:rounded-control group-[.toast]:bg-transparent group-[.toast]:px-3 group-[.toast]:text-inverse/70",
           // Status tones live on the leading icon only — the surface stays
           // neutral. Blue (success channel) = done; red = error; neutral = info.
-          success: "group-[.toast]:[&_[data-icon]]:text-success",
-          error: "group-[.toast]:[&_[data-icon]]:text-destructive",
-          info: "group-[.toast]:[&_[data-icon]]:text-foreground-secondary",
+          success: "group-[.toast]:[&_[data-icon]]:text-live",
+          error: "group-[.toast]:[&_[data-icon]]:text-error",
+          info: "group-[.toast]:[&_[data-icon]]:text-inverse/70",
         },
       }}
       {...props}

@@ -11,9 +11,9 @@
   gap: 16px 28px;
   margin: 0 0 4px;
   padding: 18px 24px;
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .figure {
@@ -25,18 +25,18 @@
 }
 
 .figure b {
-  color: var(--fi-ink);
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-title);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-page);
   font-variant-numeric: tabular-nums slashed-zero;
-  font-weight: var(--fi-w-body);
-  letter-spacing: -0.03em;
-  line-height: 1;
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
 }
 
 .figure span {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 .words {
@@ -49,18 +49,18 @@
 
 .lead {
   margin: 0;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
-  letter-spacing: var(--fi-track-name);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 .more {
   max-width: 72ch;
   margin: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   text-wrap: pretty;
 }
 

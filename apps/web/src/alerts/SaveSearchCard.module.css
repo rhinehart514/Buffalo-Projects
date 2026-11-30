@@ -3,9 +3,9 @@
   align-items: center;
   gap: 12px;
   padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--bp-signal-active) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-action) 15%, transparent);
   border-radius: 18px;
-  background: color-mix(in srgb, var(--bp-signal-active) 6%, transparent);
+  background: color-mix(in srgb, var(--color-action) 6%, transparent);
 }
 .icon {
   display: grid;
@@ -14,10 +14,10 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid color-mix(in srgb, var(--bp-signal-active) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-action) 15%, transparent);
   border-radius: 11px;
-  background: var(--bp-surface);
-  color: hsl(var(--primary));
+  background: var(--color-card);
+  color: var(--color-action);
 }
 .icon svg {
   width: 16px;
@@ -32,19 +32,19 @@
   min-width: 0;
 }
 .body strong {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   line-height: 20px;
 }
 .meta {
-  color: var(--bp-text-muted);
-  font-size: 13px;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   line-height: 18px;
 }
 .manage {
-  color: hsl(var(--primary));
-  font-size: 13px;
-  font-weight: 500;
+  color: var(--color-action);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

@@ -25,7 +25,7 @@ function SurfacesAndContent() {
       </header>
 
       <section className="grid gap-4" aria-labelledby="display-heading">
-        <h2 id="display-heading" className="text-lg font-semibold">
+        <h2 id="display-heading" className="text-title font-medium">
           Display scale
         </h2>
         <Display as="p" size="xl">
@@ -40,7 +40,7 @@ function SurfacesAndContent() {
       </section>
 
       <section className="grid gap-4" aria-labelledby="surface-heading">
-        <h2 id="surface-heading" className="text-lg font-semibold">
+        <h2 id="surface-heading" className="text-title font-medium">
           Plate elevation roles
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
@@ -53,7 +53,7 @@ function SurfacesAndContent() {
       </section>
 
       <section className="grid gap-4" aria-labelledby="cards-heading">
-        <h2 id="cards-heading" className="text-lg font-semibold">
+        <h2 id="cards-heading" className="text-title font-medium">
           Plate anatomy and variants
         </h2>
         <div className="grid gap-4 md:grid-cols-2">
@@ -66,7 +66,7 @@ function SurfacesAndContent() {
               </PlateDescription>
             </PlateHeader>
             <PlateContent>
-              <p className="text-sm">Buffalo · Hybrid · Full time</p>
+              <p className="text-body">Buffalo · Hybrid · Full time</p>
             </PlateContent>
             <PlateFooter>
               <Button size="sm">View source</Button>
@@ -100,27 +100,27 @@ function SurfacesAndContent() {
       </section>
 
       <section className="grid gap-4" aria-labelledby="bento-heading">
-        <h2 id="bento-heading" className="text-lg font-semibold">
+        <h2 id="bento-heading" className="text-title font-medium">
           Bento object composition
         </h2>
         <Bento>
           <BentoTile span={2} tone="raised">
             <p className="eyebrow-strong">Strongest current move</p>
-            <h3 className="mt-4 text-2xl font-semibold">
+            <h3 className="mt-4 text-title font-medium">
               Talk to the source before Friday.
             </h3>
-            <p className="mt-4 text-sm text-foreground-secondary">
+            <p className="mt-4 text-body text-ink-2">
               A wide tile earns its span because the decision is primary.
             </p>
           </BentoTile>
           <BentoTile tone="dark">
             <StatusWord status="live" className="text-inherit" />
-            <h3 className="mt-auto text-xl font-semibold text-inherit">
+            <h3 className="mt-auto text-title font-medium text-inherit">
               4 meaningful changes
             </h3>
           </BentoTile>
           <BentoTile tone="media" padding="none">
-            <div className="flex h-full min-h-40 items-end bg-[var(--bp-winter-sky)] p-6">
+            <div className="flex h-full min-h-40 items-end bg-live-tint p-6">
               <Tag>Place evidence</Tag>
             </div>
           </BentoTile>
@@ -132,7 +132,7 @@ function SurfacesAndContent() {
             className="text-left"
           >
             <p className="eyebrow-strong">Interactive object</p>
-            <h3 className="mt-2 text-xl font-semibold">
+            <h3 className="mt-2 text-title font-medium">
               Open the complete Project brief
             </h3>
           </BentoTile>
@@ -140,7 +140,7 @@ function SurfacesAndContent() {
       </section>
 
       <section
-        className="overflow-hidden rounded-control border border-border"
+        className="overflow-hidden rounded-control border border-line"
         aria-labelledby="shell-heading"
       >
         <h2 id="shell-heading" className="sr-only">

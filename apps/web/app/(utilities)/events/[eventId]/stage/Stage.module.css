@@ -8,18 +8,18 @@
   gap: 4vh;
   padding: 6vh 6vw;
   overflow: hidden;
-  background: var(--bp-surface-raised);
-  color: var(--bp-text);
+  background: var(--color-card);
+  color: var(--color-ink);
 }
 
 .event {
   margin: 0;
   font-size: clamp(1rem, 2.2vw, 2rem);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .host {
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
   font-weight: var(--font-weight-normal);
 }
 
@@ -39,25 +39,25 @@
 
 .label {
   margin: 0;
-  color: var(--bp-signal-ink);
+  color: var(--color-link);
   font-size: clamp(1rem, 2vw, 1.75rem);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-micro);
   text-transform: uppercase;
 }
 
 .presenter {
   margin: 0;
   font-size: clamp(3rem, 10vw, 12rem);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
   overflow-wrap: anywhere;
 }
 
 .link {
   margin: 0;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
   font-size: clamp(1.25rem, 3vw, 3rem);
   overflow-wrap: anywhere;
 }
@@ -74,11 +74,11 @@
   display: block;
   width: clamp(10rem, 24vw, 28rem);
   aspect-ratio: 1;
-  color: var(--bp-text);
+  color: var(--color-ink);
 }
 
 .codeCaption {
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
   font-size: clamp(0.875rem, 1.4vw, 1.25rem);
 }
 

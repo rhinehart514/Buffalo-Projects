@@ -10,10 +10,10 @@
 
 .heading {
   margin: 0 0 4px;
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-label);
-  font-weight: var(--fi-w-name);
-  color: var(--fi-muted);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink-2);
 }
 
 .list {
@@ -32,55 +32,55 @@
   gap: 4px 16px;
   padding: 8px;
   border: 0;
-  border-radius: var(--fi-r-control);
+  border-radius: var(--radius-control);
   background: transparent;
-  color: var(--fi-ink);
+  color: var(--color-ink);
   font: inherit;
   text-align: start;
   cursor: pointer;
   transition:
-    background-color var(--fi-quick) var(--fi-ease),
-    scale var(--fi-quick) var(--fi-ease);
+    background-color var(--duration-micro) var(--ease-out),
+    scale var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
   .row:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
 .row:active {
-  scale: var(--fi-press);
+  scale: 0.98;
 }
 
 .row:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 1px;
 }
 
 .row[aria-expanded="true"] {
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 .time {
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
   font-variant-numeric: tabular-nums;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .what {
   min-width: 0;
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .who {
-  font-weight: var(--fi-w-name);
+  font-weight: var(--font-weight-medium);
 }
 
 .source {
-  font-size: var(--fi-type-label);
-  color: var(--fi-muted);
+  font-size: var(--text-control);
+  color: var(--color-ink-2);
   text-align: end;
 }
 
@@ -88,15 +88,15 @@
   grid-column: 2 / -1;
   margin: 0;
   max-width: 560px;
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
-  color: var(--fi-muted);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .detail a {
-  color: var(--fi-blue-text);
+  color: var(--color-link);
 }
 
 @media (max-width: 560px) {

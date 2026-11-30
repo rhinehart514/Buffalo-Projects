@@ -15,29 +15,29 @@
 
 .back {
   margin: 0;
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
 }
 
 .back a {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   text-decoration: none;
 }
 
 .page .title {
   margin: 0;
-  font-size: var(--fi-type-title);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-medium);
 }
 
 .lead,
 .fine {
   margin: 0;
-  color: var(--fi-text-2);
+  color: var(--color-ink-2);
 }
 
 .fine {
-  font-size: var(--fi-type-label);
-  color: var(--fi-muted);
+  font-size: var(--text-control);
+  color: var(--color-ink-2);
 }
 
 .form {
@@ -52,8 +52,8 @@
 
 .page .mineTitle {
   margin: 0;
-  font-size: var(--fi-type-section);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
 }
 
 .list {
@@ -73,19 +73,19 @@
 }
 
 .name a {
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 .when {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .status {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .status[data-status="live"] {
-  color: var(--fi-blue-text);
+  color: var(--color-link);
 }
 
 @media (max-width: 640px) {

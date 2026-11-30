@@ -100,21 +100,19 @@ function SourceRow({
   }
 
   return (
-    <li className="border-b border-border py-6 last:border-b-0">
-      <h3 className="font-semibold text-foreground">
-        {source.feed.organization}
-      </h3>
-      <p className="mt-1 text-xs text-foreground-tertiary">
+    <li className="border-b border-line py-6 last:border-b-0">
+      <h3 className="font-medium text-ink">{source.feed.organization}</h3>
+      <p className="mt-1 text-meta text-ink-3">
         {READER_LABEL[source.feed.format]} ·{" "}
         {source.previewEventCount === null
           ? "events counted at refresh"
           : `${source.previewEventCount} upcoming events at submission`}{" "}
         · {source.createdAt.slice(0, 10)}
       </p>
-      <p className="mt-3 text-sm leading-6 text-foreground-secondary">
+      <p className="mt-3 text-body leading-body text-ink-2">
         {source.detectedVia}
       </p>
-      <ul className="mt-2 grid gap-1 text-sm">
+      <ul className="mt-2 grid gap-1 text-body">
         <li>
           Submitted:{" "}
           <a
@@ -129,10 +127,10 @@ function SourceRow({
         {source.feed.url !== source.submittedUrl ? (
           <li>Reads: {source.feed.url}</li>
         ) : null}
-        <li className="text-foreground-tertiary">
+        <li className="text-ink-3">
           Allowed hosts: {source.feed.allowedHosts.join(", ")}
         </li>
-        <li className="text-foreground-tertiary">
+        <li className="text-ink-3">
           {source.screening === null
             ? "Jev screening unavailable at submission"
             : `Jev screening: public event listing ${percent(source.screening.publicCalendar)} · Western New York ${percent(source.screening.westernNewYork)} · spam ${percent(source.screening.spam)}`}
@@ -149,7 +147,7 @@ function SourceRow({
         />
       </Field.Root>
       {error ? (
-        <p className="mt-3 text-sm text-destructive" role="alert">
+        <p className="mt-3 text-body text-error-ink" role="alert">
           {error}
         </p>
       ) : null}
@@ -246,7 +244,7 @@ export function EventsTab() {
   }
 
   if (state === "loading") {
-    return <Skeleton className="h-64 rounded-card border border-border" />;
+    return <Skeleton className="h-64 rounded-card border border-line" />;
   }
   if (state === "error") {
     return (
@@ -268,16 +266,16 @@ export function EventsTab() {
       >
         <h2
           id="event-sources-heading"
-          className="text-lg font-semibold text-foreground"
+          className="text-title font-medium text-ink"
         >
           Event sources to review
         </h2>
-        <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+        <p className="mt-2 text-body leading-body text-ink-2">
           Organizers submit these from their organization page. Approved sources
           are read by every daily refresh.
         </p>
         {sources.length > 0 ? (
-          <ul className="mt-4 border-t border-border">
+          <ul className="mt-4 border-t border-line">
             {sources.map((source) => (
               <SourceRow
                 key={source.feed.id}
@@ -287,7 +285,7 @@ export function EventsTab() {
             ))}
           </ul>
         ) : (
-          <p className="mt-6 text-sm text-foreground-secondary">
+          <p className="mt-6 text-body text-ink-2">
             No sources waiting for review.
           </p>
         )}
@@ -301,11 +299,11 @@ export function EventsTab() {
           <div>
             <h2
               id="admin-events-heading"
-              className="text-lg font-semibold text-foreground"
+              className="text-title font-medium text-ink"
             >
               One-off events
             </h2>
-            <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+            <p className="mt-2 text-body leading-body text-ink-2">
               For events with no feed or page to read. Published by the next
               daily refresh.
             </p>
@@ -317,12 +315,12 @@ export function EventsTab() {
           ) : null}
         </div>
         {notice ? (
-          <p className="mt-4 text-sm text-foreground-secondary" role="status">
+          <p className="mt-4 text-body text-ink-2" role="status">
             {notice}
           </p>
         ) : null}
         {editing !== null ? (
-          <div className="mt-6 border-t border-border pt-6">
+          <div className="mt-6 border-t border-line pt-6">
             <AdminEventForm
               key={editing === "new" ? "new" : editing.id}
               initial={editing === "new" ? null : editing}
@@ -332,15 +330,15 @@ export function EventsTab() {
           </div>
         ) : null}
         {events.length > 0 ? (
-          <ul className="mt-6 divide-y divide-border border-y border-border">
+          <ul className="mt-6 divide-y divide-line border-y border-line">
             {events.map((record) => (
               <li
                 key={record.id}
                 className="flex flex-wrap items-start justify-between gap-3 py-3"
               >
                 <div className="min-w-0">
-                  <p className="font-medium text-foreground">{record.name}</p>
-                  <p className="text-sm text-foreground-secondary">
+                  <p className="font-medium text-ink">{record.name}</p>
+                  <p className="text-body text-ink-2">
                     {record.dateOrCadence} · {record.host}
                   </p>
                 </div>
@@ -355,7 +353,7 @@ export function EventsTab() {
                   <Button
                     variant="link"
                     size="sm"
-                    className="text-destructive hover:text-destructive"
+                    className="text-error-ink hover:text-error-ink"
                     onClick={() => setRemoving(record)}
                   >
                     Remove

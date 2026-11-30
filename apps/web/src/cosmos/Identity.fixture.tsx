@@ -28,7 +28,7 @@ function Identity() {
     <Screen>
       <header>
         <p className="eyebrow-strong">Primitives</p>
-        <h1 className="mt-2 text-3xl font-semibold">People and pictures</h1>
+        <h1 className="mt-2 text-page font-medium">People and pictures</h1>
       </header>
 
       <FixtureSection title="Face: initials, photo and the open link">
@@ -80,7 +80,7 @@ function Identity() {
         title="OwnPicture: a picture an owner put up"
         note="Our own /api/ pictures read with a sign-in, so only the open-address case is shown."
       >
-        <div className="relative size-24 overflow-hidden rounded-lg bg-muted">
+        <div className="relative size-24 overflow-hidden rounded-well bg-well">
           <OwnPicture path={lakePicture} alt="Lake Erie at dusk" />
         </div>
       </FixtureSection>
@@ -90,10 +90,10 @@ function Identity() {
         note="Drawn into the caller's frame. The first frame has no picture; the second draws one."
       >
         <div className="flex flex-wrap items-center gap-4">
-          <div className="relative flex size-24 items-center justify-center overflow-hidden rounded-lg bg-muted">
+          <div className="relative flex size-24 items-center justify-center overflow-hidden rounded-well bg-well">
             <CoverImage host="Buffalo Niagara Makers" />
           </div>
-          <div className="relative flex size-24 items-center justify-center overflow-hidden rounded-lg bg-muted">
+          <div className="relative flex size-24 items-center justify-center overflow-hidden rounded-well bg-well">
             <CoverImage host="Buffalo Niagara Makers" src={lakePicture} />
           </div>
         </div>

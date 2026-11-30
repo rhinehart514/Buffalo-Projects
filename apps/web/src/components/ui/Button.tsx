@@ -17,7 +17,7 @@ import { AnimatedActionStatusIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "ui-action group/button inline-flex items-center justify-center whitespace-normal text-sm font-medium [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "ui-action group/button inline-flex items-center justify-center whitespace-normal text-body font-medium [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       // Each variant's material lives in styles/component-foundation.css,

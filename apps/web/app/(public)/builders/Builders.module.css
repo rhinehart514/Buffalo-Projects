@@ -2,8 +2,8 @@
    window flows them into more columns instead of wider rows. */
 .page {
   min-height: calc(100dvh - 56px);
-  background: var(--bp-field);
-  color: var(--bp-text);
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 .frame {
@@ -16,18 +16,18 @@
 
 .title {
   margin: 16px 0 0;
-  font-size: clamp(var(--text-4xl), 3.6vw + 1rem, 4rem);
-  font-weight: 620;
-  line-height: var(--leading-none);
-  letter-spacing: var(--tracking-tighter);
+  font-size: clamp(var(--text-page), 3.6vw + 1rem, 4rem);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
 }
 
 .lede {
   max-width: 38rem;
   margin: 12px 0 0;
-  font-size: var(--text-base);
-  line-height: var(--bp-leading-body);
-  color: var(--bp-text-muted);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
 }
 
 .section {
@@ -36,9 +36,9 @@
 
 .resultCount {
   margin: 0 0 8px;
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 
 .list {
@@ -55,24 +55,24 @@
   align-content: start;
   gap: 12px;
   padding: 16px;
-  border-radius: var(--bp-radius-control);
+  border-radius: var(--radius-control);
   transition:
-    background-color var(--bp-motion-micro) ease-out,
-    box-shadow var(--bp-motion-micro) ease-out;
+    background-color var(--duration-micro) ease-out,
+    box-shadow var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
   .builder:hover {
-    background: var(--bp-surface);
-    box-shadow: var(--bp-shadow-control);
+    background: var(--color-card);
+    box-shadow: 0 0 transparent;
   }
 }
 
 .builder h2 {
   margin: 0;
-  font-size: var(--text-xl);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
+  font-size: var(--text-title);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
 }
 
 .builder h2 a {
@@ -82,23 +82,23 @@
 
 @media (hover: hover) {
   .builder h2 a:hover {
-    color: var(--bp-signal-ink);
+    color: var(--color-link);
   }
 }
 
 .handle {
   margin: 2px 0 0;
   font-family: inherit;
-  font-size: var(--text-xs);
-  color: var(--bp-text-muted);
+  font-size: var(--text-meta);
+  color: var(--color-ink-2);
 }
 
 .oneLiner {
   max-width: 40rem;
   margin: 8px 0 0;
-  font-size: var(--text-sm);
-  line-height: var(--bp-leading-body);
-  color: var(--bp-text);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-ink);
 }
 
 .tags {
@@ -113,10 +113,10 @@
 .tags li {
   padding: 2px 8px;
   border-radius: 6px;
-  background: var(--bp-field-secondary);
-  font-size: var(--text-xs);
-  line-height: var(--leading-normal);
-  color: var(--bp-text-muted);
+  background: var(--color-hover);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
 }
 
 .record {
@@ -128,9 +128,9 @@
 .recordMeta {
   margin: 0;
   font-family: inherit;
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 
 .projects {
@@ -139,7 +139,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
 }
 
 .projects a {
@@ -150,7 +150,7 @@
 
 .projects a,
 .textLink {
-  color: var(--bp-signal-ink);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
@@ -159,7 +159,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
 }
 
 .empty {
@@ -169,16 +169,16 @@
 
 .empty h2 {
   margin: 0;
-  font-size: clamp(var(--text-2xl), 2.4vw, 2rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
+  font-size: clamp(var(--text-title), 2.4vw, 2rem);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
 }
 
 .empty p {
   margin: 12px 0 0;
-  font-size: var(--text-base);
-  line-height: var(--leading-relaxed);
-  color: var(--bp-text-muted);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
 }
 
 .reasons {
@@ -191,19 +191,19 @@
 
 .reasons h3 {
   margin: 0;
-  font-size: var(--text-base);
-  line-height: var(--leading-tight);
-  color: var(--bp-text);
+  font-size: var(--text-body);
+  line-height: var(--leading-snug);
+  color: var(--color-ink);
 }
 
 .empty .reasons p {
   margin: 4px 0 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
 }
 
 .empty .aside {
   margin: 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
 }
 
 .asks {
@@ -213,8 +213,8 @@
 
 .asks h2 {
   margin: 0;
-  font-size: var(--text-xl);
-  line-height: var(--leading-tight);
+  font-size: var(--text-title);
+  line-height: var(--leading-snug);
 }
 
 .asks ul {
@@ -226,21 +226,21 @@
 }
 
 .asks li a {
-  color: var(--bp-text);
-  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
 }
 
 @media (hover: hover) {
   .asks li a:hover {
-    color: var(--bp-signal-ink);
+    color: var(--color-link);
   }
 }
 
 .asks li p {
   margin: 2px 0 0;
-  font-size: var(--text-xs);
-  color: var(--bp-text-muted);
+  font-size: var(--text-meta);
+  color: var(--color-ink-2);
 }
 
 .actions {
@@ -252,7 +252,7 @@
 }
 
 .page a:focus-visible {
-  outline: 2px solid var(--bp-focus);
+  outline: 2px solid var(--color-live);
   outline-offset: 3px;
 }
 

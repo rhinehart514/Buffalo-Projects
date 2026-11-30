@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const triggerStyles = "ui-input ui-select-trigger";
 
 const popupMotion =
-  "origin-[var(--transform-origin)] transition-[opacity,transform,translate,scale] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:scale-[.985] data-[ending-style]:scale-[.985] data-[starting-style]:translate-y-0.5 data-[ending-style]:translate-y-0.5 data-[side=bottom]:data-[starting-style]:-translate-y-0.5 data-[side=bottom]:data-[ending-style]:-translate-y-0.5 data-[side=top]:data-[starting-style]:translate-y-0.5 data-[side=top]:data-[ending-style]:translate-y-0.5 data-[side=left]:data-[starting-style]:translate-x-0.5 data-[side=left]:data-[ending-style]:translate-x-0.5 data-[side=right]:data-[starting-style]:-translate-x-0.5 data-[side=right]:data-[ending-style]:-translate-x-0.5 data-[ending-style]:duration-[calc(var(--bp-motion-micro)_-_30ms)] data-[ending-style]:ease-[var(--bp-ease-exit)] data-[instant]:transition-none motion-reduce:transition-none";
+  "origin-[var(--transform-origin)] transition-[opacity,transform,translate,scale] duration-[var(--duration-micro)] ease-[var(--ease-out)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:scale-[.985] data-[ending-style]:scale-[.985] data-[starting-style]:translate-y-0.5 data-[ending-style]:translate-y-0.5 data-[side=bottom]:data-[starting-style]:-translate-y-0.5 data-[side=bottom]:data-[ending-style]:-translate-y-0.5 data-[side=top]:data-[starting-style]:translate-y-0.5 data-[side=top]:data-[ending-style]:translate-y-0.5 data-[side=left]:data-[starting-style]:translate-x-0.5 data-[side=left]:data-[ending-style]:translate-x-0.5 data-[side=right]:data-[starting-style]:-translate-x-0.5 data-[side=right]:data-[ending-style]:-translate-x-0.5 data-[ending-style]:duration-[calc(var(--duration-micro)_-_30ms)] data-[ending-style]:ease-[var(--ease-exit)] data-[instant]:transition-none motion-reduce:transition-none";
 
 type SelectTriggerProps = Omit<
   ComponentPropsWithRef<typeof SelectPrimitive.Trigger>,
@@ -33,7 +33,7 @@ function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon className="shrink-0" data-slot="select-icon">
-        <ChevronDown className="size-4 text-foreground-secondary" aria-hidden />
+        <ChevronDown className="size-4 text-ink-2" aria-hidden />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
@@ -107,7 +107,7 @@ function SelectItem({ children, className, ref, ...props }: SelectItemProps) {
     >
       <span className="mr-2 flex size-4 items-center justify-center">
         <SelectPrimitive.ItemIndicator data-slot="select-item-indicator">
-          <Check aria-hidden className="size-4 text-success" />
+          <Check aria-hidden className="size-4 text-link" />
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText data-slot="select-item-text">
@@ -135,10 +135,7 @@ function SelectGroupLabel({ className, ref, ...props }: SelectGroupLabelProps) {
     <SelectPrimitive.GroupLabel
       ref={ref}
       data-slot="select-group-label"
-      className={cn(
-        "px-6 py-6 text-xs font-medium text-foreground-secondary",
-        className,
-      )}
+      className={cn("px-6 py-6 text-meta font-medium text-ink-2", className)}
       {...props}
     />
   );

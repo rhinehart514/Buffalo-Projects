@@ -1,24 +1,25 @@
-import { BUFFALO_BRAND } from "./brand";
+import { FOUNDATIONS } from "./foundations";
 
+/** Email clients cannot read CSS variables, so mail reads the mirror. */
 export const EMAIL_THEME = {
-  background: "#F5F4EF",
-  surface: "#FBFAF6",
-  surfaceElevated: "#FFFFFF",
-  border: "rgba(16,28,47,0.14)",
-  divider: "rgba(16,28,47,0.1)",
-  primary: BUFFALO_BRAND.accent.primary,
-  primarySoft: BUFFALO_BRAND.accent.subtle.replaceAll(" ", ""),
-  warning: "#9B5D13",
+  background: FOUNDATIONS.canvas,
+  surface: FOUNDATIONS.card,
+  surfaceElevated: FOUNDATIONS.card,
+  border: FOUNDATIONS.lineStrong,
+  divider: FOUNDATIONS.line,
+  primary: FOUNDATIONS.action,
+  primarySoft: FOUNDATIONS.liveTint,
+  warning: FOUNDATIONS.warnInk,
   text: {
-    primary: "#101C2F",
-    secondary: "#536872",
-    tertiary: "#536872",
-    inverse: "#101C2F",
-    onPrimary: "#102A36",
+    primary: FOUNDATIONS.ink,
+    secondary: FOUNDATIONS.ink2,
+    tertiary: FOUNDATIONS.ink3,
+    inverse: FOUNDATIONS.inverse,
+    onPrimary: FOUNDATIONS.inverse,
   },
   radius: {
-    sm: "8px",
-    md: "12px",
-    lg: "8px",
+    sm: "6px",
+    md: "8px",
+    lg: "10px",
   },
 } as const;

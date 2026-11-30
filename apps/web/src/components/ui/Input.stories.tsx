@@ -13,11 +13,11 @@ export const Default: Story = () => (
 export const WithLabel: Story = () => (
   <div className="flex flex-col gap-4 max-w-sm">
     <div className="flex flex-col gap-2">
-      <label className="text-sm font-medium text-foreground">Email</label>
+      <label className="text-body font-medium text-ink">Email</label>
       <Input type="email" placeholder="you@example.com" />
     </div>
     <div className="flex flex-col gap-2">
-      <label className="text-sm font-medium text-foreground">Password</label>
+      <label className="text-body font-medium text-ink">Password</label>
       <Input type="password" placeholder="Enter password" />
     </div>
   </div>

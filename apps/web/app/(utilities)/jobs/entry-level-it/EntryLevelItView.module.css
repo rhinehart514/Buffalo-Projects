@@ -1,15 +1,15 @@
 .note {
   max-width: 75ch;
   padding: 0 4px;
-  color: var(--bp-text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .note a {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  color: var(--bp-signal-ink);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
@@ -19,9 +19,9 @@
   margin: 8px 0 0;
   padding-left: 16px;
   list-style: disc;
-  color: var(--bp-text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .employers {
   display: grid;
@@ -37,18 +37,18 @@
   gap: 8px 16px;
 }
 .employersHeading h2 {
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-snug);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
 }
 .download {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
-  color: var(--bp-signal-ink);
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-snug);
+  color: var(--color-link);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
 }
 .table {
   width: 100%;
@@ -56,10 +56,10 @@
   border-spacing: 0;
   overflow: hidden;
   border-radius: 16px;
-  background: var(--bp-surface-raised);
-  box-shadow: var(--bp-shadow-control);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .table th,
 .table td {
@@ -68,11 +68,11 @@
   vertical-align: top;
 }
 .table tbody tr:nth-child(odd) {
-  background: var(--bp-field);
+  background: var(--color-canvas);
 }
 .table thead th {
-  color: var(--bp-text-muted);
-  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
 }
 .table tbody th {
@@ -94,7 +94,7 @@
 }
 @media (hover: hover) {
   .table a:hover {
-    color: var(--bp-signal-ink);
+    color: var(--color-link);
   }
 }
 @media (max-width: 767px) {

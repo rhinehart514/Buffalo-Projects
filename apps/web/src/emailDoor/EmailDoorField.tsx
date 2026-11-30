@@ -24,8 +24,6 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/utils";
 
-import "@/tokens/profileInstrument.css";
-
 export interface EmailDoorFieldProps {
   /** What finishing the link does, beyond signing in. */
   intent?: DoorIntent;

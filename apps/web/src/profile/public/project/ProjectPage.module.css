@@ -10,15 +10,15 @@
   margin: 4px 0 0;
   padding: 0;
   list-style: none;
-  color: var(--ink-primary);
+  color: var(--color-ink);
 }
 
 .sideNote,
 .empty {
   margin: 0;
-  color: var(--ink-secondary);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .empty {
@@ -35,8 +35,8 @@
 .askText {
   margin: 0;
   max-width: 64ch;
-  color: var(--ink-primary);
-  line-height: var(--leading-relaxed);
+  color: var(--color-ink);
+  line-height: var(--leading-body);
   white-space: pre-line;
 }
 
@@ -45,17 +45,17 @@
   flex-wrap: wrap;
   gap: 4px 16px;
   margin: 0;
-  color: var(--ink-secondary);
-  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
 }
 
 .askFacts a {
-  border-radius: var(--radius-badge);
+  border-radius: var(--radius-tag);
   color: inherit;
 }
 
 .askFacts a:hover {
-  color: var(--ink-primary);
+  color: var(--color-ink);
 }
 
 /* ── Answering an ask ───────────────────────────────── */
@@ -65,9 +65,9 @@
   gap: 12px;
   margin-top: 4px;
   padding: 16px;
-  border: 1px solid hsl(var(--border));
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
-  background: var(--surface-plate);
+  background: var(--color-card);
 }
 
 .answer:focus {
@@ -76,11 +76,11 @@
 
 .answerTo {
   margin: 0;
-  color: var(--ink-secondary);
+  color: var(--color-ink-2);
 }
 
 .answerTo strong {
-  color: var(--ink-primary);
+  color: var(--color-ink);
   font-weight: var(--font-weight-medium);
 }
 
@@ -106,14 +106,14 @@
 .fine {
   flex: 1 1 220px;
   margin: 0;
-  color: var(--ink-secondary);
-  font-size: var(--text-xs);
-  line-height: var(--leading-normal);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
 }
 
 .said {
   margin: 0;
-  line-height: var(--leading-normal);
+  line-height: var(--leading-body);
 }
 
 .said strong {
@@ -122,7 +122,7 @@
 
 .alert {
   margin: 0;
-  color: var(--status-failing-ink);
+  color: var(--color-error-ink);
 }
 
 /* ── The owner's own parts, in the same places ─────────── */
@@ -130,29 +130,13 @@
 /* They are the Instrument's parts: the scope gives them their colours, and
    their scale is read here at this page's sizes. */
 .owner {
-  --fi-type-section: var(--text-sm);
-  --fi-type-lead: var(--text-base);
-  --fi-type-name: var(--text-sm);
-  --fi-type-body: var(--text-sm);
-  --fi-type-label: var(--text-xs);
-  --fi-type-mono: var(--text-xs);
-  --fi-w-body: var(--font-weight-normal);
-  --fi-w-name: var(--font-weight-medium);
-  --fi-w-title: var(--font-weight-medium);
-  --fi-lh-body: var(--leading-normal);
-  --fi-lh-label: var(--leading-snug);
-  --fi-r-control: var(--radius-control);
-  --fi-r-sheet: var(--radius-control);
-  --fi-row: 40px;
-  --fi-ring-edge: inset 0 0 0 1px var(--fi-edge);
-
   display: grid;
   gap: 24px;
   margin-top: 32px;
   background: transparent;
-  color: var(--ink-primary);
+  color: var(--color-ink);
 }
 
 .owner a {
-  color: var(--accent-ink);
+  color: var(--color-link);
 }

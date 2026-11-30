@@ -2,31 +2,31 @@
    names, since the board sits inside it. Deleted with the harness. */
 
 .faint {
-  color: var(--fi-faint);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-3);
+  font-size: var(--text-control);
 }
 
 .num {
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
   font-variant-numeric: tabular-nums;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .count {
   margin-inline-start: 8px;
-  font-size: var(--fi-type-label);
-  font-weight: var(--fi-w-body);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-normal);
   font-variant-numeric: tabular-nums;
-  color: var(--fi-faint);
+  color: var(--color-ink-3);
 }
 
 .name {
   min-width: 0;
   overflow: hidden;
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
-  letter-spacing: var(--fi-track-name);
-  color: var(--fi-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -39,17 +39,17 @@ a.name:hover {
 
 a.name:focus-visible,
 a.objectName:focus-visible {
-  border-radius: var(--fi-r-micro);
-  outline: 2px solid var(--fi-blue);
+  border-radius: var(--radius-tag);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
 .line {
   display: -webkit-box;
   overflow: hidden;
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-label);
-  color: var(--fi-muted);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  color: var(--color-ink-2);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -66,8 +66,8 @@ a.objectName:focus-visible {
 }
 
 .faces > [data-slot="face"] {
-  border-radius: var(--fi-r-pill);
-  box-shadow: 0 0 0 2px var(--fi-plate);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 2px var(--color-card);
 }
 
 .faces {
@@ -86,19 +86,19 @@ a.objectName:focus-visible {
 }
 
 .nextText {
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
-  color: var(--fi-text-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
 }
 
 .next[data-yours] .nextText {
-  font-weight: var(--fi-w-name);
-  color: var(--fi-blue-text);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-link);
 }
 
 .nextMeta {
-  font-size: var(--fi-type-label);
-  color: var(--fi-faint);
+  font-size: var(--text-control);
+  color: var(--color-ink-3);
 }
 
 /* ---------- Ledger ---------- */
@@ -115,15 +115,15 @@ a.objectName:focus-visible {
   align-items: baseline;
   gap: 4px 16px;
   padding: 0 8px 8px;
-  border-bottom: 1px solid var(--fi-plate-edge);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .ledgerTitle {
   margin: 0;
-  font-size: var(--fi-type-section);
-  font-weight: var(--fi-w-title);
-  letter-spacing: var(--fi-track-name);
-  color: var(--fi-ink);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
 }
 
 .ledgerRows {
@@ -141,12 +141,12 @@ a.objectName:focus-visible {
   gap: 16px;
   min-height: 64px;
   padding: 10px 8px;
-  border-radius: var(--fi-r-control);
-  transition: background-color var(--fi-quick) ease-out;
+  border-radius: var(--radius-control);
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 .ledgerRow:hover {
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 .ledgerName {
@@ -215,8 +215,8 @@ a.objectName:focus-visible {
   flex-direction: column;
   gap: 8px;
   padding: 8px;
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-sunk);
+  border-radius: var(--radius-card);
+  background: var(--color-well);
 }
 
 .laneHead {
@@ -231,19 +231,19 @@ a.objectName:focus-visible {
   place-items: center;
   width: 20px;
   height: 20px;
-  border-radius: var(--fi-r-pill);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-raise);
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono-sm);
-  color: var(--fi-muted);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  color: var(--color-ink-2);
 }
 
 .laneTitle {
   margin: 0;
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-title);
-  color: var(--fi-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
 }
 
 .laneHead .count {
@@ -253,10 +253,10 @@ a.objectName:focus-visible {
 .laneEmpty {
   margin: 0;
   padding: 16px 8px;
-  border: 1px dashed var(--fi-plate-edge);
-  border-radius: var(--fi-r-control);
-  font-size: var(--fi-type-label);
-  color: var(--fi-faint);
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-control);
+  font-size: var(--text-control);
+  color: var(--color-ink-3);
   text-align: center;
 }
 
@@ -274,15 +274,15 @@ a.objectName:focus-visible {
   flex-direction: column;
   gap: 10px;
   padding: 12px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .card[data-yours] {
   box-shadow:
-    inset 3px 0 0 var(--fi-blue),
-    var(--fi-shadow-plate);
+    inset 3px 0 0 var(--color-action),
+    0 0 transparent;
 }
 
 .cardTop {
@@ -300,9 +300,9 @@ a.objectName:focus-visible {
 }
 
 .proof {
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-label);
-  color: var(--fi-muted);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  color: var(--color-ink-2);
 }
 
 .cardFoot {
@@ -334,9 +334,9 @@ a.objectName:focus-visible {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .cover {
@@ -344,7 +344,7 @@ a.objectName:focus-visible {
   display: grid;
   place-items: center;
   aspect-ratio: 16 / 9;
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 .coverStage {
@@ -358,12 +358,12 @@ a.objectName:focus-visible {
   align-items: center;
   gap: 8px;
   padding: 4px 8px;
-  border-radius: var(--fi-r-pill);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-raise);
-  font-size: var(--fi-type-label);
-  font-weight: var(--fi-w-name);
-  color: var(--fi-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
 }
 
 .ticks {
@@ -375,11 +375,11 @@ a.objectName:focus-visible {
   width: 10px;
   height: 3px;
   border-radius: 2px;
-  background: var(--fi-sunk2);
+  background: var(--color-hover);
 }
 
 .tick[data-reached] {
-  background: var(--fi-ink);
+  background: var(--color-ink);
 }
 
 .objectBody {
@@ -391,10 +391,10 @@ a.objectName:focus-visible {
 }
 
 .objectName {
-  font-size: var(--fi-type-lead);
-  font-weight: var(--fi-w-title);
-  letter-spacing: var(--fi-track-name);
-  color: var(--fi-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
   text-decoration: none;
 }
 
@@ -415,11 +415,11 @@ a.objectName:hover {
 .objectNext {
   margin-top: auto;
   padding: 12px 16px 16px;
-  border-top: 1px solid var(--fi-plate-edge);
+  border-top: 1px solid var(--color-line);
 }
 
 .objectNext[data-yours] {
-  background: var(--fi-blue-soft);
+  background: var(--color-live-tint);
 }
 
 /* ---------- Ledger density round ---------- */
@@ -444,9 +444,9 @@ a.objectName:hover {
 .tightHead {
   margin: 0;
   padding: 0 8px 6px;
-  font-size: var(--fi-type-label);
-  font-weight: var(--fi-w-name);
-  color: var(--fi-muted);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink-2);
 }
 
 .tightRow {
@@ -454,14 +454,14 @@ a.objectName:hover {
   grid-template-columns: minmax(160px, 1fr) minmax(0, 1.8fr) 150px 56px;
   align-items: center;
   gap: 16px;
-  min-height: var(--fi-row);
+  min-height: var(--size-touch);
   padding: 0 8px;
-  border-top: 1px solid var(--fi-plate-edge);
-  transition: background-color var(--fi-quick) ease-out;
+  border-top: 1px solid var(--color-line);
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 .tightRow:hover {
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 .tightName {
@@ -471,15 +471,15 @@ a.objectName:hover {
 
 .tightNext {
   overflow: hidden;
-  font-size: var(--fi-type-body);
-  color: var(--fi-text-2);
+  font-size: var(--text-body);
+  color: var(--color-ink-2);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .tightNext[data-yours] {
-  font-weight: var(--fi-w-name);
-  color: var(--fi-blue-text);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-link);
 }
 
 .tightNext[data-yours]::before {
@@ -491,13 +491,13 @@ a.objectName:hover {
   padding: 0;
   background: none;
   box-shadow: none;
-  font-weight: var(--fi-w-body);
+  font-weight: var(--font-weight-normal);
 }
 
 .tightOpens {
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
   font-variant-numeric: tabular-nums;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   text-align: end;
 }
 
@@ -551,9 +551,9 @@ a.objectName:hover {
   flex-direction: column;
   gap: 14px;
   padding: 16px;
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .owedTop {
@@ -566,31 +566,31 @@ a.objectName:hover {
 .said {
   margin: 0;
   padding: 12px 14px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-sunk);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
 }
 
 .said p {
   margin: 8px 0 0;
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
-  color: var(--fi-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-ink);
 }
 
 .saidWho {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--fi-type-label);
-  font-weight: var(--fi-w-name);
-  color: var(--fi-ink);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
 }
 
 .owedStep {
   margin: 0;
   padding: 12px 14px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-sunk);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
 }
 
 .owedFoot {
@@ -606,16 +606,16 @@ a.objectName:hover {
   height: 36px;
   align-items: center;
   padding: 0 16px;
-  border-radius: var(--fi-r-pill);
-  background: var(--fi-blue);
-  color: var(--fi-on-blue);
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  border-radius: var(--radius-pill);
+  background: var(--color-action);
+  color: var(--color-inverse);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
 }
 
 .owedGo:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -627,7 +627,7 @@ a.objectName:hover {
   align-items: start;
   gap: 16px 20px;
   padding: 20px 8px;
-  border-bottom: 1px solid var(--fi-plate-edge);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .fullMain {
@@ -649,16 +649,16 @@ a.objectName:hover {
   align-items: flex-start;
   gap: 8px;
   padding: 8px 10px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-sunk);
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-label);
-  color: var(--fi-text-2);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  color: var(--color-ink-2);
 }
 
 .fullAsk strong {
-  font-weight: var(--fi-w-name);
-  color: var(--fi-ink);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
 }
 
 .facts {
@@ -670,9 +670,9 @@ a.objectName:hover {
 
 .facts dt {
   margin-bottom: 4px;
-  font-size: var(--fi-type-mono-sm);
-  font-family: var(--fi-mono);
-  color: var(--fi-faint);
+  font-size: var(--text-meta);
+  font-family: var(--font-sans);
+  color: var(--color-ink-3);
   text-transform: uppercase;
 }
 
@@ -689,8 +689,8 @@ a.objectName:hover {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  font-size: var(--fi-type-label);
-  color: var(--fi-ink);
+  font-size: var(--text-control);
+  color: var(--color-ink);
 }
 
 .days {
@@ -702,15 +702,15 @@ a.objectName:hover {
   width: 6px;
   height: 14px;
   border-radius: 2px;
-  background: var(--fi-sunk2);
+  background: var(--color-hover);
 }
 
 .days > span[data-on] {
-  background: var(--fi-blue-3);
+  background: var(--color-live);
 }
 
 .days > span[data-many] {
-  background: var(--fi-blue);
+  background: var(--color-action);
 }
 
 @media (max-width: 900px) {

@@ -33,14 +33,14 @@ function ChoiceContent({
       <span data-slot="choice-card-content" className="min-w-0 flex-1">
         <span
           data-slot="choice-card-title"
-          className="block text-[14px] font-semibold text-foreground"
+          className="block text-body font-medium text-ink"
         >
           {title}
         </span>
         {description ? (
           <span
             data-slot="choice-card-description"
-            className="mt-0 block text-[13px] leading-5 text-foreground-secondary"
+            className="mt-0 block text-control leading-body text-ink-2"
           >
             {description}
           </span>
@@ -107,7 +107,7 @@ export function RadioChoiceCard<Value>({
         "size-3 rounded-control",
       )}
     >
-      <RadioPrimitive.Indicator className="size-1.5 rounded-control bg-[var(--bp-signal-active)]" />
+      <RadioPrimitive.Indicator className="size-1.5 rounded-control bg-action" />
     </span>
   );
 

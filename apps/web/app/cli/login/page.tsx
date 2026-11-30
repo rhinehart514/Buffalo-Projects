@@ -14,8 +14,8 @@ export default function CliLoginPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-dvh bg-background px-6 py-16 text-foreground">
-          <p className="text-foreground-secondary">Preparing CLI login…</p>
+        <main className="min-h-dvh bg-canvas px-6 py-16 text-ink">
+          <p className="text-ink-2">Preparing CLI login…</p>
         </main>
       }
     >

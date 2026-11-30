@@ -36,19 +36,17 @@ function CollectionLinks({
 }) {
   return (
     <section>
-      <h3 className="text-[16px] font-semibold text-[var(--bp-text)]">
-        {title}
-      </h3>
+      <h3 className="text-body font-medium text-ink">{title}</h3>
       <ul className="mt-3 grid gap-x-6 sm:grid-cols-2">
         {collections.map((collection) => (
           <li key={collection.slug}>
             <Link
               href={`/jobs/${route}/${collection.slug}`}
-              className="focus-blue inline-flex min-h-8 items-center text-[14px] text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
+              className="focus-blue inline-flex min-h-8 items-center text-body text-ink underline decoration-line-strong underline-offset-4 hover:text-live"
             >
               {formatLabel(collection.label)}
             </Link>{" "}
-            <span className="text-[12px] tabular-nums text-[var(--bp-text-muted)]">
+            <span className="text-meta tabular-nums text-ink-2">
               {collection.count.toLocaleString("en-US")}
             </span>
           </li>
@@ -113,7 +111,7 @@ export default function BuffaloJobsGuide() {
       ]}
     >
       <section>
-        <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
+        <h2 className="text-number font-medium tracking-display text-ink">
           Search broadly, verify narrowly
         </h2>
         <p className="mt-4">
@@ -126,7 +124,7 @@ export default function BuffaloJobsGuide() {
       <section aria-labelledby="browse-current-jobs">
         <h2
           id="browse-current-jobs"
-          className="text-[26px] font-medium tracking-[-0.02em] text-foreground"
+          className="text-number font-medium tracking-display text-ink"
         >
           Browse current openings
         </h2>
@@ -157,7 +155,7 @@ export default function BuffaloJobsGuide() {
         <p className="mt-8">
           <Link
             href="/jobs/pay"
-            className="focus-blue inline-flex min-h-8 items-center underline decoration-[var(--bp-border-strong)] underline-offset-4"
+            className="focus-blue inline-flex min-h-8 items-center underline decoration-[var(--color-line-strong)] underline-offset-4"
           >
             See the pay Buffalo employers posted, by role
           </Link>

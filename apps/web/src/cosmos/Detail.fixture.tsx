@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 
-import "@/tokens/profileInstrument.css";
-
 import {
   DetailEvent,
   DetailFeed,

@@ -41,20 +41,20 @@
   align-items: baseline;
   column-gap: 0.3em;
   margin: 0;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-lead);
-  line-height: 1.4;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
 }
 
 .sender {
-  color: var(--fi-ink);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
 }
 
 .when {
   flex-basis: 100%;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 /* Their words, set on a plate so they read as a message, not as the page. */
@@ -62,18 +62,18 @@
   position: relative;
   margin: 0;
   padding: 14px 18px;
-  border-radius: var(--fi-r-micro) var(--fi-r-plate) var(--fi-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
-  color: var(--fi-ink);
-  font-size: var(--fi-type-lead);
-  line-height: 1.55;
+  border-radius: var(--radius-tag) var(--radius-card) var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   overflow-wrap: anywhere;
 }
 
 .note > p {
   margin: 0;
-  color: var(--fi-ink);
+  color: var(--color-ink);
   white-space: pre-line;
 }
 
@@ -95,20 +95,20 @@
 
 .name {
   margin: 0;
-  color: var(--fi-ink);
-  font-size: clamp(var(--fi-type-title), 9vw, var(--fi-type-display));
-  font-weight: var(--fi-w-title);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  color: var(--color-ink);
+  font-size: clamp(var(--text-page), 9vw, var(--text-hero));
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
 .sub {
   margin: 0;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-section);
-  line-height: 1.45;
+  color: var(--color-ink-2);
+  font-size: var(--text-title);
+  line-height: var(--leading-body);
   text-wrap: pretty;
 }
 
@@ -117,10 +117,10 @@
   display: block;
   width: 100%;
   aspect-ratio: 1200 / 630;
-  border-radius: var(--fi-r-frame);
-  background: var(--fi-sunk);
+  border-radius: var(--radius-card);
+  background: var(--color-well);
   object-fit: cover;
-  outline: 1px solid var(--fi-image-edge);
+  outline: 1px solid var(--color-line);
   outline-offset: -1px;
 }
 
@@ -140,8 +140,8 @@
 
 .where {
   min-width: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   overflow-wrap: anywhere;
 }
 
@@ -156,9 +156,9 @@
 
 .label {
   margin: 0;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .facts {
@@ -175,14 +175,14 @@
   min-width: 0;
   flex-direction: column;
   gap: 2px;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-name);
+  color: var(--color-ink);
+  font-size: var(--text-body);
   overflow-wrap: anywhere;
 }
 
 .behind {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 /* ── Reply ──────────────────────────────────────────────────────────── */
@@ -210,8 +210,8 @@
 
 .problem {
   margin: 0;
-  color: var(--fi-danger);
-  font-size: var(--fi-type-label);
+  color: var(--color-error-ink);
+  font-size: var(--text-control);
 }
 
 .asked {
@@ -224,23 +224,23 @@
 
 .question {
   margin: 0;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-lead);
+  color: var(--color-ink);
+  font-size: var(--text-body);
   overflow-wrap: anywhere;
 }
 
 .quiet {
   margin: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  line-height: 1.5;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-body);
   text-wrap: pretty;
 }
 
 .linkText {
-  color: var(--fi-text-2);
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-control);
   text-overflow: ellipsis;
 }
 
@@ -248,24 +248,24 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   cursor: pointer;
   font: inherit;
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
   text-decoration: underline;
-  text-decoration-color: var(--fi-sunk2);
+  text-decoration-color: var(--color-hover);
   text-underline-offset: 3px;
 }
 
 @media (hover: hover) {
   .textMove:hover {
-    color: var(--fi-ink);
+    color: var(--color-ink);
   }
 }
 
 .textMove:focus-visible {
-  border-radius: var(--fi-r-micro);
-  outline: 2px solid var(--fi-blue);
+  border-radius: var(--radius-tag);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -281,27 +281,27 @@
   height: 32px;
   align-items: center;
   gap: 6px;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 .foot {
   margin: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  line-height: 1.5;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-body);
 }
 
 .foot a {
-  color: var(--fi-text-2);
+  color: var(--color-ink-2);
   text-decoration: underline;
-  text-decoration-color: var(--fi-sunk2);
+  text-decoration-color: var(--color-hover);
   text-underline-offset: 3px;
 }
 
 @media (hover: hover) {
   .foot a:hover {
-    color: var(--fi-ink);
+    color: var(--color-ink);
   }
 }
 
@@ -315,10 +315,10 @@
 
 .endedTitle {
   margin: 0;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-title);
-  font-weight: var(--fi-w-title);
-  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 @media (min-width: 721px) {
@@ -330,6 +330,6 @@
 @media (max-width: 640px) {
   .linkText,
   .askRow > input {
-    font-size: 16px;
+    font-size: var(--text-body);
   }
 }

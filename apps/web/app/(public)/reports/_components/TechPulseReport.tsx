@@ -138,7 +138,7 @@ export function techPulseMetadata(edition: TechPulseEdition): Metadata {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="break-inside-avoid-page">
-      <h2 className="text-[26px] font-medium text-foreground print:text-[20px]">
+      <h2 className="text-number font-medium text-ink print:text-title">
         {title}
       </h2>
       {children}
@@ -164,16 +164,16 @@ function Table<Row>({
   rowKey: (row: Row) => string;
 }) {
   return (
-    <table className="mt-6 w-full border-collapse text-[14px] leading-6 break-inside-avoid">
+    <table className="mt-6 w-full border-collapse text-body leading-body break-inside-avoid">
       <caption className="sr-only">{caption}</caption>
       <thead>
-        <tr className="border-b border-[var(--bp-border-strong)]">
+        <tr className="border-b border-line-strong">
           {columns.map((column) => (
             <th
               key={column.heading}
               scope="col"
               className={cn(
-                "py-2 pr-4 text-[11px] font-medium text-foreground-tertiary last:pr-0",
+                "py-2 pr-4 text-micro font-medium text-ink-3 last:pr-0",
                 column.numeric ? "text-right" : "text-left",
               )}
             >
@@ -184,15 +184,15 @@ function Table<Row>({
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={rowKey(row)} className="border-b border-border">
+          <tr key={rowKey(row)} className="border-b border-line">
             {columns.map((column) => (
               <td
                 key={column.heading}
                 className={cn(
                   "py-2 pr-4 last:pr-0",
                   column.numeric
-                    ? "text-right tabular-nums text-foreground"
-                    : "text-[var(--bp-text)]",
+                    ? "text-right tabular-nums text-ink"
+                    : "text-ink",
                 )}
               >
                 {column.cell(row)}
@@ -235,12 +235,10 @@ function StatGrid({ edition }: { edition: TechPulseEdition }) {
     >
       {stats.map(([value, label]) => (
         <div key={label}>
-          <p className="text-[36px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--bp-text)]">
+          <p className="text-page font-medium leading-tight tracking-display tabular-nums text-ink">
             {value}
           </p>
-          <p className="mt-2 text-[13px] leading-5 text-[var(--bp-text-muted)]">
-            {label}
-          </p>
+          <p className="mt-2 text-control leading-body text-ink-2">{label}</p>
         </div>
       ))}
     </section>
@@ -419,7 +417,7 @@ function Seniority({ edition }: { edition: TechPulseEdition }) {
         {share(entry, stated)} were internships or entry-level roles. Browse
         current{" "}
         <Link
-          className="focus-blue text-foreground underline underline-offset-4"
+          className="focus-blue text-ink underline underline-offset-4"
           href="/jobs/entry-level-it"
         >
           entry-level IT openings
@@ -541,10 +539,10 @@ function Methodology({
   ];
   const missing = edition.days - edition.observedDays;
   return (
-    <section className="border-t border-border pt-8">
-      <h2 className="text-[22px] font-medium text-foreground">Method</h2>
+    <section className="border-t border-line pt-8">
+      <h2 className="text-title font-medium text-ink">Method</h2>
 
-      <h3 className="mt-6 text-[15px] font-semibold text-foreground">
+      <h3 className="mt-6 text-body font-medium text-ink">
         Sources and coverage
       </h3>
       <p className="mt-2">
@@ -563,18 +561,16 @@ function Methodology({
           ? `Figures are the postings listed in the last refresh of the month, ${formatReportDay(edition.snapshotAt)}.`
           : `Refreshes ran on ${edition.observedDays} of the month's ${edition.days} days${missing > 0 ? `; openings and closings on the ${missing} missed days are counted on the next refresh, which is why this report gives monthly totals and never daily ones` : ""}. Breakdowns count every posting listed at any refresh in the month.`}
       </p>
-      <ul className="mt-4 columns-1 gap-8 text-[13px] leading-6 sm:columns-2 print:columns-2">
+      <ul className="mt-4 columns-1 gap-8 text-control leading-body sm:columns-2 print:columns-2">
         {edition.coverage.employers.map((employer) => (
           <li key={employer.label} className="break-inside-avoid">
             {employer.label}{" "}
-            <span className="text-foreground-tertiary">
-              {number(employer.active)}
-            </span>
+            <span className="text-ink-3">{number(employer.active)}</span>
           </li>
         ))}
       </ul>
 
-      <h3 className="mt-8 text-[15px] font-semibold text-foreground">
+      <h3 className="mt-8 text-body font-medium text-ink">
         What counts as tech
       </h3>
       <p className="mt-2">
@@ -584,18 +580,16 @@ function Methodology({
         designers, postsecondary computer science teachers, and engineering
         outside computing are not counted.
       </p>
-      <ul className="mt-3 columns-1 gap-8 text-[13px] leading-6 sm:columns-2 print:columns-2">
+      <ul className="mt-3 columns-1 gap-8 text-control leading-body sm:columns-2 print:columns-2">
         {socCodes.map(([code, title]) => (
           <li key={code} className="break-inside-avoid">
-            <span className="tabular-nums text-foreground">{code}</span> {title}
+            <span className="tabular-nums text-ink">{code}</span> {title}
           </li>
         ))}
       </ul>
 
-      <h3 className="mt-8 text-[15px] font-semibold text-foreground">
-        Occupation data
-      </h3>
-      <p className="mt-2 text-[13px] leading-6">
+      <h3 className="mt-8 text-body font-medium text-ink">Occupation data</h3>
+      <p className="mt-2 text-control leading-body">
         {ONET_ATTRIBUTION}{" "}
         <a
           className="focus-blue underline underline-offset-4"
@@ -613,17 +607,17 @@ function Methodology({
         .
       </p>
 
-      <h3 className="mt-8 text-[15px] font-semibold text-foreground">
+      <h3 className="mt-8 text-body font-medium text-ink">
         Citing this edition
       </h3>
       <p className="mt-2">
         Published {formatReportDay(edition.publishedOn)} and fixed to the job
         history at commit{" "}
-        <code className="text-[13px]">{edition.sourceCommit.slice(0, 9)}</code>;
-        the figures do not change as the live index updates. Reuse the figures
+        <code className="text-control">{edition.sourceCommit.slice(0, 9)}</code>
+        ; the figures do not change as the live index updates. Reuse the figures
         and{" "}
         <a
-          className="focus-blue text-foreground underline underline-offset-4"
+          className="focus-blue text-ink underline underline-offset-4"
           href={csvPath(edition)}
           download
         >
@@ -631,21 +625,21 @@ function Methodology({
         </a>{" "}
         with credit:
       </p>
-      <p className="mt-3 border-l-2 border-[var(--bp-border-strong)] pl-4 text-[14px]">
+      <p className="mt-3 border-l-2 border-line-strong pl-4 text-body">
         Buffalo Projects. WNY Tech Hiring Pulse, {editionName(edition)}.
         Published {formatReportDay(edition.publishedOn)}. {url}
       </p>
       <p className="mt-4">
         See also the{" "}
         <Link
-          className="focus-blue text-foreground underline underline-offset-4"
+          className="focus-blue text-ink underline underline-offset-4"
           href="/methodology/jobs-and-events"
         >
           jobs and events methodology
         </Link>{" "}
         and{" "}
         <Link
-          className="focus-blue text-foreground underline underline-offset-4"
+          className="focus-blue text-ink underline underline-offset-4"
           href="/jobs"
         >
           current openings
@@ -655,14 +649,12 @@ function Methodology({
 
       {editions.length > 1 ? (
         <nav className="mt-8 print:hidden" aria-label="Editions">
-          <h3 className="text-[15px] font-semibold text-foreground">
-            All editions
-          </h3>
+          <h3 className="text-body font-medium text-ink">All editions</h3>
           <ul className="mt-2 space-y-1">
             {editions.map((entry) => (
               <li key={entry.edition}>
                 <Link
-                  className="focus-blue text-foreground underline underline-offset-4"
+                  className="focus-blue text-ink underline underline-offset-4"
                   href={techPulsePath(entry)}
                   aria-current={
                     entry.edition === edition.edition ? "page" : undefined
@@ -742,7 +734,7 @@ export function TechPulseReport({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <header>
-        <p className="text-[13px] font-medium leading-5 text-[var(--bp-text-muted)]">
+        <p className="text-control font-medium leading-body text-ink-2">
           Original regional analysis · {editionName(edition)}
         </p>
         <h1 className={reading["title"]}>WNY Tech Hiring Pulse</h1>
@@ -751,7 +743,7 @@ export function TechPulseReport({
             ? `${number(edition.tech.active)} tech postings among ${number(edition.all.active)} Western New York job postings ${period(edition)}, from ${edition.coverage.employers.length} employers at ${edition.coverage.sources} sources, mostly the employers' own career systems.`
             : `${number(edition.all.active)} Western New York job postings ${period(edition)}, from ${edition.coverage.employers.length} employers at ${edition.coverage.sources} sources, mostly the employers' own career systems. This edition sets the baseline later months are compared against.`}
         </p>
-        <p className="mt-4 max-w-[62ch] text-[13px] leading-6 text-[var(--bp-text-muted)]">
+        <p className="mt-4 max-w-[62ch] text-control leading-body text-ink-2">
           Coverage caveat: these are the postings of the{" "}
           {edition.coverage.employers.length} employers Buffalo Projects
           collects, not the whole regional job market.
@@ -770,7 +762,7 @@ export function TechPulseReport({
 
       <StatGrid edition={edition} />
 
-      <div className="mt-14 max-w-[72ch] space-y-14 text-[15px] leading-7 text-[var(--bp-text-muted)] print:max-w-none print:space-y-8 print:text-[12px] print:leading-5">
+      <div className="mt-14 max-w-[72ch] space-y-14 text-body leading-body text-ink-2 print:max-w-none print:space-y-8 print:text-meta print:leading-body">
         <Movement edition={edition} />
         <Occupations edition={edition} />
         <Employers edition={edition} />

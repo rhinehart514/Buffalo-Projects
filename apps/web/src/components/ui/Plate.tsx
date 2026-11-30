@@ -109,7 +109,7 @@ export function PlateTitle({
     <Component
       data-slot="plate-title"
       className={cn(
-        "text-base font-semibold leading-snug tracking-normal text-foreground",
+        "text-body font-medium leading-ui tracking-normal text-ink",
         className,
       )}
       {...props}
@@ -127,7 +127,7 @@ export function PlateDescription({
   return (
     <p
       data-slot="plate-description"
-      className={cn("text-sm leading-6 text-foreground-secondary", className)}
+      className={cn("text-body leading-body text-ink-2", className)}
       {...props}
     >
       {children}

@@ -46,13 +46,13 @@ function DirectionSpecimen({
   risk,
 }: DirectionSpecimenProps) {
   return (
-    <section className="grid gap-6 rounded-control bg-[var(--bp-surface)] p-6 shadow-[var(--bp-shadow-floating)] sm:p-6">
+    <section className="grid gap-6 rounded-control bg-card p-6 shadow-float sm:p-6">
       <header className="grid gap-2">
-        <h2 className="text-xl font-semibold tracking-[-0.02em]">{name}</h2>
-        <p className="max-w-[64ch] text-sm leading-6 text-[var(--bp-text-muted)]">
+        <h2 className="text-title font-medium tracking-display">{name}</h2>
+        <p className="max-w-[64ch] text-body leading-body text-ink-2">
           {description}
         </p>
-        <p className="max-w-[64ch] text-xs leading-5 text-[var(--bp-text-faint)]">
+        <p className="max-w-[64ch] text-meta leading-body text-ink-3">
           {reference} Risk: {risk}
         </p>
       </header>
@@ -75,7 +75,7 @@ function RegisterDirection() {
         value={value}
         onValueChange={setValue}
         aria-label="Starting direction"
-        className="overflow-hidden rounded-control bg-[var(--bp-field-secondary)] p-6"
+        className="overflow-hidden rounded-control bg-hover p-6"
       >
         {options.map((option) => (
           <RadioChoiceCard
@@ -84,7 +84,7 @@ function RegisterDirection() {
             title={option.title}
             description={option.description}
             indicatorPosition="end"
-            className="relative rounded-control border-transparent bg-transparent py-6 pl-6 shadow-none before:absolute before:inset-y-3 before:left-1.5 before:w-0.5 before:rounded-control before:bg-transparent hover:bg-[var(--bp-surface-highlight)] data-[checked]:border-transparent data-[checked]:bg-[var(--bp-surface)] data-[checked]:ring-0 data-[checked]:shadow-[var(--bp-shadow-control)] data-[checked]:before:bg-[var(--bp-signal-active)]"
+            className="relative rounded-control border-transparent bg-transparent py-6 pl-6 shadow-none before:absolute before:inset-y-3 before:left-1.5 before:w-0.5 before:rounded-control before:bg-transparent hover:bg-card data-[checked]:border-transparent data-[checked]:bg-card data-[checked]:ring-0 data-[checked]:shadow-[0 0 transparent] data-[checked]:before:bg-action"
           />
         ))}
       </RadioChoiceGroup>
@@ -114,7 +114,7 @@ function TileDirection() {
             value={option.value}
             title={
               <span className="grid gap-6">
-                <span className="font-mono text-xs font-medium text-[var(--bp-text-faint)]">
+                <span className="font-sans text-meta font-medium text-ink-3">
                   {option.number}
                 </span>
                 <span>{option.title}</span>
@@ -122,7 +122,7 @@ function TileDirection() {
             }
             description={option.description}
             indicatorPosition="end"
-            className="min-h-48 items-start rounded-control border-transparent bg-[var(--bp-field-secondary)] p-6 shadow-none hover:bg-[var(--bp-surface-highlight)] data-[checked]:border-transparent data-[checked]:bg-[var(--bp-text)] data-[checked]:text-[var(--bp-field)] data-[checked]:ring-0 data-[checked]:shadow-[var(--bp-shadow-floating)] data-[checked]:[&_[data-slot=choice-card-description]]:text-[color-mix(in_srgb,var(--bp-field)_72%,transparent)] data-[checked]:[&_[data-slot=choice-card-title]_span]:text-[var(--bp-field)]"
+            className="min-h-48 items-start rounded-control border-transparent bg-hover p-6 shadow-none hover:bg-card data-[checked]:border-transparent data-[checked]:bg-ink data-[checked]:text-canvas data-[checked]:ring-0 data-[checked]:shadow-float data-[checked]:[&_[data-slot=choice-card-description]]:text-[color-mix(in_srgb,var(--color-canvas)_72%,transparent)] data-[checked]:[&_[data-slot=choice-card-title]_span]:text-canvas"
           />
         ))}
       </RadioChoiceGroup>
@@ -144,7 +144,7 @@ function DisclosureDirection() {
         value={value}
         onValueChange={setValue}
         aria-label="Starting direction"
-        className="gap-0 border-y border-[var(--bp-border)]"
+        className="gap-0 border-y border-line"
       >
         {options.map((option) => (
           <RadioChoiceCard
@@ -152,7 +152,7 @@ function DisclosureDirection() {
             value={option.value}
             title={
               <span className="flex items-baseline gap-4">
-                <span className="w-6 font-mono text-xs font-medium text-[var(--bp-text-faint)]">
+                <span className="w-6 font-sans text-meta font-medium text-ink-3">
                   {option.number}
                 </span>
                 <span>{option.title}</span>
@@ -160,7 +160,7 @@ function DisclosureDirection() {
             }
             description={option.description}
             indicatorPosition="end"
-            className="rounded-control border-x-0 border-b border-t-0 border-[var(--bp-border)] bg-transparent px-6 py-6 shadow-none last:border-b-0 hover:bg-transparent hover:pl-6 data-[checked]:border-[var(--bp-border)] data-[checked]:bg-transparent data-[checked]:py-6 data-[checked]:ring-0 data-[checked]:shadow-none [&_[data-slot=choice-card-description]]:hidden [&_[data-slot=choice-card-description]]:pl-6 data-[checked]:[&_[data-slot=choice-card-description]]:block data-[checked]:[&_[data-slot=choice-card-title]]:text-[var(--bp-signal-ink)]"
+            className="rounded-control border-x-0 border-b border-t-0 border-line bg-transparent px-6 py-6 shadow-none last:border-b-0 hover:bg-transparent hover:pl-6 data-[checked]:border-line data-[checked]:bg-transparent data-[checked]:py-6 data-[checked]:ring-0 data-[checked]:shadow-none [&_[data-slot=choice-card-description]]:hidden [&_[data-slot=choice-card-description]]:pl-6 data-[checked]:[&_[data-slot=choice-card-description]]:block data-[checked]:[&_[data-slot=choice-card-title]]:text-link"
           />
         ))}
       </RadioChoiceGroup>
@@ -181,10 +181,10 @@ function Comparison() {
     <main className="mx-auto grid max-w-5xl gap-8 py-6">
       <header className="max-w-3xl">
         <p className="eyebrow-strong">Choice-card structure study</p>
-        <h1 className="mt-4 text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-5xl">
+        <h1 className="mt-4 text-page font-medium leading-tight tracking-display sm:text-hero">
           Three ways to make one choice.
         </h1>
-        <p className="mt-4 text-sm leading-6 text-[var(--bp-text-muted)]">
+        <p className="mt-4 text-body leading-body text-ink-2">
           The content, palette, accessible radio semantics, focus treatment, and
           minimum target size stay fixed. Only the structure and resulting scan
           behavior change.
@@ -203,7 +203,7 @@ function Comparison() {
           <Button
             variant="ghost"
             size="sm"
-            className={`justify-self-start rounded-control px-6 shadow-none hover:!translate-y-0 active:!scale-[0.98] ${selected === direction ? "bg-[var(--bp-text)] text-[var(--bp-field)]" : "bg-[var(--bp-field-secondary)] text-[var(--bp-text)]"}`}
+            className={`justify-self-start rounded-control px-6 shadow-none hover:!translate-y-0 active:!scale-[0.98] ${selected === direction ? "bg-ink text-canvas" : "bg-hover text-ink"}`}
             onClick={() => setSelected(direction)}
           >
             {selected === direction ? (
@@ -217,7 +217,7 @@ function Comparison() {
         </div>
       ))}
 
-      <p aria-live="polite" className="text-sm text-[var(--bp-text-muted)]">
+      <p aria-live="polite" className="text-body text-ink-2">
         {selected
           ? `${selected} selected for this comparison. Tell me A, B, or C to promote it into the foundation.`
           : "No direction selected. Try pointer, keyboard, and narrow-width behavior before choosing."}

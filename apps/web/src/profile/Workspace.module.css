@@ -16,36 +16,36 @@
 }
 
 .label {
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
-  line-height: 1.4;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
 }
 
 .muted,
 .meta.muted,
 .label.muted {
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 
 .meta {
-  font-size: var(--fi-type-body);
-  line-height: 1.4;
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
 }
 
 .statement {
-  font-size: var(--fi-type-statement);
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  font-size: var(--text-title);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-display);
 }
 
 .title {
-  font-weight: var(--fi-w-name);
+  font-weight: var(--font-weight-medium);
 }
 
 .title {
-  font-size: var(--fi-type-title);
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  font-size: var(--text-page);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
 }
 
 .actions {
@@ -59,7 +59,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 24px;
-  font-size: var(--fi-type-name);
+  font-size: var(--text-body);
 }
 
 .nav a {
@@ -67,7 +67,7 @@
 }
 
 .nav a[aria-current="page"] {
-  font-weight: var(--fi-w-name);
+  font-weight: var(--font-weight-medium);
 }
 
 .ask {
@@ -75,7 +75,7 @@
   padding: 12px 20px;
   border-radius: 9999px;
   background: color-mix(in srgb, currentColor 12%, transparent);
-  font-size: var(--fi-type-name);
+  font-size: var(--text-body);
   text-align: start;
 }
 
@@ -102,14 +102,14 @@
   min-height: 60px;
   padding: 8px 16px;
   border-radius: 10px;
-  font-size: var(--fi-type-name);
+  font-size: var(--text-body);
   text-align: start;
-  transition: background var(--bp-motion-fast) var(--bp-ease-out);
+  transition: background var(--duration-micro) var(--ease-out);
 }
 
 .row:hover,
 .row[aria-current="true"] {
-  background: var(--bp-field-secondary);
+  background: var(--color-hover);
 }
 
 @media (max-width: 900px) {
@@ -129,13 +129,13 @@
   min-height: 44px;
   padding: 0 12px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--bp-text) 6%, transparent);
-  font-size: var(--fi-type-lead);
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  font-size: var(--text-body);
 }
 
 /* A link inside a sentence is underlined, so it never reads as the words around it. */
 .inlineLink {
-  color: var(--fi-blue-text, currentColor);
+  color: var(--color-link, currentColor);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }

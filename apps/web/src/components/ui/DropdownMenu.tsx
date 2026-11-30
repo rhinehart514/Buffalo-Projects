@@ -53,7 +53,7 @@ function DropdownMenuTrigger({
 }
 
 const popupMotion =
-  "origin-[var(--transform-origin)] transition-[opacity,transform,translate,scale] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:scale-[.985] data-[ending-style]:scale-[.985] data-[starting-style]:translate-y-0.5 data-[ending-style]:translate-y-0.5 data-[side=bottom]:data-[starting-style]:-translate-y-0.5 data-[side=bottom]:data-[ending-style]:-translate-y-0.5 data-[side=top]:data-[starting-style]:translate-y-0.5 data-[side=top]:data-[ending-style]:translate-y-0.5 data-[side=left]:data-[starting-style]:translate-x-0.5 data-[side=left]:data-[ending-style]:translate-x-0.5 data-[side=right]:data-[starting-style]:-translate-x-0.5 data-[side=right]:data-[ending-style]:-translate-x-0.5 data-[ending-style]:duration-[calc(var(--bp-motion-micro)_-_30ms)] data-[ending-style]:ease-[var(--bp-ease-exit)] data-[instant]:transition-none motion-reduce:transition-none";
+  "origin-[var(--transform-origin)] transition-[opacity,transform,translate,scale] duration-[var(--duration-micro)] ease-[var(--ease-out)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:scale-[.985] data-[ending-style]:scale-[.985] data-[starting-style]:translate-y-0.5 data-[ending-style]:translate-y-0.5 data-[side=bottom]:data-[starting-style]:-translate-y-0.5 data-[side=bottom]:data-[ending-style]:-translate-y-0.5 data-[side=top]:data-[starting-style]:translate-y-0.5 data-[side=top]:data-[ending-style]:translate-y-0.5 data-[side=left]:data-[starting-style]:translate-x-0.5 data-[side=left]:data-[ending-style]:translate-x-0.5 data-[side=right]:data-[starting-style]:-translate-x-0.5 data-[side=right]:data-[ending-style]:-translate-x-0.5 data-[ending-style]:duration-[calc(var(--duration-micro)_-_30ms)] data-[ending-style]:ease-[var(--ease-exit)] data-[instant]:transition-none motion-reduce:transition-none";
 
 type Align = "start" | "center" | "end";
 
@@ -80,7 +80,7 @@ function DropdownMenuContent({
           ref={ref}
           data-slot="dropdown-menu-content"
           className={cn(
-            "min-w-45 overflow-hidden p-6 text-foreground",
+            "min-w-45 overflow-hidden p-6 text-ink",
             popupMotion,
             className,
           )}
@@ -119,12 +119,12 @@ function DropdownMenuItem({
         onSelect?.(event.nativeEvent);
       }}
       className={cn(
-        "relative flex cursor-default select-none items-center gap-2 rounded-control px-6 py-6 text-[13px] outline-hidden transition-colors",
-        "data-[highlighted]:bg-muted/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-default select-none items-center gap-2 rounded-control px-6 py-6 text-control outline-hidden transition-colors",
+        "data-[highlighted]:bg-well/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         inset && "pl-6",
         destructive
-          ? "text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive"
-          : "text-foreground",
+          ? "text-error-ink data-[highlighted]:bg-error/10 data-[highlighted]:text-error-ink"
+          : "text-ink",
         className,
       )}
       {...props}

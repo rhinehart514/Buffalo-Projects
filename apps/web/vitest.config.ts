@@ -119,7 +119,6 @@ export default defineConfig(({ mode }) => {
           // Generated supply snapshots are data fixtures, not executable behavior.
           "src/data/43north-jobs.ts",
           "src/data/buffalo-jobs.ts",
-          "src/tokens/generated/scales.ts",
           // Local screenshot utility; browser behavior is verified separately.
           "bp-shot.mjs",
           // Barrel/re-export files (zero logic, just re-exports)

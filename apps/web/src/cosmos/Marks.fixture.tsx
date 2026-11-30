@@ -36,13 +36,13 @@ function Marks() {
     <Screen>
       <header>
         <p className="eyebrow-strong">Primitives</p>
-        <h1 className="mt-2 text-3xl font-semibold">Marks and figures</h1>
+        <h1 className="mt-2 text-page font-medium">Marks and figures</h1>
       </header>
 
       <FixtureSection title="Check: off, on, some">
         <div className="flex items-center gap-6">
           {(["off", "on", "some"] as const).map((state) => (
-            <span key={state} className="flex items-center gap-2 text-sm">
+            <span key={state} className="flex items-center gap-2 text-body">
               <Check state={state} />
               {state}
             </span>
@@ -55,7 +55,7 @@ function Marks() {
           {keyGrounds.map((on) => (
             <span
               key={on ?? "default"}
-              className="flex items-center gap-2 text-sm"
+              className="flex items-center gap-2 text-body"
             >
               <Key on={on}>Esc</Key>
               {on ?? "default"}
@@ -66,7 +66,7 @@ function Marks() {
       </FixtureSection>
 
       <FixtureSection title="Count: counts up, then steps to a new figure">
-        <div className="flex items-center gap-4 text-2xl font-semibold">
+        <div className="flex items-center gap-4 text-title font-medium">
           <span>
             <Count to={openRoles} /> open roles
           </span>
@@ -86,7 +86,7 @@ function Marks() {
       >
         <div className="flex flex-wrap items-center gap-4">
           {icons.map((name) => (
-            <span key={name} className="flex items-center gap-2 text-sm">
+            <span key={name} className="flex items-center gap-2 text-body">
               <Icon name={name} />
               {name}
             </span>

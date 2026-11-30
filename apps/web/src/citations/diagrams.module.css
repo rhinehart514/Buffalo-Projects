@@ -3,8 +3,8 @@
  * axes, gridlines or legends; blue is the occupation in question.
  */
 .plate {
-  background: hsl(var(--foundation-text));
-  color: hsl(var(--foundation-surface));
+  background: var(--color-ink);
+  color: var(--color-card);
   border-radius: 8px;
 }
 
@@ -13,70 +13,58 @@
 }
 
 .plate .plateMuted {
-  color: color-mix(in srgb, hsl(var(--foundation-surface)) 72%, transparent);
+  color: color-mix(in srgb, var(--color-card) 72%, transparent);
 }
 
 .chip {
-  background: color-mix(
-    in srgb,
-    hsl(var(--foundation-surface)) 12%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--color-card) 12%, transparent);
   border-radius: 9999px;
 }
 
 .tile {
-  background: var(--bp-field-secondary);
+  background: var(--color-hover);
   border-radius: 8px;
 }
 
 .ink {
-  background: color-mix(
-    in srgb,
-    hsl(var(--foundation-muted)) 60%,
-    hsl(var(--foundation-surface))
-  );
+  background: color-mix(in srgb, var(--color-ink-2) 60%, var(--color-card));
 }
 
 .inkStrong {
-  background: hsl(var(--foundation-muted));
+  background: var(--color-ink-2);
 }
 
 .inkFaint {
-  background: hsl(var(--foundation-pressed));
+  background: var(--color-hover);
 }
 
 .blue {
-  background: hsl(var(--primary));
+  background: var(--color-action);
 }
 
 .blueText {
-  color: var(--bp-signal-ink);
+  color: var(--color-link);
 }
 
 .onPlateInk {
-  background: hsl(var(--lake-600));
+  background: hsl(var(--color-link));
 }
 
 .onPlateBlue {
-  background: var(--bp-blue);
+  background: var(--color-action);
 }
 
 .onPlateBlueText {
-  color: hsl(var(--blue-300));
+  color: var(--color-live);
 }
 
 .onPlateFaint {
-  background: color-mix(
-    in srgb,
-    hsl(var(--foundation-surface)) 20%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--color-card) 20%, transparent);
 }
 
 /* The one a pointer is on, when it is not the one in question. */
 .inkActive {
-  background: hsl(var(--foundation-text));
+  background: var(--color-ink);
 }
 
 .rounded {

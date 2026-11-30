@@ -10,8 +10,6 @@ import { ProjectAsksSection } from "@/profile/ProjectAsksSection";
 import { ProjectIncomingSection } from "@/profile/ProjectIncoming";
 import { ProjectParticipationSection } from "@/profile/ProjectParticipation";
 
-import "@/tokens/profileInstrument.css";
-
 /**
  * The owner edits where they look. The server draws this project's page for
  * everyone; when the signed-in reader is the person whose page it is, the

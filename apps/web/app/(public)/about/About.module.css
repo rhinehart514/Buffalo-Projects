@@ -14,41 +14,41 @@
   max-width: 14ch;
   margin: 32px 0;
   font-size: clamp(56px, 6.8vw, 104px);
-  line-height: 1;
-  letter-spacing: -0.055em;
-  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
   text-wrap: balance;
 }
 .introduction {
   max-width: 50ch;
-  font-size: 20px;
+  font-size: var(--text-title);
   line-height: 32px;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 .principles {
   padding: 24px 0;
-  border-top: 1px solid var(--bp-border-strong);
+  border-top: 1px solid var(--color-line-strong);
 }
 .story {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 80px;
-  color: var(--bp-text-muted);
-  font-size: 16px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   line-height: 28px;
 }
 .story > section {
   padding: 48px 0 64px;
-  border-top: 1px solid var(--bp-border);
+  border-top: 1px solid var(--color-line);
   scroll-margin-top: 80px;
 }
 .story > section > h2 {
   max-width: 21ch;
   margin: 24px 0;
   font-size: clamp(28px, 3vw, 44px);
-  line-height: 1.12;
-  letter-spacing: -0.04em;
-  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
 }
 .story > section > p:not(:first-child) {
   max-width: 58ch;
@@ -58,7 +58,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 80px;
-  border-top: 2px solid var(--bp-text);
+  border-top: 2px solid var(--color-ink);
 }
 .chapter > p:first-child {
   grid-column: 1;
@@ -85,26 +85,26 @@
   grid-template-columns: 1fr 24px;
   gap: 24px;
   padding: 24px;
-  border-radius: var(--bp-radius);
-  background: var(--bp-field-secondary);
-  color: var(--bp-text);
-  font-size: 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-hover);
+  color: var(--color-ink);
+  font-size: var(--text-title);
   line-height: 28px;
   transition: background 120ms ease;
 }
 @media (hover: hover) {
   .releaseNav a:hover {
-    background: var(--bp-signal-surface);
+    background: var(--color-live-tint);
   }
 }
 .releaseNav a > span:first-child {
   grid-column: 1 / -1;
-  font-size: 12px;
+  font-size: var(--text-meta);
   line-height: 16px;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 .page a:focus-visible {
-  outline: 2px solid var(--bp-signal-ink);
+  outline: 2px solid var(--color-link);
   outline-offset: 4px;
 }
 .story > nav:last-child {
@@ -138,7 +138,7 @@
     font-size: clamp(44px, 11vw, 64px);
   }
   .introduction {
-    font-size: 18px;
+    font-size: var(--text-title);
     line-height: 28px;
   }
   .story,
@@ -160,7 +160,7 @@
     grid-template-columns: 24px 1fr 24px;
     padding: 16px;
     gap: 16px;
-    font-size: 16px;
+    font-size: var(--text-body);
     line-height: 24px;
   }
 }

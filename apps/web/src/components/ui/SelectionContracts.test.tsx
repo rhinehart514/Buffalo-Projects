@@ -39,12 +39,12 @@ describe("selection component contracts", () => {
       "h-auto",
       "p-6",
       "ui-size-md",
-      "text-sm",
+      "text-body",
       "caller-filter",
     );
     const small = screen.getByRole("button", { name: "Open now" });
     expect(small).toHaveClass("ui-size-sm");
-    expect(small).not.toHaveClass("text-sm");
+    expect(small).not.toHaveClass("text-body");
     const chip = screen.getByRole("button", { name: "Verified" });
     expect(chip).toHaveAttribute("data-slot", "toggle-chip");
     expect(chip).toHaveClass(

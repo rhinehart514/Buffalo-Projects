@@ -8,17 +8,17 @@
 .rule {
   margin-top: 1rem;
   font-size: clamp(2.25rem, 5.4cqi, 4.25rem);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
 }
 
 .lead {
   width: min(26rem, 100%);
   margin-top: 1.5rem;
-  color: var(--muted);
-  font-size: 1.0625rem;
-  line-height: 1.55;
+  color: var(--color-well);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .section {
@@ -40,19 +40,19 @@
 }
 
 .meta {
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
+  color: var(--color-well);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-micro);
   text-transform: uppercase;
 }
 
 .itemTitle {
   margin: 0;
   font-size: clamp(1.25rem, 2.4cqi, 1.75rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-snug);
   overflow-wrap: anywhere;
 }
 
@@ -70,15 +70,15 @@
 
 .text {
   max-width: 44rem;
-  font-size: 1.0625rem;
-  line-height: 1.45;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .action {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -99,9 +99,9 @@
 
 .empty p {
   max-width: 40rem;
-  color: var(--muted);
-  font-size: 1.125rem;
-  line-height: 1.5;
+  color: var(--color-well);
+  font-size: var(--text-title);
+  line-height: var(--leading-body);
 }
 
 .more {

@@ -18,10 +18,8 @@ export function CountTile({ label, value }: { label: string; value: number }) {
   // (live/done/selected), never used to color an arbitrary category count.
   return (
     <Plate padding="sm" radius="lg" className="font-sans">
-      <p className="text-2xl font-semibold tabular-nums text-foreground">
-        {value}
-      </p>
-      <p className="mt-1 text-xs font-medium uppercase tracking-wide text-foreground-secondary">
+      <p className="text-title font-medium tabular-nums text-ink">{value}</p>
+      <p className="mt-1 text-meta font-medium uppercase tracking-micro text-ink-2">
         {label}
       </p>
     </Plate>
@@ -47,7 +45,7 @@ export function IconAction({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={cn(destructive && "text-destructive hover:bg-destructive/10")}
+      className={cn(destructive && "text-error-ink hover:bg-error/10")}
     >
       {icon}
     </Button>

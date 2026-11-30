@@ -18,9 +18,9 @@
   gap: 2px 16px;
   padding: 8px 12px;
   border: 0;
-  border-radius: var(--fi-r-control);
+  border-radius: var(--radius-control);
   background: none;
-  color: var(--fi-ink);
+  color: var(--color-ink);
   cursor: pointer;
   font: inherit;
   grid-template-areas:
@@ -28,21 +28,21 @@
     "means mark";
   grid-template-columns: minmax(0, 1fr) auto;
   text-align: start;
-  transition: background-color var(--fi-quick) ease-out;
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
   .level:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
 .level[aria-checked="true"] {
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 .level:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: -2px;
 }
 
@@ -50,20 +50,20 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   grid-area: word;
 }
 
 .means {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   grid-area: means;
 }
 
 .mark {
   display: inline-flex;
-  color: var(--fi-ink);
+  color: var(--color-ink);
   grid-area: mark;
 }
 
@@ -89,21 +89,21 @@
   min-height: 36px;
   align-items: center;
   gap: 12px;
-  font-size: var(--fi-type-body);
+  font-size: var(--text-body);
 }
 
 .people > li > span:nth-child(2) {
   min-width: 0;
   flex: 1;
   overflow: hidden;
-  color: var(--fi-ink);
+  color: var(--color-ink);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .role {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 .add {

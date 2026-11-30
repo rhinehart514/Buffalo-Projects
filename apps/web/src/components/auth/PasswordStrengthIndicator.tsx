@@ -17,10 +17,10 @@ export function PasswordStrengthIndicator({
 
   const strength = requirements.filter((req) => req.test(password)).length;
   const strengthMeta = [
-    { label: "Weak", bar: "bg-destructive", text: "text-destructive" },
-    { label: "Fair", bar: "bg-warning", text: "text-warning" },
-    { label: "Good", bar: "bg-foreground/65", text: "text-foreground" },
-    { label: "Strong", bar: "bg-success", text: "text-success" },
+    { label: "Weak", bar: "bg-error", text: "text-error-ink" },
+    { label: "Fair", bar: "bg-warn", text: "text-warn-ink" },
+    { label: "Good", bar: "bg-ink/65", text: "text-ink" },
+    { label: "Strong", bar: "bg-live", text: "text-link" },
   ][Math.max(0, strength - 1)]!;
 
   return (
@@ -39,10 +39,8 @@ export function PasswordStrengthIndicator({
         className="flex flex-col gap-2"
       >
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[12px] text-foreground-secondary">
-            Password strength
-          </span>
-          <span className={cn("text-[12px] font-medium", strengthMeta.text)}>
+          <span className="text-meta text-ink-2">Password strength</span>
+          <span className={cn("text-meta font-medium", strengthMeta.text)}>
             {strengthMeta.label}
           </span>
         </div>
@@ -51,8 +49,8 @@ export function PasswordStrengthIndicator({
             <div
               key={level}
               className={cn(
-                "h-1 flex-1 rounded-control transition-colors duration-[var(--bp-motion-state)] motion-reduce:transition-none",
-                level <= strength ? strengthMeta.bar : "bg-muted",
+                "h-1 flex-1 rounded-control transition-colors duration-[var(--duration-snap)] motion-reduce:transition-none",
+                level <= strength ? strengthMeta.bar : "bg-well",
               )}
             />
           ))}
@@ -64,26 +62,19 @@ export function PasswordStrengthIndicator({
           {requirements.map((req) => {
             const passed = req.test(password);
             return (
-              <li
-                key={req.label}
-                className="flex items-center gap-2 text-[12px]"
-              >
+              <li key={req.label} className="flex items-center gap-2 text-meta">
                 <span
                   aria-hidden
                   className={cn(
-                    "flex size-4 shrink-0 items-center justify-center rounded-control border transition-colors duration-[var(--bp-motion-micro)] motion-reduce:transition-none",
+                    "flex size-4 shrink-0 items-center justify-center rounded-control border transition-colors duration-[var(--duration-micro)] motion-reduce:transition-none",
                     passed
-                      ? "border-success/35 bg-success/10 text-success"
-                      : "border-border text-transparent",
+                      ? "border-live/35 bg-live/10 text-link"
+                      : "border-line text-transparent",
                   )}
                 >
                   <Check className="size-3" strokeWidth={2.2} />
                 </span>
-                <span
-                  className={cn(
-                    passed ? "text-foreground" : "text-foreground-secondary",
-                  )}
-                >
+                <span className={cn(passed ? "text-ink" : "text-ink-2")}>
                   {req.label}
                 </span>
                 <span className="sr-only">

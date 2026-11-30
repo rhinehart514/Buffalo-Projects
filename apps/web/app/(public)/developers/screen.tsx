@@ -54,7 +54,7 @@ function PackageLink({ name }: { name: string }) {
       href={`https://www.npmjs.com/package/${name}`}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn("font-sans text-[13px]", inlineLink)}
+      className={cn("font-sans text-control", inlineLink)}
     >
       {name} on npm
     </a>
@@ -69,9 +69,9 @@ function ContractItem({
   children: ReactNode;
 }) {
   return (
-    <div className="border-t border-border py-5 first:border-t-0 first:pt-0 last:pb-0">
-      <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
-      <p className="mt-2 max-w-[62ch] text-[14px] leading-[1.6] text-foreground-secondary">
+    <div className="border-t border-line py-5 first:border-t-0 first:pt-0 last:pb-0">
+      <h3 className="text-body font-medium text-ink">{title}</h3>
+      <p className="mt-2 max-w-[62ch] text-body leading-body text-ink-2">
         {children}
       </p>
     </div>
@@ -87,8 +87,8 @@ function SetupStep({
 }) {
   return (
     <article className="min-w-0">
-      <h3 className="text-[16px] font-semibold text-foreground">{title}</h3>
-      <div className="mt-3 space-y-3 text-[14px] leading-[1.6] text-foreground-secondary">
+      <h3 className="text-body font-medium text-ink">{title}</h3>
+      <div className="mt-3 space-y-3 text-body leading-body text-ink-2">
         {children}
       </div>
     </article>
@@ -97,9 +97,9 @@ function SetupStep({
 
 function Limit({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <li className="border-t border-border py-5 first:border-t-0 first:pt-0">
-      <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
-      <div className="mt-2 max-w-[70ch] text-[14px] leading-[1.65] text-foreground-secondary">
+    <li className="border-t border-line py-5 first:border-t-0 first:pt-0">
+      <h3 className="text-body font-medium text-ink">{title}</h3>
+      <div className="mt-2 max-w-[70ch] text-body leading-body text-ink-2">
         {children}
       </div>
     </li>
@@ -108,13 +108,13 @@ function Limit({ title, children }: { title: string; children: ReactNode }) {
 
 function Hero() {
   return (
-    <section className="border-b border-border">
+    <section className="border-b border-line">
       <div className="mx-auto max-w-260 px-6 pb-14 pt-20 md:px-10 md:pb-16 md:pt-28">
         <p className="eyebrow">Developers</p>
-        <h1 className="mt-6 max-w-[16ch] text-balance text-[44px] font-semibold leading-[1.02] tracking-normal sm:text-[64px] md:text-[72px]">
+        <h1 className="mt-6 max-w-[16ch] text-balance text-hero font-medium leading-tight tracking-normal sm:text-hero md:text-hero">
           Build with Buffalo jobs and events.
         </h1>
-        <p className="mt-7 max-w-[64ch] text-[16px] leading-[1.65] text-foreground-secondary md:text-[18px]">
+        <p className="mt-7 max-w-[64ch] text-body leading-body text-ink-2 md:text-title">
           Current openings and events across Buffalo and Western New York, from
           a JSON API, MCP servers for AI assistants, and open CSV files. Free,
           and no account or API key is needed.
@@ -141,19 +141,16 @@ function Surfaces() {
     <DocSection id="surfaces" eyebrow="What you can use" title="Seven ways in.">
       <ul className="mt-9 grid gap-x-10 gap-y-7 md:grid-cols-2">
         {SURFACES.map((surface) => (
-          <li
-            key={surface.name}
-            className="min-w-0 border-t border-border pt-5"
-          >
-            <h3 className="text-[16px] font-semibold text-foreground">
+          <li key={surface.name} className="min-w-0 border-t border-line pt-5">
+            <h3 className="text-body font-medium text-ink">
               <a className="hover:underline" href={surface.href}>
                 {surface.name}
               </a>
             </h3>
-            <p className="mt-1 break-words font-mono text-[12.5px] text-foreground-secondary">
+            <p className="mt-1 break-words font-sans text-meta text-ink-2">
               {surface.endpoint}
             </p>
-            <p className="mt-2 text-[14px] leading-[1.6] text-foreground-secondary">
+            <p className="mt-2 text-body leading-body text-ink-2">
               {surface.summary}
             </p>
           </li>
@@ -179,7 +176,7 @@ function Quickstart() {
       <div className="mt-4">
         <CodeBlock label="Next page request">{JOBS_NEXT_PAGE_CURL}</CodeBlock>
       </div>
-      <div className="mt-6 flex flex-wrap gap-6 text-[14px]">
+      <div className="mt-6 flex flex-wrap gap-6 text-body">
         <a className={inlineLink} href="/api/jobs?limit=5">
           Open the JSON response
         </a>
@@ -202,17 +199,17 @@ function McpSetup() {
         The MCP servers are read-only and use Streamable HTTP. There is no
         sign-in: leave authentication off when your client asks.
       </p>
-      <dl className="mt-7 grid gap-3 text-[14px] leading-[1.6] sm:grid-cols-[180px_minmax(0,1fr)]">
-        <dt className="font-semibold text-foreground">Jobs</dt>
-        <dd className="break-words font-mono text-[13px] text-foreground-secondary">
+      <dl className="mt-7 grid gap-3 text-body leading-body sm:grid-cols-[180px_minmax(0,1fr)]">
+        <dt className="font-medium text-ink">Jobs</dt>
+        <dd className="break-words font-sans text-control text-ink-2">
           {JOBS_MCP_URL}
         </dd>
-        <dt className="font-semibold text-foreground">Events</dt>
-        <dd className="break-words font-mono text-[13px] text-foreground-secondary">
+        <dt className="font-medium text-ink">Events</dt>
+        <dd className="break-words font-sans text-control text-ink-2">
           {EVENTS_MCP_URL}
         </dd>
-        <dt className="font-semibold text-foreground">Everything public</dt>
-        <dd className="break-words font-mono text-[13px] text-foreground-secondary">
+        <dt className="font-medium text-ink">Everything public</dt>
+        <dd className="break-words font-sans text-control text-ink-2">
           {PUBLIC_MCP_URL}
         </dd>
       </dl>
@@ -225,16 +222,15 @@ function McpSetup() {
         <SetupStep title="Claude">
           <p>
             In Claude, open Settings, then Connectors, and choose{" "}
-            <strong className="text-foreground">Add custom connector</strong>.
-            Name it Buffalo Jobs and paste the Jobs URL above. Do the same for
-            Events if you want both.
+            <strong className="text-ink">Add custom connector</strong>. Name it
+            Buffalo Jobs and paste the Jobs URL above. Do the same for Events if
+            you want both.
           </p>
         </SetupStep>
         <SetupStep title="ChatGPT">
           <p>
-            Open ChatGPT Plugins, select{" "}
-            <strong className="text-foreground">+</strong>, then{" "}
-            <strong className="text-foreground">Add custom MCP server</strong>,
+            Open ChatGPT Plugins, select <strong className="text-ink">+</strong>
+            , then <strong className="text-ink">Add custom MCP server</strong>,
             and paste <Code>{PUBLIC_MCP_URL}</Code>. It carries the jobs and
             events tools together.{" "}
             <Link className={inlineLink} href="/chatgpt">
@@ -252,8 +248,8 @@ function McpSetup() {
           </CodeBlock>
         </SetupStep>
       </div>
-      <h3 className="mt-12 text-[16px] font-semibold text-foreground">Tools</h3>
-      <ul className="mt-3 max-w-[70ch] space-y-2 text-[14px] leading-[1.6] text-foreground-secondary">
+      <h3 className="mt-12 text-body font-medium text-ink">Tools</h3>
+      <ul className="mt-3 max-w-[70ch] space-y-2 text-body leading-body text-ink-2">
         <li>
           <Code>search_jobs</Code>: describe what you want in plain language in{" "}
           <Code>query</Code>, or use explicit filters. The result&apos;s{" "}
@@ -298,17 +294,17 @@ function JobsApiReference() {
         lists the allowed values.
       </p>
       <div className="mt-8 overflow-x-auto">
-        <table className="w-full border-collapse text-left text-[14px] leading-[1.55]">
+        <table className="w-full border-collapse text-left text-body leading-body">
           <caption className="sr-only">Jobs API query parameters</caption>
           <thead>
-            <tr className="border-b border-border">
+            <tr className="border-b border-line">
               <th
                 scope="col"
-                className="w-[38%] py-3 pr-4 font-semibold text-foreground sm:w-42.5 sm:pr-6"
+                className="w-[38%] py-3 pr-4 font-medium text-ink sm:w-42.5 sm:pr-6"
               >
                 Parameter
               </th>
-              <th scope="col" className="py-3 font-semibold text-foreground">
+              <th scope="col" className="py-3 font-medium text-ink">
                 Values
               </th>
             </tr>
@@ -317,22 +313,18 @@ function JobsApiReference() {
             {JOBS_PARAMETERS.map((parameter) => (
               <tr
                 key={parameter.name}
-                className="border-b border-border align-top"
+                className="border-b border-line align-top"
               >
-                <td className="break-all py-3 pr-4 font-mono text-[13px] text-foreground sm:pr-6">
+                <td className="break-all py-3 pr-4 font-sans text-control text-ink sm:pr-6">
                   {parameter.name}
                 </td>
-                <td className="py-3 text-foreground-secondary">
-                  {parameter.values}
-                </td>
+                <td className="py-3 text-ink-2">{parameter.values}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <h3 className="mt-12 text-[16px] font-semibold text-foreground">
-        Sample response
-      </h3>
+      <h3 className="mt-12 text-body font-medium text-ink">Sample response</h3>
       <p className={cn("mt-3", prose)}>
         A real response from October 26, 2026, trimmed to one job and the main
         coverage fields. <Code>jobs</Code>, <Code>pagination</Code>, and{" "}
@@ -501,11 +493,11 @@ function DataQuality() {
 function AccountTools() {
   return (
     <>
-      <section id="install" className="border-b border-border">
+      <section id="install" className="border-b border-line">
         <div className="mx-auto max-w-260 px-6 py-14 md:px-10 md:py-18">
           <span id="auth" aria-hidden="true" className="block scroll-mt-24" />
           <p className="eyebrow">Existing accounts</p>
-          <h2 className="mt-5 max-w-[24ch] text-[28px] font-semibold leading-[1.12] sm:text-[36px]">
+          <h2 className="mt-5 max-w-[24ch] text-number font-medium leading-tight sm:text-page">
             Tools for existing accounts.
           </h2>
           <p className={cn("mt-5", prose)}>
@@ -519,7 +511,7 @@ function AccountTools() {
             <article id="cli" className="min-w-0">
               <p className="eyebrow mb-3">CLI</p>
               <CodeBlock>{cliInstall}</CodeBlock>
-              <p className="mt-4 text-[14px] leading-[1.6] text-foreground-secondary">
+              <p className="mt-4 text-body leading-body text-ink-2">
                 The installed binary owns the current command reference. Run{" "}
                 <Code>buffalo --help</Code> instead of relying on a copied
                 command catalog.
@@ -542,7 +534,7 @@ function AccountTools() {
               />
               <p className="eyebrow mb-3">Account MCP</p>
               <CodeBlock>{mcpConfig}</CodeBlock>
-              <p className="mt-4 text-[14px] leading-[1.6] text-foreground-secondary">
+              <p className="mt-4 text-body leading-body text-ink-2">
                 A connected MCP client receives the current tools, resources,
                 prompts, and their write annotations directly from the running
                 server. The protocol discovery result is the reference.
@@ -555,14 +547,14 @@ function AccountTools() {
         </div>
       </section>
 
-      <section id="boundary" className="border-b border-border">
+      <section id="boundary" className="border-b border-line">
         <div className="mx-auto grid max-w-260 gap-10 px-6 py-14 md:grid-cols-[minmax(0,1fr)_minmax(280px,0.72fr)] md:px-10 md:py-18">
           <div>
             <p className="eyebrow">Contract</p>
-            <h2 className="mt-5 max-w-[26ch] text-[28px] font-semibold leading-[1.12] sm:text-[36px]">
+            <h2 className="mt-5 max-w-[26ch] text-number font-medium leading-tight sm:text-page">
               Your account and your work.
             </h2>
-            <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.65] text-foreground-secondary">
+            <p className="mt-5 max-w-[62ch] text-body leading-body text-ink-2">
               These adapters are ways to use the inherited Projects boundary.
               They do not create a separate developer product, transfer Project
               ownership, or turn private work into public data.
@@ -586,10 +578,10 @@ function AccountTools() {
         </div>
       </section>
 
-      <section id="json" className="border-b border-border">
+      <section id="json" className="border-b border-line">
         <div className="mx-auto max-w-260 px-6 py-14 md:px-10 md:py-18">
           <p className="eyebrow">Public projection</p>
-          <h2 className="mt-5 max-w-[28ch] text-[28px] font-semibold leading-[1.12] sm:text-[36px]">
+          <h2 className="mt-5 max-w-[28ch] text-number font-medium leading-tight sm:text-page">
             Structured JSON for shared builder records.
           </h2>
           <p className={cn("mt-5", prose)}>
@@ -608,7 +600,7 @@ function AccountTools() {
 
 export function DevelopersScreen() {
   return (
-    <div className="bg-background text-foreground">
+    <div className="bg-canvas text-ink">
       <Hero />
       <Surfaces />
       <Quickstart />

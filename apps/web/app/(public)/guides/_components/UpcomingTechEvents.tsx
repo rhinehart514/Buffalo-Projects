@@ -12,7 +12,7 @@ export function UpcomingTechEvents({
 }) {
   return (
     <section>
-      <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
+      <h2 className="text-number font-medium tracking-display text-ink">
         {heading}
       </h2>
       {upcoming.rows.length ? (

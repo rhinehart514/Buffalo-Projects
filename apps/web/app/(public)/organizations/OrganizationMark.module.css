@@ -7,19 +7,19 @@
   place-items: center;
   overflow: hidden;
   border-radius: 12px;
-  background: var(--bp-surface);
-  box-shadow: var(--bp-shadow-control);
-  color: var(--bp-text);
-  font-size: 15px;
-  line-height: 1;
-  font-weight: 600;
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-tight);
+  font-weight: var(--font-weight-medium);
   letter-spacing: 0;
 }
 .mark[data-size="page"] {
   width: 64px;
   height: 64px;
   border-radius: 16px;
-  font-size: 20px;
+  font-size: var(--text-title);
 }
 .mark img {
   width: 100%;

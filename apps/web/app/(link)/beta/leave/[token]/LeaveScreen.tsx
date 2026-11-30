@@ -18,13 +18,13 @@ export function LeaveScreen({
 }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-6 px-6 py-16">
-      <p className="text-sm font-semibold text-foreground">Buffalo Projects</p>
+      <p className="text-body font-medium text-ink">Buffalo Projects</p>
       {view.kind === "invalid" ? (
         <>
-          <h1 className="text-3xl font-semibold text-foreground">
+          <h1 className="text-page font-medium text-ink">
             This link doesn&rsquo;t work.
           </h1>
-          <p className="text-foreground-secondary">
+          <p className="text-ink-2">
             Nothing was changed. Open the link from your most recent Buffalo
             Projects email, or sign in to leave the list from your profile.
           </p>
@@ -33,16 +33,16 @@ export function LeaveScreen({
 
       {view.kind === "waiting" ? (
         <>
-          <h1 className="text-3xl font-semibold text-foreground">
+          <h1 className="text-page font-medium text-ink">
             Take {view.email} off the list?
           </h1>
-          <p className="text-foreground-secondary">
+          <p className="text-ink-2">
             You&rsquo;ll lose your place in line and what you told us
             you&rsquo;re making. You can join again later, at the end of the
             line.
           </p>
           {failed ? (
-            <p role="alert" className="text-foreground">
+            <p role="alert" className="text-ink">
               That didn&rsquo;t go through, and nothing was changed. Try again
               in a minute.
             </p>
@@ -58,10 +58,10 @@ export function LeaveScreen({
 
       {view.kind === "admitted" ? (
         <>
-          <h1 className="text-3xl font-semibold text-foreground">
+          <h1 className="text-page font-medium text-ink">
             {view.email} is already in.
           </h1>
-          <p className="text-foreground-secondary">
+          <p className="text-ink-2">
             You were let in, so there is no line to leave. To close your
             account, go to your account settings.
           </p>
@@ -75,12 +75,12 @@ export function LeaveScreen({
 
       {view.kind === "gone" ? (
         <>
-          <h1 className="text-3xl font-semibold text-foreground">
+          <h1 className="text-page font-medium text-ink">
             {view.email
               ? `${view.email} is not on the list.`
               : "This address is not on the list."}
           </h1>
-          <p className="text-foreground-secondary">
+          <p className="text-ink-2">
             You won&rsquo;t get any more emails about the list. If you change
             your mind, you can join again.
           </p>

@@ -15,10 +15,10 @@
 
 .title {
   margin: 0 0 4px;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-section);
-  font-weight: var(--fi-w-title);
-  letter-spacing: var(--fi-track-name);
+  color: var(--color-ink);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 .list {
@@ -33,7 +33,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 8px;
-  border-radius: var(--fi-r-control);
+  border-radius: var(--radius-control);
 }
 
 .head {
@@ -44,9 +44,9 @@
 }
 
 .name {
-  color: var(--fi-ink);
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
 
@@ -57,33 +57,33 @@
 
 .part {
   margin-inline-end: 8px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
 }
 
 .state {
   flex: none;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
 }
 
 .state[data-tone="good"] {
-  color: var(--fi-good);
+  color: var(--color-link);
 }
 
 .state[data-tone="yours"] {
-  color: var(--fi-blue-text);
+  color: var(--color-link);
 }
 
 .text,
 .note {
   margin: 0;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   max-width: 68ch;
   overflow-wrap: anywhere;
   white-space: pre-line;
@@ -91,8 +91,8 @@
 
 .facts {
   margin: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   overflow-wrap: anywhere;
 }
 
@@ -117,9 +117,9 @@
   flex-direction: column;
   gap: 16px;
   padding: 16px;
-  border-radius: var(--fi-r-sheet);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-float);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
 }
 
 .form {
@@ -130,27 +130,27 @@
 
 .panelWords {
   margin: 0;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .field {
   width: 100%;
   border: 0;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-ring-edge);
-  color: var(--fi-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: var(--color-ink);
   font: inherit;
-  font-size: var(--fi-type-name);
+  font-size: var(--text-body);
 }
 
 .tall {
   height: auto;
   min-height: 88px;
   padding: 10px 12px;
-  line-height: var(--fi-lh-body);
+  line-height: var(--leading-body);
   resize: vertical;
 }
 
@@ -164,16 +164,16 @@
 
 .problem {
   margin: 0;
-  color: var(--fi-danger);
-  font-size: var(--fi-type-label);
+  color: var(--color-error-ink);
+  font-size: var(--text-control);
 }
 
 .empty {
   margin: 0;
   max-width: 60ch;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 @media (max-width: 640px) {

@@ -1,26 +1,26 @@
 /* Build Season: a dark page in four parts, each over its own moving shader.
    Space does the grouping; there are no separator lines. */
 .page {
-  --night: var(--color-buildSeason-night);
-  --paper: var(--color-buildSeason-paper);
-  --ink: var(--color-buildSeason-ink);
-  --blue: var(--color-buildSeason-logoBlue);
-  --muted: var(--build-season-page-muted);
-  --faint: var(--color-buildSeason-faint);
+  --night: var(--season-night);
+  --paper: var(--season-paper);
+  --ink: var(--season-ink);
+  --blue: var(--season-logoblue);
+  --color-well: var(--build-season-page-muted);
+  --faint: var(--season-faint);
   --field: var(--build-season-page-field);
-  --mono: var(--font-bs-mono), ui-monospace, monospace;
+  --mono: var(--font-sans), ui-monospace, monospace;
 
   /* The email door draws with the Instrument roles; on this night page its
      words and links read in paper and the logo blue. */
-  --fi-ink: var(--paper);
-  --fi-muted: var(--muted);
-  --fi-blue-text: var(--blue);
+  --color-ink: var(--paper);
+  --color-ink-2: var(--color-well);
+  --color-link: var(--blue);
 
   position: relative;
-  margin-top: calc(-1 * var(--bp-public-nav-offset));
+  margin-top: calc(-1 * var(--layout-nav-offset));
   background: var(--night);
   color: var(--paper);
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-sans), sans-serif;
 }
 
 .page :where(h1, h2, h3, h4, a) {
@@ -76,7 +76,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px 32px;
-  padding: 72px max(var(--bp-padding), 3.3vw) var(--bp-padding);
+  padding: 72px max(calc(var(--spacing) * 8), 3.3vw) calc(var(--spacing) * 8);
   background: var(--build-season-bar-background);
 }
 
@@ -87,7 +87,7 @@
 }
 
 .page .flapsSmall {
-  --leaf: var(--color-buildSeason-flap);
+  --leaf: var(--season-flap);
   --ink: var(--paper);
   font-size: 15px;
 }
@@ -162,11 +162,11 @@
   max-width: 540px;
   flex: none;
   flex-direction: column;
-  gap: var(--bp-padding);
+  gap: calc(var(--spacing) * 8);
 }
 
 .page .flapsCount {
-  --leaf: var(--color-buildSeason-flap);
+  --leaf: var(--season-flap);
   --ink: var(--paper);
   font-family: var(--mono);
   font-size: 80px;
@@ -182,7 +182,7 @@
 }
 
 .pileCopy p {
-  color: var(--muted);
+  color: var(--color-well);
   font-size: 18px;
   line-height: 1.55;
   text-wrap: pretty;
@@ -250,7 +250,7 @@
 .appGroup {
   display: flex;
   flex-direction: column;
-  gap: var(--bp-grid);
+  gap: calc(var(--spacing) * 2);
 }
 
 .appGroup h4 {
@@ -294,7 +294,7 @@
   align-items: center;
   gap: 32px;
   margin: 0 auto;
-  padding: 120px var(--bp-padding) 150px;
+  padding: 120px calc(var(--spacing) * 8) 150px;
   text-align: center;
 }
 
@@ -308,7 +308,7 @@
 
 .flipSub {
   max-width: 720px;
-  color: var(--muted);
+  color: var(--color-well);
   font-size: 20px;
   line-height: 1.5;
   text-wrap: pretty;
@@ -318,7 +318,7 @@
   display: grid;
   width: min(1100px, 100%);
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 56px var(--bp-padding);
+  gap: 56px calc(var(--spacing) * 8);
   margin-top: 32px;
   justify-items: center;
   list-style: none;
@@ -332,7 +332,7 @@
 }
 
 .readMore {
-  color: var(--muted);
+  color: var(--color-well);
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.08em;
@@ -356,7 +356,7 @@
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: var(--bp-radius);
+  border-radius: var(--radius-card);
   background: var(--night);
   box-shadow: var(--build-season-sheet-box-shadow);
   color: var(--paper);
@@ -383,7 +383,7 @@
 .sheetBody {
   display: flex;
   flex-direction: column;
-  gap: var(--bp-grid);
+  gap: calc(var(--spacing) * 2);
   margin-top: -56px;
   padding: 0 32px 32px;
   text-align: start;
@@ -480,7 +480,7 @@
   padding: 6px 14px;
   cursor: pointer;
   border-radius: 999px;
-  color: var(--muted);
+  color: var(--color-well);
   font: inherit;
   font-size: 16px;
 }
@@ -520,7 +520,7 @@
 }
 
 .alsoWant {
-  color: var(--muted);
+  color: var(--color-well);
   font-size: 16px;
   font-weight: 400;
 }
@@ -549,12 +549,12 @@
   flex-direction: column;
   align-items: center;
   gap: 28px;
-  padding: 160px var(--bp-padding);
+  padding: 160px calc(var(--spacing) * 8);
   text-align: center;
 }
 
 .page .flapsDate {
-  --leaf: var(--color-buildSeason-flap);
+  --leaf: var(--season-flap);
   --ink: var(--paper);
   max-width: 100%;
   flex-wrap: wrap;
@@ -566,7 +566,7 @@
 
 .listLine {
   max-width: 620px;
-  color: var(--muted);
+  color: var(--color-well);
   font-size: 20px;
   line-height: 1.5;
   text-wrap: balance;
@@ -583,7 +583,7 @@
 
 .roles {
   display: flex;
-  gap: var(--bp-grid);
+  gap: calc(var(--spacing) * 2);
   margin-bottom: 12px;
 }
 
@@ -628,7 +628,7 @@
   .pileInner {
     flex-direction: column;
     align-items: flex-start;
-    padding: 120px var(--bp-padding) 80px;
+    padding: 120px calc(var(--spacing) * 8) 80px;
   }
 
   .pileCards {
@@ -765,7 +765,7 @@
   position: absolute;
   inset: 0;
   border-radius: calc(var(--u) * 10);
-  background: var(--color-buildSeason-flap);
+  background: var(--season-flap);
   backface-visibility: hidden;
 }
 

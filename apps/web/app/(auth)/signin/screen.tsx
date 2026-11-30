@@ -221,7 +221,7 @@ export function SignInScreen() {
   if (user && !forwardFailed) {
     return (
       <FocusShell>
-        <p role="status" className="text-sm text-foreground-secondary">
+        <p role="status" className="text-body text-ink-2">
           Opening your work…
         </p>
       </FocusShell>

@@ -10,21 +10,21 @@
   min-width: 0;
 }
 .findings h2 {
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-snug);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
 }
 .findings p {
   max-width: 75ch;
-  color: var(--bp-text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .findings a {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  color: var(--bp-signal-ink);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
@@ -32,15 +32,15 @@
   width: 100%;
   max-width: 1120px;
   border-collapse: collapse;
-  font-size: var(--text-sm);
-  line-height: var(--leading-snug);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
   font-variant-numeric: tabular-nums;
 }
 .table caption {
   padding: 12px 16px 4px;
-  color: var(--bp-text-muted);
-  font-size: var(--text-xs);
-  line-height: var(--leading-snug);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
   text-align: left;
 }
 .table th,
@@ -50,13 +50,13 @@
   vertical-align: top;
 }
 .table tbody tr:nth-child(odd) {
-  background: var(--bp-field);
+  background: var(--color-canvas);
 }
 .table thead th {
-  color: var(--bp-text-muted);
-  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
-  line-height: var(--leading-snug);
+  line-height: var(--leading-ui);
 }
 .table tbody th a {
   display: inline-flex;
@@ -69,11 +69,11 @@
   white-space: nowrap;
 }
 .note {
-  font-size: var(--text-xs);
-  line-height: var(--leading-normal);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
 }
 .attribution {
-  font-size: var(--text-xs);
-  line-height: var(--leading-normal);
-  color: var(--bp-text-faint);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
+  color: var(--color-ink-3);
 }

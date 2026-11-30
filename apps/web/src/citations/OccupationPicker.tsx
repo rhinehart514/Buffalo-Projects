@@ -57,7 +57,7 @@ export function OccupationPicker({
           onChange={(event) => setQuery(event.target.value)}
         />
       </div>
-      <p role="status" className="mt-3 text-[13px] text-[var(--bp-text-muted)]">
+      <p role="status" className="mt-3 text-control text-ink-2">
         {matches.length.toLocaleString("en-US")}{" "}
         {matches.length === 1 ? "occupation" : "occupations"}
       </p>
@@ -65,7 +65,7 @@ export function OccupationPicker({
         {matches.map((occupation) => (
           <li key={occupation.socCode} className="break-inside-avoid">
             <Link
-              className="inline-flex min-h-8 items-center text-[14px] leading-6 text-[var(--bp-text)] underline-offset-4 hover:underline"
+              className="inline-flex min-h-8 items-center text-body leading-body text-ink underline-offset-4 hover:underline"
               href={citationKitPath(occupation.socCode)}
               onPointerEnter={() => setMarked(occupation.socCode)}
               onPointerLeave={() => setMarked(null)}
@@ -75,7 +75,7 @@ export function OccupationPicker({
               {occupation.title}
             </Link>
             {occupation.openings > 0 ? (
-              <span className="ml-2 text-[12px] text-[var(--bp-text-muted)]">
+              <span className="ml-2 text-meta text-ink-2">
                 {occupation.openings.toLocaleString("en-US")} open
               </span>
             ) : null}

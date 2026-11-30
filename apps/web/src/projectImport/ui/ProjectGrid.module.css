@@ -3,15 +3,15 @@
    green measured), four type sizes (13, 14, 16, 32). */
 
 .page {
-  --bg: var(--project-grid-page-bg);
-  --raise: var(--project-grid-page-raise);
-  --line: var(--project-grid-page-line);
-  --ink: var(--project-grid-page-ink);
-  --muted: var(--project-grid-page-muted);
-  --faint: var(--project-grid-page-faint);
-  --late: var(--project-grid-page-late);
-  --fail: var(--project-grid-page-fail);
-  --good: var(--project-grid-page-good);
+  --bg: var(--color-canvas);
+  --raise: var(--color-card);
+  --line: var(--color-line);
+  --ink: var(--color-ink);
+  --muted: var(--color-ink-2);
+  --faint: var(--color-ink-2);
+  --late: var(--color-warn-ink);
+  --fail: var(--color-error-ink);
+  --good: var(--color-link);
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
 
   display: grid;
@@ -19,8 +19,8 @@
   min-height: calc(100dvh - 64px);
   background: var(--bg);
   color: var(--ink);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -39,7 +39,7 @@
 
 .mono {
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--muted);
 }
 
@@ -53,22 +53,22 @@
 
 .lateText {
   color: var(--late);
-  font-size: 13px;
+  font-size: var(--text-control);
 }
 
 .meta {
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--muted);
 }
 
 .notice {
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--late);
 }
 
 .link {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -84,16 +84,16 @@
 .display,
 .title {
   color: var(--ink);
-  font-size: 32px;
-  line-height: 1.15;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-size: var(--text-page);
+  line-height: var(--leading-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 .lede {
-  font-size: 16px;
+  font-size: var(--text-body);
   color: var(--muted);
-  line-height: 1.55;
+  line-height: var(--leading-body);
 }
 
 .primary {
@@ -106,15 +106,15 @@
   border-radius: 12px;
   background: var(--ink);
   color: var(--bg);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .primary small {
   font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 400;
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-normal);
   opacity: 0.6;
 }
 
@@ -135,14 +135,14 @@
 }
 
 .aside {
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--muted);
 }
 
 .aside code,
 .command {
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--ink);
   word-break: break-all;
 }
@@ -150,10 +150,10 @@
 .secondary {
   align-self: flex-start;
   padding: 7px 12px;
-  border: var(--project-grid-secondary-border);
+  border: 1px solid var(--color-line-strong);
   border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
   color: var(--ink);
 }
 
@@ -167,7 +167,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
-  font-size: 16px;
+  font-size: var(--text-body);
 }
 
 .attention button {
@@ -193,7 +193,7 @@
 }
 
 .groupRow {
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--muted);
 }
 
@@ -207,7 +207,7 @@
 
 .headRow {
   padding-bottom: 6px;
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--faint);
 }
 
@@ -234,8 +234,8 @@
 }
 
 .project strong {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -243,7 +243,7 @@
 
 .project em {
   font-style: normal;
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--muted);
 }
 
@@ -259,7 +259,7 @@
   display: grid;
   place-items: center;
   background: var(--raise);
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--muted);
 }
 
@@ -295,17 +295,17 @@
   height: 56px;
   border-radius: 8px;
   text-align: left;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
 }
 
 .cell {
-  background: var(--project-grid-cell-background);
+  background: var(--color-well);
 }
 
 .empty {
-  border: var(--project-grid-empty-border);
-  font-weight: 400;
+  border: 1px solid var(--color-line);
+  font-weight: var(--font-weight-normal);
 }
 
 .empty .mono {
@@ -320,7 +320,7 @@
 
   .cell:hover,
   .empty:hover {
-    background: var(--project-grid-cell-hover-background);
+    background: var(--color-hover);
   }
 }
 
@@ -343,7 +343,7 @@
   display: block;
   height: 3px;
   border-radius: 2px;
-  background: var(--project-grid-track-background);
+  background: var(--color-hover);
 }
 
 .track b {
@@ -354,7 +354,7 @@
 }
 
 .active .track {
-  background: var(--project-grid-active-track-background);
+  background: var(--color-scrim);
 }
 
 .active .track b {
@@ -363,8 +363,8 @@
 
 .section {
   color: var(--ink);
-  font-size: 16px;
-  font-weight: 500;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .hidden ul {
@@ -376,7 +376,7 @@
 
 .hidden button {
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--muted);
 }
 
@@ -412,12 +412,12 @@
 }
 
 .source strong {
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .source em {
   font-style: normal;
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--muted);
 }
 
@@ -433,12 +433,12 @@
 .inspectorHead {
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--muted);
 }
 
 .inspectorHead button {
-  font-size: 16px;
+  font-size: var(--text-body);
   color: var(--muted);
 }
 
@@ -449,17 +449,17 @@
 }
 
 .verdict {
-  font-size: 32px;
-  line-height: 1.15;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-size: var(--text-page);
+  line-height: var(--leading-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
   color: var(--ink);
   overflow-wrap: anywhere;
 }
 
 .address {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   color: var(--ink);
   overflow-wrap: anywhere;
   text-decoration: underline;
@@ -468,8 +468,8 @@
 }
 
 .body {
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--muted);
 }
 
@@ -485,12 +485,12 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--late);
 }
 
 .footnote {
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--faint);
 }
 
@@ -522,7 +522,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--muted);
 }
 
@@ -534,7 +534,7 @@
   background: transparent;
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: var(--text-control);
 }
 
 .handoff {
@@ -555,7 +555,7 @@
   padding: 7px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--ink);
 }
 
@@ -569,8 +569,8 @@
   border-radius: 10px;
   background: var(--raise);
   font-family: var(--mono);
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: var(--text-control);
+  line-height: var(--leading-body);
   color: var(--ink);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -580,7 +580,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--text-control);
   color: var(--muted);
 }
 
@@ -590,5 +590,5 @@
   border-radius: 8px;
   background: transparent;
   color: var(--ink);
-  font-size: 14px;
+  font-size: var(--text-body);
 }

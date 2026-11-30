@@ -50,10 +50,14 @@ export async function buildWebDiscoveryApp({
       throw new Error(`Discovery image exceeds budget: ${path}`);
     media[path] = `data:image/webp;base64,${bytes.toString("base64")}`;
   }
-  const tokenCss = await readFile(
-    join(webDirectory, "src/styles/tokens.generated.css"),
-    "utf8",
-  );
+  // The widget reads four HSL channel triplets. They are the foundations'
+  // live, action, pressed and ink colors (src/styles/foundations.css).
+  const tokenCss = [
+    "--blue-300: 210.1 100% 52%;",
+    "--blue-500: 212.3 100% 47.6%;",
+    "--blue-900: 212.3 100% 36.1%;",
+    "--neutral-0: 240 10% 3.9%;",
+  ].join("\n");
   const webRequire = createRequire(new URL("../package.json", import.meta.url));
   const prettier = webRequire("prettier");
   const formatting = await prettier.resolveConfig(discoveryHtmlOutput);

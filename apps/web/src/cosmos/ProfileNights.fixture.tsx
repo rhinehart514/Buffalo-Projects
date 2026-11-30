@@ -49,7 +49,7 @@ const marks: PresenceMark[] = [
 ];
 
 export default (
-  <div className="mx-auto max-w-[1180px] bg-background p-6">
+  <div className="mx-auto max-w-[1180px] bg-canvas p-6">
     <ProfileNights marks={marks} />
   </div>
 );

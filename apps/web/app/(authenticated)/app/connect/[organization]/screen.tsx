@@ -225,7 +225,7 @@ export function ConnectProjectForm({
             {organization.displayName}
           </Link>
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-title font-medium tracking-display">
           {brief ? "Take on this brief" : "Connect a project"}
         </h1>
         <p className={styles["muted"]}>

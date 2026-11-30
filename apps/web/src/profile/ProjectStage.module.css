@@ -26,36 +26,36 @@
   min-width: 0;
   flex-direction: column;
   gap: 6px;
-  color: var(--fi-faint);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-3);
+  font-size: var(--text-control);
 }
 
 .bar {
   height: 6px;
   border-radius: 3px;
-  background: var(--fi-sunk2);
+  background: var(--color-hover);
 }
 
 .steps > li[data-state="reached"] {
-  color: var(--fi-text-2);
+  color: var(--color-ink-2);
 }
 
 .steps > li[data-state="reached"] > .bar {
-  background: var(--fi-ink);
+  background: var(--color-ink);
 }
 
 .steps > li[data-state="here"] {
-  color: var(--fi-ink);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
 }
 
 .steps > li[data-state="here"] > .bar {
-  background: var(--fi-ink);
+  background: var(--color-ink);
 }
 
 .next {
   margin: 2px 0 0;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }

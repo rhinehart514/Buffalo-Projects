@@ -38,7 +38,7 @@ export function DeleteAccountDialog({
         <Dialog.Backdrop
           render={
             <m.div
-              className="fixed inset-0 z-50 bg-background/60"
+              className="fixed inset-0 z-50 bg-canvas/60"
               initial={{ opacity: 0 }}
               animate={{ opacity: open ? 1 : 0 }}
               transition={
@@ -65,15 +65,15 @@ export function DeleteAccountDialog({
           }
         >
           <Plate radius="lg" padding="lg">
-            <Dialog.Title className={cn("text-foreground", fi["setLead"])}>
+            <Dialog.Title className={cn("text-ink", fi["setLead"])}>
               Type your handle to delete everything
             </Dialog.Title>
             <Dialog.Description
-              className={cn("mt-2 text-foreground-secondary", fi["setBody"])}
+              className={cn("mt-2 text-ink-2", fi["setBody"])}
             >
               Your account and everything in it is erased for good. To confirm,
               type{" "}
-              <span className={cn("text-foreground", fi["setStrong"])}>
+              <span className={cn("text-ink", fi["setStrong"])}>
                 {builderHandle}
               </span>
               .
@@ -93,10 +93,7 @@ export function DeleteAccountDialog({
                     type="button"
                     variant="ghost"
                     size="md"
-                    className={cn(
-                      "text-foreground-secondary hover:text-foreground",
-                      fi["setAction"],
-                    )}
+                    className={cn("text-ink-2 hover:text-ink", fi["setAction"])}
                   >
                     Cancel
                   </Button>

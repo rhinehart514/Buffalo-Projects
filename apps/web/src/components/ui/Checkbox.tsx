@@ -78,7 +78,7 @@ export function Checkbox({
       data-slot="checkbox-field"
       htmlFor={checkboxId}
       className={cn(
-        "flex min-h-11 cursor-pointer items-start gap-4 text-sm leading-relaxed",
+        "flex min-h-11 cursor-pointer items-start gap-4 text-body leading-body",
         props.disabled && "cursor-not-allowed opacity-70",
         className,
       )}
@@ -89,7 +89,7 @@ export function Checkbox({
           <span
             id={labelId}
             data-slot="checkbox-label"
-            className="block text-foreground"
+            className="block text-ink"
           >
             {label}
           </span>
@@ -98,7 +98,7 @@ export function Checkbox({
           <span
             id={descriptionId}
             data-slot="checkbox-description"
-            className="mt-0 block text-xs text-foreground-secondary"
+            className="mt-0 block text-meta text-ink-2"
           >
             {description}
           </span>
@@ -107,7 +107,7 @@ export function Checkbox({
           <span
             id={errorId}
             data-slot="checkbox-error"
-            className="mt-2 block text-xs text-destructive"
+            className="mt-2 block text-meta text-error-ink"
           >
             {error}
           </span>

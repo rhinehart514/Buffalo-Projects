@@ -72,7 +72,7 @@ export default function AboutPage() {
         </div>
         <div className={styles["principles"]}>
           <p className="eyebrow">Built here. For people here.</p>
-          <p className="mt-3 text-[13px] leading-6 text-[var(--bp-text-muted)]">
+          <p className="mt-3 text-control leading-body text-ink-2">
             Everything Buffalo Projects provides to an individual is free. Your
             work stays yours. Organizations and Space operators keep control of
             what they offer.
@@ -83,7 +83,7 @@ export default function AboutPage() {
       <div className={styles["story"]}>
         <section id="new-chapter" className={styles["chapter"]}>
           <p className="eyebrow">The next Buffalo Projects</p>
-          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+          <h2 className="text-number font-medium tracking-display text-ink">
             A new chapter for Buffalo Projects.
           </h2>
           <p className="mt-4">
@@ -119,7 +119,7 @@ export default function AboutPage() {
         </nav>
         <section id="spaces">
           <p className="eyebrow">01 / Spaces</p>
-          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+          <h2 className="text-number font-medium tracking-display text-ink">
             469 Franklin, our initial flagship Space
           </h2>
           <p className="mt-4">
@@ -143,7 +143,7 @@ export default function AboutPage() {
         </section>
         <section id="organizations">
           <p className="eyebrow">02 / Organizations</p>
-          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+          <h2 className="text-number font-medium tracking-display text-ink">
             More control over what you offer
           </h2>
           <p className="mt-4">
@@ -164,7 +164,7 @@ export default function AboutPage() {
         </section>
         <section id="your-work">
           <p className="eyebrow">03 / Your work</p>
-          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+          <h2 className="text-number font-medium tracking-display text-ink">
             Room for your own work
           </h2>
           <p className="mt-4">
@@ -180,7 +180,7 @@ export default function AboutPage() {
         </section>
         <section id="discovery">
           <p className="eyebrow">04 / Jobs + Events</p>
-          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+          <h2 className="text-number font-medium tracking-display text-ink">
             Keep finding what’s happening here
           </h2>
           <p className="mt-4">
@@ -199,7 +199,7 @@ export default function AboutPage() {
           </div>
         </section>
         <section>
-          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+          <h2 className="text-number font-medium tracking-display text-ink">
             Free for the person
           </h2>
           <p className="mt-4">
@@ -210,7 +210,7 @@ export default function AboutPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+          <h2 className="text-number font-medium tracking-display text-ink">
             Who is responsible
           </h2>
           <p className="mt-4">
@@ -219,7 +219,7 @@ export default function AboutPage() {
             labels plans as plans.
           </p>
         </section>
-        <nav className="flex flex-wrap gap-5 border-t border-[var(--bp-border)] pt-8 text-[13px] text-[var(--bp-text)]">
+        <nav className="flex flex-wrap gap-5 border-t border-line pt-8 text-control text-ink">
           <Link
             className="focus-blue underline underline-offset-4"
             href="/methodology/jobs-and-events"

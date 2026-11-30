@@ -48,7 +48,7 @@ function Entry() {
     <Screen>
       <header>
         <p className="eyebrow-strong">Primitives</p>
-        <h1 className="mt-2 text-3xl font-semibold">
+        <h1 className="mt-2 text-page font-medium">
           Suggestions and confirmation
         </h1>
       </header>
@@ -85,7 +85,7 @@ function Entry() {
           />
         </div>
         {removed ? (
-          <p className="text-sm text-foreground-secondary">
+          <p className="text-body text-ink-2">
             Confirmed. Nothing was removed; this is a fixture.
           </p>
         ) : null}

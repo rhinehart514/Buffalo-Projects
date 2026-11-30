@@ -15,12 +15,9 @@ export function CorrectionsSection({
     <section
       id="corrections"
       aria-labelledby="corrections-heading"
-      className="mt-12 max-w-[68ch] text-[15px] leading-7 text-[var(--bp-text-muted)]"
+      className="mt-12 max-w-[68ch] text-body leading-body text-ink-2"
     >
-      <h2
-        id="corrections-heading"
-        className="text-[24px] font-semibold text-[var(--bp-text)]"
-      >
+      <h2 id="corrections-heading" className="text-number font-medium text-ink">
         Corrections
       </h2>
       <p className="mt-4">
@@ -34,13 +31,11 @@ export function CorrectionsSection({
             <li key={`${entry.on}:${entry.scope}:${entry.text}`}>
               <time
                 dateTime={entry.on}
-                className="font-mono text-[13px] text-[var(--bp-text)]"
+                className="font-sans text-control text-ink"
               >
                 {entry.on}
               </time>{" "}
-              <span className="text-[var(--bp-text)]">
-                {SCOPE_LABELS[entry.scope]}.
-              </span>{" "}
+              <span className="text-ink">{SCOPE_LABELS[entry.scope]}.</span>{" "}
               {entry.text}
             </li>
           ))}

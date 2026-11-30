@@ -11,7 +11,7 @@ export default function DesignSystemDecorator({
 }: DesignSystemDecoratorProps) {
   return (
     <MotionProvider>
-      <div className="bp-system min-h-dvh bg-[var(--bp-field)] p-6 text-[var(--bp-text)] sm:p-6">
+      <div className="bp-system min-h-dvh bg-canvas p-6 text-ink sm:p-6">
         {children}
       </div>
     </MotionProvider>

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { installIcon } from "@/icons/installIcons";
-import { BUFFALO_BRAND } from "@/tokens";
+import { FOUNDATIONS } from "@/tokens/foundations";
 
 /** Install metadata belongs to the inherited private workspace, not intake. */
 export function workspaceManifest(): MetadataRoute.Manifest {
@@ -12,8 +12,8 @@ export function workspaceManifest(): MetadataRoute.Manifest {
       "Keep private projects, shipped work, and public proof together.",
     start_url: "/app",
     display: "standalone",
-    background_color: BUFFALO_BRAND.surface.primary,
-    theme_color: BUFFALO_BRAND.surface.primary,
+    background_color: FOUNDATIONS.canvas,
+    theme_color: FOUNDATIONS.canvas,
     orientation: "portrait-primary",
     categories: ["productivity"],
     icons: [

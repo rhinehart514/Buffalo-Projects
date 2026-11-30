@@ -6,8 +6,7 @@
 
 import type { Transition, Variants } from "motion/react";
 
-import { EASE, DURATION } from "@/tokens/motion";
-import { COLOR_PRIMITIVES } from "@/tokens/primitives/colors";
+import { DURATION, EASE, FOUNDATIONS } from "@/tokens/foundations";
 
 // Settle: enter decelerates hard, exit accelerates away, move is symmetric.
 
@@ -205,8 +204,8 @@ export const MOTION = { enter, exit, move, settle, emphasize } as const;
 // The trust-marker color arc, in token primitives (framer tweens hex, not CSS
 // vars). Blue = the live/active signal (`--success` is brand blue); neutral =
 // at rest. The two ramps are kept in sync with the semantic tokens by hand.
-const TRUST_BLUE = COLOR_PRIMITIVES.blue[400];
-const TRUST_NEUTRAL = COLOR_PRIMITIVES.neutral[500];
+const TRUST_BLUE = FOUNDATIONS.live;
+const TRUST_NEUTRAL = FOUNDATIONS.ink3;
 
 // CATCH — the row lands (settle travel + fade), holds, then comes to rest.
 // Spring, no overshoot. The companion trust-marker arc is `catchTrustMarker`.

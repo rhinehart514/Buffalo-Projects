@@ -58,9 +58,9 @@ export type EmptyProps = InlineEmptyProps | PageErrorProps;
 
 const ICON_SIZE: Record<EmptySize, string> = { sm: "size-4", md: "size-5" };
 const ICON_TONE: Record<EmptyVariant, string> = {
-  "nothing-yet": "text-foreground-secondary",
-  error: "text-destructive",
-  gated: "text-warning",
+  "nothing-yet": "text-ink-2",
+  error: "text-error-ink",
+  gated: "text-warn-ink",
 };
 
 function isLinkAction(
@@ -116,7 +116,7 @@ export function Empty(props: EmptyProps) {
         ) : null}
         <Heading
           data-slot="empty-title"
-          className="text-[15px] font-semibold text-foreground"
+          className="text-body font-medium text-ink"
         >
           {title}
         </Heading>
@@ -124,7 +124,7 @@ export function Empty(props: EmptyProps) {
       {description && (
         <p
           data-slot="empty-description"
-          className="mt-2 max-w-[62ch] text-[13px] leading-relaxed text-foreground-secondary"
+          className="mt-2 max-w-[62ch] text-control leading-body text-ink-2"
         >
           {description}
         </p>
@@ -165,22 +165,22 @@ function PageError({
   return (
     <m.div
       data-slot="empty-page"
-      className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-6 text-center"
+      className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-canvas px-6 text-center"
       role="alert"
       variants={enter.resolve(prefersReduced ?? false)}
       initial="initial"
       animate="animate"
     >
-      <div className="flex size-11 items-center justify-center rounded-control border border-destructive/30 bg-background text-destructive">
+      <div className="flex size-11 items-center justify-center rounded-control border border-error/30 bg-canvas text-error-ink">
         <AlertTriangle className="size-5" aria-hidden />
       </div>
       <div className="flex flex-col gap-2">
-        <h2 className="text-[15px] font-semibold text-foreground">{title}</h2>
-        <p className="max-w-md text-[13px] leading-relaxed text-foreground-secondary">
+        <h2 className="text-body font-medium text-ink">{title}</h2>
+        <p className="max-w-md text-control leading-body text-ink-2">
           {description}
         </p>
         {error?.digest ? (
-          <p className="mt-2 text-xs text-foreground-secondary/70">
+          <p className="mt-2 text-meta text-ink-2/70">
             Error reference: {error.digest}
           </p>
         ) : null}

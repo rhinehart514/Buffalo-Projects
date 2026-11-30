@@ -24,13 +24,13 @@ function FeedbackAndLayers() {
     <main className="mx-auto grid max-w-4xl gap-10 py-6">
       <header>
         <p className="eyebrow-strong">Feedback and layers</p>
-        <h1 className="mt-2 text-3xl font-semibold">
+        <h1 className="mt-2 text-page font-medium">
           Consequence, interruption, and recovery
         </h1>
       </header>
 
       <section className="grid gap-4" aria-labelledby="empty-heading">
-        <h2 id="empty-heading" className="text-lg font-semibold">
+        <h2 id="empty-heading" className="text-title font-medium">
           Empty: nothing yet, error and gated
         </h2>
         <div className="grid gap-6 md:grid-cols-3">
@@ -61,7 +61,7 @@ function FeedbackAndLayers() {
       </section>
 
       <section className="grid gap-4" aria-labelledby="loading-heading">
-        <h2 id="loading-heading" className="text-lg font-semibold">
+        <h2 id="loading-heading" className="text-title font-medium">
           Static loading reservations
         </h2>
         <div
@@ -81,7 +81,7 @@ function FeedbackAndLayers() {
       </section>
 
       <section className="grid gap-4" aria-labelledby="layers-heading">
-        <h2 id="layers-heading" className="text-lg font-semibold">
+        <h2 id="layers-heading" className="text-title font-medium">
           Popover, menu, dialog, and toast
         </h2>
         <div className="flex flex-wrap items-center gap-4">
@@ -89,11 +89,11 @@ function FeedbackAndLayers() {
             <Popover.Trigger render={<Button variant="outline" />}>
               Show provenance
             </Popover.Trigger>
-            <Popover.Content className="w-72 rounded-control border border-border bg-card p-6 shadow-lg">
-              <Popover.Title className="text-sm font-semibold">
+            <Popover.Content className="w-72 rounded-control border border-line bg-card p-6 shadow-float">
+              <Popover.Title className="text-body font-medium">
                 Source claim
               </Popover.Title>
-              <Popover.Description className="mt-2 text-sm text-foreground-secondary">
+              <Popover.Description className="mt-2 text-body text-ink-2">
                 Observed on the employer’s official careers page.
               </Popover.Description>
               <Popover.Close

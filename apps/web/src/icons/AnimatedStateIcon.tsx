@@ -9,7 +9,7 @@ type AnimatedIconProps = Omit<ComponentProps<"svg">, "color"> & {
 };
 
 const stateTransition =
-  "transition-[opacity,stroke-dashoffset,transform] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-move)] motion-reduce:transition-none";
+  "transition-[opacity,stroke-dashoffset,transform] duration-[var(--duration-micro)] ease-[var(--ease-out)] motion-reduce:transition-none";
 
 export function AnimatedActionStatusIcon({
   status,

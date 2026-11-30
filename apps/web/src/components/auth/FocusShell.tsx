@@ -53,7 +53,7 @@ export function FocusShell({
   return (
     <div
       className={cn(
-        "relative flex min-h-[100dvh] flex-col items-center overflow-x-hidden bg-background px-6 text-foreground",
+        "relative flex min-h-[100dvh] flex-col items-center overflow-x-hidden bg-canvas px-6 text-ink",
         align === "top"
           ? "justify-start pb-6 pt-6"
           : "justify-center pb-6 pt-6",
@@ -93,10 +93,7 @@ function AuthEyebrow({
   ...props
 }: ComponentPropsWithoutRef<"p">) {
   return (
-    <p
-      className={cn("text-[13px] text-[var(--bp-text-muted)]", className)}
-      {...props}
-    >
+    <p className={cn("text-control text-ink-2", className)} {...props}>
       {children}
     </p>
   );
@@ -120,12 +117,12 @@ export function AuthHeader({
       {eyebrow && <AuthEyebrow>{eyebrow}</AuthEyebrow>}
       <PlateTitle
         as={titleAs}
-        className="font-sans text-[30px] font-semibold leading-[1.12] tracking-[-0.035em]"
+        className="font-sans text-page font-medium leading-tight tracking-display"
       >
         {title}
       </PlateTitle>
       {description && (
-        <PlateDescription className="text-sm leading-6">
+        <PlateDescription className="text-body leading-body">
           {description}
         </PlateDescription>
       )}
@@ -140,7 +137,7 @@ export function AuthTextLink({
   return (
     <Link
       className={cn(
-        "font-medium text-foreground underline underline-offset-2 transition-colors hover:text-foreground-secondary",
+        "font-medium text-ink underline underline-offset-2 transition-colors hover:text-ink-2",
         className,
       )}
       {...props}
@@ -158,7 +155,7 @@ export function AuthInlineButton({
       variant="ghost"
       size="sm"
       className={cn(
-        "h-auto px-0 py-0 text-[12px] font-medium hover:bg-transparent hover:text-primary hover:underline",
+        "h-auto px-0 py-0 text-meta font-medium hover:bg-transparent hover:text-action hover:underline",
         className,
       )}
       {...props}
@@ -192,7 +189,7 @@ export function AuthAlert({
         radius="sm"
         padding="sm"
         className={cn(
-          "border-destructive/30 bg-destructive/10 text-[12px] text-destructive",
+          "border-error/30 bg-error/10 text-meta text-error-ink",
           className,
         )}
         {...props}
@@ -233,7 +230,7 @@ export function AuthSubmitButton({
       status={isLoading ? "pending" : undefined}
       disabled={disabled}
       className={cn(
-        "h-11 w-full text-[14px] font-semibold disabled:bg-muted disabled:text-foreground-secondary disabled:opacity-100",
+        "h-11 w-full text-body font-medium disabled:bg-well disabled:text-ink-2 disabled:opacity-100",
         className,
       )}
       {...props}
@@ -265,10 +262,7 @@ export function AuthInput({
   return (
     <Field.Root className="flex flex-col gap-2" invalid={Boolean(error)}>
       <div className="flex items-center justify-between">
-        <Field.Label
-          htmlFor={id}
-          className="mb-0 text-[13px] text-foreground-secondary"
-        >
+        <Field.Label htmlFor={id} className="mb-0 text-control text-ink-2">
           {label}
         </Field.Label>
         {labelRightSlot}
@@ -279,7 +273,7 @@ export function AuthInput({
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
           className={cn(
-            "h-11 rounded-control bg-card px-6 py-0 text-[14px] disabled:opacity-60",
+            "h-11 rounded-control bg-card px-6 py-0 text-body disabled:opacity-60",
             rightSlot && "pr-6",
             className,
           )}
@@ -292,7 +286,7 @@ export function AuthInput({
         )}
       </div>
       {error && (
-        <Field.Error id={`${id}-error`} match className="mt-0 text-[12px]">
+        <Field.Error id={`${id}-error`} match className="mt-0 text-meta">
           {error}
         </Field.Error>
       )}

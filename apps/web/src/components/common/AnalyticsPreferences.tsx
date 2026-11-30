@@ -25,10 +25,10 @@ export function AnalyticsPreferences() {
 
   return (
     <section aria-labelledby="analytics-preferences-heading" className="mt-8">
-      <h2 id="analytics-preferences-heading" className="text-lg font-semibold">
+      <h2 id="analytics-preferences-heading" className="text-title font-medium">
         Your analytics choice
       </h2>
-      <p role="status" className="mt-3 text-sm text-foreground-secondary">
+      <p role="status" className="mt-3 text-body text-ink-2">
         {privacySignal
           ? "Your browser privacy signal keeps analytics off."
           : choice === "granted"

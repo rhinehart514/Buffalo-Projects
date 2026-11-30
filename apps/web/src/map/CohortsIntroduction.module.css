@@ -6,25 +6,25 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  padding: 16px var(--bp-padding) var(--bp-padding);
-  color: var(--bp-text);
+  padding: 16px calc(var(--spacing) * 8) calc(var(--spacing) * 8);
+  color: var(--color-ink);
 }
 .back[data-slot="button"] {
   display: inline-flex;
   justify-content: flex-start;
   width: fit-content;
   min-height: 44px;
-  padding: var(--bp-grid) 12px;
+  padding: calc(var(--spacing) * 2) 12px;
   margin-left: -12px;
   border-radius: 12px;
-  color: var(--bp-text-muted);
-  font-size: 14px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   line-height: 24px;
 }
 .back span {
   display: flex;
   align-items: center;
-  gap: var(--bp-grid);
+  gap: calc(var(--spacing) * 2);
 }
 .back svg,
 .about svg {
@@ -32,15 +32,15 @@
   height: 16px;
 }
 .introduction {
-  padding: var(--bp-padding) 0;
+  padding: calc(var(--spacing) * 8) 0;
 }
 .eyebrow {
   margin: 0;
-  color: var(--bp-signal-ink);
-  font-size: 12px;
+  color: var(--color-link);
+  font-size: var(--text-meta);
   line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-micro);
   text-transform: uppercase;
 }
 .hero {
@@ -53,9 +53,9 @@
   margin: 0;
   width: fit-content;
   font-size: clamp(32px, 10cqi, 52px);
-  line-height: 1.02;
-  font-weight: 600;
-  letter-spacing: -0.045em;
+  line-height: var(--leading-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 .hero h1:focus {
   outline: none;
@@ -76,29 +76,29 @@
 .lead,
 .muted {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 24px;
 }
 .lead {
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 .muted {
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 .muted a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .groups {
-  border-top: 1px solid var(--bp-border-soft);
-  padding-top: var(--bp-padding);
+  border-top: 1px solid var(--color-line);
+  padding-top: calc(var(--spacing) * 8);
 }
 .groups h2 {
   margin: 12px 0 4px;
-  font-size: 24px;
+  font-size: var(--text-number);
   line-height: 32px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 .groupList {
   list-style: none;
@@ -106,7 +106,7 @@
   margin: 16px 0;
 }
 .groupList li + li {
-  border-top: 1px solid var(--bp-border-soft);
+  border-top: 1px solid var(--color-line);
 }
 .group {
   display: grid;
@@ -122,25 +122,25 @@
 }
 .groupCopy h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--text-title);
   line-height: 24px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 .groupCopy p {
   margin: 4px 0 0;
-  color: var(--bp-text-muted);
-  font-size: 14px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   line-height: 20px;
 }
 .interestAction {
   display: flex;
   align-items: center;
-  gap: var(--bp-grid);
-  color: var(--bp-signal-ink);
-  font-size: 14px;
+  gap: calc(var(--spacing) * 2);
+  color: var(--color-link);
+  font-size: var(--text-body);
   line-height: 24px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 .interestAction svg {
   width: 20px;
@@ -161,9 +161,9 @@
 }
 .planning {
   margin: 0 0 24px;
-  font-size: 14px;
+  font-size: var(--text-body);
   line-height: 20px;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 .about {
   display: flex;
@@ -172,10 +172,10 @@
   gap: 16px;
   min-height: 48px;
   margin-top: 16px;
-  font-size: 14px;
+  font-size: var(--text-body);
 }
 .cohortsView a:focus-visible {
-  outline: 2px solid var(--bp-focus);
+  outline: 2px solid var(--color-live);
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -192,7 +192,7 @@
 }
 @container (max-width: 300px) {
   .hero h1 {
-    font-size: 32px;
+    font-size: var(--text-page);
   }
   .rocket {
     width: 18%;

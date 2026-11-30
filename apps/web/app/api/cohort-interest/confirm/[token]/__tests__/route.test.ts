@@ -1,8 +1,7 @@
-import { BUFFALO_BRAND } from "@/tokens/brand";
-import { PUBLIC_EDITORIAL } from "@/tokens/semantic/colors";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createCohortInterestConfirmationHandlers } from "../handler";
+import { FOUNDATIONS } from "@/tokens/foundations";
 
 const confirmSpy = vi.fn();
 const verifySpy = vi.fn();
@@ -29,9 +28,9 @@ describe("cohort interest confirmation route", () => {
     expect(response.status).toBe(200);
     expect(html).toContain("Confirm your interest?");
     expect(html).toContain('method="post"');
-    expect(html).toContain(`background: ${BUFFALO_BRAND.accent.primary}`);
-    expect(html).toContain(`color: ${BUFFALO_BRAND.accent.foreground}`);
-    expect(html).toContain(`background:${PUBLIC_EDITORIAL.canvas}`);
+    expect(html).toContain(`background: ${FOUNDATIONS.action}`);
+    expect(html).toContain(`color: ${FOUNDATIONS.inverse}`);
+    expect(html).toContain(`background:${FOUNDATIONS.canvas}`);
     expect(confirmSpy).not.toHaveBeenCalled();
   });
 

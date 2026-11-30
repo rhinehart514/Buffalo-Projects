@@ -1,6 +1,6 @@
 .organization {
   width: 100%;
-  color: var(--bp-text);
+  color: var(--color-ink);
   text-align: center;
 }
 
@@ -39,9 +39,9 @@
 .organization strong {
   display: block;
   margin-top: 8px;
-  font-size: 1rem;
+  font-size: var(--text-body);
   line-height: 1.5rem;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 @keyframes sketch-drop {
@@ -125,7 +125,7 @@
   display: block;
   margin-top: 8px;
   font-size: clamp(12px, 1.4vw, 20px);
-  line-height: 1.4;
-  font-weight: 500;
+  line-height: var(--leading-ui);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
 }

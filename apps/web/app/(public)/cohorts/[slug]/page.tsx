@@ -127,7 +127,7 @@ export default async function PublicCohortPage({ params }: Params) {
               key={session.id}
               id={session.detailPath.split("#")[1]}
             >
-              <h2 className="text-2xl font-semibold">{session.name}</h2>
+              <h2 className="text-title font-medium">{session.name}</h2>
               <p className="mt-3">
                 {session.dateOrCadence} · {session.venue}
               </p>

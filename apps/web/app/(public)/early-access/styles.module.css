@@ -1,15 +1,15 @@
 /* Asking to test with Buffalo Projects: what it is on the leading side, the
    form on one white plate beside it from 1024px. */
 .page {
-  --ink: var(--bp-text);
-  --muted: var(--bp-text-muted);
-  --blue-ink: var(--bp-signal-ink);
+  --ink: var(--color-ink);
+  --muted: var(--color-ink-2);
+  --blue-ink: var(--color-link);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 32px;
   min-height: calc(100dvh - 56px);
   padding: 32px 16px 64px;
-  background: var(--bp-field);
+  background: var(--color-canvas);
   color: var(--ink);
 }
 .hero {
@@ -17,31 +17,31 @@
 }
 .hero h1 {
   margin: 0;
-  font-size: clamp(var(--text-4xl), 3.4vw + 12px, 64px);
-  line-height: var(--leading-none);
-  letter-spacing: var(--tracking-tighter);
-  font-weight: var(--font-weight-semibold);
+  font-size: clamp(var(--text-page), 3.4vw + 12px, 64px);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
   text-wrap: balance;
 }
 .intro {
   max-width: 52ch;
   margin: 20px 0 0;
   color: var(--muted);
-  font-size: var(--text-base);
-  line-height: var(--bp-leading-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .note {
   margin: 16px 0 0;
   color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .plate {
   min-width: 0;
   padding: 24px;
-  border-radius: var(--bp-radius-frame);
-  background: var(--bp-surface);
-  box-shadow: var(--bp-shadow-control);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 .form {
   display: grid;
@@ -55,8 +55,8 @@
   min-width: 0;
 }
 .field label {
-  font-size: var(--text-sm);
-  line-height: var(--leading-snug);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
   font-weight: var(--font-weight-medium);
 }
 .field label span {
@@ -67,15 +67,15 @@
 .field input,
 .field textarea {
   width: 100%;
-  min-height: var(--bp-control-height);
+  min-height: var(--size-control);
   padding: 8px 14px;
-  border: 1px solid var(--bp-border-strong);
-  border-radius: var(--bp-radius-control);
-  background: var(--bp-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
   color: var(--ink);
   font: inherit;
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   box-shadow: none;
 }
 .field textarea {
@@ -92,8 +92,8 @@
   align-items: flex-start;
   padding-block: 4px;
   color: var(--muted);
-  font-size: var(--text-xs);
-  line-height: var(--leading-normal);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
   cursor: pointer;
 }
 .consent input {
@@ -110,8 +110,8 @@
 .fine {
   margin: 0;
   color: var(--muted);
-  font-size: var(--text-xs);
-  line-height: var(--leading-normal);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
 }
 .submit {
   width: 100%;
@@ -126,9 +126,9 @@
 }
 .error {
   margin: 0;
-  color: var(--bp-destructive);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  color: var(--color-error-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .success {
   display: grid;
@@ -137,22 +137,22 @@
 }
 .successMark {
   color: var(--blue-ink);
-  font-size: var(--text-3xl);
+  font-size: var(--text-page);
 }
 .success h3 {
   margin: 0;
-  font-size: var(--text-xl);
-  line-height: var(--leading-tight);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-title);
+  line-height: var(--leading-snug);
+  font-weight: var(--font-weight-medium);
 }
 .success > p:not(.fine) {
   margin: 0;
   color: var(--muted);
-  font-size: var(--text-base);
-  line-height: var(--leading-relaxed);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .page :is(a, button, input, textarea):focus-visible {
-  outline: 2px solid var(--bp-focus);
+  outline: 2px solid var(--color-live);
   outline-offset: 3px;
 }
 @media (pointer: coarse) {

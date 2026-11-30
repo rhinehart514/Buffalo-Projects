@@ -7,9 +7,9 @@
 
 .lead {
   margin: 0;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   text-wrap: pretty;
 }
 
@@ -19,37 +19,37 @@
   display: grid;
   gap: 4px;
   padding: 4px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-field);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .ways > button {
   height: 36px;
-  border-radius: var(--fi-r-inner);
+  border-radius: var(--radius-control);
   background: none;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .ways > button[aria-pressed="true"] {
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
-  color: var(--fi-ink);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
 }
 
 .note {
   margin: -8px 0 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-body);
 }
 
 .note a,
 .github {
-  color: var(--fi-blue-text);
-  font-weight: var(--fi-w-name);
+  color: var(--color-link);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
 }
 
@@ -58,19 +58,19 @@
   min-height: 32px;
   align-items: center;
   gap: 6px;
-  color: var(--fi-text-2);
+  color: var(--color-ink-2);
 }
 
 @media (hover: hover) {
   .github:hover {
-    color: var(--fi-ink);
+    color: var(--color-ink);
   }
 }
 
 .note a:focus-visible,
 .github:focus-visible {
-  border-radius: var(--fi-r-micro);
-  outline: 2px solid var(--fi-blue);
+  border-radius: var(--radius-tag);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -87,9 +87,9 @@
   display: block;
   overflow: hidden;
   aspect-ratio: 1200 / 630;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-sunk);
-  box-shadow: inset 0 0 0 1px var(--fi-image-edge);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .picture img {
@@ -115,23 +115,23 @@
 
 .foundName b {
   overflow-wrap: anywhere;
-  color: var(--fi-ink);
-  font-size: 24px;
-  font-weight: var(--fi-w-title);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  color: var(--color-ink);
+  font-size: var(--text-number);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-snug);
 }
 
 .foundName b + span {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 .line {
   margin: 0;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-name);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .found > .note {

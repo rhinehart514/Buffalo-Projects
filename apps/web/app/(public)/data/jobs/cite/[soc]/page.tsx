@@ -76,8 +76,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const whole = (value: number) => value.toLocaleString("en-US");
 const row = "grid gap-4 lg:grid-cols-4 lg:gap-8";
-const label = "text-[15px] font-medium text-[var(--bp-text)]";
-const muted = "text-[13px] leading-6 text-[var(--bp-text-muted)]";
+const label = "text-body font-medium text-ink";
+const muted = "text-control leading-body text-ink-2";
 
 export default async function Page({ params }: Props) {
   const { soc } = await params;
@@ -146,7 +146,7 @@ export default async function Page({ params }: Props) {
               Cite Buffalo jobs
             </Link>
           </p>
-          <h1 className="mt-4 text-[28px] font-medium leading-[1.1] tracking-[-0.03em] text-[var(--bp-text)]">
+          <h1 className="mt-4 text-number font-medium leading-tight tracking-display text-ink">
             {kit.title}
           </h1>
           <p className={cn("mt-3", muted)}>
@@ -192,7 +192,7 @@ export default async function Page({ params }: Props) {
                   styles["enter"],
                 )}
               >
-                <div className="flex items-start justify-between gap-4 text-[13px] leading-5">
+                <div className="flex items-start justify-between gap-4 text-control leading-body">
                   <div className="flex flex-wrap gap-2">
                     <span className={cn("px-3 py-1", styles["chip"])}>
                       NYS Department of Labor
@@ -211,12 +211,12 @@ export default async function Page({ params }: Props) {
                   </span>
                 </div>
                 <figcaption>
-                  <p className="text-[40px] leading-[1.05] tracking-[-0.04em] sm:text-[56px]">
+                  <p className="text-hero leading-tight tracking-display sm:text-hero">
                     {headline}
                   </p>
                   <p
                     className={cn(
-                      "mt-3 max-w-136 text-[15px] leading-6",
+                      "mt-3 max-w-136 text-body leading-body",
                       styles["plateMuted"],
                     )}
                   >
@@ -229,7 +229,7 @@ export default async function Page({ params }: Props) {
                   <JobUnitsDiagram units={jobs} />
                   <p
                     className={cn(
-                      "mt-4 flex flex-wrap justify-between gap-x-6 text-[13px] leading-5",
+                      "mt-4 flex flex-wrap justify-between gap-x-6 text-control leading-body",
                       styles["plateMuted"],
                     )}
                   >
@@ -276,7 +276,7 @@ export default async function Page({ params }: Props) {
           ) : null}
 
           <div className={row}>
-            <p className="select-all py-2 text-[20px] leading-[1.55] tracking-[-0.01em] text-[var(--bp-text)] sm:text-[22px] lg:col-span-3 lg:pr-8">
+            <p className="select-all py-2 text-title leading-body tracking-display text-ink sm:text-title lg:col-span-3 lg:pr-8">
               {kit.paragraph}
             </p>
             {projection ? (
@@ -347,17 +347,15 @@ export default async function Page({ params }: Props) {
             <h2 id="figures" className={label}>
               Every figure
             </h2>
-            <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-3 text-[15px] leading-6 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)] lg:col-span-3">
+            <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-3 text-body leading-body sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)] lg:col-span-3">
               {kit.figures.map((entry) => (
                 <div
                   key={`${entry.source}:${entry.label}`}
                   className="col-span-full grid grid-cols-subgrid"
                 >
-                  <dt className="text-[var(--bp-text-muted)]">{entry.label}</dt>
-                  <dd className="tabular-nums text-[var(--bp-text)]">
-                    {entry.value}
-                  </dd>
-                  <dd className="col-span-full text-[13px] text-[var(--bp-text-muted)] sm:col-span-1">
+                  <dt className="text-ink-2">{entry.label}</dt>
+                  <dd className="tabular-nums text-ink">{entry.value}</dd>
+                  <dd className="col-span-full text-control text-ink-2 sm:col-span-1">
                     {sourceName.get(entry.source)}
                   </dd>
                 </div>
@@ -372,7 +370,7 @@ export default async function Page({ params }: Props) {
             <ul className="space-y-5 lg:col-span-3">
               {kit.sources.map((source) => (
                 <li key={source.id}>
-                  <p className="select-all text-[15px] leading-6 text-[var(--bp-text)]">
+                  <p className="select-all text-body leading-body text-ink">
                     {source.citation}
                   </p>
                   <a

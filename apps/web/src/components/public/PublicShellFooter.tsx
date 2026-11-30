@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
 const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]";
-const linkClass = `bp-hover-link text-[13px] text-[var(--bp-text-muted)] hover:text-[var(--bp-text)] ${focusRing}`;
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-live";
+const linkClass = `bp-hover-link text-control text-ink-2 hover:text-ink ${focusRing}`;
 
 /** Signed out: the door. Signed in: the way back to your work. */
 function FooterAccount() {
@@ -33,7 +33,7 @@ function FooterAccount() {
   }
   return (
     <div className="grid max-w-88 gap-2">
-      <p className="text-[13px] leading-[1.45] text-[var(--bp-text-muted)]">
+      <p className="text-control leading-body text-ink-2">
         Save jobs and events, and hear when something new opens.
       </p>
       <EmailDoorField actionLabel="Continue with email" />
@@ -45,7 +45,7 @@ export function PublicShellFooter() {
   return (
     <footer
       data-public-shell-footer
-      className="bp-system bg-[var(--bp-field)] text-[var(--bp-text)] print:hidden"
+      className="bp-system bg-canvas text-ink print:hidden"
     >
       <div className="mx-auto grid max-w-295 gap-8 px-6 py-6 sm:px-6 md:grid-cols-[minmax(12rem,0.7fr)_minmax(0,1.3fr)] md:items-start md:py-6">
         <div className="grid content-start gap-3">
@@ -53,7 +53,7 @@ export function PublicShellFooter() {
             href="/"
             data-brand-link
             className={cn(
-              "inline-flex min-h-11 w-fit items-center gap-3 rounded-control text-[14px] font-semibold tracking-[-0.01em] text-[var(--bp-text)]",
+              "inline-flex min-h-11 w-fit items-center gap-3 rounded-control text-body font-medium tracking-display text-ink",
               focusRing,
             )}
           >

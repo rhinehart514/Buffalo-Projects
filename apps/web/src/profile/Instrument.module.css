@@ -24,53 +24,12 @@
      `pnpm tokens:build`; colours are generated into
      src/tokens/profileInstrument.css. */
   /* Roles (tier 2) */
-  --radius-control: 12px;
-  --radius-plate: 16px;
-  --radius-mark: 4px;
-  --radius-round: 999px;
-  --motion-quick: 150ms;
-  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Names (aliases where a role exists) */
   /* a panel: control 12 + inset 16 */
-  --fi-r-sheet: 28px;
   /* a menu or picture frame: control 12 + inset 8 */
-  --fi-r-frame: 20px;
   /* the plate: inner 8 + padding 8 */
-  --fi-r-plate: var(--radius-plate);
-  --fi-r-control: var(--radius-control);
-  --fi-r-inner: 8px;
-  --fi-r-micro: var(--radius-mark);
   /* Move, Quiet, and a key inside them */
-  --fi-r-pill: var(--radius-round);
-  --fi-press: 0.96;
-  --fi-quick: var(--motion-quick);
-  --fi-row: 44px;
-  --fi-row-track: 56px;
-  --fi-ring-edge: inset 0 0 0 1px var(--fi-edge);
-  --fi-ease: var(--ease-enter);
-  --fi-sans: var(--font-inter), system-ui, sans-serif;
-  --fi-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --fi-w-body: 400;
-  --fi-w-name: 520;
-  --fi-track-name: -0.011em;
-  --fi-type-display: 40px;
-  --fi-type-title: 32px;
   /* A section's own name: between a row's name and the page title. */
-  --fi-type-section: 18px;
-  --fi-w-title: 600;
-  --fi-type-statement: 20px;
-  --fi-type-lead: 16px;
-  --fi-type-name: 15px;
-  --fi-type-body: 14px;
-  --fi-type-label: 13px;
-  --fi-type-mono: 12px;
-  --fi-type-mono-sm: 12px;
-  --fi-lh-display: 1.05;
-  --fi-lh-title: 1.25;
-  --fi-lh-statement: 1.4;
-  --fi-lh-body: 1.4;
-  --fi-lh-label: 1.35;
-  --fi-lh-mono-sm: 1.3;
   /* tokens:end */
   /* Where the dock's plate ends, measured from the leading edge: 16 inset
      plus a 48 plate, or a labelled rail from 1280 (dock/Dock.module.css). */
@@ -79,11 +38,11 @@
   min-height: 100vh;
   padding: 40px 64px 32px;
   container-type: inline-size;
-  background: var(--fi-field);
-  color: var(--fi-ink);
-  font-family: var(--fi-sans);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -95,17 +54,17 @@
   inset-block-start: 12px;
   inset-inline-start: 16px;
   padding: 8px 12px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-dark);
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
   /* Its ink comes with focus (below); at rest it is off screen and keeps the
      link ink the screen gives every link. */
-  font-weight: var(--fi-w-name);
+  font-weight: var(--font-weight-medium);
   translate: 0 -200%;
 }
 
 .screen .skip:is(:focus, :focus-visible) {
   translate: none;
-  color: var(--fi-on-dark);
+  color: var(--color-inverse);
   outline-offset: 2px;
 }
 
@@ -124,9 +83,9 @@
    this sheet or any other: the site's rule is in a layer, so it still loses. */
 :where(.screen) :where(h1, h2, h3, h4, h5, h6) {
   color: inherit;
-  font-family: var(--fi-sans);
+  font-family: var(--font-sans);
   font-size: inherit;
-  font-weight: var(--fi-w-name);
+  font-weight: var(--font-weight-medium);
   font-feature-settings: normal;
   line-height: inherit;
   letter-spacing: 0;
@@ -137,12 +96,12 @@
    Zero-specificity so a class that colours a link still wins, wherever it
    is written. */
 :where(.screen) :where(a, a:hover) {
-  color: var(--fi-ink);
+  color: var(--color-ink);
   text-decoration: none;
 }
 
 .screen :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -152,42 +111,42 @@
 }
 
 .screen ::selection {
-  background: var(--fi-blue-1);
+  background: var(--color-heat-1);
 }
 
 /* ── Type ───────────────────────────────────────────────────────────── */
 
 .mono {
-  font-size: var(--fi-type-mono);
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .mono12 {
-  font-size: var(--fi-type-mono);
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 /* Ticks and tiny labels beside a figure: the 11 px floor. */
 .mono10 {
-  font-size: var(--fi-type-mono-sm);
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .label {
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-label);
-  color: var(--fi-muted);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  color: var(--color-ink-2);
 }
 
 .muted {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .faint {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .hero,
@@ -196,36 +155,36 @@
 .statement,
 .lead {
   margin: 0;
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 .hero {
-  font-size: var(--fi-type-display);
-  font-weight: var(--fi-w-name);
-  line-height: var(--fi-lh-display);
-  letter-spacing: -0.03em;
+  font-size: var(--text-hero);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
   overflow-wrap: break-word;
   text-wrap: balance;
 }
 
 .display {
-  font-size: var(--fi-type-display);
-  font-weight: var(--fi-w-name);
-  line-height: var(--fi-lh-display);
-  letter-spacing: -0.03em;
+  font-size: var(--text-hero);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
 }
 
 .title {
-  font-size: var(--fi-type-title);
-  font-weight: var(--fi-w-name);
-  line-height: var(--fi-lh-title);
-  letter-spacing: -0.02em;
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
 }
 
 .statement {
-  font-size: var(--fi-type-statement);
-  line-height: var(--fi-lh-statement);
-  letter-spacing: -0.01em;
+  font-size: var(--text-title);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-display);
 }
 
 /* A standby or empty screen's statement is its heading, and still reads as a statement. */
@@ -235,48 +194,48 @@ h1.statement {
 }
 
 .lead {
-  font-size: var(--fi-type-lead);
-  font-weight: var(--fi-w-name);
-  line-height: var(--fi-lh-label);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
   letter-spacing: 0;
 }
 
 /* A number inside a line of words: mono, same size and colour. */
 .figure {
-  font-family: var(--fi-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 
 /* A state is its word. The tone is the only thing that changes. */
 .word {
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
 }
 
 .screen [data-tone="good"] {
-  color: var(--fi-good);
+  color: var(--color-link);
 }
 
 .screen [data-tone="yours"] {
-  color: var(--fi-blue-text);
+  color: var(--color-link);
 }
 
 /* Waiting on someone else is secondary: grey, never a warning. */
 .screen [data-tone="waiting"] {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .screen [data-tone="quiet"] {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .screen [data-tone="ink"] {
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 .screen [data-tone="bad"] {
-  color: var(--fi-danger);
+  color: var(--color-error-ink);
 }
 
 /* A number and its unit: the value in ink, the unit smaller beside it. */
@@ -284,29 +243,29 @@ h1.statement {
   display: inline-flex;
   align-items: baseline;
   gap: 3px;
-  font-family: var(--fi-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--leading-tight);
 }
 
 .readoutPair > :first-child {
-  font-size: var(--fi-type-statement);
-  color: var(--fi-ink);
+  font-size: var(--text-title);
+  color: var(--color-ink);
 }
 
 .readoutPair > :last-child {
-  font-family: var(--fi-sans);
-  font-size: var(--fi-type-body);
-  color: var(--fi-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  color: var(--color-ink-2);
 }
 
 .readoutPair[data-size="small"] > :first-child {
-  font-size: var(--fi-type-body);
-  color: var(--fi-muted);
+  font-size: var(--text-body);
+  color: var(--color-ink-2);
 }
 
 .readoutPair[data-size="small"] > :last-child {
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
 }
 
 /* A screen with the dock leaves its leading edge clear for it. */
@@ -352,7 +311,7 @@ h1.statement {
 .crumb {
   display: flex;
   align-items: center;
-  letter-spacing: var(--fi-track-name);
+  letter-spacing: var(--tracking-display);
 }
 
 .barLeft {
@@ -371,41 +330,41 @@ h1.statement {
 .crumb {
   gap: 10px;
   min-width: 0;
-  font-size: var(--fi-type-name);
-  color: var(--fi-muted);
+  font-size: var(--text-body);
+  color: var(--color-ink-2);
 }
 
 .crumb svg {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .wordmark {
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   letter-spacing: 0;
   white-space: nowrap;
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 .nav a {
   display: inline-flex;
   min-height: 40px;
   align-items: center;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .nav a[aria-current="page"] {
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 @media (hover: hover) {
   .nav a:hover {
-    color: var(--fi-ink);
+    color: var(--color-ink);
   }
 }
 
 .nav a[aria-current="page"] {
-  font-weight: var(--fi-w-name);
+  font-weight: var(--font-weight-medium);
 }
 
 .clock {
@@ -425,7 +384,7 @@ h1.statement {
 .shot img,
 .trackCover img {
   border-radius: inherit;
-  outline: 1px solid var(--fi-image-edge);
+  outline: 1px solid var(--color-line);
   outline-offset: -1px;
 }
 
@@ -446,7 +405,7 @@ h1.statement {
 /* ── Keys, checks, buttons ──────────────────────────────────────────── */
 
 .rowHover [data-slot="check"] {
-  background: var(--fi-sunk2);
+  background: var(--color-hover);
 }
 
 .checkHit {
@@ -469,17 +428,17 @@ h1.statement {
   align-items: center;
   gap: 12px;
   border: 0;
-  border-radius: var(--fi-r-pill);
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
 }
 
 :is(.primary, [data-variant="move"]) {
   padding: 0 8px 0 16px;
-  background: var(--fi-blue);
-  color: var(--fi-on-blue);
+  background: var(--color-action);
+  color: var(--color-inverse);
 }
 
 :is(.primary, [data-variant="move"]):not(:has([data-slot="key"])) {
@@ -488,19 +447,19 @@ h1.statement {
 
 @media (hover: hover) {
   :is(.primary, [data-variant="move"]):hover {
-    background: var(--fi-blue-text);
+    background: var(--color-link);
   }
 }
 
 :is(.primary, [data-variant="move"]):active {
-  background: var(--fi-blue-press);
+  background: var(--color-action-pressed);
 }
 
 .screen :is(.primary, [data-variant="move"]):focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
-  border-radius: var(--fi-r-pill);
-  box-shadow: 0 0 0 2px var(--fi-plate);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 2px var(--color-card);
 }
 
 /* A key inside a pill is a pill: 40 high, 8 in, so 20 − 8 = 12 on a 24 key. */
@@ -509,38 +468,38 @@ h1.statement {
     :is(.quiet, [data-variant="move-quiet"])
   )
   [data-slot="key"] {
-  border-radius: var(--fi-r-pill);
+  border-radius: var(--radius-pill);
 }
 
 :is(.primary, [data-variant="move"]) [data-slot="key"] {
   height: 24px;
   padding: 0 7px;
-  background: var(--fi-blue-press);
-  color: var(--fi-on-blue);
-  font-size: var(--fi-type-label);
+  background: var(--color-action-pressed);
+  color: var(--color-inverse);
+  font-size: var(--text-control);
 }
 
 /* Disabled is one fade: a neutral fill and a muted word (5.06:1), so blue
    stays on the one live move. Opacity 1 undoes the site's 50 % on
    button:disabled, which faded it a second time. */
 :is(.primary, [data-variant="move"]):disabled {
-  background: var(--fi-sunk);
-  color: var(--fi-muted);
+  background: var(--color-well);
+  color: var(--color-ink-2);
   cursor: default;
   opacity: 1;
 }
 
 :is(.primary, [data-variant="move"]):disabled [data-slot="key"] {
-  background: var(--fi-plate);
-  color: var(--fi-muted);
+  background: var(--color-card);
+  color: var(--color-ink-2);
 }
 
 :is(.primary, [data-variant="move"]):is(
   [data-state="working"],
   [data-pending]
 ) {
-  background: var(--fi-blue-soft);
-  color: var(--fi-blue-text);
+  background: var(--color-live-tint);
+  color: var(--color-link);
   cursor: progress;
 }
 
@@ -548,7 +507,7 @@ h1.statement {
 :is(.quiet, [data-variant="move-quiet"])[data-size="small"] {
   height: 32px;
   gap: 8px;
-  font-size: var(--fi-type-body);
+  font-size: var(--text-body);
 }
 
 :is(.primary, [data-variant="move"])[data-size="small"] {
@@ -560,23 +519,23 @@ h1.statement {
 :is(.quiet, [data-variant="move-quiet"]) {
   gap: 10px;
   padding: 0 12px;
-  background: var(--fi-sunk);
-  color: var(--fi-ink);
-  transition: background-color var(--fi-quick) ease-out;
+  background: var(--color-well);
+  color: var(--color-ink);
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
   :is(.quiet, [data-variant="move-quiet"]):hover {
-    background: var(--fi-sunk2);
+    background: var(--color-hover);
   }
 }
 
 :is(.quiet, [data-variant="move-quiet"]) svg {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 :is(.quiet, [data-variant="move-quiet"]):disabled {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   cursor: default;
 }
 
@@ -584,17 +543,17 @@ h1.statement {
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
-  color: var(--fi-good);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-link);
 }
 
 .textMove {
   border: 0;
   padding: 0;
   background: none;
-  color: var(--fi-blue-text);
-  font-weight: var(--fi-w-name);
+  color: var(--color-link);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 
@@ -612,9 +571,11 @@ h1.statement {
   flex-direction: column;
   gap: 6px;
   padding: 10px 14px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-sunk);
-  box-shadow: var(--fi-ring-edge), var(--fi-shadow-well);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line-strong),
+    0 0 transparent;
 }
 
 .well :is(input, textarea) {
@@ -622,13 +583,13 @@ h1.statement {
   border: 0;
   padding: 0;
   background: none;
-  font-size: var(--fi-type-name);
+  font-size: var(--text-body);
   resize: none;
 }
 
 /* A field's name: short, sentence case, one step above its placeholder. */
 .well > .label {
-  color: var(--fi-text-2);
+  color: var(--color-ink-2);
 }
 
 .screen .well :is(input, textarea):focus-visible {
@@ -637,18 +598,18 @@ h1.statement {
 
 .well:focus-within,
 .search:focus-within {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
 .screen ::placeholder {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .screen .linkField {
   font-variant-numeric: tabular-nums;
-  font-size: var(--fi-type-mono);
-  color: var(--fi-muted);
+  font-size: var(--text-meta);
+  color: var(--color-ink-2);
 }
 
 /* ── Header and tools ───────────────────────────────────────────────── */
@@ -674,13 +635,13 @@ h1.statement {
   align-items: center;
   gap: 8px;
   font-variant-numeric: tabular-nums;
-  font-size: var(--fi-type-mono);
-  line-height: var(--fi-lh-body);
-  color: var(--fi-muted);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
 }
 
 .readout > [aria-hidden] {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 /* A line of facts, and the two that can be changed in place, in the same
@@ -688,19 +649,19 @@ h1.statement {
 .readout :is(a, button) {
   padding: 0;
   border: 0;
-  border-radius: var(--fi-r-micro);
+  border-radius: var(--radius-tag);
   background: none;
   color: inherit;
   font: inherit;
   cursor: pointer;
-  transition: color var(--fi-quick) ease-out;
+  transition: color var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
   .readout :is(a, button):hover {
-    color: var(--fi-ink);
+    color: var(--color-ink);
     text-decoration: underline;
-    text-decoration-color: var(--fi-muted);
+    text-decoration-color: var(--color-ink-2);
     text-underline-offset: 3px;
   }
 }
@@ -725,10 +686,12 @@ h1.statement {
   gap: 10px;
   /* 8 in on the right, so its r4 key nests: 4 + 8 = 12. */
   padding: 0 8px 0 14px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-sunk);
-  box-shadow: var(--fi-ring-edge), var(--fi-shadow-well);
-  color: var(--fi-muted);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line-strong),
+    0 0 transparent;
+  color: var(--color-ink-2);
 }
 
 .search input {
@@ -737,8 +700,8 @@ h1.statement {
   border: 0;
   padding: 0;
   background: none;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-body);
+  color: var(--color-ink);
+  font-size: var(--text-body);
 }
 
 .screen .search input:focus-visible {
@@ -751,11 +714,11 @@ h1.statement {
 
 .newProject {
   gap: 8px;
-  font-size: var(--fi-type-body);
+  font-size: var(--text-body);
 }
 
 .newProject svg {
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 /* ── The table ──────────────────────────────────────────────────────── */
@@ -825,8 +788,8 @@ h1.statement {
 
 .columns {
   height: 32px;
-  font-size: var(--fi-type-label);
-  color: var(--fi-muted);
+  font-size: var(--text-control);
+  color: var(--color-ink-2);
 }
 
 .columns > * {
@@ -844,8 +807,8 @@ h1.statement {
 
 .row {
   position: relative;
-  min-height: var(--fi-row);
-  border-radius: var(--fi-r-control);
+  min-height: var(--size-touch);
+  border-radius: var(--radius-control);
 }
 
 .row > * {
@@ -881,16 +844,16 @@ h1.statement {
   position: absolute;
   z-index: -1;
   inset: 0;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-sunk);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
   opacity: 0;
   content: "";
   /* Hover is high-frequency: opacity and colour only, 120 ms. Selection
      fades its shadow in 150 ms; its shape (inset, radius) snaps. */
   transition:
-    opacity var(--fi-quick) ease-out,
-    background-color var(--fi-quick) ease-out,
-    box-shadow var(--fi-quick) ease-out;
+    opacity var(--duration-micro) ease-out,
+    background-color var(--duration-micro) ease-out,
+    box-shadow var(--duration-micro) ease-out;
 }
 
 .row[data-cursor="true"]::before,
@@ -900,12 +863,12 @@ h1.statement {
 
 .row[data-cursor="true"]:not([data-lift])
   [data-slot="check"]:not([data-state="on"]) {
-  background: var(--fi-sunk2);
+  background: var(--color-hover);
 }
 
 .row[data-cursor="true"]:not([data-lift]) .next > [data-slot="key"] {
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-key);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 @media (hover: hover) {
@@ -914,17 +877,17 @@ h1.statement {
   }
 
   .row:hover:not([data-lift]) [data-slot="check"]:not([data-state="on"]) {
-    background: var(--fi-sunk2);
+    background: var(--color-hover);
   }
 
   .row:hover:not([data-lift]) .next > [data-slot="key"] {
-    background: var(--fi-plate);
-    box-shadow: var(--fi-shadow-key);
+    background: var(--color-card);
+    box-shadow: 0 0 transparent;
   }
 }
 
 .row[data-cursor="true"]:not([data-lift])::before {
-  box-shadow: inset 0 0 0 1.5px var(--fi-blue-2);
+  box-shadow: inset 0 0 0 1.5px var(--color-heat-2);
 }
 
 /* A row with something open under it sits above the rows that follow. */
@@ -936,20 +899,20 @@ h1.statement {
 
 .row[data-lift]::before {
   border: 1px solid transparent; /* the edge forced colours keep */
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
   opacity: 1;
 }
 
 .row[data-lift="solo"]::before {
   inset: -4px 0;
-  border-radius: var(--fi-r-plate);
+  border-radius: var(--radius-card);
 }
 
 .row[data-lift="first"]::before {
   inset: -4px 0 0;
   border-bottom-width: 0;
-  border-radius: var(--fi-r-plate) var(--fi-r-plate) 0 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
   clip-path: inset(-32px -32px 0 -32px);
 }
 
@@ -963,7 +926,7 @@ h1.statement {
 .row[data-lift="last"]::before {
   inset: -1px 0 -4px;
   border-top-width: 0;
-  border-radius: 0 0 var(--fi-r-plate) var(--fi-r-plate);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
   clip-path: inset(0 -32px -32px -32px);
 }
 
@@ -973,12 +936,12 @@ h1.statement {
 
 .name {
   overflow: hidden;
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
-  letter-spacing: var(--fi-track-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 @media (hover: hover) {
@@ -1022,35 +985,35 @@ h1.statement {
   gap: 6px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--fi-r-inner);
+  border-radius: var(--radius-control);
   background: none;
   cursor: pointer;
 }
 
 .cell svg {
   flex: none;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .screen .cell[aria-expanded="true"] {
-  background: var(--fi-sunk);
-  box-shadow: var(--fi-shadow-well);
-  outline: 2px solid var(--fi-blue);
+  background: var(--color-well);
+  box-shadow: 0 0 transparent;
+  outline: 2px solid var(--color-action);
   outline-offset: 4px;
-  border-radius: var(--fi-r-inner);
+  border-radius: var(--radius-control);
 }
 
 .cell[aria-expanded="true"] .chevron {
-  color: var(--fi-blue-text);
+  color: var(--color-link);
 }
 
 @media (hover: hover) {
   .cell:hover:not([aria-expanded="true"]) {
-    background: var(--fi-sunk2);
+    background: var(--color-hover);
   }
 
   .row[data-lift] .cell:hover:not([aria-expanded="true"]) {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 
   .cell:hover .chevron {
@@ -1063,7 +1026,7 @@ h1.statement {
   display: inline-flex;
   width: 14px;
   opacity: 0;
-  transition: opacity var(--fi-quick) ease-out;
+  transition: opacity var(--duration-micro) ease-out;
 }
 
 .cell:is(:focus-visible, [aria-expanded="true"]) .chevron {
@@ -1081,7 +1044,7 @@ h1.statement {
 }
 
 .cell .chevron svg {
-  transition: transform var(--fi-quick) ease-out;
+  transition: transform var(--duration-micro) ease-out;
 }
 
 .sharedCell {
@@ -1134,7 +1097,7 @@ span.nextText {
 
 /* Unread is weight as well as blue, so it never rests on hue alone. */
 .nextText[data-unread="true"] {
-  font-weight: var(--fi-w-name);
+  font-weight: var(--font-weight-medium);
 }
 
 /* The move, its key beside it, then one quiet line under both. The line is
@@ -1192,7 +1155,7 @@ span.nextText {
 .faces,
 .fit,
 .name {
-  border-radius: var(--fi-r-micro);
+  border-radius: var(--radius-tag);
 }
 
 @media (hover: hover) {
@@ -1204,7 +1167,7 @@ span.nextText {
   }
 
   .faces:hover > [data-slot="face"] {
-    box-shadow: 0 0 0 2px var(--fi-sunk2);
+    box-shadow: 0 0 0 2px var(--color-hover);
   }
 }
 
@@ -1219,7 +1182,7 @@ a.name:active,
 a.name:focus-visible,
 .fit:focus-visible,
 .faces:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -1235,9 +1198,9 @@ a.name:focus-visible,
   width: 7px;
   height: 3px;
   border-radius: 1.5px;
-  background: var(--fi-sunk2);
+  background: var(--color-hover);
   /* Arrives with the table; a new count snaps, a new tone fades. */
-  transition: background-color var(--fi-quick) ease-out;
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 .bars > [data-level="1"],
@@ -1251,11 +1214,11 @@ a.name:focus-visible,
 .bars > [data-level="1"],
 .bars > [data-level="2"],
 .bars > [data-level="3"] {
-  background: var(--fi-blue-4);
+  background: var(--color-live);
 }
 
 .bars > [data-now="true"]:not([data-level="0"]) {
-  background: var(--fi-blue);
+  background: var(--color-action);
 }
 
 /* ── Float: menus and the dark capsule ──────────────────────────────── */
@@ -1271,10 +1234,10 @@ a.name:focus-visible,
   gap: 8px;
   /* 7 + the 1 px edge = 8 in, so options (r12) nest: 12 + 8 = 20. */
   padding: 7px;
-  border: 1px solid var(--fi-plate-edge);
-  border-radius: var(--fi-r-frame);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-float);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
 }
 
 .menu {
@@ -1291,7 +1254,7 @@ a.name:focus-visible,
   gap: 16px;
   /* 15 + the edge = 16 in: wells (r12) nest, 12 + 16 = 28. */
   padding: 15px;
-  border-radius: var(--fi-r-sheet);
+  border-radius: var(--radius-card);
 }
 
 /* No room below: the panel opens above the move it came from. */
@@ -1314,10 +1277,10 @@ a.name:focus-visible,
   gap: 8px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--fi-r-control);
+  border-radius: var(--radius-control);
   background: none;
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   text-align: start;
   cursor: pointer;
 }
@@ -1328,25 +1291,25 @@ a.name:focus-visible,
 
 @media (hover: hover) {
   .option:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 
   .option:hover [data-slot="key"] {
-    background: var(--fi-plate);
+    background: var(--color-card);
   }
 }
 
 .option[aria-pressed="true"] {
-  background: var(--fi-blue-soft);
-  color: var(--fi-blue-text);
+  background: var(--color-live-tint);
+  color: var(--color-link);
 }
 
 .option[aria-pressed="true"] svg {
-  color: var(--fi-blue-text);
+  color: var(--color-link);
 }
 
 .option[aria-pressed="true"] [data-slot="key"] {
-  background: var(--fi-plate);
+  background: var(--color-card);
 }
 
 .preview {
@@ -1388,7 +1351,7 @@ a.name:focus-visible,
 
 @media (hover: hover) {
   .member button:hover {
-    color: var(--fi-danger);
+    color: var(--color-error-ink);
   }
 }
 
@@ -1400,10 +1363,12 @@ a.name:focus-visible,
   padding: 0 8px;
   margin-block: 4px;
   border: 1px solid transparent; /* the edge forced colours keep */
-  border-radius: var(--fi-r-control);
-  background: var(--fi-sunk);
-  box-shadow: var(--fi-ring-edge), var(--fi-shadow-well);
-  color: var(--fi-muted);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line-strong),
+    0 0 transparent;
+  color: var(--color-ink-2);
 }
 
 .add input {
@@ -1412,8 +1377,8 @@ a.name:focus-visible,
   border: 0;
   padding: 0;
   background: none;
-  font-size: var(--fi-type-body);
-  color: var(--fi-ink);
+  font-size: var(--text-body);
+  color: var(--color-ink);
 }
 
 .screen .add input:focus-visible {
@@ -1421,7 +1386,7 @@ a.name:focus-visible,
 }
 
 .add:focus-within {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -1430,8 +1395,8 @@ a.name:focus-visible,
   align-items: center;
   gap: 6px;
   padding: 6px 2px 0;
-  font-size: var(--fi-type-label);
-  color: var(--fi-muted);
+  font-size: var(--text-control);
+  color: var(--color-ink-2);
 }
 
 .foot {
@@ -1439,8 +1404,8 @@ a.name:focus-visible,
   align-items: center;
   gap: 16px;
   padding: 2px 8px 4px;
-  font-size: var(--fi-type-label);
-  color: var(--fi-muted);
+  font-size: var(--text-control);
+  color: var(--color-ink-2);
 }
 
 .foot > span {
@@ -1468,10 +1433,10 @@ a.name:focus-visible,
   /* 3 + the transparent edge = 4 in: buttons (r12) nest, 12 + 4 = 16. */
   padding: 3px;
   border: 1px solid transparent;
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-dark);
-  box-shadow: var(--fi-shadow-float);
-  color: var(--fi-on-dark);
+  border-radius: var(--radius-card);
+  background: var(--color-ink);
+  box-shadow: var(--shadow-float);
+  color: var(--color-inverse);
   white-space: nowrap;
 }
 
@@ -1490,11 +1455,11 @@ a.name:focus-visible,
   gap: 6px;
   padding: 0 6px 0 10px;
   border: 0;
-  border-radius: var(--fi-r-control);
+  border-radius: var(--radius-control);
   background: none;
-  color: var(--fi-on-dark);
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  color: var(--color-inverse);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 
@@ -1506,44 +1471,44 @@ a.name:focus-visible,
 
 .capsule > span {
   padding: 0 10px 0 8px;
-  color: var(--fi-on-dark-muted);
-  font-weight: 400;
+  color: var(--color-ink-3);
+  font-weight: var(--font-weight-normal);
   cursor: default;
 }
 
 .capsule > span > b {
-  color: var(--fi-on-dark);
+  color: var(--color-inverse);
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
 }
 
 @media (hover: hover) {
   .capsule > :is(button, a):hover {
-    background: var(--fi-dark-2);
+    background: var(--color-ink);
   }
 
   .capsule > :is(button, a):hover [data-slot="key"] {
-    background: var(--fi-dark);
+    background: var(--color-ink);
   }
 }
 
 .capsule > button[data-primary="true"] {
-  background: var(--fi-blue);
-  color: var(--fi-on-blue);
+  background: var(--color-action);
+  color: var(--color-inverse);
 }
 
 .capsule > button[data-primary="true"] [data-slot="key"] {
-  background: var(--fi-blue-press);
-  color: var(--fi-on-blue);
+  background: var(--color-action-pressed);
+  color: var(--color-inverse);
 }
 
 .capsule > button:disabled {
-  color: var(--fi-on-dark-muted);
+  color: var(--color-ink-3);
   cursor: default;
 }
 
 .screen .capsule :focus-visible {
-  outline-color: var(--fi-on-dark);
+  outline-color: var(--color-inverse);
   outline-offset: -2px;
 }
 
@@ -1691,7 +1656,7 @@ a.name:focus-visible,
 .choice,
 .tile {
   transition-property: scale, background-color, color, box-shadow;
-  transition-duration: var(--fi-quick);
+  transition-duration: var(--duration-micro);
   transition-timing-function: ease-out;
 }
 
@@ -1714,7 +1679,7 @@ a.name:focus-visible,
       [aria-disabled="true"]
     ):active,
   :is(.checkHit, .paperHit):not(:disabled):active [data-slot="check"] {
-    scale: var(--fi-press);
+    scale: 0.98;
   }
 }
 
@@ -1736,10 +1701,10 @@ a.name:focus-visible,
   margin: 2px 0 20px;
   /* Asymmetric, so it and its pill Move are separate surfaces: plate r16. */
   padding: 15px 19px;
-  border: 1px solid var(--fi-plate-edge);
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .askInner > .chips {
@@ -1759,10 +1724,10 @@ a.name:focus-visible,
   gap: 8px;
   padding: 0 12px;
   border: 0;
-  border-radius: var(--fi-r-inner);
-  background: var(--fi-sunk);
-  box-shadow: var(--fi-shadow-well);
-  font-weight: var(--fi-w-name);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow: 0 0 transparent;
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -1773,18 +1738,18 @@ a.name:focus-visible,
 
 @media (hover: hover) {
   .chip:hover {
-    background: var(--fi-sunk2);
+    background: var(--color-hover);
   }
 }
 
 .chip[aria-pressed="true"] {
-  background: var(--fi-blue-soft);
+  background: var(--color-live-tint);
   box-shadow: none;
-  color: var(--fi-blue-text);
+  color: var(--color-link);
 }
 
 .chip:disabled {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   cursor: default;
 }
 
@@ -1805,14 +1770,16 @@ a.name:focus-visible,
   appearance: none;
   padding-inline: 12px 32px;
   /* The edge every field wears (3:1 on every plane), over its well. */
-  box-shadow: var(--fi-ring-edge), var(--fi-shadow-well);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line-strong),
+    0 0 transparent;
   text-overflow: ellipsis;
 }
 
 .chipSelect > svg {
   position: absolute;
   inset-inline-end: 12px;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   pointer-events: none;
 }
 
@@ -1836,10 +1803,10 @@ a.name:focus-visible,
   flex-direction: column;
   gap: 72px;
   padding: 56px 64px 64px;
-  border: 1px solid var(--fi-plate-edge);
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .heldTop {
@@ -1867,9 +1834,9 @@ a.name:focus-visible,
 .naming .note {
   max-width: 60ch;
   padding: 0;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-lead);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 /* Who can see it: a labelled line you press to change, not a headline. */
@@ -1887,8 +1854,8 @@ a.name:focus-visible,
 }
 
 .heldLead .stateWord {
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .moves {
@@ -1908,16 +1875,16 @@ a.name:focus-visible,
 }
 
 .removeMove :is(.quiet, [data-variant="move-quiet"]):not([data-tone="bad"]) {
-  color: var(--fi-muted);
-  font-weight: 400;
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
 }
 
 /* The focused move wears the ring even at rest: it is what Enter does. */
 .ring {
   display: inline-flex;
   padding: 2px;
-  border-radius: var(--fi-r-pill); /* around a pill Move */
-  box-shadow: inset 0 0 0 2px var(--fi-blue);
+  border-radius: var(--radius-pill); /* around a pill Move */
+  box-shadow: inset 0 0 0 2px var(--color-action);
 }
 
 .ring > :is(.primary, [data-variant="move"]) {
@@ -1968,22 +1935,22 @@ a.name:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 1px;
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
   white-space: nowrap;
 }
 
 .opener > span:last-child > b {
-  color: var(--fi-ink);
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .opener > span:last-child > span {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .opener > span:last-child > span[data-tone="yours"] {
-  color: var(--fi-blue-text);
+  color: var(--color-link);
 }
 
 .sees {
@@ -1999,10 +1966,10 @@ a.name:focus-visible,
   width: 100%;
   /* 7 + the edge = 8 in: the r12 picture nests, 12 + 8 = 20. */
   padding: 7px;
-  border: 1px solid var(--fi-plate-edge);
-  border-radius: var(--fi-r-frame);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .shot > div {
@@ -2013,8 +1980,8 @@ a.name:focus-visible,
   justify-content: center;
   gap: 12px;
   overflow: hidden;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-sunk);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
 }
 
 .sees {
@@ -2032,13 +1999,13 @@ a.name:focus-visible,
   align-items: center;
   padding: 0 12px;
   border: 1px solid transparent; /* the edge forced colours keep */
-  border-radius: var(--fi-r-inner);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
-  font-weight: var(--fi-w-name);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
   opacity: 0;
-  transition: opacity var(--fi-quick) ease-out;
+  transition: opacity var(--duration-micro) ease-out;
 }
 
 .replace:focus-within {
@@ -2054,7 +2021,7 @@ a.name:focus-visible,
 /* The file field is invisible, so its focus ring is drawn on the label. */
 .replace:has(input:focus-visible) {
   opacity: 1;
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -2085,10 +2052,10 @@ a.name:focus-visible,
   gap: 16px;
   /* 8 in at the top corner, so the r4 badge nests: 4 + 8 = 12. */
   padding: 8px 8px 12px 14px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-sunk);
-  box-shadow: var(--fi-shadow-well);
-  color: var(--fi-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
 }
 
 .tile > div > :first-child {
@@ -2097,7 +2064,7 @@ a.name:focus-visible,
 
 @media (hover: hover) {
   .tile:hover {
-    background: var(--fi-sunk2);
+    background: var(--color-hover);
   }
 }
 
@@ -2114,11 +2081,11 @@ a.name:focus-visible,
   flex: none;
   align-items: center;
   padding: 0 7px;
-  border-radius: var(--fi-r-micro);
-  background: var(--fi-plate);
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono-sm);
-  color: var(--fi-blue-text);
+  border-radius: var(--radius-tag);
+  background: var(--color-card);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  color: var(--color-link);
 }
 
 .opensHead {
@@ -2149,14 +2116,14 @@ a.name:focus-visible,
   flex: 1;
   align-items: flex-end;
   padding: 0 1.5px;
-  border-radius: var(--fi-r-micro);
+  border-radius: var(--radius-tag);
 }
 
 .days > span > i {
   width: 100%;
   height: 3px;
   border-radius: 1.5px;
-  background: var(--fi-sunk2);
+  background: var(--color-hover);
 }
 
 .days > span[data-level]:not([data-level="0"]) > i {
@@ -2168,20 +2135,20 @@ a.name:focus-visible,
 .days > [data-level="2"] > i,
 .days > [data-level="3"] > i,
 .days > [data-level="4"] > i {
-  background: var(--fi-blue-4);
+  background: var(--color-live);
 }
 
 .days > [data-now="true"]:not([data-level="0"]) > i {
-  background: var(--fi-blue);
+  background: var(--color-action);
 }
 
 @media (hover: hover) {
   .days > span:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 
   .days > span:hover > i {
-    background: var(--fi-ink);
+    background: var(--color-ink);
   }
 }
 
@@ -2194,11 +2161,11 @@ a.name:focus-visible,
     position: absolute;
     top: 0;
     inset-inline-end: calc(100% + 8px);
-    font-size: var(--fi-type-label);
+    font-size: var(--text-control);
     font-variant-numeric: tabular-nums;
-    line-height: var(--fi-lh-label);
+    line-height: var(--leading-ui);
     white-space: nowrap;
-    color: var(--fi-ink);
+    color: var(--color-ink);
     content: attr(data-read);
     pointer-events: none;
   }
@@ -2222,9 +2189,9 @@ a.name:focus-visible,
 
 .axis > span:last-child {
   right: 0;
-  font-family: var(--fi-sans);
-  font-size: var(--fi-type-label);
-  color: var(--fi-blue-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-control);
+  color: var(--color-link);
   transform: none;
 }
 
@@ -2254,11 +2221,11 @@ a.name:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
 }
 
 .weekDay[data-today="true"] .label {
-  color: var(--fi-blue-text);
+  color: var(--color-link);
 }
 
 /* ── People ─────────────────────────────────────────────────────────── */
@@ -2284,24 +2251,24 @@ a.name:focus-visible,
   gap: 10px;
   padding: 0 12px 0 8px;
   border: 0;
-  border-radius: var(--fi-r-control);
+  border-radius: var(--radius-control);
   background: none;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .people button:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
 /* The person in view is pressed in; the plate is kept for their question. */
 .people button[aria-pressed="true"] {
-  background: var(--fi-sunk);
-  box-shadow: var(--fi-shadow-well);
-  color: var(--fi-ink);
-  font-weight: var(--fi-w-name);
+  background: var(--color-well);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
 }
 
 /* One flow: what passed between you, then what you have with them, side by
@@ -2333,10 +2300,10 @@ a.name:focus-visible,
   flex-direction: column;
   gap: 16px;
   padding: 23px; /* + the edge = 24 */
-  border: 1px solid var(--fi-plate-edge);
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .spread {
@@ -2369,7 +2336,7 @@ a.name:focus-visible,
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-weight: var(--fi-w-name);
+  font-weight: var(--font-weight-medium);
 }
 
 .lines {
@@ -2425,9 +2392,9 @@ a.name:focus-visible,
   gap: 16px;
   padding: 0 16px 0 8px;
   border: 1px solid transparent; /* forced colours draw the chosen one */
-  border-radius: var(--fi-r-control);
+  border-radius: var(--radius-control);
   background: none;
-  font-size: var(--fi-type-name);
+  font-size: var(--text-body);
   text-align: start;
   cursor: pointer;
 }
@@ -2436,18 +2403,18 @@ a.name:focus-visible,
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-weight: var(--fi-w-name);
+  font-weight: var(--font-weight-medium);
 }
 
 @media (hover: hover) {
   .choice:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
 .choice[aria-pressed="true"] {
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .states {
@@ -2471,8 +2438,8 @@ a.name:focus-visible,
   gap: 4px 12px;
   margin: 0;
   padding: 28px 8px 72px 48px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-lead);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
 }
 
 @container (max-width: 860px) {
@@ -2488,27 +2455,27 @@ a.name:focus-visible,
   gap: 8px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--fi-r-inner);
+  border-radius: var(--radius-control);
   background: none;
-  color: var(--fi-blue-text);
+  color: var(--color-link);
   cursor: pointer;
-  font-size: var(--fi-type-lead);
-  font-weight: var(--fi-w-name);
-  transition: background-color var(--fi-quick) ease-out;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
   .emptyAction:hover {
-    background: var(--fi-blue-soft);
+    background: var(--color-live-tint);
   }
 }
 
 .emptyAction:active {
-  background: var(--fi-blue-1);
+  background: var(--color-heat-1);
 }
 
 .emptyAction:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 1px;
 }
 
@@ -2536,10 +2503,10 @@ a.name:focus-visible,
   flex-direction: column;
   gap: 32px;
   padding: 40px;
-  border: 1px solid var(--fi-plate-edge);
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .sheet .shot {
@@ -2563,7 +2530,7 @@ a.name:focus-visible,
   justify-content: space-between;
   gap: 24px;
   padding: 10px 0;
-  font-size: var(--fi-type-name);
+  font-size: var(--text-body);
 }
 
 .field {
@@ -2572,9 +2539,11 @@ a.name:focus-visible,
   align-items: center;
   gap: 10px;
   padding: 0 12px 0 16px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-sunk);
-  box-shadow: var(--fi-ring-edge), var(--fi-shadow-well);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line-strong),
+    0 0 transparent;
 }
 
 .field input {
@@ -2583,7 +2552,7 @@ a.name:focus-visible,
   border: 0;
   padding: 0;
   background: none;
-  font-size: var(--fi-type-name);
+  font-size: var(--text-body);
 }
 
 .screen .field input:focus-visible {
@@ -2591,7 +2560,7 @@ a.name:focus-visible,
 }
 
 .field:focus-within {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -2614,13 +2583,13 @@ a.name:focus-visible,
   align-items: center;
   gap: 0 12px;
   padding: 4px 8px;
-  border-radius: var(--fi-r-control);
-  transition: background-color var(--fi-quick) var(--fi-ease);
+  border-radius: var(--radius-control);
+  transition: background-color var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
   .paper:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
@@ -2631,7 +2600,7 @@ a.name:focus-visible,
   gap: 12px;
   padding: 6px 0;
   border: 0;
-  border-radius: var(--fi-r-inner);
+  border-radius: var(--radius-control);
   background: none;
   text-align: start;
   cursor: pointer;
@@ -2658,18 +2627,18 @@ a.name:focus-visible,
   height: 32px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--fi-r-inner);
+  border-radius: var(--radius-control);
   background: none;
-  box-shadow: var(--fi-ring-edge);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
   font-variant-numeric: tabular-nums;
-  font-size: var(--fi-type-mono);
-  color: var(--fi-muted);
-  transition: background-color var(--fi-quick) var(--fi-ease);
+  font-size: var(--text-meta);
+  color: var(--color-ink-2);
+  transition: background-color var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
   .dateField:hover {
-    background: var(--fi-sunk2);
+    background: var(--color-hover);
   }
 }
 
@@ -2706,8 +2675,8 @@ a.name:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: var(--fi-type-label);
-  color: var(--fi-muted);
+  font-size: var(--text-control);
+  color: var(--color-ink-2);
 }
 
 /* ── Narrow ─────────────────────────────────────────────────────────── */
@@ -2877,11 +2846,11 @@ a.name:focus-visible,
   }
 
   .hero {
-    font-size: var(--fi-type-title);
+    font-size: var(--text-page);
   }
 
   .display {
-    font-size: var(--fi-type-title);
+    font-size: var(--text-page);
   }
 
   .held {
@@ -3099,25 +3068,25 @@ a.name:focus-visible,
   gap: 3px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--fi-r-inner);
+  border-radius: var(--radius-control);
   background: transparent;
-  color: var(--fi-ink);
+  color: var(--color-ink);
   cursor: pointer;
   text-align: start;
 }
 
 .result[aria-expanded="true"] {
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 @media (hover: hover) {
   .result:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
 .result:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -3131,27 +3100,27 @@ a.name:focus-visible,
 }
 
 .resultValue {
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-lead);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
   font-variant-numeric: tabular-nums slashed-zero;
   letter-spacing: 0;
-  line-height: 1.05;
+  line-height: var(--leading-tight);
 }
 
 /* A value that is a word ("pass") is set as a word, on the figure's line. */
 .resultValue[data-word="true"] {
-  font-family: var(--fi-sans);
-  font-size: var(--fi-type-lead);
-  font-weight: var(--fi-w-name);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 /* Never run: "not run yet" waits quietly until the cell is pointed at. */
 .result[data-state="none"] {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .result[data-state="none"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 /* Never run, running and stale are not your move: neutral, carried by the
@@ -3159,30 +3128,30 @@ a.name:focus-visible,
 .result[data-state="none"] .resultValue,
 .result[data-state="running"] .resultValue,
 .result[data-state="stale"] .resultValue {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .result[data-tone="good"] .resultValue {
-  color: var(--fi-good);
+  color: var(--color-link);
 }
 
 .result[data-tone="bad"] .resultValue {
-  color: var(--fi-danger);
+  color: var(--color-error-ink);
 }
 
 .resultDelta {
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .resultDelta[data-tone="good"] {
-  color: var(--fi-good);
+  color: var(--color-link);
 }
 
 .resultDelta[data-tone="bad"] {
-  color: var(--fi-danger);
+  color: var(--color-error-ink);
 }
 
 /* The twelve runs span the cell, from its start edge to its end edge. */
@@ -3196,21 +3165,21 @@ a.name:focus-visible,
 .resultLine path {
   fill: none;
   vector-effect: non-scaling-stroke;
-  stroke: var(--fi-blue-4);
+  stroke: var(--color-live);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.5;
 }
 
 .resultTrend[data-tone="bad"] path {
-  stroke: var(--fi-danger);
+  stroke: var(--color-error-ink);
 }
 
 .resultSub {
   overflow: hidden;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   font-variant-numeric: tabular-nums;
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3226,11 +3195,11 @@ a.name:focus-visible,
 
 .result:is(:hover, :focus-visible) .resultSub[data-empty] [data-hint] {
   display: inline;
-  color: var(--fi-blue-text);
+  color: var(--color-link);
 }
 
 .result[data-state="failed"] .resultSub {
-  color: var(--fi-danger);
+  color: var(--color-error-ink);
 }
 
 .resultPanel {
@@ -3250,12 +3219,12 @@ a.name:focus-visible,
 
 .resultBig {
   display: flex;
-  color: var(--fi-ink);
+  color: var(--color-ink);
   align-items: baseline;
   gap: 12px;
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-title);
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans);
+  font-size: var(--text-page);
+  letter-spacing: var(--tracking-display);
 }
 
 .resultLine {
@@ -3265,7 +3234,7 @@ a.name:focus-visible,
 }
 
 .resultLine path {
-  stroke: var(--fi-blue);
+  stroke: var(--color-action);
   stroke-width: 2;
 }
 
@@ -3278,7 +3247,7 @@ a.name:focus-visible,
 }
 
 .resultNext {
-  color: var(--fi-blue-text);
+  color: var(--color-link);
 }
 
 .resultMoves {
@@ -3316,7 +3285,7 @@ a.name:focus-visible,
   gap: 2px;
   padding: 3px 8px 3px 3px;
   border-radius: 18px;
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 .segment {
@@ -3325,20 +3294,20 @@ a.name:focus-visible,
   border: 1px solid transparent; /* forced colours draw the chosen one */
   border-radius: 15px; /* the r18 track less its 3 px inset */
   background: transparent;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   cursor: pointer;
-  font-size: var(--fi-type-body);
+  font-size: var(--text-body);
 }
 
 .segment[aria-pressed="true"] {
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-key);
-  color: var(--fi-ink);
-  font-weight: var(--fi-w-name);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
 }
 
 .segment:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -3347,13 +3316,13 @@ a.name:focus-visible,
   min-width: 0;
   flex-direction: column;
   gap: 1px;
-  color: var(--fi-ink);
-  line-height: 1.2;
+  color: var(--color-ink);
+  line-height: var(--leading-snug);
 }
 
 .resultHead .mono {
   overflow: hidden;
-  font-size: var(--fi-type-mono-sm);
+  font-size: var(--text-meta);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3418,9 +3387,9 @@ a.name:focus-visible,
   align-items: baseline;
   gap: 8px;
   padding: 0 8px 8px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .teamGroup > .mono {
@@ -3432,7 +3401,7 @@ a.name:focus-visible,
   min-height: 44px;
   align-items: center;
   padding: 0 8px;
-  border-radius: var(--fi-r-control);
+  border-radius: var(--radius-control);
   column-gap: 16px;
   /* One grid for every row: the last column is the same width whether it
      holds Remove, its confirmation, or nothing, so values never shift. */
@@ -3452,22 +3421,22 @@ a.name:focus-visible,
 
 @media (hover: hover) {
   .teamRow:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
 .teamName {
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
-  letter-spacing: var(--fi-track-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 /* What a row says wraps; it is never cut with no way to the rest. */
 .teamWork {
   padding-block: 10px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .teamInvite,
@@ -3518,7 +3487,7 @@ a.name:focus-visible,
 }
 
 :is(.quiet, [data-variant="move-quiet"])[data-tone="bad"] {
-  color: var(--fi-danger);
+  color: var(--color-error-ink);
 }
 
 .switch {
@@ -3529,10 +3498,10 @@ a.name:focus-visible,
   padding: 2px;
   border: 0;
   border-radius: 10px;
-  background: var(--fi-sunk2);
-  box-shadow: var(--fi-ring-edge);
+  background: var(--color-hover);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
   cursor: pointer;
-  transition: background-color 160ms var(--fi-ease);
+  transition: background-color 160ms var(--ease-out);
 }
 
 .switch > span {
@@ -3540,13 +3509,13 @@ a.name:focus-visible,
   width: 16px;
   height: 16px;
   border-radius: 8px;
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-key);
-  transition: translate 160ms var(--fi-ease);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  transition: translate 160ms var(--ease-out);
 }
 
 .switch[aria-checked="true"] {
-  background: var(--fi-blue);
+  background: var(--color-action);
   box-shadow: none;
 }
 
@@ -3560,7 +3529,7 @@ a.name:focus-visible,
 }
 
 .switch:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -3658,8 +3627,8 @@ a.name:focus-visible,
 
 .track {
   position: relative;
-  min-height: var(--fi-row-track);
-  border-radius: var(--fi-r-control);
+  min-height: 56px;
+  border-radius: var(--radius-control);
 }
 
 /*
@@ -3671,14 +3640,14 @@ a.name:focus-visible,
   position: absolute;
   z-index: -1;
   inset: 0;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-sunk);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
   opacity: 0;
   content: "";
   transition:
-    opacity var(--fi-quick) ease-out,
-    background-color var(--fi-quick) ease-out,
-    box-shadow var(--fi-quick) ease-out;
+    opacity var(--duration-micro) ease-out,
+    background-color var(--duration-micro) ease-out,
+    box-shadow var(--duration-micro) ease-out;
 }
 
 .track:is([data-cursor="true"], [data-open="true"])::before {
@@ -3686,7 +3655,7 @@ a.name:focus-visible,
 }
 
 .track[data-cursor="true"]:not([data-lift])::before {
-  box-shadow: inset 0 0 0 1.5px var(--fi-blue-2);
+  box-shadow: inset 0 0 0 1.5px var(--color-heat-2);
 }
 
 @media (hover: hover) {
@@ -3702,20 +3671,20 @@ a.name:focus-visible,
 
 .track[data-lift]::before {
   border: 1px solid transparent; /* the edge forced colours keep */
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
   opacity: 1;
 }
 
 .track[data-lift="solo"]::before {
   inset: -4px 0;
-  border-radius: var(--fi-r-plate);
+  border-radius: var(--radius-card);
 }
 
 .track[data-lift="first"]::before {
   inset: -4px 0 0;
   border-bottom-width: 0;
-  border-radius: var(--fi-r-plate) var(--fi-r-plate) 0 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
   clip-path: inset(-32px -32px 0 -32px);
 }
 
@@ -3729,7 +3698,7 @@ a.name:focus-visible,
 .track[data-lift="last"]::before {
   inset: -1px 0 -4px;
   border-top-width: 0;
-  border-radius: 0 0 var(--fi-r-plate) var(--fi-r-plate);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
   clip-path: inset(0 -32px -32px -32px);
 }
 
@@ -3759,11 +3728,11 @@ a.name:focus-visible,
 }
 
 .track[data-quiet="true"] .trackName {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .track[data-lane="buffalo"] {
-  min-height: var(--fi-row-track);
+  min-height: 56px;
 }
 
 /* The lane has no picture; its label still starts on the names' edge. */
@@ -3801,11 +3770,11 @@ a.name:focus-visible,
 
 .trackName {
   overflow: hidden;
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
-  letter-spacing: var(--fi-track-name);
+  letter-spacing: var(--tracking-display);
 }
 
 @media (hover: hover) {
@@ -3827,16 +3796,16 @@ a.name:focus-visible,
 .trackDay {
   justify-self: center;
   grid-row: 1;
-  color: var(--fi-muted);
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono);
+  color: var(--color-ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
   white-space: nowrap;
 }
 
 /* Quiet days stay quiet; today is the one label that is not. */
 .trackDay[data-today="true"] {
-  color: var(--fi-blue-text);
-  font-weight: var(--fi-w-name);
+  color: var(--color-link);
+  font-weight: var(--font-weight-medium);
 }
 
 .trackToday {
@@ -3844,7 +3813,7 @@ a.name:focus-visible,
   align-self: stretch;
   margin: -10px 1px -10px;
   border-radius: 4px;
-  background: var(--fi-blue-soft);
+  background: var(--color-live-tint);
 }
 
 .trackBar {
@@ -3852,17 +3821,17 @@ a.name:focus-visible,
   grid-row: 1;
   justify-self: center;
   border-radius: 2px 2px 0 0;
-  background: var(--fi-blue-4);
+  background: var(--color-live);
 }
 
 /* A day with nothing on it is a faint tick, quieter than the planes it sits on. */
 .trackBar[data-zero="true"] {
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 /* Your own commits, in ink: blue stays for what someone else did. */
 .trackBar[data-kind="own"] {
-  background: var(--fi-ink);
+  background: var(--color-ink);
 }
 
 /* A day's two bars, side by side on the baseline: yours, then theirs. */
@@ -3875,7 +3844,7 @@ a.name:focus-visible,
 }
 
 .trackBar[data-today="true"]:not([data-zero="true"]) {
-  background: var(--fi-blue);
+  background: var(--color-action);
 }
 
 /*
@@ -3919,7 +3888,7 @@ a.name:focus-visible,
 
 .trackFace > [data-slot="face"],
 .trackFaceMore {
-  box-shadow: 0 0 0 2px var(--fi-field);
+  box-shadow: 0 0 0 2px var(--color-canvas);
 }
 
 /* The rest of a crowded day: a quiet pill the size of a face, opening People. */
@@ -3930,11 +3899,11 @@ a.name:focus-visible,
   place-items: center;
   padding-inline: 4px;
   border-radius: 11px;
-  background: var(--fi-sunk2);
-  color: var(--fi-ink);
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono-sm);
-  line-height: 1;
+  background: var(--color-hover);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  line-height: var(--leading-tight);
 }
 
 /* Your move is a word you press, in the blue accent, beside today. */
@@ -3944,26 +3913,26 @@ a.name:focus-visible,
   align-items: center;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--fi-r-pill);
+  border-radius: var(--radius-pill);
   background: none;
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .trackMove:hover {
-    background: var(--fi-blue-soft);
+    background: var(--color-live-tint);
   }
 }
 
 .trackMove:active {
-  background: var(--fi-blue-1);
+  background: var(--color-heat-1);
 }
 
 .trackMove[aria-expanded="true"] {
-  background: var(--fi-blue-soft);
+  background: var(--color-live-tint);
 }
 
 /* The sharing word under a name opens its menu; it reads as the word it was. */
@@ -3973,14 +3942,14 @@ a.name:focus-visible,
   margin: -2px -6px;
   padding: 2px 6px;
   border: 0;
-  border-radius: var(--fi-r-micro);
+  border-radius: var(--radius-tag);
   background: none;
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .trackSharing:hover {
-    background: var(--fi-sunk2);
+    background: var(--color-hover);
   }
 
   .trackSharing:hover .word {
@@ -3990,11 +3959,11 @@ a.name:focus-visible,
 }
 
 .trackSharing:active {
-  background: var(--fi-sunk2);
+  background: var(--color-hover);
 }
 
 .trackSharing[aria-expanded="true"] {
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 /*
@@ -4014,7 +3983,7 @@ a.name:focus-visible,
   align-self: center;
   justify-self: center;
   border-radius: 5px;
-  transition: scale var(--fi-quick) ease-out;
+  transition: scale var(--duration-micro) ease-out;
 }
 
 .trackCover {
@@ -4026,10 +3995,10 @@ a.name:focus-visible,
   overflow: hidden;
   border-radius: 5px;
   /* A cover that never loads is the host's letter on the sunk ground. */
-  background: var(--fi-sunk);
-  color: var(--fi-muted);
-  font-size: var(--fi-type-mono-sm);
-  font-weight: var(--fi-w-name);
+  background: var(--color-well);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
 }
 
 /* The day's other events, as a count under its cover, never on it. */
@@ -4037,10 +4006,10 @@ a.name:focus-visible,
   position: absolute;
   inset-block-start: calc(100% + 1px);
   inset-inline: 0;
-  color: var(--fi-muted);
-  font-family: var(--fi-mono);
-  font-size: var(--fi-type-mono-sm);
-  line-height: var(--fi-lh-mono-sm);
+  color: var(--color-ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
   text-align: center;
 }
 
@@ -4052,7 +4021,7 @@ a.name:focus-visible,
   justify-self: start;
   padding-inline: 8px;
   font-variant-numeric: tabular-nums;
-  font-size: var(--fi-type-mono);
+  font-size: var(--text-meta);
 }
 
 @media (hover: hover) {
@@ -4123,9 +4092,9 @@ a.name:focus-visible,
 
   .resultsTable .row > .resultCell::before {
     padding-inline-start: 8px;
-    color: var(--fi-muted);
+    color: var(--color-ink-2);
     content: attr(data-label);
-    font-size: var(--fi-type-body);
+    font-size: var(--text-body);
   }
 
   .resultsTable .row > .resultSpacer {
@@ -4212,32 +4181,32 @@ a.name:focus-visible,
   gap: 6px;
   padding: 0 8px 0 2px;
   border: 0;
-  border-radius: var(--fi-r-pill);
+  border-radius: var(--radius-pill);
   background: none;
   cursor: pointer;
 }
 
 .trackWork .word {
-  line-height: 1;
+  line-height: var(--leading-tight);
 }
 
 .trackLinked {
   display: inline-flex;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 @media (hover: hover) {
   .trackWork:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
 .trackWork:active {
-  background: var(--fi-sunk2);
+  background: var(--color-hover);
 }
 
 .trackWork[aria-expanded="true"] {
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 .trackWork:focus-visible,
@@ -4245,7 +4214,7 @@ a.name:focus-visible,
 .trackSharing:focus-visible,
 .trackAll:focus-visible,
 .trackFace:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 1px;
 }
 
@@ -4255,7 +4224,7 @@ a.name:focus-visible,
 }
 
 .trackWork[data-state="failed"] > [data-slot="agent-face"] {
-  box-shadow: 0 0 0 2px var(--fi-danger);
+  box-shadow: 0 0 0 2px var(--color-error-ink);
 }
 
 /* Narrow days: the words stack under each other and keep to the days. */
@@ -4302,15 +4271,15 @@ a.name:focus-visible,
 
 .trail > li > .mono {
   padding-top: 2px;
-  font-size: var(--fi-type-mono-sm);
+  font-size: var(--text-meta);
   white-space: nowrap;
 }
 
 .trailText {
   max-height: 9em;
   overflow: auto;
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -4320,14 +4289,14 @@ a.name:focus-visible,
   width: 18px;
   height: 18px;
   border-radius: 4.5px;
-  box-shadow: inset 0 0 0 1.5px var(--fi-sunk2);
+  box-shadow: inset 0 0 0 1.5px var(--color-hover);
 }
 
 /* Phones: anything you type into is 16 px, so iOS never zooms on focus.
    :is() lifts this over .well inputs and .linkField. */
 @media (max-width: 720px) {
   .screen :is(input, textarea, select, .linkField, .dateField) {
-    font-size: 16px;
+    font-size: var(--text-body);
   }
 }
 
@@ -4356,7 +4325,7 @@ a.name:focus-visible,
 }
 
 .track[data-open="true"] {
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 .laneDetail {
@@ -4407,8 +4376,8 @@ a.name:focus-visible,
   max-height: 9em;
   overflow: auto;
   margin: 0;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-body);
+  color: var(--color-ink);
+  font-size: var(--text-body);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -4439,12 +4408,12 @@ a.name:focus-visible,
   .trackWork,
   .trackSharing {
     transition:
-      scale var(--fi-quick) ease-out,
-      background-color var(--fi-quick) ease-out;
+      scale var(--duration-micro) ease-out,
+      background-color var(--duration-micro) ease-out;
   }
 
   :is(.trackFace, .trackMove, .trackWork, .trackSharing):active {
-    scale: var(--fi-press);
+    scale: 0.98;
   }
 }
 
@@ -4472,10 +4441,10 @@ a.name:focus-visible,
   overflow-y: auto;
   /* 7 + the 1 px edge = 8 in, so items (r8) nest: 8 + 8 = 16. */
   padding: 7px;
-  border: 1px solid var(--fi-plate-edge);
-  border-radius: var(--fi-r-frame);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-float);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
 }
 
 .findGroup {
@@ -4499,17 +4468,17 @@ a.name:focus-visible,
   padding: 6px 8px;
   border-radius: 8px;
   cursor: pointer;
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
-  transition: background var(--fi-quick) ease-out;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  transition: background var(--duration-micro) ease-out;
 }
 
 .findItem[aria-selected="true"] {
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 .findItem:active {
-  background: var(--fi-sunk2);
+  background: var(--color-hover);
 }
 
 .findLabel {
@@ -4524,10 +4493,10 @@ a.name:focus-visible,
   min-width: 0;
   max-width: 45%;
   overflow: hidden;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   font-variant-numeric: tabular-nums;
-  font-size: var(--fi-type-label);
-  font-weight: 400;
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-normal);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -4535,12 +4504,12 @@ a.name:focus-visible,
 .findNone {
   margin: 0;
   padding: 8px;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .findNone > span {
   display: block;
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
 }
 
 /* Settings: one column on the same head as every screen, tabs, then the section. */
@@ -4575,45 +4544,45 @@ a.name:focus-visible,
  * sentence is 13, a note is 12. Colour stays with the row's own text-* class.
  */
 .setName {
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
-  letter-spacing: var(--fi-track-name);
-  line-height: var(--fi-lh-body);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-body);
 }
 
 .setLead {
-  font-size: var(--fi-type-lead);
-  font-weight: var(--fi-w-name);
-  letter-spacing: var(--fi-track-name);
-  line-height: var(--fi-lh-title);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-snug);
 }
 
 .setBody {
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .setNote {
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-label);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
 }
 
 .setStrong {
-  font-weight: var(--fi-w-name);
+  font-weight: var(--font-weight-medium);
 }
 
 /* An action is the profile's 14 at 520, and its disabled state is one fade:
    a neutral fill and a muted word, never the site's second 50 %. */
 .settingsPage button:not(.segment),
 .setAction {
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
-  letter-spacing: var(--fi-track-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 .settingsPage button:disabled:not(.segment),
 .setAction:disabled {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   cursor: default;
   opacity: 1;
 }
@@ -4628,7 +4597,7 @@ a.name:focus-visible,
     [data-variant="ghost"],
     [data-variant="link"]
   ) {
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 /* The team's name is its page title; renaming swaps it for a field. */
@@ -4651,18 +4620,18 @@ a.name:focus-visible,
   min-height: 44px;
   align-items: center;
   padding: 0 8px;
-  border-radius: var(--fi-r-control);
+  border-radius: var(--radius-control);
   column-gap: 16px;
   grid-template-columns: minmax(120px, 200px) minmax(0, 1fr) 84px 120px minmax(
       150px,
       220px
     );
-  transition: background-color var(--fi-quick) ease-out;
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
   .skillRow:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
@@ -4736,20 +4705,20 @@ a.name:focus-visible,
 }
 
 .choice:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: -2px;
 }
 
 .choice:disabled {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   cursor: default;
 }
 
 .choiceWhat {
   max-width: 100%;
   overflow: hidden;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -4765,7 +4734,7 @@ a.name:focus-visible,
     .checkHit:not(:focus-visible)
     [data-slot="check"] {
     opacity: 0;
-    transition: opacity var(--fi-quick) ease-out;
+    transition: opacity var(--duration-micro) ease-out;
   }
 
   .table .row:hover .checkHit [data-slot="check"],
@@ -4806,8 +4775,8 @@ a.name:focus-visible,
     grid-row: 1;
     grid-column: 1;
     padding: 12px 0 0;
-    color: var(--fi-ink);
-    font-size: var(--fi-type-name);
+    color: var(--color-ink);
+    font-size: var(--text-body);
     line-height: 20px;
   }
 
@@ -4816,10 +4785,10 @@ a.name:focus-visible,
     grid-row: 1;
     grid-column: 1;
     padding: 36px 0 0;
-    color: var(--fi-muted);
-    font-family: var(--fi-sans);
-    font-size: var(--fi-type-label);
-    line-height: var(--fi-lh-label);
+    color: var(--color-ink-2);
+    font-family: var(--font-sans);
+    font-size: var(--text-control);
+    line-height: var(--leading-ui);
   }
 
   /* One text edge for every row in the right column. A row's face or picture
@@ -4882,7 +4851,7 @@ a.name:focus-visible,
  * the names, people as an overlapping stack of circles.
  */
 .table:not(.callsTable) .row > .next > .nextText {
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 .table:not(.callsTable) .row > .next > .label {
@@ -4893,8 +4862,8 @@ a.name:focus-visible,
 }
 
 .table:not(.callsTable) .row > .sharedCell .word {
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
 }
 
 /* Stage is the word; its proof is the Opens column's job. */
@@ -4907,8 +4876,8 @@ a.name:focus-visible,
 }
 
 .opensCount {
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
 }
 
@@ -4948,8 +4917,8 @@ a.name:focus-visible,
 
 /* The day axis is words ("Nov 7", "today"), set as labels, not mono figures. */
 .trackDay {
-  font-family: var(--fi-sans);
-  font-size: var(--fi-type-label);
+  font-family: var(--font-sans);
+  font-size: var(--text-control);
 }
 
 /* A figure and its unit stay on one line ("4.1 s"); the delta's word is a word. */
@@ -4958,8 +4927,8 @@ a.name:focus-visible,
 }
 
 .resultDelta {
-  font-family: var(--fi-sans);
-  font-size: var(--fi-type-label);
+  font-family: var(--font-sans);
+  font-size: var(--text-control);
 }
 
 /* "Keys ?" is a button with its own 8 px: it hangs out so its word starts on the edge. */
@@ -4977,7 +4946,7 @@ a.name:focus-visible,
 }
 
 .weekDay > div:first-child > [data-slot="face"]:not([data-ring="true"]) {
-  box-shadow: 0 0 0 2px var(--fi-plate);
+  box-shadow: 0 0 0 2px var(--color-card);
 }
 
 /* Results needs the name whole: where the project is going waits for Work. */
@@ -5040,13 +5009,13 @@ a.name:focus-visible,
 
 /* Rename is a quiet word under the name; the sheet's one blue is Send. */
 .naming > .textMove {
-  color: var(--fi-text-2);
-  font-weight: var(--fi-w-body);
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
 }
 
 @media (hover: hover) {
   .naming > .textMove:hover {
-    color: var(--fi-ink);
+    color: var(--color-ink);
   }
 }
 
@@ -5071,37 +5040,37 @@ a.name:focus-visible,
   justify-content: space-between;
   gap: 16px;
   padding: 8px;
-  border-radius: var(--fi-r-control);
+  border-radius: var(--radius-control);
   color: inherit;
   text-decoration: none;
 }
 
 a.heldRow:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
 @media (hover: hover) {
   a.heldRow:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
 .heldRowName {
-  color: var(--fi-ink);
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   margin-inline-end: 8px;
 }
 
 .heldRowWord {
   flex: none;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
 }
 
 .heldRowWord[data-tone="good"] {
-  color: var(--fi-good);
+  color: var(--color-link);
 }
 
 .heldRule {
@@ -5136,8 +5105,8 @@ a.heldRow:focus-visible {
 
 .held .hero {
   font-size: clamp(40px, 4.2vw, 56px);
-  letter-spacing: -0.025em;
-  line-height: 1.02;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
 }
 
 /* The picture is the project's own: shown whole, at its own shape. */
@@ -5149,15 +5118,15 @@ a.heldRow:focus-visible {
 .held .shot > div {
   height: auto;
   aspect-ratio: 1200 / 750;
-  background: var(--fi-sunk);
-  box-shadow: inset 0 0 0 1px var(--fi-image-edge);
+  background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 /* Section names read as names, a step under the project's own. */
 .held .sectionHead > .label:first-child {
-  color: var(--fi-ink);
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 /* Each public buyer is one line; its papers open under it. */
@@ -5181,8 +5150,8 @@ details.heldRule > summary .heldRowWord {
 }
 
 details.heldRule > summary .heldRowWord > svg {
-  color: var(--fi-muted);
-  transition: rotate var(--fi-quick) ease-out;
+  color: var(--color-ink-2);
+  transition: rotate var(--duration-micro) ease-out;
 }
 
 details.heldRule[open] > summary .heldRowWord > svg {
@@ -5194,13 +5163,13 @@ details.heldRule[open] {
 }
 
 details.heldRule > summary:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
 @media (hover: hover) {
   details.heldRule > summary:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
@@ -5212,9 +5181,9 @@ details.heldRule > summary:focus-visible {
 }
 
 .held > .section > .label:first-child {
-  color: var(--fi-ink);
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 /* ── Empty states: a named moment, one line, one way forward ─────────── */
@@ -5225,17 +5194,17 @@ details.heldRule > summary:focus-visible {
   gap: 10px;
   max-width: 560px;
   padding: 48px 0 96px;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-lead);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .emptyTitle {
-  color: var(--fi-ink);
-  font-size: var(--fi-type-statement);
-  font-weight: var(--fi-w-name);
-  letter-spacing: var(--fi-track-name);
-  line-height: 1.15;
+  color: var(--color-ink);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
 }
 
 .emptyLine[data-titled] > .emptyAction {
@@ -5255,21 +5224,21 @@ details.heldRule > summary:focus-visible {
 .askInner .chip {
   background: none;
   box-shadow: none;
-  color: var(--fi-text-2);
-  font-weight: var(--fi-w-body);
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
 }
 
 @media (hover: hover) {
   .askInner .chip:hover {
-    background: var(--fi-sunk);
-    color: var(--fi-ink);
+    background: var(--color-well);
+    color: var(--color-ink);
   }
 }
 
 .askInner .chip[aria-pressed="true"] {
-  background: var(--fi-ink);
-  color: var(--fi-plate);
-  font-weight: var(--fi-w-name);
+  background: var(--color-ink);
+  color: var(--color-card);
+  font-weight: var(--font-weight-medium);
 }
 
 /* ── Component craft ────────────────────────────────────────────────── */
@@ -5277,17 +5246,19 @@ details.heldRule > summary:focus-visible {
 /* Move: pressed in, not shrunk. The key sits in its own well. */
 :is(.primary, [data-variant="move"]) {
   transition-property: scale, background-color, box-shadow, color;
-  transition-duration: var(--fi-quick);
+  transition-duration: var(--duration-micro);
   transition-timing-function: ease-out;
 }
 
 :is(.primary, [data-variant="move"]):not(:disabled):active {
   scale: 0.96;
-  box-shadow: inset 0 1px 2px var(--fi-press-in);
+  box-shadow: inset 0 1px 2px
+    color-mix(in oklab, var(--color-black) 22%, transparent);
 }
 
 :is(.primary, [data-variant="move"]) [data-slot="key"] {
-  box-shadow: inset 0 1px 0 var(--fi-press-lip);
+  box-shadow: inset 0 1px 0
+    color-mix(in oklab, var(--color-black) 14%, transparent);
 }
 
 :is(
@@ -5304,7 +5275,7 @@ details.heldRule > summary:focus-visible {
 }
 
 .faces[data-stack="true"] > [data-slot="face"] {
-  box-shadow: 0 0 0 2px var(--fi-field);
+  box-shadow: 0 0 0 2px var(--color-canvas);
 }
 
 /* Pictures are set into their plate: light along the top, shade at the foot. */
@@ -5317,9 +5288,9 @@ details.heldRule > summary:focus-visible {
   inset: 0;
   border-radius: inherit;
   box-shadow:
-    inset 0 1px 0 var(--fi-image-light),
-    inset 0 -1px 0 var(--fi-image-shade),
-    inset 0 0 0 1px var(--fi-image-edge);
+    inset 0 1px 0 color-mix(in oklab, var(--color-white) 35%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--color-black) 12%, transparent),
+    inset 0 0 0 1px var(--color-line);
   content: "";
   pointer-events: none;
 }
@@ -5340,11 +5311,11 @@ details.heldRule > summary:focus-visible {
 .days > [data-level="3"] > i,
 .days > [data-level="4"] > i {
   border-radius: 2px 2px 0 0;
-  background: color-mix(in oklch, var(--fi-ink) 70%, transparent);
+  background: color-mix(in oklch, var(--color-ink) 70%, transparent);
 }
 
 .days > [data-now="true"]:not([data-level="0"]) > i {
-  background: var(--fi-blue);
+  background: var(--color-action);
 }
 
 @media (hover: hover) {
@@ -5353,21 +5324,21 @@ details.heldRule > summary:focus-visible {
   }
 
   .days > span:hover > i {
-    background: var(--fi-ink);
+    background: var(--color-ink);
   }
 }
 
 /* Switches: ink when on (blue stays the one move); the knob lands with a
    small overshoot. */
 .switch[aria-checked="true"] {
-  background: var(--fi-ink);
+  background: var(--color-ink);
 }
 
 .switch > span {
   width: 14px;
   height: 14px;
   margin: 1px;
-  box-shadow: var(--fi-knob);
+  box-shadow: var(--shadow-knob);
   transition: translate 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -5377,13 +5348,13 @@ details.heldRule > summary:focus-visible {
   padding: 0 4px;
   border-radius: 0;
   background: none;
-  box-shadow: inset 0 -1px 0 var(--fi-sunk2);
-  transition: box-shadow var(--fi-quick) ease-out;
+  box-shadow: inset 0 -1px 0 var(--color-hover);
+  transition: box-shadow var(--duration-micro) ease-out;
 }
 
 .teamInvite .field:focus-within {
   outline: none;
-  box-shadow: inset 0 -2px 0 var(--fi-ink);
+  box-shadow: inset 0 -2px 0 var(--color-ink);
 }
 
 /* What just happened: an ink capsule with its time running out along the foot. */
@@ -5397,7 +5368,7 @@ details.heldRule > summary:focus-visible {
   inset: auto 12px 0;
   height: 2px;
   border-radius: 1px;
-  background: var(--fi-on-dark-muted);
+  background: var(--color-ink-3);
   content: "";
   opacity: 0.5;
   transform-origin: left;
@@ -5448,7 +5419,7 @@ details.heldRule > summary:focus-visible {
 /* Settings' shared switches wear the instrument's on-colour: ink, as on Team,
    so blue stays the one move on a screen. */
 .screen :global(.ui-switch)[data-checked] {
-  background: var(--fi-ink);
+  background: var(--color-ink);
 }
 
 /* A phone has no room beside a move: a panel rises as a sheet above the
@@ -5575,39 +5546,39 @@ details.heldRule > summary:focus-visible {
  * (13–14, muted). One blue move per screen; every other control is sunk.
  */
 .title {
-  font-weight: var(--fi-w-title);
-  letter-spacing: -0.025em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 .groupLabel,
 .teamGroup > .groupLabel {
-  color: var(--fi-ink);
-  font-size: var(--fi-type-section);
-  font-weight: var(--fi-w-title);
-  letter-spacing: -0.015em;
-  line-height: 1.3;
+  color: var(--color-ink);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-ui);
 }
 
 /* The question above the views is a filter, not a heading. */
 .askInner > .lead {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-normal);
 }
 
 /* A Team section is an object: its own plate on the field. */
 .teamGroup {
   padding: 20px 24px 16px;
-  border: 1px solid var(--fi-plate-edge, transparent);
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border: 1px solid var(--color-line, transparent);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 @media (min-width: 1100px) {
   .teamGroup > .groupLabel {
     padding-top: 10px;
-    font-size: var(--fi-type-section);
+    font-size: var(--text-title);
   }
 }
 
@@ -5625,10 +5596,10 @@ details.heldRule > summary:focus-visible {
 }
 
 .askInner .chip {
-  border-radius: var(--fi-r-pill);
-  background: var(--fi-plate);
-  box-shadow: inset 0 0 0 1px var(--fi-plate-edge);
-  color: var(--fi-text-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink-2);
 }
 
 .askInner .chip[aria-pressed="true"] {
@@ -5748,8 +5719,8 @@ details.heldRule > summary:focus-visible {
 .well,
 .field,
 .search {
-  background: var(--fi-plate);
-  box-shadow: var(--fi-ring-edge);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
 }
 
 /* Inviting stays the quiet line it was. */
@@ -5780,10 +5751,10 @@ details.heldRule > summary:focus-visible {
 .settingsPage > div:has(> nav) > nav + div {
   max-width: 760px;
   padding: 24px 28px 28px;
-  border: 1px solid var(--fi-plate-edge, transparent);
-  border-radius: var(--fi-r-frame);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border: 1px solid var(--color-line, transparent);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .settingsPage > div:has(> nav) > nav {
@@ -5826,7 +5797,7 @@ details.heldRule > summary:focus-visible {
     [type="radio"],
     [type="file"]
   ) {
-  background: var(--fi-plate);
+  background: var(--color-card);
   box-shadow: none;
 }
 
@@ -5842,14 +5813,14 @@ details.heldRule > summary:focus-visible {
 
 .waitRows > span {
   height: 44px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-sunk);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
 }
 
 .waitRows > span:first-child {
   height: 168px;
   margin-bottom: 20px;
-  border-radius: var(--fi-r-sheet);
+  border-radius: var(--radius-card);
 }
 
 .waitRows > span:nth-child(3) {
@@ -5892,9 +5863,9 @@ details.heldRule > summary:focus-visible {
   :is(.primary, [data-variant="move"]),
   :is(.quiet, [data-variant="move-quiet"]) {
     transition:
-      background-color var(--fi-quick) ease-out,
-      color var(--fi-quick) ease-out,
-      box-shadow var(--fi-quick) ease-out,
+      background-color var(--duration-micro) ease-out,
+      color var(--duration-micro) ease-out,
+      box-shadow var(--duration-micro) ease-out,
       scale 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
@@ -5902,7 +5873,7 @@ details.heldRule > summary:focus-visible {
   :is(.quiet, [data-variant="move-quiet"]):not(:disabled):active {
     scale: 0.96;
     transition-duration:
-      var(--fi-quick), var(--fi-quick), var(--fi-quick), 70ms;
+      var(--duration-micro), var(--duration-micro), var(--duration-micro), 70ms;
   }
 }
 

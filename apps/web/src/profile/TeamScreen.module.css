@@ -27,17 +27,17 @@
 
 /* A setting a member can see but not change: its state, said quietly. */
 .state {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 /* ── Sheets ─────────────────────────────────────────────────────────── */
 
 .lede {
   margin: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .choices {
@@ -54,11 +54,11 @@
 .readBack {
   margin: 0;
   padding: 10px 12px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-field);
-  color: var(--fi-ink);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .link {
@@ -105,7 +105,7 @@
   .products.products [role="group"] > div > :nth-child(5) {
     grid-column: 2;
     grid-row: 2;
-    font-size: var(--fi-type-label);
+    font-size: var(--text-control);
   }
 
   .products.products [role="group"] > div :is(span, b) {
@@ -131,25 +131,25 @@
 /* Under the title: who you are on the team, and your public page. */
 .about {
   margin: 10px 0 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
 }
 
 .page {
-  color: var(--fi-text-2);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
 }
 
 .page:hover {
-  color: var(--fi-ink);
+  color: var(--color-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .page:focus-visible {
   border-radius: 4px;
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -165,9 +165,9 @@
 .record {
   margin: 8px 0 0;
   padding: 12px 0 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
 }
 
 @media (max-width: 1099px) {
@@ -199,13 +199,13 @@
   flex-direction: column;
   gap: 4px;
   padding: 10px 8px;
-  border-radius: var(--fi-r-control);
-  transition: background-color var(--fi-quick) ease-out;
+  border-radius: var(--radius-control);
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
   .weekList > li:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
@@ -216,14 +216,14 @@
 }
 
 .weekDay {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   font-variant-numeric: tabular-nums;
 }
 
 .weekDay[data-today] {
-  color: var(--fi-ink);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
 }
 
 .weekWhat {
@@ -231,25 +231,25 @@
   min-width: 0;
   align-items: baseline;
   gap: 6px;
-  font-size: var(--fi-type-name);
+  font-size: var(--text-body);
 }
 
 .weekWhat > b {
   flex: none;
-  color: var(--fi-ink);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
 }
 
 .weekWhat > a {
   overflow: hidden;
-  color: var(--fi-text-2);
+  color: var(--color-ink-2);
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .weekWhat > a:hover {
-  color: var(--fi-ink);
+  color: var(--color-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -257,7 +257,7 @@
 .weekWhat > a:focus-visible,
 .quietWeek > a:focus-visible {
   border-radius: 4px;
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -266,8 +266,8 @@
   min-width: 0;
   align-items: center;
   gap: 6px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 .weekWho > span:last-child {
@@ -281,30 +281,30 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--fi-text-2);
+  color: var(--color-ink-2);
   cursor: pointer;
   font: inherit;
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .weekMore:focus-visible {
   border-radius: 4px;
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
 .quietWeek {
   margin: 0;
   padding: 10px 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .quietWeek > a {
-  color: var(--fi-ink);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
 }
 
 @media (max-width: 1099px) {
@@ -344,9 +344,9 @@
 .startLine {
   max-width: 40ch;
   margin: 0;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-lead);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .startForm {
@@ -362,9 +362,9 @@
 }
 
 .startLabel {
-  color: var(--fi-ink);
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .startField.startField {
@@ -372,24 +372,24 @@
 }
 
 .startField.startField:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 1px;
 }
 
 .startField[aria-invalid="true"] {
-  box-shadow: inset 0 0 0 1.5px var(--fi-danger);
+  box-shadow: inset 0 0 0 1.5px var(--color-error-ink);
 }
 
 @media (max-width: 640px) {
   .startField.startField {
-    font-size: 16px;
+    font-size: var(--text-body);
   }
 }
 
 .problem {
   margin: 0;
-  color: var(--fi-danger);
-  font-size: var(--fi-type-label);
+  color: var(--color-error-ink);
+  font-size: var(--text-control);
 }
 
 /* Their own team page, as it would read the moment it starts. */
@@ -400,24 +400,24 @@
   gap: 20px;
   margin: 0;
   padding: 24px;
-  border: 1px solid var(--fi-plate-edge, transparent);
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border: 1px solid var(--color-line, transparent);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .previewCaption {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 .previewName {
   overflow: hidden;
   margin: -12px 0 0;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-section);
-  font-weight: var(--fi-w-title);
-  letter-spacing: -0.015em;
+  color: var(--color-ink);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -430,9 +430,9 @@
 
 .previewLabel {
   padding-bottom: 6px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
 }
 
 .previewRow {
@@ -449,26 +449,26 @@
 
 .previewRow > b {
   overflow: hidden;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .previewRow > span:last-child {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   white-space: nowrap;
 }
 
 .previewRow > span[data-shared] {
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 .previewRow[data-slot] > b {
-  color: var(--fi-muted);
-  font-weight: var(--fi-w-body);
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
 }
 
 .previewSlot {
@@ -477,13 +477,13 @@
   height: 28px;
   place-items: center;
   border-radius: 50%;
-  background: var(--fi-sunk);
-  color: var(--fi-muted);
+  background: var(--color-well);
+  color: var(--color-ink-2);
 }
 
 .previewEmpty {
   padding: 6px 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }

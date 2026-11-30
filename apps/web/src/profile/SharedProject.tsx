@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 
-import "@/tokens/profileInstrument.css";
 import styles from "./Instrument.module.css";
 import { initials } from "./modelShared";
 import { Line } from "./OfferingComposer";

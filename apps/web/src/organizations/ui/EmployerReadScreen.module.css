@@ -4,25 +4,25 @@
 .page {
   max-width: 48rem;
   margin: 0 auto;
-  padding: clamp(2.5rem, 7vw, 5rem) var(--bp-layout-gutter) 0;
+  padding: clamp(2.5rem, 7vw, 5rem) clamp(1rem, 3vw, 4rem) 0;
 }
 
 .head h1 {
   max-width: 22ch;
   margin: 0;
   font-size: clamp(1.625rem, 4vw, 2.25rem);
-  font-weight: 620;
-  letter-spacing: -0.04em;
-  line-height: 1.12;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
   text-wrap: balance;
 }
 
 .head p {
   max-width: 44ch;
   margin: 1rem 0 0;
-  color: var(--bp-text-muted);
-  font-size: 0.9375rem;
-  line-height: 1.5;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .list {
@@ -38,42 +38,42 @@
   align-items: center;
   margin-inline: -0.75rem;
   padding: 0.75rem;
-  border-radius: var(--bp-radius-control);
+  border-radius: var(--radius-control);
   outline: none;
   transition:
-    background var(--bp-motion-fast) var(--bp-ease-enter),
-    box-shadow var(--bp-motion-fast) var(--bp-ease-enter);
+    background var(--duration-micro) var(--ease-out),
+    box-shadow var(--duration-micro) var(--ease-out);
 }
 
 .item:hover {
-  background: var(--bp-surface-hover);
+  background: var(--color-well);
 }
 
 .item:focus-within,
 .item[data-cursor] {
-  background: var(--bp-surface);
-  box-shadow: var(--bp-shadow-control);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .roleTitle {
   margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 560;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .item[data-answered] .roleTitle {
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 
 .line {
   margin: 0.125rem 0 0;
-  color: var(--bp-text-muted);
-  font-size: 0.8125rem;
-  line-height: 1.4;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
 }
 
 .item[data-answered] .line {
-  color: var(--bp-text);
+  color: var(--color-ink);
 }
 
 .choices {
@@ -87,19 +87,19 @@
   gap: 0.5rem;
   min-height: 2.25rem;
   padding-inline: 0.75rem;
-  border-radius: var(--bp-radius-control);
-  color: var(--bp-text-muted);
-  font-size: 0.8125rem;
+  border-radius: var(--radius-control);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   white-space: nowrap;
   transition:
-    background var(--bp-motion-fast) var(--bp-ease-enter),
-    color var(--bp-motion-fast) var(--bp-ease-enter),
-    transform var(--bp-motion-fast) var(--bp-ease-enter);
+    background var(--duration-micro) var(--ease-out),
+    color var(--duration-micro) var(--ease-out),
+    transform var(--duration-micro) var(--ease-out);
 }
 
 .choice:hover {
-  background: var(--bp-surface-pressed);
-  color: var(--bp-text);
+  background: var(--color-hover);
+  color: var(--color-ink);
 }
 
 .choice:active {
@@ -107,7 +107,7 @@
 }
 
 .choice:focus-visible {
-  outline: 2px solid var(--bp-focus);
+  outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
 
@@ -118,8 +118,8 @@
 }
 
 .choice[aria-pressed="true"] {
-  background: var(--bp-text);
-  color: var(--bp-field);
+  background: var(--color-ink);
+  color: var(--color-canvas);
 }
 
 .choice[aria-pressed="true"] kbd {
@@ -131,23 +131,23 @@
   margin-top: 0.75rem;
   padding-inline: 0.75rem;
   margin-inline: -0.75rem;
-  border-radius: var(--bp-radius-control);
-  color: var(--bp-signal-ink);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  transition: background var(--bp-motion-fast) var(--bp-ease-enter);
+  border-radius: var(--radius-control);
+  color: var(--color-link);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  transition: background var(--duration-micro) var(--ease-out);
 }
 
 .more:hover {
-  background: var(--bp-surface-hover);
+  background: var(--color-well);
 }
 
 .more:active {
-  background: var(--bp-surface-pressed);
+  background: var(--color-hover);
 }
 
 .more:focus-visible {
-  outline: 2px solid var(--bp-focus);
+  outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
 
@@ -160,13 +160,13 @@
   gap: 1rem;
   margin-top: 2rem;
   padding-block: 1.25rem;
-  background: var(--bp-field);
+  background: var(--color-canvas);
 }
 
 .status {
   min-width: 0;
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--text-body);
 }
 
 .take {
@@ -179,9 +179,9 @@
 
 .takeTitle {
   margin: 0 0 0.25rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  color: var(--bp-text);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
 }
 
 .takeAct {

@@ -3,8 +3,8 @@
   width: 100%;
   aspect-ratio: 384 / 260;
   overflow: hidden;
-  color: var(--bp-text);
-  background: var(--bp-signal-soft);
+  color: var(--color-ink);
+  background: var(--color-live-tint);
 }
 .drawing {
   position: absolute;

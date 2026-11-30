@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
-const muted = "text-[13px] leading-6 text-[var(--bp-text-muted)]";
+const muted = "text-control leading-body text-ink-2";
 
 export function SavedOccupationsContent({
   saved,
@@ -60,18 +60,18 @@ export function SavedOccupationsContent({
       <ul className="space-y-8">
         {saved.occupations.map((occupation) => (
           <li key={occupation.socCode}>
-            <h3 className="text-[15px] font-medium text-[var(--bp-text)]">
+            <h3 className="text-body font-medium text-ink">
               <Link
                 className="underline-offset-4 hover:underline"
                 href={occupation.path}
               >
                 {occupation.title}
               </Link>{" "}
-              <span className="font-normal text-[var(--bp-text-muted)]">
+              <span className="font-normal text-ink-2">
                 · as of {formatBuffaloDate(occupation.asOf)}
               </span>
             </h3>
-            <p className="mt-2 text-[15px] leading-7 text-[var(--bp-text)]">
+            <p className="mt-2 text-body leading-body text-ink">
               {occupation.paragraph}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">

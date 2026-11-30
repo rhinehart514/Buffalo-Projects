@@ -42,7 +42,7 @@ export function Input({
               type === "search" &&
                 "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
               type === "file" &&
-                "file:mr-4 file:border-0 file:bg-transparent file:font-medium file:text-foreground",
+                "file:mr-4 file:border-0 file:bg-transparent file:font-medium file:text-ink",
               fieldBase,
               className,
             )

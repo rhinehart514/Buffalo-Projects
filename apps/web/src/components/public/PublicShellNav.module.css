@@ -7,13 +7,13 @@
    The header carries one more attribute than .bp-system's ground, which it
    would otherwise tie with at one class, so it wins in any chunk order. */
 .header[data-public-shell-nav] {
-  --nav-row: var(--bp-public-nav-height);
+  --nav-row: var(--layout-nav-height);
   position: fixed;
   z-index: 60;
   inset: 0 0 auto;
   height: var(--nav-row);
-  background: var(--bp-surface-raised);
-  color: var(--bp-text);
+  background: var(--color-card);
+  color: var(--color-ink);
 }
 
 .header[data-position="sticky"] {
@@ -36,10 +36,10 @@
   top: 8px;
   left: 8px;
   padding: 8px 12px;
-  border-radius: var(--bp-radius-control);
-  background: var(--bp-surface-raised);
-  box-shadow: var(--bp-shadow-floating);
-  color: var(--bp-text);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
 }
 
 .nav {
@@ -58,12 +58,12 @@
   min-height: 44px;
   align-items: center;
   gap: 12px;
-  color: var(--bp-text);
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-body);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-normal);
   text-decoration: none;
-  transition: opacity var(--bp-motion-micro) var(--bp-ease-enter);
+  transition: opacity var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -91,28 +91,28 @@
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  color: var(--bp-text-muted);
-  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
   text-decoration: none;
-  transition: color var(--bp-motion-micro) var(--bp-ease-enter);
+  transition: color var(--duration-micro) var(--ease-out);
 }
 
 .link::after {
   position: absolute;
   inset: auto 0 6px;
   height: 2px;
-  background: var(--bp-signal-active);
+  background: var(--color-action);
   content: "";
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform var(--bp-motion-micro) var(--bp-ease-enter);
+  transition: transform var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
   .link:hover {
-    color: var(--bp-text);
+    color: var(--color-ink);
   }
 }
 
@@ -127,8 +127,8 @@
 }
 
 .link[aria-current="page"] {
-  color: var(--bp-text);
-  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
 }
 
 /* The search field, whichever form fills the slot. */
@@ -143,32 +143,32 @@
   width: 100%;
   max-width: 560px;
   min-width: 0;
-  height: var(--bp-control-height);
+  height: var(--size-control);
   align-items: center;
   gap: 8px;
   padding: 0 4px 0 12px;
-  border: 1px solid var(--bp-border-soft);
-  border-radius: var(--bp-radius-control);
-  background: var(--bp-field);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
   transition:
-    border-color var(--bp-motion-micro),
-    box-shadow var(--bp-motion-micro);
+    border-color var(--duration-micro),
+    box-shadow var(--duration-micro);
 }
 
 .search form[role="search"]:has(input:focus) {
-  border-color: hsl(var(--primary));
-  box-shadow: 0 0 0 1px hsl(var(--primary));
+  border-color: var(--color-action);
+  box-shadow: 0 0 0 1px var(--color-action);
 }
 
 .search form[role="search"] > svg {
   width: 20px;
   height: 20px;
   flex: none;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 
 .search form[role="search"]:has(input:focus) > svg {
-  color: hsl(var(--primary));
+  color: var(--color-action);
 }
 
 .search form[role="search"] input {
@@ -183,8 +183,8 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--bp-text);
-  font-size: var(--text-base);
+  color: var(--color-ink);
+  font-size: var(--text-body);
   box-shadow: none;
 }
 
@@ -198,9 +198,9 @@
 .search form[role="search"] kbd {
   flex: none;
   padding-right: 8px;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
   font-family: inherit;
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
 }
 
 .search form[role="search"] button {
@@ -221,17 +221,17 @@
 /* Saved and You share one control shape. */
 .nav [data-nav-control]:is([data-slot="button"], [data-slot="button-link"]) {
   display: inline-flex;
-  min-width: var(--bp-control-height);
-  height: var(--bp-control-height);
-  min-height: var(--bp-control-height);
+  min-width: var(--size-control);
+  height: var(--size-control);
+  min-height: var(--size-control);
   flex: none;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding-inline: 12px;
-  border-radius: var(--bp-radius-control);
-  color: var(--bp-text);
-  font-size: var(--text-sm);
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
   text-decoration: none;
@@ -243,22 +243,22 @@
 }
 
 .nav [data-nav-control] small {
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
 }
 
 .nav [data-nav-control][data-popup-open] {
-  background: var(--bp-field-secondary);
+  background: var(--color-hover);
 }
 @media (hover: hover) {
   .nav [data-nav-control]:hover {
-    background: var(--bp-field-secondary);
+    background: var(--color-hover);
   }
 }
 
 .nav [data-nav-control][aria-pressed="true"] {
-  background: var(--bp-signal-faint);
-  color: var(--bp-signal-ink);
+  background: var(--color-live-tint);
+  color: var(--color-link);
 }
 
 .nav [data-nav-control]:active {
@@ -266,7 +266,7 @@
 }
 
 .nav [data-account]:has(img) {
-  width: var(--bp-control-height);
+  width: var(--size-control);
   padding: 0;
   border-radius: 9999px;
 }
@@ -274,8 +274,8 @@
 .brand:focus-visible,
 .link:focus-visible,
 .nav [data-nav-control]:focus-visible {
-  border-radius: var(--bp-radius-control);
-  outline: 2px solid var(--bp-focus);
+  border-radius: var(--radius-control);
+  outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
 

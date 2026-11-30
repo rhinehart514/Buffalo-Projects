@@ -19,7 +19,7 @@ export function ReportCorrections({ publishedOn }: { publishedOn: string }) {
   }
   return (
     <aside
-      className="mt-10 max-w-[72ch] border-l-4 border-[var(--bp-signal-active)] bg-[var(--bp-field-secondary)] px-5 py-4 text-[14px] leading-6 text-[var(--bp-text)]"
+      className="mt-10 max-w-[72ch] border-l-4 border-action bg-hover px-5 py-4 text-body leading-body text-ink"
       aria-label="Corrections"
     >
       {corrections.map((correction) => (

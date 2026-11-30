@@ -1,8 +1,8 @@
 .page {
   min-height: calc(100dvh - 56px);
-  color: var(--bp-text);
-  background: var(--bp-field);
-  font-family: var(--bp-type-interface);
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  font-family: var(--font-sans);
 }
 .wrap {
   width: 100%;
@@ -13,17 +13,17 @@
 .back {
   display: inline-flex;
   align-items: center;
-  min-height: var(--bp-control-height);
+  min-height: var(--size-control);
   gap: 8px;
-  color: var(--bp-text-muted);
-  font-size: 14px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   line-height: 20px;
   text-decoration: none;
   transition: color 120ms;
 }
 @media (hover: hover) {
   .back:hover {
-    color: var(--bp-text);
+    color: var(--color-ink);
   }
 }
 .hero {
@@ -42,45 +42,45 @@
 }
 .eyebrow {
   margin: 0;
-  color: var(--bp-text-muted);
-  font-size: 12px;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
   line-height: 16px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 .title {
   max-width: 20ch;
   margin: 16px 0 0;
   font-size: clamp(40px, 4.5vw, 64px);
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .title[data-long-title="true"] {
   font-size: clamp(32px, 3.8vw, 48px);
-  line-height: 1.15;
+  line-height: var(--leading-tight);
 }
 .subtitle {
   margin: 24px 0 0;
-  font-size: 20px;
+  font-size: var(--text-title);
   line-height: 28px;
-  color: var(--bp-text);
+  color: var(--color-ink);
 }
 .summary {
   max-width: 60ch;
   margin: 16px 0 0;
-  color: var(--bp-text-muted);
-  font-size: 14px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   line-height: 20px;
 }
 .employerLink {
   display: flex;
   align-items: center;
   width: fit-content;
-  min-height: var(--bp-control-height);
+  min-height: var(--size-control);
   margin-top: 8px;
-  color: var(--bp-signal-ink);
+  color: var(--color-link);
   text-decoration: none;
 }
 .employerLink:hover {
@@ -93,7 +93,7 @@
   height: 176px;
   overflow: hidden;
   border-radius: 24px;
-  background: var(--bp-surface-raised);
+  background: var(--color-card);
 }
 .media img {
   width: 100%;
@@ -125,15 +125,15 @@
 }
 .section h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: var(--text-number);
   line-height: 32px;
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
 }
 .sectionLead {
   margin: 8px 0 24px;
-  color: var(--bp-text-muted);
-  font-size: 14px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   line-height: 20px;
 }
 /* Facts read as one table without rules: every row shares the label column,
@@ -150,17 +150,17 @@
   align-items: baseline;
   gap: 24px;
   padding: 8px 0;
-  font-size: 14px;
+  font-size: var(--text-body);
   line-height: 20px;
 }
 .fact dt {
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 .fact dd {
   min-width: 0;
   margin: 0;
-  color: var(--bp-text);
-  font-weight: 500;
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
 .aside {
@@ -169,31 +169,31 @@
 }
 .asideTitle {
   margin: 0;
-  font-size: 24px;
+  font-size: var(--text-number);
   line-height: 32px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 .trust {
   margin: 12px 0 0;
-  color: var(--bp-text-muted);
-  font-size: 14px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   line-height: 20px;
 }
 .primary,
 .secondary {
   display: flex;
   width: 100%;
-  min-height: var(--bp-control-height);
+  min-height: var(--size-control);
   margin-top: 16px;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 8px 16px;
-  border-radius: var(--bp-radius-control);
-  font-size: 14px;
+  border-radius: var(--radius-control);
+  font-size: var(--text-body);
   line-height: 24px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-align: center;
   text-decoration: none;
   transition:
@@ -202,23 +202,23 @@
     transform 120ms;
 }
 .primary {
-  color: var(--bp-on-signal);
-  background: var(--bp-signal-active);
+  color: var(--color-inverse);
+  background: var(--color-action);
 }
 @media (hover: hover) {
   .primary:hover {
-    color: var(--bp-on-signal);
-    background: var(--bp-signal-selected);
+    color: var(--color-inverse);
+    background: var(--color-live);
   }
 }
 .secondary {
-  color: var(--bp-text);
-  background: var(--bp-surface-raised);
-  box-shadow: var(--bp-shadow-control);
+  color: var(--color-ink);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 @media (hover: hover) {
   .secondary:hover {
-    background: var(--bp-field-secondary);
+    background: var(--color-hover);
   }
 }
 .primary:active,
@@ -227,8 +227,8 @@
 }
 .destination {
   margin: 8px 0 0;
-  color: var(--bp-text-muted);
-  font-size: 12px;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
   line-height: 16px;
   text-align: center;
   overflow-wrap: anywhere;
@@ -241,40 +241,40 @@
 .links a {
   display: flex;
   align-items: center;
-  min-height: var(--bp-control-height);
+  min-height: var(--size-control);
   padding: 8px 0;
-  color: var(--bp-text-muted);
-  font-size: 14px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   line-height: 20px;
   text-decoration: none;
   transition: color 120ms;
 }
 @media (hover: hover) {
   .links a:hover {
-    color: var(--bp-signal-ink);
+    color: var(--color-link);
   }
 }
 .notice {
   margin-top: 24px;
-  color: var(--bp-text-muted);
-  font-size: 14px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   line-height: 20px;
 }
 .description {
   margin-top: 48px;
-  color: var(--bp-text);
-  font-size: 15px;
+  color: var(--color-ink);
+  font-size: var(--text-body);
   line-height: 24px;
   overflow-wrap: anywhere;
 }
 .description :is(h4, h5, h6) {
   margin: 24px 0 8px;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 24px;
 }
 .descriptionTitle {
   margin: 0 0 16px;
-  font-size: 18px;
+  font-size: var(--text-title);
   line-height: 24px;
 }
 .description :is(p, ul, ol) {
@@ -290,13 +290,13 @@
   list-style: decimal;
 }
 .description a {
-  color: var(--bp-signal-ink);
+  color: var(--color-link);
   text-decoration: underline;
 }
 .skillsLead {
   margin: 0 0 16px;
-  color: var(--bp-text-muted);
-  font-size: 14px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   line-height: 20px;
 }
 .skillGroup + .skillGroup {
@@ -304,9 +304,9 @@
 }
 .skillGroup h4 {
   margin: 0 0 8px;
-  font-size: 14px;
+  font-size: var(--text-body);
   line-height: 20px;
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
 }
 .skillGroup ul {
   margin: 0;
@@ -317,24 +317,24 @@
   display: grid;
   gap: 4px;
   padding: 8px 0;
-  font-size: 14px;
+  font-size: var(--text-body);
   line-height: 20px;
 }
 .skillGroup blockquote {
   margin: 0;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 .attribution {
   margin-top: 24px;
-  color: var(--bp-text-muted);
-  font-size: 12px;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
   line-height: 16px;
 }
 .back:focus-visible,
 .primary:focus-visible,
 .secondary:focus-visible,
 .links a:focus-visible {
-  outline: 2px solid var(--bp-focus);
+  outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
 .page[data-kind="event"] .hero {
@@ -410,12 +410,12 @@
   .title,
   .title[data-long-title="true"],
   .page[data-kind="event"] .title {
-    font-size: 32px;
+    font-size: var(--text-page);
     line-height: 40px;
   }
   .subtitle {
     margin-top: 16px;
-    font-size: 16px;
+    font-size: var(--text-body);
     line-height: 24px;
   }
   .body {

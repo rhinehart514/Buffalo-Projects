@@ -16,10 +16,10 @@
   flex-direction: column;
   gap: 12px;
   padding: 3px;
-  border: 1px solid var(--fi-plate-edge);
+  border: 1px solid var(--color-line);
   border-radius: 24px; /* items r20 + 3 padding + 1 edge */
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
   contain: layout style;
   transition: box-shadow 150ms ease-out;
 }
@@ -40,7 +40,7 @@
   align-items: center;
   grid-template-columns: 40px;
   border-radius: 20px;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -81,9 +81,9 @@ svg.glyph {
   display: flex;
   align-items: center;
   max-width: 76px;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   opacity: 0;
   pointer-events: none;
   translate: -4px 0;
@@ -97,8 +97,8 @@ svg.glyph {
 }
 
 .label {
-  font-weight: var(--fi-w-name);
-  letter-spacing: var(--fi-track-name);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
   white-space: nowrap;
 }
 
@@ -116,18 +116,18 @@ svg.glyph {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 /* Where you are: the pill sinks into the plate and the word gains weight. */
 .item[aria-current="page"] {
-  background: var(--fi-sunk);
-  box-shadow: var(--fi-shadow-well);
-  color: var(--fi-ink);
+  background: var(--color-well);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
 }
 
 .item[aria-current="page"] .label {
-  font-weight: var(--fi-w-name);
+  font-weight: var(--font-weight-medium);
 }
 
 .item[aria-current="page"] .glyph [data-fill] {
@@ -137,7 +137,7 @@ svg.glyph {
 /* Open: the pointer or the keyboard is on an item. Whatever the global hover
    rule says, opening and closing take the same 150 ms. */
 .dock:has(:focus-visible) {
-  box-shadow: var(--fi-shadow-float);
+  box-shadow: var(--shadow-float);
 }
 
 .item:focus-visible .more {
@@ -153,7 +153,7 @@ svg.glyph {
 
 @media (hover: hover) {
   .dock:hover {
-    box-shadow: var(--fi-shadow-float);
+    box-shadow: var(--shadow-float);
   }
 
   .item:hover .more {
@@ -162,8 +162,8 @@ svg.glyph {
   }
 
   .item:not([aria-current="page"]):hover {
-    background: color-mix(in srgb, var(--fi-sunk) 45%, transparent);
-    color: var(--fi-ink);
+    background: color-mix(in srgb, var(--color-well) 45%, transparent);
+    color: var(--color-ink);
   }
 }
 
@@ -181,25 +181,25 @@ svg.glyph {
   inset-inline-start: 16px;
   display: flex;
   gap: 4px;
-  border-radius: var(--fi-r-micro);
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  font-weight: var(--fi-w-name);
+  border-radius: var(--radius-tag);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
   letter-spacing: 0;
-  line-height: 1.35;
+  line-height: var(--leading-ui);
   text-decoration: none;
   white-space: nowrap;
   transition: color 150ms ease-out;
 }
 
 .mark:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
 @media (hover: hover) {
   .mark:hover {
-    color: var(--fi-ink);
+    color: var(--color-ink);
   }
 }
 
@@ -236,7 +236,7 @@ svg.glyph {
     flex-direction: row;
     gap: 8px;
     border-radius: 26px;
-    background: var(--fi-plate-glass);
+    background: var(--color-card);
     -webkit-backdrop-filter: blur(16px) saturate(1.4);
     backdrop-filter: blur(16px) saturate(1.4);
     translate: -50% 0;
@@ -268,7 +268,7 @@ svg.glyph {
   .mark {
     position: static;
     margin-block-end: 16px;
-    font-size: var(--fi-type-body);
+    font-size: var(--text-body);
     width: fit-content;
   }
 }
@@ -290,7 +290,7 @@ svg.glyph {
 }
 
 .logo:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 

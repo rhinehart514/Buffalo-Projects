@@ -29,7 +29,7 @@ export function CohortsIllustration() {
         <g className={styles["moon"]}>
           <path
             d="M42 271C59 224 109 182 178 180c70-5 136 33 169 91"
-            fill="var(--bp-surface)"
+            fill="var(--color-card)"
             stroke="currentColor"
             strokeWidth="2"
           />
@@ -51,7 +51,7 @@ export function CohortsIllustration() {
           </g>
           <path
             d="M91 235c7-5 17-5 25-2m142-11 12-2m-99 33 15-1"
-            stroke="var(--bp-signal-selected)"
+            stroke="var(--color-live)"
             strokeWidth="4"
             strokeLinecap="round"
             opacity=".5"
@@ -109,7 +109,7 @@ export function CohortsIllustration() {
           />
           <path
             d="m20 3 1 14m8-15 2 20"
-            stroke="var(--bp-signal-selected)"
+            stroke="var(--color-live)"
             strokeWidth="3"
             strokeLinecap="round"
           />

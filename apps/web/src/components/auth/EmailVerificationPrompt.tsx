@@ -101,7 +101,7 @@ export function EmailVerificationPrompt({
           <p>{error}</p>
         </AuthAlert>
       ) : null}
-      <p role="status" className="mb-4 text-sm text-foreground-secondary">
+      <p role="status" className="mb-4 text-body text-ink-2">
         {message}
       </p>
       <div className="flex flex-wrap gap-4">
@@ -117,7 +117,7 @@ export function EmailVerificationPrompt({
         </Button>
       </div>
       {cooldown ? (
-        <p className="mt-4 text-sm text-foreground-secondary">
+        <p className="mt-4 text-body text-ink-2">
           You can resend after one minute. Check your spam folder too.
         </p>
       ) : null}

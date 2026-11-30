@@ -4,26 +4,26 @@
  */
 
 .word {
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
 }
 
 .word[data-tone="quiet"] {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .word[data-tone="ink"] {
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 .word[data-tone="good"] {
-  color: var(--fi-good);
+  color: var(--color-link);
 }
 
 .quiet {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 /* The word, and the proof that opens over it. */
@@ -35,22 +35,22 @@
   gap: 8px;
   margin: -2px -6px;
   padding: 2px 6px;
-  border-radius: var(--fi-r-micro);
+  border-radius: var(--radius-tag);
   cursor: default;
   outline: none;
-  transition: background-color var(--fi-quick) ease-out;
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 .stage[data-size="title"] .word {
-  font-size: var(--fi-type-statement);
+  font-size: var(--text-title);
 }
 
 .stage[data-size="title"] .quiet {
-  font-size: var(--fi-type-body);
+  font-size: var(--text-body);
 }
 
 .stage:focus-visible {
-  box-shadow: 0 0 0 2px var(--fi-blue);
+  box-shadow: 0 0 0 2px var(--color-action);
 }
 
 .proof {
@@ -64,30 +64,30 @@
   flex-direction: column;
   gap: 2px;
   padding: 8px 12px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-dark);
-  box-shadow: var(--fi-shadow-float);
-  color: var(--fi-on-dark);
-  font-size: var(--fi-type-body);
-  line-height: var(--fi-lh-body);
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
+  box-shadow: var(--shadow-float);
+  color: var(--color-inverse);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   opacity: 0;
   pointer-events: none;
   transform: translateY(-4px);
   transition:
-    opacity var(--fi-quick) ease-out,
-    transform var(--fi-quick) ease-out;
+    opacity var(--duration-micro) ease-out,
+    transform var(--duration-micro) ease-out;
   visibility: hidden;
   white-space: normal;
 }
 
 .proof > span {
-  color: var(--fi-on-dark-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-3);
+  font-size: var(--text-control);
 }
 
 @media (hover: hover) {
   .stage:hover {
-    background: var(--fi-sunk2);
+    background: var(--color-hover);
   }
 }
 
@@ -120,8 +120,8 @@
 
 .sub {
   overflow: hidden;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -148,30 +148,30 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 .bar {
   display: block;
   height: 2px;
   border-radius: 1px;
-  background: var(--fi-sunk2);
+  background: var(--color-hover);
   transform-origin: left;
 }
 
 .step[data-state="here"] {
-  color: var(--fi-text-2);
+  color: var(--color-ink-2);
 }
 
 .step[data-state="reached"] .bar,
 .step[data-state="here"] .bar {
-  background: var(--fi-text-2);
+  background: var(--color-ink-2);
 }
 
 .nextLine {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -225,28 +225,28 @@
 .productGroupLabel {
   margin: 0;
   padding: 0 8px 8px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-mono);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--fi-w-body);
+  font-weight: var(--font-weight-normal);
 }
 
 .productRow {
   display: grid;
-  min-height: var(--fi-row-track);
+  min-height: 56px;
   align-items: center;
   padding: 6px 8px;
-  border-radius: var(--fi-r-control);
+  border-radius: var(--radius-control);
   column-gap: 16px;
   grid-template-columns:
     48px minmax(120px, 0.9fr) minmax(148px, 1fr)
     72px minmax(0, 1.2fr);
-  transition: background-color var(--fi-quick) ease-out;
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
   .productRow:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
@@ -259,15 +259,15 @@
 
 .productLink {
   min-width: 0;
-  color: var(--fi-ink);
+  color: var(--color-ink);
   text-decoration: none;
 }
 
 .productName {
   display: block;
   overflow: hidden;
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -280,14 +280,14 @@
 }
 
 .productLink:focus-visible {
-  border-radius: var(--fi-r-micro);
-  box-shadow: 0 0 0 2px var(--fi-blue);
+  border-radius: var(--radius-tag);
+  box-shadow: 0 0 0 2px var(--color-action);
   outline: none;
 }
 
 .productLast {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-mono);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -297,8 +297,8 @@
   min-width: 0;
   align-items: baseline;
   gap: 8px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
 }
 
 .productMove > span {
@@ -309,11 +309,11 @@
 
 .productMove > b {
   flex: none;
-  font-weight: var(--fi-w-name);
+  font-weight: var(--font-weight-medium);
 }
 
 .productMove[data-tone="yours"] {
-  color: var(--fi-blue-text);
+  color: var(--color-link);
 }
 
 @media (max-width: 720px) {
@@ -341,26 +341,26 @@
 
 .step[data-state="reached"] .bar,
 .step[data-state="here"] .bar {
-  background: var(--fi-ink);
+  background: var(--color-ink);
 }
 
 .step[data-state="here"] {
-  color: var(--fi-ink);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
 }
 
 .step[data-state="reached"] {
-  color: var(--fi-text-2);
+  color: var(--color-ink-2);
 }
 
 /* The step it can reach next is drawn, not filled: it's there to take. */
 .step[data-state="next"] .bar {
   background: none;
-  box-shadow: inset 0 0 0 1px var(--fi-muted);
+  box-shadow: inset 0 0 0 1px var(--color-ink-2);
 }
 
 .step[data-state="next"] {
-  color: var(--fi-text-2);
+  color: var(--color-ink-2);
 }
 
 /* In a row: the five steps as short marks ahead of the word. */
@@ -375,9 +375,9 @@
   width: 12px;
   height: 3px;
   border-radius: 2px;
-  background: var(--fi-sunk2);
+  background: var(--color-hover);
 }
 
 .tick[data-reached] {
-  background: var(--fi-ink);
+  background: var(--color-ink);
 }

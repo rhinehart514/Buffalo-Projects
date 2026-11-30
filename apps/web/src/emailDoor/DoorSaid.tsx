@@ -10,8 +10,6 @@ import { DOOR_SAID_EVENT } from "./client";
 import { DOOR_SAID_STORAGE_KEY } from "./contracts";
 import styles from "./DoorSaid.module.css";
 
-import "@/tokens/profileInstrument.css";
-
 const SAID_FOR_MS = 4200;
 const lineSchema = z.string().min(1);
 

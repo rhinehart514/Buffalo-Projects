@@ -9,7 +9,7 @@
   width: 96px;
   height: 104px;
   overflow: visible;
-  color: var(--bp-signal-active);
+  color: var(--color-action);
 }
 .rocket path {
   fill: currentColor;
@@ -35,8 +35,8 @@
   animation-delay: 1500ms;
 }
 .message {
-  color: hsl(var(--foreground-secondary));
-  font-size: 14px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   line-height: 24px;
   text-align: center;
 }

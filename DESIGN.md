@@ -3,202 +3,200 @@ version: alpha
 name: Buffalo Projects
 description: The live, sourced record of Buffalo's builders, companies and opportunities, readable by people and agents.
 colors:
-  primary: "#0875cf"
-  primary-hover: "#0865b3"
-  canvas: "#f2f5f7"
-  canvas-secondary: "#e7ecf0"
-  surface: "#ffffff"
-  surface-hover: "#e9eef2"
-  surface-pressed: "#dde4ea"
-  text: "#0f1b26"
-  text-secondary: "#51616e"
-  border: "#d6dde3"
-  border-hover: "#a3b0bb"
-  input: "#748390"
-  signal: "#51abf6"
-  signal-ink: "#075b9f"
-  winter-sky: "#dcecf2"
-  success: "#187255"
-  warning: "#8f5511"
-  error: "#a33737"
-  on-primary: "#ffffff"
-  instrument-blue: "#1e5be6"
-  on-instrument-blue: "#fbfcfd"
-  instrument-ink: "#14181c"
+  canvas: "#FAFAFB"
+  card: "#FFFFFF"
+  well: "#F4F4F5"
+  hover: "#ECECEE"
+  ink: "#09090B"
+  ink-2: "#52525B"
+  ink-3: "#71717A"
+  inverse: "#FFFFFF"
+  line: "rgba(0, 0, 0, 0.07)"
+  line-strong: "rgba(0, 0, 0, 0.13)"
+  line-active: "rgba(0, 112, 243, 0.30)"
+  action: "#0070F3"
+  action-hover: "#0062D1"
+  action-pressed: "#0055B8"
+  link: "#0066E0"
+  live: "#0A84FF"
+  live-tint: "rgba(10, 132, 255, 0.08)"
+  warn: "#D97706"
+  warn-ink: "#B45309"
+  error: "#DC2626"
+  error-ink: "#B91C1C"
 typography:
-  body:
-    fontFamily: "Inter, sans-serif"
-    fontSize: 16px
+  hero:
+    fontFamily: "Cal Sans"
+    fontSize: 40px
     fontWeight: 400
-    lineHeight: 1.55
-  label:
-    fontFamily: "Inter, sans-serif"
-    fontSize: 14px
-    fontWeight: 500
-    lineHeight: 20px
-  door:
-    fontFamily: "Inter, sans-serif"
-    fontSize: 16px
-    fontWeight: 520
-    lineHeight: 24px
-  eyebrow:
-    fontFamily: "Inter, sans-serif"
-    fontSize: 13px
-    fontWeight: 600
-    lineHeight: 1.3
-  action-large:
-    fontFamily: "Inter, sans-serif"
-    fontSize: 15px
-    fontWeight: 500
-    lineHeight: 24px
-  display:
-    fontFamily: "Inter, sans-serif"
-    fontSize: 34px
-    fontWeight: 600
     lineHeight: 1.08
-  display-narrow:
-    fontFamily: "Inter, sans-serif"
-    fontSize: 26px
-    fontWeight: 600
-    lineHeight: 1.08
-  meta:
-    fontFamily: "Inter, sans-serif"
-    fontSize: 12px
-    fontWeight: 400
-    lineHeight: 16px
-  title:
-    fontFamily: "Inter, sans-serif"
-    fontSize: 20px
-    fontWeight: 600
-    lineHeight: 28px
+    letterSpacing: -0.01em
   page:
-    fontFamily: "Inter, sans-serif"
-    fontSize: 36px
-    fontWeight: 600
-    lineHeight: 40px
+    fontFamily: "Cal Sans"
+    fontSize: 32px
+    fontWeight: 400
+    lineHeight: 1.1
+    letterSpacing: -0.01em
+  number:
+    fontFamily: "Cal Sans"
+    fontSize: 28px
+    fontWeight: 400
+    lineHeight: 1.1
+  title:
+    fontFamily: "Cal Sans"
+    fontSize: 20px
+    fontWeight: 400
+    lineHeight: 1.2
+    letterSpacing: -0.01em
+  body:
+    fontFamily: "Geist"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.5
+  control:
+    fontFamily: "Geist"
+    fontSize: 13px
+    fontWeight: 500
+    lineHeight: 1.3
+  meta:
+    fontFamily: "Geist"
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 1.3
+  micro:
+    fontFamily: "Geist"
+    fontSize: 11px
+    fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: 0.04em
 rounded:
   tag: 6px
-  small: 8px
-  control: 12px
-  plate: 16px
-  frame: 24px
-  full: 9999px
+  control: 8px
+  well: 10px
+  menu: 12px
+  card: 16px
+  pill: 9999px
 spacing:
-  unit: 8px
+  unit: 4px
   gutter: 16px
-  frame: 24px
 elevation:
-  control: "0 1px 2px rgb(15 43 74 / 8%)"
-  hover: "0 1px 2px rgb(15 43 74 / 8%), 0 4px 16px rgb(15 43 74 / 14%)"
-  floating: "0 1px 2px rgb(15 43 74 / 8%), 0 16px 48px rgb(15 43 74 / 16%)"
-  overlay: "0 1px 2px rgb(15 43 74 / 8%), 0 32px 96px rgb(15 43 74 / 18%)"
-  focus: "0 0 0 3px rgb(81 171 246 / 30%)"
+  float: "0 12px 32px rgba(0, 0, 0, 0.10)"
+  focus: "0 0 0 1px #0070F3, 0 0 0 4px rgba(10, 132, 255, 0.25)"
 components:
   page:
     backgroundColor: "{colors.canvas}"
-    textColor: "{colors.text}"
+    textColor: "{colors.ink}"
     typography: "{typography.body}"
-  plate:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.frame}"
+  card:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.card}"
+  card-edge:
+    textColor: "{colors.line}"
+  well:
+    backgroundColor: "{colors.well}"
+    rounded: "{rounded.well}"
   button:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.label}"
+    backgroundColor: "{colors.action}"
+    textColor: "{colors.inverse}"
+    typography: "{typography.control}"
     rounded: "{rounded.control}"
   button-hover:
-    backgroundColor: "{colors.primary-hover}"
+    backgroundColor: "{colors.action-hover}"
+  button-pressed:
+    backgroundColor: "{colors.action-pressed}"
   button-secondary:
-    backgroundColor: "{colors.canvas-secondary}"
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.control}"
   button-secondary-hover:
-    backgroundColor: "{colors.surface-hover}"
-  button-secondary-pressed:
-    backgroundColor: "{colors.surface-pressed}"
+    backgroundColor: "{colors.well}"
   field:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.card}"
     rounded: "{rounded.control}"
-  field-edge:
-    textColor: "{colors.input}"
-  field-focus:
-    textColor: "{colors.signal}"
-  badge:
-    textColor: "{colors.text-secondary}"
+  tag:
+    textColor: "{colors.ink-2}"
     typography: "{typography.meta}"
     rounded: "{rounded.tag}"
-  avatar:
-    rounded: "{rounded.full}"
-  card:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.plate}"
-  card-edge:
-    textColor: "{colors.border}"
-  card-hover:
-    textColor: "{colors.border-hover}"
-  menu-item:
-    rounded: "{rounded.small}"
-  card-label:
-    typography: "{typography.eyebrow}"
-  button-large:
-    typography: "{typography.action-large}"
-  display-name:
-    typography: "{typography.display}"
-  display-name-narrow:
-    typography: "{typography.display-narrow}"
-  section-heading:
-    typography: "{typography.title}"
+  menu:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.menu}"
   page-heading:
     typography: "{typography.page}"
-  email-door:
-    backgroundColor: "{colors.instrument-blue}"
-    textColor: "{colors.on-instrument-blue}"
-    typography: "{typography.door}"
-    rounded: "{rounded.full}"
-  email-door-label:
-    textColor: "{colors.instrument-ink}"
-  link-signal:
-    textColor: "{colors.signal-ink}"
-    backgroundColor: "{colors.winter-sky}"
-  status-success:
-    textColor: "{colors.success}"
+  section-heading:
+    typography: "{typography.title}"
+  link:
+    textColor: "{colors.link}"
+  status-live:
+    textColor: "{colors.link}"
+    backgroundColor: "{colors.live-tint}"
   status-warning:
-    textColor: "{colors.warning}"
+    textColor: "{colors.warn-ink}"
   status-error:
-    textColor: "{colors.error}"
+    textColor: "{colors.error-ink}"
 ---
 
 # Buffalo Projects
 
-## Overview
+A record people check facts against. The interface is a precise instrument: flat surfaces, 1px lines, one blue for what you can do and what is live.
 
-A person in Buffalo looks up a builder, a company or an opportunity and needs to trust what they read; the off-screen source is a public record, a ledger where every line says who stands behind it and when it was last checked. Values are owned by the token pipeline: `apps/web/src/tokens/source/*.tokens.json` builds `apps/web/src/styles/tokens.generated.css` (`pnpm --filter @buffalo/web tokens:build`). This file mirrors the lake foundation those tokens produce; change a value there first, then here.
+## Source
 
-## Colors
+`apps/web/src/styles/foundations.css` is the only place a design value is written. Its `@theme` resets Tailwind's defaults, so every class names a value from that file or does not compile. `apps/web/src/tokens/foundations.ts` mirrors the colors for email, Open Graph images, the manifest and map paint; `foundations.test.ts` fails if they drift. This file describes those tokens; when it disagrees with `foundations.css`, the CSS wins and this file is wrong.
 
-| Token | Role |
-| --- | --- |
-| `primary` | The action colour |
-| `canvas` | The page ground |
-| `surface` | A plate that holds one object |
-| `text` / `text-secondary` | Reading ink / supporting lines and metadata |
-| `border` | A field's edge |
-| `signal` / `signal-ink` / `winter-sky` | The lake blue as an accent |
-| `success` / `warning` / `error` | Status tones |
-| `instrument-blue` / `on-instrument-blue` / `instrument-ink` | The Frontier Instrument palette (`apps/web/src/tokens/profileInstrument.css`) used by the email door and owner surfaces |
+## Rules
 
-## Typography
+1. Light only. No dark theme, no `dark:` variants.
+2. Hairline. Cards, controls and inputs are flat on a 1px `line`. A shadow (`shadow-float`) appears only on menus, popovers, drawers, modals and toasts.
+3. Blue has two jobs. `action` fills primary buttons; `live`, `link` and `live-tint` mark what is live and what you can follow. Nothing else is blue.
+4. `live` (#0A84FF) is for dots, lines and halos only. Live text is `link`.
+5. Status color is a dot and a border. Warning text is `warn-ink`; error text is `error-ink`.
+6. `ink-3` reads on `card` and `canvas`. Inside a `well`, metadata uses `ink-2`.
+7. Two faces. Cal Sans (`font-display`) for names, titles and numbers at weight 400, never synthesised bold. Geist (`font-sans`) at 400 and 500 for everything else. No monospace; figures are tabular.
+8. Focus is `shadow-focus` on `:focus-visible` only, never on static tags or mouse clicks.
+9. Motion: `--duration-micro` for hover and press, `--duration-snap` with `ease-snap` for switches, `--duration-settle` with `ease-settle` for drawers and modals entering, `--duration-exit` with `ease-exit` for leaving. Reduced motion sets them all to 0. Nothing pulses.
 
-| Token | Role |
-| --- | --- |
-| `body` | Reading text |
-| `label` | Controls and row names |
-| `meta` | Dates, counts, sources |
-| `title` | Section names |
-| `page` | The one name a page is about |
-| `display` / `display-narrow` | `Display size="md"`: a record's name, 34px from `sm`, 26px below |
-| `eyebrow` | A card's small label (`Card` header, `PageHeader` eyebrow) |
-| `action-large` | `Button size="lg"` |
+## Color
+
+| Token                                               | Use                                                          |
+| --------------------------------------------------- | ------------------------------------------------------------ |
+| `canvas`                                            | Page ground                                                  |
+| `card`                                              | A surface that holds one object                              |
+| `well`                                              | Recessed data inside a card                                  |
+| `hover`                                             | Row and quiet-button hover                                   |
+| `scrim`                                             | Behind drawers and modals                                    |
+| `ink` / `ink-2` / `ink-3`                           | Titles and values / body / handles, times, counts            |
+| `inverse`                                           | Text on `action` and `ink` fills                             |
+| `line` / `line-strong` / `line-active`              | Default edge / edges that must hold and hover / selected row |
+| `action` / `action-hover` / `action-pressed`        | Primary button states                                        |
+| `link`                                              | Links and live text                                          |
+| `live` / `live-tint` / `live-line`                  | Live dots and charts / live pill fill / live pill edge       |
+| `warn` · `warn-ink` · `warn-tint` · `warn-line`     | Warning dot, text, fill, edge                                |
+| `error` · `error-ink` · `error-tint` · `error-line` | Error dot, text, fill, edge                                  |
+| `heat-0` … `heat-4`, then `live`                    | Telemetry ramp: baseline gray, then blue at 15/35/55/75/100% |
+
+## Type
+
+| Class          | Face     | Size / line height           | Use                                    |
+| -------------- | -------- | ---------------------------- | -------------------------------------- |
+| `text-hero`    | Cal Sans | 40 / 1.08                    | A person's or product's name in a hero |
+| `text-page`    | Cal Sans | 32 / 1.1                     | The one title a page is about          |
+| `text-number`  | Cal Sans | 28 / 1.1                     | Hero metrics                           |
+| `text-title`   | Cal Sans | 20 / 1.2                     | Section and card titles                |
+| `text-body`    | Geist    | 14 / 1.5                     | Reading text and row titles            |
+| `text-control` | Geist    | 13 / 1.3                     | Buttons, controls, technical strings   |
+| `text-meta`    | Geist    | 12 / 1.3                     | Metadata and tags                      |
+| `text-micro`   | Geist    | 11 / 1.2, +0.04em, uppercase | Section labels                         |
+
+Weights: `font-normal` (400) and `font-medium` (500). Leading: `leading-tight` 1.1, `leading-snug` 1.2, `leading-ui` 1.3, `leading-body` 1.5. Tracking: `tracking-display` −0.01em, `tracking-micro` 0.04em.
+
+## Space and size
+
+Tailwind's 4px spacing (`p-4` is 16px). Use the steps 1, 2, 3, 4, 5, 6, 8 and 12. Control heights: `--size-tag` 24, `--size-control` 32, `--size-input` 36, `--size-cta` 40, `--size-touch` 44 (the phone floor). Fixed widths: `max-w-rail` 320, `max-w-drawer` 440, `max-w-modal` 480, `max-w-prose` 680, `max-w-reading` 1000, `max-w-page` 1440.
 
 ## Shape and depth
 
-Controls are 40px high with the `control` radius, tags use `tag`, frames use `frame`. Shadows are `control`, `hover`, `floating` and `overlay`.
+Radii: `rounded-tag` 6, `rounded-control` 8, `rounded-well` 10, `rounded-menu` 12, `rounded-card` 16, `rounded-pill`. A nested radius is the outer radius minus the padding between them. Shadows: `shadow-float`, `shadow-knob` (switch knob) and `shadow-focus`, and nothing else.
+
+## Layers
+
+`--z-rail` 10, `--z-popover` 20, `--z-drawer` 30, `--z-modal` 40, `--z-toast` 50.

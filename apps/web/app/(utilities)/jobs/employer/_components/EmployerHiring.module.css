@@ -8,16 +8,16 @@
   display: inline-flex;
   align-items: center;
   min-height: 40px;
-  color: var(--bp-signal-ink);
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-snug);
+  color: var(--color-link);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
 }
 .towns h2,
 .stores h2 {
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-snug);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
 }
 .towns ul,
 .stores ol {
@@ -36,18 +36,18 @@
   align-items: center;
   min-height: 40px;
   gap: 16px;
-  font-size: var(--text-sm);
-  line-height: var(--leading-snug);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
 }
 .towns a {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
-  color: var(--bp-signal-ink);
+  color: var(--color-link);
 }
 .towns li > span:last-child,
 .storeMeta {
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
   font-variant-numeric: tabular-nums;
 }
 .stores {
@@ -56,9 +56,9 @@
 .stores > p {
   margin-top: 8px;
   max-width: 75ch;
-  color: var(--bp-text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .storeGrid {
   display: grid;
@@ -69,12 +69,12 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-snug);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
 }
 .storeMeta {
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   font-weight: var(--font-weight-normal);
 }
 .storeJobs {
@@ -86,7 +86,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  color: var(--bp-signal-ink);
-  font-size: var(--text-sm);
-  line-height: var(--leading-snug);
+  color: var(--color-link);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
 }

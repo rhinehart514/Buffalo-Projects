@@ -313,14 +313,16 @@ test("colors cover handwritten CSS/TSX, legacy exemptions and test files", async
   assert.equal(new Set(report.findings.map(({ file }) => file)).size, 9);
 });
 
-test("allows semantic color wrappers, tokens and generated artifacts", async () => {
+test("allows semantic color wrappers, the foundations and generated artifacts", async () => {
   const root = await fixture({
     "app/page.tsx":
       'export const view = <div className="bg-background text-foreground bg-[hsl(var(--primary))]" style={{ color: "rgb( var(--brand) / 0.2)" }} />;',
     "app/local.css":
       ".good { color: hsl(\n  var(--foreground)); background: oklch(var(--local-color)); }",
-    "src/tokens/generated/colors.ts": 'export const color = "#abcdef";',
-    "src/tokens/profileInstrument.css": ":root { --fi-ink: #abcdef; }",
+    "src/styles/foundations.css":
+      "@theme { --color-ink: oklch(14.1% 0.004 286); }",
+    "src/tokens/foundations.ts":
+      'export const FOUNDATIONS = { ink: "#09090B" };',
     "src/styles/tokens.generated.css": ":root { --color: #abcdef; }",
     "src/styles/theme.generated.css": ":root { --color: oklch(0.7 0.2 150); }",
     "src/theme.generated.tsx": 'export const color = "rgb(1 2 3)";',
@@ -399,12 +401,14 @@ test("multiline color identity includes channels beyond the opening source line"
   assert.equal(newFindings[0].value, "rgb( 1 3 var(--blue-channel) / 0.5 )");
 });
 
-test("hand-written token CSS and TS are scanned like product source", async () => {
+test("only the foundations may write a literal color; other token files are scanned", async () => {
   const root = await fixture({
     "src/tokens/brand.ts": 'export const brand = "#1e5be6";',
     "src/tokens/folderSurfaces.css": ".gf-root { --folder-ink: #141416; }",
-    "src/tokens/profileInstrument.css": ":root { --fi-ink: #141416; }",
-    "src/tokens/generated/colors.ts": 'export const ramp = "#141416";',
+    "src/styles/foundations.css":
+      "@theme { --color-ink: oklch(14.1% 0.004 286); }",
+    "src/tokens/foundations.ts":
+      'export const FOUNDATIONS = { ink: "#09090B" };',
   });
   const report = collectUiDrift(root);
   assert.deepEqual(

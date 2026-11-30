@@ -64,7 +64,7 @@ export default function MethodologyPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <header>
-        <p className="text-[13px] font-medium leading-5 text-[var(--bp-text-muted)]">
+        <p className="text-control font-medium leading-body text-ink-2">
           Methodology · Updated October 26, 2026
         </p>
         <h1 className={reading["title"]}>
@@ -82,24 +82,20 @@ export default function MethodologyPage() {
             key={title}
             className="grid gap-3 py-5 sm:grid-cols-[50px_180px_1fr]"
           >
-            <span className="text-[14px] font-semibold tabular-nums text-[var(--bp-signal-ink)]">
+            <span className="text-body font-medium tabular-nums text-link">
               {index + 1}
             </span>
-            <h2 className="text-[16px] font-semibold text-[var(--bp-text)]">
-              {title}
-            </h2>
-            <p className="text-[14px] leading-6 text-[var(--bp-text-muted)]">
-              {description}
-            </p>
+            <h2 className="text-body font-medium text-ink">{title}</h2>
+            <p className="text-body leading-body text-ink-2">{description}</p>
           </li>
         ))}
       </ol>
 
       <section
         id="coverage"
-        className="mt-12 max-w-[68ch] text-[15px] leading-7 text-[var(--bp-text-muted)]"
+        className="mt-12 max-w-[68ch] text-body leading-body text-ink-2"
       >
-        <h2 className="text-[24px] font-semibold text-[var(--bp-text)]">
+        <h2 className="text-number font-medium text-ink">
           Which jobs we cover
         </h2>
         <p className="mt-4">
@@ -110,9 +106,7 @@ export default function MethodologyPage() {
           York. A company counts as a Western New York company only if it is on
           that list. We log every change to the list and to these rules below.
         </p>
-        <h3 className="mt-6 text-[16px] font-semibold text-[var(--bp-text)]">
-          Included
-        </h3>
+        <h3 className="mt-6 text-body font-medium text-ink">Included</h3>
         <ul className="mt-2 list-disc space-y-2 pl-5">
           <li>
             Openings at a place in Western New York (the eight counties: Erie,
@@ -125,9 +119,7 @@ export default function MethodologyPage() {
             New York company, even when the posting names no local place.
           </li>
         </ul>
-        <h3 className="mt-6 text-[16px] font-semibold text-[var(--bp-text)]">
-          Excluded
-        </h3>
+        <h3 className="mt-6 text-body font-medium text-ink">Excluded</h3>
         <ul className="mt-2 list-disc space-y-2 pl-5">
           <li>
             On-site or hybrid openings located outside Western New York, even at
@@ -142,19 +134,18 @@ export default function MethodologyPage() {
             days ago when we cannot confirm the employer&apos;s own posting.
           </li>
         </ul>
-        <h3 className="mt-6 text-[16px] font-semibold text-[var(--bp-text)]">
+        <h3 className="mt-6 text-body font-medium text-ink">
           How remote jobs are labeled and counted
         </h3>
         <p className="mt-2">
           A remote opening with no local office shows{" "}
-          <strong className="text-[var(--bp-text)]">Remote (US)</strong> as its
-          location on every card and job page. It never appears on a town page,
-          and it is left out of the counts in the monthly jobs report and the
-          Tech Hiring Pulse, which describe jobs located in Western New York.
-          For search engines, these jobs are marked as remote and open to US
-          applicants.
+          <strong className="text-ink">Remote (US)</strong> as its location on
+          every card and job page. It never appears on a town page, and it is
+          left out of the counts in the monthly jobs report and the Tech Hiring
+          Pulse, which describe jobs located in Western New York. For search
+          engines, these jobs are marked as remote and open to US applicants.
         </p>
-        <h3 className="mt-6 text-[16px] font-semibold text-[var(--bp-text)]">
+        <h3 className="mt-6 text-body font-medium text-ink">
           Changes to coverage
         </h3>
         <ul className="mt-2 space-y-3">
@@ -162,7 +153,7 @@ export default function MethodologyPage() {
             <li key={`${entry.date}:${entry.change}`}>
               <time
                 dateTime={entry.date}
-                className="font-mono text-[13px] text-[var(--bp-text)]"
+                className="font-sans text-control text-ink"
               >
                 {entry.date}
               </time>{" "}
@@ -176,10 +167,8 @@ export default function MethodologyPage() {
 
       <CorrectionsSection entries={correctionLog()} />
 
-      <section className="mt-12 max-w-[68ch] text-[15px] leading-7 text-[var(--bp-text-muted)]">
-        <h2 className="text-[24px] font-semibold text-[var(--bp-text)]">
-          Limits
-        </h2>
+      <section className="mt-12 max-w-[68ch] text-body leading-body text-ink-2">
+        <h2 className="text-number font-medium text-ink">Limits</h2>
         <p className="mt-4">
           A current label means the listing met the snapshot’s publication rules
           when checked; it does not guarantee that an employer or organizer has
@@ -189,7 +178,7 @@ export default function MethodologyPage() {
         <p className="mt-5">
           See the counts and known gaps in the{" "}
           <Link
-            className="focus-blue text-foreground underline underline-offset-4"
+            className="focus-blue text-ink underline underline-offset-4"
             href="/reports/buffalo-jobs/2026-09"
           >
             September 2026 Buffalo jobs report
@@ -198,10 +187,8 @@ export default function MethodologyPage() {
         </p>
       </section>
 
-      <section className="mt-16 max-w-[68ch] text-[13px] leading-6 text-[var(--bp-text-muted)]">
-        <h2 className="text-[16px] font-semibold text-[var(--bp-text)]">
-          Map credits
-        </h2>
+      <section className="mt-16 max-w-[68ch] text-control leading-body text-ink-2">
+        <h2 className="text-body font-medium text-ink">Map credits</h2>
         <p className="mt-3">
           Map styles by{" "}
           <a
