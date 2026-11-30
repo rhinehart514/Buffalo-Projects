@@ -6,9 +6,9 @@
 # The secret is read from Secret Manager (the same one App Hosting serves), so
 # rotating it means: add a secret version, roll out, rerun this script.
 #
-# Usage: scripts/schedule-crons.sh [--paused | --resume]
-#   --paused  create or update the jobs and leave them paused
-#   --resume  resume every job
+# Usage: scripts/schedule-crons.sh [--resume]
+#   A new job is created paused, so it never runs beside another scheduler;
+#   an update keeps the job's state. --resume turns every job on.
 set -euo pipefail
 
 PROJECT="${GCP_PROJECT:-buffalo-projects-4ca32}"
@@ -47,8 +47,6 @@ for job in "${JOBS[@]}"; do
   else
     gc scheduler jobs create http "$name" "${args[@]}" \
       --headers="Authorization=Bearer $secret" --quiet >/dev/null
-  fi
-  if [[ "$mode" == --paused ]]; then
     gc scheduler jobs pause "$name" --location="$REGION" --quiet >/dev/null
   fi
   echo "$name: $schedule $path"
