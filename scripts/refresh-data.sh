@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# The daily jobs and events refresh. One entry for both runners:
-#   mac      scripts/refresh-data-local.sh (launchd) checks out main and runs this
-#   sandbox  /api/cron/refresh starts a Vercel Sandbox on main and runs this
+# The daily jobs and events refresh. scripts/refresh-data-local.sh (launchd on
+# a maintainer's Mac) checks out main and runs this.
 #
 # Run it from the root of a checkout it may reset: it moves to the latest main,
 # refreshes the snapshots, validates them, publishes the six files, waits
@@ -9,26 +8,24 @@
 # notifies search engines and summarizes search demand.
 #
 # Publishing depends on SNAPSHOT_SOURCE (apps/web/src/composition/publicReadsSnapshots.ts):
-#   bundled (default)  commit the six files, rebase and push to main; Vercel
-#                      deploys main.
+#   bundled (default)  commit the six files, rebase and push to main; App
+#                      Hosting deploys main.
 #   storage            pull the live store version first (the first-seen
 #                      ledger and job history are state the refresh advances),
-#                      publish a new store version, then call the Vercel
-#                      deploy hook; the build pulls that version. No commit.
+#                      publish a new store version, then roll out App Hosting
+#                      on main; the build pulls that version. No commit.
 #
-# Guards (apps/web/src/ops/refreshRunner.ts): REFRESH_RUNNER must name this
-# runner, a Firestore lease stops overlapping runs, and a runner that the
-# production cron didn't schedule stands down. Each run writes
-# refreshRuns/<run id> and emails ADMIN_EMAILS when it fails.
+# Guards (apps/web/src/ops/refreshRunner.ts): a Firestore lease stops
+# overlapping runs, and a recent success stops a second publish. Each run
+# writes refreshRuns/<run id> and emails ADMIN_EMAILS when it fails.
 #
 # Environment: TYPESAFE_API_KEY, FIREBASE_SERVICE_ACCOUNT_BASE64 (refresh);
 # UNSUBSCRIBE_SECRET with RESEND_API_KEY/RESEND_FROM or SMTP_* as the fallback,
 # ADMIN_EMAILS (mail); GOOGLE_INDEXING_SERVICE_
 # ACCOUNT_BASE64, INDEXNOW_KEY (search engines); REFRESH_GITHUB_TOKEN (push
-# from a machine without git credentials); REFRESH_CALLBACK_URL and
-# REFRESH_CALLBACK_TOKEN (sandbox only: ask production to stop the VM);
-# SNAPSHOT_SOURCE=storage with APPHOSTING_BACKEND or VERCEL_DEPLOY_HOOK_URL (and optionally
-# SNAPSHOT_BUCKET, SNAPSHOT_PREFIX) to publish through the snapshot store.
+# from a machine without git credentials); SNAPSHOT_SOURCE=storage with
+# APPHOSTING_BACKEND (and optionally SNAPSHOT_BUCKET, SNAPSHOT_PREFIX) to
+# publish through the snapshot store.
 #
 # PUBLIC_RECORDS_REFRESH=1 (opt-in, off by default) also reads the public
 # records that come before job postings (NYS Liquor Authority pending licenses,
@@ -39,7 +36,7 @@
 # unchanged. Its failure never fails the run: the last file stays and the
 # summary says "public records failure". Unset, the run is exactly as before.
 #
-# Usage: scripts/refresh-data.sh --runner=mac|sandbox [--accept-growth] [--accept-drop] [--no-push] [--force]
+# Usage: scripts/refresh-data.sh --runner=mac [--accept-growth] [--accept-drop] [--no-push] [--force]
 # --accept-drop publishes source drops a person reviewed (see SOURCE_DROP_LIMITS).
 set -euo pipefail
 
@@ -61,8 +58,8 @@ refresh_main() {
       *) echo "Unknown argument: $arg" >&2; exit 2 ;;
     esac
   done
-  if [[ "$RUNNER" != mac && "$RUNNER" != sandbox ]]; then
-    echo "--runner=mac or --runner=sandbox is required" >&2
+  if [[ "$RUNNER" != mac ]]; then
+    echo "--runner=mac is required" >&2
     exit 2
   fi
 
@@ -94,13 +91,6 @@ refresh_main() {
   EDITION_PATHS=(apps/web/src/data/reports apps/web/public/reports)
   trap on_exit EXIT
 
-  if [[ "$RUNNER" == sandbox ]]; then
-    step "Prepare the sandbox"
-    ensure_tool jq
-    if ! command -v pnpm >/dev/null 2>&1; then
-      sudo -n corepack enable >/dev/null 2>&1 || sudo -n npm install -g --silent pnpm@10
-    fi
-  fi
   if [[ -n "${REFRESH_GITHUB_TOKEN:-}" ]]; then
     # Supply the token to this checkout's git on demand, so it never lands in a
     # remote URL, a log, or anyone's global config.
@@ -125,9 +115,8 @@ refresh_main() {
   pnpm -r --filter "./packages/**" build
   SNAPSHOT_MODE="$(snapshots mode)"
   echo "Snapshot source: $SNAPSHOT_MODE"
-  if [[ "$SNAPSHOT_MODE" == storage && "$PUSH" == 1 &&
-    -z "${APPHOSTING_BACKEND:-}" && -z "${VERCEL_DEPLOY_HOOK_URL:-}" ]]; then
-    echo "SNAPSHOT_SOURCE=storage deploys through APPHOSTING_BACKEND or VERCEL_DEPLOY_HOOK_URL; neither is set."
+  if [[ "$SNAPSHOT_MODE" == storage && "$PUSH" == 1 && -z "${APPHOSTING_BACKEND:-}" ]]; then
+    echo "SNAPSHOT_SOURCE=storage deploys through an App Hosting rollout; APPHOSTING_BACKEND is not set."
     SUMMARY="missing APPHOSTING_BACKEND"
     exit 1
   fi
@@ -233,13 +222,12 @@ refresh_main() {
   fi
 
   if [[ "$CHANGED" == 1 && "$PUSH" == 1 ]]; then
-    step "Wait for Vercel to serve the new snapshot"
+    step "Wait for production to serve the new snapshot"
     local expected api=""
     expected="$(jq -r '.generatedAt' apps/web/src/data/jobs-snapshot.json)"
     PUBLIC=failure
-    # Up to 30 minutes: Vercel builds through scripts/vercel-build.mjs, and a
-    # build that can't skip the tests takes ~15. Never served means the build
-    # failed and production kept the previous deployment.
+    # Up to 30 minutes for the rollout to build and serve. Never served means
+    # the build failed and production kept the previous rollout.
     for _ in $(seq 1 90); do
       api="$(curl -fsS --max-time 15 "$SITE/api/jobs?limit=1" | jq -r '.coverage.snapshotGeneratedAt // empty' || true)"
       if [[ "$api" == "$expected" ]]; then
@@ -322,7 +310,7 @@ failure_detail() {
 }
 
 # A new monthly jobs edition is code the site builds from, not a snapshot, so
-# in either mode it ships as its own commit on main; Vercel deploys it. Runs
+# in either mode it ships as its own commit on main; App Hosting deploys it. Runs
 # after validation, so the edition passed the typecheck and report tests.
 publish_edition() {
   if [[ -z "$(git status --porcelain -- "${EDITION_PATHS[@]}")" ]]; then
@@ -412,18 +400,11 @@ publish_to_store() {
 }
 
 # Builds main again so the build bakes in the new store version. App Hosting
-# rolls out with the runner's Google credentials (gcloud ADC); the Vercel hook
-# stays while both hosts serve.
+# rolls out with the runner's Google credentials (gcloud ADC).
 deploy_snapshot() {
-  if [[ -n "${APPHOSTING_BACKEND:-}" ]]; then
-    npx -y firebase-tools@15.37.0 apphosting:rollouts:create "$APPHOSTING_BACKEND" \
-      --git-branch main --force \
-      --project buffalo-projects-4ca32 >/dev/null
-  fi
-  if [[ -n "${VERCEL_DEPLOY_HOOK_URL:-}" ]]; then
-    # The hook URL is a secret; never echo it.
-    curl -fsS --max-time 30 -X POST "$VERCEL_DEPLOY_HOOK_URL" >/dev/null
-  fi
+  npx -y firebase-tools@15.37.0 apphosting:rollouts:create "$APPHOSTING_BACKEND" \
+    --git-branch main --force \
+    --project buffalo-projects-4ca32 >/dev/null
 }
 
 # Events read the store at request time (apps/web/src/events/syncLiveEvents.ts), so
@@ -476,18 +457,6 @@ APPLESCRIPT
   disown 2>/dev/null || true
 }
 
-ensure_tool() {
-  command -v "$1" >/dev/null 2>&1 && return 0
-  if command -v apt-get >/dev/null 2>&1; then
-    sudo -n apt-get update -qq && sudo -n apt-get install -y -qq "$1"
-  elif command -v dnf >/dev/null 2>&1; then
-    sudo -n dnf install -y -q "$1"
-  else
-    echo "Missing $1 and no package manager to install it." >&2
-    return 1
-  fi
-}
-
 fetch_main() {
   git fetch --quiet --depth 50 origin "+refs/heads/main:refs/remotes/origin/main"
 }
@@ -529,13 +498,6 @@ on_exit() {
     notify_attention "Refresh published, but $WALLED job sources answer with a bot challenge and aren't listed: $SUMMARY. See data-triage.md."
   elif [[ "$SUMMARY" != "stood down" ]]; then
     notify "Refresh done: $SUMMARY"
-  fi
-  if [[ -n "${REFRESH_CALLBACK_URL:-}" && -n "${REFRESH_CALLBACK_TOKEN:-}" ]]; then
-    # Last step: production stops this VM, so nothing after this runs.
-    jq -cn --arg runId "$RUN_ID" --arg token "$REFRESH_CALLBACK_TOKEN" '{runId: $runId, token: $token}' |
-      curl -fsS --max-time 30 -X POST -H 'Content-Type: application/json' --data-binary @- \
-        "$REFRESH_CALLBACK_URL" >/dev/null ||
-      echo "Stop callback failed; the sandbox stops at its session timeout."
   fi
   exit "$code"
 }

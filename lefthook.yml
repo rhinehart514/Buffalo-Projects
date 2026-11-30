@@ -1,9 +1,7 @@
 # Local quality gate (GitHub Actions is retired).
 #   pre-commit: staged files only, a few seconds.
 #   pre-push:   typecheck + lint + tests related to the change (scripts/pre-push.mjs).
-#   merge:      run `pnpm verify` before merging to main; Vercel deploys main.
-#   deploy:     Vercel builds by default; BUFFALO_DEPLOY_GATE=full runs the
-#               shared deploy check plan before building.
+#   merge:      run `pnpm verify` before merging to main; App Hosting deploys main.
 # LEFTHOOK=0 skips hooks in an emergency; `pnpm verify` is still required.
 pre-commit:
   parallel: true

@@ -18,7 +18,6 @@ SITE="${CRON_SITE:-https://buffaloprojects.com}"
 # name | schedule (UTC) | path | attempt deadline
 JOBS=(
   "data-freshness|0 15 * * *|/api/cron/data-freshness|60s"
-  "refresh|17 11 * * *|/api/cron/refresh|320s"
   "project-import|30 9 * * *|/api/cron/project-import|320s"
   "record-notices|7 * * * *|/api/cron/record-notices|140s"
 )

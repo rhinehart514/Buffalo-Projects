@@ -1,11 +1,10 @@
 #!/usr/bin/env tsx
 /**
- * Run bookkeeping for scripts/refresh-data.sh, shared by the Mac and the
- * Vercel Sandbox runner.
+ * Run bookkeeping for scripts/refresh-data.sh.
  *
- *   pnpm refresh:run acquire --runner=mac|sandbox --run-id=<id> [--force]
- *     exit 0: this run holds the lease; exit 3: stand down (switch off, busy,
- *     another runner owns the schedule, or today's refresh already succeeded)
+ *   pnpm refresh:run acquire --runner=mac --run-id=<id> [--force]
+ *     exit 0: this run holds the lease; exit 3: stand down (another run holds
+ *     the lease, or today's refresh already succeeded)
  *   pnpm refresh:run finish --runner=... --run-id=<id> --status=success|failure
  *       [--summary=<text>] [--log=<file>] [--unpublished]
  *       [--failed-sources=jobs,events --failure-detail=<file> [--published-others]]
@@ -17,15 +16,13 @@
  *     --test-failure names unit-test output from a run that still published,
  *     which emails ADMIN_EMAILS even though the run succeeded
  *
- * Without FIREBASE_SERVICE_ACCOUNT_BASE64 both commands only check the
- * switch, so a Mac without Firestore credentials keeps working as before.
+ * Without FIREBASE_SERVICE_ACCOUNT_BASE64 both commands do nothing, so a Mac
+ * without Firestore credentials still refreshes, without the shared lease.
  */
 import { existsSync, readFileSync } from "node:fs";
 
 import {
   acquireLease,
-  configuredRunner,
-  DEFAULT_LEASE_TTL_MS,
   releaseLease,
   tail,
   type RefreshRunner,
@@ -44,23 +41,11 @@ function flag(name: string): string | undefined {
 
 function runnerFlag(): RefreshRunner {
   const value = flag("runner");
-  if (value !== "mac" && value !== "sandbox") {
-    console.error("--runner must be mac or sandbox");
+  if (value !== "mac") {
+    console.error("--runner must be mac");
     process.exit(2);
   }
   return value;
-}
-
-function leaseTtlMs(runner: RefreshRunner): number {
-  if (runner !== "sandbox") return DEFAULT_LEASE_TTL_MS;
-  const minutes = Number.parseInt(
-    process.env["REFRESH_SANDBOX_TIMEOUT_MINUTES"] ?? "",
-    10,
-  );
-  // The VM can't outlive its session, so the lease only needs to outlast it.
-  return Number.isFinite(minutes)
-    ? Math.max(DEFAULT_LEASE_TTL_MS, (minutes + 10) * 60 * 1000)
-    : DEFAULT_LEASE_TTL_MS;
 }
 
 async function stores() {
@@ -76,13 +61,6 @@ async function acquire(): Promise<number> {
   const runner = runnerFlag();
   const runId = flag("run-id") ?? "";
   if (!runId) throw new Error("--run-id is required");
-  const configured = configuredRunner();
-  if (configured !== runner) {
-    console.log(
-      `REFRESH_RUNNER is ${configured}; the ${runner} runner stands down.`,
-    );
-    return STAND_DOWN;
-  }
   const s = await stores();
   if (!s) {
     console.warn("No Firestore credentials: running without the shared lease.");
@@ -93,7 +71,6 @@ async function acquire(): Promise<number> {
     runId,
     runner,
     now,
-    ttlMs: leaseTtlMs(runner),
     force: process.argv.includes("--force"),
   });
   if (!decision.ok) {
@@ -185,7 +162,7 @@ const run =
   command === "acquire" ? acquire : command === "finish" ? finish : null;
 if (!run) {
   console.error(
-    "Usage: refresh-run.ts acquire|finish --runner=mac|sandbox --run-id=<id>",
+    "Usage: refresh-run.ts acquire|finish --runner=mac --run-id=<id>",
   );
   process.exit(2);
 }

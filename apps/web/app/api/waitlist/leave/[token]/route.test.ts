@@ -28,7 +28,7 @@ function press(
   return POST(
     new Request(`${SITE}/api/waitlist/leave/${token}`, {
       method: "POST",
-      headers: { Origin: origin, "x-forwarded-for": ip },
+      headers: { Origin: origin, "x-fah-client-ip": ip },
     }),
     { params: Promise.resolve({ token }) },
   );
@@ -42,7 +42,7 @@ async function status() {
 beforeEach(async () => {
   fixture = installAdminNetworkFixture("owner", "owner@example.org");
   vi.stubEnv("UNSUBSCRIBE_SECRET", "test-secret");
-  vi.stubEnv("VERCEL", "1");
+  vi.stubEnv("K_SERVICE", "web");
   vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
   vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
   await joinWaitlist(

@@ -54,6 +54,10 @@ function behindSince(committedAt: string) {
 
 describe("checkDeployLag", () => {
   it("is unchecked outside production, without a commit, or without a token", async () => {
+    expect(await checkDeployLag(deps({ env: {} }))).toEqual({
+      status: "unchecked",
+      reason: "the host does not expose the deployed commit",
+    });
     expect(
       await checkDeployLag(
         deps({ env: { ...PROD_ENV, VERCEL_ENV: "preview" } }),
@@ -159,7 +163,9 @@ describe("fetchMainFromGitHub", () => {
         "",
       );
       const response = responses[path];
-      if (!response) {throw new Error(`unexpected ${path}`);}
+      if (!response) {
+        throw new Error(`unexpected ${path}`);
+      }
       return response;
     });
   }
@@ -274,7 +280,7 @@ describe("deploy lag alert", () => {
     expect(text).toContain("main is 3 commits ahead of production");
     expect(text).toContain("54 hours ago");
     expect(text).toContain("aaaaaaaaa");
-    expect(text).toContain("scripts/vercel-build.mjs");
+    expect(text).toContain("pnpm verify");
   });
 
   it("emails ADMIN_EMAILS through Resend", async () => {

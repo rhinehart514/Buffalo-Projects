@@ -11,7 +11,6 @@ const context = {
   endpoint: "/mcp",
   userAgent: "codex-mcp-client/0.164.0",
   caller: "abc123abc123",
-  country: "US",
 };
 
 describe("describeMcpMessages", () => {

@@ -19,7 +19,7 @@ export function createSmtpTransport(env: Env) {
   const pass = env["SMTP_PASS"];
   if (!user || !pass) {
     logger.warn(
-      "SMTP_USER or SMTP_PASS not set — emails will fail. Add them to .env.local or Vercel env vars.",
+      "SMTP_USER or SMTP_PASS not set — emails will fail. Add them to .env.local or Secret Manager.",
     );
   }
   return nodemailer.createTransport({

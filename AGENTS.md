@@ -18,11 +18,11 @@ The live, verified record of every startup, builder and opportunity in Buffalo a
 
 Every one of these happened.
 
-1. **Merging to `main` deploys.** Merges, deploys, secrets, production data, outside messages and partner commitments need Jacob's explicit say. Merged is not shipped: confirm the deployment is READY and smoke-test the live site ([release](docs/operations.md#release)).
+1. **Merging to `main` deploys.** Merges, deploys, secrets, production data, outside messages and partner commitments need Jacob's explicit say. Merged is not shipped: confirm the App Hosting rollout succeeded and smoke-test the live site ([release](docs/operations.md#release)).
 2. **This repo is public.** No secrets, env values, personal emails, home paths, private logs or customer data in commits, fixtures, issues or PR text. Run `pnpm test:pr-privacy` on PR text; nothing runs it for you.
 3. **Publish only what a source said.** Estimated salaries once showed as employer pay for two months. Employers in `apps/web/src/jobs/employerOptOuts.ts` stay out until they consent.
 4. **`src/data/*.json` isn't live.** Production reads Cloud Storage (`SNAPSHOT_SOURCE=storage`). Check `/api/jobs?limit=1` and its `coverage`. Tests never assert counts from the live corpus: that stopped the daily refresh twice.
-5. **Never copy from `vercel env pull`.** Sensitive values come back as the literal `[SENSITIVE]`; that silently broke refresh email for five days.
+5. **Secret Manager is the source of env values.** Read them with `gcloud secrets versions access`, never from a host's env download: those return placeholders like `[SENSITIVE]`, which silently broke refresh email for five days.
 6. **Never type into Jacob's logged-in apps.** No keystrokes or clicks in his browser tabs. Never press Enter in a messaging app.
 7. **The checkout is shared.** Commit with a pathspec (`git commit -- <paths>`) and check `git show --stat HEAD`; `git add -A` has swept in another session's work. Give a local server its own build folder (`NEXT_DIST_DIR=node_modules/.cache/next-<name> pnpm dev:emulator -p <port>`). Restore `tsconfig.json`, `next-env.d.ts` and `apps/web/src/data/job-redirects.json` before committing. Don't run `pnpm verify` and `git push` at once. No extra worktrees.
 8. **Pinned Node only.** Use `mise exec -- pnpm …`. Never edit a lint baseline to get green.

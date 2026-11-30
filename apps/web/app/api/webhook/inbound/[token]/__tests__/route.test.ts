@@ -164,13 +164,13 @@ describe("POST /api/webhook/inbound/[token]", () => {
   });
 
   it("bounds inbound deliveries per source before persistence", async () => {
-    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("K_SERVICE", "web");
     const responses: Response[] = [];
     for (let index = 0; index <= 60; index += 1) {
       responses.push(
         await POST(
           request(JSON.stringify({ title: `Delivery ${index}` }), {
-            "x-forwarded-for": "198.51.100.32",
+            "x-fah-client-ip": "198.51.100.32",
           }),
           {
             params: Promise.resolve({ token: "wh_test-token" }),

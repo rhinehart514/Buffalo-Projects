@@ -72,7 +72,7 @@ describe("enforceApiRateLimit", () => {
   it("still limits a burst when redis is unavailable", async () => {
     const enforceApiRateLimit = await importWithConfig(disabledConfig);
     const request = new Request("http://localhost/api/test", {
-      headers: { "x-vercel-forwarded-for": "203.0.113.20" },
+      headers: { "x-fah-client-ip": "203.0.113.20" },
     });
 
     const results = [];
@@ -152,43 +152,6 @@ describe("enforceApiRateLimit", () => {
     const request = new Request("http://localhost/api/test");
     await enforceApiRateLimit(request, "custom-user-123");
     expect(mockLimit).toHaveBeenCalledWith("/api/test:custom-user-123");
-  });
-
-  it("uses Vercel's platform IP when running on Vercel", async () => {
-    vi.stubEnv("VERCEL", "1");
-    const enforceApiRateLimit = await importWithConfig(enabledConfig);
-    mockLimit.mockResolvedValueOnce({
-      success: true,
-      limit: 10,
-      remaining: 9,
-      reset: Date.now() + 60000,
-    });
-
-    const request = new Request("http://localhost/api/test", {
-      headers: { "x-forwarded-for": "10.0.0.1, 10.0.0.2" },
-    });
-    await enforceApiRateLimit(request);
-    expect(mockLimit).toHaveBeenCalledWith("/api/test:10.0.0.1");
-  });
-
-  it("prefers Vercel's platform-specific IP header", async () => {
-    vi.stubEnv("VERCEL", "1");
-    const enforceApiRateLimit = await importWithConfig(enabledConfig);
-    mockLimit.mockResolvedValueOnce({
-      success: true,
-      limit: 10,
-      remaining: 9,
-      reset: Date.now() + 60000,
-    });
-
-    const request = new Request("http://localhost/api/test", {
-      headers: {
-        "x-forwarded-for": "10.0.0.1",
-        "x-vercel-forwarded-for": "203.0.113.20",
-      },
-    });
-    await enforceApiRateLimit(request);
-    expect(mockLimit).toHaveBeenCalledWith("/api/test:203.0.113.20");
   });
 
   it("uses App Hosting's client IP header on Cloud Run", async () => {

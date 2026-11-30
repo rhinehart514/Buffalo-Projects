@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Run this local gate before merging to main; every main update deploys to Vercel.
+// Run this local gate before merging to main; every main update deploys to App Hosting.
 //
 //   pnpm verify        full gate: audit, check:deep, changed-file coverage,
 //                      production build, public and analytics E2E

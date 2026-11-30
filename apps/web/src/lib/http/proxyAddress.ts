@@ -4,19 +4,6 @@ export function proxyAddress(
   policy: "first" | "legacy-request" = "first",
 ): string {
   const first = (value: string | null) => value?.split(",")[0]?.trim() || null;
-  if (process.env["VERCEL"] === "1") {
-    const vercel = request.headers.get("x-vercel-forwarded-for");
-    const vercelAddress = first(vercel);
-    if (vercelAddress || (vercel && policy === "legacy-request")) {
-      return vercelAddress ?? "anonymous";
-    }
-    const forwarded = first(request.headers.get("x-forwarded-for"));
-    if (forwarded) {
-      return forwarded;
-    }
-    const real = request.headers.get("x-real-ip");
-    return (policy === "legacy-request" ? real : first(real)) || "anonymous";
-  }
   // Firebase App Hosting runs on Cloud Run (K_SERVICE) behind Google's
   // frontend, which sets x-fah-client-ip and drops any client-sent copy.
   if (process.env["K_SERVICE"]) {

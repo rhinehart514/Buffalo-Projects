@@ -292,7 +292,7 @@ test("archive creation rejects unallowlisted and duplicate entries", async () =>
 
 // The packager refuses any Node but the pinned one, because zlib output (and
 // so the zip's bytes) can change between releases. Hosts that build on another
-// 24.x, such as Vercel's deploy gate, skip only this end-to-end CLI check.
+// 24.x skip only this end-to-end CLI check.
 const pinnedNode = JSON.parse(
   await readFile(new URL("../package.json", import.meta.url), "utf8"),
 ).engines.node;

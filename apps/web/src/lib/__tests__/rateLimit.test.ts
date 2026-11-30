@@ -199,31 +199,23 @@ describe("enforce", () => {
 });
 
 describe("ipIdentifier", () => {
-  it("prefers Vercel's platform IP headers", () => {
-    vi.stubEnv("VERCEL", "1");
+  it("uses App Hosting's client IP header on Cloud Run", () => {
+    vi.stubEnv("K_SERVICE", "web");
     const r = new Request("http://localhost/x", {
       headers: {
         "x-forwarded-for": "1.2.3.4, 5.6.7.8",
-        "x-vercel-forwarded-for": "203.0.113.20",
+        "x-fah-client-ip": "203.0.113.20",
       },
     });
     expect(ipIdentifier(r)).toBe("ip:203.0.113.20");
   });
 
-  it("uses Vercel's generic proxy headers when the platform header is absent", () => {
-    vi.stubEnv("VERCEL", "1");
+  it("ignores client-settable proxy headers on Cloud Run", () => {
+    vi.stubEnv("K_SERVICE", "web");
     const r = new Request("http://localhost/x", {
-      headers: { "x-forwarded-for": "1.2.3.4, 5.6.7.8" },
+      headers: { "x-forwarded-for": "1.2.3.4", "x-real-ip": "9.9.9.9" },
     });
-    expect(ipIdentifier(r)).toBe("ip:1.2.3.4");
-  });
-
-  it("uses Vercel's real IP fallback when its forwarded header is absent", () => {
-    vi.stubEnv("VERCEL", "1");
-    const r = new Request("http://localhost/x", {
-      headers: { "x-real-ip": "9.9.9.9" },
-    });
-    expect(ipIdentifier(r)).toBe("ip:9.9.9.9");
+    expect(ipIdentifier(r)).toBe("ip:anonymous");
   });
 
   it("uses Cloudflare's connecting IP with a trusted deployment signal", () => {
@@ -245,7 +237,7 @@ describe("ipIdentifier", () => {
         "x-client-ip": "1.2.3.4",
         "x-forwarded-for": "5.6.7.8",
         "x-real-ip": "9.9.9.9",
-        "x-vercel-forwarded-for": "203.0.113.20",
+        "x-fah-client-ip": "203.0.113.20",
       },
     });
     expect(ipIdentifier(r)).toBe("ip:anonymous");
@@ -262,12 +254,12 @@ describe("ipIdentifier", () => {
   });
 
   it("buckets rotating IPv6 addresses by /64", () => {
-    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("K_SERVICE", "web");
     const first = new Request("http://localhost/x", {
-      headers: { "x-vercel-forwarded-for": "2001:db8:1:2::a" },
+      headers: { "x-fah-client-ip": "2001:db8:1:2::a" },
     });
     const rotated = new Request("http://localhost/x", {
-      headers: { "x-vercel-forwarded-for": "2001:db8:1:2:ffff:1:2:3" },
+      headers: { "x-fah-client-ip": "2001:db8:1:2:ffff:1:2:3" },
     });
     expect(ipIdentifier(first)).toBe("ip:2001:db8:1:2::/64");
     expect(ipIdentifier(rotated)).toBe(ipIdentifier(first));

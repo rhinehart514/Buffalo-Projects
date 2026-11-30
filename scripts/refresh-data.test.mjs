@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
-  existsSync,
   mkdirSync,
   mkdtempSync,
   rmSync,
@@ -32,23 +31,9 @@ function runLocal(envFile) {
   return { ...result, workdir };
 }
 
-test("the Mac wrapper does nothing when the sandbox owns the refresh", () => {
-  const envFile = join(home, "sandbox.env");
-  writeFileSync(envFile, "REFRESH_RUNNER=sandbox\n");
-  const { status, stdout, workdir } = runLocal(envFile);
-  assert.equal(status, 0, stdout);
-  assert.match(stdout, /Vercel Sandbox runs the refresh\. Nothing to do\./);
-  assert.equal(existsSync(workdir), false, "no checkout was made");
-  assert.equal(
-    existsSync(`${workdir}.lock`),
-    false,
-    "the local lock was released",
-  );
-});
-
 test("the Mac wrapper skips while another local refresh holds the lock", () => {
   const envFile = join(home, "mac.env");
-  writeFileSync(envFile, "REFRESH_RUNNER=mac\n");
+  writeFileSync(envFile, "TYPESAFE_API_KEY=test\n");
   const lock = join(home, "checkout.lock");
   mkdirSync(lock);
   try {
@@ -87,7 +72,7 @@ test("the Mac wrapper checks out main over the last run's modified snapshots", (
   git(seed, "push", "--quiet", remote, "main");
 
   const envFile = join(home, "dirty.env");
-  writeFileSync(envFile, "REFRESH_RUNNER=mac\n");
+  writeFileSync(envFile, "TYPESAFE_API_KEY=test\n");
   const result = spawnSync("bash", [join(scripts, "refresh-data-local.sh")], {
     encoding: "utf8",
     env: {
@@ -160,9 +145,9 @@ function publishToStore(flag, mainOutput, optionalOutput) {
   const script = `
     set -euo pipefail
     REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
-    PUSH=1; CHANGED=0; RUN_ID=test-run; VERCEL_DEPLOY_HOOK_URL=hook
+    PUSH=1; CHANGED=0; RUN_ID=test-run; APPHOSTING_BACKEND=web
     snapshots() { echo "snapshots $*" >&2; case "$1" in publish) echo "$MAIN";; publish-optional) echo "$OPTIONAL";; esac; }
-    curl() { echo "deploy hook called" >&2; }
+    npx() { echo "rollout created" >&2; }
     revalidate_live_events() { :; }
     publish_to_store
     echo "changed=$CHANGED"
@@ -190,7 +175,7 @@ test("without PUBLIC_RECORDS_REFRESH the store publish is unchanged", () => {
     "",
   );
   assert.equal(result.status, 0, result.stderr);
-  assert.doesNotMatch(result.stderr, /publish-optional|deploy hook/);
+  assert.doesNotMatch(result.stderr, /publish-optional|rollout created/);
   assert.match(result.stdout, /changed=0/);
 });
 
@@ -203,7 +188,7 @@ test("PUBLIC_RECORDS_REFRESH publishes the public records and deploys when only 
   assert.equal(result.status, 0, result.stderr);
   assert.match(
     result.stderr,
-    /snapshots publish-optional --name=publicRecords --run-id=test-run\n[\s\S]*snapshots publish --run-id=test-run\n[\s\S]*deploy hook called/,
+    /snapshots publish-optional --name=publicRecords --run-id=test-run\n[\s\S]*snapshots publish --run-id=test-run\n[\s\S]*rollout created/,
   );
   // The main snapshots did not change, so nothing waits on a new jobs snapshot.
   assert.match(result.stdout, /changed=0/);
@@ -216,18 +201,16 @@ test("PUBLIC_RECORDS_REFRESH unchanged records add no deploy", () => {
     "Unchanged; optional publicRecords stays v2",
   );
   assert.equal(result.status, 0, result.stderr);
-  assert.doesNotMatch(result.stderr, /deploy hook/);
+  assert.doesNotMatch(result.stderr, /rollout created/);
 });
 
-test("a published snapshot rolls out App Hosting main and calls the Vercel hook while both are set", () => {
+test("a published snapshot rolls out App Hosting on main", () => {
   const script = `
     set -euo pipefail
     REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
-    PUSH=1; CHANGED=0; RUN_ID=test-run
-    APPHOSTING_BACKEND=web; VERCEL_DEPLOY_HOOK_URL=hook
+    PUSH=1; CHANGED=0; RUN_ID=test-run; APPHOSTING_BACKEND=web
     snapshots() { echo "Published version v3"; }
     npx() { echo "npx $*" >&2; }
-    curl() { echo "deploy hook called" >&2; }
     revalidate_live_events() { :; }
     publish_to_store
   `;
@@ -239,15 +222,15 @@ test("a published snapshot rolls out App Hosting main and calls the Vercel hook 
   assert.equal(result.status, 0, result.stderr);
   assert.match(
     result.stderr,
-    /apphosting:rollouts:create web --git-branch main --force[\s\S]*deploy hook called/,
+    /apphosting:rollouts:create web --git-branch main --force --project buffalo-projects-4ca32/,
   );
 });
 
-test("the shared entry refuses to run without naming its runner", () => {
+test("the entry refuses to run without naming its runner", () => {
   const result = spawnSync("bash", [join(scripts, "refresh-data.sh")], {
     encoding: "utf8",
     env: { PATH: process.env.PATH, TMPDIR: home },
   });
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /--runner=mac or --runner=sandbox is required/);
+  assert.match(result.stderr, /--runner=mac is required/);
 });

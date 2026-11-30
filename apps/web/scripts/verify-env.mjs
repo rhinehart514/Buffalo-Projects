@@ -136,7 +136,6 @@ function runVerification() {
 
   console.log("🔍 Environment Variable Verification\n");
   console.log("Environment:", process.env.NODE_ENV || "unknown");
-  console.log("Vercel:", process.env.VERCEL ? "Yes" : "No");
   console.log("");
 
   let hasIssues = false;
@@ -255,16 +254,10 @@ function runVerification() {
     }
   }
 
-  // Production-critical runtime vars fail only for real production deploys.
-  // Next.js sets NODE_ENV=production for Vercel preview builds too, so use
-  // VERCEL_ENV to avoid blocking disposable preview deployments on production-only
-  // server/OAuth secrets that are intentionally scoped to production.
-  const isVercelPreview =
-    process.env.VERCEL === "1" && process.env.VERCEL_ENV !== "production";
+  // Production-critical runtime vars fail only for production builds.
   const isProduction =
     process.argv.includes("--production") ||
-    process.env.VERCEL_ENV === "production" ||
-    (!isVercelPreview && process.env.NODE_ENV === "production");
+    process.env.NODE_ENV === "production";
 
   if (isProduction) {
     console.log("\n🔒 Production Environment Checks\n");
@@ -315,16 +308,8 @@ function runVerification() {
     // Resend (RESEND_API_KEY) is the primary mail provider; SMTP is required
     // only as the fallback when no Resend key is configured.
     const resendKey = process.env.RESEND_API_KEY;
-    const allowRedacted =
-      process.argv.includes("--allow-redacted") && process.env.VERCEL !== "1";
-    const hasResend =
-      mailProvider(process.env) === "resend" ||
-      (allowRedacted && isRedactedPlaceholder(resendKey));
-    if (
-      resendKey?.trim() &&
-      isRedactedPlaceholder(resendKey) &&
-      !allowRedacted
-    ) {
+    const hasResend = mailProvider(process.env) === "resend";
+    if (resendKey?.trim() && isRedactedPlaceholder(resendKey)) {
       reportProductionError(
         "RESEND_API_KEY is not set. Email delivery will be unavailable.",
       );
@@ -337,19 +322,6 @@ function runVerification() {
         continue;
       }
       const value = process.env[name];
-      // Vercel redacts sensitive values in env downloads. Only the remote
-      // preflight may defer format checks; the production build must validate
-      // the actual injected value before it can be promoted.
-      if (
-        value === "[SENSITIVE]" &&
-        process.argv.includes("--allow-redacted") &&
-        process.env.VERCEL !== "1"
-      ) {
-        console.log(
-          `✅ ${name}: configured in Vercel; format checked during remote build`,
-        );
-        continue;
-      }
       if (value === "[SENSITIVE]" || isPlaceholderValue(value)) {
         reportProductionError(`${name} is not set. ${warning}`);
       } else {

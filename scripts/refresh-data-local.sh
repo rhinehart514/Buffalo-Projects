@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Daily jobs and events refresh on a maintainer's Mac (launchd, see
 # scripts/install-refresh-schedule.sh). The refresh itself is
-# scripts/refresh-data.sh, the same entry the Vercel Sandbox runner uses; this
-# wrapper only loads secrets, keeps logs, and prepares a private checkout so it
-# never touches anyone's working tree. Logs go to ~/Library/Logs/buffalo-projects/.
+# scripts/refresh-data.sh; this wrapper only loads secrets, keeps logs, and
+# prepares a private checkout so it never touches anyone's working tree. Logs go to ~/Library/Logs/buffalo-projects/.
 #
 # Secrets come from ~/.config/buffalo-projects/refresh.env (chmod 600):
 #   TYPESAFE_API_KEY, FIREBASE_SERVICE_ACCOUNT_BASE64       (refresh, lease)
@@ -11,9 +10,8 @@
 #   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM,    SMTP is the fallback)
 #   ADMIN_EMAILS                                            (failure alerts)
 #   GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64, INDEXNOW_KEY    (search engines)
-#   REFRESH_RUNNER=sandbox                                  (Mac stands down)
 #   SNAPSHOT_SOURCE=storage, SNAPSHOT_BUCKET,                (publish through the
-#   VERCEL_DEPLOY_HOOK_URL                                    snapshot store)
+#   APPHOSTING_BACKEND                                        snapshot store)
 # Without the mail variables the digest renders but nothing is sent; without a
 # search-engine variable that engine is skipped.
 #
@@ -47,8 +45,8 @@ if [[ -f "$ENV_FILE" ]]; then
   # shellcheck disable=SC1090
   source "$ENV_FILE"
   set +a
-  # `vercel env pull` writes [SENSITIVE] for sensitive variables; a copied
-  # placeholder looks set but fails every send. Say which ones, every run.
+  # A value copied from a host's env download can be a redaction placeholder
+  # like [SENSITIVE]; it looks set but fails every send. Say which ones, every run.
   redacted=$(grep -oE '^[A-Z0-9_]+=["'"'"']?\[(SENSITIVE|REDACTED|HIDDEN)\]' "$ENV_FILE" | cut -d= -f1 | tr '\n' ' ' || true)
   if [[ -n "$redacted" ]]; then
     echo "WARNING: $ENV_FILE holds placeholders, not values: $redacted"
@@ -59,14 +57,6 @@ else
   notify "Refresh skipped: missing $ENV_FILE"
   exit 1
 fi
-
-# The kill switch: with REFRESH_RUNNER=sandbox the Vercel Sandbox runner owns
-# the refresh and the Mac does nothing, before even touching the checkout.
-if [[ "${REFRESH_RUNNER:-mac}" == sandbox ]]; then
-  echo "REFRESH_RUNNER=sandbox in $ENV_FILE: Vercel Sandbox runs the refresh. Nothing to do."
-  exit 0
-fi
-export REFRESH_RUNNER=mac
 
 # Check out main first so the entry script below is main's current version.
 if [[ ! -d "$WORKDIR/.git" ]]; then

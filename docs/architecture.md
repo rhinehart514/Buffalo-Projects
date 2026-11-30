@@ -39,7 +39,7 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 | Inbox                     | `inbox/`                                                                                                                   | Forwarded newsletters and person-hosted events into one review queue                                                |
 | Public composition        | `composition/`, `map/`, `app/mcp`                                                                                          | Read projections, never a canonical store                                                                           |
 | Distribution              | `distribution/slack/`, `events/wnyPulse/`                                                                                  | Applications over Events and Jobs; own admission, never facts                                                       |
-| Operations                | `ops/`                                                                                                                     | Refresh runners, lease, freshness and deploy-lag checks                                                             |
+| Operations                | `ops/`                                                                                                                     | Refresh runner, lease, freshness and deploy-lag checks                                                              |
 | Vision                    | `buildSeason/`, `/vision`                                                                                                  | Public "what we're building" pieces                                                                                 |
 | Web UI                    | `components/ui/`, `components/patterns/`, `tokens/`, `styles/`, `cosmos/`                                                  | Rules in the `design-system` skill, index in `components/INDEX.md`                                                  |
 | Contracts                 | `packages/schema`, `packages/module-contracts`, `packages/project-client`, `packages/scanner`, `packages/projectmd`        | Wire contracts shared by web, CLI and MCP                                                                           |
@@ -130,7 +130,7 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 ## How data reaches production
 
 - **Refresh.** `scripts/refresh-data.sh` runs daily from a local launchd runner (`scripts/refresh-data-local.sh`). It collects jobs and events and validates them, including a unit-test pass over the new data. Mechanics: [operations](operations.md#refresh).
-- **Publish.** With `SNAPSHOT_SOURCE=storage`, validated snapshots go to Cloud Storage as a versioned set and the refresh calls the deploy hook. The build hydrates `src/data/*.json` from the current version (`data/snapshotPointer.ts`, `composition/publicReadsSnapshots.ts`). Large files are read from disk by `data/bundledSnapshots.ts`, not imported. Events can go live without a deploy (`events/liveRecords.ts`).
+- **Publish.** With `SNAPSHOT_SOURCE=storage`, validated snapshots go to Cloud Storage as a versioned set and the refresh rolls out App Hosting on `main`. The build hydrates `src/data/*.json` from the current version (`data/snapshotPointer.ts`, `composition/publicReadsSnapshots.ts`). Large files are read from disk by `data/bundledSnapshots.ts`, not imported. Events can go live without a deploy (`events/liveRecords.ts`).
 - **Verify.** The refresh waits until the live API serves the new snapshot, then sends digests and pings search indexes.
 - If any validation test fails, nothing publishes and the site keeps the last good data. Collection, validation, publish, deploy and the live check fail separately.
 - Keep `generatedAt`, source observation, query time and deploy time distinct. The committed `src/data` JSON is not live: see [AGENTS.md](../AGENTS.md).
@@ -186,5 +186,5 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 - `firestore.rules` and `firestore.indexes.json`
 - Navigation (`components/public/publicNavigation.ts`)
 - Dependency locks
-- `scripts/refresh-data.sh`, `scripts/vercel-build.mjs` and `apps/web/vercel.json`
+- `scripts/refresh-data.sh`, `scripts/schedule-crons.sh` and `apphosting.yaml`
 - Gate environment variables in the table above

@@ -1,39 +1,21 @@
 /**
- * The daily data refresh can run on a maintainer's Mac (launchd) or in a
- * Vercel Sandbox started by Vercel Cron. Both can publish snapshots, so
- * exactly one may own the schedule and two runs must never overlap.
- *
- * Three guards, all decided here so both runners share one rule:
- * - REFRESH_RUNNER (mac | sandbox, default mac) is the switch each side reads.
- * - The production cron records which runner owns the schedule every day.
- *   A runner that isn't the recorded owner stands down, so switching Vercel
- *   to sandbox also stops the Mac, and if the cron stops calling for two days
- *   the Mac takes over again by itself.
- * - A Firestore lease with an expiry stops overlapping runs, and a recent
- *   successful run stops a second publish the same morning.
+ * The daily data refresh runs on a maintainer's Mac (launchd). A Firestore
+ * lease with an expiry stops two runs from overlapping, and a recent
+ * successful run stops a second publish the same morning.
  */
-import { createHash } from "node:crypto";
 
-export type RefreshRunner = "mac" | "sandbox";
+/** Where a run ran, recorded on the lease and on each run record. */
+export type RefreshRunner = "mac";
 
 export const LEASE_DOC = "systemState/refreshLease";
 export const RUNS_COLLECTION = "refreshRuns";
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
-/** Longer than the slowest Mac run and the default sandbox session. */
+/** Longer than the slowest run. */
 export const DEFAULT_LEASE_TTL_MS = 90 * MINUTE;
 /** A success this recent means today's refresh already happened. */
 export const RECENT_SUCCESS_MS = 6 * HOUR;
-/** How long the cron's record of the schedule owner stays authoritative. */
-export const SCHEDULE_CLAIM_MS = 48 * HOUR;
-
-/** Anything but an explicit "sandbox" keeps the Mac in charge. */
-export function configuredRunner(
-  value: string | undefined = process.env["REFRESH_RUNNER"],
-): RefreshRunner {
-  return value?.trim().toLowerCase() === "sandbox" ? "sandbox" : "mac";
-}
 
 export interface LeaseState {
   holder?: string | null;
@@ -44,8 +26,6 @@ export interface LeaseState {
   lastFinishedAt?: string | null;
   lastStatus?: RefreshStatus | null;
   lastRunId?: string | null;
-  scheduledRunner?: RefreshRunner | null;
-  scheduledAt?: string | null;
 }
 
 export type RefreshStatus = "success" | "failure";
@@ -54,8 +34,7 @@ export interface AcquireRequest {
   runId: string;
   runner: RefreshRunner;
   now: Date;
-  ttlMs?: number;
-  /** Manual runs skip the schedule-owner and recent-success checks. */
+  /** Manual runs skip the recent-success check. */
   force?: boolean;
 }
 
@@ -68,7 +47,7 @@ export type AcquireDecision =
     }
   | {
       ok: false;
-      reason: "busy" | "recent-success" | "other-runner";
+      reason: "busy" | "recent-success";
       detail: string;
     };
 
@@ -88,28 +67,13 @@ export function decideAcquire(
       detail: `run ${current.holder} (${current.holderRunner ?? "unknown"}) holds the lease until ${current.expiresAt}`,
     };
   }
-  if (!request.force) {
-    const owner = current.scheduledRunner;
-    if (
-      owner &&
-      owner !== request.runner &&
-      now - time(current.scheduledAt) < SCHEDULE_CLAIM_MS
-    ) {
-      return {
-        ok: false,
-        reason: "other-runner",
-        detail: `production schedules the refresh on ${owner} (recorded ${current.scheduledAt})`,
-      };
-    }
-    if (now - time(current.lastSuccessAt) < RECENT_SUCCESS_MS) {
-      return {
-        ok: false,
-        reason: "recent-success",
-        detail: `run ${current.lastRunId ?? "unknown"} succeeded at ${current.lastSuccessAt}`,
-      };
-    }
+  if (!request.force && now - time(current.lastSuccessAt) < RECENT_SUCCESS_MS) {
+    return {
+      ok: false,
+      reason: "recent-success",
+      detail: `run ${current.lastRunId ?? "unknown"} succeeded at ${current.lastSuccessAt}`,
+    };
   }
-  const ttl = request.ttlMs ?? DEFAULT_LEASE_TTL_MS;
   return {
     ok: true,
     abandoned: current.holder
@@ -120,7 +84,7 @@ export function decideAcquire(
       holder: request.runId,
       holderRunner: request.runner,
       acquiredAt: request.now.toISOString(),
-      expiresAt: new Date(now + ttl).toISOString(),
+      expiresAt: new Date(now + DEFAULT_LEASE_TTL_MS).toISOString(),
     },
   };
 }
@@ -187,26 +151,6 @@ export function releaseLease(
   });
 }
 
-export function recordScheduleOwner(
-  store: LeaseStore,
-  runner: RefreshRunner,
-  now: Date,
-): Promise<void> {
-  return store.update((state) => ({
-    next: {
-      ...(state ?? {}),
-      scheduledRunner: runner,
-      scheduledAt: now.toISOString(),
-    },
-    result: undefined,
-  }));
-}
-
-/** Whether a live run holds the lease, without taking it. */
-export function leaseBusy(state: LeaseState | null, now: Date): boolean {
-  return Boolean(state?.holder) && time(state?.expiresAt) > now.getTime();
-}
-
 export function memoryLeaseStore(
   initial: LeaseState | null = null,
 ): LeaseStore & {
@@ -236,7 +180,7 @@ export function memoryLeaseStore(
 export interface RefreshRunRecord {
   runId: string;
   runner: RefreshRunner;
-  status: "launched" | "running" | "skipped" | RefreshStatus | "abandoned";
+  status: "running" | "skipped" | RefreshStatus | "abandoned";
   startedAt?: string;
   finishedAt?: string;
   summary?: string;
@@ -255,11 +199,6 @@ export interface RefreshRunRecord {
    * typechecks) still block.
    */
   testFailure?: string;
-  sandboxName?: string;
-  commandId?: string;
-  callbackTokenHash?: string;
-  activeCpuMs?: number;
-  stoppedAt?: string;
 }
 
 export const LOG_TAIL_CHARS = 20_000;
@@ -305,8 +244,4 @@ function refreshTestFailureText(record: RefreshRunRecord): string {
   ]
     .filter((line): line is string => line !== null)
     .join("\n");
-}
-
-export function hashCallbackToken(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
 }
