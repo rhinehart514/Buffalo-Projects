@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WaitlistEntry } from "./contracts";
 import {
   admitEntries,
+  admitWithCode,
   claimAdmittedNotice,
   joinWaitlist,
   leaveWaitlist,
@@ -18,6 +19,7 @@ import {
   undoAdmissions,
   updateMaking,
   waitingCount,
+  waitlistCodes,
   waitlistEntryId,
   waitlistOpenedAt,
   waitlistStanding,
@@ -315,6 +317,72 @@ describe("waitlist store", () => {
       entry: { uid: "u7", source: "early-access" },
       place: 1,
     });
+  });
+
+  it("lets in with a room code: a newcomer, someone waiting, and someone already in", async () => {
+    const { join, options, admitted } = setup();
+    const code = (uid: string, email: string, now: string) =>
+      admitWithCode(
+        { uid, email, source: "direct", createdAt: now },
+        "tuesday-1201",
+        options(now),
+      );
+
+    const newcomer = await code(
+      "u1",
+      "New@Example.com",
+      "2026-12-01T23:00:00.000Z",
+    );
+    expect(newcomer).toMatchObject({
+      email: "new@example.com",
+      uid: "u1",
+      admittedAt: "2026-12-01T23:00:00.000Z",
+      admittedBy: "code:tuesday-1201",
+    });
+
+    await join("u2", "wait@example.com", "2026-11-20T00:00:00.000Z");
+    await updateMaking(
+      { uid: "u2", email: "wait@example.com" },
+      {
+        makingLink: null,
+        makingSentence: "A bakery app",
+        startingFresh: false,
+        organization: null,
+      },
+      options("2026-11-21T00:00:00.000Z"),
+    );
+    const waiting = await code(
+      "u2",
+      "wait@example.com",
+      "2026-12-01T23:05:00.000Z",
+    );
+    expect(waiting).toMatchObject({
+      joinedAt: "2026-11-20T00:00:00.000Z",
+      makingSentence: "A bakery app",
+      admittedBy: "code:tuesday-1201",
+    });
+
+    const again = await code(
+      "u1",
+      "new@example.com",
+      "2026-12-02T00:00:00.000Z",
+    );
+    expect(again.admittedAt).toBe("2026-12-01T23:00:00.000Z");
+    expect(
+      await waitlistStanding(
+        "wait@example.com",
+        options("2026-12-02T00:00:00.000Z"),
+      ),
+    ).toEqual({ admitted: true, waiting: false, place: null });
+    // A code says "you're in" on the screen; it sends no email.
+    expect(admitted).toEqual([]);
+  });
+
+  it("reads room codes from PROFILES_BETA_CODES", () => {
+    vi.stubEnv("PROFILES_BETA_CODES", " Tuesday-1201, ,demo ");
+    expect(waitlistCodes()).toEqual(["tuesday-1201", "demo"]);
+    vi.stubEnv("PROFILES_BETA_CODES", "");
+    expect(waitlistCodes()).toEqual([]);
   });
 
   it("reads the opening time from WAITLIST_OPENED_AT when it is a time", () => {

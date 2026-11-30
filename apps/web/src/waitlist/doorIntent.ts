@@ -2,35 +2,72 @@ import "server-only";
 
 import { z } from "zod";
 
-import { joinSourceSchema } from "./contracts";
-import { accountCreatedAt, joinWaitlist } from "./store";
+import { BETA_CODE_MAX, joinSourceSchema } from "./contracts";
+import { matchBetaCode } from "./rules";
+import {
+  accountCreatedAt,
+  admitWithCode,
+  joinWaitlist,
+  waitlistCodes,
+} from "./store";
 
 import type {
   DoorIntentContext,
   DoorIntentHandler,
 } from "@/emailDoor/contracts";
 
-/** `{ kind: "waitlist", payload: { source } }` from the public waitlist page. */
+/**
+ * `{ kind: "waitlist", payload: { source, code? } }` from the public waitlist
+ * page. `code` is the room code they typed before asking for the link.
+ */
 export const waitlistDoorPayloadSchema = z
-  .object({ source: joinSourceSchema.default("direct") })
+  .object({
+    source: joinSourceSchema.default("direct"),
+    code: z.string().trim().max(BETA_CODE_MAX).optional(),
+  })
   .strict();
 
+export interface WaitlistDoorDependencies {
+  readonly join: typeof joinWaitlist;
+  readonly admit: typeof admitWithCode;
+  readonly createdAt: typeof accountCreatedAt;
+  readonly codes: () => readonly string[];
+}
+
+const live: WaitlistDoorDependencies = {
+  join: joinWaitlist,
+  admit: admitWithCode,
+  createdAt: accountCreatedAt,
+  codes: waitlistCodes,
+};
+
 /**
- * Finish joining after the person opened their sign-in link. Opening the link
- * twice joins once and says nothing the second time.
+ * Finish after the person opened their sign-in link: a working room code
+ * lets them in, anything else puts them in the line. Opening the link twice
+ * joins once and says nothing the second time.
  */
 export async function finishWaitlistDoor(
   payload: z.output<typeof waitlistDoorPayloadSchema>,
   { uid, email }: DoorIntentContext,
-  join: typeof joinWaitlist = joinWaitlist,
-  createdAt: typeof accountCreatedAt = accountCreatedAt,
+  deps: WaitlistDoorDependencies = live,
 ): Promise<{ said: string } | undefined> {
-  const { joined } = await join({
+  const account = {
     uid,
     email,
     source: payload.source,
-    createdAt: await createdAt(uid),
-  });
+    createdAt: await deps.createdAt(uid),
+  };
+  const code = payload.code ? matchBetaCode(payload.code, deps.codes()) : null;
+  if (code) {
+    await deps.admit(account, code);
+    return { said: "You're in." };
+  }
+  const { joined } = await deps.join(account);
+  if (payload.code) {
+    return {
+      said: "That code didn't work, so you're on the waitlist instead.",
+    };
+  }
   return joined ? { said: "You're on the waitlist." } : undefined;
 }
 

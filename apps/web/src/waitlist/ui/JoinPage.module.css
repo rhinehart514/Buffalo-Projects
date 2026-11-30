@@ -105,6 +105,103 @@
   max-width: 480px;
 }
 
+/* Signed out: the room code (when there is one) sits over the email field. */
+.signIn,
+.line {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+}
+
+.line {
+  gap: 24px;
+}
+
+.redeem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Folded: one quiet line, so a film visitor sees only the email field.
+   Doubled so it outranks the Button's own material. */
+.haveCode.haveCode {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fi-blue-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fi-type-body);
+  font-weight: var(--fi-w-name);
+}
+
+@media (hover: hover) {
+  .haveCode.haveCode:hover {
+    text-decoration: underline;
+  }
+}
+
+.haveCode:focus-visible {
+  border-radius: var(--fi-r-micro);
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+.code {
+  display: flex;
+  max-width: 440px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.codeLabel {
+  color: var(--fi-text-2);
+  font-size: var(--fi-type-label);
+  font-weight: var(--fi-w-name);
+}
+
+.codeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A field you type into: white, one edge, like every field on this page. */
+.codeInput {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  flex: 1;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--fi-r-control);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-ring-edge);
+  color: var(--fi-ink);
+  font: inherit;
+  font-size: var(--fi-type-name);
+}
+
+.codeInput::placeholder {
+  color: var(--fi-faint);
+}
+
+.codeInput:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 1px;
+}
+
+@media (max-width: 640px) {
+  /* Typing on a phone is 16 px, so the page doesn't zoom. */
+  .codeInput {
+    font-size: var(--fi-type-lead);
+  }
+}
+
 /* While the step is read: the email field's height, so nothing moves. */
 .holding {
   min-height: 44px;

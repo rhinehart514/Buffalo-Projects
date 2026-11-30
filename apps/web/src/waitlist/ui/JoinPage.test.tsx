@@ -36,6 +36,9 @@ function fakeApi(overrides: Partial<JoinApi> = {}) {
     saveMaking: vi.fn<JoinApi["saveMaking"]>().mockResolvedValue(entry()),
     leave: vi.fn<JoinApi["leave"]>().mockResolvedValue(undefined),
     count: vi.fn<JoinApi["count"]>().mockResolvedValue(null),
+    redeem: vi
+      .fn<JoinApi["redeem"]>()
+      .mockResolvedValue(entry({ status: "admitted", place: null })),
     ...overrides,
   } satisfies JoinApi;
 }
@@ -44,9 +47,16 @@ function show(
   account: JoinAccount,
   api: JoinApi,
   source: "film" | "shared-link" | "direct" = "direct",
+  code = "",
 ) {
   return render(
-    <JoinScreen account={account} source={source} film={null} api={api} />,
+    <JoinScreen
+      account={account}
+      source={source}
+      code={code}
+      film={null}
+      api={api}
+    />,
   );
 }
 
@@ -95,7 +105,7 @@ describe("JoinScreen", () => {
     }
     expect(
       screen.getByText(
-        "We let people in by hand, a few at a time. People who signed up earlier go first.",
+        "Right away with a code from one of our events. Otherwise we let people in by hand, a few at a time, and people who signed up earlier go first.",
       ),
     ).toBeVisible();
   });
@@ -167,6 +177,80 @@ describe("JoinScreen", () => {
     expect(await screen.findByText(/you’re on the list/)).toBeVisible();
     expect(api.mine).not.toHaveBeenCalled();
     fetch.mockRestore();
+  });
+
+  it("signed out with a code from the room: the link they get lets them in", async () => {
+    const user = userEvent.setup();
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        Response.json({ status: "sent", email: "ada@example.com" }),
+      );
+    show({ kind: "signed-out" }, fakeApi(), "direct", "tuesday-1201");
+
+    expect(screen.getByLabelText("Code")).toHaveValue("tuesday-1201");
+    await user.type(screen.getByLabelText("Email address"), "ada@example.com");
+    await user.click(screen.getByRole("button", { name: "Get in" }));
+
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    const [, init] = fetch.mock.calls[0]!;
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      intent: {
+        kind: "waitlist",
+        payload: { source: "direct", code: "tuesday-1201" },
+      },
+    });
+    expect(await screen.findByText(/you’re in/)).toBeVisible();
+    fetch.mockRestore();
+  });
+
+  it("signed out: the code stays folded until asked for", async () => {
+    const user = userEvent.setup();
+    show({ kind: "signed-out" }, fakeApi());
+    expect(screen.queryByLabelText("Code")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Have a code?" }));
+    await user.type(screen.getByLabelText("Code"), "demo");
+    expect(screen.getByRole("button", { name: "Get in" })).toBeVisible();
+  });
+
+  it("waiting: a room code gets them in now", async () => {
+    const user = userEvent.setup();
+    const api = fakeApi({
+      mine: vi.fn<JoinApi["mine"]>().mockResolvedValue(entry()),
+    });
+    show(SIGNED_IN, api, "film");
+
+    await user.click(
+      await screen.findByRole("button", { name: "Have a code?" }),
+    );
+    await user.type(screen.getByLabelText("Code"), " Tuesday-1201 ");
+    await user.click(screen.getByRole("button", { name: "Get in" }));
+
+    expect(api.redeem).toHaveBeenCalledWith("Tuesday-1201", "film");
+    expect(await screen.findByText("You’re in.")).toBeVisible();
+  });
+
+  it("says when a code didn't work and keeps them where they were", async () => {
+    const user = userEvent.setup();
+    const api = fakeApi({
+      redeem: vi
+        .fn<JoinApi["redeem"]>()
+        .mockRejectedValue(
+          new Error(
+            "That code didn’t work. Check it with whoever gave it to you.",
+          ),
+        ),
+    });
+    show(SIGNED_IN, api, "direct", "nope");
+
+    await user.click(await screen.findByRole("button", { name: "Get in" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "That code didn’t work.",
+    );
+    expect(
+      screen.getByRole("button", { name: "Join the waitlist" }),
+    ).toBeVisible();
   });
 
   it("signed in, not on the line: one press joins, no email field", async () => {

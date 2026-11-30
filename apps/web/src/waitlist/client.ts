@@ -38,6 +38,20 @@ export const waitlistClient = {
     ).entry;
   },
 
+  /** Get in now with a room code. Throws with what to say when it doesn't work. */
+  async redeem(
+    code: string,
+    source: JoinSource = "direct",
+  ): Promise<MyWaitlistView | null> {
+    return myWaitlistResponseSchema.parse(
+      await clientRequest<unknown>("/api/waitlist/code", {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ code, source }),
+      }),
+    ).entry;
+  },
+
   /** Replace what I said I'm making, that I haven't started, and my organization. */
   async saveMaking(input: MakingInput): Promise<MyWaitlistView | null> {
     return myWaitlistResponseSchema.parse(
