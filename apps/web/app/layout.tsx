@@ -3,21 +3,16 @@ import Script from "next/script";
 import { ViewTransition } from "react";
 import type { ReactNode } from "react";
 
-// Generated primitive color ramps (HSL channels). Source of truth:
-// src/tokens/source/color.tokens.json → `pnpm tokens:build`. Loaded before
-// globals.css so semantic vars can reference --neutral-*/--blue-* etc.
-import "@/styles/tokens.generated.css";
 import "@/styles/globals.css";
-import "@/styles/buffalo-foundation.css";
 import "@/styles/component-foundation.css";
 import { DoorSaid } from "@/emailDoor/DoorSaid";
-import { franklin } from "@/fonts/franklin";
-import { inter } from "@/fonts/inter";
+import { calSans } from "@/fonts/calSans";
+import { geist } from "@/fonts/geist";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SUMMARY } from "@/lib/siteIdentity";
 import { cn } from "@/lib/utils";
 import { ANALYTICS_CONSENT_STORED_SCRIPT } from "@/services/analyticsConsent";
-import { BUFFALO_BRAND } from "@/tokens";
+import { FOUNDATIONS } from "@/tokens/foundations";
 
 const SITE_DESCRIPTION = SITE_SUMMARY;
 
@@ -66,15 +61,14 @@ export const metadata: Metadata = publicPageMetadata({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // Dark canvas (near-black) for the inherited workspace register.
-  themeColor: BUFFALO_BRAND.surface.primary,
+  themeColor: FOUNDATIONS.canvas,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={cn("dark bg-background", inter.variable, franklin.variable)}
+      className={cn(geist.variable, calSans.variable)}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

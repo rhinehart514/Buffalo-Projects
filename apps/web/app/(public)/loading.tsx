@@ -18,7 +18,7 @@ export default function Loading() {
       <Skeleton className="h-4 w-32" />
       <Skeleton variant="title" className="h-10 w-[min(100%,28rem)]" />
       <Skeleton className="h-4 w-[min(100%,36rem)]" />
-      <div className="mt-4 flex flex-col gap-2 rounded-xl bg-[var(--bp-surface-raised)] p-2 shadow-[var(--bp-shadow-control)]">
+      <div className="mt-4 flex flex-col gap-2 rounded-menu bg-card p-2 shadow-[0 0 transparent]">
         {Array.from({ length: ROWS }, (_, index) => (
           <Skeleton key={index} variant="row" />
         ))}

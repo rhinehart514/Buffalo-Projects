@@ -2,8 +2,6 @@ import type { ReactNode } from "react";
 
 import styles from "./DoorMoment.module.css";
 
-import "@/tokens/profileInstrument.css";
-
 /**
  * One calm moment for the door: a headline, one line, the door itself, and
  * what else is possible underneath. No card; the lake field is the page.

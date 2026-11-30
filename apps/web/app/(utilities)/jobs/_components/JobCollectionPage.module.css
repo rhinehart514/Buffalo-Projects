@@ -7,9 +7,9 @@
 .groupNote {
   max-width: 75ch;
   padding: 0 4px;
-  color: var(--bp-text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .openings [data-unstated] {
   font-style: italic;
@@ -31,12 +31,12 @@
   min-height: 48px;
   padding: 6px 12px;
   border-radius: 12px;
-  font-size: var(--text-base);
-  line-height: var(--leading-snug);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
 }
 @media (hover: hover) {
   .compactJobs a:hover {
-    background: var(--bp-surface-hover);
+    background: var(--color-well);
   }
 }
 .compactJobs a > span:first-child {
@@ -44,8 +44,8 @@
   overflow-wrap: anywhere;
 }
 .compactJobs a > span:last-child {
-  color: var(--bp-text-muted);
-  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
 }
 
 /* Identical requisitions share one row that opens to each opening. */
@@ -68,7 +68,7 @@
 }
 @media (hover: hover) {
   .requisitions summary:hover {
-    background: var(--bp-surface-hover);
+    background: var(--color-well);
   }
 }
 .jobCopy {
@@ -78,21 +78,21 @@
   gap: 2px;
 }
 .jobCopy > span {
-  color: var(--bp-text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .jobCopy > strong {
-  font-size: var(--text-lg);
+  font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
-  line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-normal);
   overflow-wrap: anywhere;
 }
 .expand {
-  color: var(--bp-signal-ink);
-  font-size: var(--text-sm);
-  line-height: var(--leading-snug);
+  color: var(--color-link);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
 }
 .expand::after {
   content: " ▾";
@@ -110,8 +110,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 16px;
-  font-size: var(--text-sm);
-  line-height: var(--leading-snug);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
 }
 .requisitions ol a {
   display: inline-flex;
@@ -119,20 +119,20 @@
   min-height: 40px;
 }
 .requisitions ol > li > a:first-child {
-  color: var(--bp-signal-ink);
+  color: var(--color-link);
   font-weight: var(--font-weight-medium);
 }
 .requisitions ol > li > a:not(:first-child) {
-  color: var(--bp-text-muted);
-  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
 }
 .requisitionFacts {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 0 12px;
-  color: var(--bp-text-muted);
-  font-size: var(--text-xs);
-  line-height: var(--leading-snug);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 640px) {
@@ -156,8 +156,8 @@
       block-size: 0;
       overflow-y: clip;
       transition:
-        block-size var(--bp-motion-state) var(--bp-ease-enter),
-        content-visibility var(--bp-motion-state) allow-discrete;
+        block-size var(--duration-snap) var(--ease-out),
+        content-visibility var(--duration-snap) allow-discrete;
     }
     .requisitions details[open]::details-content {
       block-size: auto;

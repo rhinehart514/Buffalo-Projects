@@ -50,7 +50,7 @@ export function Bento({
 
 const bentoTileVariants = cva(
   // Keep column spans as literal classes so Tailwind includes them in the build.
-  "flex min-h-42 flex-col overflow-hidden rounded-control border border-border",
+  "flex min-h-42 flex-col overflow-hidden rounded-control border border-line",
   {
     variants: {
       // How many of the 4 columns this tile occupies at `lg`. Everything is
@@ -71,17 +71,17 @@ const bentoTileVariants = cva(
         // content; the one-pixel interactive response below supplies the only
         // additional lift.
         panel:
-          "bg-card [box-shadow:inset_0_1px_0_0_var(--bp-surface-highlight),var(--bp-shadow-control)]",
+          "bg-card [box-shadow:inset_0_1px_0_0_var(--color-card),0 0 transparent]",
         // The strongest object (featured work) earns one slightly clearer
         // resting edge, not a large ambient shadow.
         raised:
-          "bg-card [box-shadow:inset_0_1px_0_0_var(--bp-surface-highlight),var(--bp-shadow-hover)]",
+          "bg-card [box-shadow:inset_0_1px_0_0_var(--color-card),0 0 transparent]",
         // The bold high-contrast tile — the page's visual signature (the
         // inverted twin). Uses the system's own inversion tokens
         // (foreground ink / background paper) so it stays a bold inverted
         // object in BOTH themes. Color from contrast, never a gradient.
-        dark: "bg-foreground text-background shadow-[var(--bp-shadow-control)]",
-        media: "bg-muted shadow-[var(--bp-shadow-control)]",
+        dark: "bg-ink text-canvas shadow-[0 0 transparent]",
+        media: "bg-well shadow-[0 0 transparent]",
         bare: "border-0 shadow-none",
       },
       padding: {
@@ -96,7 +96,7 @@ const bentoTileVariants = cva(
         // The one focus-ring law: `--ring/45` (the `.focus-ring` tier for
         // large lift objects). Active press settles the tile back down so the
         // pointer-down reads as a real, momentary depression.
-        true: "group cursor-pointer transition-[transform,box-shadow,border-color] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] hover:-translate-y-px hover:shadow-[var(--bp-shadow-hover)] active:translate-y-0 active:transition-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+        true: "group cursor-pointer transition-[transform,box-shadow,border-color] duration-[var(--duration-micro)] ease-[var(--ease-out)] hover:-translate-y-px hover:shadow-[0 0 transparent] active:translate-y-0 active:transition-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-live/45 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         false: "",
       },
     },

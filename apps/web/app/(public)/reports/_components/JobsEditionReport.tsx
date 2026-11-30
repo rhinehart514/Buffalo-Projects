@@ -640,7 +640,7 @@ function AgeFigure({ n, edition }: { n: number; edition: JobsEdition }) {
     {
       label: "A week or newer",
       count: age.withinWeek,
-      color: "var(--accent)",
+      color: "var(--color-hover)",
       text: "var(--paper)",
     },
     {

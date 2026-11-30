@@ -134,10 +134,10 @@ export function InviteScreen({
   );
 
   return (
-    <div className="relative -mt-[var(--bp-public-nav-offset)] flex min-h-svh items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
+    <div className="relative -mt-[var(--layout-nav-offset)] flex min-h-svh items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-muted/45"
+        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-well/45"
       />
 
       <div className="relative z-10 w-full max-w-110">
@@ -150,21 +150,21 @@ export function InviteScreen({
                   alt=""
                   width={48}
                   height={48}
-                  className="size-12 rounded-full border border-border object-cover"
+                  className="size-12 rounded-full border border-line object-cover"
                 />
               ) : (
                 <div
-                  className="flex size-12 items-center justify-center rounded-full border border-border bg-muted font-sans text-[18px] font-semibold text-foreground-secondary"
+                  className="flex size-12 items-center justify-center rounded-full border border-line bg-well font-sans text-title font-medium text-ink-2"
                   aria-hidden
                 >
                   {inviter.name.charAt(0).toUpperCase()}
                 </div>
               )}
               <div className="flex flex-col">
-                <span className="font-sans text-[15px] font-semibold text-foreground">
+                <span className="font-sans text-body font-medium text-ink">
                   {inviter.name}
                 </span>
-                <span className="font-sans text-[13px] text-foreground-secondary">
+                <span className="font-sans text-control text-ink-2">
                   {isCoOwner
                     ? "Invited you to co-own a Project"
                     : "Invited you to a Project"}
@@ -176,7 +176,7 @@ export function InviteScreen({
               <Tag tone="muted" size="sm">
                 {isCoOwner ? "Co-owner invite" : "Collaborator invite"}
               </Tag>
-              <PlateTitle as="h1" className="text-[22px] leading-tight">
+              <PlateTitle as="h1" className="text-title leading-snug">
                 {inviter.name} invited you to {project.title}
               </PlateTitle>
               <PlateDescription>
@@ -192,12 +192,12 @@ export function InviteScreen({
             {wrongEmail && (
               <div
                 role="alert"
-                className="flex flex-col gap-1.5 border-t border-border pt-4"
+                className="flex flex-col gap-1.5 border-t border-line pt-4"
               >
-                <p className="eyebrow-strong text-foreground-tertiary">
+                <p className="eyebrow-strong text-ink-3">
                   This invite is for a different email
                 </p>
-                <p className="text-xs leading-5 text-foreground-secondary">
+                <p className="text-meta leading-body text-ink-2">
                   Co-ownership goes only to the address {inviter.name} typed.
                   Sign in with that address, or ask {inviter.name} for a new
                   link.
@@ -206,11 +206,11 @@ export function InviteScreen({
             )}
 
             {isLoggedIn === false && (
-              <div className="flex flex-col gap-1.5 border-t border-border pt-4">
-                <p className="eyebrow-strong text-foreground-tertiary">
+              <div className="flex flex-col gap-1.5 border-t border-line pt-4">
+                <p className="eyebrow-strong text-ink-3">
                   Create a free account to accept
                 </p>
-                <p className="text-xs leading-5 text-foreground-secondary">
+                <p className="text-meta leading-body text-ink-2">
                   We&rsquo;ll create your account and process the invite in one
                   step.
                 </p>
@@ -218,7 +218,7 @@ export function InviteScreen({
             )}
 
             {isLoggedIn === null ? (
-              <div className="flex items-center justify-center gap-2 py-3 text-sm text-foreground-secondary">
+              <div className="flex items-center justify-center gap-2 py-3 text-body text-ink-2">
                 <Loader2 size={18} strokeWidth={1.5} />
                 Checking invite
               </div>
@@ -267,7 +267,7 @@ export function InviteScreen({
           )}
         </Plate>
 
-        <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
+        <p className="mt-4 text-center text-meta text-ink-3">
           Buffalo Projects · Invite links expire
         </p>
       </div>

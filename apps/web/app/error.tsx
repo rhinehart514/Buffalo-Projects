@@ -33,7 +33,7 @@ export default function RootError({ error, reset }: RootErrorProps) {
     <main
       role="alert"
       aria-live="assertive"
-      className="relative flex min-h-dvh items-center justify-center bg-background px-5 py-12"
+      className="relative flex min-h-dvh items-center justify-center bg-canvas px-5 py-12"
     >
       <div className="relative w-full max-w-110">
         <Plate
@@ -44,13 +44,13 @@ export default function RootError({ error, reset }: RootErrorProps) {
         >
           <AlertCircle
             aria-hidden
-            className="mx-auto size-6 text-destructive"
+            className="mx-auto size-6 text-error-ink"
             strokeWidth={1.5}
           />
-          <h1 className="mt-4 text-lg font-semibold text-foreground">
+          <h1 className="mt-4 text-title font-medium text-ink">
             Something broke.
           </h1>
-          <p className="mt-2 text-[13px] text-foreground-secondary">
+          <p className="mt-2 text-control text-ink-2">
             This wasn&apos;t supposed to happen. You can try again or report it
             if it keeps breaking.
           </p>
@@ -82,7 +82,7 @@ export default function RootError({ error, reset }: RootErrorProps) {
           </div>
         </Plate>
 
-        <p className="mt-4 text-center text-xs text-foreground-secondary">
+        <p className="mt-4 text-center text-meta text-ink-2">
           Buffalo Projects
         </p>
       </div>

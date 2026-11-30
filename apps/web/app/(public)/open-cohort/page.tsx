@@ -91,7 +91,7 @@ export default async function OpenCohortPage({
   const initialExploration = fromMap ? (params.q ?? "").slice(0, 240) : "";
 
   return (
-    <article data-material="cohort" className="bp-system text-[var(--bp-text)]">
+    <article data-material="cohort" className="bp-system text-ink">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
@@ -100,21 +100,21 @@ export default async function OpenCohortPage({
       <header className="mx-auto w-full max-w-295 px-5 pb-12 pt-12 sm:px-8 sm:pt-20">
         <Link
           href={OPEN_COHORT_INTEREST.spacePath}
-          className="text-sm text-[var(--bp-text-muted)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--bp-focus)]"
+          className="text-body text-ink-2 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-live"
         >
           {OPEN_COHORT_INTEREST.place}
         </Link>
-        <p className="mt-8 text-sm text-[var(--bp-signal-ink)]">
+        <p className="mt-8 text-body text-link">
           Cohorts · {intakeEnabled ? "Register interest" : "Signup unavailable"}
         </p>
-        <h1 className="mt-4 max-w-215 text-[48px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[72px]">
+        <h1 className="mt-4 max-w-215 text-hero font-medium leading-tight tracking-display sm:text-hero">
           Find your people.
         </h1>
-        <p className="mt-6 max-w-170 text-lg leading-8 text-[var(--bp-text-muted)]">
+        <p className="mt-6 max-w-170 text-title leading-snug text-ink-2">
           Cohorts for startup people and business leaders. Bring a challenge to
           work through together in person. No selling.
         </p>
-        <div className="mt-8 max-w-170 border-l-2 border-[var(--bp-signal-active)] pl-5 text-sm leading-7 text-[var(--bp-text-muted)]">
+        <div className="mt-8 max-w-170 border-l-2 border-action pl-5 text-body leading-body text-ink-2">
           {OPEN_COHORT_INTEREST.planningWindow}, at {OPEN_COHORT_INTEREST.place}
           . Free; just come.
           <NextNightDate />
@@ -123,23 +123,20 @@ export default async function OpenCohortPage({
         </div>
       </header>
 
-      <section
-        id="interest"
-        className="scroll-mt-24 border-t border-[var(--bp-border)]"
-      >
+      <section id="interest" className="scroll-mt-24 border-t border-line">
         <div className="mx-auto grid w-full max-w-295 gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(280px,.72fr)_minmax(0,1fr)] lg:gap-24">
           <div className="scroll-reveal">
-            <h2 className="max-w-[480px] text-[40px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[54px]">
+            <h2 className="max-w-[480px] text-hero font-medium leading-tight tracking-display sm:text-hero">
               {intakeEnabled
                 ? "Which cohort interests you?"
                 : "Signup is temporarily unavailable."}
             </h2>
-            <p className="mt-6 max-w-[44ch] text-[15px] leading-7 text-[var(--bp-text-muted)]">
+            <p className="mt-6 max-w-[44ch] text-body leading-body text-ink-2">
               {intakeEnabled
                 ? `Choose one or both groups. Cohorts meet ${WEEKLY_MEETING_TIME}. You don’t need to register to come; this gets you updates.`
                 : "We are not accepting new signups while confirmation email is unavailable. Please check back later. Participation is not confirmed."}
             </p>
-            <nav className="mt-8 flex flex-col items-start gap-4 text-[13px] text-[var(--bp-signal-ink)]">
+            <nav className="mt-8 flex flex-col items-start gap-4 text-control text-link">
               <Link className="underline underline-offset-4" href="/">
                 Explore the Buffalo map
               </Link>
@@ -148,7 +145,7 @@ export default async function OpenCohortPage({
               </Link>
             </nav>
           </div>
-          <div className="scroll-reveal border-t border-[var(--bp-border)] pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0 [&_button[type=submit]]:bg-[var(--bp-signal-active)] [&_button[type=submit]]:text-[var(--bp-on-signal)] [&_button[type=submit]]:shadow-[var(--bp-shadow-signal)] [&_button[type=submit]]:hover:bg-[var(--bp-signal-selected)]">
+          <div className="scroll-reveal border-t border-line pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0 [&_button[type=submit]]:bg-action [&_button[type=submit]]:text-inverse [&_button[type=submit]]:shadow-[0 0 transparent] [&_button[type=submit]]:hover:bg-live">
             {intakeEnabled ? (
               <CohortInterestForm
                 cohortGroups={[]}
@@ -156,7 +153,7 @@ export default async function OpenCohortPage({
                 initialExploration={initialExploration}
               />
             ) : (
-              <p className="text-base leading-7 text-[var(--bp-text-muted)]">
+              <p className="text-body leading-body text-ink-2">
                 You can still explore local jobs, events, organizations, and
                 spaces.
               </p>
@@ -165,29 +162,26 @@ export default async function OpenCohortPage({
         </div>
       </section>
 
-      <section className="border-t border-[var(--bp-border)]">
+      <section className="border-t border-line">
         <div className="mx-auto w-full max-w-225 px-5 py-16 sm:px-8 sm:py-20">
-          <h2 className="text-[32px] font-semibold tracking-[-0.035em] sm:text-[40px]">
+          <h2 className="text-page font-medium tracking-display sm:text-hero">
             About the planned cohorts.
           </h2>
-          <div className="mt-8 border-t border-[var(--bp-border)]">
+          <div className="mt-8 border-t border-line">
             {workingRoomQuestions.map(({ question, answer }) => (
-              <details
-                key={question}
-                className="group border-b border-[var(--bp-border)]"
-              >
-                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-[15px] font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)] [&::-webkit-details-marker]:hidden">
+              <details key={question} className="group border-b border-line">
+                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-body font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-live [&::-webkit-details-marker]:hidden">
                   {question}
                   <span
                     aria-hidden="true"
-                    className="shrink-0 text-xl font-normal text-[var(--bp-signal-ink)] transition-transform duration-[var(--bp-motion-move)] ease-[var(--bp-ease-settle)] group-open:rotate-45 motion-reduce:transition-none"
+                    className="shrink-0 text-title font-normal text-link transition-transform duration-[var(--duration-snap)] ease-[var(--ease-settle)] group-open:rotate-45 motion-reduce:transition-none"
                   >
                     +
                   </span>
                 </summary>
                 <p
                   data-bp-disclosure-content
-                  className="max-w-[68ch] pb-6 text-[14px] leading-7 text-[var(--bp-text-muted)]"
+                  className="max-w-[68ch] pb-6 text-body leading-body text-ink-2"
                 >
                   {answer}
                 </p>

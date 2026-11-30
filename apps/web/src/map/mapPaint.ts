@@ -1,65 +1,45 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 
-import { PUBLIC_EDITORIAL } from "@/tokens";
+import { CARTOGRAPHY, FOUNDATIONS } from "@/tokens/foundations";
 
 export const OPPORTUNITIES_SOURCE = "buffalo-address-opportunities";
 export const ANCHORS_SOURCE = "buffalo-place-anchors";
 export const AREAS_SOURCE = "buffalo-approximate-areas";
 const BUFFALO_NEIGHBORHOODS_SOURCE = "buffalo-planning-neighborhoods";
 const BUFFALO_NEIGHBORHOODS_URL = "/api/map/neighborhoods";
-const MAP_INK = PUBLIC_EDITORIAL.ink;
-const MAP_BLUE = PUBLIC_EDITORIAL.accent;
-const MAP_PALE = PUBLIC_EDITORIAL.canvas;
-const MAP_EVENT = PUBLIC_EDITORIAL.map.event;
+const MAP_INK = FOUNDATIONS.ink;
+const MAP_BLUE = FOUNDATIONS.live;
+const MAP_PALE = FOUNDATIONS.canvas;
+const MAP_EVENT = FOUNDATIONS.error;
 
 export function tuneBasemap(map: MapLibreMap): void {
   for (const layer of map.getStyle().layers ?? []) {
     const id = layer.id.toLocaleLowerCase();
     if (layer.type === "background") {
-      map.setPaintProperty(
-        layer.id,
-        "background-color",
-        PUBLIC_EDITORIAL.map.land,
-      );
+      map.setPaintProperty(layer.id, "background-color", CARTOGRAPHY.land);
       continue;
     }
     if (layer.type === "fill") {
       if (/water/.test(id)) {
-        map.setPaintProperty(
-          layer.id,
-          "fill-color",
-          PUBLIC_EDITORIAL.map.water,
-        );
+        map.setPaintProperty(layer.id, "fill-color", CARTOGRAPHY.water);
         map.setPaintProperty(layer.id, "fill-opacity", 0.96);
       } else if (/park|landcover|landuse|grass|wood/.test(id)) {
-        map.setPaintProperty(layer.id, "fill-color", PUBLIC_EDITORIAL.map.park);
+        map.setPaintProperty(layer.id, "fill-color", CARTOGRAPHY.park);
         map.setPaintProperty(layer.id, "fill-opacity", 0.76);
       } else if (/building/.test(id)) {
-        map.setPaintProperty(
-          layer.id,
-          "fill-color",
-          PUBLIC_EDITORIAL.map.building,
-        );
+        map.setPaintProperty(layer.id, "fill-color", CARTOGRAPHY.building);
         map.setPaintProperty(layer.id, "fill-opacity", 0.64);
       }
       continue;
     }
     if (layer.type === "line") {
       if (/water/.test(id)) {
-        map.setPaintProperty(
-          layer.id,
-          "line-color",
-          PUBLIC_EDITORIAL.map.water,
-        );
+        map.setPaintProperty(layer.id, "line-color", CARTOGRAPHY.water);
       } else if (/road|street|highway|tunnel|bridge/.test(id)) {
-        map.setPaintProperty(layer.id, "line-color", PUBLIC_EDITORIAL.map.road);
+        map.setPaintProperty(layer.id, "line-color", CARTOGRAPHY.road);
         map.setPaintProperty(layer.id, "line-opacity", 0.8);
       } else if (/boundary/.test(id)) {
-        map.setPaintProperty(
-          layer.id,
-          "line-color",
-          PUBLIC_EDITORIAL.map.boundary,
-        );
+        map.setPaintProperty(layer.id, "line-color", CARTOGRAPHY.boundary);
         map.setPaintProperty(layer.id, "line-opacity", 0.5);
       }
       continue;
@@ -69,12 +49,8 @@ export function tuneBasemap(map: MapLibreMap): void {
         map.setLayoutProperty(layer.id, "visibility", "none");
         continue;
       }
-      map.setPaintProperty(layer.id, "text-color", PUBLIC_EDITORIAL.map.label);
-      map.setPaintProperty(
-        layer.id,
-        "text-halo-color",
-        PUBLIC_EDITORIAL.map.halo,
-      );
+      map.setPaintProperty(layer.id, "text-color", CARTOGRAPHY.label);
+      map.setPaintProperty(layer.id, "text-halo-color", CARTOGRAPHY.halo);
       map.setPaintProperty(layer.id, "text-halo-width", 1);
     }
   }
@@ -91,7 +67,7 @@ export function addBuffaloGeography(map: MapLibreMap): void {
     source: BUFFALO_NEIGHBORHOODS_SOURCE,
     minzoom: 10.5,
     paint: {
-      "fill-color": PUBLIC_EDITORIAL.map.park,
+      "fill-color": CARTOGRAPHY.park,
       "fill-opacity": [
         "interpolate",
         ["linear"],
@@ -109,7 +85,7 @@ export function addBuffaloGeography(map: MapLibreMap): void {
     source: BUFFALO_NEIGHBORHOODS_SOURCE,
     minzoom: 10.5,
     paint: {
-      "line-color": PUBLIC_EDITORIAL.map.boundary,
+      "line-color": CARTOGRAPHY.boundary,
       "line-opacity": [
         "interpolate",
         ["linear"],
@@ -135,8 +111,8 @@ export function addBuffaloGeography(map: MapLibreMap): void {
       "text-padding": 8,
     },
     paint: {
-      "text-color": PUBLIC_EDITORIAL.map.label,
-      "text-halo-color": PUBLIC_EDITORIAL.map.halo,
+      "text-color": CARTOGRAPHY.label,
+      "text-halo-color": CARTOGRAPHY.halo,
       "text-halo-width": 1.5,
       "text-opacity": [
         "interpolate",
@@ -158,7 +134,7 @@ export function addMapDataLayers(map: MapLibreMap): void {
     source: AREAS_SOURCE,
     maxzoom: 14,
     paint: {
-      "circle-color": PUBLIC_EDITORIAL.map.water,
+      "circle-color": CARTOGRAPHY.water,
       "circle-opacity": [
         "interpolate",
         ["linear"],

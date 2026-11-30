@@ -85,7 +85,7 @@ function FieldError({ className, ref, ...props }: FieldErrorProps) {
       ref={ref}
       data-slot="field-error"
       role="alert"
-      className={cn(fieldDescription, "text-destructive", className)}
+      className={cn(fieldDescription, "text-error-ink", className)}
       {...props}
     />
   );
@@ -104,7 +104,7 @@ function FieldControl({ className, ref, ...props }: FieldControlProps) {
       ref={ref}
       data-slot="field-control"
       className={cn(
-        "min-h-[var(--bp-control-height)] px-6 py-0",
+        "min-h-[var(--size-control)] px-6 py-0",
         fieldBase,
         className,
       )}

@@ -7,8 +7,6 @@ import styles from "./BetaScreen.module.css";
 
 import { cn } from "@/lib/utils";
 
-import "@/tokens/profileInstrument.css";
-
 /**
  * The city at night: City Hall, the towers, the grain elevators and the lake.
  * Every ":" is a window; a few are lit by someone still at work.

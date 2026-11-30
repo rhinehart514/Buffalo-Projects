@@ -44,10 +44,10 @@ export function LinkedInClaimForm({
           <img
             src={avatarUrl}
             alt="Profile"
-            className="size-16 rounded-full border border-border object-cover"
+            className="size-16 rounded-full border border-line object-cover"
           />
         ) : (
-          <div className="flex size-16 items-center justify-center rounded-full border border-border bg-muted/45 text-[18px] font-medium text-foreground-secondary">
+          <div className="flex size-16 items-center justify-center rounded-full border border-line bg-well/45 text-title font-medium text-ink-2">
             {(name || "?").charAt(0).toUpperCase()}
           </div>
         )}
@@ -103,7 +103,7 @@ export function LinkedInClaimForm({
                   onClick={() => setHandle(s)}
                   variant="secondary"
                   size="sm"
-                  className="rounded-full text-[11px] text-foreground-secondary hover:text-foreground"
+                  className="rounded-full text-micro text-ink-2 hover:text-ink"
                 >
                   {s}
                 </Button>
@@ -123,7 +123,7 @@ export function LinkedInClaimForm({
           title="Email comes from your LinkedIn account."
           rightSlot={
             <Lock
-              className="size-3.5 text-foreground-secondary"
+              className="size-3.5 text-ink-2"
               strokeWidth={1.5}
               aria-hidden="true"
             />

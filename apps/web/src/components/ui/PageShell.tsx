@@ -50,7 +50,7 @@ export function PageShell({
         // container — `overflow:hidden` here silently breaks `position:
         // sticky` on descendants (e.g. the project page's Record rail),
         // pinning stickiness to a non-scrolling box instead of the viewport.
-        "relative min-h-dvh overflow-clip bg-background text-foreground",
+        "relative min-h-dvh overflow-clip bg-canvas text-ink",
         className,
       )}
       {...props}
@@ -106,14 +106,14 @@ export function PageHeader({
         </p>
         <h1
           data-slot="page-header-title"
-          className="mt-4 max-w-195 text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground [text-wrap:balance] sm:text-[42px]"
+          className="mt-4 max-w-195 text-page font-medium leading-tight tracking-display text-ink [text-wrap:balance] sm:text-hero"
         >
           {title}
         </h1>
         {description && (
           <p
             data-slot="page-header-description"
-            className="mt-4 max-w-165 text-[15px] leading-6 text-foreground-secondary [text-wrap:pretty]"
+            className="mt-4 max-w-165 text-body leading-body text-ink-2 [text-wrap:pretty]"
           >
             {description}
           </p>

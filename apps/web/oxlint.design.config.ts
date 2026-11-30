@@ -34,7 +34,7 @@ const RULES = {
       "Say/",
     ],
   },
-  "known-tokens": { theme: ["src/styles/theme.generated.css"] },
+  "known-tokens": { theme: ["src/styles/foundations.css"] },
   "layout-only-classname": {},
   "no-important": {},
   "no-raw-values": {},

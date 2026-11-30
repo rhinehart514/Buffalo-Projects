@@ -13,13 +13,13 @@ export default function PublicError({
   reset,
 }: PublicErrorProps) {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background px-6 py-12 md:px-12 lg:px-20">
+    <div className="flex min-h-dvh items-center justify-center bg-canvas px-6 py-12 md:px-12 lg:px-20">
       <Plate variant="raised" radius="lg" padding="lg" className="max-w-lg">
         <p className="eyebrow">Error</p>
-        <h1 className="mt-4 text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+        <h1 className="mt-4 text-page md:text-page font-medium tracking-display text-ink">
           We couldn&rsquo;t load this page.
         </h1>
-        <p className="mt-4 text-sm leading-relaxed text-foreground-secondary">
+        <p className="mt-4 text-body leading-body text-ink-2">
           Try again, or refresh later.
         </p>
         <Button

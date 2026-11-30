@@ -51,12 +51,10 @@ export function InterestsSection({
       <Plate padding="md" radius="lg" aria-busy={loading}>
         <PlateHeader className="flex-row items-center justify-between">
           <PlateTitle>Cohort interest</PlateTitle>
-          <span className="text-xs text-foreground-secondary">
-            {activeCount} signed up
-          </span>
+          <span className="text-meta text-ink-2">{activeCount} signed up</span>
         </PlateHeader>
         <PlateContent className="gap-3">
-          <p className="max-w-3xl text-sm text-foreground-secondary">
+          <p className="max-w-3xl text-body text-ink-2">
             These records capture interest and availability. Dates and
             invitations are confirmed separately. We may email these people only
             about these cohorts. They can remove themselves anytime. Do not use
@@ -64,15 +62,12 @@ export function InterestsSection({
           </p>
 
           {loading ? (
-            <p
-              role="status"
-              className="py-10 text-center text-sm text-foreground-secondary"
-            >
+            <p role="status" className="py-10 text-center text-body text-ink-2">
               Loading cohort interest…
             </p>
           ) : error ? (
             <div className="flex flex-col items-center gap-3 py-10 text-center">
-              <p role="alert" className="text-sm text-destructive">
+              <p role="alert" className="text-body text-error-ink">
                 {error}
               </p>
               {onRetry ? (
@@ -91,18 +86,18 @@ export function InterestsSection({
               <Inbox
                 size={32}
                 strokeWidth={1.5}
-                className="text-foreground-secondary"
+                className="text-ink-2"
                 aria-hidden
               />
-              <p className="text-sm text-foreground-secondary">
+              <p className="text-body text-ink-2">
                 No one has registered interest yet.
               </p>
             </div>
           ) : (
             <div className="-mx-1 overflow-x-auto px-1">
-              <table className="w-full min-w-max text-left text-sm">
+              <table className="w-full min-w-max text-left text-body">
                 <thead className="whitespace-nowrap">
-                  <tr className="text-xs font-semibold uppercase tracking-wide text-foreground-secondary">
+                  <tr className="text-meta font-medium uppercase tracking-micro text-ink-2">
                     <th className="py-2 pr-4">Name</th>
                     <th className="py-2 pr-4">Email</th>
                     <th className="py-2 pr-4">Cohorts</th>
@@ -118,18 +113,18 @@ export function InterestsSection({
                 </thead>
                 <tbody>
                   {interests.map((interest) => (
-                    <tr key={interest.id} className="border-t border-border/60">
-                      <td className="py-3 pr-4 text-sm font-medium text-foreground">
+                    <tr key={interest.id} className="border-t border-line/60">
+                      <td className="py-3 pr-4 text-body font-medium text-ink">
                         {interest.status !== "unsubscribed"
                           ? interest.name || "—"
                           : "Removed"}
                       </td>
-                      <td className="py-3 pr-4 text-sm font-medium text-foreground">
+                      <td className="py-3 pr-4 text-body font-medium text-ink">
                         {interest.status !== "unsubscribed"
                           ? interest.email
                           : "Removed"}
                       </td>
-                      <td className="py-3 pr-4 text-sm text-foreground-secondary">
+                      <td className="py-3 pr-4 text-body text-ink-2">
                         {interest.status !== "unsubscribed"
                           ? interest.groups
                               ?.map((group) =>
@@ -140,27 +135,27 @@ export function InterestsSection({
                               .join(", ") || "Working room"
                           : "—"}
                       </td>
-                      <td className="max-w-md py-3 pr-4 text-sm text-foreground-secondary">
+                      <td className="max-w-md py-3 pr-4 text-body text-ink-2">
                         {interest.status !== "unsubscribed"
                           ? interest.exploration || "—"
                           : "—"}
                       </td>
-                      <td className="max-w-md py-3 pr-4 text-sm text-foreground-secondary">
+                      <td className="max-w-md py-3 pr-4 text-body text-ink-2">
                         {interest.status !== "unsubscribed"
                           ? interest.accessNeeds || "—"
                           : "—"}
                       </td>
-                      <td className="py-3 pr-4 text-xs text-foreground-secondary">
+                      <td className="py-3 pr-4 text-meta text-ink-2">
                         {interest.status !== "unsubscribed"
                           ? interest.participation?.replace("_", " ") || "—"
                           : "—"}
                       </td>
-                      <td className="max-w-xs py-3 pr-4 text-xs text-foreground-secondary">
+                      <td className="max-w-xs py-3 pr-4 text-meta text-ink-2">
                         {interest.status !== "unsubscribed"
                           ? interest.availability?.join(", ") || "—"
                           : "—"}
                       </td>
-                      <td className="py-3 pr-4 text-xs text-foreground-secondary">
+                      <td className="py-3 pr-4 text-meta text-ink-2">
                         {SOURCE_LABEL[interest.source]}
                       </td>
                       <td className="py-3 pr-4">
@@ -175,10 +170,10 @@ export function InterestsSection({
                           </Tag>
                         </span>
                       </td>
-                      <td className="py-3 pr-4 text-right text-xs text-foreground-secondary">
+                      <td className="py-3 pr-4 text-right text-meta text-ink-2">
                         {formatTimestamp(interest.createdAt)}
                       </td>
-                      <td className="py-3 pr-0 text-right text-xs text-foreground-secondary">
+                      <td className="py-3 pr-0 text-right text-meta text-ink-2">
                         {formatTimestamp(
                           interest.status === "unsubscribed"
                             ? interest.unsubscribedAt

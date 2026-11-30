@@ -1,12 +1,12 @@
 .page {
-  background: var(--bp-field);
-  color: var(--bp-text);
-  box-shadow: 0 0 0 100vmax var(--bp-field);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  box-shadow: 0 0 0 100vmax var(--color-canvas);
   clip-path: inset(0 -100vmax);
 }
 
 .frame {
-  width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
+  width: min(74rem, calc(100% - 2 * clamp(1rem, 3vw, 4rem)));
   margin-inline: auto;
 }
 
@@ -17,62 +17,62 @@
 .eyebrow {
   margin: 0;
   font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: 550;
-  color: var(--bp-text-faint);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink-3);
 }
 
 .title {
   max-width: 61rem;
   margin: 1.15rem 0 0;
-  font-size: clamp(var(--text-4xl), 5.5vw, 4.5rem);
-  font-weight: 620;
-  line-height: var(--leading-none);
-  letter-spacing: var(--tracking-tighter);
+  font-size: clamp(var(--text-page), 5.5vw, 4.5rem);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
 }
 
 .detailTitle {
   max-width: 64rem;
   margin: 1.15rem 0 0;
-  font-size: clamp(var(--text-5xl), 6.2vw, 5.65rem);
-  font-weight: 620;
-  line-height: var(--bp-leading-display);
-  letter-spacing: var(--tracking-tighter);
+  font-size: clamp(var(--text-hero), 6.2vw, 5.65rem);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
 }
 
 .lede {
   max-width: 45rem;
   margin: 2rem 0 0;
-  font-size: clamp(var(--text-lg), 2.1vw, 1.3rem);
-  line-height: var(--leading-relaxed);
-  color: var(--bp-text-muted);
+  font-size: clamp(var(--text-title), 2.1vw, 1.3rem);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
 }
 
 .textLink:focus-visible,
 .spaceLink:focus-visible {
-  outline: 2px solid var(--bp-focus);
+  outline: 2px solid var(--color-live);
   outline-offset: 4px;
 }
 
 .section {
-  border-top: 1px solid var(--bp-border);
+  border-top: 1px solid var(--color-line);
   padding-block: 4.5rem;
 }
 
 .sectionHeading {
   max-width: 51rem;
   margin: 0;
-  font-size: clamp(var(--text-3xl), 3vw, 2.5rem);
-  line-height: var(--leading-none);
-  letter-spacing: var(--tracking-tighter);
+  font-size: clamp(var(--text-page), 3vw, 2.5rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
 }
 
 .sectionIntro {
   max-width: 44rem;
   margin: 1.35rem 0 0;
-  font-size: var(--text-base);
-  line-height: var(--leading-relaxed);
-  color: var(--bp-text-muted);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
 }
 
 .emptyState {
@@ -84,7 +84,7 @@
   display: grid;
   margin: 2rem 0 0;
   padding: 0;
-  border-top: 1px solid var(--bp-border-strong);
+  border-top: 1px solid var(--color-line-strong);
   list-style: none;
 }
 
@@ -92,33 +92,33 @@
   display: grid;
   gap: 1.5rem;
   padding-block: 1.75rem;
-  border-bottom: 1px solid var(--bp-border);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .activeSpace h3 {
   margin: 0;
-  font-size: clamp(var(--text-2xl), 3vw, 2rem);
-  letter-spacing: var(--tracking-tight);
+  font-size: clamp(var(--text-title), 3vw, 2rem);
+  letter-spacing: var(--tracking-display);
 }
 
 .activeSpace p:not(.status) {
   max-width: 43rem;
   margin: 0.8rem 0 0;
-  color: var(--bp-text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .activeSpace .spaceMeta {
   margin-top: 1.15rem;
-  color: var(--bp-text-faint);
+  color: var(--color-ink-3);
   font-family: inherit;
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-wider);
+  font-size: var(--text-meta);
+  letter-spacing: var(--tracking-micro);
 }
 
 .planned {
-  border-top: 2px solid var(--bp-text);
+  border-top: 2px solid var(--color-ink);
   padding-top: 1.25rem;
 }
 
@@ -140,8 +140,8 @@
   gap: 0.5rem;
   margin: 0;
   font-family: inherit;
-  font-size: var(--text-xs);
-  color: var(--bp-signal-ink);
+  font-size: var(--text-meta);
+  color: var(--color-link);
 }
 
 .status::before {
@@ -154,29 +154,29 @@
 
 .featureMeta {
   display: grid;
-  border-top: 1px solid var(--bp-border);
+  border-top: 1px solid var(--color-line);
 }
 
 .fact {
   padding-block: 1.15rem;
-  border-bottom: 1px solid var(--bp-border);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .fact dt {
   font-family: inherit;
-  font-size: var(--text-xs);
-  color: var(--bp-text-faint);
+  font-size: var(--text-meta);
+  color: var(--color-ink-3);
 }
 
 .fact dd {
   margin: 0.45rem 0 0;
-  font-size: var(--text-sm);
-  line-height: var(--bp-leading-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .spaceLink,
 .textLink {
-  color: var(--bp-signal-ink);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 0.28em;
 }
@@ -184,13 +184,13 @@
 .spaceLink {
   display: inline-block;
   margin-top: 1.75rem;
-  font-size: var(--text-sm);
-  font-weight: 650;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 @media (min-width: 40rem) {
   .frame {
-    width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
+    width: min(74rem, calc(100% - 2 * clamp(1rem, 3vw, 4rem)));
   }
 
   .hero {
@@ -207,7 +207,7 @@
 
   .fact:nth-child(odd) {
     padding-left: 0;
-    border-right: 1px solid var(--bp-border);
+    border-right: 1px solid var(--color-line);
   }
 }
 
@@ -219,7 +219,7 @@
   .featureMeta {
     grid-template-columns: 1fr;
     border-top: 0;
-    border-left: 1px solid var(--bp-border-strong);
+    border-left: 1px solid var(--color-line-strong);
   }
 
   .fact,
@@ -254,21 +254,21 @@
   min-height: 3.5rem;
   padding-block: 0.75rem;
   border-bottom: 2px solid transparent;
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
   text-decoration: none;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
   transition:
-    color var(--bp-motion-micro),
-    border-color var(--bp-motion-micro);
+    color var(--duration-micro),
+    border-color var(--duration-micro);
 }
 .audienceLinks a:first-child {
-  color: var(--bp-text);
-  border-color: var(--bp-signal-active);
+  color: var(--color-ink);
+  border-color: var(--color-action);
 }
 @media (hover: hover) {
   .audienceLinks a:hover {
-    color: var(--bp-signal-ink);
-    border-color: var(--bp-border-strong);
+    color: var(--color-link);
+    border-color: var(--color-line-strong);
   }
 }
 .directoryControls {
@@ -281,23 +281,23 @@
 .filterButton {
   min-height: 3rem;
   padding: 0.5rem 1rem;
-  border: 1px solid var(--bp-border);
+  border: 1px solid var(--color-line);
   border-radius: 0.75rem;
-  font-size: var(--text-sm);
-  color: var(--bp-text-muted);
+  font-size: var(--text-body);
+  color: var(--color-ink-2);
   cursor: pointer;
   background: transparent;
   transition:
-    color var(--bp-motion-micro),
-    background var(--bp-motion-micro);
+    color var(--duration-micro),
+    background var(--duration-micro);
 }
 .filterButton[aria-pressed="true"] {
-  background: var(--bp-text);
-  color: var(--bp-field);
+  background: var(--color-ink);
+  color: var(--color-canvas);
 }
 .resultCount {
-  font-size: var(--text-sm);
-  color: var(--bp-text-muted);
+  font-size: var(--text-body);
+  color: var(--color-ink-2);
   margin: 1.5rem 0;
 }
 .activeSpaces {
@@ -308,11 +308,11 @@
   gap: clamp(2rem, 5vw, 5rem);
   align-items: start;
   padding-block: 2.5rem;
-  animation: spaceEnter var(--bp-motion-move) cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: spaceEnter var(--duration-snap) cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .activeSpace .eyebrow {
   margin: 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   letter-spacing: var(--tracking-normal);
   text-transform: none;
 }
@@ -322,11 +322,11 @@
 .spaceIdentity h3 a {
   color: inherit;
   text-decoration: none;
-  transition: color var(--bp-motion-micro);
+  transition: color var(--duration-micro);
 }
 @media (hover: hover) {
   .spaceIdentity h3 a:hover {
-    color: var(--bp-signal-ink);
+    color: var(--color-link);
   }
 }
 .capabilityTags {
@@ -339,13 +339,13 @@
 }
 .capabilityTags li {
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--bp-border);
+  border: 1px solid var(--color-line);
   border-radius: 0.5rem;
-  font-size: var(--text-xs);
-  color: var(--bp-text-muted);
+  font-size: var(--text-meta);
+  color: var(--color-ink-2);
 }
 .accessColumn {
-  border-left: 1px solid var(--bp-border);
+  border-left: 1px solid var(--color-line);
   padding-left: 2rem;
 }
 .accessColumn .spaceLink {
@@ -365,7 +365,7 @@
 }
 .plannedImage {
   overflow: hidden;
-  border: 1px solid var(--bp-border);
+  border: 1px solid var(--color-line);
   border-radius: 1.5rem;
 }
 .plannedImage img {
@@ -373,7 +373,7 @@
   height: auto;
   aspect-ratio: 1.35;
   object-fit: cover;
-  transition: transform var(--bp-motion-move) cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform var(--duration-snap) cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @media (hover: hover) {
   .plannedImage:hover img {
@@ -384,13 +384,13 @@
   margin-top: 1rem;
 }
 .plannedCopy .eyebrow {
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   letter-spacing: var(--tracking-normal);
   text-transform: none;
 }
 .page a:focus-visible,
 .filterButton:focus-visible {
-  outline: 2px solid var(--bp-focus);
+  outline: 2px solid var(--color-live);
   outline-offset: 4px;
 }
 @keyframes spaceEnter {

@@ -68,10 +68,7 @@ export function JobReportsTab() {
   if (loading) {
     return (
       <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy>
-        <p
-          role="status"
-          className="py-10 text-center text-sm text-foreground-secondary"
-        >
+        <p role="status" className="py-10 text-center text-body text-ink-2">
           Loading job reports…
         </p>
       </section>
@@ -82,7 +79,7 @@ export function JobReportsTab() {
     return (
       <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
         <div className="flex flex-col items-center gap-3 py-10 text-center">
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-body text-error-ink">
             {error ?? "Failed to load job reports"}
           </p>
           <Button
@@ -102,10 +99,8 @@ export function JobReportsTab() {
     <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-foreground">
-            Job reports
-          </h2>
-          <p className="mt-1 text-sm text-foreground-secondary">
+          <h2 className="text-body font-medium text-ink">Job reports</h2>
+          <p className="mt-1 text-body text-ink-2">
             {reports(summary.total)} in the last {summary.days} days, since{" "}
             {formatTimestamp(summary.since)}.
             {summary.truncated ? " Only the newest 1,000 are counted." : ""}
@@ -128,20 +123,20 @@ export function JobReportsTab() {
       </div>
 
       {summary.total === 0 ? (
-        <p className="py-6 text-sm text-foreground-secondary">
+        <p className="py-6 text-body text-ink-2">
           No one reported a listing in this window.
         </p>
       ) : (
         <>
-          <p className="mb-6 text-sm text-foreground-secondary">
+          <p className="mb-6 text-body text-ink-2">
             {reasonBreakdown(summary.reasons)}
           </p>
 
-          <h3 className="mb-2 text-sm font-semibold text-foreground">
+          <h3 className="mb-2 text-body font-medium text-ink">
             By employer and source
           </h3>
-          <table className="mb-8 w-full text-left text-sm">
-            <thead className="text-foreground-secondary">
+          <table className="mb-8 w-full text-left text-body">
+            <thead className="text-ink-2">
               <tr>
                 <th className="py-1 font-medium">Employer</th>
                 <th className="py-1 font-medium">Source</th>
@@ -154,15 +149,15 @@ export function JobReportsTab() {
               {summary.groups.map((group) => (
                 <tr
                   key={`${group.sourceId}|${group.employer}`}
-                  className="border-t border-border align-top"
+                  className="border-t border-line align-top"
                 >
                   <td className="py-1">
                     {group.employer}
-                    <span className="block text-xs text-foreground-secondary">
+                    <span className="block text-meta text-ink-2">
                       {reasonBreakdown(group.reasons)}
                     </span>
                   </td>
-                  <td className="py-1 text-foreground-secondary">
+                  <td className="py-1 text-ink-2">
                     {group.sourceOrganization ?? group.sourceId}
                   </td>
                   <td className="py-1 text-right tabular-nums">
@@ -179,28 +174,26 @@ export function JobReportsTab() {
             </tbody>
           </table>
 
-          <h3 className="mb-2 text-sm font-semibold text-foreground">Recent</h3>
+          <h3 className="mb-2 text-body font-medium text-ink">Recent</h3>
           <ul className="flex flex-col gap-2">
             {summary.recent.map((report) => (
               <li
                 key={report.id}
-                className="border-b border-border pb-2 text-sm last:border-b-0"
+                className="border-b border-line pb-2 text-body last:border-b-0"
               >
                 <a
                   href={`/jobs/${encodeURIComponent(report.jobId)}`}
-                  className="font-medium text-foreground underline-offset-2 hover:underline"
+                  className="font-medium text-ink underline-offset-2 hover:underline"
                 >
                   {report.employer}
                 </a>
-                <span className="text-foreground-secondary">
+                <span className="text-ink-2">
                   {": "}
                   {JOB_REPORT_REASON_LABELS[report.reason]} ·{" "}
                   {formatTimestamp(report.createdAt)}
                 </span>
                 {report.note ? (
-                  <span className="block text-foreground-secondary">
-                    {report.note}
-                  </span>
+                  <span className="block text-ink-2">{report.note}</span>
                 ) : null}
               </li>
             ))}

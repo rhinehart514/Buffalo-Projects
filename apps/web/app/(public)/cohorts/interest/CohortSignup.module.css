@@ -3,14 +3,14 @@
   max-width: 720px;
   margin: 0 auto;
   padding: 16px 32px 64px;
-  color: var(--bp-text);
+  color: var(--color-ink);
 }
 .back {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--bp-text-muted);
-  font-size: 14px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   text-underline-offset: 4px;
 }
 @media (hover: hover) {
@@ -23,10 +23,10 @@
 }
 .title {
   margin: 0;
-  font-size: 40px;
+  font-size: var(--text-hero);
   line-height: 48px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 .form [data-slot="input"] {
   border-radius: 12px;
@@ -37,16 +37,16 @@
   border-radius: 12px;
 }
 .page a:focus-visible {
-  outline: 2px solid var(--bp-focus);
+  outline: 2px solid var(--color-live);
   outline-offset: 4px;
   border-radius: 4px;
 }
 @media (max-width: 639px) {
   .page {
-    padding: 16px var(--bp-padding) 48px;
+    padding: 16px calc(var(--spacing) * 8) 48px;
   }
   .title {
-    font-size: 32px;
+    font-size: var(--text-page);
     line-height: 40px;
   }
 }
@@ -56,19 +56,19 @@
   gap: 16px;
   margin-top: 16px;
   max-width: 60ch;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 24px;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 .intro p {
   margin: 0;
 }
 .intro a {
-  color: var(--bp-text);
+  color: var(--color-ink);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .intro time {
-  color: var(--bp-text);
-  font-weight: 500;
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
 }

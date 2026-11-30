@@ -99,13 +99,13 @@ export function TakeBack({ secret }: { secret: string }) {
             <CheckCircle2
               size={24}
               strokeWidth={1.5}
-              className="text-success"
+              className="text-link"
               aria-hidden
             />
-            <h1 className="font-sans text-[22px] font-bold text-foreground">
+            <h1 className="font-sans text-title font-medium text-ink">
               Your vouch is gone.
             </h1>
-            <p className="text-[14px] leading-relaxed text-foreground-secondary">
+            <p className="text-body leading-body text-ink-2">
               It&rsquo;s off their page and deleted. This link won&rsquo;t work
               again.
             </p>
@@ -129,28 +129,24 @@ export function TakeBack({ secret }: { secret: string }) {
       <Card>
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <h1 className="font-sans text-[18px] font-semibold text-foreground">
+            <h1 className="font-sans text-title font-medium text-ink">
               Take back your vouch
             </h1>
-            <p className="text-[13px] leading-relaxed text-foreground-secondary">
+            <p className="text-control leading-body text-ink-2">
               {preview.projectName
                 ? `You said this about ${preview.builderName}'s ${preview.projectName}.`
                 : `You said this about ${preview.builderName}.`}{" "}
               Taking it back deletes it. It can&rsquo;t be undone.
             </p>
           </div>
-          <blockquote className="flex flex-col gap-2 border-l border-border pl-4">
-            <p className="text-[14px] leading-relaxed text-foreground">
-              {preview.text}
-            </p>
+          <blockquote className="flex flex-col gap-2 border-l border-line pl-4">
+            <p className="text-body leading-body text-ink">{preview.text}</p>
             {preview.authorName ? (
-              <p className="text-[12px] text-foreground-secondary">
-                {preview.authorName}
-              </p>
+              <p className="text-meta text-ink-2">{preview.authorName}</p>
             ) : null}
           </blockquote>
           {status.name === "failed" ? (
-            <p role="alert" className="text-[13px] text-destructive">
+            <p role="alert" className="text-control text-error-ink">
               Couldn’t take it back. Try again.
             </p>
           ) : null}

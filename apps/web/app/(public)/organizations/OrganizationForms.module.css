@@ -2,8 +2,8 @@
    and beside it (stacked on phones) a quiet look at the real page it is about. */
 .page {
   min-height: 100%;
-  background: var(--bp-field);
-  color: var(--bp-text);
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 .shell {
   display: grid;
@@ -37,41 +37,41 @@
   min-height: 36px;
   padding-inline: 10px;
   margin-inline: -10px;
-  border-radius: var(--bp-radius-control);
-  color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.43;
+  border-radius: var(--radius-control);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   text-decoration: none;
   transition: background-color 120ms;
 }
 .back:hover {
-  background: var(--bp-surface);
-  color: var(--bp-text);
+  background: var(--color-card);
+  color: var(--color-ink);
 }
 .head {
   margin-top: 24px;
 }
 .eyebrow {
   margin: 0 0 8px;
-  color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 1.38;
-  font-weight: 500;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  font-weight: var(--font-weight-medium);
 }
 .title {
   margin: 0;
-  font-size: 32px;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
-  font-weight: 600;
+  font-size: var(--text-page);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
   text-wrap: balance;
 }
 .lede {
   max-width: 52ch;
   margin: 8px 0 0;
-  color: var(--bp-text-muted);
-  font-size: 16px;
-  line-height: 1.5;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   text-wrap: pretty;
 }
 .plate {
@@ -79,30 +79,30 @@
   gap: 32px;
   margin-top: 32px;
   padding: 32px;
-  border-radius: var(--bp-radius-frame);
-  background: var(--bp-surface);
-  box-shadow: var(--bp-shadow-control);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 .plate h2 {
   margin: 0;
-  font-size: 20px;
-  line-height: 1.4;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: var(--text-title);
+  line-height: var(--leading-ui);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 .plate p {
   margin: 0;
-  color: var(--bp-text-muted);
-  font-size: 15px;
-  line-height: 1.6;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .section {
   display: grid;
   gap: 8px;
 }
 .section h2 {
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .fields {
   display: grid;
@@ -113,38 +113,38 @@
   gap: 6px;
 }
 .label {
-  font-size: 14px;
-  line-height: 1.43;
-  font-weight: 500;
-  color: var(--bp-text);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
 }
 .optional {
-  color: var(--bp-text-muted);
-  font-weight: 400;
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
 }
 .hint {
   margin: 0;
-  color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 1.38;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
 }
 .problem {
   margin: 0;
-  color: var(--bp-destructive);
-  font-size: 13px;
-  line-height: 1.38;
-  font-weight: 500;
+  color: var(--color-error-ink);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  font-weight: var(--font-weight-medium);
 }
 .alert {
   display: grid;
   justify-items: start;
   gap: 8px;
   padding: 12px 16px;
-  border-radius: var(--bp-radius-control);
-  background: var(--bp-destructive-surface);
-  color: var(--bp-text);
-  font-size: 14px;
-  line-height: 1.43;
+  border-radius: var(--radius-control);
+  background: var(--color-error-tint);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .foot {
   display: flex;
@@ -156,9 +156,9 @@
 .promise {
   flex: 1 1 220px;
   margin: 0;
-  color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 1.38;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
 }
 .section > .actions {
   margin-top: 8px;
@@ -170,31 +170,31 @@
 }
 .state {
   margin: 0;
-  color: var(--bp-success);
-  font-size: 13px;
-  line-height: 1.38;
-  font-weight: 600;
+  color: var(--color-link);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  font-weight: var(--font-weight-medium);
 }
 .textLink {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: var(--bp-control-height);
+  min-height: var(--size-control);
   padding-inline: 14px;
-  border-radius: var(--bp-radius-control);
-  background: var(--bp-field);
-  color: var(--bp-text);
-  font-size: 14px;
-  line-height: 1.43;
-  font-weight: 500;
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
   transition: background-color 120ms;
 }
 .textLink:hover {
-  background: var(--bp-surface-pressed);
+  background: var(--color-hover);
 }
 .page a:focus-visible {
-  outline: 2px solid var(--bp-focus);
+  outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
 /* The preview: quiet, on the field, never a second form. */
@@ -210,25 +210,25 @@
 }
 .previewSection > h2 {
   margin: 0;
-  color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 1.38;
-  font-weight: 600;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  font-weight: var(--font-weight-medium);
 }
 .previewSection > p {
   margin: 0;
-  color: var(--bp-text);
-  font-size: 14px;
-  line-height: 1.57;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   overflow-wrap: anywhere;
 }
 .pageCard {
   display: grid;
   gap: 16px;
   padding: 20px;
-  border-radius: var(--bp-radius-frame);
-  background: var(--bp-surface);
-  box-shadow: var(--bp-shadow-control);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 .pageCardHead {
   display: grid;
@@ -238,16 +238,16 @@
 }
 .pageCardHead p {
   margin: 2px 0 0;
-  color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 1.38;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
 }
 .pageCardName {
-  color: var(--bp-text);
-  font-size: 17px;
-  line-height: 1.41;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -269,25 +269,25 @@
   gap: 12px;
   padding: 8px 12px;
   margin-inline: -12px;
-  border-radius: var(--bp-radius-control);
+  border-radius: var(--radius-control);
 }
 .listed li:hover {
-  background: var(--bp-field);
+  background: var(--color-canvas);
 }
 .listed a {
   overflow: hidden;
-  color: var(--bp-text);
-  font-size: 14px;
-  line-height: 1.43;
-  font-weight: 500;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .listed span {
-  color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 1.38;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
   white-space: nowrap;
 }
 .gets {
@@ -311,22 +311,22 @@
   height: 28px;
   place-items: center;
   border-radius: 8px;
-  background: var(--bp-surface);
-  box-shadow: var(--bp-shadow-control);
-  color: var(--bp-text);
-  font-size: 13px;
-  font-weight: 600;
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
   content: counter(gets);
 }
 .gets strong {
-  font-size: 15px;
-  line-height: 1.47;
-  font-weight: 600;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: var(--font-weight-medium);
 }
 .gets span {
-  color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 1.43;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 @media (max-width: 767px) {
@@ -334,8 +334,8 @@
     padding-block: 16px 64px;
   }
   .title {
-    font-size: 28px;
-    line-height: 1.29;
+    font-size: var(--text-number);
+    line-height: var(--leading-ui);
   }
   .plate {
     padding: 20px;

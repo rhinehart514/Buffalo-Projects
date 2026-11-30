@@ -209,7 +209,7 @@ export function GoingPanel({
           {people.slice(0, 8).map((person, index) => (
             <li
               key={`${person.name}-${index}`}
-              className="flex min-w-0 items-center gap-2 text-xs"
+              className="flex min-w-0 items-center gap-2 text-meta"
             >
               {person.avatarUrl ? (
                 <img
@@ -222,21 +222,21 @@ export function GoingPanel({
               ) : (
                 <span
                   aria-hidden="true"
-                  className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[9px] font-medium text-foreground-secondary"
+                  className="flex size-5 shrink-0 items-center justify-center rounded-full bg-well text-micro font-medium text-ink-2"
                 >
                   {initials(person.name)}
                 </span>
               )}
               <span className="truncate font-medium">{person.name}</span>
               {person.project ? (
-                <span className="truncate text-foreground-secondary">
+                <span className="truncate text-ink-2">
                   ·{" "}
                   {person.project.url ? (
                     <a
                       href={person.project.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-foreground"
+                      className="hover:text-ink"
                     >
                       {person.project.title}
                     </a>
@@ -261,11 +261,11 @@ export function GoingPanel({
 
       {signedIn && !open ? (
         mine ? (
-          <div className="flex items-center justify-between gap-2 text-sm">
+          <div className="flex items-center justify-between gap-2 text-body">
             <span className="font-medium">
               You’re going
               {mine.projectTitle ? (
-                <span className="font-normal text-foreground-secondary">
+                <span className="font-normal text-ink-2">
                   {" "}
                   with {mine.projectTitle}
                 </span>
@@ -274,7 +274,7 @@ export function GoingPanel({
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="text-xs text-foreground-secondary hover:text-foreground focus-blue"
+              className="text-meta text-ink-2 hover:text-ink focus-blue"
             >
               Change
             </button>
@@ -291,15 +291,13 @@ export function GoingPanel({
       ) : null}
 
       {signedIn && open ? (
-        <div className="flex flex-col gap-2.5 text-sm">
+        <div className="flex flex-col gap-2.5 text-body">
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-foreground-secondary">
-              Bring a project
-            </span>
+            <span className="text-meta text-ink-2">Bring a project</span>
             <select
               value={projectRepo}
               onChange={(event) => setProjectRepo(event.target.value)}
-              className="h-9 rounded-md border border-border bg-background px-2 text-sm"
+              className="h-9 rounded-control border border-line bg-canvas px-2 text-body"
             >
               <option value="">Just me</option>
               {projects.map((project) => (
@@ -311,13 +309,13 @@ export function GoingPanel({
             {projects.length === 0 ? (
               <a
                 href="/app/import"
-                className="text-xs text-foreground-secondary hover:text-foreground"
+                className="text-meta text-ink-2 hover:text-ink"
               >
                 Bring your projects in from GitHub
               </a>
             ) : null}
           </label>
-          <label className="flex items-center gap-2 text-xs">
+          <label className="flex items-center gap-2 text-meta">
             <input
               type="checkbox"
               checked={visible}
@@ -341,7 +339,7 @@ export function GoingPanel({
                 type="button"
                 disabled={busy}
                 onClick={() => void remove().catch(() => setBusy(false))}
-                className="h-9 rounded-md px-3 text-xs text-foreground-secondary hover:text-foreground focus-blue"
+                className="h-9 rounded-control px-3 text-meta text-ink-2 hover:text-ink focus-blue"
               >
                 Not going
               </button>
@@ -349,7 +347,7 @@ export function GoingPanel({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="h-9 rounded-md px-3 text-xs text-foreground-secondary hover:text-foreground focus-blue"
+                className="h-9 rounded-control px-3 text-meta text-ink-2 hover:text-ink focus-blue"
               >
                 Cancel
               </button>
@@ -359,7 +357,7 @@ export function GoingPanel({
       ) : null}
 
       {note ? (
-        <p role="status" className="text-xs text-foreground-secondary">
+        <p role="status" className="text-meta text-ink-2">
           {note}{" "}
           {note.startsWith("It's on") ? (
             <a href="/app" className="underline">

@@ -3,9 +3,9 @@
   width: min(23rem, calc(100vw - 2rem));
   padding: 8px;
   border-radius: 20px;
-  background: var(--bp-field);
-  box-shadow: var(--bp-shadow-floating);
-  color: var(--bp-text);
+  background: var(--color-canvas);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
 }
 
 .identity {
@@ -25,12 +25,12 @@
   padding: 4px;
   border-radius: 12px;
   text-decoration: none;
-  transition: background-color var(--bp-motion-micro) var(--bp-ease-enter);
+  transition: background-color var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
   .who:hover {
-    background: var(--bp-surface-hover);
+    background: var(--color-well);
   }
 }
 
@@ -41,9 +41,9 @@
   flex-shrink: 0;
   place-items: center;
   border-radius: 50%;
-  background: var(--bp-surface-pressed);
-  font-size: 13px;
-  font-weight: 600;
+  background: var(--color-hover);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
   object-fit: cover;
 }
 
@@ -62,13 +62,13 @@
 }
 
 .name strong {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .name small {
-  color: var(--bp-text-muted);
-  font-size: 12px;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
 }
 
 .settings {
@@ -78,16 +78,16 @@
   flex-shrink: 0;
   place-items: center;
   border-radius: 10px;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
   transition:
-    background-color var(--bp-motion-micro) var(--bp-ease-enter),
-    color var(--bp-motion-micro) var(--bp-ease-enter);
+    background-color var(--duration-micro) var(--ease-out),
+    color var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
   .settings:hover {
-    background: var(--bp-surface-hover);
-    color: var(--bp-text);
+    background: var(--color-well);
+    color: var(--color-ink);
   }
 }
 
@@ -99,17 +99,17 @@
 
 .door .doorTitle {
   margin: 0;
-  color: var(--bp-text);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 .door .doorLine {
   margin: 0 0 8px;
-  color: var(--bp-text-muted);
-  font-size: 13px;
-  line-height: 1.45;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-body);
   text-wrap: pretty;
 }
 
@@ -136,20 +136,20 @@
   gap: 12px;
   padding: 0 12px;
   border-radius: 10px;
-  font-size: 14px;
+  font-size: var(--text-body);
   text-decoration: none;
-  transition: background-color var(--bp-motion-micro) var(--bp-ease-enter);
+  transition: background-color var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
   .places a:hover {
-    background: var(--bp-surface-hover);
+    background: var(--color-well);
   }
 }
 
 .places svg {
   flex-shrink: 0;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 
 .places span {
@@ -164,17 +164,17 @@
 
 .footer a,
 .footer button {
-  color: var(--bp-text-muted);
-  font-size: 13px;
-  font-weight: 500;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
-  transition: color var(--bp-motion-micro) var(--bp-ease-enter);
+  transition: color var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
   .footer a:hover,
   .footer button:hover:not(:disabled) {
-    color: var(--bp-text);
+    color: var(--color-ink);
   }
 }
 
@@ -183,14 +183,14 @@
 .places a:focus-visible,
 .footer a:focus-visible,
 .footer button:focus-visible {
-  outline: 2px solid var(--bp-focus);
+  outline: 2px solid var(--color-live);
   outline-offset: -2px;
 }
 
 /* Layers settle in top to bottom once the popup lands. */
 @media (prefers-reduced-motion: no-preference) {
   .panel > :not(h2) {
-    animation: you-rise var(--bp-motion-enter) var(--bp-ease-settle) both;
+    animation: you-rise var(--duration-settle) var(--ease-settle) both;
   }
 
   .panel > :nth-child(3) {

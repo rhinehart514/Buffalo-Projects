@@ -39,7 +39,7 @@ export const WithAffordances: Story = () => (
     <Tag size="sm" onRemove={() => {}}>
       Source
     </Tag>
-    <span className="text-sm">
+    <span className="text-body">
       <StatusWord status="live">Autosaved</StatusWord>
     </span>
   </div>

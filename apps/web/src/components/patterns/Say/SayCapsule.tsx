@@ -122,7 +122,7 @@ export function SayCapsule({
             onFocus={hold}
             onBlur={() => release(Boolean(said.undo ?? said.keep))}
           >
-            <span style={{ color: "var(--fi-on-dark)" }}>{said.text}</span>
+            <span style={{ color: "var(--color-inverse)" }}>{said.text}</span>
             {said.undo ? (
               <button
                 type="button"

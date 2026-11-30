@@ -62,11 +62,11 @@ export default async function InvitePage({ params }: PageProps) {
 
 function ExpiredInviteScreen() {
   return (
-    <div className="relative -mt-[var(--bp-public-nav-offset)] flex min-h-svh items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
+    <div className="relative -mt-[var(--layout-nav-offset)] flex min-h-svh items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
       <div className="relative z-10 w-full max-w-110">
         <Plate padding="xl" className="text-center">
           <PlateContent className="items-center gap-2">
-            <PlateTitle as="h1" className="text-[18px]">
+            <PlateTitle as="h1" className="text-title">
               This invite is unavailable.
             </PlateTitle>
             <PlateDescription className="mx-auto max-w-sm">

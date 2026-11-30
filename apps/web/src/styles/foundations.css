@@ -1,0 +1,280 @@
+/*
+  Buffalo Projects foundations: the only place a design value is written.
+  Light only. Cal Sans for names and numbers, Geist for everything read or
+  pressed. Hairline surfaces: flat fills and 1px lines; a shadow appears only
+  on things that float. Buffalo Blue is the action and the live signal.
+
+  The namespace resets below remove Tailwind's default palette, type scale,
+  radii, shadows and easings, so a class either names a value from this file
+  or does not compile. DESIGN.md describes these roles; src/tokens/foundations.ts
+  mirrors the colors for email and image code, and a test keeps the two equal.
+*/
+
+@theme {
+  /* Color */
+  --color-*: initial;
+
+  --color-canvas: oklch(98.5% 0.001 286); /* #FAFAFB page ground */
+  --color-card: oklch(100% 0 0); /* #FFFFFF raised surface */
+  --color-well: oklch(96.7% 0.001 286); /* #F4F4F5 recessed data */
+  --color-hover: oklch(94.4% 0.003 286); /* #ECECEE row and quiet hover */
+  --color-scrim: oklch(14.1% 0.004 286 / 32%); /* behind drawers and modals */
+
+  --color-ink: oklch(14.1% 0.004 286); /* #09090B titles and values */
+  --color-ink-2: oklch(44.2% 0.015 286); /* #52525B body and one-liners */
+  --color-ink-3: oklch(55.2% 0.014 286); /* #71717A handles, times, counts */
+  --color-inverse: oklch(100% 0 0); /* text on blue and ink fills */
+
+  --color-line: oklch(0% 0 0 / 7%); /* cards, inputs, rows */
+  --color-line-strong: oklch(
+    0% 0 0 / 13%
+  ); /* dividers that must hold, hover edges */
+  --color-line-active: oklch(57.3% 0.214 258 / 30%); /* selected row */
+
+  --color-action: oklch(57.3% 0.214 258); /* #0070F3 primary buttons */
+  --color-action-hover: oklch(51.7% 0.188 258); /* #0062D1 */
+  --color-action-pressed: oklch(46.9% 0.172 258); /* #0055B8 */
+  --color-link: oklch(53.8% 0.203 258); /* #0066E0 links and live text */
+  --color-live: oklch(
+    62.4% 0.206 255
+  ); /* #0A84FF dots, charts, focus halo; never text */
+  --color-live-tint: oklch(62.4% 0.206 255 / 8%);
+  --color-live-line: oklch(62.4% 0.206 255 / 22%);
+  --color-selection: oklch(62.4% 0.206 255 / 16%);
+
+  --color-warn: oklch(66.6% 0.157 58); /* #D97706 dot only */
+  --color-warn-ink: oklch(55.5% 0.146 49); /* #B45309 warning text */
+  --color-warn-tint: oklch(66.6% 0.157 58 / 8%);
+  --color-warn-line: oklch(66.6% 0.157 58 / 22%);
+
+  --color-error: oklch(57.7% 0.215 27); /* #DC2626 dot and edge */
+  --color-error-ink: oklch(50.5% 0.19 28); /* #B91C1C error text */
+  --color-error-tint: oklch(57.7% 0.215 27 / 8%);
+  --color-error-line: oklch(57.7% 0.215 27 / 22%);
+
+  --color-heat-0: oklch(92% 0.004 286); /* #E4E4E7 telemetry baseline */
+  --color-heat-1: oklch(62.4% 0.206 255 / 15%);
+  --color-heat-2: oklch(62.4% 0.206 255 / 35%);
+  --color-heat-3: oklch(62.4% 0.206 255 / 55%);
+  --color-heat-4: oklch(62.4% 0.206 255 / 75%);
+
+  --color-white: oklch(100% 0 0);
+  --color-black: oklch(0% 0 0);
+
+  /* Type */
+  --font-*: initial;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    var(--font-cal-sans), var(--font-geist), ui-sans-serif, sans-serif;
+
+  --text-*: initial;
+  --text-micro: 0.6875rem; /* 11 uppercase labels */
+  --text-micro--line-height: 1.2;
+  --text-micro--letter-spacing: 0.04em;
+  --text-meta: 0.75rem; /* 12 metadata and tags */
+  --text-meta--line-height: 1.3;
+  --text-control: 0.8125rem; /* 13 buttons, controls, technical strings */
+  --text-control--line-height: 1.3;
+  --text-body: 0.875rem; /* 14 body and row titles */
+  --text-body--line-height: 1.5;
+  --text-title: 1.25rem; /* 20 Cal Sans section and card titles */
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.01em;
+  --text-number: 1.75rem; /* 28 Cal Sans hero numbers */
+  --text-number--line-height: 1.1;
+  --text-page: 2rem; /* 32 Cal Sans page titles */
+  --text-page--line-height: 1.1;
+  --text-page--letter-spacing: -0.01em;
+  --text-hero: 2.5rem; /* 40 Cal Sans display */
+  --text-hero--line-height: 1.08;
+  --text-hero--letter-spacing: -0.01em;
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+
+  --leading-*: initial;
+  --leading-tight: 1.1;
+  --leading-snug: 1.2;
+  --leading-ui: 1.3;
+  --leading-body: 1.5;
+
+  --tracking-*: initial;
+  --tracking-display: -0.01em;
+  --tracking-normal: 0em;
+  --tracking-micro: 0.04em;
+
+  /* Shape */
+  --radius-*: initial;
+  --radius-tag: 6px; /* tags, badges, pills inside controls */
+  --radius-control: 8px; /* buttons, inputs, menu items */
+  --radius-well: 10px; /* wells, inner panels, segmented track */
+  --radius-menu: 12px; /* menus, popovers */
+  --radius-card: 16px; /* cards, modals */
+  --radius-pill: 9999px;
+
+  --shadow-*: initial;
+  --shadow-float: 0 12px 32px oklch(0% 0 0 / 10%); /* menus, popovers, drawers, modals, toasts */
+  --shadow-knob: 0 1px 2px oklch(0% 0 0 / 15%); /* switch knob */
+  --shadow-focus:
+    0 0 0 1px var(--color-action), 0 0 0 4px oklch(62.4% 0.206 255 / 25%); /* :focus-visible */
+
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+
+  /* Motion */
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-snap: linear(
+    0,
+    0.116,
+    0.36,
+    0.618,
+    0.829,
+    0.973,
+    1.052,
+    1.081,
+    1.08,
+    1.062,
+    1.04,
+    1.021,
+    1.006,
+    0.998,
+    0.994,
+    0.993,
+    0.994,
+    0.996,
+    0.998,
+    0.999,
+    1
+  );
+  --ease-settle: linear(
+    0,
+    0.07,
+    0.223,
+    0.401,
+    0.569,
+    0.711,
+    0.822,
+    0.902,
+    0.956,
+    0.99,
+    1.009,
+    1.018,
+    1.02,
+    1.019,
+    1.016,
+    1.012,
+    1.009,
+    1.006,
+    1.004,
+    1.002,
+    1
+  );
+
+  --animate-*: initial;
+  --animate-fade-in: fade-in var(--duration-settle) var(--ease-out);
+  --animate-accordion-down: accordion-down var(--duration-settle)
+    var(--ease-out);
+  --animate-accordion-up: accordion-up var(--duration-exit) var(--ease-exit);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+
+  /* Space: Tailwind's 4px base; p-4 is 16px. */
+  --spacing: 0.25rem;
+
+  /* Widths */
+  --container-rail: 320px; /* identity rail */
+  --container-drawer: 440px; /* inspector drawer */
+  --container-modal: 480px;
+  --container-prose: 680px; /* reading and form column */
+  --container-reading: 1000px; /* record and workspace column */
+  --container-wow: 56rem;
+  --container-page: 1440px; /* workspace stops growing */
+}
+
+/* Values with no Tailwind namespace. */
+:root {
+  --duration-micro: 120ms; /* hover, press, focus */
+  --duration-snap: 160ms; /* press, pill switch, with --ease-snap */
+  --duration-settle: 220ms; /* drawer and modal enter, with --ease-settle */
+  --duration-exit: 120ms; /* drawer and menu close, with --ease-exit */
+
+  --size-tag: 24px;
+  --size-control: 32px;
+  --size-input: 36px;
+  --size-cta: 40px;
+  --size-touch: 44px;
+
+  --layout-nav-height: 3.5rem; /* public top bar */
+
+  --z-rail: 10; /* sticky rail and header */
+  --z-popover: 20;
+  --z-drawer: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-micro: 0ms;
+    --duration-snap: 0ms;
+    --duration-settle: 0ms;
+    --duration-exit: 0ms;
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Cal Sans's tabular feature also fixes the width of spaces and
+     punctuation, so the display face keeps proportional figures. */
+  :where(h1, h2),
+  .font-display {
+    font-variant-numeric: normal;
+  }
+
+  ::selection {
+    background: var(--color-selection);
+  }
+
+  /* The ring is a shadow so it follows the radius; forced-colors mode
+     restores a real outline in globals.css. */
+  :focus-visible {
+    box-shadow: var(--shadow-focus);
+    outline: none;
+  }
+}

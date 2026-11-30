@@ -122,16 +122,16 @@ export function CohortInterestForm({
   return (
     <div>
       {isCohortSignup && !compact ? (
-        <p className="mb-6 max-w-prose text-sm leading-relaxed text-foreground-secondary">
+        <p className="mb-6 max-w-prose text-body leading-body text-ink-2">
           {OPEN_COHORT_INTEREST.otherDays}
         </p>
       ) : null}
 
       {isCohortSignup && (
         <fieldset className={compact ? "mb-3" : "mb-6"}>
-          <legend className="text-base font-semibold">
+          <legend className="text-body font-medium">
             I’m interested in
-            <span className="ml-3 inline-block text-sm font-normal text-foreground-secondary">
+            <span className="ml-3 inline-block text-body font-normal text-ink-2">
               Choose one or both.
             </span>
           </legend>
@@ -195,7 +195,7 @@ export function CohortInterestForm({
             />
             <Field.Description>{exploration.length}/280</Field.Description>
           </Field.Root>
-          <p className="text-xs leading-relaxed text-foreground-secondary">
+          <p className="text-meta leading-body text-ink-2">
             Brought from your Map search. Edit or remove it. It is saved with
             your signup only if you leave it here.
           </p>
@@ -220,7 +220,7 @@ export function CohortInterestForm({
           hidden={!planningExpanded}
           className="mt-4 space-y-6"
         >
-          <p className="max-w-[56ch] text-sm leading-relaxed text-foreground-secondary">
+          <p className="max-w-[56ch] text-body leading-body text-ink-2">
             These answers are optional and private. They help us plan groups and
             meeting times.
           </p>
@@ -244,12 +244,12 @@ export function CohortInterestForm({
           ) : null}
 
           <fieldset>
-            <legend className="text-sm font-medium text-foreground">
+            <legend className="text-body font-medium text-ink">
               {isCohortSignup
                 ? "When could you meet?"
                 : "Which weekday evenings usually work?"}
             </legend>
-            <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">
+            <p className="mt-1 text-meta leading-body text-ink-2">
               {isCohortSignup
                 ? `Choose any that may work. The first cohorts meet ${WEEKLY_MEETING_TIME}; this helps us plan groups on other days.`
                 : "Choose any that may work. It helps us plan groups on other evenings."}
@@ -306,15 +306,11 @@ export function CohortInterestForm({
             ? "Email me about these cohorts. Unsubscribe anytime."
             : "Email me about the planned working room. I can unsubscribe at any time."
         }
-        className={
-          compact
-            ? "mt-3 text-sm text-foreground-secondary"
-            : "mt-5 text-foreground-secondary"
-        }
+        className={compact ? "mt-3 text-body text-ink-2" : "mt-5 text-ink-2"}
       />
 
       {!isCohortSignup && (
-        <p className="mt-3 max-w-[58ch] text-xs leading-relaxed text-foreground-tertiary">
+        <p className="mt-3 max-w-[58ch] text-meta leading-body text-ink-3">
           Registering interest lets us send you updates. Meeting dates and
           participation will be confirmed separately.
         </p>
@@ -342,10 +338,7 @@ export function CohortInterestForm({
             <Button type="button" variant="secondary" size="lg" disabled>
               Sign up with email
             </Button>
-            <p
-              className="mt-2 text-xs leading-relaxed text-foreground-tertiary"
-              role="status"
-            >
+            <p className="mt-2 text-meta leading-body text-ink-3" role="status">
               {isCohortSignup && groups.length === 0
                 ? "Choose a cohort, then tick the box to continue."
                 : "Tick the box to continue."}

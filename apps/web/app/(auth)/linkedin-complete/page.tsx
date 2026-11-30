@@ -200,7 +200,7 @@ function LinkedInCompleteInner() {
         <AuthHeader title="Sign-in failed." description={error} />
         <AuthTextLink
           href={`/signin?redirect=${encodeURIComponent(destination)}`}
-          className="inline-block text-[13px]"
+          className="inline-block text-control"
         >
           Back to sign in &rarr;
         </AuthTextLink>
@@ -212,10 +212,8 @@ function LinkedInCompleteInner() {
     return (
       <FocusShell>
         <div className="flex flex-col items-center justify-center gap-4 py-8">
-          <Loader2 className="size-5 text-foreground-secondary" />
-          <p className="text-[13px] text-foreground-secondary">
-            Completing sign-in…
-          </p>
+          <Loader2 className="size-5 text-ink-2" />
+          <p className="text-control text-ink-2">Completing sign-in…</p>
         </div>
       </FocusShell>
     );
@@ -224,7 +222,7 @@ function LinkedInCompleteInner() {
   return (
     <FocusShell
       fineprint={
-        <p className="text-[12px] text-foreground-secondary">
+        <p className="text-meta text-ink-2">
           You can change any of this in settings.
         </p>
       }
@@ -257,7 +255,7 @@ export default function LinkedInCompletePage() {
       fallback={
         <FocusShell>
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="size-5 text-foreground-secondary" />
+            <Loader2 className="size-5 text-ink-2" />
           </div>
         </FocusShell>
       }

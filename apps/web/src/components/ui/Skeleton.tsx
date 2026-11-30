@@ -30,8 +30,8 @@ const variantStyles: Record<SkeletonVariant, string> = {
   avatar: "size-10 rounded-control",
   card: "h-40 w-full rounded-control",
   row: "h-14 w-full rounded-control",
-  chip: "h-[var(--bp-control-height-sm)] w-16 rounded-control",
-  button: "h-[var(--bp-control-height)] w-28 rounded-control",
+  chip: "h-[var(--size-control)] w-16 rounded-control",
+  button: "h-[var(--size-control)] w-28 rounded-control",
   block: "h-24 w-full rounded-control",
 };
 
@@ -46,7 +46,7 @@ export function Skeleton({
       aria-hidden="true"
       data-slot="skeleton"
       data-variant={variant}
-      className={cn("bg-skeleton", variantStyles[variant], className)}
+      className={cn("bg-well", variantStyles[variant], className)}
     />
   );
 }

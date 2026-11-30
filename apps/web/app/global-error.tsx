@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 import { AlertCircle } from "@/icons";
-import { BUFFALO_BRAND, ICON, PUBLIC_EDITORIAL } from "@/tokens";
+import { FOUNDATIONS } from "@/tokens/foundations";
 import { logger } from "@/utils/logger";
 
 interface GlobalErrorProps {
@@ -36,8 +36,8 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
         style={{
           margin: 0,
           minHeight: "100dvh",
-          background: PUBLIC_EDITORIAL.canvas,
-          color: PUBLIC_EDITORIAL.ink,
+          background: FOUNDATIONS.canvas,
+          color: FOUNDATIONS.ink,
           fontFamily: "General Sans, system-ui, sans-serif",
         }}
       >
@@ -45,9 +45,9 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           .global-error-button {
             height: 40px;
             border-radius: 10px;
-            border: 1px solid ${BUFFALO_BRAND.accent.primary};
-            background: ${BUFFALO_BRAND.accent.primary};
-            color: ${BUFFALO_BRAND.accent.foreground};
+            border: 1px solid ${FOUNDATIONS.action};
+            background: ${FOUNDATIONS.action};
+            color: ${FOUNDATIONS.inverse};
             font-size: 14px;
             font-weight: 500;
             cursor: pointer;
@@ -59,12 +59,12 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               opacity 150ms ease;
           }
           .global-error-button:hover {
-            background: ${BUFFALO_BRAND.accent.hover};
-            border-color: ${BUFFALO_BRAND.accent.hover};
+            background: ${FOUNDATIONS.actionHover};
+            border-color: ${FOUNDATIONS.actionHover};
           }
           .global-error-button:focus-visible,
           .global-error-link:focus-visible {
-            outline: 2px solid ${BUFFALO_BRAND.accent.primary};
+            outline: 2px solid ${FOUNDATIONS.action};
             outline-offset: 2px;
           }
           .global-error-link {
@@ -72,7 +72,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: ${PUBLIC_EDITORIAL.muted};
+            color: ${FOUNDATIONS.ink2};
             font-size: 14px;
             font-weight: 500;
             text-decoration: none;
@@ -82,8 +82,8 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               background-color 150ms ease;
           }
           .global-error-link:hover {
-            color: ${PUBLIC_EDITORIAL.ink};
-            background: ${BUFFALO_BRAND.accent.subtle};
+            color: ${FOUNDATIONS.ink};
+            background: ${FOUNDATIONS.liveTint};
           }
         `}</style>
         <main
@@ -102,8 +102,8 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             <div
               style={{
                 borderRadius: 14,
-                border: `1px solid ${PUBLIC_EDITORIAL.line}`,
-                background: PUBLIC_EDITORIAL.canvas,
+                border: `1px solid ${FOUNDATIONS.lineStrong}`,
+                background: FOUNDATIONS.canvas,
                 padding: 32,
                 textAlign: "center",
                 boxShadow: "none",
@@ -113,14 +113,14 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 aria-hidden
                 size={24}
                 strokeWidth={1.5}
-                style={{ margin: "0 auto", color: ICON.error }}
+                style={{ margin: "0 auto", color: FOUNDATIONS.error }}
               />
               <h1
                 style={{
                   marginTop: 16,
                   fontSize: 18,
                   fontWeight: 600,
-                  color: PUBLIC_EDITORIAL.ink,
+                  color: FOUNDATIONS.ink,
                 }}
               >
                 Something broke.
@@ -129,7 +129,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 style={{
                   marginTop: 8,
                   fontSize: 13,
-                  color: PUBLIC_EDITORIAL.muted,
+                  color: FOUNDATIONS.ink2,
                   lineHeight: 1.5,
                 }}
               >
@@ -171,7 +171,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 marginTop: 16,
                 textAlign: "center",
                 fontSize: 12,
-                color: PUBLIC_EDITORIAL.muted,
+                color: FOUNDATIONS.ink2,
               }}
             >
               Buffalo Projects

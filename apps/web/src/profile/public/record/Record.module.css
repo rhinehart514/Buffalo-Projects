@@ -15,16 +15,12 @@
   --rp-small: 12px;
   --rp-name: 15px;
   --rp-title: 20px;
-  --rp-edge: hsl(var(--input));
-  --rp-dark-2: color-mix(
-    in srgb,
-    var(--ink-inverse) 14%,
-    var(--surface-inverse)
-  );
+  --rp-edge: var(--color-line);
+  --rp-dark-2: color-mix(in srgb, var(--color-inverse) 14%, var(--color-ink));
   --rp-on-dark-muted: color-mix(
     in srgb,
-    var(--ink-inverse) 70%,
-    var(--surface-inverse)
+    var(--color-inverse) 70%,
+    var(--color-ink)
   );
   --record-r-plate: 24px;
   --record-r-statement: 16px;
@@ -46,7 +42,7 @@
 
 .editName:hover {
   text-decoration: underline;
-  text-decoration-color: var(--ink-tertiary);
+  text-decoration-color: var(--color-ink-3);
   text-underline-offset: 4px;
 }
 
@@ -55,16 +51,16 @@
   margin-inline: -8px;
   padding-inline: 8px;
   border-radius: var(--radius-control);
-  background: var(--bp-signal-soft);
+  background: var(--color-live-tint);
 }
 
 /* What a piece of work is, under its row. */
 .rowText {
   margin: 0;
   max-width: 72ch;
-  color: var(--ink-secondary);
+  color: var(--color-ink-2);
   font-size: var(--rp-meta);
-  line-height: var(--leading-normal);
+  line-height: var(--leading-body);
   overflow-wrap: anywhere;
 }
 
@@ -76,8 +72,8 @@
   min-width: 0;
   padding: 16px 8px 12px;
   border-radius: var(--record-r-plate);
-  background: var(--surface-plate);
-  box-shadow: var(--elevation-plate);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .plateHead {
@@ -92,13 +88,13 @@
 .plateTitle {
   margin: 0;
   font-size: var(--rp-body);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-tight);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
 }
 
 .plateNote {
   margin: 0;
-  color: var(--ink-secondary);
+  color: var(--color-ink-2);
   font-size: var(--rp-meta);
 }
 
@@ -113,14 +109,14 @@
 .quiet {
   margin: 0;
   padding: 8px 8px;
-  color: var(--ink-secondary);
+  color: var(--color-ink-2);
   font-size: var(--rp-label);
-  line-height: 1.45;
+  line-height: var(--leading-body);
 }
 
 .quiet a,
 .textLink {
-  color: var(--accent-ink);
+  color: var(--color-link);
   text-decoration: none;
 }
 
@@ -165,8 +161,8 @@
 
 .statement[data-state="editing"] {
   align-items: start;
-  background: var(--surface-plate);
-  box-shadow: 0 0 0 1.5px var(--accent-fill);
+  background: var(--color-card);
+  box-shadow: 0 0 0 1.5px var(--color-action);
 }
 
 .statement[data-lead] {
@@ -195,14 +191,14 @@
 
 .text {
   margin: 0;
-  color: var(--ink-primary);
+  color: var(--color-ink);
   font-size: var(--rp-body);
-  line-height: 1.45;
+  line-height: var(--leading-body);
   overflow-wrap: anywhere;
 }
 
 .statement[data-lead] .text {
-  color: var(--ink-primary);
+  color: var(--color-ink);
   font-size: var(--rp-body);
 }
 
@@ -213,7 +209,7 @@
 }
 
 .statement[data-prompt] .text {
-  color: var(--ink-secondary);
+  color: var(--color-ink-2);
 }
 
 a.text {
@@ -240,27 +236,27 @@ a.text:hover {
 }
 
 .editText:hover {
-  background: var(--surface-ground);
+  background: var(--color-canvas);
 }
 
 .editText:focus-visible,
 .pill:focus-visible,
 .shelfItem:focus-visible,
 .barMove:focus-visible {
-  outline: 2px solid var(--accent-fill);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
 .signer {
   margin: 0;
-  color: var(--ink-secondary);
+  color: var(--color-ink-2);
   font-size: var(--rp-meta);
-  line-height: var(--leading-normal);
+  line-height: var(--leading-body);
 }
 
 .signer b {
-  color: var(--ink-primary);
-  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
 }
 
 /* The visibility word: always a word, for the owner only. */
@@ -272,8 +268,8 @@ a.text:hover {
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--surface-sunk);
-  color: var(--ink-primary);
+  background: var(--color-well);
+  color: var(--color-ink);
   font: inherit;
   font-size: var(--rp-label);
   font-weight: var(--font-weight-normal);
@@ -285,7 +281,7 @@ button.pill {
 }
 
 button.pill:hover {
-  background: var(--bp-surface-pressed);
+  background: var(--color-hover);
 }
 
 /* ---------- Editors ---------- */
@@ -297,7 +293,7 @@ button.pill:hover {
 }
 
 .editorLabel {
-  color: var(--ink-secondary);
+  color: var(--color-ink-2);
   font-size: var(--rp-meta);
   font-weight: var(--font-weight-normal);
 }
@@ -308,12 +304,12 @@ button.pill:hover {
   padding: 8px 12px;
   border: 0;
   border-radius: var(--record-r-control);
-  background: var(--surface-plate);
+  background: var(--color-card);
   box-shadow: inset 0 0 0 1px var(--rp-edge);
-  color: var(--ink-primary);
+  color: var(--color-ink);
   font: inherit;
   font-size: var(--rp-body);
-  line-height: 1.45;
+  line-height: var(--leading-body);
 }
 
 textarea.editorField,
@@ -323,7 +319,7 @@ textarea.editorField,
 }
 
 .editor .editorField:focus-visible {
-  outline: 2px solid var(--accent-fill);
+  outline: 2px solid var(--color-action);
   outline-offset: 1px;
 }
 
@@ -336,13 +332,13 @@ textarea.editorField,
 
 .editorHint {
   margin: 0;
-  color: var(--ink-secondary);
+  color: var(--color-ink-2);
   font-size: var(--rp-meta);
 }
 
 .editorError {
   margin: 0;
-  color: var(--status-failing-ink);
+  color: var(--color-error-ink);
   font-size: var(--rp-meta);
 }
 
@@ -376,20 +372,20 @@ textarea.editorField,
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--surface-sunk);
-  color: var(--ink-primary);
+  background: var(--color-well);
+  color: var(--color-ink);
   font: inherit;
   font-size: var(--rp-label);
   cursor: pointer;
 }
 
 .chips .chip[aria-pressed="true"] {
-  background: var(--surface-inverse);
-  color: var(--ink-inverse);
+  background: var(--color-ink);
+  color: var(--color-inverse);
 }
 
 .chips .chip:focus-visible {
-  outline: 2px solid var(--accent-fill);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -399,7 +395,7 @@ textarea.editorField,
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent-ink);
+  color: var(--color-link);
   font: inherit;
   font-size: var(--rp-meta);
   cursor: pointer;
@@ -410,9 +406,9 @@ textarea.editorField,
 }
 
 .textMove:focus-visible {
-  outline: 2px solid var(--accent-fill);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
-  border-radius: var(--radius-badge);
+  border-radius: var(--radius-tag);
 }
 
 .textMove:disabled {
@@ -425,7 +421,7 @@ textarea.editorField,
   gap: 8px;
   padding: 24px 16px 16px;
   border-radius: var(--record-r-plate);
-  background: var(--surface-sunk);
+  background: var(--color-well);
 }
 
 .shelf .plateHead {
@@ -439,8 +435,8 @@ textarea.editorField,
   align-items: center;
   padding: 12px 12px 12px 8px;
   border-radius: var(--record-r-statement);
-  background: var(--surface-plate);
-  box-shadow: var(--elevation-plate);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
   cursor: grab;
 }
 
@@ -449,16 +445,16 @@ textarea.editorField,
 }
 
 .grip {
-  color: var(--ink-tertiary);
+  color: var(--color-ink-3);
 }
 
 .repo {
   margin: 0;
   overflow: hidden;
-  color: var(--ink-primary);
+  color: var(--color-ink);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: var(--rp-meta);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -470,7 +466,7 @@ textarea.editorField,
   align-items: center;
   justify-content: space-between;
   gap: 4px 8px;
-  color: var(--ink-secondary);
+  color: var(--color-ink-2);
   font-size: var(--rp-meta);
 }
 
@@ -489,9 +485,9 @@ textarea.editorField,
   margin-inline: auto;
   padding: 12px 12px 12px 20px;
   border-radius: 20px;
-  background: var(--surface-inverse);
-  box-shadow: var(--elevation-float);
-  color: var(--ink-inverse);
+  background: var(--color-ink);
+  box-shadow: var(--shadow-float);
+  color: var(--color-inverse);
 }
 
 .barWords {
@@ -503,16 +499,16 @@ textarea.editorField,
 
 .barTitle {
   margin: 0;
-  color: var(--ink-inverse);
+  color: var(--color-inverse);
   font-size: var(--rp-name);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .barDetail {
   margin: 0;
   color: var(--rp-on-dark-muted);
   font-size: var(--rp-meta);
-  line-height: var(--leading-normal);
+  line-height: var(--leading-body);
 }
 
 .barMoves {
@@ -528,10 +524,10 @@ textarea.editorField,
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--ink-inverse);
+  color: var(--color-inverse);
   font: inherit;
   font-size: var(--rp-name);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 
@@ -570,8 +566,8 @@ textarea.editorField,
   padding: 6px 6px 6px 16px;
   border-radius: 999px;
   background: var(--rp-dark-2);
-  box-shadow: var(--elevation-float);
-  color: var(--ink-inverse);
+  box-shadow: var(--shadow-float);
+  color: var(--color-inverse);
   font-size: var(--rp-label);
   pointer-events: auto;
 }

@@ -52,19 +52,16 @@ export function HandleInput({
     (status === "taken" || status === "invalid") && value.length > 0;
   const statusIcon =
     status === "checking" ? (
-      <Loader2
-        className="size-3.5 text-foreground-secondary"
-        aria-hidden="true"
-      />
+      <Loader2 className="size-3.5 text-ink-2" aria-hidden="true" />
     ) : status === "available" && value.length > 0 ? (
       <CheckCircle
-        className="size-3.5 text-success"
+        className="size-3.5 text-link"
         strokeWidth={1.5}
         aria-hidden="true"
       />
     ) : (status === "taken" || status === "invalid") && value.length > 0 ? (
       <XCircle
-        className="size-3.5 text-destructive"
+        className="size-3.5 text-error-ink"
         strokeWidth={1.5}
         aria-hidden="true"
       />
@@ -72,10 +69,7 @@ export function HandleInput({
 
   return (
     <Field.Root className="flex flex-col gap-2" invalid={showError}>
-      <Field.Label
-        htmlFor={id}
-        className="mb-0 text-[13px] text-foreground-secondary"
-      >
+      <Field.Label htmlFor={id} className="mb-0 text-control text-ink-2">
         {label}
       </Field.Label>
       <div className="relative">
@@ -92,17 +86,17 @@ export function HandleInput({
           spellCheck={false}
           aria-invalid={showError || undefined}
           aria-describedby={`${id}-status`}
-          className="h-11 rounded-control bg-muted/45 py-0 pl-6 pr-6 text-[14px]"
+          className="h-11 rounded-control bg-well/45 py-0 pl-6 pr-6 text-body"
         />
         <span
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13px] font-medium text-foreground-secondary transition-colors duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] select-none peer-focus:text-foreground/80 motion-reduce:transition-none"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-control font-medium text-ink-2 transition-colors duration-[var(--duration-micro)] ease-[var(--ease-out)] select-none peer-focus:text-ink/80 motion-reduce:transition-none"
           aria-hidden="true"
         >
           @
         </span>
         {statusIcon ? (
           <span
-            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-foreground-secondary"
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-2"
             aria-hidden="true"
           >
             {statusIcon}
@@ -110,11 +104,7 @@ export function HandleInput({
         ) : null}
       </div>
 
-      <div
-        id={`${id}-status`}
-        aria-live="polite"
-        className="min-h-4 text-[12px]"
-      >
+      <div id={`${id}-status`} aria-live="polite" className="min-h-4 text-meta">
         <AnimatePresence initial={false}>
           {showAvailable && (
             <m.p
@@ -123,15 +113,13 @@ export function HandleInput({
               initial="initial"
               animate="animate"
               exit="exit"
-              className="text-success"
+              className="text-link"
             >
               Available — this handle is yours.
             </m.p>
           )}
         </AnimatePresence>
-        {showError && errorMsg && (
-          <p className="text-destructive">{errorMsg}</p>
-        )}
+        {showError && errorMsg && <p className="text-error-ink">{errorMsg}</p>}
       </div>
     </Field.Root>
   );

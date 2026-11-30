@@ -139,18 +139,18 @@ function CandidateRow({
 
   const record = candidate.record;
   return (
-    <li className="border-t border-border py-4">
-      <p className="font-medium text-foreground">{record.name}</p>
-      <p className="text-sm text-foreground-secondary">
+    <li className="border-t border-line py-4">
+      <p className="font-medium text-ink">{record.name}</p>
+      <p className="text-body text-ink-2">
         {record.dateOrCadence}
         {record.venue ? ` · ${record.venue}` : ""} · from {record.host}
       </p>
       {candidate.needsReview.length > 0 ? (
-        <ul className="mt-2 flex flex-wrap gap-2 text-xs font-medium text-foreground">
+        <ul className="mt-2 flex flex-wrap gap-2 text-meta font-medium text-ink">
           {candidate.needsReview.map((item) => (
             <li
               key={item}
-              className="rounded-full border border-border px-2 py-0.5"
+              className="rounded-full border border-line px-2 py-0.5"
             >
               {REVIEW_LABEL[item]}
             </li>
@@ -158,14 +158,14 @@ function CandidateRow({
         </ul>
       ) : null}
       {candidate.possibleDuplicates.length > 0 ? (
-        <p className="mt-2 text-xs text-foreground-tertiary">
+        <p className="mt-2 text-meta text-ink-3">
           Similar published:{" "}
           {candidate.possibleDuplicates
             .map((item) => `${item.name} (${item.dateOrCadence})`)
             .join("; ")}
         </p>
       ) : null}
-      <dl className="mt-2 grid gap-1 text-xs text-foreground-tertiary">
+      <dl className="mt-2 grid gap-1 text-meta text-ink-3">
         {EVIDENCE_KEYS.filter((key) => candidate.evidence[key]).map((key) => (
           <div key={key} className="flex gap-2">
             <dt className="w-12 shrink-0">{EVIDENCE_LABEL[key]}</dt>
@@ -187,12 +187,12 @@ function CandidateRow({
         />
       </Field.Root>
       {error ? (
-        <p className="mt-3 text-sm text-destructive" role="alert">
+        <p className="mt-3 text-body text-error-ink" role="alert">
           {error}
         </p>
       ) : null}
       {editing ? (
-        <div className="mt-4 border-t border-border pt-4">
+        <div className="mt-4 border-t border-line pt-4">
           <AdminEventForm
             initial={{ ...record, sourceUrl: record.sourceUrl ?? "" }}
             onSave={approve}
@@ -256,14 +256,14 @@ function MessageCard({
   }
 
   return (
-    <li className="border-b border-border py-6 last:border-b-0">
-      <p className="text-xs font-medium uppercase tracking-wide text-foreground-tertiary">
+    <li className="border-b border-line py-6 last:border-b-0">
+      <p className="text-meta font-medium uppercase tracking-micro text-ink-3">
         {routeLabel(message)} · {message.receivedAt.slice(0, 10)}
       </p>
-      <h3 className="mt-1 font-semibold text-foreground">
+      <h3 className="mt-1 font-medium text-ink">
         {message.subject || "(no subject)"}
       </h3>
-      <p className="mt-1 text-xs text-foreground-tertiary">
+      <p className="mt-1 text-meta text-ink-3">
         Sent from {message.senderDomain ?? "an unknown domain"}
         {auth
           ? ` · SPF ${auth.spf ?? "?"} · DKIM ${auth.dkim ?? "?"} · DMARC ${auth.dmarc ?? "?"}`
@@ -273,16 +273,14 @@ function MessageCard({
           : ""}
       </p>
       {message.extractionNote ? (
-        <p className="mt-2 text-sm text-foreground-secondary">
-          {message.extractionNote}
-        </p>
+        <p className="mt-2 text-body text-ink-2">{message.extractionNote}</p>
       ) : null}
       {message.content ? (
-        <details className="mt-3 text-sm text-foreground-secondary">
+        <details className="mt-3 text-body text-ink-2">
           <summary>
             Email text (kept until {message.contentExpiresAt.slice(0, 10)})
           </summary>
-          <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-card border border-border p-3 text-xs">
+          <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-card border border-line p-3 text-meta">
             {message.content}
           </pre>
         </details>
@@ -299,7 +297,7 @@ function MessageCard({
           ))}
         </ul>
       ) : null}
-      <div className="mt-4 grid gap-3 border-t border-border pt-4">
+      <div className="mt-4 grid gap-3 border-t border-line pt-4">
         <Field.Root>
           <Field.Label>Reason to dismiss or stop this inbox</Field.Label>
           <Textarea
@@ -310,7 +308,7 @@ function MessageCard({
           />
         </Field.Root>
         {error ? (
-          <p className="text-sm text-destructive" role="alert">
+          <p className="text-body text-error-ink" role="alert">
             {error}
           </p>
         ) : null}
@@ -338,7 +336,7 @@ function MessageCard({
           <Button
             type="button"
             variant="ghost"
-            className="text-destructive hover:text-destructive"
+            className="text-error-ink hover:text-error-ink"
             status={pending === "opt-out" ? "pending" : undefined}
             disabled={pending !== null}
             onClick={() => void act("opt-out")}
@@ -386,25 +384,25 @@ export function InboxQueue({ onApproved }: { onApproved: () => void }) {
 
   return (
     <section className={ADMIN_PANEL_CLASS} aria-labelledby="inbox-heading">
-      <h2 id="inbox-heading" className="text-lg font-semibold text-foreground">
+      <h2 id="inbox-heading" className="text-title font-medium text-ink">
         Inbox to review
       </h2>
-      <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+      <p className="mt-2 text-body leading-body text-ink-2">
         Newsletters organizations forward and tips people send. Approve only
         public events; each is credited to its organizer and published by the
         next daily refresh.
       </p>
       {state === "error" ? (
         <div className="mt-4 flex items-center gap-3">
-          <p className="text-sm text-destructive">Could not load the inbox.</p>
+          <p className="text-body text-error-ink">Could not load the inbox.</p>
           <Button variant="secondary" size="sm" onClick={() => void load()}>
             Retry
           </Button>
         </div>
       ) : state === "loading" ? (
-        <p className="mt-6 text-sm text-foreground-secondary">Loading…</p>
+        <p className="mt-6 text-body text-ink-2">Loading…</p>
       ) : messages.length > 0 ? (
-        <ul className="mt-4 border-t border-border">
+        <ul className="mt-4 border-t border-line">
           {messages.map((message) => (
             <MessageCard
               key={message.id}
@@ -417,9 +415,7 @@ export function InboxQueue({ onApproved }: { onApproved: () => void }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-6 text-sm text-foreground-secondary">
-          Nothing in the inbox.
-        </p>
+        <p className="mt-6 text-body text-ink-2">Nothing in the inbox.</p>
       )}
     </section>
   );

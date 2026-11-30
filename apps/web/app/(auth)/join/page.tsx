@@ -5,7 +5,8 @@ import { JoinScreen } from "./screen";
 
 export const metadata: Metadata = {
   title: "Join",
-  description: "Start with your email. One link makes your Buffalo Projects account.",
+  description:
+    "Start with your email. One link makes your Buffalo Projects account.",
   robots: {
     index: false,
     follow: false,
@@ -19,17 +20,12 @@ export default function JoinPage() {
     <Suspense
       fallback={
         <div
-          className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 bg-background px-4 text-center text-foreground"
+          className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 bg-canvas px-4 text-center text-ink"
           role="status"
           aria-live="polite"
         >
-          <span
-            aria-hidden
-            className="size-2 rounded-full bg-foreground-secondary"
-          />
-          <p className="text-[14px] text-foreground-secondary">
-            Preparing your account…
-          </p>
+          <span aria-hidden className="size-2 rounded-full bg-ink-2" />
+          <p className="text-body text-ink-2">Preparing your account…</p>
         </div>
       }
     >

@@ -2,10 +2,10 @@
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  color: var(--bp-text);
+  color: var(--color-ink);
 }
 .line a {
-  color: var(--bp-signal-ink);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -13,13 +13,13 @@
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 /* The state word carries the colour: no dot beside it. */
 .state {
-  color: var(--bp-success);
-  font-weight: 600;
+  color: var(--color-link);
+  font-weight: var(--font-weight-medium);
 }
 [data-state="last"] .state {
-  color: var(--bp-warning);
+  color: var(--color-warn-ink);
 }

@@ -9,31 +9,31 @@
   gap: 12px;
   min-height: 0;
   padding: 24px;
-  border-radius: var(--fi-r-sheet);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
   container-type: normal;
 }
 
 .title {
   margin: 0;
-  font-size: var(--fi-type-section);
-  font-weight: var(--fi-w-title);
-  letter-spacing: var(--fi-track-name);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 .body {
   margin: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
-  line-height: 1.5;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .label {
   margin: 4px 0 0;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-label);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
 }
 
 .door {
@@ -49,9 +49,9 @@
 
 .outcomesTitle {
   margin: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
 }
 
 .outcomeRows {
@@ -68,14 +68,14 @@
   align-items: baseline;
   gap: 2px 12px;
   padding: 12px 16px;
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .outcomeName {
-  color: var(--fi-ink);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
 }
 
@@ -85,28 +85,28 @@
 }
 
 .outcomeName:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
-  border-radius: var(--fi-r-micro);
+  border-radius: var(--radius-tag);
 }
 
 /* A status is a word in its tone, never a dot. */
 .outcomeWord {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }
 
 .outcomeWord[data-status="approved"] {
-  color: var(--fi-good);
+  color: var(--color-link);
 }
 
 .outcomeWord[data-status="rejected"] {
-  color: var(--fi-danger);
+  color: var(--color-error-ink);
 }
 
 .outcomeLine {
   grid-column: 1 / -1;
   margin: 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
 }

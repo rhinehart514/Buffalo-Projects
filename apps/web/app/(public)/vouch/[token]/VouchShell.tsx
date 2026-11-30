@@ -13,7 +13,7 @@ export function Shell({
   glow?: ReactNode;
 }) {
   return (
-    <div className="relative -mt-[var(--bp-public-nav-offset)] flex min-h-svh items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
+    <div className="relative -mt-[var(--layout-nav-offset)] flex min-h-svh items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
       {glow}
       <div className="relative z-10 w-full max-w-110">{children}</div>
     </div>
@@ -44,14 +44,14 @@ export function MessageState({
           <Link2Off
             size={24}
             strokeWidth={1.5}
-            className="text-foreground-tertiary"
+            className="text-ink-3"
             aria-hidden
           />
           <div className="flex flex-col gap-2">
-            <h1 className="font-sans text-[18px] font-semibold text-foreground">
+            <h1 className="font-sans text-title font-medium text-ink">
               {title}
             </h1>
-            <p className="max-w-sm text-[14px] leading-relaxed text-foreground-secondary">
+            <p className="max-w-sm text-body leading-body text-ink-2">
               {children}
             </p>
           </div>

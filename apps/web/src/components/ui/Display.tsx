@@ -13,13 +13,13 @@ import type { ComponentPropsWithRef, ElementType } from "react";
 import { cn } from "@/lib/utils";
 
 const displayVariants = cva(
-  "text-balance [font-family:var(--bp-type-display,var(--font-inter))] font-semibold text-foreground tracking-[-0.025em]",
+  "text-balance font-display font-medium text-ink tracking-display",
   {
     variants: {
       size: {
-        xl: "text-[length:var(--bp-size-statement)] leading-[1.0]",
-        lg: "text-[length:inherit] leading-[1.04]",
-        md: "text-[26px] leading-[1.08] sm:text-[34px]",
+        xl: "text-[length:var(--text-hero)] leading-tight",
+        lg: "text-[length:inherit] leading-tight",
+        md: "text-number leading-tight sm:text-page",
       },
     },
     defaultVariants: {

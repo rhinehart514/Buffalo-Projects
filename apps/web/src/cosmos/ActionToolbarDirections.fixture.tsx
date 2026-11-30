@@ -21,12 +21,10 @@ function Specimen({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-6 rounded-control bg-[var(--bp-surface)] p-6 shadow-[var(--bp-shadow-floating)] sm:p-6">
+    <section className="grid gap-6 rounded-control bg-card p-6 shadow-float sm:p-6">
       <header className="grid gap-2">
-        <h2 className="text-lg font-semibold tracking-[-0.02em]">{name}</h2>
-        <p className="max-w-[66ch] text-sm leading-6 text-[var(--bp-text-muted)]">
-          {note}
-        </p>
+        <h2 className="text-title font-medium tracking-display">{name}</h2>
+        <p className="max-w-[66ch] text-body leading-body text-ink-2">{note}</p>
       </header>
       {children}
     </section>
@@ -46,7 +44,7 @@ function InlineRegister() {
           <span className="sr-only">Search current records</span>
           <Search
             aria-hidden
-            className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--bp-text-faint)]"
+            className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-3"
           />
           <Input className="w-full pl-6" placeholder="Search current records" />
         </label>
@@ -67,7 +65,7 @@ function InlineRegister() {
           </Toggle>
         </FilterToggleGroup>
       </div>
-      <p className="text-xs text-[var(--bp-text-faint)]" aria-live="polite">
+      <p className="text-meta text-ink-3" aria-live="polite">
         Showing {collection === "all" ? "all records" : collection}.
       </p>
     </Specimen>
@@ -83,23 +81,20 @@ function BoundedToolbar() {
       <div
         role="toolbar"
         aria-label="Collection tools"
-        className="flex flex-wrap items-center gap-2 rounded-control bg-[var(--bp-field-secondary)] p-6 shadow-[var(--bp-shadow-control)]"
+        className="flex flex-wrap items-center gap-2 rounded-control bg-hover p-6 shadow-[0 0 transparent]"
       >
         <label className="relative min-w-[12rem] flex-1">
           <span className="sr-only">Search the collection</span>
           <Search
             aria-hidden
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--bp-text-faint)]"
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3"
           />
           <Input
             className="w-full border-transparent bg-transparent pl-6 shadow-none"
             placeholder="Search the collection"
           />
         </label>
-        <span
-          aria-hidden
-          className="hidden h-6 w-px bg-[var(--bp-border)] sm:block"
-        />
+        <span aria-hidden className="hidden h-6 w-px bg-line sm:block" />
         <Button variant="ghost" size="sm">
           <ArrowUpDown aria-hidden /> Sort
         </Button>
@@ -140,7 +135,7 @@ function ModeThenAction() {
           <Button size="sm">Open selected</Button>
         </div>
       </div>
-      <div className="min-h-28 rounded-control bg-[var(--bp-field-secondary)] p-6 text-sm text-[var(--bp-text-muted)]">
+      <div className="min-h-28 rounded-control bg-hover p-6 text-body text-ink-2">
         {mode === "list"
           ? "List mode gives source facts the reading order."
           : "Map mode gives geography the center of gravity."}
@@ -154,10 +149,10 @@ function Comparison() {
     <main className="mx-auto grid max-w-5xl gap-8 py-6">
       <header className="max-w-3xl">
         <p className="eyebrow-strong">Toolbar directions</p>
-        <h1 className="mt-4 text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-5xl">
+        <h1 className="mt-4 text-page font-medium leading-tight tracking-display sm:text-hero">
           Choose how local controls gather.
         </h1>
-        <p className="mt-4 text-sm leading-6 text-[var(--bp-text-muted)]">
+        <p className="mt-4 text-body leading-body text-ink-2">
           Three densities for the same capability. Compare reading order,
           wrapping, keyboard focus, and whether the boundary earns its space.
         </p>

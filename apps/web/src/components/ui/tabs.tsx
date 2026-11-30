@@ -20,7 +20,7 @@ function TabsList({
       ref={ref}
       data-slot="tabs-list"
       className={cn(
-        "relative isolate inline-flex h-auto items-center justify-center gap-0 overflow-x-auto text-muted-foreground scrollbar-hide",
+        "relative isolate inline-flex h-auto items-center justify-center gap-0 overflow-x-auto text-ink-2 scrollbar-hide",
         className,
       )}
       {...props}
@@ -43,7 +43,7 @@ function TabsIndicator({
       aria-hidden="true"
       data-slot="tabs-indicator"
       className={cn(
-        "pointer-events-none absolute left-0 top-1 z-0 h-auto w-(--active-tab-width) translate-x-(--active-tab-left) rounded-control bg-[var(--bp-signal-surface)] transition-[translate,width] duration-[var(--bp-motion-state)] ease-[var(--bp-ease-settle)] motion-reduce:transition-none",
+        "pointer-events-none absolute left-0 top-1 z-0 h-auto w-(--active-tab-width) translate-x-(--active-tab-left) rounded-control bg-live-tint transition-[translate,width] duration-[var(--duration-snap)] ease-[var(--ease-settle)] motion-reduce:transition-none",
         className,
       )}
       {...props}
@@ -61,8 +61,8 @@ function TabsTrigger({
       ref={ref}
       data-slot="tabs-trigger"
       className={cn(
-        "relative z-[1] inline-flex shrink-0 items-center justify-center whitespace-normal text-sm font-medium transition-[color,opacity] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)]",
-        "data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[active]:text-[var(--bp-signal-ink)]",
+        "relative z-[1] inline-flex shrink-0 items-center justify-center whitespace-normal text-body font-medium transition-[color,opacity] duration-[var(--duration-micro)] ease-[var(--ease-out)]",
+        "data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[active]:text-link",
         className,
       )}
       {...props}

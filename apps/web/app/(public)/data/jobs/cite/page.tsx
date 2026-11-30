@@ -29,8 +29,8 @@ export const metadata: Metadata = publicPageMetadata({
 });
 
 const row = "grid gap-4 lg:grid-cols-4 lg:gap-8";
-const label = "text-[15px] font-medium text-[var(--bp-text)]";
-const muted = "text-[13px] leading-6 text-[var(--bp-text-muted)]";
+const label = "text-body font-medium text-ink";
+const muted = "text-control leading-body text-ink-2";
 
 export default function Page() {
   const occupations = citationOccupations();
@@ -72,10 +72,10 @@ export default function Page() {
               Buffalo Jobs Data
             </Link>
           </p>
-          <h1 className="mt-4 text-[28px] font-medium leading-[1.1] tracking-[-0.03em] text-[var(--bp-text)]">
+          <h1 className="mt-4 text-number font-medium leading-tight tracking-display text-ink">
             Cite Buffalo jobs
           </h1>
-          <p className="mt-3 text-[15px] leading-6 text-[var(--bp-text-muted)]">
+          <p className="mt-3 text-body leading-body text-ink-2">
             Pick an occupation. Copy a paragraph for a grant, a story or a
             report, with the figures behind it and a citation for each source.
           </p>

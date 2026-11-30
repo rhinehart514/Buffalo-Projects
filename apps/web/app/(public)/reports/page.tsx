@@ -42,11 +42,11 @@ export default function ReportsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <p className="text-sm text-[var(--bp-signal-ink)]">Reports</p>
-      <h1 className="mt-4 text-[40px] font-semibold leading-[1] tracking-[-0.04em] text-[var(--bp-text)] sm:text-[54px]">
+      <p className="text-body text-link">Reports</p>
+      <h1 className="mt-4 text-hero font-medium leading-tight tracking-display text-ink sm:text-hero">
         Buffalo jobs reports
       </h1>
-      <p className="mt-6 max-w-[60ch] text-[15px] leading-7 text-[var(--bp-text-muted)]">
+      <p className="mt-6 max-w-[60ch] text-body leading-body text-ink-2">
         What Buffalo and Western New York employers are posting, read from their
         own career systems. Each report links its data and{" "}
         <Link
@@ -61,7 +61,7 @@ export default function ReportsPage() {
         </Link>
         .
       </p>
-      <p className="mt-4 max-w-[60ch] text-[15px] leading-7 text-[var(--bp-text-muted)]">
+      <p className="mt-4 max-w-[60ch] text-body leading-body text-ink-2">
         Today we read {coverage.employers.read.toLocaleString("en-US")} of the{" "}
         {coverage.employers.filed.toLocaleString("en-US")} Western New York
         employers that filed a {coverage.employers.planYear} Form 5500 for a
@@ -74,19 +74,16 @@ export default function ReportsPage() {
         </Link>
         .
       </p>
-      <ol className="mt-12 border-t border-[var(--bp-border)]">
+      <ol className="mt-12 border-t border-line">
         {PUBLISHED_REPORTS.map((report) => (
-          <li
-            key={report.path}
-            className="border-b border-[var(--bp-border)] py-6"
-          >
-            <p className="text-[12px] text-[var(--bp-text-muted)]">
+          <li key={report.path} className="border-b border-line py-6">
+            <p className="text-meta text-ink-2">
               Published{" "}
               <time dateTime={report.publishedOn}>
                 {formatBuffaloDate(report.publishedOn)}
               </time>
             </p>
-            <h2 className="mt-2 text-[22px] font-medium tracking-[-0.02em] text-[var(--bp-text)]">
+            <h2 className="mt-2 text-title font-medium tracking-display text-ink">
               <Link
                 className="underline-offset-4 hover:underline"
                 href={report.path}
@@ -94,7 +91,7 @@ export default function ReportsPage() {
                 {report.title}
               </Link>
             </h2>
-            <p className="mt-2 max-w-[60ch] text-[14px] leading-6 text-[var(--bp-text-muted)]">
+            <p className="mt-2 max-w-[60ch] text-body leading-body text-ink-2">
               {report.summary}
             </p>
           </li>

@@ -27,7 +27,7 @@ export function SaveOccupationContent({
         >
           Sign in to keep it
         </ButtonLink>
-        <p className="mt-2 text-[12px] leading-5 text-[var(--bp-text-muted)]">
+        <p className="mt-2 text-meta leading-body text-ink-2">
           Copying needs no account. An account keeps your occupations in one
           place, each with today’s figures.
         </p>
@@ -47,10 +47,7 @@ export function SaveOccupationContent({
       >
         {kept ? "Kept in your occupations. Remove" : "Keep this occupation"}
       </Button>
-      <p
-        role="status"
-        className="mt-2 text-[12px] leading-5 text-[var(--bp-text-muted)]"
-      >
+      <p role="status" className="mt-2 text-meta leading-body text-ink-2">
         {saved.error ?? ""}
       </p>
     </div>

@@ -20,11 +20,11 @@
   scrollbar-width: none;
   padding: 6px;
   border-radius: 14px;
-  background: var(--surface-inverse);
-  box-shadow: var(--fi-shadow-raise);
-  font-family: var(--bp-type-interface);
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-label);
+  background: var(--color-ink);
+  box-shadow: 0 0 transparent;
+  font-family: var(--font-sans);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
   user-select: none;
 }
 
@@ -39,9 +39,9 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px 6px;
-  font-size: var(--fi-type-mono-sm);
-  font-weight: var(--fi-w-name);
-  color: var(--ink-inverse);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-inverse);
   opacity: 0.6;
 }
 
@@ -49,10 +49,10 @@
   all: unset;
   padding: 8px 10px;
   border-radius: 8px;
-  color: var(--ink-inverse);
+  color: var(--color-inverse);
   opacity: 0.7;
   cursor: pointer;
-  transition: opacity var(--fi-quick) var(--ease-exit);
+  transition: opacity var(--duration-micro) var(--ease-exit);
 }
 
 .list a:hover {
@@ -60,22 +60,22 @@
 }
 
 .list a[aria-current="true"] {
-  background: var(--fi-blue);
-  color: var(--fi-on-blue);
+  background: var(--color-action);
+  color: var(--color-inverse);
   opacity: 1;
-  font-weight: var(--fi-w-name);
+  font-weight: var(--font-weight-medium);
 }
 
 .list a:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
 .note {
   padding: 4px 10px;
-  font-size: var(--fi-type-mono-sm);
-  line-height: var(--fi-lh-label);
-  color: var(--ink-inverse);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+  color: var(--color-inverse);
   opacity: 0.55;
 }
 

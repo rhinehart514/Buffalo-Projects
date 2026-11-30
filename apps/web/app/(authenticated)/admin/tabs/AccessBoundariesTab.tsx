@@ -80,21 +80,17 @@ export function AccessBoundariesTab({
 
       <section className={ADMIN_PANEL_CLASS}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-foreground">
-            Access boundaries
-          </h2>
-          <span className="text-xs text-foreground-secondary">
-            Explicit role limits
-          </span>
+          <h2 className="text-body font-medium text-ink">Access boundaries</h2>
+          <span className="text-meta text-ink-2">Explicit role limits</span>
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {boundaryRows.map((row) => (
             <div key={row.title} className={cn(ADMIN_ROW_CLASS, "p-4")}>
-              <div className="flex items-center gap-2 text-foreground">
-                <span className="text-foreground-secondary">{row.icon}</span>
-                <h3 className="text-sm font-semibold">{row.title}</h3>
+              <div className="flex items-center gap-2 text-ink">
+                <span className="text-ink-2">{row.icon}</span>
+                <h3 className="text-body font-medium">{row.title}</h3>
               </div>
-              <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+              <p className="mt-2 text-body leading-body text-ink-2">
                 {row.detail}
               </p>
             </div>
@@ -104,23 +100,20 @@ export function AccessBoundariesTab({
 
       <section className={ADMIN_PANEL_CLASS} aria-busy={buildersLoading}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-foreground">
+          <h2 className="text-body font-medium text-ink">
             Builder access states
           </h2>
-          <span className="text-xs text-foreground-secondary">
+          <span className="text-meta text-ink-2">
             {buildersLoading ? "Loading…" : `${builders.length} builders`}
           </span>
         </div>
         {buildersLoading ? (
-          <p
-            role="status"
-            className="py-10 text-center text-sm text-foreground-secondary"
-          >
+          <p role="status" className="py-10 text-center text-body text-ink-2">
             Loading builder access records…
           </p>
         ) : buildersError ? (
           <div className="flex flex-col items-center gap-3 py-10 text-center">
-            <p role="alert" className="text-sm text-destructive">
+            <p role="alert" className="text-body text-error-ink">
               {buildersError}
             </p>
             {onRetry ? (
@@ -135,7 +128,7 @@ export function AccessBoundariesTab({
             ) : null}
           </div>
         ) : builders.length === 0 ? (
-          <p className="py-10 text-center text-sm text-foreground-secondary">
+          <p className="py-10 text-center text-body text-ink-2">
             No builder access records yet.
           </p>
         ) : (
@@ -144,16 +137,16 @@ export function AccessBoundariesTab({
               <div key={builder.uid} className={ADMIN_ROW_CLASS}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">
+                    <p className="truncate text-body font-medium text-ink">
                       @{builder.handle}
                     </p>
-                    <p className="mt-0.5 text-xs text-foreground-secondary">
+                    <p className="mt-0.5 text-meta text-ink-2">
                       {builder.email}
                     </p>
                   </div>
                   <Tag size="sm">{builder.status ?? "active"}</Tag>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-2 text-xs text-foreground-secondary">
+                <div className="mt-3 flex flex-wrap gap-2 text-meta text-ink-2">
                   <span className={ADMIN_MUTED_TAG_CLASS}>
                     {builderVisibilityLabel(builder)}
                   </span>

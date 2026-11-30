@@ -17,7 +17,7 @@ const toggleVariants = cva("ui-selection", {
     },
     size: { sm: "ui-size-sm", md: "ui-size-md" },
   },
-  compoundVariants: [{ variant: "filter", size: "md", class: "text-sm" }],
+  compoundVariants: [{ variant: "filter", size: "md", class: "text-body" }],
   defaultVariants: { variant: "default", size: "md" },
 });
 

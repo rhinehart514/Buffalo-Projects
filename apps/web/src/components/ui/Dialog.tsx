@@ -109,10 +109,10 @@ export const Drawer = {
 } as const;
 
 const dialogBackdropClassName =
-  "fixed inset-0 z-50 bg-foreground/45 transition-opacity duration-[var(--bp-motion-enter)] ease-[var(--bp-ease-enter)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:duration-[var(--bp-motion-exit)] data-[ending-style]:ease-[var(--bp-ease-exit)] data-[instant]:transition-none motion-reduce:transition-none";
+  "fixed inset-0 z-50 bg-ink/45 transition-opacity duration-[var(--duration-settle)] ease-[var(--ease-out)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:duration-[var(--duration-exit)] data-[ending-style]:ease-[var(--ease-exit)] data-[instant]:transition-none motion-reduce:transition-none";
 
 const dialogPopupClassName =
-  "ui-confirm-dialog fixed left-1/2 top-1/2 z-50 w-[calc(100vw-3rem)] max-w-lg origin-center [transform:translate(-50%,-50%)] p-6 text-card-foreground transition-[opacity,transform] duration-[var(--bp-motion-enter)] ease-[var(--bp-ease-enter)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:[transform:translate(-50%,-50%)_translateY(3px)_scale(.985)] data-[ending-style]:[transform:translate(-50%,-50%)_translateY(3px)_scale(.985)] data-[ending-style]:duration-[var(--bp-motion-exit)] data-[ending-style]:ease-[var(--bp-ease-exit)] data-[instant]:transition-none motion-reduce:transition-none";
+  "ui-confirm-dialog fixed left-1/2 top-1/2 z-50 w-[calc(100vw-3rem)] max-w-lg origin-center [transform:translate(-50%,-50%)] p-6 text-ink transition-[opacity,transform] duration-[var(--duration-settle)] ease-[var(--ease-out)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:[transform:translate(-50%,-50%)_translateY(3px)_scale(.985)] data-[ending-style]:[transform:translate(-50%,-50%)_translateY(3px)_scale(.985)] data-[ending-style]:duration-[var(--duration-exit)] data-[ending-style]:ease-[var(--ease-exit)] data-[instant]:transition-none motion-reduce:transition-none";
 
 /** Blocking confirmation dialog with Buffalo's established visual treatment. */
 
@@ -168,11 +168,11 @@ export function ConfirmDialog({
           }
           className={cn(dialogPopupClassName, "focus:outline-hidden")}
         >
-          <Dialog.Title className="text-base font-semibold text-foreground">
+          <Dialog.Title className="text-body font-medium text-ink">
             {title}
           </Dialog.Title>
           {description && (
-            <Dialog.Description className="mt-2 text-sm text-foreground-secondary">
+            <Dialog.Description className="mt-2 text-body text-ink-2">
               {description}
             </Dialog.Description>
           )}
@@ -184,7 +184,7 @@ export function ConfirmDialog({
                   variant="ghost"
                   size="md"
                   disabled={loading}
-                  className="text-foreground-secondary hover:text-foreground"
+                  className="text-ink-2 hover:text-ink"
                 >
                   {cancelLabel}
                 </Button>
@@ -198,8 +198,7 @@ export function ConfirmDialog({
               status={loading ? "pending" : undefined}
               onClick={onConfirm}
               className={cn(
-                destructive &&
-                  "bg-destructive/10 text-destructive hover:bg-destructive/15",
+                destructive && "bg-error/10 text-error-ink hover:bg-error/15",
               )}
             >
               {confirmLabel}

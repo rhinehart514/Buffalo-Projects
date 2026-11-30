@@ -2,9 +2,7 @@
   "$schema": "./node_modules/react-cosmos/config.schema.json",
   "plugins": ["react-cosmos-plugin-vite"],
   "globalImports": [
-    "./src/styles/tokens.generated.css",
     "./src/styles/globals.css",
-    "./src/styles/buffalo-foundation.css",
     "./src/styles/component-foundation.css"
   ],
   "ignore": ["**/.next/**", "**/coverage/**", "**/node_modules/**"],

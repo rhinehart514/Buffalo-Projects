@@ -32,14 +32,9 @@ export function FigureCaption({
 }) {
   return (
     <figcaption
-      className={cn(
-        "text-[13px] leading-5 text-[var(--bp-text-muted)]",
-        className,
-      )}
+      className={cn("text-control leading-body text-ink-2", className)}
     >
-      <span className="mr-2 font-medium text-[var(--bp-text)]">
-        Fig. {number}
-      </span>
+      <span className="mr-2 font-medium text-ink">Fig. {number}</span>
       {children}
     </figcaption>
   );
@@ -67,17 +62,13 @@ export function FigureTile({
       )}
       style={order(position)}
     >
-      <p className="text-[13px] leading-5 text-[var(--bp-text-muted)]">
-        {label}
-      </p>
+      <p className="text-control leading-body text-ink-2">{label}</p>
       <div>
-        <p className="text-[36px] leading-none tracking-[-0.035em] tabular-nums text-[var(--bp-text)]">
+        <p className="text-page leading-tight tracking-display tabular-nums text-ink">
           {value}
         </p>
         {note ? (
-          <p className="mt-2 text-[13px] leading-5 text-[var(--bp-text-muted)]">
-            {note}
-          </p>
+          <p className="mt-2 text-control leading-body text-ink-2">{note}</p>
         ) : null}
       </div>
     </div>
@@ -162,24 +153,22 @@ export function WageLadderDiagram({
     null;
   return (
     <div aria-hidden>
-      <p className="mb-4 flex min-h-5 flex-wrap gap-x-3 text-[13px] leading-5">
+      <p className="mb-4 flex min-h-5 flex-wrap gap-x-3 text-control leading-body">
         <span
           className={
-            named?.socCode === socCode
-              ? styles["blueText"]
-              : "text-[var(--bp-text)]"
+            named?.socCode === socCode ? styles["blueText"] : "text-ink"
           }
         >
           {named?.title}
         </span>
         {named ? (
-          <span className="tabular-nums text-[var(--bp-text-muted)]">
+          <span className="tabular-nums text-ink-2">
             {thousands(named.entry)} to {thousands(named.experienced)}
           </span>
         ) : null}
       </p>
       <div className="flex h-60 gap-4">
-        <div className="flex w-12 shrink-0 flex-col justify-between text-[13px] leading-none text-[var(--bp-text-muted)]">
+        <div className="flex w-12 shrink-0 flex-col justify-between text-control leading-tight text-ink-2">
           <span>{thousands(ladder.high)}</span>
           <span>{thousands(middle)}</span>
           <span>{thousands(ladder.low)}</span>
@@ -319,11 +308,11 @@ export function WageFieldDiagram({
           />
         ))}
       </div>
-      <div className="mt-2 flex justify-between gap-4 text-[13px] leading-5 text-[var(--bp-text-muted)]">
+      <div className="mt-2 flex justify-between gap-4 text-control leading-body text-ink-2">
         <span className="shrink-0">
           {placed[0] ? thousands(placed[0].wage) : ""} a year
         </span>
-        <span className="min-w-0 truncate text-center tabular-nums text-[var(--bp-text)]">
+        <span className="min-w-0 truncate text-center tabular-nums text-ink">
           {named
             ? `${named.title} · ${thousands(named.wage)} · ${named.jobs.toLocaleString("en-US")} jobs`
             : ""}

@@ -28,18 +28,18 @@
 
 .domain {
   margin-bottom: 12px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   font-variant-numeric: tabular-nums;
 }
 
 .name {
   margin: 0;
-  color: var(--fi-ink);
+  color: var(--color-ink);
   font-size: clamp(36px, 4vw, 56px);
-  font-weight: var(--fi-w-name);
-  letter-spacing: -0.03em;
-  line-height: 1.02;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -47,16 +47,16 @@
 .line {
   max-width: 52ch;
   margin: 16px 0 0;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-lead);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   text-wrap: pretty;
 }
 
 .brought {
   margin: 8px 0 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
 }
 
 /* Send, then the quiet tools on its line, all one height. */
@@ -80,33 +80,33 @@
   gap: 8px;
   padding: 0 12px;
   border: 0;
-  border-radius: var(--fi-r-pill);
+  border-radius: var(--radius-pill);
   background: none;
-  color: var(--fi-text-2);
+  color: var(--color-ink-2);
   cursor: pointer;
   font: inherit;
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color var(--fi-quick) ease-out,
-    color var(--fi-quick) ease-out;
+    background-color var(--duration-micro) ease-out,
+    color var(--duration-micro) ease-out;
 }
 
 .tool > svg {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 @media (hover: hover) {
   .tool:hover {
-    background: var(--fi-sunk);
-    color: var(--fi-ink);
+    background: var(--color-well);
+    color: var(--color-ink);
   }
 }
 
 .tool[aria-expanded="true"] {
-  background: var(--fi-sunk);
+  background: var(--color-well);
 }
 
 @media (pointer: coarse) {
@@ -120,15 +120,15 @@
 }
 
 .tool:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
 /* Nobody opened it yet: one quiet line under Send, not a section. */
 .nobody {
   margin: 14px 0 0;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
 }
 
 /* ── Its picture ──────────────────────────────────────────────────── */
@@ -137,9 +137,9 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 1200 / 750;
-  border-radius: var(--fi-r-frame);
-  background: var(--fi-sunk);
-  box-shadow: inset 0 0 0 1px var(--fi-image-edge);
+  border-radius: var(--radius-card);
+  background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .picture img {
@@ -161,15 +161,15 @@
   align-items: center;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: var(--fi-r-pill);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
-  color: var(--fi-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
   cursor: pointer;
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   opacity: 0;
-  transition: opacity var(--fi-quick) ease-out;
+  transition: opacity var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
@@ -198,7 +198,7 @@
 
 .replace:has(input:focus-visible),
 .addPicture:has(input:focus-visible) {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -212,15 +212,15 @@
   justify-content: flex-end;
   gap: 12px;
   padding: 16px;
-  border-radius: var(--fi-r-frame);
-  background: var(--fi-sunk);
+  border-radius: var(--radius-card);
+  background: var(--color-well);
   cursor: pointer;
-  transition: background-color var(--fi-quick) ease-out;
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
   .addPicture:hover {
-    background: var(--fi-sunk2);
+    background: var(--color-hover);
   }
 }
 
@@ -235,9 +235,9 @@
   place-items: center;
   margin-bottom: auto;
   border-radius: 50%;
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
-  color: var(--fi-ink);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
 }
 
 .addPicture > span:last-child {
@@ -247,15 +247,15 @@
 }
 
 .addPicture b {
-  color: var(--fi-ink);
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .addPicture b + span {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-body);
 }
 
 /* Removing sits at the foot as a quiet line of text: it is never the move. */
@@ -267,14 +267,14 @@
 .foot :is(button:not([data-tone="bad"])) {
   padding-inline: 0;
   background: none;
-  color: var(--fi-muted);
-  font-weight: var(--fi-w-body);
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
 }
 
 @media (hover: hover) {
   .foot :is(button:not([data-tone="bad"])):hover {
     background: none;
-    color: var(--fi-ink);
+    color: var(--color-ink);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -351,9 +351,9 @@
   margin: 0;
   padding: 16px;
   border: 1px solid transparent;
-  border-radius: var(--fi-r-frame);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-float);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
   list-style: none;
 }
 
@@ -364,16 +364,16 @@
   align-items: center;
   gap: 6px;
   padding: 10px 4px 8px;
-  border-radius: var(--fi-r-control);
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-label);
-  transition: background-color var(--fi-quick) ease-out;
+  border-radius: var(--radius-control);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 .fan > li[data-over] {
-  background: var(--fi-blue-soft);
-  color: var(--fi-blue-text);
-  font-weight: var(--fi-w-name);
+  background: var(--color-live-tint);
+  color: var(--color-link);
+  font-weight: var(--font-weight-medium);
 }
 
 .inHand {
@@ -384,12 +384,12 @@
   gap: 10px;
   padding: 6px 14px 6px 6px;
   border: 1px solid transparent;
-  border-radius: var(--fi-r-pill);
-  background: var(--fi-dark);
-  box-shadow: var(--fi-shadow-float);
-  color: var(--fi-on-dark);
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  box-shadow: var(--shadow-float);
+  color: var(--color-inverse);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   pointer-events: none;
   rotate: -2deg;
   translate: 12px 12px;
@@ -397,7 +397,7 @@
 }
 
 .inHand[data-over] {
-  background: var(--fi-blue);
+  background: var(--color-action);
   rotate: 0deg;
 }
 
@@ -419,10 +419,10 @@
 
 .lower > section {
   padding: 24px 24px 20px;
-  border: 1px solid var(--fi-plate-edge, transparent);
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border: 1px solid var(--color-line, transparent);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 @media (max-width: 640px) {
@@ -448,10 +448,10 @@
   min-height: 56px;
   align-items: center;
   padding: 8px;
-  border-radius: var(--fi-r-control);
+  border-radius: var(--radius-control);
   column-gap: 12px;
   grid-template-columns: 28px minmax(0, 1fr) auto auto;
-  transition: background-color var(--fi-quick) ease-out;
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 .hosts > li {
@@ -461,7 +461,7 @@
 @media (hover: hover) {
   .sends > li:hover,
   .hosts > li:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
@@ -474,49 +474,49 @@
 
 .sendWho > b {
   overflow: hidden;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sendWho > :is(span, a) {
   overflow: hidden;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sendWho > a:hover {
-  color: var(--fi-ink);
+  color: var(--color-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .sendWho > a:focus-visible {
   border-radius: 4px;
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
 .sendState {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-body);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .sendState[data-opened] {
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 .sends .tool,
 .hosts .tool {
   height: 32px;
-  font-size: var(--fi-type-label);
+  font-size: var(--text-control);
 }
 
 /* A phone: what they did goes under who they are; the link stays at the end. */
@@ -533,7 +533,7 @@
   .sends .sendState {
     grid-column: 2;
     grid-row: 2;
-    font-size: var(--fi-type-label);
+    font-size: var(--text-control);
     white-space: normal;
   }
 
@@ -559,9 +559,9 @@
   align-items: center;
   gap: 4px;
   min-height: 32px;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
 }
 
@@ -572,7 +572,7 @@
 
 .all:focus-visible {
   border-radius: 4px;
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -593,14 +593,14 @@
 
 .openedHead > h2 {
   margin: 0;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .openedHead > span {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   font-variant-numeric: tabular-nums;
 }
 
@@ -632,16 +632,16 @@
   inset: auto 2px 0;
   height: 2px;
   border-radius: 1px;
-  background: var(--fi-sunk2);
+  background: var(--color-hover);
   content: "";
 }
 
 .lane > li:not([data-empty])::after {
-  background: var(--fi-ink);
+  background: var(--color-ink);
 }
 
 .lane > li[data-today]::after {
-  background: var(--fi-blue);
+  background: var(--color-action);
 }
 
 .laneFace {
@@ -659,10 +659,10 @@
   height: 15px;
   padding: 0 3px;
   border-radius: 8px;
-  background: var(--fi-ink);
-  color: var(--fi-plate);
-  font-family: var(--fi-mono);
-  font-size: 9.5px;
+  background: var(--color-ink);
+  color: var(--color-card);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
   font-style: normal;
   line-height: 15px;
   text-align: center;
@@ -679,8 +679,8 @@
   position: relative;
   height: 16px;
   margin-top: -8px;
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
   font-variant-numeric: tabular-nums;
 }
 
@@ -693,7 +693,7 @@
 
 .laneAxis > span[data-today] {
   inset-inline-end: 0;
-  color: var(--fi-blue-text);
+  color: var(--color-link);
   translate: 0 0;
 }
 
@@ -713,7 +713,7 @@
   max-width: 100%;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  line-height: 1.25;
+  line-height: var(--leading-snug);
   text-align: center;
 }
 
@@ -738,7 +738,7 @@
 
 /* A section's name, a step above its rows. */
 .openedHead > h2 {
-  font-size: var(--fi-type-section);
-  font-weight: var(--fi-w-title);
-  letter-spacing: -0.015em;
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }

@@ -4,14 +4,14 @@
    sections rise when they scroll into view (October13Motion sets
    data-shown). Reduced motion gets short fades. */
 .page {
-  --ink: var(--bp-text);
-  --muted: var(--bp-text-muted);
-  --signal: var(--bp-signal-active);
-  --rule: var(--bp-border-soft);
-  --on-ink: var(--bp-field);
+  --ink: var(--color-ink);
+  --muted: var(--color-ink-2);
+  --signal: var(--color-action);
+  --rule: var(--color-line);
+  --on-ink: var(--color-canvas);
   --on-ink-signal: color-mix(in oklab, var(--signal) 68%, white);
   --tile: color-mix(in oklab, var(--ink) 92%, white);
-  --display: var(--font-franklin), var(--font-inter), sans-serif;
+  --display: var(--font-display), var(--font-sans), sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --dur-press: 120ms;
   --dur-hover: 150ms;
@@ -30,7 +30,7 @@
 }
 
 .frame {
-  width: min(76rem, calc(100% - 2 * var(--bp-layout-gutter)));
+  width: min(76rem, calc(100% - 2 * clamp(1rem, 3vw, 4rem)));
   margin-inline: auto;
 }
 
@@ -257,7 +257,7 @@
   gap: 0.375rem;
   padding: 0.3125rem 0.75rem;
   border-radius: 999px;
-  color: var(--bp-on-signal);
+  color: var(--color-inverse);
   background: var(--signal);
   font-size: 0.6875rem;
   font-weight: 600;
@@ -269,7 +269,7 @@
 
 @media (hover: hover) {
   .pill:hover {
-    background: hsl(var(--primary-hover));
+    background: var(--color-action-hover);
   }
 }
 

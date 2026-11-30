@@ -18,45 +18,42 @@ export function JobsEditionArchive({
 }) {
   return (
     <section
-      className="mt-16 max-w-[72ch] border-t border-border pt-8"
+      className="mt-16 max-w-[72ch] border-t border-line pt-8"
       aria-labelledby="jobs-edition-archive"
     >
-      <h2
-        id="jobs-edition-archive"
-        className="text-[22px] font-medium text-foreground"
-      >
+      <h2 id="jobs-edition-archive" className="text-title font-medium text-ink">
         Every edition
       </h2>
-      <p className="mt-3 text-[15px] leading-7 text-[var(--bp-text-muted)]">
+      <p className="mt-3 text-body leading-body text-ink-2">
         A new edition is published early each month from the last snapshot of
         the month before.{" "}
         <Link
-          className="focus-blue text-foreground underline underline-offset-4"
+          className="focus-blue text-ink underline underline-offset-4"
           href={JOBS_EDITIONS_PATH}
         >
           The Buffalo jobs report
         </Link>{" "}
         always shows the newest one.
       </p>
-      <ol className="mt-6 border-t border-border">
+      <ol className="mt-6 border-t border-line">
         {editions.map((edition) => (
           <li
             key={edition.edition}
-            className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border py-3 text-[15px]"
+            className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line py-3 text-body"
           >
             {edition.edition === current ? (
-              <span className="text-[var(--bp-text)]">
+              <span className="text-ink">
                 {edition.monthLabel} (shown above)
               </span>
             ) : (
               <Link
-                className="focus-blue text-foreground underline underline-offset-4"
+                className="focus-blue text-ink underline underline-offset-4"
                 href={jobsEditionPath(edition.edition)}
               >
                 {edition.monthLabel}
               </Link>
             )}
-            <span className="text-[13px] tabular-nums text-[var(--bp-text-muted)]">
+            <span className="text-control tabular-nums text-ink-2">
               {edition.openings.toLocaleString("en-US")} openings, published{" "}
               <time dateTime={edition.publishedOn}>
                 {formatBuffaloDate(edition.publishedOn)}

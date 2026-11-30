@@ -46,29 +46,27 @@ export function PublicCohortList({
   }
   return (
     <section className="my-8" aria-label="Published cohorts">
-      <h2 className="text-2xl font-semibold">Groups continuing together</h2>
+      <h2 className="text-title font-medium">Groups continuing together</h2>
       {failed ? (
         <p className="mt-3">
           Published cohorts could not be loaded. Please try again later.
         </p>
       ) : !items.length ? (
-        <p className="mt-3 text-foreground-secondary">
+        <p className="mt-3 text-ink-2">
           Groups appear here when their hosts publish a summary.
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-border">
+        <ul className="mt-4 divide-y divide-line">
           {items.map((cohort) => (
             <li key={cohort.id} className="py-5">
               <Link
-                className="text-lg font-semibold underline underline-offset-4"
+                className="text-title font-medium underline underline-offset-4"
                 href={`/cohorts/${cohort.slug}`}
               >
                 {cohort.name}
               </Link>
-              <p className="mt-2 text-foreground-secondary">{cohort.purpose}</p>
-              <p className="mt-2 text-sm text-foreground-secondary">
-                {cohort.cadence}
-              </p>
+              <p className="mt-2 text-ink-2">{cohort.purpose}</p>
+              <p className="mt-2 text-body text-ink-2">{cohort.cadence}</p>
             </li>
           ))}
         </ul>

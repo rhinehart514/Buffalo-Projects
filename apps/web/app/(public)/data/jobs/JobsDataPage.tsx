@@ -63,14 +63,14 @@ function percent(count: number, of: number): string {
   return of > 0 ? `${Math.round((count / of) * 100)}%` : "—";
 }
 
-const prose = "text-[15px] leading-7 text-[var(--bp-text-muted)]";
-const strong = "font-medium text-[var(--bp-text)]";
+const prose = "text-body leading-body text-ink-2";
+const strong = "font-medium text-ink";
 
 function Heading({ id, children }: { id: string; children: ReactNode }) {
   return (
     <h2
       id={id}
-      className="scroll-mt-24 text-[20px] font-semibold tracking-[-0.02em] text-[var(--bp-text)]"
+      className="scroll-mt-24 text-title font-medium tracking-display text-ink"
     >
       {children}
     </h2>
@@ -89,24 +89,24 @@ function Preview({
   return (
     <section aria-labelledby="preview">
       <Heading id="preview">Today’s jobs</Heading>
-      <p className="mt-1 text-[13px] text-[var(--bp-text-muted)]">
+      <p className="mt-1 text-control text-ink-2">
         {rows.length} of {number(total)} rows in jobs.csv: the newest job at
         each of the {rows.length} employers with the most listed
       </p>
-      <p className="mt-3 text-[12px] text-[var(--bp-text-muted)] sm:hidden">
+      <p className="mt-3 text-meta text-ink-2 sm:hidden">
         Scroll the table sideways for every column.
       </p>
       <div
-        className="mt-2 max-w-full overflow-x-auto rounded-xl border border-[var(--bp-border)] bg-[var(--bp-surface)] sm:mt-4"
+        className="mt-2 max-w-full overflow-x-auto rounded-menu border border-line bg-card sm:mt-4"
         role="region"
         aria-label="Today’s jobs table"
       >
-        <table className="w-full min-w-140 border-collapse text-[13px] leading-5">
+        <table className="w-full min-w-140 border-collapse text-control leading-body">
           <caption className="sr-only">
             The newest jobs in the jobs file
           </caption>
           <thead>
-            <tr className="border-b border-[var(--bp-border)] text-left font-mono text-[11px] text-[var(--bp-text-muted)]">
+            <tr className="border-b border-line text-left font-sans text-micro text-ink-2">
               {PREVIEW_COLUMNS.map((heading) => (
                 <th key={heading} scope="col" className="px-3 py-2 font-normal">
                   {heading}
@@ -118,23 +118,23 @@ function Preview({
             {rows.map((row, index) => (
               <tr
                 key={row.id ?? index}
-                className="border-b border-[var(--bp-border-soft)] last:border-b-0"
+                className="border-b border-line last:border-b-0"
               >
-                <td className="min-w-[15rem] px-3 py-2 text-[var(--bp-text)]">
+                <td className="min-w-[15rem] px-3 py-2 text-ink">
                   {row.title}
                 </td>
-                <td className="min-w-[10rem] px-3 py-2 text-[var(--bp-text)]">
+                <td className="min-w-[10rem] px-3 py-2 text-ink">
                   {row.employer}
                 </td>
-                <td className="whitespace-nowrap px-3 py-2 text-[var(--bp-text-muted)]">
+                <td className="whitespace-nowrap px-3 py-2 text-ink-2">
                   {row.place}
                 </td>
 
-                <td className="whitespace-nowrap px-3 py-2 tabular-nums text-[var(--bp-text)]">
+                <td className="whitespace-nowrap px-3 py-2 tabular-nums text-ink">
                   {row.pay ? (
                     formatPay(row.pay)
                   ) : (
-                    <span className="text-[var(--bp-text-muted)]">—</span>
+                    <span className="text-ink-2">—</span>
                   )}
                 </td>
               </tr>
@@ -154,21 +154,18 @@ function ColumnTable({
   columns: Readonly<Record<string, string>>;
 }) {
   return (
-    <table className="mt-3 w-full border-collapse text-[13px] leading-5">
+    <table className="mt-3 w-full border-collapse text-control leading-body">
       <caption className="sr-only">{caption}</caption>
       <tbody>
         {Object.entries(columns).map(([column, meaning]) => (
-          <tr
-            key={column}
-            className="border-b border-[var(--bp-border-soft)] align-top"
-          >
+          <tr key={column} className="border-b border-line align-top">
             <th
               scope="row"
-              className="w-[40%] break-all py-1.5 pr-4 text-left font-mono text-[12.5px] font-normal text-[var(--bp-text)] sm:w-[34%]"
+              className="w-[40%] break-all py-1.5 pr-4 text-left font-sans text-meta font-normal text-ink sm:w-[34%]"
             >
               {column}
             </th>
-            <td className="py-1.5 text-[var(--bp-text-muted)]">{meaning}</td>
+            <td className="py-1.5 text-ink-2">{meaning}</td>
           </tr>
         ))}
       </tbody>
@@ -184,11 +181,11 @@ function DaysListedChart({
   const longest = Math.max(...rows.map((row) => row.days), 1);
   return (
     <figure>
-      <figcaption className="text-[13px] text-[var(--bp-text-muted)]">
+      <figcaption className="text-control text-ink-2">
         Median days listed by sector, with closed postings counted. Sectors with
         fewer than ten are not shown.
       </figcaption>
-      <table className="mt-3 w-full border-collapse text-[14px] leading-6">
+      <table className="mt-3 w-full border-collapse text-body leading-body">
         <caption className="sr-only">
           Median days listed by sector, with the closed postings each median is
           taken over
@@ -205,7 +202,7 @@ function DaysListedChart({
             <tr key={row.sector}>
               <th
                 scope="row"
-                className="w-[42%] py-1.5 pr-4 text-left font-normal text-[var(--bp-text)] sm:w-[34%]"
+                className="w-[42%] py-1.5 pr-4 text-left font-normal text-ink sm:w-[34%]"
               >
                 {sectorLabel(row.sector)}
               </th>
@@ -213,15 +210,15 @@ function DaysListedChart({
                 <div className="flex items-center gap-2">
                   <div
                     aria-hidden="true"
-                    className="h-2 rounded-full bg-[var(--bp-signal-ink)]"
+                    className="h-2 rounded-full bg-link"
                     style={{ width: `${(row.days / longest) * 100}%` }}
                   />
-                  <span className="shrink-0 tabular-nums text-[var(--bp-text)]">
+                  <span className="shrink-0 tabular-nums text-ink">
                     {row.days}
                   </span>
                 </div>
               </td>
-              <td className="w-[4.5rem] py-1.5 text-right text-[12px] tabular-nums text-[var(--bp-text-muted)]">
+              <td className="w-[4.5rem] py-1.5 text-right text-meta tabular-nums text-ink-2">
                 {number(row.postings)}
               </td>
             </tr>
@@ -423,7 +420,7 @@ function Notes({
         </Link>
         .
       </p>
-      <p className="mt-4 text-[12px] leading-5 text-[var(--bp-text-muted)]">
+      <p className="mt-4 text-meta leading-body text-ink-2">
         Occupation codes are O*NET-SOC. {ONET_ATTRIBUTION}
       </p>
     </section>
@@ -438,8 +435,8 @@ function SidebarBlock({
   children: ReactNode;
 }) {
   return (
-    <div className="border-b border-[var(--bp-border)] py-5 first:pt-0 last:border-b-0 last:pb-0">
-      <h2 className="text-[13px] font-medium text-[var(--bp-text)]">{title}</h2>
+    <div className="border-b border-line py-5 first:pt-0 last:border-b-0 last:pb-0">
+      <h2 className="text-control font-medium text-ink">{title}</h2>
       {children}
     </div>
   );
@@ -461,12 +458,10 @@ function FileLink({
         download
         className="group flex items-baseline justify-between gap-3 py-1.5"
       >
-        <span className="font-mono text-[13px] text-[var(--bp-signal-ink)] underline-offset-4 group-hover:underline">
+        <span className="font-sans text-control text-link underline-offset-4 group-hover:underline">
           {name}
         </span>
-        <span className="text-[12px] tabular-nums text-[var(--bp-text-muted)]">
-          {detail}
-        </span>
+        <span className="text-meta tabular-nums text-ink-2">{detail}</span>
       </a>
     </li>
   );
@@ -483,7 +478,7 @@ function Sidebar({
   return (
     <aside
       aria-label="Download, license, and citation"
-      className="rounded-2xl border border-[var(--bp-border)] bg-[var(--bp-surface)] p-5"
+      className="rounded-card border border-line bg-card p-5"
     >
       <SidebarBlock title="Download">
         <ul className="mt-2">
@@ -498,15 +493,15 @@ function Sidebar({
             detail={`${number(summary.history.rows)} rows`}
           />
         </ul>
-        <p className="mt-2 text-[12px] leading-5 text-[var(--bp-text-muted)]">
+        <p className="mt-2 text-meta leading-body text-ink-2">
           Both rebuilt daily. Last update {asOf}.
         </p>
       </SidebarBlock>
       <SidebarBlock title="API">
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-[var(--bp-field-secondary)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--bp-text)]">
+        <pre className="mt-2 overflow-x-auto rounded-well bg-hover px-3 py-2 font-sans text-micro leading-body text-ink">
           {`curl ${SITE_URL}/api/jobs`}
         </pre>
-        <p className="mt-2 text-[12px] leading-5 text-[var(--bp-text-muted)]">
+        <p className="mt-2 text-meta leading-body text-ink-2">
           JSON, no key. Filter by sector, workMode, seniority, occupation,
           skill, or q.{" "}
           {/* A static file, not a page: a plain link, so nothing prefetches it. */}
@@ -520,7 +515,7 @@ function Sidebar({
         </p>
       </SidebarBlock>
       <SidebarBlock title="License">
-        <p className="mt-2 text-[13px] leading-5 text-[var(--bp-text-muted)]">
+        <p className="mt-2 text-control leading-body text-ink-2">
           <a
             className="underline underline-offset-4"
             href={DATA_LICENSE.url}
@@ -532,11 +527,11 @@ function Sidebar({
         </p>
       </SidebarBlock>
       <SidebarBlock title="Cite">
-        <p className="mt-2 select-all text-[12px] leading-5 text-[var(--bp-text-muted)]">
+        <p className="mt-2 select-all text-meta leading-body text-ink-2">
           Buffalo Projects. Buffalo Jobs Data. {SITE_URL}
           {DATA_JOBS_PATH}. Retrieved {asOf}.
         </p>
-        <p className="mt-2 text-[12px] leading-5 text-[var(--bp-text-muted)]">
+        <p className="mt-2 text-meta leading-body text-ink-2">
           <Link
             className="underline underline-offset-4"
             href={CITATION_KIT_PATH}
@@ -547,17 +542,17 @@ function Sidebar({
       </SidebarBlock>
       {reports.length > 0 ? (
         <SidebarBlock title="Monthly reports">
-          <ul className="mt-2 space-y-2 text-[13px] leading-5">
+          <ul className="mt-2 space-y-2 text-control leading-body">
             {reports.map((report) => (
               <li key={report.path}>
                 <Link
-                  className="text-[var(--bp-text)] underline-offset-4 hover:underline"
+                  className="text-ink underline-offset-4 hover:underline"
                   href={report.path}
                 >
                   {report.title}
                 </Link>{" "}
                 <a
-                  className="font-mono text-[11.5px] text-[var(--bp-signal-ink)] underline-offset-4 hover:underline"
+                  className="font-sans text-micro text-link underline-offset-4 hover:underline"
                   href={report.csvPath}
                   download
                 >
@@ -593,15 +588,15 @@ export function JobsDataPage({
   return (
     <article className="bp-system mx-auto w-full max-w-280 px-5 pb-20 pt-14 sm:px-8 sm:pt-20">
       <header className="max-w-[44rem]">
-        <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.035em] text-[var(--bp-text)] sm:text-[42px]">
+        <h1 className="text-page font-medium leading-tight tracking-display text-ink sm:text-hero">
           Buffalo Jobs Data
         </h1>
-        <p className="mt-4 text-[17px] leading-7 text-[var(--bp-text-muted)]">
+        <p className="mt-4 text-body leading-body text-ink-2">
           Job postings from {number(live.employers)} employers’ career sites in
           Buffalo and Western New York, read every day since{" "}
           {formatBuffaloDate(history.since)}. Free to download and reuse.
         </p>
-        <p className="mt-3 text-[13px] text-[var(--bp-text-muted)]">
+        <p className="mt-3 text-control text-ink-2">
           Updated{" "}
           <time dateTime={summary.asOf}>{formatBuffaloDate(summary.asOf)}</time>{" "}
           · {live.healthySources} of {live.sources} career sites read on the
@@ -618,14 +613,14 @@ export function JobsDataPage({
           <Findings summary={summary} />
           <section aria-labelledby="columns">
             <Heading id="columns">Columns</Heading>
-            <p className="mt-1 text-[13px] text-[var(--bp-text-muted)]">
+            <p className="mt-1 text-control text-ink-2">
               jobs.csv has one row per job listed today.
             </p>
             <ColumnTable
               caption="jobs.csv columns"
               columns={LIVE_JOBS_COLUMNS}
             />
-            <p className="mt-8 text-[13px] text-[var(--bp-text-muted)]">
+            <p className="mt-8 text-control text-ink-2">
               history.csv has one row each time a posting was listed. It has
               employer, title, sector, work_mode, seniority, degree, and the pay
               columns as above, plus these.

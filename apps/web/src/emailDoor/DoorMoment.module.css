@@ -6,8 +6,8 @@
   min-height: 100dvh;
   justify-content: center;
   padding: 56px 24px 0;
-  color: var(--fi-ink);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  color: var(--color-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
 
 .column {
@@ -21,18 +21,18 @@
 
 .title {
   margin: 0;
-  font-size: var(--text-3xl);
+  font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
-  line-height: var(--leading-none);
-  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-normal);
   text-wrap: balance;
 }
 
 .lead {
   margin: 12px 0 0;
-  color: var(--fi-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   text-wrap: pretty;
 }
 
@@ -62,15 +62,15 @@
     max-width: 520px;
     padding: 48px 56px 40px;
     border-radius: 24px;
-    background: var(--fi-plate);
+    background: var(--color-card);
     box-shadow:
-      0 0 0 1px var(--fi-plate-edge),
-      var(--fi-shadow-plate);
+      0 0 0 1px var(--color-line),
+      0 0 transparent;
   }
 
   .title {
-    font-size: var(--text-4xl);
-    letter-spacing: var(--tracking-tight);
+    font-size: var(--text-page);
+    letter-spacing: var(--tracking-display);
   }
 
   .door {

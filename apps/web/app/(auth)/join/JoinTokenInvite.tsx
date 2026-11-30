@@ -101,10 +101,8 @@ export function JoinTokenInvite({ token }: { token: string }) {
     return (
       <FocusShell>
         <div className="flex items-center justify-center gap-2 py-8">
-          <Loader2 className="size-5 text-foreground-secondary" />
-          <p className="text-[13px] text-foreground-secondary">
-            Validating invite…
-          </p>
+          <Loader2 className="size-5 text-ink-2" />
+          <p className="text-control text-ink-2">Validating invite…</p>
         </div>
       </FocusShell>
     );
@@ -115,22 +113,19 @@ export function JoinTokenInvite({ token }: { token: string }) {
       <FocusShell>
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
-            <AlertCircle
-              className="size-5 text-destructive"
-              strokeWidth={1.5}
-            />
-            <h1 className="text-[16px] font-semibold text-foreground">
+            <AlertCircle className="size-5 text-error-ink" strokeWidth={1.5} />
+            <h1 className="text-body font-medium text-ink">
               This invite link has expired.
             </h1>
           </div>
-          <p className="text-[13px] text-foreground-secondary">{error}</p>
+          <p className="text-control text-ink-2">{error}</p>
           <div className="flex gap-3 pt-2">
-            <AuthTextLink href="/join" className="text-[13px]">
+            <AuthTextLink href="/join" className="text-control">
               Create an account
             </AuthTextLink>
             <AuthTextLink
               href="/signin"
-              className="text-[13px] text-foreground-secondary hover:text-foreground"
+              className="text-control text-ink-2 hover:text-ink"
             >
               Sign in
             </AuthTextLink>
@@ -143,9 +138,7 @@ export function JoinTokenInvite({ token }: { token: string }) {
   return (
     <FocusShell
       fineprint={
-        <p className="text-[12px] text-foreground-secondary">
-          Buffalo Projects · Free. Always.
-        </p>
+        <p className="text-meta text-ink-2">Buffalo Projects · Free. Always.</p>
       }
     >
       <AuthHeader

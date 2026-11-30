@@ -182,7 +182,7 @@ export function InterestControl({
             <Button
               key={choice.level}
               variant="secondary"
-              className={on ? "min-h-11 font-semibold" : "min-h-11"}
+              className={on ? "min-h-11 font-medium" : "min-h-11"}
               aria-pressed={on}
               disabled={signedIn === null || busy !== null}
               onClick={() => void press(choice)}
@@ -227,7 +227,7 @@ export function InterestControl({
           }}
         >
           <Field.Root>
-            <Field.Label className="text-sm text-foreground-secondary">
+            <Field.Label className="text-body text-ink-2">
               Anything they should know? Optional
             </Field.Label>
             <Textarea
@@ -261,10 +261,7 @@ export function InterestControl({
         </form>
       ) : null}
 
-      <p
-        role="status"
-        className="mt-2 min-h-5 text-xs text-foreground-secondary"
-      >
+      <p role="status" className="mt-2 min-h-5 text-meta text-ink-2">
         {message ??
           (state && !adding
             ? "Lasts 90 days. You can end it in Settings."

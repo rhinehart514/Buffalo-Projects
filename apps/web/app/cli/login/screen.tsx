@@ -170,22 +170,22 @@ export function CliLoginScreen() {
   const signInHref = `/signin?redirect=${encodeURIComponent(redirect)}`;
 
   return (
-    <main className="flex min-h-dvh items-center bg-background px-5 py-12 text-foreground sm:px-6">
+    <main className="flex min-h-dvh items-center bg-canvas px-5 py-12 text-ink sm:px-6">
       <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
         <Link
           href="/"
           data-brand-link
-          className="focus-blue inline-flex min-h-11 w-fit items-center gap-2 rounded-control text-sm font-semibold text-foreground"
+          className="focus-blue inline-flex min-h-11 w-fit items-center gap-2 rounded-control text-body font-medium text-ink"
         >
           <BuffaloProjectsMark className="size-7" />
           <span>Buffalo Projects</span>
         </Link>
         <div className="flex flex-col gap-2">
           <p className="eyebrow-strong">Buffalo CLI</p>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+          <h1 className="text-title font-medium tracking-display text-ink md:text-page">
             Connect your terminal.
           </h1>
-          <p className="text-sm leading-6 text-foreground-secondary">
+          <p className="text-body leading-body text-ink-2">
             This connects the terminal that opened this page without exposing
             its long-lived key in the browser URL.
           </p>
@@ -195,9 +195,9 @@ export function CliLoginScreen() {
         !isCliLoginState(state) ||
         !isCliCodeChallenge(codeChallenge) ? (
           <Plate radius="lg" padding="lg">
-            <p className="text-sm leading-6 text-foreground-secondary">
+            <p className="text-body leading-body text-ink-2">
               This login link is missing its local callback. Run{" "}
-              <code className="rounded-input bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground">
+              <code className="rounded-control bg-well px-1.5 py-0.5 font-sans text-control text-ink">
                 buffalo login
               </code>{" "}
               again from your terminal.
@@ -207,14 +207,14 @@ export function CliLoginScreen() {
           <Plate
             radius="lg"
             padding="lg"
-            className="flex items-center gap-2.5 text-sm text-foreground-secondary"
+            className="flex items-center gap-2.5 text-body text-ink-2"
           >
             <Loader2 className="size-4" aria-hidden="true" />
             Checking your browser session…
           </Plate>
         ) : !user ? (
           <Plate radius="lg" padding="lg" className="flex flex-col gap-4">
-            <p className="text-sm text-foreground-secondary">
+            <p className="text-body text-ink-2">
               Sign in first to finish connecting the CLI.
             </p>
             <ButtonLink render={<Link href={signInHref} />} size="md">
@@ -225,9 +225,9 @@ export function CliLoginScreen() {
           <Plate
             radius="lg"
             padding="lg"
-            className="flex flex-col gap-4 border-destructive/40"
+            className="flex flex-col gap-4 border-error/40"
           >
-            <p className="text-sm text-foreground-secondary">{error}</p>
+            <p className="text-body text-ink-2">{error}</p>
             {callbackUrl && state ? (
               <ButtonLink
                 href={callbackUrl.toString()}
@@ -244,17 +244,13 @@ export function CliLoginScreen() {
             initial="initial"
             animate="animate"
           >
-            <Plate
-              radius="lg"
-              padding="lg"
-              className="text-sm text-foreground-secondary"
-            >
+            <Plate radius="lg" padding="lg" className="text-body text-ink-2">
               Connected. Returning to your terminal…
             </Plate>
           </m.div>
         ) : (
           <Plate radius="lg" padding="lg" className="flex flex-col gap-4">
-            <p className="text-sm leading-6 text-foreground-secondary">
+            <p className="text-body leading-body text-ink-2">
               This authorizes the terminal that started this login. Buffalo will
               return a short-lived code to that terminal; the long-lived CLI key
               is generated there and is never placed in this URL.

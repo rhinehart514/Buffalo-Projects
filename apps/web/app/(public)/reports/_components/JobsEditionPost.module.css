@@ -10,26 +10,26 @@
   /* Local names for the lake roles, so the editorial rules below read in the
      report's own vocabulary. `--sky` and `--navy` double as the listing-age
      chart's series colours (JobsEditionReport.tsx). */
-  --paper: var(--bp-field);
-  --paper-raised: var(--bp-field-secondary);
-  --ink: var(--bp-text);
-  --ink-2: var(--bp-text-muted);
-  --ink-3: var(--bp-text-faint);
-  --rule-strong: var(--bp-border-strong);
+  --paper: var(--color-canvas);
+  --paper-raised: var(--color-hover);
+  --ink: var(--color-ink);
+  --ink-2: var(--color-ink-2);
+  --ink-3: var(--color-ink-3);
+  --rule-strong: var(--color-line-strong);
   /* The report's blue carries body-size text on it and as ink on the field,
      so it is the darker signal ink: the action blue is 4.3:1 against the
      lake field and fails AA both ways. */
-  --accent: var(--bp-signal-ink);
-  --accent-deep: var(--bp-signal-ink);
-  --sky: var(--bp-signal-selected);
-  --navy: var(--bp-signal-ink);
-  --muted-bar: var(--bp-border-strong);
+  --accent: var(--color-link);
+  --accent-deep: var(--color-link);
+  --sky: var(--color-live);
+  --navy: var(--color-link);
+  --muted-bar: var(--color-line-strong);
   /* Text on the bands. The bands sit on the ground or a white plate. */
   --band-ink: var(--ink);
   --on-blue: var(--ink);
   --on-blue-2: var(--ink-2);
   --on-blue-faint: var(--rule-strong);
-  --sans: var(--bp-type-interface);
+  --sans: var(--font-sans);
   --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
   --pad-x: clamp(1.25rem, 5vw, 5rem);
   --wide: 80rem;
@@ -53,7 +53,7 @@
 }
 
 .paper :focus-visible {
-  outline: 2px solid var(--bp-focus);
+  outline: 2px solid var(--color-live);
   outline-offset: 3px;
 }
 
@@ -140,7 +140,7 @@
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
   align-items: center;
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   color: var(--on-blue-2);
 }
 
@@ -153,17 +153,17 @@
   align-items: center;
   min-height: 1.875rem;
   color: var(--band-ink);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .title {
   margin-top: clamp(2.5rem, 6vw, 4.5rem);
   max-width: 22ch;
   font-family: var(--sans);
-  font-weight: var(--font-weight-semibold);
-  font-size: clamp(var(--text-5xl), 7vw, 5.5rem);
-  line-height: var(--leading-none);
-  letter-spacing: var(--tracking-tight);
+  font-weight: var(--font-weight-medium);
+  font-size: clamp(var(--text-hero), 7vw, 5.5rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
   text-wrap: balance;
 }
 
@@ -182,10 +182,10 @@
 
 .bigNumber {
   font-family: var(--sans);
-  font-weight: var(--font-weight-semibold);
-  font-size: clamp(var(--text-8xl), 21vw, 18.75rem);
-  line-height: var(--bp-leading-display);
-  letter-spacing: var(--tracking-tighter);
+  font-weight: var(--font-weight-medium);
+  font-size: clamp(var(--text-hero), 21vw, 18.75rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
   font-variant-numeric: lining-nums;
 }
 
@@ -209,8 +209,8 @@
 
 .bigLabel {
   font-family: var(--sans);
-  font-size: clamp(var(--text-xl), 2vw, 1.5rem);
-  line-height: var(--leading-tight);
+  font-size: clamp(var(--text-title), 2vw, 1.5rem);
+  line-height: var(--leading-snug);
   text-wrap: pretty;
 }
 
@@ -223,8 +223,8 @@
 
 .dek {
   font-family: var(--sans);
-  font-size: clamp(var(--text-lg), 1.6vw, 1.3125rem);
-  line-height: var(--leading-relaxed);
+  font-size: clamp(var(--text-title), 1.6vw, 1.3125rem);
+  line-height: var(--leading-body);
   color: var(--on-blue);
   text-wrap: pretty;
 }
@@ -240,7 +240,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem 1.75rem;
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
 }
 
 .byline dt {
@@ -282,27 +282,27 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: var(--bp-control-height);
+  min-height: var(--size-control);
   padding: 0 1.25rem;
   border: 0;
-  border-radius: var(--bp-radius-control);
-  background: var(--bp-signal-active);
-  color: var(--bp-on-signal) !important;
+  border-radius: var(--radius-control);
+  background: var(--color-action);
+  color: var(--color-inverse) !important;
   font: 500 0.875rem/1 var(--sans);
   text-decoration: none !important;
   cursor: pointer;
-  transition: background-color var(--bp-motion-fast) var(--bp-ease-out);
+  transition: background-color var(--duration-micro) var(--ease-out);
 }
 
 .buttonQuiet {
   composes: button;
-  background: var(--bp-field-secondary);
+  background: var(--color-hover);
   color: var(--ink) !important;
 }
 
 @media (hover: hover) {
   .buttonQuiet:hover {
-    background: var(--bp-surface-pressed);
+    background: var(--color-hover);
   }
 }
 
@@ -315,9 +315,9 @@
 /* The headline number's digits roll up once on load. CSS only, so it does
    not wait for scripts. */
 .paper[data-motion] .digits > span {
-  animation: digit var(--bp-motion-settle) var(--ease) both;
+  animation: digit var(--duration-settle) var(--ease) both;
   animation-delay: calc(
-    var(--i, 0) * var(--bp-motion-micro) + var(--bp-motion-micro)
+    var(--i, 0) * var(--duration-micro) + var(--duration-micro)
   );
 }
 
@@ -350,23 +350,23 @@
 
 .heroValue {
   font-family: var(--sans);
-  font-size: clamp(var(--text-4xl), 5vw, 4rem);
-  line-height: var(--leading-none);
-  letter-spacing: var(--tracking-tight);
+  font-size: clamp(var(--text-page), 5vw, 4rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
   color: var(--accent);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .heroLabel {
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--ink-2);
 }
 
 .heroDelta {
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   color: var(--accent-deep);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 @media (max-width: 52rem) {
@@ -397,10 +397,10 @@
   align-self: start;
   margin: 0;
   font-family: var(--sans);
-  font-size: clamp(var(--text-4xl), 4vw, 3rem);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-none);
-  letter-spacing: var(--tracking-tight);
+  font-size: clamp(var(--text-page), 4vw, 3rem);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
   color: var(--ink);
 }
 
@@ -417,15 +417,15 @@
 
 .findingNumber {
   padding-top: 0.45rem;
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 
 .findingsList p {
-  font-size: var(--text-base);
-  line-height: var(--leading-relaxed);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--ink-2);
 }
 
@@ -433,10 +433,10 @@
   display: block;
   margin-bottom: 0.5rem;
   font-family: var(--sans);
-  font-size: clamp(var(--text-xl), 2.2vw, 1.625rem);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-body);
+  font-size: clamp(var(--text-title), 2.2vw, 1.625rem);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-normal);
   color: var(--ink);
 }
 
@@ -472,7 +472,7 @@
   top: 6rem;
   align-self: start;
   padding-top: clamp(5rem, 10vw, 9rem);
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
 }
 
 .tocTitle {
@@ -490,10 +490,10 @@
   padding: 0.35rem 0;
   color: var(--ink-3);
   text-decoration: none;
-  line-height: var(--leading-snug);
+  line-height: var(--leading-ui);
   transition:
-    color var(--bp-motion-move),
-    padding var(--bp-motion-move) var(--ease);
+    color var(--duration-snap),
+    padding var(--duration-snap) var(--ease);
 }
 
 @media (hover: hover) {
@@ -505,7 +505,7 @@
 .toc a[aria-current] {
   padding-left: 0.4rem;
   color: var(--accent-deep);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 @media (max-width: 64rem) {
@@ -522,8 +522,8 @@
 
 .body {
   font-family: var(--sans);
-  font-size: var(--text-base);
-  line-height: var(--leading-relaxed);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--ink-2);
 }
 
@@ -539,10 +539,10 @@
   margin-top: clamp(5rem, 10vw, 9rem);
   margin-bottom: 1.75rem;
   font-family: var(--sans);
-  font-weight: var(--font-weight-semibold);
-  font-size: clamp(var(--text-4xl), 4.4vw, 3.5rem);
-  line-height: var(--leading-none);
-  letter-spacing: var(--tracking-tight);
+  font-weight: var(--font-weight-medium);
+  font-size: clamp(var(--text-page), 4.4vw, 3.5rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
   color: var(--ink);
   text-wrap: balance;
   scroll-margin-top: 5rem;
@@ -552,25 +552,25 @@
   margin-top: 2rem;
   margin-bottom: 0.5rem;
   font-family: var(--sans);
-  font-size: var(--text-base);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .body strong {
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   color: var(--ink);
 }
 
 .body code {
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
 }
 
 .sectionNumber {
   display: block;
   margin-bottom: 0.75rem;
   font-family: var(--sans);
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-normal);
   color: var(--accent);
   font-variant-numeric: tabular-nums;
@@ -582,7 +582,7 @@
   position: relative;
   z-index: 2;
   margin: clamp(5rem, 10vw, 8rem) calc(50% - 50vw) 0;
-  background: var(--bp-surface);
+  background: var(--color-card);
   color: var(--band-ink);
   font-family: var(--sans);
 }
@@ -611,18 +611,18 @@
 
 .shiftValue {
   font-family: var(--sans);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   color: var(--accent);
-  font-size: clamp(var(--text-8xl), 17vw, 16rem);
-  line-height: var(--bp-leading-display);
-  letter-spacing: var(--tracking-tighter);
+  font-size: clamp(var(--text-hero), 17vw, 16rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .shiftLabel {
   max-width: 18rem;
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--on-blue-2);
 }
 
@@ -633,16 +633,16 @@
 
 .shiftStatement {
   font-family: var(--sans);
-  font-size: clamp(var(--text-3xl), 3.2vw, 2.5rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
+  font-size: clamp(var(--text-page), 3.2vw, 2.5rem);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
   text-wrap: balance;
 }
 
 .shiftBody {
   max-width: 34rem;
-  font-size: var(--text-base);
-  line-height: var(--leading-relaxed);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--on-blue);
 }
 
@@ -650,7 +650,7 @@
   display: grid;
   gap: 0.75rem;
   margin-top: 0.5rem;
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
 }
 
@@ -665,7 +665,7 @@
 .shiftBar > span:last-child {
   text-align: right;
   color: var(--band-ink);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .shiftTrack {
@@ -717,16 +717,16 @@
 
 .editionsTitle {
   font-family: var(--sans);
-  font-weight: var(--font-weight-semibold);
-  font-size: clamp(var(--text-4xl), 4vw, 2.875rem);
-  line-height: var(--leading-none);
-  letter-spacing: var(--tracking-tight);
+  font-weight: var(--font-weight-medium);
+  font-size: clamp(var(--text-page), 4vw, 2.875rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
   text-wrap: balance;
 }
 
 .editionsNote {
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--on-blue-2);
 }
 
@@ -759,9 +759,9 @@
 
 .editionValue {
   font-family: var(--sans);
-  font-size: clamp(var(--text-3xl), 3.6vw, 3.25rem);
-  line-height: var(--leading-none);
-  letter-spacing: var(--tracking-tight);
+  font-size: clamp(var(--text-page), 3.6vw, 3.25rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
   color: var(--on-blue);
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -773,21 +773,21 @@
   min-height: 4px;
   border-radius: 6px 6px 0 0;
   background: color-mix(in srgb, var(--band-ink) 22%, transparent);
-  transition: background-color var(--bp-motion-move);
+  transition: background-color var(--duration-snap);
 }
 
 .editionMonth {
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   color: var(--on-blue-2);
 }
 
 .editionSub {
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   color: var(--on-blue-2);
 }
 
 [data-current] .editionValue {
-  font-size: clamp(var(--text-5xl), 5vw, 4.5rem);
+  font-size: clamp(var(--text-hero), 5vw, 4.5rem);
   color: var(--band-ink);
 }
 
@@ -797,7 +797,7 @@
 
 [data-current] .editionMonth {
   color: var(--band-ink);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 @media (hover: hover) {
@@ -829,22 +829,22 @@
 }
 
 .figureTitle {
-  font-size: var(--text-base);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   margin-bottom: 1.25rem;
   color: var(--ink);
 }
 
 .caption {
   margin-top: 1rem;
-  font-size: var(--text-xs);
-  line-height: var(--bp-leading-body);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
   color: var(--ink-3);
 }
 
 .caption b {
   color: var(--ink);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .legend {
@@ -852,7 +852,7 @@
   flex-wrap: wrap;
   gap: 0.4rem 1.1rem;
   margin-bottom: 1rem;
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   color: var(--ink-2);
 }
 
@@ -883,7 +883,7 @@
 .chart {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
 }
 
@@ -905,7 +905,7 @@
 }
 
 .chart thead th {
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   color: var(--ink-3);
   padding-bottom: 0.6rem;
 }
@@ -914,7 +914,7 @@
   width: 32%;
   padding-right: 0.75rem !important;
   color: var(--ink);
-  line-height: var(--leading-tight);
+  line-height: var(--leading-snug);
 }
 
 .barCell {
@@ -932,7 +932,7 @@
 .valueSub {
   display: block;
   color: var(--ink-3);
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
 }
 
 .track {
@@ -968,7 +968,7 @@
 
 .up {
   color: var(--accent-deep);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .down {
@@ -1001,7 +1001,7 @@
   display: flex;
   align-items: center;
   padding-left: 0.6rem;
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
   overflow: hidden;
@@ -1014,7 +1014,7 @@
   margin-top: 2rem;
   border-collapse: collapse;
   font-family: var(--sans);
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1027,7 +1027,7 @@
 }
 
 .table thead th {
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   color: var(--ink-3);
 }
 
@@ -1041,7 +1041,7 @@
 .table .rank {
   width: 2.5rem;
   color: var(--accent);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 /* ---- Notes, scope, method, citation ------------------------------------ */
@@ -1050,8 +1050,8 @@
   margin: 3rem 0 0;
   max-width: 40rem;
   font-family: var(--sans);
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--ink-2);
 }
 
@@ -1065,9 +1065,9 @@
 
 .sup {
   font-family: var(--sans);
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   vertical-align: super;
-  line-height: var(--bp-leading-display);
+  line-height: var(--leading-tight);
   margin-left: 0.1em;
 }
 
@@ -1085,15 +1085,15 @@
 }
 
 .citeLabel {
-  font-size: var(--text-xs);
+  font-size: var(--text-meta);
   color: var(--ink-3);
   margin-bottom: 0.4rem;
 }
 
 .citeText {
   font-family: var(--sans);
-  font-size: var(--text-base);
-  line-height: var(--bp-leading-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -1101,7 +1101,7 @@
 .bibtex {
   margin-top: 1rem;
   padding: 1rem 1.1rem;
-  border-radius: var(--bp-radius-control);
+  border-radius: var(--radius-control);
   background: var(--paper-raised);
   color: var(--ink);
   font:
@@ -1116,8 +1116,8 @@
 .footnotes {
   margin-top: 5rem;
   font-family: var(--sans);
-  font-size: var(--text-xs);
-  line-height: var(--leading-relaxed);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
   color: var(--ink-2);
 }
 
@@ -1144,9 +1144,9 @@
 .paper[data-motion] [data-reveal] .stack,
 .paper[data-motion] [data-reveal] .shiftTrack > span {
   clip-path: inset(0 0 0 0);
-  transition: clip-path var(--bp-motion-settle) var(--ease);
+  transition: clip-path var(--duration-settle) var(--ease);
   transition-delay: calc(
-    var(--i, 0) * var(--bp-motion-micro) + var(--bp-motion-micro)
+    var(--i, 0) * var(--duration-micro) + var(--duration-micro)
   );
 }
 
@@ -1158,7 +1158,7 @@
 
 .paper[data-motion] [data-reveal] .shiftTrack > span {
   transition-delay: calc(
-    var(--i, 0) * var(--bp-motion-move) + var(--bp-motion-settle)
+    var(--i, 0) * var(--duration-snap) + var(--duration-settle)
   );
 }
 
@@ -1166,10 +1166,10 @@
 .paper[data-motion] [data-reveal] .editionBar {
   transform-origin: bottom;
   transition:
-    transform var(--bp-motion-settle) var(--ease),
-    background-color var(--bp-motion-move);
+    transform var(--duration-settle) var(--ease),
+    background-color var(--duration-snap);
   transition-delay: calc(
-    var(--i, 0) * var(--bp-motion-micro) + var(--bp-motion-micro)
+    var(--i, 0) * var(--duration-micro) + var(--duration-micro)
   );
 }
 
@@ -1178,9 +1178,9 @@
 }
 
 .paper[data-motion] [data-reveal] .editionValue {
-  transition: opacity var(--bp-motion-settle) var(--ease);
+  transition: opacity var(--duration-settle) var(--ease);
   transition-delay: calc(
-    var(--i, 0) * var(--bp-motion-micro) + var(--bp-motion-settle)
+    var(--i, 0) * var(--duration-micro) + var(--duration-settle)
   );
 }
 
@@ -1197,7 +1197,7 @@
 
 @media print {
   .paper {
-    background: var(--bp-surface);
+    background: var(--color-card);
   }
 
   .progress,
@@ -1213,7 +1213,7 @@
   .masthead,
   .shiftBand,
   .editionsBand {
-    background: var(--bp-surface);
+    background: var(--color-card);
     color: var(--ink);
   }
 }

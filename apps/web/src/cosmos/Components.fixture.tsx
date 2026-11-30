@@ -36,12 +36,10 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-8 border-t border-border pt-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <section className="grid gap-8 border-t border-line pt-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <div>
-        <h2 className="text-xl font-medium tracking-tight">{title}</h2>
-        <p className="mt-2 text-sm leading-relaxed text-foreground-secondary">
-          {description}
-        </p>
+        <h2 className="text-title font-medium tracking-display">{title}</h2>
+        <p className="mt-2 text-body leading-body text-ink-2">{description}</p>
       </div>
       <div className="grid min-w-0 gap-4">{children}</div>
     </section>
@@ -63,19 +61,19 @@ export default function Components() {
   }, [material]);
   return (
     <main
-      className="bp-system mx-auto grid max-w-6xl gap-8 p-0 text-foreground"
+      className="bp-system mx-auto grid max-w-6xl gap-8 p-0 text-ink"
       data-material={material}
     >
       <header className="grid gap-8 md:grid-cols-[1fr_20rem] md:items-end">
         <div>
-          <h1 className="text-4xl font-medium tracking-[-0.04em] sm:text-5xl">
+          <h1 className="text-page font-medium tracking-display sm:text-hero">
             Buffalo, by design.
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-foreground-secondary">
+          <p className="mt-6 max-w-xl text-body leading-body text-ink-2">
             One component system. Clear actions, quiet surfaces, and room to
             think.
           </p>
-          <p className="mt-4 text-sm text-foreground-secondary">
+          <p className="mt-4 text-body text-ink-2">
             Interactive examples. Nothing here publishes or saves your data.
           </p>
         </div>
@@ -214,10 +212,10 @@ export default function Components() {
           <Toggle variant="chip">Events</Toggle>
           <Tag>Buffalo</Tag>
         </div>
-        <div className="flex items-center justify-between gap-6 border-t border-border pt-6">
+        <div className="flex items-center justify-between gap-6 border-t border-line pt-6">
           <div>
             <p className="font-medium">Email updates</p>
-            <p className="mt-2 text-sm text-foreground-secondary">
+            <p className="mt-2 text-body text-ink-2">
               An example of a reversible preference.
             </p>
           </div>
@@ -241,7 +239,7 @@ export default function Components() {
                 Names, context, and the next useful step.
               </PlateDescription>
             </div>
-            <Check className="size-4 shrink-0 text-success" />
+            <Check className="size-4 shrink-0 text-link" />
           </div>
         </Plate>
         <div className="flex flex-wrap gap-2">
@@ -268,7 +266,7 @@ export default function Components() {
           <Skeleton variant="text" className="w-2/3" />
         </div>
       </Section>
-      <footer className="border-t border-border pt-8 text-sm text-foreground-secondary">
+      <footer className="border-t border-line pt-8 text-body text-ink-2">
         Inter · 400 / 500 / 600 · 8px grid · compact controls · 24px containers
         and corners · Buffalo blue
       </footer>

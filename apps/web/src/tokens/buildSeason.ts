@@ -1,17 +1,15 @@
-import { GENERATED_RAMPS } from "./generated/colors";
-
 /**
  * Build Season palette: the colors the /vision page shaders draw with.
  * The logo blue is the rocket tile's #2196F3, not the UI accent.
  */
 export const BUILD_SEASON_COLORS = {
-  night: GENERATED_RAMPS.buildSeason.night.toUpperCase(),
-  paper: GENERATED_RAMPS.buildSeason.paper.toUpperCase(),
-  ink: GENERATED_RAMPS.buildSeason.ink.toUpperCase(),
-  logoBlue: GENERATED_RAMPS.buildSeason.logoBlue.toUpperCase(),
-  trailBlue: GENERATED_RAMPS.blue[500].toUpperCase(),
-  idleRocket: GENERATED_RAMPS.buildSeason.idleRocket.toUpperCase(),
-  faint: GENERATED_RAMPS.buildSeason.faint.toUpperCase(),
+  night: "#0A0C0C",
+  paper: "#F4F1EA",
+  ink: "#0E0E0C",
+  logoBlue: "#2196F3",
+  trailBlue: "#51ABF6",
+  idleRocket: "#171B1A",
+  faint: "#6B6963",
 } as const;
 
 /**
@@ -26,10 +24,10 @@ export const BUILD_SEASON_FOLDER_ART = {
       "#06090F",
       "#0B2340",
       "#1565C0",
-      GENERATED_RAMPS.buildSeason.logoBlue.toUpperCase(),
-      GENERATED_RAMPS.blue[500].toUpperCase(),
+      "#2196F3",
+      "#51ABF6",
       "#C9E3FB",
-      GENERATED_RAMPS.buildSeason.paper.toUpperCase(),
+      "#F4F1EA",
     ],
     scale: 0.7,
     warp: 1.5,
@@ -94,14 +92,7 @@ export const BUILD_SEASON_FOLDER_ART = {
   // cold, pale, nearly white
   glacier: {
     style: "streak",
-    colors: [
-      "#f7f8fa",
-      "#d9e2ea",
-      "#9fb4c7",
-      "#e8edf2",
-      "#bccbd8",
-      GENERATED_RAMPS.neutral[1000],
-    ],
+    colors: ["#f7f8fa", "#d9e2ea", "#9fb4c7", "#e8edf2", "#bccbd8", "#ffffff"],
     scale: 0.7,
     warp: 1.6,
     angle: 0.35,

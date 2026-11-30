@@ -213,7 +213,7 @@ function VercelMapping({
   }
   if (targets === "failed") {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <p role="alert" className="text-body text-error-ink">
         Vercel didn’t answer. Try again in a minute.
       </p>
     );
@@ -256,7 +256,7 @@ function VercelMapping({
             key={target.id}
             className="flex flex-wrap items-center justify-between gap-3"
           >
-            <span className="min-w-0 truncate text-sm text-foreground">
+            <span className="min-w-0 truncate text-body text-ink">
               {target.name}
             </span>
             <ProjectMenu
@@ -381,7 +381,7 @@ function ConnectionRow({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <p className="text-sm font-medium text-foreground">
+        <p className="text-body font-medium text-ink">
           {name} <span className={fi["mono"]}>{connection.hint}</span>
         </p>
         <p className={fi["mono"]}>
@@ -391,12 +391,12 @@ function ConnectionRow({
         </p>
       </div>
       {connection.lastError ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-body text-error-ink">
           {connection.lastError.message}
         </p>
       ) : null}
       {connection.provider === "stripe" ? (
-        <div className="flex flex-wrap items-center gap-2 text-sm text-foreground-secondary">
+        <div className="flex flex-wrap items-center gap-2 text-body text-ink-2">
           <span>Posts into</span>
           <ProjectMenu
             label="Which of your projects this Stripe account is"
@@ -515,7 +515,7 @@ function ConnectForm({
         void submit();
       }}
     >
-      <label htmlFor={id} className="text-sm text-foreground-secondary">
+      <label htmlFor={id} className="text-body text-ink-2">
         {words.reads}
       </label>
       <Input
@@ -531,16 +531,16 @@ function ConnectForm({
           setSecret(event.target.value);
           setProblem(null);
         }}
-        className="h-10 px-3 py-0 text-sm font-sans"
+        className="h-10 px-3 py-0 text-body font-sans"
       />
       {problem ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-body text-error-ink">
           {problem}
         </p>
       ) : null}
       <Disclosure label="Show the technical details">
         {words.technical.map((line) => (
-          <p key={line} className="text-xs leading-5 text-foreground-secondary">
+          <p key={line} className="text-meta leading-body text-ink-2">
             {line}
           </p>
         ))}
@@ -551,10 +551,10 @@ function ConnectForm({
             value={teamId}
             placeholder="Team ID (only for a team token)"
             onChange={(event) => setTeamId(event.target.value)}
-            className="h-10 px-3 py-0 text-sm font-sans"
+            className="h-10 px-3 py-0 text-body font-sans"
           />
         ) : null}
-        <p className="text-xs leading-5 text-foreground-secondary">
+        <p className="text-meta leading-body text-ink-2">
           Posts as {CONNECTION_NAMES[provider]}: {COLUMNS(provider)}. Private to
           you and your team until you share a column.
         </p>
@@ -613,9 +613,9 @@ function ProviderBlock({
       {adding || connections.length === 0 ? (
         connections.length === 0 && !adding ? (
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <p className="text-sm text-foreground">
+            <p className="text-body text-ink">
               {name}{" "}
-              <span className="text-foreground-secondary">
+              <span className="text-ink-2">
                 {provider === "stripe"
                   ? "sales and customers"
                   : "deploys and visitors"}
@@ -696,7 +696,7 @@ export function ConnectionsPanel() {
 
   if (failed) {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <p role="alert" className="text-body text-error-ink">
         Couldn’t load your connections.{" "}
         <button
           type="button"
@@ -723,19 +723,19 @@ export function ConnectionsPanel() {
   return (
     <div className="flex flex-col" data-connections>
       <div className="flex flex-wrap items-baseline justify-between gap-3 py-3">
-        <p className="text-sm text-foreground">
+        <p className="text-body text-ink">
           GitHub projects{" "}
-          <span className="text-foreground-secondary">
+          <span className="text-ink-2">
             {list.github?.login ? `@${list.github.login}` : "repositories"}
           </span>
         </p>
-        <p className="flex items-baseline gap-4 text-xs">
+        <p className="flex items-baseline gap-4 text-meta">
           {list.github ? (
             <span className={fi["word"]} data-tone="good">
               Connected
             </span>
           ) : (
-            <span className="text-foreground-secondary">Not connected</span>
+            <span className="text-ink-2">Not connected</span>
           )}
           <Link href="/app/import" className={fi["quiet"]} data-size="small">
             From GitHub

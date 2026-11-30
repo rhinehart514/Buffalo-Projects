@@ -13,7 +13,7 @@ function RowsStates() {
     <Screen>
       <header>
         <p className="eyebrow-strong">Primitives</p>
-        <h1 className="mt-2 text-3xl font-semibold">Rows and link states</h1>
+        <h1 className="mt-2 text-page font-medium">Rows and link states</h1>
       </header>
 
       <FixtureSection title="Rows: a table with no rules">
@@ -62,7 +62,7 @@ function RowsStates() {
         note="Pending shows only while a Next navigation is in flight and not prefetched, so at rest the mark is invisible. Without the Next router it renders the resting state."
       >
         <div className="relative">
-          <Link href="/jobs" className="relative block py-3 text-sm">
+          <Link href="/jobs" className="relative block py-3 text-body">
             Analytics Engineer III, Transportation
             <LinkPending />
           </Link>

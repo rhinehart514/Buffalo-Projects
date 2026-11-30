@@ -253,21 +253,21 @@ export function AdminDashboard() {
   if (isAdmin === null) {
     return (
       <div
-        className="flex min-h-[50dvh] items-center justify-center bg-background px-6 text-foreground"
+        className="flex min-h-[50dvh] items-center justify-center bg-canvas px-6 text-ink"
         role="status"
         aria-busy="true"
       >
-        <p className="text-sm text-foreground-secondary">Checking access…</p>
+        <p className="text-body text-ink-2">Checking access…</p>
       </div>
     );
   }
 
   if (!isAdmin) {
     return (
-      <div className="flex min-h-[50dvh] items-center justify-center bg-background px-6 text-foreground">
+      <div className="flex min-h-[50dvh] items-center justify-center bg-canvas px-6 text-ink">
         <div className="max-w-md text-center" role="alert">
-          <h1 className="text-2xl font-semibold">Access denied</h1>
-          <p className="mt-3 text-sm leading-6 text-foreground-secondary">
+          <h1 className="text-title font-medium">Access denied</h1>
+          <p className="mt-3 text-body leading-body text-ink-2">
             This page is restricted to program operators.
           </p>
         </div>

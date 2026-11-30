@@ -19,10 +19,8 @@ function FixtureSection({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-4 border-t border-[var(--bp-border)] pt-6">
-      <h2 className="text-sm font-semibold text-[var(--bp-text-muted)]">
-        {title}
-      </h2>
+    <section className="grid gap-4 border-t border-line pt-6">
+      <h2 className="text-body font-medium text-ink-2">{title}</h2>
       {children}
     </section>
   );
@@ -35,10 +33,10 @@ function AllControls() {
   return (
     <main className="mx-auto grid max-w-4xl gap-8 py-6">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--bp-text-muted)]">
+        <p className="text-meta font-medium uppercase tracking-micro text-ink-2">
           Primitives
         </p>
-        <h1 className="mt-2 text-3xl font-semibold">Controls and states</h1>
+        <h1 className="mt-2 text-page font-medium">Controls and states</h1>
       </header>
 
       <FixtureSection title="Buttons">
@@ -103,7 +101,7 @@ function AllControls() {
             label="Share private Project context"
             error="Explicit permission is required."
           />
-          <div className="flex min-h-11 items-center justify-between gap-4 text-sm">
+          <div className="flex min-h-11 items-center justify-between gap-4 text-body">
             <span>Receive meaningful-change updates</span>
             <Switch
               checked={updatesEnabled}

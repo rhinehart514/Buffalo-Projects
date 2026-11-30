@@ -25,7 +25,7 @@ export default function SignInPage() {
             aria-live="polite"
             aria-label="Loading sign in form"
           >
-            <Loader2 className="size-5 text-foreground-secondary" />
+            <Loader2 className="size-5 text-ink-2" />
           </div>
         </FocusShell>
       }

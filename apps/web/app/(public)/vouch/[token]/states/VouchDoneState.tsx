@@ -44,14 +44,14 @@ export function VouchDoneState({
             <CheckCircle2
               size={24}
               strokeWidth={1.5}
-              className="text-success"
+              className="text-link"
               aria-hidden
             />
             <div className="flex flex-col gap-2">
-              <h1 className="font-sans text-[22px] font-bold text-foreground">
+              <h1 className="font-sans text-title font-medium text-ink">
                 Your vouch is on their page.
               </h1>
-              <p className="text-[14px] leading-relaxed text-foreground-secondary">
+              <p className="text-body leading-body text-ink-2">
                 {builderName
                   ? `${builderName} will see it the next time they open Buffalo Projects. It shows your name as you typed it, marked not confirmed.`
                   : "They will see it the next time they open Buffalo Projects. It shows your name as you typed it, marked not confirmed."}
@@ -70,10 +70,10 @@ export function VouchDoneState({
             {takeBackPath ? (
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <p className="eyebrow-strong text-foreground-tertiary">
+                  <p className="eyebrow-strong text-ink-3">
                     Change your mind later
                   </p>
-                  <p className="text-[13px] leading-relaxed text-foreground-secondary">
+                  <p className="text-control leading-body text-ink-2">
                     Keep this link. Opening it takes your vouch off their page
                     for good. We can&rsquo;t show it to you again.
                   </p>
@@ -102,18 +102,18 @@ export function VouchDoneState({
               </div>
             ) : null}
 
-            <div className="h-px w-full bg-border" />
+            <div className="h-px w-full bg-line" />
 
             {/* Conversion block — only path to convert voucher → user. */}
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
-                <p className="eyebrow-strong text-foreground-tertiary">
+                <p className="eyebrow-strong text-ink-3">
                   Build a public work page with vouches
                 </p>
-                <p className="font-sans text-[16px] font-semibold text-foreground">
+                <p className="font-sans text-body font-medium text-ink">
                   Show what you shipped.
                 </p>
-                <p className="text-[13px] leading-relaxed text-foreground-secondary">
+                <p className="text-control leading-body text-ink-2">
                   Log shipped work, collect vouches, and share the page.
                 </p>
               </div>
@@ -124,7 +124,7 @@ export function VouchDoneState({
               >
                 Start building
               </ButtonLink>
-              <p className="text-center text-[12px] text-foreground-tertiary">
+              <p className="text-center text-meta text-ink-3">
                 3 minutes to set up.
               </p>
             </div>
@@ -132,7 +132,7 @@ export function VouchDoneState({
         </Card>
       </m.div>
 
-      <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
+      <p className="mt-4 text-center text-meta text-ink-3">
         Buffalo Projects · Vouches appear on their public page, marked not
         confirmed
       </p>

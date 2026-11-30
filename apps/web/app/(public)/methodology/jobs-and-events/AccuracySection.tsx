@@ -50,12 +50,9 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
     <section
       id="accuracy"
       aria-labelledby="accuracy-heading"
-      className="mt-12 max-w-[68ch] text-[15px] leading-7 text-[var(--bp-text-muted)]"
+      className="mt-12 max-w-[68ch] text-body leading-body text-ink-2"
     >
-      <h2
-        id="accuracy-heading"
-        className="text-[24px] font-semibold text-[var(--bp-text)]"
-      >
+      <h2 id="accuracy-heading" className="text-number font-medium text-ink">
         Accuracy
       </h2>
       <p className="mt-4">
@@ -67,7 +64,7 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
       </p>
       {latest ? (
         <>
-          <p className="mt-5 text-[18px] font-semibold leading-7 text-[var(--bp-text)]">
+          <p className="mt-5 text-title font-medium leading-body text-ink">
             Last check {longDate(latest.checkedOn)}: {latest.counts.exact} of{" "}
             {latest.counts.verified} jobs exactly right.
           </p>
@@ -80,27 +77,27 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
               ? " This first check was done by hand and is the baseline later weeks are measured against."
               : ""}
           </p>
-          <ul className="mt-4 border-t border-[var(--bp-border)]">
+          <ul className="mt-4 border-t border-line">
             {latest.errorTypes
               .filter((total) => total.count > 0)
               .sort((left, right) => right.count - left.count)
               .map((total) => (
                 <li
                   key={total.type}
-                  className="flex justify-between gap-4 border-b border-[var(--bp-border)] py-2 text-[14px]"
+                  className="flex justify-between gap-4 border-b border-line py-2 text-body"
                 >
                   <span>{ERROR_LABELS[total.type]}</span>
-                  <span className="tabular-nums text-[var(--bp-text)]">
+                  <span className="tabular-nums text-ink">
                     {total.count} of {latest.counts.verified} (
                     {percent(total.count, latest.counts.verified)})
                   </span>
                 </li>
               ))}
           </ul>
-          <p className="mt-3 text-[13px]">
+          <p className="mt-3 text-control">
             One job can have more than one error.{" "}
             <a
-              className="focus-blue text-foreground underline underline-offset-4"
+              className="focus-blue text-ink underline underline-offset-4"
               href="#accuracy-method"
             >
               How the check works
@@ -112,12 +109,12 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
       )}
 
       {history.weeks.length > 0 ? (
-        <table className="mt-8 w-full border-collapse text-left text-[14px]">
-          <caption className="mb-2 text-left text-[16px] font-semibold text-[var(--bp-text)]">
+        <table className="mt-8 w-full border-collapse text-left text-body">
+          <caption className="mb-2 text-left text-body font-medium text-ink">
             Past checks
           </caption>
           <thead>
-            <tr className="border-b border-[var(--bp-border)]">
+            <tr className="border-b border-line">
               <th scope="col" className="py-2 pr-4 font-medium">
                 Checked
               </th>
@@ -131,10 +128,7 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
           </thead>
           <tbody>
             {history.weeks.map((week) => (
-              <tr
-                key={week.week}
-                className="border-b border-[var(--bp-border)]"
-              >
+              <tr key={week.week} className="border-b border-line">
                 <td className="py-2 pr-4">{longDate(week.checkedOn)}</td>
                 <td className="py-2 pr-4 tabular-nums">{weekResult(week)}</td>
                 <td className="py-2">{methodLabel(week)}</td>
@@ -144,10 +138,7 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
         </table>
       ) : null}
 
-      <h3
-        id="accuracy-method"
-        className="mt-8 text-[16px] font-semibold text-[var(--bp-text)]"
-      >
+      <h3 id="accuracy-method" className="mt-8 text-body font-medium text-ink">
         How the check works
       </h3>
       <p className="mt-3">
@@ -164,7 +155,7 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
         Each source’s last result, and how completely its postings state pay,
         work mode, employment type, and a posted date, is in the{" "}
         <Link
-          className="focus-blue text-foreground underline underline-offset-4"
+          className="focus-blue text-ink underline underline-offset-4"
           href="/data/jobs#source-quality"
         >
           quality-by-source table

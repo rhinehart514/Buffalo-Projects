@@ -2,9 +2,9 @@
   display: inline-flex;
   gap: 0.25rem;
   padding: 0.25rem;
-  border: 1px solid var(--bp-border);
+  border: 1px solid var(--color-line);
   border-radius: 0.75rem;
-  background: var(--bp-surface);
+  background: var(--color-card);
 }
 
 .link {
@@ -13,28 +13,28 @@
   align-items: center;
   padding-inline: 1rem;
   border-radius: 0.5rem;
-  color: var(--bp-text-muted);
-  font-size: 0.875rem;
-  font-weight: 500;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
   transition:
-    background-color var(--bp-motion-micro) var(--bp-ease-enter),
-    color var(--bp-motion-micro) var(--bp-ease-enter);
+    background-color var(--duration-micro) var(--ease-out),
+    color var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
   .link:hover {
-    color: var(--bp-text);
+    color: var(--color-ink);
   }
 }
 
 .link[aria-current="page"] {
-  background: var(--bp-signal-soft);
-  color: var(--bp-signal-ink);
+  background: var(--color-live-tint);
+  color: var(--color-link);
 }
 
 .link:focus-visible {
-  outline: 2px solid var(--bp-focus);
+  outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
 

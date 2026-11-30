@@ -35,7 +35,7 @@ export function EmailAlertForm({
 
   if (!searchable) {
     return (
-      <p role="status" className="text-sm text-foreground-secondary">
+      <p role="status" className="text-body text-ink-2">
         Search for a few words first, then we can email you new matches.
       </p>
     );

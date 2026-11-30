@@ -15,8 +15,8 @@ function Direction({
   note: string;
 }) {
   return (
-    <section className="grid min-h-64 content-center rounded-control bg-[var(--bp-surface)] p-6 shadow-[var(--bp-shadow-floating)] sm:p-6">
-      <p className="mb-8 text-xs font-medium text-[var(--bp-text-faint)]">
+    <section className="grid min-h-64 content-center rounded-control bg-card p-6 shadow-float sm:p-6">
+      <p className="mb-8 text-meta font-medium text-ink-3">
         {name} · {note}
       </p>
       {children}
@@ -29,10 +29,10 @@ function Comparison() {
     <main className="mx-auto grid max-w-5xl gap-8 py-6">
       <header className="max-w-3xl">
         <p className="eyebrow-strong">Absence and recovery</p>
-        <h1 className="mt-4 text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-5xl">
+        <h1 className="mt-4 text-page font-medium leading-tight tracking-display sm:text-hero">
           Empty is a condition, not decoration.
         </h1>
-        <p className="mt-4 text-sm leading-6 text-[var(--bp-text-muted)]">
+        <p className="mt-4 text-body leading-body text-ink-2">
           Compare the exact state before choosing its weight. Every specimen
           preserves the next legitimate action and refuses invented content.
         </p>
@@ -105,14 +105,14 @@ function Comparison() {
           {["w-2/5", "w-3/5", "w-1/2"].map((titleWidth, index) => (
             <div
               key={titleWidth}
-              className="grid gap-2 border-b border-[var(--bp-border)] pb-6 last:border-0"
+              className="grid gap-2 border-b border-line pb-6 last:border-0"
             >
-              <Skeleton className="w-28 bg-[var(--bp-field-secondary)]" />
+              <Skeleton className="w-28 bg-hover" />
               <Skeleton
                 variant="title"
-                className={`h-5 ${titleWidth} bg-[var(--bp-field-secondary)]`}
+                className={`h-5 ${titleWidth} bg-hover`}
               />
-              <Skeleton className="w-4/5 bg-[var(--bp-field-secondary)]" />
+              <Skeleton className="w-4/5 bg-hover" />
               <span className="sr-only">Loading record {index + 1}</span>
             </div>
           ))}

@@ -1,9 +1,9 @@
 .page {
-  width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
+  width: min(74rem, calc(100% - 2 * clamp(1rem, 3vw, 4rem)));
   margin-inline: auto;
-  padding-block: var(--bp-padding);
-  background: var(--bp-field);
-  color: var(--bp-text);
+  padding-block: calc(var(--spacing) * 8);
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 .header {
@@ -17,9 +17,9 @@
   max-width: 18ch;
   margin-top: 1.25rem;
   font-size: clamp(2.25rem, 5vw, 3.5rem);
-  font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: -0.045em;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -27,9 +27,9 @@
 .introduction {
   max-width: 62ch;
   margin-top: 1.75rem;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
   font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
-  line-height: 1.7;
+  line-height: var(--leading-body);
 }
 
 @media (max-width: 48rem) {

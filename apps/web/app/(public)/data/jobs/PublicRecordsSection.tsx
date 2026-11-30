@@ -15,8 +15,8 @@ function shortDay(day: string): string {
   return formatBuffaloDate(day, { year: undefined, month: "short" });
 }
 
-const prose = "text-[15px] leading-7 text-[var(--bp-text-muted)]";
-const strong = "font-medium text-[var(--bp-text)]";
+const prose = "text-body leading-body text-ink-2";
+const strong = "font-medium text-ink";
 const link = "underline underline-offset-4";
 
 /**
@@ -35,11 +35,11 @@ export function PublicRecordsSection({
     <section aria-labelledby="opening-soon">
       <h2
         id="opening-soon"
-        className="scroll-mt-24 text-[20px] font-semibold tracking-[-0.02em] text-[var(--bp-text)]"
+        className="scroll-mt-24 text-title font-medium tracking-display text-ink"
       >
         Opening soon: public records
       </h2>
-      <p className="mt-1 text-[13px] leading-5 text-[var(--bp-text-muted)]">
+      <p className="mt-1 text-control leading-body text-ink-2">
         Filings that come before a place opens or grows, counted for the region.
         These are counts of public records, not of jobs or openings.
       </p>
@@ -72,21 +72,21 @@ export function PublicRecordsSection({
       </div>
       {counties.length > 0 ? (
         <>
-          <p className="mt-3 text-[12px] text-[var(--bp-text-muted)] sm:hidden">
+          <p className="mt-3 text-meta text-ink-2 sm:hidden">
             Scroll the table sideways for every column.
           </p>
           <div
-            className="mt-2 max-w-full overflow-x-auto rounded-xl border border-[var(--bp-border)] bg-[var(--bp-surface)] sm:mt-4"
+            className="mt-2 max-w-full overflow-x-auto rounded-menu border border-line bg-card sm:mt-4"
             role="region"
             aria-label="Liquor license applications table"
           >
-            <table className="w-full min-w-120 border-collapse text-[13px] leading-5">
+            <table className="w-full min-w-120 border-collapse text-control leading-body">
               <caption className="sr-only">
                 Pending liquor license applications and applications received in
                 the last 30 days, by county
               </caption>
               <thead>
-                <tr className="border-b border-[var(--bp-border)] text-left font-mono text-[11px] text-[var(--bp-text-muted)]">
+                <tr className="border-b border-line text-left font-sans text-micro text-ink-2">
                   <th scope="col" className="px-3 py-2 font-normal">
                     County
                   </th>
@@ -108,24 +108,24 @@ export function PublicRecordsSection({
                 {counties.map((county) => (
                   <tr
                     key={county.geography}
-                    className="border-b border-[var(--bp-border-soft)] last:border-b-0"
+                    className="border-b border-line last:border-b-0"
                   >
                     <th
                       scope="row"
-                      className="px-3 py-2 text-left font-normal text-[var(--bp-text)]"
+                      className="px-3 py-2 text-left font-normal text-ink"
                     >
                       {county.geography}
                     </th>
-                    <td className="px-3 py-2 text-right tabular-nums text-[var(--bp-text)]">
+                    <td className="px-3 py-2 text-right tabular-nums text-ink">
                       {number(county.pending)}
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-[var(--bp-text-muted)]">
+                    <td className="px-3 py-2 text-right tabular-nums text-ink-2">
                       {number(county.pendingOnPremises)}
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-[var(--bp-text)]">
+                    <td className="px-3 py-2 text-right tabular-nums text-ink">
                       {number(county.received)}
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-[var(--bp-text-muted)]">
+                    <td className="px-3 py-2 text-right tabular-nums text-ink-2">
                       {number(county.receivedOnPremises)}
                     </td>
                   </tr>
@@ -153,9 +153,9 @@ export function PublicRecordsSection({
           day they first appeared start once those reads cover 30 days.
         </li>
       </ul>
-      <p className="mt-4 text-[13px] leading-5 text-[var(--bp-text-muted)]">
+      <p className="mt-4 text-control leading-body text-ink-2">
         <a
-          className={cn("font-mono text-[var(--bp-signal-ink)]", link)}
+          className={cn("font-sans text-link", link)}
           href={PUBLIC_RECORDS_CSV_PATH}
           download
         >
@@ -172,21 +172,18 @@ export function PublicRecordsSection({
         </a>{" "}
         (updated yearly), on data.ny.gov.
       </p>
-      <table className="mt-3 w-full border-collapse text-[13px] leading-5">
+      <table className="mt-3 w-full border-collapse text-control leading-body">
         <caption className="sr-only">public-records.csv measures</caption>
         <tbody>
           {Object.entries(PUBLIC_RECORD_MEASURES).map(([measure, meaning]) => (
-            <tr
-              key={measure}
-              className="border-b border-[var(--bp-border-soft)] align-top"
-            >
+            <tr key={measure} className="border-b border-line align-top">
               <th
                 scope="row"
-                className="w-[40%] break-all py-1.5 pr-4 text-left font-mono text-[12.5px] font-normal text-[var(--bp-text)] sm:w-[34%]"
+                className="w-[40%] break-all py-1.5 pr-4 text-left font-sans text-meta font-normal text-ink sm:w-[34%]"
               >
                 {measure}
               </th>
-              <td className="py-1.5 text-[var(--bp-text-muted)]">{meaning}</td>
+              <td className="py-1.5 text-ink-2">{meaning}</td>
             </tr>
           ))}
         </tbody>

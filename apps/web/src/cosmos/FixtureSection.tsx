@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-import "@/tokens/profileInstrument.css";
-
 /**
  * The page a fixture sits on. Face, Thumb, Check, Key and the move buttons
  * read their ground and ink from the profile instrument, which Cosmos does
@@ -28,12 +26,8 @@ export function FixtureSection({
 }) {
   return (
     <section className="grid gap-4">
-      <h2 className="text-sm font-semibold text-foreground-secondary">
-        {title}
-      </h2>
-      {note ? (
-        <p className="text-xs text-foreground-secondary">{note}</p>
-      ) : null}
+      <h2 className="text-body font-medium text-ink-2">{title}</h2>
+      {note ? <p className="text-meta text-ink-2">{note}</p> : null}
       {children}
     </section>
   );

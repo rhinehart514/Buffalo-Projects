@@ -25,7 +25,7 @@ function Overlays() {
     <Screen>
       <header>
         <p className="eyebrow-strong">Patterns</p>
-        <h1 className="mt-2 text-3xl font-semibold">Overlays and feedback</h1>
+        <h1 className="mt-2 text-page font-medium">Overlays and feedback</h1>
       </header>
 
       <FixtureSection
@@ -133,7 +133,7 @@ function Overlays() {
               onEscape={() => setPanelOpen(false)}
               {...FLOAT}
             >
-              <p className="text-sm">
+              <p className="text-body">
                 Analytics Engineer III, Transportation. Posted by the employer,
                 Nov 24.
               </p>

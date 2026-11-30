@@ -183,7 +183,7 @@ function StartSession({
                     id="action-project-target"
                     value={projectId}
                     onChange={(event) => setProjectId(event.target.value)}
-                    className="min-h-11 rounded-md border border-input bg-background px-3 py-2"
+                    className="min-h-11 rounded-control border border-line bg-canvas px-3 py-2"
                   >
                     <option value="">A new private project</option>
                     {matches.map((match) => (

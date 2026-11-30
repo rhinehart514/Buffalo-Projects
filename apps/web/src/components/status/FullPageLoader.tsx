@@ -17,7 +17,7 @@ export function FullPageLoader({
       className={cn(
         "flex",
         fullHeight ? "min-h-dvh" : "min-h-[50dvh]",
-        "items-center justify-center bg-background px-6",
+        "items-center justify-center bg-canvas px-6",
       )}
     >
       <RocketLoader message={message} />

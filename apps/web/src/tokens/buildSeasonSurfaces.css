@@ -2,13 +2,23 @@
  * These semantic surface tokens retain the established palette, depth and focus
  * treatments. Product CSS consumes roles; color values live in this palette.
  */
+/* The Vision art palette. Page-scoped, never part of the product system. */
+:root {
+  --season-faint: #6b6963;
+  --season-flap: #2b302e;
+  --season-ink: #0e0e0c;
+  --season-logoblue: #2196f3;
+  --season-night: #0a0c0c;
+  --season-paper: #f4f1ea;
+}
+
 [data-bs-page] {
   --build-season-page-muted: #a9a69e;
   --build-season-page-field: #1a1f1d;
   --build-season-label-color: #8a918e;
   --build-season-hero-after-background: linear-gradient(
     to top,
-    var(--color-buildSeason-night),
+    var(--season-night),
     rgb(10 12 12 / 0%)
   );
   --build-season-bar-background: linear-gradient(

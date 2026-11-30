@@ -127,7 +127,7 @@ const rows: ProfileGridRow[] = [
 
 export default {
   "Row opened": (
-    <div className="mx-auto max-w-[1180px] bg-background p-6">
+    <div className="mx-auto max-w-[1180px] bg-canvas p-6">
       <ProjectsGrid
         handle="fixture"
         profileUrl="https://buffaloprojects.com/b/jacobrhinehart"
@@ -138,7 +138,7 @@ export default {
     </div>
   ),
   "Public profile": (
-    <div className="mx-auto max-w-[1180px] bg-background p-6">
+    <div className="mx-auto max-w-[1180px] bg-canvas p-6">
       <ProjectsGrid
         handle="fixture"
         profileUrl="https://buffaloprojects.com/b/jacobrhinehart"

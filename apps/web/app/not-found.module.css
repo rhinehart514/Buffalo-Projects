@@ -1,8 +1,8 @@
 .page {
   min-height: 100svh;
-  padding: calc(var(--bp-public-nav-offset) + 24px) 48px 64px;
-  background: var(--bp-field);
-  color: var(--bp-text);
+  padding: calc(var(--layout-nav-offset) + 24px) 48px 64px;
+  background: var(--color-canvas);
+  color: var(--color-ink);
   display: flex;
   flex-direction: column;
 }
@@ -21,14 +21,14 @@
 }
 .numbers {
   fill: none;
-  stroke: var(--bp-text);
+  stroke: var(--color-ink);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .trail {
   fill: none;
-  stroke: var(--bp-text-muted);
+  stroke: var(--color-ink-2);
   stroke-width: 1.5;
   stroke-dasharray: 3 7;
   stroke-linecap: round;
@@ -39,23 +39,23 @@
 }
 .eyebrow {
   margin: 0 0 16px;
-  color: var(--bp-text-muted);
-  font-size: 14px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   line-height: 24px;
 }
 .content h1 {
   font-size: clamp(28px, 5vw, 40px);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  font-weight: 500;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
   margin: 0;
 }
 .description {
   max-width: 38ch;
   margin: 16px auto 32px;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 24px;
-  color: var(--bp-text-muted);
+  color: var(--color-ink-2);
 }
 @keyframes drift {
   from {
@@ -67,7 +67,7 @@
 }
 @media (max-width: 840px) {
   .page {
-    padding: calc(var(--bp-public-nav-offset) + 56px) 24px 32px;
+    padding: calc(var(--layout-nav-offset) + 56px) 24px 32px;
   }
   .content {
     padding: 32px 0;

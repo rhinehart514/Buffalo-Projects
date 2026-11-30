@@ -20,17 +20,17 @@
 }
 
 .lead .title {
-  font-size: var(--fi-type-display);
-  line-height: var(--fi-lh-display);
-  letter-spacing: -0.028em;
+  font-size: var(--text-hero);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
   text-wrap: balance;
 }
 
 .says {
   margin: 0;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-lead);
-  line-height: 1.5;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   text-wrap: pretty;
 }
 
@@ -47,17 +47,17 @@
   flex-direction: column;
   gap: 8px;
   padding: 20px 24px;
-  border-radius: var(--fi-r-sheet);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
 }
 
 .plateHead {
   margin: 0 0 4px;
-  color: var(--fi-ink);
-  font-size: var(--fi-type-section);
-  font-weight: var(--fi-w-title);
-  letter-spacing: -0.012em;
+  color: var(--color-ink);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 .list {
@@ -73,25 +73,25 @@
   align-items: center;
   gap: 12px;
   padding: 8px;
-  border-radius: var(--fi-r-control);
-  color: var(--fi-ink);
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
   text-decoration: none;
-  transition: background-color var(--fi-quick) ease-out;
+  transition: background-color var(--duration-micro) ease-out;
 }
 
 .row svg {
   flex: none;
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 @media (hover: hover) {
   .row:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
 .row:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -104,15 +104,15 @@
 }
 
 .rowName {
-  font-size: var(--fi-type-name);
-  font-weight: var(--fi-w-name);
-  letter-spacing: var(--fi-track-name);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 .rowSays {
-  color: var(--fi-muted);
-  font-size: var(--fi-type-label);
-  line-height: var(--fi-lh-label);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
 }
 
 @container (max-width: 900px) {
@@ -122,8 +122,8 @@
   }
 
   .lead .title {
-    font-size: var(--fi-type-title);
-    line-height: 1.12;
+    font-size: var(--text-page);
+    line-height: var(--leading-tight);
   }
 
   .side {

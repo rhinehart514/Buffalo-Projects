@@ -5,13 +5,13 @@ description: How Buffalo Projects' web design system is structured, its conventi
 
 # Design system
 
-Paths are relative to `apps/web`. The look is the lake foundation: a cool grey-blue field, white raised planes, one blue. Controls are 40px high with a 12px radius, tags 6px, frames 24px. The pen.dev file `output/design-system/buffalo-design-system.pen` is where the system is designed (read it only through the pencil MCP): its Library band (Foundations, Atoms, Molecules, Organisms, Pages) is where components and layouts are designed, and the code implements them. Values are the exception: they live only in `src/tokens/source/*.tokens.json`, and the Library's variables are written from them (`pnpm --filter @buffalo/web tokens:pen`, then run `output/design-system/pen-variables.apply.js` through the pencil `execute` tool). The Library has one set of values, light and dark; there is no `look` axis. For a component or layout, the Library is the intent: close the gap in code and mark the atom's Coverage row, never by editing the Library to match old code.
+Paths are relative to `apps/web`. The look is Hairline: a near-white canvas, white cards on a 1px line, Cal Sans for names and numbers, Geist for everything else, one blue for actions and what is live. Controls are 32px high with an 8px radius, tags 6px, wells 10px, cards 16px. The pen.dev file `output/design-system/buffalo-design-system.pen` is where the system is designed (read it only through the pencil MCP): its Library band (Foundations, Atoms, Molecules, Organisms, Pages) is where components and layouts are designed, and the code implements them. Values are the exception: they live only in `src/styles/foundations.css`, drawn in the Library's `Foundations A` and `Foundations B` boards. The product is light only. For a component or layout, the Library is the intent: close the gap in code and mark the atom's Coverage row, never by editing the Library to match old code.
 
 ## Layers
 
 | Layer       | Library frame                                              | Code                              | Kept in step by                                                                                                                                                                                                                                                                   |
 | ----------- | ---------------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Foundations | Foundations (`hAVtD`), its Decisions plate first           | `src/tokens/source/*.tokens.json` | `tokens:pen` writes the Library variables; `scripts/tokens-to-pen.mjs` maps each one (`PEN_FROM_TOKEN`); a Library variable not in that map is still undecided                                                                                                                    |
+| Foundations | `Foundations A` and `Foundations B`                        | `src/styles/foundations.css`      | `foundations.test.ts` keeps the TS mirror equal; the drift audit allows literal values only in `foundations.css` and `src/tokens/foundations.ts`                                                                                                                                    |
 | Atoms       | Atoms (`JvSRb`)                                            | `src/components/ui`               | `INDEX.md` (`index-in-sync`), outtrue, `cosmos:coverage` (every file in a fixture)                                                                                                                                                                                                |
 | Molecules   | Molecules (`kpzJX`)                                        | `src/components/patterns`         | the same three                                                                                                                                                                                                                                                                    |
 | Organisms   | Organisms (`XPYoH`)                                        | the owning domain folder          | none yet: an organism a second domain needs moves to `patterns`                                                                                                                                                                                                                   |
@@ -28,12 +28,12 @@ The Library is the only place a decision lives. Everything else is a question st
 2. **Decide at the lowest layer.** A pick lands in the lowest band it changes: a typeface or colour is a Foundations token, a row shape is an Atom or Molecule. Bands above inherit it. A Molecule, Organism or Page never introduces a value, face or shape its Atoms don't already have.
 3. **Jacob picks, and the pick is written down.** Add a line to the Decisions plate at the top of Foundations: date, question, answer, why, and what went to Archive. A decision that isn't on that plate hasn't been made.
 4. **Close the loop the same day.** Move the winner into the Library, move every variant (the control included) to Archive, and delete the Explore frame. An Explore frame whose question is already answered is debt, and so is a second look on the Library's variables: the Library renders in one look.
-5. **Then code.** Token source, then `tokens:build` and `tokens:pen` so the Library shows the new value, then the primitive and its Cosmos fixture, then the atom's Coverage row, through the build loop below. Measure the routes before and after (`ui:measure`, `ui:ratchet`) and record any count that fell.
+5. **Then code.** `foundations.css` (and its mirror in `src/tokens/foundations.ts` if the value is a color), then the primitive and its Cosmos fixture, then the atom's Coverage row, through the build loop below. Measure the routes before and after (`ui:measure`, `ui:ratchet`) and record any count that fell.
 6. **Every Foundations plate says what is ours.** Next to `Borrowed:` (the convention we took from another product), an `Ours:` line names the trait that comes from this product: the record, its sources, the region. A plate with nothing under `Ours:` is the next thing to explore.
 
 Not: a new look, theme value or one-off style added to the Library to try something. Use: an Explore frame with one question.
 
-Not: changing a value in the Library's variables by hand. Use: change the token source, then `tokens:pen`. A hand edit is overwritten on the next run.
+Not: a value written anywhere but `foundations.css`. Use: a token from it; if none fits, the decision comes first and the token follows.
 
 Not: a weight such as 520, 560, 620 or 650 in an Explore frame. Use: whole hundreds; pen.dev draws other weights as 400, so the variant shows something that won't ship.
 
@@ -52,7 +52,7 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 - Variants are typed props with a closed set, written with `cva` in the component file: `Tag tone="warning"`, `Plate variant="raised" padding="sm"`. A new look is a new variant there, never classes at the call site.
 - `className` on a primitive places it: margin, width and height, position, flex or grid placement. Colour, padding, radius, type and shadow are props.
 - A primitive's own material lives in `src/styles/component-foundation.css`, keyed on its `data-slot`, never in a CSS module of its own.
-- Tokens: raw values in `src/tokens/source/color.tokens.json` and `scale.tokens.json` are private. Components read the roles from `roles.tokens.json`: `--surface-*`, `--ink-*`, `--accent-*`, `--status-*`, `--space-{inline,item,group,section,tier}`, `--radius-{control,plate,sheet,chip,mark,round}`, `--motion-*`, `--ease-*`. After editing a source, run `pnpm --filter @buffalo/web tokens:build`; never hand-edit the generated files.
+- Tokens: read them through Tailwind classes (`bg-card`, `text-ink-2`, `rounded-control`, `text-body`) or `var()` in CSS modules (`var(--color-line)`, `var(--text-meta)`, `var(--duration-micro)`). The full list and what each is for is in the root `DESIGN.md`.
 - Composable components are used with their parts:
 
 ```tsx
@@ -102,8 +102,8 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 ## Rules
 
 - No raw `<button>`, `<input>`, `<select>`, `<textarea>`: use `Button`, `Input`, `Select`, `Textarea`, `Checkbox`; a radio group is `SegmentedControl` or `ChoiceCard`. Exceptions: `input[type=range|file|hidden]`.
-- No hex, rgb, hsl or oklch literal and no raw palette class (`text-gray-900`): use a role (`--ink-secondary`, `text-foreground-secondary`). Exception: `hsl(var(--role))` wrappers.
-- No `w-[200px]`, `text-[13px]` or other arbitrary length: use the scale step or a role (`--space-group` is 16).
+- No hex, rgb, hsl or oklch literal and no raw palette class (`text-gray-900`): use a token (`text-ink-2`, `var(--color-line)`). A tint of a token is `color-mix(in oklab, var(--color-x) 8%, transparent)` or a `/8` class modifier.
+- No `w-[200px]`, `text-[13px]` or other arbitrary length: use the scale step or a token (`text-control` is 13, `p-4` is 16).
 - No colour, padding or radius classes on a primitive's `className`: use its prop or add a variant in its file.
 - No class string built with a template literal: use `cn()`.
 - No `!` important modifier and no `[&_svg]:…` reach-in selector on a primitive: add the variant.
@@ -112,8 +112,9 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 - No `toast()` from `sonner`: use `say()` from `@/components/patterns/Say/say` with `undo` or `irreversible: true`.
 - No inline `<path d="…">` icon outside `src/components/ui` and `src/icons`: add an entry to `ui/Icon.tsx`. Exception: illustrations listed in `ILLUSTRATION_FILES`, and charts drawn from data.
 - No `title=` tooltip: use `Tooltip` beside an `aria-label`.
-- No blue gradient, including through a token, and no full blue background: blue is an accent.
-- No border, hairline or glow to separate sections: structure comes from tone, space and one shadow.
+- No blue gradient, including through a token, and no full blue background: blue is the primary button and the live signal only.
+- No shadow on a card, control or input: they sit flat on a 1px `line`. `shadow-float` is for menus, popovers, drawers, modals and toasts. No glow.
+- No `dark:` variant and no dark surface: the product is light only.
 - No bento grid and no screen that reads empty: one clear hierarchy.
 - No global CSS file: styles live in the component's module or a token source.
 - No status dot or pill: use `StatusWord`.
@@ -123,26 +124,15 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 
 ## Tokens
 
-One source, `src/tokens/source/*.tokens.json` (DTCG), compiled by `pnpm --filter @buffalo/web tokens:build`. Never hand-edit what it writes:
+`src/styles/foundations.css` is the one source. Its `@theme` resets Tailwind's palette, type scale, radii, shadows and easings, so a class names a foundations value or does not compile. `src/tokens/foundations.ts` mirrors the colors and motion for email, Open Graph images, the manifest and Motion; `foundations.test.ts` fails if the two drift. Map tile colors (`CARTOGRAPHY`) live beside them and are not product colors. The `/vision` art palette lives in `src/tokens/buildSeasonSurfaces.css` and `buildSeason.ts`, scoped to that page.
 
-| Output                                                                      | Holds                                                                                                                             |
-| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `src/styles/tokens.generated.css`                                           | Primitives, then each lake scope (`:root`, `.dark`, `.bp-system`, materials, reduced motion) with roles first, legacy names after |
-| `src/styles/theme.generated.css`, `src/tokens/generated/{colors,scales}.ts` | Tailwind v4 theme and TS values                                                                                                   |
-| `src/tokens/profileInstrument.css`                                          | The Instrument palette on `[data-instrument]`, day and night                                                                      |
-| `tokens:begin`…`tokens:end` in `src/profile/Instrument.module.css`          | Instrument type, radius, motion and rows                                                                                          |
-| `src/tokens/generated/contrast-report.json`                                 | WCAG 2 and APCA for every text/surface pair. Reports, doesn't fail yet                                                            |
-
-- **Tiers.** Raw values (`color`, `scale`, `instrument` tokens) are private. Roles (`roles.tokens.json`, emitted as `--<group>-<name>`) are the API. Legacy `--bp-*`, shadcn HSL roles and `--fi-*` still work, aliased to their role where the value matches. New CSS reads roles only.
-- **Roles are per foundation.** Lake roles sit on `.bp-system` and `:root`; Instrument roles on `[data-instrument]` and the profile `.screen`. A role a foundation lacks is `initial` there, so nothing leaks through inheritance. Instrument `radius.sheet` (28px vs lake 24px) is not emitted until a radius policy is chosen.
-- **Modes.** `roles.tokens.json` declares `data-theme`, `data-contrast`, `data-density`, `data-motion`. Only the Instrument night ships, through `prefers-color-scheme`. `data-motion` is already a bare flag on the Vision roots; rename it before the axis ships.
-- **Dark today.** There's no theme switch. `<html>` is forced `dark`, but every route wraps in `.bp-system`, which redeclares lake roles as day, so day always wins. Only the Instrument follows the OS.
-- **Proving a token change.** `pnpm --filter @buffalo/web tokens:parity [--base <ref>]` diffs every custom property on lake, cohort, workspace and Instrument probes, light and dark, with and without reduced motion. Plumbing must report `diffs: 0`.
+- Cal Sans's tabular figures widen spaces and punctuation, so `h1`, `h2` and `.font-display` reset `font-variant-numeric` to normal; everything else keeps tabular figures.
+- A value used in one place that is not a design decision (a map marker's size, a layout offset) is a literal or a local custom property in that module, never a new foundation token.
 
 ## Checks
 
 - **Class lint:** outtrue (`oxlint.design.config.ts`) via `pnpm lint:design-system`, in `scripts/check` and pre-commit. Every error names its fix. Debt per file in `scripts/design-system-baseline.json`; after a fix, `pnpm lint:design-system:baseline` records the lower count. CSS modules are outside its reach.
-- **CSS, token and architecture audit:** `pnpm --filter @buffalo/web verify:design-system` (`scripts/audit-ui-drift.mjs`, `scripts/audit-ui-drift-tokens.mjs`). Scans `app/` and `src/` for colour literals, unresolved `var()`, blue gradients, literal type and motion in CSS modules, sonner outside `Say/`, inline icons, retired profile parts and retired import paths. Only `src/tokens/source/`, `src/tokens/generated/`, `*.generated.*` and `profileInstrument.css` are excluded.
+- **CSS, token and architecture audit:** `pnpm --filter @buffalo/web verify:design-system` (`scripts/audit-ui-drift.mjs`, `scripts/audit-ui-drift-tokens.mjs`). Scans `app/` and `src/` for colour literals, unresolved `var()`, blue gradients, literal type and motion in CSS modules, sonner outside `Say/`, inline icons, retired profile parts and retired import paths. Only `src/styles/foundations.css`, `src/tokens/foundations.ts` and `*.generated.*` are excluded.
 - Baselines only fall. `--update-baseline` accepts reviewed identities; growth needs a commit trailer like `UI-drift-growth: hardcoded-color +1 -- <reason>`.
 - A runtime-set custom property (Base UI, Radix, `--tw-*`) goes in `RUNTIME_CUSTOM_PROPERTIES` with the library that sets it.
 
@@ -176,6 +166,6 @@ pnpm ui:snapshot --base http://127.0.0.1:3917 --clock 2026-10-23T18:00:00Z --out
 
 - Index: `src/components/INDEX.md`, kept complete by `index-in-sync`.
 - Values mirrored for people and read by `design-gate.json`: the root `DESIGN.md`.
-- Tokens: `src/tokens/source/*.tokens.json`, compiled by `scripts/build-tokens.mjs`.
+- Tokens: `src/styles/foundations.css`, mirrored in `src/tokens/foundations.ts`.
 
 When corrected on something this file does not cover, add the "not X, use Y" line here in the same change. A rule broken twice becomes a lint rule or an audit check whose message names the fix.

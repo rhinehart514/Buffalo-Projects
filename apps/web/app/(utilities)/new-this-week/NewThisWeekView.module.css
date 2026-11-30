@@ -2,15 +2,15 @@
 .note {
   max-width: 75ch;
   padding: 0 4px;
-  color: var(--bp-text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .note a {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  color: var(--bp-signal-ink);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }

@@ -37,21 +37,19 @@ export function UsersTab({
       <Plate padding="md" radius="lg" aria-busy={buildersLoading}>
         <PlateHeader className="flex-row items-center justify-between">
           <PlateTitle>Builders</PlateTitle>
-          <span className="text-xs text-foreground-secondary">
-            {builders.length} total
-          </span>
+          <span className="text-meta text-ink-2">{builders.length} total</span>
         </PlateHeader>
 
         <PlateContent className="gap-0">
           {buildersLoading ? (
             <div className="flex flex-col items-center gap-2 py-10 text-center">
-              <p role="status" className="text-sm text-foreground-secondary">
+              <p role="status" className="text-body text-ink-2">
                 Loading builder records…
               </p>
             </div>
           ) : buildersError ? (
             <div className="flex flex-col items-center gap-3 py-10 text-center">
-              <p role="alert" className="text-sm text-destructive">
+              <p role="alert" className="text-body text-error-ink">
                 {buildersError}
               </p>
               {onRetry ? (
@@ -70,18 +68,16 @@ export function UsersTab({
               <Users
                 size={32}
                 strokeWidth={1.5}
-                className="text-foreground-secondary"
+                className="text-ink-2"
                 aria-hidden
               />
-              <p className="text-sm text-foreground-secondary">
-                No builder records yet.
-              </p>
+              <p className="text-body text-ink-2">No builder records yet.</p>
             </div>
           ) : (
             <div className="-mx-1 overflow-x-auto px-1">
-              <table className="w-full min-w-max text-left text-sm">
+              <table className="w-full min-w-max text-left text-body">
                 <thead className="whitespace-nowrap">
-                  <tr className="text-xs font-semibold uppercase tracking-wide text-foreground-secondary">
+                  <tr className="text-meta font-medium uppercase tracking-micro text-ink-2">
                     <th className="py-2 pr-4">Handle</th>
                     <th className="py-2 pr-4">Name</th>
                     <th className="py-2 pr-4">Email</th>
@@ -96,42 +92,40 @@ export function UsersTab({
                   {builders.map((b) => (
                     <tr
                       key={b.uid}
-                      className="border-t border-border/60 transition-colors hover:bg-muted/45"
+                      className="border-t border-line/60 transition-colors hover:bg-well/45"
                     >
                       <td className="py-3 pr-4">
                         <a
                           href={`/b/${b.handle}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="bp-hover-link text-sm font-medium text-foreground-secondary underline-offset-4"
+                          className="bp-hover-link text-body font-medium text-ink-2 underline-offset-4"
                         >
                           {b.handle}
                         </a>
                       </td>
-                      <td className="py-3 pr-4 text-sm text-foreground">
-                        {b.name}
-                      </td>
-                      <td className="py-3 pr-4 text-sm text-foreground-secondary">
+                      <td className="py-3 pr-4 text-body text-ink">{b.name}</td>
+                      <td className="py-3 pr-4 text-body text-ink-2">
                         {b.email}
                       </td>
                       <td className="py-3 pr-4">
-                        <span className="inline-flex rounded-full bg-muted/45 px-2 py-1 text-xs font-medium text-foreground-secondary">
+                        <span className="inline-flex rounded-full bg-well/45 px-2 py-1 text-meta font-medium text-ink-2">
                           {b.track}
                         </span>
                       </td>
-                      <td className="py-3 pr-4 text-xs text-foreground-secondary">
+                      <td className="py-3 pr-4 text-meta text-ink-2">
                         <span className="inline-flex items-center gap-1.5">
                           <LockKeyhole size={13} strokeWidth={1.5} />
                           {builderVisibilityLabel(b)}
                         </span>
                       </td>
-                      <td className="py-3 pr-4 text-xs text-foreground-secondary">
+                      <td className="py-3 pr-4 text-meta text-ink-2">
                         <span className="inline-flex items-center gap-1.5">
                           <KeyRound size={13} strokeWidth={1.5} />
                           {builderVouchPolicy(b)}
                         </span>
                       </td>
-                      <td className="py-3 pr-4 text-xs text-foreground-secondary">
+                      <td className="py-3 pr-4 text-meta text-ink-2">
                         <Tag
                           tone={
                             b.status === "suspended" || b.status === "deleted"

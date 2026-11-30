@@ -80,26 +80,24 @@ function ClaimRow({
   }
 
   return (
-    <li className="border-b border-border py-6 last:border-b-0">
+    <li className="border-b border-line py-6 last:border-b-0">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h3 className="font-semibold text-foreground">
-            {claim.organizationSlug}
-          </h3>
-          <p className="mt-1 text-xs text-foreground-tertiary">
+          <h3 className="font-medium text-ink">{claim.organizationSlug}</h3>
+          <p className="mt-1 text-meta text-ink-3">
             {claim.claimantEmail ?? "Verified account"} ·{" "}
             {claim.createdAt.slice(0, 10)}
           </p>
         </div>
-        <span className="text-xs font-medium uppercase tracking-wide text-foreground-secondary">
+        <span className="text-meta font-medium uppercase tracking-micro text-ink-2">
           Pending
         </span>
       </div>
-      <p className="mt-4 max-w-2xl text-sm leading-6 text-foreground-secondary">
+      <p className="mt-4 max-w-2xl text-body leading-body text-ink-2">
         {claim.reason}
       </p>
       {claim.evidenceUrls.length > 0 ? (
-        <ul className="mt-3 grid gap-1 text-sm">
+        <ul className="mt-3 grid gap-1 text-body">
           {claim.evidenceUrls.map((url) => (
             <li key={url}>
               <a
@@ -125,7 +123,7 @@ function ClaimRow({
         />
       </Field.Root>
       {error ? (
-        <p className="mt-3 text-sm text-destructive" role="alert">
+        <p className="mt-3 text-body text-error-ink" role="alert">
           {error}
         </p>
       ) : null}
@@ -183,7 +181,7 @@ export function OrganizationClaimsTab() {
   }, [load]);
 
   if (state === "loading") {
-    return <Skeleton className="h-64 rounded-card border border-border" />;
+    return <Skeleton className="h-64 rounded-card border border-line" />;
   }
   if (state === "error") {
     return (
@@ -203,16 +201,16 @@ export function OrganizationClaimsTab() {
     >
       <h2
         id="stewardship-review-heading"
-        className="text-lg font-semibold text-foreground"
+        className="text-title font-medium text-ink"
       >
         Organization stewardship
       </h2>
-      <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+      <p className="mt-2 text-body leading-body text-ink-2">
         Approval creates a revocable steward grant. Rejection grants nothing.
         Every decision records the reviewing admin and reason.
       </p>
       {claims.length > 0 ? (
-        <ul className="mt-4 border-t border-border">
+        <ul className="mt-4 border-t border-line">
           {claims.map((claim) => (
             <ClaimRow
               key={claim.id}
@@ -222,7 +220,7 @@ export function OrganizationClaimsTab() {
           ))}
         </ul>
       ) : (
-        <p className="mt-6 text-sm text-foreground-secondary">
+        <p className="mt-6 text-body text-ink-2">
           No pending stewardship requests.
         </p>
       )}

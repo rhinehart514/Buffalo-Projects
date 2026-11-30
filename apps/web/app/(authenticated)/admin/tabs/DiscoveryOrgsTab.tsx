@@ -272,10 +272,10 @@ export function DiscoveryOrgsTab({
         className={ADMIN_PANEL_CLASS}
         aria-labelledby="discovery-org-title"
       >
-        <h2 id="discovery-org-title" className="text-lg font-semibold">
+        <h2 id="discovery-org-title" className="text-title font-medium">
           Discovery organizations
         </h2>
-        <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+        <p className="mt-2 text-body leading-body text-ink-2">
           Create a verified partner, issue its connection key, and manage its
           rolling query allowance.
         </p>
@@ -284,7 +284,10 @@ export function DiscoveryOrgsTab({
           className="mt-6 grid gap-4 md:grid-cols-2"
           onSubmit={(event) => void createOrg(event)}
         >
-          <label className="grid gap-2 text-sm font-medium" htmlFor="org-name">
+          <label
+            className="grid gap-2 text-body font-medium"
+            htmlFor="org-name"
+          >
             Organization name
             <Input
               id="org-name"
@@ -295,13 +298,10 @@ export function DiscoveryOrgsTab({
             />
           </label>
           <label
-            className="grid gap-2 text-sm font-medium"
+            className="grid gap-2 text-body font-medium"
             htmlFor="org-domain"
           >
-            Domain{" "}
-            <span className="font-normal text-foreground-secondary">
-              Optional
-            </span>
+            Domain <span className="font-normal text-ink-2">Optional</span>
             <Input
               id="org-domain"
               value={domain}
@@ -310,7 +310,10 @@ export function DiscoveryOrgsTab({
               onChange={(event) => setDomain(event.target.value)}
             />
           </label>
-          <label className="grid gap-2 text-sm font-medium" htmlFor="org-type">
+          <label
+            className="grid gap-2 text-body font-medium"
+            htmlFor="org-type"
+          >
             Partner type
             <Select.Root
               value={type}
@@ -341,7 +344,10 @@ export function DiscoveryOrgsTab({
               </Select.Portal>
             </Select.Root>
           </label>
-          <label className="grid gap-2 text-sm font-medium" htmlFor="org-limit">
+          <label
+            className="grid gap-2 text-body font-medium"
+            htmlFor="org-limit"
+          >
             Queries every 30 days
             <Input
               id="org-limit"
@@ -362,14 +368,14 @@ export function DiscoveryOrgsTab({
 
         {issuedKey ? (
           <div
-            className="mt-6 rounded-lg border border-border bg-muted p-4"
+            className="mt-6 rounded-well border border-line bg-well p-4"
             role="status"
           >
-            <p className="text-sm font-semibold">Copy this key now</p>
-            <p className="mt-1 text-sm text-foreground-secondary">
+            <p className="text-body font-medium">Copy this key now</p>
+            <p className="mt-1 text-body text-ink-2">
               It is stored only as a hash and will not be shown again.
             </p>
-            <code className="mt-3 block overflow-x-auto rounded bg-background p-3 text-xs">
+            <code className="mt-3 block overflow-x-auto rounded-control bg-canvas p-3 text-meta">
               {issuedKey}
             </code>
             <Button
@@ -385,12 +391,12 @@ export function DiscoveryOrgsTab({
       </section>
 
       <section aria-labelledby="discovery-org-list-title">
-        <h2 id="discovery-org-list-title" className="text-lg font-semibold">
+        <h2 id="discovery-org-list-title" className="text-title font-medium">
           Connected partners
         </h2>
         {loading ? (
           <p
-            className="mt-4 text-sm text-foreground-secondary"
+            className="mt-4 text-body text-ink-2"
             role="status"
             aria-busy="true"
           >
@@ -398,7 +404,7 @@ export function DiscoveryOrgsTab({
           </p>
         ) : error ? (
           <div className="mt-4" role="alert">
-            <p className="text-sm text-destructive">{error}</p>
+            <p className="text-body text-error-ink">{error}</p>
             <Button
               className="mt-3"
               variant="outline"
@@ -408,7 +414,7 @@ export function DiscoveryOrgsTab({
             </Button>
           </div>
         ) : orgs.length === 0 ? (
-          <p className="mt-4 text-sm text-foreground-secondary">
+          <p className="mt-4 text-body text-ink-2">
             No Discovery organizations yet.
           </p>
         ) : (
@@ -417,13 +423,13 @@ export function DiscoveryOrgsTab({
               <li key={org.id} className={ADMIN_ROW_CLASS}>
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <h3 className="font-semibold">{org.name}</h3>
-                    <p className="mt-1 text-sm text-foreground-secondary">
+                    <h3 className="font-medium">{org.name}</h3>
+                    <p className="mt-1 text-body text-ink-2">
                       {org.type} · {org.apiKeyPrefix ?? "No key"} ·{" "}
                       {org.queryCount.toLocaleString()} of{" "}
                       {org.queryLimit.toLocaleString()} queries
                     </p>
-                    <p className="mt-1 text-xs text-foreground-secondary">
+                    <p className="mt-1 text-meta text-ink-2">
                       {org.mcpEnabled && org.verified
                         ? "Active"
                         : "Access paused"}{" "}
@@ -432,7 +438,7 @@ export function DiscoveryOrgsTab({
                   </div>
                   <div className="flex flex-wrap items-end gap-2">
                     <label
-                      className="grid gap-1 text-xs font-medium"
+                      className="grid gap-1 text-meta font-medium"
                       htmlFor={`query-limit-${org.id}`}
                     >
                       Query limit

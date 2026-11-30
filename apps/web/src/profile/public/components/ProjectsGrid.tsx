@@ -71,7 +71,7 @@ function Ghost({
   href?: string;
   expanded?: boolean;
 }) {
-  const className = `inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2 text-xs ${ink} hover:bg-[#222726] focus-blue ${
+  const className = `inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-tag px-2 text-meta ${ink} hover:bg-[#222726] focus-blue ${
     active ? "bg-[#222726]" : ""
   }`;
   const inner = (
@@ -118,7 +118,7 @@ function IconButton({
       aria-expanded={expanded}
       onClick={onClick}
       className={cn(
-        "inline-flex size-6.5 shrink-0 items-center justify-center rounded-[6px] hover:bg-[#222726] focus-blue",
+        "inline-flex size-6.5 shrink-0 items-center justify-center rounded-tag hover:bg-[#222726] focus-blue",
         expanded ? "text-[#5AB0F7]" : ink2,
       )}
     >
@@ -139,9 +139,9 @@ function SectionHead({
   id?: string;
 }) {
   return (
-    <h2 id={id} className="flex items-center gap-2 text-xs">
+    <h2 id={id} className="flex items-center gap-2 text-meta">
       <Icon size={14} aria-hidden="true" className={ink2} />
-      <span className={cn("font-semibold", ink)}>{label}</span>
+      <span className={cn("font-medium", ink)}>{label}</span>
       <span className={cn("font-normal tabular-nums", ink2)}>{count}</span>
     </h2>
   );
@@ -155,7 +155,7 @@ function Spark({ values }: { values: number[] }) {
         <span
           key={index}
           className={cn(
-            "w-0.75 shrink-0 rounded-[1px]",
+            "w-0.75 shrink-0 rounded-tag",
             value ? "bg-[#A2AAA6]" : "bg-[#2B312F]",
           )}
           style={{
@@ -180,7 +180,7 @@ function ProjectMark({ row }: { row: ProfileGridRow }) {
         width={18}
         height={18}
         onError={() => setFailed(true)}
-        className="size-4.5 shrink-0 rounded-[4px] object-cover"
+        className="size-4.5 shrink-0 rounded-tag object-cover"
       />
     );
   }
@@ -188,7 +188,7 @@ function ProjectMark({ row }: { row: ProfileGridRow }) {
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-4.5 shrink-0 items-center justify-center rounded-[4px] bg-[#222726] text-[10px] font-medium",
+        "flex size-4.5 shrink-0 items-center justify-center rounded-tag bg-[#222726] text-micro font-medium",
         ink2,
       )}
     >
@@ -224,7 +224,7 @@ function Commits({ row }: { row: ProfileGridRow }) {
       {row.commitsByDay.length > 0 ? (
         <Spark values={row.commitsByDay.slice(-28)} />
       ) : null}
-      <span className={cn("text-xs font-medium tabular-nums", ink)}>
+      <span className={cn("text-meta font-medium tabular-nums", ink)}>
         {row.commits30d}
         {row.commitsCapped ? "+" : ""}
       </span>
@@ -234,7 +234,7 @@ function Commits({ row }: { row: ProfileGridRow }) {
 
 function Deploys({ row }: { row: ProfileGridRow }) {
   if (row.deploys.length === 0) {
-    return <span className={cn("text-xs", ink2)}>No deploys</span>;
+    return <span className={cn("text-meta", ink2)}>No deploys</span>;
   }
   const ok = row.deploys.filter((mark) => mark === "s").length;
   return (
@@ -244,7 +244,7 @@ function Deploys({ row }: { row: ProfileGridRow }) {
           <span
             key={index}
             className={cn(
-              "h-3.5 w-1 rounded-[1px]",
+              "h-3.5 w-1 rounded-tag",
               mark === "s"
                 ? "bg-[#4CC08F]"
                 : mark === "f"
@@ -256,7 +256,7 @@ function Deploys({ row }: { row: ProfileGridRow }) {
       </span>
       <span
         className={cn(
-          "text-xs font-medium tabular-nums",
+          "text-meta font-medium tabular-nums",
           ok === 0 ? "text-[#F07A6E]" : ink,
         )}
       >
@@ -278,18 +278,18 @@ function MatchList({
 }) {
   return (
     <div className="min-w-0">
-      <p className={cn("mb-1 text-[11px]", ink2)}>
+      <p className={cn("mb-1 text-micro", ink2)}>
         {title} <span className="tabular-nums">{matches.total}</span>
       </p>
       {matches.items.length === 0 ? (
-        <p className={cn("text-xs", ink2)}>None right now.</p>
+        <p className={cn("text-meta", ink2)}>None right now.</p>
       ) : (
         <ul>
           {matches.items.map((item) => (
             <li key={item.id}>
               <a
                 href={`${item.href}${suffix}`}
-                className="-mx-2 flex h-8 items-center justify-between gap-3 rounded-[6px] px-2 text-xs hover:bg-[#222726] focus-blue"
+                className="-mx-2 flex h-8 items-center justify-between gap-3 rounded-tag px-2 text-meta hover:bg-[#222726] focus-blue"
               >
                 <span className={cn("truncate font-medium", ink)}>
                   {item.title}
@@ -323,7 +323,7 @@ function MenuItem({
   disabled?: boolean;
   checked?: boolean;
 }) {
-  const className = `flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left text-xs ${ink} hover:bg-[#191D1C] disabled:opacity-50 focus-blue`;
+  const className = `flex h-8 w-full items-center gap-2 rounded-tag px-2 text-left text-meta ${ink} hover:bg-[#191D1C] disabled:opacity-50 focus-blue`;
   const inner = (
     <>
       <Icon size={14} aria-hidden="true" className={ink2} />
@@ -344,7 +344,7 @@ function MenuItem({
           />
         </span>
       ) : hint ? (
-        <span className={cn("text-[11px]", ink2)}>{hint}</span>
+        <span className={cn("text-micro", ink2)}>{hint}</span>
       ) : null}
     </>
   );
@@ -379,7 +379,7 @@ function Menu({ children }: { children: ReactNode }) {
   return (
     <div
       role="menu"
-      className="absolute right-0 top-8 z-30 flex w-70 max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]"
+      className="absolute right-0 top-8 z-30 flex w-70 max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-well bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]"
     >
       {children}
     </div>
@@ -523,7 +523,7 @@ export function ProjectsGrid({
       return null;
     }
     return (
-      <section className="flex items-center justify-between gap-4 rounded-[12px] bg-[#121514] p-4 text-xs">
+      <section className="flex items-center justify-between gap-4 rounded-menu bg-[#121514] p-4 text-meta">
         <span className={cn("flex items-center gap-2", ink2)}>
           <Folder size={14} aria-hidden="true" />
           Bring your projects in from GitHub to fill this grid.
@@ -637,7 +637,7 @@ export function ProjectsGrid({
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
-            "truncate text-xs font-medium",
+            "truncate text-meta font-medium",
             ink,
             "hover:text-[#5AB0F7] focus-blue",
           )}
@@ -645,7 +645,7 @@ export function ProjectsGrid({
           {row.title}
         </a>
       ) : (
-        <span className={cn("truncate text-xs font-medium", ink)}>
+        <span className={cn("truncate text-meta font-medium", ink)}>
           {row.title}
         </span>
       )}
@@ -655,7 +655,7 @@ export function ProjectsGrid({
   return (
     <section
       aria-labelledby="projects-grid-heading"
-      className="min-w-0 space-y-3 rounded-[12px] bg-[#121514] p-3 sm:p-4"
+      className="min-w-0 space-y-3 rounded-menu bg-[#121514] p-3 sm:p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-3">
@@ -690,7 +690,7 @@ export function ProjectsGrid({
         </div>
         <div className="flex items-center gap-1.5">
           {note ? (
-            <span role="status" className={cn("text-[11px]", ink2)}>
+            <span role="status" className={cn("text-micro", ink2)}>
               {note}
             </span>
           ) : null}
@@ -706,12 +706,12 @@ export function ProjectsGrid({
         <div
           role="table"
           aria-label="Projects"
-          className="rounded-[8px] bg-[#191D1C]"
+          className="rounded-control bg-[#191D1C]"
         >
           <div
             role="row"
             className={cn(
-              "hidden h-7 items-center gap-3 border-b border-[#2B312F] px-3 text-[11px]",
+              "hidden h-7 items-center gap-3 border-b border-[#2B312F] px-3 text-micro",
               ink2,
               "md:grid",
               ACTIVE_COLUMNS,
@@ -827,7 +827,7 @@ export function ProjectsGrid({
               label="Back burner"
               count={String(parked.length)}
             />
-            <span className={cn("hidden text-[11px] sm:inline", ink2)}>
+            <span className={cn("hidden text-micro sm:inline", ink2)}>
               Public ones take community help
             </span>
           </div>
@@ -842,7 +842,7 @@ export function ProjectsGrid({
                 id={anchor(row.repo)}
                 role="row"
                 className={cn(
-                  "grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[8px] border border-dashed border-[#6A736F] px-3 py-2 md:py-0",
+                  "grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-control border border-dashed border-[#6A736F] px-3 py-2 md:py-0",
                   ACTIVE_COLUMNS,
                 )}
               >
@@ -855,7 +855,7 @@ export function ProjectsGrid({
                 </span>
                 <span
                   role="cell"
-                  className={cn("flex items-center gap-1.5 text-xs", ink)}
+                  className={cn("flex items-center gap-1.5 text-meta", ink)}
                 >
                   {row.isPublic ? (
                     <Globe size={12} aria-hidden="true" className={ink2} />
@@ -881,7 +881,7 @@ export function ProjectsGrid({
                       href={row.repoUrl ?? contactHref ?? "#"}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[6px] bg-[#5AB0F7] px-2.5 text-xs font-medium text-[#0B1B29] focus-blue"
+                      className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-tag bg-[#5AB0F7] px-2.5 text-meta font-medium text-[#0B1B29] focus-blue"
                     >
                       <Plus size={12} aria-hidden="true" />
                       Contribute

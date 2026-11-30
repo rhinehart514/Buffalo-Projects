@@ -59,10 +59,7 @@ export function DemandTab() {
   if (loading) {
     return (
       <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy>
-        <p
-          role="status"
-          className="py-10 text-center text-sm text-foreground-secondary"
-        >
+        <p role="status" className="py-10 text-center text-body text-ink-2">
           Loading search demand…
         </p>
       </section>
@@ -73,7 +70,7 @@ export function DemandTab() {
     return (
       <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
         <div className="flex flex-col items-center gap-3 py-10 text-center">
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-body text-error-ink">
             {error}
           </p>
           <Button
@@ -92,7 +89,7 @@ export function DemandTab() {
   if (!report) {
     return (
       <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
-        <p className="py-10 text-center text-sm text-foreground-secondary">
+        <p className="py-10 text-center text-body text-ink-2">
           No demand report yet. The daily refresh writes one after
           <code className="mx-1">pnpm data:demand</code>runs.
         </p>
@@ -103,10 +100,8 @@ export function DemandTab() {
   return (
     <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
       <div className="mb-6">
-        <h2 className="text-base font-semibold text-foreground">
-          Search demand
-        </h2>
-        <p className="mt-1 text-sm text-foreground-secondary">
+        <h2 className="text-body font-medium text-ink">Search demand</h2>
+        <p className="mt-1 text-body text-ink-2">
           {searches(report.searches)} from {report.since} to {report.until}.
           Updated {formatTimestamp(report.generatedAt)}.
           {report.classifier === "none"
@@ -118,7 +113,7 @@ export function DemandTab() {
         </p>
       </div>
 
-      <h3 className="mb-2 text-sm font-semibold text-foreground">
+      <h3 className="mb-2 text-body font-medium text-ink">
         Searched, found nothing
       </h3>
       {report.zeroResultQueries.length ? (
@@ -126,10 +121,10 @@ export function DemandTab() {
           {report.zeroResultQueries.map((miss) => (
             <li
               key={miss.text}
-              className="flex justify-between gap-4 border-b border-border pb-1 text-sm last:border-b-0"
+              className="flex justify-between gap-4 border-b border-line pb-1 text-body last:border-b-0"
             >
-              <span className="text-foreground">{miss.text}</span>
-              <span className="shrink-0 tabular-nums text-foreground-secondary">
+              <span className="text-ink">{miss.text}</span>
+              <span className="shrink-0 tabular-nums text-ink-2">
                 {searches(miss.searches)}, {miss.visitors}{" "}
                 {miss.visitors === 1 ? "visitor" : "visitors"}
               </span>
@@ -137,12 +132,12 @@ export function DemandTab() {
           ))}
         </ul>
       ) : (
-        <p className="mb-8 text-sm text-foreground-secondary">
+        <p className="mb-8 text-body text-ink-2">
           No search came back empty in this window.
         </p>
       )}
 
-      <h3 className="mb-2 text-sm font-semibold text-foreground">
+      <h3 className="mb-2 text-body font-medium text-ink">
         Asked for, barely answered
       </h3>
       {report.gaps.length ? (
@@ -150,29 +145,27 @@ export function DemandTab() {
           {report.gaps.map((gap) => (
             <li
               key={`${gap.intent}-${gap.summary}`}
-              className="border-b border-border pb-2 text-sm last:border-b-0"
+              className="border-b border-line pb-2 text-body last:border-b-0"
             >
-              <span className="font-medium text-foreground">{gap.summary}</span>
-              <span className="text-foreground-secondary">
+              <span className="font-medium text-ink">{gap.summary}</span>
+              <span className="text-ink-2">
                 {": "}
                 {searches(gap.searches)} by {gap.visitors} visitors,{" "}
                 {results(gap.maxResults)} at most
               </span>
-              <span className="block text-xs text-foreground-secondary">
-                {gap.label}
-              </span>
+              <span className="block text-meta text-ink-2">{gap.label}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mb-8 text-sm text-foreground-secondary">
+        <p className="mb-8 text-body text-ink-2">
           No search profile went unanswered for more than one visitor.
         </p>
       )}
 
-      <h3 className="mb-2 text-sm font-semibold text-foreground">By intent</h3>
-      <table className="w-full text-left text-sm">
-        <thead className="text-foreground-secondary">
+      <h3 className="mb-2 text-body font-medium text-ink">By intent</h3>
+      <table className="w-full text-left text-body">
+        <thead className="text-ink-2">
           <tr>
             <th className="py-1 font-medium">Intent</th>
             <th className="py-1 text-right font-medium">Searches</th>
@@ -183,7 +176,7 @@ export function DemandTab() {
         </thead>
         <tbody>
           {report.intents.map((row) => (
-            <tr key={row.intent} className="border-t border-border">
+            <tr key={row.intent} className="border-t border-line">
               <td className="py-1">{row.label}</td>
               <td className="py-1 text-right tabular-nums">{row.searches}</td>
               <td className="py-1 text-right tabular-nums">{row.visitors}</td>

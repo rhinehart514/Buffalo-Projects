@@ -64,7 +64,7 @@ const vouchSubmitSchema = z.object({
 const ambientGlow = (
   <div
     aria-hidden
-    className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-muted/45"
+    className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-well/45"
   />
 );
 
@@ -284,20 +284,20 @@ export function VouchForm({ token }: { token: string }) {
             alt=""
             width={72}
             height={72}
-            className="size-[72px] rounded-full border border-border object-cover"
+            className="size-[72px] rounded-full border border-line object-cover"
           />
         ) : (
           <div
-            className="flex size-18 items-center justify-center rounded-full border border-border bg-muted font-sans text-[24px] font-semibold text-foreground-secondary"
+            className="flex size-18 items-center justify-center rounded-full border border-line bg-well font-sans text-number font-medium text-ink-2"
             aria-hidden
           >
             {builderName.charAt(0).toUpperCase() || "·"}
           </div>
         )}
-        <p className="mt-2 font-sans text-[18px] font-semibold text-foreground">
+        <p className="mt-2 font-sans text-title font-medium text-ink">
           {builderName || "Buffalo Builder"}
         </p>
-        <p className="mt-1 font-sans text-[13px] font-medium text-foreground-secondary">
+        <p className="mt-1 font-sans text-control font-medium text-ink-2">
           {projectName
             ? `vouching for ${projectName}`
             : "vouching for them on Buffalo Projects"}
@@ -316,11 +316,11 @@ export function VouchForm({ token }: { token: string }) {
           <div className="flex flex-col gap-1.5">
             <h1
               id={headingId}
-              className="font-sans text-[18px] font-semibold text-foreground"
+              className="font-sans text-title font-medium text-ink"
             >
               What did they actually do?
             </h1>
-            <p className="text-[13px] leading-relaxed text-foreground-secondary">
+            <p className="text-control leading-body text-ink-2">
               {projectName ? (
                 `This vouch will be attached to ${projectName}.`
               ) : (
@@ -330,14 +330,10 @@ export function VouchForm({ token }: { token: string }) {
           </div>
 
           {witnessNote && (
-            <div className="flex flex-col gap-2 border-l border-border pl-4">
-              <p className="eyebrow-strong text-foreground-tertiary">
-                Builder&apos;s note
-              </p>
-              <p className="text-[14px] leading-relaxed text-foreground">
-                {witnessNote}
-              </p>
-              <p className="text-[12px] leading-relaxed text-foreground-secondary">
+            <div className="flex flex-col gap-2 border-l border-line pl-4">
+              <p className="eyebrow-strong text-ink-3">Builder&apos;s note</p>
+              <p className="text-body leading-body text-ink">{witnessNote}</p>
+              <p className="text-meta leading-body text-ink-2">
                 Answer based only on what you directly observed.
               </p>
             </div>
@@ -389,7 +385,7 @@ export function VouchForm({ token }: { token: string }) {
               rows={4}
               required
               aria-describedby={contribCounterId}
-              className="min-h-[80px] resize-y text-[14px] leading-relaxed"
+              className="min-h-[80px] resize-y text-body leading-body"
               style={{ maxHeight: 200 }}
             />
             <p
@@ -397,12 +393,12 @@ export function VouchForm({ token }: { token: string }) {
               aria-live="polite"
               aria-atomic="true"
               className={cn(
-                "text-right text-[12px]",
+                "text-right text-meta",
                 contributionDanger
-                  ? "text-destructive"
+                  ? "text-error-ink"
                   : contributionWarn
-                    ? "text-warning"
-                    : "text-foreground-tertiary",
+                    ? "text-warn-ink"
+                    : "text-ink-3",
               )}
             >
               {contribution.length} / {CONTRIBUTION_MAX}
@@ -428,7 +424,7 @@ export function VouchForm({ token }: { token: string }) {
               }
               rows={5}
               aria-describedby={outcomeCounterId}
-              className="min-h-[80px] resize-y text-[14px] leading-relaxed"
+              className="min-h-[80px] resize-y text-body leading-body"
               style={{ maxHeight: 240 }}
             />
             <p
@@ -436,12 +432,12 @@ export function VouchForm({ token }: { token: string }) {
               aria-live="polite"
               aria-atomic="true"
               className={cn(
-                "text-right text-[12px]",
+                "text-right text-meta",
                 outcomeDanger
-                  ? "text-destructive"
+                  ? "text-error-ink"
                   : outcomeWarn
-                    ? "text-warning"
-                    : "text-foreground-tertiary",
+                    ? "text-warn-ink"
+                    : "text-ink-3",
               )}
             >
               {outcome.length} / {OUTCOME_MAX}
@@ -457,7 +453,7 @@ export function VouchForm({ token }: { token: string }) {
                 onChange={(e) => setAuthorName(e.target.value)}
                 placeholder="Alex Rivera"
                 required
-                className="h-10 text-[14px]"
+                className="h-10 text-body"
               />
             </Field.Root>
             <Field.Root>
@@ -467,13 +463,13 @@ export function VouchForm({ token }: { token: string }) {
                 value={authorRole}
                 onChange={(e) => setAuthorRole(e.target.value)}
                 placeholder="Mentor at UB"
-                className="h-10 text-[14px]"
+                className="h-10 text-body"
               />
             </Field.Root>
           </div>
 
           {fieldError && (
-            <p role="alert" className="text-[13px] text-destructive">
+            <p role="alert" className="text-control text-error-ink">
               {fieldError}
             </p>
           )}
@@ -491,7 +487,7 @@ export function VouchForm({ token }: { token: string }) {
         </form>
       </Card>
 
-      <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
+      <p className="mt-4 text-center text-meta text-ink-3">
         Buffalo Projects · Your name and words show on their page, marked not
         confirmed. You can take them back after.
       </p>

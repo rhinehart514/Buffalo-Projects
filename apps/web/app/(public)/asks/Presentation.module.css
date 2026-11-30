@@ -1,8 +1,8 @@
 .page {
-  --ink: var(--bp-text);
-  --muted: var(--bp-text-muted);
-  --rule: var(--bp-border-soft);
-  --display: var(--font-franklin), var(--font-inter), sans-serif;
+  --ink: var(--color-ink);
+  --muted: var(--color-ink-2);
+  --rule: var(--color-line);
+  --display: var(--font-display), var(--font-sans), sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --dur-press: 120ms;
   --dur-hover: 150ms;
@@ -19,15 +19,15 @@
 }
 
 .frame {
-  width: min(76rem, calc(100% - 2 * var(--bp-layout-gutter)));
+  width: min(76rem, calc(100% - 2 * clamp(1rem, 3vw, 4rem)));
   margin-inline: auto;
 }
 
 .label {
   color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-micro);
   text-transform: uppercase;
 }
 

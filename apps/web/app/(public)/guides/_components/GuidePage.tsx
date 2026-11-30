@@ -98,48 +98,43 @@ export function GuidePage({
           <h1 className={reading["title"]}>{title}</h1>
           <p className={reading["introduction"]}>{answer}</p>
         </div>
-        <div className="border-t border-[var(--bp-border-strong)] pt-4 lg:border-t-0 lg:pt-0">
+        <div className="border-t border-line-strong pt-4 lg:border-t-0 lg:pt-0">
           <p className="eyebrow">Last reviewed</p>
-          <p className="mt-3 text-[13px] text-[var(--bp-text)]">{reviewed}</p>
+          <p className="mt-3 text-control text-ink">{reviewed}</p>
           {listingsCheckedAt ? (
             <>
               <p className="eyebrow mt-4">Listings checked</p>
-              <p className="mt-3 text-[13px] text-[var(--bp-text)]">
+              <p className="mt-3 text-control text-ink">
                 {formatGuideDate(listingsCheckedAt)}
               </p>
             </>
           ) : null}
-          <p className="mt-4 text-[12px] leading-5 text-[var(--bp-text-muted)]">
+          <p className="mt-4 text-meta leading-body text-ink-2">
             Published by Buffalo Projects. Source-linked guidance for Buffalo
             and Western New York.
           </p>
         </div>
       </header>
 
-      <div className="mt-16 max-w-[68ch] space-y-12 text-[16px] leading-8 text-[var(--bp-text-muted)]">
+      <div className="mt-16 max-w-[68ch] space-y-12 text-body leading-snug text-ink-2">
         {children}
       </div>
 
       <section
-        className="mt-16 max-w-[68ch] border-t border-[var(--bp-border)] pt-8"
+        className="mt-16 max-w-[68ch] border-t border-line pt-8"
         aria-labelledby="guide-faq"
       >
         <h2
           id="guide-faq"
-          className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]"
+          className="text-number font-medium tracking-display text-ink"
         >
           Direct answers
         </h2>
         <dl className="mt-5">
           {faqs.map((faq) => (
-            <div
-              key={faq.question}
-              className="border-b border-[var(--bp-border)] py-5"
-            >
-              <dt className="text-[14px] font-semibold text-[var(--bp-text)]">
-                {faq.question}
-              </dt>
-              <dd className="mt-2 text-[15px] leading-7 text-[var(--bp-text-muted)]">
+            <div key={faq.question} className="border-b border-line py-5">
+              <dt className="text-body font-medium text-ink">{faq.question}</dt>
+              <dd className="mt-2 text-body leading-body text-ink-2">
                 {faq.answer}
               </dd>
             </div>
@@ -148,22 +143,19 @@ export function GuidePage({
       </section>
 
       <section
-        className="mt-12 max-w-[68ch] border-t border-[var(--bp-border)] pt-8"
+        className="mt-12 max-w-[68ch] border-t border-line pt-8"
         aria-labelledby="guide-sources"
       >
-        <h2
-          id="guide-sources"
-          className="text-[20px] font-semibold text-[var(--bp-text)]"
-        >
+        <h2 id="guide-sources" className="text-title font-medium text-ink">
           Sources and useful next steps
         </h2>
-        <ul className="mt-4 space-y-3 text-[14px] leading-6 text-[var(--bp-text-muted)]">
+        <ul className="mt-4 space-y-3 text-body leading-body text-ink-2">
           {sources.map((source) => (
             <li key={source.href}>
               {source.href.startsWith("/") ? (
                 <Link
                   href={source.href}
-                  className="focus-blue inline-flex min-h-6 items-center text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
+                  className="focus-blue inline-flex min-h-6 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-live"
                 >
                   {source.label}
                 </Link>
@@ -172,7 +164,7 @@ export function GuidePage({
                   href={source.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="focus-blue inline-flex min-h-6 items-center text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
+                  className="focus-blue inline-flex min-h-6 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-live"
                 >
                   {source.label} ↗
                 </a>

@@ -102,7 +102,7 @@ export function AdminEventForm({
               <Field.Label>
                 {field.label}
                 {field.required ? (
-                  <span aria-hidden="true" className="text-destructive">
+                  <span aria-hidden="true" className="text-error-ink">
                     {" "}
                     *
                   </span>
@@ -126,7 +126,7 @@ export function AdminEventForm({
                 <Field.Description>{field.description}</Field.Description>
               ) : null}
               {error ? (
-                <p className="mt-1 text-sm text-destructive" role="alert">
+                <p className="mt-1 text-body text-error-ink" role="alert">
                   {error}
                 </p>
               ) : null}
@@ -135,7 +135,7 @@ export function AdminEventForm({
         })}
       </div>
       {errors.form ? (
-        <p className="text-sm text-destructive" role="alert">
+        <p className="text-body text-error-ink" role="alert">
           {errors.form}
         </p>
       ) : null}

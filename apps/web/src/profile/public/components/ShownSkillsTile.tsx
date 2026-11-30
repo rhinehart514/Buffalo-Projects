@@ -76,11 +76,11 @@ export function ShownSkillsTile({
   return (
     <section
       aria-labelledby="shown-skills-heading"
-      className="border-t border-border pt-8"
+      className="border-t border-line pt-8"
     >
       <Heading
         id="shown-skills-heading"
-        className="text-sm font-medium text-foreground"
+        className="text-body font-medium text-ink"
       >
         Shown in the work
       </Heading>
@@ -92,7 +92,7 @@ export function ShownSkillsTile({
             className="min-w-0"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-medium text-foreground">{skill.label}</h3>
+              <h3 className="font-medium text-ink">{skill.label}</h3>
               {/* Vouches reach only the owner's own page. */}
               {skill.strength === "vouched" ? <Tag>Vouched</Tag> : null}
             </div>
@@ -101,10 +101,10 @@ export function ShownSkillsTile({
                 key={`${line.entryId}:${line.field}:${line.start}`}
                 className="mt-3"
               >
-                <blockquote className="break-words text-sm text-foreground-secondary">
+                <blockquote className="break-words text-body text-ink-2">
                   “{line.line}”
                 </blockquote>
-                <figcaption className="mt-1 text-xs text-foreground-tertiary">
+                <figcaption className="mt-1 text-meta text-ink-3">
                   <time dateTime={line.occurredAt}>
                     {dateFormat.format(new Date(line.occurredAt))}
                   </time>
@@ -112,10 +112,7 @@ export function ShownSkillsTile({
               </figure>
             ))}
             {skill.vouches.map((vouch) => (
-              <figure
-                key={vouch.vouchId}
-                className="mt-3 text-sm text-foreground-secondary"
-              >
+              <figure key={vouch.vouchId} className="mt-3 text-body text-ink-2">
                 <blockquote>“{vouch.quote}”</blockquote>
                 <figcaption>
                   {vouch.authorName}

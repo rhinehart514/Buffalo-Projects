@@ -6,14 +6,14 @@
   margin-top: 8px;
 }
 .meta {
-  font-size: 12px;
+  font-size: var(--text-meta);
   line-height: 16px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--color-ink-2);
 }
 .error {
-  font-size: 13px;
+  font-size: var(--text-control);
   line-height: 18px;
-  color: hsl(var(--destructive));
+  color: var(--color-error-ink);
 }
 .panel {
   display: grid;
@@ -22,9 +22,9 @@
   padding-block: 16px 80px;
 }
 .panel h2 {
-  font-size: 18px;
+  font-size: var(--text-title);
   line-height: 28px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 .list {
   display: grid;
@@ -38,38 +38,38 @@
   gap: 8px;
 }
 .item blockquote {
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 24px;
 }
 .itemMeta {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  font-size: 12px;
+  font-size: var(--text-meta);
   line-height: 16px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--color-ink-2);
 }
 .outcome,
 .note,
 .author {
-  font-size: 14px;
+  font-size: var(--text-body);
   line-height: 20px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--color-ink-2);
 }
 .shown,
 .notShown {
-  font-size: 12px;
+  font-size: var(--text-meta);
   line-height: 16px;
 }
 .shown {
-  color: hsl(var(--foreground));
+  color: var(--color-ink);
 }
 .notShown {
-  color: hsl(var(--foreground-secondary));
+  color: var(--color-ink-2);
 }
 .empty {
   margin-top: 12px;
-  font-size: 14px;
+  font-size: var(--text-body);
   line-height: 20px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--color-ink-2);
 }

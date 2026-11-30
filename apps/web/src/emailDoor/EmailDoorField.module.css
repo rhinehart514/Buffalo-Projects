@@ -11,13 +11,13 @@
   --door-quick: 150ms;
   --door-open: 260ms;
   --door-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --door-sans: var(--font-inter), system-ui, sans-serif;
+  --door-sans: var(--font-sans), system-ui, sans-serif;
   --door-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   width: 100%;
   max-width: 440px;
   font-family: var(--door-sans);
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 /* The height is reserved, so nothing below the door moves when it opens. */
@@ -43,43 +43,43 @@
 }
 
 .shape[data-open="false"] {
-  background: var(--fi-blue);
+  background: var(--color-action);
 }
 
 .shape[data-open="true"] {
   border-radius: var(--door-r-control);
-  background: var(--fi-sunk);
+  background: var(--color-well);
   box-shadow:
-    inset 0 0 0 1px var(--fi-edge),
-    var(--fi-shadow-well);
+    inset 0 0 0 1px var(--color-line-strong),
+    0 0 transparent;
 }
 
 .shape[data-open="true"]:focus-within {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
 @media (hover: hover) {
   .shape[data-open="false"]:hover {
-    background: var(--fi-blue-text);
+    background: var(--color-link);
   }
 }
 
 /* Quiet rest: a raised white pill in ink, beside a page's one blue move. */
 .shape[data-open="false"][data-quiet="true"] {
-  background: var(--fi-plate);
+  background: var(--color-card);
   box-shadow:
-    0 0 0 1px var(--fi-plate-edge),
-    var(--fi-shadow-raise);
+    0 0 0 1px var(--color-line),
+    0 0 transparent;
 }
 
 .shape[data-open="false"][data-quiet="true"] .rest {
-  color: var(--fi-ink);
+  color: var(--color-ink);
 }
 
 @media (hover: hover) {
   .shape[data-open="false"][data-quiet="true"]:hover {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
@@ -98,10 +98,10 @@
   padding: 0 20px;
   border: 0;
   background: none;
-  color: var(--fi-on-blue);
+  color: var(--color-inverse);
   font: inherit;
-  font-size: 14px;
-  font-weight: 520;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -109,7 +109,7 @@
 /* The pill clips anything outside it, so the ring sits inside, in the
    color that reads on the blue fill. */
 .rest:focus-visible {
-  outline: 2px solid var(--fi-on-blue);
+  outline: 2px solid var(--color-inverse);
   outline-offset: -4px;
   border-radius: var(--door-r-pill);
 }
@@ -132,14 +132,14 @@
   border: 0;
   padding: 0;
   background: none;
-  color: var(--fi-ink);
+  color: var(--color-ink);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-body);
   outline: none;
 }
 
 .input::placeholder {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 /* Under .door so it outranks Button's variant rules in any chunk order. */
@@ -151,11 +151,11 @@
   border: 0;
   border-radius: var(--door-r-pill);
   padding: 0 14px;
-  background: var(--fi-blue);
-  color: var(--fi-on-blue);
+  background: var(--color-action);
+  color: var(--color-inverse);
   font: inherit;
-  font-size: 13px;
-  font-weight: 520;
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -165,7 +165,7 @@
 
 @media (hover: hover) {
   .door .send:hover:not(:disabled) {
-    background: var(--fi-blue-text);
+    background: var(--color-link);
   }
 }
 
@@ -174,20 +174,20 @@
 }
 
 .door .send:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--fi-sunk);
+  box-shadow: 0 0 0 2px var(--color-well);
 }
 
 .door .send[data-working="true"] {
-  background: var(--fi-blue-soft);
-  color: var(--fi-blue-text);
+  background: var(--color-live-tint);
+  color: var(--color-link);
   cursor: progress;
 }
 
 .working {
   font-family: var(--door-mono);
-  font-size: 12px;
+  font-size: var(--text-meta);
 }
 
 .rest:active {
@@ -196,9 +196,9 @@
 
 .error {
   margin: 8px 0 0;
-  color: var(--fi-danger);
-  font-size: 13px;
-  line-height: 1.4;
+  color: var(--color-error-ink);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
 }
 
 /* Sent: the field fades into one line and what to do next. */
@@ -212,20 +212,20 @@
 
 .sentLine {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.4;
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
 }
 
 .sentLine strong {
-  font-weight: 520;
+  font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
 
 .next {
   margin: 0;
-  color: var(--fi-muted);
-  font-size: 13px;
-  line-height: 1.45;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-body);
 }
 
 .actions {
@@ -244,10 +244,10 @@
   border-radius: 8px;
   padding: 0 8px;
   background: none;
-  color: var(--fi-blue-text);
+  color: var(--color-link);
   font: inherit;
-  font-size: 13px;
-  font-weight: 520;
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -257,7 +257,7 @@
 
 @media (hover: hover) {
   .text:hover:not(:disabled) {
-    background: var(--fi-sunk);
+    background: var(--color-well);
   }
 }
 
@@ -266,22 +266,22 @@
 }
 
 .text:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 1px;
 }
 
 .text:disabled {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
   cursor: default;
 }
 
 .muted {
-  color: var(--fi-muted);
+  color: var(--color-ink-2);
 }
 
 .clock {
   font-family: var(--door-mono);
-  font-size: 12px;
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
 }
 
@@ -294,7 +294,7 @@
 
 @media (max-width: 720px) {
   .input {
-    font-size: 16px;
+    font-size: var(--text-body);
   }
 }
 
@@ -331,8 +331,8 @@
   padding: 0 20px;
   overflow: hidden;
   visibility: hidden;
-  font-size: 14px;
-  font-weight: 520;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -346,11 +346,11 @@
   justify-content: center;
   border: 0;
   border-radius: var(--door-r-pill);
-  background: var(--fi-blue);
-  color: var(--fi-on-blue);
+  background: var(--color-action);
+  color: var(--color-inverse);
   font: inherit;
-  font-size: 14px;
-  font-weight: 520;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
   transition:
     background-color var(--door-quick) ease-out,
@@ -359,7 +359,7 @@
 
 @media (hover: hover) {
   .wide:hover {
-    background: var(--fi-blue-text);
+    background: var(--color-link);
   }
 }
 
@@ -368,6 +368,6 @@
 }
 
 .wide:focus-visible {
-  outline: 2px solid var(--fi-blue);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }

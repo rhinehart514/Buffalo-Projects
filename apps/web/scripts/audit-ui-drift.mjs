@@ -70,25 +70,23 @@ const IGNORED_PARTS = new Set([
 const LEGACY_IGNORED_PATHS = [
   "app/manifest.ts",
   "src/lib/ogTheme.ts",
-  "src/styles/buffalo-foundation.css",
   "src/styles/design-system.ts",
   "src/styles/theme.ts",
   "src/styles/globals.css",
 ];
 const EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".css", ".scss"]);
 /**
- * Paths the drift rules skip. Hand-written token CSS/TS in src/tokens is
- * scanned like any other source; only authored JSON, build output and the
- * one file mid-migration stay out.
+ * The two files allowed to write a literal design value: foundations.css is
+ * the source and foundations.ts mirrors it for code that cannot read CSS.
+ * Everything else in app/ and src/ is scanned.
  */
-const AUDIT_EXCLUDED_PREFIXES = ["src/tokens/source/", "src/tokens/generated/"];
+const AUDIT_EXCLUDED_PREFIXES = [];
 const AUDIT_EXCLUDED_FILES = new Set([
-  // Being moved into src/tokens/source by the token-build rewrite (design
-  // system Phase 1); it is generated after that lands, so it is not baselined.
-  "src/tokens/profileInstrument.css",
+  "src/styles/foundations.css",
+  "src/tokens/foundations.ts",
 ]);
-// Definitions for the var() resolve check live outside app/ and src/ too.
-const EXTRA_DEFINITION_FILES = ["tailwind.config.ts"];
+// Definitions for the var() resolve check that live outside app/ and src/.
+const EXTRA_DEFINITION_FILES = [];
 
 function isAuditExcluded(rel) {
   return (

@@ -17,8 +17,6 @@ import { useProfileOwner } from "@/profile/owner";
 import record from "@/profile/public/record/Record.module.css";
 import type { EngagementView } from "@/projectEngagements/contracts";
 
-import "@/tokens/profileInstrument.css";
-
 /**
  * What other builders' projects have named this person in, for the page's
  * owner alone: a request waiting for their word, work they are part of, work

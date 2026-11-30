@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { installIcon } from "@/icons/installIcons";
-import { BUFFALO_BRAND } from "@/tokens";
+import { FOUNDATIONS } from "@/tokens/foundations";
 
 /**
  * Match the splash background and browser chrome to the dark canvas so the
@@ -15,8 +15,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Buffalo Projects helps people build more in Buffalo and Western New York. Explore local Spaces, Organizations, Jobs, and Events.",
     start_url: "/",
     display: "standalone",
-    background_color: BUFFALO_BRAND.surface.primary,
-    theme_color: BUFFALO_BRAND.surface.primary,
+    background_color: FOUNDATIONS.canvas,
+    theme_color: FOUNDATIONS.canvas,
     orientation: "portrait-primary",
     categories: ["productivity", "business"],
     icons: [

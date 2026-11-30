@@ -24,13 +24,13 @@ function FormsAndSelection() {
     <main className="mx-auto grid max-w-4xl gap-10 py-6">
       <header>
         <p className="eyebrow-strong">Forms and selection</p>
-        <h1 className="mt-2 text-3xl font-semibold">
+        <h1 className="mt-2 text-page font-medium">
           Input with explicit state and authority
         </h1>
       </header>
 
       <section className="grid max-w-xl gap-6" aria-labelledby="fields-heading">
-        <h2 id="fields-heading" className="text-lg font-semibold">
+        <h2 id="fields-heading" className="text-title font-medium">
           Fields
         </h2>
         <Field.Root>
@@ -75,7 +75,7 @@ function FormsAndSelection() {
       </section>
 
       <section className="grid max-w-xl gap-4" aria-labelledby="checks-heading">
-        <h2 id="checks-heading" className="text-lg font-semibold">
+        <h2 id="checks-heading" className="text-title font-medium">
           Checks and switches
         </h2>
         <Checkbox
@@ -93,7 +93,7 @@ function FormsAndSelection() {
           label="Share private Project context"
           description="Requires deliberate owner permission."
         />
-        <div className="flex min-h-11 items-center justify-between gap-4 text-sm">
+        <div className="flex min-h-11 items-center justify-between gap-4 text-body">
           <span>Watch meaningful changes</span>
           <Switch label="Watch meaningful changes" defaultChecked />
         </div>
@@ -103,7 +103,7 @@ function FormsAndSelection() {
         className="grid max-w-xl gap-4"
         aria-labelledby="choices-heading"
       >
-        <h2 id="choices-heading" className="text-lg font-semibold">
+        <h2 id="choices-heading" className="text-title font-medium">
           Choice cards
         </h2>
         <RadioChoiceGroup
@@ -136,7 +136,7 @@ function FormsAndSelection() {
       </section>
 
       <section className="grid gap-4" aria-labelledby="filters-heading">
-        <h2 id="filters-heading" className="text-lg font-semibold">
+        <h2 id="filters-heading" className="text-title font-medium">
           Exclusive and independent filters
         </h2>
         <FilterToggleGroup

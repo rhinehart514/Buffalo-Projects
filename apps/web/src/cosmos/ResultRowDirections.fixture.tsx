@@ -14,26 +14,26 @@ function Row({ density }: { density: "editorial" | "compact" | "selected" }) {
     <article
       className={
         selected
-          ? "rounded-control bg-[var(--bp-signal-faint)] p-6 shadow-[inset_3px_0_0_var(--bp-signal-active)]"
+          ? "rounded-control bg-live-tint p-6 shadow-[inset_3px_0_0_var(--color-action)]"
           : density === "compact"
-            ? "grid gap-4 border-b border-[var(--bp-border)] py-6 sm:grid-cols-[1fr_auto] sm:items-center"
+            ? "grid gap-4 border-b border-line py-6 sm:grid-cols-[1fr_auto] sm:items-center"
             : "grid gap-6 py-6 sm:grid-cols-[1fr_auto] sm:items-end"
       }
     >
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-xs text-[var(--bp-text-faint)]">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-meta text-ink-3">
           <span>Official source</span>
           <span aria-hidden>·</span>
           <span>Observed today</span>
           {selected ? <Tag>Selected</Tag> : null}
         </div>
         <h2
-          className={`${density === "editorial" ? "mt-4 text-2xl" : "mt-2 text-lg"} font-semibold tracking-[-0.02em]`}
+          className={`${density === "editorial" ? "mt-4 text-title" : "mt-2 text-title"} font-medium tracking-display`}
         >
           Product designer
         </h2>
-        <p className="mt-2 text-sm text-[var(--bp-text-muted)]">ACV Auctions</p>
-        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-[var(--bp-text-muted)]">
+        <p className="mt-2 text-body text-ink-2">ACV Auctions</p>
+        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-meta text-ink-2">
           <span className="inline-flex items-center gap-2">
             <MapPin aria-hidden className="size-3.5" /> Buffalo · Hybrid
           </span>
@@ -42,7 +42,7 @@ function Row({ density }: { density: "editorial" | "compact" | "selected" }) {
           </span>
         </div>
         {density !== "compact" ? (
-          <p className="mt-4 max-w-[62ch] text-sm leading-6 text-[var(--bp-text-muted)]">
+          <p className="mt-4 max-w-[62ch] text-body leading-body text-ink-2">
             Design product workflows with engineering and operations. The
             employer owns the opening and application decision.
           </p>
@@ -55,11 +55,7 @@ function Row({ density }: { density: "editorial" | "compact" | "selected" }) {
           variant="ghost"
           size="icon"
           onClick={() => setSaved((current) => !current)}
-          className={
-            saved
-              ? "bg-[var(--bp-signal-faint)] text-[var(--bp-signal-ink)]"
-              : undefined
-          }
+          className={saved ? "bg-live-tint text-link" : undefined}
         >
           <BookmarkSimple aria-hidden weight={saved ? "fill" : "regular"} />
         </Button>
@@ -76,25 +72,25 @@ function Comparison() {
     <main className="mx-auto grid max-w-5xl gap-8 py-6">
       <header className="max-w-3xl">
         <p className="eyebrow-strong">Result-row directions</p>
-        <h1 className="mt-4 text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-5xl">
+        <h1 className="mt-4 text-page font-medium leading-tight tracking-display sm:text-hero">
           Choose the reading density.
         </h1>
-        <p className="mt-4 text-sm leading-6 text-[var(--bp-text-muted)]">
+        <p className="mt-4 text-body leading-body text-ink-2">
           The record stays source-owned in every direction. Only hierarchy,
           disclosure, and selection weight change.
         </p>
       </header>
-      <section className="grid gap-6 rounded-control bg-[var(--bp-surface)] p-6 shadow-[var(--bp-shadow-floating)] sm:p-6">
+      <section className="grid gap-6 rounded-control bg-card p-6 shadow-float sm:p-6">
         <p className="eyebrow-strong">A · Editorial</p>
         <Row density="editorial" />
       </section>
-      <section className="grid gap-2 rounded-control bg-[var(--bp-surface)] p-6 shadow-[var(--bp-shadow-floating)] sm:p-6">
+      <section className="grid gap-2 rounded-control bg-card p-6 shadow-float sm:p-6">
         <p className="eyebrow-strong mb-4">B · Compact register</p>
         <Row density="compact" />
         <Row density="compact" />
         <Row density="compact" />
       </section>
-      <section className="grid gap-6 rounded-control bg-[var(--bp-surface)] p-6 shadow-[var(--bp-shadow-floating)] sm:p-6">
+      <section className="grid gap-6 rounded-control bg-card p-6 shadow-float sm:p-6">
         <p className="eyebrow-strong">C · Selected object</p>
         <Row density="selected" />
       </section>

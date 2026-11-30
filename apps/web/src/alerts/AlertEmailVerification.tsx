@@ -33,7 +33,7 @@ export function AlertEmailVerification({
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <p className="text-sm text-foreground-secondary">
+      <p className="text-body text-ink-2">
         {`Alert emails only go to a verified address. Verify ${email ?? "your email"} to receive them.`}
       </p>
       <Button
@@ -47,7 +47,7 @@ export function AlertEmailVerification({
           ? "Verification email sent"
           : "Send verification email"}
       </Button>
-      <p role="status" className="text-xs text-foreground-secondary">
+      <p role="status" className="text-meta text-ink-2">
         {state === "sent"
           ? "Open the link in that email. Alerts start with the next digest."
           : state === "error"
