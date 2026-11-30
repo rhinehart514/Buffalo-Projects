@@ -1,8 +1,8 @@
 # Buffalo Projects MCP
 
-Free, read-only access to the Buffalo and Western New York record: jobs, events, organizations, public asks and credits. No account. Every result carries its source and check time.
+Free, read-only access to the Buffalo and Western New York record: jobs, events, organizations, public projects, asks and credits. No account. Every result carries its source and check time.
 
-The code registers **21 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
+The code registers **23 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
 ## Endpoints
 
@@ -81,14 +81,16 @@ Every tool is read-only, and inputs are strict: unknown arguments are rejected.
 | `get_event_history`  | A host's past and upcoming date counts and recurring programs | `host`                                                                        |
 | `list_event_sources` | Source runs and the feeds and pages read                      | none                                                                          |
 
-### Build records (`src/building/publicMcp.ts`)
+### Build records (`src/composition/publicProjectsMcp.ts`, `src/building/publicMcp.ts`)
 
-| Tool                   | What it does                                  | Key args                                      |
-| ---------------------- | --------------------------------------------- | --------------------------------------------- |
-| `list_project_asks`    | Owner-approved asks and offers with status    | `query`, `status` (`open` or `all`), `cursor` |
-| `get_project_ask`      | Recheck one ask                               | `id`                                          |
-| `list_project_credits` | Credits both sides kept on one public Project | `handle`, `project`                           |
-| `list_builder_credits` | A builder's public credits                    | `handle`                                      |
+| Tool                   | What it does                                                                             | Key args                                      |
+| ---------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `list_projects`        | Public Projects, newest activity first, twenty a page: computed Stage, site, open asks   | `query`, `stage`, `offset`                    |
+| `get_project`          | One public Project as its page shows it: proof lines, every approved ask, latest updates | `handle`, `project`                           |
+| `list_project_asks`    | Owner-approved asks and offers with status                                               | `query`, `status` (`open` or `all`), `cursor` |
+| `get_project_ask`      | Recheck one ask                                                                          | `id`                                          |
+| `list_project_credits` | Credits both sides kept on one public Project                                            | `handle`, `project`                           |
+| `list_builder_credits` | A builder's public credits                                                               | `handle`                                      |
 
 ### Other
 
@@ -106,7 +108,8 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 - **`firstSeenAt` vs `postedAt`.** `firstSeenAt` is when Buffalo Projects first indexed the opening. `postedAt` is the source's own date, when it gives one. They differ when a source omits a date or we start reading an employer with older postings.
 - **`newSince`.** Filters on `firstSeenAt`, not `postedAt`. Pass the previous search's `coverage.checkedAt` to get only openings added since, with none skipped or repeated.
 - **`sort`.** `newest` (default) or `builder-fit`.
-- **Pagination.** Jobs and asks use an opaque `cursor`: follow `nextCursor` even when a filtered page is empty. Events use `offset`, and `pagination.nextOffset` is `null` on the last page.
+- **Pagination.** Jobs and asks use an opaque `cursor`: follow `nextCursor` even when a filtered page is empty. Events use `offset`, and `pagination.nextOffset` is `null` on the last page. Projects use `offset` and a top-level `nextOffset`.
+- **Projects follow the profile gate.** `list_projects` and `get_project` read only what `/b/{handle}/{project}` shows an anonymous visitor: public Projects on public, listed profiles. While `PUBLIC_PROFILES_OPEN` is off they return nothing. Stage is computed from evidence, never typed.
 - **Unknown ids return null, not an error.** `get_event` gives `event: null`, `get_job` gives `job: null`, `get_event_history` gives `history: null`.
 - **`report_job_issue`.** Stores one report for maintainers. It never changes the listing, isn't idempotent, and shares 20 reports an hour per address with `POST /api/jobs/reports`. Reasons: `closed`, `wrong-pay`, `wrong-location`, `wrong-date`, `not-real`, `other`. `/mcp` doesn't register it.
 - **Authority.** The credited employer or organizer is authoritative. These tools never apply, register, contact anyone or rank a candidate. Send non-identifying criteria only.

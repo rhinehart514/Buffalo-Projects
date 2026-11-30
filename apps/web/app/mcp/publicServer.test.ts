@@ -5,6 +5,10 @@ import { describe, expect, it } from "vitest";
 import { handlePublicMcpRequest } from "./handler";
 import { createPublicMcpServer } from "./publicServer";
 
+import type { PublicProjectClient } from "@/composition/publicBuilderTypes";
+import type { PublicProjectReader } from "@/composition/publicProjectsMcp";
+import type { PublicAsk } from "@/projectAsks/core";
+
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
 import { createEventsMcpServer } from "@/events/mcp";
@@ -115,6 +119,8 @@ const expectedTools = [
   "get_event",
   "get_event_history",
   "list_event_sources",
+  "list_projects",
+  "get_project",
   "list_project_asks",
   "get_project_ask",
   "list_project_credits",
@@ -124,7 +130,7 @@ const expectedTools = [
 ].sort();
 
 describe("public MCP domain composition", () => {
-  it("exposes twenty-one read tools without authentication or private mutation", async () => {
+  it("exposes twenty-three read tools without authentication or private mutation", async () => {
     const response = await post("tools/list");
     const body = await response.json();
     expect(response.status).toBe(200);
@@ -254,5 +260,158 @@ describe("public MCP domain composition", () => {
       })
     ).json();
     expect(body.result.structuredContent.results).toEqual([]);
+  });
+});
+
+function listedProject(
+  overrides: Partial<PublicProjectClient> & { id: string; title: string },
+): PublicProjectClient {
+  return { description: "", privacy: "public", order: 0, ...overrides };
+}
+
+const openAsk: PublicAsk = {
+  id: "ask-open",
+  revision: 1,
+  title: "Two testers",
+  text: "Try the checkout.",
+  kind: "need",
+  reach: null,
+  expiresOn: "2026-12-30",
+  status: "open",
+  resolution: null,
+  updatedAt: "2026-11-01T00:00:00.000Z",
+  url: "https://buffaloprojects.com/asks/ask-open",
+  responseUrl: null,
+};
+
+const projectReader: PublicProjectReader = {
+  listProjects: async () => ({
+    listings: Array.from({ length: 23 }, (_, index) => ({
+      handle: "ada",
+      builderName: "Ada",
+      project: listedProject({
+        id: `p${index}`,
+        title: `Tool ${index}`,
+        description: "x".repeat(400),
+        stage: index === 3 ? "paid" : "building",
+        lastActiveAt: `2026-11-${String(index + 1).padStart(2, "0")}T00:00:00.000Z`,
+        asks: index === 3 ? [openAsk] : [],
+      }),
+    })),
+    unreadBuilders: 1,
+  }),
+  getProject: async (handle, project) =>
+    handle === "ada" && project === "tool"
+      ? {
+          status: "found",
+          builderName: "Ada",
+          project: listedProject({
+            id: "p1",
+            slug: "tool",
+            title: "Tool",
+            stage: "live",
+            stageWords: "Live",
+            projectUrl: "https://tool.example",
+            projectUrlStatus: "live",
+            proofStatements: ["Ships weekly"],
+            asks: [openAsk],
+          }),
+          workEntries: [
+            {
+              id: "w1",
+              source: "manual",
+              title: "Shipped v2",
+              occurredAt: "2026-11-20",
+            },
+          ],
+        }
+      : { status: "not-found" },
+};
+
+interface ProjectToolArguments {
+  readonly handle?: string;
+  readonly project?: string;
+  readonly stage?: string;
+  readonly offset?: number;
+}
+
+async function callBuild(name: string, args: ProjectToolArguments) {
+  const response = await handlePublicMcpRequest(
+    new Request("https://buffaloprojects.com/mcp", {
+      method: "POST",
+      headers: {
+        Accept: "application/json, text/event-stream",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name, arguments: args },
+      }),
+    }),
+    {
+      enforceRateLimit: async () => ({ allowed: true }),
+      createServer: () =>
+        createPublicMcpServer({
+          publicReader,
+          events: eventOptions,
+          projects: projectReader,
+        }),
+    },
+  );
+  return response.json();
+}
+
+describe("public Project reads", () => {
+  it("pages twenty compact Projects, newest first, and says what it could not read", async () => {
+    const first = await callBuild("list_projects", {});
+    const page = first.result.structuredContent;
+    expect(page.projects).toHaveLength(20);
+    expect(page.projects[0]).toMatchObject({ title: "Tool 22", handle: "ada" });
+    expect(page.projects[0].description.length).toBeLessThanOrEqual(280);
+    expect(page).toMatchObject({
+      total: 23,
+      nextOffset: 20,
+      unreadBuilders: 1,
+    });
+    const last = await callBuild("list_projects", { offset: 20 });
+    expect(last.result.structuredContent.projects).toHaveLength(3);
+    expect(last.result.structuredContent.nextOffset).toBeNull();
+  });
+  it("filters by computed Stage and carries open asks", async () => {
+    const body = await callBuild("list_projects", { stage: "paid" });
+    expect(body.result.structuredContent.projects).toEqual([
+      expect.objectContaining({
+        title: "Tool 3",
+        stage: "paid",
+        openAsks: [{ id: "ask-open", kind: "need", title: "Two testers" }],
+      }),
+    ]);
+  });
+  it("rejects a typed stage the record does not compute", async () => {
+    const body = await callBuild("list_projects", { stage: "selling" });
+    expect(Boolean(body.error) || body.result?.isError === true).toBe(true);
+  });
+  it("reads one Project as its page shows it, and null when it is not public", async () => {
+    const found = await callBuild("get_project", {
+      handle: "ada",
+      project: "tool",
+    });
+    expect(found.result.structuredContent.project).toMatchObject({
+      project: "tool",
+      stage: "live",
+      site: { url: "https://tool.example", status: "live" },
+      proofLines: ["Ships weekly"],
+      updates: [
+        { title: "Shipped v2", source: "manual", occurredAt: "2026-11-20" },
+      ],
+      url: "https://buffaloprojects.com/b/ada/tool",
+    });
+    const missing = await callBuild("get_project", {
+      handle: "ada",
+      project: "secret",
+    });
+    expect(missing.result.structuredContent.project).toBeNull();
   });
 });

@@ -24,6 +24,8 @@ export const publicToolNames = [
   "get_event",
   "get_event_history",
   "list_event_sources",
+  "list_projects",
+  "get_project",
   "list_project_asks",
   "get_project_ask",
   "list_project_credits",

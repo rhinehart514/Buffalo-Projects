@@ -2,6 +2,7 @@ import { projectSchema } from "@buffalo/schema";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  listPublicProjectRecords,
   resolveOwnerBuilderPreviewRecord,
   type PublicBuilderReadDependencies,
 } from "./publicBuilderReads";
@@ -188,5 +189,54 @@ describe("resolveOwnerBuilderPreviewRecord", () => {
     );
 
     expect(result).toEqual({ status: "not-found" });
+  });
+});
+
+describe("listPublicProjectRecords", () => {
+  const listed = (uid: string, handle: string): BuilderReadModel => ({
+    ...builder(uid),
+    handle,
+    privacy: "public",
+  });
+
+  it("lists only public Projects of listed builders, and counts a builder it could not read", async () => {
+    const ada = listed("ada", "ada");
+    const linkOnly = { ...listed("link", "link"), privacy: "link" as const };
+    const unlisted = { ...listed("quiet", "quiet"), showInDirectory: false };
+    const broken = listed("broken", "broken");
+    const base = dependencies(ada);
+    const result = await listPublicProjectRecords(
+      async () => [ada, linkOnly, unlisted, broken],
+      {
+        ...base,
+        getProjects: vi.fn(async (uid: string) => {
+          if (uid === "broken") {
+            throw new Error("storage down");
+          }
+          return base.getProjects(uid);
+        }),
+      },
+    );
+
+    expect(
+      result.listings.map(({ handle, project }) => [handle, project.id]),
+    ).toEqual([["ada", "public-project"]]);
+    expect(result.unreadBuilders).toBe(1);
+  });
+
+  it("lists nothing while public profiles are closed", async () => {
+    const previous = process.env["PUBLIC_PROFILES_OPEN"];
+    process.env["PUBLIC_PROFILES_OPEN"] = "false";
+    try {
+      const listBuilders = vi.fn(async () => [listed("ada", "ada")]);
+      const result = await listPublicProjectRecords(
+        listBuilders,
+        dependencies(listed("ada", "ada")),
+      );
+      expect(result).toEqual({ listings: [], unreadBuilders: 0 });
+      expect(listBuilders).not.toHaveBeenCalled();
+    } finally {
+      process.env["PUBLIC_PROFILES_OPEN"] = previous;
+    }
   });
 });
