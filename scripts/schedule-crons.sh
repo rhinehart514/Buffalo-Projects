@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Creates or updates the production cron jobs in Cloud Scheduler. Each job
+# calls a /api/cron/* route with `Authorization: Bearer $CRON_SECRET`, the
+# header cronAuthorized() checks. Schedules are UTC.
+#
+# The secret is read from Secret Manager (the same one App Hosting serves), so
+# rotating it means: add a secret version, roll out, rerun this script.
+#
+# Usage: scripts/schedule-crons.sh [--resume]
+#   A new job is created paused, so it never runs beside another scheduler;
+#   an update keeps the job's state. --resume turns every job on.
+set -euo pipefail
+
+PROJECT="${GCP_PROJECT:-buffalo-projects-4ca32}"
+REGION="${SCHEDULER_REGION:-us-central1}"
+SITE="${CRON_SITE:-https://buffaloprojects.com}"
+
+# name | schedule (UTC) | path | attempt deadline
+JOBS=(
+  "data-freshness|0 15 * * *|/api/cron/data-freshness|60s"
+  "refresh|17 11 * * *|/api/cron/refresh|320s"
+  "project-import|30 9 * * *|/api/cron/project-import|320s"
+  "record-notices|7 * * * *|/api/cron/record-notices|140s"
+)
+
+mode="${1:-}"
+gc() { gcloud --project="$PROJECT" "$@"; }
+
+if [[ "$mode" == --resume ]]; then
+  for job in "${JOBS[@]}"; do
+    gc scheduler jobs resume "${job%%|*}" --location="$REGION" --quiet
+  done
+  exit 0
+fi
+
+secret="$(gc secrets versions access latest --secret=CRON_SECRET)"
+[[ -n "$secret" ]] || { echo "CRON_SECRET is empty in Secret Manager." >&2; exit 1; }
+
+for job in "${JOBS[@]}"; do
+  IFS='|' read -r name schedule path deadline <<<"$job"
+  args=(--location="$REGION" --schedule="$schedule" --time-zone=UTC
+    --uri="$SITE$path" --http-method=GET --attempt-deadline="$deadline"
+    --max-retry-attempts=0)
+  if gc scheduler jobs describe "$name" --location="$REGION" >/dev/null 2>&1; then
+    gc scheduler jobs update http "$name" "${args[@]}" \
+      --update-headers="Authorization=Bearer $secret" --quiet >/dev/null
+  else
+    gc scheduler jobs create http "$name" "${args[@]}" \
+      --headers="Authorization=Bearer $secret" --quiet >/dev/null
+    gc scheduler jobs pause "$name" --location="$REGION" --quiet >/dev/null
+  fi
+  echo "$name: $schedule $path"
+done

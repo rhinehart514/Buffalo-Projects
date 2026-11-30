@@ -219,6 +219,30 @@ test("PUBLIC_RECORDS_REFRESH unchanged records add no deploy", () => {
   assert.doesNotMatch(result.stderr, /deploy hook/);
 });
 
+test("a published snapshot rolls out App Hosting main and calls the Vercel hook while both are set", () => {
+  const script = `
+    set -euo pipefail
+    REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
+    PUSH=1; CHANGED=0; RUN_ID=test-run
+    APPHOSTING_BACKEND=web; VERCEL_DEPLOY_HOOK_URL=hook
+    snapshots() { echo "Published version v3"; }
+    npx() { echo "npx $*" >&2; }
+    curl() { echo "deploy hook called" >&2; }
+    revalidate_live_events() { :; }
+    publish_to_store
+  `;
+  const result = spawnSync(
+    "bash",
+    ["-c", script, "test", join(scripts, "refresh-data.sh")],
+    { encoding: "utf8", env: { PATH: process.env.PATH, TMPDIR: home } },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(
+    result.stderr,
+    /apphosting:rollouts:create web --git-branch main --force[\s\S]*deploy hook called/,
+  );
+});
+
 test("the shared entry refuses to run without naming its runner", () => {
   const result = spawnSync("bash", [join(scripts, "refresh-data.sh")], {
     encoding: "utf8",

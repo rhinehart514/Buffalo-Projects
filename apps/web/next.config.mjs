@@ -108,6 +108,8 @@ const securityHeaders = [
   },
 ];
 
+const PLATFORM_HOSTS = "(.*\\.vercel\\.app|.*\\.hosted\\.app|.*\\.run\\.app)";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -177,13 +179,23 @@ const nextConfig = {
         headers: securityHeaders,
       },
       {
-        // buffaloprojects.vercel.app serves the same production pages as
-        // buffaloprojects.com. Keep that copy out of search so Google does
-        // not weigh it against the canonical host.
-        source: "/:path*",
-        has: [{ type: "host", value: ".*\\.vercel\\.app" }],
-        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+        source: "/assets/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
       },
+      // The hosts' own domains serve the same production pages as
+      // buffaloprojects.com. Keep those copies out of search so Google does
+      // not weigh them against the canonical host. App Hosting passes the
+      // public host in x-forwarded-host.
+      ...[
+        { type: "host", value: PLATFORM_HOSTS },
+        { type: "header", key: "x-forwarded-host", value: PLATFORM_HOSTS },
+      ].map((condition) => ({
+        source: "/:path*",
+        has: [condition],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      })),
     ];
   },
 };
