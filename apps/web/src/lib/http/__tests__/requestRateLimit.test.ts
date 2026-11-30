@@ -191,6 +191,26 @@ describe("enforceApiRateLimit", () => {
     expect(mockLimit).toHaveBeenCalledWith("/api/test:203.0.113.20");
   });
 
+  it("uses App Hosting's client IP header on Cloud Run", async () => {
+    vi.stubEnv("K_SERVICE", "web");
+    const enforceApiRateLimit = await importWithConfig(enabledConfig);
+    mockLimit.mockResolvedValueOnce({
+      success: true,
+      limit: 10,
+      remaining: 9,
+      reset: Date.now() + 60000,
+    });
+
+    const request = new Request("http://localhost/api/test", {
+      headers: {
+        "x-forwarded-for": "10.0.0.1",
+        "x-fah-client-ip": "203.0.113.30",
+      },
+    });
+    await enforceApiRateLimit(request);
+    expect(mockLimit).toHaveBeenCalledWith("/api/test:203.0.113.30");
+  });
+
   it("does not trust generic proxy headers outside a recognized proxy", async () => {
     const enforceApiRateLimit = await importWithConfig(enabledConfig);
     mockLimit.mockResolvedValueOnce({

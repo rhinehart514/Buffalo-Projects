@@ -27,7 +27,7 @@
 # ACCOUNT_BASE64, INDEXNOW_KEY (search engines); REFRESH_GITHUB_TOKEN (push
 # from a machine without git credentials); REFRESH_CALLBACK_URL and
 # REFRESH_CALLBACK_TOKEN (sandbox only: ask production to stop the VM);
-# SNAPSHOT_SOURCE=storage with VERCEL_DEPLOY_HOOK_URL (and optionally
+# SNAPSHOT_SOURCE=storage with APPHOSTING_BACKEND or VERCEL_DEPLOY_HOOK_URL (and optionally
 # SNAPSHOT_BUCKET, SNAPSHOT_PREFIX) to publish through the snapshot store.
 #
 # PUBLIC_RECORDS_REFRESH=1 (opt-in, off by default) also reads the public
@@ -125,9 +125,10 @@ refresh_main() {
   pnpm -r --filter "./packages/**" build
   SNAPSHOT_MODE="$(snapshots mode)"
   echo "Snapshot source: $SNAPSHOT_MODE"
-  if [[ "$SNAPSHOT_MODE" == storage && "$PUSH" == 1 && -z "${VERCEL_DEPLOY_HOOK_URL:-}" ]]; then
-    echo "SNAPSHOT_SOURCE=storage publishes through VERCEL_DEPLOY_HOOK_URL, which is not set."
-    SUMMARY="missing VERCEL_DEPLOY_HOOK_URL"
+  if [[ "$SNAPSHOT_MODE" == storage && "$PUSH" == 1 &&
+    -z "${APPHOSTING_BACKEND:-}" && -z "${VERCEL_DEPLOY_HOOK_URL:-}" ]]; then
+    echo "SNAPSHOT_SOURCE=storage deploys through APPHOSTING_BACKEND or VERCEL_DEPLOY_HOOK_URL; neither is set."
+    SUMMARY="missing APPHOSTING_BACKEND"
     exit 1
   fi
 
@@ -406,6 +407,20 @@ publish_to_store() {
   fi
   if [[ "$output" == Published* || "$records_changed" == 1 ]]; then
     step "Deploy the new snapshot"
+    deploy_snapshot
+  fi
+}
+
+# Builds main again so the build bakes in the new store version. App Hosting
+# rolls out with the runner's Google credentials (gcloud ADC); the Vercel hook
+# stays while both hosts serve.
+deploy_snapshot() {
+  if [[ -n "${APPHOSTING_BACKEND:-}" ]]; then
+    npx -y firebase-tools@15.37.0 apphosting:rollouts:create "$APPHOSTING_BACKEND" \
+      --git-branch main --force \
+      --project buffalo-projects-4ca32 >/dev/null
+  fi
+  if [[ -n "${VERCEL_DEPLOY_HOOK_URL:-}" ]]; then
     # The hook URL is a secret; never echo it.
     curl -fsS --max-time 30 -X POST "$VERCEL_DEPLOY_HOOK_URL" >/dev/null
   fi

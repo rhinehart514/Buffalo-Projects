@@ -17,6 +17,11 @@ export function proxyAddress(
     const real = request.headers.get("x-real-ip");
     return (policy === "legacy-request" ? real : first(real)) || "anonymous";
   }
+  // Firebase App Hosting runs on Cloud Run (K_SERVICE) behind Google's
+  // frontend, which sets x-fah-client-ip and drops any client-sent copy.
+  if (process.env["K_SERVICE"]) {
+    return first(request.headers.get("x-fah-client-ip")) || "anonymous";
+  }
   const cf = request.headers.get("cf-connecting-ip");
   if (process.env["CF_PAGES"] === "1" && cf && request.headers.get("cf-ray")) {
     return (policy === "legacy-request" ? cf.trim() : first(cf)) || "anonymous";

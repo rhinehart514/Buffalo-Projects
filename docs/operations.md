@@ -4,7 +4,7 @@ How Buffalo Projects is released, refreshed, watched and kept true. Safeguards (
 
 ## Release
 
-There is no hosted CI. The gate runs locally, and Vercel deploys `main` the moment it moves. Branch, merge, deploy and public verification are separate steps; a commit alone never makes a capability live.
+There is no hosted CI. The gate runs locally, and Firebase App Hosting deploys `main` the moment it moves (Vercel too, until the cutover below). Branch, merge, deploy and public verification are separate steps; a commit alone never makes a capability live.
 
 ### Gate
 
@@ -23,6 +23,17 @@ There is no hosted CI. The gate runs locally, and Vercel deploys `main` the mome
 - Never record test counts from another commit as evidence. Existing failures are recorded with provenance, not hidden by editing a baseline.
 
 ### Deploy
+
+Production is moving from Vercel to Firebase App Hosting (backend `web`, `us-central1`, project `buffalo-projects-4ca32`). Until DNS moves, both build `main`; `buffaloprojects.com` still points at Vercel.
+
+- `apphosting.yaml` at the repository root is the App Hosting config. The backend's root is the repository, because the Next.js adapter wants a lockfile beside the app; the build is `pnpm run build` and the server is Next's standalone output via `apps/web/scripts/start-standalone.mjs`.
+- Every value lives in Secret Manager under its env name; `apphosting.yaml` only names it. To change one: `gcloud secrets versions add NAME --data-file=-`, then roll out. A new secret also needs `firebase apphosting:secrets:grantaccess NAME --backend web`.
+- Roll out by hand with `firebase apphosting:rollouts:create web --git-branch main`.
+- pnpm overrides live in `pnpm-workspace.yaml`, and the root `package.json` keeps an empty `dependencies`: App Hosting rewrites `package.json` before installing, which drops the `pnpm` field and turns a missing `dependencies` into null.
+- Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh` (same routes and UTC schedules as `vercel.json`, bearer `CRON_SECRET` from Secret Manager). They are created paused; `--resume` turns them on at cutover, when the Vercel crons go.
+- Rate limits read the client from `x-fah-client-ip` on App Hosting (`proxyAddress.ts`).
+
+On Vercel:
 
 - Vercel's Git integration deploys pushes to `main` only (`vercel.json` sets `git.deploymentEnabled`). Other branches do not deploy.
 - The build is `scripts/vercel-build.mjs`. By default it runs `pnpm build` (env check and `next build`) and nothing else, because the pre-push hook already ran the tests and build minutes are most of the Vercel bill. A `--no-verify` push therefore deploys untested code.
@@ -72,7 +83,7 @@ Each is off unless set to `1` in Vercel production, and each needs mail configur
 `scripts/refresh-data.sh` is the daily jobs and events refresh. One runner is active at a time.
 
 1. Collect jobs and events, then validate the snapshots, including a unit-test pass over the new data. Any failure stops the publish.
-2. Publish. With `SNAPSHOT_SOURCE=storage` (current) it writes to Cloud Storage and calls `VERCEL_DEPLOY_HOOK_URL`. With `bundled` it commits the snapshots to `main`. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
+2. Publish. With `SNAPSHOT_SOURCE=storage` (current) it writes to Cloud Storage and redeploys `main`: an App Hosting rollout when `APPHOSTING_BACKEND` is set (the runner's gcloud credentials), and `VERCEL_DEPLOY_HOOK_URL` when set. With `bundled` it commits the snapshots to `main`. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
 3. Wait until the live API serves the new snapshot.
 4. Notify search engines (below).
 5. Send saved-search digests to Builders and confirmed email-only subscribers (`alertEmailSubscriptions`), through Resend when `RESEND_API_KEY` is set, SMTP otherwise. `UNSUBSCRIBE_SECRET` must match Vercel's.
