@@ -181,21 +181,24 @@ const nextConfig = {
       {
         source: "/assets/:path*",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
         ],
       },
       // The hosts' own domains serve the same production pages as
       // buffaloprojects.com. Keep those copies out of search so Google does
-      // not weigh them against the canonical host. App Hosting passes the
-      // public host in x-forwarded-host.
-      ...[
-        { type: "host", value: PLATFORM_HOSTS },
-        { type: "header", key: "x-forwarded-host", value: PLATFORM_HOSTS },
-      ].map((condition) => ({
+      // not weigh them against the canonical host. Match the public host
+      // only: on App Hosting, Host is always the internal *.run.app address
+      // and the address the visitor used is in x-forwarded-host.
+      {
         source: "/:path*",
-        has: [condition],
+        has: [
+          { type: "header", key: "x-forwarded-host", value: PLATFORM_HOSTS },
+        ],
         headers: [{ key: "X-Robots-Tag", value: "noindex" }],
-      })),
+      },
     ];
   },
 };
