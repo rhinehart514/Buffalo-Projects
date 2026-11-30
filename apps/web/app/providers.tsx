@@ -7,7 +7,6 @@ import { SurfaceProviders } from "./surface-providers";
 
 import { AuthInitialization } from "@/components/auth/AuthInitialization";
 import ConsentBanner from "@/components/common/ConsentBanner";
-import { VercelWebAnalytics } from "@/components/common/VercelWebAnalytics";
 
 interface ProvidersProps {
   children: ReactNode;
@@ -19,7 +18,6 @@ export function Providers({ children }: ProvidersProps) {
       <AuthInitialization>
         <SurfaceProviders>
           <ConsentBanner />
-          <VercelWebAnalytics />
           {children}
         </SurfaceProviders>
       </AuthInitialization>
