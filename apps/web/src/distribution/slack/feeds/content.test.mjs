@@ -173,6 +173,70 @@ test("gathered events keep all of Pulse and only topical Buffalo Projects events
   );
 });
 
+test("the original source replaces its Pulse copy, and Rochester stays out", async () => {
+  const copy = event({
+    title: "43North × TechBuffalo Career Summit",
+    date: "2026-12-02",
+    origin: "WNY Pulse",
+    url: "https://example.org/pulse-copy",
+  });
+  const source = event({
+    title: "43North × TechBuffalo Career Summit ",
+    date: "2026-12-02",
+    dateLabel: "2026-12-02 2:00 PM to 6:00 PM",
+    url: "https://luma.com/career-summit",
+  });
+  const rochester = event({
+    title: "Flower City AI",
+    origin: "WNY Pulse",
+    location: "The Little Theatre",
+    description: "Rochester's growth in AI",
+    url: "https://example.org/r",
+  });
+  const search = async ({ topic }) => ({
+    matches: topic === "all" ? [copy, rochester, source] : [],
+    notes: [],
+  });
+  const { events } = await gatherEvents(
+    search,
+    "2026-12-01",
+    "2026-12-07",
+    now,
+  );
+  assert.deepEqual(
+    events.map((item) => item.url),
+    ["https://luma.com/career-summit"],
+  );
+});
+
+test("every event shows its start time, Pulse overnight entry errors show none", () => {
+  const draft = thisWeek(
+    {
+      events: [
+        event({ title: "Night", dateLabel: "Tue, Oct 30, 6–9 PM" }),
+        event({ title: "Talk", dateLabel: "2026-10-30 9:30 AM to 10:30 AM" }),
+        event({
+          title: "Flipped",
+          origin: "WNY Pulse",
+          start: "2026-10-30T08:30:00+00:00",
+        }),
+        event({
+          title: "Lunch",
+          origin: "WNY Pulse",
+          start: "2026-10-30T16:00:00Z",
+        }),
+      ],
+      jobs: [],
+      jobTotal: 0,
+    },
+    now,
+  );
+  assert.match(
+    draft.text,
+    /Talk.*9:30 AM.*\n.*Lunch.*12:00 PM.*\n.*Night.*6:00 PM.*\n.*Flipped> — Seneca One/,
+  );
+});
+
 test("jobs feed never repeats a role and only advances after a confirmed send", async () => {
   const file = join(
     await mkdtemp(join(tmpdir(), "bp-jobs-")),
