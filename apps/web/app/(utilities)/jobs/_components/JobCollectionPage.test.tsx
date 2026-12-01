@@ -1,4 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render as renderPage, screen } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
@@ -7,6 +9,22 @@ import { JobCollectionPage, jobFreshness } from "./JobCollectionPage";
 import type { DaysListed } from "@/changes/listingTenure";
 import type { BuffaloNowJob, BuffaloNowProjection } from "@/queries/buffaloNow";
 import { getJobCollectionProjection } from "@/queries/jobCollections";
+
+/** The grid keeps its sort in the address, so the page renders under nuqs. */
+function render(page: ReactElement) {
+  return renderPage(page, { wrapper: NuqsTestingAdapter });
+}
+
+/** A folded row is hidden, so it has no accessible name to query by. */
+function foldedRow(label: string): HTMLElement {
+  const row = screen
+    .getAllByRole("row", { hidden: true })
+    .find((element) => element.getAttribute("aria-label") === label);
+  if (!row) {
+    throw new Error(`No row labelled ${label}`);
+  }
+  return row;
+}
 
 const structuredDataSchema = z.object({
   "@graph": z.array(
@@ -237,20 +255,40 @@ describe("JobCollectionPage", () => {
       />,
     );
 
-    const fresh = screen.getByRole("list", { name: "Lakeside Health jobs" });
+    const fresh = screen.getByRole("table", { name: "Lakeside Health jobs" });
     expect(fresh).toHaveTextContent("General Duty Nurse, 2 openings");
     expect(fresh).not.toHaveTextContent("Lecturer Pool");
     expect(
-      screen.getByRole("link", { name: "Opening posted October 2" }),
+      screen.getByRole("link", {
+        name: "Opening posted October 2",
+        hidden: true,
+      }),
     ).toHaveAttribute("href", "/jobs/nurse-1");
     expect(
-      screen.getByRole("link", { name: "Opening posted October 5" }),
+      screen.getByRole("link", {
+        name: "Opening posted October 5",
+        hidden: true,
+      }),
     ).toHaveAttribute("href", "/jobs/nurse-2");
-    expect(fresh).toHaveTextContent("Pay not posted by employer");
-    expect(fresh).toHaveTextContent("$40 an hour");
-    expect(fresh).toHaveTextContent(/Confirmed (today|yesterday|on Oct 1)/);
+    // The two openings pay differently, so the shared row says so.
+    expect(fresh).toHaveTextContent("Varies");
+    const first = foldedRow("General Duty Nurse at Lakeside Health, opening 1");
+    expect(first).toHaveTextContent("Not posted");
+    // Posted the day of the check that found it.
+    expect(
+      first
+        .querySelector('[data-slot="freshness"]')
+        ?.getAttribute("aria-label"),
+    ).toBe("New: posted within a day of this check");
+    expect(first).toHaveTextContent(/today|yesterday|on Oct 1/);
+    expect(
+      foldedRow("General Duty Nurse at Lakeside Health, opening 2"),
+    ).toHaveTextContent("$40 an hour");
 
-    const apply = screen.getByRole("link", { name: "Apply at source ↗" });
+    const apply = screen.getByRole("link", {
+      name: "Apply at source ↗",
+      hidden: true,
+    });
     expect(apply).toHaveAttribute("href", "/go/job/nurse-1");
     expect(apply).toHaveAttribute(
       "data-outbound-url",

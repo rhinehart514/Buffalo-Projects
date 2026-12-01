@@ -7,16 +7,23 @@ import {
   HubLinks,
   HubNote,
   HubPage,
-  HubRow,
-  HubRows,
 } from "../../_components/HubPage";
 
+import { ConfirmedTime } from "./ConfirmedTime";
 import styles from "./JobCollectionPage.module.css";
-import { SourceConfirmationBadge } from "./JobTrust";
+import { peekJob } from "./peekJob";
 
 import type { DaysListed } from "@/changes/listingTenure";
-import { OutboundLink } from "@/components/common/OutboundLink";
+import {
+  Grid,
+  type GridActions,
+  type GridBulkActions,
+  type GridColumn,
+  type GridRow,
+} from "@/components/patterns/Grid";
 import { Freshness, type FreshnessState } from "@/components/ui/Freshness";
+import { EMPLOYMENT_TYPE_WORDS } from "@/jobs/postingDistinctions";
+import { EmploymentTypeSchema } from "@/jobs/schema";
 import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
@@ -28,34 +35,9 @@ import type {
 } from "@/queries/jobCollections";
 import {
   groupRequisitions,
-  PAY_NOT_POSTED,
   type RequisitionGroup,
 } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
-
-function ApplyLink({ job }: { job: BuffaloNowJob }) {
-  return job.applicationUrl ? (
-    <OutboundLink
-      url={job.applicationUrl}
-      goPath={outboundPathForDetail(job.detailPath)}
-    >
-      Apply at source ↗
-    </OutboundLink>
-  ) : null;
-}
-
-function JobFacts({ job }: { job: BuffaloNowJob }) {
-  return (
-    <>
-      <span data-unstated={!job.pay || undefined}>
-        {job.pay ?? PAY_NOT_POSTED}
-      </span>
-      {job.sourceConfirmation ? (
-        <SourceConfirmationBadge confirmation={job.sourceConfirmation} />
-      ) : null}
-    </>
-  );
-}
 
 const DAY_MS = 86_400_000;
 
@@ -80,88 +62,195 @@ export function jobFreshness(
   return checked - posted < DAY_MS ? "new" : "current";
 }
 
-/** The employer's initial on a tile, with the freshness mark on its corner. */
-function EmployerMark({ job }: { job: BuffaloNowJob }) {
+type JobColumn =
+  | "role"
+  | "employer"
+  | "where"
+  | "kind"
+  | "pay"
+  | "posted"
+  | "confirmed";
+
+const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
+  {
+    key: "role",
+    header: "Role",
+    width: "fill",
+    sortable: true,
+    phone: "title",
+  },
+  { key: "employer", header: "Employer", width: "md", sortable: true },
+  {
+    key: "where",
+    header: "Where",
+    width: "sm",
+    sortable: true,
+    hideBelow: "lg",
+  },
+  { key: "kind", header: "Kind", width: "sm", hideBelow: "lg" },
+  {
+    key: "pay",
+    header: "Pay",
+    width: "md",
+    numeric: true,
+    sortable: true,
+    sortFirst: "desc",
+    phone: "side",
+  },
+  {
+    key: "posted",
+    header: "Posted",
+    width: "xs",
+    numeric: true,
+    sortable: true,
+    sortFirst: "desc",
+    hideBelow: "md",
+  },
+  {
+    key: "confirmed",
+    header: "Confirmed",
+    width: "sm",
+    sortable: true,
+    sortFirst: "desc",
+  },
+];
+
+const BULK: GridBulkActions = [{ kind: "copy-links", label: "Copy links" }];
+
+function kindWord(job: BuffaloNowJob): string {
+  const type = EmploymentTypeSchema.safeParse(job.employmentType);
+  return (type.success ? EMPLOYMENT_TYPE_WORDS[type.data] : undefined) ?? "—";
+}
+
+function shortDate(value: string | null | undefined): string {
+  return value
+    ? formatBuffaloDate(value, { month: "short", year: undefined })
+    : "—";
+}
+
+function Pay({ job }: { job: BuffaloNowJob }) {
+  return job.pay ? (
+    <>{job.pay}</>
+  ) : (
+    <span className={styles["unstated"]}>Not posted</span>
+  );
+}
+
+/** The source check: its mark, then when it was. */
+function Confirmed({ job }: { job: BuffaloNowJob }) {
   const freshness = jobFreshness(job);
+  const confirmation = job.sourceConfirmation;
+  if (!freshness || !confirmation) {
+    return <>—</>;
+  }
   return (
-    <span className={styles["mark"]}>
-      <span aria-hidden>{job.employer.trim().charAt(0).toUpperCase()}</span>
-      {freshness === "new" || freshness === "stale" ? (
-        <Freshness
-          state={freshness}
-          size="sm"
-          label={
-            freshness === "new"
-              ? "New: posted within a day of this check"
-              : `Last confirmed ${formatBuffaloDate(job.sourceConfirmation!.at, { year: undefined })}`
-          }
-          className={styles["markFreshness"]}
-        />
-      ) : null}
+    <span className={styles["confirmed"]}>
+      <Freshness
+        state={freshness}
+        size="sm"
+        label={
+          freshness === "new"
+            ? "New: posted within a day of this check"
+            : freshness === "stale"
+              ? `Last confirmed ${formatBuffaloDate(confirmation.at, { year: undefined })}`
+              : "Confirmed at the source"
+        }
+      />
+      <ConfirmedTime at={confirmation.at} precision="day" month="short" />
     </span>
   );
 }
 
-/** The whole row opens the role; Apply goes straight to the source. */
-function SingleJob({ job }: { job: BuffaloNowJob }) {
-  return (
-    <HubRow
-      href={job.detailPath}
-      mark={<EmployerMark job={job} />}
-      meta={`${job.employer} · ${job.location}`}
-      title={job.title}
-      side={
-        <>
-          <JobFacts job={job} />
-          <ApplyLink job={job} />
-        </>
-      }
-    />
-  );
+function applyAction(job: BuffaloNowJob): GridActions {
+  return job.applicationUrl
+    ? [
+        {
+          label: "Apply at source ↗",
+          href: job.applicationUrl,
+          outbound: { goPath: outboundPathForDetail(job.detailPath) },
+        },
+      ]
+    : [];
+}
+
+function jobSort(job: BuffaloNowJob): GridRow<JobColumn>["sort"] {
+  return {
+    role: job.title,
+    employer: job.employer,
+    where: job.city ?? job.location,
+    pay: job.annualMinimumPay ?? null,
+    posted: job.postedAt ?? null,
+    confirmed: job.sourceConfirmation?.at ?? null,
+  };
+}
+
+/** One opening: the role opens its page; Apply goes straight to the source. */
+function jobRow(job: BuffaloNowJob): GridRow<JobColumn> {
+  return {
+    id: job.detailPath,
+    label: `${job.title} at ${job.employer}`,
+    href: job.detailPath,
+    cells: {
+      role: <Link href={job.detailPath}>{job.title}</Link>,
+      employer: job.employer,
+      where: job.city ?? job.location ?? "—",
+      kind: kindWord(job),
+      pay: <Pay job={job} />,
+      posted: shortDate(job.postedAt),
+      confirmed: <Confirmed job={job} />,
+    },
+    sort: jobSort(job),
+    actions: applyAction(job),
+  };
 }
 
 /**
  * Requisitions a reader cannot tell apart (same employer, title, and
- * location) share one row. Each keeps its own detail page inside it.
+ * location) share one row that unfolds to each opening, and each opening
+ * keeps its own page.
  */
-function RequisitionCard({
-  group,
-}: {
-  group: RequisitionGroup<BuffaloNowJob>;
-}) {
+function requisitionRow(
+  group: RequisitionGroup<BuffaloNowJob>,
+): GridRow<JobColumn> {
   const first = group.jobs[0]!;
-  return (
-    <li className={styles["requisitions"]} data-listing="">
-      <details>
-        <summary>
-          <span className={styles["jobCopy"]}>
-            <span>
-              {first.employer} · {first.location}
-            </span>
-            <strong>
-              {group.title}, {group.jobs.length} openings
-            </strong>
-          </span>
-          <span className={styles["expand"]}>Show openings</span>
-        </summary>
-        <ol>
-          {group.jobs.map((job, index) => (
-            <li key={job.detailPath}>
-              <Link href={job.detailPath}>
-                {job.postedAt
-                  ? `Opening posted ${formatBuffaloDate(job.postedAt, { year: undefined })}`
-                  : `Opening ${index + 1}`}
-              </Link>
-              <span className={styles["requisitionFacts"]}>
-                <JobFacts job={job} />
-              </span>
-              <ApplyLink job={job} />
-            </li>
-          ))}
-        </ol>
-      </details>
-    </li>
-  );
+  const pays = new Set(group.jobs.map((job) => job.pay));
+  const newest = [...group.jobs].sort(newestFirst)[0]!;
+  return {
+    id: group.key,
+    label: `${group.title}, ${group.jobs.length} openings`,
+    cells: {
+      role: `${group.title}, ${group.jobs.length} openings`,
+      employer: first.employer,
+      where: first.city ?? first.location ?? "—",
+      kind: kindWord(first),
+      pay: pays.size === 1 ? <Pay job={first} /> : "Varies",
+      posted: shortDate(newest.postedAt),
+      confirmed: <Confirmed job={newest} />,
+    },
+    sort: jobSort(newest),
+    rows: group.jobs.map((job, index) => ({
+      id: job.detailPath,
+      label: `${job.title} at ${job.employer}, opening ${index + 1}`,
+      href: job.detailPath,
+      cells: {
+        role: (
+          <Link href={job.detailPath}>
+            {job.postedAt
+              ? `Opening posted ${formatBuffaloDate(job.postedAt, { year: undefined })}`
+              : `Opening ${index + 1}`}
+          </Link>
+        ),
+        employer: "",
+        where: "",
+        kind: "",
+        pay: <Pay job={job} />,
+        posted: shortDate(job.postedAt),
+        confirmed: <Confirmed job={job} />,
+      },
+      sort: jobSort(job),
+      actions: applyAction(job),
+    })),
+  };
 }
 
 // Full rows carry pay, the source check, and an apply link. Past FULL_ROWS,
@@ -209,21 +298,26 @@ function JobList({
     .slice(fullRows)
     .flatMap((group) => group.jobs)
     .sort(newestFirst);
+  const inGrid = full.reduce((sum, group) => sum + group.jobs.length, 0);
   const linked = rest.slice(0, moreLinks);
   const unlisted = rest.length - linked.length;
   const narrowerLinks = narrower.flatMap((group) => group.links).slice(0, 12);
   return (
     <>
       {full.length ? (
-        <HubRows label={label}>
-          {full.map((group) =>
-            group.jobs.length === 1 ? (
-              <SingleJob key={group.key} job={group.jobs[0]!} />
-            ) : (
-              <RequisitionCard key={group.key} group={group} />
-            ),
+        <Grid
+          label={label}
+          columns={JOB_COLUMNS}
+          rows={full.map((group) =>
+            group.jobs.length === 1
+              ? jobRow(group.jobs[0]!)
+              : requisitionRow(group),
           )}
-        </HubRows>
+          bulk={BULK}
+          numbered
+          peek={peekJob}
+          summary={`${inGrid.toLocaleString("en-US")} of ${plural(jobs.length, "opening")} in full`}
+        />
       ) : null}
       {linked.length ? (
         <ol

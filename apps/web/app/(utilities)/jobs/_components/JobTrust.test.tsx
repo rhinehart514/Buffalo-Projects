@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { confirmedLabel } from "./ConfirmedTime";
-import { SourceConfirmationBadge, SourceConfirmationLine } from "./JobTrust";
+import { SourceConfirmationLine } from "./JobTrust";
 
 import type { JobSourceConfirmation } from "@/jobs/listingTrust";
 
@@ -82,12 +82,5 @@ describe("SourceConfirmationLine", () => {
       /^Last confirmed (on October 13|yesterday|today) at GEICO’s site\.$/,
     );
     expect(container).not.toHaveTextContent(/Still on/);
-  });
-
-  it("shows the compact form for rows", () => {
-    const { container } = render(
-      <SourceConfirmationBadge confirmation={{ ...current, state: "last" }} />,
-    );
-    expect(container).toHaveTextContent(/^Last confirmed /);
   });
 });

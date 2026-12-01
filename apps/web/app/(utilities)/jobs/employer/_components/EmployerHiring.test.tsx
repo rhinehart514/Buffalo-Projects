@@ -1,4 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { render as renderInPage, screen, within } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
@@ -19,6 +21,11 @@ import {
   storeBreakdown,
 } from "@/queries/employerCareers";
 import { getJobCollectionProjection } from "@/queries/jobCollections";
+
+/** The jobs grid keeps its sort in the address, so pages render under nuqs. */
+function render(page: ReactElement) {
+  return renderInPage(page, { wrapper: NuqsTestingAdapter });
+}
 
 const CHECKED_AT = "2026-10-19T12:00:00.000Z";
 
