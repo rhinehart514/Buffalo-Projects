@@ -63,6 +63,7 @@ const REACH_MEANS: Record<Reach, string> = {
   Public: "it's on your public page",
   Shown: "it's shown on your public page",
   Hidden: "it's hidden from your public page",
+  Kept: "you kept it, and only you see it",
 };
 
 /** The visibility word. A toggle when the owner can change it, else a label. */
@@ -70,11 +71,14 @@ export function ReachWord({
   reach,
   about,
   onToggle,
+  label,
 }: {
   reach: Reach;
   /** What it is about, for the accessible name: "What you're after". */
   about: string;
   onToggle?: (() => void) | undefined;
+  /** The whole accessible name, when the usual words don't fit what it is. */
+  label?: string | undefined;
 }) {
   const open = reach === "Public" || reach === "Shown";
   const glyph = open ? (
@@ -87,7 +91,7 @@ export function ReachWord({
       <Tag
         tone="muted"
         className={styles["pill"]}
-        aria-label={`${about}: ${REACH_MEANS[reach]}`}
+        aria-label={label ?? `${about}: ${REACH_MEANS[reach]}`}
       >
         {glyph}
         {reach}
@@ -100,7 +104,10 @@ export function ReachWord({
       variant="secondary"
       size="sm"
       className={styles["pill"]}
-      aria-label={`${about}: ${REACH_MEANS[reach]}. ${open ? "Make it only yours" : "Put it on your page"}`}
+      aria-label={
+        label ??
+        `${about}: ${REACH_MEANS[reach]}. ${open ? "Make it only yours" : "Put it on your page"}`
+      }
       onClick={onToggle}
     >
       {glyph}

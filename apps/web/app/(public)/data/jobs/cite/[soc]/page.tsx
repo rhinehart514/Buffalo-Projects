@@ -132,7 +132,7 @@ export default async function Page({ params }: Props) {
             creator: BUFFALO_PROJECTS_ORGANIZATION,
             publisher: BUFFALO_PROJECTS_ORGANIZATION,
             isBasedOn: kit.sources.map((source) => source.url),
-            measurementTechnique: publicPageUrl("/methodology/jobs-and-events"),
+            measurementTechnique: publicPageUrl("/data/jobs#method"),
           }),
         }}
       />
@@ -404,7 +404,7 @@ export default async function Page({ params }: Props) {
                 here is estimated.{" "}
                 <Link
                   className="underline underline-offset-4"
-                  href="/methodology/jobs-and-events"
+                  href="/data/jobs#method"
                 >
                   How the index works
                 </Link>

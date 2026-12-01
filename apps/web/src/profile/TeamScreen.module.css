@@ -176,6 +176,82 @@
   }
 }
 
+/* The owner's view of links nobody has used yet, under the people. */
+.invites {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+}
+
+.invitesHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 8px 4px;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  font-weight: var(--fi-w-name);
+}
+
+/* Who it's for over who made it and when it ends; the move at the end. */
+.invite {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: var(--fi-r-control);
+  gap: 16px;
+}
+
+.inviteText {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inviteFor {
+  overflow-wrap: anywhere;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+}
+
+.inviteWhen {
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+}
+
+@media (min-width: 1100px) {
+  .invites {
+    margin-inline: -8px;
+  }
+}
+
+/* Handing the team over: one line per person, the move at its end. */
+.handRows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.handRow {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+}
+
+.handName {
+  min-width: 0;
+  flex: 1;
+  color: var(--fi-ink);
+  font-size: var(--fi-type-name);
+  font-weight: var(--fi-w-name);
+}
+
 /* ── This week ──────────────────────────────────────────────────────── */
 
 @media (min-width: 1320px) {

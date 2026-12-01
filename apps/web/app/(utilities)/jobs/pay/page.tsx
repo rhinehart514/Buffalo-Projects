@@ -167,7 +167,7 @@ export default function PostedPayPage() {
         dateModified: checkedAt,
         spatialCoverage: WESTERN_NEW_YORK,
         creator: BUFFALO_PROJECTS_ORGANIZATION,
-        measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
+        measurementTechnique: `${SITE_URL}/data/jobs#method`,
         distribution: {
           "@type": "DataDownload",
           encodingFormat: "text/csv",
@@ -205,7 +205,7 @@ export default function PostedPayPage() {
             state no pay, or state it by the day, week, month, or course, are
             left out. Roles come from the O*NET-SOC occupation a model coded
             from each posting, and only part of the index is coded.{" "}
-            <Link href="/methodology/jobs-and-events">How the index works</Link>
+            <Link href="/data/jobs#method">How the index works</Link>
           </HubNote>
           <HubNote>{ONET_ATTRIBUTION}</HubNote>
         </>

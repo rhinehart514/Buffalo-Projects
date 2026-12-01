@@ -12,7 +12,10 @@ export function dataPublicPage(): PublicPageDescriptor {
       llms: {
         label: "Buffalo Jobs Data",
         description:
-          "Open data (CC BY 4.0), updated daily: today's jobs as CSV, every posting since August 10, 2026 with listed and removed dates, and the jobs API.",
+          "Open data (CC BY 4.0), updated daily: today's jobs as CSV, every posting since August 10, 2026 with listed and removed dates, and the jobs API. Also how jobs and events are collected, checked and credited (#method), the weekly accuracy check, the corrections log and every published report (#reports).",
+      },
+      agents: {
+        label: "Buffalo Jobs Data, publishing method and reports",
       },
     },
     path: "/data/jobs",

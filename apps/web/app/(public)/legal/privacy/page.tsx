@@ -17,7 +17,7 @@ export const metadata: Metadata = publicPageMetadata({
 const SECTIONS = [
   {
     heading: "What we collect",
-    body: "When you register interest in the planned working room at /open-cohort, we collect your email address, optional planning answers, and the consent you give us to contact you. Existing account holders may also have a name, GitHub username, and content they previously created. We do not sell your data.",
+    body: "When you sign up for Tuesday night updates at /cohorts/october-13, we collect your email address, optional planning answers, and the consent you give us to contact you. Existing account holders may also have a name, GitHub username, and content they previously created. We do not sell your data.",
   },
   {
     heading: "How we use it",

@@ -340,7 +340,9 @@ export const builderDocumentSchema = z.object({
     z.string().trim().default(""),
   ),
   track: z.preprocess(
-    (value) => (value === "explorer" ? "builder" : value),
+    // "explorer" and "creator" are retired tracks still stored on old builder documents.
+    (value) =>
+      value === "explorer" || value === "creator" ? "builder" : value,
     trackSchema.default("builder"),
   ),
   role: z.preprocess(

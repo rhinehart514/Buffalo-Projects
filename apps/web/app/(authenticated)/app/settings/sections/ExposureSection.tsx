@@ -12,8 +12,9 @@ import type { Builder } from "@/domain/builderContract";
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { emitBuilderChanged } from "@/lib/projectEvents";
+import { usePublicPagesOpen } from "@/profile/ProfileShell";
 
-/** Who your own choice would let in once public pages reopen. */
+/** Who your own choice lets in. */
 const PAGE_CHOICE = {
   private: "only you",
   link: "only people with your link",
@@ -21,9 +22,10 @@ const PAGE_CHOICE = {
 } as const;
 
 /**
- * What of you is already let out, with a way to pull it back. Public pages are
- * closed, so nothing here lets more out: it only turns off what an earlier
- * choice turned on. Nothing shows when there is nothing to turn off.
+ * What of you is already let out, with a way to pull it back. Nothing here
+ * lets more out: it only turns off what an earlier choice turned on. While
+ * public pages are closed it says so. Nothing shows when there is nothing to
+ * turn off.
  */
 export function ExposureSection({
   builder,
@@ -33,6 +35,7 @@ export function ExposureSection({
   onSaved: (builder: Builder) => void;
 }) {
   const [busy, setBusy] = useState<"page" | "orgs" | null>(null);
+  const publicOpen = usePublicPagesOpen();
   const page = resolveBuilderPrivacy(builder.privacy);
   const discovery = builder.discovery;
   const orgs = discovery?.enabled === true;
@@ -70,7 +73,11 @@ export function ExposureSection({
       {page === "private" ? null : (
         <SettingsLine
           name="Your public page"
-          says={`Closed for now, like every public page. When they open, yours shows to ${PAGE_CHOICE[page]}.`}
+          says={
+            publicOpen
+              ? `Open to ${PAGE_CHOICE[page]}.`
+              : `Closed for now, like every public page. When they open, yours shows to ${PAGE_CHOICE[page]}.`
+          }
         >
           <SettingsInlineAction
             disabled={busy !== null}

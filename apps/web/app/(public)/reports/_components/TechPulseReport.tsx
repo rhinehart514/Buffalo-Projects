@@ -639,7 +639,7 @@ function Methodology({
         See also the{" "}
         <Link
           className="focus-blue text-foreground underline underline-offset-4"
-          href="/methodology/jobs-and-events"
+          href="/data/jobs#method"
         >
           jobs and events methodology
         </Link>{" "}

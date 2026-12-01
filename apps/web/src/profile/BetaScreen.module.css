@@ -98,6 +98,14 @@
   text-wrap: pretty;
 }
 
+/* The beta door reads left to right, like the form it is. */
+.door {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 0 28px;
+  text-align: left;
+}
+
 .moves {
   display: flex;
   flex-wrap: wrap;

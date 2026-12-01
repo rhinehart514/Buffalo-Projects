@@ -42,27 +42,3 @@ export const BUILD_SEASON_PIECE_STAGES: Record<
   events: "later",
   home: "later",
 };
-
-/** Pieces where an organization, not just a person, can raise its hand. */
-export const BUILD_SEASON_ORG_ASKS: Partial<
-  Record<BuildSeasonPieceId, string>
-> = {
-  projects: "We have work",
-  reports: "For my team",
-};
-
-/** Each folder's artwork: a recipe from the Build Season tokens and a seed. */
-export const BUILD_SEASON_PIECE_ART = {
-  jobs: { art: "lake", seed: 4 },
-  reports: { art: "glacier", seed: 2 },
-  profile: { art: "dusk", seed: 7 },
-  projects: { art: "ember", seed: 5 },
-  events: { art: "verdant", seed: 3 },
-  home: { art: "aurora", seed: 6 },
-} as const satisfies Record<BuildSeasonPieceId, { art: string; seed: number }>;
-
-/** Baked art, made by `pnpm build-season:art`; the browser never paints it. */
-export const buildSeasonArtPath = (
-  piece: BuildSeasonPieceId,
-  use: "folder" | "sheet" | "og",
-) => `/build-season/folders/${piece}-${use}.${use === "og" ? "jpg" : "webp"}`;

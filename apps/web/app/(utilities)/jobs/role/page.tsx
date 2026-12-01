@@ -122,7 +122,7 @@ export default function JobRolesPage() {
             they posted. Roles come from the O*NET-SOC occupation a model coded
             from each posting. Only part of the jobs index is coded, and a role
             with fewer than five current openings is left off this list.{" "}
-            <Link href="/methodology/jobs-and-events">How the index works</Link>
+            <Link href="/data/jobs#method">How the index works</Link>
           </HubNote>
           <HubNote>{ONET_ATTRIBUTION}</HubNote>
         </>

@@ -9,6 +9,13 @@ import { StatusWord } from "./StatusWord";
 import { Tag, tagVariants } from "./Tag";
 
 describe("surface primitive contracts", () => {
+  it("keeps a removable tag's remove control tag-sized", () => {
+    render(<Tag onRemove={() => {}}>Rust</Tag>);
+    const remove = screen.getByRole("button", { name: "Remove" });
+    expect(remove).toHaveClass("p-0.5");
+    expect(remove).not.toHaveClass("p-6");
+  });
+
   it("passes native refs and caller classes through plate and tag roots", () => {
     const plate = createRef<HTMLDivElement>();
     const section = createRef<HTMLElement>();

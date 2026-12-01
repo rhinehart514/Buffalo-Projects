@@ -27,7 +27,7 @@ import {
 } from "./modelShared";
 import { composePeople, personId, type PersonModel } from "./peopleModel";
 import type { TeamRead } from "./profileApi";
-import type { CoOwnedProject } from "./readContract";
+import type { CoOwnedProject, OwnProject, Waiting } from "./readContract";
 import {
   fallen,
   resultCell,
@@ -139,6 +139,8 @@ export interface ProjectRow {
   readonly picture: string | null;
   /** True when it was added by its address, not read from GitHub. */
   readonly linked?: boolean;
+  /** How many others co-own its Work Project. It can't be removed while any do. */
+  readonly coOwners?: number;
   /** Its site's small mark, for when there is no picture. */
   readonly icon: string | null;
   readonly sharing: Sharing;
@@ -198,7 +200,7 @@ export interface ProjectRow {
     /** What the track says: the step, or for a stopped one why it stopped. */
     readonly title: string;
     readonly by: string | null;
-    /** Who has it, as a name: "Your agent" until something claims it. */
+    /** Who has it, as a name: "Your assistant" until something claims it. */
     readonly agent: string;
     /** What was asked, as the hand-off was titled. */
     readonly asked: string;
@@ -251,6 +253,10 @@ export interface TableModel {
   /** True when nothing was ever said, or it was said long enough ago to ask again. */
   readonly askWants: boolean;
   readonly rows: readonly ProjectRow[];
+  /** Everything waiting on the person, newest first: the board's "Needs you". */
+  readonly waiting: readonly Waiting[];
+  /** Whether goals and parts (the Project model) are open to this account. */
+  readonly modelEnabled: boolean;
   /** Projects something can be sent or asked about. */
   readonly projects: readonly { readonly id: string; readonly name: string }[];
   /** The signed-in person, for their own face. */
@@ -292,6 +298,11 @@ export interface TableInput {
   readonly papers: Papers;
   /** Projects someone else started that the person co-owns. */
   readonly coOwned?: readonly CoOwnedProject[];
+  /** The person's own Work Projects: the name and line a tied row shows. */
+  readonly own?: readonly OwnProject[];
+  /** Replies owed, credits to confirm and asks to approve. */
+  readonly waiting?: readonly Waiting[];
+  readonly modelEnabled?: boolean;
   /** Credits both sides kept: on the person's own Projects, and where they are the party. */
   readonly credits?: {
     readonly onProjects: readonly PublicEngagementCredit[];
@@ -551,6 +562,30 @@ function roleLines(roles: readonly JobMatch[]): PanelLine[] {
   }));
 }
 
+/** The Work Project a Grid entry is tied to, when it is the person's own. */
+function ownProjectOf(
+  input: TableInput,
+  state: ImportState,
+  project: ImportedProject,
+): OwnProject | undefined {
+  const id = workProjectIdOf(state, project.fullName);
+  return id ? input.own?.find((own) => own.id === id) : undefined;
+}
+
+/**
+ * One project has one name: its Work Project's, which every page reads and a
+ * rename writes. An entry with no Work Project yet keeps its own.
+ */
+function rowName(
+  input: TableInput,
+  state: ImportState,
+  project: ImportedProject,
+): string {
+  return (
+    ownProjectOf(input, state, project)?.title || projectName(state, project)
+  );
+}
+
 function projectRow(
   input: TableInput,
   state: ImportState,
@@ -558,7 +593,8 @@ function projectRow(
   mine: readonly Exchange[],
 ): ProjectRow {
   const { nowMs } = input;
-  const name = projectName(state, project);
+  const work = ownProjectOf(input, state, project);
+  const name = rowName(input, state, project);
   const shares = mine.filter((exchange) => exchange.kind === "share");
   const logins = [...project.people, state.login];
   const people = peopleOf(mine, logins);
@@ -603,7 +639,7 @@ function projectRow(
           id: `fix:${project.fullName}:${problem.text}`,
           question: problem.label,
           context: `${problem.host ?? name} · nightly check`,
-          yes: "Hand it to your agent",
+          yes: "Hand it to your assistant",
           no: "Not now",
           onYes: {
             kind: "handoff",
@@ -617,7 +653,7 @@ function projectRow(
           text:
             handoff.status === "claimed"
               ? `${agentOf(handoff.claimedBy)} is on it: ${lowerFirst(handoff.title)}`
-              : `Queued for your agent: ${lowerFirst(handoff.title)}`,
+              : `Queued for your assistant: ${lowerFirst(handoff.title)}`,
           meta:
             handoff.status === "claimed"
               ? `started ${ago(handoff.claimedAt ?? handoff.createdAt, nowMs)}`
@@ -683,8 +719,11 @@ function projectRow(
     projectId: project.fullName,
     workProjectId,
     name,
-    line: choice.description ?? project.description ?? null,
-    named: Boolean(choice.title),
+    // The Work Project is the one record every place reads, so its line wins.
+    line:
+      work?.description || choice.description || project.description || null,
+    named: Boolean(choice.title) || work !== undefined,
+    coOwners: work?.coOwners ?? 0,
     domain: project.liveUrl ? hostOf(project.liveUrl) : null,
     liveUrl: project.liveUrl,
     picture:
@@ -726,7 +765,7 @@ function projectRow(
     next: drop
       ? {
           text: `${drop.label} score fell ${drop.delta.replace(/^[−-]/, "")}`,
-          meta: "hand the fix to your agent",
+          meta: "hand the fix to your assistant",
           tone: "bad",
         }
       : next,
@@ -750,7 +789,7 @@ function lowerFirst(text: string): string {
 
 /** Who has a step: "cli:laptop" reads as "laptop". */
 export function agentOf(by: string | null | undefined): string {
-  return by ? by.replace(/^cli:/, "") : "Your agent";
+  return by ? by.replace(/^cli:/, "") : "Your assistant";
 }
 
 /** The hand-off as the record holds it: asked, picked up, finished. */
@@ -987,6 +1026,93 @@ function teammateRows(input: TableInput): ProjectRow[] {
   );
 }
 
+/** The board id of a project kept only as a Work Project, with no Grid entry. */
+export const WORK_ROW = "work/";
+
+/**
+ * The person's own Work Projects that no Grid entry stands for (made before
+ * the board, or whose entry was taken off). One project, one row: each is
+ * merged in here as it is read, with its own name, line and privacy, and
+ * nothing is written to make it fit.
+ */
+function workOnlyRows(input: TableInput): ProjectRow[] {
+  const { state, nowMs } = input;
+  const entries = new Set(
+    [...(state?.projects ?? []), ...(state?.linked ?? [])].map(
+      (entry) => entry.fullName,
+    ),
+  );
+  const shown = new Set(
+    Object.entries(state?.workProjectIds ?? {})
+      .filter(([gridId]) => entries.has(gridId))
+      .map(([, id]) => id),
+  );
+  const columns = resultColumns(allChecks(input));
+  return (input.own ?? [])
+    .filter((project) => !shown.has(project.id))
+    .map((project): ProjectRow => {
+      const level: SharingLevel =
+        project.privacy === "encrypted" ? "private" : project.privacy;
+      return {
+        id: `${WORK_ROW}${project.id}`,
+        workProjectId: project.id,
+        name: project.title,
+        line: project.description || null,
+        named: true,
+        domain: project.liveUrl ? hostOf(project.liveUrl) : null,
+        liveUrl: project.liveUrl,
+        picture: null,
+        linked: true,
+        coOwners: project.coOwners,
+        icon: null,
+        sharing: { level, ...LEVEL_WORDS[level], team: [], named: [] },
+        product: productState({
+          nowMs,
+          hasRepo: false,
+          address: project.liveUrl,
+          siteStatus: null,
+          siteCheckedAt: null,
+          deploy: null,
+          commits30d: 0,
+          lastCommitAt: null,
+          pushedAt: project.lastActiveAt,
+          opens: [],
+          answers: [],
+          checks: [],
+        }),
+        applied: 0,
+        going: 0,
+        linkShareId: null,
+        opens: Array.from({ length: WEEKS }, () => 0),
+        opensDaily: [],
+        commitsDaily: [],
+        opensTotal: 0,
+        people: [],
+        openers: [],
+        fits: [],
+        week: [],
+        next: { text: "", tone: "quiet" },
+        unseen: [],
+        waiting: [],
+        needsYou: false,
+        sharedLines: [],
+        fitLines: [],
+        results: columns.map((column) =>
+          resultCell({
+            repo: project.id,
+            key: column.key,
+            checks: [],
+            handoffs: [],
+            nowMs,
+          }),
+        ),
+        owner: null,
+        work: null,
+        openedOn: [],
+      };
+    });
+}
+
 /**
  * Projects the person co-owns but did not start. They read as the starter's
  * rows do, and carry the Work Project so what comes in on it shows in place
@@ -1075,7 +1201,7 @@ export function composeTable(given: TableInput): TableModel {
   const names = new Map(
     shown.map((project) => [
       project.fullName,
-      state ? projectName(state, project) : project.name,
+      state ? rowName(input, state, project) : project.name,
     ]),
   );
   // Grouped once, so each row reads its own instead of scanning them all.
@@ -1161,12 +1287,24 @@ export function composeTable(given: TableInput): TableModel {
           },
         ]
       : [];
+  const waitingOn = new Set(
+    (input.waiting ?? []).map((item) => item.projectId),
+  );
+  const workRows = workOnlyRows(input);
   const rows = [
     ...projectRows,
+    ...workRows,
     ...teammateRows(input),
     ...coOwnedRows(input),
     ...elseRow,
   ]
+    // A row something waits on goes up: a question in an exchange, or a
+    // reply, credit or draft ask on its Work Project.
+    .map((row) =>
+      row.workProjectId && waitingOn.has(row.workProjectId)
+        ? { ...row, needsYou: true }
+        : row,
+    )
     .map((row, index) => ({ row, index }))
     .sort(
       (a, b) =>
@@ -1196,8 +1334,6 @@ export function composeTable(given: TableInput): TableModel {
   const opensThisMonth = input.exchanges
     .flatMap((exchange) => exchange.opens)
     .filter((at) => Date.parse(at) >= monthAgo).length;
-  const jobsFit = calls.filter((call) => call.state.word === "Fits").length;
-  const eventsAhead = (input.events ?? []).length;
   const said =
     input.wants.saidAt === null
       ? null
@@ -1229,10 +1365,10 @@ export function composeTable(given: TableInput): TableModel {
   );
   return {
     name: input.name,
-    projectCount: projectRows.length,
+    projectCount: projectRows.length + workRows.length,
     readout: [
       {
-        text: `${projectRows.length} ${projectRows.length === 1 ? "project" : "projects"}`,
+        text: `${projectRows.length + workRows.length} ${projectRows.length + workRows.length === 1 ? "project" : "projects"}`,
         tone: "quiet",
       },
       // A zero says nothing worth a place on the line.
@@ -1241,25 +1377,6 @@ export function composeTable(given: TableInput): TableModel {
             {
               text: `${opensThisMonth} ${opensThisMonth === 1 ? "open" : "opens"} this month`,
               tone: "quiet" as const,
-            },
-          ]
-        : []),
-      // Only matched jobs count as fitting; events are counted as events.
-      ...(jobsFit > 0
-        ? [
-            {
-              text: `${jobsFit} ${jobsFit === 1 ? "job fits" : "jobs fit"}`,
-              tone: "yours" as const,
-              href: "/app?view=jobs",
-            },
-          ]
-        : []),
-      ...(eventsAhead > 0
-        ? [
-            {
-              text: `${eventsAhead} ${eventsAhead === 1 ? "event" : "events"} coming up`,
-              tone: "quiet" as const,
-              href: "/app",
             },
           ]
         : []),
@@ -1282,6 +1399,8 @@ export function composeTable(given: TableInput): TableModel {
       name: names.get(project.fullName) ?? project.name,
     })),
     rows,
+    waiting: input.waiting ?? [],
+    modelEnabled: input.modelEnabled ?? false,
     people,
     calls,
     results: resultColumns(allChecks(input)),

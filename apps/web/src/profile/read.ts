@@ -1,22 +1,36 @@
 import "server-only";
 
-import type { CoOwnedProject, ProfileReadBody } from "./readContract";
+import type {
+  CoOwnedProject,
+  OwnProject,
+  ProfileReadBody,
+} from "./readContract";
+import { needsYouFrom } from "./waitingModel";
 
 import { listHandoffs } from "@/agentDelegation/repositoryTasks";
 import { NO_BACKGROUND } from "@/background/contracts";
 import { readBackground } from "@/background/store";
 import { getBuilder } from "@/builders/service";
 import { upcomingCallEvents } from "@/calls/events";
+import type { Project } from "@/domain/projectContract";
+import { responseStatus } from "@/exchanges/projectCore";
+import { listIncomingResponses } from "@/exchanges/projectStore";
 import { listExchanges } from "@/exchanges/store";
 import { readOwnMatches } from "@/jobs/ownMatches";
 import { readNoticeSetting } from "@/notices/store";
 import { readPapers } from "@/papers/store";
-import { listOwnCredits } from "@/projectEngagements/service";
+import { listOwnedAsks } from "@/projectAsks/service";
+import {
+  listOwnCredits,
+  listOwnedEngagements,
+  listPartyEngagements,
+} from "@/projectEngagements/service";
 import { projectImportEnabledFor } from "@/projectImport/http";
 import { workProjectIdOf } from "@/projectImport/model";
 import { listChecks, readImportState } from "@/projectImport/store";
+import { projectModelEnabledFor } from "@/projects/agentAccess";
 import type { MatchSource } from "@/projects/matchingEvidence";
-import { getCoOwnedProjects } from "@/projects/repository";
+import { getCoOwnedProjects, getProjects } from "@/projects/repository";
 import { readTeam, teamsOf } from "@/teams/store";
 import { teamProjects } from "@/teams/view";
 import { logger } from "@/utils/logger";
@@ -46,6 +60,44 @@ async function readGrid(uid: string): Promise<Grid> {
     listHandoffs(uid),
   ]);
   return { state, checks, handoffs };
+}
+
+/** Each of the person's own Work Projects, as the board merges it with the Grid. */
+function ownProjects(projects: readonly Project[]): OwnProject[] {
+  return projects.map((project) => ({
+    id: project.id,
+    title: project.title,
+    description: project.description ?? "",
+    privacy: project.privacy,
+    liveUrl: project.projectUrl ?? null,
+    lastActiveAt: project.lastActiveAt
+      ? new Date(project.lastActiveAt).toISOString()
+      : null,
+    coOwners: project.coOwnerIds?.length ?? 0,
+  }));
+}
+
+/** Everything waiting on the person: replies owed, credits to confirm, drafts to approve. */
+async function readWaiting(uid: string): Promise<ProfileReadBody["waiting"]> {
+  const [responses, asks, owned, party] = await Promise.all([
+    listIncomingResponses(uid),
+    listOwnedAsks(uid),
+    listOwnedEngagements(uid),
+    listPartyEngagements(uid),
+  ]);
+  return needsYouFrom({
+    responses: responses.map((response) => ({
+      id: response.id,
+      projectId: response.projectId,
+      responderName: response.responderName,
+      subject: response.subject,
+      updatedAt: response.updatedAt,
+      status: responseStatus(response),
+    })),
+    asks,
+    engagements: [...owned, ...party],
+    now: new Date(),
+  });
 }
 
 /**
@@ -115,6 +167,7 @@ async function readTeamWork(uid: string): Promise<ProfileReadBody["team"]> {
  * it can never show more than the owner could read from those directly.
  */
 export async function readProfile(uid: string): Promise<ProfileReadBody> {
+  const projects = await orElse("own projects", getProjects(uid), []);
   const [
     grid,
     exchanges,
@@ -125,6 +178,8 @@ export async function readProfile(uid: string): Promise<ProfileReadBody> {
     team,
     coOwned,
     credits,
+    waiting,
+    modelEnabled,
   ] = await Promise.all([
     readGrid(uid),
     listExchanges(uid),
@@ -135,6 +190,8 @@ export async function readProfile(uid: string): Promise<ProfileReadBody> {
     orElse("team", readTeamWork(uid), null),
     orElse("co-owned projects", readCoOwned(uid), []),
     orElse("credits", listOwnCredits(uid), { onProjects: [], asParty: [] }),
+    orElse("what waits on you", readWaiting(uid), []),
+    orElse("project model access", projectModelEnabledFor(uid), false),
   ]);
   // What the person is after and what they've done choose the calls.
   const [matched, events] = await Promise.all([
@@ -162,6 +219,9 @@ export async function readProfile(uid: string): Promise<ProfileReadBody> {
     papers,
     credits,
     coOwned,
+    own: ownProjects(projects),
+    waiting,
+    modelEnabled,
     roles: matched.matches,
     skillMatches: matched.skillMatches,
     events,

@@ -93,22 +93,25 @@ function renderSwitch(writes: OwnerApi) {
   );
 }
 
+// As the owner read sends them: public reads carry no vouches, so none is
+// public; the owner keeps or hides each, and Buffalo Projects may hold one.
 const WITH_VOUCHES: RecordFacts = {
   ...FACTS,
   work: [
     ...FACTS.work,
     {
-      id: "v-shown",
+      id: "v-one",
       kind: "vouch",
       title: "Sam Ortiz",
       line: "Built the intake form with us.",
       href: null,
-      isPublic: true,
+      isPublic: false,
       source: { by: "vouch", name: "Sam Ortiz" },
       at: "2026-11-12T12:00:00.000Z",
+      kept: true,
     },
     {
-      id: "v-hidden",
+      id: "v-two",
       kind: "vouch",
       title: "Lee Park",
       line: "Shipped the first version.",
@@ -116,16 +119,18 @@ const WITH_VOUCHES: RecordFacts = {
       isPublic: false,
       source: { by: "vouch", name: "Lee Park" },
       at: "2026-11-10T12:00:00.000Z",
+      kept: false,
     },
     {
       id: "v-held",
       kind: "vouch",
       title: "Pat Doe",
-      line: "Hidden by Buffalo Projects.",
+      line: "Held back by Buffalo Projects.",
       href: null,
       isPublic: false,
       source: { by: "vouch", name: "Pat Doe" },
       at: "2026-11-09T12:00:00.000Z",
+      kept: false,
       held: true,
     },
   ],
@@ -204,55 +209,59 @@ describe("OwnerSwitch", () => {
     expect(await screen.findByText("Put back.")).toBeInTheDocument();
   });
 
-  it("marks a vouch as not confirmed and lets the owner hide it in place", async () => {
-    serve({ owner: true, facts: WITH_VOUCHES });
+  it("lets the owner keep or hide what others said, never calling it public", async () => {
+    serve({
+      owner: true,
+      facts: { ...WITH_VOUCHES, privacy: "public", profilesOpen: true },
+    });
     const writes = api();
     renderSwitch(writes);
-    const work = await screen.findByRole("region", { name: /^Witnessed/u });
-    expect(
-      within(work).getAllByText(/not confirmed/iu).length,
-    ).toBeGreaterThanOrEqual(1);
+    const witnessed = await screen.findByRole("region", {
+      name: /^Witnessed/u,
+    });
+    expect(within(witnessed).getByText(/Only you see these/u)).toBeVisible();
+    expect(within(witnessed).queryByText("Public")).toBeNull();
+    expect(screen.queryByText(/who saw it/u)).toBeNull();
 
     await userEvent.click(
-      within(work).getByRole("button", {
-        name: /Built the intake form with us\.: it's on your public page/u,
+      within(witnessed).getByRole("button", {
+        name: "What Sam Ortiz said: kept, only you see it. Hide it",
       }),
     );
-    expect(writes.setVouchVisible).toHaveBeenCalledWith("v-shown", false);
+    expect(writes.setVouchVisible).toHaveBeenCalledWith("v-one", false);
+    expect(
+      await screen.findByText("What Sam Ortiz said is hidden."),
+    ).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
-    expect(writes.setVouchVisible).toHaveBeenLastCalledWith("v-shown", true);
-  });
+    expect(writes.setVouchVisible).toHaveBeenLastCalledWith("v-one", true);
 
-  it("shows the owner what they hid so they can put it back, and gives no control over what Buffalo Projects hid", async () => {
-    serve({ owner: true, facts: WITH_VOUCHES });
-    const writes = api();
-    renderSwitch(writes);
-    const work = await screen.findByRole("region", { name: /^Witnessed/u });
     await userEvent.click(
-      within(work).getByRole("button", {
-        name: /Shipped the first version\.: only you can see it/u,
+      within(witnessed).getByRole("button", {
+        name: "What Lee Park said: hidden. Keep it",
       }),
     );
-    expect(writes.setVouchVisible).toHaveBeenCalledWith("v-hidden", true);
+    expect(writes.setVouchVisible).toHaveBeenLastCalledWith("v-two", true);
     expect(
-      within(work).queryByRole("button", {
-        name: /Hidden by Buffalo Projects/u,
-      }),
+      within(witnessed).queryByRole("button", { name: /Pat Doe/u }),
     ).toBeNull();
-    expect(within(work).getByText(/Hidden by Buffalo Projects/u)).toBeVisible();
+    expect(
+      within(witnessed).getByLabelText(
+        "What Pat Doe said: hidden by Buffalo Projects",
+      ),
+    ).toBeVisible();
   });
 
-  it("gives a visitor the vouch with no controls and nothing the owner hid", async () => {
-    serve({ owner: true, facts: WITH_VOUCHES });
+  it("gives a visitor no vouches, as the public page does", async () => {
+    serve({
+      owner: true,
+      facts: { ...WITH_VOUCHES, privacy: "public", profilesOpen: true },
+    });
     renderSwitch(api());
     await userEvent.click(
       await screen.findByRole("button", { name: "View as visitor" }),
     );
-    const work = screen.getByRole("region", { name: /^Witnessed/u });
-    expect(within(work).getByText(/Built the intake form/u)).toBeVisible();
-    expect(within(work).getAllByText(/not confirmed/iu)[0]).toBeVisible();
-    expect(within(work).queryByText(/Shipped the first version/u)).toBeNull();
-    expect(within(work).queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("region", { name: /^Witnessed/u })).toBeNull();
+    expect(screen.queryByText(/Built the intake form/u)).toBeNull();
   });
 
   it("shows the page as a visitor reads it, with no controls", async () => {

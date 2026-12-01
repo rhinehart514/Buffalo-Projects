@@ -18,7 +18,6 @@ import type { NowLine as NowLineModel } from "./dock/nowModel";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import type { PersonRef } from "./tableModel";
-import { showView } from "./view";
 
 import { SayCapsule } from "@/components/patterns/Say/SayCapsule";
 import { Icon } from "@/components/ui/Icon";
@@ -43,8 +42,8 @@ export function Screen({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  // 1 2 3 are Projects, People and Calls (views of /app), 4 is Team. Never while you type, and
-  // never while a panel or menu is open (the sharing menu's 1–4 are its own).
+  // 1 is Projects, 2 is Team. Never while you type, and never while a panel
+  // or menu is open (the sharing menu's 1–4 are its own).
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const target = keyTarget(event.key);
@@ -58,12 +57,7 @@ export function Screen({
         return;
       }
       event.preventDefault();
-      if ("view" in target && window.location.pathname === "/app") {
-        showView(target.view);
-      } else if (
-        target.href !==
-        window.location.pathname + window.location.search
-      ) {
+      if (target.href !== window.location.pathname) {
         router.push(target.href);
       }
     }
@@ -112,7 +106,7 @@ export function Screen({
       {crumb ? (
         <nav className={styles["bar"]} aria-label="Breadcrumb">
           <span className={styles["crumb"]}>
-            <Link href="/app?view=projects">Projects</Link>
+            <Link href="/app">Projects</Link>
             <Icon name="chevronRight" size={14} />
             <span aria-current="page">{crumb}</span>
           </span>

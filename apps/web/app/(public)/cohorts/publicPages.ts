@@ -8,26 +8,14 @@ export function cohortIndexPages(): PublicPageDescriptor[] {
     {
       discovery: {
         llms: {
-          label: "Working room details and interest form",
-          description: "Source of truth for current working-room availability.",
-        },
-        agents: { label: "Working room details and interest form" },
-      },
-      path: "/open-cohort",
-      lastModified: "2026-10-14",
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      discovery: {
-        llms: {
-          label: "Weekly build night",
+          label: "Tuesday nights",
           description:
-            "Free, every Tuesday 6\u20139 pm at 469 Franklin Street, Buffalo; holiday weeks skipped; no registration needed.",
+            "A free weekly check-in, every Tuesday 6\u20139 pm at 469 Franklin Street, Buffalo (independently operated): everyone shares what got done and what's next, then open time for feedback. Holiday weeks skipped; no registration needed.",
         },
+        agents: { label: "Tuesday nights at 469 Franklin" },
       },
       path: WEEKLY_COHORT_NIGHT.path,
-      lastModified: "2026-09-26",
+      lastModified: "2026-11-30",
       changeFrequency: "monthly",
       priority: 0.5,
     },

@@ -67,7 +67,7 @@ function SavedLink() {
 }
 
 /**
- * The one top bar on every public page: brand, the three places, search,
+ * The one top bar on every public page: brand, the four places, search,
  * Saved and You, always in that order. The Map passes its own live search
  * and Saved toggle into the same slots; every other page gets a search that
  * opens the Map's results and a Saved link into the Map.

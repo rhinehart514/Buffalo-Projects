@@ -19,19 +19,14 @@ import { cn } from "@/lib/utils";
 
 /** Each place's glyph: its fill part takes a soft fill when it is current. */
 const GLYPH: Record<DockHref, IconName> = {
-  // Home: a calendar, because home opens on the week.
-  "/app": "calendar",
+  "/app": "folder",
   "/app/team": "team",
 };
 
 function isCurrent(item: DockItem, pathname: string): boolean {
   if (item.href === "/app") {
-    // Home holds the projects, one project, and adding them from GitHub.
-    return (
-      pathname === "/app" ||
-      pathname.startsWith("/app/project/") ||
-      pathname === "/app/import"
-    );
+    // Projects holds the board and each project.
+    return pathname === "/app" || pathname.startsWith("/app/project/");
   }
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

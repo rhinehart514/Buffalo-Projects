@@ -263,20 +263,20 @@ describe("adding a column", () => {
 
   it("says what happens next", () => {
     expect(addedSaid("uptime")).toBe(
-      "Your agent will run uptime on every project; the column appears with its first result.",
+      "Your assistant will run uptime on every project; the column appears with its first result.",
     );
   });
 
   it("says why it failed in one line", () => {
     expect(addFailed("uptime", new Error("Too many requests."))).toBe(
-      "Couldn’t ask your agent to run uptime: Too many requests. Try again.",
+      "Couldn’t ask your assistant to run uptime: Too many requests. Try again.",
     );
     const slow = new DOMException("signal timed out", "TimeoutError");
     expect(addFailed("uptime", slow)).toBe(
-      "Couldn’t ask your agent to run uptime: it took too long. Try again.",
+      "Couldn’t ask your assistant to run uptime: it took too long. Try again.",
     );
     expect(addFailed("uptime", "?")).toBe(
-      "Couldn’t ask your agent to run uptime. Try again.",
+      "Couldn’t ask your assistant to run uptime. Try again.",
     );
   });
 });

@@ -261,7 +261,16 @@
 /* Removing sits at the foot as a quiet line of text: it is never the move. */
 .foot {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   margin-top: -40px;
+}
+
+.foot > p {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--fi-type-label);
 }
 
 .foot :is(button:not([data-tone="bad"])) {

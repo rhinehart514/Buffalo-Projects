@@ -41,7 +41,11 @@ const ICONS = {
  * The fill part is drawn first and marked `data-fill`.
  */
 const FILLED = {
-  // A calendar: home opens on the week.
+  // A folder: the projects board.
+  folder: {
+    fill: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+    rest: [],
+  },
   calendar: {
     fill: "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
     rest: ["M16 2v4", "M8 2v4", "M3 10h18"],

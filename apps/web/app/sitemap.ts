@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 
 import { publicPage as aboutPage } from "./(public)/about/publicPage";
 import { publicPage as betaPage } from "./(public)/beta/publicPage";
-import { publicPage as chatgptPage } from "./(public)/chatgpt/publicPage";
 import {
   cohortIndexPages,
   cohortPublicPages,
@@ -13,13 +12,8 @@ import { publicPage as developersPage } from "./(public)/developers/publicPage";
 import { guidePublicPages } from "./(public)/guides/publicPages";
 import { publicPage as privacyPage } from "./(public)/legal/privacy/publicPage";
 import { publicPage as termsPage } from "./(public)/legal/terms/publicPage";
-import { publicPage as methodologyPage } from "./(public)/methodology/jobs-and-events/publicPage";
-import {
-  spaceIndexPage,
-  spacePublicPages,
-} from "./(public)/spaces/publicPages";
-import { publicPage as visionPage } from "./(public)/vision/publicPage";
 import { newThisWeekPage } from "./(utilities)/new-this-week/publicPage";
+import { spacePublicPages } from "./(utilities)/spaces/publicPages";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { mapIndexPage } from "@/composition/publicMapPages";
@@ -44,30 +38,22 @@ import { reportPublicPages } from "@/reports/publicPages";
 export const revalidate = 3600;
 
 function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
-  const [openCohort, weeklyNight, whyNight] = cohortIndexPages();
-  const [reports, jobsReport] = reportPublicPages();
+  const [weeklyNight, whyNight] = cohortIndexPages();
   return [
     mapIndexPage(),
     eventIndexPage(context),
     jobIndexPage(),
     newThisWeekPage(),
     organizationIndexPage(),
-    spaceIndexPage,
-    openCohort!,
     asksIndexPage(),
-    visionPage,
     betaPage,
     weeklyNight!,
     whyNight!,
     ...guidePublicPages(context),
     aboutPage,
-    chatgptPage,
-    methodologyPage,
     dataPublicPage(),
     ...citationKitPublicPages(),
     developersPage,
-    reports!,
-    jobsReport!,
     termsPage,
     privacyPage,
   ];
@@ -93,7 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const roles = listJobRoles(projection);
   return sitemapEntries([
     ...staticPublicPages(context),
-    ...reportPublicPages().slice(2),
+    ...reportPublicPages(),
     ...cohorts,
     ...organizations,
     ...spaces,

@@ -111,7 +111,7 @@ export function getPublicMcpResponse(request?: Request): Response {
       status: 303,
       headers: {
         ...RESPONSE_HEADERS,
-        Location: new URL("/chatgpt", request.url).toString(),
+        Location: new URL("/developers#chatgpt", request.url).toString(),
       },
     });
   }

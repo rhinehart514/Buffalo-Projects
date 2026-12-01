@@ -12,7 +12,7 @@ import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import { recentDays } from "./modelShared";
 import { OpensTimeline } from "./OpensTimeline";
-import { jobHref, pictureMorph } from "./paths";
+import { pictureMorph } from "./paths";
 import { ProjectAsksSection } from "./ProjectAsksSection";
 import bold from "./ProjectBold.module.css";
 import { ProjectIncomingSection } from "./ProjectIncoming";
@@ -21,6 +21,7 @@ import { RenameSheet } from "./ProjectNaming";
 import { ProjectParticipationSection } from "./ProjectParticipation";
 import { hostsToSend, projectSends } from "./projectSends";
 import { ProjectStage } from "./ProjectStage";
+import { REMOVE_WORDS } from "./removeProject";
 import { SendPanel } from "./SendPanel";
 import { SendToHosts } from "./SendToHosts";
 import { SharingMenu } from "./SharingMenu";
@@ -33,6 +34,7 @@ import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Icon } from "@/components/ui/Icon";
 import { Key } from "@/components/ui/Key";
 import { OwnPicture } from "@/components/ui/OwnPicture";
+import { ClientRequestError } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -165,9 +167,10 @@ function OwnProjectScreen({
     }
   }
 
-  const keys = useRef({ copy, open: sending || sharing || naming });
+  const onGrid = Boolean(row.projectId);
+  const keys = useRef({ copy, open: sending || sharing || naming, onGrid });
   useEffect(() => {
-    keys.current = { copy, open: sending || sharing || naming };
+    keys.current = { copy, open: sending || sharing || naming, onGrid };
   });
   // Looking at the project is what marks its news as seen.
   const unseen = row.unseen.join(" ");
@@ -195,15 +198,18 @@ function OwnProjectScreen({
           setSharing(false);
           setNaming(false);
         } else if (shortcutAllowed(event)) {
-          router.push("/app?view=projects");
+          router.push("/app");
         }
       } else if (!shortcutAllowed(event)) {
         // A key on a focused control is that control's: Enter on a link follows it.
         return;
-      } else if (event.key === "s" || event.key === "Enter") {
+      } else if (
+        (event.key === "s" || event.key === "Enter") &&
+        keys.current.onGrid
+      ) {
         event.preventDefault();
         setSending(true);
-      } else if (event.key === "c") {
+      } else if (event.key === "c" && keys.current.onGrid) {
         void keys.current.copy();
       }
     }
@@ -224,14 +230,19 @@ function OwnProjectScreen({
 
   const opened = row.openers.length > 0 || row.waiting.length > 0;
   const sends = projectSends(row);
-  // Your own project goes out; a teammate's is theirs to send.
-  const hosts = row.owner
-    ? []
-    : hostsToSend(
-        model.calls,
-        todayIso(new Date(model.nowMs)),
-        [...row.people, ...row.waiting].map((person) => person.name),
-      );
+  // Your own project goes out; a teammate's is theirs to send. Nothing here
+  // knows what a project is about, so a project kept to its owner or team
+  // gets no list of strangers to send it to.
+  const outward =
+    row.sharing.level === "link" || row.sharing.level === "public";
+  const hosts =
+    row.owner || !outward
+      ? []
+      : hostsToSend(
+          model.calls,
+          todayIso(new Date(model.nowMs)),
+          [...row.people, ...row.waiting].map((person) => person.name),
+        );
   async function copyTheirs(exchangeId: string) {
     try {
       const url = await actions.link(exchangeId);
@@ -247,6 +258,24 @@ function OwnProjectScreen({
         irreversible: true,
       });
       throw failure;
+    }
+  }
+  async function remove() {
+    setRemoving(true);
+    try {
+      await actions.remove(row);
+      say({ text: `${row.name} removed.`, irreversible: true });
+      router.push("/app");
+    } catch (failure) {
+      setRemoving(false);
+      say({
+        text:
+          failure instanceof ClientRequestError
+            ? failure.message
+            : `Couldn’t remove ${row.name}. Try again.`,
+        keep: true,
+        irreversible: true,
+      });
     }
   }
   const brought = broughtWords(row);
@@ -299,10 +328,16 @@ function OwnProjectScreen({
             {brought ? <p className={bold["brought"]}>{brought}</p> : null}
             {row.product ? <ProjectStage product={row.product} /> : null}
             <div className={bold["act"]}>
-              <Button variant="move" hint="↵" onClick={() => setSending(true)}>
-                Send to someone
-              </Button>
-              {row.projectId && row.sharing.level ? (
+              {row.projectId ? (
+                <Button
+                  variant="move"
+                  hint="↵"
+                  onClick={() => setSending(true)}
+                >
+                  Send to someone
+                </Button>
+              ) : null}
+              {(row.projectId || row.workProjectId) && row.sharing.level ? (
                 <button
                   type="button"
                   className={bold["tool"]}
@@ -318,16 +353,18 @@ function OwnProjectScreen({
                   <Icon name="chevronDown" size={14} />
                 </button>
               ) : null}
-              <button
-                type="button"
-                className={bold["tool"]}
-                disabled={working}
-                onClick={() => void copy()}
-              >
-                <Icon name="link" size={14} />
-                {flash ? "Copied" : working ? "Copying" : "Copy link"}
-                <Key>c</Key>
-              </button>
+              {row.projectId ? (
+                <button
+                  type="button"
+                  className={bold["tool"]}
+                  disabled={working}
+                  onClick={() => void copy()}
+                >
+                  <Icon name="link" size={14} />
+                  {flash ? "Copied" : working ? "Copying" : "Copy link"}
+                  <Key>c</Key>
+                </button>
+              ) : null}
               {row.liveUrl ? (
                 <a
                   href={row.liveUrl}
@@ -396,7 +433,7 @@ function OwnProjectScreen({
                 </label>
               </div>
             </DragToSend>
-          ) : (
+          ) : row.projectId ? (
             <label
               className={bold["addPicture"]}
               style={{ viewTransitionName: pictureMorph(row) }}
@@ -415,7 +452,7 @@ function OwnProjectScreen({
                 </span>
               </span>
             </label>
-          )}
+          ) : null}
         </header>
 
         {row.workProjectId && !row.owner ? (
@@ -458,7 +495,9 @@ function OwnProjectScreen({
           </div>
         ) : null}
 
-        {row.projectId && !row.owner ? <ProjectModelSection row={row} /> : null}
+        {row.projectId && !row.owner && model.modelEnabled ? (
+          <ProjectModelSection row={row} />
+        ) : null}
 
         {row.fits.length > 0 ? (
           <section className={styles["section"]} aria-label="Jobs it fits">
@@ -472,7 +511,7 @@ function OwnProjectScreen({
               {row.fits.slice(0, 5).map((fit) => (
                 <Link
                   key={fit.id}
-                  href={jobHref(fit.id)}
+                  href={fit.href}
                   className={styles["heldRow"]}
                 >
                   <span>
@@ -532,35 +571,16 @@ function OwnProjectScreen({
           </section>
         ) : null}
 
-        {row.linked && row.projectId ? (
-          // Removing drops the project and what it gathered, so it is asked twice.
+        {row.linked && (row.projectId || row.workProjectId) ? (
+          // Removing takes its asks and waiting credit requests with it, so it is asked twice.
           <div className={bold["foot"]}>
+            <p className={styles["muted"]}>{REMOVE_WORDS}</p>
             <ConfirmButton
               label="Remove this project"
-              confirm={`Remove ${row.name}`}
+              confirm={`Remove ${row.name} and withdraw its asks`}
               keep="Keep it"
               busy={removing}
-              onConfirm={() => {
-                const id = row.projectId;
-                if (!id) {
-                  return;
-                }
-                setRemoving(true);
-                actions.removeLink(id).then(
-                  () => {
-                    say({ text: `${row.name} removed.`, irreversible: true });
-                    router.push("/app?view=projects");
-                  },
-                  () => {
-                    setRemoving(false);
-                    say({
-                      text: `Couldn’t remove ${row.name}. Try again.`,
-                      keep: true,
-                      irreversible: true,
-                    });
-                  },
-                );
-              }}
+              onConfirm={() => void remove()}
             />
           </div>
         ) : null}

@@ -162,7 +162,7 @@ export function SourceQualityTable({
         . How the check works:{" "}
         <Link
           className="underline underline-offset-4"
-          href="/methodology/jobs-and-events#accuracy"
+          href="/data/jobs#accuracy"
         >
           accuracy log
         </Link>

@@ -14,9 +14,9 @@ import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 import { publicPageMetadata } from "@/lib/publicPages";
 
-const TITLE = "Where beginners can learn AI with other people in Buffalo";
+const TITLE = "Learning AI in Buffalo and Western New York";
 const DESCRIPTION =
-  "A dated guide to beginner-friendly, in-person AI learning options and independently hosted AI communities in Buffalo and Western New York.";
+  "A dated, source-linked guide to beginner-friendly AI learning, events, communities and regional resources in Buffalo and Western New York.";
 
 export const revalidate = 3600;
 
@@ -31,12 +31,17 @@ export const metadata: Metadata = publicPageMetadata({
 const faqs = [
   {
     question: "Is there a free in-person AI group for beginners in Buffalo?",
-    answer: `Check independently hosted event listings for beginner requirements. Buffalo Projects runs free startup and business leader cohorts at ${OPEN_COHORT_INTEREST.place}. ${OPEN_COHORT_INTEREST.planningWindow}; these are not scheduled AI classes.`,
+    answer: `Check independently hosted event listings for beginner requirements. Buffalo Projects holds a free Tuesday night at ${OPEN_COHORT_INTEREST.place}, ${WEEKLY_MEETING_TIME}: a check-in where people share what got done and what's next. It is not an AI class.`,
   },
   {
-    question: "Do I need coding experience to register interest?",
+    question: "Where should a complete AI beginner start in Western New York?",
     answer:
-      "No coding experience is required to register interest in the startup or business leader cohorts. For AI events, check the requirements published by each organizer.",
+      "Start with an event explicitly described by its organizer as suitable for beginners. Do not assume a technical meetup, university event, or professional program is beginner-oriented unless its organizer says so.",
+  },
+  {
+    question: "Is Buffalo Projects an official regional AI authority?",
+    answer:
+      "No. Universities, community organizations, and event hosts speak only for what they provide. Buffalo Projects lists what their sources say.",
   },
   {
     question: "Are other Buffalo AI groups operated by Buffalo Projects?",
@@ -51,9 +56,9 @@ export default async function LearnAiBuffaloGuide() {
   const reviewedAt = AI_GUIDE_TEXT_REVIEWED_AT[PATH];
   return (
     <GuidePage
-      eyebrow="Buffalo AI guide / Beginner learning"
+      eyebrow="Buffalo AI guide"
       title={TITLE}
-      answer={`A beginner in Buffalo can follow independently hosted AI meetups and check University at Buffalo AI events. Check the organizer’s current audience, prerequisites, and dates. Buffalo Projects also has weekly cohorts for startup people and business leaders; they are not scheduled AI classes.`}
+      answer={`A beginner in Buffalo can follow independently hosted AI meetups, check University at Buffalo AI events, and look at regional technology organizations. Check each organizer’s current audience, prerequisites, and dates.`}
       path={PATH}
       reviewed={formatGuideDate(reviewedAt)}
       reviewedAt={reviewedAt}
@@ -62,9 +67,14 @@ export default async function LearnAiBuffaloGuide() {
       faqs={faqs}
       sources={[
         {
-          label: "Buffalo Projects cohort interest",
-          href: "/cohorts/interest",
-          note: "startup and business leader groups meeting every Tuesday",
+          label: "Buffalo Projects Tuesday nights",
+          href: "/cohorts/october-13",
+          note: "a free weekly check-in at 469 Franklin, independently operated",
+        },
+        {
+          label: "Buffalo AI and technology events guide",
+          href: "/guides/ai-events-buffalo",
+          note: "recurring AI and technology events",
         },
         {
           label: "Buffalo and WNY events calendar",
@@ -82,6 +92,16 @@ export default async function LearnAiBuffaloGuide() {
           href: "https://www.meetup.com/machine-learning-workshop/",
           note: "independently hosted local group",
         },
+        {
+          label: "University at Buffalo Institute for AI and Data Science",
+          href: "https://www.buffalo.edu/ai-data-science.html",
+          note: "official university institute",
+        },
+        {
+          label: "TechBuffalo",
+          href: "https://www.techbuffalo.org/",
+          note: "regional technology programs and community information",
+        },
       ]}
     >
       <UpcomingTechEvents
@@ -93,9 +113,10 @@ export default async function LearnAiBuffaloGuide() {
           Start with the kind of room you want
         </h2>
         <p className="mt-4">
-          Buffalo Projects runs free in-person cohorts at 469 Franklin for
-          startup people and business leaders to work through challenges
-          together. Cohorts meet {WEEKLY_MEETING_TIME}; just come.
+          Buffalo Projects holds a free Tuesday night at 469 Franklin, an
+          independently operated space, {WEEKLY_MEETING_TIME}. Everyone shares
+          what got done and what&apos;s next, then there&apos;s open time for
+          feedback; just come.
         </p>
         <p className="mt-4">
           Independently hosted meetups and university events may offer talks,

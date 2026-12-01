@@ -7,7 +7,7 @@ import { eventPath, getPublicEvents } from "@/events/publicIndex";
 import { jobPath } from "@/jobs/publicPresentation";
 import { getPublicJobs } from "@/jobs/read";
 
-import { generateMetadata as eventMetadata } from "../(utilities)/events/[eventId]/page";
+import { generateMetadata as eventMetadata } from "../(utilities)/events/[eventId]/(detail)/page";
 import { generateMetadata as jobMetadata } from "../(utilities)/jobs/[jobId]/page";
 import sitemap from "../sitemap";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";

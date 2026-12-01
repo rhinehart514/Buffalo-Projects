@@ -813,6 +813,10 @@
     min-width: 44px;
     height: 44px;
   }
+  /* A segment's height is its label's: 10 + 24 + 10. */
+  .ui-segment-label {
+    padding-block: 10px;
+  }
   /* A tag or badge that acts keeps its 24px look; only the touch area grows
      to 44px. Checkboxes and switches already carry a ::before hit area. */
   :is(a, button, [role="button"]):is(.ui-tag:not(.ui-selection), .ui-badge) {
@@ -1205,12 +1209,10 @@
   border-radius: var(--fi-r-inner);
 }
 
-/* A site's mark is drawn for a light page: in dark it keeps a light ground. */
-@media (prefers-color-scheme: dark) {
-  [data-slot="thumb"][data-mark="true"] {
-    background: var(--fi-on-dark);
-    color: var(--fi-dark);
-  }
+/* A site's mark is drawn for a light page: at night it keeps a light ground. */
+[data-theme="night"] [data-slot="thumb"][data-mark="true"] {
+  background: var(--fi-on-dark);
+  color: var(--fi-dark);
 }
 
 [data-slot="thumb"][data-mark="true"] img {

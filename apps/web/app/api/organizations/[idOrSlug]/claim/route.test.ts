@@ -1,11 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
-import type { OrganizationClaimRequestStore } from "@/organizations/claimRequests";
+import {
+  OrganizationClaimRequestError,
+  type OrganizationClaimRequestStore,
+} from "@/organizations/claimRequests";
 
 import {
   createOrganizationClaimHandler,
   createOrganizationClaimStatusHandler,
+  createOrganizationClaimWithdrawHandler,
 } from "./handler";
 import * as claimRoute from "./route";
 
@@ -77,6 +81,7 @@ function storeMock(): ClaimStoreMock {
     listPending: vi.fn().mockResolvedValue([]),
     listForSubject: vi.fn().mockResolvedValue([]),
     review: vi.fn(),
+    withdraw: vi.fn(),
   };
   // SAFETY: Route tests exercise only the implemented claim-store methods above.
   return store as ClaimStoreMock;
@@ -326,5 +331,76 @@ describe("competing claimant status", () => {
     );
     expect(submitted.status).toBe(201);
     expect(store.createPending).toHaveBeenCalledOnce();
+  });
+});
+
+describe("DELETE /api/organizations/[idOrSlug]/claim", () => {
+  function withdrawAs(uid: string, store: OrganizationClaimRequestStore) {
+    return createOrganizationClaimWithdrawHandler({
+      authenticate: vi.fn().mockResolvedValue({ ...subject, uid }),
+      findOrganization: vi.fn().mockResolvedValue({ found: true, projection }),
+      rateLimit: async () => ({ allowed: true }),
+      store,
+      now: () => new Date("2026-09-02T13:00:00.000Z"),
+    })(request({}), "test-organization");
+  }
+
+  it("withdraws only the caller's own claim, by the caller's identity", async () => {
+    const store = storeMock();
+    vi.mocked(store.withdraw).mockResolvedValue({
+      schemaVersion: 1,
+      id: "claim-1",
+      organizationId: "organization:test",
+      organizationSlug: "test-organization",
+      organizationRevision: 1,
+      claimantSubjectId: "person-1",
+      claimantEmail: "person@example.org",
+      claimantEmailVerified: true,
+      reason: "I run the front desk",
+      evidenceUrls: [],
+      status: "withdrawn",
+      createdAt: "2026-09-02T12:30:00.000Z",
+      updatedAt: "2026-09-02T13:00:00.000Z",
+      reviewedAt: null,
+      reviewedBy: null,
+      reviewReason: null,
+      revision: 2,
+    });
+
+    const response = await withdrawAs("person-1", store);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      ok: true,
+      status: "withdrawn",
+      requestId: "claim-1",
+    });
+    expect(store.withdraw).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizationId: "organization:test",
+        subjectId: "person-1",
+      }),
+    );
+  });
+
+  it("answers 404 to anyone with no claim of their own, admins included", async () => {
+    const store = storeMock();
+    vi.mocked(store.withdraw).mockRejectedValue(
+      new OrganizationClaimRequestError("unavailable", "none"),
+    );
+
+    expect((await withdrawAs("someone-else", store)).status).toBe(404);
+    expect((await withdrawAs("admin-1", store)).status).toBe(404);
+  });
+
+  it("needs a signed-in caller", async () => {
+    const store = storeMock();
+    const response = await createOrganizationClaimWithdrawHandler({
+      authenticate: vi.fn().mockResolvedValue(null),
+      store,
+      rateLimit: async () => ({ allowed: true }),
+    })(request({}), "test-organization");
+    expect(response.status).toBe(401);
+    expect(store.withdraw).not.toHaveBeenCalled();
   });
 });

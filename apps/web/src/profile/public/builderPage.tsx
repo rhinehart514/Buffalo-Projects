@@ -38,48 +38,53 @@ interface Props {
 /**
  * What the owner chose to let out beyond the public record: their Grid, the
  * nights they chose to show, what they're after and their past roles. Each is
- * read whole and trimmed to what is shown by `visitorFacts`. A failure here
- * must never take the page down, so it reads as nothing let out.
+ * read whole and trimmed to what is shown by `visitorFacts`. A failed read
+ * propagates to the error boundary, like the record's own reads: an outage
+ * must never pass for a builder who let nothing out.
  */
+const OWNER_CHOICE_READERS = {
+  getBuilderByHandle,
+  readImportState,
+  marksFor,
+  readWants,
+  readBackground,
+};
+
 async function ownerChoices(
   handle: string,
   token: string | undefined,
+  read: typeof OWNER_CHOICE_READERS,
 ): Promise<{
   grid: ImportState | null;
   nights: PresenceMark[];
   wants: Wants;
   background: Background;
 }> {
-  const none = {
-    grid: null,
-    nights: [],
-    wants: NO_WANTS,
-    background: NO_BACKGROUND,
-  };
-  try {
-    const owner = await getBuilderByHandle(
-      handle,
-      token ? { shareToken: token } : undefined,
-    );
-    if (!owner) {
-      return none;
-    }
-    const [grid, marks, wants, background] = await Promise.all([
-      readImportState(owner.uid).catch(() => null),
-      marksFor(owner.uid).catch(() => []),
-      readWants(owner.uid).catch(() => NO_WANTS),
-      readBackground(owner.uid).catch(() => NO_BACKGROUND),
-    ]);
+  const owner = await read.getBuilderByHandle(
+    handle,
+    token ? { shareToken: token } : undefined,
+  );
+  if (!owner) {
     return {
-      grid,
-      // Only the nights the person chose to show.
-      nights: marks.filter((mark) => mark.visible),
-      wants,
-      background,
+      grid: null,
+      nights: [],
+      wants: NO_WANTS,
+      background: NO_BACKGROUND,
     };
-  } catch {
-    return none;
   }
+  const [grid, marks, wants, background] = await Promise.all([
+    read.readImportState(owner.uid),
+    read.marksFor(owner.uid),
+    read.readWants(owner.uid),
+    read.readBackground(owner.uid),
+  ]);
+  return {
+    grid,
+    // Only the nights the person chose to show.
+    nights: marks.filter((mark) => mark.visible),
+    wants,
+    background,
+  };
 }
 
 const NOT_FOUND_METADATA = {
@@ -90,6 +95,7 @@ const NOT_FOUND_METADATA = {
 export function createBuilderProofPage(
   readRecord: typeof resolvePublicBuilderRecord = resolvePublicBuilderRecord,
   resolveRetired: typeof resolveRetiredHandle = resolveRetiredHandle,
+  choiceReaders: typeof OWNER_CHOICE_READERS = OWNER_CHOICE_READERS,
 ) {
   const getCachedBuilder = cache(
     (handle: string, token: string | undefined, mode: "identity" | "full") =>
@@ -196,7 +202,7 @@ export function createBuilderProofPage(
       throw new Error("Public Builder record is temporarily unavailable");
     }
     const projection = result.value as PublicBuilderRecordProjection;
-    const choices = await ownerChoices(handle, token);
+    const choices = await ownerChoices(handle, token, choiceReaders);
     const { builder } = projection;
     const profileToken = projection.profileToken;
     const profileUrl = projection.profileUrl;

@@ -273,10 +273,12 @@ export function createOrganizationClaimStatusHandler(
     }
 
     try {
-      const claimRequest = await resolved.store.getForSubject(
+      const asked = await resolved.store.getForSubject(
         result.projection.organization.id,
         subject.uid,
       );
+      // A claim its person withdrew leaves the page as if they never asked.
+      const claimRequest = asked?.status === "withdrawn" ? null : asked;
       const body: ClaimStatusResponse = {
         ok: true,
         status:
@@ -293,6 +295,81 @@ export function createOrganizationClaimStatusHandler(
       return privateJson(body);
     } catch {
       return privateJson({ error: "Claim status could not be read" }, 503);
+    }
+  };
+}
+
+/**
+ * The caller takes back their own pending request. The request is found by
+ * the caller's own identity, so nobody can withdraw another person's claim;
+ * a reviewer decides through review instead.
+ */
+export function createOrganizationClaimWithdrawHandler(
+  dependencies: Partial<ClaimRouteDependencies> = {},
+) {
+  const resolved = resolveDependencies(dependencies);
+
+  return async function withdrawClaim(
+    request: Request,
+    idOrSlug: string,
+  ): Promise<Response> {
+    const subject = await resolved.authenticate(request);
+    if (!subject) {
+      return privateJson({ error: "Authentication required" }, 401);
+    }
+    const rateLimit = await resolved.rateLimit(
+      request,
+      `organization-claim:${subject.uid}`,
+    );
+    if (!rateLimit.allowed) {
+      return (
+        rateLimit.response ??
+        privateJson({ error: "Too many claim requests" }, 429)
+      );
+    }
+    const identifier = normalizedIdentifier(idOrSlug);
+    if (!identifier) {
+      return privateJson({ error: "Invalid Organization identity" }, 400);
+    }
+    let result: FindOrganizationResult;
+    try {
+      result = await resolved.findOrganization({ idOrSlug: identifier });
+    } catch (error) {
+      console.warn(
+        "[organizations] claim record unavailable",
+        identifier,
+        error,
+      );
+      return privateJson({ error: "Organization is unavailable" }, 404);
+    }
+    if (!result.found || !result.projection) {
+      return privateJson({ error: "Organization is unavailable" }, 404);
+    }
+    try {
+      const withdrawn = await resolved.store.withdraw({
+        organizationId: result.projection.organization.id,
+        subjectId: subject.uid,
+        now: resolved.now(),
+      });
+      return privateJson({
+        ok: true,
+        status: withdrawn.status,
+        requestId: withdrawn.id,
+      });
+    } catch (error) {
+      if (error instanceof OrganizationClaimRequestError) {
+        if (error.code === "unavailable") {
+          return privateJson(
+            { error: "You have no claim on this page to withdraw" },
+            404,
+          );
+        }
+        if (error.code === "conflict") {
+          return privateJson({ error: "This claim was already decided" }, 409);
+        }
+      }
+      console.error("[organizations] claim withdraw failed", identifier, error);
+      return privateJson({ error: "Claim could not be withdrawn" }, 503);
     }
   };
 }

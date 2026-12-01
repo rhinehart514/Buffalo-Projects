@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { z } from "zod";
 
 import styles from "./BetaScreen.module.css";
 
 import { cn } from "@/lib/utils";
+import { TEAM_INVITE_DAYS } from "@/teams/contracts";
+import { BetaDoor, liveJoinApi, useJoinAccount } from "@/waitlist/ui/JoinPage";
 
 import "@/tokens/profileInstrument.css";
 
@@ -130,20 +134,68 @@ function City() {
   );
 }
 
+/** Whose team and who asked, when the beta stopped someone on an invite link. */
+type InviteFrom = { readonly team: string; readonly invitedBy: string };
+
+const INVITE_PATH = /^\/app\/team\/join\/([\w-]+)\/?$/u;
+const inviteSchema = z.object({ team: z.string(), invitedBy: z.string() });
+
 /**
- * What a person sees on a profile or organization screen while those are in
- * private beta and they are neither let in nor in line: the city at night,
- * what is closed, the way onto the waitlist, and what is open to them now.
+ * Read the invite behind a join link, so a person the beta stops still learns
+ * who asked them onto which team. A spent or failed read says nothing more.
+ */
+function useInvite(pathname: string): InviteFrom | null {
+  const token = INVITE_PATH.exec(pathname)?.[1] ?? null;
+  const [invite, setInvite] = useState<InviteFrom | null>(null);
+  useEffect(() => {
+    if (!token) {
+      setInvite(null);
+      return undefined;
+    }
+    let live = true;
+    void (async () => {
+      try {
+        const response = await fetch(
+          `/api/teams/join/${encodeURIComponent(token)}`,
+          { cache: "no-store" },
+        );
+        const from = response.ok
+          ? inviteSchema.parse(await response.json())
+          : null;
+        if (live) {
+          setInvite(from);
+        }
+      } catch (error) {
+        console.error("[beta] invite read failed", error);
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [token]);
+  return invite;
+}
+
+/**
+ * The one screen the private beta shows wherever it stops someone: on /app
+ * signed out, signed in and not let in, waiting in line, opening a team
+ * invite, or claiming an Organization's page. The city at night, what is
+ * closed and why, the beta door (email, room code, place in line), and what
+ * is open to everyone now.
  */
 export function BetaScreen({
   signedIn,
-  destination = "/app",
+  destination,
 }: {
   signedIn: boolean;
-  /** Where signing in returns to. */
+  /** Where getting in or signing in returns to. Defaults to this page. */
   destination?: string;
 }) {
-  const signInHref = `/signin?redirect=${encodeURIComponent(destination)}`;
+  const pathname = usePathname() ?? "/app";
+  const here = destination ?? pathname;
+  const account = useJoinAccount();
+  const invite = useInvite(pathname);
+  const signInHref = `/signin?redirect=${encodeURIComponent(here)}`;
   return (
     <div data-instrument="" className={styles["screen"]}>
       <main className={styles["main"]}>
@@ -155,17 +207,25 @@ export function BetaScreen({
           </span>
         </p>
         <h1 className={styles["title"]}>
-          Profiles and organizations are still being built.
+          {invite
+            ? `${invite.invitedBy} asked you onto ${invite.team}`
+            : "Profiles, Teams and Organization pages are in a private beta."}
         </h1>
         <p className={styles["body"]}>
-          A small group is using them first while we get them right. Join the
-          waitlist and you can start your profile while you wait. Jobs, events
-          and the jobs data are open to everyone, right now.
+          {invite
+            ? `Teams open once you’re in the beta. Get in now with a code from one of our events, or join the waitlist. The invite lasts ${TEAM_INVITE_DAYS} days from when it was sent.`
+            : "Get in now with a code from one of our events. Otherwise join the waitlist: we let people in by hand, a few at a time, and earlier sign-ups go first. Jobs and events are open to everyone right now."}
         </p>
+        <div className={styles["door"]}>
+          <BetaDoor
+            account={account}
+            source="direct"
+            code=""
+            api={liveJoinApi}
+            destination={here}
+          />
+        </div>
         <nav className={styles["moves"]} aria-label="Open now">
-          <Link href="/beta" className={styles["primary"]}>
-            Join the waitlist
-          </Link>
           <Link href="/jobs" className={styles["quiet"]}>
             Browse jobs
           </Link>
@@ -176,12 +236,12 @@ export function BetaScreen({
         <p className={styles["aside"]}>
           {signedIn ? (
             <>
-              Your account is safe and waiting.{" "}
+              Your account is safe.{" "}
               <Link href="/app/settings">Account settings</Link>
             </>
           ) : (
             <>
-              In the beta? <Link href={signInHref}>Sign in</Link>
+              Already in? <Link href={signInHref}>Sign in</Link>
             </>
           )}
         </p>

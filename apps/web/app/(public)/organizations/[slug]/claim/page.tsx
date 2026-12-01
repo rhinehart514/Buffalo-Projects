@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ClaimPreview } from "../../FormPreview";
-import styles from "../../OrganizationForms.module.css";
 import { organizationPictures } from "../../pictures";
 
 import { ClaimOrganizationScreen } from "./ClaimOrganizationScreen";
 
 import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicPageMetadata } from "@/lib/publicPages";
-import { cn } from "@/lib/utils";
 import { loadOrganizationPage } from "@/organizations/pageRead";
-import { BetaScreen } from "@/profile/BetaScreen";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -36,9 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   return publicPageMetadata({
     title: {
-      absolute: `Keep ${organization.displayName}’s page | Buffalo Projects`,
+      absolute: `Claim ${organization.displayName}’s page | Buffalo Projects`,
     },
-    description: `Ask to keep ${organization.displayName}’s page on Buffalo Projects.`,
+    description: `Claim ${organization.displayName}’s page on Buffalo Projects.`,
     robots: { index: false, follow: true },
   });
 }
@@ -51,32 +47,22 @@ export default async function ClaimOrganizationPage({ params }: Props) {
   }
   const { organization } = projection;
 
-  // Keeping a page leads into the organization's Team, which is in beta.
-  if (!profilesBetaOpen()) {
-    return <BetaScreen signedIn={false} />;
-  }
-
+  // A claim leads into the Organization's Team, which is in beta: the screen
+  // checks the reader's admission, the same check /app makes.
   return (
-    <article className={cn(styles["page"], "bp-system")}>
-      <div className={styles["shell"]}>
-        <Link
-          className={styles["back"]}
-          href={`/organizations/${encodeURIComponent(organization.slug)}`}
-        >
-          <span aria-hidden="true">←</span> {organization.displayName}
-        </Link>
-        <ClaimOrganizationScreen
-          organization={{
-            displayName: organization.displayName,
-            revision: organization.revision,
-            slug: organization.slug,
-          }}
-        />
+    <ClaimOrganizationScreen
+      betaOpen={profilesBetaOpen()}
+      organization={{
+        displayName: organization.displayName,
+        revision: organization.revision,
+        slug: organization.slug,
+      }}
+      preview={
         <ClaimPreview
           projection={projection}
           picture={organizationPictures().mark(projection)}
         />
-      </div>
-    </article>
+      }
+    />
   );
 }

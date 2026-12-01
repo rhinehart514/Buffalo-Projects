@@ -2,15 +2,26 @@ import { describe, expect, it } from "vitest";
 
 import {
   isPublicNavigationCurrent,
+  PUBLIC_FOOTER_GROUPS,
   PUBLIC_FOOTER_LINKS,
   PUBLIC_UTILITY_LINKS,
 } from "./publicNavigation";
 
 describe("connected public navigation", () => {
-  it("keeps Jobs and Events inside Explore while recognizing resource detail pages", () => {
-    expect(isPublicNavigationCurrent("/", "/jobs/employer/example")).toBe(true);
-    expect(isPublicNavigationCurrent("/", "/events/example-event")).toBe(true);
-    expect(isPublicNavigationCurrent("/spaces", "/spaces/469-franklin")).toBe(
+  it("shows the four places in the site bar", () => {
+    expect(PUBLIC_UTILITY_LINKS.map(({ label }) => label)).toEqual([
+      "Jobs",
+      "Events",
+      "Builders",
+      "Organizations",
+    ]);
+  });
+
+  it("marks a place current on its own pages only", () => {
+    expect(isPublicNavigationCurrent("/jobs", "/jobs/employer/example")).toBe(
+      true,
+    );
+    expect(isPublicNavigationCurrent("/events", "/events/example-event")).toBe(
       true,
     );
     expect(
@@ -19,24 +30,8 @@ describe("connected public navigation", () => {
         "/organizations/example/claim",
       ),
     ).toBe(true);
-  });
-
-  it("shows two places in the site bar, and no retired build invitations", () => {
-    expect(PUBLIC_UTILITY_LINKS).toEqual([
-      { href: "/", label: "Explore Buffalo" },
-      { href: "/builders", label: "Builders" },
-    ]);
-    expect(
-      [...PUBLIC_UTILITY_LINKS, ...PUBLIC_FOOTER_LINKS].filter(
-        ({ href }) => href === "/start" || href.startsWith("/start/"),
-      ),
-    ).toEqual([]);
-  });
-
-  it("does not select discovery or resource links for unrelated route prefixes", () => {
-    expect(isPublicNavigationCurrent("/", "/spaces")).toBe(false);
-    expect(isPublicNavigationCurrent("/", "/jobs-report")).toBe(false);
-    expect(isPublicNavigationCurrent("/spaces", "/spaceship")).toBe(false);
+    expect(isPublicNavigationCurrent("/jobs", "/jobs-report")).toBe(false);
+    expect(isPublicNavigationCurrent("/events", "/")).toBe(false);
     expect(isPublicNavigationCurrent("/organizations", "/app/team")).toBe(
       false,
     );
@@ -57,22 +52,34 @@ describe("connected public navigation", () => {
     for (const path of [
       "/",
       "/jobs",
-      "/vision",
       "/asks-and-offers",
       "/beta-test",
       "/bread",
-      "/start",
     ]) {
       expect(isPublicNavigationCurrent("/builders", path)).toBe(false);
     }
   });
 
-  it("links the vision page only from the footer", () => {
+  it("keeps the footer to three labelled groups with no Cohort or Space label", () => {
+    expect(PUBLIC_FOOTER_GROUPS.map(({ label }) => label)).toEqual([
+      "Around Buffalo",
+      "Data and guides",
+      "Buffalo Projects",
+    ]);
+    expect(PUBLIC_FOOTER_LINKS.length).toBeLessThanOrEqual(12);
+    const labels = [...PUBLIC_UTILITY_LINKS, ...PUBLIC_FOOTER_LINKS].map(
+      ({ label }) => label,
+    );
+    expect(labels.filter((label) => /cohort|space/iu.test(label))).toEqual([]);
+  });
+
+  it("links no page that now redirects", () => {
+    const retired =
+      /^\/(?:start|spaces|open-cohort|vision|chatgpt|reports$|methodology|early-access|signup|cohorts\/interest|guides\/wny-ai-resources)(?:\/|$)/u;
     expect(
-      PUBLIC_UTILITY_LINKS.filter(({ href }) => href.startsWith("/vision")),
+      [...PUBLIC_UTILITY_LINKS, ...PUBLIC_FOOTER_LINKS]
+        .map(({ href }) => href)
+        .filter((href) => retired.test(href)),
     ).toEqual([]);
-    expect(
-      PUBLIC_FOOTER_LINKS.filter(({ href }) => href === "/vision"),
-    ).toHaveLength(1);
   });
 });

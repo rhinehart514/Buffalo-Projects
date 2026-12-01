@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { AddFromGitHub } from "./AddFromGitHub";
 import add from "./AddProject.module.css";
 import { Line } from "./OfferingComposer";
 import { projectPath } from "./paths";
@@ -14,13 +15,13 @@ import type { ProfileActions } from "./useProfile";
 import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { OwnPicture } from "@/components/ui/OwnPicture";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Thumb } from "@/components/ui/Thumb";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 
-export type Way = "address" | "name";
+export type Way = "address" | "name" | "github";
 
 /** One project the person just added, as the sheet shows it back. */
 interface Added {
@@ -39,9 +40,15 @@ export function AddProject({
   actions,
   rows = [],
   start = "address",
+  fromGitHub = false,
+  onAdded,
   onClose,
 }: {
+  /** A repository was added from GitHub: the board reads again. */
+  onAdded?: () => void;
   actions: ProfileActions;
+  /** Opened from /app/import or GitHub's return: start on the GitHub choice. */
+  fromGitHub?: boolean;
   /** The way in it opens on: an idea has no address yet. */
   start?: Way;
   /** The person's projects, so what was just added can be shown back. */
@@ -52,7 +59,7 @@ export function AddProject({
   const router = useRouter();
   const addressField = useRef<HTMLInputElement>(null);
   const nameField = useRef<HTMLInputElement>(null);
-  const [way, setWay] = useState<Way>(start);
+  const [way, setWay] = useState<Way>(fromGitHub ? "github" : start);
   const [url, setUrl] = useState("");
   const [name, setName] = useState("");
   const [line, setLine] = useState("");
@@ -109,12 +116,17 @@ export function AddProject({
     setAlready(null);
     // The field that the new way starts with takes the cursor.
     window.requestAnimationFrame(() =>
-      (next === "address" ? addressField : nameField).current?.focus(),
+      next === "github"
+        ? undefined
+        : (next === "address" ? addressField : nameField).current?.focus(),
     );
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (way === "github") {
+      return;
+    }
     setProblem(null);
     setAlready(null);
     if (way === "address") {
@@ -290,26 +302,20 @@ export function AddProject({
             A shop, a menu, a program, an app, or an idea. Only you see it until
             you send it or share it.
           </p>
-          <div className={add["ways"]} role="group" aria-label="How to add it">
-            <button
-              type="button"
-              className={sheet["chip"]}
-              aria-pressed={way === "address"}
-              onClick={() => switchTo("address")}
-            >
-              It has a web address
-            </button>
-            <button
-              type="button"
-              className={sheet["chip"]}
-              aria-pressed={way === "name"}
-              onClick={() => switchTo("name")}
-            >
-              Just a name for now
-            </button>
-          </div>
+          <SegmentedControl
+            label="How to add it"
+            value={way}
+            onValueChange={switchTo}
+            options={[
+              { value: "address", label: "Web address" },
+              { value: "name", label: "Just a name" },
+              { value: "github", label: "From GitHub" },
+            ]}
+          />
 
-          {way === "address" ? (
+          {way === "github" ? (
+            <AddFromGitHub onAdded={() => onAdded?.()} />
+          ) : way === "address" ? (
             <Line
               label="Where people find it"
               problem={problem}
@@ -377,18 +383,24 @@ export function AddProject({
           ) : null}
         </div>
         <div className={sheet["foot"]}>
-          <p className={sheet["promise"]}>
-            <Link href="/app/import" className={add["github"]} onClick={close}>
-              <Icon name="plus" size={14} />
-              From GitHub
-            </Link>
-          </p>
-          <Button variant="move-quiet" disabled={Boolean(busy)} onClick={close}>
-            Cancel
-          </Button>
-          <Button variant="move" type="submit" working={busy}>
-            Add it
-          </Button>
+          {way === "github" ? (
+            <Button variant="move" onClick={close}>
+              Done
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="move-quiet"
+                disabled={Boolean(busy)}
+                onClick={close}
+              >
+                Cancel
+              </Button>
+              <Button variant="move" type="submit" working={busy}>
+                Add it
+              </Button>
+            </>
+          )}
         </div>
       </form>
     </Sheet>

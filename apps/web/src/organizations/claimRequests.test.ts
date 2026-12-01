@@ -495,3 +495,103 @@ describe("claim review ownership and competing requests", () => {
     ).toBe("stewarded");
   });
 });
+
+describe("withdrawing a claim", () => {
+  const organization = organizationRecordFixture({
+    id: "organization:test",
+    slug: "test-organization",
+    stewardship: "unclaimed",
+    revision: 0,
+  });
+  const claim = {
+    organizationId: "organization:test",
+    organizationSlug: "test-organization",
+    organizationRevision: 0,
+    organization,
+    claimantSubjectId: "requester",
+    claimantEmail: "requester@example.org",
+    reason: "I run the front desk",
+    evidenceUrls: [],
+    now: "2026-09-02T12:30:00.000Z",
+  } as const;
+  const stewardship = (documents: Map<string, { data: DocumentData }>) =>
+    documents.get("organizationsV2/organization:test")?.data["stewardship"];
+
+  it("lets the requester take back a pending claim, reopens the page, and lets them ask again", async () => {
+    const { db, documents } = fakeFirestore();
+    const store = createOrganizationClaimRequestStore(db);
+    await store.createPending(claim);
+    expect(stewardship(documents)).toBe("pending");
+
+    const withdrawn = await store.withdraw({
+      organizationId: "organization:test",
+      subjectId: "requester",
+      now: "2026-09-02T13:00:00.000Z",
+    });
+
+    expect(withdrawn.status).toBe("withdrawn");
+    expect(stewardship(documents)).toBe("unclaimed");
+    const again = await store.createPending({
+      ...claim,
+      organizationRevision: 2,
+    });
+    expect(again.created).toBe(true);
+    expect(again.request.status).toBe("pending");
+    expect(stewardship(documents)).toBe("pending");
+  });
+
+  it.each([["another person"], ["an admin"]])(
+    "never lets %s withdraw someone else's claim",
+    async (who) => {
+      const { db, documents } = fakeFirestore();
+      const store = createOrganizationClaimRequestStore(db);
+      await store.createPending(claim);
+
+      await expect(
+        store.withdraw({ organizationId: "organization:test", subjectId: who }),
+      ).rejects.toMatchObject({ code: "unavailable" });
+      expect(
+        (await store.getForSubject("organization:test", "requester"))?.status,
+      ).toBe("pending");
+      expect(stewardship(documents)).toBe("pending");
+    },
+  );
+
+  it("keeps the page pending while another claim still waits", async () => {
+    const { db, documents } = fakeFirestore();
+    const store = createOrganizationClaimRequestStore(db);
+    await store.createPending(claim);
+    await store.createPending({
+      ...claim,
+      organizationRevision: 1,
+      claimantSubjectId: "second",
+      claimantEmail: "second@example.org",
+    });
+
+    await store.withdraw({
+      organizationId: "organization:test",
+      subjectId: "requester",
+    });
+
+    expect(stewardship(documents)).toBe("pending");
+  });
+
+  it("can't withdraw a claim a reviewer already decided", async () => {
+    const { db } = fakeFirestore();
+    const store = createOrganizationClaimRequestStore(db);
+    const { request } = await store.createPending(claim);
+    await store.review({
+      requestId: request.id,
+      reviewerId: "admin",
+      decision: "approve",
+      reason: "Confirmed on the staff page",
+    });
+
+    await expect(
+      store.withdraw({
+        organizationId: "organization:test",
+        subjectId: "requester",
+      }),
+    ).rejects.toMatchObject({ code: "conflict" });
+  });
+});

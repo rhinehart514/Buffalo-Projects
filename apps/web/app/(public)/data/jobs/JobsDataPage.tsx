@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { MethodSection } from "./MethodSection";
 import { DATA_LICENSE } from "./publicPage";
 import { PublicRecordsSection } from "./PublicRecordsSection";
 import { SourceQualityTable } from "./SourceQualityTable";
@@ -394,20 +395,14 @@ function Notes({
           {accuracy && accuracy.status === "published"
             ? `Each week we compare a sample of postings with the employer’s site. In the latest check, ${accuracy.counts.exact} of ${accuracy.counts.verified} matched exactly. `
             : "Each week we compare a sample of postings with the employer’s site. "}
-          <Link
-            className="underline underline-offset-4"
-            href="/methodology/jobs-and-events#accuracy"
-          >
+          <Link className="underline underline-offset-4" href="#accuracy">
             Accuracy log
           </Link>
         </li>
         <li>Employers who ask to be left out are removed from every file.</li>
         <li>
           When we fix something already published, we date it in the{" "}
-          <Link
-            className="underline underline-offset-4"
-            href="/methodology/jobs-and-events#corrections"
-          >
+          <Link className="underline underline-offset-4" href="#corrections">
             corrections log
           </Link>
           .
@@ -415,11 +410,8 @@ function Notes({
       </ul>
       <p className={cn("mt-4", prose)}>
         Full rules:{" "}
-        <Link
-          className="underline underline-offset-4"
-          href="/methodology/jobs-and-events"
-        >
-          methodology
+        <Link className="underline underline-offset-4" href="#method">
+          how we publish jobs and events
         </Link>
         .
       </p>
@@ -431,14 +423,19 @@ function Notes({
 }
 
 function SidebarBlock({
+  id,
   title,
   children,
 }: {
+  id?: string;
   title: string;
   children: ReactNode;
 }) {
   return (
-    <div className="border-b border-[var(--bp-border)] py-5 first:pt-0 last:border-b-0 last:pb-0">
+    <div
+      id={id}
+      className="scroll-mt-24 border-b border-[var(--bp-border)] py-5 first:pt-0 last:border-b-0 last:pb-0"
+    >
       <h2 className="text-[13px] font-medium text-[var(--bp-text)]">{title}</h2>
       {children}
     </div>
@@ -514,7 +511,7 @@ function Sidebar({
             Schema
           </a>{" "}
           ·{" "}
-          <Link className="underline underline-offset-4" href="/chatgpt">
+          <Link className="underline underline-offset-4" href="/developers#mcp">
             Use in ChatGPT or Claude
           </Link>
         </p>
@@ -546,7 +543,7 @@ function Sidebar({
         </p>
       </SidebarBlock>
       {reports.length > 0 ? (
-        <SidebarBlock title="Monthly reports">
+        <SidebarBlock id="reports" title="Reports">
           <ul className="mt-2 space-y-2 text-[13px] leading-5">
             {reports.map((report) => (
               <li key={report.path}>
@@ -641,6 +638,7 @@ export function JobsDataPage({
             <PublicRecordsSection counts={publicRecords} />
           ) : null}
           <Notes summary={summary} accuracy={accuracy} />
+          <MethodSection />
         </div>
       </div>
     </article>

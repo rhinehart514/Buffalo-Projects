@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
+  type ReactNode,
 } from "react";
 
 import { AgentSkillsSection } from "./AgentSkills";
@@ -21,9 +24,9 @@ import { rowMove, teamTitle, yourTeamName } from "./teamName";
 import { SpeaksFor, WorkOnThePage } from "./TeamOrganization";
 import { TeamProducts } from "./TeamProducts";
 import own from "./TeamScreen.module.css";
-import { InviteSheet, RenameSheet } from "./TeamSheets";
+import { HandOverSheet, InviteSheet, RenameSheet } from "./TeamSheets";
 import { TeamWeek } from "./TeamWeek";
-import { fewNames } from "./teamWeekModel";
+import { fewNames, teamRows } from "./teamWeekModel";
 import { useProfile } from "./useProfile";
 
 import { say } from "@/components/patterns/Say/say";
@@ -37,7 +40,7 @@ import { Thumb } from "@/components/ui/Thumb";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam, type SharedWork } from "@/teams/client";
-import type { TeamView } from "@/teams/contracts";
+import type { TeamInviteLine, TeamView } from "@/teams/contracts";
 
 type Load =
   | { status: "loading" | "error" }
@@ -47,16 +50,26 @@ type Load =
       teams: MyTeam[];
       view: TeamView;
       shared: SharedWork;
+      /** The links still waiting to be used; only the owner reads them. */
+      invites: TeamInviteLine[];
+      nowMs: number;
     };
+
+const ENDS = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+});
 
 /**
  * Team: who's in it, what its agent may do on its own, and what the team can
  * see. The team owns its work; private projects stay with whoever made them.
  */
-export function TeamScreen() {
+export function TeamScreen({ team: opening }: { team: string | null }) {
   const me = useAuthStore((state) => state.user?.uid);
+  const router = useRouter();
+  const profile = useProfile();
   const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(opening);
   const read = useCallback(async () => {
     try {
       const teams = await teamClient.mine();
@@ -69,7 +82,16 @@ export function TeamScreen() {
         teamClient.view(team.id),
         teamClient.shared(team.id),
       ]);
-      setLoad({ status: "ready", teams, view, shared });
+      const invites =
+        view.you === "owner" ? await teamClient.invites(team.id) : [];
+      setLoad({
+        status: "ready",
+        teams,
+        view,
+        shared,
+        invites,
+        nowMs: Date.now(),
+      });
     } catch {
       setLoad({ status: "error" });
     }
@@ -77,6 +99,22 @@ export function TeamScreen() {
   useEffect(() => {
     void read();
   }, [read]);
+  // The address names the team on screen, so a reload or a shared link opens it.
+  const pick = (teamId: string | null) => {
+    setChosen(teamId);
+    router.replace(
+      teamId ? `/app/team?team=${encodeURIComponent(teamId)}` : "/app/team",
+      { scroll: false },
+    );
+  };
+  const ownRows = profile.status === "ready" ? profile.model.rows : null;
+  const rows = useMemo(
+    () =>
+      load.status === "ready"
+        ? teamRows(ownRows ?? [], load.view.team, load.shared, load.nowMs)
+        : [],
+    [load, ownRows],
+  );
 
   if (load.status !== "ready") {
     return load.status === "none" ? (
@@ -89,13 +127,16 @@ export function TeamScreen() {
       />
     );
   }
-  const { view, teams, shared } = load;
+  const { view, teams, shared, invites } = load;
   const owner = view.you === "owner";
+  const others = view.members.filter((member) => member.uid !== me);
   return (
     <div className={cn(styles["teamPage"], enter["staged"])}>
       <header className={styles["teamHead"]}>
         <div>
+          {/* Keyed by team: a half-asked Delete never carries over to the next team. */}
           <Title
+            key={view.team.id}
             name={teamTitle(view.team.name)}
             editable={owner}
             onRename={async (name) => {
@@ -103,7 +144,31 @@ export function TeamScreen() {
               say({ text: "Renamed.", irreversible: true });
               await read();
             }}
-          />
+          >
+            {owner ? (
+              <OwnerMoves
+                name={teamTitle(view.team.name)}
+                others={others}
+                onHandOver={async (uid, name) => {
+                  await teamClient.handOver(view.team.id, uid);
+                  say({
+                    text: `${name} owns the team now.`,
+                    irreversible: true,
+                  });
+                  await read();
+                }}
+                onEnd={async () => {
+                  await teamClient.end(view.team.id);
+                  say({
+                    text: `${teamTitle(view.team.name)} is deleted.`,
+                    irreversible: true,
+                  });
+                  pick(null);
+                  await read();
+                }}
+              />
+            ) : null}
+          </Title>
           <TeamAbout owner={owner} />
           {view.organization ? (
             <SpeaksFor organization={view.organization} />
@@ -121,7 +186,7 @@ export function TeamScreen() {
                 type="button"
                 aria-pressed={team.id === view.team.id}
                 className={styles["segment"]}
-                onClick={() => setChosen(team.id)}
+                onClick={() => pick(team.id)}
               >
                 {teamTitle(team.name)}
               </button>
@@ -132,7 +197,7 @@ export function TeamScreen() {
 
       <ClaimOutcomes />
 
-      <TeamWeek />
+      <TeamWeek rows={rows} />
 
       {/* The Organization's work happens on its own page, not here. */}
       {view.organization ? (
@@ -143,14 +208,17 @@ export function TeamScreen() {
         <h2 id="team-people" className={styles["groupLabel"]}>
           People <span className={styles["mono"]}>{view.members.length}</span>
         </h2>
-        <Invite teamId={view.team.id} />
+        <Invite teamId={view.team.id} onClose={() => void read()} />
         <div className={own["rows"]}>
           {view.members.map((member) => {
             const work =
-              shared.find((part) => part.person.uid === member.uid)?.projects ??
-              [];
+              shared.members.find((part) => part.person.uid === member.uid)
+                ?.projects ?? [];
             return (
-              <div key={member.uid} className={styles["teamRow"]}>
+              <div
+                key={`${view.team.id}:${member.uid}`}
+                className={styles["teamRow"]}
+              >
                 <Face
                   person={person(member.name, member.login ?? undefined)}
                   size={28}
@@ -183,6 +251,9 @@ export function TeamScreen() {
                                 : `${member.name} is off the team.`,
                             irreversible: true,
                           });
+                          if (member.uid === me) {
+                            pick(null);
+                          }
                           await read();
                         } catch {
                           say({
@@ -204,9 +275,22 @@ export function TeamScreen() {
             );
           })}
         </div>
+        {owner && invites.length > 0 ? (
+          <WaitingInvites
+            invites={invites}
+            onEnd={async (token) => {
+              await teamClient.revokeInvite(view.team.id, token);
+              say({
+                text: "That link has ended. Opening it now says so.",
+                irreversible: true,
+              });
+              await read();
+            }}
+          />
+        ) : null}
       </section>
 
-      <TeamProducts />
+      <TeamProducts rows={rows} />
 
       <AgentSkillsSection teamId={view.team.id} />
     </div>
@@ -367,7 +451,7 @@ function TeamPreview({
 }
 
 /** The People head's way to invite: a sheet that makes a link to send. */
-function Invite({ teamId }: { teamId: string }) {
+function Invite({ teamId, onClose }: { teamId: string; onClose: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -377,7 +461,13 @@ function Invite({ teamId }: { teamId: string }) {
         </Button>
       </span>
       {open ? (
-        <InviteSheet teamId={teamId} onClose={() => setOpen(false)} />
+        <InviteSheet
+          teamId={teamId}
+          onClose={() => {
+            setOpen(false);
+            onClose();
+          }}
+        />
       ) : null}
     </>
   );
@@ -388,10 +478,13 @@ function Title({
   name,
   editable,
   onRename,
+  children,
 }: {
   name: string;
   editable: boolean;
   onRename: (name: string) => Promise<void>;
+  /** The owner's other moves on the team, after Rename. */
+  children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -402,6 +495,7 @@ function Title({
           Rename
         </Button>
       ) : null}
+      {children}
       {open ? (
         <RenameSheet
           name={name}
@@ -431,5 +525,107 @@ function TeamAbout({ owner }: { owner: boolean }) {
         </>
       ) : null}
     </p>
+  );
+}
+
+/**
+ * The owner's ways out: hand the team to someone already on it (then leave
+ * like anyone), or delete it for everyone. Projects stay with whoever made them.
+ */
+function OwnerMoves({
+  name,
+  others,
+  onHandOver,
+  onEnd,
+}: {
+  name: string;
+  others: TeamView["members"];
+  onHandOver: (uid: string, name: string) => Promise<void>;
+  onEnd: () => Promise<void>;
+}) {
+  const [handing, setHanding] = useState(false);
+  const [ending, setEnding] = useState(false);
+  return (
+    <>
+      {others.length > 0 ? (
+        <Button variant="move-quiet" size="sm" onClick={() => setHanding(true)}>
+          Hand over
+        </Button>
+      ) : null}
+      <ConfirmButton
+        label="Delete team"
+        confirm={`Delete ${name} for everyone`}
+        keep="Cancel"
+        busy={ending}
+        onConfirm={() =>
+          void (async () => {
+            setEnding(true);
+            try {
+              await onEnd();
+            } catch {
+              say({
+                text: "Couldn’t delete the team. It’s still here.",
+                keep: true,
+                irreversible: true,
+              });
+            } finally {
+              setEnding(false);
+            }
+          })()
+        }
+      />
+      {handing ? (
+        <HandOverSheet
+          members={others}
+          onHandOver={onHandOver}
+          onClose={() => setHanding(false)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** Links the owner made or a member made that nobody has used yet. */
+function WaitingInvites({
+  invites,
+  onEnd,
+}: {
+  invites: readonly TeamInviteLine[];
+  onEnd: (token: string) => Promise<void>;
+}) {
+  return (
+    <div className={own["invites"]}>
+      <h3 className={own["invitesHead"]}>
+        Invites nobody has used{" "}
+        <span className={styles["mono"]}>{invites.length}</span>
+      </h3>
+      {invites.map((invite) => (
+        <div key={invite.token} className={own["invite"]}>
+          <span className={own["inviteText"]}>
+            <span className={own["inviteFor"]}>
+              {invite.label ? `For ${invite.label}` : "Unnamed link"}
+            </span>
+            <span className={own["inviteWhen"]}>
+              {invite.invitedBy} · ends{" "}
+              {ENDS.format(new Date(invite.expiresAt))}
+            </span>
+          </span>
+          <ConfirmButton
+            label="End"
+            confirm="End this link"
+            keep="Cancel"
+            onConfirm={() =>
+              void onEnd(invite.token).catch(() => {
+                say({
+                  text: "Couldn’t end that link. It still works.",
+                  keep: true,
+                  irreversible: true,
+                });
+              })
+            }
+          />
+        </div>
+      ))}
+    </div>
   );
 }

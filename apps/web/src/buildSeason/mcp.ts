@@ -18,7 +18,7 @@ const SITE_URL = "https://buffaloprojects.com";
 export const VISION_MCP_TOOL = "get_buffalo_projects_vision";
 
 /** One line an assistant can repeat for each piece, with no live numbers. */
-const PIECE_SUMMARIES: Record<BuildSeasonPieceId, string> = {
+export const PIECE_SUMMARIES: Record<BuildSeasonPieceId, string> = {
   jobs: "Every open Western New York job in one list, with the pay each employer posted, checked every morning and free to use as a spreadsheet or API.",
   reports:
     "A monthly report on who's hiring in Western New York, for what, and at what pay.",
@@ -31,7 +31,7 @@ const PIECE_SUMMARIES: Record<BuildSeasonPieceId, string> = {
   home: "One place for the people building in Buffalo to talk, team up and ship.",
 };
 
-const STAGE_MEANING = {
+export const STAGE_MEANING = {
   live: "Live now",
   testing: "In testing",
   later: "Later",
@@ -77,13 +77,13 @@ export const visionMcpOutputSchema = z.object({
 
 export type VisionMcpOutput = z.infer<typeof visionMcpOutputSchema>;
 
-/** What the vision page and the Tuesday nights say, for an assistant. */
+/** What the About page and the Tuesday nights say, for an assistant. */
 export function visionForAgents(today = todayIso()): VisionMcpOutput {
   return visionMcpOutputSchema.parse({
     name: "Buffalo Projects vision",
     summary:
       "What Buffalo Projects is building next so more people build in Buffalo: every Western New York job as open data, a monthly report on who's hiring, and a profile that keeps what you've built.",
-    url: `${SITE_URL}/vision`,
+    url: `${SITE_URL}/about#building`,
     formerNames: ["Build Season", "Build Season 2027"],
     pieces: BUILD_SEASON_PIECE_IDS.map((id) => ({
       id,
@@ -91,15 +91,15 @@ export function visionForAgents(today = todayIso()): VisionMcpOutput {
       stage: BUILD_SEASON_PIECE_STAGES[id],
       stageLabel: STAGE_MEANING[BUILD_SEASON_PIECE_STAGES[id]],
       summary: PIECE_SUMMARIES[id],
-      url: `${SITE_URL}/vision/${id}`,
+      url: `${SITE_URL}/about#${id}`,
     })),
     updates: {
-      how: "Free email list on the vision page: one email when each piece ships, nothing else. A piece's own page can also ask to hear when that piece is in testing or live.",
-      url: `${SITE_URL}/vision#list`,
+      how: "Free email list on the About page: one email when each piece ships, nothing else.",
+      url: `${SITE_URL}/about#list`,
     },
     weeklyNights: {
       summary:
-        "Free build nights for anyone working on a project: startups, side projects and business ideas. Just come.",
+        "A free weekly check-in for anyone working on a project: everyone shares what got done and what's next, then open time for feedback. 469 Franklin is independently operated. Just come.",
       day: WEEKLY_COHORT_NIGHT.day,
       hours: WEEKLY_COHORT_NIGHT.hours,
       timeZone: WEEKLY_COHORT_NIGHT.timeZone,
@@ -130,7 +130,7 @@ export function registerVisionMcpTool(
     {
       title: "What Buffalo Projects is building, and how to join in",
       description:
-        "Read what Buffalo Projects is building next (its vision page), which pieces are live, in testing or later, how to get one email when each ships, and the free Tuesday build nights at 469 Franklin. Use when someone asks about Buffalo Projects or how to start building in Buffalo.",
+        "Read what Buffalo Projects is building next, which pieces are live, in testing or later, how to get one email when each ships, and the free Tuesday nights at 469 Franklin. Use when someone asks about Buffalo Projects or how to start building in Buffalo.",
       inputSchema: z.object({}).strict(),
       outputSchema: visionMcpOutputSchema,
       annotations: {

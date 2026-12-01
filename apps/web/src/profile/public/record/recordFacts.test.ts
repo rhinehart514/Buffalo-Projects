@@ -7,6 +7,7 @@ import {
   pageWork,
   visitorFacts,
 } from "./recordFacts";
+import { recordView, visitorReads } from "./recordView";
 
 import type { Background } from "@/background/contracts";
 import type { PublicBuilderRecordProjection } from "@/composition/publicBuilderReads";
@@ -124,10 +125,8 @@ describe("visitorFacts", () => {
       shown: false,
       saidAt: null,
     });
-    expect(facts.work.map((fact) => fact.id)).toEqual([
-      "v1",
-      "jreyes/pucktracker",
-    ]);
+    // A vouch never reaches a visitor, even if a projection carried one.
+    expect(facts.work.map((fact) => fact.id)).toEqual(["jreyes/pucktracker"]);
     expect(facts.hiddenProjects).toBe(0);
     expect(JSON.stringify(facts)).not.toContain("rink-model");
   });
@@ -168,6 +167,39 @@ describe("ownerFacts", () => {
     ]);
     expect(facts.hiddenProjects).toBe(3);
     expect(facts.roles.lines).toHaveLength(2);
+  });
+
+  it("previews for the owner exactly what the public page shows: no vouches", () => {
+    const facts = ownerFacts({
+      projection: PROJECTION,
+      name: "Jordan Reyes",
+      oneLiner: "Building PuckTracker",
+      grid: GRID,
+      wants: WANTS,
+      background: BACKGROUND,
+      profilesOpen: true,
+    });
+    // The public read of the same page carries no vouches.
+    const publicView = recordView(
+      visitorFacts({
+        projection: { ...PROJECTION, vouches: [] },
+        grid: GRID,
+        wants: WANTS,
+        background: BACKGROUND,
+        profilesOpen: true,
+      }),
+      "visitor",
+    );
+    const preview = recordView(facts, "visitor");
+    expect(preview.witnessed).toEqual(publicView.witnessed);
+    expect(preview.witnessed).toEqual([]);
+    expect(visitorReads(facts).join(", ")).not.toMatch(/saw it/u);
+    expect(recordView(facts, "owner").witnessed).toEqual([
+      expect.objectContaining({
+        who: "Northtown Ice Center",
+        reach: "Kept",
+      }),
+    ]);
   });
 });
 

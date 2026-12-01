@@ -45,13 +45,13 @@ describe("vision MCP tool", () => {
       arguments: {},
     });
     const output = visionMcpOutputSchema.parse(result.structuredContent);
-    expect(output.url).toBe("https://buffaloprojects.com/vision");
+    expect(output.url).toBe("https://buffaloprojects.com/about#building");
     expect(output.pieces.map((piece) => piece.id)).toEqual([
       ...BUILD_SEASON_PIECE_IDS,
     ]);
     for (const piece of output.pieces) {
       expect(piece.stage).toBe(BUILD_SEASON_PIECE_STAGES[piece.id]);
-      expect(piece.url).toBe(`https://buffaloprojects.com/vision/${piece.id}`);
+      expect(piece.url).toBe(`https://buffaloprojects.com/about#${piece.id}`);
     }
     expect(output.formerNames).toContain("Build Season");
     await client.close();
@@ -72,6 +72,6 @@ describe("vision MCP tool", () => {
   it("never claims to sign anyone up or take personal details", () => {
     const output = visionForAgents("2026-11-01");
     expect(output.guidance.signups).toMatch(/signs no one up/u);
-    expect(output.updates.url).toBe("https://buffaloprojects.com/vision#list");
+    expect(output.updates.url).toBe("https://buffaloprojects.com/about#list");
   });
 });

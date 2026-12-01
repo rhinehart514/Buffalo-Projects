@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { Card, MessageState, Shell } from "../../[token]/VouchShell";
 
 import { FullPageLoader } from "@/components/status/FullPageLoader";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { CheckCircle2 } from "@/icons";
 
 const previewSchema = z.object({
@@ -31,6 +32,7 @@ type Status =
  */
 export function TakeBack({ secret }: { secret: string }) {
   const [status, setStatus] = useState<Status>({ name: "loading" });
+  const [attempt, setAttempt] = useState(0);
   const path = `/api/vouch/take-back/${encodeURIComponent(secret)}`;
 
   useEffect(() => {
@@ -57,7 +59,7 @@ export function TakeBack({ secret }: { secret: string }) {
       }
     })();
     return () => controller.abort();
-  }, [path]);
+  }, [path, attempt]);
 
   async function withdraw(preview: Preview) {
     setStatus({ name: "withdrawing", preview });
@@ -85,7 +87,14 @@ export function TakeBack({ secret }: { secret: string }) {
 
   if (status.name === "gone") {
     return (
-      <MessageState title="There’s nothing to take back.">
+      <MessageState
+        title="There’s nothing to take back."
+        action={
+          <ButtonLink render={<Link href="/" />} variant="secondary" size="lg">
+            Go to Buffalo Projects
+          </ButtonLink>
+        }
+      >
         This vouch is already gone, or the link isn&rsquo;t the one we gave you.
       </MessageState>
     );
@@ -118,8 +127,23 @@ export function TakeBack({ secret }: { secret: string }) {
   const preview = status.preview;
   if (!preview) {
     return (
-      <MessageState title="We couldn’t load this vouch.">
-        Something went wrong. Reload to try again.
+      <MessageState
+        title="We couldn’t load this vouch."
+        action={
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            onClick={() => {
+              setStatus({ name: "loading" });
+              setAttempt((count) => count + 1);
+            }}
+          >
+            Try again
+          </Button>
+        }
+      >
+        Nothing was changed. Try again in a minute.
       </MessageState>
     );
   }

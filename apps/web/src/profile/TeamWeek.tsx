@@ -5,9 +5,9 @@ import { useState } from "react";
 
 import styles from "./Instrument.module.css";
 import { projectPath } from "./paths";
+import type { ProjectRow } from "./tableModel";
 import own from "./TeamScreen.module.css";
 import { teamWeek, WEEK_SHOWN } from "./teamWeekModel";
-import { useProfile } from "./useProfile";
 
 import { Button } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
@@ -18,13 +18,9 @@ import { cn } from "@/lib/utils";
  * asked or answered, newest first. Only what the records say; a quiet week
  * says so and points to the next real move.
  */
-export function TeamWeek() {
-  const profile = useProfile();
+export function TeamWeek({ rows }: { rows: readonly ProjectRow[] }) {
   const [all, setAll] = useState(false);
-  if (profile.status !== "ready") {
-    return null;
-  }
-  const entries = teamWeek(profile.model.rows);
+  const entries = teamWeek(rows);
   const shown = all ? entries : entries.slice(0, WEEK_SHOWN);
   return (
     <section
@@ -37,7 +33,7 @@ export function TeamWeek() {
       {entries.length === 0 ? (
         <p className={own["quietWeek"]}>
           Nothing was sent, opened or asked on the team’s projects this week.{" "}
-          <Link href="/app?view=projects">Send one to someone</Link>
+          <Link href="/app">Send one to someone</Link>
         </p>
       ) : (
         <ol className={own["weekList"]}>

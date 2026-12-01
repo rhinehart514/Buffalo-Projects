@@ -101,6 +101,19 @@ export async function requireMember(
   return { team, members: all, you: roleNow(you, all) };
 }
 
+/** The member record of the team's owner, or a refusal. */
+async function requireOwner(
+  teamId: string,
+  uid: string,
+  db: Firestore,
+): Promise<{ team: Team; members: TeamMember[]; you: TeamMember }> {
+  const found = await requireMember(teamId, uid, db);
+  if (found.you.role !== "owner") {
+    throw new BuildForbidden("Only the team's owner can change this.");
+  }
+  return found;
+}
+
 /** A member's role as it stands, with the owner rule applied. */
 function roleNow(member: TeamMember, all: readonly TeamMember[]): TeamMember {
   return { ...member, role: ownerOf(all) === member.uid ? "owner" : "member" };
@@ -144,10 +157,7 @@ export async function updateTeam(
   input: UpdateTeamInput,
   db: Firestore = adminDb,
 ): Promise<Team> {
-  const { team, you } = await requireMember(teamId, uid, db);
-  if (you.role !== "owner") {
-    throw new BuildForbidden("Only the team's owner can change this.");
-  }
+  const { team } = await requireOwner(teamId, uid, db);
   const agent: AgentRules = { ...team.agent, ...input.agent };
   const next: Team = { ...team, name: input.name ?? team.name, agent };
   await teams(db).doc(teamId).set({ name: next.name, agent }, { merge: true });
@@ -186,6 +196,100 @@ export async function readInvite(
     (await invites(db).doc(token).get()).data(),
   );
   return parsed.success ? parsed.data : null;
+}
+
+/** The links still waiting to be used, newest first. Owner only. */
+export async function listInvites(
+  teamId: string,
+  uid: string,
+  { db = adminDb, now = new Date() }: Options = {},
+): Promise<TeamInvite[]> {
+  await requireOwner(teamId, uid, db);
+  const snapshot = await invites(db).where("teamId", "==", teamId).get();
+  return snapshot.docs
+    .flatMap((doc) => {
+      const parsed = teamInviteSchema.safeParse(doc.data());
+      return parsed.success && parsed.data.expiresAt >= now.toISOString()
+        ? [parsed.data]
+        : [];
+    })
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Ends a link before anyone uses it: opening it then says it has ended. Owner only. */
+export async function revokeInvite(
+  teamId: string,
+  uid: string,
+  token: string,
+  db: Firestore = adminDb,
+): Promise<void> {
+  await requireOwner(teamId, uid, db);
+  const invite = await readInvite(token, db);
+  if (!invite || invite.teamId !== teamId) {
+    throw new BuildInvalid("That invite has already ended.");
+  }
+  await invites(db).doc(token).delete();
+}
+
+/** The owner hands the team to another member and stays on as a member. */
+export async function transferOwnership(
+  teamId: string,
+  actor: string,
+  target: string,
+  db: Firestore = adminDb,
+): Promise<void> {
+  const { members: all } = await requireOwner(teamId, actor, db);
+  if (actor === target) {
+    throw new BuildInvalid("You already own this team.");
+  }
+  if (!all.some((member) => member.uid === target)) {
+    throw new BuildInvalid("They're not on this team.");
+  }
+  const batch = db.batch();
+  // Every other member's stored role is written too, so whoever the owner
+  // rule picked before (the earliest member) can't outrank the new owner.
+  for (const member of all) {
+    batch.set(
+      members(db).doc(memberId(teamId, member.uid)),
+      { role: member.uid === target ? "owner" : "member" },
+      { merge: true },
+    );
+  }
+  await batch.commit();
+}
+
+/**
+ * The owner ends the team for everyone: every place on it, every link still
+ * waiting, and, for an Organization's team, the grants it gave and its link to
+ * the Organization. Projects stay with whoever made them.
+ */
+export async function deleteTeam(
+  teamId: string,
+  uid: string,
+  db: Firestore = adminDb,
+): Promise<void> {
+  const { team, members: all } = await requireOwner(teamId, uid, db);
+  if (team.organizationId) {
+    const organizationId = team.organizationId;
+    await Promise.all(
+      all.map((member) =>
+        revokeTeamGrant({ organizationId, teamId, uid: member.uid }, { db }),
+      ),
+    );
+  }
+  const waiting = await invites(db).where("teamId", "==", teamId).get();
+  const batch = db.batch();
+  for (const member of all) {
+    batch.delete(members(db).doc(memberId(teamId, member.uid)));
+  }
+  for (const doc of waiting.docs) {
+    batch.delete(doc.ref);
+  }
+  batch.delete(teams(db).doc(teamId));
+  if (team.organizationId) {
+    batch.delete(organizationTeams(db).doc(team.organizationId));
+  }
+  await batch.commit();
 }
 
 /** Joining spends the link: one link, one person. */

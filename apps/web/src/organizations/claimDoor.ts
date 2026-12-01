@@ -18,6 +18,7 @@ import type {
   DoorIntentContext,
   DoorIntentHandler,
 } from "@/emailDoor/contracts";
+import { waitlistStanding } from "@/waitlist/store";
 
 /**
  * "Is this <Organization>?" answered on an unclaimed page with a work email.
@@ -83,7 +84,7 @@ export interface ClaimDoorDependencies {
     "createPending" | "review"
   >;
   /** Keeping a page leads into the Organization's Team, which is in beta. */
-  readonly admitted: (email: string) => boolean;
+  readonly admitted: (email: string) => Promise<boolean>;
   /** Puts whoever was granted the page on the team that speaks for it. */
   readonly joinTeam: (input: {
     organizationId: string;
@@ -100,7 +101,7 @@ export async function claimFromPage(
 ): Promise<ClaimDoorOutcome> {
   // Outside the beta the request is still kept for a person to review, but
   // nothing is granted at once: a grant leads into the Team, which is in beta.
-  const admitted = dependencies.admitted(email);
+  const admitted = await dependencies.admitted(email);
   const found = await dependencies.findOrganization(payload.organizationId);
   if (!found.found || !found.projection) {
     return { kind: "missing" };
@@ -170,11 +171,29 @@ export function claimDoorSaid(outcome: ClaimDoorOutcome): string {
     case "pending":
       return `Sent for review. The answer shows here and in your Team, usually within a day.`;
     case "held":
-      return `Someone already keeps ${outcome.organizationName}'s page. Ask them to add you to its team.`;
+      return `${outcome.organizationName}'s page is already claimed. Ask whoever keeps it to add you to its team.`;
     case "beta":
-      return `Your request to keep ${outcome.organizationName}'s page is saved for review. Teams are in a private beta, so nothing on the page changes until a person approves it.`;
+      return `Your claim on ${outcome.organizationName}'s page is saved for review. Teams are in a private beta, so nothing on the page changes until a person approves it.`;
     case "missing":
       return "That page isn't available anymore. Nothing changed.";
+  }
+}
+
+/**
+ * The same admission /app uses: the env lists, or an admitted waitlist entry
+ * for this verified address. A failed waitlist read keeps the person out, so
+ * their request still waits for a person instead of being lost.
+ */
+async function admittedByListOrWaitlist(email: string): Promise<boolean> {
+  const subject = { email, emailVerified: true, isAdmin: false };
+  if (admittedToProfilesBeta(subject)) {
+    return true;
+  }
+  try {
+    return admittedToProfilesBeta(subject, await waitlistStanding(email));
+  } catch (error) {
+    console.error("[organizations] claim admission read failed", error);
+    return false;
   }
 }
 
@@ -195,8 +214,7 @@ export function organizationClaimDoor(
       findOrganization: (organizationId) =>
         findPublicOrganization({ idOrSlug: organizationId }),
       store: createOrganizationClaimRequestStore(),
-      admitted: (email) =>
-        admittedToProfilesBeta({ email, emailVerified: true, isAdmin: false }),
+      admitted: admittedByListOrWaitlist,
       now: () => new Date(),
       joinTeam,
       ...overrides,

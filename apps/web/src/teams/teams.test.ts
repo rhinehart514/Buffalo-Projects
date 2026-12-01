@@ -6,9 +6,14 @@ import {
   acceptInvite,
   createInvite,
   createTeam,
+  deleteTeam,
+  listInvites,
+  readTeam,
   removeMember,
   requireMember,
+  revokeInvite,
   teamMembers,
+  transferOwnership,
   updateTeam,
 } from "./store";
 import { describeInvite, teamProjects, type TeamReaders } from "./view";
@@ -232,5 +237,95 @@ describe("teams", () => {
     const tasha = members.find((m) => m.person.name === "Tasha");
     expect(tasha?.checks.map((c) => c.repo)).toEqual(["tokafor/erie"]);
     expect(tasha?.handoffs).toEqual([]);
+  });
+});
+
+describe("the owner's ways out, and invites they can end", () => {
+  // Jacob owns it, Tasha is on it, Dev was removed, and Stranger never joined.
+  async function team() {
+    const { db } = createFirestoreFixture();
+    const made = await createTeam("jacob", "T", { db, now });
+    for (const uid of ["tasha", "dev"]) {
+      const invite = await createInvite(made.id, "jacob", "", { db, now });
+      await acceptInvite(invite.token, uid, { db, now });
+    }
+    await removeMember(made.id, "jacob", "dev", db);
+    return { db, id: made.id };
+  }
+
+  it("lists and ends invites for the owner only, and an ended invite no longer joins", async () => {
+    const { db, id } = await team();
+    const waiting = await createInvite(id, "tasha", "Amir", { db, now });
+    const later = new Date(now.getTime() + 15 * 86_400_000);
+    expect(
+      (await listInvites(id, "jacob", { db, now })).map((i) => i.label),
+    ).toEqual(["Amir"]);
+    expect(await listInvites(id, "jacob", { db, now: later })).toEqual([]);
+    for (const uid of ["tasha", "dev", "stranger"]) {
+      await expect(listInvites(id, uid, { db, now })).rejects.toThrow();
+      await expect(revokeInvite(id, uid, waiting.token, db)).rejects.toThrow();
+    }
+    await revokeInvite(id, "jacob", waiting.token, db);
+    expect(await listInvites(id, "jacob", { db, now })).toEqual([]);
+    await expect(
+      acceptInvite(waiting.token, "amir", { db, now }),
+    ).rejects.toThrow("That invite has ended");
+    expect(await describeInvite(waiting.token, { db, now })).toBe(null);
+    await expect(revokeInvite(id, "jacob", waiting.token, db)).rejects.toThrow(
+      "already ended",
+    );
+  });
+
+  it("never ends another team's invite", async () => {
+    const { db, id } = await team();
+    const other = await createTeam("jacob", "Other", { db, now });
+    const theirs = await createInvite(other.id, "jacob", "", { db, now });
+    await expect(revokeInvite(id, "jacob", theirs.token, db)).rejects.toThrow(
+      "already ended",
+    );
+    await acceptInvite(theirs.token, "amir", { db, now });
+  });
+
+  it("hands the team to a member; the old owner loses the owner's moves and can leave", async () => {
+    const { db, id } = await team();
+    for (const [actor, target] of [
+      ["tasha", "tasha"],
+      ["dev", "tasha"],
+      ["stranger", "tasha"],
+    ] as const) {
+      await expect(transferOwnership(id, actor, target, db)).rejects.toThrow();
+    }
+    await expect(transferOwnership(id, "jacob", "dev", db)).rejects.toThrow(
+      "not on this team",
+    );
+    await expect(transferOwnership(id, "jacob", "jacob", db)).rejects.toThrow(
+      "already own",
+    );
+    await transferOwnership(id, "jacob", "tasha", db);
+    expect((await requireMember(id, "tasha", db)).you.role).toBe("owner");
+    expect((await requireMember(id, "jacob", db)).you.role).toBe("member");
+    await expect(
+      updateTeam(id, "jacob", { name: "Mine again" }, db),
+    ).rejects.toThrow("Only the team's owner");
+    await removeMember(id, "jacob", "jacob", db);
+    expect((await teamMembers(id, db)).map((m) => [m.uid, m.role])).toEqual([
+      ["tasha", "owner"],
+    ]);
+  });
+
+  it("lets only the owner delete the team, with every place and link on it", async () => {
+    const { db, id } = await team();
+    const waiting = await createInvite(id, "jacob", "", { db, now });
+    for (const uid of ["tasha", "dev", "stranger"]) {
+      await expect(deleteTeam(id, uid, db)).rejects.toThrow();
+    }
+    expect(await readTeam(id, db)).not.toBe(null);
+    await deleteTeam(id, "jacob", db);
+    expect(await readTeam(id, db)).toBe(null);
+    expect(await teamMembers(id, db)).toEqual([]);
+    await expect(
+      acceptInvite(waiting.token, "amir", { db, now }),
+    ).rejects.toThrow("That invite has ended");
+    await expect(requireMember(id, "tasha", db)).rejects.toThrow();
   });
 });

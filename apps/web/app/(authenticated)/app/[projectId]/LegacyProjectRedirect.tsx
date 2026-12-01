@@ -1,21 +1,26 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
+import { Button } from "@/components/ui/Button";
 import fi from "@/profile/Instrument.module.css";
 import { legacyProjectPath } from "@/profile/legacyProjectPath";
 import { profileApi } from "@/profile/profileApi";
-import type { ImportState } from "@/projectImport/model";
+type ReadGrid = (signal: AbortSignal) => Promise<{
+  readonly state: Parameters<typeof legacyProjectPath>[1];
+  readonly own: Parameters<typeof legacyProjectPath>[2];
+}>;
 
-type ReadGrid = (
-  signal: AbortSignal,
-) => Promise<Pick<ImportState, "workProjectIds"> | null>;
+/** The person's own Grid and projects: only they can read which are theirs. */
+const readGrid: ReadGrid = async () => await profileApi.read();
 
-/** The person's own Grid: only they can read which entries are theirs. */
-const readGrid: ReadGrid = async () => (await profileApi.read()).state;
-
-/** Opens the Grid entry a stored project was tied to, else Projects. */
+/**
+ * Opens the Grid entry a stored project was tied to. An id that is none of
+ * the person's projects says so, with the way back, instead of dropping them
+ * on the board as if they had asked for it.
+ */
 export function OpenLegacyProject({
   projectId,
   read,
@@ -25,17 +30,52 @@ export function OpenLegacyProject({
   read: ReadGrid;
   replace: (path: string) => void;
 }) {
+  const [missing, setMissing] = useState<"gone" | "failed" | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    read(controller.signal)
-      .then((grid) => replace(legacyProjectPath(projectId, grid) ?? "/app"))
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          replace("/app");
+    setMissing(null);
+    read(controller.signal).then(
+      (read) => {
+        const path = legacyProjectPath(projectId, read.state, read.own);
+        if (path) {
+          replace(path);
+        } else {
+          setMissing("gone");
         }
-      });
+      },
+      () => {
+        if (!controller.signal.aborted) {
+          setMissing("failed");
+        }
+      },
+    );
     return () => controller.abort();
-  }, [projectId, read, replace]);
+  }, [projectId, read, replace, attempt]);
+  if (missing) {
+    return (
+      <div className={fi["states"]}>
+        <p className={fi["statement"]} role="status">
+          {missing === "gone"
+            ? "That project isn’t one of yours. It may have been removed, or the link is wrong."
+            : "Couldn’t open that project."}
+        </p>
+        <div className={fi["actions"]}>
+          {missing === "failed" ? (
+            <Button
+              variant="move-quiet"
+              onClick={() => setAttempt((now) => now + 1)}
+            >
+              Try again
+            </Button>
+          ) : null}
+          <Link href="/app" className={fi["primary"]}>
+            Back to projects
+          </Link>
+        </div>
+      </div>
+    );
+  }
   return (
     <p role="status" className={fi["mono"]}>
       Opening…

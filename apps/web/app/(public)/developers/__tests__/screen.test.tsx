@@ -56,8 +56,13 @@ describe("DevelopersScreen", () => {
     ).toContain('"type": "http"');
     expect(screen.getByText(/Add custom connector/)).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Step-by-step ChatGPT setup" }),
-    ).toHaveAttribute("href", "/chatgpt");
+      screen.getByRole("heading", {
+        name: "Add it to ChatGPT in about a minute",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "ChatGPT Plugins" }),
+    ).toHaveAttribute("href", "https://chatgpt.com/plugins");
     expect(
       screen.getAllByText("https://buffaloprojects.com/api/events/mcp").length,
     ).toBeGreaterThan(0);
@@ -105,10 +110,10 @@ describe("DevelopersScreen", () => {
     ).toBeInTheDocument();
     expect(
       within(limits).getByRole("link", { name: "Accuracy log" }),
-    ).toHaveAttribute("href", "/methodology/jobs-and-events#accuracy");
+    ).toHaveAttribute("href", "/data/jobs#accuracy");
     expect(
       within(limits).getByRole("link", { name: "Which jobs we cover" }),
-    ).toHaveAttribute("href", "/methodology/jobs-and-events#coverage");
+    ).toHaveAttribute("href", "/data/jobs#coverage-rules");
     expect(
       within(limits).getByRole("link", { name: "CC BY 4.0" }),
     ).toHaveAttribute("href", "https://creativecommons.org/licenses/by/4.0/");

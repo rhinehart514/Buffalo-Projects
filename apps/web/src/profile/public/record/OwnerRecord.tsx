@@ -49,7 +49,7 @@ export interface OwnerApi {
     team: readonly string[],
   ): Promise<void>;
   setPrivacy(privacy: BuilderPrivacy): Promise<void>;
-  /** Hide or show one vouch the person received. */
+  /** Keep or hide one vouch the person received. Only they see either way. */
   setVouchVisible(id: string, visible: boolean): Promise<void>;
 }
 
@@ -251,13 +251,13 @@ export function OwnerRecord({
   );
 
   const setVouch = useCallback(
-    (fact: WorkFact, isPublic: boolean) =>
+    (fact: WorkFact, kept: boolean) =>
       change(
         (now) => ({
           ...now,
           work: now.work.map((item) =>
             item.id === fact.id && item.kind === "vouch"
-              ? { ...item, isPublic }
+              ? { ...item, kept }
               : item,
           ),
         }),
@@ -266,14 +266,12 @@ export function OwnerRecord({
             fact.id,
             now.work.find(
               (item) => item.id === fact.id && item.kind === "vouch",
-            )?.isPublic === true,
+            )?.kept === true,
           ),
-        (now) =>
-          isPublic
-            ? pageReachesVisitors(now)
-              ? `What ${fact.title} said is on your page.`
-              : `What ${fact.title} said is on your page. Only you can see it until you publish.`
-            : `What ${fact.title} said is hidden from your page.`,
+        () =>
+          kept
+            ? `You kept what ${fact.title} said. Only you see it.`
+            : `What ${fact.title} said is hidden.`,
       ).catch(() => undefined),
     [api, change],
   );
@@ -466,7 +464,7 @@ export function OwnerRecord({
       if (fact?.kind === "made") {
         void setWork(fact, !fact.isPublic);
       } else if (fact?.kind === "vouch" && !fact.held) {
-        void setVouch(fact, !fact.isPublic);
+        void setVouch(fact, !fact.kept);
       }
     },
     dropOver: over,

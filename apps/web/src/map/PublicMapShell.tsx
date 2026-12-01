@@ -110,19 +110,6 @@ const MapIntroduction = dynamic(
     ),
   },
 );
-const CohortsIntroduction = dynamic(
-  () =>
-    import("./CohortsIntroduction").then(
-      (module) => module.CohortsIntroduction,
-    ),
-  {
-    loading: () => (
-      <p className={styles["panelLoading"]} role="status">
-        Loading cohorts…
-      </p>
-    ),
-  },
-);
 
 const LAYERS: ReadonlyArray<{
   id: PublicMapLayer;
@@ -139,7 +126,6 @@ const MAP_LENSES = [
     value: id,
     label,
   })),
-  { value: "cohorts", label: "Cohorts" },
 ] as const;
 
 interface GuestImportOutcome {
@@ -1028,7 +1014,6 @@ export function PublicMapShell({
   const mapUrl = usePublicMapUrl(pathname);
   const { view, params, write: writeMapUrl } = mapUrl;
   const [hydrated, setHydrated] = useState(false);
-  const cohortsOpen = params.has("cohorts");
   const layers = view.layers;
   const query = view.query;
   const selectedId = view.selectedId;
@@ -1038,11 +1023,10 @@ export function PublicMapShell({
   const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
   const deferredQuery = useDeferredValue(query);
   const search = useMapSearch();
-  const savedOnly = params.has("saved") && !cohortsOpen;
+  const savedOnly = params.has("saved");
 
-  function setMapPanel(panel: "cohorts" | "saved" | null) {
+  function setMapPanel(panel: "saved" | null) {
     const url = new URL(window.location.href);
-    url.searchParams.delete("cohorts");
     url.searchParams.delete("saved");
     if (panel) {
       url.searchParams.set(panel, "1");
@@ -1057,9 +1041,6 @@ export function PublicMapShell({
     }
   }
 
-  function setCohortsOpen(open: boolean) {
-    setMapPanel(open ? "cohorts" : null);
-  }
   const workspaceRef = useRef<HTMLElement>(null);
   const occludedLeft = useMapOcclusion(workspaceRef);
   const [displayMode, setDisplayMode] = useState<"split" | "list" | "map">(
@@ -1231,11 +1212,11 @@ export function PublicMapShell({
       return;
     }
     askedFromLinkRef.current = true;
-    if (query.trim() && !savedOnly && !cohortsOpen) {
+    if (query.trim() && !savedOnly) {
       setSuggestionsDismissed(true);
       searchAsk(query, layers);
     }
-  }, [cohortsOpen, hydrated, layers, query, savedOnly, searchAsk]);
+  }, [hydrated, layers, query, savedOnly, searchAsk]);
 
   useEffect(() => {
     const focusComposer = (event: KeyboardEvent) => {
@@ -1530,7 +1511,6 @@ export function PublicMapShell({
                     eventCount
                       ? `${eventCount.toLocaleString("en-US")} events`
                       : null,
-                    "2 cohorts",
                   ]
                     .filter((value): value is string => Boolean(value))
                     .join(" · ");
@@ -1814,7 +1794,6 @@ export function PublicMapShell({
     <Field
       as="div"
       className={cn(styles["shell"], "bp-system")}
-      data-cohorts={cohortsOpen ? "true" : undefined}
       data-bp-map-shell
       data-lens={activeLens}
       data-display={displayMode}
@@ -2048,11 +2027,6 @@ export function PublicMapShell({
 
       {introduction.open ? (
         <MapIntroduction
-          onCohorts={() => {
-            introduction.dismiss();
-            setDisplayMode("split");
-            setCohortsOpen(true);
-          }}
           animate={introduction.animate}
           returnFocus={composerRef}
           onDismiss={() => {
@@ -2067,296 +2041,273 @@ export function PublicMapShell({
         className={styles["workspacePanel"]}
         aria-label="Buffalo map controls and results"
       >
-        {cohortsOpen ? (
-          <CohortsIntroduction
-            open
-            onOpenChange={(open) => {
-              setCohortsOpen(open);
-              if (!open) {
-                composerRef.current?.focus();
-              }
-            }}
-          />
-        ) : (
-          <section
-            className={styles["resultsRail"]}
-            id="map-results"
-            aria-label="Local results"
-            data-result-state={visibleResults.length ? "ready" : "empty"}
-            data-answered={answer ? "true" : undefined}
-            data-saved-only={savedOnly ? "true" : undefined}
-            tabIndex={-1}
-          >
-            <>
-              <header className={styles["discoveryHeading"]}>
-                <div className={styles["discoveryEyebrow"]}>
-                  <MapPin aria-hidden /> Buffalo & Western New York
-                </div>
-                <h1>
-                  {savedOnly
-                    ? "Saved jobs & events"
-                    : activeLens === "job"
-                      ? "Jobs in Buffalo"
-                      : activeLens === "event"
-                        ? "Events in Buffalo"
-                        : activeLens === "place"
-                          ? "Places to go"
-                          : "Explore Buffalo"}
-                </h1>
-                <p>
-                  {savedOnly
-                    ? "Return to something that caught your eye."
-                    : activeLens === "job"
-                      ? "See who’s hiring. Find a role worth applying for."
-                      : activeLens === "event"
-                        ? "Find your next reason to get out and meet people."
-                        : activeLens === "place"
-                          ? "Find somewhere to make, learn, and work."
-                          : "Find local jobs, events, and cohorts."}
-                </p>
-              </header>
-              <p className={styles["srOnly"]} aria-live="polite">
-                {resultCountLabel}
+        <section
+          className={styles["resultsRail"]}
+          id="map-results"
+          aria-label="Local results"
+          data-result-state={visibleResults.length ? "ready" : "empty"}
+          data-answered={answer ? "true" : undefined}
+          data-saved-only={savedOnly ? "true" : undefined}
+          tabIndex={-1}
+        >
+          <>
+            <header className={styles["discoveryHeading"]}>
+              <div className={styles["discoveryEyebrow"]}>
+                <MapPin aria-hidden /> Buffalo & Western New York
+              </div>
+              <h1>
+                {savedOnly
+                  ? "Saved jobs & events"
+                  : activeLens === "job"
+                    ? "Jobs in Buffalo"
+                    : activeLens === "event"
+                      ? "Events in Buffalo"
+                      : activeLens === "place"
+                        ? "Places to go"
+                        : "Explore Buffalo"}
+              </h1>
+              <p>
+                {savedOnly
+                  ? "Return to something that caught your eye."
+                  : activeLens === "job"
+                    ? "See who’s hiring. Find a role worth applying for."
+                    : activeLens === "event"
+                      ? "Find your next reason to get out and meet people."
+                      : activeLens === "place"
+                        ? "Find somewhere to make, learn, and work."
+                        : "Find local jobs, events and places."}
               </p>
-              <div className={styles["lensBar"]}>
-                <nav id="map-layer-controls" aria-label="Map lenses">
-                  <SegmentedControl
-                    label="Visible map results"
-                    options={MAP_LENSES}
-                    value={activeLens}
-                    onValueChange={(value) => {
-                      if (value === "cohorts") {
-                        setDetailsOpen(false);
-                        setDisplayMode("split");
-                        setCohortsOpen(true);
-                        return;
-                      }
-                      if (value === "all") {
-                        showAllLayers();
-                        return;
-                      }
-                      if (
-                        value === "job" ||
-                        value === "event" ||
-                        value === "place"
-                      ) {
-                        showLayer(value);
-                      }
-                    }}
-                  />
-                </nav>
+            </header>
+            <p className={styles["srOnly"]} aria-live="polite">
+              {resultCountLabel}
+            </p>
+            <div className={styles["lensBar"]}>
+              <nav id="map-layer-controls" aria-label="Map lenses">
+                <SegmentedControl
+                  label="Visible map results"
+                  options={MAP_LENSES}
+                  value={activeLens}
+                  onValueChange={(value) => {
+                    if (value === "all") {
+                      showAllLayers();
+                      return;
+                    }
+                    if (
+                      value === "job" ||
+                      value === "event" ||
+                      value === "place"
+                    ) {
+                      showLayer(value);
+                    }
+                  }}
+                />
+              </nav>
+            </div>
+            {eventOnly ? (
+              <div className={styles["lensOptionRow"]}>
+                <SegmentedControl
+                  label="Event time"
+                  options={EVENT_TIME_OPTIONS}
+                  value={eventTimeScope}
+                  onValueChange={setEventTimeScope}
+                />
               </div>
-              {eventOnly ? (
-                <div className={styles["lensOptionRow"]}>
-                  <SegmentedControl
-                    label="Event time"
-                    options={EVENT_TIME_OPTIONS}
-                    value={eventTimeScope}
-                    onValueChange={setEventTimeScope}
-                  />
-                </div>
-              ) : null}
-              <div className={styles["resultToolbar"]}>
-                {/* An answered search counts its own results beside its filters. */}
-                <span>{answer ? null : resultCountLabel || "No results"}</span>
-                {/* Order is secondary to what is shown, so it is one compact
+            ) : null}
+            <div className={styles["resultToolbar"]}>
+              {/* An answered search counts its own results beside its filters. */}
+              <span>{answer ? null : resultCountLabel || "No results"}</span>
+              {/* Order is secondary to what is shown, so it is one compact
                     menu beside the count rather than another row. */}
-                {jobOnly && !answer ? (
-                  <NativeSelect
-                    aria-label="Order openings"
-                    className={styles["orderSelect"]}
-                    value={jobOrder}
-                    onChange={(event) =>
-                      setJobOrder(
-                        JOB_ORDER_OPTIONS.find(
-                          (option) => option.value === event.target.value,
-                        )?.value ?? "nearby",
-                      )
-                    }
-                  >
-                    {JOB_ORDER_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                ) : null}
-                {eventOnly && !answer ? (
-                  <NativeSelect
-                    aria-label="Order events"
-                    className={styles["orderSelect"]}
-                    value={eventOrder}
-                    onChange={(event) =>
-                      setEventOrder(
-                        EVENT_ORDER_OPTIONS.find(
-                          (option) => option.value === event.target.value,
-                        )?.value ?? "soonest",
-                      )
-                    }
-                  >
-                    {EVENT_ORDER_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                ) : null}
-                <div
-                  className={styles["viewControls"]}
-                  role="group"
-                  aria-label="Discovery layout"
+              {jobOnly && !answer ? (
+                <NativeSelect
+                  aria-label="Order openings"
+                  className={styles["orderSelect"]}
+                  value={jobOrder}
+                  onChange={(event) =>
+                    setJobOrder(
+                      JOB_ORDER_OPTIONS.find(
+                        (option) => option.value === event.target.value,
+                      )?.value ?? "nearby",
+                    )
+                  }
                 >
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-pressed={displayMode === "list"}
-                    onClick={() =>
-                      setDisplayMode(displayMode === "list" ? "split" : "list")
-                    }
-                  >
-                    List
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-pressed={displayMode === "map"}
-                    onClick={() =>
-                      setDisplayMode(displayMode === "map" ? "split" : "map")
-                    }
-                  >
-                    Map
-                  </Button>
-                </div>
+                  {JOB_ORDER_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              ) : null}
+              {eventOnly && !answer ? (
+                <NativeSelect
+                  aria-label="Order events"
+                  className={styles["orderSelect"]}
+                  value={eventOrder}
+                  onChange={(event) =>
+                    setEventOrder(
+                      EVENT_ORDER_OPTIONS.find(
+                        (option) => option.value === event.target.value,
+                      )?.value ?? "soonest",
+                    )
+                  }
+                >
+                  {EVENT_ORDER_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              ) : null}
+              <div
+                className={styles["viewControls"]}
+                role="group"
+                aria-label="Discovery layout"
+              >
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={displayMode === "list"}
+                  onClick={() =>
+                    setDisplayMode(displayMode === "list" ? "split" : "list")
+                  }
+                >
+                  List
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={displayMode === "map"}
+                  onClick={() =>
+                    setDisplayMode(displayMode === "map" ? "split" : "map")
+                  }
+                >
+                  Map
+                </Button>
               </div>
-              {answer ? (
-                <div className={styles["resultsList"]} ref={answerListRef}>
-                  <MapSearchResults
-                    state={answer}
-                    layers={layers}
-                    selectedId={selectedId}
-                    onSelect={selectItem}
-                    onClarify={search.clarify}
-                    onRemove={search.remove}
-                    onRetry={askMap}
-                  />
-                </div>
-              ) : visibleResults.length ? (
-                <div className={styles["resultsList"]}>
-                  {/* Inside the scroller, so the opening never crowds the
+            </div>
+            {answer ? (
+              <div className={styles["resultsList"]} ref={answerListRef}>
+                <MapSearchResults
+                  state={answer}
+                  layers={layers}
+                  selectedId={selectedId}
+                  onSelect={selectItem}
+                  onClarify={search.clarify}
+                  onRemove={search.remove}
+                  onRetry={askMap}
+                />
+              </div>
+            ) : visibleResults.length ? (
+              <div className={styles["resultsList"]}>
+                {/* Inside the scroller, so the opening never crowds the
                       results out of a short window. */}
-                  {openingNight && !savedOnly && !jobOnly ? (
-                    <OpeningNightCard
-                      phase={openingNight}
-                      now={now.getTime()}
-                      onLocate={() => selectItem(OPENING_NIGHT.mapItemId)}
-                    />
-                  ) : null}
-                  {eventOnly ? (
-                    eventResultGroups.map((group) => (
-                      <section
-                        key={group.id}
-                        className={styles["eventTimeGroup"]}
-                        aria-labelledby={`event-time-${group.id}`}
-                      >
-                        <header className={styles["eventTimeGroupHeading"]}>
-                          <h2 id={`event-time-${group.id}`}>{group.label}</h2>
-                          {group.detail ? <span>{group.detail}</span> : null}
-                        </header>
-                        <ol>{group.items.map(renderResultRow)}</ol>
-                      </section>
-                    ))
-                  ) : layers.length === LAYERS.length ? (
-                    mixedResultGroups.map((group) => (
-                      <section
-                        key={group.id}
-                        className={styles["mixedResultGroup"]}
-                        aria-labelledby={`mixed-results-${group.id}`}
-                      >
-                        <header className={styles["mixedResultGroupHeading"]}>
-                          <h2 id={`mixed-results-${group.id}`}>
-                            {group.label}
-                          </h2>
-                          <span>
-                            {group.items.length.toLocaleString("en-US")}
-                          </span>
-                        </header>
-                        <ol>{group.items.map(renderResultRow)}</ol>
-                      </section>
-                    ))
-                  ) : (
-                    <ol>{visibleResults.map(renderResultRow)}</ol>
-                  )}
-                  {browseLinks.length > 0 ? (
-                    <nav
-                      aria-label={browseLabel}
-                      className={styles["siteLinks"]}
-                    >
-                      {browseLinks.map((link) => (
-                        <Link key={link.href} href={link.href}>
-                          {link.label}
-                        </Link>
-                      ))}
-                    </nav>
-                  ) : null}
-                  {questions.length > 0 ? (
+                {openingNight && !savedOnly && !jobOnly ? (
+                  <OpeningNightCard
+                    phase={openingNight}
+                    now={now.getTime()}
+                    onLocate={() => selectItem(OPENING_NIGHT.mapItemId)}
+                  />
+                ) : null}
+                {eventOnly ? (
+                  eventResultGroups.map((group) => (
                     <section
-                      aria-labelledby="map-questions"
-                      className={styles["mapQuestions"]}
+                      key={group.id}
+                      className={styles["eventTimeGroup"]}
+                      aria-labelledby={`event-time-${group.id}`}
                     >
-                      <h2 id="map-questions">Questions</h2>
-                      <dl>
-                        {questions.map((entry) => (
-                          <div key={entry.question}>
-                            <dt>{entry.question}</dt>
-                            <dd>{entry.answer}</dd>
-                          </div>
-                        ))}
-                      </dl>
+                      <header className={styles["eventTimeGroupHeading"]}>
+                        <h2 id={`event-time-${group.id}`}>{group.label}</h2>
+                        {group.detail ? <span>{group.detail}</span> : null}
+                      </header>
+                      <ol>{group.items.map(renderResultRow)}</ol>
                     </section>
-                  ) : null}
-                  <nav
-                    aria-label="About Buffalo Projects"
-                    className={styles["siteLinks"]}
-                  >
-                    {MAP_SITE_LINKS.map((link) => (
+                  ))
+                ) : layers.length === LAYERS.length ? (
+                  mixedResultGroups.map((group) => (
+                    <section
+                      key={group.id}
+                      className={styles["mixedResultGroup"]}
+                      aria-labelledby={`mixed-results-${group.id}`}
+                    >
+                      <header className={styles["mixedResultGroupHeading"]}>
+                        <h2 id={`mixed-results-${group.id}`}>{group.label}</h2>
+                        <span>
+                          {group.items.length.toLocaleString("en-US")}
+                        </span>
+                      </header>
+                      <ol>{group.items.map(renderResultRow)}</ol>
+                    </section>
+                  ))
+                ) : (
+                  <ol>{visibleResults.map(renderResultRow)}</ol>
+                )}
+                {browseLinks.length > 0 ? (
+                  <nav aria-label={browseLabel} className={styles["siteLinks"]}>
+                    {browseLinks.map((link) => (
                       <Link key={link.href} href={link.href}>
                         {link.label}
                       </Link>
                     ))}
                   </nav>
-                </div>
-              ) : (
-                <div
-                  className={styles["emptyState"]}
-                  role="status"
-                  aria-live="polite"
+                ) : null}
+                {questions.length > 0 ? (
+                  <section
+                    aria-labelledby="map-questions"
+                    className={styles["mapQuestions"]}
+                  >
+                    <h2 id="map-questions">Questions</h2>
+                    <dl>
+                      {questions.map((entry) => (
+                        <div key={entry.question}>
+                          <dt>{entry.question}</dt>
+                          <dd>{entry.answer}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                ) : null}
+                <nav
+                  aria-label="About Buffalo Projects"
+                  className={styles["siteLinks"]}
                 >
-                  <Compass aria-hidden weight="light" />
-                  <strong>
-                    {savedOnly
-                      ? savedEmptyCopy(layers)
-                      : jobsEvidenceExpired
-                        ? "Job source checks are out of date."
-                        : eventOnly
-                          ? eventScopeEmptyCopy(eventTimeScope).title
-                          : emptyCopy(layers)}
-                  </strong>
-                  <p>
-                    {savedOnly
-                      ? "Turn off Saved to return to every published result."
-                      : jobsEvidenceExpired
-                        ? pausedJobsCopy(field.data.jobsEvidence.checkedAt)
-                        : eventOnly
-                          ? eventScopeEmptyCopy(eventTimeScope).detail
-                          : query
-                            ? "Try a shorter phrase or clear the search."
-                            : "Turn on another layer."}
-                  </p>
-                </div>
-              )}
-            </>
-          </section>
-        )}
+                  {MAP_SITE_LINKS.map((link) => (
+                    <Link key={link.href} href={link.href}>
+                      {link.label}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            ) : (
+              <div
+                className={styles["emptyState"]}
+                role="status"
+                aria-live="polite"
+              >
+                <Compass aria-hidden weight="light" />
+                <strong>
+                  {savedOnly
+                    ? savedEmptyCopy(layers)
+                    : jobsEvidenceExpired
+                      ? "Job source checks are out of date."
+                      : eventOnly
+                        ? eventScopeEmptyCopy(eventTimeScope).title
+                        : emptyCopy(layers)}
+                </strong>
+                <p>
+                  {savedOnly
+                    ? "Turn off Saved to return to every published result."
+                    : jobsEvidenceExpired
+                      ? pausedJobsCopy(field.data.jobsEvidence.checkedAt)
+                      : eventOnly
+                        ? eventScopeEmptyCopy(eventTimeScope).detail
+                        : query
+                          ? "Try a shorter phrase or clear the search."
+                          : "Turn on another layer."}
+                </p>
+              </div>
+            )}
+          </>
+        </section>
       </aside>
 
       <Frame
@@ -2406,7 +2357,7 @@ export function PublicMapShell({
         ) : null}
       </Frame>
 
-      {!introduction.open && !cohortsOpen ? (
+      {!introduction.open ? (
         <Button
           variant="primary"
           size="lg"

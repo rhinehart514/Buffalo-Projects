@@ -24,6 +24,7 @@ import {
   type CallRow,
   type ProjectRow,
   type TableModel,
+  WORK_ROW,
 } from "./tableModel";
 
 import type { BackgroundInput } from "@/background/contracts";
@@ -132,8 +133,11 @@ export interface ProfileActions {
     projectId: string,
     naming: { title: string; description?: string | undefined },
   ) => Promise<void>;
-  /** Take a project that was added by its address back off the table. */
-  readonly removeLink: (id: string) => Promise<void>;
+  /**
+   * Remove one of the person's projects: its asks are withdrawn, credit
+   * requests still waiting are taken back, and the project goes.
+   */
+  readonly remove: (row: ProjectRow) => Promise<void>;
   /** Put up a picture for a project, shown instead of the one its page offers. */
   readonly setPicture: (row: ProjectRow, file: File) => Promise<void>;
   readonly setEmails: (on: boolean) => Promise<void>;
@@ -339,6 +343,19 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
         };
       },
       async share(projectId, level, team) {
+        if (projectId.startsWith(WORK_ROW)) {
+          // No Grid entry: the Project itself says who can see it. A team
+          // level is private to anyone outside the team.
+          try {
+            await api.setWorkPrivacy(
+              projectId.slice(WORK_ROW.length),
+              level === "team" ? "private" : level,
+            );
+          } finally {
+            reload();
+          }
+          return;
+        }
         change((read) =>
           read.state
             ? {
@@ -501,9 +518,18 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
         reload();
         return added;
       },
-      async removeLink(id) {
-        await api.removeLink(id);
-        reload();
+      async remove(row) {
+        try {
+          if (row.workProjectId) {
+            await api.removeProject(row.workProjectId);
+          } else {
+            // Added by address but never given a Project: only its entry.
+            await api.removeLink(row.id);
+          }
+        } finally {
+          // Whatever was done is shown, and a refusal leaves it in place.
+          reload();
+        }
       },
       async rename(projectId, naming) {
         await api.rename(projectId, naming);

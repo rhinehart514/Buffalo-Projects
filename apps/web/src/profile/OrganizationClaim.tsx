@@ -6,6 +6,7 @@ import { z } from "zod";
 import instrument from "./Instrument.module.css";
 import c from "./OrganizationClaim.module.css";
 
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
@@ -29,7 +30,9 @@ const statusSchema = z.object({
 type ClaimStatus = z.infer<typeof statusSchema>["status"];
 
 /** What a signed-in reader already asked of this page, if anything. */
-function useOwnClaim(organizationId: string): ClaimStatus | null {
+function useOwnClaim(
+  organizationId: string,
+): [ClaimStatus | null, (status: ClaimStatus) => void] {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => watchSignedIn((user) => setSignedIn(Boolean(user))), []);
   const [status, setStatus] = useState<ClaimStatus | null>(null);
@@ -54,7 +57,7 @@ function useOwnClaim(organizationId: string): ClaimStatus | null {
       live = false;
     };
   }, [signedIn, organizationId]);
-  return status;
+  return [status, setStatus];
 }
 
 /**
@@ -78,7 +81,31 @@ export function ClaimPrompt({
   /** How many public listings the page is built from. */
   listings: number;
 }) {
-  const own = useOwnClaim(organizationId);
+  const [own, setOwn] = useOwnClaim(organizationId);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const withdraw = async () => {
+    setWithdrawing(true);
+    setProblem(null);
+    try {
+      const body = await clientRequest<unknown>(
+        `/api/organizations/${encodeURIComponent(organizationId)}/claim`,
+        { method: "DELETE" },
+        "Your claim wasn’t withdrawn. Try again.",
+      );
+      const parsed = statusSchema.safeParse(body);
+      // A withdrawn claim leaves the page as if you never asked.
+      setOwn(parsed.success ? "available" : "pending");
+    } catch (error) {
+      setProblem(
+        error instanceof Error
+          ? error.message
+          : "Your claim wasn’t withdrawn. Try again.",
+      );
+    } finally {
+      setWithdrawing(false);
+    }
+  };
   const headingId = `claim-${slug}`;
   const page = `/organizations/${encodeURIComponent(slug)}`;
   const built =
@@ -93,16 +120,30 @@ export function ClaimPrompt({
       className={cn(instrument["screen"], c["prompt"])}
     >
       <h2 id={headingId} className={c["title"]}>
-        Is this {name}?
+        Claim this page
       </h2>
       {own === "pending" ? (
-        <p className={c["body"]} role="status">
-          You asked to keep this page. A person is checking it, usually within a
-          day; the answer shows here and in your Team.
-        </p>
+        <>
+          <p className={c["body"]} role="status">
+            You claimed this page. A person is checking it, usually within a
+            day; the answer shows here and in your Team.
+          </p>
+          <ConfirmButton
+            label="Withdraw claim"
+            confirm="Withdraw it"
+            keep="Keep it"
+            busy={withdrawing}
+            onConfirm={() => void withdraw()}
+          />
+          {problem ? (
+            <p className={c["body"]} role="alert">
+              {problem}
+            </p>
+          ) : null}
+        </>
       ) : own === "rejected" ? (
         <p className={c["body"]} role="status">
-          We couldn’t confirm you keep this page.{" "}
+          We couldn’t confirm your claim.{" "}
           {domain
             ? `An @${domain} email takes it over at once.`
             : "Try again with your work email."}
@@ -110,10 +151,10 @@ export function ClaimPrompt({
       ) : (
         <p className={c["body"]}>
           {built}
-          {name} hasn’t confirmed it yet.{" "}
+          Work at {name}?{" "}
           {domain
-            ? `Anyone with an @${domain} email can take it over right away; anyone else is reviewed by a person.`
-            : "Use your work email and a person reviews it, usually within a day."}
+            ? `An @${domain} email claims it right away; any other email is checked by a person.`
+            : "Use your work email and a person checks it, usually within a day."}
         </p>
       )}
       {own === "pending" ? null : (
@@ -127,7 +168,7 @@ export function ClaimPrompt({
             intent={{ kind: "organizationClaim", payload: { organizationId } }}
             returnTo={page}
             defaultEmail=""
-            sentNote={`Open it to finish. ${domain ? `An @${domain} address takes the page at once; any other` : "Your request"} goes to review, and you'll see the answer on this page.`}
+            sentNote={`Open it to finish. ${domain ? `An @${domain} address claims the page at once; any other` : "Your claim"} goes to review, and you'll see the answer on this page.`}
           />
         </>
       )}
@@ -161,7 +202,7 @@ export function ClaimOutcomes() {
   return (
     <section className={c["outcomes"]} aria-labelledby="claim-outcomes">
       <h2 id="claim-outcomes" className={c["outcomesTitle"]}>
-        Pages you asked to keep
+        Pages you claimed
       </h2>
       <ul className={c["outcomeRows"]}>
         {claims.map((claim) => (

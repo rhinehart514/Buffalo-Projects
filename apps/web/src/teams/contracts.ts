@@ -71,6 +71,23 @@ export type UpdateTeamInput = z.infer<typeof updateTeamInputSchema>;
 export const inviteInputSchema = z.object({
   label: z.string().trim().max(120).default(""),
 });
+export const revokeInviteInputSchema = z.object({
+  token: z.string().min(1),
+});
+/** The one change to a member's place: the owner makes them owner. */
+export const memberChangeInputSchema = z.object({
+  role: z.literal("owner"),
+});
+
+/** A link still waiting to be used, as the owner sees it. */
+export interface TeamInviteLine {
+  token: string;
+  url: string;
+  label: string;
+  invitedBy: string;
+  createdAt: string;
+  expiresAt: string;
+}
 
 /** A member as the team sees them. */
 export interface TeamPerson {

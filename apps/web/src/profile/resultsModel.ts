@@ -283,7 +283,7 @@ export function checkKeyOf(typed: string): string {
 
 /** What happens next, once the agent has been asked. */
 export function addedSaid(key: string): string {
-  return `Your agent will run ${key} on every project; the column appears with its first result.`;
+  return `Your assistant will run ${key} on every project; the column appears with its first result.`;
 }
 
 /** Why the ask failed, in one line, and what to do. */
@@ -296,5 +296,5 @@ export function addFailed(key: string, cause: unknown): string {
       ? cause.message.replace(/\.$/, "")
       : "";
   const why = slow ? "it took too long" : message;
-  return `Couldn’t ask your agent to run ${key}${why ? `: ${why}` : ""}. Try again.`;
+  return `Couldn’t ask your assistant to run ${key}${why ? `: ${why}` : ""}. Try again.`;
 }

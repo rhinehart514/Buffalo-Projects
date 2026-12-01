@@ -23,12 +23,12 @@ describe("October13Page", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Free, every Tuesday, 6–9 pm at 469 Franklin\. Come talk, meet people, build something\. 12 weeks, ending with a demo night\./,
+        /Free, every Tuesday, 6–9 pm at 469 Franklin\. Everyone shares what got done and what's next, then open time for feedback\./,
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByRole("link", { name: "Join the cohort" })[0],
-    ).toHaveAttribute("href", "/cohorts/interest");
+      screen.getAllByRole("link", { name: "Get updates" })[0],
+    ).toHaveAttribute("href", "/cohorts/october-13#updates");
     for (const link of screen.getAllByRole("link", {
       name: /Add to calendar|Subscribe to the calendar/,
     })) {

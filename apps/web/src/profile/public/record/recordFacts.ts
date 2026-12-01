@@ -91,9 +91,13 @@ export function recordWork(
             title: vouch.authorName,
             line: vouch.text,
             href: null,
-            isPublic: vouch.hiddenBy === undefined,
+            // Public reads carry no vouches (docs/product.md, Frozen), so
+            // only the owner's own page ever holds one, and it reaches no one
+            // else whether the owner keeps or hides it.
+            isPublic: false,
             source: { by: "vouch", name: vouch.authorName },
             at: vouch.completedAt,
+            kept: vouch.hiddenBy === undefined,
             held: vouch.hiddenBy === "moderation" ? true : undefined,
           },
         ]

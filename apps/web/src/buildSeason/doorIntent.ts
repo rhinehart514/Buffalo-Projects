@@ -14,7 +14,7 @@ import type {
   DoorIntentHandler,
 } from "@/emailDoor/contracts";
 
-/** What someone asked for on /vision: the list, or one piece when it is ready. */
+/** What someone asked for: the list, or one piece when it is ready. */
 export const buildSeasonDoorPayloadSchema = z
   .object({
     role: z.enum(["builder", "organization"]),
@@ -29,7 +29,7 @@ export const buildSeasonDoorPayloadSchema = z
   .strict();
 
 /**
- * Finish a /vision sign-up after the person opened their link. Opening it is
+ * Finish an updates sign-up after the person opened their link. Opening it is
  * the consent the form used to ask for with a tick, and it writes the same
  * `buildSeasonInterest` record the form's own endpoint writes. Once per
  * address (and piece): a repeat leaves the first record alone.

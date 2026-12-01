@@ -68,8 +68,8 @@ export const SURFACES: readonly Surface[] = [
   },
   {
     name: "Monthly jobs reports",
-    endpoint: "/reports",
-    href: "/reports",
+    endpoint: "/data/jobs#reports",
+    href: "/data/jobs#reports",
     summary:
       "Monthly counts of Western New York job postings, each with a CSV download.",
   },

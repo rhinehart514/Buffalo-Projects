@@ -25,7 +25,7 @@ const ALL_LEVELS: readonly {
   {
     level: "private",
     word: "Private",
-    means: "Only you. Not on your page or in calls.",
+    means: "Only you. Not on your page.",
   },
   { level: "team", word: "Team", means: "You and your team can open it." },
   {
@@ -60,7 +60,8 @@ export function SharingMenu({
   // The cursor starts on the chosen level, so 1 to 4 and the arrows work at once.
   const chosen = useRef<HTMLButtonElement>(null);
   const [failed, setFailed] = useState(false);
-  const projectId = row.projectId;
+  // A project with no Grid entry is changed by its Work Project's board id.
+  const projectId = row.projectId ?? (row.workProjectId ? row.id : undefined);
   const current = row.sharing.level;
   // While public pages are closed, Public reaches no one: it is offered only
   // to a project already set to it, so that choice can still be seen and left.

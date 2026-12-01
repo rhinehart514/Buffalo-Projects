@@ -114,8 +114,9 @@ const VOUCH: WorkFact = {
   title: "Sam Ortiz",
   line: "Watched the rink-side demo and asked for it twice.",
   href: null,
-  isPublic: true,
+  isPublic: false,
   source: { by: "vouch", name: "Sam Ortiz" },
+  kept: true,
   at: "2026-11-22T13:00:00.000Z",
 };
 
@@ -148,8 +149,8 @@ describe("recordView: what others made with them and what others saw", () => {
     });
   });
 
-  it("keeps a vouch out of the work and says it is not confirmed", () => {
-    const view = recordView(facts, "visitor");
+  it("keeps a vouch out of the work, says it is not confirmed, and shows it to the owner only", () => {
+    const view = recordView(facts, "owner");
     expect(view.work.map((row) => row.id)).toEqual([
       "made:jreyes/pucktracker",
       "credit:c1",
@@ -157,9 +158,11 @@ describe("recordView: what others made with them and what others saw", () => {
     expect(view.witnessed).toEqual([
       expect.objectContaining({
         who: "Sam Ortiz",
+        reach: "Kept",
         standing: expect.objectContaining({ word: "Not confirmed" }),
       }),
     ]);
+    expect(recordView(facts, "visitor").witnessed).toEqual([]);
   });
 
   it("gives the owner no way to hide a credit the other side confirmed", () => {
@@ -169,9 +172,9 @@ describe("recordView: what others made with them and what others saw", () => {
     expect(row).toMatchObject({ reach: "Public", fixed: true });
   });
 
-  it("counts both when saying what a visitor would read", () => {
+  it("counts the work and no vouch when saying what a visitor would read", () => {
     expect(draftBar(facts)?.detail).toContain("2 pieces of work");
-    expect(draftBar(facts)?.detail).toContain("1 person who saw it");
+    expect(draftBar(facts)?.detail).not.toContain("saw it");
   });
 });
 

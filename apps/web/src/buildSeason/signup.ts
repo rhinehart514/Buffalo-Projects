@@ -75,7 +75,9 @@ export async function saveBuildSeasonSignup({
       to: email,
       notify,
       unsubscribeUrl: `${site}/api/build-season/unsubscribe/${token}`,
-      pageUrl: notify ? `${site}/vision/${notify.piece}` : `${site}/vision`,
+      pageUrl: notify
+        ? `${site}/about#${notify.piece}`
+        : `${site}/about#building`,
     });
   } catch (error) {
     logger.error("Build Season confirmation email failed", error);

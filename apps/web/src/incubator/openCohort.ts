@@ -6,7 +6,6 @@ export const OPEN_COHORT_INTEREST = {
   area: "Buffalo",
   place: "469 Franklin Makerspace",
   operatorSite: "https://469franklin.com/",
-  spacePath: "/spaces/469-franklin",
   spaceStatus:
     "Initial flagship Space; independently operated makerspace hosting the first cohorts",
   cost: "Free",

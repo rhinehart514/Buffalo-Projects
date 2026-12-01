@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function Page() {
-  return <TeamRoute publicOpen={publicProfilesOpen()} />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ team?: string }>;
+}) {
+  const { team } = await searchParams;
+  return <TeamRoute publicOpen={publicProfilesOpen()} team={team ?? null} />;
 }

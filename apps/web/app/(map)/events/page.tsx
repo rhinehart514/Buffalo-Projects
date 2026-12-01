@@ -92,7 +92,7 @@ function itemListJsonLd(
     dateModified: eventContext.snapshot.generatedAt,
     creator: BUFFALO_PROJECTS_ORGANIZATION,
     license: EVENTS_DATA_LICENSE_URL,
-    measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
+    measurementTechnique: `${SITE_URL}/data/jobs#method`,
     distribution: {
       "@type": "DataDownload",
       encodingFormat: "text/calendar",

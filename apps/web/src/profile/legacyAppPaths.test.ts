@@ -10,11 +10,12 @@ describe("legacyAppRedirect", () => {
     ["build", "/app", 308],
     ["intelligence", "/app", 308],
     ["actions/", "/app", 308],
-    ["projects", "/app?view=projects", 307],
-    ["private", "/app?view=projects", 307],
+    ["projects", "/app", 308],
+    ["private", "/app", 308],
     ["projects/new", "/app?new=1", 307],
-    ["people", "/app?view=people", 307],
-    ["calls", "/app?view=jobs", 307],
+    ["people", "/app", 308],
+    ["calls", "/app", 308],
+    ["import", "/app?new=1&from=github", 308],
     ["profile", "/app/settings#account", 308],
     ["profile/vouches", "/app/settings#vouches", 308],
   ])("sends /app/%s to %s", (from, to, status) => {
@@ -31,10 +32,22 @@ describe("legacyAppRedirect", () => {
   });
 
   it.each([
+    ["/app?view=people", "/app"],
+    ["/app?view=jobs&job=abc", "/app?job=abc"],
+    ["/app?view=projects&display=results", "/app"],
+    ["/app?display=tracks", "/app"],
+    ["/app?__variant=lanes&new=1", "/app?new=1"],
+  ])("lands the retired home view %s on the board", (from, to) => {
+    const redirect = legacyAppRedirect(at(from));
+    expect(redirect?.status).toBe(308);
+    expect(redirect?.location.href).toBe(at(to).href);
+  });
+
+  it.each([
     "/app",
+    "/app?new=1",
     "/app/team",
     "/app/settings",
-    "/app/import",
     `/app/${"profile-preview"}`,
     "/app/project/ada/puck",
     "/app/abc123",

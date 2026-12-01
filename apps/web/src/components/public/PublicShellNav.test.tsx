@@ -112,10 +112,10 @@ describe("PublicShellNav account", () => {
       "href",
       "/app",
     );
-    expect(screen.getByRole("link", { name: "Organizations" })).toHaveAttribute(
-      "href",
-      "/organizations",
-    );
+    // The bar and the account menu both lead to Organizations.
+    for (const link of screen.getAllByRole("link", { name: "Organizations" })) {
+      expect(link).toHaveAttribute("href", "/organizations");
+    }
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();
     await waitFor(() =>
@@ -187,7 +187,7 @@ describe("PublicShellNav bar", () => {
     signedIn = null;
   });
 
-  it("keeps brand, the two places, search, Saved and You in one order", () => {
+  it("keeps brand, the four places, search, Saved and You in one order", () => {
     renderNavigation("/jobs/role/nurse");
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     const names = [...nav.querySelectorAll("a, input, button")].map(
@@ -196,15 +196,18 @@ describe("PublicShellNav bar", () => {
     );
     expect(names).toEqual([
       "Buffalo Projects home",
-      "Explore Buffalo",
+      "Jobs",
+      "Events",
       "Builders",
+      "Organizations",
       "Search Buffalo jobs, events and organizations",
       "Saved",
       "Your account",
     ]);
-    expect(
-      screen.getByRole("link", { name: "Explore Buffalo" }),
-    ).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Jobs" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 
   it("searches into the Map and opens Saved on the Map", () => {
@@ -244,7 +247,7 @@ describe("PublicShellNav bar", () => {
   it("leaves search out on sign-in pages but keeps the rest of the bar", () => {
     renderNavigation("/signin", { search: false });
     expect(screen.queryByRole("search")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Explore Buffalo" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Jobs" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Your account" })).toBeVisible();
   });
 

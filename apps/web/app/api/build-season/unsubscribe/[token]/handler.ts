@@ -12,7 +12,8 @@ export interface BuildSeasonUnsubscribeDependencies {
   removeAll: (emailKey: string) => Promise<void>;
 }
 
-const home = () => `<a href="${getSiteUrl()}/vision">What we're building</a>`;
+const home = () =>
+  `<a href="${getSiteUrl()}/about#building">What we're building</a>`;
 
 const invalid = () =>
   respondWithPage(

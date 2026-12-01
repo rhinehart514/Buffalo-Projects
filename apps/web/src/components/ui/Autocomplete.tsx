@@ -3,6 +3,8 @@
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete";
 import type { ComponentProps } from "react";
 
+import { fieldBase } from "./fieldShared";
+
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,11 +22,19 @@ function AutocompleteRoot<ItemValue>(
   return <AutocompletePrimitive.Root<ItemValue> {...props} />;
 }
 
-function AutocompleteInput(
-  props: ComponentProps<typeof AutocompletePrimitive.Input>,
-) {
+/** The text box, with the Input primitive's field treatment. */
+function AutocompleteInput({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof AutocompletePrimitive.Input>, "className"> & {
+  className?: string;
+}) {
   return (
-    <AutocompletePrimitive.Input data-slot="autocomplete-input" {...props} />
+    <AutocompletePrimitive.Input
+      data-slot="autocomplete-input"
+      {...props}
+      className={cn(fieldBase, className)}
+    />
   );
 }
 

@@ -7,6 +7,4 @@
 export const AI_GUIDE_TEXT_REVIEWED_AT = {
   "/guides/ai-events-buffalo": "2026-10-29",
   "/guides/learn-ai-buffalo": "2026-10-29",
-  "/guides/wny-ai-resources": "2026-10-29",
 } as const satisfies Record<`/guides/${string}`, string>;
-

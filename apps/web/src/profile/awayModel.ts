@@ -39,7 +39,7 @@ function clip(text: string): string {
 
 function agentOf(handoff: Handoff): string {
   const name = handoff.claimedBy?.replace(/^cli:/, "").trim();
-  return name || "Your agent";
+  return name || "Your assistant";
 }
 
 function fromHandoff(handoff: Handoff): AwayEvent[] {

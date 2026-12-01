@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cache } from "react";
 
 import styles from "./Builders.module.css";
+import { DoorWayIn, HeroWayIn } from "./WayIn";
 
 import { ASKS_PATH } from "@/components/public/asksIndex";
 import { ButtonLink } from "@/components/ui/Button";
@@ -92,22 +93,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+/** Counted as their page counts it, so the two never disagree. */
 function recordSummary(entry: PublicBuilderDirectoryEntry): string {
-  const parts: string[] = [];
-  if (entry.visibleProjectCount > 0) {
-    parts.push(
-      `${entry.visibleProjectCount} ${
-        entry.visibleProjectCount === 1 ? "project" : "projects"
-      }`,
-    );
-  }
-  if (entry.publicWorkEntryCount > 0) {
-    parts.push(
-      `${entry.publicWorkEntryCount} ${
-        entry.publicWorkEntryCount === 1 ? "update" : "updates"
-      }`,
-    );
-  }
+  const parts = [
+    `${entry.workCount} ${entry.workCount === 1 ? "piece" : "pieces"} of work`,
+  ];
   if (entry.tags.length > 0) {
     parts.push(
       `${entry.tags.length} ${entry.tags.length === 1 ? "skill" : "skills"}`,
@@ -137,18 +127,18 @@ function BuilderRow({ entry }: { entry: PublicBuilderDirectoryEntry }) {
         ) : null}
       </div>
       <div className={styles["record"]}>
-        {recordSummary(entry) ? (
-          <p className={styles["recordMeta"]}>{recordSummary(entry)}</p>
-        ) : null}
-        {entry.projects.length > 0 ? (
-          <ul className={styles["projects"]} aria-label="Projects">
-            {entry.projects.map((project) => (
-              <li key={project.id}>
-                <Link href={project.href}>{project.title}</Link>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <p className={styles["recordMeta"]}>{recordSummary(entry)}</p>
+        <ul className={styles["projects"]} aria-label="Work">
+          {entry.work.map((piece) => (
+            <li key={piece.id}>
+              {piece.href ? (
+                <Link href={piece.href}>{piece.title}</Link>
+              ) : (
+                piece.title
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
     </li>
   );
@@ -170,7 +160,10 @@ const WHAT_YOU_GET = [
   ],
 ] as const;
 
-/** The way in, told as it is: the waitlist while the beta is closed. */
+/**
+ * The way in for someone not yet let in, told as it is: the waitlist while
+ * the beta is closed. Someone already let in is sent to their own work.
+ */
 function startAction(betaOpen: boolean): { href: string; label: string } {
   return betaOpen
     ? { href: builderProfileStartPath("/app"), label: "Start your record" }
@@ -204,16 +197,14 @@ function BuilderDoor({
           </li>
         ))}
       </ol>
-      <div className={styles["actions"]}>
-        <ButtonLink render={<Link href={action.href} />}>
-          {action.label}
-        </ButtonLink>
-        <p className={styles["aside"]}>
-          {betaOpen
+      <DoorWayIn
+        door={action}
+        aside={
+          betaOpen
             ? "Free."
-            : "Free. We let people in by hand, a few at a time."}
-        </p>
-      </div>
+            : "Free. We let people in by hand, a few at a time."
+        }
+      />
     </div>
   );
 }
@@ -263,11 +254,7 @@ export default async function BuildersPage() {
           People in Buffalo making things, shown on their own terms. Every
           record here was published by its builder.
         </p>
-        {entries.length > 0 ? (
-          <Link className={styles["textLink"]} href={wayIn.href}>
-            Making something? {wayIn.label}
-          </Link>
-        ) : null}
+        {entries.length > 0 ? <HeroWayIn door={wayIn} /> : null}
       </header>
       <section className={styles["section"]} aria-label="Published builders">
         <div className={styles["frame"]}>

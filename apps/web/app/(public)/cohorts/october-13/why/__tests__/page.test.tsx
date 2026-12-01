@@ -44,9 +44,10 @@ describe("EssayPage", () => {
       screen.getByRole("heading", { level: 2, name: "Come build something." }),
     ).toBeInTheDocument();
     expect(screen.getByText("Tuesday, October 13")).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Join the cohort" }),
-    ).toHaveAttribute("href", "/cohorts/interest");
+    expect(screen.getByRole("link", { name: "Get updates" })).toHaveAttribute(
+      "href",
+      "/cohorts/october-13#updates",
+    );
     expect(
       screen.getByRole("link", { name: "See every Tuesday" }),
     ).toHaveAttribute("href", "/cohorts/october-13");

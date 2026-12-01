@@ -45,6 +45,9 @@ import { SinceVisit } from "@/record/SinceVisit";
 import type { RecordEvent } from "@/record/visitMemory";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
+/** There is no corrections API: a correction is an email to us. */
+const CORRECTIONS_EMAIL = "hi@buffaloprojects.com";
+
 export interface OrganizationSpaceLink {
   readonly displayName: string;
   readonly href: string;
@@ -524,7 +527,7 @@ export function OrganizationPublicView({
                 id="organization-offerings"
                 className={styles["sectionHeading"]}
               >
-                Offerings
+                What {organization.displayName} offers
               </h2>
             </div>
             <ul className={styles["relationList"]}>
@@ -706,7 +709,7 @@ export function OrganizationPublicView({
           >
             <div className={styles["sectionHeader"]}>
               <h2 id="organization-spaces" className={styles["sectionHeading"]}>
-                Spaces
+                Where to find {organization.displayName}
               </h2>
             </div>
             <ul className={styles["relationList"]}>
@@ -770,6 +773,43 @@ export function OrganizationPublicView({
           </section>
         ) : null}
 
+        <section
+          id="corrections"
+          className={styles["section"]}
+          aria-labelledby="organization-corrections"
+        >
+          <div className={styles["sectionHeader"]}>
+            <h2
+              id="organization-corrections"
+              className={styles["sectionHeading"]}
+            >
+              Something wrong?
+            </h2>
+            <p className={styles["detailsText"]}>
+              Roles and events come from the sites that posted them. Send what’s
+              wrong and a link that shows it right; we fix it and keep the
+              credit with that source. We reply from {CORRECTIONS_EMAIL}.
+            </p>
+            <a
+              className={styles["correctionLink"]}
+              href={`mailto:${CORRECTIONS_EMAIL}?subject=${encodeURIComponent(
+                `Correction for ${organization.displayName} on Buffalo Projects`,
+              )}`}
+            >
+              Email a correction
+            </a>
+            {organization.stewardship === "unclaimed" ||
+            organization.stewardship === "pending" ? (
+              <>
+                {" "}
+                <Link className={styles["correctionLink"]} href="#claim">
+                  Work here? Claim this page and fix it yourself
+                </Link>
+              </>
+            ) : null}
+          </div>
+        </section>
+
         <footer className={styles["recordFooter"]}>
           <details className={styles["details"]}>
             <summary>Where this comes from</summary>
@@ -780,12 +820,6 @@ export function OrganizationPublicView({
                   listings. Each role and event links back to where it was
                   published.
                 </p>
-                <Link
-                  className={styles["correctionLink"]}
-                  href={projection.corrections.href}
-                >
-                  Suggest a correction
-                </Link>
                 {connectHref && credits.length === 0 ? (
                   <Link className={styles["correctionLink"]} href={connectHref}>
                     Built something with {organization.displayName}? Connect

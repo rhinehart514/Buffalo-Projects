@@ -409,9 +409,17 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-/* An event's sign-up: three spot lengths on its page, or a link out. */
+/* An event's sign-up: three spot lengths on its page, or a link out. The
+   labels are words, not times, so they wrap as whole chips instead of
+   squeezing into four columns. */
 .signups {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.signups > .chip {
+  flex: 1 1 auto;
+  padding: 0 12px;
 }
 
 .chip {
@@ -434,6 +442,13 @@
 @media (hover: hover) {
   .chip:hover {
     background: var(--fi-sunk2);
+  }
+}
+
+/* Touch targets never drop under 44px (component-foundation.css). */
+@media (pointer: coarse) {
+  .chip {
+    min-height: 44px;
   }
 }
 
@@ -667,7 +682,8 @@
   .held[data-ending-style] {
     animation: none;
     transform: translateY(100%);
-    transition: transform calc(var(--bp-motion-state) * var(--drawer-swipe-strength, 1))
+    transition: transform
+      calc(var(--bp-motion-state) * var(--drawer-swipe-strength, 1))
       cubic-bezier(0.32, 0.72, 0, 1);
   }
 

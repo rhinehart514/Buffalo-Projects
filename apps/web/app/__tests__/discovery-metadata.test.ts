@@ -62,15 +62,12 @@ describe("public discovery metadata", () => {
     expect(entries.some((entry) => entry.url.endsWith("/events"))).toBe(true);
     expect(entries.some((entry) => entry.url.endsWith("/jobs"))).toBe(true);
     expect(entries.some((entry) => entry.url.endsWith("/open-cohort"))).toBe(
-      true,
+      false,
     );
-    expect(entries.some((entry) => entry.url.endsWith("/spaces"))).toBe(true);
+    expect(entries.some((entry) => entry.url.endsWith("/spaces"))).toBe(false);
     expect(
       entries.some((entry) => entry.url.endsWith("/spaces/469-franklin")),
     ).toBe(false);
-    expect(
-      entries.find((entry) => entry.url.endsWith("/open-cohort"))?.lastModified,
-    ).toBe("2026-10-14");
     expect(
       entries.some((entry) => entry.url.endsWith("/jobs/hiring-beta")),
     ).toBe(false);
@@ -91,7 +88,7 @@ describe("public discovery metadata", () => {
       entries.some((entry) =>
         entry.url.endsWith("/methodology/jobs-and-events"),
       ),
-    ).toBe(true);
+    ).toBe(false);
     expect(entries.some((entry) => /\/jobs\/[a-z0-9-]+$/.test(entry.url))).toBe(
       true,
     );
@@ -299,12 +296,12 @@ describe("public discovery metadata", () => {
     expect(metadata.shortcuts?.map((shortcut) => shortcut.url)).toEqual([
       "/events",
       "/jobs",
-      "/spaces",
+      "/organizations",
     ]);
     expect(metadata.shortcuts?.map((shortcut) => shortcut.name)).toEqual([
       "Events",
       "Jobs",
-      "Spaces",
+      "Organizations",
     ]);
     expect(metadata.description).not.toMatch(/record|MCP/i);
   });
@@ -316,12 +313,12 @@ describe("public discovery metadata", () => {
     expect(body).toContain("https://buffaloprojects.com/events");
     expect(body).toContain("https://buffaloprojects.com/jobs");
     expect(body).not.toContain("https://buffaloprojects.com/jobs/hiring-beta");
-    expect(body).toContain("https://buffaloprojects.com/open-cohort");
+    expect(body).toContain("https://buffaloprojects.com/cohorts/october-13");
     expect(body).toContain(
       "https://buffaloprojects.com/reports/buffalo-jobs/2026-09",
     );
     expect(body).toContain("no Cohort has published a public summary");
-    expect(body).toContain("free, in-person cohorts");
+    expect(body).toContain("a check-in, not co-working");
     expect(body).not.toContain("No cohort is active");
     expect(body).toContain("469 Franklin Makerspace");
     expect(body).not.toMatch(/12 people|twice monthly|5–8 PM/i);
@@ -405,15 +402,13 @@ describe("public discovery metadata", () => {
     expect(agentsText).toContain("no Session is active");
     expect(llmsText).toContain("no Session is active");
 
-    expect(agentsText).toContain("https://buffaloprojects.com/spaces");
-    expect(llmsText).toContain(
-      "https://buffaloprojects.com/spaces/469-franklin",
-    );
+    expect(agentsText).not.toContain("https://buffaloprojects.com/spaces");
+    expect(llmsText).not.toContain("https://buffaloprojects.com/spaces");
     expect(machineManifest.current_actions.explore_spaces).toBe(
-      "https://buffaloprojects.com/spaces",
+      "https://buffaloprojects.com/cohorts/october-13",
     );
     expect(machineManifest.current_actions.space_469_planning).toBe(
-      "https://buffaloprojects.com/spaces/469-franklin",
+      "https://buffaloprojects.com/cohorts/october-13",
     );
     expect(
       machineManifest.current_actions.planned_flagship_space,

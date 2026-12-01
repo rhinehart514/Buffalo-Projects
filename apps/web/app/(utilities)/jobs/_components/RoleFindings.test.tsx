@@ -53,7 +53,7 @@ describe("RoleFindings", () => {
       screen
         .getByRole("link", { name: "How the index works" })
         .getAttribute("href"),
-    ).toBe("/methodology/jobs-and-events");
+    ).toBe("/data/jobs#method");
     expect(screen.getByText(/O\*NET 31\.0 Database/)).toBeTruthy();
   });
 

@@ -170,38 +170,3 @@ export function RegisterPreview({
     </aside>
   );
 }
-
-/** Beside the ways to correct a page: exactly what it says now, and from where. */
-export function CorrectionsPreview({
-  projection,
-  picture,
-}: {
-  readonly projection: OrganizationPublicProjectionV1;
-  readonly picture: OrganizationPicture | null;
-}) {
-  const hosts = [
-    ...new Set(
-      projection.sources.flatMap((source) => {
-        try {
-          return [new URL(source.canonicalUrl).hostname.replace(/^www\./u, "")];
-        } catch {
-          return [];
-        }
-      }),
-    ),
-  ];
-  return (
-    <aside className={styles["preview"]} aria-label="What the page says now">
-      <div className={styles["previewSection"]}>
-        <h2>What the page says now</h2>
-        <PageCard projection={projection} picture={picture} limit={6} />
-      </div>
-      {hosts.length > 0 ? (
-        <div className={styles["previewSection"]}>
-          <h2>Where it comes from</h2>
-          <p>{hosts.join(", ")}</p>
-        </div>
-      ) : null}
-    </aside>
-  );
-}

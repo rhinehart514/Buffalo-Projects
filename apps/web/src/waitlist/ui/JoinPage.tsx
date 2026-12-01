@@ -77,32 +77,36 @@ export interface JoinFilm {
 
 const WHOLE = new Intl.NumberFormat("en-US");
 
-/** The public page a launch film sends people to: what it is, and the way in. */
-export function JoinPage({ film }: { film: JoinFilm | null }) {
+/** Who is looking, read from the signed-in account. */
+export function useJoinAccount(): JoinAccount {
   const user = useAuthStore((store) => store.user);
   const initialized = useAuthStore((store) => store.initialized);
   const loading = useAuthStore((store) => store.loading);
   const initialize = useAuthStore((store) => store.initialize);
-  const [source, setSource] = useState<JoinSource>("direct");
-  const [code, setCode] = useState("");
 
   useEffect(() => {
     void initialize();
   }, [initialize]);
 
+  return !initialized || loading
+    ? { kind: "checking" }
+    : !user
+      ? { kind: "signed-out" }
+      : user.emailVerified
+        ? { kind: "signed-in", email: user.email }
+        : { kind: "unverified", email: user.email };
+}
+
+/** The public page a launch film sends people to: what it is, and the way in. */
+export function JoinPage({ film }: { film: JoinFilm | null }) {
+  const account = useJoinAccount();
+  const [source, setSource] = useState<JoinSource>("direct");
+  const [code, setCode] = useState("");
+
   useEffect(() => {
     setSource(joinSourceFrom(window.location.search));
     setCode(new URLSearchParams(window.location.search).get("code") ?? "");
   }, []);
-
-  const account: JoinAccount =
-    !initialized || loading
-      ? { kind: "checking" }
-      : !user
-        ? { kind: "signed-out" }
-        : user.emailVerified
-          ? { kind: "signed-in", email: user.email }
-          : { kind: "unverified", email: user.email };
 
   return (
     <JoinScreen
@@ -190,7 +194,7 @@ export function JoinScreen({
             </figure>
           ) : null}
           <div className={local["step"]}>
-            <Step
+            <BetaDoor
               key={code}
               account={account}
               source={source}
@@ -238,17 +242,25 @@ function Answer({ title, children }: { title: string; children: string }) {
   );
 }
 
-/** The one thing to do here, for whoever is looking. */
-function Step({
+/**
+ * The beta door: the one thing to do for whoever is looking, wherever the beta
+ * stops them (/beta, the /app wall, the waiting screen). Signed out: an email
+ * and a room code. Signed in: join the line or see your place, say what
+ * you're making, leave, or get in now with a code.
+ */
+export function BetaDoor({
   account,
   source,
   code: given,
   api,
+  destination,
 }: {
   account: JoinAccount;
   source: JoinSource;
   code: string;
   api: JoinApi;
+  /** Where getting in leads, and where an emailed link returns. Defaults to the profile. */
+  destination?: string;
 }) {
   const [standing, setStanding] = useState<Standing>({ kind: "loading" });
   const [code, setCode] = useState(given);
@@ -294,6 +306,7 @@ function Step({
           startOpen
           actionLabel={typed ? "Get in" : "Join the waitlist"}
           submitLabel={typed ? "Get in" : "Join the waitlist"}
+          returnTo={destination}
           intent={{
             kind: "waitlist",
             payload: typed ? { source, code: typed } : { source },
@@ -346,9 +359,12 @@ function Step({
             Buffalo Projects.
           </p>
           <div className={local["moves"]}>
-            <Link href="/app" className={styles["primary"]}>
-              Open your profile
-            </Link>
+            {/* A full load, so a screen that stopped you reads you as in. */}
+            <a href={destination ?? "/app"} className={styles["primary"]}>
+              {destination && destination !== "/app"
+                ? "Continue"
+                : "Open your profile"}
+            </a>
           </div>
         </div>
       );

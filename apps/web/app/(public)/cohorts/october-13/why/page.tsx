@@ -129,7 +129,7 @@ export default function EssayPage() {
                   size="lg"
                   render={<Link href={WEEKLY_COHORT_NIGHT.joinPath} />}
                 >
-                  Join the cohort <span aria-hidden="true">→</span>
+                  Get updates <span aria-hidden="true">→</span>
                 </ButtonLink>
                 <ButtonLink
                   size="lg"

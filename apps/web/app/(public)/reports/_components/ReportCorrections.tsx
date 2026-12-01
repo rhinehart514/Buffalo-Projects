@@ -31,7 +31,7 @@ export function ReportCorrections({ publishedOn }: { publishedOn: string }) {
       <p className="mt-2">
         <Link
           className="underline underline-offset-4"
-          href="/methodology/jobs-and-events#corrections"
+          href="/data/jobs#corrections"
         >
           All corrections
         </Link>

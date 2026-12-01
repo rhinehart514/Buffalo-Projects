@@ -3,7 +3,17 @@ import Link from "next/link";
 
 import styles from "./About.module.css";
 import { publicPage } from "./publicPage";
+import { UpdatesSignup } from "./UpdatesSignup";
 
+import { PIECE_SUMMARIES, STAGE_MEANING } from "@/buildSeason/mcp";
+import {
+  BUILD_SEASON_PIECE_IDS,
+  BUILD_SEASON_PIECE_STAGES,
+  BUILD_SEASON_PIECE_TITLES,
+  type BuildSeasonStage,
+} from "@/buildSeason/pieces";
+import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
+import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
@@ -18,6 +28,12 @@ import { cn } from "@/lib/utils";
 
 const SITE_URL = PUBLIC_SITE_URL;
 const ABOUT_DESCRIPTION = SITE_SUMMARY;
+
+const PIECE_STATUS: Record<BuildSeasonStage, TelemetryTone> = {
+  live: "live",
+  testing: "building",
+  later: "queued",
+};
 
 export const metadata: Metadata = publicPageMetadata({
   title: {
@@ -74,70 +90,62 @@ export default function AboutPage() {
           <p className="eyebrow">Built here. For people here.</p>
           <p className="mt-3 text-[13px] leading-6 text-[var(--bp-text-muted)]">
             Everything Buffalo Projects provides to an individual is free. Your
-            work stays yours. Organizations and Space operators keep control of
-            what they offer.
+            work stays yours. Organizations keep control of what they offer.
           </p>
         </div>
       </header>
 
       <div className={styles["story"]}>
-        <section id="new-chapter" className={styles["chapter"]}>
-          <p className="eyebrow">The next Buffalo Projects</p>
-          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
-            A new chapter for Buffalo Projects.
+        <section id="building" className={styles["chapter"]}>
+          <p className="eyebrow">What we&rsquo;re building</p>
+          <h2 className="text-3xl font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+            The record of who is building in Buffalo.
           </h2>
           <p className="mt-4">
-            Buffalo Projects started with students who wanted a place to develop
-            their ideas and show their work. Since then, we’ve built project
-            tools, launched Jobs and Events, and kept pushing on what this could
-            become.
+            Some of it is live today. The rest is labeled as a plan until it
+            ships.
           </p>
-          <p className="mt-4">
-            Now we’re bringing much more of that work into Buffalo Projects:
-            Spaces, tools for Organizations, personal profiles, and better ways
-            to develop and share your projects. Organizations can maintain their
-            own information and use supported embeds on their own websites.
-          </p>
-          <p className="mt-4">
-            Our ambition is to increase what people can make happen in Buffalo.
-            This release puts more of that ambition into your hands.
-          </p>
+          <ol className="mt-6 grid gap-5">
+            {BUILD_SEASON_PIECE_IDS.map((id) => (
+              <li key={id} id={id} className="scroll-mt-24">
+                <p className="text-base font-semibold text-[var(--bp-text)]">
+                  {BUILD_SEASON_PIECE_TITLES[id]}{" "}
+                  <StatusWord
+                    status={PIECE_STATUS[BUILD_SEASON_PIECE_STAGES[id]]}
+                    className="ml-2"
+                  >
+                    {STAGE_MEANING[BUILD_SEASON_PIECE_STAGES[id]]}
+                  </StatusWord>
+                </p>
+                <p className="mt-1">{PIECE_SUMMARIES[id]}</p>
+              </li>
+            ))}
+          </ol>
+          <div id="list" className="mt-8 scroll-mt-24">
+            <h3 className="text-lg font-semibold text-[var(--bp-text)]">
+              Hear when the next piece ships
+            </h3>
+            <UpdatesSignup />
+          </div>
         </section>
-        <nav className={styles["releaseNav"]} aria-label="In this release">
-          <a href="#spaces">
-            <span>01</span>Spaces<span aria-hidden="true">↘</span>
-          </a>
-          <a href="#organizations">
-            <span>02</span>Organizations<span aria-hidden="true">↘</span>
-          </a>
-          <a href="#your-work">
-            <span>03</span>Your work<span aria-hidden="true">↘</span>
-          </a>
-          <a href="#discovery">
-            <span>04</span>Jobs + Events<span aria-hidden="true">↘</span>
-          </a>
-        </nav>
-        <section id="spaces">
-          <p className="eyebrow">01 / Spaces</p>
-          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
-            469 Franklin, our initial flagship Space
+        <section id="tuesdays">
+          <p className="eyebrow">Tuesday nights</p>
+          <h2 className="text-3xl font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+            A weekly check-in at 469 Franklin
           </h2>
           <p className="mt-4">
-            469 Franklin Makerspace is independently owned and operated. It is
-            the initial flagship for Buffalo Projects Spaces. Its operator
-            decides what happens there, who can participate, and what to publish
-            about equipment, access, and availability.
-          </p>
-          <p className="mt-4">
-            Startup and business leader cohorts meet there every Tuesday, 6–9
-            pm. They’re free; just come.
+            Every Tuesday, 6–9 pm, founders, builders and business leaders share
+            what got done and what&rsquo;s next, then there&rsquo;s open time
+            for feedback. It&rsquo;s free; just come. 469 Franklin is
+            independently operated; its operator decides what happens in the
+            building.
           </p>
           <p className="mt-5">
             <Link
               className="underline underline-offset-4"
-              href="/spaces/469-franklin"
+              href={WEEKLY_COHORT_NIGHT.path}
             >
-              Meet 469 Franklin
+              See every Tuesday
             </Link>
           </p>
         </section>
@@ -222,9 +230,9 @@ export default function AboutPage() {
         <nav className="flex flex-wrap gap-5 border-t border-[var(--bp-border)] pt-8 text-[13px] text-[var(--bp-text)]">
           <Link
             className="focus-blue underline underline-offset-4"
-            href="/methodology/jobs-and-events"
+            href="/data/jobs#method"
           >
-            Read the publishing methodology
+            How we publish jobs and events
           </Link>
           <Link
             className="focus-blue underline underline-offset-4"

@@ -150,10 +150,6 @@ const joinTokenInvite = readFileSync(
   join(appRoot, "app/(auth)/join/JoinTokenInvite.tsx"),
   "utf8",
 );
-const signUpPage = readFileSync(
-  join(appRoot, "app/(auth)/signup/page.tsx"),
-  "utf8",
-);
 const signInPage = readFileSync(
   join(appRoot, "app/(auth)/signin/page.tsx"),
   "utf8",
@@ -277,13 +273,15 @@ if (joinTokenInvite.includes('href="/signup"')) {
 }
 
 // /signin still renders the sign-in screen, so it must stay noindexed. /signup
-// was folded into the single /join account funnel (it now redirects and renders
-// no indexable HTML), so assert the redirect rather than dead head metadata.
+// was folded into /signin (a 308 from the proxy), so it has no page at all.
 if (!signInPage.includes("robots: { index: false")) {
   failures.push("Legacy sign-in route /signin must stay noindexed.");
 }
-if (!signUpPage.includes("redirect(`/join")) {
-  failures.push("Legacy /signup must redirect into the /join account funnel.");
+if (
+  existsSync(join(appRoot, "app/(auth)/signup")) ||
+  !proxy.includes('["/signup", "/signin"]')
+) {
+  failures.push("Legacy /signup must 308 from the proxy to /signin.");
 }
 
 if (signInScreen.includes(': "/signup"')) {

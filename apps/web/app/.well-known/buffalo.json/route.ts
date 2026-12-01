@@ -16,11 +16,11 @@ const PUBLIC_FACTS = {
     organizations:
       "A public index, source-backed Organization pages, and an API compile published Jobs and Events without replacing the credited source. A signed-in person with a verified email may request stewardship; review never grants access automatically.",
     spaces:
-      "Spaces are independently operated physical environments. No operator-approved active Space is currently published. The /spaces/469-franklin page preserves planning context for 469 Franklin Makerspace, a separate initiative and the initial flagship Space for Buffalo Projects. It remains independently owned and operated.",
+      "Spaces are independently operated physical environments. No operator-approved active Space is currently published. 469 Franklin Makerspace is a separate initiative and the initial flagship Space for Buffalo Projects. It remains independently owned and operated.",
     cohorts:
       "Cohorts are private-first groups whose participants choose to continue together. They may meet virtually and later request a Space. Only authorized public summaries are exposed, and no cohort is active.",
     open_cohort:
-      "Free, in-person startup and business leader cohorts meet every Tuesday, 6–9 pm, at 469 Franklin Makerspace, a separate initiative. No registration is needed to attend. The /open-cohort form records interest for updates; it does not create a Cohort, membership, application, selection decision, or confirmed seat.",
+      "A free night every Tuesday, 6–9 pm, at 469 Franklin Makerspace, a separate initiative: a check-in, not co-working, where everyone shares what got done and what's next, then open time for feedback. No registration is needed to attend. The updates form on /cohorts/october-13 records interest in email updates; it does not create a Cohort, membership, application, selection decision, or confirmed seat.",
     accounts_and_management:
       "People authenticate individually when they need account recovery, repeated private access, or authority to work on an Organization's record. An Organization's team at /app/team works its record through grants. Organizations, Spaces, and Cohorts are not account types or shared logins. An account used to work on an Organization does not create a Builder, handle, profile, or Project.",
     public_mcp:
@@ -42,9 +42,11 @@ const PUBLIC_FACTS = {
       "/organizations/{slug}/claim",
     ),
     organization_api: publicPageUrl("/api/organizations/{idOrSlug}"),
-    explore_spaces: publicPageUrl("/spaces"),
-    space_469_planning: publicPageUrl("/spaces/469-franklin"),
-    register_interest: publicPageUrl("/open-cohort#interest"),
+    // These keys are a published contract; the pages they named merged into
+    // the Tuesday nights page on November 30, 2026.
+    explore_spaces: publicPageUrl("/cohorts/october-13"),
+    space_469_planning: publicPageUrl("/cohorts/october-13"),
+    register_interest: publicPageUrl("/cohorts/october-13#updates"),
     browse_jobs: publicPageUrl("/jobs"),
     browse_events: publicPageUrl("/events"),
     public_mcp: publicPageUrl("/mcp"),
@@ -85,7 +87,7 @@ const PUBLIC_FACTS = {
     agents_md: publicPageUrl("/agents.md"),
     llms_txt: publicPageUrl("/llms.txt"),
     about: publicPageUrl("/about"),
-    jobs_methodology: publicPageUrl("/methodology/jobs-and-events"),
+    jobs_methodology: publicPageUrl("/data/jobs#method"),
     record_schemas: PUBLIC_SCHEMA_URLS,
   },
 };

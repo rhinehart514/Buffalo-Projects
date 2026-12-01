@@ -1,152 +1,152 @@
+import { projectSchema } from "@buffalo/schema";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@/lib/http/requestRateLimit", () => ({
   enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
 }));
 
-vi.mock("@/builders/service", () => ({
-  listPublicBuilders: vi.fn(),
-}));
+import { listPublicBuilders } from "../handler";
 
-// oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical persistence boundary.
-vi.mock("@/projects/repository", () => ({
-  getBuilderProjects: vi.fn().mockResolvedValue([]),
-  getProject: vi.fn().mockResolvedValue(null),
-  isProjectVisibleOnBuilderPage: vi.fn(
-    (
-      project: {
-        builderId?: string;
-        coOwnerIds?: string[];
-        ownerPageHidden?: string[];
-        ownerPageVisible?: string[];
-      },
-      builderId: string,
-    ) =>
-      !(project.ownerPageHidden ?? []).includes(builderId) &&
-      (project.builderId === builderId ||
-        !(project.coOwnerIds ?? []).includes(builderId) ||
-        (project.ownerPageVisible ?? []).includes(builderId)),
-  ),
-}));
-
-// oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical Vouch boundary.
-vi.mock("@/vouches/vouchService", () => ({
-  getVouchesForBuilder: vi.fn().mockResolvedValue([]),
-}));
-
-vi.mock("@/projects/workEntries", () => ({
-  getWorkEntries: vi.fn().mockResolvedValue([]),
-}));
-
+import { toPublicClientProjects } from "@/composition/publicBuilderProjection";
+import {
+  listPublicBuilderDirectory,
+  type PublicBuilderDirectoryDependencies,
+} from "@/composition/publicBuilderDirectory";
+import type { BuilderReadModel } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
-import { getBuilderProjects } from "@/projects/repository";
-import { listPublicBuilders } from "@/builders/service";
-import { getVouchesForBuilder } from "@/vouches/vouchService";
-import { getWorkEntries } from "@/projects/workEntries";
-import { GET } from "../route";
 
-function makeGetRequest(): Request {
-  return new Request("http://localhost/api/builders/public", {
-    method: "GET",
+const AVATAR =
+  "https://firebasestorage.googleapis.com/v0/b/demo-buffalo/o/profile_images%2Fu1%2Favatar.png?alt=media&token=projected-download-token";
+
+function builder(
+  uid: string,
+  overrides: Partial<BuilderReadModel> = {},
+): BuilderReadModel {
+  // SAFETY: the directory reads only the identity fields set here.
+  return {
+    uid,
+    handle: uid,
+    name: `Builder ${uid}`,
+    email: `${uid}@test.com`,
+    track: "builder",
+    mode: "solo",
+    tags: [],
+    privacy: "public",
+    ...overrides,
+  } as BuilderReadModel;
+}
+
+function project(
+  id: string,
+  builderId: string,
+  privacy: "public" | "private",
+  overrides: Partial<Project> = {},
+): Project {
+  return projectSchema.parse({
+    id,
+    builderId,
+    title: `Project ${id}`,
+    description: "A project",
+    privacy,
+    order: 1,
+    createdAt: "2026-09-01T00:00:00Z",
+    lastActiveAt: "2026-09-20T00:00:00Z",
+    ...overrides,
   });
 }
 
+/**
+ * The directory composition, read from these records instead of storage. The
+ * public page's read shows the builder's public Projects.
+ */
+function directory(
+  builders: BuilderReadModel[],
+  projects: Record<string, Project[]>,
+  overrides: Partial<PublicBuilderDirectoryDependencies> = {},
+): typeof listPublicBuilderDirectory {
+  const deps: PublicBuilderDirectoryDependencies = {
+    listPublicBuilders: async () => builders,
+    getBuilderProjects: async (uid) => projects[uid] ?? [],
+    getPublicWorkEntries: async () => [],
+    readPublicRecord: async (handle) => ({
+      status: "found",
+      value: {
+        builder: { name: handle, handle, track: "builder", tags: [] },
+        privacy: "public",
+        profileUrl: `https://buffalo.test/b/${handle}`,
+        jsonUrl: `https://buffalo.test/b/${handle}/json`,
+        cacheScope: "public",
+        agentIdentity: { seekingTypes: [], metric: null, createdAt: null },
+        projects: toPublicClientProjects(
+          (projects[handle] ?? []).filter((one) => one.privacy === "public"),
+        ),
+        vouches: [],
+        workEntries: [],
+        ownerCreditsByProject: {},
+        organizationCredits: [],
+        personCredits: [],
+        partyCredits: [],
+      },
+    }),
+    readGrid: async () => null,
+    ...overrides,
+  };
+  return (options) => listPublicBuilderDirectory(options, deps);
+}
+
+const request = () =>
+  new Request("http://localhost/api/builders/public", { method: "GET" });
+
 describe("GET /api/builders/public", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     vi.mocked(enforceApiRateLimit).mockResolvedValue({ allowed: true } as any);
-    vi.mocked(listPublicBuilders).mockResolvedValue([]);
-    vi.mocked(getBuilderProjects).mockResolvedValue([]);
-    vi.mocked(getWorkEntries).mockResolvedValue([]);
-    vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
   });
 
   it("returns rate limit response when rate limited", async () => {
-    const rateLimitResponse = new Response(
-      JSON.stringify({ error: "Rate limited" }),
-      { status: 429 },
-    );
     vi.mocked(enforceApiRateLimit).mockResolvedValue({
       allowed: false,
-      response: rateLimitResponse,
+      response: new Response(JSON.stringify({ error: "Rate limited" }), {
+        status: 429,
+      }),
     } as any);
 
-    const res = await GET(makeGetRequest());
+    const res = await listPublicBuilders(request(), directory([], {}));
     expect(res.status).toBe(429);
   });
 
-  it("returns public builder data with only safe fields", async () => {
-    const projectedAvatarUrl =
-      "https://firebasestorage.googleapis.com/v0/b/demo-buffalo/o/profile_images%2Fu1%2Favatar.png?alt=media&token=projected-download-token";
-    vi.mocked(getBuilderProjects).mockImplementation(async (uid) => {
-      if (uid !== "u1") {
-        return [];
-      }
-
-      return [
-        {
-          id: "project-1",
-          builderId: "u1",
-          slug: "launch-kit",
-          title: "Launch Kit",
-          description: "A project",
-          privacy: "public",
-          order: 1,
-          shareToken: "secret-token",
-        },
-        {
-          id: "private-project",
-          builderId: "u1",
-          title: "Private Project",
-          description: "Hidden",
-          privacy: "private",
-          order: 2,
-        },
-      ] as any;
+  it("returns only safe fields, with the Work the /builders page shows", async () => {
+    const alice = builder("alice", {
+      name: "Alice",
+      oneLiner: "Building AI tools",
+      tags: ["ai"],
+      avatarUrl: AVATAR,
+      mode: "cohort",
     });
-
-    vi.mocked(listPublicBuilders).mockResolvedValue([
-      {
-        uid: "u1",
-        privacy: "public",
-        handle: "alice",
-        name: "Alice",
-        email: "alice@test.com",
-        oneLiner: "Building AI tools",
-        track: "builder",
-        tags: ["ai"],
-        avatarUrl: projectedAvatarUrl,
-        mode: "cohort",
-        secretField: "should-not-appear",
-      },
-      {
-        uid: "u2",
-        privacy: "public",
-        handle: "bob",
-        name: "Bob",
-        email: "bob@test.com",
-        oneLiner: "Shipping fast",
-        track: "operator",
-        tags: [],
-        mode: "solo",
-      },
-    ] as any);
-
-    const res = await GET(makeGetRequest());
+    const res = await listPublicBuilders(
+      request(),
+      directory([alice, builder("bob")], {
+        alice: [
+          project("project-1", "alice", "public", {
+            slug: "launch-kit",
+            title: "Launch Kit",
+            shareToken: "secret-token",
+          }),
+          project("private-project", "alice", "private"),
+        ],
+      }),
+    );
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    expect(data.builders).toHaveLength(1);
     expect(data.count).toBe(1);
-
-    // Verify only safe fields are returned
     expect(data.builders[0]).toEqual({
       handle: "alice",
       name: "Alice",
       oneLiner: "Building AI tools",
       track: "builder",
       tags: ["ai"],
-      avatarUrl: projectedAvatarUrl,
+      avatarUrl: AVATAR,
       mode: "cohort",
       projects: [
         {
@@ -156,167 +156,99 @@ describe("GET /api/builders/public", () => {
           href: "/b/alice/launch-kit",
         },
       ],
+      workCount: 1,
+      work: [
+        {
+          id: "project:project-1",
+          title: "Launch Kit",
+          href: "/b/alice/launch-kit",
+        },
+      ],
       proofVisibility: {
         handle: "alice",
         name: "Alice",
         oneLiner: "Building AI tools",
-        avatarUrl: projectedAvatarUrl,
+        avatarUrl: AVATAR,
+        latestActivityAt: "2026-09-20T00:00:00.000Z",
         projectCount: 1,
         updateCount: 0,
         readinessLabel: "Project started",
         featuredReason: "One public project is inspectable",
       },
     });
-    expect(data.builders[0].uid).toBeUndefined();
-    expect(data.builders[0].email).toBeUndefined();
-    expect(data.builders[0].secretField).toBeUndefined();
-    expect(data.builders[0].projects[0].shareToken).toBeUndefined();
+    const raw = JSON.stringify(data);
+    expect(raw).not.toContain("@test.com");
+    expect(raw).not.toContain("secret-token");
+    expect(raw).not.toContain("private-project");
+  });
 
-    expect(data.builders.find((builder: any) => builder.handle === "bob")).toBe(
-      undefined,
+  it("keeps a Builder with no Work on their page out, as a genuine empty directory", async () => {
+    const res = await listPublicBuilders(
+      request(),
+      directory([builder("alice")], {}),
     );
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({ builders: [], count: 0 });
   });
 
-  it("returns empty list when no builders", async () => {
-    vi.mocked(listPublicBuilders).mockResolvedValue([]);
-
-    const res = await GET(makeGetRequest());
+  it("leaves out private and directory-opted-out Builders", async () => {
+    const res = await listPublicBuilders(
+      request(),
+      directory(
+        [
+          builder("listed"),
+          builder("unlisted", { showInDirectory: false }),
+          builder("private", { privacy: "private", showInDirectory: true }),
+        ],
+        {
+          listed: [project("p1", "listed", "public")],
+          unlisted: [project("p2", "unlisted", "public")],
+          private: [project("p3", "private", "public")],
+        },
+      ),
+    );
     const data = await res.json();
-
-    expect(data.builders).toEqual([]);
-    expect(data.count).toBe(0);
-  });
-
-  it("keeps a real Builder with no public Projects as a genuine empty directory", async () => {
-    vi.mocked(listPublicBuilders).mockResolvedValue([
-      {
-        uid: "u1",
-        privacy: "public",
-        handle: "alice",
-        name: "Alice",
-        track: "builder",
-        tags: [],
-        mode: "solo",
-      },
-    ] as any);
-
-    const response = await GET(makeGetRequest());
-
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ builders: [], count: 0 });
-    expect(getBuilderProjects).toHaveBeenCalledWith("u1");
-    expect(getWorkEntries).toHaveBeenCalledWith("u1", {
-      publicOnly: true,
-      limit: 20,
-    });
-    // A vouch is not confirmed, so the directory neither reads nor weighs one.
-    expect(getVouchesForBuilder).not.toHaveBeenCalled();
+    expect(data.builders.map((b: { handle: string }) => b.handle)).toEqual([
+      "listed",
+    ]);
   });
 
   it.each([
     [
-      "Project",
-      () =>
-        vi
-          .mocked(getBuilderProjects)
-          .mockRejectedValueOnce(new Error("projects unavailable")),
+      "the directory",
+      { listPublicBuilders: async () => Promise.reject(new Error("DB error")) },
     ],
     [
-      "WorkEntry",
-      () =>
-        vi
-          .mocked(getWorkEntries)
-          .mockRejectedValueOnce(new Error("work unavailable")),
+      "one Builder's Projects",
+      { getBuilderProjects: async () => Promise.reject(new Error("down")) },
     ],
-  ])(
-    "returns explicit unavailability when one Builder's %s aggregate fails",
-    async (_aggregate, failRead) => {
-      vi.mocked(listPublicBuilders).mockResolvedValue([
-        {
-          uid: "u1",
-          privacy: "public",
-          handle: "alice",
-          name: "Alice",
-          track: "builder",
-          tags: [],
-          mode: "solo",
-        },
-      ] as any);
-      failRead();
-
-      const response = await GET(makeGetRequest());
-      const body = await response.json();
-
-      expect(response.status).toBe(503);
-      expect(response.headers.get("cache-control")).toBe("private, no-store");
-      expect(response.headers.get("retry-after")).toBe("30");
+    [
+      "one Builder's public page",
+      {
+        readPublicRecord: async () => ({
+          status: "unavailable" as const,
+          cause: "aggregates" as const,
+        }),
+      },
+    ],
+  ] satisfies [string, Partial<PublicBuilderDirectoryDependencies>][])(
+    "returns explicit unavailability when %s fails",
+    async (_, failing) => {
+      const res = await listPublicBuilders(
+        request(),
+        directory(
+          [builder("alice")],
+          { alice: [project("p1", "alice", "public")] },
+          failing,
+        ),
+      );
+      const body = await res.json();
+      expect(res.status).toBe(503);
+      expect(res.headers.get("cache-control")).toBe("private, no-store");
+      expect(res.headers.get("retry-after")).toBe("30");
       expect(body).toEqual({
         error: "Public builder directory is temporarily unavailable",
       });
-      expect(body).not.toHaveProperty("builders");
-      expect(body).not.toHaveProperty("count");
     },
   );
-
-  it("returns explicit unavailability when the Builder directory read fails", async () => {
-    vi.mocked(listPublicBuilders).mockRejectedValue(new Error("DB error"));
-
-    const response = await GET(makeGetRequest());
-
-    expect(response.status).toBe(503);
-    expect(response.headers.get("cache-control")).toBe("private, no-store");
-    expect(response.headers.get("retry-after")).toBe("30");
-    await expect(response.json()).resolves.toEqual({
-      error: "Public builder directory is temporarily unavailable",
-    });
-  });
-
-  it("leaves out private and directory-opted-out Builders", async () => {
-    // SAFETY: The route reads only these Project fields for visibility.
-    vi.mocked(getBuilderProjects).mockResolvedValue([
-      {
-        id: "project-1",
-        builderId: "listed",
-        title: "Launch Kit",
-        privacy: "public",
-        order: 1,
-      },
-    ] as any);
-    const base = { track: "builder", tags: [], mode: "solo" };
-    // SAFETY: The directory projection reads only these Builder fields.
-    vi.mocked(listPublicBuilders).mockResolvedValue([
-      {
-        ...base,
-        uid: "listed",
-        handle: "listed",
-        name: "Listed",
-        privacy: "public",
-      },
-      {
-        ...base,
-        uid: "unlisted",
-        handle: "unlisted",
-        name: "Unlisted",
-        privacy: "public",
-        showInDirectory: false,
-      },
-      {
-        ...base,
-        uid: "private",
-        handle: "private",
-        name: "Private",
-        privacy: "private",
-        showInDirectory: true,
-      },
-    ] as any);
-
-    const res = await GET(makeGetRequest());
-    const data = await res.json();
-
-    expect(res.status).toBe(200);
-    expect(data.builders.map((b: { handle: string }) => b.handle)).toEqual([
-      "listed",
-    ]);
-    expect(getBuilderProjects).toHaveBeenCalledTimes(1);
-  });
 });

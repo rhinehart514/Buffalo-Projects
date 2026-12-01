@@ -23,7 +23,7 @@ import {
   editionGrowth,
   type EditionGrowth,
 } from "@/reports/editionGrowth";
-import { JOBS_EDITIONS } from "@/reports/editions";
+import { JOBS_EDITIONS, LATEST_JOBS_EDITION } from "@/reports/editions";
 import type { JobsEdition } from "@/reports/jobsEdition";
 import {
   JOBS_EDITIONS_PATH,
@@ -164,17 +164,23 @@ export function jobsEditionMetadata(
   { latest = false }: { latest?: boolean } = {},
 ): Metadata {
   const title = latest ? latestTitle(edition) : reportTitle(edition);
+  // The newest month and /reports/buffalo-jobs show the same report, so the
+  // month defers to the always-newest address until a newer month replaces it.
+  const canonical = reportUrl(
+    edition,
+    latest || edition.edition === LATEST_JOBS_EDITION.edition,
+  );
   const description = metaDescription(
     `${number(edition.openings)} openings at ${edition.employerCount} Buffalo and WNY employers, read from ${edition.sourceCount} sources: coverage, like-for-like change, sectors and pay, with an open CSV.`,
   );
   return publicPageMetadata({
     title: { absolute: title },
     description,
-    alternates: { canonical: reportUrl(edition, latest) },
+    alternates: { canonical },
     openGraph: {
       title,
       description,
-      url: reportUrl(edition, latest),
+      url: canonical,
       type: "article",
       publishedTime: edition.publishedOn,
       modifiedTime: edition.rebuiltOn,
@@ -1163,7 +1169,7 @@ export function JobsEditionReport({
         spatialCoverage: WESTERN_NEW_YORK,
         dateModified: edition.rebuiltOn,
         creator: BUFFALO_PROJECTS_ORGANIZATION,
-        measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
+        measurementTechnique: `${SITE_URL}/data/jobs#method`,
         distribution: {
           "@type": "DataDownload",
           encodingFormat: "text/csv",
@@ -1636,9 +1642,7 @@ export function JobsEditionReport({
             <p>
               Listings can change after checking, sources can fail, and this is
               not a complete census of regional hiring. Read the{" "}
-              <Link href="/methodology/jobs-and-events">
-                jobs and events methodology
-              </Link>{" "}
+              <Link href="/data/jobs#method">jobs and events methodology</Link>{" "}
               for how sources are chosen and checked, or search{" "}
               <Link href="/jobs">current openings</Link>.
             </p>

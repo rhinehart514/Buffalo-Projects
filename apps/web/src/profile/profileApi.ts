@@ -7,7 +7,12 @@ import type { Handoff, StoredCheck } from "@buffalo/schema";
 import { z } from "zod";
 
 import type { PendingQuestion } from "./contracts";
-import { profileReadBodySchema, type CoOwnedProject } from "./readContract";
+import {
+  profileReadBodySchema,
+  type CoOwnedProject,
+  type OwnProject,
+  type Waiting,
+} from "./readContract";
 
 import type { Background, BackgroundInput } from "@/background/contracts";
 import type { CallEvent } from "@/calls/eventContract";
@@ -72,6 +77,12 @@ export interface ProfileRead {
   readonly papers: Papers;
   /** Projects someone else started that the person co-owns. */
   readonly coOwned: readonly CoOwnedProject[];
+  /** The person's own Work Projects, each the record a board row is. */
+  readonly own: readonly OwnProject[];
+  /** Replies owed, credits to confirm and asks to approve. */
+  readonly waiting: readonly Waiting[];
+  /** Whether goals and parts are open to this account. */
+  readonly modelEnabled: boolean;
   /** Credits both sides kept, read for this person. */
   readonly credits: {
     readonly onProjects: readonly PublicEngagementCredit[];
@@ -87,6 +98,16 @@ export interface ProfileRead {
 
 export interface ProfileApi {
   read: () => Promise<ProfileRead>;
+  /**
+   * Remove one of the person's projects in one request: its asks are
+   * withdrawn and waiting credit requests taken back, then it is deleted.
+   */
+  removeProject: (workProjectId: string) => Promise<void>;
+  /** Who can see a project kept only as a Work Project, set on the Project itself. */
+  setWorkPrivacy: (
+    workProjectId: string,
+    privacy: "private" | "link" | "public",
+  ) => Promise<void>;
   /** Do what a yes on a question means. */
   act: (
     action: NonNullable<PendingQuestion["onYes"]>,
@@ -283,6 +304,24 @@ export const profileApi: ProfileApi = {
       body: JSON.stringify({ id }),
     });
   },
+  async setWorkPrivacy(workProjectId, privacy) {
+    await clientRequest(
+      `/api/builder/projects/${encodeURIComponent(workProjectId)}`,
+      {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ privacy }),
+      },
+    );
+  },
+  async removeProject(workProjectId) {
+    await clientRequest(
+      `/api/builder/projects/${encodeURIComponent(workProjectId)}/remove`,
+      { method: "POST" },
+      "Couldn’t remove it. Nothing changed; try again.",
+    );
+  },
+
   async rename(repo, naming) {
     const line = naming.description?.trim();
     await clientRequest("/api/project-import", {

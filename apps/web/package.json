@@ -54,7 +54,6 @@
     "test:coverage": "vitest run --coverage",
     "smoke:launch": "node scripts/smoke-launch-surface.mjs",
     "build-season:list": "tsx --conditions=react-server scripts/build-season-list.ts",
-    "build-season:art": "tsx scripts/build-season-folder-art.ts",
     "jobs:occupations": "tsx scripts/refresh-occupation-benchmarks.ts",
     "records:refresh": "tsx scripts/refresh-public-records.ts",
     "jobs:pull": "tsx scripts/refresh-jobs.ts --dry-run",

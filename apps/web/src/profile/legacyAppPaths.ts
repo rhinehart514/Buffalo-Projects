@@ -14,19 +14,25 @@ const LEGACY_APP_PATHS: ReadonlyMap<
   ["build", { to: "/app", status: 308 }],
   ["intelligence", { to: "/app", status: 308 }],
   ["actions", { to: "/app", status: 308 }],
-  // Projects and its private list are a view of Home; a project is kept
-  // private by its sharing level.
-  ["projects", { to: "/app?view=projects", status: 307 }],
-  ["private", { to: "/app?view=projects", status: 307 }],
-  // Home opens New project for ?new=1.
+  // Home is the project board. Its old views (This week, People, Jobs) and
+  // the separate Projects and private lists folded into it.
+  ["projects", { to: "/app", status: 308 }],
+  ["private", { to: "/app", status: 308 }],
+  ["people", { to: "/app", status: 308 }],
+  ["calls", { to: "/app", status: 308 }],
+  // Home opens New project for ?new=1, and on its GitHub choice for from=github.
   ["projects/new", { to: "/app?new=1", status: 307 }],
-  // People and Jobs are views of Home. Calls became Jobs.
-  ["people", { to: "/app?view=people", status: 307 }],
-  ["calls", { to: "/app?view=jobs", status: 307 }],
+  ["import", { to: "/app?new=1&from=github", status: 308 }],
   // Name, handle, picture and vouches live in Settings.
   ["profile", { to: "/app/settings#account", status: 308 }],
   ["profile/vouches", { to: "/app/settings#vouches", status: 308 }],
 ]);
+
+/**
+ * Home's old ways of looking (`?view=`, `?display=`, and the board variants
+ * under `?__variant=`) all became the one board. Their addresses land there.
+ */
+const RETIRED_HOME_PARAMS = ["view", "display", "__variant"] as const;
 
 /**
  * Where an old /app address goes now, with the query it came with carried
@@ -35,6 +41,21 @@ const LEGACY_APP_PATHS: ReadonlyMap<
 export function legacyAppRedirect(
   url: URL,
 ): { readonly location: URL; readonly status: 307 | 308 } | null {
+  if (/^\/app\/?$/u.test(url.pathname)) {
+    const retired = RETIRED_HOME_PARAMS.filter((key) =>
+      url.searchParams.has(key),
+    );
+    if (retired.length === 0) {
+      return null;
+    }
+    const location = new URL("/app", url);
+    const params = new URLSearchParams(url.search);
+    for (const key of retired) {
+      params.delete(key);
+    }
+    location.search = params.toString();
+    return { location, status: 308 };
+  }
   const match = /^\/app\/(.+?)\/?$/u.exec(url.pathname);
   const legacy = match?.[1] ? LEGACY_APP_PATHS.get(match[1]) : undefined;
   if (!legacy) {

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { nowLine } from "@/profile/dock/nowModel";
 import styles from "@/profile/Instrument.module.css";
+import { PublicPagesProvider } from "@/profile/ProfileShell";
 import { ProjectScreen } from "@/profile/ProjectScreen";
 import { ProjectsScreen } from "@/profile/ProjectsScreen";
 import { Screen } from "@/profile/Screen";
@@ -36,16 +37,31 @@ function Stale({
 }
 
 /**
- * /app and /app/project/owner/name: the screens of the profile, all drawn from
- * one read. This week, Projects, People and Jobs are views of /app (?view=projects, ?view=people, ?view=jobs).
+ * /app (the project board) and /app/project/owner/name (one project), both
+ * drawn from one read. The server says whether public pages are open.
  */
 export function ProfileRoute({
+  publicOpen,
+  ...props
+}: {
+  publicOpen: boolean;
+  screen?: "projects" | "project";
+  /** For the one-project screen: which project. */
+  projectId?: string;
+}) {
+  return (
+    <PublicPagesProvider value={publicOpen}>
+      <ProfileScreens {...props} />
+    </PublicPagesProvider>
+  );
+}
+
+function ProfileScreens({
   screen = "projects",
   projectId,
 }: {
   screen?: "projects" | "project";
-  /** For the one-project screen: which project. */
-  projectId?: string;
+  projectId?: string | undefined;
 }) {
   const profile = useProfile();
   if (profile.status !== "ready") {
@@ -64,9 +80,7 @@ export function ProfileRoute({
   const { model, actions } = profile;
   if (screen === "project") {
     const row = model.rows.find(
-      (item) =>
-        item.projectId === projectId ||
-        (item.coOwnerOf !== undefined && item.id === projectId),
+      (item) => item.projectId === projectId || item.id === projectId,
     );
     return (
       <Screen
@@ -96,9 +110,13 @@ export function ProfileRoute({
   return (
     <Screen you={model.you} now={nowLine(model)}>
       <Stale problem={profile.problem} onRetry={profile.retry} />
-      {/* The view is read from the address, which needs a boundary. */}
+      {/* New project is opened from the address, which needs a boundary. */}
       <Suspense fallback={null}>
-        <ProjectsScreen model={model} actions={actions} />
+        <ProjectsScreen
+          model={model}
+          actions={actions}
+          reload={profile.reload}
+        />
       </Suspense>
     </Screen>
   );

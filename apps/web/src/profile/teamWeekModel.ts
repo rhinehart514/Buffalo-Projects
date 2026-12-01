@@ -1,8 +1,55 @@
-// What the Team page says happened this week, and how it names a person's
-// shared work in a row. Pure: it reads the rows the profile already composed.
+// What one team can see, what the Team page says happened on it this week,
+// and how it names a person's shared work in a row. Pure.
 
 import type { PersonRef } from "./modelShared";
-import type { ProjectRow } from "./tableModel";
+import { composeTable, type ProjectRow } from "./tableModel";
+
+import { NO_PAPERS } from "@/papers/contracts";
+import { sharingOf } from "@/projectImport/model";
+import type { SharedWork } from "@/teams/client";
+import { NO_WANTS } from "@/wants/contracts";
+
+/**
+ * The rows one team can see: the viewer's own projects (each row says how far
+ * it is let out), and what each teammate on this team shares with it now. The
+ * profile's own teammate rows are for its first team, so they are never used
+ * here; another person's project shows only while they are on this team.
+ */
+export function teamRows(
+  own: readonly ProjectRow[],
+  team: { readonly id: string; readonly name: string },
+  work: SharedWork,
+  nowMs: number,
+): ProjectRow[] {
+  const mates = work.members
+    .filter((part) => part.person.uid !== work.viewer)
+    .map((part) => ({
+      uid: part.person.uid,
+      name: part.person.name,
+      login: part.person.login,
+      projects: part.projects,
+      checks: part.checks,
+      handoffs: part.handoffs,
+      levels: new Map(
+        Object.entries(part.choices).map(([repo, choice]) => [
+          repo,
+          sharingOf(choice),
+        ]),
+      ),
+    }));
+  const theirs = composeTable({
+    name: "",
+    state: null,
+    checks: [],
+    handoffs: [],
+    exchanges: [],
+    wants: NO_WANTS,
+    papers: NO_PAPERS,
+    team: { id: team.id, name: team.name, mates },
+    nowMs,
+  }).rows.filter((row) => row.owner);
+  return [...own.filter((row) => !row.owner), ...theirs];
+}
 
 /** One day on one project the team can see: what happened, and with whom. */
 export interface WeekEntry {

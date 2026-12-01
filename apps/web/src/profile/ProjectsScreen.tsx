@@ -1,7 +1,6 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -17,8 +16,6 @@ import { AnswerPanel } from "./AnswerPanel";
 import { Away } from "./Away";
 import { Bars } from "./Bars";
 import chrome from "./chrome/Chrome.module.css";
-import { ColumnHead } from "./chrome/ColumnHead";
-import { DisplayMenu } from "./chrome/DisplayMenu";
 import { KeysSheet } from "./chrome/KeysSheet";
 import { SelectionBar } from "./chrome/SelectionBar";
 import { EmptyLine } from "./EmptyLine";
@@ -26,29 +23,23 @@ import enter from "./Enter.module.css";
 import { Find } from "./Find";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
-import { ListsView } from "./Lists";
-import { buffaloDay } from "./listsModel";
 import { plural } from "./modelShared";
+import { rowFor, NeedsYou } from "./NeedsYou";
 import { onwardStep } from "./onwardStep";
 import { pictureMorph, projectPath } from "./paths";
-import { AddCheck, ResultCellView, ResultPanel } from "./Results";
 import { useRovingStops } from "./roving";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
 import { StageCell } from "./StageParts";
-import { BuffaloNow, Start } from "./Start";
+import { Start } from "./Start";
 import {
   broughtWords,
   type PersonRef,
   type ProjectRow,
   type TableModel,
 } from "./tableModel";
-import { TracksView, type TrackPart } from "./Tracks";
 import type { ProfileActions } from "./useProfile";
-import { useBoardVariant } from "./variants/variant";
-import { useView, type View } from "./view";
-import { ViewSwitch } from "./ViewSwitch";
-import { WeekView } from "./Week";
+import { waitingAbout, waitingAction } from "./waitingModel";
 
 import { say } from "@/components/patterns/Say/say";
 import { useReturnFocus } from "@/components/patterns/useReturnFocus";
@@ -64,57 +55,8 @@ import { WANT_WORDS, wantKindSchema, type WantKind } from "@/wants/contracts";
 
 type Opened = {
   readonly row: string;
-  /** A result opens as "result:<key>". */
-  readonly part: "sharing" | "reply" | `result:${string}` | TrackPart;
+  readonly part: "sharing" | "reply";
 } | null;
-
-/**
- * Tracks: where each project stands, two weeks back and two ahead.
- * Work: how far each project went. Results: what every check says about it.
- */
-type Layout = "tracks" | "work" | "results";
-const LAYOUTS: readonly Layout[] = ["tracks", "work", "results"];
-
-// HARNESS: only someone comparing board structures needs these.
-const BoardVariants = dynamic(() =>
-  import("./variants/BoardVariants").then((mod) => mod.BoardVariants),
-);
-
-/** Where this browser keeps the last layout someone picked. */
-const LAYOUT_KEY = "bp:projects-layout";
-
-/**
- * `?display=results` opens Projects laid out that way, so it can be linked.
- * Otherwise the layout last picked here, else Work: rows read at a glance,
- * where Tracks is mostly empty days until a project is opened or sent.
- */
-function layoutFromAddress(): Layout {
-  if (typeof window === "undefined") {
-    return "work";
-  }
-  const asked = new URLSearchParams(window.location.search)
-    .get("display")
-    ?.toLowerCase();
-  let kept: string | null = null;
-  try {
-    kept = window.localStorage.getItem(LAYOUT_KEY);
-  } catch {
-    kept = null;
-  }
-  return (
-    LAYOUTS.find((layout) => layout === asked) ??
-    LAYOUTS.find((layout) => layout === kept) ??
-    "work"
-  );
-}
-
-function keepLayout(layout: Layout): void {
-  try {
-    window.localStorage.setItem(LAYOUT_KEY, layout);
-  } catch {
-    // A private window keeps nothing; the next visit opens on Work.
-  }
-}
 
 /** Where a row sits in a run of selected rows, which decides how its plate is cut. */
 type Lift = "solo" | "first" | "middle" | "last";
@@ -205,7 +147,7 @@ function Wants({
                 .then(
                   () => {
                     say({
-                      text: "Saved. Calls now match this.",
+                      text: "Saved. Jobs now match this.",
                       irreversible: true,
                     });
                     onDone();
@@ -249,17 +191,15 @@ function Row({
   capsule,
   onOpen,
   onSelect,
-  onSend,
   onCursor,
   actions,
   you,
-  layout,
-  results,
+  waiting,
 }: {
   row: ProjectRow;
   index: number;
-  layout: Layout;
-  results: TableModel["results"];
+  /** The first thing on this project only the owner can move, if any. */
+  waiting: TableModel["waiting"][number] | undefined;
   opened: Opened;
   selected: boolean;
   lift: Lift | undefined;
@@ -270,8 +210,6 @@ function Row({
   capsule: ReactNode;
   onOpen: (next: Opened) => void;
   onSelect: () => void;
-  /** Send this one project: it is picked, and the send sheet opens. */
-  onSend: () => void;
   /** The keyboard reached this row, so the cursor is here now. */
   onCursor: () => void;
   actions: ProfileActions;
@@ -286,18 +224,7 @@ function Row({
       node.focus();
     }
   }, [cursor]);
-  // A layout change takes the focused row away; the cursor row has focus again.
-  useEffect(() => {
-    const lost =
-      !document.activeElement || document.activeElement === document.body;
-    if (cursor && lost) {
-      self.current?.focus();
-    }
-  }, [layout, cursor]);
-  // On Tracks this table is kept offstage: what is open belongs to the track,
-  // so a second copy of it never opens here (two menus fight over focus).
-  const mine =
-    layout !== "tracks" && opened?.row === row.id ? opened.part : null;
+  const mine = opened?.row === row.id ? opened.part : null;
   // One tab stop for the row; its controls join once it is focused or open.
   const roving = useRovingStops(self, mine !== null);
   const toggle = (part: NonNullable<Opened>["part"]) =>
@@ -305,7 +232,7 @@ function Row({
   const [fit] = row.fits;
   const more = row.people.length - FACES_SHOWN;
   const opens = Boolean(row.projectId || row.coOwnerOf);
-  const href = opens ? projectPath(row) : "/app?view=people";
+  const href = projectPath(row);
   const onward = onwardStep(row);
   const brought = broughtWords(row);
   return (
@@ -367,7 +294,7 @@ function Row({
         ) : null}
       </div>
       <div className={styles["sharedCell"]} role="cell">
-        {row.projectId && row.sharing.level ? (
+        {(row.projectId || row.workProjectId) && row.sharing.level ? (
           <>
             <button
               type="button"
@@ -410,93 +337,80 @@ function Row({
       <div className={styles["stageCell"]} role="cell">
         {row.product ? <StageCell product={row.product} /> : null}
       </div>
-      {layout === "results" ? (
-        <>
-          {results.map((column, at) => {
-            const cell = row.results[at];
-            return (
-              <div
-                key={column.key}
-                className={styles["resultCell"]}
-                role="cell"
-                data-label={column.label}
-              >
-                {cell && (row.projectId || row.owner) ? (
-                  <ResultCellView
-                    cell={cell}
-                    column={column}
-                    project={row.name}
-                    open={mine === `result:${column.key}`}
-                    onToggle={() => toggle(`result:${column.key}`)}
-                  />
-                ) : null}
-              </div>
-            );
-          })}
-          <div role="cell" aria-hidden className={styles["resultSpacer"]} />
-        </>
-      ) : (
-        <>
-          <div className={styles["opensCell"]} role="cell">
-            {/* A line needs a few weeks to say anything; until then, the count. */}
-            {row.opens.filter((week) => week > 0).length >= 3 ? (
-              <Bars
-                weeks={row.opens}
-                label={`${plural(row.opensTotal, "open", "opens", true)} in twelve weeks`}
-              />
-            ) : row.opensTotal > 0 ? (
-              <span className={styles["opensCount"]}>
-                {plural(row.opensTotal, "open", "opens", true)}
-              </span>
-            ) : row.projectId ? (
-              <span className={styles["faint"]}>None yet</span>
-            ) : null}
-          </div>
-          <div className={styles["peopleCell"]} role="cell">
-            {row.people.length > 0 ? (
-              <Link
-                href="/app?view=people"
-                className={styles["faces"]}
-                aria-label={plural(row.people.length, "person", "people", true)}
-              >
-                {row.people.slice(0, FACES_SHOWN).map((person) => (
-                  <Face key={person.name} person={person} />
-                ))}
-                {more > 0 ? (
-                  <span className={styles["label"]}>+{more}</span>
-                ) : null}
-              </Link>
-            ) : (
-              <span className={styles["faint"]}>—</span>
-            )}
-          </div>
-          <div className={styles["fitsCell"]} role="cell">
-            {fit ? (
-              <Link
-                href={fit.href}
-                className={styles["fit"]}
-                title={`${fit.name} · ${fit.from}`}
-              >
-                <Thumb name={fit.from} size="cover" />
-                <span>{fit.name}</span>
-                {fit.score ? (
-                  <span className={styles["mono"]} style={{ flex: "none" }}>
-                    {fit.score.met} of {fit.score.of}
-                  </span>
-                ) : row.fits.length > 1 ? (
-                  <span className={styles["mono"]} style={{ flex: "none" }}>
-                    +{row.fits.length - 1}
-                  </span>
-                ) : null}
-              </Link>
-            ) : (
-              <span className={styles["faint"]}>—</span>
-            )}
-          </div>
-        </>
-      )}
+      <>
+        <div className={styles["opensCell"]} role="cell">
+          {/* A line needs a few weeks to say anything; until then, the count. */}
+          {row.opens.filter((week) => week > 0).length >= 3 ? (
+            <Bars
+              weeks={row.opens}
+              label={`${plural(row.opensTotal, "open", "opens", true)} in twelve weeks`}
+            />
+          ) : row.opensTotal > 0 ? (
+            <span className={styles["opensCount"]}>
+              {plural(row.opensTotal, "open", "opens", true)}
+            </span>
+          ) : row.projectId ? (
+            <span className={styles["faint"]}>None yet</span>
+          ) : null}
+        </div>
+        <div className={styles["peopleCell"]} role="cell">
+          {row.people.length > 0 ? (
+            <span
+              className={styles["faces"]}
+              aria-label={plural(row.people.length, "person", "people", true)}
+            >
+              {row.people.slice(0, FACES_SHOWN).map((person) => (
+                <Face key={person.name} person={person} />
+              ))}
+              {more > 0 ? (
+                <span className={styles["label"]}>+{more}</span>
+              ) : null}
+            </span>
+          ) : (
+            <span className={styles["faint"]}>—</span>
+          )}
+        </div>
+        <div className={styles["fitsCell"]} role="cell">
+          {fit ? (
+            <Link
+              href={fit.href}
+              className={styles["fit"]}
+              title={`${fit.name} · ${fit.from}`}
+            >
+              <Thumb name={fit.from} size="cover" />
+              <span>{fit.name}</span>
+              {fit.score ? (
+                <span className={styles["mono"]} style={{ flex: "none" }}>
+                  {fit.score.met} of {fit.score.of}
+                </span>
+              ) : row.fits.length > 1 ? (
+                <span className={styles["mono"]} style={{ flex: "none" }}>
+                  +{row.fits.length - 1}
+                </span>
+              ) : null}
+            </Link>
+          ) : (
+            <span className={styles["faint"]}>—</span>
+          )}
+        </div>
+      </>
       <div className={styles["next"]} role="cell">
-        {row.next.question ? (
+        {waiting ? (
+          // What only the owner can move comes first, named for who waits.
+          <>
+            <Link
+              href={href}
+              className={styles["nextText"]}
+              data-tone="yours"
+              title={waitingAbout(waiting)}
+            >
+              {waitingAction(waiting)}
+            </Link>
+            <span className={styles["label"]} title={waitingAbout(waiting)}>
+              {waitingAbout(waiting)}
+            </span>
+          </>
+        ) : row.next.question ? (
           <>
             <button
               type="button"
@@ -547,22 +461,12 @@ function Row({
               </span>
             ) : null}
           </>
-        ) : onward ? (
+        ) : onward && !onward.send ? (
           // Nothing is waiting: the row says what would move it a step on.
           <>
-            {onward.send ? (
-              <button
-                type="button"
-                className={styles["nextText"]}
-                onClick={onSend}
-              >
-                {onward.text}
-              </button>
-            ) : (
-              <Link href={href} className={styles["nextText"]}>
-                {onward.text}
-              </Link>
-            )}
+            <Link href={href} className={styles["nextText"]}>
+              {onward.text}
+            </Link>
             {onward.meta ? (
               <span className={styles["label"]}>{onward.meta}</span>
             ) : null}
@@ -574,7 +478,7 @@ function Row({
       {/* What floats under the row still belongs to one of its cells. */}
       <div className={styles["floats"]} role="cell">
         <AnimatePresence mode="wait" initial={false}>
-          {mine === "reply" && row.next.question && layout !== "tracks" ? (
+          {mine === "reply" && row.next.question ? (
             <AnswerPanel
               key="reply"
               question={row.next.question}
@@ -582,23 +486,6 @@ function Row({
               onAnswer={actions.answer}
               onClose={() => onOpen(null)}
             />
-          ) : mine?.startsWith("result:") ? (
-            (() => {
-              const key = mine.slice("result:".length);
-              const at = results.findIndex((column) => column.key === key);
-              const column = results[at];
-              const cell = row.results[at];
-              return column && cell ? (
-                <ResultPanel
-                  key={mine}
-                  cell={cell}
-                  column={column}
-                  row={row}
-                  actions={actions}
-                  onClose={() => onOpen(null)}
-                />
-              ) : null;
-            })()
           ) : null}
         </AnimatePresence>
         {capsule}
@@ -606,13 +493,6 @@ function Row({
     </div>
   );
 }
-
-const VIEW_TITLE: Record<View, string> = {
-  week: "This week",
-  projects: "Projects",
-  people: "People",
-  jobs: "Jobs",
-};
 
 /**
  * Projects: the table at the centre of the profile. A row is something you
@@ -625,47 +505,37 @@ const VIEW_TITLE: Record<View, string> = {
 export function ProjectsScreen({
   model,
   actions,
+  reload,
 }: {
   model: TableModel;
   actions: ProfileActions;
+  /** Read everything again, after an answer given in place. */
+  reload: () => void;
 }) {
   const router = useRouter();
   const [opened, setOpened] = useState<Opened>(null);
-  const [layout, setLayout] = useState<Layout>(layoutFromAddress);
-  useEffect(() => keepLayout(layout), [layout]);
-  // Projects, or the same days by person or by call.
-  const view = useView();
-  // HARNESS: board variants replace the table while ?__variant= is set.
-  const boardVariant = useBoardVariant();
-  const lanes = view !== "projects" || boardVariant !== null;
-  // The tab's title and focus follow the view, which changes without a page load.
   const heading = useRef<HTMLHeadingElement>(null);
-  const shownView = useRef(view);
   useEffect(() => {
-    document.title = `${VIEW_TITLE[view]} | Buffalo Projects`;
-    if (shownView.current !== view) {
-      shownView.current = view;
-      heading.current?.focus({ preventScroll: true });
-    }
-  }, [view]);
-  const [addingCheck, setAddingCheck] = useState(false);
+    document.title = "Projects | Buffalo Projects";
+  }, []);
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [changing, setChanging] = useState(false);
-  // /app?new=1 (where /app/projects/new and sign-in returns land) opens New project.
-  const askedNew = useSearchParams().get("new") === "1";
+  // /app?new=1 (where /app/projects/new, /app/import and sign-in returns
+  // land) opens New project; from=github opens it on its GitHub choice.
+  const address = useSearchParams();
+  const askedNew = address.get("new") === "1";
+  const fromGitHub = address.get("from") === "github";
   const [adding, setAdding] = useState(askedNew);
   const [working, setWorking] = useState<string | null>(null);
   const [keysOpen, setKeysOpen] = useState(false);
 
   const shown = model.rows;
   const pickable = shown.filter((row) => row.projectId);
-  // A column nobody has a value in isn't drawn (Work only; Results has its own).
-  const noPeople =
-    layout !== "results" && model.rows.every((row) => row.people.length === 0);
-  const noFits =
-    layout !== "results" && model.rows.every((row) => row.fits.length === 0);
+  // A column nobody has a value in isn't drawn.
+  const noPeople = model.rows.every((row) => row.people.length === 0);
+  const noFits = model.rows.every((row) => row.fits.length === 0);
   const chosen = new Set(selected);
   const picked = pickable.filter((row) => chosen.has(row.id));
   const clear = () => {
@@ -791,26 +661,9 @@ export function ProjectsScreen({
   }
 
   // The key handler is bound once; it reaches this render's values through here.
-  const keys = useRef({
-    picked,
-    shown,
-    cursor,
-    toAll,
-    copyLinks,
-    clear,
-    table: !lanes,
-  });
+  const keys = useRef({ picked, shown, cursor, toAll, copyLinks, clear });
   useEffect(() => {
-    // People and Calls have no rows to move over.
-    keys.current = {
-      picked,
-      shown: lanes ? [] : shown,
-      cursor,
-      toAll,
-      copyLinks,
-      clear,
-      table: !lanes,
-    };
+    keys.current = { picked, shown, cursor, toAll, copyLinks, clear };
   });
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -820,7 +673,6 @@ export function ProjectsScreen({
         now.clear();
         setChanging(false);
         setAdding(false);
-        setAddingCheck(false);
         setCursor(null);
         return;
       }
@@ -871,22 +723,6 @@ export function ProjectsScreen({
       } else if (event.key === "?") {
         event.preventDefault();
         setKeysOpen((now) => !now);
-      } else if (event.key === "b" && !any && now.table) {
-        event.preventDefault();
-        // Display gave focus back after a click; this key is not a press of
-        // it, so it must not light a keyboard ring on the button.
-        const held = document.activeElement;
-        if (
-          held instanceof HTMLElement &&
-          held.matches('[aria-keyshortcuts="b"]')
-        ) {
-          held.blur();
-        }
-        setOpened(null);
-        setLayout(
-          (current) =>
-            LAYOUTS[(LAYOUTS.indexOf(current) + 1) % LAYOUTS.length] ?? "work",
-        );
       } else if (event.key === "n" && !any) {
         event.preventDefault();
         setAdding(true);
@@ -916,9 +752,9 @@ export function ProjectsScreen({
   // Someone with nothing of their own still sees what their team shares.
   // Everyone else starts from what they're after, not from what they made.
   if (
-    (view === "projects" || view === "week") &&
     !model.connected &&
-    !model.rows.some((row) => row.owner)
+    !model.rows.some((row) => row.owner) &&
+    model.waiting.length === 0
   ) {
     return <Start model={model} actions={actions} />;
   }
@@ -951,84 +787,6 @@ export function ProjectsScreen({
           : "solo";
   };
 
-  // What the line under the title says: the projects' own readout, or how many
-  // people and calls there are to look at.
-  const waitingOnYou = model.people.filter((person) => person.question).length;
-  const today = buffaloDay(model.nowMs);
-  const roles = model.calls.filter((call) => call.kind === "job");
-  const jobsFit = roles.filter((call) => call.apply).length;
-  const jobsApplied = roles.length - jobsFit;
-  const weekEnd = new Date(Date.parse(`${today}T12:00:00Z`) + 6 * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
-  const inWeek = model.calls.filter(
-    (call) =>
-      call.kind === "event" &&
-      call.closes !== undefined &&
-      call.closes >= today &&
-      call.closes <= weekEnd,
-  );
-  const eventsThisWeek = inWeek.length;
-  const goingThisWeek = inWeek.filter((call) => call.going).length;
-  const readout: TableModel["readout"] =
-    // Each view's line says what is in it and what is waiting, never a setting.
-    view === "people"
-      ? [
-          {
-            text:
-              model.people.length > 0
-                ? plural(model.people.length, "person", "people", true)
-                : "Who's hosting in Buffalo soon",
-            tone: "quiet",
-          },
-          ...(waitingOnYou > 0
-            ? [
-                {
-                  text: `${waitingOnYou} waiting on you`,
-                  tone: "yours" as const,
-                },
-              ]
-            : []),
-        ]
-      : view === "week"
-        ? [
-            ...(waitingOnYou > 0
-              ? [
-                  {
-                    text: `${waitingOnYou} waiting on you`,
-                    tone: "yours" as const,
-                  },
-                ]
-              : [{ text: "Nothing waiting on you", tone: "quiet" as const }]),
-            {
-              text: `${eventsThisWeek} events this week`,
-              tone: "quiet" as const,
-            },
-            ...(goingThisWeek > 0
-              ? [{ text: `going to ${goingThisWeek}`, tone: "quiet" as const }]
-              : []),
-          ]
-        : view === "jobs"
-          ? [
-              jobsFit > 0
-                ? {
-                    text: `${jobsFit} ${jobsFit === 1 ? "fits" : "fit"} your projects`,
-                    tone: "yours" as const,
-                  }
-                : {
-                    text: "Roles in Buffalo, newest first",
-                    tone: "quiet" as const,
-                  },
-              ...(jobsApplied > 0
-                ? [
-                    {
-                      text: `applied to ${jobsApplied}`,
-                      tone: "quiet" as const,
-                    },
-                  ]
-                : []),
-            ]
-          : model.readout;
   // The send panel hangs under the last lifted row; the selection bar itself
   // floats at the foot of the window, so it is drawn once, below.
   const capsuleFor = (row: ProjectRow): ReactNode => (
@@ -1050,28 +808,21 @@ export function ProjectsScreen({
       <div className={styles["header"]}>
         <div className={styles["headerTitle"]}>
           <h1 ref={heading} tabIndex={-1} className={styles["title"]}>
-            {VIEW_TITLE[view]}
+            Projects
           </h1>
-          {/* One line under every title, so the title never moves. */}
+          {/* One line under the title, so the title never moves. */}
           <p className={styles["readout"]}>
-            {readout.map((item, index) => (
+            {model.readout.map((item, index) => (
               <span key={index} style={{ display: "contents" }}>
                 {index > 0 ? <span aria-hidden>·</span> : null}
-                {item.href ? (
-                  <Link
-                    href={item.href}
-                    data-tone={item.tone === "yours" ? "yours" : undefined}
-                  >
-                    {item.text}
-                  </Link>
-                ) : (
-                  <span>{item.text}</span>
-                )}
+                <span>{item.text}</span>
               </span>
             ))}
-            {/* What you're after, once said; until then the plate below asks.
-                Emails about your projects are in Settings › Alerts. */}
-            {lanes || model.askWants || changing || !model.sentence ? null : (
+            {/* What you're after, once said. Emails about your projects are
+                in Settings › Alerts. */}
+            {changing ||
+            !model.sentence ||
+            model.wants.wants.length === 0 ? null : (
               <>
                 <span aria-hidden>·</span>
                 <button type="button" onClick={() => setChanging(true)}>
@@ -1093,34 +844,34 @@ export function ProjectsScreen({
               }
             }}
           />
-          {view === "people" || view === "jobs" ? null : (
-            <button
-              type="button"
-              className={cn(
-                styles["primary"],
-                styles["newProject"],
-                chrome["hinted"],
-              )}
-              style={{ "--hint-gap": "8px" } as CSSProperties}
-              aria-expanded={adding}
-              aria-keyshortcuts="n"
-              title="New project (n)"
-              data-new-project=""
-              onClick={() => setAdding((open) => !open)}
-            >
-              <Icon name="plus" />
-              New project
-              <span className={chrome["hint"]}>
-                <Key>n</Key>
-              </span>
-            </button>
-          )}
+          <button
+            type="button"
+            className={cn(
+              styles["primary"],
+              styles["newProject"],
+              chrome["hinted"],
+            )}
+            style={{ "--hint-gap": "8px" } as CSSProperties}
+            aria-expanded={adding}
+            aria-keyshortcuts="n"
+            title="New project (n)"
+            data-new-project=""
+            onClick={() => setAdding((open) => !open)}
+          >
+            <Icon name="plus" />
+            New project
+            <span className={chrome["hint"]}>
+              <Key>n</Key>
+            </span>
+          </button>
           <AnimatePresence>
             {adding ? (
               <AddProject
                 key="add"
                 actions={actions}
                 rows={model.rows}
+                fromGitHub={fromGitHub}
+                onAdded={reload}
                 onClose={() => setAdding(false)}
               />
             ) : null}
@@ -1129,91 +880,30 @@ export function ProjectsScreen({
       </div>
 
       <AnimatePresence initial={false}>
-        {(model.askWants && view === "week") || changing ? (
+        {changing ? (
           <Wants
             key="wants"
             model={model}
             actions={actions}
             onDone={() => setChanging(false)}
-            focusIn={changing}
+            focusIn
           />
         ) : null}
       </AnimatePresence>
 
       <Away events={model.away} nowMs={model.nowMs} />
 
-      <div className={styles["layoutBar"]}>
-        <ViewSwitch view={view} />
-        {lanes ? null : (
-          <DisplayMenu
-            layout={layout}
-            onChange={(next) => {
-              setOpened(null);
-              setLayout(next);
-            }}
-          />
-        )}
-      </div>
-      {!lanes && layout === "results" && model.results.length === 0 ? (
-        <p className={styles["mono"]}>
-          Nothing checked yet. Press + and your agent checks every project for
-          one thing.
-        </p>
-      ) : null}
-      {view === "week" ? <WeekView model={model} actions={actions} /> : null}
-      {view === "projects" && boardVariant ? (
-        <BoardVariants rows={model.rows} active={boardVariant} />
-      ) : null}
-      {view === "people" || view === "jobs" ? (
-        <ListsView key={view} view={view} model={model} actions={actions} />
-      ) : null}
-      {!lanes && layout === "tracks" ? (
-        <TracksView
-          model={model}
-          rows={shown}
-          actions={actions}
-          opened={opened}
-          onOpen={setOpened}
-          selected={selected}
-          lifts={shown.map((_, index) => liftOf(index))}
-          cursor={cursor}
-          onSelect={(id) =>
-            setSelected((current) =>
-              current.includes(id)
-                ? current.filter((one) => one !== id)
-                : [...current, id],
-            )
-          }
-          onCursor={setCursor}
-          capsule={capsuleFor}
-        />
-      ) : null}
-      {/* Kept mounted and moved offstage rather than display: none, so
-          showing it again never replays a picture or a word. */}
+      <NeedsYou waiting={model.waiting} rows={model.rows} onChanged={reload} />
+
       <div
-        data-offstage={layout === "tracks" || lanes ? "" : undefined}
-        inert={layout === "tracks" || lanes}
-        className={cn(
-          styles["table"],
-          layout === "tracks" || lanes ? "" : enter["view"],
-          layout === "results" ? styles["resultsTable"] : "",
-        )}
+        className={cn(styles["table"], enter["view"])}
         role="table"
         aria-label="Your projects"
         data-empty-people={noPeople ? "" : undefined}
-        data-empty-results={
-          layout === "results" && model.results.length === 0 ? "" : undefined
-        }
         data-empty-fits={noFits ? "" : undefined}
         data-empty-opens={
           noPeople && noFits && shown.every((row) => row.opensTotal === 0)
             ? ""
-            : undefined
-        }
-        style={
-          layout === "results"
-            ? // SAFETY: a custom property is a valid style key that React's type omits.
-              ({ "--results": model.results.length } as CSSProperties)
             : undefined
         }
       >
@@ -1236,75 +926,25 @@ export function ProjectsScreen({
               <Check state={all} />
             </button>
           </span>
-          {(layout === "results"
-            ? ["Project", "Who can see", "Stage"]
-            : ["Project", "Who can see", "Stage", "Opens", "People", "Fits"]
-          ).map((label) => (
-            <span
-              key={label}
-              role="columnheader"
-              className={
-                label === "Opens"
-                  ? styles["opensHead"]
-                  : label === "People"
-                    ? styles["peopleHead"]
-                    : label === "Fits"
-                      ? styles["fitsHead"]
-                      : undefined
-              }
-            >
-              {label}
-            </span>
-          ))}
-          {layout === "results" ? (
-            <>
-              {model.results.map((column) => (
-                <span
-                  key={column.key}
-                  role="columnheader"
-                  className={styles["resultHead"]}
-                >
-                  {column.connection ? (
-                    <ColumnHead column={column} />
-                  ) : (
-                    <>
-                      <span>{column.label}</span>
-                      <span className={styles["mono"]}>
-                        {column.by}
-                        {column.unchecked ? " · unchecked" : ""}
-                      </span>
-                    </>
-                  )}
-                </span>
-              ))}
-              <span role="columnheader" className={styles["addColumn"]}>
-                <button
-                  type="button"
-                  className={styles["quiet"]}
-                  data-size="small"
-                  aria-label="Add a column"
-                  aria-expanded={addingCheck}
-                  onClick={() => {
-                    // One popover at a time: "Add a column" closes a result's.
-                    setOpened(null);
-                    setAddingCheck((on) => !on);
-                  }}
-                >
-                  <Icon name="plus" size={14} />
-                </button>
-                <AnimatePresence>
-                  {addingCheck ? (
-                    <AddCheck
-                      key="add"
-                      rows={shown}
-                      actions={actions}
-                      onClose={() => setAddingCheck(false)}
-                    />
-                  ) : null}
-                </AnimatePresence>
+          {["Project", "Who can see", "Stage", "Opens", "People", "Fits"].map(
+            (label) => (
+              <span
+                key={label}
+                role="columnheader"
+                className={
+                  label === "Opens"
+                    ? styles["opensHead"]
+                    : label === "People"
+                      ? styles["peopleHead"]
+                      : label === "Fits"
+                        ? styles["fitsHead"]
+                        : undefined
+                }
+              >
+                {label}
               </span>
-            </>
-          ) : null}
+            ),
+          )}
           <span role="columnheader">Next</span>
         </div>
         {shown.map((row, index) => (
@@ -1312,21 +952,14 @@ export function ProjectsScreen({
             key={row.id}
             row={row}
             index={index}
-            layout={layout}
-            results={model.results}
+            waiting={model.waiting.find((item) => rowFor([row], item))}
             opened={opened}
             selected={chosen.has(row.id)}
             lift={liftOf(index)}
             cursor={cursor === row.id}
             stop={row.id === stopId}
             onCursor={() => setCursor(row.id)}
-            onOpen={(next) => {
-              // One popover at a time: a row's panel closes "Add a column".
-              if (next) {
-                setAddingCheck(false);
-              }
-              setOpened(next);
-            }}
+            onOpen={setOpened}
             onSelect={() =>
               setSelected((current) =>
                 current.includes(row.id)
@@ -1334,48 +967,28 @@ export function ProjectsScreen({
                   : [...current, row.id],
               )
             }
-            onSend={() => {
-              setSelected([row.id]);
-              setSending(true);
-            }}
             actions={actions}
             you={model.you}
-            capsule={layout === "tracks" ? null : capsuleFor(row)}
+            capsule={capsuleFor(row)}
           />
         ))}
       </div>
 
-      {shown.length === 0 && !lanes ? (
-        model.rows.length === 0 ? (
-          <EmptyLine
-            text="No projects yet."
-            action="Paste a link to add one"
-            hint="n"
-            onAct={() => setAdding(true)}
-          />
-        ) : (
-          <EmptyLine text="Nothing by that name." />
-        )
+      {shown.length === 0 ? (
+        <EmptyLine
+          text="No projects yet."
+          action="Paste a link to add one"
+          hint="n"
+          onAct={() => setAdding(true)}
+        />
       ) : null}
 
       <div className={styles["footnote"]}>
-        <KeysSheet open={keysOpen} onOpenChange={setKeysOpen} list={!lanes} />
+        <KeysSheet open={keysOpen} onOpenChange={setKeysOpen} />
       </div>
 
-      {/* A short table leaves the page to Buffalo: what is coming up and the
-          newest roles, across the room the rows don't need. */}
-      {!lanes && view === "projects" && model.rows.length < 6 ? (
-        <div className={styles["belowTable"]}>
-          <BuffaloNow
-            calls={model.calls}
-            want={model.wants.wants[0] ?? null}
-            across
-          />
-        </div>
-      ) : null}
-
       <AnimatePresence>
-        {picked.length > 0 && !sending && !lanes ? (
+        {picked.length > 0 && !sending ? (
           <SelectionBar
             key="selection"
             count={picked.length}

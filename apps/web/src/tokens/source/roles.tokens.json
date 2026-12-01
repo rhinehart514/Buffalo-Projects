@@ -286,9 +286,8 @@
           "modes": {
             "theme": {
               "night": {
-                "media": "(prefers-color-scheme: dark)",
-                "attribute": false,
-                "$description": "Follows the OS, so a profile can go dark inside the light lake shell. Kept as is in Phase 1; the shell should own the theme (blueprint 4.4)."
+                "attribute": true,
+                "$description": "Set by data-theme=\"night\" on the shell, the same axis as the lake. Nothing sets it today, so the Instrument stays day with the rest of the product instead of following the OS on its own."
               }
             }
           }

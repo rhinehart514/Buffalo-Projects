@@ -22,9 +22,10 @@ export type Audience = "owner" | "visitor";
 /**
  * Who a fact reaches, as the owner reads it. A word, never a dot. Statements
  * say Only you or Public; past roles, which are shown or not as a set, say
- * Shown or Hidden. Visitors never see one.
+ * Shown or Hidden; what others said, which only the owner sees, says Kept or
+ * Hidden. Visitors never see one.
  */
-export type Reach = "Only you" | "Public" | "Shown" | "Hidden";
+export type Reach = "Only you" | "Public" | "Shown" | "Hidden" | "Kept";
 
 /** Who stands behind a statement, and when they said it. */
 export interface Signer {
@@ -68,6 +69,8 @@ export interface WorkFact {
   readonly stage?: string | null | undefined;
   /** The people the owner named on it, kept when its sharing changes. */
   readonly team?: readonly string[] | undefined;
+  /** A vouch the owner kept rather than hid. Only the owner ever sees either. */
+  readonly kept?: boolean | undefined;
   /** Hidden by Buffalo Projects, so only Buffalo Projects can show it again. */
   readonly held?: true | undefined;
 }
@@ -165,6 +168,7 @@ export const recordFactsSchema: z.ZodType<RecordFacts> = z.object({
       detail: z.string().nullable().optional(),
       stage: z.string().nullable().optional(),
       team: z.array(z.string()).optional(),
+      kept: z.boolean().optional(),
       held: z.literal(true).optional(),
     }),
   ),
@@ -215,7 +219,7 @@ export interface WitnessRow {
   readonly who: string;
   readonly said: string;
   readonly standing: Standing;
-  /** Present for the owner only. */
+  /** Present for the owner only: Kept or Hidden. */
   readonly reach?: Reach | undefined;
   /** Hidden by Buffalo Projects: the owner has no control to change it. */
   readonly held?: true | undefined;
@@ -234,7 +238,10 @@ export interface RecordView {
   } | null;
   /** One row per thing they made or helped make. */
   readonly work: readonly WorkRow[];
-  /** What others who saw the work said, kept apart from the work itself. */
+  /**
+   * What others who saw the work said, kept apart from the work itself. Only
+   * the owner reads these: a vouch is never public.
+   */
   readonly witnessed: readonly WitnessRow[];
   readonly roles: {
     readonly statements: readonly StatementModel[];
@@ -369,7 +376,7 @@ function witnessRow(fact: WorkFact, audience: Audience): WitnessRow {
     who: fact.title,
     said: fact.line ?? fact.title,
     standing: { word: "Not confirmed", tone: "quiet", at: fact.at },
-    reach: reachOf(fact.isPublic, audience),
+    reach: audience === "owner" ? (fact.kept ? "Kept" : "Hidden") : undefined,
     held: fact.held,
   };
 }
@@ -425,7 +432,6 @@ export function recordView(facts: RecordFacts, audience: Audience): RecordView {
         }
       : null;
 
-  // A vouch the owner hid stays on their own page so they can show it again.
   const work = [
     ...facts.work
       .filter((fact) => fact.kind !== "vouch" && fact.isPublic)
@@ -475,11 +481,6 @@ export function visitorReads(facts: RecordFacts): string[] {
   }
   if (view.work.length > 0) {
     parts.push(plural(view.work.length, "piece of work", "pieces of work"));
-  }
-  if (view.witnessed.length > 0) {
-    parts.push(
-      plural(view.witnessed.length, "person who saw it", "people who saw it"),
-    );
   }
   if (view.roles) {
     parts.push(plural(view.roles.statements.length, "past role", "past roles"));

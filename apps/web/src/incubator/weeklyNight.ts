@@ -16,12 +16,11 @@ export const WEEKLY_COHORT_NIGHT = {
   timeZone: BUFFALO_TIME_ZONE,
   place: "469 Franklin",
   address: "469 Franklin Street, Buffalo, NY",
-  spacePath: "/spaces/469-franklin",
   cost: "Free",
   path: "/cohorts/october-13",
   calendarDescription: `Every ${WEEKLY_DAY}, come build. Startup people and business leaders in one room. Free.`,
   calendarPath: "/cohorts/october-13/calendar.ics",
-  joinPath: "/cohorts/interest",
+  joinPath: "/cohorts/october-13#updates",
 } as const;
 
 /** "Tuesdays, 6–9 pm" — the confirmed meeting time, for public copy. */

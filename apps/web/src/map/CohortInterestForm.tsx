@@ -303,7 +303,7 @@ export function CohortInterestForm({
         onCheckedChange={setCommunicationConsent}
         label={
           isCohortSignup
-            ? "Email me about these cohorts. Unsubscribe anytime."
+            ? "Email me about Tuesday nights. Unsubscribe anytime."
             : "Email me about the planned working room. I can unsubscribe at any time."
         }
         className={
@@ -325,7 +325,7 @@ export function CohortInterestForm({
           <EmailDoorField
             actionLabel="Sign up with email"
             intent={{ kind: "cohortInterest", payload }}
-            sentNote={`Open the link and you’re signed up for the cohorts. Cohorts meet ${WEEKLY_MEETING_TIME}; participation is confirmed separately.`}
+            sentNote={`Open the link and you’re on the list. Tuesday nights run ${WEEKLY_MEETING_TIME}; no registration needed to come.`}
             onSent={() => {
               forgetCohortMembership();
               if (AnalyticsService.getConsentState() === "granted") {
@@ -347,7 +347,7 @@ export function CohortInterestForm({
               role="status"
             >
               {isCohortSignup && groups.length === 0
-                ? "Choose a cohort, then tick the box to continue."
+                ? "Choose a group, then tick the box to continue."
                 : "Tick the box to continue."}
             </p>
           </>

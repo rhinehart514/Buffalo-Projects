@@ -111,7 +111,7 @@ export function CohortTicket({ onNavigate }: { onNavigate: () => void }) {
               <Link href={WEEKLY_COHORT_NIGHT.joinPath} onClick={onNavigate} />
             }
           >
-            Join the cohort
+            Get updates
             <ArrowRight size={16} aria-hidden />
           </ButtonLink>
         )}

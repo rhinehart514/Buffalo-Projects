@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
-import { PUBLIC_FOOTER_LINKS } from "./publicNavigation";
+import { PUBLIC_FOOTER_GROUPS } from "./publicNavigation";
 
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { cn } from "@/lib/utils";
@@ -41,6 +41,10 @@ function FooterAccount() {
   );
 }
 
+function footerGroupId(label: string): string {
+  return `footer-${label.toLowerCase().replaceAll(" ", "-")}`;
+}
+
 export function PublicShellFooter() {
   return (
     <footer
@@ -62,39 +66,68 @@ export function PublicShellFooter() {
           </Link>
           <FooterAccount />
         </div>
-        <nav aria-label="Footer" className="min-w-0">
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-0 sm:grid-cols-3">
-            {PUBLIC_FOOTER_LINKS.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className={cn(linkClass, "inline-flex min-h-11 items-center")}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <a
-                href="https://x.com/buffaloprojects"
-                target="_blank"
-                rel="noreferrer"
-                className={cn(linkClass, "inline-flex min-h-11 items-center")}
+        <nav
+          aria-label="Footer"
+          className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3"
+        >
+          {PUBLIC_FOOTER_GROUPS.map((group) => (
+            <section
+              key={group.label}
+              aria-labelledby={footerGroupId(group.label)}
+            >
+              <h2
+                id={footerGroupId(group.label)}
+                className="text-sm font-medium text-[var(--bp-text)]"
               >
-                Updates on X ↗
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.linkedin.com/company/buffalo-projects/"
-                target="_blank"
-                rel="noreferrer"
-                className={cn(linkClass, "inline-flex min-h-11 items-center")}
-              >
-                LinkedIn ↗
-              </a>
-            </li>
-          </ul>
+                {group.label}
+              </h2>
+              <ul className="mt-1 grid">
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className={cn(
+                        linkClass,
+                        "inline-flex min-h-11 items-center",
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+                {group.label === "Buffalo Projects" ? (
+                  <>
+                    <li>
+                      <a
+                        href="https://x.com/buffaloprojects"
+                        target="_blank"
+                        rel="noreferrer"
+                        className={cn(
+                          linkClass,
+                          "inline-flex min-h-11 items-center",
+                        )}
+                      >
+                        Updates on X ↗
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href="https://www.linkedin.com/company/buffalo-projects/"
+                        target="_blank"
+                        rel="noreferrer"
+                        className={cn(
+                          linkClass,
+                          "inline-flex min-h-11 items-center",
+                        )}
+                      >
+                        LinkedIn ↗
+                      </a>
+                    </li>
+                  </>
+                ) : null}
+              </ul>
+            </section>
+          ))}
         </nav>
       </div>
     </footer>

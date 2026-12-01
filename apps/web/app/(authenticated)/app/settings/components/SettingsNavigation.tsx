@@ -5,7 +5,7 @@ import chrome from "@/profile/chrome/Chrome.module.css";
 export const SETTINGS_SECTIONS = [
   { id: "account", label: "Account" },
   { id: "alerts", label: "Alerts" },
-  { id: "vouches", label: "Vouches" },
+  { id: "vouches", label: "What others said" },
   { id: "sources", label: "Connections" },
   { id: "danger", label: "Delete account" },
 ] as const;

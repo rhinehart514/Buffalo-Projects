@@ -14,6 +14,9 @@ import { useAuthStore } from "@/stores/authStore";
  */
 const PublicPagesContext = createContext(false);
 
+/** For a screen that draws its own shell (/app and one project). */
+export const PublicPagesProvider = PublicPagesContext.Provider;
+
 export function usePublicPagesOpen(): boolean {
   return useContext(PublicPagesContext);
 }

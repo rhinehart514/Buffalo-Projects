@@ -2,9 +2,9 @@
   "instrument": {
     "$type": "color",
     "$extensions": {
-      "buffalo.about": "Frontier Instrument foundation, tier 1: the raw values behind the profile surfaces (--fi-*). Each key emits --fi-<key>. A key that an instrument role references (roles.tokens.json) is emitted as an alias of that role, so the value lives once. Night values sit in $extensions.buffalo.modes under theme.night; the generator places them where the instrument scope's theme trigger says (today the OS colour scheme)."
+      "buffalo.about": "Frontier Instrument foundation, tier 1: the raw values behind the profile surfaces (--fi-*). Each key emits --fi-<key>. A key that an instrument role references (roles.tokens.json) is emitted as an alias of that role, so the value lives once. Night values sit in $extensions.buffalo.modes under theme.night; the generator places them where the instrument scope's theme trigger says (data-theme=\"night\", which nothing sets yet)."
     },
-    "$description": "The colours of the profile surfaces (Frontier Instrument). Light is a cool ramp, one blue. Dark follows the system: a cool near-black field, plates one step lighter (raised is lighter here, as pressed-in was darker), no pure white, lighter shadows with a 4 % top edge, and dark text on the blue fill. Four text steps. In light, 1 to 3 hold 4.5:1 on field, plate, sunk and sunk2 (2: 8.1, 3: 4.85 at the lowest, on sunk2). Step 4 is for what may fade (a disabled word, a tick); it is 4.5 on field and 3.8 on sunk2, so nothing you must read uses it. The field is near-white and a plate is white: depth is the plate's edge and shadow, not a grey ground. In dark all four hold 4.5:1 on all four surfaces. The tones hold 4.5:1 as words on every surface, sunk2 included.",
+    "$description": "The colours of the profile surfaces (Frontier Instrument). Light is a cool ramp, one blue. Night (data-theme=\"night\"): a cool near-black field, plates one step lighter (raised is lighter here, as pressed-in was darker), no pure white, lighter shadows with a 4 % top edge, and dark text on the blue fill. Four text steps. In light, 1 to 3 hold 4.5:1 on field, plate, sunk and sunk2 (2: 8.1, 3: 4.85 at the lowest, on sunk2). Step 4 is for what may fade (a disabled word, a tick); it is 4.5 on field and 3.8 on sunk2, so nothing you must read uses it. The field is near-white and a plate is white: depth is the plate's edge and shadow, not a grey ground. In dark all four hold 4.5:1 on all four surfaces. The tones hold 4.5:1 as words on every surface, sunk2 included.",
     "field": {
       "$value": "#f6f7f8",
       "$extensions": { "buffalo.modes": { "theme.night": "#0b0d10" } }
@@ -52,17 +52,17 @@
       }
     },
     "blue": {
-      "$value": "#1e5be6",
-      "$description": "fills, rings, focus; text uses --fi-blue-text",
+      "$value": "{foundation.primary}",
+      "$description": "fills, rings, focus; text uses --fi-blue-text. The lake action blue, so the product has one primary.",
       "$extensions": { "buffalo.modes": { "theme.night": "#6f97ff" } }
     },
     "blue-text": {
-      "$value": "#1a51d0",
-      "$description": "5.25 on sunk2, 5.77 sunk, 6.25 field",
+      "$value": "{foundation.accentInk}",
+      "$description": "The lake's blue as text.",
       "$extensions": { "buffalo.modes": { "theme.night": "#8aabff" } }
     },
     "blue-press": {
-      "$value": "#1647b8",
+      "$value": "{foundation.primaryHover}",
       "$extensions": { "buffalo.modes": { "theme.night": "#5b86f0" } }
     },
     "blue-soft": {

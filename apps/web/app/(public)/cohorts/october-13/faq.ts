@@ -1,5 +1,5 @@
-/** What people ask before their first Tuesday. A room to hang out, talk, and
- *  build if you want to — not a structured work session. */
+/** What people ask before their first Tuesday. A check-in, not co-working
+ *  (docs/product.md, 10/14). */
 export const FAQ = [
   {
     question: "What is this?",
@@ -9,7 +9,7 @@ export const FAQ = [
   {
     question: "What happens on a Tuesday?",
     answer:
-      "Mostly people talking: about what they’re working on, what they’re stuck on, what they want to try. If you want to build, grab a seat and build. There’s no agenda, no presentations, and no pressure to produce anything.",
+      "A check-in, not co-working. Everyone shares what got done and what’s next, then there’s open time for feedback. No slides and no pressure to have something finished.",
   },
   {
     question: "Do I have to be working on something?",

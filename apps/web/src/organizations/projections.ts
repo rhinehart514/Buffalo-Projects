@@ -337,7 +337,7 @@ function organizationProjection(
     ),
   );
   const generatedAt = options.generatedAt ?? new Date().toISOString();
-  const correctionHref = `/organizations/${organization.slug}/corrections`;
+  const correctionHref = `/organizations/${organization.slug}#corrections`;
 
   return Object.freeze({
     schemaVersion: ORGANIZATION_CONTRACT_VERSION,

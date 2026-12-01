@@ -88,26 +88,19 @@ describe("⌘K find", () => {
     ).toContain("Copy link for selection");
   });
 
-  it("finds a call by a word of its name, which the old filter could not", () => {
+  it("finds an event by a word of its name, on its own public page", () => {
     const [group] = findGroups(model, "coffee", false);
-    expect(group).toMatchObject({
-      kind: "call",
-      label: "Events, jobs and public buyers",
-    });
+    expect(group).toMatchObject({ kind: "call", label: "Events and jobs" });
     expect(group?.items[0]).toMatchObject({
       label: "Buffalo Open Coffee Club",
-      href: "/app?event=e1",
+      href: "/events/e1",
     });
   });
 
-  it("finds projects and people, and opens each in place", () => {
+  it("finds a project and opens it", () => {
     expect(flat(findGroups(model, "puck", false))[0]).toMatchObject({
       kind: "project",
       href: "/app/project/me/puckapi",
-    });
-    expect(flat(findGroups(model, "pat", false))[0]).toMatchObject({
-      kind: "person",
-      href: "/app?view=people&person=pat-doe",
     });
   });
 
@@ -120,8 +113,8 @@ describe("⌘K find", () => {
   });
 
   it("puts Buffalo's open roles above the actions, each on the employer's posting", () => {
-    const groups = withRoles(findGroups(model, "show", false), {
-      query: "show",
+    const groups = withRoles(findGroups(model, "team", false), {
+      query: "team",
       total: 12,
       roles: [
         {
@@ -146,8 +139,8 @@ describe("⌘K find", () => {
       {
         id: "role:all",
         kind: "role",
-        label: "All 12 roles for “show”",
-        href: "/jobs?q=show",
+        label: "All 12 roles for “team”",
+        href: "/jobs?q=team",
       },
     ]);
   });

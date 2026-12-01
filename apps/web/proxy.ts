@@ -2,6 +2,8 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { retiredBuildAreaRedirect } from "@/components/public/asksIndex";
+import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
+import { intelligenceEnabled } from "@/intelligence/policy";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 import { legacyAppRedirect } from "@/profile/legacyAppPaths";
@@ -33,8 +35,8 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
 }
 
 /**
- * `/join` supports explicit collaboration and account handoffs.
- * Public cohort interest starts on the dedicated Open Cohort route.
+ * `/join` supports explicit collaboration and account handoffs. A bare visit
+ * has nothing to hand off, so it goes to sign-in.
  */
 function isAccountHandoff(request: NextRequest): boolean {
   const token = request.nextUrl.searchParams.get("token");
@@ -70,6 +72,59 @@ function hasAuthCookie(incoming: NextRequest): boolean {
 
 const MANAGE_OPERATOR_PAGE = /^\/manage\/(intelligence|actions)\/?$/u;
 
+// Retired or merged pages and where each now lives. Prefix entries also take
+// every address under them.
+const MERGED_PAGES: readonly (readonly [string, string])[] = [
+  // Account creation and sign-in are one email door. An organization claim
+  // keeps its destination in ?redirect=.
+  ["/signup", "/signin"],
+  ["/cohorts", WEEKLY_COHORT_NIGHT.path],
+  ["/cohorts/october-13/open-house", WEEKLY_COHORT_NIGHT.path],
+  ["/open-cohort", WEEKLY_COHORT_NIGHT.path],
+  ["/cohorts/interest", `${WEEKLY_COHORT_NIGHT.path}#updates`],
+  ["/spaces/469-franklin", WEEKLY_COHORT_NIGHT.path],
+  ["/spaces/register", "/organizations/add"],
+  ["/spaces", WEEKLY_COHORT_NIGHT.path],
+  ["/early-access", "/organizations/add"],
+  ["/reports", "/data/jobs#reports"],
+  ["/methodology/jobs-and-events", "/data/jobs#method"],
+  ["/chatgpt", "/developers#chatgpt"],
+  ["/guides/wny-ai-resources", "/guides/learn-ai-buffalo"],
+  ["/admin/actions", "/admin"],
+];
+const MERGED_PREFIXES: readonly (readonly [string, string])[] = [
+  // Opportunity to Action was retired on November 29, 2026.
+  ["/start", "/"],
+  // The vision page and its folders, formerly Build Season, live on About.
+  ["/vision", "/about#building"],
+  ["/build-season", "/about#building"],
+];
+
+// An Organization's corrections page is the "Something wrong?" section of its page.
+const ORGANIZATION_CORRECTIONS = /^\/organizations\/([^/]+)\/corrections$/u;
+
+function mergedPageDestination(url: URL): URL | null {
+  const path = url.pathname.replace(/(.)\/$/u, "$1");
+  const exact = MERGED_PAGES.find(([from]) => from === path)?.[1];
+  const prefixed = MERGED_PREFIXES.find(
+    ([from]) => path === from || path.startsWith(`${from}/`),
+  )?.[1];
+  const correction = ORGANIZATION_CORRECTIONS.exec(path)?.[1];
+  const destination =
+    exact ??
+    prefixed ??
+    (correction ? `/organizations/${correction}#corrections` : undefined);
+  if (!destination) {
+    return null;
+  }
+  const next = new URL(destination, url);
+  // The old query (a campaign tag, a sign-in destination) travels along.
+  for (const [key, value] of url.searchParams) {
+    next.searchParams.append(key, value);
+  }
+  return next;
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -95,18 +150,17 @@ export function proxy(request: NextRequest) {
 
   if (pathname === "/join" && !isAccountHandoff(request)) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/open-cohort", request.url), 307),
+      NextResponse.redirect(new URL("/signin", request.url), 308),
     );
   }
 
-  // The October 13 open house has passed; its links land on the weekly night.
-  // Answer 308 here: a page-level permanentRedirect streams behind the root
-  // loading boundary and returns 200, and framework config redirects are
-  // reserved against legacy-route sprawl by assert-launch-surface.mjs.
-  if (pathname === "/cohorts/october-13/open-house") {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/cohorts/october-13", request.url), 308),
-    );
+  // Pages folded into another page answer 308 to their new home here: a
+  // page-level permanentRedirect streams behind the loading boundary and
+  // returns 200, and framework config redirects are reserved against
+  // legacy-route sprawl by assert-launch-surface.mjs.
+  const merged = mergedPageDestination(request.nextUrl);
+  if (merged) {
+    return applySecurityHeaders(NextResponse.redirect(merged, 308));
   }
 
   // Chat and discovery search exist only while BUFFALO_INTELLIGENCE_ENABLED is
@@ -116,7 +170,7 @@ export function proxy(request: NextRequest) {
     (pathname === "/chat" ||
       pathname === "/intelligence" ||
       pathname.startsWith("/intelligence/")) &&
-    process.env["BUFFALO_INTELLIGENCE_ENABLED"] !== "1"
+    !intelligenceEnabled()
   ) {
     return applySecurityHeaders(
       NextResponse.rewrite(new URL("/_not-found", request.url), {
@@ -155,22 +209,17 @@ export function proxy(request: NextRequest) {
     );
   }
 
-  // Build Season became the vision page; its address and each folder's
-  // address move with it, query intact.
-  if (pathname === "/build-season" || pathname.startsWith("/build-season/")) {
-    const vision = request.nextUrl.clone();
-    vision.pathname = pathname.replace(/^\/build-season/u, "/vision");
-    return applySecurityHeaders(NextResponse.redirect(vision, 308));
-  }
-
   // The /manage workspace was retired on November 15, 2026 (ADR 0006). Its two
   // operator pages moved under /admin; everything else lands on the team page.
   if (pathname === "/manage" || pathname.startsWith("/manage/")) {
     const operatorPage = MANAGE_OPERATOR_PAGE.exec(pathname);
-    const destination = new URL(
-      operatorPage ? `/admin/${operatorPage[1]}` : "/app/team",
-      request.url,
-    );
+    // The actions page retired with Opportunity to Action; admin is its home.
+    const operatorPath = operatorPage
+      ? operatorPage[1] === "actions"
+        ? "/admin"
+        : `/admin/${operatorPage[1]}`
+      : "/app/team";
+    const destination = new URL(operatorPath, request.url);
     return applySecurityHeaders(NextResponse.redirect(destination, 308));
   }
 
@@ -181,9 +230,14 @@ export function proxy(request: NextRequest) {
     );
   }
 
-  if (pathname === "/cohorts") {
+  // The map's old Cohorts panel (/?cohorts) lands on the page for Tuesday
+  // nights.
+  if (pathname === "/" && request.nextUrl.searchParams.has("cohorts")) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/?cohorts=1", request.url), 307),
+      NextResponse.redirect(
+        new URL(WEEKLY_COHORT_NIGHT.path, request.url),
+        308,
+      ),
     );
   }
 
@@ -195,6 +249,18 @@ export function proxy(request: NextRequest) {
   }
 
   if (hasAuthCookie(request)) {
+    // The operator page calls notFound() behind the signed-in loading
+    // boundary, which streams a 200; answer the real 404 here.
+    if (
+      /^\/admin\/intelligence\/?$/u.test(pathname) &&
+      !intelligenceEnabled()
+    ) {
+      return applySecurityHeaders(
+        NextResponse.rewrite(new URL("/_not-found", request.url), {
+          status: 404,
+        }),
+      );
+    }
     return applySecurityHeaders(NextResponse.next());
   }
 

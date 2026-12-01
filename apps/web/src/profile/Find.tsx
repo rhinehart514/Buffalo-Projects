@@ -25,7 +25,6 @@ import styles from "./Instrument.module.css";
 import { useRoleSearch } from "./jobsFeed";
 import { shortcutAllowed } from "./keys";
 import type { TableModel } from "./tableModel";
-import { showView } from "./view";
 
 import { FLOAT } from "@/components/motion/float";
 import { Icon } from "@/components/ui/Icon";
@@ -33,7 +32,7 @@ import { Key } from "@/components/ui/Key";
 import { cn } from "@/lib/utils";
 
 /**
- * ⌘K: find a project, a person or a call, or do one of a few things, from one
+ * ⌘K: find a project, an event or a job, or do one of a few things, from one
  * field. Arrow keys walk the list, Enter opens, Escape closes it and returns
  * focus to where ⌘K was pressed.
  */
@@ -135,14 +134,6 @@ export function Find({
       window.open(item.href, "_blank", "noopener,noreferrer");
     } else if (item.href) {
       router.push(item.href);
-    } else if (item.action === "view-week") {
-      showView("week");
-    } else if (item.action === "view-projects") {
-      showView("projects");
-    } else if (item.action === "view-people") {
-      showView("people");
-    } else if (item.action === "view-jobs") {
-      showView("jobs");
     } else if (item.action) {
       onAction(item.action);
     }
@@ -181,8 +172,8 @@ export function Find({
             }
             autoComplete="off"
             spellCheck={false}
-            placeholder="Find a project, person, event or job"
-            aria-label="Find a project, person or opportunity"
+            placeholder="Find a project, event or job"
+            aria-label="Find a project, event or job"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);

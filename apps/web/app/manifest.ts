@@ -38,9 +38,9 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/icons/shortcut-log.png", sizes: "96x96" }],
       },
       {
-        name: "Spaces",
-        short_name: "Spaces",
-        url: "/spaces",
+        name: "Organizations",
+        short_name: "Organizations",
+        url: "/organizations",
         icons: [{ src: "/icons/shortcut-projects.png", sizes: "96x96" }],
       },
     ],

@@ -26,10 +26,9 @@ export function yourTeamName(
 }
 
 /**
- * Whether a person's row has a button: you leave your own place, an owner
- * removes the others, and the owner can't leave their own team (with nobody
- * else on it there is nothing to leave; with others, ownership passes by
- * join date only if the owner's membership ends, which this page never does).
+ * Whether a person's row has a button: you leave your own place and an owner
+ * removes the others. The owner's row has none: they hand the team over first
+ * (then leave like anyone) or delete it, both from the page's head.
  */
 export function rowMove(
   viewerIsOwner: boolean,

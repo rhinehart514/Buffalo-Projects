@@ -125,8 +125,7 @@ export function RoleFindings({
         Openings are grouped by the O*NET-SOC occupation a model coded from each
         posting ({role.title}, SOC {role.socCode}). Only part of the jobs index
         is coded, so this page can miss openings for the same work listed under
-        another title.{" "}
-        <Link href="/methodology/jobs-and-events">How the index works</Link>
+        another title. <Link href="/data/jobs#method">How the index works</Link>
       </p>
       <p className={styles["attribution"]}>{ONET_ATTRIBUTION}</p>
     </div>

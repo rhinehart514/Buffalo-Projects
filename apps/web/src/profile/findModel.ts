@@ -1,25 +1,13 @@
-// What ⌘K finds: projects, people, calls, and a few actions, matched on plain
-// words. Pure: everything comes from the TableModel.
+// What ⌘K finds: projects, events and jobs, and a few actions, matched on
+// plain words. Pure: everything comes from the TableModel.
 
-import { callHref, projectPath } from "./paths";
+import { projectPath } from "./paths";
 import type { TableModel } from "./tableModel";
 
-export type FindKind =
-  | "project"
-  | "person"
-  | "call"
-  | "role"
-  | "elsewhere"
-  | "action";
+export type FindKind = "project" | "call" | "role" | "elsewhere" | "action";
 
 /** The actions the screen carries out itself; the rest are addresses. */
-export type FindAction =
-  | "new-project"
-  | "copy-links"
-  | "view-week"
-  | "view-projects"
-  | "view-people"
-  | "view-jobs";
+export type FindAction = "new-project" | "copy-links";
 
 export interface FindItem {
   readonly id: string;
@@ -44,8 +32,7 @@ export interface FindGroup {
 
 const GROUP_LABELS: Record<FindKind, string> = {
   project: "Projects",
-  person: "People",
-  call: "Events, jobs and public buyers",
+  call: "Events and jobs",
   role: "Open roles in Buffalo",
   elsewhere: "Nothing of yours matches. Look in Buffalo",
   action: "Actions",
@@ -53,9 +40,6 @@ const GROUP_LABELS: Record<FindKind, string> = {
 
 /** Most of one kind shown at once: the list stays a glance, not a table. */
 export const PER_GROUP = 5;
-
-export const personHref = (id: string): string =>
-  `/app?view=people&person=${encodeURIComponent(id)}`;
 
 function actions(selection: boolean): FindItem[] {
   return [
@@ -77,35 +61,7 @@ function actions(selection: boolean): FindItem[] {
           } satisfies FindItem,
         ]
       : []),
-    {
-      id: "v0",
-      kind: "action",
-      label: "Show this week",
-      key: "1",
-      action: "view-week",
-    },
-    {
-      id: "v1",
-      kind: "action",
-      label: "Show projects",
-      key: "2",
-      action: "view-projects",
-    },
-    {
-      id: "v2",
-      kind: "action",
-      label: "Show people",
-      key: "3",
-      action: "view-people",
-    },
-    {
-      id: "v3",
-      kind: "action",
-      label: "Show jobs",
-      key: "4",
-      action: "view-jobs",
-    },
-    { id: "team", kind: "action", label: "Team", key: "5", href: "/app/team" },
+    { id: "team", kind: "action", label: "Team", key: "2", href: "/app/team" },
     {
       id: "settings",
       kind: "action",
@@ -155,35 +111,19 @@ export function findGroups(
         ),
     },
     {
-      kind: "person",
-      label: GROUP_LABELS.person,
-      items: model.people
-        .filter((person) => all(person.name, person.sub))
-        .map(
-          (person): FindItem => ({
-            id: `person:${person.id}`,
-            kind: "person",
-            label: person.name,
-            hint: person.sub,
-            href: personHref(person.id),
-          }),
-        ),
-    },
-    {
       kind: "call",
       label: GROUP_LABELS.call,
+      // Public buyers' rules sit on the project they could be sold from.
       items: model.calls
-        .filter((call) => all(call.name, call.from))
+        .filter((call) => call.kind !== "rule" && all(call.name, call.from))
         .map(
           (call): FindItem => ({
             id: `call:${call.id}`,
             kind: "call",
             label: call.name,
             hint: call.from,
-            href: callHref(
-              call,
-              model.rows.find((row) => row.projectId && !row.owner),
-            ),
+            href: call.href,
+            external: call.external,
           }),
         ),
     },

@@ -5,7 +5,7 @@ import { renderBuildSeasonConfirmation } from "./confirmationEmail";
 const links = {
   to: "maya@example.com",
   unsubscribeUrl: "https://buffaloprojects.com/api/build-season/unsubscribe/t",
-  pageUrl: "https://buffaloprojects.com/vision/events",
+  pageUrl: "https://buffaloprojects.com/about#events",
 };
 
 describe("renderBuildSeasonConfirmation", () => {

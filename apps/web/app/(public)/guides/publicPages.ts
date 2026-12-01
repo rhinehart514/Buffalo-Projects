@@ -2,16 +2,16 @@ export const GUIDE_PATHS = {
   learnAi: "/guides/learn-ai-buffalo",
   aiEvents: "/guides/ai-events-buffalo",
   buffaloJobs: "/guides/buffalo-jobs",
-  wnyAi: "/guides/wny-ai-resources",
 } as const;
 const DISCOVERY = {
   "/guides/learn-ai-buffalo": {
     llms: {
-      label: "Beginner AI learning guide",
-      description: "Where to start learning AI in Buffalo.",
+      label: "Buffalo AI learning guide",
+      description:
+        "Where to start learning AI in Buffalo, plus regional AI programs and resources.",
     },
     agents: {
-      label: "Beginner AI learning guide",
+      label: "Buffalo AI learning guide and regional resources",
     },
   },
   "/guides/ai-events-buffalo": {
@@ -30,15 +30,6 @@ const DISCOVERY = {
     },
     agents: {
       label: "Buffalo and Western New York jobs guide",
-    },
-  },
-  "/guides/wny-ai-resources": {
-    llms: {
-      label: "Western New York AI resources",
-      description: "Regional AI programs and resources.",
-    },
-    agents: {
-      label: "Western New York AI resources",
     },
   },
 } as const;

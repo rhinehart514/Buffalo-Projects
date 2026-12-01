@@ -18,6 +18,7 @@ import {
   SAMPLE_RESPONSE,
   SURFACES,
 } from "./content";
+import { CopyUrl } from "./CopyUrl";
 import { Code, CodeBlock, DocSection, inlineLink, prose } from "./parts";
 import { ReportListing } from "./ReportListing";
 
@@ -191,6 +192,63 @@ function Quickstart() {
   );
 }
 
+const CHATGPT_PROMPTS = [
+  "Find Buffalo jobs that do not require a degree and disclose pay.",
+  "Find upcoming Buffalo events where I can meet other builders.",
+  "Help me compare public Buffalo opportunities for someone interested in manufacturing.",
+] as const;
+
+/** Step by step for ChatGPT, which takes one server for jobs and events. */
+function ChatGptSetup() {
+  return (
+    <div id="chatgpt" className="mt-12 scroll-mt-24">
+      <h3 className="text-base font-semibold text-foreground">
+        Add it to ChatGPT in about a minute
+      </h3>
+      <ol className={cn("mt-3 list-decimal space-y-3 pl-5", prose)}>
+        <li>
+          Open{" "}
+          <a
+            className={inlineLink}
+            href="https://chatgpt.com/plugins"
+            target="_blank"
+            rel="noreferrer"
+          >
+            ChatGPT Plugins
+          </a>
+          , select <strong className="text-foreground">+</strong>, then{" "}
+          <strong className="text-foreground">Add custom MCP server</strong>.
+        </li>
+        <li>
+          Name it <strong className="text-foreground">Buffalo Projects</strong>{" "}
+          and paste this server URL. It carries the jobs and events tools
+          together:
+          <CopyUrl value={PUBLIC_MCP_URL} />
+        </li>
+        <li>Leave authentication off. It reads public listings only.</li>
+        <li>
+          Confirm the warning, then select{" "}
+          <strong className="text-foreground">Create as a plugin</strong>.
+        </li>
+        <li>
+          Start a new chat, type <strong className="text-foreground">@</strong>,
+          and choose{" "}
+          <strong className="text-foreground">Buffalo Projects</strong>.
+        </li>
+      </ol>
+      <p className={cn("mt-4", prose)}>
+        Some work and school accounts turn off custom servers. If you don&apos;t
+        see the option, ask your workspace admin. Then try asking:
+      </p>
+      <ul className={cn("mt-3 space-y-2", prose)}>
+        {CHATGPT_PROMPTS.map((prompt) => (
+          <li key={prompt}>“{prompt}”</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function McpSetup() {
   return (
     <DocSection
@@ -230,18 +288,6 @@ function McpSetup() {
             Events if you want both.
           </p>
         </SetupStep>
-        <SetupStep title="ChatGPT">
-          <p>
-            Open ChatGPT Plugins, select{" "}
-            <strong className="text-foreground">+</strong>, then{" "}
-            <strong className="text-foreground">Add custom MCP server</strong>,
-            and paste <Code>{PUBLIC_MCP_URL}</Code>. It carries the jobs and
-            events tools together.{" "}
-            <Link className={inlineLink} href="/chatgpt">
-              Step-by-step ChatGPT setup
-            </Link>
-          </p>
-        </SetupStep>
         <SetupStep title="Other MCP clients">
           <p>
             Add a remote server with the Streamable HTTP URL. In a JSON
@@ -252,6 +298,7 @@ function McpSetup() {
           </CodeBlock>
         </SetupStep>
       </div>
+      <ChatGptSetup />
       <h3 className="mt-12 text-[16px] font-semibold text-foreground">Tools</h3>
       <ul className="mt-3 max-w-[70ch] space-y-2 text-[14px] leading-[1.6] text-foreground-secondary">
         <li>
@@ -417,10 +464,7 @@ function DataQuality() {
           the region, so this is a fraction of all Western New York openings.{" "}
           <Code>coverage.sourceCount</Code> says how many sources today&apos;s
           data came from.{" "}
-          <Link
-            className={inlineLink}
-            href="/methodology/jobs-and-events#coverage"
-          >
+          <Link className={inlineLink} href="/data/jobs#coverage-rules">
             Which jobs we cover
           </Link>{" "}
           lists the rules and every change to them.
@@ -457,10 +501,7 @@ function DataQuality() {
         <Limit title="Accuracy is checked every week">
           Each week we compare a sample of postings with the employer&apos;s
           site and publish the result.{" "}
-          <Link
-            className={inlineLink}
-            href="/methodology/jobs-and-events#accuracy"
-          >
+          <Link className={inlineLink} href="/data/jobs#accuracy">
             Accuracy log
           </Link>
         </Limit>

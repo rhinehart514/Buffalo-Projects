@@ -1,7 +1,12 @@
 import type { WorkEntry } from "@buffalo/schema";
 
+import { NO_BACKGROUND } from "@/background/contracts";
 import { listPublicBuilders } from "@/builders/service";
 import { buildProofVisibilitySummary } from "@/composition/proofVisibility";
+import {
+  resolvePublicBuilderRecord,
+  type PublicBuilderRecordProjection,
+} from "@/composition/publicBuilderReads";
 import type {
   BuilderReadModel,
   ProofVisibilitySummary,
@@ -9,12 +14,18 @@ import type {
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import type { Project } from "@/domain/projectContract";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
+import { visitorFacts } from "@/profile/public/record/recordFacts";
+import { recordView } from "@/profile/public/record/recordView";
+import type { ImportState } from "@/projectImport/model";
+import { readImportState } from "@/projectImport/store";
 import {
   getBuilderProjects,
   isProjectVisibleOnBuilderPage,
 } from "@/projects/repository";
 import { resolveVisibleProjectIds } from "@/projects/visibility";
 import { getWorkEntries } from "@/projects/workEntries";
+import { getSiteUrl } from "@/utils/env";
+import { NO_WANTS } from "@/wants/contracts";
 
 /** Anonymous-safe summary of one opted-in Builder for directory surfaces. */
 export interface PublicBuilderDirectoryEntry {
@@ -34,6 +45,14 @@ export interface PublicBuilderDirectoryEntry {
   }[];
   readonly visibleProjectCount: number;
   readonly publicWorkEntryCount: number;
+  /** The Work on their public page, counted exactly as the page counts it. */
+  readonly workCount: number;
+  /** The first three pieces of that Work, in the page's order. */
+  readonly work: readonly {
+    readonly id: string;
+    readonly title: string;
+    readonly href: string | null;
+  }[];
   readonly proofVisibility: ProofVisibilitySummary;
   readonly lastActiveAt: Date | null;
 }
@@ -42,6 +61,11 @@ export interface PublicBuilderDirectoryDependencies {
   readonly listPublicBuilders: () => Promise<BuilderReadModel[]>;
   readonly getBuilderProjects: (uid: string) => Promise<Project[]>;
   readonly getPublicWorkEntries: (uid: string) => Promise<WorkEntry[]>;
+  /** The anonymous read `/b/[handle]` renders from. */
+  readonly readPublicRecord: (
+    handle: string,
+  ) => ReturnType<typeof resolvePublicBuilderRecord>;
+  readonly readGrid: (uid: string) => Promise<ImportState | null>;
 }
 
 const defaultDependencies: PublicBuilderDirectoryDependencies = {
@@ -49,6 +73,9 @@ const defaultDependencies: PublicBuilderDirectoryDependencies = {
   getBuilderProjects,
   getPublicWorkEntries: (uid) =>
     getWorkEntries(uid, { publicOnly: true, limit: 20 }),
+  readPublicRecord: (handle) =>
+    resolvePublicBuilderRecord({ handle, siteUrl: getSiteUrl(), mode: "full" }),
+  readGrid: readImportState,
 };
 
 /**
@@ -68,14 +95,37 @@ export function isListableBuilder(
   );
 }
 
-/** A listed record needs something to show: a visible project or public update. */
-export function hasPublicRecord(
-  entry: Pick<
-    PublicBuilderDirectoryEntry,
-    "visibleProjectCount" | "publicWorkEntryCount"
-  >,
-): boolean {
-  return entry.visibleProjectCount > 0 || entry.publicWorkEntryCount > 0;
+/**
+ * The Work a visitor reads on `/b/[handle]`, through the same facts and view
+ * the page renders, so the directory never counts differently than the page.
+ * Null when that page does not open for an anonymous visitor.
+ */
+async function publicPageWork(
+  builder: BuilderReadModel,
+  deps: PublicBuilderDirectoryDependencies,
+) {
+  const [record, grid] = await Promise.all([
+    deps.readPublicRecord(builder.handle),
+    deps.readGrid(builder.uid),
+  ]);
+  if (record.status === "unavailable") {
+    throw new Error(`Public record for ${builder.handle} is unavailable`);
+  }
+  if (record.status === "not-found") {
+    return null;
+  }
+  // The full read always yields the full projection.
+  const projection = record.value as PublicBuilderRecordProjection;
+  return recordView(
+    visitorFacts({
+      projection,
+      grid,
+      wants: NO_WANTS,
+      background: NO_BACKGROUND,
+      profilesOpen: true,
+    }),
+    "visitor",
+  ).work;
 }
 
 function publicProjectHref(handle: string, project: Project): string {
@@ -85,11 +135,15 @@ function publicProjectHref(handle: string, project: Project): string {
 async function summarizeBuilder(
   builder: BuilderReadModel,
   deps: PublicBuilderDirectoryDependencies,
-): Promise<PublicBuilderDirectoryEntry> {
-  const [projects, workEntries] = await Promise.all([
+): Promise<PublicBuilderDirectoryEntry | null> {
+  const [projects, workEntries, pageWork] = await Promise.all([
     deps.getBuilderProjects(builder.uid),
     deps.getPublicWorkEntries(builder.uid),
+    publicPageWork(builder, deps),
   ]);
+  if (pageWork === null) {
+    return null;
+  }
   // An anonymous reader has no share token, so visibility resolves through
   // the single chokepoint with `token` omitted. The project list, counts, and
   // proof summary all read this one set; none re-derives the rule.
@@ -126,6 +180,12 @@ async function summarizeBuilder(
     })),
     visibleProjectCount: visibleProjects.length,
     publicWorkEntryCount: publicWorkEntries.length,
+    workCount: pageWork.length,
+    work: pageWork.slice(0, 3).map((row) => ({
+      id: row.id,
+      title: row.title,
+      href: row.href,
+    })),
     proofVisibility: buildProofVisibilitySummary({
       builder,
       projects,
@@ -138,10 +198,10 @@ async function summarizeBuilder(
 }
 
 /**
- * Opted-in public Builders with at least one visible project or public work
- * entry, most recently active first. Private, link-only, unlisted, and empty
- * profiles never appear. Storage failures propagate so each surface can
- * choose its own degraded state.
+ * Opted-in public Builders whose public page opens and shows Work, most
+ * recently active first. Private, link-only, unlisted, and empty profiles
+ * never appear. Storage failures propagate so each surface can choose its own
+ * degraded state.
  */
 export async function listPublicBuilderDirectory(
   options: { readonly limit?: number } = {},
@@ -156,5 +216,8 @@ export async function listPublicBuilderDirectory(
   const entries = await Promise.all(
     builders.map((builder) => summarizeBuilder(builder, deps)),
   );
-  return entries.filter(hasPublicRecord);
+  return entries.filter(
+    (entry): entry is PublicBuilderDirectoryEntry =>
+      entry !== null && entry.workCount > 0,
+  );
 }

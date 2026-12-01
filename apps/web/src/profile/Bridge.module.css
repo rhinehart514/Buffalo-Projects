@@ -21,9 +21,8 @@
   --surface-hover: 210 11% 89%; /* sunk2 */
   --border: 210 11% 89%;
   --input: 210 6% 49%; /* edge */
-  --ring: 222 80% 51%; /* blue */
-  --primary: 222 80% 51%;
-  --primary-foreground: 0 0% 100%;
+  /* --primary and --ring are not restated: the profile uses the lake's one
+     action blue, inherited from .bp-system. */
   --success: 152 70% 25%;
   --warning: 56 100% 18%;
   --destructive: 4 64% 41%;
@@ -41,31 +40,31 @@
   --ui-radius-control: var(--fi-r-control);
 }
 
-/* The same triplets in the dark values of Instrument.module.css. */
-@media (prefers-color-scheme: dark) {
-  .bridge {
-    --background: 210 16% 10%; /* plate */
-    --foreground: 210 14% 91%; /* ink */
-    --foreground-secondary: 212 8% 64%; /* muted */
-    --muted-foreground: 212 8% 64%;
-    --text-tertiary: 212 8% 64%;
-    --card: 210 16% 10%;
-    --popover: 210 16% 10%;
-    --secondary: 213 14% 12%; /* sunk */
-    --muted: 213 14% 12%;
-    --accent: 213 14% 12%;
-    --surface: 213 14% 12%;
-    --surface-elevated: 210 16% 10%;
-    --surface-hover: 213 13% 17%; /* sunk2 */
-    --border: 213 13% 17%;
-    --input: 210 8% 45%; /* edge */
-    --ring: 223 100% 72%; /* blue */
-    --primary: 223 100% 72%;
-    --primary-foreground: 216 19% 5%; /* on-blue */
-    --success: 150 54% 59%;
-    --warning: 55 57% 59%;
-    --destructive: 5 100% 75%;
-  }
+/* The same triplets in the night values of the Instrument, on the same
+   data-theme axis as the rest of the product. */
+[data-theme="night"] .bridge,
+.bridge[data-theme="night"] {
+  --background: 210 16% 10%; /* plate */
+  --foreground: 210 14% 91%; /* ink */
+  --foreground-secondary: 212 8% 64%; /* muted */
+  --muted-foreground: 212 8% 64%;
+  --text-tertiary: 212 8% 64%;
+  --card: 210 16% 10%;
+  --popover: 210 16% 10%;
+  --secondary: 213 14% 12%; /* sunk */
+  --muted: 213 14% 12%;
+  --accent: 213 14% 12%;
+  --surface: 213 14% 12%;
+  --surface-elevated: 210 16% 10%;
+  --surface-hover: 213 13% 17%; /* sunk2 */
+  --border: 213 13% 17%;
+  --input: 210 8% 45%; /* edge */
+  --ring: 223 100% 72%; /* blue */
+  --primary: 223 100% 72%;
+  --primary-foreground: 216 19% 5%; /* on-blue */
+  --success: 150 54% 59%;
+  --warning: 55 57% 59%;
+  --destructive: 5 100% 75%;
 }
 
 /* A control that is a pill in the profile is a pill here. */

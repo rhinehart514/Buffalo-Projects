@@ -85,7 +85,7 @@ describe("composeAway", () => {
       source: "me/site",
       detail: "Added the route.\nhttps://example.com/pr/1",
     });
-    expect(events[0]?.who).toBe("Your agent");
+    expect(events[0]?.who).toBe("Your assistant");
     expect(events[2]?.detail).toBe("Make /about answer.");
   });
 

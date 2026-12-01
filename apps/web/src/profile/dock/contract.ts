@@ -1,14 +1,9 @@
 // What the dock is given.
 import type { PersonRef } from "../tableModel";
-import { VIEWS, VIEW_KEYS, viewHref, type View } from "../view";
 
 export type DockHref = "/app" | "/app/team";
 
-/**
- * Two places: Home and Team. Home opens on This week; Projects, People and
- * Calls are other ways of looking at the same days there (keys 1–4), so the
- * dock has no place for them.
- */
+/** Two places: Projects (the board) and Team. */
 export interface DockItem {
   readonly href: DockHref;
   readonly label: string;
@@ -17,25 +12,12 @@ export interface DockItem {
 }
 
 export const DOCK_ITEMS: readonly DockItem[] = [
-  { href: "/app", label: "Home", hint: "1" },
-  { href: "/app/team", label: "Team", hint: "5" },
+  { href: "/app", label: "Projects", hint: "1" },
+  { href: "/app/team", label: "Team", hint: "2" },
 ];
 
-/**
- * Where a number key goes. 1–4 are the views of Home (This week, Projects,
- * People, Calls), 5 is Team; on Home a view switches in place, anywhere else
- * it opens /app on that view.
- */
-export function keyTarget(
-  key: string,
-):
-  | { readonly view: View; readonly href: string }
-  | { readonly href: DockHref }
-  | null {
-  const view = VIEWS.find((one) => VIEW_KEYS[one] === key);
-  if (view) {
-    return { view, href: viewHref(view) };
-  }
+/** Where a number key goes: 1 is Projects, 2 is Team. */
+export function keyTarget(key: string): { readonly href: DockHref } | null {
   const item = DOCK_ITEMS.find((one) => one.hint === key);
   return item ? { href: item.href } : null;
 }

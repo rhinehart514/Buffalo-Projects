@@ -1,5 +1,6 @@
 // The Team page's calls. Client-safe: only contracts and the request helper.
 
+import { storedCheckSchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import {
@@ -7,11 +8,15 @@ import {
   teamRoleSchema,
   teamSchema,
   type AgentRules,
+  type TeamInviteLine,
   type TeamView,
 } from "./contracts";
 
+import { repositoryTaskSchema } from "@/agentDelegation/repositoryTaskContracts";
 import { organizationInterestSchema } from "@/interest/contracts";
 import { clientRequest } from "@/lib/http/clientRequest";
+import { importedProjectSchema } from "@/projectImport/github";
+import { projectChoiceSchema } from "@/projectImport/model";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
@@ -65,19 +70,42 @@ const teamViewSchema = z.object({
     .nullable()
     .default(null),
 });
+// Each member's part as the server read it from who is on the team now, so a
+// person removed from the team takes their projects with them on the next read.
 const sharedSchema = z.object({
   members: z.array(
     z.object({
-      person: z.object({ uid: z.string(), name: z.string() }),
-      projects: z.array(z.object({ fullName: z.string(), name: z.string() })),
+      person: z.object({
+        uid: z.string(),
+        name: z.string(),
+        login: z.string().nullable(),
+      }),
+      projects: z.array(importedProjectSchema),
+      choices: z.record(z.string(), projectChoiceSchema),
+      checks: z.array(storedCheckSchema),
+      handoffs: z.array(repositoryTaskSchema),
+    }),
+  ),
+  /** Who asked: their own part holds their private work too. */
+  viewer: z.string(),
+});
+const inviteSchema = z.object({ url: z.string(), expiresAt: z.string() });
+const invitesSchema = z.object({
+  invites: z.array(
+    z.object({
+      token: z.string(),
+      url: z.string(),
+      label: z.string(),
+      invitedBy: z.string(),
+      createdAt: z.string(),
+      expiresAt: z.string(),
     }),
   ),
 });
-const inviteSchema = z.object({ url: z.string(), expiresAt: z.string() });
 const joinedSchema = z.object({ team: teamSchema });
 
 export type MyTeam = z.infer<typeof myTeamsSchema>["teams"][number];
-export type SharedWork = z.infer<typeof sharedSchema>["members"];
+export type SharedWork = z.infer<typeof sharedSchema>;
 
 // The shell, the Team screen, agent skills and settings all ask which teams
 // you are on as a page opens. One read answers them all for a few seconds, so
@@ -131,7 +159,7 @@ export const teamClient = {
           cache: "no-store",
         },
       ),
-    ).members;
+    );
   },
   async rename(teamId: string, name: string): Promise<void> {
     forgetMine();
@@ -160,6 +188,38 @@ export const teamClient = {
       ),
     ).url;
   },
+  async invites(teamId: string): Promise<TeamInviteLine[]> {
+    return invitesSchema.parse(
+      await clientRequest<unknown>(
+        `/api/teams/${encodeURIComponent(teamId)}/invites`,
+        { cache: "no-store" },
+      ),
+    ).invites;
+  },
+  async revokeInvite(teamId: string, token: string): Promise<void> {
+    await clientRequest(`/api/teams/${encodeURIComponent(teamId)}/invites`, {
+      method: "DELETE",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ token }),
+    });
+  },
+  async handOver(teamId: string, uid: string): Promise<void> {
+    forgetMine();
+    await clientRequest(
+      `/api/teams/${encodeURIComponent(teamId)}/members/${encodeURIComponent(uid)}`,
+      {
+        method: "PATCH",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ role: "owner" }),
+      },
+    );
+  },
+  async end(teamId: string): Promise<void> {
+    forgetMine();
+    await clientRequest(`/api/teams/${encodeURIComponent(teamId)}`, {
+      method: "DELETE",
+    });
+  },
   async remove(teamId: string, uid: string): Promise<void> {
     forgetMine();
     await clientRequest(
@@ -167,7 +227,8 @@ export const teamClient = {
       { method: "DELETE" },
     );
   },
-  async join(token: string): Promise<string> {
+  /** Resolves with the team joined, so the page can open on it. */
+  async join(token: string): Promise<{ id: string; name: string }> {
     forgetMine();
     return joinedSchema.parse(
       await clientRequest<unknown>(
@@ -176,6 +237,6 @@ export const teamClient = {
           method: "POST",
         },
       ),
-    ).team.name;
+    ).team;
   },
 };

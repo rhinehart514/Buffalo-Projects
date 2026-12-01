@@ -28,6 +28,7 @@ describe("ClaimOrganizationScreen", () => {
     render(
       <ClaimOrganizationFlow
         organization={organization}
+        betaOpen
         authLoading={false}
         getToken={mocks.getIdToken}
         initialize={mocks.initialize}
@@ -71,6 +72,7 @@ describe("ClaimOrganizationScreen", () => {
     render(
       <ClaimOrganizationFlow
         organization={organization}
+        betaOpen
         authLoading={false}
         getToken={mocks.getIdToken}
         initialize={mocks.initialize}
@@ -86,7 +88,7 @@ describe("ClaimOrganizationScreen", () => {
       screen.getByLabelText(/A page that shows it/),
       "https://example.org/team",
     );
-    await user.click(screen.getByRole("button", { name: "Send request" }));
+    await user.click(screen.getByRole("button", { name: "Send claim" }));
 
     await waitFor(() => expect(mocks.fetch).toHaveBeenCalledTimes(2));
     expect(mocks.fetch).toHaveBeenLastCalledWith(
@@ -102,10 +104,10 @@ describe("ClaimOrganizationScreen", () => {
       }),
     );
     expect(
-      await screen.findByRole("heading", { name: "Request sent" }),
+      await screen.findByRole("heading", { name: "Claim sent" }),
     ).toBeVisible();
     expect(
-      screen.getByText(/Nothing changes on the page until we approve it/),
+      screen.getByText(/Nothing changes on the page until we confirm you/),
     ).toBeVisible();
   });
 
@@ -123,6 +125,7 @@ describe("ClaimOrganizationScreen", () => {
     render(
       <ClaimOrganizationFlow
         organization={organization}
+        betaOpen
         authLoading={false}
         getToken={mocks.getIdToken}
         initialize={mocks.initialize}
@@ -133,15 +136,15 @@ describe("ClaimOrganizationScreen", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "The request is closed.",
+        name: "The claim is closed.",
       }),
     ).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Send request" }),
+      screen.queryByRole("button", { name: "Send claim" }),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Correct a public fact" }),
-    ).toHaveAttribute("href", "/organizations/test-organization/corrections");
+    ).toHaveAttribute("href", "/organizations/test-organization#corrections");
   });
 
   it("does not offer a request when stewardship is unavailable", async () => {
@@ -152,6 +155,7 @@ describe("ClaimOrganizationScreen", () => {
     render(
       <ClaimOrganizationFlow
         organization={organization}
+        betaOpen
         authLoading={false}
         getToken={mocks.getIdToken}
         initialize={mocks.initialize}
@@ -162,11 +166,11 @@ describe("ClaimOrganizationScreen", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "This page isn’t taking requests.",
+        name: "Someone already keeps it.",
       }),
     ).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Send request" }),
+      screen.queryByRole("button", { name: "Send claim" }),
     ).not.toBeInTheDocument();
   });
 
@@ -178,6 +182,7 @@ describe("ClaimOrganizationScreen", () => {
     render(
       <ClaimOrganizationFlow
         organization={organization}
+        betaOpen
         authLoading={false}
         getToken={mocks.getIdToken}
         initialize={mocks.initialize}
@@ -189,7 +194,7 @@ describe("ClaimOrganizationScreen", () => {
       await screen.findByLabelText(/A page that shows it/),
       "staff page",
     );
-    await user.click(screen.getByRole("button", { name: "Send request" }));
+    await user.click(screen.getByRole("button", { name: "Send claim" }));
     expect(
       screen.getByText("Say how you’re connected, so we can check it."),
     ).toBeVisible();
@@ -214,6 +219,7 @@ describe("ClaimOrganizationScreen", () => {
     render(
       <ClaimOrganizationFlow
         organization={organization}
+        betaOpen
         authLoading={false}
         getToken={mocks.getIdToken}
         initialize={mocks.initialize}
@@ -223,12 +229,111 @@ describe("ClaimOrganizationScreen", () => {
     );
     const reason = await screen.findByLabelText("How you’re connected");
     await user.type(reason, "I run the front desk.");
-    await user.click(screen.getByRole("button", { name: "Send request" }));
+    await user.click(screen.getByRole("button", { name: "Send claim" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Your request didn’t send.",
+      "Your claim didn’t send.",
     );
     expect(screen.getByLabelText("How you’re connected")).toHaveValue(
       "I run the front desk.",
+    );
+  });
+
+  it("stops a signed-in person the beta hasn't let in at the beta door, not the form", async () => {
+    mocks.fetch.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ admitted: false, waiting: true, place: 3 }),
+      ),
+    );
+
+    render(
+      <ClaimOrganizationFlow
+        organization={organization}
+        betaOpen={false}
+        authLoading={false}
+        getToken={mocks.getIdToken}
+        initialize={mocks.initialize}
+        initialized
+        userAvailable
+      />,
+    );
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Profiles, Teams and Organization pages are in a private beta.",
+      }),
+    ).toBeVisible();
+    expect(mocks.fetch.mock.calls[0]?.[0]).toBe("/api/account/beta");
+    expect(
+      mocks.fetch.mock.calls.some(
+        ([url]) => url === "/api/organizations/test-organization/claim",
+      ),
+    ).toBe(false);
+    expect(
+      screen.queryByLabelText("How you’re connected"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("lets an admitted person claim while the beta is closed", async () => {
+    mocks.fetch
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ admitted: true, waiting: false, place: null }),
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true, status: "available" })),
+      );
+
+    render(
+      <ClaimOrganizationFlow
+        organization={organization}
+        betaOpen={false}
+        authLoading={false}
+        getToken={mocks.getIdToken}
+        initialize={mocks.initialize}
+        initialized
+        userAvailable
+      />,
+    );
+
+    expect(await screen.findByLabelText("How you’re connected")).toBeVisible();
+  });
+
+  it("lets the requester withdraw a pending claim", async () => {
+    const user = userEvent.setup();
+    mocks.fetch
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true, status: "pending" })),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true, status: "withdrawn" })),
+      );
+
+    render(
+      <ClaimOrganizationFlow
+        organization={organization}
+        betaOpen
+        authLoading={false}
+        getToken={mocks.getIdToken}
+        initialize={mocks.initialize}
+        initialized
+        userAvailable
+      />,
+    );
+
+    await user.click(
+      await screen.findByRole("button", { name: "Withdraw claim" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Withdraw it" }));
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Nothing changed on the page.",
+      }),
+    ).toBeVisible();
+    expect(mocks.fetch).toHaveBeenLastCalledWith(
+      "/api/organizations/test-organization/claim",
+      expect.objectContaining({ method: "DELETE" }),
     );
   });
 });

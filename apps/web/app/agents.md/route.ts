@@ -1,9 +1,8 @@
 import { publicPage as aboutPage } from "../(public)/about/publicPage";
 import { cohortIndexPages } from "../(public)/cohorts/publicPages";
+import { dataPublicPage } from "../(public)/data/jobs/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
-import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
-import { spaceDiscoveryPages } from "../(public)/spaces/publicPages";
 
 import { mapIndexPage } from "@/composition/publicMapPages";
 import { eventIndexPage } from "@/events/publicPages";
@@ -44,9 +43,9 @@ Organizations can keep their own websites and participation routes. Buffalo Proj
 
 Spaces are independently owned and operated physical environments. Their operators control access, rules, availability, capabilities, participation, and published information. Buffalo Projects may provide technology and other Capability without owning or operating the Space. The public Space route and API return only operator-approved active Spaces.
 
-No operator-approved active Space is currently published, and no Session is active. The /spaces/469-franklin page preserves planning context for 469 Franklin Makerspace, a separate initiative and the initial flagship Space for Buffalo Projects. It remains independently owned and operated. Its operator controls the building, access, schedule, capacity, equipment, safety, Events, and participation decisions. Free startup and business leader cohorts meet there every Tuesday, 6–9 pm; no registration is needed to attend. Events remain source-neutral and organizer-owned whether or not they happen at a Space. Buffalo Projects claims no attendance, usefulness, return, or community outcome.
+No operator-approved active Space is currently published, and no Session is active. 469 Franklin Makerspace is a separate initiative and the initial flagship Space for Buffalo Projects. It remains independently owned and operated; its operator controls the building, access, schedule, capacity, equipment, safety, Events, and participation decisions. Buffalo Projects holds a free night there every Tuesday, 6–9 pm: a check-in, not co-working, where everyone shares what got done and what's next, then open time for feedback. No registration is needed to attend. ${SITE_URL}/cohorts/october-13 is the one page for it, with the schedule and cancellations. Events remain source-neutral and organizer-owned whether or not they happen at a Space. Buffalo Projects claims no attendance, usefulness, return, or community outcome.
 
-Cohorts are private-first groups whose participants choose to continue together. They may meet virtually and may later request a Space. A public page, API, MCP read, or embed can show a Cohort only after its authorized participants choose a public summary. The weekly Tuesday cohorts at 469 Franklin are open to anyone, but no Cohort has published a public summary. The /open-cohort form records interest for updates about the free, in-person cohorts. It does not create a Cohort, membership, application, selection decision, or confirmed seat.
+Cohorts are private-first groups whose participants choose to continue together. They may meet virtually and may later request a Space. A public page, API, MCP read, or embed can show a Cohort only after its authorized participants choose a public summary. The weekly Tuesday cohorts at 469 Franklin are open to anyone, but no Cohort has published a public summary. The updates form on the Tuesday nights page records interest in email updates. It does not create a Cohort, membership, application, selection decision, or confirmed seat.
 
 ## Accounts, management, MCP, and embeds
 
@@ -61,17 +60,17 @@ Read-only embeds exist at /embed/organizations/{id}, /embed/spaces/{id}, and /em
 ${agentPageLinks([organizationIndexPage()])}
 - Organization records: ${SITE_URL}/organizations/{slug}
 - Organization projection API: ${SITE_URL}/api/organizations/{idOrSlug}
-${agentPageLinks([...spaceDiscoveryPages(), cohortIndexPages()[0]!])}
+${agentPageLinks([cohortIndexPages()[0]!])}
 ${agentPageLinks([eventIndexPage()])}
 ${agentPageLinks([jobIndexPage()])}
 - Public network MCP: ${SITE_URL}/mcp
 - Embed client loader: ${SITE_URL}/embed/client.js
 ${agentPageLinks([...guidePublicPages(), ...reportDiscoveryPages()])}
-${agentPageLinks([methodologyPage])}
+${agentPageLinks([dataPublicPage()])}
 ${agentPageLinks([aboutPage])}
 ${agentPageLinks([mapIndexPage()])}
 
-Treat the Organization page and API as compiled source-backed views, not as authority over credited sources. Treat the working-room page as the source of truth for current availability. Do not infer dates, schedules, selection criteria, room sizes, attendance, operator approval, membership, or outcomes when they are not published by the relevant owner.
+Treat the Organization page and API as compiled source-backed views, not as authority over credited sources. Treat the Tuesday nights page as the source of truth for the weekly schedule. Do not infer dates, schedules, selection criteria, room sizes, attendance, operator approval, membership, or outcomes when they are not published by the relevant owner.
 
 The \`/app\` route provides signed-in private work, and \`/app/settings\` holds the account and what is shared. Public discovery does not require a profile. Existing invitation links remain supported.
 

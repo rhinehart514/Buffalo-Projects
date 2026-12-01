@@ -147,6 +147,16 @@ export interface OrganizationClaimRequestStore {
     organizationId: string,
     subjectId: string,
   ): Promise<OrganizationClaimRequest | null>;
+  /**
+   * The person who asked takes back their own pending request. Nobody else
+   * can: the request is keyed by its claimant, and a reviewer decides with
+   * `review`. The page reopens unless another claim is still waiting.
+   */
+  withdraw(input: {
+    readonly organizationId: string;
+    readonly subjectId: string;
+    readonly now?: Date | string;
+  }): Promise<OrganizationClaimRequest>;
 }
 
 export type OrganizationClaimRequestErrorCode =
@@ -352,7 +362,8 @@ export function createOrganizationClaimRequestStore(
                 transaction.get(slugReservationRef),
               ]);
             const existing = requestFromSnapshot(claimSnapshot);
-            if (existing) {
+            // A request its claimant withdrew can be asked again.
+            if (existing && existing.status !== "withdrawn") {
               if (existing.status === "pending") {
                 return { request: existing, created: false };
               }
@@ -415,7 +426,7 @@ export function createOrganizationClaimRequestStore(
               reviewedAt: null,
               reviewedBy: null,
               reviewReason: null,
-              revision: 1,
+              revision: (existing?.revision ?? 0) + 1,
             });
             const pendingOrganization = freezeOrganizationRecord(
               parseOrganizationRecord({
@@ -425,7 +436,11 @@ export function createOrganizationClaimRequestStore(
                 revision: organization.revision + 1,
               }),
             );
-            transaction.create(ref, requestDocumentData(request));
+            if (existing) {
+              transaction.set(ref, requestDocumentData(request));
+            } else {
+              transaction.create(ref, requestDocumentData(request));
+            }
             if (organization.stewardship === "pending") {
               // Other claimants can enter the same review queue without changing
               // the organization's revision or disturbing earlier requests.
@@ -563,6 +578,98 @@ export function createOrganizationClaimRequestStore(
         throw new OrganizationClaimRequestError(
           "repository_error",
           "Claim requests could not be listed",
+        );
+      }
+    },
+
+    async withdraw({ organizationId, subjectId, now: when }) {
+      const now = timestampValue(when);
+      const id = claimRequestId(organizationId, subjectId);
+      const requestRef = db
+        .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
+        .doc(id);
+      try {
+        return await afterOrganizationWrite(
+          db.runTransaction(async (transaction) => {
+            const current = requestFromSnapshot(
+              await transaction.get(requestRef),
+            );
+            if (!current || current.claimantSubjectId !== subjectId.trim()) {
+              throw new OrganizationClaimRequestError(
+                "unavailable",
+                "There is no claim request of yours to withdraw",
+              );
+            }
+            if (current.status === "withdrawn") {
+              return current;
+            }
+            if (current.status !== "pending") {
+              throw new OrganizationClaimRequestError(
+                "conflict",
+                "Claim request has already been reviewed",
+              );
+            }
+            const organizationRef = db
+              .collection(ORGANIZATIONS_COLLECTION)
+              .doc(current.organizationId);
+            const [organizationSnapshot, claimSnapshots] = await Promise.all([
+              transaction.get(organizationRef),
+              transaction.get(
+                db
+                  .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
+                  .where("organizationId", "==", current.organizationId),
+              ),
+            ]);
+            const organization = organizationFromSnapshot(organizationSnapshot);
+            const othersPending = claimSnapshots.docs.some(
+              (snapshot) =>
+                snapshot.id !== current.id &&
+                requestFromSnapshot(snapshot)?.status === "pending",
+            );
+            const withdrawn = organizationClaimRequestSchema.parse({
+              ...current,
+              status: "withdrawn",
+              updatedAt: now,
+              revision: current.revision + 1,
+            });
+            transaction.set(requestRef, requestDocumentData(withdrawn));
+            if (organization?.stewardship === "pending" && !othersPending) {
+              const reopened = freezeOrganizationRecord(
+                parseOrganizationRecord({
+                  ...organization,
+                  stewardship: "unclaimed",
+                  updatedAt: now,
+                  revision: organization.revision + 1,
+                }),
+              );
+              transaction.update(
+                organizationRef,
+                organizationDocumentData(reopened),
+              );
+              transaction.set(
+                organizationRef
+                  .collection(ORGANIZATION_REVISIONS_SUBCOLLECTION)
+                  .doc(`revision-${reopened.revision}-${current.id}`),
+                revisionDocumentData(
+                  reopened,
+                  current.claimantSubjectId,
+                  "Stewardship request withdrawn by its claimant",
+                  ["stewardship"],
+                  current.id,
+                  now,
+                ),
+              );
+            }
+            return withdrawn;
+          }),
+        );
+      } catch (error) {
+        if (error instanceof OrganizationClaimRequestError) {
+          throw error;
+        }
+        throw new OrganizationClaimRequestError(
+          "repository_error",
+          "Claim request could not be withdrawn",
         );
       }
     },

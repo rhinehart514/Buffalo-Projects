@@ -2,7 +2,7 @@
 // Pure: it reads the table model and says one thing, or nothing.
 
 import { buffaloDay } from "../listsModel";
-import { eventHref, projectPath } from "../paths";
+import { projectPath } from "../paths";
 import type { CallRow, PersonRef, ProjectRow, TableModel } from "../tableModel";
 
 export interface NowLine {
@@ -53,7 +53,7 @@ export interface NowInput {
   readonly rows: readonly Pick<ProjectRow, "id" | "name" | "openers">[];
   readonly calls: readonly Pick<
     CallRow,
-    "id" | "kind" | "name" | "going" | "closes"
+    "id" | "kind" | "name" | "going" | "closes" | "href"
   >[];
 }
 
@@ -106,7 +106,7 @@ export function nowLine(model: NowInput): NowLine | null {
             ? "Tomorrow"
             : WEEKDAY.format(new Date(`${next.closes}T12:00:00Z`)),
       what: next.name,
-      href: eventHref(next.id),
+      href: next.href,
       date: {
         day: String(Number(next.closes.slice(8))),
         weekday: SHORT.format(new Date(`${next.closes}T12:00:00Z`)),

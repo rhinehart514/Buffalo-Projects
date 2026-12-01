@@ -116,12 +116,16 @@ describe("OrganizationPage", () => {
     ).toHaveAttribute("href", "#organization-jobs");
     expect(screen.queryByText(/jobs-source/)).not.toBeInTheDocument();
     expect(screen.getByText("Where this comes from")).toBeInTheDocument();
+    // A correction is asked for right on the page, not on a page of its own.
+    expect(
+      screen.getByRole("link", { name: "Email a correction" }),
+    ).toHaveAttribute("href", expect.stringMatching(/^mailto:/u));
     expect(
       screen.getByRole("link", { name: "test.example.org ↗" }),
     ).toHaveAttribute("href", "https://test.example.org/careers");
     // Nobody keeps the page yet: it is claimed right here, with a work email.
     expect(
-      screen.getByRole("heading", { name: /^Is this .+\?$/u }),
+      screen.getByRole("heading", { name: "Claim this page" }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Email address")).toBeInTheDocument();
     // A visitor sees none of a team's controls.

@@ -15,7 +15,10 @@ import {
   skillJobMatchSchema,
 } from "@/jobs/projectMatchContract";
 import { papersSchema } from "@/papers/contracts";
-import { publicEngagementCreditSchema } from "@/projectEngagements/contracts";
+import {
+  engagementViewSchema,
+  publicEngagementCreditSchema,
+} from "@/projectEngagements/contracts";
 import { importedProjectSchema } from "@/projectImport/github";
 import { importStateSchema, projectChoiceSchema } from "@/projectImport/model";
 import { wantsSchema } from "@/wants/contracts";
@@ -32,6 +35,49 @@ const coOwnedSchema = z.object({
 });
 
 export type CoOwnedProject = z.infer<typeof coOwnedSchema>;
+
+/** A Work Project in the person's own collection: the name and line every place shows. */
+const ownProjectSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  privacy: projectPrivacySchema,
+  liveUrl: z.string().nullable(),
+  /** When its owner last worked on it, as the Project records. */
+  lastActiveAt: z.string().nullable(),
+  /** How many others co-own it. Removing it waits until they are off it. */
+  coOwners: z.number().int().min(0),
+});
+
+export type OwnProject = z.infer<typeof ownProjectSchema>;
+
+/** One thing waiting on the person, as needsYou.ts reads it. */
+const waitingSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("reply"),
+    id: z.string(),
+    projectId: z.string(),
+    who: z.string(),
+    what: z.string(),
+    at: z.string(),
+  }),
+  z.object({
+    kind: z.literal("ask"),
+    id: z.string(),
+    projectId: z.string(),
+    what: z.string(),
+    at: z.string(),
+  }),
+  z.object({
+    kind: z.literal("credit"),
+    id: z.string(),
+    projectId: z.string(),
+    view: engagementViewSchema,
+    at: z.string(),
+  }),
+]);
+
+export type Waiting = z.infer<typeof waitingSchema>;
 
 const mateSchema = z.object({
   uid: z.string(),
@@ -69,6 +115,12 @@ export const profileReadBodySchema = z.object({
       asParty: z.array(publicEngagementCreditSchema),
     })
     .default({ onProjects: [], asParty: [] }),
+  /** The person's own Work Projects, each tied to the Grid entry the board shows. */
+  own: z.array(ownProjectSchema).default([]),
+  /** Replies owed, credits to confirm and asks to approve, across every project. */
+  waiting: z.array(waitingSchema).default([]),
+  /** Whether the Project model (goals and parts) is open to this account. */
+  modelEnabled: z.boolean().default(false),
   roles: z.array(jobMatchSchema),
   skillMatches: z.array(skillJobMatchSchema),
   events: z.array(callEventSchema),

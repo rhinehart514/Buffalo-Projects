@@ -286,7 +286,7 @@ export function RecordPage({
         id="record-witnessed"
         title="Witnessed"
         count={view.witnessed.length}
-        aside="In their words, not confirmed"
+        aside="Only you see these. In their words, not confirmed"
       >
         <DetailFeed>
           {view.witnessed.map((row) => (
@@ -305,6 +305,13 @@ export function RecordPage({
                   <ReachWord
                     reach={row.reach}
                     about={row.said}
+                    label={`What ${row.who} said: ${
+                      row.held
+                        ? "hidden by Buffalo Projects"
+                        : row.reach === "Kept"
+                          ? "kept, only you see it. Hide it"
+                          : "hidden. Keep it"
+                    }`}
                     onToggle={
                       owner && !row.held
                         ? () => owner.toggleWork(row.id)

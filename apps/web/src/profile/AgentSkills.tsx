@@ -6,11 +6,33 @@ import { handoffWords, runWords } from "./agentSkillsModel";
 import { EmptyLine } from "./EmptyLine";
 import styles from "./Instrument.module.css";
 import { person } from "./modelShared";
-import { trendPath } from "./Results";
 
 import type { TeamAgentSkill } from "@/agentSkills/contracts";
 import { useTeamAgentSkills } from "@/agentSkills/useTeamAgentSkills";
 import { Face } from "@/components/ui/Face";
+
+/** The runs as one line: oldest at the left, the latest at the right. */
+export function trendPath(
+  values: readonly number[],
+  width: number,
+  height: number,
+): string {
+  if (values.length < 2) {
+    return "";
+  }
+  const low = Math.min(...values);
+  const span = Math.max(...values) - low || 1;
+  const step = width / (values.length - 1);
+  return values
+    .map((value, index) => {
+      const x = Math.round(index * step * 10) / 10;
+      const y =
+        Math.round((height - 2 - ((value - low) / span) * (height - 4)) * 10) /
+        10;
+      return `${index === 0 ? "M" : "L"}${x} ${y}`;
+    })
+    .join(" ");
+}
 
 /** What a person types to put their agents' skills here. */
 

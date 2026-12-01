@@ -86,6 +86,41 @@ const share = (who: string, day: number) =>
   );
 
 describe("the projects table", () => {
+  it("shows each project once: a tied entry by its Project's name, an untied Project as its own row", () => {
+    const own = [
+      {
+        id: "p1",
+        title: "PuckAPI",
+        description: "Shot maps for the rink.",
+        privacy: "public" as const,
+        liveUrl: null,
+        lastActiveAt: null,
+        coOwners: 0,
+      },
+      {
+        id: "p2",
+        title: "Course Planner",
+        description: "",
+        privacy: "link" as const,
+        liveUrl: "https://courseplanner.example.com",
+        lastActiveAt: null,
+        coOwners: 0,
+      },
+    ];
+    const table = composeTable({
+      ...base,
+      state: { ...base.state!, workProjectIds: { "me/puckapi": "p1" } },
+      own,
+    });
+    const rows = table.rows.map((row) => [row.id, row.name, row.line]);
+    expect(rows).toEqual([
+      ["me/puckapi", "PuckAPI", "Shot maps for the rink."],
+      ["work/p2", "Course Planner", null],
+    ]);
+    expect(table.rows[1]?.sharing.word).toBe("Link only");
+    expect(table.readout[0]?.text).toBe("2 projects");
+  });
+
   it("gives a project added by its address a row like any other", () => {
     const shop = project({
       fullName: "link/ziggys.example.com",
@@ -198,14 +233,12 @@ describe("the projects table", () => {
       // The same event can be changed from the lane.
       bring: { event: "Build Night", host: "469 Franklin" },
     });
-    // An event is counted as an event, never as something that fits.
+    // The board's line is about the projects: events stay on /events.
     const readout = composeTable({ ...base, events: [event] }).readout;
     expect(readout.map((item) => item.text)).toEqual([
       // No opens yet says nothing, so it takes no place on the line.
       "1 project",
-      "1 event coming up",
     ]);
-    expect(readout.at(-1)?.href).toBe("/app");
   });
 
   it("puts someone waiting on an answer ahead of news of an open", () => {
@@ -943,7 +976,7 @@ describe("the team's projects on your table", () => {
   });
 });
 
-describe("what your agent is doing on a project", () => {
+describe("what your assistant is doing on a project", () => {
   const handoff = (over: Partial<Handoff>): Handoff => ({
     id: "h",
     repo: "me/mine",
@@ -966,7 +999,7 @@ describe("what your agent is doing on a project", () => {
       state: "queued",
       title: "Fix mine",
       by: null,
-      agent: "Your agent",
+      agent: "Your assistant",
       asked: "Fix mine",
       at: new Date(NOW - 3_600_000).toISOString(),
       kind: "fix",
@@ -1077,7 +1110,7 @@ describe("what your agent is doing on a project", () => {
 
   it("says what is in the way in plain words on the row", () => {
     expect(rowWith([handoff({})])?.next).toMatchObject({
-      text: "Queued for your agent: fix mine",
+      text: "Queued for your assistant: fix mine",
       tone: "waiting",
     });
     expect(
@@ -1086,7 +1119,7 @@ describe("what your agent is doing on a project", () => {
     ).toBe("laptop is on it: fix mine");
     // An acronym keeps its capitals.
     expect(rowWith([handoff({ title: "SEO check" })])?.next.text).toBe(
-      "Queued for your agent: SEO check",
+      "Queued for your assistant: SEO check",
     );
   });
 });

@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { ArrowRight, X } from "@/icons";
+import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -27,12 +28,12 @@ const CohortInterestForm = dynamic(
 
 const updates = [
   {
-    title: "Introducing Cohorts.",
+    title: "Tuesday nights.",
     description:
-      "Interest is open for startup and business leader cohorts at 469 Franklin.",
-    href: "/?cohorts",
-    label: "Cohorts",
-    action: "Explore cohorts",
+      "A free weekly check-in at 469 Franklin for founders, builders and business leaders.",
+    href: WEEKLY_COHORT_NIGHT.path,
+    label: "Tuesday nights",
+    action: "See every Tuesday",
   },
   {
     title: "Keep what you find.",
@@ -66,9 +67,7 @@ export function MapIntroduction({
   animate,
   onDismiss,
   returnFocus,
-  onCohorts,
 }: {
-  onCohorts: () => void;
   animate: boolean;
   onDismiss: () => void;
   returnFocus: RefObject<HTMLInputElement | null>;
@@ -135,15 +134,15 @@ export function MapIntroduction({
               </div>
               <div className={styles["cohortCopy"]}>
                 <h2 ref={cohortHeadingRef} tabIndex={-1}>
-                  {signupOpen ? "Sign up for cohorts." : "Introducing Cohorts."}
+                  {signupOpen ? "Get Tuesday updates." : "Tuesday nights."}
                 </h2>
                 <p>
                   {signupOpen
-                    ? "Choose your groups. We’ll email dates and details."
-                    : "Small groups for startup people and business leaders to work through challenges and keep projects moving."}
+                    ? "Choose your groups. We’ll email cancellations and new nights."
+                    : "Everyone shares what got done and what’s next, then open time for feedback. For founders, builders and business leaders."}
                 </p>
                 <p className={styles["facts"]}>
-                  Free · In person at 469 Franklin
+                  Free · In person at 469 Franklin, independently operated
                 </p>
                 <details className={styles["details"]}>
                   <summary>How it works</summary>
@@ -157,17 +156,16 @@ export function MapIntroduction({
                     a business with peers. No selling.
                   </p>
                   <p>
-                    Cohorts meet every Tuesday, 6–9 pm, at 469 Franklin. Free;
-                    just come.
+                    Every Tuesday, 6–9 pm, at 469 Franklin. Free; just come.
                     <NextNightDate />
                   </p>
                   <p>
                     Tuesdays don’t work? Sign up to hear about groups on other
                     days too.
                   </p>
-                  <Button variant="ghost" size="content" onClick={onCohorts}>
-                    Explore cohorts on the map <ArrowRight aria-hidden />
-                  </Button>
+                  <Link href={WEEKLY_COHORT_NIGHT.path} onClick={onDismiss}>
+                    See every Tuesday <ArrowRight aria-hidden />
+                  </Link>
                 </details>
                 {signupOpen ? (
                   <CohortInterestForm compact source="map" cohortGroups={[]} />
@@ -177,7 +175,7 @@ export function MapIntroduction({
                       className={styles["signupAction"]}
                       onClick={() => setSignupOpen(true)}
                     >
-                      Sign up for cohorts <ArrowRight aria-hidden />
+                      Get Tuesday updates <ArrowRight aria-hidden />
                     </Button>
                     <p className={styles["signupNote"]}>
                       Every Tuesday, 6–9 pm. Other days are being planned.

@@ -1,6 +1,7 @@
 import {
   createOrganizationClaimHandler,
   createOrganizationClaimStatusHandler,
+  createOrganizationClaimWithdrawHandler,
 } from "./handler";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,7 @@ export const runtime = "nodejs";
 
 const postClaimRequest = createOrganizationClaimHandler();
 const getClaimStatus = createOrganizationClaimStatusHandler();
+const withdrawClaim = createOrganizationClaimWithdrawHandler();
 
 interface ClaimRouteParams {
   readonly params: Promise<{ idOrSlug: string }>;
@@ -28,4 +30,13 @@ export async function POST(
 ): Promise<Response> {
   const { idOrSlug } = await params;
   return postClaimRequest(request, idOrSlug);
+}
+
+/** DELETE: the caller withdraws their own pending claim. */
+export async function DELETE(
+  request: Request,
+  { params }: ClaimRouteParams,
+): Promise<Response> {
+  const { idOrSlug } = await params;
+  return withdrawClaim(request, idOrSlug);
 }

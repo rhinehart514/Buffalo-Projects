@@ -2,16 +2,19 @@
 
 import { useRef, useState, type FormEvent } from "react";
 
+import { person } from "./modelShared";
 import { Line } from "./OfferingComposer";
 import t from "./TeamScreen.module.css";
 
 import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { Face } from "@/components/ui/Face";
 import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/utils";
 import { teamClient } from "@/teams/client";
-import { TEAM_INVITE_DAYS } from "@/teams/contracts";
+import { TEAM_INVITE_DAYS, type TeamPerson } from "@/teams/contracts";
 
 const NAME_MAX = 60;
 const LABEL_MAX = 120;
@@ -231,6 +234,85 @@ export function InviteSheet({
           </Button>
         </div>
       </form>
+    </Sheet>
+  );
+}
+
+/**
+ * The owner hands the team to someone already on it, asked twice in place.
+ * The owner stays on as a member and can leave like anyone after.
+ */
+export function HandOverSheet({
+  members,
+  onHandOver,
+  onClose,
+}: {
+  members: readonly TeamPerson[];
+  onHandOver: (uid: string, name: string) => Promise<void>;
+  onClose: () => void;
+}) {
+  const [working, setWorking] = useState<string | null>(null);
+
+  async function hand(member: TeamPerson) {
+    setWorking(member.uid);
+    try {
+      await onHandOver(member.uid, member.name);
+      onClose();
+    } catch {
+      say({
+        text: "Couldn’t hand the team over. You still own it.",
+        keep: true,
+        irreversible: true,
+      });
+    } finally {
+      setWorking(null);
+    }
+  }
+
+  return (
+    <Sheet
+      title="Hand the team over"
+      locked={Boolean(working)}
+      onClose={onClose}
+    >
+      <div className={sheet["composer"]}>
+        <div className={sheet["body"]}>
+          <p className={t["lede"]}>
+            The new owner can rename the team, remove people, end invites and
+            delete it. You stay on as a member.
+          </p>
+          <div className={t["handRows"]}>
+            {members.map((member) => (
+              <div key={member.uid} className={t["handRow"]}>
+                <Face
+                  person={person(member.name, member.login ?? undefined)}
+                  size={28}
+                />
+                <span className={t["handName"]}>{member.name}</span>
+                <ConfirmButton
+                  label="Make owner"
+                  confirm={`Hand it to ${member.name}`}
+                  keep="Cancel"
+                  busy={working === member.uid}
+                  onConfirm={() => void hand(member)}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className={sheet["foot"]}>
+          <p className={sheet["promise"]}>
+            Only the new owner can hand it back.
+          </p>
+          <Button
+            variant="move-quiet"
+            disabled={Boolean(working)}
+            onClick={onClose}
+          >
+            Cancel
+          </Button>
+        </div>
+      </div>
     </Sheet>
   );
 }

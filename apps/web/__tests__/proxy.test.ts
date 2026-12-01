@@ -32,7 +32,7 @@ describe("proxy", () => {
     ["/manage/spaces/example", "/app/team"],
     ["/manage/cohorts/example", "/app/team"],
     ["/manage/intelligence", "/admin/intelligence"],
-    ["/manage/actions", "/admin/actions"],
+    ["/manage/actions", "/admin"],
   ])("sends the retired workspace address %s to %s for good", (path, to) => {
     const response = proxy(request(path));
     expect(response.status).toBe(308);
@@ -86,9 +86,11 @@ describe("proxy", () => {
   ])("does not resurrect retired route %s", (path) => {
     expect(proxy(request(path)).headers.has("location")).toBe(false);
   });
-  it("preserves explicit account handoffs and directs public visitors to interest", () => {
-    expect(proxy(request("/join")).headers.get("location")).toContain(
-      "/open-cohort",
+  it("preserves explicit account handoffs and sends a bare /join to sign-in", () => {
+    const bare = proxy(request("/join"));
+    expect(bare.status).toBe(308);
+    expect(bare.headers.get("location")).toBe(
+      "https://buffaloprojects.com/signin",
     );
     for (const path of [
       "/join?token=invitation",
@@ -101,7 +103,7 @@ describe("proxy", () => {
       proxy(request("/join?redirect=https://evil.example")).headers.get(
         "location",
       ),
-    ).toContain("/open-cohort");
+    ).toBe("https://buffaloprojects.com/signin");
   });
   it("permanently redirects the short policy addresses to /legal", () => {
     for (const path of ["/terms", "/privacy"]) {
@@ -120,7 +122,6 @@ describe("proxy", () => {
       for (const path of ["/chat", "/intelligence", "/intelligence/abc"]) {
         expect(proxy(request(path)).status).toBe(404);
       }
-      expect(proxy(request("/chatgpt")).status).toBe(200);
       process.env["BUFFALO_INTELLIGENCE_ENABLED"] = "1";
       expect(proxy(request("/chat")).status).toBe(200);
     } finally {
@@ -186,21 +187,78 @@ describe("proxy", () => {
     "/asks/abc123",
     "/asks-and-offers",
     "/shipped-goods",
-    "/vision",
   ])("leaves %s where it is", (path) => {
     expect(proxy(request(path)).headers.has("location")).toBe(false);
   });
   it.each([
-    ["/build-season", "https://buffaloprojects.com/vision"],
-    ["/build-season/events", "https://buffaloprojects.com/vision/events"],
+    ["/start", "/"],
+    ["/start/buffalo-trades-validation", "/"],
+    ["/admin/actions", "/admin"],
+    ["/open-cohort", "/cohorts/october-13"],
+    ["/open-cohort?from=map", "/cohorts/october-13?from=map"],
+    ["/cohorts", "/cohorts/october-13"],
+    ["/?cohorts=1", "/cohorts/october-13"],
+    ["/cohorts/interest", "/cohorts/october-13#updates"],
+    ["/cohorts/october-13/open-house", "/cohorts/october-13"],
+    ["/spaces", "/cohorts/october-13"],
+    ["/spaces/", "/cohorts/october-13"],
+    ["/spaces/469-franklin", "/cohorts/october-13"],
+    ["/spaces/register", "/organizations/add"],
+    ["/early-access", "/organizations/add"],
+    ["/reports", "/data/jobs#reports"],
+    ["/methodology/jobs-and-events", "/data/jobs#method"],
+    ["/chatgpt", "/developers#chatgpt"],
+    ["/guides/wny-ai-resources", "/guides/learn-ai-buffalo"],
+    ["/vision", "/about#building"],
+    ["/vision/events", "/about#building"],
+    ["/build-season", "/about#building"],
+    ["/build-season?utm_source=x", "/about?utm_source=x#building"],
+    ["/organizations/acme/corrections", "/organizations/acme#corrections"],
+    ["/signup", "/signin"],
     [
-      "/build-season?utm_source=x",
-      "https://buffaloprojects.com/vision?utm_source=x",
+      "/signup?redirect=%2Forganizations%2Fexample%2Fclaim",
+      "/signin?redirect=%2Forganizations%2Fexample%2Fclaim",
     ],
-  ])("permanently moves %s to the vision page", (path, location) => {
+  ])("permanently moves the merged page %s to %s", (path, location) => {
     const response = proxy(request(path));
     expect(response.status).toBe(308);
-    expect(response.headers.get("location")).toBe(location);
+    expect(response.headers.get("location")).toBe(
+      `https://buffaloprojects.com${location}`,
+    );
+    expect(response.headers.get("x-frame-options")).toBe("DENY");
+  });
+  it.each([
+    "/startups",
+    "/spaces/an-approved-space",
+    "/reports/buffalo-jobs",
+    "/reports/buffalo-jobs/2026-09",
+    "/reports/tech-hiring-pulse/2026-09",
+    "/cohorts/october-13",
+    "/cohorts/october-13/why",
+    "/guides/learn-ai-buffalo",
+    "/visionary",
+  ])("leaves the live page %s alone", (path) => {
+    expect(proxy(request(path)).headers.has("location")).toBe(false);
+  });
+  it("answers a real 404 for the operator page while intelligence is off", () => {
+    const previous = process.env["BUFFALO_INTELLIGENCE_ENABLED"];
+    try {
+      delete process.env["BUFFALO_INTELLIGENCE_ENABLED"];
+      expect(
+        proxy(request("/admin/intelligence", "buffalo-auth=1")).status,
+      ).toBe(404);
+      expect(proxy(request("/admin", "buffalo-auth=1")).status).toBe(200);
+      process.env["BUFFALO_INTELLIGENCE_ENABLED"] = "1";
+      expect(
+        proxy(request("/admin/intelligence", "buffalo-auth=1")).status,
+      ).toBe(200);
+    } finally {
+      if (previous === undefined) {
+        delete process.env["BUFFALO_INTELLIGENCE_ENABLED"];
+      } else {
+        process.env["BUFFALO_INTELLIGENCE_ENABLED"] = previous;
+      }
+    }
   });
   it("opens the current project creation dialog", () => {
     expect(proxy(request("/app/projects/new")).headers.get("location")).toBe(

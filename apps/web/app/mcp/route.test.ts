@@ -175,7 +175,7 @@ describe("/mcp", () => {
     );
     expect(browser.status).toBe(303);
     expect(browser.headers.get("Location")).toBe(
-      "https://buffaloprojects.com/chatgpt",
+      "https://buffaloprojects.com/developers#chatgpt",
     );
 
     const client = GET(

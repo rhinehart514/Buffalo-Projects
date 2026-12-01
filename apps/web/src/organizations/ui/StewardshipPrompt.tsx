@@ -24,21 +24,21 @@ export function StewardshipPrompt({
       ? {
           heading: "Kept by its team",
           body: `${name} keeps this page and its listings up to date. Something wrong?`,
-          href: `${page}/corrections`,
+          href: `${page}#corrections`,
           label: "Report a correction",
         }
       : stewardship !== "unclaimed"
         ? {
             heading: "Being confirmed",
-            body: "Someone from here asked to keep this page. It goes live once they’re confirmed.",
-            href: `${page}/corrections`,
+            body: "Someone from here claimed this page. It changes hands once they’re confirmed.",
+            href: `${page}#corrections`,
             label: "Report a correction",
           }
         : {
             heading: `Work at ${name}?`,
-            body: "Confirm this page, then post roles and events and correct what listings get wrong.",
-            href: `${page}/claim`,
-            label: "Confirm this page",
+            body: "Claim this page, then post roles and events and correct what listings get wrong.",
+            href: `${page}#claim`,
+            label: "Claim this page",
           };
 
   return (

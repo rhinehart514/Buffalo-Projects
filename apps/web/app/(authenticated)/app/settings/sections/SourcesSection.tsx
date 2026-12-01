@@ -174,7 +174,7 @@ export function SourcesSection({
         }
       />
 
-      {/* Vercel and Stripe post true numbers into Results. */}
+      {/* Vercel and Stripe post true numbers to your projects. */}
       <ConnectionsPanel />
 
       <SourceRow
@@ -183,7 +183,7 @@ export function SourcesSection({
         status={
           keyActive ? { word: "Connected", good: true } : { word: "Not set up" }
         }
-        says="It can read your projects, keep a log of what you ship and ask for vouches. You make a key that lets it in."
+        says="It can read your projects and keep a log of what you ship. You make a key that lets it in."
         collapsible
         action={
           <Button

@@ -11,8 +11,8 @@ import {
 } from "./productsModel";
 import stage from "./Stage.module.css";
 import { StageCell } from "./StageParts";
+import type { ProjectRow } from "./tableModel";
 import own from "./TeamScreen.module.css";
-import { useProfile } from "./useProfile";
 
 import { Face } from "@/components/ui/Face";
 import { Thumb } from "@/components/ui/Thumb";
@@ -86,22 +86,18 @@ function Group({
 }
 
 /**
- * Where the team's products stand: every project the team can see, grouped by
- * state, with what proves it, when it last moved and whose move it is.
+ * Where the team's projects stand: every project this team can see, grouped by
+ * stage, with what proves it, when it last moved and whose move it is.
  */
-export function TeamProducts() {
-  const profile = useProfile();
-  if (profile.status !== "ready") {
-    return null;
-  }
-  const groups = teamProducts(profile.model.rows);
+export function TeamProducts({ rows }: { rows: readonly ProjectRow[] }) {
+  const groups = teamProducts(rows);
   if (groups.length === 0) {
     return null;
   }
   return (
     <section className={styles["teamGroup"]} aria-labelledby="team-products">
       <h2 id="team-products" className={styles["groupLabel"]}>
-        Products{" "}
+        Projects{" "}
         <span className={styles["mono"]}>
           {groups.reduce((sum, group) => sum + group.lines.length, 0)}
         </span>

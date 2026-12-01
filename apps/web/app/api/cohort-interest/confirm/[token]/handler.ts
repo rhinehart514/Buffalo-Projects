@@ -34,7 +34,7 @@ export function createCohortInterestConfirmationHandlers(
         expired
           ? "Submit your email again to request a new confirmation."
           : "No cohort interest was activated.",
-        `<a href="${dependencies.siteUrl}/cohorts/interest">Explore cohorts</a>`,
+        `<a href="${dependencies.siteUrl}/cohorts/october-13">See every Tuesday</a>`,
       ),
       { status: expired ? 410 : 400, headers: responseHeaders },
     );
@@ -69,7 +69,7 @@ export function createCohortInterestConfirmationHandlers(
           page(
             "Interest was not activated",
             "This request is no longer pending. Submit your email again if you still want to register.",
-            `<a href="${dependencies.siteUrl}/cohorts/interest">Explore cohorts</a>`,
+            `<a href="${dependencies.siteUrl}/cohorts/october-13">See every Tuesday</a>`,
           ),
           { status: 409, headers: responseHeaders },
         );

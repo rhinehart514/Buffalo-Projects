@@ -70,7 +70,7 @@ function setup(
         found(options.stewardship ?? "unclaimed", options.website),
       ),
     store,
-    admitted: () => options.admitted ?? true,
+    admitted: async () => options.admitted ?? true,
     joinTeam: (input) => {
       calls.joined.push(input.uid);
       return Promise.resolve();

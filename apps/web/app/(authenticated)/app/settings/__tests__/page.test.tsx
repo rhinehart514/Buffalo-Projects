@@ -85,7 +85,9 @@ it("saves a new handle on its own", async () => {
 it("keeps vouches reachable from Settings", async () => {
   render(<SettingsPage />);
   await screen.findByText("owner@test.local");
-  await userEvent.click(screen.getByRole("button", { name: "Vouches" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "What others said" }),
+  );
   expect(window.location.hash).toBe("#vouches");
 });
 it("only offers to pull back what is already let out", async () => {

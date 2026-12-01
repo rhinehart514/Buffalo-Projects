@@ -1,6 +1,6 @@
 /*
- * New project, on its sheet: one line saying what counts, the two ways in
- * as a pair of chips, then the one field that way needs. Once it is added,
+ * New project, on its sheet: one line saying what counts, the three ways in
+ * (an address, a name, GitHub), then what that way needs. Once it is added,
  * what was read from its page is shown back: the picture at its own shape,
  * then the name and where it lives.
  */
@@ -11,32 +11,6 @@
   font-size: var(--fi-type-body);
   line-height: var(--fi-lh-body);
   text-wrap: pretty;
-}
-
-/* The two ways in, as one control: the chosen one is raised out of the
-   sunk track. */
-.ways {
-  display: grid;
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--fi-r-control);
-  background: var(--fi-field);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.ways > button {
-  height: 36px;
-  border-radius: var(--fi-r-inner);
-  background: none;
-  color: var(--fi-text-2);
-  font-size: var(--fi-type-body);
-  font-weight: var(--fi-w-name);
-}
-
-.ways > button[aria-pressed="true"] {
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
-  color: var(--fi-ink);
 }
 
 .note {
@@ -136,4 +110,43 @@
 
 .found > .note {
   margin: 0;
+}
+
+/* GitHub's repositories, one row each, inside New project. */
+.repos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.repos > li {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.repos > li > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.repos > li > span > span {
+  overflow: hidden;
+  color: var(--fi-muted);
+  font-size: var(--fi-type-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.connect {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
 }

@@ -27,8 +27,9 @@ export function JoinTeam({
     setWorking("Joining");
     setProblem(null);
     try {
-      await teamClient.join(token);
-      router.push("/app/team");
+      const team = await teamClient.join(token);
+      // Open on the team just joined, not whichever team comes first.
+      router.push(`/app/team?team=${encodeURIComponent(team.id)}`);
     } catch (cause) {
       setProblem(
         cause instanceof Error ? cause.message : "That didn't go through.",

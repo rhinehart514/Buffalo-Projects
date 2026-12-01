@@ -4,10 +4,7 @@ import { citationKitPublicPage } from "../(public)/data/jobs/cite/publicPage";
 import { dataPublicPage as dataPageFactory } from "../(public)/data/jobs/publicPage";
 import { publicPage as developersPage } from "../(public)/developers/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
-import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
-import { spaceDiscoveryPages } from "../(public)/spaces/publicPages";
-import { publicPage as visionPage } from "../(public)/vision/publicPage";
 
 import { mapIndexPage } from "@/composition/publicMapPages";
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
@@ -36,16 +33,15 @@ Everything Buffalo Projects provides to an individual is free. Each person keeps
 
 Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUBLIC_JOBS_MACHINE_STATUS} The credited employer or event organizer remains final authority, missing facts stay unknown, and external events are not Buffalo Projects programming. Organization pages and the Organization API compile published Jobs and Events as source-backed views; they do not imply a partnership, customer relationship, endorsement, legal verification, or authority over the credited source.
 
-Spaces are independently owned and operated physical environments whose operators control access, rules, availability, capabilities, participation, and published information. Buffalo Projects may provide technology and other Capability without owning or operating a Space. No operator-approved active Space is currently published, and no Session is active. 469 Franklin Makerspace is a separate initiative and the initial flagship Space for Buffalo Projects; it remains independently owned and operated. Free startup and business leader cohorts meet there every Tuesday, 6–9 pm; no registration is needed to attend. Events remain source-neutral and organizer-owned whether or not they happen at a Space. Buffalo Projects claims no attendance, usefulness, return, or community outcome.
+Spaces are independently owned and operated physical environments whose operators control access, rules, availability, capabilities, participation, and published information. Buffalo Projects may provide technology and other Capability without owning or operating a Space. No operator-approved active Space is currently published, and no Session is active. 469 Franklin Makerspace is a separate initiative and the initial flagship Space for Buffalo Projects; it remains independently owned and operated. Buffalo Projects holds a free night there every Tuesday, 6–9 pm: a check-in, not co-working, where everyone shares what got done and what's next, then open time for feedback. No registration is needed to attend. Events remain source-neutral and organizer-owned whether or not they happen at a Space. Buffalo Projects claims no attendance, usefulness, return, or community outcome.
 
-Cohorts are private-first groups whose participants choose to continue together. The weekly Tuesday cohorts at 469 Franklin are open to anyone, but no Cohort has published a public summary. The cohort interest form does not create a Cohort, membership, application, selection decision, or confirmed seat.
+Cohorts are private-first groups whose participants choose to continue together. No Cohort has published a public summary. The updates form on the Tuesday nights page does not create a Cohort, membership, application, selection decision, or confirmed seat.
 
 Do not infer dates, schedules, selection criteria, room sizes, attendance, operator approval, membership, or outcomes when the relevant owner has not published them.
 
 ## What Buffalo Projects is building
 
-${llmsPageLinks([visionPage])}
-- [Weekly build night](${SITE_URL}/cohorts/october-13): Free, every Tuesday 6–9 pm at 469 Franklin Street, Buffalo; holiday weeks skipped; no registration needed.
+${llmsPageLinks([aboutPage, cohortIndexPages()[0]!])}
 
 ## Jobs and events
 
@@ -57,17 +53,12 @@ ${llmsPageLinks([eventIndexPage()])}
 - [Report a wrong job listing](${SITE_URL}/api/jobs/reports): POST JSON {jobId, reason, note?} with no key; reason is closed, wrong-pay, wrong-location, wrong-date, not-real, or other. Returns 201 {"status":"received"}; 20 reports an hour per address.
 - [Jobs source quality scorecard](${SITE_URL}/api/jobs/sources): JSON, per source: postings, share stating pay, work mode, employment type, and posted date, and the latest weekly accuracy audit or not-yet-audited. Corpus totals are also in /api/jobs coverage.quality.
 - [Events MCP server](${SITE_URL}/api/events/mcp): Read-only MCP tools search_events, get_event, get_event_history, list_event_sources, and get_buffalo_projects_vision.
-${llmsPageLinks([methodologyPage])}
 ${llmsPageLinks([dataPageFactory(), citationKitPublicPage()])}
 ${llmsPageLinks(reportDiscoveryPages())}
 
 ## Organizations
 
 ${llmsPageLinks([organizationIndexPage()])}
-
-## Spaces and cohorts
-
-${llmsPageLinks([...spaceDiscoveryPages(), cohortIndexPages()[0]!])}
 
 ## Guides
 
@@ -87,7 +78,6 @@ ${Object.entries(PUBLIC_SCHEMA_URLS)
 
 ## Optional
 
-${llmsPageLinks([aboutPage])}
 ${llmsPageLinks([mapIndexPage()])}
 - [Embed client loader](${SITE_URL}/embed/client.js): Read-only embeds at /embed/organizations/{id}, /embed/spaces/{id}, and /embed/cohorts/{id} require a server-owned configuration with exact HTTPS origins; none is provisioned by default.
 `;
