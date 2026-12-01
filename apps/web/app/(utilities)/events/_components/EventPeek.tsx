@@ -9,12 +9,14 @@ import { OutboundLink } from "@/components/common/OutboundLink";
 import {
   Peek,
   PeekAction,
+  PeekCover,
   PeekFacts,
   PeekNote,
   PeekSection,
   type PeekFact,
 } from "@/components/patterns/Peek";
 import { ButtonLink } from "@/components/ui/Button";
+import { EventImageCredit } from "@/events/ImageCredit";
 import { eventPath, eventUpcomingDate } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import {
@@ -106,6 +108,15 @@ export function EventPeek({
     <Peek
       title={event.name}
       subtitle={`Hosted by ${event.organization.name}`}
+      cover={
+        event.imagePath && event.imageAlt && event.imageSourceUrl ? (
+          <PeekCover
+            src={event.imagePath}
+            alt={event.imageAlt}
+            credit={<EventImageCredit event={event} />}
+          />
+        ) : null
+      }
       action={
         action ? (
           <PeekAction

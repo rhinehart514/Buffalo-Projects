@@ -74,6 +74,8 @@ export interface GridRow<Key extends string> {
   /** The record's own page. Space or a click on the row opens it. */
   readonly href?: string;
   readonly cells: Readonly<Record<Key, ReactNode>>;
+  /** A picture before a cell's words: an organization's Mark, an event's cover. */
+  readonly pictures?: Readonly<Partial<Record<Key, ReactNode>>>;
   /** What each sortable column sorts this row by; null sorts last. */
   readonly sort?: Readonly<Partial<Record<Key, string | number | null>>>;
   readonly actions?: GridActions;
@@ -748,6 +750,9 @@ function GridView<Key extends string>({
               size={14}
             />
           </Button>
+        ) : null}
+        {row.pictures?.[column.key] ? (
+          <span className={styles["picture"]}>{row.pictures[column.key]}</span>
         ) : null}
         <CellText>{content}</CellText>
       </span>

@@ -3,12 +3,14 @@ import { FixtureSection } from "./FixtureSection";
 import {
   Peek,
   PeekAction,
+  PeekCover,
   PeekFacts,
   PeekLinks,
   PeekNote,
   PeekSection,
 } from "@/components/patterns/Peek";
 import { ButtonLink } from "@/components/ui/Button";
+import { Mark } from "@/components/ui/Mark";
 
 // A real event from the Oct 23 snapshot, as it opens beside an events grid.
 function EventRecord() {
@@ -61,6 +63,40 @@ function PeekStates() {
     <main className="mx-auto grid max-w-md gap-12 py-6">
       <FixtureSection title="A record beside a grid">
         <EventRecord />
+      </FixtureSection>
+      <FixtureSection title="An event with the picture its host published">
+        <Peek
+          title="43North Finals 2026"
+          subtitle="Hosted by 43North"
+          cover={
+            <PeekCover
+              src="/events/43north-finals-2026.jpg"
+              alt="Founders and judges on stage beneath the 43North Finals wordmark"
+              credit={
+                <>
+                  Image from{" "}
+                  <a href="https://43north.org/app/uploads/2023/12/2023-FINALS_MEDIA-PHOTOS-5-1024x683.jpg">
+                    43north.org
+                  </a>
+                </>
+              }
+            />
+          }
+        />
+      </FixtureSection>
+      <FixtureSection title="An organization, with its logo beside its name">
+        <Peek
+          title="Tapecon"
+          subtitle="Built from public listings. Tapecon has not confirmed this page yet."
+          mark={<Mark name="Tapecon" src="/jobs/brands/tapecon-mark.png" />}
+        >
+          <PeekFacts
+            facts={[
+              { label: "Open roles", value: "2 roles" },
+              { label: "Upcoming events", value: "0 events" },
+            ]}
+          />
+        </Peek>
       </FixtureSection>
       <FixtureSection title="Gone from the listings">
         <PeekNote>

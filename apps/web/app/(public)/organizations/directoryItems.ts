@@ -1,6 +1,7 @@
 import type { OrganizationIndexItem } from "./OrganizationIndex";
 
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import { organizationMark } from "@/organizations/marks";
 
 /** The website's host, as a person would type it ("43north.org"). */
 export function websiteHost(website: string | null): string | null {
@@ -66,5 +67,10 @@ export function directoryItem(
     location: listingPlaces(projection),
     website: websiteHost(projection.organization.canonicalWebsite),
     confirmedAt: lastConfirmed(projection),
+    mark:
+      organizationMark(
+        projection.organization.displayName,
+        projection.organization.aliases,
+      )?.src ?? null,
   };
 }

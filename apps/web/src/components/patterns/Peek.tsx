@@ -18,24 +18,57 @@ export interface PeekFact {
 export function Peek({
   title,
   subtitle,
+  mark,
+  cover,
   action,
   children,
 }: {
   title: string;
   subtitle?: ReactNode;
+  /** Beside the name: an organization's `Mark`. */
+  mark?: ReactNode;
+  /** Above the name: the record's own picture, from `PeekCover`. */
+  cover?: ReactNode;
   /** The record's one action, from `PeekAction`. */
   action?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <article className={styles["peek"]} data-slot="peek">
-      <header className={styles["head"]}>
-        <h2 className={styles["title"]}>{title}</h2>
-        {subtitle ? <p className={styles["subtitle"]}>{subtitle}</p> : null}
+      {cover}
+      <header className={styles["head"]} data-mark={mark ? "" : undefined}>
+        {mark}
+        <div className={styles["name"]}>
+          <h2 className={styles["title"]}>{title}</h2>
+          {subtitle ? <p className={styles["subtitle"]}>{subtitle}</p> : null}
+        </div>
       </header>
       {action}
       {children}
     </article>
+  );
+}
+
+/**
+ * The record's own picture, shown whole on the well, with its credit under
+ * it: where the picture came from, linked.
+ */
+export function PeekCover({
+  src,
+  alt,
+  credit,
+}: {
+  src: string;
+  alt: string;
+  credit: ReactNode;
+}) {
+  return (
+    <figure className={styles["cover"]}>
+      <div className={styles["coverFrame"]}>
+        <img src={src} alt={alt} decoding="async" />
+      </div>
+      <figcaption className={styles["note"]}>{credit}</figcaption>
+    </figure>
   );
 }
 

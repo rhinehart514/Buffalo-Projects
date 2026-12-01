@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 import styles from "./OrganizationForms.module.css";
-import { OrganizationMark } from "./OrganizationMark";
-import type { OrganizationPicture } from "./pictures";
 
+import { Mark } from "@/components/ui/Mark";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import { organizationMark } from "@/organizations/marks";
 import {
   countLabel,
   eventDateLabel,
@@ -57,11 +57,9 @@ export function listedWords(
 
 function PageCard({
   projection,
-  picture,
   limit = 3,
 }: {
   readonly projection: OrganizationPublicProjectionV1;
-  readonly picture: OrganizationPicture | null;
   readonly limit?: number;
 }) {
   const { organization } = projection;
@@ -71,7 +69,13 @@ function PageCard({
   return (
     <div className={styles["pageCard"]}>
       <div className={styles["pageCardHead"]}>
-        <OrganizationMark name={organization.displayName} picture={picture} />
+        <Mark
+          name={organization.displayName}
+          src={
+            organizationMark(organization.displayName, organization.aliases)
+              ?.src
+          }
+        />
         <div>
           <Link className={styles["pageCardName"]} href={page}>
             {organization.displayName}
@@ -134,16 +138,14 @@ function OnceConfirmed({ heading }: { readonly heading: string }) {
 /** Beside the claim form: the real page as it stands, and what confirming adds. */
 export function ClaimPreview({
   projection,
-  picture,
 }: {
   readonly projection: OrganizationPublicProjectionV1;
-  readonly picture: OrganizationPicture | null;
 }) {
   return (
     <aside className={styles["preview"]} aria-label="The page you’d keep">
       <div className={styles["previewSection"]}>
         <h2>The page today</h2>
-        <PageCard projection={projection} picture={picture} />
+        <PageCard projection={projection} />
       </div>
       <OnceConfirmed heading="Once we confirm you" />
     </aside>
@@ -153,17 +155,15 @@ export function ClaimPreview({
 /** Beside the register form: a real listed page, and what a team can do with one. */
 export function RegisterPreview({
   example,
-  picture,
 }: {
   readonly example: OrganizationPublicProjectionV1 | null;
-  readonly picture: OrganizationPicture | null;
 }) {
   return (
     <aside className={styles["preview"]} aria-label="What a listed page shows">
       {example ? (
         <div className={styles["previewSection"]}>
           <h2>A listed page, for example</h2>
-          <PageCard projection={example} picture={picture} />
+          <PageCard projection={example} />
         </div>
       ) : null}
       <OnceConfirmed heading="What your team can do with yours" />
@@ -174,10 +174,8 @@ export function RegisterPreview({
 /** Beside the ways to correct a page: exactly what it says now, and from where. */
 export function CorrectionsPreview({
   projection,
-  picture,
 }: {
   readonly projection: OrganizationPublicProjectionV1;
-  readonly picture: OrganizationPicture | null;
 }) {
   const hosts = [
     ...new Set(
@@ -194,7 +192,7 @@ export function CorrectionsPreview({
     <aside className={styles["preview"]} aria-label="What the page says now">
       <div className={styles["previewSection"]}>
         <h2>What the page says now</h2>
-        <PageCard projection={projection} picture={picture} limit={6} />
+        <PageCard projection={projection} limit={6} />
       </div>
       {hosts.length > 0 ? (
         <div className={styles["previewSection"]}>

@@ -20,6 +20,7 @@ const base: EventListRow = {
   admission: null,
   organizerUrl: "https://infotech.example/betas",
   source: "infotech.example",
+  imagePath: null,
 };
 
 function renderGrid(rows: readonly EventListRow[]) {
@@ -95,6 +96,21 @@ describe("EventGrid", () => {
     expect(
       screen.getByRole("link", { name: "InfoTech WNY BETAS 2026" }),
     ).toHaveAttribute("href", "/events/betas");
+  });
+
+  it("shows the host's picture beside the title, else the host's letter", () => {
+    renderGrid([
+      { ...base, imagePath: "/events/43north-finals-2026.jpg" },
+      { ...base, id: "night:2026-10-29", name: "Open shop night" },
+    ]);
+    const betas = row("InfoTech WNY BETAS 2026, Wed, Oct 28");
+    const cover = betas.querySelector('[data-col="event"] img');
+    expect(cover?.getAttribute("src")).toContain("43north-finals-2026.jpg");
+    const night = row("Open shop night, Wed, Oct 28");
+    expect(night.querySelector('[data-col="event"] img')).toBeNull();
+    expect(night.querySelector('[data-col="event"]')).toHaveTextContent(
+      /^IOpen shop night$/u,
+    );
   });
 
   it("says so when nothing is listed", () => {

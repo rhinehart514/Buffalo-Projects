@@ -13,6 +13,7 @@ import {
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
+import { Mark } from "@/components/ui/Mark";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export interface OrganizationIndexItem {
@@ -30,6 +31,8 @@ export interface OrganizationIndexItem {
   readonly website?: string | null;
   /** The newest read of one of its sources that answered. */
   readonly confirmedAt?: string | null;
+  /** Our own path to the logo we hold for it; null shows its letters. */
+  readonly mark?: string | null;
 }
 
 type Activity = "all" | "jobs" | "events";
@@ -122,6 +125,9 @@ function organizationRow(
     id: organization.slug,
     label: organization.name,
     href,
+    pictures: {
+      name: <Mark name={organization.name} src={organization.mark} size="sm" />,
+    },
     cells: {
       name,
       roles: <Count count={organization.jobCount} one="role" many="roles" />,

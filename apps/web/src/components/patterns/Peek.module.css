@@ -6,7 +6,32 @@
 }
 .head {
   display: grid;
+  gap: 12px;
+}
+.head[data-mark] {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+.name {
+  display: grid;
   gap: 4px;
+  min-width: 0;
+}
+.cover {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.coverFrame {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-well);
+  background: var(--color-well);
+}
+.coverFrame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .title {
   font-family: var(--font-display);

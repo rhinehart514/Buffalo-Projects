@@ -13,6 +13,7 @@ import {
 } from "@/components/patterns/Peek";
 import detail from "@/components/public/PublicDetail.module.css";
 import { ButtonLink } from "@/components/ui/Button";
+import { Mark } from "@/components/ui/Mark";
 import { findComposedJob } from "@/composition/runtime";
 import { jobOccupation } from "@/jobs/facts";
 import { confirmationPlace } from "@/jobs/listingTrust";
@@ -22,6 +23,7 @@ import { currentJobsSnapshot } from "@/jobs/organizationRecord";
 import { jobDescriptionHtml } from "@/jobs/publishedDescriptions";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
+import { organizationMark } from "@/organizations/marks";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -71,6 +73,9 @@ export function JobPeek({ jobId }: { jobId: string }) {
     <Peek
       title={view.title}
       subtitle={`${view.employer} · ${view.location}`}
+      mark={
+        <Mark name={view.employer} src={organizationMark(view.employer)?.src} />
+      }
       action={
         view.continuationUrl ? (
           <PeekAction note={`Opens ${confirmationPlace(confirmation)}`}>

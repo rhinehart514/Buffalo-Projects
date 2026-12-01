@@ -9,6 +9,7 @@ import {
   PeekNote,
   PeekSection,
 } from "@/components/patterns/Peek";
+import { Mark } from "@/components/ui/Mark";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
@@ -52,6 +53,7 @@ export async function OrganizationPeek({ slug }: { slug: string }) {
   return (
     <Peek
       title={organization.displayName}
+      mark={<Mark name={organization.displayName} src={item.mark} />}
       subtitle={
         organization.stewardship === "stewarded"
           ? `Managed by the ${organization.displayName} team.`

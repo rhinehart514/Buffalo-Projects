@@ -17,7 +17,14 @@ interface PublicDetailProps {
   title: string;
   subtitle: string;
   summary: ReactNode;
-  media: { src?: string; alt?: string; monogram: string; contain?: boolean };
+  media: {
+    src?: string;
+    alt?: string;
+    monogram: string;
+    contain?: boolean;
+    /** Where the picture came from, under it. */
+    credit?: ReactNode;
+  };
   /** What the page is for, ahead of its facts: a native event's lineup. */
   first?: ReactNode;
   section: {
@@ -111,17 +118,24 @@ export function PublicDetail({
               <p className={styles["summary"]}>{summary}</p>
             </Inset>
             {media.src ? (
-              <div
-                className={cn(styles["card"], styles["media"])}
-                data-contain={String(Boolean(media.contain))}
-              >
-                <img
-                  src={media.src}
-                  alt={media.alt ?? ""}
-                  fetchPriority="high"
-                  decoding="async"
-                />
-              </div>
+              <figure className={styles["figure"]}>
+                <div
+                  className={cn(styles["card"], styles["media"])}
+                  data-contain={String(Boolean(media.contain))}
+                >
+                  <img
+                    src={media.src}
+                    alt={media.alt ?? ""}
+                    fetchPriority="high"
+                    decoding="async"
+                  />
+                </div>
+                {media.credit ? (
+                  <figcaption className={styles["credit"]}>
+                    {media.credit}
+                  </figcaption>
+                ) : null}
+              </figure>
             ) : null}
           </div>
           <div className={styles["body"]} data-first={first ? "" : undefined}>

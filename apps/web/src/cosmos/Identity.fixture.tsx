@@ -5,6 +5,7 @@ import { FixtureSection, Screen } from "./FixtureSection";
 import { AgentFace } from "@/components/ui/AgentFace";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { Face, type FacePerson } from "@/components/ui/Face";
+import { Mark } from "@/components/ui/Mark";
 import { OwnPicture } from "@/components/ui/OwnPicture";
 import { Thumb } from "@/components/ui/Thumb";
 
@@ -22,6 +23,9 @@ const people: readonly FacePerson[] = [
 const faceSizes = [18, 22, 24, 28, 44, 56, 96] as const;
 const agentSizes = [18, 20, 24, 28] as const;
 const thumbSizes = ["row", "tile", "cover"] as const;
+const markSizes = ["sm", "md", "lg"] as const;
+/** Real logos we hold, from public/: a wordmark and a square icon. */
+const wordmark = "/jobs/brands/tapecon-mark.png";
 
 function Identity() {
   return (
@@ -71,6 +75,25 @@ function Identity() {
               />
               <Thumb name="Lakeshore Ceramics" mark={lakePicture} size={size} />
               <Thumb name="Elmwood Print Co." size={size} />
+            </div>
+          ))}
+        </div>
+      </FixtureSection>
+
+      <FixtureSection
+        title="Mark: logo, letters, a logo that fails"
+        note="An organization's logo set whole in the well; its two letters when we hold none, or when the logo never loads."
+      >
+        <div className="flex flex-wrap items-end gap-6">
+          {markSizes.map((size) => (
+            <div key={size} className="flex items-center gap-2">
+              <Mark name="Tapecon" src={wordmark} size={size} />
+              <Mark name="Kaleida Health" size={size} />
+              <Mark
+                name="Rich Products"
+                src="/jobs/sources/missing.png"
+                size={size}
+              />
             </div>
           ))}
         </div>

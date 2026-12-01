@@ -140,6 +140,11 @@
   gap: 4px;
   min-width: 0;
 }
+.picture {
+  display: inline-flex;
+  flex: none;
+  margin-right: 4px;
+}
 .cell[data-numeric] .cellInner {
   justify-content: flex-end;
 }

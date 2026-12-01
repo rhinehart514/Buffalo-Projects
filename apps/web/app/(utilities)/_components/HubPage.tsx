@@ -30,6 +30,7 @@ export function HubPage({
   title,
   summary,
   actions = null,
+  photo = null,
   jump = [],
   aside = null,
   more = null,
@@ -43,6 +44,8 @@ export function HubPage({
   summary: ReactNode;
   /** Quiet links beside the counts, such as a calendar subscription. */
   actions?: ReactNode;
+  /** A photo of the page's place under the heading, with its credit. */
+  photo?: ReactNode;
   /** Sections a person can jump to, such as days; shown when there are two or more. */
   jump?: readonly HubJump[];
   /** Facts and related pages, beside the listings when there is room. */
@@ -75,6 +78,7 @@ export function HubPage({
           <p>{summary}</p>
           {actions ? <div className={styles["actions"]}>{actions}</div> : null}
         </div>
+        {photo}
       </header>
       {jump.length > 1 ? (
         <nav aria-label="Jump to" className={styles["jump"]}>

@@ -192,6 +192,42 @@ describe("JobCollectionPage", () => {
     );
   });
 
+  it("shows the employer's logo in its cell when we hold one, else its letters", () => {
+    const projection = getJobCollectionProjection("location", "buffalo", {
+      ...BUFFALO_NOW,
+      data: {
+        ...BUFFALO_NOW.data,
+        jobs: JOBS.map((job, index) =>
+          index === 0 ? { ...job, employer: "Tapecon" } : job,
+        ),
+      },
+    });
+    if (!projection) {
+      throw new Error("Expected the Buffalo collection projection");
+    }
+    render(
+      <JobCollectionPage
+        title="Jobs in Buffalo"
+        description="Current openings in Buffalo."
+        projection={projection}
+        canonicalPath="/jobs/location/buffalo"
+      />,
+    );
+    const tapecon = screen.getByRole("row", {
+      name: "Software Engineer at Tapecon",
+    });
+    expect(
+      tapecon.querySelector('[data-col="employer"] img[alt="Tapecon"]'),
+    ).toHaveAttribute("src", "/jobs/brands/tapecon-mark.png");
+    const lakeside = screen.getByRole("row", {
+      name: "Data Analyst at Lakeside Health",
+    });
+    expect(lakeside.querySelector('[data-col="employer"] img')).toBeNull();
+    expect(
+      lakeside.querySelector('[data-col="employer"] [data-slot="mark"]'),
+    ).toHaveTextContent("LH");
+  });
+
   it("groups identical requisitions, lists always-hiring roles apart, and counts apply clicks", () => {
     const nurse = {
       ...baseJob,

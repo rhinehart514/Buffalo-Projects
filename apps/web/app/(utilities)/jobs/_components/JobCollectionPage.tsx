@@ -22,11 +22,13 @@ import {
   type GridRow,
 } from "@/components/patterns/Grid";
 import { Freshness, type FreshnessState } from "@/components/ui/Freshness";
+import { Mark } from "@/components/ui/Mark";
 import { EMPLOYMENT_TYPE_WORDS } from "@/jobs/postingDistinctions";
 import { EmploymentTypeSchema } from "@/jobs/schema";
 import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { organizationMark } from "@/organizations/marks";
 import { organizationEntityId } from "@/organizations/search";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
 import type {
@@ -161,6 +163,15 @@ function Confirmed({ job }: { job: BuffaloNowJob }) {
   );
 }
 
+/** The employer's logo when we hold one, else its letters. */
+function employerPicture(employer: string): GridRow<JobColumn>["pictures"] {
+  return {
+    employer: (
+      <Mark name={employer} src={organizationMark(employer)?.src} size="sm" />
+    ),
+  };
+}
+
 function applyAction(job: BuffaloNowJob): GridActions {
   return job.applicationUrl
     ? [
@@ -199,6 +210,7 @@ function jobRow(job: BuffaloNowJob): GridRow<JobColumn> {
       posted: shortDate(job.postedAt),
       confirmed: <Confirmed job={job} />,
     },
+    pictures: employerPicture(job.employer),
     sort: jobSort(job),
     actions: applyAction(job),
   };
@@ -227,6 +239,7 @@ function requisitionRow(
       posted: shortDate(newest.postedAt),
       confirmed: <Confirmed job={newest} />,
     },
+    pictures: employerPicture(first.employer),
     sort: jobSort(newest),
     rows: group.jobs.map((job, index) => ({
       id: job.detailPath,
@@ -364,6 +377,7 @@ export function JobCollectionPage({
   organization = null,
   daysListed = null,
   more = null,
+  photo = null,
   trail = [],
   structuredData: extraStructuredData = [],
 }: {
@@ -377,6 +391,8 @@ export function JobCollectionPage({
   daysListed?: DaysListed | null;
   /** Answers, link lists and findings after the openings. */
   more?: ReactNode;
+  /** The place's photo under the heading, on a town's pages. */
+  photo?: ReactNode;
   /** Breadcrumb steps between "/jobs" and this page. */
   trail?: readonly BreadcrumbStep[];
   /** More schema.org nodes for the page graph, describing visible content. */
@@ -463,6 +479,7 @@ export function JobCollectionPage({
       ]}
       title={title}
       summary={summary}
+      photo={photo}
       actions={
         organization ? (
           <Link

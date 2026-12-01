@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import styles from "./EventGrid.module.css";
 import { peekEvent } from "./peekEvent";
 
 import {
@@ -8,6 +9,7 @@ import {
   type GridColumn,
   type GridRow,
 } from "@/components/patterns/Grid";
+import { CoverImage } from "@/components/ui/CoverImage";
 import type { EventListRow } from "@/events/topicPages";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 
@@ -99,6 +101,14 @@ function eventRow(row: EventListRow): GridRow<EventColumn> {
       event: row.name,
       venue: row.venue,
       host: row.host,
+    },
+    pictures: {
+      // The host's own picture, else the host's letter, as on its page.
+      event: (
+        <span className={styles["cover"]} aria-hidden="true">
+          <CoverImage src={row.imagePath} host={row.host} sizes="24px" />
+        </span>
+      ),
     },
     actions: action ? [action] : [],
   };

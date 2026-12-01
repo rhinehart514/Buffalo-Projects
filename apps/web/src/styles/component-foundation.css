@@ -1168,6 +1168,57 @@
   background: color-mix(in oklch, var(--color-hover), var(--color-ink) 8%);
 }
 
+/* Mark */
+/* An organization: its logo set inside the well, else its two letters. The
+   logo fits whole (contain) with room around it, since most are wordmarks. */
+
+[data-slot="mark"] {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+}
+
+[data-slot="mark"] img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  object-fit: contain;
+}
+
+[data-slot="mark"][data-size="sm"] {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-tag);
+  font-size: var(--text-micro);
+}
+
+[data-slot="mark"][data-size="sm"] img {
+  padding: 3px;
+}
+
+[data-slot="mark"][data-size="lg"] {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-menu);
+  font-size: var(--text-title);
+}
+
+[data-slot="mark"][data-size="lg"] img {
+  padding: 10px;
+}
+
 /* Thumb */
 /* A project's picture, mark or first letter. Moved whole from the profile
    instrument; chips and track labels that place one still do so by

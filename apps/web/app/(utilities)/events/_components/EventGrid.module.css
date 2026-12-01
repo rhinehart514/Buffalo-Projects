@@ -1,0 +1,17 @@
+/* An event's cover in its grid row: the host's picture, else its letter. */
+.cover {
+  position: relative;
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-tag);
+  background: var(--color-well);
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+}
+.cover img {
+  object-fit: cover;
+}

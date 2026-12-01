@@ -147,6 +147,7 @@ describe("OrganizationsPage", () => {
       location: "Buffalo, NY, Amherst, NY",
       website: "hiring.example.org",
       confirmedAt: "2026-10-21T12:00:00.000Z",
+      mark: null,
     });
     expect(directoryItem(projection)).toMatchObject({
       website: null,
@@ -154,5 +155,14 @@ describe("OrganizationsPage", () => {
       confirmedAt: null,
     });
     expect(websiteHost("not a url")).toBeNull();
+    // The logo we hold for it, by its name; letters for one we hold none for.
+    expect(directoryItem(organization("tapecon", [])).mark).toBeNull();
+    const tapecon = organization("tapecon", []);
+    expect(
+      directoryItem({
+        ...tapecon,
+        organization: { ...tapecon.organization, displayName: "Tapecon" },
+      }).mark,
+    ).toBe("/jobs/brands/tapecon-mark.png");
   });
 });
