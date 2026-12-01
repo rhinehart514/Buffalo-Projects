@@ -118,7 +118,6 @@ export default async function EventVenuePage({ params }: Props) {
         groups={page.groups}
         emptyText="No upcoming events are listed here right now."
         topics={EVENT_TOPICS.map(topicLink)}
-        showRowTopics
         hosts={page.hosts}
         hostsHeading={`Who hosts events at ${venue.name}`}
       />

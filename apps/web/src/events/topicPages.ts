@@ -49,6 +49,36 @@ export interface EventListRow {
   readonly host: string;
   readonly hostPath: string | null;
   readonly topics: readonly TopicLink[];
+  /** Free or paid only when the source said so; null when it was silent. */
+  readonly admission: "free" | "paid" | null;
+  /**
+   * The organizer's page: their ticket link when published, else the event
+   * page. Null for a native event, where people take a spot on our page.
+   */
+  readonly organizerUrl: string | null;
+  /** Where the listing was read, as a host name ("eventbrite.com"); null if unreadable. */
+  readonly source: string | null;
+}
+
+/**
+ * Where a person registers: the ticket link the source published, else the
+ * organizer's event page. Null for a native event, whose lineup is on ours.
+ */
+export function eventOrganizerUrl(
+  event: Pick<PublishedEvent, "organizationRecord" | "sourceUrl" | "ticketUrl">,
+): string | null {
+  return event.organizationRecord?.lineup
+    ? null
+    : (event.ticketUrl ?? event.sourceUrl);
+}
+
+/** "buffalo.edu" from a URL, as a person would type it. */
+export function hostName(url: string): string | null {
+  try {
+    return new URL(url).hostname.replace(/^www\./u, "") || null;
+  } catch {
+    return null;
+  }
 }
 
 export interface EventListGroup {
@@ -97,6 +127,9 @@ export function toRow(
     host: event.host,
     hostPath: slug ? organizationPath(slug) : null,
     topics: eventTopicsFor(event).map(topicLink),
+    admission: event.admission ?? null,
+    organizerUrl: eventOrganizerUrl(event),
+    source: hostName(event.source.canonicalUrl),
   };
 }
 
