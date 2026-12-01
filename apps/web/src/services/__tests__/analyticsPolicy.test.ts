@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  analyticsContentGroup,
   analyticsPageUrl,
   analyticsPrivacySignal,
   isAnalyticsHostAllowed,
@@ -54,5 +55,20 @@ describe("analytics environment and URL policy", () => {
         "https://buffaloprojects.com",
       ),
     ).toBe("https://buffaloprojects.com/jobs?utm_source=linkedin");
+  });
+
+  it.each([
+    ["/", "home"],
+    ["/jobs/full-time", "jobs"],
+    ["/events/this-week", "events"],
+    ["/tonight", "events"],
+    ["/organizations/acme", "organizations"],
+    ["/b/some-builder", "builders"],
+    ["/builders", "builders"],
+    ["/asks", "asks"],
+    ["/reports/tech-hiring-pulse/2026-09", "data"],
+    ["/about", "other"],
+  ])("groups %s under %s", (path, group) => {
+    expect(analyticsContentGroup(path)).toBe(group);
   });
 });

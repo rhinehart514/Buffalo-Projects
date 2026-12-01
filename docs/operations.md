@@ -158,6 +158,8 @@ Each run saves a dated JSON and `latest.json` in the local logs directory. Each 
 
 Not covered by `pnpm status`; re-measure fresh before quoting: search clicks (`seo gsc --site=buffaloprojects.com`), GA4 (consent gating undercounts), Firestore counts (accounts, Projects, vouches, claims, `alertEmailSubscriptions`), outside MCP use (`pnpm --filter @buffalo/web mcp:usage [--since 30d]`; count other callers' tool calls, not raw requests), live coverage (`/api/jobs?limit=1`), and the published-job error rate (`apps/web/src/data/reports/jobs-accuracy-history.json`).
 
+GA4 is the only client-side analytics, and it loads only after a visitor accepts. Each page view carries a `content_group` (`home`, `jobs`, `events`, `organizations`, `builders`, `asks`, `data`, `other`; `analyticsContentGroup` in `services/analyticsPolicy.ts`), so new and returning visitors can be compared by section. `source_opened` is the click through to a listing's source. Links we send carry campaign tags: alert digest emails use `utm_source=alerts&utm_medium=email&utm_campaign=digest`, Slack feeds use `utm_source=wny-slack&utm_medium=digest`.
+
 ## Sources
 
 ### Adding a job source
