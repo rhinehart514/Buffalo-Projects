@@ -112,6 +112,12 @@
   padding: 3px 12px;
   font-size: var(--text-control);
 }
+.ui-action.ui-size-xs {
+  min-height: var(--size-tag);
+  padding: 0 8px;
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}
 .ui-action.ui-size-md {
   font-size: var(--text-body);
 }
@@ -799,6 +805,7 @@
 }
 /* Touch targets never drop under 44px. */
 @media (pointer: coarse) {
+  .ui-action.ui-size-xs,
   .ui-action.ui-size-sm,
   .ui-action.ui-size-md,
   .ui-action-icon,

@@ -39,6 +39,8 @@ export const buttonVariants = cva(
         "move-quiet": "",
       },
       size: {
+        // A 24px action inside a dense 32px row (the Grid).
+        xs: "ui-size-xs",
         sm: "ui-size-sm",
         md: "ui-size-md",
         lg: "ui-size-lg",
