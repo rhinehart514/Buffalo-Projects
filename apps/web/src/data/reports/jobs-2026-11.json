@@ -1,0 +1,616 @@
+{
+  "edition": "2026-11",
+  "slug": "buffalo-jobs-november-2026",
+  "monthLabel": "November 2026",
+  "publishedOn": "2026-12-01",
+  "rebuiltOn": "2026-12-01",
+  "sourceCommit": "dba02716510a2a19f20f8ae0328c0d232becdc21 (snapshot 2026-11-30T12:17:23.884Z)",
+  "snapshotGeneratedAt": "2026-11-30T12:17:23.884Z",
+  "checkedFrom": "2026-11-30",
+  "checkedThrough": "2026-11-30",
+  "openings": 3534,
+  "employerCount": 172,
+  "sourceCount": 102,
+  "carriedForward": 0,
+  "excludedSources": [],
+  "employers": [
+    {
+      "key": "Kaleida Health",
+      "count": 593
+    },
+    {
+      "key": "Catholic Health",
+      "count": 330
+    },
+    {
+      "key": "Elderwood",
+      "count": 147
+    },
+    {
+      "key": "Advance Auto Parts",
+      "count": 121
+    },
+    {
+      "key": "O'Reilly Auto Parts",
+      "count": 98
+    },
+    {
+      "key": "Tops Friendly Markets",
+      "count": 82
+    },
+    {
+      "key": "Dollar Tree",
+      "count": 77
+    },
+    {
+      "key": "Family Dollar",
+      "count": 64
+    },
+    {
+      "key": "Wegmans Food Markets",
+      "count": 63
+    },
+    {
+      "key": "Target",
+      "count": 60
+    }
+  ],
+  "sources": [
+    {
+      "key": "Kaleida Health",
+      "count": 593
+    },
+    {
+      "key": "Catholic Health",
+      "count": 330
+    },
+    {
+      "key": "Western New York school districts (RecruitFront)",
+      "count": 197
+    },
+    {
+      "key": "New York State civil-service employers — Region 5",
+      "count": 150
+    },
+    {
+      "key": "Elderwood",
+      "count": 149
+    },
+    {
+      "key": "WNY school districts (WNYRIC SchoolSpring)",
+      "count": 140
+    },
+    {
+      "key": "Advance Auto Parts",
+      "count": 121
+    },
+    {
+      "key": "O'Reilly Auto Parts",
+      "count": 98
+    },
+    {
+      "key": "Tops Friendly Markets",
+      "count": 82
+    },
+    {
+      "key": "Dollar Tree",
+      "count": 77
+    },
+    {
+      "key": "Wyoming County",
+      "count": 72
+    },
+    {
+      "key": "Family Dollar",
+      "count": 64
+    },
+    {
+      "key": "Wegmans Food Markets",
+      "count": 63
+    },
+    {
+      "key": "Target",
+      "count": 60
+    },
+    {
+      "key": "TCC Health",
+      "count": 50
+    },
+    {
+      "key": "Delaware North / Patina Group",
+      "count": 48
+    },
+    {
+      "key": "Chautauqua County",
+      "count": 47
+    },
+    {
+      "key": "GTI Fabrication",
+      "count": 43
+    },
+    {
+      "key": "West Herr Automotive Group",
+      "count": 42
+    },
+    {
+      "key": "Daemen University",
+      "count": 39
+    },
+    {
+      "key": "Healthy Kids Programs",
+      "count": 37
+    },
+    {
+      "key": "Lactalis USA (Buffalo plant)",
+      "count": 37
+    },
+    {
+      "key": "Panera Bread",
+      "count": 35
+    },
+    {
+      "key": "Graham Corporation",
+      "count": 32
+    },
+    {
+      "key": "43North",
+      "count": 31
+    },
+    {
+      "key": "Aspire of WNY",
+      "count": 30
+    },
+    {
+      "key": "Niagara Frontier Transportation Authority",
+      "count": 30
+    },
+    {
+      "key": "Rich Products",
+      "count": 30
+    },
+    {
+      "key": "CVS Health",
+      "count": 28
+    },
+    {
+      "key": "New Directions Youth & Family Services",
+      "count": 27
+    },
+    {
+      "key": "Thermo Fisher Scientific",
+      "count": 27
+    },
+    {
+      "key": "Niagara County",
+      "count": 26
+    },
+    {
+      "key": "Vohra Physicians",
+      "count": 26
+    },
+    {
+      "key": "Excellus BCBS",
+      "count": 25
+    },
+    {
+      "key": "Chautauqua Opportunities",
+      "count": 24
+    },
+    {
+      "key": "Dick's Sporting Goods",
+      "count": 24
+    },
+    {
+      "key": "Calspan",
+      "count": 22
+    },
+    {
+      "key": "Gateway Longview",
+      "count": 22
+    },
+    {
+      "key": "Northrop Grumman (Amherst)",
+      "count": 22
+    },
+    {
+      "key": "Jericho Road Community Health Center",
+      "count": 21
+    },
+    {
+      "key": "Computer Task Group (CTG)",
+      "count": 19
+    },
+    {
+      "key": "Sonwil Distribution Center",
+      "count": 19
+    },
+    {
+      "key": "Erie County",
+      "count": 18
+    },
+    {
+      "key": "CannonDesign",
+      "count": 17
+    },
+    {
+      "key": "Catholic Charities of Buffalo",
+      "count": 17
+    },
+    {
+      "key": "Evergreen Health",
+      "count": 17
+    },
+    {
+      "key": "JSC Management Group",
+      "count": 16
+    },
+    {
+      "key": "Petco",
+      "count": 16
+    },
+    {
+      "key": "HP Hood",
+      "count": 15
+    },
+    {
+      "key": "StaffBuffalo",
+      "count": 15
+    },
+    {
+      "key": "FeedMore WNY",
+      "count": 14
+    },
+    {
+      "key": "Medical Health Associates of Western New York",
+      "count": 14
+    },
+    {
+      "key": "Lowe's",
+      "count": 13
+    },
+    {
+      "key": "RPCI Oncology",
+      "count": 13
+    },
+    {
+      "key": "BoxLunch & Hot Topic",
+      "count": 12
+    },
+    {
+      "key": "HoliMont",
+      "count": 12
+    },
+    {
+      "key": "Astronics",
+      "count": 11
+    },
+    {
+      "key": "C&S Companies",
+      "count": 11
+    },
+    {
+      "key": "Cattaraugus County",
+      "count": 11
+    },
+    {
+      "key": "Venture Forthe",
+      "count": 11
+    },
+    {
+      "key": "Heritage Christian Services",
+      "count": 10
+    },
+    {
+      "key": "Highmark Health / Highmark Inc.",
+      "count": 10
+    },
+    {
+      "key": "US Foods",
+      "count": 10
+    },
+    {
+      "key": "Buffalo City Mission",
+      "count": 9
+    },
+    {
+      "key": "Carrier Process Equipment Group",
+      "count": 9
+    },
+    {
+      "key": "Hospice & Palliative Care Buffalo",
+      "count": 9
+    },
+    {
+      "key": "LandPro Equipment",
+      "count": 9
+    },
+    {
+      "key": "Dimar Manufacturing",
+      "count": 8
+    },
+    {
+      "key": "Dynabrade",
+      "count": 8
+    },
+    {
+      "key": "Lawley Insurance",
+      "count": 8
+    },
+    {
+      "key": "New York Power Authority (NYPA)",
+      "count": 8
+    },
+    {
+      "key": "Trocaire College",
+      "count": 8
+    },
+    {
+      "key": "Canisius University",
+      "count": 7
+    },
+    {
+      "key": "Ferguson Electric",
+      "count": 7
+    },
+    {
+      "key": "Legal Aid Bureau of Buffalo",
+      "count": 7
+    },
+    {
+      "key": "Perry's Ice Cream",
+      "count": 7
+    },
+    {
+      "key": "CHA Consulting",
+      "count": 6
+    },
+    {
+      "key": "CUBRC",
+      "count": 6
+    },
+    {
+      "key": "Filtration Group",
+      "count": 6
+    },
+    {
+      "key": "P&A Administrative Services",
+      "count": 6
+    },
+    {
+      "key": "WGRZ-TV / TEGNA",
+      "count": 6
+    },
+    {
+      "key": "Hunt Real Estate",
+      "count": 5
+    },
+    {
+      "key": "Takeform",
+      "count": 5
+    },
+    {
+      "key": "Titan Placement Group",
+      "count": 5
+    },
+    {
+      "key": "City of Batavia",
+      "count": 4
+    },
+    {
+      "key": "Planned Parenthood of Central & Western New York",
+      "count": 4
+    },
+    {
+      "key": "Travelers",
+      "count": 4
+    },
+    {
+      "key": "Tronconi Segarra & Associates",
+      "count": 4
+    },
+    {
+      "key": "Buffalo Pumps (ITT)",
+      "count": 3
+    },
+    {
+      "key": "Christa Construction",
+      "count": 3
+    },
+    {
+      "key": "Great Lakes Cheese",
+      "count": 3
+    },
+    {
+      "key": "Reid Petroleum",
+      "count": 3
+    },
+    {
+      "key": "Andersen Corporation",
+      "count": 2
+    },
+    {
+      "key": "Insomnia Cookies",
+      "count": 2
+    },
+    {
+      "key": "Maplevale Farms",
+      "count": 2
+    },
+    {
+      "key": "New View Alliance",
+      "count": 2
+    },
+    {
+      "key": "Resurgence Brewing Company",
+      "count": 2
+    },
+    {
+      "key": "Buffalo Toronto Public Media",
+      "count": 1
+    },
+    {
+      "key": "Innovative Concepts in Entertainment",
+      "count": 1
+    },
+    {
+      "key": "Seneca Holdings",
+      "count": 1
+    },
+    {
+      "key": "Top Candidate Search Group",
+      "count": 1
+    },
+    {
+      "key": "Town of Grand Island",
+      "count": 1
+    }
+  ],
+  "sectors": [
+    {
+      "key": "healthcare",
+      "count": 1276
+    },
+    {
+      "key": "retail_hospitality_food",
+      "count": 796
+    },
+    {
+      "key": "education",
+      "count": 428
+    },
+    {
+      "key": "public_service",
+      "count": 359
+    },
+    {
+      "key": "manufacturing",
+      "count": 294
+    },
+    {
+      "key": "nonprofit_community",
+      "count": 138
+    },
+    {
+      "key": "professional_services",
+      "count": 62
+    },
+    {
+      "key": "technology",
+      "count": 56
+    },
+    {
+      "key": "finance_insurance",
+      "count": 48
+    },
+    {
+      "key": "logistics_transportation",
+      "count": 31
+    },
+    {
+      "key": "unknown",
+      "count": 21
+    },
+    {
+      "key": "construction_trades",
+      "count": 10
+    },
+    {
+      "key": "energy_utilities",
+      "count": 8
+    },
+    {
+      "key": "media",
+      "count": 7
+    }
+  ],
+  "sourceTiers": [
+    {
+      "key": "canonical-employer",
+      "count": 3127
+    },
+    {
+      "key": "official-public",
+      "count": 355
+    },
+    {
+      "key": "local-board",
+      "count": 31
+    },
+    {
+      "key": "staffing-agency",
+      "count": 21
+    }
+  ],
+  "workModes": [
+    {
+      "key": "unknown",
+      "count": 3250
+    },
+    {
+      "key": "onsite",
+      "count": 156
+    },
+    {
+      "key": "remote",
+      "count": 124
+    },
+    {
+      "key": "hybrid",
+      "count": 4
+    }
+  ],
+  "employmentTypes": [
+    {
+      "key": "full_time",
+      "count": 1552
+    },
+    {
+      "key": "unknown",
+      "count": 840
+    },
+    {
+      "key": "part_time",
+      "count": 836
+    },
+    {
+      "key": "per_diem",
+      "count": 183
+    },
+    {
+      "key": "temporary",
+      "count": 70
+    },
+    {
+      "key": "contract",
+      "count": 18
+    },
+    {
+      "key": "seasonal",
+      "count": 18
+    },
+    {
+      "key": "internship",
+      "count": 17
+    }
+  ],
+  "listingAge": {
+    "withinWeek": 290,
+    "withinMonth": 975,
+    "overMonth": 2139,
+    "unknown": 130
+  },
+  "pay": {
+    "listed": 1463,
+    "sources": 53,
+    "salaried": {
+      "count": 444,
+      "medianLow": 65000,
+      "medianHigh": 85000
+    },
+    "hourly": {
+      "count": 922,
+      "medianLow": 19.62,
+      "medianHigh": 24.05
+    }
+  }
+}

@@ -3,10 +3,12 @@
 import jobs202608 from "./jobs-2026-08.json";
 import jobs202609 from "./jobs-2026-09.json";
 import jobs202610 from "./jobs-2026-10.json";
+import jobs202611 from "./jobs-2026-11.json";
 
 /** Oldest first; parsed in src/reports/editions.ts. */
 export const JOBS_EDITION_FILES: readonly unknown[] = [
   jobs202608,
   jobs202609,
   jobs202610,
+  jobs202611,
 ];

@@ -28,4 +28,12 @@ export const JOBS_EDITION_INDEX: readonly JobsEditionIndexEntry[] = [
     rebuiltOn: "2026-11-02",
     openings: 2416,
   },
+  {
+    edition: "2026-11",
+    slug: "buffalo-jobs-november-2026",
+    monthLabel: "November 2026",
+    publishedOn: "2026-12-01",
+    rebuiltOn: "2026-12-01",
+    openings: 3534,
+  },
 ];
