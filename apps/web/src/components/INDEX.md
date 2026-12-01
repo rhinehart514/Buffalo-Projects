@@ -31,6 +31,7 @@ Every shared component, by job. Read this before deciding a component does not e
 
 - Tag: a word or two on a quiet fill: `tone` default, `muted`, `success`, `warning` or `danger`; `fill="bare"`; `logo`; `onRemove`. Use StatusWord for a status and Toggle for anything pressed. `@/components/ui/Tag`
 - StatusWord: a status said as a word in its tone, never a dot, pill or box. Use Tag for a label that is not a status. `@/components/ui/StatusWord`
+- Freshness: whether a record is still true at its source, as a mark beside it: `new` (a live dot), `current` (a check), `stale` (a dashed ring: confirmed only on an earlier check), `closed` (a dash). The word is its accessible name, and a list that uses it says the word in its group heading too. Use StatusWord for a status a person reads. `@/components/ui/Freshness`
 - Count: a number that counts up when it appears and steps when it changes. `@/components/ui/Count`
 - Key: a key cap beside the move it answers to; `on` names what it sits on, which decides how it is cut. `@/components/ui/Key`
 - Icon: the product's own drawn line icons; vendor icons stay behind `@/icons`. A new glyph is an entry in this file, never an inline `<path>`. `@/components/ui/Icon`
@@ -38,6 +39,7 @@ Every shared component, by job. Read this before deciding a component does not e
 ## Containers and layout
 
 - Plate: the one object container. `variant` is its elevation role (`surface`, `raised`, `selected`, `warning`, `success`, `floating`); `padding` and `radius` set its geometry; `PlateHeader`, `PlateTitle`, `PlateDescription`, `PlateContent`, `PlateFooter` and `PlateMeta` are its anatomy. Use Rows for a list of like things inside it. `@/components/ui/Plate`
+- HoverGround: one hover ground that glides between the rows inside it (rows carry `data-listing`), following pointer and keyboard focus. Wrap a server-rendered list in it; the rows stay server components. `@/components/patterns/HoverGround`
 - Rows: `Rows` and `Row`, a table without rules, set apart by room and a hover ground. Use DetailRows inside a Detail page. `@/components/ui/Rows`
 - PageShell: `PageShell` and `PageHeader`, the frame and heading of an ordinary page. Use DetailPage for one record. `@/components/ui/PageShell`
 - Detail: one record read as a detail view: `DetailPage` (the bar with the way back, the reading column, properties down the side), `DetailHead`, `DetailSection`, `DetailRows`, `DetailRow`, `DetailFeed`, `DetailEvent`, `DetailProperties`, `DetailProperty`, `DetailWord`. The project page and a person's page are built from it. Use PageShell for a page that is not one record. `@/components/patterns/Detail`

@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { JobCollectionPage } from "./JobCollectionPage";
+import { JobCollectionPage, jobFreshness } from "./JobCollectionPage";
 
 import type { DaysListed } from "@/changes/listingTenure";
 import type { BuffaloNowJob, BuffaloNowProjection } from "@/queries/buffaloNow";
@@ -413,5 +413,42 @@ describe("JobCollectionPage", () => {
       new Set([...jobLinks].map((link) => link.getAttribute("href"))).size,
     ).toBe(300);
     expect(container).not.toHaveTextContent("not listed here");
+  });
+});
+
+describe("jobFreshness", () => {
+  const confirmation: NonNullable<BuffaloNowJob["sourceConfirmation"]> = {
+    state: "current",
+    at: "2026-10-05T11:00:00Z",
+    sourceName: "Lakeside Health",
+    sourceIsEmployer: true,
+    sourceUrl: "https://lakeside.example/jobs",
+  };
+  const base: Pick<BuffaloNowJob, "postedAt" | "sourceConfirmation"> = {
+    postedAt: "2026-10-05T08:00:00Z",
+    sourceConfirmation: confirmation,
+  };
+
+  it("calls a role new when this run's check finds it within a day of posting", () => {
+    expect(jobFreshness(base)).toBe("new");
+  });
+
+  it("calls an older role confirmed when this run's check still lists it", () => {
+    expect(jobFreshness({ ...base, postedAt: "2026-09-20T08:00:00Z" })).toBe(
+      "current",
+    );
+  });
+
+  it("calls a role carried from an earlier check stale, never new", () => {
+    expect(
+      jobFreshness({
+        ...base,
+        sourceConfirmation: { ...confirmation, state: "last" },
+      }),
+    ).toBe("stale");
+  });
+
+  it("says nothing without a source check", () => {
+    expect(jobFreshness({ ...base, sourceConfirmation: null })).toBeNull();
   });
 });

@@ -1409,3 +1409,36 @@ body:has(.bp-system[data-material="workspace"]) {
   scale: 0.98;
   transition-duration: 0ms;
 }
+
+/* ── Freshness ───────────────────────────────────────────────────────── */
+.ui-freshness {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  color: var(--color-ink-2);
+}
+.ui-freshness-sm {
+  width: 12px;
+  height: 12px;
+}
+.ui-freshness-md {
+  width: 16px;
+  height: 16px;
+}
+[data-slot="freshness"][data-state="new"]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-live);
+}
+[data-slot="freshness"][data-state="stale"]::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border: 1.5px dashed var(--color-warn);
+  border-radius: var(--radius-pill);
+}
+[data-slot="freshness"][data-state="closed"] {
+  color: var(--color-ink-3);
+}

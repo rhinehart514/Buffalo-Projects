@@ -117,7 +117,7 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 - No `dark:` variant and no dark surface: the product is light only.
 - No bento grid and no screen that reads empty: one clear hierarchy.
 - No global CSS file: styles live in the component's module or a token source.
-- No status dot or pill: use `StatusWord`.
+- No status dot or pill: use `StatusWord`. Exception: `Freshness`, the mark beside a record that says whether its source still lists it; its word is its accessible name and the list's group heading says it too.
 - No `var(--x)` that nothing defines, and no fallback standing in for a definition: point at the role that renders the same value.
 - No new sign-up or sign-in form: use `EmailDoorField` from `src/emailDoor`, and never say "magic link".
 - No import from `src/profile/parts` other than `useReturnFocus` and `AnswerPanel`: the audit names each part's new home.

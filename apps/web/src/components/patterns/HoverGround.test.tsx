@@ -1,0 +1,54 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { HoverGround } from "./HoverGround";
+
+function List() {
+  return (
+    <HoverGround>
+      <ul>
+        <li data-listing="">
+          <a href="#one">One</a>
+        </li>
+        <li data-listing="">
+          <a href="#two">Two</a>
+        </li>
+      </ul>
+      <p>Not a row</p>
+    </HoverGround>
+  );
+}
+
+const root = () =>
+  document.querySelector<HTMLElement>('[data-slot="hover-ground"]')!;
+
+describe("HoverGround", () => {
+  it("grounds the row under the pointer and lets go off a row", () => {
+    render(<List />);
+    fireEvent.pointerOver(screen.getByText("Two"), { pointerType: "mouse" });
+    expect(root().hasAttribute("data-grounded")).toBe(true);
+    fireEvent.pointerOver(screen.getByText("Not a row"), {
+      pointerType: "mouse",
+    });
+    expect(root().hasAttribute("data-grounded")).toBe(false);
+  });
+
+  it("follows keyboard focus and clears when focus leaves", () => {
+    render(
+      <>
+        <List />
+        <button type="button">Outside</button>
+      </>,
+    );
+    screen.getByText("One").focus();
+    expect(root().hasAttribute("data-grounded")).toBe(true);
+    screen.getByText("Outside").focus();
+    expect(root().hasAttribute("data-grounded")).toBe(false);
+  });
+
+  it("ignores touch so a tap never leaves a ground behind", () => {
+    render(<List />);
+    fireEvent.pointerOver(screen.getByText("One"), { pointerType: "touch" });
+    expect(root().hasAttribute("data-grounded")).toBe(false);
+  });
+});

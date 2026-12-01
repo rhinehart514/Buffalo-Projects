@@ -16,6 +16,7 @@ import { SourceConfirmationBadge } from "./JobTrust";
 
 import type { DaysListed } from "@/changes/listingTenure";
 import { OutboundLink } from "@/components/common/OutboundLink";
+import { Freshness, type FreshnessState } from "@/components/ui/Freshness";
 import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
@@ -56,11 +57,57 @@ function JobFacts({ job }: { job: BuffaloNowJob }) {
   );
 }
 
+const DAY_MS = 86_400_000;
+
+/**
+ * New when this run's check of the source still lists it and it was posted
+ * within a day of that check; confirmed when this run's check lists it;
+ * stale when it is carried from an earlier check (the source was not read
+ * cleanly this run, which is not the same as the source dropping it).
+ */
+export function jobFreshness(
+  job: Pick<BuffaloNowJob, "postedAt" | "sourceConfirmation">,
+): FreshnessState | null {
+  const confirmation = job.sourceConfirmation;
+  if (!confirmation) {
+    return null;
+  }
+  if (confirmation.state !== "current") {
+    return "stale";
+  }
+  const posted = job.postedAt ? Date.parse(job.postedAt) : Number.NaN;
+  const checked = Date.parse(confirmation.at);
+  return checked - posted < DAY_MS ? "new" : "current";
+}
+
+/** The employer's initial on a tile, with the freshness mark on its corner. */
+function EmployerMark({ job }: { job: BuffaloNowJob }) {
+  const freshness = jobFreshness(job);
+  return (
+    <span className={styles["mark"]}>
+      <span aria-hidden>{job.employer.trim().charAt(0).toUpperCase()}</span>
+      {freshness === "new" || freshness === "stale" ? (
+        <Freshness
+          state={freshness}
+          size="sm"
+          label={
+            freshness === "new"
+              ? "New: posted within a day of this check"
+              : `Last confirmed ${formatBuffaloDate(job.sourceConfirmation!.at, { year: undefined })}`
+          }
+          className={styles["markFreshness"]}
+        />
+      ) : null}
+    </span>
+  );
+}
+
 /** The whole row opens the role; Apply goes straight to the source. */
 function SingleJob({ job }: { job: BuffaloNowJob }) {
   return (
     <HubRow
       href={job.detailPath}
+      mark={<EmployerMark job={job} />}
       meta={`${job.employer} · ${job.location}`}
       title={job.title}
       side={
