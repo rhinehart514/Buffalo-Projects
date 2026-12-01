@@ -16,6 +16,7 @@ import { MAX_JOB_EVIDENCE_AGE_MS } from "@/jobs/activeEvidence";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import { findKnownJob, getKnownJobSlugs } from "@/jobs/publicIndex";
 import { employerName, jobSlug } from "@/jobs/publicPresentation";
+import { organizationMark } from "@/organizations/marks";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPartTimeTownPage } from "@/queries/jobFacets";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
@@ -170,6 +171,44 @@ describe("Job detail evidence", () => {
     )) {
       expect(script.textContent).not.toContain("/go/");
     }
+  });
+
+  it("heads the page with the employer's own mark, never the listing source's picture", async () => {
+    // A job board lists many employers; its picture is none of theirs.
+    const boardJobs = PUBLISHED_JOBS_SNAPSHOT.jobs.filter(
+      (candidate) =>
+        candidate.source.organization !== candidate.employer &&
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+    );
+    const marked = boardJobs.find((job) => organizationMark(job.employer));
+    const unmarked = boardJobs.find((job) => !organizationMark(job.employer));
+    if (!marked || !unmarked) {
+      throw new Error("Expected board listings with and without a held mark");
+    }
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(SNAPSHOT_AT);
+
+    const withMark = render(
+      await JobDetailPage({
+        params: Promise.resolve({ jobId: jobSlug(marked) }),
+      }),
+    );
+    expect(
+      withMark.getByAltText(`${marked.employer} logo`).getAttribute("src"),
+    ).toBe(organizationMark(marked.employer)?.src);
+    withMark.unmount();
+
+    const withoutMark = render(
+      await JobDetailPage({
+        params: Promise.resolve({ jobId: jobSlug(unmarked) }),
+      }),
+    );
+    expect(
+      withoutMark.queryByAltText(`${unmarked.employer} logo`),
+    ).not.toBeInTheDocument();
+    expect(
+      withoutMark.container.querySelector('img[src^="/jobs/sources/"]'),
+    ).toBeNull();
   });
 
   it("quotes the posting's skills and names its O*NET occupation with credit", async () => {

@@ -156,7 +156,7 @@ describe("OrganizationsPage", () => {
     });
     expect(websiteHost("not a url")).toBeNull();
     // The logo we hold for it, by its name; letters for one we hold none for.
-    expect(directoryItem(organization("tapecon", [])).mark).toBeNull();
+    expect(directoryItem(organization("no-logo-held", [])).mark).toBeNull();
     const tapecon = organization("tapecon", []);
     expect(
       directoryItem({
