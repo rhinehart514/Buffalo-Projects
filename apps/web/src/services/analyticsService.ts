@@ -1,5 +1,3 @@
-import type { PostHog } from "posthog-js";
-
 import { isProduction } from "../utils/env";
 import { logger } from "../utils/logger";
 
@@ -11,37 +9,17 @@ import {
   type AnalyticsConsentState,
 } from "./analyticsConsent";
 import {
+  analyticsContentGroup,
   analyticsPageUrl,
   analyticsPrivacySignal,
   isAnalyticsHostAllowed,
 } from "./analyticsPolicy";
 
 type AnalyticsProperties = Record<string, unknown>;
-type TimingProperties = {
-  category: string;
-  variable: string;
-  time: number;
-  label: string;
-};
-
 interface AnalyticsEvent {
   name: string;
   properties?: AnalyticsProperties;
   timestamp?: number;
-}
-
-interface UserProperties {
-  role?:
-    | "student"
-    | "teacher"
-    | "mentor"
-    | "admin"
-    | "first_time"
-    | "serial"
-    | "educator";
-  organization?: string;
-  projectCount?: number;
-  classCode?: string;
 }
 
 type GtagFunction = (...args: unknown[]) => void;
@@ -49,7 +27,6 @@ type GtagFunction = (...args: unknown[]) => void;
 interface AnalyticsWindow extends Window {
   dataLayer?: unknown[];
   gtag?: GtagFunction;
-  posthog?: PostHog;
 }
 
 const analyticsWindow: AnalyticsWindow | undefined =
@@ -60,11 +37,7 @@ const isBrowserOffline = () =>
 
 class AnalyticsService {
   private static initialized = false;
-  private static userId: string | null = null;
   private static queue: AnalyticsEvent[] = [];
-  private static initialization: Promise<void> | null = null;
-  private static initializationRevision = -1;
-  private static consentRevision = 0;
   private static consentDenied = false;
   private static lastPageView: string | null = null;
 
@@ -79,47 +52,22 @@ class AnalyticsService {
     );
   }
 
-  // A single consent-scoped initialization is shared by concurrent callers.
-  static async initialize() {
+  // The GA tag loads on its own, so setup is synchronous and runs once per
+  // grant; callers still get a promise so they can send a view afterwards.
+  static initialize(): Promise<void> {
     if (!this.canCollect() || this.initialized) {
-      return;
+      return Promise.resolve();
     }
-    if (
-      this.initialization &&
-      this.initializationRevision === this.consentRevision
-    ) {
-      return this.initialization;
-    }
-    const revision = this.consentRevision;
-    const pending = this.initializeClients(revision);
-    this.initialization = pending;
-    this.initializationRevision = revision;
     try {
-      await pending;
-    } finally {
-      if (this.initialization === pending) {
-        this.initialization = null;
-      }
-    }
-  }
-
-  private static async initializeClients(revision: number) {
-    const config = getAnalyticsConfig();
-    try {
-      if (config.analyticsId) {
+      if (getAnalyticsConfig().analyticsId) {
         this.initializeGA();
-      }
-      if (config.posthogKey) {
-        await this.initializePostHog(revision);
-      }
-      if (revision !== this.consentRevision || !this.canCollect()) {
-        return;
       }
       this.initialized = true;
       this.flushQueue();
     } catch (error) {
       logger.error("Failed to initialize analytics:", error);
     }
+    return Promise.resolve();
   }
 
   private static initializeGA() {
@@ -143,7 +91,6 @@ class AnalyticsService {
       windowRef.gtag("consent", "update", { analytics_storage: "granted" });
       windowRef.gtag("config", config.analyticsId, {
         send_page_view: false,
-        user_id: this.userId,
         page_location: analyticsPageUrl(
           windowRef.location.href,
           windowRef.location.origin,
@@ -180,7 +127,6 @@ class AnalyticsService {
     });
     windowRef.gtag?.("config", config.analyticsId, {
       send_page_view: false,
-      user_id: this.userId,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       page_location: analyticsPageUrl(
@@ -188,95 +134,6 @@ class AnalyticsService {
         windowRef.location.origin,
       ),
     });
-  }
-
-  private static async initializePostHog(revision: number) {
-    const windowRef = analyticsWindow;
-    if (!windowRef) {
-      logger.warn("Window not available; skipping PostHog initialization");
-      return;
-    }
-
-    if (isBrowserOffline()) {
-      logger.log("Skipping PostHog initialization while offline");
-      return;
-    }
-
-    const module: unknown = await import("posthog-js");
-    if (revision !== this.consentRevision || !this.canCollect()) {
-      return;
-    }
-    if (!module || typeof module !== "object" || !("default" in module)) {
-      throw new Error("PostHog module failed to load");
-    }
-
-    const maybePosthog = (module as { default: unknown }).default;
-    if (!AnalyticsService.isPosthogClient(maybePosthog)) {
-      throw new Error("PostHog client is invalid");
-    }
-
-    const posthog = maybePosthog;
-
-    const config = getAnalyticsConfig();
-
-    posthog.init(config.posthogKey, {
-      api_host: config.posthogHost,
-      // Page views are emitted by pageView(), which strips query strings and
-      // fragments. Automatic capture would otherwise send Map search/item
-      // values through PostHog's $current_url properties.
-      capture_pageview: false,
-      capture_pageleave: false,
-      autocapture: false,
-      // Private Project plaintext and recovery keys must never enter replay.
-      disable_session_recording: true,
-      session_recording: {
-        maskTextSelector: ".sensitive-data",
-      },
-    });
-
-    posthog.opt_in_capturing({ captureEventName: false });
-    windowRef.posthog = posthog;
-  }
-
-  private static isPosthogClient(value: unknown): value is PostHog {
-    return (
-      !!value &&
-      typeof value === "object" &&
-      "init" in value &&
-      typeof (value as PostHog).init === "function" &&
-      "identify" in value &&
-      typeof (value as PostHog).identify === "function" &&
-      "capture" in value &&
-      typeof (value as PostHog).capture === "function"
-    );
-  }
-
-  static identify(userId: string, properties?: UserProperties) {
-    if (!this.canCollect()) {
-      return;
-    }
-    this.userId = userId;
-
-    if (!this.initialized) {
-      logger.warn("Analytics not initialized");
-      return;
-    }
-
-    try {
-      if (analyticsWindow?.gtag) {
-        const config = getAnalyticsConfig();
-        analyticsWindow.gtag("config", config.analyticsId, {
-          user_id: userId,
-          send_page_view: false,
-        });
-      }
-
-      if (analyticsWindow?.posthog) {
-        analyticsWindow.posthog.identify(userId, properties);
-      }
-    } catch (error) {
-      logger.error("Failed to identify user:", error);
-    }
   }
 
   static track(eventName: string, properties?: AnalyticsProperties) {
@@ -288,7 +145,6 @@ class AnalyticsService {
       properties: {
         ...properties,
         timestamp: Date.now(),
-        userId: this.userId,
       },
     };
 
@@ -310,16 +166,7 @@ class AnalyticsService {
     }
     try {
       if (analyticsWindow?.gtag) {
-        analyticsWindow.gtag("event", event.name, {
-          event_category: "engagement",
-          event_label: event.properties?.["label"],
-          value: event.properties?.["value"],
-          ...event.properties,
-        });
-      }
-
-      if (analyticsWindow?.posthog) {
-        analyticsWindow.posthog.capture(event.name, event.properties);
+        analyticsWindow.gtag("event", event.name, event.properties);
       }
     } catch (error) {
       logger.error("Failed to track event:", error);
@@ -350,33 +197,13 @@ class AnalyticsService {
             current.origin,
           )
         : undefined;
+    const pagePath = new URL(safePath, current.origin).pathname;
     this.track("page_view", {
       page_location: safePath,
-      page_path: new URL(safePath, current.origin).pathname,
+      page_path: pagePath,
+      content_group: analyticsContentGroup(pagePath),
       page_title: title || document.title,
       page_referrer: referrer,
-    });
-  }
-
-  static trackToolUsage(
-    toolName: string,
-    action: string,
-    details?: AnalyticsProperties,
-  ) {
-    this.track(`tool_${action}`, {
-      tool: toolName,
-      ...details,
-    });
-  }
-
-  static trackAI(
-    action: string,
-    section?: string,
-    details?: AnalyticsProperties,
-  ) {
-    this.track(`ai_${action}`, {
-      section,
-      ...details,
     });
   }
 
@@ -392,14 +219,6 @@ class AnalyticsService {
     }
   }
 
-  static trackError(error: Error, context?: AnalyticsProperties) {
-    this.track("error", {
-      message: error.message,
-      stack: error.stack,
-      context,
-    });
-  }
-
   private static flushQueue() {
     while (this.queue.length > 0) {
       const event = this.queue.shift();
@@ -409,62 +228,12 @@ class AnalyticsService {
     }
   }
 
-  static setUserProperties(properties: UserProperties) {
-    if (!this.canCollect()) {
-      return;
-    }
-    if (analyticsWindow?.posthog) {
-      analyticsWindow.posthog.people.set(properties);
-    }
-  }
-
-  static trackTiming(category: string, variable: string, time: number) {
-    const payload: TimingProperties = {
-      category,
-      variable,
-      time,
-      label: `${category}_${variable}`,
-    };
-    this.track("timing_complete", payload);
-  }
-
-  static trackFeature(featureName: string, used: boolean = true) {
-    this.track("feature_usage", {
-      feature: featureName,
-      used,
-    });
-  }
-
-  static startSessionRecording() {
-    if (!this.canCollect()) {
-      return;
-    }
-    if (analyticsWindow?.posthog) {
-      analyticsWindow.posthog.startSessionRecording();
-    }
-  }
-
-  static stopSessionRecording() {
-    if (analyticsWindow?.posthog) {
-      analyticsWindow.posthog.stopSessionRecording();
-    }
-  }
-
-  static reset() {
-    this.userId = null;
-
-    if (analyticsWindow?.posthog) {
-      analyticsWindow.posthog.reset();
-    }
-  }
-
   static getConsentState(): AnalyticsConsentState {
     return this.consentDenied ? "denied" : getStoredAnalyticsConsent();
   }
 
   static setConsent(granted: boolean) {
     const consentValue = granted ? "granted" : "denied";
-    this.consentRevision += 1;
     this.consentDenied = !granted;
     this.queue = [];
     this.lastPageView = null;
@@ -484,7 +253,6 @@ class AnalyticsService {
       });
     } else {
       this.initialized = false;
-      this.userId = null;
       const id = getAnalyticsConfig().analyticsId;
       if (analyticsWindow) {
         Reflect.set(analyticsWindow, `ga-disable-${id}`, true);
@@ -497,9 +265,6 @@ class AnalyticsService {
           ad_user_data: "denied",
           ad_personalization: "denied",
         });
-      }
-      if (analyticsWindow?.posthog) {
-        analyticsWindow.posthog.opt_out_capturing();
       }
     }
 

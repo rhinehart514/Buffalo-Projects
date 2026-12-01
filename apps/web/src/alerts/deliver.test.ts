@@ -77,7 +77,7 @@ describe("renderDigestEmail", () => {
     );
     expect(email.text).toContain("New for “nurse <jobs>”");
     expect(email.text).toContain(
-      "- Registered nurse & educator · Roswell\n  Buffalo, NY · $60,000\n  https://buffaloprojects.com/jobs/nurse",
+      "- Registered nurse & educator · Roswell\n  Buffalo, NY · $60,000\n  https://buffaloprojects.com/jobs/nurse?utm_source=alerts&utm_medium=email&utm_campaign=digest",
     );
     expect(email.text).toContain("Moved from Oct 1 to Oct 8.");
     expect(email.text).toContain("Cancelled by its host.");
@@ -85,6 +85,23 @@ describe("renderDigestEmail", () => {
       "Unsubscribe from all alerts: https://buffaloprojects.com/api/alerts/unsubscribe/token",
     );
     expect(email.text).toContain(`${SITE}/app/settings#alerts`);
+  });
+
+  it("tags links to our pages and leaves a host's source link untouched", () => {
+    expect(email.html).toContain(
+      `${SITE}/events/pitch?utm_source=alerts&amp;utm_medium=email&amp;utm_campaign=digest`,
+    );
+    const withdrawn = renderDigestEmail(
+      {
+        ...withMatch,
+        eventAlerts: withMatch.eventAlerts.map((alert) => ({
+          ...alert,
+          currentEventId: null,
+        })),
+      },
+      { site: SITE, unsubscribe: "u", manage: "m" },
+    );
+    expect(withdrawn.html).toContain('href="https://example.com/pitch"');
   });
 
   it("escapes record fields in HTML", () => {

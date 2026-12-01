@@ -134,7 +134,9 @@ describe("notify interests in the digest", () => {
     });
     expect(email.subject).toBe("Something you asked to hear about is listed");
     expect(email.text).toContain("You asked to hear about these");
-    expect(email.text).toContain(`https://example.test${open.detailPath}`);
+    expect(email.text).toContain(
+      `https://example.test${open.detailPath}?utm_source=alerts&utm_medium=email&utm_campaign=digest`,
+    );
     expect(email.text).toContain("you asked Buffalo Projects to tell you");
     expect(email.html).toContain("https://example.test/u");
   });

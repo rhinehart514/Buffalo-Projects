@@ -53,3 +53,36 @@ export function analyticsPrivacySignal(
 ): boolean {
   return signals?.doNotTrack === "1" || signals?.globalPrivacyControl === true;
 }
+
+const CONTENT_GROUPS = {
+  jobs: "jobs",
+  events: "events",
+  tonight: "events",
+  organizations: "organizations",
+  b: "builders",
+  builders: "builders",
+  asks: "asks",
+  ask: "asks",
+  data: "data",
+  reports: "data",
+  methodology: "data",
+} as const;
+
+type ContentSection = keyof typeof CONTENT_GROUPS;
+type ContentGroup = (typeof CONTENT_GROUPS)[ContentSection] | "home" | "other";
+
+function isContentSection(value: string): value is ContentSection {
+  return Object.hasOwn(CONTENT_GROUPS, value);
+}
+
+/**
+ * The section a page belongs to, sent as GA4's `content_group` so reports can
+ * compare new and returning visitors by section instead of by single URL.
+ */
+export function analyticsContentGroup(pathname: string): ContentGroup {
+  const section = pathname.split("/")[1] ?? "";
+  if (section === "") {
+    return "home";
+  }
+  return isContentSection(section) ? CONTENT_GROUPS[section] : "other";
+}

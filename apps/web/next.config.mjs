@@ -37,7 +37,7 @@ const withBundleAnalyzer = bundleAnalyzer({
  * - script-src-attr 'none': inline event handlers (onerror=, onclick=), the
  *   usual HTML-injection payload, never run. React never emits them.
  * - script-src lists only origins the browser loads code from: gtag.js
- *   (googletagmanager) and PostHog's lazily loaded extensions.
+ *   (googletagmanager).
  * - connect-src lists only origins the browser calls. Upstash, Resend,
  *   Gemini, and GitHub are reached from the server only.
  * - frame-src 'self': the only iframe is the 469 Franklin model.
@@ -57,12 +57,12 @@ const upgradeInsecureRequests =
 
 const CONTENT_SECURITY_POLICY = `
   default-src 'self';
-  script-src 'self' ${isDev ? "'unsafe-eval'" : ""} 'unsafe-inline' https://www.googletagmanager.com https://app.posthog.com;
+  script-src 'self' ${isDev ? "'unsafe-eval'" : ""} 'unsafe-inline' https://www.googletagmanager.com;
   script-src-attr 'none';
   style-src 'self' 'unsafe-inline' https://api.fontshare.com;
   img-src 'self' data: blob: https://lh3.googleusercontent.com https://firebasestorage.googleapis.com https://images.unsplash.com https://*.githubusercontent.com https://www.google.com https://*.licdn.com https://*.google-analytics.com https://www.googletagmanager.com;
   font-src 'self' data: https://cdn.fontshare.com;
-  connect-src 'self'${emulatorConnectSrc} https://tiles.openfreemap.org https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://app.posthog.com https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com;
+  connect-src 'self'${emulatorConnectSrc} https://tiles.openfreemap.org https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com;
   worker-src 'self' blob:;
   frame-src 'self';
   media-src 'self' blob:;

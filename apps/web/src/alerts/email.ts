@@ -59,8 +59,17 @@ function alertPath(alert: SavedEventAlert): string {
     : alert.sourceUrl;
 }
 
+// Our own pages carry campaign tags so analytics can tell digest visits apart;
+// a host's source link is left exactly as the host published it.
 function absolute(site: string, path: string): string {
-  return /^https?:\/\//.test(path) ? path : `${site}${path}`;
+  if (/^https?:\/\//.test(path)) {
+    return path;
+  }
+  const url = new URL(`${site}${path}`);
+  url.searchParams.set("utm_source", "alerts");
+  url.searchParams.set("utm_medium", "email");
+  url.searchParams.set("utm_campaign", "digest");
+  return url.href;
 }
 
 function askedText(site: string, match: InterestMatch): string {
