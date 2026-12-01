@@ -1,0 +1,75 @@
+import { FixtureSection } from "./FixtureSection";
+
+import {
+  Peek,
+  PeekAction,
+  PeekFacts,
+  PeekLinks,
+  PeekNote,
+  PeekSection,
+} from "@/components/patterns/Peek";
+import { ButtonLink } from "@/components/ui/Button";
+
+// A real event from the Oct 23 snapshot, as it opens beside an events grid.
+function EventRecord() {
+  return (
+    <Peek
+      title="InfoTech WNY BETAS 2026"
+      subtitle="Hosted by InfoTech WNY"
+      action={
+        <PeekAction note="Opens infotechwny.starchapter.com">
+          <ButtonLink
+            variant="primary"
+            href="https://infotechwny.starchapter.com/meetinginfo.php?p_or_f=f"
+          >
+            Event page ↗
+          </ButtonLink>
+        </PeekAction>
+      }
+    >
+      <PeekFacts
+        facts={[
+          { label: "Date", value: "Wednesday, October 28, 2026" },
+          { label: "Time", value: "4:00 PM to 9:00 PM" },
+          { label: "Venue", value: "The Powerhouse Buffalo" },
+          { label: "Host", value: <a href="/organizations">InfoTech WNY</a> },
+          { label: "Admission", value: "Not stated", unstated: true },
+        ]}
+      />
+      <PeekSection title="Open roles">
+        <PeekLinks
+          links={[
+            {
+              href: "/jobs/example-analyst",
+              label: "Research Data Analyst",
+              meta: "Amherst, NY",
+            },
+            { href: "/jobs/example-nurse", label: "RN - Registered Nurse" },
+          ]}
+        />
+      </PeekSection>
+      <PeekNote>
+        Every event is independently organized. Check the time, cost and
+        registration with the host before you go.
+      </PeekNote>
+    </Peek>
+  );
+}
+
+function PeekStates() {
+  return (
+    <main className="mx-auto grid max-w-md gap-12 py-6">
+      <FixtureSection title="A record beside a grid">
+        <EventRecord />
+      </FixtureSection>
+      <FixtureSection title="Gone from the listings">
+        <PeekNote>
+          This event is no longer in the current listings.{" "}
+          <a href="/events">Open its page</a> for what we last saw.
+        </PeekNote>
+      </FixtureSection>
+    </main>
+  );
+}
+
+export default <PeekStates />;

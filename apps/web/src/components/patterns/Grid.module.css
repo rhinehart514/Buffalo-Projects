@@ -393,7 +393,12 @@
     color: var(--color-ink-2);
     font-size: var(--text-meta);
   }
-  .cell[data-phone="meta"] ~ .cell[data-phone="meta"]::before {
+  /* A blank cell takes no room and no separator on a phone. */
+  .cell[data-phone="meta"][data-empty] {
+    display: none;
+  }
+  .cell[data-phone="meta"]:not([data-empty])
+    ~ .cell[data-phone="meta"]:not([data-empty])::before {
     content: "·";
     margin-right: 8px;
     color: var(--color-ink-3);

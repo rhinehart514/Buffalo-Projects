@@ -152,6 +152,8 @@
 .close {
   display: grid;
   width: 32px;
+  /* Stays at the end of the head when the title is for screen readers only. */
+  margin-left: auto;
   height: 32px;
   place-items: center;
   border: 0;

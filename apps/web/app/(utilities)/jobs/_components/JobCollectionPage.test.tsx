@@ -280,7 +280,8 @@ describe("JobCollectionPage", () => {
         .querySelector('[data-slot="freshness"]')
         ?.getAttribute("aria-label"),
     ).toBe("New: posted within a day of this check");
-    expect(first).toHaveTextContent(/today|yesterday|on Oct 1/);
+    expect(first).toHaveTextContent(/today|yesterday|Oct 1/);
+    expect(first).not.toHaveTextContent(/\bon Oct/);
     expect(
       foldedRow("General Duty Nurse at Lakeside Health, opening 2"),
     ).toHaveTextContent("$40 an hour");

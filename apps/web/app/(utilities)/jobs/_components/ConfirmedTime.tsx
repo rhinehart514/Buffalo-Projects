@@ -29,12 +29,14 @@ const DATE = {
  * "7:17 AM today", "yesterday", "on October 14". Without `now` (the server
  * render and first paint) the day is always a date: a statically rendered page
  * can be read days later, so only the reader's own clock may say "today".
+ * `bare` drops the "on" for a cell under a column heading ("Oct 14").
  */
 export function confirmedLabel(
   at: string,
   now: Date | null,
   precision: "time" | "day",
   month: "long" | "short" = "long",
+  bare = false,
 ): string {
   const date = new Date(at);
   if (Number.isNaN(date.getTime())) {
@@ -49,7 +51,8 @@ export function confirmedLabel(
         : day === todayIso(new Date(now.getTime() - DAY_MS))
           ? "yesterday"
           : null;
-  const dayLabel = relative ?? `on ${DATE[month].format(date)}`;
+  const dayLabel =
+    relative ?? `${bare ? "" : "on "}${DATE[month].format(date)}`;
   return precision === "time" ? `${TIME.format(date)} ${dayLabel}` : dayLabel;
 }
 
@@ -57,12 +60,17 @@ export function ConfirmedTime({
   at,
   precision,
   month = "long",
+  bare = false,
 }: {
   at: string;
   precision: "time" | "day";
   month?: "long" | "short";
+  /** No "on" before the date, for a grid cell under its column heading. */
+  bare?: boolean;
 }) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => setNow(new Date()), []);
-  return <time dateTime={at}>{confirmedLabel(at, now, precision, month)}</time>;
+  return (
+    <time dateTime={at}>{confirmedLabel(at, now, precision, month, bare)}</time>
+  );
 }

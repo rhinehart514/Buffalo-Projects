@@ -4,6 +4,13 @@ import styles from "./JobPeek.module.css";
 import { SourceConfirmationLine } from "./JobTrust";
 
 import { OutboundLink } from "@/components/common/OutboundLink";
+import {
+  Peek,
+  PeekAction,
+  PeekFacts,
+  PeekNote,
+  PeekSection,
+} from "@/components/patterns/Peek";
 import detail from "@/components/public/PublicDetail.module.css";
 import { ButtonLink } from "@/components/ui/Button";
 import { findComposedJob } from "@/composition/runtime";
@@ -31,11 +38,11 @@ export function JobPeek({ jobId }: { jobId: string }) {
   const composed = findComposedJob(jobId);
   if (!composed) {
     return (
-      <p className={styles["gone"]}>
+      <PeekNote>
         This role is no longer in the current listings.{" "}
         <Link href={`/jobs/${encodeURIComponent(jobId)}`}>Open its page</Link>{" "}
         for what we last saw.
-      </p>
+      </PeekNote>
     );
   }
   const { view, record } = composed;
@@ -61,65 +68,51 @@ export function JobPeek({ jobId }: { jobId: string }) {
       : []),
   ];
   return (
-    <article className={styles["peek"]}>
-      <header className={styles["head"]}>
-        <h2 className={styles["title"]}>{view.title}</h2>
-        <p className={styles["subtitle"]}>
-          {view.employer} · {view.location}
-        </p>
-      </header>
-      {view.continuationUrl ? (
-        <div className={styles["apply"]}>
-          <ButtonLink
-            variant="primary"
-            render={
-              <OutboundLink
-                url={view.continuationUrl}
-                goPath={outboundPathForDetail(view.detailPath)}
-              >
-                Apply at source ↗
-              </OutboundLink>
-            }
-          >
-            Apply at source ↗
-          </ButtonLink>
-          <span className={styles["destination"]}>
-            Opens {confirmationPlace(confirmation)}
-          </span>
-        </div>
-      ) : null}
+    <Peek
+      title={view.title}
+      subtitle={`${view.employer} · ${view.location}`}
+      action={
+        view.continuationUrl ? (
+          <PeekAction note={`Opens ${confirmationPlace(confirmation)}`}>
+            <ButtonLink
+              variant="primary"
+              render={
+                <OutboundLink
+                  url={view.continuationUrl}
+                  goPath={outboundPathForDetail(view.detailPath)}
+                >
+                  Apply at source ↗
+                </OutboundLink>
+              }
+            >
+              Apply at source ↗
+            </ButtonLink>
+          </PeekAction>
+        ) : null
+      }
+    >
       <p className={styles["check"]}>
         <SourceConfirmationLine
           confirmation={confirmation}
           goPath={outboundPathForDetail(view.detailPath, "source")}
         />
       </p>
-      <dl className={styles["facts"]}>
-        {facts.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd
-              data-unstated={
-                value === "Not listed" || value === PAY_NOT_POSTED || undefined
-              }
-            >
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <PeekFacts
+        facts={facts.map(([label, value]) => ({
+          label,
+          value,
+          unstated: value === "Not listed" || value === PAY_NOT_POSTED,
+        }))}
+      />
       {descriptionHtml ? (
-        <div className={styles["description"]}>
-          <h3>From the posting</h3>
+        <PeekSection title="From the posting">
           <div
             className={detail["description"]}
             dangerouslySetInnerHTML={{ __html: descriptionHtml }}
           />
-        </div>
+        </PeekSection>
       ) : null}
-      {occupation ? (
-        <p className={styles["attribution"]}>{ONET_ATTRIBUTION}</p>
-      ) : null}
-    </article>
+      {occupation ? <PeekNote>{ONET_ATTRIBUTION}</PeekNote> : null}
+    </Peek>
   );
 }

@@ -20,6 +20,8 @@ describe("confirmedLabel", () => {
   it("never says today without the reader's clock", () => {
     expect(confirmedLabel(AT, null, "time")).toBe("7:17 AM on October 16");
     expect(confirmedLabel(AT, null, "day", "short")).toBe("on Oct 16");
+    // A grid cell sits under its column heading, so it drops the "on".
+    expect(confirmedLabel(AT, null, "day", "short", true)).toBe("Oct 16");
   });
 
   it("says today or yesterday on the reader's Buffalo day", () => {

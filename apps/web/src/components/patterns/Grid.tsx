@@ -356,7 +356,7 @@ function PeekView({
   if (phone) {
     return (
       <div data-instrument="">
-        <Sheet title={peek.label} onClose={onClose}>
+        <Sheet title={peek.label} hideTitle onClose={onClose}>
           <div className={styles["peekSheet"]}>{body}</div>
         </Sheet>
       </div>
@@ -724,6 +724,11 @@ function GridView<Key extends string>({
       data-phone={column.phone ?? "meta"}
       data-hide-below={column.hideBelow}
       data-sorted={sort?.key === column.key ? "" : undefined}
+      data-empty={
+        content === "" || content === null || content === undefined
+          ? ""
+          : undefined
+      }
     >
       <span
         className={styles["cellInner"]}

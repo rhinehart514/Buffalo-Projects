@@ -256,6 +256,41 @@ describe("Grid", () => {
     expect(second).toHaveFocus();
   });
 
+  it("names the record once on a phone: the sheet's title is for screen readers", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/jobs/remote");
+    const phone = vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: true,
+          media: query,
+          onchange: null,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+          addListener: () => undefined,
+          removeListener: () => undefined,
+          dispatchEvent: () => false,
+        }) as MediaQueryList,
+    );
+    try {
+      const peek = vi.fn(() => Promise.resolve(<h2>Welder</h2>));
+      renderGrid({ peek });
+      const second = bodyRows()[1]!;
+      second.focus();
+      await user.keyboard(" ");
+      const sheet = await screen.findByRole("dialog", {
+        name: "Welder at North Fabrication",
+      });
+      await within(sheet).findByRole("heading", { name: "Welder" });
+      // The record's own heading is the one a reader sees.
+      expect(
+        within(sheet).getByText("Welder at North Fabrication"),
+      ).toHaveClass("sr-only");
+    } finally {
+      phone.mockRestore();
+    }
+  });
+
   it("opens the record from a plain click on the row's own link, not a new-tab click", async () => {
     const user = userEvent.setup();
     window.history.replaceState(null, "", "/jobs/remote");

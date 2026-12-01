@@ -156,7 +156,7 @@ function Confirmed({ job }: { job: BuffaloNowJob }) {
               : "Confirmed at the source"
         }
       />
-      <ConfirmedTime at={confirmation.at} precision="day" month="short" />
+      <ConfirmedTime at={confirmation.at} precision="day" month="short" bare />
     </span>
   );
 }
