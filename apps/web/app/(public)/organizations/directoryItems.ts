@@ -1,5 +1,4 @@
 import type { OrganizationIndexItem } from "./OrganizationIndex";
-import { NO_PICTURES, type OrganizationPictures } from "./pictures";
 
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 
@@ -16,28 +15,47 @@ export function websiteHost(website: string | null): string | null {
 }
 
 /**
- * One directory row from a public projection: only what the projection says.
- * `today` is a Buffalo calendar date (YYYY-MM-DD); the next event is the
- * earliest occurrence on or after it. The picture is the organization's own
- * mark, else the picture its next event's organizer published, else none.
+ * Where its roles and events are listed, each place once ("Buffalo, NY;
+ * Amherst, NY" labels split apart). Never a headquarters: the projection
+ * holds only places its postings and events name.
  */
-export function directoryItem(
+function listingPlaces(
   projection: OrganizationPublicProjectionV1,
-  today: string,
-  pictures: OrganizationPictures = NO_PICTURES,
-): OrganizationIndexItem {
-  let next: { event: (typeof projection.events)[number]; date: string } | null =
-    null;
-  for (const event of projection.events) {
-    for (const date of event.occurrenceDates) {
-      if (
-        date >= today &&
-        (next === null || date.localeCompare(next.date) < 0)
-      ) {
-        next = { event, date };
-      }
+): string | null {
+  const places = [
+    ...new Set(
+      projection.observedLocations.flatMap((label) =>
+        label
+          .split(";")
+          .map((name) => name.trim())
+          .filter(Boolean),
+      ),
+    ),
+  ];
+  return places.length ? places.join(", ") : null;
+}
+
+/** The newest read of a source that answered; null when none has. */
+function lastConfirmed(
+  projection: OrganizationPublicProjectionV1,
+): string | null {
+  let newest: string | null = null;
+  for (const source of projection.sources) {
+    if (
+      source.status !== "failed" &&
+      Number.isFinite(Date.parse(source.observedAt)) &&
+      (newest === null || Date.parse(source.observedAt) > Date.parse(newest))
+    ) {
+      newest = source.observedAt;
     }
   }
+  return newest;
+}
+
+/** One directory row from a public projection: only what the projection says. */
+export function directoryItem(
+  projection: OrganizationPublicProjectionV1,
+): OrganizationIndexItem {
   return {
     identityState: projection.organization.identityState,
     name: projection.organization.displayName,
@@ -45,13 +63,8 @@ export function directoryItem(
     slug: projection.organization.slug,
     jobCount: projection.jobs.length,
     eventCount: projection.events.length,
-    location: projection.observedLocations[0] ?? null,
+    location: listingPlaces(projection),
     website: websiteHost(projection.organization.canonicalWebsite),
-    nextEvent: next ? { name: next.event.name, date: next.date } : null,
-    firstRole: projection.jobs[0]?.title ?? null,
-    picture:
-      pictures.mark(projection) ??
-      (next ? pictures.event(next.event.href) : null),
-    managed: projection.organization.stewardship === "stewarded",
+    confirmedAt: lastConfirmed(projection),
   };
 }

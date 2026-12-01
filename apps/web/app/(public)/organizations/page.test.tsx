@@ -1,4 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render as renderInPage, screen } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import { directoryItem, websiteHost } from "./directoryItems";
@@ -7,6 +9,11 @@ import { metadata } from "./page";
 import { organizationsCollectionJsonLd } from "./structuredData";
 
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+
+/** The grid keeps its sort in the address, so it renders under nuqs. */
+function render(page: ReactElement) {
+  return renderInPage(page, { wrapper: NuqsTestingAdapter });
+}
 
 function organization(
   slug: string,
@@ -53,7 +60,7 @@ describe("OrganizationsPage", () => {
         ]}
       />,
     );
-    expect(screen.getByRole("link", { name: /^ARCA/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "ARCA" })).toHaveAttribute(
       "href",
       "/organizations/arca",
     );
@@ -101,76 +108,51 @@ describe("OrganizationsPage", () => {
       sourceId: "source",
       sourceUrl: null,
       observedAt: "2026-10-18T12:00:00.000Z",
+      occurrenceDates: ["2026-11-20"],
     } as const;
-    const item = directoryItem(
-      {
-        ...projection,
-        organization: {
-          ...projection.organization,
-          canonicalWebsite: "https://www.hiring.example.org/about",
-          stewardship: "stewarded",
-        },
-        events: [
-          { ...event, occurrenceDates: ["2026-11-01", "2026-12-02"] },
-          { ...event, recordId: "b", occurrenceDates: ["2026-11-20"] },
-        ],
+    const source = {
+      sourceId: "a",
+      ownerName: "Hiring",
+      canonicalUrl: "https://hiring.example.org/jobs",
+      observedAt: "2026-10-20T12:00:00.000Z",
+      status: "observed",
+    } as const;
+    const item = directoryItem({
+      ...projection,
+      organization: {
+        ...projection.organization,
+        canonicalWebsite: "https://www.hiring.example.org/about",
       },
-      "2026-11-15",
-    );
-    expect(item).toMatchObject({
+      events: [event, { ...event, recordId: "b" }],
+      observedLocations: ["Buffalo, NY; Amherst, NY", "Buffalo, NY"],
+      sources: [
+        source,
+        // A failed read confirms nothing, however recent.
+        {
+          ...source,
+          sourceId: "b",
+          observedAt: "2026-10-23T12:00:00.000Z",
+          status: "failed",
+        },
+        { ...source, sourceId: "c", observedAt: "2026-10-21T12:00:00.000Z" },
+      ],
+    });
+    expect(item).toEqual({
+      identityState: "provisional",
+      name: "HIRING",
+      aliases: [],
       slug: "hiring",
       jobCount: 0,
       eventCount: 2,
+      location: "Buffalo, NY, Amherst, NY",
       website: "hiring.example.org",
-      nextEvent: { name: "Clinic", date: "2026-11-20" },
-      picture: null,
-      managed: true,
+      confirmedAt: "2026-10-21T12:00:00.000Z",
     });
-    expect(directoryItem(projection, "2026-11-15")).toMatchObject({
+    expect(directoryItem(projection)).toMatchObject({
       website: null,
-      nextEvent: null,
-      firstRole: null,
-      managed: false,
+      location: null,
+      confirmedAt: null,
     });
-    expect(websiteHost("not a url")).toBeNull();
-  });
-
-  it("takes the organization's own mark first, then its next event's picture", () => {
-    const projection = organization("hiring", []);
-    const event = {
-      recordType: "events.event",
-      recordId: "clinic",
-      name: "Clinic",
-      href: "/events/clinic",
-      venueLabel: null,
-      sourceId: "source",
-      sourceUrl: null,
-      observedAt: "2026-10-18T12:00:00.000Z",
-      occurrenceDates: ["2026-11-20"],
-    } as const;
-    const photo = {
-      src: "/events/clinic.jpg",
-      alt: "Clinic",
-      kind: "photo",
-    } as const;
-    const logo = {
-      src: "/jobs/sources/a.png",
-      alt: "HIRING mark",
-      kind: "logo",
-    } as const;
-    const withEvent = { ...projection, events: [event] };
-    expect(
-      directoryItem(withEvent, "2026-11-15", {
-        mark: () => null,
-        event: (href) => (href === "/events/clinic" ? photo : null),
-      }).picture,
-    ).toBe(photo);
-    expect(
-      directoryItem(withEvent, "2026-11-15", {
-        mark: () => logo,
-        event: () => photo,
-      }).picture,
-    ).toBe(logo);
     expect(websiteHost("not a url")).toBeNull();
   });
 });

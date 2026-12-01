@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import { directoryItem } from "./directoryItems";
 import { OrganizationIndex } from "./OrganizationIndex";
 import styles from "./Organizations.module.css";
-import { organizationPictures } from "./pictures";
+import { peekOrganization } from "./peekOrganization";
 import {
   ORGANIZATIONS_PAGE_URL,
   organizationsCollectionJsonLd,
 } from "./structuredData";
 
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { ButtonLink } from "@/components/ui/Button";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
@@ -17,7 +19,6 @@ import { publicPageMetadata } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import { DirectorySwitch } from "@/record/DirectorySwitch";
-import { todayIso } from "@/time/buffaloDate";
 
 const DESCRIPTION =
   "Start with jobs and events. Build a foundation for more of what your organization can offer through Buffalo Projects.";
@@ -64,10 +65,8 @@ export default async function OrganizationsPage() {
   // it, "Hiring" missed every role a team posted itself.
   await ensureOrganizationRecord();
   const projections = await readProjections();
-  const today = todayIso();
-  const pictures = organizationPictures();
   const organizations = projections.map((projection) =>
-    directoryItem(projection, today, pictures),
+    directoryItem(projection),
   );
 
   const structuredData = organizationsCollectionJsonLd(
@@ -97,7 +96,16 @@ export default async function OrganizationsPage() {
             they have open right now.
           </p>
         </header>
-        <OrganizationIndex organizations={organizations} />
+        {/* The public layout carries neither: the grid keeps its sort in the
+            address, and the record it opens slides in with Motion. */}
+        <NuqsAdapter>
+          <MotionProvider>
+            <OrganizationIndex
+              organizations={organizations}
+              peek={peekOrganization}
+            />
+          </MotionProvider>
+        </NuqsAdapter>
       </section>
 
       <section
