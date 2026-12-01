@@ -116,7 +116,7 @@ describe("every read that reaches someone else goes through the filter", () => {
 
   it("the shared grid and the exchange view use the filtered read", () => {
     for (const file of [
-      "app/(public)/grid/[token]/page.tsx",
+      "app/(utilities)/grid/[token]/page.tsx",
       "src/exchanges/sharedProject.ts",
     ]) {
       expect(readFileSync(join(root, file), "utf8")).toContain(
