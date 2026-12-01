@@ -66,6 +66,7 @@ export {
   LinkIcon as Link2,
   LinkBreakIcon as Link2Off,
   LinkedinLogoIcon as Linkedin,
+  ListIcon as Menu,
   LockIcon as Lock,
   LockKeyIcon as LockKeyhole,
   SignOutIcon as LogOut,

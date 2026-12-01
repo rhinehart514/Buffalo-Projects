@@ -33,6 +33,96 @@ export function isPublicNavigationCurrent(
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+export type ShellPlaceKey =
+  | "jobs"
+  | "events"
+  | "organizations"
+  | "asks"
+  | "builders"
+  | "reports"
+  | "projects";
+
+export interface ShellPlace {
+  readonly key: ShellPlaceKey;
+  readonly href: string;
+  readonly label: string;
+}
+
+const JOBS: ShellPlace = { key: "jobs", href: "/jobs", label: "Jobs" };
+const EVENTS: ShellPlace = { key: "events", href: "/events", label: "Events" };
+const ORGANIZATIONS: ShellPlace = {
+  key: "organizations",
+  href: "/organizations",
+  label: "Organizations",
+};
+const ASKS: ShellPlace = { key: "asks", href: "/asks", label: "Asks" };
+const BUILDERS: ShellPlace = {
+  key: "builders",
+  href: BUILDERS_PATH,
+  label: "Builders",
+};
+const REPORTS: ShellPlace = {
+  key: "reports",
+  href: "/reports",
+  label: "Reports",
+};
+const YOUR_PROJECTS: ShellPlace = {
+  key: "projects",
+  href: "/app",
+  label: "Your projects",
+};
+
+/**
+ * The places in the sidebar, the phone menu and the command palette, at most
+ * seven. Builders shows only while builder pages are public
+ * (PUBLIC_PROFILES_OPEN); Your projects only once someone is signed in.
+ */
+export function shellPlaces({
+  builders,
+  signedIn,
+}: {
+  builders: boolean;
+  signedIn: boolean;
+}): ShellPlace[] {
+  return [
+    JOBS,
+    EVENTS,
+    ORGANIZATIONS,
+    ASKS,
+    ...(builders ? [BUILDERS] : []),
+    REPORTS,
+    ...(signedIn ? [YOUR_PROJECTS] : []),
+  ];
+}
+
+const SHELL_CURRENT: Record<ShellPlaceKey, (pathname: string) => boolean> = {
+  jobs: (pathname) => /^\/(?:jobs|new-this-week)(?:\/|$)/u.test(pathname),
+  events: (pathname) => /^\/(?:events|tonight)(?:\/|$)/u.test(pathname),
+  organizations: (pathname) => /^\/organizations(?:\/|$)/u.test(pathname),
+  asks: isAsksPath,
+  builders: (pathname) => BUILDER_PATH.test(pathname),
+  reports: (pathname) => /^\/(?:reports|data)(?:\/|$)/u.test(pathname),
+  projects: (pathname) => /^\/app(?:\/|$)/u.test(pathname),
+};
+
+/** Whether this place holds the page at `pathname`, its detail pages included. */
+export function isShellPlaceCurrent(
+  place: ShellPlace,
+  pathname: string,
+): boolean {
+  return SHELL_CURRENT[place.key](pathname);
+}
+
+// Art-directed pages draw their own room and keep the one top bar (or hide
+// it): the cohort pages, the open cohort, Vision and an event's stage screen.
+const OWN_CHROME =
+  /^\/(?:cohorts(?:\/|$)|open-cohort(?:\/|$)|vision(?:\/|$)|events\/[^/]+\/stage(?:\/|$))/u;
+
+/** Whether the page at `pathname` keeps the top bar instead of the sidebar. */
+export function keepsOwnChrome(pathname: string): boolean {
+  return OWN_CHROME.test(pathname);
+}
+
 // Every sitemap page needs an inbound link, or search engines treat it as an
 // orphan and leave it unindexed. These links are the only path to several.
 export const PUBLIC_FOOTER_LINKS = [
