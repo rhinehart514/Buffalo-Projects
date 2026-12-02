@@ -988,11 +988,6 @@ function teammateRows(input: TableInput): ProjectRow[] {
   );
 }
 
-/** The row, and so the page, of a project the person co-owns. */
-export function coOwnedRowId(workProjectId: string): string {
-  return `co-owned/${workProjectId}`;
-}
-
 /**
  * Projects the person co-owns but did not start. They read as the starter's
  * rows do, and carry the Work Project so what comes in on it shows in place

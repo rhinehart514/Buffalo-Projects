@@ -1,6 +1,6 @@
 import { projectPath } from "./paths";
+import { coOwnedRowId } from "./paths";
 import type { CoOwnedProject } from "./readContract";
-import { coOwnedRowId } from "./tableModel";
 
 import { gridIdOf, type ImportState } from "@/projectImport/model";
 
