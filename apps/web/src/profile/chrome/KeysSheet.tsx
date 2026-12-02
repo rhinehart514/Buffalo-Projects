@@ -24,24 +24,17 @@ interface Line {
 
 const GROUPS: readonly {
   readonly title: string;
-  /** Only on Projects, where the list takes the arrows and a selection. */
-  readonly list?: boolean;
   readonly lines: readonly Line[];
 }[] = [
   {
     title: "Anywhere",
     lines: [
-      { label: "Find", keys: ["/", "⌘K"] },
-      { label: "Views", keys: ["1", "2", "3", "4"], bare: true },
-      { label: "Team", keys: ["5"], bare: true },
+      { label: "Find", keys: ["/"] },
+      { label: "Search Buffalo", keys: ["⌘K"] },
       { label: "New project", keys: ["n"], bare: true },
       { label: "Display", keys: ["b"], bare: true },
       { label: "Close, or go back", keys: ["esc"] },
     ],
-  },
-  {
-    title: "People and Jobs",
-    lines: [{ label: "Move", keys: ["j", "k", "↑", "↓"] }],
   },
   {
     title: "On a project",
@@ -52,9 +45,8 @@ const GROUPS: readonly {
   },
   {
     title: "In the list",
-    list: true,
     lines: [
-      { label: "Move", keys: ["↑", "↓"] },
+      { label: "Move", keys: ["j", "k", "↑", "↓"] },
       { label: "Select", keys: ["space"], bare: true },
       { label: "Open", keys: ["↵"], bare: true },
       { label: "Share", keys: ["s"], bare: true },
@@ -62,7 +54,6 @@ const GROUPS: readonly {
   },
   {
     title: "With a selection",
-    list: true,
     lines: [
       { label: "Copy link", keys: ["c"], bare: true },
       { label: "Send", keys: ["p"], bare: true },
@@ -80,12 +71,9 @@ const GROUPS: readonly {
 export function KeysSheet({
   open,
   onOpenChange,
-  list = true,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The screen has a list that takes the arrows and a selection. */
-  list?: boolean;
 }) {
   const single = useSyncExternalStore(onSingleKeys, singleKeysOn, () => true);
   const still = useReducedMotion();
@@ -191,7 +179,7 @@ export function KeysSheet({
             exit={{ opacity: 0, transition: { duration: 0.12 } }}
             transition={{ type: "spring", duration: 0.25, bounce: 0 }}
           >
-            {GROUPS.filter((group) => list || !group.list).map((group) => (
+            {GROUPS.map((group) => (
               <dl key={group.title} className={styles["sheetGroup"]}>
                 <dt>{group.title}</dt>
                 {group.lines

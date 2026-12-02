@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { ProfileShell } from "@/profile/ProfileShell";
 
-/** Settings sits in the profile's own shell: the same dock, the same face. */
+/** Settings sits in the profile's own shell: the site's sidebar around it. */
 export function SettingsShell({
   publicOpen,
   children,

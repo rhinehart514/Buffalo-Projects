@@ -110,18 +110,14 @@ function PreviewLine({ call }: { call: CallRow }) {
 /**
  * What is live in Buffalo, for a screen with little of the person's own on
  * it: what's coming up, and the newest roles with pay as posted. An answer
- * to "what are you after" decides which leads. Beside a column it stacks;
- * across a page it sits in two columns.
+ * to "what are you after" decides which leads.
  */
-export function BuffaloNow({
+function BuffaloNow({
   calls,
   want,
-  across = false,
 }: {
   calls: readonly CallRow[];
   want: WantKind | null;
-  /** Two columns across the page, not a stack beside something. */
-  across?: boolean;
 }) {
   const jobs = useNewJobs(6);
   const roles = want === "job" || want === "internship";
@@ -134,7 +130,7 @@ export function BuffaloNow({
     rows:
       jobs && jobs.jobs.length > 0
         ? jobs.jobs
-            .slice(0, roles || across ? 5 : 3)
+            .slice(0, roles ? 5 : 3)
             .map((job) => <JobLine key={job.id} job={job} />)
         : null,
     all: {
@@ -157,7 +153,6 @@ export function BuffaloNow({
   return (
     <section
       className={start["preview"]}
-      data-across={across ? "" : undefined}
       data-solo={
         Boolean(roleGroup.rows) !== Boolean(callGroup.rows) ? "" : undefined
       }

@@ -39,16 +39,3 @@ export function StageCell({ product }: { product: ProductState }) {
     </span>
   );
 }
-
-/** The word alone, in a line that has no room for its proof: the proof is its title. */
-export function StageInline({ product }: { product: ProductState }) {
-  return (
-    <span
-      className={styles["word"]}
-      data-tone={TONE[product.stage]}
-      title={product.line}
-    >
-      {product.word}
-    </span>
-  );
-}

@@ -37,7 +37,7 @@ export function TeamWeek() {
       {entries.length === 0 ? (
         <p className={own["quietWeek"]}>
           Nothing was sent, opened or asked on the team’s projects this week.{" "}
-          <Link href="/app?view=projects">Send one to someone</Link>
+          <Link href="/app">Send one to someone</Link>
         </p>
       ) : (
         <ol className={own["weekList"]}>

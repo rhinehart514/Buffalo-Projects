@@ -12,7 +12,7 @@ import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import { recentDays } from "./modelShared";
 import { OpensTimeline } from "./OpensTimeline";
-import { jobHref, pictureMorph } from "./paths";
+import { pictureMorph } from "./paths";
 import { ProjectAsksSection } from "./ProjectAsksSection";
 import bold from "./ProjectBold.module.css";
 import { ProjectIncomingSection } from "./ProjectIncoming";
@@ -206,7 +206,7 @@ function OwnProjectScreen({
           setSharing(false);
           setNaming(false);
         } else if (shortcutAllowed(event)) {
-          router.push("/app?view=projects");
+          router.push("/app");
         }
       } else if (!shortcutAllowed(event)) {
         // A key on a focused control is that control's: Enter on a link follows it.
@@ -489,7 +489,7 @@ function OwnProjectScreen({
               {row.fits.slice(0, 5).map((fit) => (
                 <Link
                   key={fit.id}
-                  href={jobHref(fit.id)}
+                  href={fit.href}
                   className={styles["heldRow"]}
                 >
                   <span>
@@ -566,7 +566,7 @@ function OwnProjectScreen({
                 actions.removeLink(id).then(
                   () => {
                     say({ text: `${row.name} removed.`, irreversible: true });
-                    router.push("/app?view=projects");
+                    router.push("/app");
                   },
                   () => {
                     setRemoving(false);

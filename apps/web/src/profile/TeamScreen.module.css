@@ -318,7 +318,7 @@
 /* In the middle of the page: what to do on the leading side, the picture of
    what it gets beside it, made of the person's own projects. */
 /* Starting a team: the ask on the leading side and the team page it makes
-   beside it, both hanging from the dock's line like every other screen,
+   beside it, both hanging from the top line like every other screen,
    never floated to the middle of the window. */
 .start {
   display: grid;

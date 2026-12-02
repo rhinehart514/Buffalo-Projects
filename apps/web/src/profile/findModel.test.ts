@@ -76,7 +76,7 @@ const model = composeTable({
   nowMs: NOW,
 } satisfies TableInput);
 
-describe("⌘K find", () => {
+describe("Find", () => {
   it("lists only the actions before anything is typed", () => {
     const groups = findGroups(model, "", false);
     expect(groups.map((group) => group.kind)).toEqual(["action"]);
@@ -96,18 +96,14 @@ describe("⌘K find", () => {
     });
     expect(group?.items[0]).toMatchObject({
       label: "Buffalo Open Coffee Club",
-      href: "/app?event=e1",
+      href: "/events/e1",
     });
   });
 
-  it("finds projects and people, and opens each in place", () => {
+  it("finds a project and opens it in place", () => {
     expect(flat(findGroups(model, "puck", false))[0]).toMatchObject({
       kind: "project",
       href: "/app/project/me/puckapi",
-    });
-    expect(flat(findGroups(model, "pat", false))[0]).toMatchObject({
-      kind: "person",
-      href: "/app?view=people&person=pat-doe",
     });
   });
 
@@ -120,7 +116,7 @@ describe("⌘K find", () => {
   });
 
   it("puts Buffalo's open roles above the actions, each on the employer's posting", () => {
-    const groups = withRoles(findGroups(model, "show", false), {
+    const groups = withRoles(findGroups(model, "team", false), {
       query: "show",
       total: 12,
       roles: [

@@ -6,8 +6,6 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { interestClient } from "@/interest/client";
-import type { InterestMatch } from "@/interest/contracts";
 import { clientRequest } from "@/lib/http/clientRequest";
 
 /** Only the parts of the public jobs read this page shows; anything else is ignored. */
@@ -252,28 +250,4 @@ export function useRoleSearch(query: string): {
     };
   }, [term]);
   return found.query === term ? found : { roles: [], total: 0, query: term };
-}
-
-/**
- * New listings for what the person asked to be told about ("Tell me about the
- * next one", "Tell me when it opens"). Answered in the app, so it holds with
- * or without email. Quietly empty when the read fails.
- */
-export function useInterestMatches(): readonly InterestMatch[] {
-  const [matches, setMatches] = useState<readonly InterestMatch[]>([]);
-  useEffect(() => {
-    let live = true;
-    interestClient
-      .matches()
-      .then((found) => {
-        if (live) {
-          setMatches(found);
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, []);
-  return matches;
 }

@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { nowLine } from "@/profile/dock/nowModel";
+import { Icon } from "@/components/ui/Icon";
 import styles from "@/profile/Instrument.module.css";
-import { PublicPagesOpen } from "@/profile/ProfileShell";
+import { ProfileShell } from "@/profile/ProfileShell";
 import { ProjectScreen } from "@/profile/ProjectScreen";
 import { ProjectsScreen } from "@/profile/ProjectsScreen";
-import { Screen } from "@/profile/Screen";
 import { Standby } from "@/profile/Standby";
 import { useProfile } from "@/profile/useProfile";
 
@@ -37,8 +36,9 @@ function Stale({
 }
 
 /**
- * /app and /app/project/owner/name: the screens of the profile, all drawn from
- * one read. This week, Projects, People and Jobs are views of /app (?view=projects, ?view=people, ?view=jobs).
+ * /app and /app/project/owner/name: the Projects workspace, drawn from one
+ * read. From 1024px an open project sits beside a narrow list of the rest;
+ * narrower, the project has the page to itself and a way back to the list.
  */
 export function ProfileRoute({
   screen = "projects",
@@ -52,9 +52,9 @@ export function ProfileRoute({
   publicOpen?: boolean;
 }) {
   return (
-    <PublicPagesOpen open={publicOpen}>
+    <ProfileShell publicOpen={publicOpen}>
       <ProfileScreens screen={screen} projectId={projectId} />
-    </PublicPagesOpen>
+    </ProfileShell>
   );
 }
 
@@ -68,33 +68,57 @@ function ProfileScreens({
   const profile = useProfile();
   if (profile.status !== "ready") {
     return (
-      <Screen>
-        <Standby
-          status={profile.status}
-          what={STANDBY_WHAT[screen]}
-          detail={profile.problem}
-          exits
-          onRetry={profile.retry}
-        />
-      </Screen>
+      <Standby
+        status={profile.status}
+        what={STANDBY_WHAT[screen]}
+        detail={profile.problem}
+        exits
+        onRetry={profile.retry}
+      />
     );
   }
   const { model, actions } = profile;
-  if (screen === "project") {
-    const row = model.rows.find(
-      (item) =>
-        item.projectId === projectId ||
-        (item.coOwnerOf !== undefined && item.id === projectId),
-    );
+  const stale = <Stale problem={profile.problem} onRetry={profile.retry} />;
+  if (screen === "projects") {
     return (
-      <Screen
-        you={model.you}
-        crumb={row?.name ?? "Not found"}
-        now={nowLine(model)}
-      >
-        <Stale problem={profile.problem} onRetry={profile.retry} />
+      <>
+        {stale}
+        {/* ?new=1 is read from the address, which needs a boundary. */}
+        <Suspense fallback={null}>
+          <ProjectsScreen model={model} actions={actions} />
+        </Suspense>
+      </>
+    );
+  }
+  const row = model.rows.find(
+    (item) =>
+      item.projectId === projectId ||
+      (item.coOwnerOf !== undefined && item.id === projectId),
+  );
+  return (
+    <div className={styles["workspace"]}>
+      <div className={styles["workspaceList"]}>
+        <Suspense fallback={null}>
+          <ProjectsScreen
+            model={model}
+            actions={actions}
+            openId={row?.id ?? projectId ?? ""}
+          />
+        </Suspense>
+      </div>
+      <div className={styles["workspaceItem"]}>
+        <Link href="/app" className={styles["workspaceBack"]}>
+          <Icon name="chevronLeft" size={14} />
+          Projects
+        </Link>
+        {stale}
         {row ? (
-          <ProjectScreen row={row} model={model} actions={actions} />
+          <ProjectScreen
+            key={row.id}
+            row={row}
+            model={model}
+            actions={actions}
+          />
         ) : (
           <div className={styles["states"]}>
             <p className={styles["statement"]}>
@@ -108,16 +132,7 @@ function ProfileScreens({
             </div>
           </div>
         )}
-      </Screen>
-    );
-  }
-  return (
-    <Screen you={model.you} now={nowLine(model)}>
-      <Stale problem={profile.problem} onRetry={profile.retry} />
-      {/* The view is read from the address, which needs a boundary. */}
-      <Suspense fallback={null}>
-        <ProjectsScreen model={model} actions={actions} />
-      </Suspense>
-    </Screen>
+      </div>
+    </div>
   );
 }

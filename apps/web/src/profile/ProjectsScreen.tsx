@@ -1,7 +1,6 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -26,8 +25,6 @@ import enter from "./Enter.module.css";
 import { Find } from "./Find";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
-import { ListsView } from "./Lists";
-import { buffaloDay } from "./listsModel";
 import { plural } from "./modelShared";
 import { onwardStep } from "./onwardStep";
 import { pictureMorph, projectPath } from "./paths";
@@ -36,19 +33,14 @@ import { useRovingStops } from "./roving";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
 import { StageCell } from "./StageParts";
-import { BuffaloNow, Start } from "./Start";
+import { Start } from "./Start";
 import {
   broughtWords,
   type PersonRef,
   type ProjectRow,
   type TableModel,
 } from "./tableModel";
-import { TracksView, type TrackPart } from "./Tracks";
 import type { ProfileActions } from "./useProfile";
-import { useBoardVariant } from "./variants/variant";
-import { useView, type View } from "./view";
-import { ViewSwitch } from "./ViewSwitch";
-import { WeekView } from "./Week";
 
 import { say } from "@/components/patterns/Say/say";
 import { useReturnFocus } from "@/components/patterns/useReturnFocus";
@@ -65,28 +57,19 @@ import { WANT_WORDS, wantKindSchema, type WantKind } from "@/wants/contracts";
 type Opened = {
   readonly row: string;
   /** A result opens as "result:<key>". */
-  readonly part: "sharing" | "reply" | `result:${string}` | TrackPart;
+  readonly part: "sharing" | "reply" | `result:${string}`;
 } | null;
 
-/**
- * Tracks: where each project stands, two weeks back and two ahead.
- * Work: how far each project went. Results: what every check says about it.
- */
-type Layout = "tracks" | "work" | "results";
-const LAYOUTS: readonly Layout[] = ["tracks", "work", "results"];
-
-// HARNESS: only someone comparing board structures needs these.
-const BoardVariants = dynamic(() =>
-  import("./variants/BoardVariants").then((mod) => mod.BoardVariants),
-);
+/** Work: how far each project went. Results: what every check says about it. */
+type Layout = "work" | "results";
+const LAYOUTS: readonly Layout[] = ["work", "results"];
 
 /** Where this browser keeps the last layout someone picked. */
 const LAYOUT_KEY = "bp:projects-layout";
 
 /**
  * `?display=results` opens Projects laid out that way, so it can be linked.
- * Otherwise the layout last picked here, else Work: rows read at a glance,
- * where Tracks is mostly empty days until a project is opened or sent.
+ * Otherwise the layout last picked here, else Work.
  */
 function layoutFromAddress(): Layout {
   if (typeof window === "undefined") {
@@ -255,6 +238,7 @@ function Row({
   you,
   layout,
   results,
+  current,
 }: {
   row: ProjectRow;
   index: number;
@@ -276,6 +260,8 @@ function Row({
   onCursor: () => void;
   actions: ProfileActions;
   you: PersonRef;
+  /** The project open beside the list: this row is the one on screen. */
+  current: boolean;
 }) {
   const self = useRef<HTMLDivElement>(null);
   // The cursor is real focus: moving it focuses the row, so a screen reader
@@ -294,10 +280,7 @@ function Row({
       self.current?.focus();
     }
   }, [layout, cursor]);
-  // On Tracks this table is kept offstage: what is open belongs to the track,
-  // so a second copy of it never opens here (two menus fight over focus).
-  const mine =
-    layout !== "tracks" && opened?.row === row.id ? opened.part : null;
+  const mine = opened?.row === row.id ? opened.part : null;
   // One tab stop for the row; its controls join once it is focused or open.
   const roving = useRovingStops(self, mine !== null);
   const toggle = (part: NonNullable<Opened>["part"]) =>
@@ -305,7 +288,7 @@ function Row({
   const [fit] = row.fits;
   const more = row.people.length - FACES_SHOWN;
   const opens = Boolean(row.projectId || row.coOwnerOf);
-  const href = opens ? projectPath(row) : "/app?view=people";
+  const href = opens ? projectPath(row) : "/app";
   const onward = onwardStep(row);
   const brought = broughtWords(row);
   return (
@@ -317,6 +300,7 @@ function Row({
       data-open={mine !== null}
       data-lift={lift}
       data-cursor={cursor ? "true" : undefined}
+      data-current={current ? "" : undefined}
       style={nth(index)}
       onFocus={(event) => {
         roving.onFocus(event);
@@ -345,10 +329,16 @@ function Row({
           name={row.name}
           picture={row.picture}
           mark={row.icon}
-          morph={row.projectId ? pictureMorph(row) : undefined}
+          // Beside its open page the picture is already on screen: one morph name.
+          morph={row.projectId && !current ? pictureMorph(row) : undefined}
         />
         {opens ? (
-          <Link href={href} className={styles["name"]} title={row.name}>
+          <Link
+            href={href}
+            className={styles["name"]}
+            title={row.name}
+            aria-current={current ? "page" : undefined}
+          >
             {row.name}
           </Link>
         ) : (
@@ -454,8 +444,7 @@ function Row({
           </div>
           <div className={styles["peopleCell"]} role="cell">
             {row.people.length > 0 ? (
-              <Link
-                href="/app?view=people"
+              <span
                 className={styles["faces"]}
                 aria-label={plural(row.people.length, "person", "people", true)}
               >
@@ -465,7 +454,7 @@ function Row({
                 {more > 0 ? (
                   <span className={styles["label"]}>+{more}</span>
                 ) : null}
-              </Link>
+              </span>
             ) : (
               <span className={styles["faint"]}>—</span>
             )}
@@ -574,7 +563,7 @@ function Row({
       {/* What floats under the row still belongs to one of its cells. */}
       <div className={styles["floats"]} role="cell">
         <AnimatePresence mode="wait" initial={false}>
-          {mine === "reply" && row.next.question && layout !== "tracks" ? (
+          {mine === "reply" && row.next.question ? (
             <AnswerPanel
               key="reply"
               question={row.next.question}
@@ -607,13 +596,6 @@ function Row({
   );
 }
 
-const VIEW_TITLE: Record<View, string> = {
-  week: "This week",
-  projects: "Projects",
-  people: "People",
-  jobs: "Jobs",
-};
-
 /**
  * Projects: the table at the centre of the profile. A row is something you
  * made, shown as its own picture. Reading across: how far you have let it
@@ -621,33 +603,24 @@ const VIEW_TITLE: Record<View, string> = {
  * thing it needs. A row you select lifts onto the plate, and the dark capsule
  * arrives with what can be done to it. Everything here can be done from the
  * keyboard, and anything that changes who can see a project can be undone.
+ * With a project open beside it (`openId`), it is the narrow list of a
+ * workspace: picture, name and Stage, the open one marked.
  */
 export function ProjectsScreen({
   model,
   actions,
+  openId,
 }: {
   model: TableModel;
   actions: ProfileActions;
+  /** The row whose project is open beside the list. */
+  openId?: string | undefined;
 }) {
+  const compact = openId !== undefined;
   const router = useRouter();
   const [opened, setOpened] = useState<Opened>(null);
   const [layout, setLayout] = useState<Layout>(layoutFromAddress);
   useEffect(() => keepLayout(layout), [layout]);
-  // Projects, or the same days by person or by call.
-  const view = useView();
-  // HARNESS: board variants replace the table while ?__variant= is set.
-  const boardVariant = useBoardVariant();
-  const lanes = view !== "projects" || boardVariant !== null;
-  // The tab's title and focus follow the view, which changes without a page load.
-  const heading = useRef<HTMLHeadingElement>(null);
-  const shownView = useRef(view);
-  useEffect(() => {
-    document.title = `${VIEW_TITLE[view]} | Buffalo Projects`;
-    if (shownView.current !== view) {
-      shownView.current = view;
-      heading.current?.focus({ preventScroll: true });
-    }
-  }, [view]);
   const [addingCheck, setAddingCheck] = useState(false);
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -791,28 +764,15 @@ export function ProjectsScreen({
   }
 
   // The key handler is bound once; it reaches this render's values through here.
-  const keys = useRef({
-    picked,
-    shown,
-    cursor,
-    toAll,
-    copyLinks,
-    clear,
-    table: !lanes,
+  const keys = useRef({ picked, shown, cursor, toAll, copyLinks, clear });
+  useEffect(() => {
+    keys.current = { picked, shown, cursor, toAll, copyLinks, clear };
   });
   useEffect(() => {
-    // People and Calls have no rows to move over.
-    keys.current = {
-      picked,
-      shown: lanes ? [] : shown,
-      cursor,
-      toAll,
-      copyLinks,
-      clear,
-      table: !lanes,
-    };
-  });
-  useEffect(() => {
+    // Beside an open project the keys are the project's.
+    if (compact) {
+      return undefined;
+    }
     function onKey(event: KeyboardEvent) {
       const now = keys.current;
       if (event.key === "Escape") {
@@ -871,7 +831,7 @@ export function ProjectsScreen({
       } else if (event.key === "?") {
         event.preventDefault();
         setKeysOpen((now) => !now);
-      } else if (event.key === "b" && !any && now.table) {
+      } else if (event.key === "b" && !any) {
         event.preventDefault();
         // Display gave focus back after a click; this key is not a press of
         // it, so it must not light a keyboard ring on the button.
@@ -911,15 +871,11 @@ export function ProjectsScreen({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, [router, compact]);
 
   // Someone with nothing of their own still sees what their team shares.
   // Everyone else starts by adding their first project.
-  if (
-    (view === "projects" || view === "week") &&
-    !model.connected &&
-    !model.rows.some((row) => row.owner)
-  ) {
+  if (!model.connected && !model.rows.some((row) => row.owner)) {
     return <Start model={model} actions={actions} />;
   }
 
@@ -951,84 +907,6 @@ export function ProjectsScreen({
           : "solo";
   };
 
-  // What the line under the title says: the projects' own readout, or how many
-  // people and calls there are to look at.
-  const waitingOnYou = model.people.filter((person) => person.question).length;
-  const today = buffaloDay(model.nowMs);
-  const roles = model.calls.filter((call) => call.kind === "job");
-  const jobsFit = roles.filter((call) => call.apply).length;
-  const jobsApplied = roles.length - jobsFit;
-  const weekEnd = new Date(Date.parse(`${today}T12:00:00Z`) + 6 * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
-  const inWeek = model.calls.filter(
-    (call) =>
-      call.kind === "event" &&
-      call.closes !== undefined &&
-      call.closes >= today &&
-      call.closes <= weekEnd,
-  );
-  const eventsThisWeek = inWeek.length;
-  const goingThisWeek = inWeek.filter((call) => call.going).length;
-  const readout: TableModel["readout"] =
-    // Each view's line says what is in it and what is waiting, never a setting.
-    view === "people"
-      ? [
-          {
-            text:
-              model.people.length > 0
-                ? plural(model.people.length, "person", "people", true)
-                : "Who's hosting in Buffalo soon",
-            tone: "quiet",
-          },
-          ...(waitingOnYou > 0
-            ? [
-                {
-                  text: `${waitingOnYou} waiting on you`,
-                  tone: "yours" as const,
-                },
-              ]
-            : []),
-        ]
-      : view === "week"
-        ? [
-            ...(waitingOnYou > 0
-              ? [
-                  {
-                    text: `${waitingOnYou} waiting on you`,
-                    tone: "yours" as const,
-                  },
-                ]
-              : [{ text: "Nothing waiting on you", tone: "quiet" as const }]),
-            {
-              text: `${eventsThisWeek} events this week`,
-              tone: "quiet" as const,
-            },
-            ...(goingThisWeek > 0
-              ? [{ text: `going to ${goingThisWeek}`, tone: "quiet" as const }]
-              : []),
-          ]
-        : view === "jobs"
-          ? [
-              jobsFit > 0
-                ? {
-                    text: `${jobsFit} ${jobsFit === 1 ? "fits" : "fit"} your projects`,
-                    tone: "yours" as const,
-                  }
-                : {
-                    text: "Roles in Buffalo, newest first",
-                    tone: "quiet" as const,
-                  },
-              ...(jobsApplied > 0
-                ? [
-                    {
-                      text: `applied to ${jobsApplied}`,
-                      tone: "quiet" as const,
-                    },
-                  ]
-                : []),
-            ]
-          : model.readout;
   // The send panel hangs under the last lifted row; the selection bar itself
   // floats at the foot of the window, so it is drawn once, below.
   const capsuleFor = (row: ProjectRow): ReactNode => (
@@ -1047,74 +925,86 @@ export function ProjectsScreen({
 
   return (
     <>
-      <div className={styles["header"]}>
+      <div className={styles["header"]} data-compact={compact ? "" : undefined}>
         <div className={styles["headerTitle"]}>
-          <h1 ref={heading} tabIndex={-1} className={styles["title"]}>
-            {VIEW_TITLE[view]}
-          </h1>
-          {/* One line under every title, so the title never moves. */}
-          <p className={styles["readout"]}>
-            {readout.map((item, index) => (
-              <span key={index} style={{ display: "contents" }}>
-                {index > 0 ? <span aria-hidden>·</span> : null}
-                {item.href ? (
-                  <Link
-                    href={item.href}
-                    data-tone={item.tone === "yours" ? "yours" : undefined}
-                  >
-                    {item.text}
-                  </Link>
-                ) : (
-                  <span>{item.text}</span>
-                )}
-              </span>
-            ))}
-            {/* What you're after, once said; until then the plate below asks.
-                Emails about your projects are in Settings › Alerts. */}
-            {lanes || model.askWants || changing || !model.sentence ? null : (
-              <>
-                <span aria-hidden>·</span>
-                <button type="button" onClick={() => setChanging(true)}>
-                  {model.sentence.replace(/\.$/, "")}
-                </button>
-              </>
-            )}
-          </p>
+          {/* Beside an open project, that project's name is the page's h1. */}
+          {compact ? (
+            <h2 className={styles["title"]}>Projects</h2>
+          ) : (
+            <h1 className={styles["title"]}>Projects</h1>
+          )}
+          {/* One line under the title: the projects' own readout. */}
+          {compact ? null : (
+            <p className={styles["readout"]}>
+              {model.readout.map((item, index) => (
+                <span key={index} style={{ display: "contents" }}>
+                  {index > 0 ? <span aria-hidden>·</span> : null}
+                  {item.href ? (
+                    <Link
+                      href={item.href}
+                      data-tone={item.tone === "yours" ? "yours" : undefined}
+                    >
+                      {item.text}
+                    </Link>
+                  ) : (
+                    <span>{item.text}</span>
+                  )}
+                </span>
+              ))}
+              {/* What you're after, once said. Emails about your projects
+                  are in Settings › Alerts. */}
+              {model.askWants || changing || !model.sentence ? null : (
+                <>
+                  <span aria-hidden>·</span>
+                  <button type="button" onClick={() => setChanging(true)}>
+                    {model.sentence.replace(/\.$/, "")}
+                  </button>
+                </>
+              )}
+            </p>
+          )}
         </div>
         <div className={styles["tools"]}>
-          <Find
-            model={model}
-            selection={picked.length > 0}
-            onAction={(action) => {
-              if (action === "new-project") {
-                setAdding(true);
-              } else {
-                void copyLinks();
-              }
-            }}
-          />
-          {view === "people" || view === "jobs" ? null : (
-            <button
-              type="button"
-              className={cn(
-                styles["primary"],
-                styles["newProject"],
-                chrome["hinted"],
-              )}
-              style={{ "--hint-gap": "8px" } as CSSProperties}
-              aria-expanded={adding}
-              aria-keyshortcuts="n"
-              title="New project (n)"
-              data-new-project=""
-              onClick={() => setAdding((open) => !open)}
-            >
-              <Icon name="plus" />
-              New project
+          {compact ? null : (
+            <>
+              <Find
+                model={model}
+                selection={picked.length > 0}
+                onAction={(action) => {
+                  if (action === "new-project") {
+                    setAdding(true);
+                  } else {
+                    void copyLinks();
+                  }
+                }}
+              />
+              <Link href="/app/team" className={styles["quiet"]}>
+                Team
+              </Link>
+            </>
+          )}
+          <button
+            type="button"
+            className={cn(
+              styles["primary"],
+              styles["newProject"],
+              chrome["hinted"],
+            )}
+            style={{ "--hint-gap": "8px" } as CSSProperties}
+            aria-expanded={adding}
+            aria-keyshortcuts={compact ? undefined : "n"}
+            title={compact ? "New project" : "New project (n)"}
+            data-new-project=""
+            onClick={() => setAdding((open) => !open)}
+          >
+            <Icon name="plus" />
+            New project
+            {compact ? null : (
               <span className={chrome["hint"]}>
                 <Key>n</Key>
               </span>
-            </button>
-          )}
+            )}
+          </button>
           <AnimatePresence>
             {adding ? (
               <AddProject
@@ -1129,77 +1019,46 @@ export function ProjectsScreen({
       </div>
 
       <AnimatePresence initial={false}>
-        {(model.askWants && view === "week") || changing ? (
+        {changing ? (
           <Wants
             key="wants"
             model={model}
             actions={actions}
             onDone={() => setChanging(false)}
-            focusIn={changing}
+            focusIn
           />
         ) : null}
       </AnimatePresence>
 
-      <Away events={model.away} nowMs={model.nowMs} />
-
-      <div className={styles["layoutBar"]}>
-        <ViewSwitch view={view} />
-        {lanes ? null : (
-          <DisplayMenu
-            layout={layout}
-            onChange={(next) => {
-              setOpened(null);
-              setLayout(next);
-            }}
-          />
-        )}
-      </div>
-      {!lanes && layout === "results" && model.results.length === 0 ? (
-        <p className={styles["mono"]}>
-          Nothing checked yet. Press + and your agent checks every project for
-          one thing.
-        </p>
-      ) : null}
-      {view === "week" ? <WeekView model={model} actions={actions} /> : null}
-      {view === "projects" && boardVariant ? (
-        <BoardVariants rows={model.rows} active={boardVariant} />
-      ) : null}
-      {view === "people" || view === "jobs" ? (
-        <ListsView key={view} view={view} model={model} actions={actions} />
-      ) : null}
-      {!lanes && layout === "tracks" ? (
-        <TracksView
-          model={model}
-          rows={shown}
-          actions={actions}
-          opened={opened}
-          onOpen={setOpened}
-          selected={selected}
-          lifts={shown.map((_, index) => liftOf(index))}
-          cursor={cursor}
-          onSelect={(id) =>
-            setSelected((current) =>
-              current.includes(id)
-                ? current.filter((one) => one !== id)
-                : [...current, id],
-            )
-          }
-          onCursor={setCursor}
-          capsule={capsuleFor}
-        />
-      ) : null}
-      {/* Kept mounted and moved offstage rather than display: none, so
-          showing it again never replays a picture or a word. */}
+      {compact ? null : (
+        <>
+          <Away events={model.away} nowMs={model.nowMs} />
+          <div className={styles["layoutBar"]}>
+            <DisplayMenu
+              layout={layout}
+              onChange={(next) => {
+                setOpened(null);
+                setLayout(next);
+              }}
+            />
+          </div>
+          {layout === "results" && model.results.length === 0 ? (
+            <p className={styles["mono"]}>
+              Nothing checked yet. Press + and your agent checks every project
+              for one thing.
+            </p>
+          ) : null}
+        </>
+      )}
       <div
-        data-offstage={layout === "tracks" || lanes ? "" : undefined}
-        inert={layout === "tracks" || lanes}
         className={cn(
           styles["table"],
-          layout === "tracks" || lanes ? "" : enter["view"],
+          enter["view"],
           layout === "results" ? styles["resultsTable"] : "",
         )}
         role="table"
         aria-label="Your projects"
+        data-compact={compact ? "" : undefined}
         data-empty-people={noPeople ? "" : undefined}
         data-empty-results={
           layout === "results" && model.results.length === 0 ? "" : undefined
@@ -1340,12 +1199,13 @@ export function ProjectsScreen({
             }}
             actions={actions}
             you={model.you}
-            capsule={layout === "tracks" ? null : capsuleFor(row)}
+            capsule={capsuleFor(row)}
+            current={row.id === openId}
           />
         ))}
       </div>
 
-      {shown.length === 0 && !lanes ? (
+      {shown.length === 0 ? (
         model.rows.length === 0 ? (
           <EmptyLine
             text="No projects yet."
@@ -1358,24 +1218,14 @@ export function ProjectsScreen({
         )
       ) : null}
 
-      <div className={styles["footnote"]}>
-        <KeysSheet open={keysOpen} onOpenChange={setKeysOpen} list={!lanes} />
-      </div>
-
-      {/* A short table leaves the page to Buffalo: what is coming up and the
-          newest roles, across the room the rows don't need. */}
-      {!lanes && view === "projects" && model.rows.length < 6 ? (
-        <div className={styles["belowTable"]}>
-          <BuffaloNow
-            calls={model.calls}
-            want={model.wants.wants[0] ?? null}
-            across
-          />
+      {compact ? null : (
+        <div className={styles["footnote"]}>
+          <KeysSheet open={keysOpen} onOpenChange={setKeysOpen} />
         </div>
-      ) : null}
+      )}
 
       <AnimatePresence>
-        {picked.length > 0 && !sending && !lanes ? (
+        {picked.length > 0 && !sending && !compact ? (
           <SelectionBar
             key="selection"
             count={picked.length}
