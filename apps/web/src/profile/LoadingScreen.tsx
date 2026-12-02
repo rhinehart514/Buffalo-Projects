@@ -17,8 +17,8 @@ export function LoadingScreen({
   children?: ReactNode;
 }) {
   return (
-    <div className={styles["screen"]} data-instrument="" data-dock="">
-      <main id="fi-main">
+    <div className={styles["screen"]} data-instrument="">
+      <main id="main-content">
         {children ?? (
           <>
             <Standby status="loading" what={what} />

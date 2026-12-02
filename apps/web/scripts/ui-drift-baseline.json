@@ -2719,69 +2719,6 @@
         "count": 2
       },
       {
-        "file": "src/profile/dock/Dock.module.css",
-        "value": "transition-duration: 150ms",
-        "context": "transition-duration: 150ms !important;",
-        "sample": "transition-duration: 150ms !important;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/dock/Dock.module.css",
-        "value": "transition: 150ms",
-        "context": "transition:",
-        "sample": "transition:",
-        "count": 5
-      },
-      {
-        "file": "src/profile/dock/Dock.module.css",
-        "value": "transition: 150ms",
-        "context": "transition: box-shadow 150ms ease-out;",
-        "sample": "transition: box-shadow 150ms ease-out;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/dock/Dock.module.css",
-        "value": "transition: 150ms",
-        "context": "transition: color 150ms ease-out;",
-        "sample": "transition: color 150ms ease-out;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/dock/Dock.module.css",
-        "value": "transition: 150ms",
-        "context": "transition: fill-opacity 150ms ease-out;",
-        "sample": "transition: fill-opacity 150ms ease-out;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/dock/Dock.module.css",
-        "value": "transition: 150ms",
-        "context": "transition: scale 150ms ease-out;",
-        "sample": "transition: scale 150ms ease-out;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/dock/NowLine.module.css",
-        "value": "transition: 140ms",
-        "context": "transition:",
-        "sample": "transition:",
-        "count": 1
-      },
-      {
-        "file": "src/profile/dock/NowLine.module.css",
-        "value": "transition: 140ms",
-        "context": "transition: opacity 140ms ease-out;",
-        "sample": "transition: opacity 140ms ease-out;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/dock/NowLine.module.css",
-        "value": "transition: 180ms",
-        "context": "transition:",
-        "sample": "transition:",
-        "count": 1
-      },
-      {
         "file": "src/profile/Enter.module.css",
         "value": "animation-delay: 100ms",
         "context": "animation-delay: 100ms;",
@@ -2989,62 +2926,6 @@
         "value": "animation: 360ms",
         "context": "animation: arrive 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;",
         "sample": "animation: arrive 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Week.module.css",
-        "value": "animation-delay: 120ms",
-        "context": "animation-delay: 120ms;",
-        "sample": "animation-delay: 120ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Week.module.css",
-        "value": "animation-delay: 40ms",
-        "context": "animation-delay: 40ms;",
-        "sample": "animation-delay: 40ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Week.module.css",
-        "value": "animation-delay: 80ms",
-        "context": "animation-delay: 80ms;",
-        "sample": "animation-delay: 80ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Week.module.css",
-        "value": "animation: 320ms",
-        "context": "animation: view-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;",
-        "sample": "animation: view-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Week.module.css",
-        "value": "transition-duration: 70ms",
-        "context": "transition-duration: var(--duration-micro), 70ms, 70ms;",
-        "sample": "transition-duration: var(--duration-micro), 70ms, 70ms;",
-        "count": 2
-      },
-      {
-        "file": "src/profile/Week.module.css",
-        "value": "transition: 240ms",
-        "context": "transition:",
-        "sample": "transition:",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Week.module.css",
-        "value": "transition: 260ms",
-        "context": "transition: scale 260ms cubic-bezier(0.2, 0.8, 0.2, 1);",
-        "sample": "transition: scale 260ms cubic-bezier(0.2, 0.8, 0.2, 1);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Week.module.css",
-        "value": "transition: 380ms",
-        "context": "transition:",
-        "sample": "transition:",
         "count": 1
       },
       {
@@ -4391,13 +4272,6 @@
         "value": "font-size: clamp(9px, 2.6vw, 17px)",
         "context": "font-size: clamp(9px, 2.6vw, 17px);",
         "sample": "font-size: clamp(9px, 2.6vw, 17px);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/dock/Dock.module.css",
-        "value": "letter-spacing: 0",
-        "context": "letter-spacing: 0;",
-        "sample": "letter-spacing: 0;",
         "count": 1
       },
       {

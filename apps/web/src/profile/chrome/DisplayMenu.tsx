@@ -6,7 +6,6 @@ import { ChromeMenu } from "./ChromeMenu";
 import { Icon } from "@/components/ui/Icon";
 
 export const LAYOUT_LABELS = {
-  tracks: "Tracks",
   work: "Work",
   results: "Results",
 } as const;
@@ -14,8 +13,8 @@ export const LAYOUT_LABELS = {
 export type Layout = keyof typeof LAYOUT_LABELS;
 
 /**
- * Display: how Projects is laid out (Tracks, Work, Results). One word at
- * rest; the three choices and the key that cycles them are in the menu.
+ * Display: how Projects is laid out (Work, Results). One word at rest; the
+ * choices and the key that cycles them are in the menu.
  */
 export function DisplayMenu({
   layout,

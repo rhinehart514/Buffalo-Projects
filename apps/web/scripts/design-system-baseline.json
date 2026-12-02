@@ -60,7 +60,6 @@
     "src/jobs/reports/JobReportButton.tsx": 1,
     "src/presence/GoingPanel.tsx": 7,
     "src/profile/AddProject.tsx": 3,
-    "src/profile/AgreementPanel.tsx": 3,
     "src/profile/Away.tsx": 1,
     "src/profile/CallDetail.tsx": 4,
     "src/profile/Choice.tsx": 1,
@@ -71,11 +70,8 @@
     "src/profile/chrome/SelectionBar.tsx": 3,
     "src/profile/EmptyLine.tsx": 1,
     "src/profile/Find.tsx": 2,
-    "src/profile/Lines.tsx": 2,
-    "src/profile/Lists.tsx": 1,
     "src/profile/OfferingComposer.tsx": 6,
     "src/profile/PaperPanel.tsx": 3,
-    "src/profile/PersonDetail.tsx": 1,
     "src/profile/ProjectModelSection.tsx": 1,
     "src/profile/ProjectScreen.tsx": 3,
     "src/profile/ProjectsScreen.tsx": 10,
@@ -83,12 +79,9 @@
     "src/profile/Reply.tsx": 2,
     "src/profile/Results.tsx": 4,
     "src/profile/SendPanel.tsx": 1,
-    "src/profile/SendPick.tsx": 1,
     "src/profile/SharedProject.tsx": 1,
     "src/profile/SharingMenu.tsx": 2,
-    "src/profile/TeamScreen.tsx": 1,
-    "src/profile/Tracks.tsx": 6,
-    "src/profile/ViewSwitch.tsx": 1
+    "src/profile/TeamScreen.tsx": 1
   },
   "no-template-classname": {
     "src/components/public/PublicThemeProvider.tsx": 1

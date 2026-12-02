@@ -25,7 +25,6 @@ import styles from "./Instrument.module.css";
 import { useRoleSearch } from "./jobsFeed";
 import { shortcutAllowed } from "./keys";
 import type { TableModel } from "./tableModel";
-import { showView } from "./view";
 
 import { FLOAT } from "@/components/motion/float";
 import { Icon } from "@/components/ui/Icon";
@@ -33,9 +32,9 @@ import { Key } from "@/components/ui/Key";
 import { cn } from "@/lib/utils";
 
 /**
- * ⌘K: find a project, a person or a call, or do one of a few things, from one
- * field. Arrow keys walk the list, Enter opens, Escape closes it and returns
- * focus to where ⌘K was pressed.
+ * /: find a project or a call, or do one of a few things, from one field.
+ * ⌘K belongs to the site's search in the sidebar. Arrow keys walk the list,
+ * Enter opens, Escape closes it and returns focus to where / was pressed.
  */
 export function Find({
   model,
@@ -46,7 +45,7 @@ export function Find({
   /** Something is selected: its link can be copied from here. */
   selection: boolean;
   /** An action the screen carries out itself (New project, Copy link). */
-  onAction: (action: Extract<FindAction, "new-project" | "copy-links">) => void;
+  onAction: (action: FindAction) => void;
 }) {
   const router = useRouter();
   const list = useId();
@@ -91,10 +90,7 @@ export function Find({
         !event.ctrlKey &&
         !event.altKey &&
         shortcutAllowed(event);
-      if (
-        slash ||
-        ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")
-      ) {
+      if (slash) {
         event.preventDefault();
         const from = document.activeElement;
         if (from instanceof HTMLElement && from !== input.current) {
@@ -135,14 +131,6 @@ export function Find({
       window.open(item.href, "_blank", "noopener,noreferrer");
     } else if (item.href) {
       router.push(item.href);
-    } else if (item.action === "view-week") {
-      showView("week");
-    } else if (item.action === "view-projects") {
-      showView("projects");
-    } else if (item.action === "view-people") {
-      showView("people");
-    } else if (item.action === "view-jobs") {
-      showView("jobs");
     } else if (item.action) {
       onAction(item.action);
     }
@@ -181,8 +169,8 @@ export function Find({
             }
             autoComplete="off"
             spellCheck={false}
-            placeholder="Find a project, person, event or job"
-            aria-label="Find a project, person or opportunity"
+            placeholder="Find a project, event or job"
+            aria-label="Find a project or opportunity"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -204,8 +192,8 @@ export function Find({
           )}
           style={{ "--hint-gap": "8px" } as CSSProperties}
           aria-haspopup="listbox"
-          aria-keyshortcuts="Control+K Meta+K"
-          title="Find (⌘K)"
+          aria-keyshortcuts="/"
+          title="Find (/)"
           onClick={() => {
             back.current = null;
             setOpen(true);
@@ -214,7 +202,7 @@ export function Find({
           <Icon name="search" weight="regular" />
           Find
           <span className={chrome["hint"]}>
-            <Key>⌘K</Key>
+            <Key>/</Key>
           </span>
         </button>
       )}

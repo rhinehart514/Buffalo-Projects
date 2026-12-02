@@ -415,7 +415,7 @@ function Title({
 
 /**
  * Who you are on the team, and the way to your public page while public pages
- * are open. Account settings are one press away on the dock.
+ * are open. Account settings are one press away in the sidebar.
  */
 function TeamAbout({ owner }: { owner: boolean }) {
   const { href } = usePublicPage();

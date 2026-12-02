@@ -31,12 +31,8 @@
   /* Move, Quiet, and a key inside them */
   /* A section's own name: between a row's name and the page title. */
   /* tokens:end */
-  /* Where the dock's plate ends, measured from the leading edge: 16 inset
-     plus a 48 plate, or a labelled rail from 1280 (dock/Dock.module.css). */
-  --fi-dock-w: 64px;
-
-  min-height: 100vh;
-  padding: 40px 64px 32px;
+  min-height: 100dvh;
+  padding: 0 24px 32px;
   container-type: inline-size;
   background: var(--color-canvas);
   color: var(--color-ink);
@@ -45,27 +41,6 @@
   line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-/* Skip to content: the first stop, shown only once it has focus. */
-.skip {
-  position: absolute;
-  z-index: 60;
-  inset-block-start: 12px;
-  inset-inline-start: 16px;
-  padding: 8px 12px;
-  border-radius: var(--radius-control);
-  background: var(--color-ink);
-  /* Its ink comes with focus (below); at rest it is off screen and keeps the
-     link ink the screen gives every link. */
-  font-weight: var(--font-weight-medium);
-  translate: 0 -200%;
-}
-
-.screen .skip:is(:focus, :focus-visible) {
-  translate: none;
-  color: var(--color-inverse);
-  outline-offset: 2px;
 }
 
 /* Arriving by the skip link draws no ring around the whole page. */
@@ -268,109 +243,6 @@ h1.statement {
   font-size: var(--text-control);
 }
 
-/* A screen with the dock leaves its leading edge clear for it. */
-/*
- * With no top bar, the title hangs from the wordmark's line: the dock's mark
- * sits 40 down, and 12 here plus the head's 28 puts every title's top there.
- */
-.screen[data-dock] {
-  padding-block-start: 12px;
-  padding-inline-start: calc(var(--fi-dock-w) + 40px);
-}
-
-@media (min-width: 1280px) {
-  .screen {
-    --fi-dock-w: 160px;
-  }
-}
-
-/*
- * Laptop widths: both margins give 24 px back, so a 1024 viewport keeps an
- * 888 px container and the table keeps its columns. The dock still
- * clears the content by 16 px plus its own 16 px inset.
- */
-@media (max-width: 1180px) {
-  .screen[data-dock] {
-    padding-inline: calc(var(--fi-dock-w) + 32px) 40px;
-  }
-}
-
-/* ── App bar ────────────────────────────────────────────────────────── */
-
-/* Where you are, one level in. It sits on the wordmark's first line. */
-.bar {
-  display: flex;
-  height: 24px;
-  align-items: center;
-  margin-block: 24px;
-}
-
-.barLeft,
-.barRight,
-.nav,
-.crumb {
-  display: flex;
-  align-items: center;
-  letter-spacing: var(--tracking-display);
-}
-
-.barLeft {
-  gap: 32px;
-  min-width: 0;
-}
-
-.barRight {
-  gap: 16px;
-}
-
-.nav {
-  gap: 24px;
-}
-
-.crumb {
-  gap: 10px;
-  min-width: 0;
-  font-size: var(--text-body);
-  color: var(--color-ink-2);
-}
-
-.crumb svg {
-  color: var(--color-ink-2);
-}
-
-.wordmark {
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0;
-  white-space: nowrap;
-  color: var(--color-ink);
-}
-
-.nav a {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  color: var(--color-ink-2);
-}
-
-.nav a[aria-current="page"] {
-  color: var(--color-ink);
-}
-
-@media (hover: hover) {
-  .nav a:hover {
-    color: var(--color-ink);
-  }
-}
-
-.nav a[aria-current="page"] {
-  font-weight: var(--font-weight-medium);
-}
-
-.clock {
-  white-space: nowrap;
-}
-
 /* ── Media: show the thing, not its description ─────────────────────── */
 
 .shot img {
@@ -381,8 +253,7 @@ h1.statement {
 
 /* A picture keeps its edge on a light ground: pure black at 10 %, inset.
    A site's mark is transparent artwork and goes without. */
-.shot img,
-.trackCover img {
+.shot img {
   border-radius: inherit;
   outline: 1px solid var(--color-line);
   outline-offset: -1px;
@@ -619,7 +490,7 @@ h1.statement {
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
-  padding: 28px 0 12px;
+  padding: 16px 0 8px;
 }
 
 .headerTitle {
@@ -1567,38 +1438,12 @@ a.name:focus-visible,
   }
 }
 
-/*
- * A screen's entrance runs once per visit, in semantic chunks 100 ms apart:
- * each fades up 12 px out of a 4 px blur over 300 ms. A long table enters as
- * one chunk, never row by row, so the whole screen settles by 600 ms.
- * `Screen` sets data-entered once it has played, so a layout switch, a
- * filter or a remount after that is instant.
- */
-.screen:not([data-entered])
-  :is(
-    .header,
-    .personHead:not(.swap),
-    .askInner,
-    .layoutBar,
-    .table,
-    .tracks,
-    .footnote,
-    .held > *
-  ) {
-  animation: fiEnterFade 300ms ease-out backwards;
-}
-
 .screen:not([data-entered]) :is(.askInner, .callsTable, .held > :nth-child(2)) {
   animation-delay: 100ms;
 }
 
 .screen:not([data-entered]) :is(.layoutBar, .held > :nth-child(3)) {
   animation-delay: 200ms;
-}
-
-.screen:not([data-entered])
-  :is(.table:not(.callsTable), .tracks, .footnote, .held > :nth-child(n + 4)) {
-  animation-delay: 300ms;
 }
 
 @keyframes fiEnterFade {
@@ -1618,20 +1463,6 @@ a.name:focus-visible,
 @media (prefers-reduced-motion: no-preference) {
   .swap {
     animation-name: settle;
-  }
-
-  .screen:not([data-entered])
-    :is(
-      .header,
-      .personHead:not(.swap),
-      .askInner,
-      .layoutBar,
-      .table,
-      .tracks,
-      .footnote,
-      .held > *
-    ) {
-    animation-name: fiEnter;
   }
 }
 
@@ -1781,11 +1612,6 @@ a.name:focus-visible,
   inset-inline-end: 12px;
   color: var(--color-ink-2);
   pointer-events: none;
-}
-
-/* A control pushed to the trailing end of its line. */
-.trail {
-  margin-inline-start: auto;
 }
 
 /* ── One project, held ──────────────────────────────────────────────── */
@@ -2284,11 +2110,6 @@ a.name:focus-visible,
   max-width: 760px;
 }
 
-/* What passed between you, on the same edge as the facts under it. */
-.linesInset {
-  padding-inline: 0;
-}
-
 .block {
   display: flex;
   flex-direction: column;
@@ -2339,14 +2160,6 @@ a.name:focus-visible,
   font-weight: var(--font-weight-medium);
 }
 
-.lines {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .line {
   display: flex;
   min-height: 52px;
@@ -2354,13 +2167,6 @@ a.name:focus-visible,
   justify-content: space-between;
   gap: 16px;
   padding: 6px 0;
-}
-
-.lineText {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
 }
 
 /* ── Arrival and standing states ────────────────────────────────────── */
@@ -2498,23 +2304,6 @@ a.name:focus-visible,
   padding: 48px 0 64px;
 }
 
-.sheet {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  padding: 40px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-}
-
-.sheet .shot {
-  padding: 0;
-  border-color: transparent;
-  box-shadow: none;
-}
-
 .facts {
   display: flex;
   flex-direction: column;
@@ -2649,13 +2438,6 @@ a.name:focus-visible,
 /* A panel opens below what it came from; the page grows to hold it. */
 .screen:has(.panel) {
   padding-bottom: 720px;
-}
-
-.lineMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
 }
 
 /* Two wells side by side; one under the other when the panel is narrow. */
@@ -2868,22 +2650,14 @@ a.name:focus-visible,
 }
 
 @media (max-width: 720px) {
-  .screen,
-  .screen[data-dock] {
-    padding: 24px 16px calc(104px + env(safe-area-inset-bottom));
-  }
-
-  /* The dock floats over the foot of the page as a bar. Whatever is scrolled
-     to (a focused field, an anchor like #vouches) stops above it, never under. */
-  :global(html):has(.screen[data-dock]) {
-    scroll-padding-block-end: calc(104px + env(safe-area-inset-bottom));
+  .screen {
+    padding: 0 16px calc(32px + env(safe-area-inset-bottom));
   }
 
   .pair {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .linesInset,
   .readouts {
     padding-inline: 0;
   }
@@ -2904,8 +2678,7 @@ a.name:focus-visible,
     flex: 1 1 200px;
   }
 
-  .search [data-slot="key"],
-  .clock {
+  .search [data-slot="key"] {
     display: none;
   }
 
@@ -2919,12 +2692,12 @@ a.name:focus-visible,
   }
 
   /*
-   * The foot of a phone stacks, never overlapping: the dock bar (12–64),
-   * the selection capsule on top of it (76–124), and what the page just
-   * said above that (76 alone, 136 while a selection is open).
+   * The foot of a phone stacks, never overlapping: the selection capsule
+   * (16–64), and what the page just said above it (16 alone, 76 while a
+   * selection is open).
    */
   .capsule:not([data-size="small"]) {
-    inset-block-end: calc(76px + env(safe-area-inset-bottom));
+    inset-block-end: calc(16px + env(safe-area-inset-bottom));
     height: auto;
     min-height: 52px;
     flex-wrap: wrap;
@@ -2966,17 +2739,12 @@ a.name:focus-visible,
   }
 
   .sayHolder {
-    bottom: calc(76px + env(safe-area-inset-bottom));
+    bottom: calc(16px + env(safe-area-inset-bottom));
     padding: 0 8px;
   }
 
   .screen:has([data-selection]) .sayHolder {
-    bottom: calc(136px + env(safe-area-inset-bottom));
-  }
-
-  /* A focused control scrolls clear of the dock bar at the foot. */
-  html:has(.screen[data-dock]) {
-    scroll-padding-block-end: 88px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
   }
 
   /* The question leads its own line, the answers wrap under it, Save last. */
@@ -2995,10 +2763,6 @@ a.name:focus-visible,
 
   .nav {
     gap: 16px;
-  }
-
-  .sheet {
-    padding: 24px 20px;
   }
 }
 
@@ -3269,8 +3033,6 @@ a.name:focus-visible,
 /* The switch is a plane, so it sits on the page edge with the row planes. */
 .layoutBar {
   display: flex;
-  /* On a phone the view switch and the layout switch don't fit one line:
-     the layout switch drops under it rather than off the edge. */
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -3598,469 +3360,6 @@ a.name:focus-visible,
   margin-inline-start: 8px;
 }
 
-/*
- * Tracks: one row per project across 29 days, today in the middle column.
- * Position is the data: a bar on the day of its opens, a face on the day
- * that person opened it, a cover on the day an event lands.
- */
-/*
- * Tracks share the table's edges: planes on the page edge, 8 in like a row,
- * and the label skips the 40 px select column so names sit where Work and
- * Results put them, 112 from the row edge. Pressing b never moves a name.
- */
-.tracks {
-  display: flex;
-  flex-direction: column;
-}
-
-.trackHead,
-.track {
-  display: grid;
-  align-items: center;
-  padding-inline: 8px;
-  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
-}
-
-.trackHead {
-  height: 32px;
-}
-
-.track {
-  position: relative;
-  min-height: 56px;
-  border-radius: var(--radius-control);
-}
-
-/*
- * A track's ground is drawn behind it, as a Work row's is: hover and the
- * cursor press it into the field, selecting lifts it onto the plate, and
- * tracks selected together share one plate cut where they meet.
- */
-.track::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: var(--radius-control);
-  background: var(--color-well);
-  opacity: 0;
-  content: "";
-  transition:
-    opacity var(--duration-micro) ease-out,
-    background-color var(--duration-micro) ease-out,
-    box-shadow var(--duration-micro) ease-out;
-}
-
-.track:is([data-cursor="true"], [data-open="true"])::before {
-  opacity: 1;
-}
-
-.track[data-cursor="true"]:not([data-lift])::before {
-  box-shadow: inset 0 0 0 1.5px var(--color-heat-2);
-}
-
-@media (hover: hover) {
-  .track:hover::before {
-    opacity: 1;
-  }
-}
-
-/* A track with something open under it sits above the tracks that follow. */
-.track[data-open="true"] {
-  z-index: 3;
-}
-
-.track[data-lift]::before {
-  border: 1px solid transparent; /* the edge forced colours keep */
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-  opacity: 1;
-}
-
-.track[data-lift="solo"]::before {
-  inset: -4px 0;
-  border-radius: var(--radius-card);
-}
-
-.track[data-lift="first"]::before {
-  inset: -4px 0 0;
-  border-bottom-width: 0;
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
-  clip-path: inset(-32px -32px 0 -32px);
-}
-
-.track[data-lift="middle"]::before {
-  inset: -1px 0 0;
-  border-block-width: 0;
-  border-radius: 0;
-  clip-path: inset(0 -32px);
-}
-
-.track[data-lift="last"]::before {
-  inset: -1px 0 -4px;
-  border-top-width: 0;
-  border-radius: 0 0 var(--radius-card) var(--radius-card);
-  clip-path: inset(0 -32px -32px -32px);
-}
-
-/* The lane for Buffalo's events is not a project: nothing to select or lift. */
-.track[data-lane="buffalo"]::before {
-  display: none;
-}
-
-/* The checkbox sits in the 48 px the label leaves free, as on the Work rows. */
-.trackSelect {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 8px;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-}
-
-/* What hangs from a track is positioned against the track, not this wrapper. */
-.trackFloats {
-  display: contents;
-}
-
-/* A quiet project's marks sink back; its name stays readable. */
-.track[data-quiet="true"] .trackDays > :not(.trackDay) {
-  opacity: 0.45;
-}
-
-.track[data-quiet="true"] .trackName {
-  color: var(--color-ink-2);
-}
-
-.track[data-lane="buffalo"] {
-  min-height: 56px;
-}
-
-/* The lane has no picture; its label still starts on the names' edge. */
-.track[data-lane="buffalo"] > .trackLabel {
-  padding-inline-start: calc(48px + 40px + 12px);
-}
-
-.trackLabel > .mono {
-  flex: none;
-  white-space: nowrap;
-}
-
-.trackLabel {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 12px;
-  padding-inline: 48px 8px;
-}
-
-.trackText {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-}
-
-/* What a track says about itself under its name: how far out, then what's open. */
-.trackSub {
-  display: flex;
-  min-width: 0;
-  align-items: baseline;
-  gap: 4px 12px;
-}
-
-.trackName {
-  overflow: hidden;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  letter-spacing: var(--tracking-display);
-}
-
-@media (hover: hover) {
-  a.trackName:hover {
-    text-decoration: underline;
-  }
-}
-
-.trackDays {
-  position: relative;
-  display: grid;
-  height: 100%;
-  min-height: inherit;
-  align-items: end;
-  padding-bottom: 10px;
-  grid-template-columns: repeat(var(--track-days), minmax(0, 1fr));
-}
-
-.trackDay {
-  justify-self: center;
-  grid-row: 1;
-  color: var(--color-ink-2);
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  white-space: nowrap;
-}
-
-/* Quiet days stay quiet; today is the one label that is not. */
-.trackDay[data-today="true"] {
-  color: var(--color-link);
-  font-weight: var(--font-weight-medium);
-}
-
-.trackToday {
-  grid-row: 1;
-  align-self: stretch;
-  margin: -10px 1px -10px;
-  border-radius: 4px;
-  background: var(--color-live-tint);
-}
-
-.trackBar {
-  width: 6px;
-  grid-row: 1;
-  justify-self: center;
-  border-radius: 2px 2px 0 0;
-  background: var(--color-live);
-}
-
-/* A day with nothing on it is a faint tick, quieter than the planes it sits on. */
-.trackBar[data-zero="true"] {
-  background: var(--color-well);
-}
-
-/* Your own commits, in ink: blue stays for what someone else did. */
-.trackBar[data-kind="own"] {
-  background: var(--color-ink);
-}
-
-/* A day's two bars, side by side on the baseline: yours, then theirs. */
-.trackPair {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 2px;
-  grid-row: 1;
-}
-
-.trackBar[data-today="true"]:not([data-zero="true"]) {
-  background: var(--color-action);
-}
-
-/*
- * A day's faces are one pile: a zero-width item on the day's centre whose
- * faces end there and reach back toward the past, so a pile never runs under
- * the agent's step and your move on the days after today. It sits above the
- * bars (the tallest ends at 28 px) and never past three slots.
- */
-.trackPile {
-  position: relative;
-  z-index: 1;
-  width: 0;
-  grid-row: 1;
-  align-self: start;
-  justify-self: center;
-}
-
-.trackPileFaces {
-  position: absolute;
-  display: flex;
-  /* The newest face's centre is the day's centre: 13 = half of the 26 target. */
-  inset-block-start: 2px;
-  inset-inline-end: -13px;
-}
-
-/* A face is a button: 22 px of picture inside a 26 px target. */
-.trackFace {
-  display: inline-flex;
-  flex: none;
-  padding: 2px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-}
-
-/* Faces overlap by 2 and wear the ground as a ring, so each initial stays whole. */
-.trackFace + .trackFace {
-  margin-inline-start: -6px;
-}
-
-.trackFace > [data-slot="face"],
-.trackFaceMore {
-  box-shadow: 0 0 0 2px var(--color-canvas);
-}
-
-/* The rest of a crowded day: a quiet pill the size of a face, opening People. */
-.trackFaceMore {
-  display: inline-grid;
-  min-width: 22px;
-  height: 22px;
-  place-items: center;
-  padding-inline: 4px;
-  border-radius: 11px;
-  background: var(--color-hover);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  line-height: var(--leading-tight);
-}
-
-/* Your move is a word you press, in the blue accent, beside today. */
-.trackMove {
-  display: inline-flex;
-  min-height: 24px;
-  align-items: center;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .trackMove:hover {
-    background: var(--color-live-tint);
-  }
-}
-
-.trackMove:active {
-  background: var(--color-heat-1);
-}
-
-.trackMove[aria-expanded="true"] {
-  background: var(--color-live-tint);
-}
-
-/* The sharing word under a name opens its menu; it reads as the word it was. */
-.trackSharing {
-  align-self: start;
-  /* The ground it takes on hover is paid for in padding the margin gives back. */
-  margin: -2px -6px;
-  padding: 2px 6px;
-  border: 0;
-  border-radius: var(--radius-tag);
-  background: none;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .trackSharing:hover {
-    background: var(--color-hover);
-  }
-
-  .trackSharing:hover .word {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-}
-
-.trackSharing:active {
-  background: var(--color-hover);
-}
-
-.trackSharing[aria-expanded="true"] {
-  background: var(--color-well);
-}
-
-/*
- * One cover per day. The link is the target: 24 px at least each way, and
- * never wider than its day, so neighbours never overlap (below 24 px a day,
- * the lane shows its count instead). The cover inside is the picture; a day
- * with more than one event carries +N and opens Calls.
- */
-.trackEvent {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  width: clamp(22px, calc(100% - 4px), 36px);
-  min-height: 26px;
-  place-items: center;
-  grid-row: 1;
-  align-self: center;
-  justify-self: center;
-  border-radius: 5px;
-  transition: scale var(--duration-micro) ease-out;
-}
-
-.trackCover {
-  position: relative;
-  display: grid;
-  width: 100%;
-  aspect-ratio: 36 / 26;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 5px;
-  /* A cover that never loads is the host's letter on the sunk ground. */
-  background: var(--color-well);
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
-  font-weight: var(--font-weight-medium);
-}
-
-/* The day's other events, as a count under its cover, never on it. */
-.trackMore {
-  position: absolute;
-  inset-block-start: calc(100% + 1px);
-  inset-inline: 0;
-  color: var(--color-ink-2);
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  line-height: var(--leading-ui);
-  text-align: center;
-}
-
-.trackAll {
-  display: none;
-  grid-column: 1 / -1;
-  grid-row: 1;
-  align-self: center;
-  justify-self: start;
-  padding-inline: 8px;
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-meta);
-}
-
-@media (hover: hover) {
-  .trackAll:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-}
-
-/* 29 days under 24 px each: covers would be too small to hit. */
-@container (max-width: 1040px) {
-  .trackEvent {
-    display: none;
-  }
-
-  .trackAll {
-    display: block;
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .trackEvent:hover {
-    scale: 1.08;
-  }
-}
-
-/* The cover you point at comes to the front. */
-.trackEvent:is(:hover, :focus-visible) {
-  z-index: 2;
-}
-
-.trackCover img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .srOnly {
   position: absolute;
   width: 1px;
@@ -4068,13 +3367,6 @@ a.name:focus-visible,
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-@container (max-width: 760px) {
-  .trackHead,
-  .track {
-    grid-template-columns: minmax(120px, 160px) minmax(0, 1fr);
-  }
 }
 
 /*
@@ -4100,196 +3392,12 @@ a.name:focus-visible,
   .resultsTable .row > .resultSpacer {
     display: none;
   }
-
-  .trackHead,
-  .track {
-    grid-template-columns: minmax(96px, 120px) minmax(0, 1fr);
-  }
-
-  .trackDay:nth-child(2),
-  .trackDay:nth-child(4) {
-    display: none;
-  }
-
-  .trackLabel [data-slot="thumb"] {
-    display: none;
-  }
-
-  .trackLabel,
-  .track[data-lane="buffalo"] > .trackLabel {
-    padding-inline: 8px;
-  }
-
-  /* Two-line names grow the row; space keeps one row from reading into the next. */
-  .track:not(.trackHead) {
-    padding-block: 8px;
-  }
-
-  /* With the label column this narrow, a name takes two lines before it is cut. */
-  .trackName {
-    display: -webkit-box;
-    overflow-wrap: normal;
-    hyphens: none;
-    text-overflow: ellipsis;
-    white-space: normal;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-  }
-}
-
-.trackDay:first-child {
-  justify-self: start;
-}
-
-.trackDay:last-child {
-  justify-self: end;
 }
 
 @container (max-width: 860px) {
-  .trackWide {
-    display: none;
-  }
-
   .resultsTable .row > .resultCell:empty {
     display: none;
   }
-}
-
-/*
- * Now: the strip just after today holds what is happening and what is yours,
- * side by side on one centre line below the faces and clear of today's bar.
- * Left to right: the agent's step (its face and a word), then your move.
- */
-.trackNow {
-  z-index: 2;
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  align-self: end;
-  grid-row: 1;
-  gap: 4px 12px;
-  /* Faces take y 6-28; this takes 30-54 of the 58 above the baseline. */
-  margin-block-end: 4px;
-  margin-inline-start: 6px;
-}
-
-.trackWork {
-  display: inline-flex;
-  min-height: 24px;
-  align-items: center;
-  gap: 6px;
-  padding: 0 8px 0 2px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  cursor: pointer;
-}
-
-.trackWork .word {
-  line-height: var(--leading-tight);
-}
-
-.trackLinked {
-  display: inline-flex;
-  color: var(--color-ink-2);
-}
-
-@media (hover: hover) {
-  .trackWork:hover {
-    background: var(--color-well);
-  }
-}
-
-.trackWork:active {
-  background: var(--color-hover);
-}
-
-.trackWork[aria-expanded="true"] {
-  background: var(--color-well);
-}
-
-.trackWork:focus-visible,
-.trackMove:focus-visible,
-.trackSharing:focus-visible,
-.trackAll:focus-visible,
-.trackFace:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 1px;
-}
-
-/* A queued step has no hands on it yet: the face waits, lighter. */
-.trackWork[data-state="queued"] > [data-slot="agent-face"] {
-  opacity: 0.55;
-}
-
-.trackWork[data-state="failed"] > [data-slot="agent-face"] {
-  box-shadow: 0 0 0 2px var(--color-error-ink);
-}
-
-/* Narrow days: the words stack under each other and keep to the days. */
-@container (max-width: 860px) {
-  .trackSub {
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .trackNow {
-    flex-direction: column;
-    align-items: flex-start;
-    margin-block-end: 0;
-  }
-}
-
-/* The agent's trail: when, who, what, in the order the hand-off says. */
-.trailHead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-}
-
-.trailHead > .word {
-  margin-inline-start: auto;
-}
-
-.trail {
-  display: flex;
-  margin: 0;
-  padding: 0;
-  flex-direction: column;
-  gap: 10px;
-  list-style: none;
-}
-
-.trail > li {
-  display: grid;
-  align-items: start;
-  grid-template-columns: 64px 18px minmax(0, 1fr);
-  gap: 8px;
-}
-
-.trail > li > .mono {
-  padding-top: 2px;
-  font-size: var(--text-meta);
-  white-space: nowrap;
-}
-
-.trailText {
-  max-height: 9em;
-  overflow: auto;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-/* What it is still doing: a hollow mark where the next step will land. */
-.trailDot {
-  width: 18px;
-  height: 18px;
-  border-radius: 4.5px;
-  box-shadow: inset 0 0 0 1.5px var(--color-hover);
 }
 
 /* Phones: anything you type into is 16 px, so iOS never zooms on focus.
@@ -4324,10 +3432,6 @@ a.name:focus-visible,
   }
 }
 
-.track[data-open="true"] {
-  background: var(--color-well);
-}
-
 .laneDetail {
   position: relative;
   display: flex;
@@ -4343,26 +3447,6 @@ a.name:focus-visible,
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-}
-
-/*
- * What a track opens. The agent's step hangs from the track like any panel;
- * a face's sheet hangs 12 px under that face (a 22 px face 6 px from the top,
- * in a 26 px target), kept inside the days.
- */
-.trackPanel:focus-visible,
-/* Focus lands on the sheet so its actions read in order; the ring would
-   wrap the whole sheet, so it only shows in forced colours. */
-.trackSheet:focus-visible {
-  outline: 2px solid transparent;
-}
-
-.trackSheet {
-  --w: min(320px, 100%);
-
-  top: 44px;
-  width: var(--w);
-  inset-inline: clamp(0px, calc(var(--x) - 160px), calc(100% - 320px)) auto;
 }
 
 .trackFacts {
@@ -4382,53 +3466,7 @@ a.name:focus-visible,
   white-space: pre-wrap;
 }
 
-.trackWho {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.trackWhoText {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.trackSend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .trackFace,
-  .trackMove,
-  .trackWork,
-  .trackSharing {
-    transition:
-      scale var(--duration-micro) ease-out,
-      background-color var(--duration-micro) ease-out;
-  }
-
-  :is(.trackFace, .trackMove, .trackWork, .trackSharing):active {
-    scale: 0.98;
-  }
-}
-
-/* Narrow: the label column is thin, so the checkbox gets its own 36 px. */
-@container (max-width: 860px) {
-  .track:not([data-lane]) > .trackLabel {
-    padding-inline: 36px 4px;
-  }
-
-  .trackSelect {
-    inset-inline-start: 0;
-  }
-}
-
-/* ⌘K: the list under the find field, over the page and never pushing it. */
+/* Find: the list under the find field, over the page and never pushing it. */
 .findList {
   position: absolute;
   z-index: 20;
@@ -4889,13 +3927,6 @@ a.name:focus-visible,
   justify-content: flex-start;
 }
 
-/* Wide, with a pointer: the select box hangs in the gutter so names start on the title's edge. */
-@media (hover: hover) and (min-width: 861px) {
-  .table:not(.callsTable) {
-    margin-inline-start: -48px;
-  }
-}
-
 .table:not(.callsTable) .row > .next:has(> .label) > .nextText {
   -webkit-line-clamp: 1;
   line-clamp: 1;
@@ -4906,19 +3937,6 @@ a.name:focus-visible,
   .table:not(.callsTable) {
     margin-inline: -8px;
   }
-}
-
-/* Tracks: the select box hangs in the gutter as on Work, so names start on the title's edge. */
-@media (hover: hover) and (min-width: 861px) {
-  .tracks:not([data-lanes]) {
-    margin-inline-start: -56px;
-  }
-}
-
-/* The day axis is words ("Nov 7", "today"), set as labels, not mono figures. */
-.trackDay {
-  font-family: var(--font-sans);
-  font-size: var(--text-control);
 }
 
 /* A figure and its unit stay on one line ("4.1 s"); the delta's word is a word. */
@@ -5088,7 +4106,7 @@ a.heldRow:focus-visible {
 /* The project sits on the field like the rest of the app: no sheet around
    the whole page. The picture and the name carry it. */
 .held {
-  /* Centred in the room beside the dock: one object, not a column on an edge. */
+  /* Centred in its pane: one object, not a column on an edge. */
   max-width: 1280px;
   margin-inline: auto;
   gap: 80px;
@@ -5423,7 +4441,7 @@ details.heldRule > summary:focus-visible {
 }
 
 /* A phone has no room beside a move: a panel rises as a sheet above the
-   dock, the width of the screen, and scrolls inside itself. */
+   the foot of the screen, its full width, and scrolls inside itself. */
 @media (max-width: 640px) {
   .panel,
   .floats > .panel,
@@ -5471,11 +4489,6 @@ details.heldRule > summary:focus-visible {
     flex: none;
     white-space: nowrap;
   }
-}
-
-/* Under a short table: Buffalo, across the page. */
-.belowTable {
-  padding-top: 40px;
 }
 
 /* A wide window: Team in two columns, the Organization's work beside the
@@ -5888,8 +4901,8 @@ details.heldRule > summary:focus-visible {
     .callsTable,
     .resultsTable
   ) {
-  --cols: 32px minmax(220px, 1.2fr) 120px minmax(200px, 0.8fr)
-    minmax(280px, 1.6fr);
+  --cols: 32px minmax(220px, 360px) 120px minmax(160px, 200px)
+    minmax(280px, 1fr);
 }
 
 .table[data-empty-opens] :is(.opensCell, .opensHead) {
@@ -5911,4 +4924,127 @@ details.heldRule > summary:focus-visible {
   position: absolute;
   content: "";
   inset: 0;
+}
+
+/* ── Workspace: the list beside the open project ────────────────────── */
+
+/* Wide, with a pointer: the select box hangs in the page's gutter so names
+   start on the title's edge. */
+@media (hover: hover) and (min-width: 861px) {
+  .screen {
+    padding-inline: 56px 32px;
+  }
+
+  .table:not(.callsTable, [data-compact]) {
+    margin-inline-start: -48px;
+  }
+}
+
+/* Dense rows: 40 with a pointer, the 44 touch floor on a finger. */
+.table .row {
+  min-height: var(--size-cta);
+}
+
+@media (pointer: coarse) {
+  .table .row {
+    min-height: var(--size-touch);
+  }
+}
+
+/* Beside an open project the list is picture, name and Stage, no head. */
+.table[data-compact] > .columns,
+.table[data-compact]
+  .row
+  > :is(
+    .selectCell,
+    .sharedCell,
+    .opensCell,
+    .peopleCell,
+    .fitsCell,
+    .resultCell,
+    .resultSpacer,
+    .next
+  ) {
+  display: none;
+}
+
+.table[data-compact] > .row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.table[data-compact] .row > .stageCell {
+  justify-content: flex-end;
+}
+
+/* The word for the Stage is enough here; its ticks give the name room. */
+.table[data-compact] .row > .stageCell [aria-hidden] {
+  display: none;
+}
+
+/* The open project's row keeps its ground pressed in. */
+.table[data-compact] .row[data-current]::before {
+  opacity: 1;
+}
+
+.table[data-compact] .row[data-current] .name {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.header[data-compact] {
+  align-items: center;
+  padding: 16px 0 8px 8px;
+}
+
+.header[data-compact] .title {
+  font-size: var(--text-title);
+}
+
+/* Narrow: the project has the page, and a way back to the list. */
+.workspaceList {
+  display: none;
+}
+
+.workspaceBack {
+  display: inline-flex;
+  min-height: var(--size-touch);
+  align-items: center;
+  gap: 4px;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+}
+
+@media (min-width: 1024px) {
+  .screen:has(.workspace) {
+    padding: 0;
+  }
+
+  .workspace {
+    display: grid;
+    height: 100dvh;
+    grid-template-columns: 344px minmax(0, 1fr);
+  }
+
+  .workspaceList {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 8px 24px;
+    border-inline-end: 1px solid var(--color-line);
+  }
+
+  .workspaceItem {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 32px 32px;
+  }
+
+  .workspaceBack {
+    display: none;
+  }
+
+  /* Beside the list, the project starts on the pane's edge, not centred. */
+  .workspaceItem .held {
+    margin-inline: 0;
+  }
 }

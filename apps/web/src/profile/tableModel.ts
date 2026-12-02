@@ -887,8 +887,8 @@ export function broughtWords(
   return [applied, going].filter(Boolean).join(" · ") || null;
 }
 
-/** How far back and ahead the tracks reach, in days. */
-export const TRACK_DAYS = 14;
+/** How far back and ahead a project's recent days reach. */
+const TRACK_DAYS = 14;
 
 /** Events from tomorrow to two weeks out, soonest first. */
 function aheadOf(
@@ -1251,7 +1251,6 @@ export function composeTable(given: TableInput): TableModel {
             {
               text: `${jobsFit} ${jobsFit === 1 ? "job fits" : "jobs fit"}`,
               tone: "yours" as const,
-              href: "/app?view=jobs",
             },
           ]
         : []),
@@ -1260,7 +1259,6 @@ export function composeTable(given: TableInput): TableModel {
             {
               text: `${eventsAhead} ${eventsAhead === 1 ? "event" : "events"} coming up`,
               tone: "quiet" as const,
-              href: "/app",
             },
           ]
         : []),

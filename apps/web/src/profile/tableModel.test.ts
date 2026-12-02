@@ -205,7 +205,8 @@ describe("the projects table", () => {
       "1 project",
       "1 event coming up",
     ]);
-    expect(readout.at(-1)?.href).toBe("/app");
+    // With the week gone, the count is a fact on the line, not a link.
+    expect(readout.at(-1)?.href).toBeUndefined();
   });
 
   it("puts someone waiting on an answer ahead of news of an open", () => {

@@ -14,15 +14,15 @@ const LEGACY_APP_PATHS: ReadonlyMap<
   ["build", { to: "/app", status: 308 }],
   ["intelligence", { to: "/app", status: 308 }],
   ["actions", { to: "/app", status: 308 }],
-  // Projects and its private list are a view of Home; a project is kept
-  // private by its sharing level.
-  ["projects", { to: "/app?view=projects", status: 307 }],
-  ["private", { to: "/app?view=projects", status: 307 }],
+  // Projects and its private list are Home; a project is kept private by its
+  // sharing level.
+  ["projects", { to: "/app", status: 307 }],
+  ["private", { to: "/app", status: 307 }],
   // Home opens New project for ?new=1.
   ["projects/new", { to: "/app?new=1", status: 307 }],
-  // People and Jobs are views of Home. Calls became Jobs.
-  ["people", { to: "/app?view=people", status: 307 }],
-  ["calls", { to: "/app?view=jobs", status: 307 }],
+  // People and Calls (later Jobs) were views of Home until 2 Dec 2026.
+  ["people", { to: "/app", status: 307 }],
+  ["calls", { to: "/app", status: 307 }],
   // Name, handle, picture and vouches live in Settings.
   ["profile", { to: "/app/settings#account", status: 308 }],
   ["profile/vouches", { to: "/app/settings#vouches", status: 308 }],

@@ -235,56 +235,20 @@
   }
 }
 
-/* Across a page: its two groups side by side, each on its own plate edge. */
-.preview[data-across] {
-  position: static;
-  display: grid;
-  margin-top: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 24px;
-}
-
-.preview[data-across] .group + .group {
-  margin-top: 0;
-}
-
-@media (max-width: 1100px) {
-  .preview[data-across] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .preview[data-across] .group + .group {
-    margin-top: 16px;
-  }
-}
-
-/* Across with one group to show: it takes the whole plate, in two columns. */
-.preview[data-across][data-solo] {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 1101px) {
-  .preview[data-across][data-solo] .calls {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 24px;
-  }
-}
-
 /* A wide window: what is live in Buffalo spreads across the room beside the
    question, its two groups side by side, or one group in two columns. */
 @media (min-width: 1600px) {
-  .preview:not([data-across], [data-solo]) {
+  .preview:not([data-solo]) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 24px;
   }
 
-  .preview:not([data-across], [data-solo]) .group + .group {
+  .preview:not([data-solo]) .group + .group {
     margin-top: 0;
   }
 
-  .preview[data-solo]:not([data-across]) .calls {
+  .preview[data-solo] .calls {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 24px;

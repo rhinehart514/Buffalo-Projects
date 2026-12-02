@@ -62,19 +62,6 @@
   transition-timing-function: ease-out;
 }
 
-/* The chosen word is heavier; its bold width is held so nothing shifts. */
-.tabLabel {
-  display: inline-grid;
-}
-
-.tabLabel::after {
-  height: 0;
-  overflow: hidden;
-  content: attr(data-label);
-  font-weight: var(--font-weight-medium);
-  visibility: hidden;
-}
-
 /* The chosen view sits on a small raised plate, the way a segmented control does. */
 .tab[aria-pressed="true"] {
   background: var(--color-card);
@@ -680,47 +667,11 @@
   }
 }
 
-/* The view tabs carry one plate from tab to tab; the label rides above it. */
-.tabs[data-sliding] .tab {
-  position: relative;
-  isolation: isolate;
-}
-
-.tabs[data-sliding] .tab[aria-pressed="true"] {
-  background: none;
-  box-shadow: none;
-}
-
-.tabPlate {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border: 1px solid transparent; /* the edge forced colours keep */
-  border-radius: inherit;
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-}
-
-/* On a phone the tabs are a finger's height and drop their key hints, so the
-   four words fit from 360 up. Narrower, the row runs past the edge and that
-   edge fades, so it's plain there's more to scroll to. */
+/* On a phone the tabs are a finger's height and drop their key hints. */
 @media (max-width: 560px) {
   .tabs {
     margin-inline-end: -16px;
     padding-inline-end: 16px;
-  }
-
-  .tabs[data-overflow] {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      var(--color-ink) calc(100% - 32px),
-      transparent
-    );
-    mask-image: linear-gradient(
-      to right,
-      var(--color-ink) calc(100% - 32px),
-      transparent
-    );
   }
 
   .tabs > .tab {
@@ -741,15 +692,9 @@
 }
 
 /* The keys sheet opens in view wherever the page is scrolled: fixed at the
-   foot, on the content's leading edge. */
+   foot, at the content's trailing edge. */
 .sheet {
   position: fixed;
   inset-block-end: 24px;
-  inset-inline-start: calc(var(--fi-dock-w) + 40px);
-}
-
-@media (max-width: 1180px) {
-  .sheet {
-    inset-inline-start: calc(var(--fi-dock-w) + 32px);
-  }
+  inset-inline-end: 24px;
 }
