@@ -1,0 +1,38 @@
+.root {
+  position: relative;
+  isolation: isolate;
+}
+
+.ground {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: var(--ground-w, 0);
+  height: var(--ground-h, 0);
+  border-radius: var(--radius-menu);
+  background: var(--color-hover);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(var(--ground-x, 0), var(--ground-y, 0));
+  transition:
+    opacity var(--duration-micro) var(--ease-out),
+    transform var(--duration-settle) var(--ease-out),
+    width var(--duration-settle) var(--ease-out),
+    height var(--duration-settle) var(--ease-out);
+}
+
+.root[data-grounded] > .ground {
+  opacity: 1;
+}
+
+/* The first placement jumps rather than sweeping in from the corner. */
+.root:not([data-grounded]) > .ground {
+  transition: opacity var(--duration-micro) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ground {
+    transition: opacity var(--duration-micro) var(--ease-out);
+  }
+}

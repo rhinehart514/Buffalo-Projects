@@ -48,8 +48,11 @@ function jobUrl(job: PublishedJob, to: OutboundTarget): string | null {
     : (job.source.sourceUrl ?? job.url ?? job.applicationUrl);
 }
 
+/** Where a person acts on an event: its published ticket link, else its page. */
 function eventUrl(event: PublishedEvent, to: OutboundTarget): string {
-  return to === "apply" ? event.sourceUrl : event.source.canonicalUrl;
+  return to === "apply"
+    ? (event.ticketUrl ?? event.sourceUrl)
+    : event.source.canonicalUrl;
 }
 
 /**

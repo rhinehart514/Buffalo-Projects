@@ -109,7 +109,6 @@ export default async function ThisWeekendPage() {
         groups={page.groups}
         emptyText="No public events are listed for this weekend yet. The topic pages list what is coming up."
         topics={EVENT_TOPICS.map(topicLink)}
-        showRowTopics
         calendar={{
           httpsUrl: "/events/calendar.ics",
           webcalUrl: "webcal://buffaloprojects.com/events/calendar.ics",

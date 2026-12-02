@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import styles from "./HubPage.module.css";
 
+import { HoverGround } from "@/components/patterns/HoverGround";
 import { LinkPending } from "@/components/ui/LinkPending";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ export function HubPage({
   title,
   summary,
   actions = null,
+  photo = null,
   jump = [],
   aside = null,
   more = null,
@@ -42,6 +44,8 @@ export function HubPage({
   summary: ReactNode;
   /** Quiet links beside the counts, such as a calendar subscription. */
   actions?: ReactNode;
+  /** A photo of the page's place under the heading, with its credit. */
+  photo?: ReactNode;
   /** Sections a person can jump to, such as days; shown when there are two or more. */
   jump?: readonly HubJump[];
   /** Facts and related pages, beside the listings when there is room. */
@@ -74,6 +78,7 @@ export function HubPage({
           <p>{summary}</p>
           {actions ? <div className={styles["actions"]}>{actions}</div> : null}
         </div>
+        {photo}
       </header>
       {jump.length > 1 ? (
         <nav aria-label="Jump to" className={styles["jump"]}>
@@ -103,10 +108,15 @@ export function HubPage({
   );
 }
 
-/** One listing: the whole row opens `href`; `extra` holds its own links. */
+/**
+ * One listing: the whole row opens `href`; `extra` holds its own links. A row
+ * reads as a mark that says whose it is, the title, one quiet meta line, and
+ * figures on the right edge.
+ */
 export function HubRow({
   href,
   title,
+  mark = null,
   meta = null,
   detail = null,
   side = null,
@@ -114,15 +124,21 @@ export function HubRow({
 }: {
   href: string;
   title: ReactNode;
+  /** A 36px tile before the title: an initial, a picture, a date. */
+  mark?: ReactNode;
   meta?: ReactNode;
   detail?: ReactNode;
   side?: ReactNode;
   extra?: ReactNode;
 }) {
   return (
-    <li className={styles["row"]} data-listing="">
+    <li
+      className={styles["row"]}
+      data-listing=""
+      data-marked={mark ? "" : undefined}
+    >
+      {mark ? <div className={styles["rowMark"]}>{mark}</div> : null}
       <div className={styles["rowCopy"]}>
-        {meta ? <span className={styles["rowMeta"]}>{meta}</span> : null}
         <Link
           href={href}
           className={styles["rowLink"]}
@@ -131,6 +147,7 @@ export function HubRow({
           {title}
           <LinkPending />
         </Link>
+        {meta ? <span className={styles["rowMeta"]}>{meta}</span> : null}
         {detail ? <span className={styles["rowDetail"]}>{detail}</span> : null}
         {extra ? <div className={styles["rowExtra"]}>{extra}</div> : null}
       </div>
@@ -150,9 +167,11 @@ export function HubRows({
   start?: number;
 }) {
   return (
-    <ol className={styles["rows"]} aria-label={label} start={start}>
-      {children}
-    </ol>
+    <HoverGround className={styles["plate"]}>
+      <ol className={styles["rows"]} aria-label={label} start={start}>
+        {children}
+      </ol>
+    </HoverGround>
   );
 }
 
@@ -194,7 +213,11 @@ export function HubGroup({
         )}
       </h2>
       {children}
-      {shown.length ? <ol className={styles["rows"]}>{shown}</ol> : null}
+      {shown.length ? (
+        <HoverGround className={styles["plate"]}>
+          <ol className={styles["rows"]}>{shown}</ol>
+        </HoverGround>
+      ) : null}
       {rest.length ? (
         <details className={styles["rest"]}>
           <summary>
@@ -203,9 +226,11 @@ export function HubGroup({
             </span>
             <span data-open="">Show fewer</span>
           </summary>
-          <ol className={styles["rows"]} start={visible + 1}>
-            {rest}
-          </ol>
+          <HoverGround className={styles["plate"]}>
+            <ol className={styles["rows"]} start={visible + 1}>
+              {rest}
+            </ol>
+          </HoverGround>
         </details>
       ) : null}
     </section>

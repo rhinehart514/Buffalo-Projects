@@ -1,5 +1,4 @@
 import { RegisterPreview } from "../FormPreview";
-import { organizationPictures } from "../pictures";
 
 import { AddOrganization } from "./screen";
 
@@ -25,14 +24,5 @@ export default async function AddOrganizationPage() {
         (a, b) =>
           b.events.length + b.jobs.length - (a.events.length + a.jobs.length),
       )[0] ?? null;
-  return (
-    <AddOrganization
-      aside={
-        <RegisterPreview
-          example={example}
-          picture={example ? organizationPictures().mark(example) : null}
-        />
-      }
-    />
-  );
+  return <AddOrganization aside={<RegisterPreview example={example} />} />;
 }

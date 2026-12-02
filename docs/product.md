@@ -16,6 +16,7 @@ Buffalo Projects is **startup ecosystem infrastructure**: the foundation that ma
 
 Newest first. Strategy notes in the untracked `founder/` folder are not commitments until recorded here.
 
+- **12/1: pictures on the record.** The logos we already hold from employers' own public pages, and the image a host published for its event, may be shown on our pages; an event image carries a visible credit linking where it came from. A place photo needs a reuse license (CC BY, CC BY-SA or public domain) and its credit always in view.
 - **11/29: builders get the record before the network.** Two months of participation features (asks, credits, responses, vouches, teams, the waitlist) produced 1 recent non-admin account, 0 recent non-admin work entries and 0 outside MCP callers in 7 days. `/builders` and `/asks` are empty, and every builder button ends at the closed beta. The ten drafts built by hand from public evidence (11/26) were too thin and too old to be worth having. So the builder side stops building for a network and builds what one person gets alone. The full rules are under [Builders](#builders).
 - **11/29: Opportunity to Action retired** in favor of the 11/17 frame. The `/shipped` Build area, exhibit and production pages left the public site (see [Frozen](#frozen)).
 - **11/24: how people take part in projects.** Buffalo Projects is the ground, not a studio: it never picks projects, places people, sets terms, takes a stake or matches anyone.

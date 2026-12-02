@@ -1,12 +1,30 @@
-import { render, screen } from "@testing-library/react";
+import { render as renderPage, screen } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { JobCollectionPage } from "./JobCollectionPage";
+import { JobCollectionPage, jobFreshness } from "./JobCollectionPage";
 
 import type { DaysListed } from "@/changes/listingTenure";
 import type { BuffaloNowJob, BuffaloNowProjection } from "@/queries/buffaloNow";
 import { getJobCollectionProjection } from "@/queries/jobCollections";
+
+/** The grid keeps its sort in the address, so the page renders under nuqs. */
+function render(page: ReactElement) {
+  return renderPage(page, { wrapper: NuqsTestingAdapter });
+}
+
+/** A folded row is hidden, so it has no accessible name to query by. */
+function foldedRow(label: string): HTMLElement {
+  const row = screen
+    .getAllByRole("row", { hidden: true })
+    .find((element) => element.getAttribute("aria-label") === label);
+  if (!row) {
+    throw new Error(`No row labelled ${label}`);
+  }
+  return row;
+}
 
 const structuredDataSchema = z.object({
   "@graph": z.array(
@@ -174,6 +192,42 @@ describe("JobCollectionPage", () => {
     );
   });
 
+  it("shows the employer's logo in its cell when we hold one, else its letters", () => {
+    const projection = getJobCollectionProjection("location", "buffalo", {
+      ...BUFFALO_NOW,
+      data: {
+        ...BUFFALO_NOW.data,
+        jobs: JOBS.map((job, index) =>
+          index === 0 ? { ...job, employer: "Tapecon" } : job,
+        ),
+      },
+    });
+    if (!projection) {
+      throw new Error("Expected the Buffalo collection projection");
+    }
+    render(
+      <JobCollectionPage
+        title="Jobs in Buffalo"
+        description="Current openings in Buffalo."
+        projection={projection}
+        canonicalPath="/jobs/location/buffalo"
+      />,
+    );
+    const tapecon = screen.getByRole("row", {
+      name: "Software Engineer at Tapecon",
+    });
+    expect(
+      tapecon.querySelector('[data-col="employer"] img[alt="Tapecon"]'),
+    ).toHaveAttribute("src", "/jobs/brands/tapecon-mark.png");
+    const lakeside = screen.getByRole("row", {
+      name: "Data Analyst at Lakeside Health",
+    });
+    expect(lakeside.querySelector('[data-col="employer"] img')).toBeNull();
+    expect(
+      lakeside.querySelector('[data-col="employer"] [data-slot="mark"]'),
+    ).toHaveTextContent("LH");
+  });
+
   it("groups identical requisitions, lists always-hiring roles apart, and counts apply clicks", () => {
     const nurse = {
       ...baseJob,
@@ -237,20 +291,41 @@ describe("JobCollectionPage", () => {
       />,
     );
 
-    const fresh = screen.getByRole("list", { name: "Lakeside Health jobs" });
+    const fresh = screen.getByRole("table", { name: "Lakeside Health jobs" });
     expect(fresh).toHaveTextContent("General Duty Nurse, 2 openings");
     expect(fresh).not.toHaveTextContent("Lecturer Pool");
     expect(
-      screen.getByRole("link", { name: "Opening posted October 2" }),
+      screen.getByRole("link", {
+        name: "Opening posted October 2",
+        hidden: true,
+      }),
     ).toHaveAttribute("href", "/jobs/nurse-1");
     expect(
-      screen.getByRole("link", { name: "Opening posted October 5" }),
+      screen.getByRole("link", {
+        name: "Opening posted October 5",
+        hidden: true,
+      }),
     ).toHaveAttribute("href", "/jobs/nurse-2");
-    expect(fresh).toHaveTextContent("Pay not posted by employer");
-    expect(fresh).toHaveTextContent("$40 an hour");
-    expect(fresh).toHaveTextContent(/Confirmed (today|yesterday|on Oct 1)/);
+    // The two openings pay differently, so the shared row says so.
+    expect(fresh).toHaveTextContent("Varies");
+    const first = foldedRow("General Duty Nurse at Lakeside Health, opening 1");
+    expect(first).toHaveTextContent("Not posted");
+    // Posted the day of the check that found it.
+    expect(
+      first
+        .querySelector('[data-slot="freshness"]')
+        ?.getAttribute("aria-label"),
+    ).toBe("New: posted within a day of this check");
+    expect(first).toHaveTextContent(/today|yesterday|Oct 1/);
+    expect(first).not.toHaveTextContent(/\bon Oct/);
+    expect(
+      foldedRow("General Duty Nurse at Lakeside Health, opening 2"),
+    ).toHaveTextContent("$40 an hour");
 
-    const apply = screen.getByRole("link", { name: "Apply at source ↗" });
+    const apply = screen.getByRole("link", {
+      name: "Apply at source ↗",
+      hidden: true,
+    });
     expect(apply).toHaveAttribute("href", "/go/job/nurse-1");
     expect(apply).toHaveAttribute(
       "data-outbound-url",
@@ -413,5 +488,42 @@ describe("JobCollectionPage", () => {
       new Set([...jobLinks].map((link) => link.getAttribute("href"))).size,
     ).toBe(300);
     expect(container).not.toHaveTextContent("not listed here");
+  });
+});
+
+describe("jobFreshness", () => {
+  const confirmation: NonNullable<BuffaloNowJob["sourceConfirmation"]> = {
+    state: "current",
+    at: "2026-10-05T11:00:00Z",
+    sourceName: "Lakeside Health",
+    sourceIsEmployer: true,
+    sourceUrl: "https://lakeside.example/jobs",
+  };
+  const base: Pick<BuffaloNowJob, "postedAt" | "sourceConfirmation"> = {
+    postedAt: "2026-10-05T08:00:00Z",
+    sourceConfirmation: confirmation,
+  };
+
+  it("calls a role new when this run's check finds it within a day of posting", () => {
+    expect(jobFreshness(base)).toBe("new");
+  });
+
+  it("calls an older role confirmed when this run's check still lists it", () => {
+    expect(jobFreshness({ ...base, postedAt: "2026-09-20T08:00:00Z" })).toBe(
+      "current",
+    );
+  });
+
+  it("calls a role carried from an earlier check stale, never new", () => {
+    expect(
+      jobFreshness({
+        ...base,
+        sourceConfirmation: { ...confirmation, state: "last" },
+      }),
+    ).toBe("stale");
+  });
+
+  it("says nothing without a source check", () => {
+    expect(jobFreshness({ ...base, sourceConfirmation: null })).toBeNull();
   });
 });

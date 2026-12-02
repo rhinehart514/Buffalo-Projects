@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { HubNote, HubPage, HubRow, HubRows } from "../_components/HubPage";
+import { HubNote, HubPage } from "../_components/HubPage";
+import { EventGrid } from "../events/_components/EventGrid";
+import { hostSlugLookup } from "../events/_components/topicData";
 
 import { readEventContext } from "@/events/readContext";
 import { selectTonight } from "@/events/tonight";
+import { toRow } from "@/events/topicPages";
 import { publicPageMetadata } from "@/lib/publicPages";
-import {
-  localWallMinutes as buffaloMinutes,
-  shortClockLabel as clockLabel,
-} from "@/time/buffaloDate";
+import { localWallMinutes as buffaloMinutes } from "@/time/buffaloDate";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +39,13 @@ export default async function TonightPage() {
       ? "Tonight in Buffalo"
       : "Nothing listed tonight";
 
-  const events = selection.kind === "none" ? [] : selection.events;
+  const listed = selection.kind === "none" ? [] : selection.events;
+  const byId = new Map(context.events.map((event) => [event.id, event]));
+  const hostSlug = hostSlugLookup();
+  const rows = listed.flatMap((entry) => {
+    const event = byId.get(entry.id);
+    return event ? [toRow({ event, date: entry.date }, hostSlug)] : [];
+  });
   return (
     <HubPage
       crumbs={[{ label: "Events", href: "/events" }]}
@@ -58,23 +64,7 @@ export default async function TonightPage() {
         </HubNote>
       }
     >
-      {events.length ? (
-        <HubRows label="Events">
-          {events.map((event) => (
-            <HubRow
-              key={event.id}
-              href={event.detailPath}
-              meta={`${
-                event.startMinutes === null
-                  ? "Time not listed"
-                  : clockLabel(event.startMinutes)
-              } · ${event.host}`}
-              title={event.name}
-              detail={event.venue}
-            />
-          ))}
-        </HubRows>
-      ) : null}
+      {rows.length ? <EventGrid label="Events" rows={rows} /> : null}
     </HubPage>
   );
 }

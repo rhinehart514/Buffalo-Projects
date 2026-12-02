@@ -59,22 +59,3 @@ export function SourceConfirmationLine({
     </span>
   );
 }
-
-/** The row-sized form: "Confirmed today" or "Last confirmed on Oct 14". */
-export function SourceConfirmationBadge({
-  confirmation,
-}: {
-  confirmation: JobSourceConfirmation;
-}) {
-  const current = confirmation.state === "current";
-  return (
-    <span className={styles["badge"]} data-state={confirmation.state}>
-      <span>
-        <span className={styles["state"]}>
-          {current ? "Confirmed" : "Last confirmed"}
-        </span>{" "}
-        <ConfirmedTime at={confirmation.at} precision="day" month="short" />
-      </span>
-    </span>
-  );
-}

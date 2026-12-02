@@ -169,50 +169,57 @@
   align-content: start;
 }
 
-/* Rows sit on one white plate, apart by room and a hover ground. A wide
-   window gets a second and third column of rows, never longer rows. */
+/* Rows sit on one white plate on a 1px line, apart by room and one hover
+   ground that glides between them. A wide window gets a second and third
+   column of rows, never longer rows. */
+.plate {
+  padding: 8px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
 .rows {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
   gap: 0 8px;
   margin: 0;
-  padding: 8px;
-  border-radius: var(--radius-card, 24px);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  padding: 0;
   list-style: none;
 }
 .row {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 24px;
+  gap: 4px 16px;
   align-items: center;
-  min-height: 56px;
-  padding: 12px 16px;
-  border-radius: 16px;
+  min-height: 64px;
+  padding: 12px;
+  border-radius: var(--radius-menu);
 }
-@media (hover: hover) {
-  .row:hover {
-    background: var(--color-well);
-  }
+.row[data-marked] {
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+}
+.rowMark {
+  display: grid;
+  place-items: center;
+  align-self: center;
 }
 .rowCopy {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 .rowMeta,
 .rowDetail {
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
   overflow-wrap: anywhere;
 }
 .rowLink {
   color: var(--color-ink);
-  font-size: var(--text-title);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
   letter-spacing: var(--tracking-normal);
@@ -225,7 +232,8 @@
   border-radius: inherit;
 }
 .row:has(.rowLink:focus-visible) {
-  background: var(--color-well);
+  outline: 2px solid var(--color-action);
+  outline-offset: -2px;
 }
 .rowSide {
   display: flex;
@@ -275,12 +283,18 @@
   font-size: var(--text-body);
 }
 @media (max-width: 640px) {
-  .rows {
+  .plate {
     padding: 4px;
   }
   .row {
     grid-template-columns: minmax(0, 1fr);
     padding: 12px;
+  }
+  .row[data-marked] {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+  .row[data-marked] .rowSide {
+    grid-column: 2;
   }
   .rowSide {
     flex-flow: row wrap;

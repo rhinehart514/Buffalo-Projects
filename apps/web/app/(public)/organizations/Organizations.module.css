@@ -77,94 +77,13 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
-  gap: 4px 32px;
-  margin: 0 -16px;
-  padding: 0;
-  list-style: none;
+/* A contested name says so beside it, quieter than the name. */
+.review {
+  color: var(--color-ink-3);
 }
-.row {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: 4px 16px;
-  min-height: 80px;
-  padding: 16px;
-  border-radius: var(--radius-control);
-  color: inherit;
-  text-decoration: none;
-  transition:
-    background-color var(--duration-micro, 120ms),
-    box-shadow var(--duration-micro, 120ms);
-}
-.row:hover {
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-}
-.identity {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.identity strong {
-  overflow-wrap: anywhere;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-normal);
-}
-.place {
-  overflow: hidden;
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
-  line-height: var(--leading-ui);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.now {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
-  line-height: var(--leading-ui);
-}
-.now > [data-open="true"] {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  font-weight: var(--font-weight-medium);
-}
-/* Two groups: what is open now, then the rest. A heading and room split them. */
-.group {
-  display: grid;
-  gap: 8px;
-}
-.group + .group {
-  margin-top: 24px;
-}
-.groupTitle {
-  margin: 0;
-  font-size: var(--text-title);
-  line-height: var(--leading-ui);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-normal);
-}
-.groupCount {
-  margin-left: 4px;
-  color: var(--color-ink-2);
-  font-weight: var(--font-weight-medium);
-  font-variant-numeric: tabular-nums;
-}
-.more {
-  justify-self: start;
-  min-height: 44px;
+/* A count's noun: the column heading says it, except on a phone. */
+.phoneWord {
+  display: none;
 }
 .notListed {
   margin: 0;
@@ -300,16 +219,8 @@
     flex-basis: 100%;
     max-width: none;
   }
-  .list {
-    margin-inline: -12px;
-  }
-  .row {
-    grid-template-columns: 48px minmax(0, 1fr);
-    align-items: start;
-    padding: 12px;
-  }
-  .now {
-    grid-column: 2;
+  .phoneWord {
+    display: inline;
   }
   .yours {
     padding: 24px 20px;
@@ -318,10 +229,5 @@
   .yoursSteps {
     grid-template-columns: 1fr;
     gap: 20px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .row {
-    transition: none;
   }
 }

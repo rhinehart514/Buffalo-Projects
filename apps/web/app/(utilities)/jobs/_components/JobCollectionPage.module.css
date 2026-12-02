@@ -11,9 +11,6 @@
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
-.openings [data-unstated] {
-  font-style: italic;
-}
 
 /* Openings past the first rows: one link each, title then employer. */
 .compactJobs {
@@ -48,119 +45,17 @@
   font-size: var(--text-body);
 }
 
-/* Identical requisitions share one row that opens to each opening. */
-.requisitions {
-  border-radius: 16px;
-}
-.requisitions summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 24px;
-  align-items: center;
-  min-height: 56px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  cursor: pointer;
-  list-style: none;
-}
-.requisitions summary::-webkit-details-marker {
-  display: none;
-}
-@media (hover: hover) {
-  .requisitions summary:hover {
-    background: var(--color-well);
-  }
-}
-.jobCopy {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-}
-.jobCopy > span {
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-.jobCopy > strong {
-  font-size: var(--text-title);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ui);
-  letter-spacing: var(--tracking-normal);
-  overflow-wrap: anywhere;
-}
-.expand {
-  color: var(--color-link);
-  font-size: var(--text-body);
-  line-height: var(--leading-ui);
-}
-.expand::after {
-  content: " ▾";
-}
-.requisitions details[open] .expand::after {
-  content: " ▴";
-}
-.requisitions ol {
-  margin: 0;
-  padding: 0 16px 8px 32px;
-  list-style: none;
-}
-.requisitions ol > li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 16px;
-  font-size: var(--text-body);
-  line-height: var(--leading-ui);
-}
-.requisitions ol a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-}
-.requisitions ol > li > a:first-child {
-  color: var(--color-link);
-  font-weight: var(--font-weight-medium);
-}
-.requisitions ol > li > a:not(:first-child) {
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
-}
-.requisitionFacts {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
-  line-height: var(--leading-ui);
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 640px) {
-  .requisitions summary {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 .unlisted {
   display: grid;
   gap: 4px;
 }
 
-/* Each opening in a shared row slides open. Browsers without ::details-content
-   open instantly; the content stays in the DOM, so find-in-page still reaches it. */
-@supports selector(::details-content) {
-  @media (prefers-reduced-motion: no-preference) {
-    .requisitions details {
-      interpolate-size: allow-keywords;
-    }
-    .requisitions details::details-content {
-      block-size: 0;
-      overflow-y: clip;
-      transition:
-        block-size var(--duration-snap) var(--ease-out),
-        content-visibility var(--duration-snap) allow-discrete;
-    }
-    .requisitions details[open]::details-content {
-      block-size: auto;
-    }
-  }
+/* Grid cells */
+.unstated {
+  color: var(--color-ink-3);
+}
+.confirmed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }

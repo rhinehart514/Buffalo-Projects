@@ -69,7 +69,6 @@ export default async function ThisWeekPage() {
         topics={page.topics.map(({ count, ...topic }) =>
           count > 0 ? { ...topic, count } : topic,
         )}
-        showRowTopics
         calendar={{
           httpsUrl: "/events/calendar.ics",
           webcalUrl: "webcal://buffaloprojects.com/events/calendar.ics",

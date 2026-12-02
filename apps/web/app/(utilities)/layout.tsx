@@ -1,3 +1,4 @@
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import type { ReactNode } from "react";
 
 import { SurfaceProviders } from "../surface-providers";
@@ -17,15 +18,17 @@ export default function PublicUtilitiesLayout({
   children: ReactNode;
 }) {
   return (
-    <SurfaceProviders>
-      <div className="bp-system flex min-h-dvh flex-col bg-canvas text-ink">
-        <PublicMeasurement />
-        <PublicShellNav position="sticky" />
-        <div id="main-content" className="flex-1">
-          {children}
+    <NuqsAdapter>
+      <SurfaceProviders>
+        <div className="bp-system flex min-h-dvh flex-col bg-canvas text-ink">
+          <PublicMeasurement />
+          <PublicShellNav position="sticky" />
+          <div id="main-content" className="flex-1">
+            {children}
+          </div>
+          <PublicShellFooter />
         </div>
-        <PublicShellFooter />
-      </div>
-    </SurfaceProviders>
+      </SurfaceProviders>
+    </NuqsAdapter>
   );
 }

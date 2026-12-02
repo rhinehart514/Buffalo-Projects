@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 
 import { ClaimPreview } from "../../FormPreview";
 import styles from "../../OrganizationForms.module.css";
-import { organizationPictures } from "../../pictures";
 
 import { ClaimOrganizationScreen } from "./ClaimOrganizationScreen";
 
@@ -72,10 +71,7 @@ export default async function ClaimOrganizationPage({ params }: Props) {
             slug: organization.slug,
           }}
         />
-        <ClaimPreview
-          projection={projection}
-          picture={organizationPictures().mark(projection)}
-        />
+        <ClaimPreview projection={projection} />
       </div>
     </article>
   );
