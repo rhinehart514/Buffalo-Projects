@@ -1,0 +1,329 @@
+/* The public site's frame. From 1024px a sidebar sits left of the page,
+   240 wide or folded to a 48px icon rail; below that a 56px top bar holds
+   the brand, search, You and the menu. --layout-nav-offset says how much
+   fixed bar sits over the page at this width, so pages that clear or stick
+   under it read one value whichever chrome they got. */
+
+.shell {
+  --shell-bar: 56px;
+  --shell-side: 240px;
+  --shell-rail: 48px;
+  display: flex;
+  min-height: 100dvh;
+  flex: 1;
+  flex-direction: column;
+}
+
+.shell[data-chrome="side"] {
+  --layout-nav-offset: var(--shell-bar);
+}
+
+.body {
+  display: flex;
+  min-width: 0;
+  min-height: 100dvh;
+  flex: 1;
+  flex-direction: column;
+  padding-top: var(--layout-nav-offset);
+}
+
+@media print {
+  .body {
+    padding-top: 0;
+  }
+}
+
+.overlays {
+  display: contents;
+}
+
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip:focus {
+  position: fixed;
+  z-index: var(--z-toast);
+  top: 8px;
+  left: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
+}
+
+/* ── Shared shapes ─────────────────────────────────────────────────── */
+
+.brand {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 36px;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+/* One row shape for places, search, Saved and You: 36 high, the icon in a
+   fixed 32px column so the rail and the full sidebar share an edge. */
+.place,
+.shell
+  [data-shell-control]:is([data-slot="button"], [data-slot="button-link"]) {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 8px 0 7px;
+  border-radius: var(--radius-control);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-micro) var(--ease-out),
+    color var(--duration-micro) var(--ease-out);
+}
+
+.place svg,
+.shell [data-shell-control] svg {
+  flex: none;
+}
+
+@media (hover: hover) {
+  .place:hover,
+  .shell [data-shell-control]:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
+}
+
+.place[aria-current="page"] {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
+
+.shell [data-shell-control][data-popup-open] {
+  background: var(--color-hover);
+}
+
+.place:focus-visible,
+.brand:focus-visible,
+.skip:focus-visible,
+.shell [data-shell-control]:focus-visible {
+  outline: 2px solid var(--color-live);
+  outline-offset: -2px;
+}
+
+.shell [data-account]:has(img) img {
+  width: 22px;
+  height: 22px;
+}
+
+/* ── Sidebar ───────────────────────────────────────────────────────── */
+
+.side {
+  display: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 2px 0 10px 4px;
+}
+
+.shell .head [data-fold]:is([data-slot="button"]) {
+  width: 32px;
+  min-height: 32px;
+  flex: none;
+  justify-content: center;
+  padding: 0;
+}
+
+.search {
+  margin-bottom: 8px;
+}
+
+.search > .word:last-child {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.places ul,
+.menu ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+@media (min-width: 1024px) {
+  .shell[data-chrome="side"] {
+    --layout-nav-offset: 0px;
+    display: grid;
+    grid-template-columns: var(--shell-side) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .shell[data-chrome="side"][data-rail] {
+    grid-template-columns: var(--shell-rail) minmax(0, 1fr);
+  }
+
+  .side {
+    position: sticky;
+    z-index: var(--z-rail);
+    top: 0;
+    display: flex;
+    overflow-x: hidden;
+    overflow-y: auto;
+    height: 100dvh;
+    flex-direction: column;
+    padding: 12px 8px;
+    border-right: 1px solid var(--color-line);
+    background: var(--color-canvas);
+  }
+
+  .bar {
+    display: none;
+  }
+
+  /* The rail: icons only, the brand's mark over the fold control. */
+  .shell[data-rail] .side {
+    padding-inline: 6px;
+  }
+
+  .shell[data-rail] .side .word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .shell[data-rail] .head {
+    flex-direction: column;
+    padding: 2px 0 10px;
+  }
+
+  .shell[data-rail] .brand {
+    justify-content: center;
+  }
+
+  .shell[data-rail] .place,
+  .shell[data-rail]
+    .side
+    [data-shell-control]:is([data-slot="button"], [data-slot="button-link"]) {
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+/* ── Phone and tablet bar ──────────────────────────────────────────── */
+
+.bar {
+  position: fixed;
+  z-index: var(--z-modal);
+  inset: 0 0 auto;
+  display: flex;
+  height: var(--shell-bar);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-card);
+}
+
+.barEnd {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.shell
+  .barEnd
+  [data-shell-control]:is([data-slot="button"], [data-slot="button-link"]) {
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0 10px;
+}
+
+@media (max-width: 380px) {
+  .bar .brand span {
+    display: none;
+  }
+}
+
+/* ── Menu sheet ────────────────────────────────────────────────────── */
+
+.menu {
+  padding: 12px 16px 20px;
+}
+
+.menu .place {
+  min-height: 44px;
+  font-size: var(--text-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place,
+  .shell [data-shell-control] {
+    transition: none;
+  }
+}
+
+/* "Sign in" beside the account icon: the full sidebar says it, the rail and
+   the bar keep the icon and its name. */
+.bar [data-account] span {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .shell[data-rail] .side [data-account] span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* After the bar's own rule, so the sidebar's width wins. */
+@media (min-width: 1024px) {
+  .shell[data-chrome="side"] .bar {
+    display: none;
+  }
+}

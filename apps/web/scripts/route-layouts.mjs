@@ -1,19 +1,23 @@
 #!/usr/bin/env node
 /* global console, process */
 /**
- * Which of the Library's five page layouts each route renders. A route is on
+ * Which of the Library's four page layouts each route renders. A route is on
  * a layout when its page.tsx, or a layout.tsx above it, renders that layout's
- * component. The Library's layouts (Pages band of the .pen file):
+ * component. The four layouts (Pages band of the .pen file):
  *
- *   Index      a list beside the place it lives (list 520, map fills)
- *   Workspace  where an owner starts the day (rail 232, column 640, side 300)
- *   Report     read top to bottom (prose 640, figures 880)
- *   Settings   a form you return to (group label 240 + controls 408)
- *   Focus      one task, nothing around it (column 360)
+ *   Index      a list: a dense Grid whose row opens the record in a Panel
+ *   Detail     one record, main column and side rail; Read is Detail without
+ *              its rail (reports, guides, docs)
+ *   Workspace  signed in, master-detail: list left, the item right
+ *   Form       one task in one focused column
+ *
+ * Every list is an Index; loading the record's own URL renders the full
+ * Detail page. route-layouts-intended.json says which layout each route is
+ * meant to become; a new route picks one there.
  *
  * None has a code component yet, so every route is off-layout today; the
  * baseline lists them and may only shrink. Shapes that exist in code but are
- * not one of the five are reported, so each can be folded into one.
+ * not one of the four are reported, so each can be folded into one.
  *
  *   node scripts/route-layouts.mjs           # report and check against the baseline
  *   node scripts/route-layouts.mjs --write   # record the routes still off-layout
@@ -28,22 +32,46 @@ const WEB_ROOT = path.resolve(
 );
 const APP = path.join(WEB_ROOT, "app");
 const BASELINE = path.join(WEB_ROOT, "scripts/route-layouts-baseline.json");
+const INTENDED = path.join(WEB_ROOT, "scripts/route-layouts-intended.json");
 
 /** Library layout -> the component that renders it. Add the component here
  * in the same change that builds it. */
 export const LIBRARY_LAYOUTS = {
   Index: null,
+  Detail: null,
   Workspace: null,
-  Report: null,
-  Settings: null,
-  Focus: null,
+  Form: null,
 };
 
-/** Page frames in code that are not one of the five. */
+/** What route-layouts-intended.json may name: a layout, Read (Detail without
+ * its rail), or a route that is none of them on purpose. */
+export const INTENDED_LAYOUTS = [
+  ...Object.keys(LIBRARY_LAYOUTS),
+  "Read",
+  "Home",
+  "Special",
+  "Retire",
+];
+
+/** Page frames in code that are not one of the four, and where each folds. */
 export const OUTSIDE_LIBRARY = {
-  DetailPage: "one record (bar, centred column, properties down the side)",
-  PageShell: "a gutter and an optional rail",
+  DetailPage:
+    "one record (bar, centred column, properties down the side); becomes Detail",
+  PageShell:
+    "a gutter and an optional rail; folds into Detail (with rail) or Index",
 };
+
+/** Art-directed routes that stay off the four layouts on purpose. They are
+ * not debt, so they never enter the baseline. */
+export const EXEMPT = [
+  "/cohorts/[slug]", // cohort page
+  "/cohorts/october-13", // essay, art-directed
+  "/cohorts/october-13/why",
+  "/open-cohort",
+  "/vision", // the Vision art palette
+  "/vision/[piece]",
+  "/events/[eventId]/stage", // projection screen for the room
+];
 
 /** Every page.tsx under app, with the layout.tsx files above it. */
 export function routesIn(appDir) {
@@ -135,7 +163,7 @@ if (isMain) {
     ...layoutsOf(sourcesFor(files)),
   }));
   const off = rows
-    .filter((row) => row.layouts.length === 0)
+    .filter((row) => row.layouts.length === 0 && !EXEMPT.includes(row.route))
     .map((row) => row.route);
 
   console.log(`${rows.length} routes`);
@@ -150,7 +178,15 @@ if (isMain) {
       `  not a Library layout · ${component}, ${what}: ${on.map((r) => r.route).join(", ") || "none"}`,
     );
   }
+  console.log(`  exempt, art-directed: ${EXEMPT.length}`);
   console.log(`  on no Library layout: ${off.length}`);
+  const intended = JSON.parse(readFileSync(INTENDED, "utf8"));
+  const counts = {};
+  for (const layout of Object.values(intended))
+    counts[layout] = (counts[layout] ?? 0) + 1;
+  console.log(
+    `  intended: ${INTENDED_LAYOUTS.map((l) => `${l} ${counts[l] ?? 0}`).join(", ")}`,
+  );
 
   if (process.argv.includes("--write")) {
     writeFileSync(BASELINE, `${JSON.stringify({ offLayout: off }, null, 2)}\n`);
@@ -161,7 +197,7 @@ if (isMain) {
   const added = off.filter((route) => !allowed.has(route));
   if (added.length > 0) {
     console.error(
-      `\nThese routes render none of the five Library layouts:\n  ${added.join("\n  ")}\nRender one (Index, Workspace, Report, Settings, Focus; see LIBRARY_LAYOUTS in this script) or, until its component exists, record the route with --write and say why in the commit.`,
+      `\nThese routes render none of the four Library layouts:\n  ${added.join("\n  ")}\nRender one (Index, Detail, Workspace, Form; see LIBRARY_LAYOUTS in this script) or, until its component exists, record the route with --write and say why in the commit.`,
     );
     process.exit(1);
   }

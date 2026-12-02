@@ -197,6 +197,17 @@ Tailwind's 4px spacing (`p-4` is 16px). Use the steps 1, 2, 3, 4, 5, 6, 8 and 12
 
 Radii: `rounded-tag` 6, `rounded-control` 8, `rounded-well` 10, `rounded-menu` 12, `rounded-card` 16, `rounded-pill`. A nested radius is the outer radius minus the padding between them. Shadows: `shadow-float`, `shadow-knob` (switch knob) and `shadow-focus`, and nothing else.
 
+## Layouts
+
+Four, and every route is one of them or exempt on purpose (`apps/web/scripts/route-layouts.mjs`).
+
+- **Index**: a list. A dense Grid; its row opens the record in a Panel.
+- **Detail**: one record, main column and side rail. Read is Detail without its rail, for reports, guides and docs.
+- **Workspace**: signed in, master-detail: the list left, the item right.
+- **Form**: one task in one focused column.
+
+Every list is a dense Grid whose row opens the record in a Panel; the record's own URL renders the full Detail page.
+
 ## Layers
 
 `--z-rail` 10, `--z-popover` 20, `--z-drawer` 30, `--z-modal` 40, `--z-toast` 50.

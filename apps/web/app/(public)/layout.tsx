@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
 import { PublicMeasurement } from "@/components/common/PublicMeasurement";
+import { PublicShell } from "@/components/public/PublicShell";
 import { PublicShellFooter } from "@/components/public/PublicShellFooter";
-import { PublicShellNav } from "@/components/public/PublicShellNav";
 import { PublicThemeProvider } from "@/components/public/PublicThemeProvider";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   // The ViewTransitions provider now lives once at the root layout (the journey
@@ -14,17 +15,18 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     // scroll container — `hidden` would silently break `position: sticky`.
     <PublicThemeProvider className="bp-system relative flex min-h-dvh flex-col overflow-x-clip bg-canvas text-ink selection:bg-ink/10">
       <PublicMeasurement />
-      <PublicShellNav />
-      {/* The offset clears the fixed nav at every width. Pages that want full-bleed under
-          the nav opt out locally with -mt-[var(--layout-nav-offset)], the same contract as before. */}
-      <main
-        id="main-content"
-        data-public-layout-main
-        className="relative z-10 flex-1 overflow-x-clip pt-[var(--layout-nav-offset)] print:pt-0"
-      >
-        {children}
-      </main>
-      <PublicShellFooter />
+      {/* The shell clears its own bar at every width. Pages that want full-bleed
+          under the bar opt out locally with -mt-[var(--layout-nav-offset)]. */}
+      <PublicShell builders={publicProfilesOpen()}>
+        <main
+          id="main-content"
+          data-public-layout-main
+          className="relative z-10 flex-1 overflow-x-clip"
+        >
+          {children}
+        </main>
+        <PublicShellFooter />
+      </PublicShell>
     </PublicThemeProvider>
   );
 }
