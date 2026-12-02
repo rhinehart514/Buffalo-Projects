@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { nowLine } from "@/profile/dock/nowModel";
 import styles from "@/profile/Instrument.module.css";
+import { PublicPagesOpen } from "@/profile/ProfileShell";
 import { ProjectScreen } from "@/profile/ProjectScreen";
 import { ProjectsScreen } from "@/profile/ProjectsScreen";
 import { Screen } from "@/profile/Screen";
@@ -42,10 +43,27 @@ function Stale({
 export function ProfileRoute({
   screen = "projects",
   projectId,
+  publicOpen = false,
 }: {
   screen?: "projects" | "project";
   /** For the one-project screen: which project. */
   projectId?: string;
+  /** Whether public pages are open (PUBLIC_PROFILES_OPEN), read by the server. */
+  publicOpen?: boolean;
+}) {
+  return (
+    <PublicPagesOpen open={publicOpen}>
+      <ProfileScreens screen={screen} projectId={projectId} />
+    </PublicPagesOpen>
+  );
+}
+
+function ProfileScreens({
+  screen,
+  projectId,
+}: {
+  screen: "projects" | "project";
+  projectId: string | undefined;
 }) {
   const profile = useProfile();
   if (profile.status !== "ready") {

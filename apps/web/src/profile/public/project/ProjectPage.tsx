@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AskRow } from "./components/AskRow";
-import { OwnerOr } from "./components/ProjectOwnerTools";
+import { EditProjectLink } from "./components/EditProjectLink";
 import { toEntryDate } from "./components/workEntryHelpers";
 import styles from "./ProjectPage.module.css";
 
@@ -125,8 +125,8 @@ interface Happening {
  * One project's page, for everyone, read as a detail view: what it is and
  * what it asks for down the middle with everything that has happened under
  * it, and its properties (status, links, who took part) down the side. An
- * ask opens in place. The owner gets the same page with their controls in
- * the same places.
+ * ask opens in place. Nothing here edits: the owner gets the same page with
+ * one way to where the project is edited.
  */
 export function ProjectPage({
   builder,
@@ -313,6 +313,7 @@ export function ProjectPage({
         { label: builder.name, href: makerHref },
         { label: project.title },
       ]}
+      actions={<EditProjectLink handle={handle} projectId={project.id} />}
       side={side}
     >
       <DetailHead title={project.title} lede={project.description || null}>
@@ -325,41 +326,25 @@ export function ProjectPage({
         ) : null}
       </DetailHead>
 
-      <OwnerOr
-        handle={handle}
-        part="asks"
-        projectId={project.id}
-        isPublic={isPublic}
-      >
-        {asks.length > 0 ? (
-          <DetailSection
-            id="project-asks"
-            title="Asks"
-            count={asks.length}
-            aside={openAsks > 0 ? `${openAsks} open to others` : "None open"}
-          >
-            <DetailRows>
-              {asks.map((ask) => (
-                <AskRow
-                  key={ask.id}
-                  ask={ask}
-                  makerName={builder.name}
-                  focused={ask.id === focusAskId}
-                />
-              ))}
-            </DetailRows>
-          </DetailSection>
-        ) : null}
-      </OwnerOr>
-
-      <OwnerOr
-        handle={handle}
-        part="people"
-        projectId={project.id}
-        isPublic={isPublic}
-      >
-        {null}
-      </OwnerOr>
+      {asks.length > 0 ? (
+        <DetailSection
+          id="project-asks"
+          title="Asks"
+          count={asks.length}
+          aside={openAsks > 0 ? `${openAsks} open to others` : "None open"}
+        >
+          <DetailRows>
+            {asks.map((ask) => (
+              <AskRow
+                key={ask.id}
+                ask={ask}
+                makerName={builder.name}
+                focused={ask.id === focusAskId}
+              />
+            ))}
+          </DetailRows>
+        </DetailSection>
+      ) : null}
 
       <DetailSection
         id="project-activity"
