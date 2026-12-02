@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { confirmedLabel } from "./ConfirmedTime";
-import { SourceConfirmationBadge, SourceConfirmationLine } from "./JobTrust";
+import { SourceConfirmationLine } from "./JobTrust";
 
 import type { JobSourceConfirmation } from "@/jobs/listingTrust";
 
@@ -20,6 +20,8 @@ describe("confirmedLabel", () => {
   it("never says today without the reader's clock", () => {
     expect(confirmedLabel(AT, null, "time")).toBe("7:17 AM on October 16");
     expect(confirmedLabel(AT, null, "day", "short")).toBe("on Oct 16");
+    // A grid cell sits under its column heading, so it drops the "on".
+    expect(confirmedLabel(AT, null, "day", "short", true)).toBe("Oct 16");
   });
 
   it("says today or yesterday on the reader's Buffalo day", () => {
@@ -82,12 +84,5 @@ describe("SourceConfirmationLine", () => {
       /^Last confirmed (on October 13|yesterday|today) at GEICO’s site\.$/,
     );
     expect(container).not.toHaveTextContent(/Still on/);
-  });
-
-  it("shows the compact form for rows", () => {
-    const { container } = render(
-      <SourceConfirmationBadge confirmation={{ ...current, state: "last" }} />,
-    );
-    expect(container).toHaveTextContent(/^Last confirmed /);
   });
 });

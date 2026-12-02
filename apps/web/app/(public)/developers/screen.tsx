@@ -385,8 +385,8 @@ function ShowingUp() {
       <CodeBlock label="Who is going">{PRESENCE_READ_CURL}</CodeBlock>
       <p className={cn("mt-5", prose)}>
         A person’s own key (<Code>buffalo login</Code>, or an API key from
-        Settings) lets their CLI, MCP client or agent mark them going, bring a
-        project from their Grid, and read their nights with{" "}
+        Settings) lets their CLI, MCP client or agent mark them going, bring one
+        of their projects, and read their nights with{" "}
         <Code>GET /api/presence</Code>.{" "}
         <Code>DELETE /api/presence?eventId=&amp;date=</Code> takes it back.
         Their nights are also a calendar they can subscribe to from Home.

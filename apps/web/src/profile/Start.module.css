@@ -25,7 +25,7 @@
   gap: 12px;
 }
 
-/* What the answer needs next: one line, then the one blue move. */
+/* The one blue move, then the other ways in beside each other. */
 .next {
   display: flex;
   flex-direction: column;
@@ -33,53 +33,11 @@
   gap: 12px;
 }
 
-.next > p {
-  max-width: 44ch;
-  margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-
-.kept {
+.ways {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* A resume pasted on its sheet: a field with a visible edge, tall enough to read. */
-.resume {
-  width: 100%;
-  min-height: 180px;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: var(--color-card);
-  box-shadow: inset 0 0 0 1px var(--color-line-strong);
-  color: var(--color-ink);
-  font: inherit;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  resize: vertical;
-}
-
-.resume::placeholder {
-  color: var(--color-ink-3);
-}
-
-.resume:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 1px;
-}
-
-.resume[aria-invalid="true"] {
-  box-shadow: inset 0 0 0 1.5px var(--color-error-ink);
-}
-
-@media (max-width: 640px) {
-  .resume {
-    font-size: var(--text-body);
-  }
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
 }
 
 .lede {
@@ -171,16 +129,6 @@
   }
 }
 
-.choice {
-  min-height: 52px;
-}
-
-.gets {
-  font-size: var(--text-control);
-  color: var(--color-ink-2);
-  text-align: end;
-}
-
 .head {
   margin: 0;
   font-size: var(--text-title);
@@ -194,21 +142,12 @@
   color: var(--color-ink-2);
 }
 
-.roles,
 .calls {
   display: flex;
   flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.roles > li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px 0;
 }
 
 .calls {
@@ -281,17 +220,6 @@
   .call {
     gap: 4px 12px;
   }
-
-  :is(.start, .kept) .choice {
-    flex-wrap: wrap;
-    gap: 2px 16px;
-    padding-block: 8px;
-  }
-
-  .gets {
-    width: 100%;
-    text-align: start;
-  }
 }
 
 /* A phone: the state word sits under the meta line, not in a trailing column. */
@@ -305,19 +233,6 @@
     grid-column: 2;
     white-space: normal;
   }
-}
-
-/* The answer you gave stays marked: raised, with an ink edge where it starts.
-   Scoped so it outranks Instrument's .choice whatever order the chunks load. */
-:is(.start, .kept) .choice[aria-pressed="true"] {
-  box-shadow:
-    0 0 transparent,
-    inset 3px 0 0 var(--color-ink);
-}
-
-:is(.start, .kept) .choice[aria-pressed="true"] > span:first-child {
-  color: var(--color-ink);
-  font-weight: var(--font-weight-medium);
 }
 
 /* Across a page: its two groups side by side, each on its own plate edge. */

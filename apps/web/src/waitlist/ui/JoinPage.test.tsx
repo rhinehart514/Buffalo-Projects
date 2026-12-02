@@ -87,12 +87,13 @@ describe("JoinScreen", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "In Buffalo, your work is your network.",
+        name: "What you’re making, kept true in one place.",
       }),
     ).toBeVisible();
     expect(
-      screen.getByText(/a free profile for whatever you’re making/),
+      screen.getByText(/keeps the record of what you’re making/),
     ).toBeVisible();
+    expect(screen.queryByText(/get hired|competitions/u)).toBeNull();
     expect(screen.getByText("It’s free and in beta.")).toBeVisible();
     expect(
       screen.getByText(
@@ -176,6 +177,36 @@ describe("JoinScreen", () => {
     });
     expect(await screen.findByText(/you’re on the list/)).toBeVisible();
     expect(api.mine).not.toHaveBeenCalled();
+    fetch.mockRestore();
+  });
+
+  it("signed out from somewhere else: the link brings them back there", async () => {
+    const user = userEvent.setup();
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        Response.json({ status: "sent", email: "ada@example.com" }),
+      );
+    render(
+      <JoinScreen
+        account={{ kind: "signed-out" }}
+        source="direct"
+        code="tuesday-1201"
+        returnTo="/invite/abc"
+        film={null}
+        api={fakeApi()}
+      />,
+    );
+
+    await user.type(screen.getByLabelText("Email address"), "ada@example.com");
+    await user.click(screen.getByRole("button", { name: "Get in" }));
+
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    const [, init] = fetch.mock.calls[0]!;
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      returnTo: "/invite/abc",
+      intent: { kind: "waitlist", payload: { code: "tuesday-1201" } },
+    });
     fetch.mockRestore();
   });
 
@@ -422,11 +453,26 @@ describe("JoinScreen", () => {
     expect(screen.getByText("You’re on the list.")).toBeVisible();
   });
 
-  it("admitted: says they're in and links to the profile", async () => {
+  it("admitted with somewhere to go: carries on there", async () => {
+    render(
+      <JoinScreen
+        account={SIGNED_IN}
+        source="direct"
+        returnTo="/invite/abc"
+        film={null}
+        api={fakeApi({ admitted: vi.fn().mockResolvedValue(true) })}
+      />,
+    );
+    expect(
+      await screen.findByRole("link", { name: "Carry on" }),
+    ).toHaveAttribute("href", "/invite/abc");
+  });
+
+  it("admitted: says they're in and links to their projects", async () => {
     show(SIGNED_IN, fakeApi({ admitted: vi.fn().mockResolvedValue(true) }));
     expect(await screen.findByText("You’re in.")).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "Open your profile" }),
+      screen.getByRole("link", { name: "Open your projects" }),
     ).toHaveAttribute("href", "/app");
     expect(
       screen.queryByRole("button", { name: "Join the waitlist" }),

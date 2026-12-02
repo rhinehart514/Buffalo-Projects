@@ -1,36 +1,30 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Coverage for the public Open Cohort interest route. Public
- * application entry is gone, while explicit invite/account handoffs remain.
+ * /join is no longer a door of its own: it sends people to /beta, the one way
+ * in for builders, keeping where they were going.
  */
 
 test.setTimeout(180_000);
 
-test.describe("Open Cohort entry", () => {
-  test("bare join opens the public interest page", async ({ page }) => {
-    for (const path of ["/join"]) {
-      await page.goto(path, { waitUntil: "domcontentloaded" });
-      expect(new URL(page.url()).pathname).toBe("/open-cohort");
-      await expect(page.locator("#interest")).toBeVisible();
-    }
-  });
-
-  test("explicit account handoffs still open account creation", async ({
-    page,
-  }) => {
-    await page.goto("/join?start=account&redirect=%2Fapp", {
-      waitUntil: "domcontentloaded",
-    });
-
-    await expect(
-      page.getByRole("heading", { name: "Start with your email." }),
-    ).toBeVisible();
+test.describe("Join", () => {
+  test("bare join opens the builder door", async ({ page }) => {
+    await page.goto("/join", { waitUntil: "domcontentloaded" });
+    expect(new URL(page.url()).pathname).toBe("/beta");
     await expect(
       page.getByRole("textbox", { name: "Email address" }),
     ).toBeVisible();
+  });
+
+  test("an old account handoff keeps where it was going", async ({ page }) => {
+    await page.goto("/join?start=account&redirect=%2Fapp", {
+      waitUntil: "domcontentloaded",
+    });
+    const url = new URL(page.url());
+    expect(url.pathname).toBe("/beta");
+    expect(url.searchParams.get("redirect")).toBe("/app");
     await expect(
-      page.getByText(/tell us what would make the room useful/i),
-    ).toHaveCount(0);
+      page.getByRole("textbox", { name: "Email address" }),
+    ).toBeVisible();
   });
 });

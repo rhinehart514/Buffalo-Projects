@@ -1,0 +1,27 @@
+/* A town's photo: wide and low, so the openings stay near the top. */
+.photo {
+  display: grid;
+  gap: 8px;
+  margin: 24px 0 0;
+}
+.photo img {
+  width: 100%;
+  height: clamp(140px, 16vw, 320px);
+  border-radius: var(--radius-card);
+  background: var(--color-well);
+  object-fit: cover;
+}
+.photo figcaption {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
+}
+.photo a {
+  color: var(--color-link);
+}
+@media (hover: hover) {
+  .photo a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}

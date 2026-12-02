@@ -18,6 +18,21 @@ export function usePublicPagesOpen(): boolean {
   return useContext(PublicPagesContext);
 }
 
+/** Hands the server's reading of PUBLIC_PROFILES_OPEN to the screens under it. */
+export function PublicPagesOpen({
+  open,
+  children,
+}: {
+  open: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <PublicPagesContext.Provider value={open}>
+      {children}
+    </PublicPagesContext.Provider>
+  );
+}
+
 /**
  * The profile's shell for every signed-in page that is not Projects itself:
  * the dock, with the same face as /app. The face comes from the one profile
@@ -37,8 +52,8 @@ export function ProfileShell({
   const you =
     profile.status === "ready" ? profile.model.you : person(name, undefined);
   return (
-    <PublicPagesContext.Provider value={publicOpen}>
+    <PublicPagesOpen open={publicOpen}>
       <Screen you={you}>{children}</Screen>
-    </PublicPagesContext.Provider>
+    </PublicPagesOpen>
   );
 }

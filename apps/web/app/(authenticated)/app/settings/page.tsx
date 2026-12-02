@@ -29,6 +29,7 @@ import type { Builder } from "@/domain/builderContract";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { RECENT_AUTH_REQUIRED_CODE } from "@/lib/http/recentAuth";
+import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import fi from "@/profile/Instrument.module.css";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -392,12 +393,22 @@ export default function SettingsPage() {
           </Button>
         </div>
       ) : !originalBuilder ? (
-        <Link
-          href="/join?start=account&redirect=%2Fapp%2Fsettings"
-          className={fi["quiet"]}
+        <Button
+          variant="secondary"
+          onClick={() => {
+            void ensureOwnBuilder()
+              .catch(() => false)
+              .then((made) => {
+                if (made) {
+                  setAttempt((value) => value + 1);
+                } else {
+                  setError("Couldn’t set up your account. Try again.");
+                }
+              });
+          }}
         >
           Set up your account
-        </Link>
+        </Button>
       ) : (
         <>
           <div className="w-full">

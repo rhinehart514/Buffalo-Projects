@@ -72,12 +72,18 @@ function usePhone(): boolean {
  */
 export function Sheet({
   title,
+  hideTitle = false,
   onClose,
   locked = false,
   initialFocus,
   children,
 }: {
   title: string;
+  /**
+   * The title names the sheet for screen readers only, because what it holds
+   * opens with the same name as its own heading.
+   */
+  hideTitle?: boolean;
   onClose: () => void;
   /** Something is saving: the sheet stays until it finishes. */
   locked?: boolean;
@@ -125,7 +131,11 @@ export function Sheet({
             }
           >
             <div className={sheet["modalHead"]}>
-              <Parts.Title className={sheet["modalTitle"]}>{title}</Parts.Title>
+              <Parts.Title
+                className={hideTitle ? "sr-only" : sheet["modalTitle"]}
+              >
+                {title}
+              </Parts.Title>
               <Parts.Close className={sheet["close"]} aria-label="Close">
                 <Icon name="x" size={16} />
               </Parts.Close>

@@ -31,6 +31,7 @@ Every shared component, by job. Read this before deciding a component does not e
 
 - Tag: a word or two on a quiet fill: `tone` default, `muted`, `success`, `warning` or `danger`; `fill="bare"`; `logo`; `onRemove`. Use StatusWord for a status and Toggle for anything pressed. `@/components/ui/Tag`
 - StatusWord: a status said as a word in its tone, never a dot, pill or box. Use Tag for a label that is not a status. `@/components/ui/StatusWord`
+- Freshness: whether a record is still true at its source, as a mark beside it: `new` (a live dot), `current` (a check), `stale` (a dashed ring: confirmed only on an earlier check), `closed` (a dash). The word is its accessible name, and a list that uses it says the word in its group heading too. Use StatusWord for a status a person reads. `@/components/ui/Freshness`
 - Count: a number that counts up when it appears and steps when it changes. `@/components/ui/Count`
 - Key: a key cap beside the move it answers to; `on` names what it sits on, which decides how it is cut. `@/components/ui/Key`
 - Icon: the product's own drawn line icons; vendor icons stay behind `@/icons`. A new glyph is an entry in this file, never an inline `<path>`. `@/components/ui/Icon`
@@ -38,6 +39,9 @@ Every shared component, by job. Read this before deciding a component does not e
 ## Containers and layout
 
 - Plate: the one object container. `variant` is its elevation role (`surface`, `raised`, `selected`, `warning`, `success`, `floating`); `padding` and `radius` set its geometry; `PlateHeader`, `PlateTitle`, `PlateDescription`, `PlateContent`, `PlateFooter` and `PlateMeta` are its anatomy. Use Rows for a list of like things inside it. `@/components/ui/Plate`
+- HoverGround: one hover ground that glides between the rows inside it (rows carry `data-listing`), following pointer and keyboard focus. Wrap a server-rendered list in it; the rows stay server components. `@/components/patterns/HoverGround`
+- Grid: a dense table of records with 32px rows: typed columns (fixed width step, figures on the right, sortable into `?sort=`), a picture before a cell's words (`pictures`: a Mark, an event's cover), an optional checkbox and row number, up to two actions a row, a selection bar of up to four, J/K/X/Space on the keyboard, folded groups, and the record opened beside it (`peek`, a sheet on a phone). Two-line rows on a phone. Use Rows for a short list without columns. `@/components/patterns/Grid`
+- Peek: a record as it opens beside a Grid: `Peek` (name, one line under it, one action; a `mark` beside the name, a `cover` above it), `PeekAction`, `PeekFacts`, `PeekSection`, `PeekLinks`, `PeekNote`, `PeekCover` (the record's own picture, whole, with its credit under it). Jobs, events and organizations open in it. Use Detail for the record's own page. `@/components/patterns/Peek`
 - Rows: `Rows` and `Row`, a table without rules, set apart by room and a hover ground. Use DetailRows inside a Detail page. `@/components/ui/Rows`
 - PageShell: `PageShell` and `PageHeader`, the frame and heading of an ordinary page. Use DetailPage for one record. `@/components/ui/PageShell`
 - Detail: one record read as a detail view: `DetailPage` (the bar with the way back, the reading column, properties down the side), `DetailHead`, `DetailSection`, `DetailRows`, `DetailRow`, `DetailFeed`, `DetailEvent`, `DetailProperties`, `DetailProperty`, `DetailWord`. The project page and a person's page are built from it. Use PageShell for a page that is not one record. `@/components/patterns/Detail`
@@ -46,7 +50,7 @@ Every shared component, by job. Read this before deciding a component does not e
 
 ## Overlays
 
-- Sheet: the modal sheet anything is made or changed on, with its own title; a drawer at the foot of a phone. Lay out its inside with the exported `sheet` styles. Use Panel when the page around it must stay in reach. `@/components/patterns/Sheet`
+- Sheet: the modal sheet anything is made or changed on, with its own title (`hideTitle` when what it holds opens with the same name); a drawer at the foot of a phone. Lay out its inside with the exported `sheet` styles. Use Panel when the page around it must stay in reach. `@/components/patterns/Sheet`
 - Panel: a non-modal panel opened in place, under its row or beside a list; gives focus back when it closes. Use Sheet to make or change something, DropdownMenu for a list of actions. `@/components/patterns/Panel`
 - Dialog: the modal engine (`Dialog.Root`, `.Trigger`, `.Portal`, `.Backdrop`, `.Popup`, `.Title`, `.Description`, `.Close`), with `Drawer` for the phone and `ConfirmDialog`. Build on Sheet rather than assembling a Dialog in a feature. `@/components/ui/Dialog`
 - Popover: a small surface hung from a control: `Popover.Root`, `.Trigger`, `.Content`, `.Title`, `.Description`, `.Close`. Use DropdownMenu when it holds only actions, Tooltip when it only names the control. `@/components/ui/Popover`
@@ -62,6 +66,7 @@ Every shared component, by job. Read this before deciding a component does not e
 
 - Face: a person: their picture, else their initials on one of six quiet grounds. Use AgentFace for an agent. `@/components/ui/Face`
 - AgentFace: a team's agent, a rounded square with a prompt in it; `working` breathes the cursor. Use Face for a person. `@/components/ui/AgentFace`
+- Mark: an organization, as the logo we hold for it (alt text its name), else its two letters on the well; `size` `sm` in a grid row, `md` beside a record's name, `lg` on its page. Find the logo with `organizationMark` from `@/organizations/marks`. Use Thumb for a project, Face for a person. `@/components/ui/Mark`
 - Thumb: a project, as the picture its own page offers, else its site's mark, else its first letter. `@/components/ui/Thumb`
 - CoverImage: an event's cover inside its frame, the host's letter until it draws. `@/components/ui/CoverImage`
 - OwnPicture: the picture layer Face and Thumb share. Use Face or Thumb in a feature, never this directly. `@/components/ui/OwnPicture`

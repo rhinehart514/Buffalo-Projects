@@ -10,16 +10,16 @@ describe("/beta metadata", () => {
   it("is indexable, with its own title, description and canonical", () => {
     expect(betaMetadata.robots).toMatchObject({ index: true, follow: true });
     expect(betaMetadata.title).toEqual({
-      absolute: "Join the profiles beta · Buffalo Projects",
+      absolute: "Join the builders beta · Buffalo Projects",
     });
     expect(betaMetadata.description).toMatch(
-      /^Buffalo Projects is a free profile for whatever you're making\./,
+      /^Buffalo Projects keeps the record of what you're making/,
     );
     expect(betaMetadata.alternates?.canonical).toBe(
       "https://buffaloprojects.com/beta",
     );
     expect(betaMetadata.openGraph).toMatchObject({
-      title: "In Buffalo, your work is your network.",
+      title: "What you're making, kept true in one place.",
       url: "https://buffaloprojects.com/beta",
     });
   });

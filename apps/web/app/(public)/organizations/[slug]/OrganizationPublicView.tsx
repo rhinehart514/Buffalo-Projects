@@ -1,12 +1,10 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import { OrganizationMark } from "../OrganizationMark";
-import type { OrganizationPicture } from "../pictures";
-
 import styles from "./OrganizationRecord.module.css";
 
 import { ButtonLink } from "@/components/ui/Button";
+import { Mark } from "@/components/ui/Mark";
 import { postedEventId } from "@/events/organizationRecord";
 import { InterestControl } from "@/interest/InterestControl";
 import { cn } from "@/lib/utils";
@@ -14,6 +12,7 @@ import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import { websiteDomain } from "@/organizations/employerRead";
+import { organizationMark } from "@/organizations/marks";
 import {
   offeringKindLabels,
   type PublicOrganizationOffering,
@@ -301,10 +300,7 @@ export function OrganizationPublicView({
   nowMs = Date.now(),
   aroundTheReader = false,
   alsoComing = [],
-  picture = null,
 }: {
-  /** The organization's own mark, when we hold one. */
-  readonly picture?: OrganizationPicture | null;
   /** Events elsewhere in Buffalo, shown when this page has little of its own. */
   readonly alsoComing?: readonly AlsoComing[];
   /** On the public page only: show a signed-in reader what is between them and this Organization. */
@@ -385,10 +381,15 @@ export function OrganizationPublicView({
           <div className={styles["identityLayout"]}>
             <header className={styles["recordHeader"]}>
               <p className={styles["kind"]}>
-                <OrganizationMark
+                <Mark
                   name={organization.displayName}
-                  picture={picture}
-                  size="page"
+                  src={
+                    organizationMark(
+                      organization.displayName,
+                      organization.aliases,
+                    )?.src
+                  }
+                  size="lg"
                 />
                 Organization
               </p>

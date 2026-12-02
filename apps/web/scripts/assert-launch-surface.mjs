@@ -142,10 +142,6 @@ const deferredProgramBackendPaths = [
   "src/services/programParserService.ts",
   "src/types/program.ts",
 ];
-const joinScreen = readFileSync(
-  join(appRoot, "app/(auth)/join/screen.tsx"),
-  "utf8",
-);
 const joinTokenInvite = readFileSync(
   join(appRoot, "app/(auth)/join/JoinTokenInvite.tsx"),
   "utf8",
@@ -266,28 +262,24 @@ for (const path of deferredProgramBackendPaths) {
   }
 }
 
-if (joinScreen.includes('href="/signup"')) {
-  failures.push("/join must not send account-first users to legacy signup.");
-}
-
 if (joinTokenInvite.includes('href="/signup"')) {
   failures.push(
-    "Expired join-token fallback should point to /join, not /signup.",
+    "Expired join-token fallback should point to /beta, not /signup.",
   );
 }
 
 // /signin still renders the sign-in screen, so it must stay noindexed. /signup
-// was folded into the single /join account funnel (it now redirects and renders
-// no indexable HTML), so assert the redirect rather than dead head metadata.
+// folded into /beta, the one door for builders (it redirects and renders no
+// indexable HTML), so assert the redirect rather than dead head metadata.
 if (!signInPage.includes("robots: { index: false")) {
   failures.push("Legacy sign-in route /signin must stay noindexed.");
 }
-if (!signUpPage.includes("redirect(`/join")) {
-  failures.push("Legacy /signup must redirect into the /join account funnel.");
+if (!signUpPage.includes("/beta")) {
+  failures.push("Legacy /signup must redirect into /beta, the builder door.");
 }
 
 if (signInScreen.includes(': "/signup"')) {
-  failures.push("Default sign-in account creation path must point to /join.");
+  failures.push("Default sign-in account creation path must point to /beta.");
 }
 
 if (

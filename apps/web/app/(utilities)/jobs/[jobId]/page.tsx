@@ -9,7 +9,6 @@ import {
   jobStatedDistinctions,
   titleDistinctions,
 } from "../_lib/jobDistinctions";
-import { sourceImageFor } from "../source-image";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { jobListedAtSourceStart } from "@/changes/jobHistoryLedger";
@@ -78,6 +77,7 @@ import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { cn } from "@/lib/utils";
 import { answerLine } from "@/organizations/employerAnswer";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
+import { organizationMark } from "@/organizations/marks";
 import { readRoleAnswers } from "@/organizations/roleAnswersRead";
 import {
   organizationEntityId,
@@ -515,7 +515,9 @@ export default async function JobDetailPage({ params }: Props) {
   const missingFacts = facts
     .filter(([, value]) => value === "Not listed")
     .map(([label]) => label.toLowerCase());
-  const sourceImage = sourceImageFor(compiledJob.sourceId, employer);
+  // The employer's own logo, by its name, as every grid and peek shows it;
+  // never a careers photo or the job board's image.
+  const mark = organizationMark(employer);
   const postedBy = postedByLine(record);
   const note = organizationNote(record);
   const alsoListedAt = record.organizationRecord?.alsoListedAt ?? null;
@@ -558,10 +560,10 @@ export default async function JobDetailPage({ params }: Props) {
         </>
       }
       media={{
-        src: sourceImage?.localPath,
-        alt: sourceImage?.alt,
+        src: mark?.src,
+        alt: mark ? `${employer} logo` : undefined,
         monogram: employer.slice(0, 2).toUpperCase(),
-        contain: Boolean(sourceImage),
+        contain: true,
       }}
       section={{
         id: "known-facts",

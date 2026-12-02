@@ -27,12 +27,13 @@ function job(overrides: Partial<PublishedJob> = {}): PublishedJob {
   } as PublishedJob;
 }
 
-function event(): PublishedEvent {
+function event(overrides: Partial<PublishedEvent> = {}): PublishedEvent {
   // SAFETY: a test double carrying only the fields resolution reads.
   return {
     sourceUrl: "https://org.example/events/night",
     source: { id: "org-feed", canonicalUrl: "https://org.example/events" },
     organization: { name: "Org" },
+    ...overrides,
   } as PublishedEvent;
 }
 
@@ -84,6 +85,24 @@ describe("resolveOutboundDestination", () => {
       organization: "Org",
       sourceId: "org-feed",
     });
+    expect(
+      resolveOutboundDestination(
+        { kind: "event", id: "night", to: "source" },
+        deps,
+      )?.url,
+    ).toBe("https://org.example/events");
+  });
+
+  it("sends event registration to the ticket link the source published", () => {
+    const deps = lookups({
+      findEvent: () => event({ ticketUrl: "https://tickets.example/night" }),
+    });
+    expect(
+      resolveOutboundDestination(
+        { kind: "event", id: "night", to: "apply" },
+        deps,
+      )?.url,
+    ).toBe("https://tickets.example/night");
     expect(
       resolveOutboundDestination(
         { kind: "event", id: "night", to: "source" },

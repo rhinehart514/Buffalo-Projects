@@ -1,0 +1,426 @@
+/* The dense grid: 32px rows on one white plate, fixed column widths, a
+   sticky header. Widths are steps, never measured from content, so sorting
+   and ticking rows never move a column. */
+.root {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.frame {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  padding: 4px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Column width steps. The `fill` column takes the rest. */
+.wXs {
+  width: 72px;
+}
+.wSm {
+  width: 112px;
+}
+.wMd {
+  width: 152px;
+}
+.wLg {
+  width: 216px;
+}
+.select {
+  width: 36px;
+  padding: 0 0 0 8px;
+}
+.number {
+  width: 40px;
+  padding: 0 8px;
+  color: var(--color-ink-3);
+  text-align: right;
+}
+
+/* Header */
+.table thead th {
+  position: sticky;
+  z-index: var(--z-rail);
+  top: var(--layout-nav-offset, 56px);
+  height: var(--size-control);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-card);
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  white-space: nowrap;
+}
+.head {
+  padding: 0 8px;
+}
+.head[data-numeric] {
+  text-align: right;
+}
+.headText {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The sort control sits flush with the column's words. */
+.sort {
+  margin-inline: -8px;
+  color: inherit;
+}
+.head[data-numeric] .sort {
+  flex-direction: row-reverse;
+}
+.head[data-sorted] {
+  color: var(--color-ink);
+}
+.up {
+  rotate: 180deg;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Rows */
+.row {
+  height: var(--size-control);
+  border-radius: var(--radius-control);
+  outline: none;
+  cursor: default;
+}
+.row[data-row] {
+  cursor: pointer;
+}
+.row > td {
+  height: var(--size-control);
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: middle;
+}
+.row:last-child > td {
+  border-bottom-color: transparent;
+}
+.row[data-selected] > td {
+  background: color-mix(in oklab, var(--color-line-active) 22%, transparent);
+}
+.row[data-opened] > td {
+  background: var(--color-hover);
+}
+.row:focus-visible {
+  outline: 2px solid var(--color-live);
+  outline-offset: -2px;
+}
+
+.cell {
+  padding: 0 8px;
+}
+.cell[data-sorted] {
+  background: color-mix(in oklab, var(--color-well) 70%, transparent);
+}
+.cell[data-numeric] {
+  text-align: right;
+}
+.cellInner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.picture {
+  display: inline-flex;
+  flex: none;
+  margin-right: 4px;
+}
+.cell[data-numeric] .cellInner {
+  justify-content: flex-end;
+}
+.cellInner[data-depth] {
+  padding-left: 28px;
+}
+.text {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The first column names the row. */
+.row > .cell:is(:first-child, .select + .cell, .number + .cell) {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+.row[data-depth] > .cell:is(:first-child, .select + .cell, .number + .cell) {
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-normal);
+}
+.cell a {
+  color: inherit;
+}
+@media (hover: hover) {
+  .cell a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+.fold {
+  flex: none;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  padding: 4px;
+}
+
+.actions {
+  padding: 0 4px 0 8px;
+  text-align: right;
+}
+.actionList {
+  display: inline-flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.skeleton {
+  width: 72%;
+}
+.message {
+  padding: 24px 16px;
+}
+
+/* Columns that step aside when the grid is narrow. */
+@container (max-width: 1119px) {
+  .table [data-hide-below="lg"] {
+    display: none;
+  }
+}
+@container (max-width: 879px) {
+  .table [data-hide-below="md"] {
+    display: none;
+  }
+}
+
+/* The selection bar: ink, so it reads as a different mode from the rows. */
+.bulk {
+  position: sticky;
+  z-index: var(--z-rail);
+  bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-menu);
+  background: var(--color-ink);
+  color: var(--color-inverse);
+  font-size: var(--text-control);
+  font-variant-numeric: tabular-nums;
+}
+.bulkCount {
+  margin-right: 8px;
+  font-weight: var(--font-weight-medium);
+}
+.bulkHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px 4px 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+  font-variant-numeric: tabular-nums;
+}
+.keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The record beside the grid. */
+.peek {
+  position: fixed;
+  z-index: var(--z-drawer);
+  top: var(--layout-nav-offset, 56px);
+  right: 0;
+  bottom: 0;
+  display: flex;
+  width: min(var(--container-drawer), 100vw);
+  flex-direction: column;
+  border-left: 1px solid var(--color-line);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+  outline: none;
+}
+.peekHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 0 20px;
+}
+.peekKeys {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+.peekScroll {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 20px 32px;
+}
+.peekSheet {
+  display: grid;
+  gap: 20px;
+  max-height: 70dvh;
+  overflow-y: auto;
+  padding: 0 20px 24px;
+}
+.peekLoading {
+  display: grid;
+  gap: 12px;
+}
+.peekFull {
+  justify-self: start;
+  color: var(--color-link);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+@media (hover: hover) {
+  .peekFull:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* A phone: each row is two lines, the name and a figure, then the rest. */
+@media (max-width: 767px) {
+  .table,
+  .table tbody {
+    display: block;
+  }
+  .table thead,
+  .select,
+  .number,
+  .status .keys {
+    display: none;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    height: auto;
+    min-height: var(--size-touch);
+    padding: 8px;
+    border-bottom: 1px solid var(--color-line);
+    border-radius: 0;
+  }
+  .row[hidden] {
+    display: none;
+  }
+  .row:last-child {
+    border-bottom-color: transparent;
+  }
+  .row > td {
+    height: auto;
+    padding: 0;
+    border-bottom: 0;
+    background: none;
+  }
+  .row::before {
+    content: "";
+    order: 3;
+    flex-basis: 100%;
+    height: 0;
+  }
+  .cell[data-phone="title"] {
+    order: 1;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  /* The name is what a phone reader scans for: two lines before it clips. */
+  .cell[data-phone="title"] .text {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .row[data-selected] {
+    background: color-mix(in oklab, var(--color-line-active) 22%, transparent);
+  }
+  .row[data-opened] {
+    background: var(--color-hover);
+  }
+  .row[data-selected] > td,
+  .row[data-opened] > td {
+    background: none;
+  }
+  .cell[data-phone="side"] {
+    order: 2;
+    flex: none;
+    max-width: 45%;
+  }
+  .cell[data-phone="meta"] {
+    order: 4;
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--color-ink-2);
+    font-size: var(--text-meta);
+  }
+  /* A blank cell takes no room and no separator on a phone. */
+  .cell[data-phone="meta"][data-empty] {
+    display: none;
+  }
+  .cell[data-phone="meta"]:not([data-empty])
+    ~ .cell[data-phone="meta"]:not([data-empty])::before {
+    content: "·";
+    margin-right: 8px;
+    color: var(--color-ink-3);
+  }
+  .cell[data-phone="hide"],
+  .cell[data-hide-below] {
+    display: none;
+  }
+  .cell[data-sorted] {
+    background: none;
+  }
+  .actions {
+    order: 5;
+    margin-left: auto;
+    padding: 0;
+  }
+  .message {
+    display: block;
+  }
+}

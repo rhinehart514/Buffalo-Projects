@@ -11,18 +11,31 @@ function open(read: Parameters<typeof OpenLegacyProject>[0]["read"]) {
 
 it("opens the Grid entry a project of the viewer's was tied to", async () => {
   const read = vi.fn(async () => ({
-    workProjectIds: { "ada/engine": "p1" },
+    state: { workProjectIds: { "ada/engine": "p1" } },
   }));
   const replace = open(read);
   await waitFor(() =>
     expect(replace).toHaveBeenCalledWith("/app/project/ada/engine"),
   );
+  expect(replace).toHaveBeenCalledOnce();
   expect(read).toHaveBeenCalledWith(expect.any(AbortSignal));
+});
+
+it("opens a co-owner straight on the project they co-own", async () => {
+  const replace = open(async () => ({
+    state: { workProjectIds: {} },
+    coOwned: [{ projectId: "p1" }],
+  }));
+  await waitFor(() =>
+    expect(replace).toHaveBeenCalledWith("/app/project/co-owned/p1"),
+  );
+  expect(replace).toHaveBeenCalledOnce();
 });
 
 it("goes to Projects when nothing on the Grid is that project", async () => {
   const replace = open(async () => ({
-    workProjectIds: { "ada/engine": "p2" },
+    state: { workProjectIds: { "ada/engine": "p2" } },
+    coOwned: [{ projectId: "p3" }],
   }));
   await waitFor(() => expect(replace).toHaveBeenCalledWith("/app"));
 });

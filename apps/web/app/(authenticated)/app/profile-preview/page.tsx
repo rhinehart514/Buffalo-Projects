@@ -11,11 +11,11 @@ export const metadata = {
 /**
  * The old preview of your public page opens the page itself, as anyone else
  * sees it. While public pages are closed there is nothing to open, so it lands
- * on the Settings row that says so.
+ * on your projects.
  */
 export default function ProfilePreviewPage() {
   if (!publicProfilesOpen()) {
-    redirect("/app/settings#account");
+    redirect("/app");
   }
   return <OpenOwnPublicPage />;
 }

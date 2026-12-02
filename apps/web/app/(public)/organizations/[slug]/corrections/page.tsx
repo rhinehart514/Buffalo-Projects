@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 
 import { CorrectionsPreview } from "../../FormPreview";
 import styles from "../../OrganizationForms.module.css";
-import { organizationPictures } from "../../pictures";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { publicPageMetadata } from "@/lib/publicPages";
@@ -113,10 +112,7 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
             </div>
           </div>
         </section>
-        <CorrectionsPreview
-          projection={projection}
-          picture={organizationPictures().mark(projection)}
-        />
+        <CorrectionsPreview projection={projection} />
       </div>
     </article>
   );

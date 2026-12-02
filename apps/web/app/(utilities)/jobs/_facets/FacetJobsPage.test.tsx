@@ -1,6 +1,8 @@
 import "@/test/pinJobsSnapshotClock";
 
-import { render, screen, within } from "@testing-library/react";
+import { render as renderInPage, screen, within } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LocationJobsPage, {
@@ -28,6 +30,11 @@ import {
   listIndexableJobFacetPages,
   jobFacetAnswers,
 } from "@/queries/jobFacets";
+
+/** The jobs grid keeps its sort in the address, so pages render under nuqs. */
+function render(page: ReactElement) {
+  return renderInPage(page, { wrapper: NuqsTestingAdapter });
+}
 
 const readAt = new Date(
   Date.parse(PUBLISHED_JOBS_SNAPSHOT.generatedAt) + 3_600_000,

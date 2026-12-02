@@ -21,6 +21,7 @@ import { RenameSheet } from "./ProjectNaming";
 import { ProjectParticipationSection } from "./ProjectParticipation";
 import { hostsToSend, projectSends } from "./projectSends";
 import { ProjectStage } from "./ProjectStage";
+import { usePublicPage } from "./PublicPageLink";
 import { SendPanel } from "./SendPanel";
 import { SendToHosts } from "./SendToHosts";
 import { SharingMenu } from "./SharingMenu";
@@ -37,9 +38,12 @@ import { cn } from "@/lib/utils";
 import { todayIso } from "@/time/buffaloDate";
 
 /**
- * One project, held. The plate is the project: its name, how far it is let
- * out, the one move (share it) and the picture they see. Below it, who it
- * went to and who opened it, who to send it to next, and what it fits.
+ * One project, held, and the one place it is edited: its public page reads
+ * the same for everyone and only links here. The plate is the project: its
+ * name, how far it is let out beside the page that reaches, the one move
+ * (share it) and the picture they see. Below it, its asks, what came in and
+ * who took part, who it went to and who opened it, who to send it to next,
+ * and what it fits.
  */
 export function ProjectScreen(props: {
   row: ProjectRow;
@@ -101,6 +105,13 @@ function OwnProjectScreen({
   actions: ProfileActions;
 }) {
   const router = useRouter();
+  // Who can see it and the page they see sit side by side: Public is the
+  // project's page, opened once public pages are.
+  const publicPage = usePublicPage();
+  const pageHref =
+    publicPage.href && row.workProjectId && row.sharing.level === "public"
+      ? `${publicPage.href}/${encodeURIComponent(row.workProjectId)}`
+      : null;
   const [sending, setSending] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [working, setWorking] = useState(false);
@@ -317,6 +328,12 @@ function OwnProjectScreen({
                   {row.sharing.word}
                   <Icon name="chevronDown" size={14} />
                 </button>
+              ) : null}
+              {pageHref ? (
+                <a href={pageHref} className={bold["tool"]}>
+                  <Icon name="out" size={14} />
+                  See its page
+                </a>
               ) : null}
               <button
                 type="button"

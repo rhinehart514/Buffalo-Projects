@@ -18,6 +18,7 @@ import {
 
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { PlacePhoto } from "@/places/PlacePhoto";
 import {
   type BuffaloNowProjection,
   getBuffaloNowProjection,
@@ -94,6 +95,7 @@ export default async function LocationJobsPage({ params }: Props) {
       description={`${collectionSummary(projection)} Listed where the posting's location names ${collection.label}.`}
       projection={projection}
       canonicalPath={canonicalPath}
+      photo={<PlacePhoto place={collection.slug} />}
       more={
         <>
           <HubAnswers

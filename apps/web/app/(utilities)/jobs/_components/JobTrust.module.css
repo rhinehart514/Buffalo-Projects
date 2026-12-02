@@ -9,12 +9,6 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.badge {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  color: var(--color-ink-2);
-}
 /* The state word carries the colour: no dot beside it. */
 .state {
   color: var(--color-link);

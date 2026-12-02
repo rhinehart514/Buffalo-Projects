@@ -77,7 +77,7 @@ const LABEL_KINDS: ReadonlyMap<string, DistinctionKind> = new Map([
   ["req id", "requisition"],
 ]);
 
-const EMPLOYMENT_TYPE_WORDS: Partial<Record<EmploymentType, string>> = {
+export const EMPLOYMENT_TYPE_WORDS: Partial<Record<EmploymentType, string>> = {
   full_time: "Full-time",
   part_time: "Part-time",
   temporary: "Temporary",

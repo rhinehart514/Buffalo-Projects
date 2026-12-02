@@ -1,24 +1,24 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  render as renderInPage,
+  screen,
+  within,
+} from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import {
-  eventDay,
   OrganizationIndex,
-  rowWords,
   type OrganizationIndexItem,
 } from "./OrganizationIndex";
 
+/** The grid keeps its sort in the address, so it renders under nuqs. */
+function render(page: ReactElement) {
+  return renderInPage(page, { wrapper: NuqsTestingAdapter });
+}
+
 const organizations: readonly OrganizationIndexItem[] = [
-  {
-    name: "Example Workshop",
-    aliases: ["Workshop Collective"],
-    slug: "example-workshop",
-    identityState: "reviewed",
-    jobCount: 2,
-    eventCount: 1,
-    location: "Buffalo",
-    nextEvent: { name: "Open shop night", date: "2026-11-19" },
-  },
   {
     name: "Example Studio",
     slug: "example-studio",
@@ -26,68 +26,71 @@ const organizations: readonly OrganizationIndexItem[] = [
     jobCount: 0,
     eventCount: 0,
     location: null,
+    confirmedAt: null,
+  },
+  {
+    name: "Example Workshop",
+    aliases: ["Workshop Collective"],
+    slug: "example-workshop",
+    identityState: "reviewed",
+    jobCount: 2,
+    eventCount: 1,
+    location: "Buffalo, NY, Amherst, NY",
+    confirmedAt: "2026-10-23T11:28:19.282Z",
   },
 ];
 
-/** The directory's rows, not the links around them. */
-function rows() {
-  return screen
-    .queryAllByRole("link")
-    .filter((link) =>
-      /^\/organizations\/(?!add\b)[^/?]+$/u.test(
-        link.getAttribute("href") ?? "",
-      ),
-    );
+/** The directory's rows, by the Organization each one names. */
+function rows(): string[] {
+  const table = screen.queryByRole("table", { name: "Organizations" });
+  return table
+    ? within(table)
+        .queryAllByRole("row")
+        .map((row) => row.getAttribute("aria-label"))
+        .filter((label): label is string => Boolean(label))
+    : [];
 }
 
 describe("Organization directory", () => {
-  it("shows published activity and retains identity uncertainty where it matters", () => {
+  it("shows only the columns the projection backs, labelled for what they are", () => {
     render(<OrganizationIndex organizations={organizations} />);
-    expect(
-      screen.getByRole("link", {
-        name: /Example Workshop.*Next: Open shop night.*Thu, Nov 19 · 2 open roles/,
-      }),
-    ).toHaveAttribute("href", "/organizations/example-workshop");
-    expect(
-      screen.getByRole("link", {
-        name: /Example Studio.*Identity under review/,
-      }),
-    ).toBeInTheDocument();
-    expect(screen.queryByText("Reviewed identity")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: /Open now\s*1/ }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: /Nothing open right now\s*1/ }),
-    ).toBeInTheDocument();
+    const headers = within(screen.getByRole("table", { name: "Organizations" }))
+      .getAllByRole("columnheader")
+      .map((header) => header.textContent);
+    expect(headers).toEqual([
+      "Organization",
+      "Open roles",
+      "Events",
+      "Last confirmed",
+      "Where its listings are",
+    ]);
+    expect(screen.queryByText(/Sector|Claimed|Trend/u)).toBeNull();
   });
 
-  it("leads with what is open and pages a long directory", () => {
-    const many: OrganizationIndexItem[] = Array.from(
-      { length: 70 },
-      (_, index) => ({
-        name: `Organization ${String(index).padStart(2, "0")}`,
-        slug: `organization-${index}`,
-        identityState: "reviewed",
-        jobCount: index % 2,
-        eventCount: 0,
-        location: "Buffalo",
-        firstRole: index % 2 ? "Analyst" : null,
-      }),
+  it("puts what is open first and says each figure plainly", () => {
+    render(<OrganizationIndex organizations={organizations} />);
+    expect(rows()).toEqual(["Example Workshop", "Example Studio"]);
+    const workshop = screen.getByRole("row", { name: "Example Workshop" });
+    expect(
+      within(workshop).getByRole("link", { name: "Example Workshop" }),
+    ).toHaveAttribute("href", "/organizations/example-workshop");
+    expect(workshop.querySelector('[data-col="roles"]')).toHaveTextContent(
+      /^2/u,
     );
-    render(<OrganizationIndex organizations={many} />);
-    expect(rows()).toHaveLength(30);
-    expect(
-      screen.queryByRole("heading", { name: /Nothing open right now/ }),
-    ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Show 30 more of 40/ }));
-    expect(rows()).toHaveLength(60);
-    expect(
-      screen.getByRole("heading", { name: /Nothing open right now\s*35/ }),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Show 10 more of 10/ }));
-    expect(rows()).toHaveLength(70);
-    expect(screen.queryByRole("button", { name: /more of/ })).toBeNull();
+    expect(workshop.querySelector('[data-col="events"]')).toHaveTextContent(
+      /^1/u,
+    );
+    // A date under its heading: no "on".
+    expect(workshop.querySelector('[data-col="confirmed"]')?.textContent).toBe(
+      "Oct 23",
+    );
+    expect(workshop).toHaveTextContent("Buffalo, NY, Amherst, NY");
+    const studio = screen.getByRole("row", { name: "Example Studio" });
+    expect(studio).toHaveTextContent("Identity under review");
+    // Never read: blank, not a made-up date.
+    expect(studio.querySelector('[data-col="confirmed"]')?.textContent).toBe(
+      "",
+    );
   });
 
   it("recovers from a search with no results without losing the directory", () => {
@@ -101,7 +104,6 @@ describe("Organization directory", () => {
         name: "No organization called “No such organization” yet",
       }),
     ).toBeInTheDocument();
-    // The empty result still leads somewhere real.
     expect(
       screen.getByRole("link", {
         name: "Or see everything coming up in Buffalo",
@@ -111,21 +113,22 @@ describe("Organization directory", () => {
     expect(search).toHaveValue("");
     expect(rows()).toHaveLength(2);
     fireEvent.change(search, { target: { value: "  WORKSHOP " } });
-    expect(rows()).toHaveLength(1);
+    expect(rows()).toEqual(["Example Workshop"]);
   });
-  it("combines activity and location filters and can clear both", () => {
+
+  it("combines activity and place filters and can clear both", () => {
     render(<OrganizationIndex organizations={organizations} />);
     fireEvent.click(screen.getByRole("button", { name: "Hiring" }));
     expect(screen.getByRole("button", { name: "Hiring" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    expect(rows()).toHaveLength(1);
+    expect(rows()).toEqual(["Example Workshop"]);
     const search = screen.getByRole("searchbox", {
       name: "Find an organization",
     });
-    fireEvent.change(search, { target: { value: "Buffalo" } });
-    expect(rows()).toHaveLength(1);
+    fireEvent.change(search, { target: { value: "Amherst" } });
+    expect(rows()).toEqual(["Example Workshop"]);
     fireEvent.change(search, { target: { value: "Studio" } });
     expect(
       screen.getByRole("heading", {
@@ -139,15 +142,14 @@ describe("Organization directory", () => {
       "true",
     );
   });
+
   it("finds an existing alias and carries an unmatched name into an addition request", () => {
     render(<OrganizationIndex organizations={organizations} />);
     const search = screen.getByRole("searchbox", {
       name: "Find an organization",
     });
     fireEvent.change(search, { target: { value: "Workshop Collective" } });
-    expect(
-      screen.getByRole("link", { name: /Example Workshop/ }),
-    ).toHaveAttribute("href", "/organizations/example-workshop");
+    expect(rows()).toEqual(["Example Workshop"]);
     fireEvent.change(search, { target: { value: "New & Local" } });
     expect(
       screen.getByRole("link", { name: "Register “New & Local”" }),
@@ -161,57 +163,29 @@ describe("Organization directory", () => {
     ).toHaveAttribute("href", "/organizations/add");
   });
 
-  it("leads a row with the next real thing and says each count once", () => {
-    const base = organizations[1]!;
-    expect(rowWords(base)).toEqual({
-      lead: "Nothing open right now",
-      open: false,
-      more: null,
-    });
-    expect(rowWords({ ...base, managed: true }).more).toBe("Kept by its team");
-    expect(rowWords({ ...base, jobCount: 1, firstRole: "Line cook" })).toEqual({
-      lead: "Hiring: Line cook",
-      open: true,
-      more: null,
-    });
-    expect(
-      rowWords({ ...base, jobCount: 12, firstRole: "Line cook" }).more,
-    ).toBe("12 open roles");
-    expect(
-      rowWords({
-        ...base,
-        jobCount: 3,
-        eventCount: 4,
-        nextEvent: { name: "Bulls Launch", date: "2026-11-19" },
-      }),
-    ).toEqual({
-      lead: "Next: Bulls Launch",
-      open: true,
-      more: "Thu, Nov 19 · 4 upcoming events · 3 open roles",
-    });
-    expect(
-      rowWords({
-        ...base,
-        eventCount: 1,
-        nextEvent: { name: "Bulls Launch", date: "2026-11-19" },
-      }).more,
-    ).toBe("Thu, Nov 19");
-    expect(eventDay("soon")).toBeNull();
-  });
-
-  it("shows a real picture when there is one, and the letters otherwise", () => {
-    const { container } = render(
+  it("shows each organization's logo beside its name, else its letters", () => {
+    render(
       <OrganizationIndex
         organizations={[
-          {
-            ...organizations[0]!,
-            picture: { src: "/events/x.jpg", alt: "Open shop", kind: "photo" },
-          },
-          organizations[1]!,
+          { ...organizations[1]!, mark: "/jobs/brands/tapecon-mark.png" },
+          { ...organizations[0]!, jobCount: 1 },
         ]}
       />,
     );
-    expect(container.querySelector('img[src="/events/x.jpg"]')).not.toBeNull();
-    expect(screen.getByText("ES")).toBeInTheDocument();
+    const workshop = screen.getByRole("row", { name: "Example Workshop" });
+    expect(
+      within(workshop).getByRole("img", { name: "Example Workshop" }),
+    ).toHaveAttribute("src", "/jobs/brands/tapecon-mark.png");
+    const studio = screen.getByRole("row", { name: "Example Studio" });
+    expect(within(studio).queryByRole("img")).toBeNull();
+    expect(studio.querySelector('[data-slot="mark"]')).toHaveTextContent("ES");
+  });
+
+  it("says so when there are no Organizations at all", () => {
+    render(<OrganizationIndex organizations={[]} />);
+    expect(
+      screen.getByRole("heading", { name: "No organizations here yet" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 });

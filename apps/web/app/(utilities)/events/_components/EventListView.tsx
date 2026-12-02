@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import {
@@ -7,15 +6,11 @@ import {
   HubLinks,
   HubNote,
   HubPage,
-  HubRow,
 } from "../../_components/HubPage";
 
-import type {
-  EventListGroup,
-  EventListRow,
-  HostLink,
-  TopicLink,
-} from "@/events/topicPages";
+import { EventGrid } from "./EventGrid";
+
+import type { EventListGroup, HostLink, TopicLink } from "@/events/topicPages";
 
 export interface EventListViewProps {
   readonly title: string;
@@ -28,7 +23,6 @@ export interface EventListViewProps {
   /** Topic links; `currentTopic` marks the topic this page lists. */
   readonly topics: readonly (TopicLink & { count?: number })[];
   readonly currentTopic?: string;
-  readonly showRowTopics?: boolean;
   readonly calendar?: { httpsUrl: string; webcalUrl: string } | null;
   readonly hosts?: readonly HostLink[];
   readonly hostsHeading?: string;
@@ -37,36 +31,6 @@ export interface EventListViewProps {
   /** Answers and links to other pages, after the listings. */
   readonly more?: ReactNode;
   readonly structuredData?: object | null;
-}
-
-function Row({ row, showTopics }: { row: EventListRow; showTopics: boolean }) {
-  return (
-    <HubRow
-      href={row.path}
-      meta={[row.dateLabel, row.timeLabel].filter(Boolean).join(" · ")}
-      title={row.name}
-      detail={
-        <>
-          {row.venue ? `${row.venue} · ` : ""}
-          Hosted by{" "}
-          {row.hostPath ? (
-            <Link href={row.hostPath}>{row.host}</Link>
-          ) : (
-            row.host
-          )}
-        </>
-      }
-      extra={
-        showTopics && row.topics.length > 0
-          ? row.topics.map((topic) => (
-              <Link key={topic.slug} href={topic.path}>
-                {topic.label}
-              </Link>
-            ))
-          : null
-      }
-    />
-  );
 }
 
 /** Every event hub: the events by day or week first, then the rest. */
@@ -78,7 +42,6 @@ export function EventListView({
   emptyText,
   topics,
   currentTopic,
-  showRowTopics = false,
   calendar = null,
   hosts = [],
   hostsHeading = "Who hosts these events",
@@ -147,10 +110,10 @@ export function EventListView({
             id={`group-${group.id}`}
             title={group.label}
             count={group.rows.length}
-            rows={group.rows.map((row) => (
-              <Row key={row.id} row={row} showTopics={showRowTopics} />
-            ))}
-          />
+            rows={[]}
+          >
+            <EventGrid label={group.label} rows={group.rows} />
+          </HubGroup>
         ))
       )}
     </HubPage>

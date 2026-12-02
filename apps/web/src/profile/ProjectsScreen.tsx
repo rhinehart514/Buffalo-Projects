@@ -914,7 +914,7 @@ export function ProjectsScreen({
   }, [router]);
 
   // Someone with nothing of their own still sees what their team shares.
-  // Everyone else starts from what they're after, not from what they made.
+  // Everyone else starts by adding their first project.
   if (
     (view === "projects" || view === "week") &&
     !model.connected &&

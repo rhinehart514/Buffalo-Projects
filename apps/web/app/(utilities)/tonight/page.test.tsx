@@ -1,7 +1,14 @@
-import { render, screen } from "@testing-library/react";
+import { render as renderPage, screen } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import TonightPage from "./page";
+
+/** The events grid keeps its sort in the address, so pages render under nuqs. */
+function render(page: ReactElement) {
+  return renderPage(page, { wrapper: NuqsTestingAdapter });
+}
 
 afterEach(() => vi.useRealTimers());
 

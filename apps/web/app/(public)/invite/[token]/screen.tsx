@@ -5,6 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useCallback, useEffect } from "react";
 
+import {
+  acceptedLanding,
+  acceptedSaying,
+  answerInvite,
+  inviteDoorHref,
+} from "./answer";
+
 import { say } from "@/components/patterns/Say/say";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import {
@@ -18,6 +25,7 @@ import {
 import { Tag } from "@/components/ui/Tag";
 import type { Project, ProjectInviteKind } from "@/domain/projectContract";
 import { Loader2 } from "@/icons";
+import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import { auth } from "@/services/firebaseAuthClient";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -60,23 +68,27 @@ export function InviteScreen({
 
   const respond = useCallback(
     async (accept: boolean) => {
-      if (!auth?.currentUser) {
-        sessionStorage.setItem("pendingInviteToken", token);
-        router.push(`/join?start=account&redirect=/invite/${token}`);
+      const current = auth?.currentUser;
+      if (!current) {
+        // New people come in through /beta and land back here to accept.
+        router.push(inviteDoorHref(token));
         return;
       }
 
       setResponding(true);
       try {
-        const idToken = await auth.currentUser.getIdToken();
-        const res = await fetch(`/api/invites/${token}`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${idToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ action: accept ? "accept" : "decline" }),
-        });
+        // Signed in with no Builder yet: it is made in place, then answered.
+        const res = await answerInvite(async () => {
+          const idToken = await current.getIdToken();
+          return fetch(`/api/invites/${token}`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${idToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ action: accept ? "accept" : "decline" }),
+          });
+        }, ensureOwnBuilder);
 
         if (!res.ok) {
           const data = (await res.json().catch(() => ({}))) as {
@@ -85,12 +97,6 @@ export function InviteScreen({
           };
           if (data.code === "invite_email_mismatch") {
             setWrongEmail(true);
-            return;
-          }
-          if (data.code === "profile_required") {
-            // Signed in but no Builder profile yet: finish setup, then come
-            // back here to accept.
-            router.push(`/join?start=account&redirect=/invite/${token}`);
             return;
           }
           say({
@@ -106,10 +112,10 @@ export function InviteScreen({
           say({
             look: "toast",
             tone: "done",
-            text: "Welcome to the team",
+            text: acceptedSaying(invite.kind, project.title),
             irreversible: true,
           });
-          router.push(isCoOwner ? `/app/${project.id}` : "/app");
+          router.push(acceptedLanding(invite.kind, project.id));
         } else {
           say({
             look: "toast",
@@ -130,7 +136,7 @@ export function InviteScreen({
         setResponding(false);
       }
     },
-    [token, project.id, router, isCoOwner],
+    [token, project.id, project.title, router, invite.kind],
   );
 
   return (
@@ -208,11 +214,10 @@ export function InviteScreen({
             {isLoggedIn === false && (
               <div className="flex flex-col gap-1.5 border-t border-line pt-4">
                 <p className="eyebrow-strong text-ink-3">
-                  Create a free account to accept
+                  Join with your email to accept
                 </p>
                 <p className="text-meta leading-body text-ink-2">
-                  We&rsquo;ll create your account and process the invite in one
-                  step.
+                  The link we email brings you back here to accept.
                 </p>
               </div>
             )}
@@ -239,7 +244,7 @@ export function InviteScreen({
                   ? isCoOwner
                     ? "Accept as co-owner"
                     : "Accept invite"
-                  : "Sign up & accept"}
+                  : "Join to accept"}
               </Button>
 
               {isLoggedIn ? (

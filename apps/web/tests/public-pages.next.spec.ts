@@ -330,15 +330,12 @@ test.describe("Public Pages — Jobs", () => {
 });
 
 test.describe("Public Pages — Join", () => {
-  test("parks the bare route at the Open Cohort interest intake", async ({
-    page,
-  }) => {
+  test("sends the bare route to the builder door", async ({ page }) => {
     await page.goto("/join", { waitUntil: "domcontentloaded" });
 
-    expect(new URL(page.url()).pathname).toBe("/open-cohort");
-    await expect(page.locator("#interest")).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe("/beta");
     await expect(
-      page.getByText(/tell us what would make the room useful/i),
-    ).toHaveCount(0);
+      page.getByRole("textbox", { name: "Email address" }),
+    ).toBeVisible();
   });
 });

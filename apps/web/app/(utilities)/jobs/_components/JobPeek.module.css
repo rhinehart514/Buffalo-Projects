@@ -1,0 +1,6 @@
+/* The source check under a role opened beside the jobs grid. */
+.check {
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}

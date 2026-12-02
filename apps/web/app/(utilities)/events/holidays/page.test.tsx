@@ -1,4 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render as renderPage, screen } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import HolidayThemePage, {
@@ -16,6 +18,11 @@ import {
   adoptEventRecords,
   resetEventRecordsForTests,
 } from "@/events/liveRecords";
+
+/** The events grid keeps its sort in the address, so pages render under nuqs. */
+function render(page: ReactElement) {
+  return renderPage(page, { wrapper: NuqsTestingAdapter });
+}
 
 const template = EVENT_SOURCE_RECORDS.find(
   (record) => record.status === "upcoming",

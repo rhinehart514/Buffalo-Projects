@@ -247,7 +247,7 @@ function StartSession({
                 progress and record what happens next.
               </p>
               <ButtonLink
-                href={`/join?redirect=${encodeURIComponent(`/start/${opportunity.id}`)}`}
+                href={`/signin?redirect=${encodeURIComponent(`/start/${opportunity.id}`)}`}
               >
                 Sign in to start a project
               </ButtonLink>

@@ -15,6 +15,7 @@ import { jobCollectionMetadata } from "../_lib/collections";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { BreadcrumbStep } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { PlacePhoto } from "@/places/PlacePhoto";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { collectionEmployerLinks } from "@/queries/collectionAnswers";
 import { hiringFaqPage } from "@/queries/employerCareers";
@@ -105,6 +106,7 @@ export function FacetJobsPage({
       description={`${jobFacetSummary(page)} ${jobFacetBasis(page.facet)}`}
       projection={page.projection}
       canonicalPath={page.path}
+      photo={page.town ? <PlacePhoto place={page.town.slug} /> : null}
       trail={trail}
       more={
         <>

@@ -16,6 +16,9 @@ Buffalo Projects is **startup ecosystem infrastructure**: the foundation that ma
 
 Newest first. Strategy notes in the untracked `founder/` folder are not commitments until recorded here.
 
+- **12/2: one door for builders.** `/beta` is the only way a new builder gets in; a code from one of our events lets them in there on the spot. `/join` and `/signup` send people to it keeping where they were going, the GitHub import page `/grid` folds into `/builders`, and `/signin` is for people coming back. A signed-in account with no Builder gets one made in place, and an empty `/app` starts with the first project, not with what someone is after.
+- **12/2: one place to edit a Project.** Its page in Projects (`/app/project/...`) holds every owner control: stage, who can see it beside its page, asks, what came in, who took part, sending and removing. The public page `/b/[handle]/[project]` edits nothing and shows its owner an Edit link there. Chosen over editing on the public page because that page is closed to everyone, owners included, while public profiles are, and many Projects have no public page at all. `/app/[id]` opens the editor in one step, for co-owners too.
+- **12/1: pictures on the record.** The logos we already hold from employers' own public pages, and the image a host published for its event, may be shown on our pages; an event image carries a visible credit linking where it came from. A place photo needs a reuse license (CC BY, CC BY-SA or public domain) and its credit always in view.
 - **11/29: builders get the record before the network.** Two months of participation features (asks, credits, responses, vouches, teams, the waitlist) produced 1 recent non-admin account, 0 recent non-admin work entries and 0 outside MCP callers in 7 days. `/builders` and `/asks` are empty, and every builder button ends at the closed beta. The ten drafts built by hand from public evidence (11/26) were too thin and too old to be worth having. So the builder side stops building for a network and builds what one person gets alone. The full rules are under [Builders](#builders).
 - **11/29: Opportunity to Action retired** in favor of the 11/17 frame. The `/shipped` Build area, exhibit and production pages left the public site (see [Frozen](#frozen)).
 - **11/24: how people take part in projects.** Buffalo Projects is the ground, not a studio: it never picks projects, places people, sets terms, takes a stake or matches anyone.
@@ -93,7 +96,7 @@ Not signups, waitlist size or page views.
 
 - Stage is computed from evidence, never typed. Credit needs both sides. Vouches are labeled, never ranked.
 - One Project, many places. A Grid entry, a profile row and a Team view are the same Work Project, never copies.
-- Owners edit in place as a private draft and publish on purpose.
+- Owners edit a Project in one place, its page in Projects, as a private draft, and publish on purpose.
 - Gates: public profiles sit behind `PUBLIC_PROFILES_OPEN`; `/app` sits behind the beta gate.
 
 ### Organizations

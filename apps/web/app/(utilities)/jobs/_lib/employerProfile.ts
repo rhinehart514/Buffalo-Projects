@@ -1,30 +1,18 @@
-import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { jobImageOrganizationKey } from "@/jobs/sourceImages";
 import { isEmployerOwnTier } from "@/jobs/sourceTier";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
-
-// Audited images of the employer's own mark. An ATS vendor's logo or a
-// careers-page photo is not the employer's logo.
-const LOGO_KIND = /(?:^|-)(?:logo|wordmark|mark)$/u;
-const LOGOS = new Map(
-  JOB_SOURCE_IMAGES.filter(
-    (image) => LOGO_KIND.test(image.kind) && !image.kind.startsWith("ats-"),
-  ).map((image) => [
-    jobImageOrganizationKey(image.organization),
-    image.localPath,
-  ]),
-);
+import { organizationMark } from "@/organizations/marks";
 
 /**
  * An absolute URL to the employer's own logo, for JobPosting
- * `hiringOrganization.logo`; null when none was audited. Matched on the
- * employer, never the source, so a board's logo never stands in for an
- * employer listed on it.
+ * `hiringOrganization.logo`: the same mark the page shows (organizations/
+ * marks.ts), null when we hold none. Matched on the employer, never the
+ * source, so a board's logo never stands in for an employer listed on it.
  */
 export function employerLogoUrl(employer: string): string | null {
-  const path = LOGOS.get(jobImageOrganizationKey(employer));
-  return path ? `${SITE_URL}${path}` : null;
+  const mark = organizationMark(employer);
+  return mark ? `${SITE_URL}${mark.src}` : null;
 }
 
 /**

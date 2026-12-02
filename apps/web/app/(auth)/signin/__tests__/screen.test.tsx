@@ -181,8 +181,11 @@ describe("SignInScreen", () => {
     render(<SignInScreen />);
 
     expect(
-      screen.getByRole("heading", { name: "Get in with your email." }),
+      screen.getByRole("heading", { name: "Sign in with your email." }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "New here? Join the beta" }),
+    ).toHaveAttribute("href", "/beta");
     expect(screen.getByLabelText("Email address")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Continue with LinkedIn" }),

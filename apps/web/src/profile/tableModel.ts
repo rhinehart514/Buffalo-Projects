@@ -25,6 +25,7 @@ import {
   type PanelLine,
   type PersonRef,
 } from "./modelShared";
+import { coOwnedRowId } from "./paths";
 import { composePeople, personId, type PersonModel } from "./peopleModel";
 import type { TeamRead } from "./profileApi";
 import type { CoOwnedProject } from "./readContract";
@@ -998,7 +999,7 @@ function coOwnedRows(input: TableInput): ProjectRow[] {
     const level: SharingLevel =
       project.privacy === "encrypted" ? "private" : project.privacy;
     return {
-      id: `co-owned/${project.projectId}`,
+      id: coOwnedRowId(project.projectId),
       workProjectId: project.projectId,
       name: project.title,
       line: project.description || null,

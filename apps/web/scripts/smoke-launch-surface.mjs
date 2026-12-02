@@ -73,19 +73,12 @@ const checks = [
     includes: [],
   },
   {
-    name: "bare join redirects to public cohort information",
+    name: "join redirects to the builder door",
     path: "/join",
     init: { redirect: "manual" },
-    status: 307,
-    redirectTo: "/open-cohort",
+    status: 308,
+    redirectTo: "/beta",
     includes: [],
-  },
-  {
-    name: "explicit account handoff remains available",
-    path: "/join?start=account",
-    init: { redirect: "manual" },
-    status: 200,
-    includes: ["Account handoff", "Preparing your account"],
   },
   {
     name: "Buffalo calendar",

@@ -1,10 +1,12 @@
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import type { ReactNode } from "react";
 
 import { SurfaceProviders } from "../surface-providers";
 
 import { PublicMeasurement } from "@/components/common/PublicMeasurement";
+import { PublicShell } from "@/components/public/PublicShell";
 import { PublicShellFooter } from "@/components/public/PublicShellFooter";
-import { PublicShellNav } from "@/components/public/PublicShellNav";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 
 /**
  * Standalone public utilities own their full viewport without inheriting the
@@ -17,15 +19,18 @@ export default function PublicUtilitiesLayout({
   children: ReactNode;
 }) {
   return (
-    <SurfaceProviders>
-      <div className="bp-system flex min-h-dvh flex-col bg-canvas text-ink">
-        <PublicMeasurement />
-        <PublicShellNav position="sticky" />
-        <div id="main-content" className="flex-1">
-          {children}
+    <NuqsAdapter>
+      <SurfaceProviders>
+        <div className="bp-system flex min-h-dvh flex-col bg-canvas text-ink">
+          <PublicMeasurement />
+          <PublicShell builders={publicProfilesOpen()}>
+          <div id="main-content" className="flex-1">
+            {children}
+          </div>
+          <PublicShellFooter />
+          </PublicShell>
         </div>
-        <PublicShellFooter />
-      </div>
-    </SurfaceProviders>
+      </SurfaceProviders>
+    </NuqsAdapter>
   );
 }

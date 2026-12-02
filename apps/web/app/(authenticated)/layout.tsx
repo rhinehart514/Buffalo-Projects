@@ -13,11 +13,12 @@ import {
   type BuilderPresence,
   type OrganizationTeamAccess,
   builderProfileDecisionPending,
-  builderProfileRedirect,
+  builderProfileNeedsMaking,
   requiresBuilderProfile,
 } from "@/lib/builderProfileGuard";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { BetaScreen } from "@/profile/BetaScreen";
+import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import { LoadingScreen } from "@/profile/LoadingScreen";
 import { Standby } from "@/profile/Standby";
 import { useAuthStore } from "@/stores/authStore";
@@ -279,9 +280,10 @@ function useBuilderPresence(pathname: string): BuilderPresence {
 }
 
 /**
- * Personal workspace routes open Builder onboarding for an account with no
- * Builder. A person on an Organization's team is not forced; Home keeps its
- * explicit "Add your builder profile" path for them.
+ * Personal workspace routes need a Builder. An account confirmed to have none
+ * gets the minimal one made here, then the page opens; nothing sends it away
+ * to set one up. A person on an Organization's team is not given one; Home
+ * keeps its explicit "Add your profile" path for them.
  */
 function BuilderProfileGate({
   builder,
@@ -294,24 +296,63 @@ function BuilderProfileGate({
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const router = useRouter();
   const organizationTeam = useOrganizationTeamAccess(emailVerified);
   const query = searchParams.toString();
   const destination = query ? `${pathname}?${query}` : pathname;
   const decision = { destination, builder, organizationTeam };
-  const redirectTo = builderProfileRedirect(decision);
   const pending = builderProfileDecisionPending(decision);
+  const making = useMadeBuilder(builderProfileNeedsMaking(decision));
 
-  useEffect(() => {
-    if (redirectTo) {
-      router.replace(redirectTo);
-    }
-  }, [redirectTo, router]);
-
-  if (pending || redirectTo) {
-    return <LoadingScreen what={redirectTo ? "your profile" : "your work"} />;
+  if (pending || making.state === "making") {
+    return <LoadingScreen what="your projects" />;
+  }
+  if (making.state === "failed") {
+    return (
+      <LoadingScreen>
+        <Standby
+          status="error"
+          what="your projects"
+          detail="We couldn’t set them up."
+          onRetry={making.retry}
+        />
+      </LoadingScreen>
+    );
   }
   return children;
+}
+
+/** Makes the account's Builder once when `needed`, with a retry if it fails. */
+function useMadeBuilder(needed: boolean): {
+  readonly state: "idle" | "making" | "made" | "failed";
+  readonly retry: () => void;
+} {
+  const [state, setState] = useState<"idle" | "making" | "made" | "failed">(
+    "idle",
+  );
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!needed) {
+      return undefined;
+    }
+    let active = true;
+    setState("making");
+    void ensureOwnBuilder()
+      .catch(() => false)
+      .then((made) => {
+        if (active) {
+          setState(made ? "made" : "failed");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [needed, attempt]);
+
+  return {
+    state: needed && state === "idle" ? "making" : state,
+    retry: () => setAttempt((value) => value + 1),
+  };
 }
 
 /**

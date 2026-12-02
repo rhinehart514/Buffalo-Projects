@@ -11,7 +11,7 @@ export const metadata: Metadata = betaMetadata;
 
 const structuredData = webPageJsonLd({
   url: `${PUBLIC_SITE_URL}/beta`,
-  name: "Join the profiles beta",
+  name: "Join the builders beta",
   description: String(betaMetadata.description),
 });
 

@@ -112,6 +112,12 @@
   padding: 3px 12px;
   font-size: var(--text-control);
 }
+.ui-action.ui-size-xs {
+  min-height: var(--size-tag);
+  padding: 0 8px;
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}
 .ui-action.ui-size-md {
   font-size: var(--text-body);
 }
@@ -799,6 +805,7 @@
 }
 /* Touch targets never drop under 44px. */
 @media (pointer: coarse) {
+  .ui-action.ui-size-xs,
   .ui-action.ui-size-sm,
   .ui-action.ui-size-md,
   .ui-action-icon,
@@ -1161,6 +1168,57 @@
   background: color-mix(in oklch, var(--color-hover), var(--color-ink) 8%);
 }
 
+/* Mark */
+/* An organization: its logo set inside the well, else its two letters. The
+   logo fits whole (contain) with room around it, since most are wordmarks. */
+
+[data-slot="mark"] {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+}
+
+[data-slot="mark"] img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  object-fit: contain;
+}
+
+[data-slot="mark"][data-size="sm"] {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-tag);
+  font-size: var(--text-micro);
+}
+
+[data-slot="mark"][data-size="sm"] img {
+  padding: 3px;
+}
+
+[data-slot="mark"][data-size="lg"] {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-menu);
+  font-size: var(--text-title);
+}
+
+[data-slot="mark"][data-size="lg"] img {
+  padding: 10px;
+}
+
 /* Thumb */
 /* A project's picture, mark or first letter. Moved whole from the profile
    instrument; chips and track labels that place one still do so by
@@ -1408,4 +1466,37 @@ body:has(.bp-system[data-material="workspace"]) {
 .bp-hover-surface:not(:disabled, [aria-disabled="true"]):active {
   scale: 0.98;
   transition-duration: 0ms;
+}
+
+/* ── Freshness ───────────────────────────────────────────────────────── */
+.ui-freshness {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  color: var(--color-ink-2);
+}
+.ui-freshness-sm {
+  width: 12px;
+  height: 12px;
+}
+.ui-freshness-md {
+  width: 16px;
+  height: 16px;
+}
+[data-slot="freshness"][data-state="new"]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-live);
+}
+[data-slot="freshness"][data-state="stale"]::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border: 1.5px dashed var(--color-warn);
+  border-radius: var(--radius-pill);
+}
+[data-slot="freshness"][data-state="closed"] {
+  color: var(--color-ink-3);
 }

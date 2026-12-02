@@ -57,7 +57,7 @@ export async function builderRequest(
 }
 
 /**
- * A signed-in person with no Builder yet (they never finished /join) becomes
+ * A signed-in person with no Builder yet (an account made outside /beta) becomes
  * one on their first Builder action, instead of being told to sign in while
  * signed in. Agent keys always belong to an existing Builder, so only a
  * browser session takes this path; a disabled or deleting account stays out

@@ -1,4 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { render as renderPage, screen, within } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import EventTopicPage, { generateMetadata, generateStaticParams } from "./page";
@@ -10,6 +12,11 @@ import {
   upcomingTopicEvents,
 } from "@/events/topics";
 import { todayIso } from "@/time/buffaloDate";
+
+/** The events grid keeps its sort in the address, so pages render under nuqs. */
+function render(page: ReactElement) {
+  return renderPage(page, { wrapper: NuqsTestingAdapter });
+}
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
