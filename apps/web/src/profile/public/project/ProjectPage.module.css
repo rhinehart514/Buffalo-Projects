@@ -1,7 +1,6 @@
 /*
  * The parts of a project's page the detail view does not draw itself: what
- * an ask says when it opens, the way to answer it, and the owner's own
- * controls in the same places. Lake roles only.
+ * an ask says when it opens and the way to answer it. Lake roles only.
  */
 
 .signals {
@@ -123,20 +122,4 @@
 .alert {
   margin: 0;
   color: var(--color-error-ink);
-}
-
-/* ── The owner's own parts, in the same places ─────────── */
-
-/* They are the Instrument's parts: the scope gives them their colours, and
-   their scale is read here at this page's sizes. */
-.owner {
-  display: grid;
-  gap: 24px;
-  margin-top: 32px;
-  background: transparent;
-  color: var(--color-ink);
-}
-
-.owner a {
-  color: var(--color-link);
 }

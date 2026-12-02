@@ -1,5 +1,7 @@
 import { ProfileRoute } from "./ProfileRoute";
 
+import { publicProfilesOpen } from "@/domain/publicProfiles";
+
 export default function AppHomePage() {
-  return <ProfileRoute />;
+  return <ProfileRoute publicOpen={publicProfilesOpen()} />;
 }

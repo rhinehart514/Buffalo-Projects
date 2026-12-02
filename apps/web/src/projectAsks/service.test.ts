@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { z } from "zod";
 
 import { askCommandSchema } from "./contracts";
 import {
@@ -242,6 +243,56 @@ describe("a Project's asks", () => {
       ),
     ).rejects.toThrow("different Project");
     await expect(listProjectAsks("someone-else", reference)).rejects.toThrow();
+  });
+
+  it("refuses every write from someone who does not own the Project", async () => {
+    const fixture = setup();
+    fixture.seed("builders/stranger", {
+      status: "active",
+      email: "stranger@example.com",
+      privacy: "public",
+    });
+    const draft = await save("ask-1");
+    const published = await publish("ask-1", draft.revision);
+    const asStranger = (command: z.input<typeof askCommandSchema>) =>
+      executeAsk("stranger", askCommandSchema.parse(command));
+    await expect(
+      asStranger({
+        action: "save",
+        id: "ask-2",
+        expectedRevision: 0,
+        projectId: "project",
+        ...words,
+      }),
+    ).rejects.toThrow("Project is unavailable");
+    const writes: z.input<typeof askCommandSchema>[] = [
+      {
+        action: "publish",
+        id: "ask-1",
+        expectedRevision: published.revision,
+        approveExactContent: true,
+      },
+      {
+        action: "resolve",
+        id: "ask-1",
+        expectedRevision: published.revision,
+        resolution: "Taken over",
+      },
+      {
+        action: "withdraw",
+        id: "ask-1",
+        expectedRevision: published.revision,
+      },
+    ];
+    for (const command of writes) {
+      await expect(asStranger(command)).rejects.toThrow(
+        "Record is unavailable",
+      );
+    }
+    expect(await getPublicAsk("ask-1")).toMatchObject({
+      status: "open",
+      text: words.text,
+    });
   });
 
   it("hides an ask whose Project is no longer public, and one whose stored words were altered", async () => {

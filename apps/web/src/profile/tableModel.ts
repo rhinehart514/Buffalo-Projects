@@ -987,6 +987,11 @@ function teammateRows(input: TableInput): ProjectRow[] {
   );
 }
 
+/** The row, and so the page, of a project the person co-owns. */
+export function coOwnedRowId(workProjectId: string): string {
+  return `co-owned/${workProjectId}`;
+}
+
 /**
  * Projects the person co-owns but did not start. They read as the starter's
  * rows do, and carry the Work Project so what comes in on it shows in place
@@ -998,7 +1003,7 @@ function coOwnedRows(input: TableInput): ProjectRow[] {
     const level: SharingLevel =
       project.privacy === "encrypted" ? "private" : project.privacy;
     return {
-      id: `co-owned/${project.projectId}`,
+      id: coOwnedRowId(project.projectId),
       workProjectId: project.projectId,
       name: project.title,
       line: project.description || null,

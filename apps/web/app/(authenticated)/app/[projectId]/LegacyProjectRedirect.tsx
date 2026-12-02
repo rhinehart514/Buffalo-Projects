@@ -4,18 +4,27 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
 
 import fi from "@/profile/Instrument.module.css";
-import { legacyProjectPath } from "@/profile/legacyProjectPath";
+import {
+  legacyProjectPath,
+  type LegacyProjectRead,
+} from "@/profile/legacyProjectPath";
 import { profileApi } from "@/profile/profileApi";
-import type { ImportState } from "@/projectImport/model";
 
-type ReadGrid = (
-  signal: AbortSignal,
-) => Promise<Pick<ImportState, "workProjectIds"> | null>;
+type ReadGrid = (signal: AbortSignal) => Promise<LegacyProjectRead | null>;
 
-/** The person's own Grid: only they can read which entries are theirs. */
-const readGrid: ReadGrid = async () => (await profileApi.read()).state;
+/**
+ * The person's own Grid and the projects they co-own: only they can read
+ * which are theirs.
+ */
+const readGrid: ReadGrid = async () => {
+  const { state, coOwned } = await profileApi.read();
+  return { state, coOwned };
+};
 
-/** Opens the Grid entry a stored project was tied to, else Projects. */
+/**
+ * Opens the Grid entry a stored project was tied to, or the co-owned page of
+ * one someone else started, else Projects.
+ */
 export function OpenLegacyProject({
   projectId,
   read,
@@ -44,8 +53,10 @@ export function OpenLegacyProject({
 }
 
 /**
- * /app/<project id> was the old project page. Who is asking decides whether
- * the id means anything, so it is resolved from the browser, not the server.
+ * /app/<project id> was the old project page, and is still the address the
+ * public project page, the invite landing and agents hand an owner to edit
+ * it. Who is asking decides whether the id means anything, so it is resolved
+ * from the browser, not the server, and replaced in one step.
  */
 export function LegacyProjectRedirect({ projectId }: { projectId: string }) {
   const router = useRouter();
