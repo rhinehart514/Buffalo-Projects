@@ -2,7 +2,7 @@
 
 // The one interaction for getting in, used wherever a signed-out person acts:
 // a role or event page, the alerts bell, cohort and vision forms, the You
-// menu, /signin and /join. Rest pill, opens in place into the field, then one
+// menu, /signin and /beta. Rest pill, opens in place into the field, then one
 // line saying where the link went.
 
 import {

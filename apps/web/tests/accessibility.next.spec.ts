@@ -9,14 +9,9 @@ async function waitForSettledSurface(page: Page, path: string) {
       ).toBeVisible({ timeout: 15_000 });
       break;
     case "/join":
-      await expect(page).toHaveURL(/\/open-cohort$/);
+      await expect(page).toHaveURL(/\/beta$/);
       await expect(
-        page.locator('article[data-material="cohort"]'),
-      ).toBeVisible();
-      await expect(
-        page.getByRole("heading", {
-          name: "Find your people.",
-        }),
+        page.getByRole("textbox", { name: "Email address" }),
       ).toBeVisible();
       break;
     case "/developers":

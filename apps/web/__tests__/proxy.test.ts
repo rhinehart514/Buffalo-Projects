@@ -86,22 +86,37 @@ describe("proxy", () => {
   ])("does not resurrect retired route %s", (path) => {
     expect(proxy(request(path)).headers.has("location")).toBe(false);
   });
-  it("preserves explicit account handoffs and directs public visitors to interest", () => {
-    expect(proxy(request("/join")).headers.get("location")).toContain(
-      "/open-cohort",
-    );
+  it.each([
+    ["/join", "https://buffaloprojects.com/beta"],
+    [
+      "/join?start=account&redirect=%2Fapp",
+      "https://buffaloprojects.com/beta?redirect=%2Fapp",
+    ],
+    [
+      "/join?code=ROOM&redirect=%2Finvite%2Fabc",
+      "https://buffaloprojects.com/beta?redirect=%2Finvite%2Fabc&code=ROOM",
+    ],
+    ["/signup", "https://buffaloprojects.com/beta"],
+    [
+      "/signup?redirect=%2Fapp%2Fsettings&code=ROOM",
+      "https://buffaloprojects.com/beta?redirect=%2Fapp%2Fsettings&code=ROOM",
+    ],
+    ["/grid", "https://buffaloprojects.com/builders"],
+  ])("sends the old door %s to its one home for good", (path, location) => {
+    const response = proxy(request(path));
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe(location);
+    expect(response.headers.get("x-frame-options")).toBe("DENY");
+  });
+  it("keeps the collaboration invite, Organization sign-up and shared views where they are", () => {
     for (const path of [
       "/join?token=invitation",
-      "/join?start=account",
-      "/join?redirect=%2Fapp",
+      "/signup?redirect=%2Forganizations%2Fexample%2Fclaim",
+      "/grid/share-token",
+      "/beta?code=ROOM",
     ]) {
       expect(proxy(request(path)).headers.has("location")).toBe(false);
     }
-    expect(
-      proxy(request("/join?redirect=https://evil.example")).headers.get(
-        "location",
-      ),
-    ).toContain("/open-cohort");
   });
   it("permanently redirects the short policy addresses to /legal", () => {
     for (const path of ["/terms", "/privacy"]) {

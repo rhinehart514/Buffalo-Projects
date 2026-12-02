@@ -927,7 +927,7 @@ export async function updateBuilderProfile(
 
 /**
  * The smallest Builder a signed-in account needs before it can act: a name and
- * a handle from the email, no project. Signing up through /join makes one; an
+ * a handle from the email, no project. Opening an emailed link makes one; an
  * account that skipped it (a steward, an abandoned join, an agent-made
  * account) gets one the first time it does something only a Builder can do,
  * such as asking about a job. A taken handle is retried with a short suffix.

@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Input } from "@/components/ui/Input";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
+import { authReturnPath } from "@/lib/authReturnPath";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
 import styles from "@/profile/Instrument.module.css";
@@ -85,14 +86,17 @@ export function JoinPage({ film }: { film: JoinFilm | null }) {
   const initialize = useAuthStore((store) => store.initialize);
   const [source, setSource] = useState<JoinSource>("direct");
   const [code, setCode] = useState("");
+  const [returnTo, setReturnTo] = useState<string | null>(null);
 
   useEffect(() => {
     void initialize();
   }, [initialize]);
 
   useEffect(() => {
-    setSource(joinSourceFrom(window.location.search));
-    setCode(new URLSearchParams(window.location.search).get("code") ?? "");
+    const params = new URLSearchParams(window.location.search);
+    setSource(joinSourceFrom(params));
+    setCode(params.get("code") ?? "");
+    setReturnTo(authReturnPath(params.get("redirect")));
   }, []);
 
   const account: JoinAccount =
@@ -109,6 +113,7 @@ export function JoinPage({ film }: { film: JoinFilm | null }) {
       account={account}
       source={source}
       code={code}
+      returnTo={returnTo}
       film={film}
       api={liveJoinApi}
     />
@@ -130,6 +135,7 @@ export function JoinScreen({
   account,
   source,
   code = "",
+  returnTo = null,
   film,
   api,
 }: {
@@ -137,6 +143,8 @@ export function JoinScreen({
   source: JoinSource;
   /** A room code from `?code=`, so a QR code in the room fills it in. */
   code?: string;
+  /** Where the person was going (`?redirect=`), checked to stay on this site. */
+  returnTo?: string | null;
   film: JoinFilm | null;
   api: JoinApi;
 }) {
@@ -161,13 +169,14 @@ export function JoinScreen({
     <div className={cn(styles["screen"], local["page"])} data-instrument="">
       <div className={local["grid"]}>
         <div className={local["lead"]}>
-          <p className={local["mark"]}>Profiles beta</p>
+          <p className={local["mark"]}>Builders beta</p>
           <h1 className={local["title"]}>
-            In Buffalo, your work is your network.
+            What you’re making, kept true in one place.
           </h1>
           <p className={local["what"]}>
-            Buffalo Projects is a free profile for whatever you’re making. Use
-            it to get hired, enter competitions, and find people to build with.
+            Buffalo Projects keeps the record of what you’re making: where it
+            stands, read from what you already use and checked every night, and
+            what you need. Private until you publish it.
           </p>
           {film ? (
             <figure className={local["film"]}>
@@ -195,6 +204,7 @@ export function JoinScreen({
               account={account}
               source={source}
               code={code}
+              returnTo={returnTo}
               api={api}
             />
           </div>
@@ -213,9 +223,10 @@ export function JoinScreen({
         </div>
         <section className={local["answers"]} aria-label="Before you join">
           <Answer title="What you get">
-            A profile for what you’re making: your projects, your work and what
-            you’re after, on one public page you edit where it stands. Jobs and
-            events stay open to you while you wait.
+            Your projects in one place: what’s live, what broke, what shipped
+            this week. One link a program, employer or customer can trust, every
+            line showing where it came from. An ask on a project when you need a
+            hand. Jobs and events stay open to you while you wait.
           </Answer>
           <Answer title="When you get in">
             Right away with a code from one of our events. Otherwise we let
@@ -243,11 +254,13 @@ function Step({
   account,
   source,
   code: given,
+  returnTo,
   api,
 }: {
   account: JoinAccount;
   source: JoinSource;
   code: string;
+  returnTo: string | null;
   api: JoinApi;
 }) {
   const [standing, setStanding] = useState<Standing>({ kind: "loading" });
@@ -292,6 +305,7 @@ function Step({
         <EmailDoorField
           className={local["door"]}
           startOpen
+          {...(returnTo ? { returnTo } : {})}
           actionLabel={typed ? "Get in" : "Join the waitlist"}
           submitLabel={typed ? "Get in" : "Join the waitlist"}
           intent={{
@@ -342,12 +356,12 @@ function Step({
         <div className={local["state"]}>
           <p className={local["statement"]}>You’re in.</p>
           <p className={local["muted"]}>
-            Your profile is ready. You can publish it and use the rest of
-            Buffalo Projects.
+            Your projects are ready. Add what you’re making; it stays private
+            until you publish it.
           </p>
           <div className={local["moves"]}>
-            <Link href="/app" className={styles["primary"]}>
-              Open your profile
+            <Link href={returnTo ?? "/app"} className={styles["primary"]}>
+              {returnTo ? "Carry on" : "Open your projects"}
             </Link>
           </div>
         </div>

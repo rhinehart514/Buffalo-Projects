@@ -1,236 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useState } from "react";
 
-import { AddProject } from "./AddProject";
+import { AddProject, type Way } from "./AddProject";
 import styles from "./Instrument.module.css";
 import { useNewJobs, type NewJob } from "./jobsFeed";
 import { DAY, KIND_WORD } from "./listsModel";
-import { Line } from "./OfferingComposer";
-import { useOwnPageHref } from "./PublicPageLink";
 import start from "./Start.module.css";
 import type { CallRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 import { kindOrder } from "@/calls/model";
-import { say } from "@/components/patterns/Say/say";
-import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Thumb } from "@/components/ui/Thumb";
-import { ClientRequestError } from "@/lib/http/clientRequest";
-import { cn } from "@/lib/utils";
-import { WANT_WORDS, type WantKind } from "@/wants/contracts";
+import type { WantKind } from "@/wants/contracts";
 
 /**
- * Where a Profile starts for someone with nothing on it yet. It asks what they
- * are after first, then offers the one thing that answer needs, on a sheet:
- * their resume for a job, their shop for clients, their idea for anything
- * they want to make. What fits shows beside it as soon as there is
- * something to fit.
+ * Where a Profile starts for someone with nothing on it yet: their first
+ * project. The record comes before anything else (docs/product.md, 11/29), so
+ * the one move is adding what they make, by its address, from GitHub, or as
+ * an idea. What is live in Buffalo shows beside it, ordered by anything they
+ * said they were after before.
  */
-
-const ORDER: readonly WantKind[] = [
-  "job",
-  "internship",
-  "clients",
-  "collaborator",
-  "money",
-  "users",
-  "skill",
-];
-
-/** What answering each one gets them, in a line. */
-const GETS: Record<WantKind, string> = {
-  job: "Roles in Buffalo that fit what you’ve done",
-  internship: "Internships open now, and the ones that fit you",
-  clients: "Ways to sell to the county, UB and the state, and markets",
-  collaborator: "Build nights and people making things",
-  money: "Grants, pitch nights and ways in",
-  users: "Places to show it to people",
-  skill: "Classes, workshops and free ways in",
-};
-
-type Step = "past" | "shop" | "idea";
-
-/** The one thing each answer needs next. */
-function stepFor(want: WantKind): Step {
-  return want === "job" || want === "internship"
-    ? "past"
-    : want === "clients" || want === "users"
-      ? "shop"
-      : "idea";
-}
-
-/** What each step asks for, and the move that opens it. */
-const STEP: Record<Step, { line: string; move: string }> = {
-  past: {
-    line: "Paste your resume, or a few lines about work you’ve done, and roles that fit come first.",
-    move: "Paste your resume",
-  },
-  shop: {
-    line: "Add what you sell, with its web address if it has one, and ways to sell it here come first.",
-    move: "Add your shop or service",
-  },
-  idea: {
-    line: "Name what you want to make. Only you see it until you share it.",
-    move: "Add your idea",
-  },
-};
-
-const PROBLEM = "That didn’t save. Try again.";
-
-function failureText(failure: Error): string {
-  return failure instanceof ClientRequestError ? failure.message : PROBLEM;
-}
-
-/** Paste a resume, or a few lines about the work they've done, on a sheet. */
-function PastSheet({
-  model,
-  actions,
-  onClose,
-}: {
-  model: TableModel;
-  actions: ProfileActions;
-  onClose: () => void;
-}) {
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const field = useRef<HTMLTextAreaElement>(null);
-  const kept = model.background;
-
-  async function keep(event: FormEvent) {
-    event.preventDefault();
-    if (!text.trim()) {
-      // Pressed with nothing to read: say what it needs, where to type it.
-      setProblem(
-        "Paste your resume, or a few lines about work you’ve done, then press the button.",
-      );
-      field.current?.focus();
-      return;
-    }
-    setBusy(true);
-    setProblem(null);
-    try {
-      await actions.saveBackground({ text });
-      say({ text: "Kept. Only you can see it.", irreversible: true });
-      onClose();
-    } catch (failure) {
-      setProblem(
-        failureText(failure instanceof Error ? failure : new Error(PROBLEM)),
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Sheet
-      title={kept.saidAt ? "Replace your work so far" : "Your work so far"}
-      locked={busy}
-      initialFocus={field}
-      onClose={onClose}
-    >
-      <form
-        className={sheet["composer"]}
-        noValidate
-        onSubmit={(event) => void keep(event)}
-      >
-        <div className={sheet["body"]}>
-          <Line
-            label="Your resume, or a few lines about work you’ve done"
-            problem={problem}
-          >
-            <textarea
-              ref={field}
-              className={start["resume"]}
-              aria-label="Your resume, or a few lines about work you’ve done"
-              aria-invalid={Boolean(problem)}
-              rows={8}
-              maxLength={20_000}
-              placeholder={
-                "Office Assistant, Example Company\nJan 2019 to Oct 2026\nAnswered phones and kept the schedule"
-              }
-              value={text}
-              onChange={(event) => {
-                setText(event.target.value);
-                setProblem(null);
-              }}
-            />
-          </Line>
-        </div>
-        <div className={sheet["foot"]}>
-          <p className={sheet["promise"]}>
-            Email, phone, address and links are left out. Only you see this.
-          </p>
-          <Button variant="move-quiet" disabled={busy} onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            variant="move"
-            type="submit"
-            working={busy ? "Reading" : undefined}
-          >
-            {kept.saidAt ? "Replace" : "Find what fits"}
-          </Button>
-        </div>
-      </form>
-    </Sheet>
-  );
-}
-
-/** The roles read from what they pasted, and whether their page shows them. */
-function KeptRoles({
-  model,
-  actions,
-}: {
-  model: TableModel;
-  actions: ProfileActions;
-}) {
-  const kept = model.background;
-  if (kept.roles.length === 0) {
-    return null;
-  }
-  return (
-    <section className={start["kept"]} aria-label="What you’ve done">
-      <h2 className={start["head"]}>What you’ve done</h2>
-      <ol className={start["roles"]}>
-        {kept.roles.map((role) => (
-          <li key={`${role.title}\n${role.when ?? ""}`}>
-            <span>{role.title}</span>
-            <span className={start["quiet"]}>
-              {[role.at, role.when].filter(Boolean).join(" · ")}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <button
-        type="button"
-        className={cn(styles["choice"], start["choice"])}
-        aria-pressed={kept.shown}
-        onClick={() => {
-          void actions.saveBackground({ shown: !kept.shown }).then(
-            () =>
-              say({
-                text: kept.shown
-                  ? "Your page no longer shows these."
-                  : "Your page shows these roles. Never the rest of what you pasted.",
-                irreversible: true,
-              }),
-            () => say({ text: PROBLEM, keep: true, irreversible: true }),
-          );
-        }}
-      >
-        <span>Show these roles on your page</span>
-        <span className={start["gets"]}>
-          {kept.shown ? "Shown" : "Only you see them"}
-        </span>
-      </button>
-    </section>
-  );
-}
 
 /** What each answer puts first, said above the preview. */
 const SEES: Record<WantKind, string> = {
@@ -404,102 +197,43 @@ export function Start({
   model: TableModel;
   actions: ProfileActions;
 }) {
-  const first = model.wants.wants[0] ?? null;
-  const [want, setWant] = useState<WantKind | null>(first);
-  // Pointing at an answer shows what it brings before choosing it.
-  const [peek, setPeek] = useState<WantKind | null>(null);
-  // The sheet the next step opens, or someone who made something already.
-  const [open, setOpen] = useState<Step | null>(null);
-  const step = want ? stepFor(want) : null;
-  const shown = peek ?? want;
-  const kept = model.background;
-  const page = useOwnPageHref();
-
-  function choose(next: WantKind) {
-    setWant(next);
-    const rest = model.wants.wants.filter((item) => item !== next);
-    void actions
-      .saveWants({ wants: [next, ...rest], terms: model.wants.terms })
-      .catch(() =>
-        say({
-          text: "Couldn’t save what you’re after. Nothing changed.",
-          keep: true,
-          irreversible: true,
-        }),
-      );
-  }
+  const [open, setOpen] = useState<Way | null>(null);
+  // A stored answer still orders what is live beside it; nothing asks for one.
+  const want = model.wants.wants[0] ?? null;
 
   return (
     <div className={start["start"]}>
       <div className={start["ask"]}>
         <div className={start["question"]}>
-          <h1 className={styles["display"]}>What are you after?</h1>
+          <h1 className={styles["display"]}>Add your first project</h1>
           <p className={start["lede"]}>
-            Pick one. Buffalo’s roles, events and ways in line up behind it.
-            Change it any time.
+            Paste its address: a site, a shop, a page about it. We read its name
+            and picture from the page. Only you see it until you publish.
           </p>
         </div>
-        <ul className={styles["choices"]} onPointerLeave={() => setPeek(null)}>
-          {ORDER.map((kind) => (
-            <li key={kind}>
-              <button
-                type="button"
-                className={cn(styles["choice"], start["choice"])}
-                aria-pressed={want === kind}
-                onClick={() => choose(kind)}
-                onPointerEnter={() => setPeek(kind)}
-                onFocus={() => setPeek(kind)}
-                onBlur={() => setPeek(null)}
-              >
-                <span>{WANT_WORDS[kind].choice}</span>
-                <span className={start["gets"]}>{GETS[kind]}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-
         <div className={start["next"]}>
-          {step ? (
-            <>
-              <p>{STEP[step].line}</p>
-              <Button variant="move" onClick={() => setOpen(step)}>
-                {step === "past" && kept.saidAt
-                  ? "Paste it again"
-                  : STEP[step].move}
-              </Button>
-            </>
-          ) : (
-            <Button variant="move-quiet" onClick={() => setOpen("shop")}>
-              <Icon name="plus" />
-              Add something you’ve made
+          <Button variant="move" onClick={() => setOpen("address")}>
+            <Icon name="plus" />
+            Paste a link
+          </Button>
+          <div className={start["ways"]}>
+            <Link href="/app/import" className={styles["quiet"]}>
+              Connect GitHub
+            </Link>
+            <Button variant="move-quiet" onClick={() => setOpen("name")}>
+              It’s still an idea
             </Button>
-          )}
+          </div>
         </div>
-
-        {step === "past" ? <KeptRoles model={model} actions={actions} /> : null}
-
-        {page && (want || kept.saidAt) ? (
-          <p className={start["lede"]}>
-            What you&rsquo;re after and your past roles live on your page.
-            Change them there any time, and choose what visitors see.{" "}
-            <Link href={page}>Open your page</Link>
-          </p>
-        ) : null}
       </div>
 
-      <BuffaloNow calls={model.calls} want={shown} />
+      <BuffaloNow calls={model.calls} want={want} />
 
-      {open === "past" ? (
-        <PastSheet
-          model={model}
-          actions={actions}
-          onClose={() => setOpen(null)}
-        />
-      ) : open ? (
+      {open ? (
         <AddProject
           actions={actions}
           rows={model.rows}
-          start={open === "idea" ? "name" : "address"}
+          start={open}
           onClose={() => setOpen(null)}
         />
       ) : null}
