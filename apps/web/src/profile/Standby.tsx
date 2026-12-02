@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
+import { ensureOwnBuilder } from "./ensureBuilder";
 import styles from "./Instrument.module.css";
 
 import { Button } from "@/components/ui/Button";
-import { builderProfileStartPath } from "@/lib/builderProfileGuard";
 
 /** What a screen says when it has no table to show yet. */
 export function Standby({
@@ -86,16 +87,46 @@ export function Standby({
           <p className={styles["muted"]}>
             Add one and your projects start here.
           </p>
-          <div className={styles["actions"]}>
-            <Link
-              href={builderProfileStartPath("/app")}
-              className={styles["primary"]}
-            >
-              Add your profile
-            </Link>
-          </div>
+          <AddOwnProfile />
         </>
       )}
     </div>
+  );
+}
+
+/** Makes the person's own Builder here, then opens their projects. */
+function AddOwnProfile() {
+  const [working, setWorking] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function add() {
+    setWorking(true);
+    setFailed(false);
+    const made = await ensureOwnBuilder().catch(() => false);
+    if (made) {
+      window.location.assign("/app");
+      return;
+    }
+    setFailed(true);
+    setWorking(false);
+  }
+
+  return (
+    <>
+      <div className={styles["actions"]}>
+        <Button
+          variant="move"
+          working={working ? "Adding" : undefined}
+          onClick={() => void add()}
+        >
+          Add your profile
+        </Button>
+      </div>
+      {failed ? (
+        <p className={styles["muted"]} role="alert">
+          That didn’t go through. Try again.
+        </p>
+      ) : null}
+    </>
   );
 }

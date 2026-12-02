@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   builderProfileDecisionPending,
-  builderProfileRedirect,
-  builderProfileStartPath,
+  builderProfileNeedsMaking,
   requiresBuilderProfile,
 } from "./builderProfileGuard";
 
@@ -17,46 +16,40 @@ describe("builder profile guard", () => {
     expect(requiresBuilderProfile("/app/settingsx")).toBe(true);
   });
 
-  it("returns to the original destination after setup", () => {
-    expect(builderProfileStartPath("/app/team?x=1")).toBe(
-      "/join?start=account&redirect=%2Fapp%2Fteam%3Fx%3D1",
-    );
-  });
-
-  it("redirects only a confirmed Builder-less account with no Organization team", () => {
+  it("makes a Builder in place only for a confirmed Builder-less account with no Organization team", () => {
     const destination = "/app";
     expect(
-      builderProfileRedirect({
+      builderProfileNeedsMaking({
         destination,
         builder: "absent",
         organizationTeam: "none",
       }),
-    ).toBe("/join?start=account&redirect=%2Fapp");
+    ).toBe(true);
     for (const builder of ["present", "unknown", "checking"] as const) {
       expect(
-        builderProfileRedirect({
+        builderProfileNeedsMaking({
           destination,
           builder,
           organizationTeam: "none",
         }),
-      ).toBeNull();
+      ).toBe(false);
     }
     for (const organizationTeam of ["some", "checking"] as const) {
       expect(
-        builderProfileRedirect({
+        builderProfileNeedsMaking({
           destination,
           builder: "absent",
           organizationTeam,
         }),
-      ).toBeNull();
+      ).toBe(false);
     }
     expect(
-      builderProfileRedirect({
+      builderProfileNeedsMaking({
         destination: "/organizations/x/claim",
         builder: "absent",
         organizationTeam: "none",
       }),
-    ).toBeNull();
+    ).toBe(false);
   });
 
   it("holds rendering only while the decision is still open", () => {

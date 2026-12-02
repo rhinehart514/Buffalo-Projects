@@ -1,8 +1,10 @@
 import { AccountDeletionOwnershipError } from "@/builders/deletion";
 import { performBuilderAccountDeletion } from "@/builders/deletionWorkflow";
+import { createEnsureOwnBuilderHandler } from "@/builders/ensureOwn";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder, toClientSafeBuilder } from "@/builders/service";
 import { CACHE_CONTROL } from "@/lib/http/cache";
+import { enforce } from "@/lib/http/rateLimit";
 import {
   hasRecentAuth,
   RECENT_AUTH_REQUIRED_CODE,
@@ -24,6 +26,15 @@ export async function GET(request: Request) {
 
   return jsonResponse({ builder: toClientSafeBuilder(builder) });
 }
+
+export const POST = createEnsureOwnBuilderHandler({
+  verify: (request) => verifyBuilderSubject(request),
+  limit: (uid) => enforce("api.write", uid),
+  hasBuilder: async (uid) => Boolean(await getBuilder(uid)),
+  // Loaded on use: the workflow pulls in project storage the reads here don't need.
+  make: async (subject) =>
+    (await import("@/builders/workflow")).ensureMinimalBuilder(subject),
+});
 
 export async function DELETE(request: Request) {
   const decoded = await verifyBuilderSubject(request, { allowDeleting: true });

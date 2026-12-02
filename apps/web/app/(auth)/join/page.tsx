@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-import { JoinScreen } from "./screen";
+import { JoinTokenInvite } from "./JoinTokenInvite";
 
 export const metadata: Metadata = {
   title: "Join",
-  description:
-    "Start with your email. One link makes your Buffalo Projects account.",
+  description: "Set a password for the account you were invited to.",
   robots: {
     index: false,
     follow: false,
@@ -15,21 +14,21 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function JoinPage() {
-  return (
-    <Suspense
-      fallback={
-        <div
-          className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 bg-canvas px-4 text-center text-ink"
-          role="status"
-          aria-live="polite"
-        >
-          <span aria-hidden className="size-2 rounded-full bg-ink-2" />
-          <p className="text-body text-ink-2">Preparing your account…</p>
-        </div>
-      }
-    >
-      <JoinScreen />
-    </Suspense>
-  );
+/**
+ * Only a collaboration invite (?token=) is answered here. Everything else
+ * that used to start on /join starts on /beta; the proxy sends it there
+ * before this page renders, and this is the fallback.
+ */
+export default async function JoinPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const raw = params["token"];
+  const token = Array.isArray(raw) ? raw[0] : raw;
+  if (!token) {
+    redirect("/beta");
+  }
+  return <JoinTokenInvite token={token} />;
 }

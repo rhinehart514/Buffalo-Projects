@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { retiredBuildAreaRedirect } from "@/components/public/asksIndex";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
+import { authReturnPath } from "@/lib/authReturnPath";
+import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
 import { legacyAppRedirect } from "@/profile/legacyAppPaths";
 import { legacyJobsEditionPath } from "@/reports/jobsEditionPaths";
 
@@ -33,21 +35,28 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
 }
 
 /**
- * `/join` supports explicit collaboration and account handoffs.
- * Public cohort interest starts on the dedicated Open Cohort route.
+ * The one door for a new builder is /beta. /join and /signup send people
+ * there for good, carrying where they were going (`redirect`) and a room code
+ * (`code`). A collaboration invite (/join?token=) still sets its password on
+ * /join, and an Organization claim still signs up on /signup without a Builder.
  */
-function isAccountHandoff(request: NextRequest): boolean {
-  const token = request.nextUrl.searchParams.get("token");
-  if (token) {
-    return true;
+function builderDoorRedirect(request: NextRequest): URL | null {
+  const { pathname, searchParams } = request.nextUrl;
+  const join = pathname === "/join" && !searchParams.get("token");
+  const signup =
+    pathname === "/signup" &&
+    !isResourceAccessRedirect(authReturnPath(searchParams.get("redirect")));
+  if (!join && !signup) {
+    return null;
   }
-
-  if (request.nextUrl.searchParams.get("start") === "account") {
-    return true;
+  const beta = new URL("/beta", request.url);
+  for (const key of ["redirect", "code"] as const) {
+    const value = searchParams.get(key);
+    if (value) {
+      beta.searchParams.set(key, value);
+    }
   }
-
-  const redirect = request.nextUrl.searchParams.get("redirect");
-  return Boolean(redirect?.startsWith("/") && !redirect.startsWith("//"));
+  return beta;
 }
 
 const PROTECTED_PATHS = ["/app", "/admin"] as const;
@@ -93,9 +102,16 @@ export function proxy(request: NextRequest) {
     );
   }
 
-  if (pathname === "/join" && !isAccountHandoff(request)) {
+  const door = builderDoorRedirect(request);
+  if (door) {
+    return applySecurityHeaders(NextResponse.redirect(door, 308));
+  }
+
+  // The page that sold the project import folded into /builders. Shared
+  // views at /grid/[token] stay where they are.
+  if (pathname === "/grid" || pathname === "/grid/") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/open-cohort", request.url), 307),
+      NextResponse.redirect(new URL("/builders", request.url), 308),
     );
   }
 

@@ -65,7 +65,7 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
     });
     // The signin form should be visible
     await expect(
-      page.getByRole("heading", { name: "Get in with your email." }),
+      page.getByRole("heading", { name: "Sign in with your email." }),
     ).toBeVisible();
     await expect(
       page.getByRole("textbox", { name: "Email address" }),

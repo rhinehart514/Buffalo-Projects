@@ -12,7 +12,6 @@ import {
 } from "@/composition/publicBuilderDirectory";
 import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
-import { builderProfileStartPath } from "@/lib/builderProfileGuard";
 import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
@@ -154,7 +153,7 @@ function BuilderRow({ entry }: { entry: PublicBuilderDirectoryEntry }) {
   );
 }
 
-// What one builder gets alone, before anyone else is here.
+// What one builder gets alone, before anyone else is here. /beta says the same.
 const WHAT_YOU_GET = [
   [
     "See where things stand",
@@ -170,11 +169,15 @@ const WHAT_YOU_GET = [
   ],
 ] as const;
 
-/** The way in, told as it is: the waitlist while the beta is closed. */
+/**
+ * The way in is always /beta, told as it is: the waitlist while the beta is
+ * closed. A code from one of our events gets a person in there on the spot.
+ */
 function startAction(betaOpen: boolean): { href: string; label: string } {
-  return betaOpen
-    ? { href: builderProfileStartPath("/app"), label: "Start your record" }
-    : { href: "/beta", label: "Join the waitlist" };
+  return {
+    href: "/beta",
+    label: betaOpen ? "Start your record" : "Join the waitlist",
+  };
 }
 
 function BuilderDoor({
@@ -193,8 +196,9 @@ function BuilderDoor({
           : "Builder pages aren’t public yet."}
       </h2>
       <p>
-        Bring what you’re making: code, a shop, a show, a mural. It stays
-        private until you publish it.
+        Keep the record of what you’re making, where it stands and what you
+        need: code, a shop, a show, a mural. It stays private until you publish
+        it.
       </p>
       <ol className={styles["reasons"]}>
         {WHAT_YOU_GET.map(([name, detail]) => (

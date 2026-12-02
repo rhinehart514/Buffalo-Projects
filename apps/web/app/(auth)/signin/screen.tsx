@@ -199,6 +199,10 @@ export function SignInScreen() {
   const linkedInHref = redirect
     ? `/api/auth/linkedin?redirect=${encodeURIComponent(redirect)}`
     : "/api/auth/linkedin";
+  // New builders come in through /beta, the one door, keeping where they go.
+  const betaHref = redirect
+    ? `/beta?redirect=${encodeURIComponent(redirect)}`
+    : "/beta";
 
   if (
     user &&
@@ -235,7 +239,7 @@ export function SignInScreen() {
           ? context.title
           : passwordOpen && !linkSent
             ? "Sign in with your password."
-            : "Get in with your email."
+            : "Sign in with your email."
       }
       lead={
         isManagementAccess
@@ -250,6 +254,11 @@ export function SignInScreen() {
             {!isManagementAccess ? (
               <DoorTextAction href={linkedInHref}>
                 Continue with LinkedIn
+              </DoorTextAction>
+            ) : null}
+            {!isManagementAccess && !passwordOpen ? (
+              <DoorTextAction href={betaHref}>
+                New here? Join the beta
               </DoorTextAction>
             ) : null}
             <DoorTextAction

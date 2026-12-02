@@ -89,8 +89,10 @@ test.describe("Responsive — Mobile Viewport", () => {
 
   test("join page stays usable on mobile", async ({ page }) => {
     await page.goto("/join", { waitUntil: "domcontentloaded" });
-    expect(new URL(page.url()).pathname).toBe("/open-cohort");
-    await expect(page.getByRole("button", { name: "Sign up" })).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe("/beta");
+    await expect(
+      page.getByRole("button", { name: "Join the waitlist" }),
+    ).toBeVisible();
 
     // No horizontal overflow
     const scrollWidth = await page.evaluate(

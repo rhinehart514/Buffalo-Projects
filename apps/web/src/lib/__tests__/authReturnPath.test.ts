@@ -31,6 +31,7 @@ describe("authReturnPath", () => {
     "/signin?redirect=/app",
     "/signup/",
     "/join?start=account",
+    "/beta?code=ROOM",
     "/app/../signin",
     "/%73ignin",
   ])("rejects an unsafe or looping destination %s", (path) => {

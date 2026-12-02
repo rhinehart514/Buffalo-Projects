@@ -3,6 +3,7 @@ const AUTH_PATHS = new Set([
   "/signin",
   "/signup",
   "/join",
+  "/beta",
   "/linkedin-complete",
 ]);
 

@@ -31,7 +31,7 @@ test.describe("Auth pages (Next)", () => {
   }) => {
     await page.goto("/signin");
     await expect(
-      page.getByRole("heading", { name: "Get in with your email." }),
+      page.getByRole("heading", { name: "Sign in with your email." }),
     ).toBeVisible();
 
     // One open email field and the send-link action.
@@ -105,7 +105,7 @@ test.describe("Auth pages (Next)", () => {
     await page.goto("/signin", { waitUntil: "domcontentloaded" });
 
     await expect(
-      page.getByRole("heading", { name: "Get in with your email." }),
+      page.getByRole("heading", { name: "Sign in with your email." }),
     ).toBeVisible();
     expect(hydrationMessages).toEqual([]);
   });

@@ -108,25 +108,23 @@ export function VouchDoneState({
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
                 <p className="eyebrow-strong text-ink-3">
-                  Build a public work page with vouches
+                  Making something too?
                 </p>
                 <p className="font-sans text-body font-medium text-ink">
-                  Show what you shipped.
+                  Keep the record of what you’re making.
                 </p>
                 <p className="text-control leading-body text-ink-2">
-                  Log shipped work, collect vouches, and share the page.
+                  Where it stands, checked every night, and what you need.
+                  Private until you publish it.
                 </p>
               </div>
               <ButtonLink
-                render={<Link href="/join" />}
+                render={<Link href="/beta" />}
                 className="w-full"
                 size="md"
               >
-                Start building
+                Join the beta
               </ButtonLink>
-              <p className="text-center text-meta text-ink-3">
-                3 minutes to set up.
-              </p>
             </div>
           </div>
         </Card>

@@ -46,7 +46,6 @@
     "/events/venue/[slug]",
     "/exhibits/[id]",
     "/field",
-    "/grid",
     "/grid/[token]",
     "/guides/ai-events-buffalo",
     "/guides/buffalo-jobs",

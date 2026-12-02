@@ -20,37 +20,27 @@ export function requiresBuilderProfile(destination: string): boolean {
   );
 }
 
-/** The account handoff that creates a Builder and returns to `destination`. */
-export function builderProfileStartPath(destination: string): string {
-  const query = new URLSearchParams({
-    start: "account",
-    redirect: destination,
-  });
-  return `/join?${query.toString()}`;
-}
-
 /**
- * Decide whether the authenticated shell must send this account to Builder
- * onboarding before rendering `destination`.
+ * Whether the authenticated shell must make this account's Builder before
+ * rendering `destination`. It makes it in place, the same minimal Builder an
+ * emailed link makes, and never sends the person somewhere else to do it.
  *
- * Only an account confirmed to have no Builder and no Organization team is
- * redirected. A failed read (`unknown`) never redirects: the workspace keeps
- * its explicit "Add your builder profile" path rather than trapping a person
- * in onboarding because a request failed. People on an Organization's team keep
- * that same explicit path instead of being forced.
+ * Only an account confirmed to have no Builder and no Organization team
+ * qualifies. A failed read (`unknown`) never does: the workspace keeps its
+ * explicit "Add your builder profile" path rather than writing because a
+ * request failed. People on an Organization's team keep that same explicit
+ * path instead of being given a Builder they didn't ask for.
  */
-export function builderProfileRedirect(input: {
+export function builderProfileNeedsMaking(input: {
   readonly destination: string;
   readonly builder: BuilderPresence;
   readonly organizationTeam: OrganizationTeamAccess;
-}): string | null {
-  if (!requiresBuilderProfile(input.destination)) {
-    return null;
-  }
-  if (input.builder !== "absent" || input.organizationTeam !== "none") {
-    return null;
-  }
-  return builderProfileStartPath(input.destination);
+}): boolean {
+  return (
+    requiresBuilderProfile(input.destination) &&
+    input.builder === "absent" &&
+    input.organizationTeam === "none"
+  );
 }
 
 /** Whether the shell should hold rendering until the decision settles. */

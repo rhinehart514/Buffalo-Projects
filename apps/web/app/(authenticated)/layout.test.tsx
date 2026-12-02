@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { getAuth } from "firebase/auth";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {
@@ -107,17 +107,53 @@ function stubTeams(organizationTeams: number) {
 }
 
 describe("builder profile path", () => {
-  it("sends an account with no Builder to profile setup and returns it here", async () => {
-    stubBuilderRead(Response.json({ builder: null }));
+  it("makes the Builder for a signed-in account with none and opens the workspace, never bouncing", async () => {
+    const fetchMock = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url === "/api/account/beta") {
+          return Response.json({ admitted: true });
+        }
+        if (url === "/api/builder/me" && init?.method === "POST") {
+          return Response.json({ created: true }, { status: 201 });
+        }
+        return Response.json({ builder: null });
+      },
+    );
+    vi.stubGlobal("fetch", fetchMock);
     stubTeams(0);
     const replace = vi.fn();
     renderAt("/app", <p>Personal workspace</p>, replace);
-    await waitFor(() =>
-      expect(replace).toHaveBeenCalledWith(
-        "/join?start=account&redirect=%2Fapp",
-      ),
+    expect(await screen.findByText("Personal workspace")).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/builder/me",
+      expect.objectContaining({ method: "POST" }),
     );
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("offers a retry, not a bounce, when the Builder can't be made", async () => {
+    const fetchMock = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url === "/api/account/beta") {
+          return Response.json({ admitted: true });
+        }
+        if (url === "/api/builder/me" && init?.method === "POST") {
+          return Response.json({ error: "down" }, { status: 500 });
+        }
+        return Response.json({ builder: null });
+      },
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    stubTeams(0);
+    const replace = vi.fn();
+    renderAt("/app", <p>Personal workspace</p>, replace);
+    expect(
+      await screen.findByRole("button", { name: "Try again" }),
+    ).toBeVisible();
     expect(screen.queryByText("Personal workspace")).not.toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it("opens the workspace for an account with a Builder", async () => {

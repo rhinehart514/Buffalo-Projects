@@ -70,7 +70,7 @@ describe("evidence to owner-authorized action", () => {
       screen.getByRole("link", { name: "Sign in to start a project" }),
     ).toHaveAttribute(
       "href",
-      `/join?redirect=${encodeURIComponent(`/start/${opportunity.id}`)}`,
+      `/signin?redirect=${encodeURIComponent(`/start/${opportunity.id}`)}`,
     );
     expect(
       screen.queryByRole("button", { name: "Start my private project" }),
