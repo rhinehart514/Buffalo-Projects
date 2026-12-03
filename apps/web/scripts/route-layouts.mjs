@@ -15,8 +15,9 @@
  * Detail page. route-layouts-intended.json says which layout each route is
  * meant to become; a new route picks one there.
  *
- * None has a code component yet, so every route is off-layout today; the
- * baseline lists them and may only shrink. Shapes that exist in code but are
+ * Detail is DetailPage (components/patterns/Detail); Index, Workspace and
+ * Form have no component yet. The baseline lists the routes still on none
+ * and may only shrink. Shapes that exist in code but are
  * not one of the four are reported, so each can be folded into one.
  *
  *   node scripts/route-layouts.mjs           # report and check against the baseline
@@ -38,7 +39,7 @@ const INTENDED = path.join(WEB_ROOT, "scripts/route-layouts-intended.json");
  * in the same change that builds it. */
 export const LIBRARY_LAYOUTS = {
   Index: null,
-  Detail: null,
+  Detail: "DetailPage",
   Workspace: null,
   Form: null,
 };
@@ -55,8 +56,6 @@ export const INTENDED_LAYOUTS = [
 
 /** Page frames in code that are not one of the four, and where each folds. */
 export const OUTSIDE_LIBRARY = {
-  DetailPage:
-    "one record (bar, centred column, properties down the side); becomes Detail",
   PageShell:
     "a gutter and an optional rail; folds into Detail (with rail) or Index",
 };
