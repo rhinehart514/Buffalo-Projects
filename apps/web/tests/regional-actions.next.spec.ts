@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
 
+import { getOpportunity } from "../src/opportunityActions/catalog";
+
 import {
   createOpportunityTestUser,
   opportunityEmulatorDb,
@@ -13,6 +15,7 @@ import {
 
 const tradeId = "buffalo-trades-validation";
 const grantId = "wilson-design-access-2027";
+const grantDeadline = getOpportunity(grantId)?.deadline ?? null;
 const startSchema = z.object({
   journey: z.object({
     id: z.string(),
@@ -99,6 +102,13 @@ test.describe("Opportunity to action — public working outputs", () => {
     const response = await request.get(
       `/api/action-starters/${grantId}/starter`,
     );
+    // After the funder's deadline the source no longer says the process is
+    // open, so the starter refuses and creates nothing.
+    if (grantDeadline && Date.now() >= Date.parse(grantDeadline)) {
+      expect(response.status()).toBe(409);
+      expect(await response.text()).toContain("no project was created");
+      return;
+    }
     expect(response.status(), await response.text()).toBe(200);
     await page.setContent(await response.text());
     await expect(
