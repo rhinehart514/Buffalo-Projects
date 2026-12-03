@@ -64,6 +64,15 @@
   gap: 8px;
 }
 
+/* Touch buttons and inputs grow to the 44px floor, so the reserved height
+   grows with them; otherwise the door overlaps whatever sits below it. */
+@media (pointer: coarse) {
+  .stage,
+  .field {
+    height: var(--size-touch);
+  }
+}
+
 .input {
   flex: 1;
 }
