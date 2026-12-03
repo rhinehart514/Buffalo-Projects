@@ -2,22 +2,13 @@
 
 import type { ReactNode } from "react";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { Plate } from "@/components/ui/Plate";
 import { Link2Off } from "@/icons";
 
-export function Shell({
-  children,
-  glow,
-}: {
-  children: ReactNode;
-  glow?: ReactNode;
-}) {
-  return (
-    <div className="relative -mt-[var(--layout-nav-offset)] flex min-h-svh items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
-      {glow}
-      <div className="relative z-10 w-full max-w-110">{children}</div>
-    </div>
-  );
+/** The vouch pages are the Form layout: one task in one focused column. */
+export function Shell({ children }: { children: ReactNode }) {
+  return <FormPage width="narrow">{children}</FormPage>;
 }
 
 export function Card({ children }: { children: ReactNode }) {

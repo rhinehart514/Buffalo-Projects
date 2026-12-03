@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { HubLinks } from "../../../_components/HubPage";
 import { EventListView } from "../../_components/EventListView";
 import {
   hostSlugLookup,
@@ -9,6 +8,7 @@ import {
   listStructuredData,
 } from "../../_components/topicData";
 
+import { IndexLinks } from "@/components/patterns/IndexPage";
 import { seasonalEvents } from "@/events/holidayPages";
 import { HOLIDAYS_PATH } from "@/events/holidays";
 import { readEventContext } from "@/events/readContext";
@@ -103,14 +103,14 @@ export default async function EventTopicPage({ params }: Props) {
         aside={<p>{topic.summary}</p>}
         more={
           <>
-            <HubLinks
+            <IndexLinks
               title="Everything on in Buffalo"
               links={[
                 { href: "/events/this-week", label: "This week" },
                 { href: "/events/this-weekend", label: "This weekend" },
               ]}
             />
-            <HubLinks
+            <IndexLinks
               title="Season"
               links={
                 holidays
@@ -123,14 +123,14 @@ export default async function EventTopicPage({ params }: Props) {
                   : []
               }
             />
-            <HubLinks
+            <IndexLinks
               title="Recurring"
               links={page.series.map((series) => ({
                 href: series.path,
                 label: series.name,
               }))}
             />
-            <HubLinks
+            <IndexLinks
               title="Venues"
               links={page.venues.map((venue) => ({
                 href: venue.path,

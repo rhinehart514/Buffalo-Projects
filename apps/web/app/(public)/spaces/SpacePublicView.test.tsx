@@ -47,7 +47,7 @@ describe("Space decision composition", () => {
       screen.getByText("No capabilities are published for this Space yet."),
     ).toBeVisible();
     expect(
-      screen.getByText("About this Space record").closest("details"),
+      screen.getByText("About this page").closest("details"),
     ).not.toHaveAttribute("open");
   });
   it("links nowhere into a retired workspace when group requests are open", () => {

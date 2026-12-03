@@ -100,7 +100,7 @@
    box: `outline` is kept as an API name and renders like `secondary`. */
 .ui-action {
   position: relative;
-  min-height: var(--size-control, 40px);
+  min-height: var(--size-control);
   padding: 0 12px;
   line-height: 24px;
   cursor: pointer;
@@ -108,7 +108,7 @@
   transform: none;
 }
 .ui-action.ui-size-sm {
-  min-height: var(--size-control, 32px);
+  min-height: var(--size-control);
   padding: 3px 12px;
   font-size: var(--text-control);
 }
@@ -122,14 +122,14 @@
   font-size: var(--text-body);
 }
 .ui-action.ui-size-lg {
-  min-height: var(--size-cta, 48px);
+  min-height: var(--size-cta);
   padding: 11px 20px;
   font-size: var(--text-body);
 }
 .ui-action-icon {
-  width: var(--size-control, 40px);
-  min-width: var(--size-control, 40px);
-  height: var(--size-control, 40px);
+  width: var(--size-control);
+  min-width: var(--size-control);
+  height: var(--size-control);
   padding: 11px;
 }
 .ui-action-content {
@@ -148,7 +148,7 @@
 @layer components {
   .ui-action[data-variant="secondary"],
   .ui-action[data-variant="outline"] {
-    background: var(--color-hover);
+    background: var(--color-well);
     color: var(--color-ink);
   }
   .ui-action[data-variant="ghost"],
@@ -247,7 +247,7 @@
   width: 100%;
   height: auto;
   min-width: 0;
-  min-height: var(--size-control, 40px);
+  min-height: var(--size-control);
   padding: 0 12px;
   border: 1px solid var(--color-line);
   background: var(--color-card);
@@ -255,6 +255,9 @@
   font-size: var(--text-body);
   line-height: 24px;
   caret-color: var(--color-link);
+}
+.ui-input[data-edge="strong"] {
+  border-color: var(--color-line-strong);
 }
 .ui-input::placeholder {
   color: var(--color-ink-2);
@@ -345,7 +348,7 @@
   color: var(--color-ink);
 }
 .ui-selection {
-  min-height: var(--size-control, 40px);
+  min-height: var(--size-control);
   padding: 0 12px;
   line-height: 24px;
   cursor: pointer;
@@ -365,7 +368,7 @@
 .ui-tag:not(.ui-selection) {
   min-height: 24px;
   padding: 3px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-tag);
   font-size: var(--text-meta);
   line-height: 18px;
 }
@@ -433,7 +436,7 @@
   width: 24px;
   height: 24px;
   padding: 3px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
@@ -465,7 +468,7 @@
   align-items: center;
   flex-shrink: 0;
   border: none;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   background: var(--color-hover);
   cursor: pointer;
 }
@@ -481,7 +484,7 @@
   display: block;
   width: 24px;
   height: 24px;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   background: var(--color-card);
   box-shadow: 0 0 transparent;
   transition:
@@ -494,11 +497,17 @@
 }
 
 /* ── Plates ──────────────────────────────────────────────────────────────
-   A plate is a white plane on the field with no border. Raised adds the
-   one control shadow; quiet sits flush on the field. A floating plate is a
-   sheet of its own: near-white, the floating shadow, a fixed inset. */
+   A plate is a card: a white plane on a 1px line, 16px curve, no shadow.
+   Selected and the tones keep the line and change the fill. A floating
+   plate is a sheet of its own: white, the floating shadow, a fixed inset. */
+/* The plate's line sits in the components layer so a caller's border colour
+   (an alert's error tone) still wins over it. */
+@layer components {
+  .ui-surface {
+    border: 1px solid var(--color-line);
+  }
+}
 .ui-surface {
-  border: none;
   border-radius: var(--radius-card);
   background: var(--color-card);
   color: var(--color-ink);
@@ -508,6 +517,7 @@
   box-shadow: 0 0 transparent;
 }
 .ui-surface-selected {
+  border-color: var(--color-line-active);
   background: var(--color-live-tint);
 }
 .ui-surface[data-padding="none"] {
@@ -527,14 +537,12 @@
   padding: 32px;
 }
 .ui-surface[data-radius="sm"] {
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
-.ui-surface[data-radius="md"] {
-  border-radius: 16px;
-}
+.ui-surface[data-radius="md"],
 .ui-surface[data-radius="lg"],
 .ui-surface[data-radius="xl"] {
-  border-radius: 24px;
+  border-radius: var(--radius-card);
 }
 .ui-plate-floating {
   position: relative;
@@ -544,7 +552,7 @@
   justify-content: space-between;
   gap: 24px;
   padding: 28px;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
   color: var(--color-ink);
@@ -559,10 +567,10 @@
   background: var(--color-hover);
 }
 [data-slot="skeleton"][data-variant="button"] {
-  height: var(--size-control, 40px);
+  height: var(--size-control);
 }
 [data-slot="skeleton"][data-variant="chip"] {
-  height: var(--size-control, 32px);
+  height: var(--size-control);
 }
 
 /* Slot typography is a default: a caller's utility classes override it. */
@@ -647,7 +655,7 @@
   [data-slot="dropdown-menu-content"],
   [data-slot="select-popup"]
 ) {
-  border-radius: 16px;
+  border-radius: var(--radius-menu);
   transform-origin: var(--transform-origin, top center);
   transition:
     opacity var(--duration-exit) var(--ease-out),
@@ -687,7 +695,7 @@
   [data-slot="select-item"],
   [data-slot="select-group-label"]
 ) {
-  min-height: var(--size-control, 40px);
+  min-height: var(--size-control);
   padding: 8px 12px;
   border-radius: var(--radius-tag);
   font-size: var(--text-body);
@@ -940,7 +948,7 @@
   height: 18px;
   min-width: 18px;
   padding: 0 5px 1px;
-  border-radius: 4px;
+  border-radius: var(--radius-tag);
   box-shadow:
     inset 0 -1px 0 var(--color-hover),
     0 0 0 0.5px var(--color-line);
@@ -1255,7 +1263,7 @@
 [data-slot="thumb"] {
   width: 40px;
   height: 30px;
-  border-radius: 6px;
+  border-radius: var(--radius-tag);
   font-size: var(--text-body);
 }
 

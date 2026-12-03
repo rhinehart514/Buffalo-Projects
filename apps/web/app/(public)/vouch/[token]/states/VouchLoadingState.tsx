@@ -1,12 +1,10 @@
 "use client";
-import type { ReactNode } from "react";
-
 import { Shell } from "../VouchShell";
 
 import { FullPageLoader } from "@/components/status/FullPageLoader";
-export function VouchLoadingState({ glow }: { glow: ReactNode }) {
+export function VouchLoadingState() {
   return (
-    <Shell glow={glow}>
+    <Shell>
       <FullPageLoader message="Loading invitation" fullHeight={false} />
     </Shell>
   );

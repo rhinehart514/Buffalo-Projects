@@ -12,10 +12,11 @@ const escape = (value) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .trim();
-const clock = new Intl.DateTimeFormat("en-US", {
+const clock24 = new Intl.DateTimeFormat("en-GB", {
   timeZone: "America/New_York",
-  hour: "numeric",
+  hour: "2-digit",
   minute: "2-digit",
+  hourCycle: "h23",
 });
 const dayName = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
@@ -33,9 +34,18 @@ export function tracked(path, campaign) {
   return url.href;
 }
 
+const sameEvent = (event) =>
+  event.date + ":" + event.title.toLowerCase().replace(/[^a-z0-9]+/g, "");
+// Pulse covers all of Western and Central New York; this digest is Buffalo's.
+const outOfRegion = (event) =>
+  /\bRochester\b/i.test(
+    [event.title, event.location, event.description].join(" "),
+  );
+
 /**
  * Everything on WNY Pulse plus Buffalo Projects events that match a builder
- * topic, de-duplicated by the Events search. Pulse stays first within a day.
+ * topic. When Buffalo Projects reads the same event from its original source,
+ * that record replaces the Pulse copy, since Pulse re-keys times by hand.
  */
 export async function gatherEvents(search, from, to, now) {
   const everything = await search({ topic: "all", from, to }, now);
@@ -48,18 +58,57 @@ export async function gatherEvents(search, from, to, now) {
       (result.matches ?? []).map((event) => event.url + ":" + event.date),
     ),
   );
-  const events = everything.matches.filter(
-    (event) =>
-      event.origin === "WNY Pulse" || wanted.has(event.url + ":" + event.date),
+  const original = new Map(
+    everything.matches
+      .filter((event) => event.origin !== "WNY Pulse")
+      .map((event) => [sameEvent(event), event]),
   );
+  const events = [];
+  for (const event of everything.matches) {
+    if (event.origin === "WNY Pulse") {
+      if (outOfRegion(event)) continue;
+      const source = original.get(sameEvent(event));
+      if (source) wanted.add(source.url + ":" + source.date);
+      else events.push(event);
+    } else if (wanted.has(event.url + ":" + event.date)) events.push(event);
+  }
   return { events, notes: everything.notes ?? [] };
 }
 
+const minutesOf = (hour, minute, meridiem) =>
+  ((Number(hour) % 12) + (/p/i.test(meridiem) ? 12 : 0)) * 60 + Number(minute);
+
+/**
+ * Start time in New York, as minutes after midnight, or null when unknown.
+ * Pulse gives an instant; a time before 6 AM there has always been an entry
+ * error (a flipped AM/PM, or a date-only event saved at midnight), so it is
+ * dropped rather than shown. Other sources give it in their date label.
+ */
+export function startMinutes(event) {
+  if (event.origin === "WNY Pulse") {
+    if (!event.start) return null;
+    const [hour, minute] = clock24.format(new Date(event.start)).split(":");
+    const minutes = (Number(hour) % 24) * 60 + Number(minute);
+    return minutes < 360 ? null : minutes;
+  }
+  const label = String(event.dateLabel ?? "");
+  const range =
+    /\b(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*(?:–|-|to)\s*\d{1,2}(?::\d{2})?\s*(AM|PM)\b/i.exec(
+      label,
+    );
+  if (range) return minutesOf(range[1], range[2] ?? 0, range[3] ?? range[4]);
+  const single = /\b(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b/i.exec(label);
+  return single ? minutesOf(single[1], single[2] ?? 0, single[3]) : null;
+}
+
+function timeLabel(minutes) {
+  const hour = Math.floor(minutes / 60);
+  return `${hour % 12 || 12}:${String(minutes % 60).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
+}
+
 function eventLine(event) {
-  const when =
-    event.origin === "WNY Pulse" && event.start
-      ? clock.format(new Date(event.start))
-      : null;
+  const minutes = startMinutes(event);
+  const when = minutes === null ? null : timeLabel(minutes);
   const where = event.virtual ? "Online" : event.location;
   const detail = [when, where, event.organizer].filter(Boolean).map(escape);
   return `• <${event.url}|${escape(event.title)}>${detail.length ? " — " + detail.join(" · ") : ""}`;
@@ -78,8 +127,7 @@ function eventSections(events, days, cap, headings = {}) {
       .filter((event) => event.date === date && shown.has(event))
       .sort(
         (a, b) =>
-          Number(b.origin === "WNY Pulse") - Number(a.origin === "WNY Pulse") ||
-          String(a.start ?? "").localeCompare(String(b.start ?? "")) ||
+          (startMinutes(a) ?? 1440) - (startMinutes(b) ?? 1440) ||
           a.title.localeCompare(b.title),
       );
     if (today.length)

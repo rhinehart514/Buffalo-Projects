@@ -1,31 +1,37 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import styles from "./HubPage.module.css";
+import styles from "./IndexPage.module.css";
 
 import { HoverGround } from "@/components/patterns/HoverGround";
+import {
+  type PageCrumb,
+  PageCrumbs,
+  PageHead,
+  SectionHead,
+} from "@/components/patterns/PageHead";
+import { Properties, Property } from "@/components/patterns/Properties";
 import { LinkPending } from "@/components/ui/LinkPending";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { cn } from "@/lib/utils";
 
-export interface HubCrumb {
-  readonly label: string;
+export interface IndexCrumb extends PageCrumb {
   readonly href: string;
 }
 
-export interface HubJump {
+export interface IndexJump {
   readonly id: string;
   readonly label: string;
   readonly count?: number;
 }
 
 /**
- * The frame every jobs and events listing page shares: a breadcrumb, the
- * heading, one line of counts, then the listings straight away. Facts sit
- * beside the listings on a wide screen and after them on a phone; answers and
- * link lists for search come after the listings.
+ * The Index layout: a list of records. Every listing page shares it: crumbs,
+ * the title, one line of counts, then the listings straight away. Facts sit
+ * in the rail beside the head and listings from 1024px and after the
+ * listings on a phone; answers and link lists come after the listings.
  */
-export function HubPage({
+export function IndexPage({
   crumbs,
   title,
   summary,
@@ -38,7 +44,7 @@ export function HubPage({
   children,
 }: {
   /** Steps above this page; the heading names the page itself. */
-  crumbs: readonly HubCrumb[];
+  crumbs: readonly IndexCrumb[];
   title: string;
   /** One short line of counts under the heading. */
   summary: ReactNode;
@@ -47,7 +53,7 @@ export function HubPage({
   /** A photo of the page's place under the heading, with its credit. */
   photo?: ReactNode;
   /** Sections a person can jump to, such as days; shown when there are two or more. */
-  jump?: readonly HubJump[];
+  jump?: readonly IndexJump[];
   /** Facts and related pages, beside the listings when there is room. */
   aside?: ReactNode;
   /** Answers, link lists and notes after the listings. */
@@ -56,55 +62,49 @@ export function HubPage({
   children: ReactNode;
 }) {
   return (
-    <main className={cn(styles["page"], "bp-system")}>
+    <div className={cn(styles["page"], "bp-system")}>
       {structuredData ? (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
         />
       ) : null}
-      <header className={styles["header"]}>
-        <nav aria-label="Breadcrumb" className={styles["crumbs"]}>
-          <ol>
-            {crumbs.map((crumb) => (
-              <li key={crumb.href}>
-                <Link href={crumb.href}>{crumb.label}</Link>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <h1>{title}</h1>
-        <div className={styles["summary"]}>
-          <p>{summary}</p>
-          {actions ? <div className={styles["actions"]}>{actions}</div> : null}
-        </div>
-        {photo}
-      </header>
-      {jump.length > 1 ? (
-        <nav aria-label="Jump to" className={styles["jump"]}>
-          <ol>
-            {jump.map((step) => (
-              <li key={step.id}>
-                <a href={`#${step.id}`}>
-                  {step.label}
-                  {step.count === undefined ? null : (
-                    <>
-                      {" "}
-                      <span>{step.count.toLocaleString("en-US")}</span>
-                    </>
-                  )}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      ) : null}
+      <PageCrumbs crumbs={crumbs} />
       <div className={styles["body"]} data-aside={aside ? "" : undefined}>
-        <div className={styles["listings"]}>{children}</div>
+        <PageHead
+          className={styles["head"]}
+          title={title}
+          summary={summary}
+          actions={actions}
+        >
+          {photo}
+        </PageHead>
+        <div className={styles["listings"]}>
+          {jump.length > 1 ? (
+            <nav aria-label="Jump to" className={styles["jump"]}>
+              <ol>
+                {jump.map((step) => (
+                  <li key={step.id}>
+                    <a href={`#${step.id}`}>
+                      {step.label}
+                      {step.count === undefined ? null : (
+                        <>
+                          {" "}
+                          <span>{step.count.toLocaleString("en-US")}</span>
+                        </>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          ) : null}
+          {children}
+        </div>
         {aside ? <aside className={styles["aside"]}>{aside}</aside> : null}
         {more ? <div className={styles["more"]}>{more}</div> : null}
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -113,7 +113,7 @@ export function HubPage({
  * reads as a mark that says whose it is, the title, one quiet meta line, and
  * figures on the right edge.
  */
-export function HubRow({
+export function IndexRow({
   href,
   title,
   mark = null,
@@ -157,61 +157,51 @@ export function HubRow({
 }
 
 /** A plain list of rows on one plate. */
-export function HubRows({
+export function IndexRows({
   label,
   children,
-  start,
 }: {
   label?: string;
   children: ReactNode;
-  start?: number;
 }) {
   return (
     <HoverGround className={styles["plate"]}>
-      <ol className={styles["rows"]} aria-label={label} start={start}>
+      <ol className={styles["rows"]} aria-label={label}>
         {children}
       </ol>
     </HoverGround>
   );
 }
 
+const VISIBLE = 8;
+
 /**
- * A titled group of rows. Past `visible` rows the rest sit behind "Show all",
+ * A titled group of rows. Past eight rows the rest sit behind "Show all",
  * still in the page for anyone reading the HTML.
  */
-export function HubGroup({
+export function IndexGroup({
   id,
   title,
   count,
   rows,
-  visible = 8,
   children = null,
 }: {
   id: string;
   title: ReactNode;
   count?: number;
   rows: readonly ReactNode[];
-  visible?: number;
   /** A note under the heading. */
   children?: ReactNode;
 }) {
-  const shown = rows.slice(0, visible);
-  const rest = rows.slice(visible);
+  const shown = rows.slice(0, VISIBLE);
+  const rest = rows.slice(VISIBLE);
   return (
     <section
       id={id}
       aria-labelledby={`${id}-title`}
       className={styles["group"]}
     >
-      <h2 id={`${id}-title`}>
-        {title}
-        {count === undefined ? null : (
-          <>
-            {" "}
-            <span>· {count.toLocaleString("en-US")}</span>
-          </>
-        )}
-      </h2>
+      <SectionHead id={`${id}-title`} title={title} count={count} />
       {children}
       {shown.length ? (
         <HoverGround className={styles["plate"]}>
@@ -227,7 +217,7 @@ export function HubGroup({
             <span data-open="">Show fewer</span>
           </summary>
           <HoverGround className={styles["plate"]}>
-            <ol className={styles["rows"]} start={visible + 1}>
+            <ol className={styles["rows"]} start={VISIBLE + 1}>
               {rest}
             </ol>
           </HoverGround>
@@ -237,7 +227,7 @@ export function HubGroup({
   );
 }
 
-export interface HubLink {
+export interface IndexLink {
   /** Without one the entry is named but not linked. */
   readonly href?: string | null;
   readonly label: string;
@@ -245,14 +235,14 @@ export interface HubLink {
 }
 
 /** A titled list of links to other pages, with a count when there is one. */
-export function HubLinks({
+export function IndexLinks({
   title,
   links,
   current,
   hideTitle = false,
 }: {
   title: string;
-  links: readonly HubLink[];
+  links: readonly IndexLink[];
   /** The link to mark as this page. */
   current?: string;
   /** Name the list for screen readers only, for filters under a heading. */
@@ -263,7 +253,7 @@ export function HubLinks({
   }
   return (
     <nav aria-label={title} className={styles["links"]}>
-      {hideTitle ? null : <h2>{title}</h2>}
+      {hideTitle ? null : <SectionHead title={title} />}
       <ul>
         {links.map((link) => {
           const count =
@@ -300,7 +290,7 @@ export function HubLinks({
 }
 
 /** Questions a searcher asks, answered from the current listings. */
-export function HubAnswers({
+export function IndexAnswers({
   title,
   answers,
   children = null,
@@ -314,7 +304,7 @@ export function HubAnswers({
   }
   return (
     <section aria-label={title} className={styles["answers"]}>
-      <h2>{title}</h2>
+      <SectionHead title={title} />
       <dl>
         {answers.map((entry) => (
           <div key={entry.question}>
@@ -328,41 +318,39 @@ export function HubAnswers({
   );
 }
 
-/** Label and value pairs; numbers line up. */
-export function HubFacts({
+/** Label and value pairs beside the listings, as `Properties`. */
+export function IndexFacts({
   title,
   facts,
   children = null,
 }: {
   title?: string;
   facts: readonly (readonly [string, ReactNode])[];
+  /** Small print under the facts. */
   children?: ReactNode;
 }) {
   return (
-    <section aria-label={title} className={styles["facts"]}>
-      {title ? <h2>{title}</h2> : null}
-      {facts.length ? (
-        <dl>
-          {facts.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      {children}
+    <section aria-label={title}>
+      <Properties title={title} note={children}>
+        {facts.length
+          ? facts.map(([label, value]) => (
+              <Property key={label} label={label}>
+                {value}
+              </Property>
+            ))
+          : null}
+      </Properties>
     </section>
   );
 }
 
 /** Small print after the listings: sourcing, attribution, method. */
-export function HubNote({ children }: { children: ReactNode }) {
+export function IndexNote({ children }: { children: ReactNode }) {
   return <p className={styles["note"]}>{children}</p>;
 }
 
 /** A wide table that scrolls inside itself, never the page. */
-export function HubTableScroller({
+export function IndexTableScroller({
   label,
   children,
 }: {

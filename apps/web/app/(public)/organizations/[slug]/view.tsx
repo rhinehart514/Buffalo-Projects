@@ -326,10 +326,9 @@ export function createOrganizationPage(
               ? `/app/connect/${encodeURIComponent(organization.slug)}`
               : null
           }
-        />
-        <div className="mx-auto max-w-5xl px-6">
+        >
           <PublicCohortList organizationId={organization.id} />
-        </div>
+        </OrganizationPublicView>
       </>
     );
   };

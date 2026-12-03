@@ -1,38 +1,47 @@
+/* Clipped, so a ground left from before a resize can never widen the page.
+   The ground's place is set from the row under the pointer or focus. */
 .root {
+  --ground-x: 0px;
+  --ground-y: 0px;
+  --ground-w: 0px;
+  --ground-h: 0px;
+
   position: relative;
   isolation: isolate;
+  overflow: clip;
 }
 
+/* Only transform and opacity animate; the ground takes its row's size at
+   once. */
 .ground {
   position: absolute;
   top: 0;
   left: 0;
   z-index: -1;
-  width: var(--ground-w, 0);
-  height: var(--ground-h, 0);
+  width: var(--ground-w);
+  height: var(--ground-h);
   border-radius: var(--radius-menu);
   background: var(--color-hover);
   opacity: 0;
   pointer-events: none;
-  transform: translate(var(--ground-x, 0), var(--ground-y, 0));
-  transition:
-    opacity var(--duration-micro) var(--ease-out),
-    transform var(--duration-settle) var(--ease-out),
-    width var(--duration-settle) var(--ease-out),
-    height var(--duration-settle) var(--ease-out);
+  transform: translate(var(--ground-x), var(--ground-y));
+  transition: opacity var(--duration-micro) var(--ease-out);
 }
 
 .root[data-grounded] > .ground {
   opacity: 1;
 }
 
-/* The first placement jumps rather than sweeping in from the corner. */
-.root:not([data-grounded]) > .ground {
-  transition: opacity var(--duration-micro) var(--ease-out);
+/* Only a pointer moving between rows glides; the first placement and
+   keyboard focus land in place. */
+.root[data-glide] > .ground {
+  transition:
+    opacity var(--duration-micro) var(--ease-out),
+    transform var(--duration-settle) var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ground {
+  .root[data-glide] > .ground {
     transition: opacity var(--duration-micro) var(--ease-out);
   }
 }

@@ -82,6 +82,11 @@ function AllControls() {
             </Field.Description>
           </Field.Root>
           <Input aria-label="Source URL" placeholder="https://source.example" />
+          <Input
+            edge="strong"
+            aria-label="Email address"
+            placeholder="you@email.com"
+          />
           <Textarea
             aria-label="Project context"
             rows={4}

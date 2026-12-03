@@ -1,5 +1,6 @@
-// Plate is the one object container. The variant is its elevation role;
-// geometry (padding, radius) is a separate axis on the plane variants.
+// Plate is the one object container: a card, white on a 1px line with the
+// 16px card curve. The variant is its fill; geometry (padding, radius) is a
+// separate axis on the plane variants.
 import { cva, type VariantProps } from "class-variance-authority";
 import { createElement } from "react";
 import type { ComponentPropsWithRef, ElementType, ReactNode } from "react";
@@ -9,16 +10,16 @@ import { cn } from "@/lib/utils";
 const plateVariants = cva("", {
   variants: {
     variant: {
-      /** A white plane on the field, no border. */
+      /** A white card on a 1px line. */
       surface: "ui-surface",
-      /** The plane plus the one control shadow. */
+      /** Kept for callers; renders as the card (cards carry no shadow). */
       raised: "ui-surface ui-surface-raised",
-      /** The plane in the soft signal: what is chosen. */
+      /** The card in the soft signal, on the selected line: what is chosen. */
       selected: "ui-surface ui-surface-selected",
       warning: "ui-surface ui-tone-warning",
       success: "ui-surface ui-tone-success",
       /**
-       * A floating sheet: near-white, the floating shadow, a 16px curve, 28px
+       * A floating sheet: white, the floating shadow, the card curve, 28px
        * inset and its contents stacked 24px apart. Its geometry is fixed, so
        * `padding` and `radius` do not apply.
        */
@@ -37,7 +38,7 @@ type PlateOwnProps<T extends ElementType> = {
   variant?: PlateVariant;
   /** none 0, xs 8, sm 16, md and lg 24, xl 32. */
   padding?: PlatePadding;
-  /** sm 8, md 16, lg and xl 24. */
+  /** sm is the control curve (8); md, lg and xl the card curve (16). */
   radius?: PlateRadius;
   children?: ReactNode;
 };
@@ -58,7 +59,7 @@ export function Plate<T extends ElementType = "div">({
   as,
   variant = "surface",
   padding = "md",
-  radius = "lg",
+  radius = "md",
   className,
   children,
   ...props

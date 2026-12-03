@@ -16,6 +16,7 @@ import {
 
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Empty } from "@/components/patterns/Empty";
+import { IndexPage } from "@/components/patterns/IndexPage";
 import {
   Grid,
   type GridColumn,
@@ -30,9 +31,8 @@ import {
 } from "@/composition/publicBuilderDirectory";
 import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
-import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
+import { collectionPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
-import { cn } from "@/lib/utils";
 import type { PublicAsk } from "@/projectAsks/core";
 import {
   readAsksParams,
@@ -311,44 +311,27 @@ export default async function BuildersPage({
   const way = wayIn();
 
   return (
-    <article className={cn(styles["page"], "bp-system")}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
-      />
-      <section
-        className={cn(styles["frame"], styles["directory"])}
-        aria-labelledby="builders-title"
-      >
-        <header className={styles["head"]}>
-          <h1 id="builders-title" className={styles["title"]}>
-            Builders
-          </h1>
-          <p className={styles["lede"]}>
-            People in Buffalo making things, each record published by its
-            builder.
-          </p>
-        </header>
-        <div className={styles["toolbar"]}>
-          <BuilderViews view={view} className={styles["views"]} />
-          {entries.length > 0 ? (
-            <Link className={styles["wayIn"]} href={way.href}>
-              {way.label}
-            </Link>
-          ) : null}
-        </div>
-        {/* The public layout carries neither: the grid keeps its sort in the
-            address, and the record it opens slides in with Motion. */}
-        <NuqsAdapter>
-          <MotionProvider>
-            {view === "asks" ? (
-              <AskList query={query} cursor={cursor} />
-            ) : (
-              <BuilderList directory={directory} />
-            )}
-          </MotionProvider>
-        </NuqsAdapter>
-      </section>
-    </article>
+    <IndexPage
+      crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+      title="Builders"
+      summary="People in Buffalo making things, each record published by its builder."
+      actions={
+        entries.length > 0 ? <Link href={way.href}>{way.label}</Link> : null
+      }
+      structuredData={structuredData}
+    >
+      <BuilderViews view={view} className={styles["views"]} />
+      {/* The public layout carries neither: the grid keeps its sort in the
+          address, and the record it opens slides in with Motion. */}
+      <NuqsAdapter>
+        <MotionProvider>
+          {view === "asks" ? (
+            <AskList query={query} cursor={cursor} />
+          ) : (
+            <BuilderList directory={directory} />
+          )}
+        </MotionProvider>
+      </NuqsAdapter>
+    </IndexPage>
   );
 }

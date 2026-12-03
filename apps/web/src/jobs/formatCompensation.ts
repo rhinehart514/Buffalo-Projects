@@ -1,3 +1,4 @@
+import { formatPay } from "./listingTrust";
 import type { PublishedJob } from "./schema";
 
 export function formatCompensation(job: PublishedJob): string {
@@ -15,19 +16,15 @@ export function formatCompensation(job: PublishedJob): string {
   if (compensation.original) {
     return compensation.original;
   }
-  const currency = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: compensation.currency ?? "USD",
-    maximumFractionDigits: 0,
-  });
-  if (compensation.min !== null && compensation.max !== null) {
-    return `${currency.format(compensation.min)}–${currency.format(compensation.max)} per ${compensation.period}`;
+  const { min, max, period, currency } = compensation;
+  if (min !== null && max !== null) {
+    return formatPay({ min, max, period, currency });
   }
-  if (compensation.min !== null) {
-    return `From ${currency.format(compensation.min)} per ${compensation.period}`;
+  if (min !== null) {
+    return `From ${formatPay({ min, max, period, currency })}`;
   }
-  if (compensation.max !== null) {
-    return `Up to ${currency.format(compensation.max)} per ${compensation.period}`;
+  if (max !== null) {
+    return `Up to ${formatPay({ min, max, period, currency })}`;
   }
   return "Not listed";
 }

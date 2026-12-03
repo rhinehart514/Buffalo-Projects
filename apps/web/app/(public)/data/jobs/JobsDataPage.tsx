@@ -6,6 +6,7 @@ import { PublicRecordsSection } from "./PublicRecordsSection";
 import { SourceQualityTable } from "./SourceQualityTable";
 
 import { CITATION_KIT_PATH } from "@/citations/kit";
+import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { formatPay } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { Sector } from "@/jobs/schema";
@@ -63,15 +64,12 @@ function percent(count: number, of: number): string {
   return of > 0 ? `${Math.round((count / of) * 100)}%` : "—";
 }
 
-const prose = "text-body leading-body text-ink-2";
+const prose = "text-ink-2";
 const strong = "font-medium text-ink";
 
 function Heading({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <h2
-      id={id}
-      className="scroll-mt-24 text-title font-medium tracking-display text-ink"
-    >
+    <h2 id={id} className="scroll-mt-24 text-body font-medium text-ink">
       {children}
     </h2>
   );
@@ -586,29 +584,35 @@ export function JobsDataPage({
 }) {
   const { live, history } = summary;
   return (
-    <article className="bp-system mx-auto w-full max-w-280 px-5 pb-20 pt-14 sm:px-8 sm:pt-20">
-      <header className="max-w-[44rem]">
-        <h1 className="text-page font-medium leading-tight tracking-display text-ink sm:text-hero">
-          Buffalo Jobs Data
-        </h1>
-        <p className="mt-4 text-body leading-body text-ink-2">
-          Job postings from {number(live.employers)} employers’ career sites in
-          Buffalo and Western New York, read every day since{" "}
-          {formatBuffaloDate(history.since)}. Free to download and reuse.
-        </p>
-        <p className="mt-3 text-control text-ink-2">
-          Updated{" "}
-          <time dateTime={summary.asOf}>{formatBuffaloDate(summary.asOf)}</time>{" "}
-          · {live.healthySources} of {live.sources} career sites read on the
-          last run · {number(history.postings)} WNY postings so far
-        </p>
-      </header>
+    <DetailPage
+      trail={[
+        { label: "Buffalo Projects", href: "/" },
+        { label: "Buffalo Jobs Data" },
+      ]}
+    >
+      <article>
+        <DetailHead
+          title="Buffalo Jobs Data"
+          lede={
+            <>
+              Job postings from {number(live.employers)} employers’ career sites
+              in Buffalo and Western New York, read every day since{" "}
+              {formatBuffaloDate(history.since)}. Free to download and reuse.
+            </>
+          }
+        >
+          <p className="text-control text-ink-2">
+            Updated{" "}
+            <time dateTime={summary.asOf}>
+              {formatBuffaloDate(summary.asOf)}
+            </time>{" "}
+            · {live.healthySources} of {live.sources} career sites read on the
+            last run · {number(history.postings)} WNY postings so far
+          </p>
+        </DetailHead>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
-        <div className="lg:col-start-2 lg:row-start-1 lg:self-start lg:sticky lg:top-24">
+        <div className="space-y-14">
           <Sidebar summary={summary} reports={reports} />
-        </div>
-        <div className="min-w-0 space-y-14 lg:col-start-1 lg:row-start-1">
           <Preview rows={preview} total={live.jobs} />
           <Findings summary={summary} />
           <section aria-labelledby="columns">
@@ -637,7 +641,7 @@ export function JobsDataPage({
           ) : null}
           <Notes summary={summary} accuracy={accuracy} />
         </div>
-      </div>
-    </article>
+      </article>
+    </DetailPage>
   );
 }

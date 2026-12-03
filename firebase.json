@@ -1,4 +1,9 @@
 {
+  "apphosting": {
+    "backendId": "web",
+    "rootDir": "/",
+    "alwaysDeployFromSource": true
+  },
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"

@@ -1,8 +1,7 @@
 import Link from "next/link";
 
-import { HubNote, HubPage } from "../../../_components/HubPage";
-
 import { OutboundLink } from "@/components/common/OutboundLink";
+import { IndexNote, IndexPage } from "@/components/patterns/IndexPage";
 import type { unreadEmployerSource } from "@/jobs/jobSearchService";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -17,7 +16,7 @@ export function UnreadEmployer({ source }: { source: UnreadSource }) {
     ? formatBuffaloDate(source.lastSuccessfulAt)
     : null;
   return (
-    <HubPage
+    <IndexPage
       crumbs={[{ label: "Jobs", href: "/jobs" }]}
       title={`${source.organization} careers`}
       summary={
@@ -26,7 +25,7 @@ export function UnreadEmployer({ source }: { source: UnreadSource }) {
           : `We couldn’t read ${source.organization}’s openings, so none are listed here.`
       }
     >
-      <HubNote>
+      <IndexNote>
         This doesn’t mean {source.organization} isn’t hiring. Its careers site
         stopped answering our reader, and we only list openings we’ve checked
         recently.{" "}
@@ -41,7 +40,7 @@ export function UnreadEmployer({ source }: { source: UnreadSource }) {
         ) : (
           <Link href="/jobs">Browse other Buffalo jobs</Link>
         )}
-      </HubNote>
-    </HubPage>
+      </IndexNote>
+    </IndexPage>
   );
 }

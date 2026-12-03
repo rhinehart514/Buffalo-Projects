@@ -6,16 +6,18 @@
  * the Instrument `.screen` this sits inside.
  */
 
+/* FormPage is the frame: the column, its width and its gutters. The
+   Instrument screen keeps its type and tokens. */
+.screen[data-instrument] {
+  min-height: 0;
+  padding: 0;
+}
+
 .page {
   display: flex;
-  width: 100%;
-  max-width: 600px;
   min-width: 0;
-  box-sizing: border-box;
   flex-direction: column;
   gap: 40px;
-  margin: 0 auto;
-  padding: 40px 16px 64px;
 }
 
 /* ── Who sent it, and what they said ────────────────────────────────── */
@@ -319,12 +321,6 @@
   font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-display);
-}
-
-@media (min-width: 721px) {
-  .page {
-    padding-top: 96px;
-  }
 }
 
 @media (max-width: 640px) {

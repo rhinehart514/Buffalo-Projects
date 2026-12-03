@@ -16,7 +16,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Mark } from "@/components/ui/Mark";
 import { findComposedJob } from "@/composition/runtime";
 import { jobOccupation } from "@/jobs/facts";
-import { confirmationPlace } from "@/jobs/listingTrust";
+import { applyLabel, confirmationPlace } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import { payLabel, payWithDate } from "@/jobs/organizationPresentation";
 import { currentJobsSnapshot } from "@/jobs/organizationRecord";
@@ -66,7 +66,9 @@ export function JobPeek({ jobId }: { jobId: string }) {
     ["Posted by employer", formatDate(record.postedAt)],
     ["Deadline", formatDate(view.deadline)],
     ...(occupation
-      ? ([["Occupation (O*NET)", `${occupation.title} (classified)`]] as const)
+      ? ([
+          ["Occupation (O*NET)", `${occupation.title} (read by model)`],
+        ] as const)
       : []),
   ];
   return (
@@ -86,11 +88,11 @@ export function JobPeek({ jobId }: { jobId: string }) {
                   url={view.continuationUrl}
                   goPath={outboundPathForDetail(view.detailPath)}
                 >
-                  Apply at source ↗
+                  {applyLabel(confirmation.sourceIsEmployer)}
                 </OutboundLink>
               }
             >
-              Apply at source ↗
+              {applyLabel(confirmation.sourceIsEmployer)}
             </ButtonLink>
           </PeekAction>
         ) : null

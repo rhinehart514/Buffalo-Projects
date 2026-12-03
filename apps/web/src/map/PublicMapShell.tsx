@@ -978,9 +978,7 @@ function Inspector({
               rel="noreferrer nofollow"
               className={styles["sourceAction"]}
             >
-              <span>
-                {item.kind === "job" ? "Apply at source" : "Continue to host"}
-              </span>
+              <span>{item.kind === "job" ? "Apply" : "Continue to host"}</span>
               <ArrowSquareOut aria-hidden />
             </ButtonLink>
           ) : null}

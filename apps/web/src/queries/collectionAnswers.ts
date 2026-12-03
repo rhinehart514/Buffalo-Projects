@@ -248,4 +248,4 @@ export function collectionAnswers(
 }
 
 export const COLLECTION_APPLICATION_ANSWER =
-  "Pick an opening below and choose Apply at source. The application happens on the employer's own hiring site.";
+  "Pick an opening below and choose Apply. The application happens on the employer's own hiring site.";

@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import {
-  HubAnswers,
-  type HubLink,
-  HubLinks,
-} from "../../../_components/HubPage";
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
   indexableFacetLinks,
@@ -16,6 +11,11 @@ import {
   jobCollectionMetadata,
 } from "../../_lib/collections";
 
+import {
+  IndexAnswers,
+  type IndexLink,
+  IndexLinks,
+} from "@/components/patterns/IndexPage";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { PlacePhoto } from "@/places/PlacePhoto";
@@ -98,19 +98,19 @@ export default async function LocationJobsPage({ params }: Props) {
       photo={<PlacePhoto place={collection.slug} />}
       more={
         <>
-          <HubAnswers
+          <IndexAnswers
             title={`Jobs in ${place}: common questions`}
             answers={answers}
           />
-          <HubLinks
+          <IndexLinks
             title="Employers with the most openings"
             links={collectionEmployerLinks(projection.data.jobs)}
           />
-          <HubLinks
+          <IndexLinks
             title={`Hiring in ${collection.label}`}
             links={townHubLinks(collection.slug, collection.label, buffaloNow)}
           />
-          <HubLinks
+          <IndexLinks
             title="Jobs in other towns"
             links={listIndexableTownHubs(buffaloNow)
               .filter((town) => town.slug !== collection.slug)
@@ -144,7 +144,7 @@ function scheduleLinks(
   slug: string,
   label: string,
   buffaloNow: BuffaloNowProjection,
-): readonly HubLink[] {
+): readonly IndexLink[] {
   return [
     { word: "Part-time", towns: listPartTimeTowns(buffaloNow) },
     { word: "Full-time", towns: listFullTimeTowns(buffaloNow) },
@@ -168,7 +168,7 @@ function townHubLinks(
   slug: string,
   label: string,
   buffaloNow: BuffaloNowProjection,
-): readonly HubLink[] {
+): readonly IndexLink[] {
   return [
     ...scheduleLinks(slug, label, buffaloNow),
     ...indexableFacetLinks()

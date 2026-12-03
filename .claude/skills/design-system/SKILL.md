@@ -9,25 +9,124 @@ Paths are relative to `apps/web`. The look is Hairline: a near-white canvas, whi
 
 ## Layers
 
-| Layer       | Library frame                                              | Code                              | Kept in step by                                                                                                                                                                                                                                                                   |
-| ----------- | ---------------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Foundations | `Foundations A` and `Foundations B`                        | `src/styles/foundations.css`      | `foundations.test.ts` keeps the TS mirror equal; the drift audit allows literal values only in `foundations.css` and `src/tokens/foundations.ts`                                                                                                                                    |
-| Atoms       | Atoms (`JvSRb`)                                            | `src/components/ui`               | `INDEX.md` (`index-in-sync`), outtrue, `cosmos:coverage` (every file in a fixture)                                                                                                                                                                                                |
-| Molecules   | Molecules (`kpzJX`)                                        | `src/components/patterns`         | the same three                                                                                                                                                                                                                                                                    |
-| Organisms   | Organisms (`XPYoH`)                                        | the owning domain folder          | none yet: an organism a second domain needs moves to `patterns`                                                                                                                                                                                                                   |
-| Pages       | Pages (`piyFe`): Index, Detail, Workspace, Form | `app/**/page.tsx` | `routes:layouts` (in `verify:design-system`): which of the four each route renders; `scripts/route-layouts-baseline.json` lists the routes on none and may only shrink, `scripts/route-layouts-intended.json` names the layout every route is meant to become, and `EXEMPT` lists the art-directed routes. None of the four has a code component yet; register one in `LIBRARY_LAYOUTS` in the change that builds it |
-| What ships  | –                                                          | the live site                     | `ui:measure` then `ui:ratchet`: distinct text styles, sizes, weights, colours, radii, shadows and spacing on 15 routes at 390 and 1440; `scripts/ui-distinct-baseline.json` (Nov 27, production: 124 text styles, 37 sizes, 8 weights at 1440) may only go down                   |
+| Layer       | Library frame                                   | Code                         | Kept in step by                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------- | ----------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Foundations | `Foundations A` and `Foundations B`             | `src/styles/foundations.css` | `foundations.test.ts` keeps the TS mirror equal; the drift audit allows literal values only in `foundations.css` and `src/tokens/foundations.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Atoms       | Atoms (`JvSRb`)                                 | `src/components/ui`          | `INDEX.md` (`index-in-sync`), outtrue, `cosmos:coverage` (every file in a fixture)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Molecules   | Molecules (`kpzJX`)                             | `src/components/patterns`    | the same three                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Organisms   | Organisms (`XPYoH`)                             | the owning domain folder     | none yet: an organism a second domain needs moves to `patterns`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Pages       | Pages (`piyFe`): Index, Detail, Workspace, Form | `app/**/page.tsx`            | `routes:layouts` (in `verify:design-system`): which of the four each route renders; `scripts/route-layouts-baseline.json` lists the routes on none and may only shrink, `scripts/route-layouts-intended.json` names the layout every route is meant to become, and `EXEMPT` lists the art-directed routes. Index, Detail and Form have their components in `src/components/patterns` (`IndexPage`, `DetailPage`, `FormPage`); Workspace has none yet, so register it in `LIBRARY_LAYOUTS` in the change that builds it. A Read route counts only when its `DetailPage` has no `side` |
+| What ships  | –                                               | the live site                | `ui:measure` then `ui:ratchet`: distinct text styles, sizes, weights, colours, radii, shadows and spacing on 15 routes at 390 and 1440; `scripts/ui-distinct-baseline.json` (Nov 27, production: 124 text styles, 37 sizes, 8 weights at 1440) may only go down                                                                                                                                                                                                                                                                                                                      |
 
 Work goes bottom-up: a layer is not redesigned while a value its parts use is still undecided. Order: type, colour, space and radius, atoms, molecules, the four layouts, routes.
 
-The four layouts:
+## Layouts
 
-- **Index**: a list. A dense Grid; its row opens the record in a Panel.
-- **Detail**: one record, main column and side rail. Read is Detail without its rail, for reports, guides and docs.
-- **Workspace**: signed in, master-detail: the list left, the item right.
-- **Form**: one task in one focused column.
+Four layouts, one page frame. Index, Detail (and Read, Detail without its rail) and Form are in `src/components/patterns`; Workspace has no component yet.
 
-Every list is a dense Grid whose row opens the record in a Panel; the record's own URL renders the full Detail page.
+| Layout    | Component                   | Use                                                                                                                                                      |
+| --------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Index     | `IndexPage`                 | A list: `IndexGroup` or `IndexRows` of `IndexRow`s, `aside` in the rail, `more` (answers, links, notes) after                                            |
+| Detail    | `DetailPage` with `side`    | One record: its column and its properties in a sticky rail. `sideFirst` puts the rail after the head on a phone, for a page whose first job is an action |
+| Read      | `DetailPage` without `side` | A report, guide or doc: one column on the gutter                                                                                                         |
+| Form      | `FormPage`                  | One task in one centred column, no box. `width` `narrow` 480, `default` 680, `wide` 1000; `align="top"` for a long form                                  |
+| Workspace | none yet                    | Signed in, master-detail: the list left, the item right                                                                                                  |
+
+The frame, from `foundations.css`; no layout writes its own:
+
+| Token                             | Value                         | What it sets                                 |
+| --------------------------------- | ----------------------------- | -------------------------------------------- |
+| `--page-gutter`                   | 16 on a phone to 48 from 1200 | Left and right edge of every page            |
+| `--page-top` / `--page-bottom`    | 24–48 / 120                   | Above the crumbs / below the last section    |
+| `--page-rail` / `--page-rail-gap` | 320 / 48                      | The rail from 1024px, and the room before it |
+| `--page-measure`                  | 70ch                          | The longest line of running text             |
+| `--page-max`                      | 1440                          | Where the frame stops growing                |
+
+The rules every layout follows (decided 2026-12-03):
+
+- Crumbs, title and content start on the `--page-gutter` left edge. Nothing is centred in its pane; Form is the only centred column.
+- The ground is `canvas` on every layout. The rail is a plain column on it, no fill and no line, and starts on the head's top line.
+- Crumbs are one line of links above the title (the page itself is not a crumb) that sticks under the shell at `top: var(--layout-nav-offset)`. Anything else that sticks goes under them: `calc(var(--layout-nav-offset) + var(--size-touch))`.
+- The page title is `text-page` Cal Sans at 400, `leading-tight`, `tracking-display`. A section heading is `text-title` Cal Sans at 400, with no band behind it and no inset.
+- Running text stops at `--page-measure`.
+
+The shared parts, which the layouts already render; reach for them only to build a layout:
+
+- `PageCrumbs` (crumbs, `actions` at the far end), a direct child of the page so it can stick the whole way down.
+- `PageHead` (title, `summary`, `actions`, children such as a photo). `DetailHead` and `FormPage`'s `title` render it.
+- `SectionHead` (title, `count`, `aside`). `IndexGroup`, `IndexLinks`, `IndexAnswers`, `DetailSection` and `Properties` render it.
+- `Properties` and `Property`, label and value pairs. `IndexFacts`, `DetailProperties` and `DetailProperty` render them.
+
+An Index page, whole:
+
+```tsx
+<IndexPage
+  crumbs={[{ label: "Jobs", href: "/jobs" }]}
+  title="Entry-level tech jobs in Buffalo"
+  summary="31 open roles from 18 employers, checked this morning"
+  actions={<Link href="/jobs.ics">Subscribe</Link>}
+  aside={
+    <IndexFacts
+      title="This list"
+      facts={[
+        ["Open roles", "31"],
+        ["Employers", "18"],
+      ]}
+    />
+  }
+  more={
+    <>
+      <IndexLinks
+        title="Other lists"
+        links={[{ href: "/jobs/remote", label: "Remote", count: 12 }]}
+      />
+      <IndexNote>Every role links to the employer's own posting.</IndexNote>
+    </>
+  }
+>
+  <IndexGroup
+    id="this-week"
+    title="This week"
+    count={rows.length}
+    rows={rows.map((row) => (
+      <IndexRow
+        key={row.id}
+        href={row.href}
+        title={row.title}
+        meta={row.employer}
+        side={row.posted}
+      />
+    ))}
+  />
+</IndexPage>
+```
+
+A Form page, whole:
+
+```tsx
+<FormPage
+  width="narrow"
+  title="Claim this organization"
+  summary="We check that you work there before anything changes."
+  fineprint={
+    <p className="text-meta text-ink-2">Buffalo Projects · Free. Always.</p>
+  }
+>
+  <form className="grid gap-4" onSubmit={submit}>
+    <Field.Root>
+      <Field.Label>Work email</Field.Label>
+      <Input type="email" />
+    </Field.Root>
+    <Button type="submit">Send the claim</Button>
+  </form>
+</FormPage>
+```
+
+A list on an Index page is `IndexRows` of `IndexRow`s, each opening the record's own Detail page; a list that needs columns puts a `Grid` inside an `IndexGroup`, and its row opens the record in a `Peek` beside it.
+
+Not: a page title, crumbs or section heading styled at the call site. Use: the layout's own head (`IndexPage` props, `DetailHead`, `FormPage` `title`).
+
+Not: a `maxWidth`, padding or gutter on a layout. Use: the frame tokens above; a Form's width is one of its three `width` values.
 
 ## How a design decision gets made
 

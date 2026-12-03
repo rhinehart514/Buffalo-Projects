@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { HubAnswers, HubFacts, HubLinks } from "../../../_components/HubPage";
 import { EventListView } from "../../_components/EventListView";
 import { listMetadata, listStructuredData } from "../../_components/topicData";
 import { loadHubContext } from "../../series/_components/hubData";
 
+import {
+  IndexAnswers,
+  IndexFacts,
+  IndexLinks,
+} from "@/components/patterns/IndexPage";
 import { answersJsonLd, buildVenuePage } from "@/events/hubPages";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS } from "@/events/topics";
@@ -101,11 +105,11 @@ export default async function EventVenuePage({ params }: Props) {
       <EventListView
         title={page.heading}
         summary={`${count} upcoming event${count === 1 ? "" : "s"} at ${venue.name}, from the hosts’ own calendars, by week.`}
-        aside={<HubFacts title="The venue" facts={facts} />}
+        aside={<IndexFacts title="The venue" facts={facts} />}
         more={
           <>
-            <HubAnswers title="Quick answers" answers={page.answers} />
-            <HubLinks
+            <IndexAnswers title="Quick answers" answers={page.answers} />
+            <IndexLinks
               title="Recurring here"
               links={page.series.map((series) => ({
                 href: series.path,

@@ -24,7 +24,7 @@ export function ReportListing() {
       <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
         <div className="min-w-0">
           <CodeBlock label="Report request">{REPORT_REQUEST}</CodeBlock>
-          <p className="mt-4 text-body leading-body text-ink-2">
+          <p className="mt-4 text-ink-2">
             <Code>reason</Code> is one of {REPORT_REASONS}. <Code>note</Code> is
             optional, up to 500 characters. The endpoint accepts requests from
             buffaloprojects.com pages and allows 20 reports an hour per person.
@@ -35,11 +35,11 @@ export function ReportListing() {
           className="min-w-0 border-t border-line pt-5 md:border-l md:border-t-0 md:pl-8 md:pt-0"
         >
           <h3 className="text-body font-medium text-ink">From an agent</h3>
-          <p className="mt-2 text-body leading-body text-ink-2">
+          <p className="mt-2 text-ink-2">
             The Jobs MCP tool <Code>{REPORT_MCP_TOOL}</Code> files the same
             report from inside Claude, ChatGPT, or your own agent.
           </p>
-          <p className="mt-3 text-body leading-body text-ink-2">
+          <p className="mt-3 text-ink-2">
             How often each source&apos;s listings are reported and corrected:{" "}
             <a
               className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink"

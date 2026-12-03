@@ -53,7 +53,7 @@ export function SourceQualityTable({
     <section aria-labelledby="source-quality">
       <h2
         id="source-quality"
-        className="scroll-mt-24 text-title font-medium tracking-display text-ink"
+        className="scroll-mt-24 text-body font-medium text-ink"
       >
         Quality by source
       </h2>

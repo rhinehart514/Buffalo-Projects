@@ -1,105 +1,78 @@
-/* The listing hub frame. Type scale: 12, 14, 16, 18 and the heading. */
+/* The Index frame: crumbs, then the head and listings in a column with the
+   rail beside them from 1024px. Every edge is a page-frame token. */
 .page {
-  --hub-gutter: clamp(1rem, 3vw, 4rem);
-  --hub-side: clamp(300px, 22vw, 440px);
-  min-height: calc(100dvh - var(--layout-nav-offset, 56px));
-  padding: 24px var(--hub-gutter) 80px;
+  max-width: var(--page-max);
+  min-height: calc(100dvh - var(--layout-nav-offset));
+  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
   color: var(--color-ink);
   background: var(--color-canvas);
 }
-.page a:focus-visible,
-.page summary:focus-visible,
-.tableScroller:focus-visible {
-  outline: 2px solid var(--color-live);
-  outline-offset: 2px;
-}
 
-/* Heading */
-.crumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* The rail starts on the head's top line; on a phone it follows the
+   listings, before the answers and links. Its spanning height goes to the
+   last, flexible row, never between the head and the listings. */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "head"
+    "listings"
+    "aside"
+    "more";
+  row-gap: calc(var(--spacing) * 6);
 }
-.crumbs li {
-  display: inline-flex;
-  align-items: center;
+.head {
+  grid-area: head;
 }
-.crumbs li + li::before {
-  content: "/";
-  padding: 0 8px;
-  color: var(--color-ink-3);
+.listings {
+  grid-area: listings;
+  min-width: 0;
 }
-.crumbs a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-ui);
+.aside {
+  grid-area: aside;
+  min-width: 0;
+  margin-top: calc(var(--spacing) * 4);
 }
-@media (hover: hover) {
-  .crumbs a:hover {
-    color: var(--color-ink);
+.more {
+  grid-area: more;
+  min-width: 0;
+  margin-top: calc(var(--spacing) * 4);
+}
+@media (min-width: 1024px) {
+  .body[data-aside] {
+    grid-template-columns: minmax(0, 1fr) var(--page-rail);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      "head aside"
+      "listings aside"
+      "more aside"
+      ". aside";
+    column-gap: var(--page-rail-gap);
   }
-}
-.header h1 {
-  max-width: 28ch;
-  margin-top: 8px;
-  font-size: clamp(var(--text-page), 1.6vw + 18px, 44px);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  text-wrap: balance;
-}
-.summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 24px;
-  margin-top: 12px;
-}
-.summary > p {
-  max-width: 75ch;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  font-variant-numeric: tabular-nums;
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 20px;
-}
-.actions a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  color: var(--color-link);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ui);
-}
-@media (hover: hover) {
-  .actions a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
+  .body[data-aside] .aside {
+    margin-top: 0;
   }
 }
 
-/* Jump between groups, such as days; stays in reach while scrolling. */
+/* A block, not a grid, so the jump bar can stick the whole list long. */
+.listings > * + * {
+  margin-top: calc(var(--spacing) * 10);
+}
+.listings > .jump + * {
+  margin-top: calc(var(--spacing) * 4);
+}
+
+/* Jump between groups, such as days; sticks under the crumbs. */
 .jump {
   position: sticky;
   z-index: var(--z-rail);
-  top: var(--layout-nav-offset, 56px);
-  margin: 16px calc(-1 * var(--hub-gutter)) 0;
-  padding: 8px var(--hub-gutter);
+  top: calc(var(--layout-nav-offset) + var(--size-touch));
+  padding-block: calc(var(--spacing) * 2);
   background: var(--color-canvas);
 }
 .jump ol {
   display: flex;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   margin: 0;
   padding: 0;
   overflow-x: auto;
@@ -112,12 +85,11 @@
 .jump a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--radius-control, 12px);
+  gap: calc(var(--spacing) * 2);
+  min-height: var(--size-cta);
+  padding: 0 calc(var(--spacing) * 3.5);
+  border-radius: var(--radius-control);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
   color: var(--color-ink);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
@@ -131,42 +103,10 @@
 }
 .jump a span,
 .links a span,
-.links li > span span,
-.group h2 span {
+.links li > span span {
   color: var(--color-ink-2);
   font-weight: var(--font-weight-normal);
   font-variant-numeric: tabular-nums;
-}
-
-/* Listings first; facts beside them when there is room, then the rest. */
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 48px;
-  margin-top: 24px;
-}
-.listings,
-.aside,
-.more {
-  min-width: 0;
-}
-@media (min-width: 1100px) {
-  .body[data-aside] {
-    grid-template-columns: minmax(0, 1fr) var(--hub-side);
-    column-gap: clamp(40px, 4vw, 96px);
-  }
-  .body[data-aside] .aside {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-  .body[data-aside] .more {
-    grid-column: 1;
-  }
-}
-.listings {
-  display: grid;
-  gap: 40px;
-  align-content: start;
 }
 
 /* Rows sit on one white plate on a 1px line, apart by room and one hover
@@ -308,18 +248,11 @@
 /* A titled group of rows */
 .group {
   display: grid;
-  gap: 12px;
-  scroll-margin-top: calc(var(--layout-nav-offset, 56px) + 72px);
-}
-.group h2 {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 0 4px;
-  font-size: var(--text-title);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ui);
-  letter-spacing: var(--tracking-normal);
+  gap: calc(var(--spacing) * 3);
+  scroll-margin-top: calc(
+    var(--layout-nav-offset) + var(--size-touch) + var(--size-cta) +
+      calc(var(--spacing) * 6)
+  );
 }
 .rest summary {
   display: inline-flex;
@@ -327,9 +260,8 @@
   min-height: 40px;
   margin-top: 4px;
   padding: 0 16px;
-  border-radius: var(--radius-control, 12px);
+  border-radius: var(--radius-control);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
   color: var(--color-ink);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
@@ -355,54 +287,15 @@
   display: inline;
 }
 
-/* Side facts */
+/* The rail */
 .aside {
   display: grid;
-  gap: 40px;
+  gap: calc(var(--spacing) * 10);
   align-content: start;
 }
 .aside > p {
   color: var(--color-ink-2);
   font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-.facts h2,
-.links h2 {
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ui);
-}
-.facts dl {
-  margin: 8px 0 0;
-}
-.facts dl > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 6px 0;
-}
-.facts dt {
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-ui);
-}
-.facts dd {
-  margin: 0;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ui);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.facts dd a {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-.facts > p {
-  margin-top: 8px;
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
   line-height: var(--leading-body);
 }
 
@@ -411,7 +304,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 12px 0 0;
+  margin: calc(var(--spacing) * 3) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -431,9 +324,8 @@
   gap: 8px;
   min-height: 40px;
   padding: 0 14px;
-  border-radius: var(--radius-control, 12px);
+  border-radius: var(--radius-control);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
   color: var(--color-ink);
   font-size: var(--text-body);
   line-height: var(--leading-ui);
@@ -454,17 +346,15 @@
 /* After the listings */
 .more {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
-  gap: 48px clamp(40px, 4vw, 96px);
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--container-modal)), 1fr)
+  );
+  gap: calc(var(--spacing) * 12) var(--page-rail-gap);
   align-items: start;
 }
 .more > * {
   min-width: 0;
-}
-.answers h2 {
-  font-size: var(--text-title);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ui);
 }
 .answers dl {
   display: grid;
@@ -477,7 +367,7 @@
   line-height: var(--leading-ui);
 }
 .answers dd {
-  max-width: 70ch;
+  max-width: var(--page-measure);
   margin: 4px 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
@@ -494,7 +384,7 @@
 }
 .note {
   grid-column: 1 / -1;
-  max-width: 75ch;
+  max-width: var(--page-measure);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-body);
@@ -527,24 +417,7 @@
       )
       right center / 14px 100% no-repeat scroll;
   background-color: var(--color-card);
-  border-radius: 16px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .body {
-    animation: hubEnter var(--duration-settle, 240ms)
-      var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
-  }
-}
-@keyframes hubEnter {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  border-radius: var(--radius-card);
 }
 
 /* The rest of a list slides open. Browsers without ::details-content

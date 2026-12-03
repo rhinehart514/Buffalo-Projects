@@ -21,7 +21,7 @@ export default function BuffaloChatPage() {
   }
 
   return (
-    <div className="intel-page intel-chat-page">
+    <div className="intel-frame intel-page intel-chat-page">
       <header className="intel-chat-header">
         <div className="intel-chat-title">
           <span>Buffalo Projects</span>

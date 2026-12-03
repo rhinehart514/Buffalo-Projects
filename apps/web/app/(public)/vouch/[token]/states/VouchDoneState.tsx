@@ -2,7 +2,6 @@
 
 import { m, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import type { ReactNode } from "react";
 
 import { Card, Shell } from "../VouchShell";
 
@@ -12,7 +11,6 @@ import { CheckCircle2 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 
 interface Props {
-  glow: ReactNode;
   builderName: string | null;
   projectName: string | null;
   publicPageUrl: string | null;
@@ -21,7 +19,6 @@ interface Props {
 }
 
 export function VouchDoneState({
-  glow,
   builderName,
   projectName,
   publicPageUrl,
@@ -31,7 +28,7 @@ export function VouchDoneState({
   const { copied, copy } = useClipboard();
 
   return (
-    <Shell glow={glow}>
+    <Shell>
       <m.div
         role="status"
         aria-live="assertive"

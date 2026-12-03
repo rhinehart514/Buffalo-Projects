@@ -17,6 +17,7 @@ import { ExposureSection } from "./sections/ExposureSection";
 import { IdentitySection } from "./sections/IdentitySection";
 import { VouchesSection } from "./sections/VouchesSection";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import type { Builder } from "@/domain/builderContract";
@@ -338,8 +339,8 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-prose flex-col gap-6 pt-6 pb-12">
-      <h1 className="font-display text-page">Settings</h1>
+    <FormPage align="top" title="Settings">
+      <div className="flex flex-col gap-6 pb-12">
       {!originalBuilder && (loading || authLoading) ? (
         <SettingsWaiting what="settings" rows={4} />
       ) : !user ? (
@@ -413,6 +414,7 @@ export default function SettingsPage() {
           />
         </>
       )}
-    </div>
+      </div>
+    </FormPage>
   );
 }

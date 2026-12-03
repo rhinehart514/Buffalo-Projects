@@ -1,49 +1,10 @@
-/* Published builders and their open asks: a title, a switch, one dense grid. */
-.page {
-  min-height: 100%;
-  background: var(--color-canvas);
-  color: var(--color-ink);
-}
-.frame {
-  width: calc(100% - 96px);
-  margin-inline: auto;
-}
-.directory {
-  display: grid;
-  gap: 24px;
-  padding-block: 40px 48px;
-}
-.head {
-  display: grid;
-  gap: 8px;
-}
-.title {
-  margin: 0;
-  font-size: var(--text-page);
-  line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
-  font-weight: var(--font-weight-medium);
-}
-.lede {
-  max-width: 56ch;
-  margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  text-wrap: pretty;
-}
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
-}
+/* The builders directory and its asks view: IndexPage draws the frame. This
+   styles the view switch, the grid cells and the ask search. */
 /* The switch is as wide as its two words, not the page. */
 .views {
   width: auto;
   flex: none;
 }
-.wayIn,
 .summary a {
   color: var(--color-ink-2);
   font-size: var(--text-meta);
@@ -52,10 +13,6 @@
   text-decoration-color: var(--color-line);
   text-underline-offset: 3px;
 }
-.wayIn {
-  margin-left: auto;
-}
-.wayIn:hover,
 .summary a:hover {
   color: var(--color-ink);
 }
@@ -89,18 +46,4 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-@media (max-width: 1023px) {
-  .frame {
-    width: calc(100% - 64px);
-  }
-}
-@media (max-width: 767px) {
-  .frame {
-    width: calc(100% - 32px);
-  }
-  .directory {
-    gap: 16px;
-    padding-block: 24px 40px;
-  }
 }

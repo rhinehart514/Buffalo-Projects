@@ -3,11 +3,15 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { HubAnswers, HubFacts, HubLinks } from "../../../_components/HubPage";
 import { EventListView } from "../../_components/EventListView";
 import { listMetadata, listStructuredData } from "../../_components/topicData";
 import { loadHubContext } from "../_components/hubData";
 
+import {
+  IndexAnswers,
+  IndexFacts,
+  IndexLinks,
+} from "@/components/patterns/IndexPage";
 import { answersJsonLd, buildSeriesPage } from "@/events/hubPages";
 import { resolveEndedSeriesRedirect } from "@/events/pastEventRedirect";
 import { findSeries, listSeriesSummaries } from "@/events/series";
@@ -157,13 +161,13 @@ export default async function EventSeriesPage({ params }: Props) {
         aside={
           <>
             {page.about ? <p>{page.about}.</p> : null}
-            <HubFacts title="The series" facts={facts} />
+            <IndexFacts title="The series" facts={facts} />
           </>
         }
         more={
           <>
-            <HubAnswers title="Quick answers" answers={page.answers} />
-            <HubLinks
+            <IndexAnswers title="Quick answers" answers={page.answers} />
+            <IndexLinks
               title="More like this"
               links={[
                 ...topics.map((topic) => ({

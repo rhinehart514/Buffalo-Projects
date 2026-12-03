@@ -152,7 +152,7 @@ function row(opening: Opening): GridRow<Column> {
     },
     actions: [
       {
-        label: "Apply at source ↗",
+        label: "Apply ↗",
         href: `https://example.com/${opening.slug}`,
         outbound: { goPath: null },
       },

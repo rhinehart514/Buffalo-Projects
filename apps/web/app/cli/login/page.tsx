@@ -3,6 +3,8 @@ import { Suspense } from "react";
 
 import { CliLoginScreen } from "./screen";
 
+import { FormPage } from "@/components/patterns/FormPage";
+
 export const metadata: Metadata = {
   title: "Connect Buffalo CLI",
   description: "Authorize the Buffalo CLI from your browser.",
@@ -11,15 +13,18 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default function CliLoginPage() {
+  // No route group wraps /cli, so the page draws its own main landmark.
   return (
-    <Suspense
-      fallback={
-        <main className="min-h-dvh bg-canvas px-6 py-16 text-ink">
-          <p className="text-ink-2">Preparing CLI login…</p>
-        </main>
-      }
-    >
-      <CliLoginScreen />
-    </Suspense>
+    <main id="main-content">
+      <Suspense
+        fallback={
+          <FormPage width="narrow">
+            <p className="text-ink-2">Preparing CLI login…</p>
+          </FormPage>
+        }
+      >
+        <CliLoginScreen />
+      </Suspense>
+    </main>
   );
 }

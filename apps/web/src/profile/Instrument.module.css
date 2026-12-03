@@ -1449,7 +1449,7 @@ a.name:focus-visible,
  */
 .resultsTable {
   --cols: minmax(180px, 280px) 112px minmax(120px, 160px)
-    repeat(var(--results, 0), minmax(128px, 168px)) 44px;
+    repeat(var(--results), minmax(128px, 168px)) 44px;
 }
 
 /* A result head is two lines (the check, who ran it): every head sits on the
@@ -2684,7 +2684,7 @@ a.name:focus-visible,
 /* A Team section is an object: its own plate on the field. */
 .teamGroup {
   padding: 20px 24px 16px;
-  border: 1px solid var(--color-line, transparent);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: 0 0 transparent;

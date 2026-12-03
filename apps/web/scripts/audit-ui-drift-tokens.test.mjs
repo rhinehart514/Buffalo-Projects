@@ -6,7 +6,9 @@ import {
   expandCustomProperties,
   findBlueGradients,
   findLiteralScaleValues,
+  findPatternFrameLiterals,
   findUndefinedCustomProperties,
+  findVarFallbacks,
   findUnreadTokenDefinitions,
   isBlueColor,
 } from "./audit-ui-drift-tokens.mjs";
@@ -180,5 +182,92 @@ test("literal typography and motion are counted only in CSS modules outside toke
     "src/styles/a.generated.module.css",
   ]) {
     assert.deepEqual(findLiteralScaleValues({ file, source }), [], file);
+  }
+});
+
+test("pattern CSS fails on a literal frame length and passes on frame tokens", () => {
+  const bad = [
+    ".page {",
+    "  padding: 24px var(--page-gutter);",
+    "  max-width: 70ch;",
+    "  grid-template-columns: minmax(0, 1fr) 320px;",
+    "  top: calc(var(--layout-nav-offset) + 8px);",
+    "}",
+  ].join("\n");
+  const file = "src/components/patterns/IndexPage.module.css";
+  assert.deepEqual(
+    findPatternFrameLiterals({ file, source: bad }).map(({ value, line }) => ({
+      value,
+      line,
+    })),
+    [
+      { value: "padding: 24px", line: 2 },
+      { value: "max-width: 70ch", line: 3 },
+      { value: "grid-template-columns: 320px", line: 4 },
+      { value: "top: 8px", line: 5 },
+    ],
+  );
+
+  const good = [
+    ".page {",
+    "  padding: var(--page-top) var(--page-gutter) var(--page-bottom);",
+    "  max-width: var(--page-measure);",
+    "  grid-template-columns: minmax(0, 1fr) var(--page-rail);",
+    "  gap: calc(var(--spacing) * 4);",
+    "  margin: 0 auto;",
+    "  width: 100%;",
+    "  border-left: 1px solid var(--color-line);",
+    "  left: -1px;",
+    "  font-size: 14px;",
+    "}",
+  ].join("\n");
+  assert.deepEqual(findPatternFrameLiterals({ file, source: good }), []);
+  // Only the patterns are held to the frame, for now.
+  assert.deepEqual(
+    findPatternFrameLiterals({ file: "app/a.module.css", source: bad }),
+    [],
+  );
+});
+
+test("a var() fallback fails in CSS modules and the component foundation", () => {
+  const source = [
+    ".a { border: 1px solid var(--color-line, transparent); }",
+    ".b { transition: opacity var(--duration-micro) ease; }",
+    "/* var(--in-a-comment, 0) */",
+    ".c { transform-origin: var(--transform-origin, top center); }",
+  ].join("\n");
+  const found = (file) =>
+    findVarFallbacks({ file, source }).map(({ name, value, line }) => ({
+      name,
+      value,
+      line,
+    }));
+  const expected = [
+    {
+      name: "var fallback",
+      value: "var(--color-line, transparent)",
+      line: 1,
+    },
+    {
+      name: "var fallback",
+      value: "var(--transform-origin, top center)",
+      line: 4,
+    },
+  ];
+  assert.deepEqual(found("src/map/Map.module.css"), expected);
+  assert.deepEqual(found("src/styles/component-foundation.css"), expected);
+  assert.deepEqual(
+    findVarFallbacks({
+      file: "src/map/Map.module.css",
+      source: ".a { border: 1px solid var(--color-line); }",
+    }),
+    [],
+  );
+  for (const file of [
+    "src/styles/globals.css",
+    "src/styles/a.generated.module.css",
+    "app/Row.tsx",
+  ]) {
+    assert.deepEqual(findVarFallbacks({ file, source }), [], file);
   }
 });
