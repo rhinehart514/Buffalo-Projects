@@ -15,15 +15,15 @@ import { OpensTimeline } from "./OpensTimeline";
 import { pictureMorph } from "./paths";
 import { ProjectAsksSection } from "./ProjectAsksSection";
 import bold from "./ProjectBold.module.css";
+import { ProjectComposer } from "./ProjectComposer";
 import { ProjectIncomingSection } from "./ProjectIncoming";
 import { ProjectModelSection } from "./ProjectModelSection";
-import { RenameSheet } from "./ProjectNaming";
+import { EditableText, LINE_MAX, NAME_MAX } from "./ProjectNaming";
 import { ProjectParticipationSection } from "./ProjectParticipation";
-import { hostsToSend, projectSends } from "./projectSends";
+import { projectSends } from "./projectSends";
 import { ProjectStage } from "./ProjectStage";
 import { usePublicPage } from "./PublicPageLink";
 import { SendPanel } from "./SendPanel";
-import { SendToHosts } from "./SendToHosts";
 import { SharingMenu } from "./SharingMenu";
 import { broughtWords, type ProjectRow, type TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
@@ -35,14 +35,14 @@ import { Icon } from "@/components/ui/Icon";
 import { Key } from "@/components/ui/Key";
 import { OwnPicture } from "@/components/ui/OwnPicture";
 import { cn } from "@/lib/utils";
-import { todayIso } from "@/time/buffaloDate";
 
 /**
  * One project, held, and the one place it is edited: its public page reads
  * the same for everyone and only links here. The plate is the project: its
- * name, how far it is let out beside the page that reaches, the one move
- * (share it) and the picture they see. Below it, its asks, what came in and
- * who took part, who it went to and who opened it, who to send it to next,
+ * name and line, edited where they read, the one field that takes its
+ * address or what it needs, how far it is let out beside the page that
+ * reaches, the one move (share it) and the picture they see. Below it, its
+ * asks, what came in and who took part, who it went to and who opened it,
  * and what it fits.
  */
 export function ProjectScreen(props: {
@@ -117,8 +117,12 @@ function OwnProjectScreen({
   const [working, setWorking] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const [naming, setNaming] = useState(false);
   const [sendTo, setSendTo] = useState("");
+  // Words written in the composer, open in the new-ask sheet until it closes.
+  const [askDraft, setAskDraft] = useState<string | null>(null);
+  // A saved draft empties the composer: it starts again, blank.
+  const [composed, setComposed] = useState(0);
+  // How many asks are open, once the asks section has read them.
   // Who it can go to by hand: people you know who don't have it yet.
   const sendable = model.people.filter(
     (person) =>
@@ -176,9 +180,9 @@ function OwnProjectScreen({
     }
   }
 
-  const keys = useRef({ copy, open: sending || sharing || naming });
+  const keys = useRef({ copy, open: sending || sharing });
   useEffect(() => {
-    keys.current = { copy, open: sending || sharing || naming };
+    keys.current = { copy, open: sending || sharing };
   });
   // Looking at the project is what marks its news as seen.
   const unseen = row.unseen.join(" ");
@@ -204,7 +208,6 @@ function OwnProjectScreen({
         if (keys.current.open) {
           setSending(false);
           setSharing(false);
-          setNaming(false);
         } else if (shortcutAllowed(event)) {
           router.push("/app");
         }
@@ -235,14 +238,9 @@ function OwnProjectScreen({
 
   const opened = row.openers.length > 0 || row.waiting.length > 0;
   const sends = projectSends(row);
-  // Your own project goes out; a teammate's is theirs to send.
-  const hosts = row.owner
-    ? []
-    : hostsToSend(
-        model.calls,
-        todayIso(new Date(model.nowMs)),
-        [...row.people, ...row.waiting].map((person) => person.name),
-      );
+  // Your own words for it are edited in place; a teammate's are theirs.
+  const repo = row.owner ? undefined : row.projectId;
+  const asksFor = row.workProjectId && !row.owner ? row.workProjectId : null;
   async function copyTheirs(exchangeId: string) {
     try {
       const url = await actions.link(exchangeId);
@@ -305,9 +303,42 @@ function OwnProjectScreen({
             {row.domain ? (
               <span className={bold["domain"]}>{row.domain}</span>
             ) : null}
-            <h1 className={bold["name"]}>{row.name}</h1>
-            {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
+            {repo ? (
+              <>
+                <EditableText
+                  as="h1"
+                  className={bold["name"]}
+                  value={row.name}
+                  label="Edit name"
+                  max={NAME_MAX}
+                  onSave={(title) => actions.rename(repo, { title })}
+                />
+                <EditableText
+                  as="p"
+                  className={bold["line"]}
+                  value={row.line ?? ""}
+                  label="Edit its one line"
+                  blank="Add one line about it"
+                  max={LINE_MAX}
+                  onSave={(description) =>
+                    actions.rename(repo, { title: row.name, description })
+                  }
+                />
+              </>
+            ) : (
+              <>
+                <h1 className={bold["name"]}>{row.name}</h1>
+                {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
+              </>
+            )}
             {brought ? <p className={bold["brought"]}>{brought}</p> : null}
+            {repo ? (
+              <ProjectComposer
+                key={composed}
+                attach={(url) => actions.attachAddress(repo, url)}
+                onAsk={asksFor ? setAskDraft : undefined}
+              />
+            ) : null}
             {row.product ? <ProjectStage product={row.product} /> : null}
             <div className={bold["act"]}>
               <Button variant="move" hint="↵" onClick={() => setSending(true)}>
@@ -355,15 +386,6 @@ function OwnProjectScreen({
                   <Icon name="external" size={14} />
                   Open the site
                 </a>
-              ) : null}
-              {row.projectId ? (
-                <button
-                  type="button"
-                  className={bold["tool"]}
-                  onClick={() => setNaming(true)}
-                >
-                  Rename
-                </button>
               ) : null}
               <AnimatePresence>
                 {sending ? (
@@ -435,43 +457,32 @@ function OwnProjectScreen({
           )}
         </header>
 
-        {row.workProjectId && !row.owner ? (
+        {asksFor ? (
           <>
             <ProjectAsksSection
-              projectId={row.workProjectId}
+              projectId={asksFor}
               isPublic={row.sharing.level === "public"}
+              draft={askDraft}
+              onDraftSaved={() => setComposed((count) => count + 1)}
+              onDraftClosed={() => setAskDraft(null)}
             />
-            <ProjectIncomingSection projectId={row.workProjectId} />
+            <ProjectIncomingSection projectId={asksFor} />
             <ProjectParticipationSection
-              projectId={row.workProjectId}
+              projectId={asksFor}
               isPublic={row.sharing.level === "public"}
             />
           </>
         ) : null}
 
-        {opened || hosts.length > 0 ? (
-          <div
-            className={cn(bold["lower"], enter["staged"])}
-            data-pair={opened && hosts.length > 0 ? "" : undefined}
-          >
-            {opened ? (
-              <OpensTimeline
-                openers={row.openers}
-                sends={sends}
-                days={opensWindow.length}
-                nowMs={model.nowMs}
-                onCopy={copyTheirs}
-              />
-            ) : null}
-            {hosts.length > 0 ? (
-              <SendToHosts
-                hosts={hosts}
-                onSend={(host) => {
-                  setSendTo(host);
-                  setSending(true);
-                }}
-              />
-            ) : null}
+        {opened ? (
+          <div className={cn(bold["lower"], enter["staged"])}>
+            <OpensTimeline
+              openers={row.openers}
+              sends={sends}
+              days={opensWindow.length}
+              nowMs={model.nowMs}
+              onCopy={copyTheirs}
+            />
           </div>
         ) : null}
 
@@ -588,15 +599,6 @@ function OwnProjectScreen({
             actions={actions}
             you={model.you}
             onClose={() => setSharing(false)}
-          />
-        ) : null}
-        {naming && row.projectId ? (
-          <RenameSheet
-            projectId={row.projectId}
-            name={row.name}
-            line={row.line}
-            actions={actions}
-            onDone={() => setNaming(false)}
           />
         ) : null}
       </article>

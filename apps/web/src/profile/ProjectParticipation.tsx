@@ -100,6 +100,42 @@ export function ProjectParticipationSection({
   }
   const send = (command: EngagementMove) =>
     sendEngagement(BUILDER_ENGAGEMENTS, command);
+  const sheet =
+    naming && ownerId ? (
+      <NameSomeoneSheet
+        project={{ ownerId, projectId }}
+        onSent={() => {
+          say({
+            text: "Sent. They see it, and it shows only if they confirm.",
+            irreversible: true,
+          });
+          void read();
+        }}
+        onClose={() => setNaming(false)}
+      />
+    ) : null;
+  const nameSomeone = (
+    <Button
+      variant="move-quiet"
+      size={views.length === 0 ? "sm" : "md"}
+      disabled={!ownerId}
+      onClick={() => setNaming(true)}
+    >
+      Name someone
+    </Button>
+  );
+  if (views.length === 0) {
+    return (
+      <section className={local["oneLine"]} aria-label="Who took part">
+        <h2 className={local["title"]}>Who took part</h2>
+        <span className={styles["label"]}>
+          Nobody yet. It shows once you both say yes.
+        </span>
+        {nameSomeone}
+        {sheet}
+      </section>
+    );
+  }
   return (
     <section className={styles["section"]} aria-label="Who took part">
       <div className={styles["sectionHead"]}>
@@ -108,34 +144,9 @@ export function ProjectParticipationSection({
           {isPublic ? "Shows once both sides agree" : "Private until public"}
         </span>
       </div>
-      <EngagementRows
-        views={views}
-        send={send}
-        onChanged={() => void read()}
-        empty="Nobody is credited here yet. Name someone who helped make it, who asked for it or who uses it, and they confirm. Nothing shows until you both say yes."
-      />
-      <div className={local["moves"]}>
-        <Button
-          variant="move-quiet"
-          disabled={!ownerId}
-          onClick={() => setNaming(true)}
-        >
-          Name someone
-        </Button>
-      </div>
-      {naming && ownerId ? (
-        <NameSomeoneSheet
-          project={{ ownerId, projectId }}
-          onSent={() => {
-            say({
-              text: "Sent. They see it, and it shows only if they confirm.",
-              irreversible: true,
-            });
-            void read();
-          }}
-          onClose={() => setNaming(false)}
-        />
-      ) : null}
+      <EngagementRows views={views} send={send} onChanged={() => void read()} />
+      <div className={local["moves"]}>{nameSomeone}</div>
+      {sheet}
     </section>
   );
 }

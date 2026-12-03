@@ -13,6 +13,7 @@ import { rememberedLink, rememberLink } from "./linkMemory";
 import { uploadProjectPicture } from "./pictureUpload";
 import {
   profileApi,
+  type AttachedAddress,
   type HandOff,
   type HandOffMany,
   type ProfileApi,
@@ -134,6 +135,11 @@ export interface ProfileActions {
   ) => Promise<void>;
   /** Take a project that was added by its address back off the table. */
   readonly removeLink: (id: string) => Promise<void>;
+  /** Give one of the person's projects its address. Resolves with its Stage now, or why not. */
+  readonly attachAddress: (
+    repo: string,
+    url: string,
+  ) => Promise<AttachedAddress>;
   /** Put up a picture for a project, shown instead of the one its page offers. */
   readonly setPicture: (row: ProjectRow, file: File) => Promise<void>;
   readonly setEmails: (on: boolean) => Promise<void>;
@@ -504,6 +510,13 @@ export function useProfile(api: ProfileApi = profileApi): Profile {
       async removeLink(id) {
         await api.removeLink(id);
         reload();
+      },
+      async attachAddress(repo, url) {
+        const attached = await api.attachAddress(repo, url);
+        if (attached.ok) {
+          reload();
+        }
+        return attached;
       },
       async rename(projectId, naming) {
         await api.rename(projectId, naming);

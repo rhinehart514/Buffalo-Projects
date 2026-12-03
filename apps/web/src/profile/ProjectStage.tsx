@@ -25,8 +25,9 @@ export function nextWords(product: ProductState): string {
 
 /**
  * Where a project is on its five steps, read in one glance: the steps as
- * one bar filled up to the step it is on, that step's name in ink, and the
- * one line that says what moves it to the next.
+ * one bar filled up to the step it is on, that step's name in ink, what its
+ * evidence says ("answered today"), and the one line that says what moves it
+ * to the next.
  */
 export function ProjectStage({ product }: { product: ProductState }) {
   const at = product.path.findIndex((step) => step.stage === product.stage);
@@ -49,6 +50,7 @@ export function ProjectStage({ product }: { product: ProductState }) {
           </li>
         ))}
       </ol>
+      {product.proof ? <p className={stage["proof"]}>{product.proof}</p> : null}
       <p className={stage["next"]}>{nextWords(product)}</p>
     </div>
   );

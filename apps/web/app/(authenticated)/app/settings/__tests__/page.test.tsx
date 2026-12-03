@@ -82,10 +82,41 @@ it("saves a new handle on its own", async () => {
     .map(([, init]) => JSON.parse(String(init?.body)));
   expect(bodies).toEqual([{ handle: "ada" }]);
 });
-it("keeps vouches reachable from Settings", async () => {
+it("shows no Vouches tab to someone with nothing to manage", async () => {
   render(<SettingsPage />);
   await screen.findByText("owner@test.local");
-  await userEvent.click(screen.getByRole("button", { name: "Vouches" }));
+  expect(
+    screen.queryByRole("button", { name: "Vouches" }),
+  ).not.toBeInTheDocument();
+});
+it("keeps vouches reachable for someone who has one", async () => {
+  vi.mocked(fetch).mockImplementation(async (path) =>
+    String(path).includes("vouch")
+      ? Response.json({
+          tokens: [],
+          vouches: [],
+          ...(String(path).includes("vouch-tokens")
+            ? {
+                tokens: [
+                  {
+                    id: "link-1",
+                    token: null,
+                    projectId: null,
+                    note: null,
+                    createdAt: null,
+                    expiresAt: null,
+                    redeemed: false,
+                    revoked: false,
+                  },
+                ],
+              }
+            : null),
+        })
+      : Response.json({ builder }),
+  );
+  render(<SettingsPage />);
+  await screen.findByText("owner@test.local");
+  await userEvent.click(await screen.findByRole("button", { name: "Vouches" }));
   expect(window.location.hash).toBe("#vouches");
 });
 it("only offers to pull back what is already let out", async () => {

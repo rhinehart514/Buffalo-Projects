@@ -9,13 +9,18 @@
 
   container-type: inline-size;
   color: var(--ink);
-  font-family: var(--display);
+  font-family: var(--font-sans), sans-serif;
 }
 
 .page :where(h1, h2, p, table) {
   margin: 0;
   color: inherit;
   font-family: inherit;
+}
+
+/* Cal Sans is for names and titles only; reading text stays in Geist. */
+.page :where(h1, h2) {
+  font-family: var(--display);
 }
 
 .frame {

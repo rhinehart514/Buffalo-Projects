@@ -41,6 +41,35 @@ const ALL_LEVELS: readonly {
 ];
 
 /**
+ * What the project's page shows anyone who can open it, read from what that
+ * page renders (profile/public/project/ProjectPage) and only the parts this
+ * project has. Link only and Public show the same page; Public adds credit
+ * both sides confirmed. Pure.
+ */
+export function whatThePageShows(
+  row: Pick<ProjectRow, "line" | "domain" | "linked">,
+): { readonly words: string; readonly publicOnly?: true }[] {
+  return [
+    { words: "Its name" },
+    ...(row.line ? [{ words: "Its one line" }] : []),
+    ...(row.domain
+      ? [{ words: `Its address, ${row.domain}, and Live when it answers` }]
+      : []),
+    ...(row.linked ? [] : [{ words: "Its code on GitHub" }]),
+    { words: "Your name, linking to your page" },
+    { words: "Asks you publish" },
+    {
+      words: row.linked
+        ? "Work you log"
+        : "Work you log, and its GitHub releases",
+    },
+    { words: "Facts read about it, each with its source" },
+    { words: "People credited, once you both say yes", publicOnly: true },
+    { words: "Vouches for it, marked as not confirmed", publicOnly: true },
+  ];
+}
+
+/**
  * Who can see a project, on a sheet over the page. Choosing a level takes
  * effect at once and the list under it shows who can see the project as a
  * result, so the choice is read back before the sheet closes.
@@ -83,6 +112,8 @@ export function SharingMenu({
   }
   const meaning = LEVELS.find((item) => item.level === current)?.means ?? "";
   const seesTeam = current !== "private";
+  const outside = current === "link" || current === "public";
+  const shows = whatThePageShows(row);
 
   return (
     <Sheet
@@ -152,6 +183,25 @@ export function SharingMenu({
               );
             })}
           </div>
+
+          <Line
+            label={
+              outside
+                ? "What anyone with the link sees"
+                : "What Link only and Public show"
+            }
+          >
+            <ul className={share["shows"]}>
+              {shows.map((item) => (
+                <li key={item.words}>
+                  {item.words}
+                  {item.publicOnly && current !== "public" ? (
+                    <span className={share["role"]}> · Public only</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </Line>
 
           <Line label="Who can see it now">
             <ul className={share["people"]}>

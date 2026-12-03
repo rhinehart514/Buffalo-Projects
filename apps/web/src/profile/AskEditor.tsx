@@ -27,13 +27,20 @@ const KIND_OPTIONS = [
   { value: "offer", label: "I offer" },
 ] as const;
 
-/** A new ask starts as a need that stays open for 30 days. */
-function blank(now: Date): AskDraft {
+const TITLE_MAX = 160;
+
+/**
+ * A new ask starts as a need that stays open for 30 days. Words the owner
+ * already wrote go in unchanged: as its line when they fit one, else as the
+ * longer words under it.
+ */
+function blank(now: Date, words = ""): AskDraft {
   const [, , thirty] = expiryChoices(now);
+  const fits = words.length <= TITLE_MAX;
   return {
     kind: "need",
-    title: "",
-    text: "",
+    title: fits ? words : "",
+    text: fits ? "" : words,
     reach: "",
     expiresOn: thirty?.day ?? "",
   };
@@ -44,11 +51,14 @@ function Fields({
   problem,
   onChange,
   now,
+  focus,
 }: {
   draft: AskDraft;
   problem: string | null;
   onChange: (next: AskDraft) => void;
   now: Date;
+  /** The field still empty after the owner's words went in, ready to type. */
+  focus?: "title" | "text" | undefined;
 }) {
   const need = draft.kind === "need";
   return (
@@ -67,7 +77,8 @@ function Fields({
             need ? "What you need, in a line" : "What you offer, in a line"
           }
           aria-invalid={Boolean(problem)}
-          maxLength={160}
+          autoFocus={focus === "title"}
+          maxLength={TITLE_MAX}
           autoComplete="off"
           placeholder={
             need ? "A second pair of hands on the wall" : "Studio hours, free"
@@ -82,6 +93,7 @@ function Fields({
         <Textarea
           className={cn(sheet["text"], local["tall"])}
           aria-label="In your words"
+          autoFocus={focus === "text"}
           rows={3}
           maxLength={2000}
           placeholder="What it is, and what a yes would mean"
@@ -130,16 +142,18 @@ function Fields({
 function useSave({
   projectId,
   ask,
+  initialText,
   onSaved,
 }: {
   projectId: string;
   ask: ProjectAsk | null;
+  initialText?: string | undefined;
   onSaved: (saved: ProjectAsk) => void;
 }) {
   const [now] = useState(() => new Date());
   const [id] = useState(() => ask?.id ?? globalThis.crypto.randomUUID());
   const [draft, setDraft] = useState<AskDraft>(() =>
-    ask ? draftOf(ask) : blank(now),
+    ask ? draftOf(ask) : blank(now, initialText),
   );
   const [gap, setGap] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
@@ -202,16 +216,20 @@ function useSave({
 /** Making an ask opens a sheet; the draft it saves shows only to its owner. */
 export function NewAskSheet({
   projectId,
+  initialText,
   onSaved,
   onClose,
 }: {
   projectId: string;
+  /** The owner's own words, written elsewhere first; kept exactly. */
+  initialText?: string | undefined;
   onSaved: (saved: ProjectAsk) => void;
   onClose: () => void;
 }) {
   const form = useSave({
     projectId,
     ask: null,
+    initialText,
     onSaved: (saved) => {
       onSaved(saved);
       onClose();
@@ -234,6 +252,13 @@ export function NewAskSheet({
             problem={form.gap}
             onChange={form.setDraft}
             now={form.now}
+            focus={
+              initialText
+                ? initialText.length <= TITLE_MAX
+                  ? "text"
+                  : "title"
+                : undefined
+            }
           />
           {form.failed ? (
             <p role="alert" className={sheet["failed"]}>

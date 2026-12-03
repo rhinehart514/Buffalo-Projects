@@ -13,6 +13,18 @@
   line-height: var(--leading-snug);
 }
 
+/* A section with nothing in it yet: its name, one sentence and its one move. */
+.oneLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.oneLine > button {
+  align-self: center;
+}
+
 .list {
   display: flex;
   flex-direction: column;
@@ -175,14 +187,6 @@
   margin: 0;
   color: var(--color-error-ink);
   font-size: var(--text-control);
-}
-
-.empty {
-  margin: 0;
-  max-width: 60ch;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
 }
 
 /* In a narrow place (a phone, or the rail beside a project's page) the

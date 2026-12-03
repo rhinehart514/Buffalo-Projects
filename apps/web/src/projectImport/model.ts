@@ -21,6 +21,18 @@ export const CHECK_STALE_DAYS = 30;
 export const sharingLevelSchema = z.enum(["private", "team", "link", "public"]);
 export type SharingLevel = z.infer<typeof sharingLevelSchema>;
 
+/**
+ * The address the owner gave for a project, and what it answered when it was
+ * last read. Only the server writes it: when the owner gives the address, and
+ * every night after. A stored one that no longer reads is dropped, not fatal.
+ */
+export const projectSiteSchema = z.object({
+  url: z.string().url().max(500),
+  status: z.number().int().nullable(),
+  checkedAt: z.string(),
+});
+export type ProjectSite = z.infer<typeof projectSiteSchema>;
+
 export const projectChoiceSchema = z.object({
   show: z.boolean(),
   /** Display name for the project; defaults to the repo name. */
@@ -37,6 +49,8 @@ export const projectChoiceSchema = z.object({
   team: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
   /** A picture the owner put up for it. Shown instead of the page's own. */
   picture: z.string().url().max(1000).optional(),
+  /** Server-owned: never taken from a request. */
+  site: projectSiteSchema.optional().catch(undefined),
 });
 
 export type ProjectChoice = z.infer<typeof projectChoiceSchema>;

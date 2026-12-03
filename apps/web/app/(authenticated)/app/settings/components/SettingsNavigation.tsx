@@ -13,13 +13,18 @@ export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]["id"];
 export function SettingsNavigation({
   active,
   onSelect,
+  vouches = false,
 }: {
   active: SettingsSectionId;
   onSelect: (id: SettingsSectionId) => void;
+  /** Vouches are frozen: the tab shows only to someone who has one to manage. */
+  vouches?: boolean;
 }) {
   return (
     <nav className={chrome["tabs"]} aria-label="Settings sections">
-      {SETTINGS_SECTIONS.map((section) => (
+      {SETTINGS_SECTIONS.filter(
+        (section) => vouches || section.id !== "vouches",
+      ).map((section) => (
         <button
           key={section.id}
           type="button"

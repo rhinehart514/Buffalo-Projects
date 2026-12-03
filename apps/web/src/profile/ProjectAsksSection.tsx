@@ -38,16 +38,24 @@ function Words({ ask }: { ask: ProjectAsk }) {
 /**
  * A project's asks, kept where its owner already looks at it. An ask is a
  * private draft until the owner approves its exact words; a published one
- * that ends stays on the project's page as ended, with how it ended.
+ * that ends stays on the project's page as ended, with how it ended. With
+ * none, it is one line.
  */
 export function ProjectAsksSection({
   projectId,
   isPublic,
+  draft = null,
+  onDraftSaved,
+  onDraftClosed,
 }: {
   /** The Work Project the asks belong to. */
   projectId: string;
   /** Only a public project can publish an ask. */
   isPublic: boolean;
+  /** Words the owner wrote elsewhere on the page: the new-ask sheet opens with them. */
+  draft?: string | null;
+  onDraftSaved?: () => void;
+  onDraftClosed?: () => void;
 }) {
   const [asks, setAsks] = useState<ProjectAsk[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -96,6 +104,42 @@ export function ProjectAsksSection({
   if (!asks) {
     return null;
   }
+  const full = live >= MAX_OPEN_ASKS;
+  const sheet =
+    adding || draft !== null ? (
+      <NewAskSheet
+        projectId={projectId}
+        initialText={adding ? undefined : (draft ?? undefined)}
+        onSaved={(saved) => {
+          put(saved);
+          say({
+            text: "Saved as a draft. Only you can see it.",
+            irreversible: true,
+          });
+          if (!adding) {
+            onDraftSaved?.();
+          }
+        }}
+        onClose={() => {
+          if (!adding) {
+            onDraftClosed?.();
+          }
+          setAdding(false);
+        }}
+      />
+    ) : null;
+  if (shown.length === 0) {
+    return (
+      <section className={local["oneLine"]} aria-label="Asks">
+        <h2 className={local["title"]}>Asks</h2>
+        <span className={styles["label"]}>Nothing asked yet.</span>
+        <Button variant="move-quiet" size="sm" onClick={() => setAdding(true)}>
+          Add an ask
+        </Button>
+        {sheet}
+      </section>
+    );
+  }
   return (
     <section className={styles["section"]} aria-label="Asks">
       <div className={styles["sectionHead"]}>
@@ -104,55 +148,35 @@ export function ProjectAsksSection({
           {projectIsOpen(asks, now) ? "Open to others" : "Closed to others"}
         </span>
       </div>
-      {shown.length === 0 ? (
-        <p className={local["empty"]}>
-          Most projects stay closed. If this one needs something, or has
-          something to offer, say it in your own words. Nothing shows until you
-          approve those exact words.
-        </p>
-      ) : (
-        <ul className={local["list"]}>
-          {shown.map((ask) => (
-            <AskRow
-              key={ask.id}
-              ask={ask}
-              now={now}
-              projectId={projectId}
-              isPublic={isPublic}
-              doing={doing?.id === ask.id ? doing.what : null}
-              onDo={(what) => setDoing(what ? { id: ask.id, what } : null)}
-              onChanged={put}
-            />
-          ))}
-        </ul>
-      )}
+      <ul className={local["list"]}>
+        {shown.map((ask) => (
+          <AskRow
+            key={ask.id}
+            ask={ask}
+            now={now}
+            projectId={projectId}
+            isPublic={isPublic}
+            doing={doing?.id === ask.id ? doing.what : null}
+            onDo={(what) => setDoing(what ? { id: ask.id, what } : null)}
+            onChanged={put}
+          />
+        ))}
+      </ul>
       <div className={local["moves"]}>
         <Button
           variant="move-quiet"
-          disabled={live >= MAX_OPEN_ASKS}
+          disabled={full}
           onClick={() => setAdding(true)}
         >
           Add an ask
         </Button>
-        {live >= MAX_OPEN_ASKS ? (
+        {full ? (
           <span className={styles["label"]}>
             {MAX_OPEN_ASKS} open already. Resolve or withdraw one first.
           </span>
         ) : null}
       </div>
-      {adding ? (
-        <NewAskSheet
-          projectId={projectId}
-          onSaved={(saved) => {
-            put(saved);
-            say({
-              text: "Saved as a draft. Only you can see it.",
-              irreversible: true,
-            });
-          }}
-          onClose={() => setAdding(false)}
-        />
-      ) : null}
+      {sheet}
     </section>
   );
 }

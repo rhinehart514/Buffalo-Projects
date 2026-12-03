@@ -2,8 +2,8 @@
  * One project, composed. The name leads, with what it is under it, then its
  * steps and one row of moves: Send, the one blue, then the quiet tools on
  * the same line. Its picture sits beside, at its own shape, when it has one;
- * without one, a small tile asks for it. Below, side by side: who it went to
- * and who opened it, and who to send it to next.
+ * without one, a small tile asks for it. Below: who it went to and who
+ * opened it.
  */
 
 .head {
@@ -42,6 +42,8 @@
   line-height: var(--text-page--line-height);
   overflow-wrap: anywhere;
   text-wrap: balance;
+  /* Full width of the column: balancing a shrink-to-fit box broke short names. */
+  align-self: stretch;
 }
 
 .line {
@@ -51,12 +53,135 @@
   font-size: var(--text-body);
   line-height: var(--leading-body);
   text-wrap: pretty;
+  /* Up to its measure, not shrunk to the words: the edit button sits inside. */
+  align-self: stretch;
 }
 
 .brought {
   margin: 8px 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
+}
+
+/* The name and its line are edited where they read: the words are a button
+   that wears the type around it, and a field in the same type replaces it. */
+.edit {
+  display: inline;
+  max-width: 100%;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: none;
+  color: inherit;
+  cursor: text;
+  font: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+  text-align: start;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color var(--duration-micro) ease-out;
+}
+
+@media (hover: hover) {
+  .edit:hover {
+    background: var(--color-well);
+  }
+}
+
+.edit:focus-visible {
+  box-shadow: var(--shadow-focus);
+  /* Kept for forced colors, where the shadow is not drawn. */
+  outline: 2px solid transparent;
+}
+
+/* No line yet: the ask for one, quiet. */
+.blank {
+  color: var(--color-ink-3);
+}
+
+.editField {
+  width: 100%;
+  min-width: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+
+.editField:focus-visible {
+  box-shadow: var(--shadow-focus);
+  /* Kept for forced colors, where the shadow is not drawn. */
+  outline: 2px solid transparent;
+}
+
+.editField::placeholder {
+  color: var(--color-ink-3);
+}
+
+.editProblem {
+  margin: 8px 0 0;
+  color: var(--color-error-ink);
+  font-size: var(--text-control);
+}
+
+/* One field under the name: an address to read, or what it needs. */
+.composer {
+  display: flex;
+  width: 100%;
+  max-width: 520px;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.composerRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.composerField {
+  min-width: 0;
+  min-height: var(--size-cta);
+  flex: 1;
+}
+
+.composerSaid {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+
+.composerSaid[data-tone="failed"] {
+  color: var(--color-error-ink);
+}
+
+.composerSaid a {
+  color: var(--color-link);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.composerSaid a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.composerSaid a:focus-visible {
+  border-radius: var(--radius-tag);
+  box-shadow: var(--shadow-focus);
+  /* Kept for forced colors, where the shadow is not drawn. */
+  outline: 2px solid transparent;
 }
 
 /* Send, then the quiet tools on its line, all one height. */
@@ -401,20 +526,13 @@
   rotate: 0deg;
 }
 
-/* ── Below the head: who it went to, and who to send it to next ───────── */
+/* ── Below the head: who it went to ───────────────────────────────── */
 
-/* Two plates side by side when there are both; one fills the width alone. */
 .lower {
   display: grid;
   align-items: start;
   gap: 16px;
   grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 1100px) {
-  .lower[data-pair] {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  }
 }
 
 .lower > section {
@@ -432,8 +550,7 @@
 }
 
 /* One line per person: face, who and when, whether they opened it, their link. */
-.sends,
-.hosts {
+.sends {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -442,8 +559,7 @@
   list-style: none;
 }
 
-.sends > li,
-.hosts > li {
+.sends > li {
   display: grid;
   min-height: 56px;
   align-items: center;
@@ -454,13 +570,8 @@
   transition: background-color var(--duration-micro) ease-out;
 }
 
-.hosts > li {
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-}
-
 @media (hover: hover) {
-  .sends > li:hover,
-  .hosts > li:hover {
+  .sends > li:hover {
     background: var(--color-well);
   }
 }
@@ -513,8 +624,7 @@
   color: var(--color-ink);
 }
 
-.sends .tool,
-.hosts .tool {
+.sends .tool {
   height: 32px;
   font-size: var(--text-control);
 }
@@ -542,38 +652,10 @@
     grid-row: 1 / span 2;
   }
 
-  /* A host and their event wrap whole rather than lose their ends. */
-  .hosts .sendWho > :is(b, a) {
-    white-space: normal;
-  }
-
   .lower .openedHead {
     flex-direction: column;
     gap: 4px;
   }
-}
-
-.all {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-}
-
-.all:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.all:focus-visible {
-  border-radius: 4px;
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
 }
 
 /* ── Opened it: faces on days ──────────────────────────────────────── */

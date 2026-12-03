@@ -33,6 +33,7 @@ import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import fi from "@/profile/Instrument.module.css";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
+import { ownerVouchApi } from "@/vouches/ownerVouchApi";
 
 const SourcesSection = dynamic(() =>
   import("./sections/SourcesSection").then((module) => module.SourcesSection),
@@ -46,6 +47,7 @@ export default function SettingsPage() {
   const router = useRouter();
   const params = useSearchParams();
   const [active, setActive] = useState<SettingsSectionId>("account");
+  const [hasVouches, setHasVouches] = useState(false);
   const [originalBuilder, setOriginalBuilder] = useState<Builder | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -55,6 +57,26 @@ export default function SettingsPage() {
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
   const deletingRef = useRef(false);
+  const loaded = originalBuilder !== null;
+  useEffect(() => {
+    if (!uid || !loaded) {
+      return;
+    }
+    let live = true;
+    // Someone with a vouch or a link out keeps the tab to hide or turn it off.
+    // If the check fails, the tab stays: a control is never hidden on an error.
+    void Promise.all([ownerVouchApi.listVouches(), ownerVouchApi.listLinks()])
+      .then(([vouches, links]) => vouches.length + links.length > 0)
+      .catch(() => true)
+      .then((has) => {
+        if (live) {
+          setHasVouches(has);
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, [uid, loaded]);
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     // Identity and what is let out both live under Account now.
@@ -414,6 +436,7 @@ export default function SettingsPage() {
           <div className="w-full">
             <SettingsNavigation
               active={active}
+              vouches={hasVouches || active === "vouches"}
               onSelect={(id) => {
                 setActive(id);
                 window.history.replaceState(null, "", `#${id}`);

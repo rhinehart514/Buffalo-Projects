@@ -1,6 +1,7 @@
 /*
  * A project's five steps as one bar, filled in ink up to the step it is on,
- * their names under it, then the one line that moves it on.
+ * their names under it, what its evidence says, then the one line that
+ * moves it on.
  */
 
 .stage {
@@ -51,6 +52,18 @@
 
 .steps > li[data-state="here"] > .bar {
   background: var(--color-ink);
+}
+
+.proof {
+  margin: 2px 0 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+  overflow-wrap: anywhere;
+}
+
+.proof + .next {
+  margin-top: 0;
 }
 
 .next {
