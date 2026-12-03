@@ -1,71 +1,47 @@
 # Buffalo Projects
 
-## Ambition
-
-The live, verified record of every startup, builder and opportunity in Buffalo and WNY. Open to people, open to any agent, every fact sourced. Infrastructure that used to take an institution, run by agents, so a small region gets what big cities buy. Decisions: [product](docs/product.md).
+What we build and every decision, dated: [product](docs/product.md). `founder/` (untracked) is research, not decisions.
 
 ## Convictions (Jacob's)
 
 - **One test:** does this make Buffalo better for every builder, or does it do work for one? Build for every builder.
-- **Worth it to one person on day one.** There is no network yet.
-- **Agents are real users.** If a person can read it, an agent can reach it through MCP.
-- **Trust is the entire asset.** Only what a source said. Owners stay in control. Builders decide what to make; our agents never generate ideas, hunt leads or consult. Discovery is free.
-- **Modality is friction.** One object in many places, edited where you see it. Consent and publishing stay explicit. Run `/modality`.
-- **Simple.** Ambitious about what a builder gets, boringly simple about how it works. People see eight nouns: Builder, Organization, Project, Job, Event, Team, Ask, Credit (plus Stage, computed). Every other noun is code's and never reaches copy, navigation or public docs: [nouns](docs/product.md#nouns).
-- **New noun gate.** A noun enters the UI or the noun table only if a non-technical Buffalo builder gets it in two seconds without a tooltip, and a real workflow is already blocked because no existing noun can hold it. A code-only noun also needs a real trust or authority boundary behind it.
+- **Trust is the asset.** Publish only what a source said. Owners stay in control. Our agents never generate ideas, hunt leads or consult. Discovery is free.
+- **One object, edited where you see it.** Consent and publishing stay explicit steps.
+- **Eight nouns.** People see Builder, Organization, Project, Job, Event, Team, Ask, Credit (plus computed Stage). Every other noun stays in code, out of copy, navigation and public docs ([nouns](docs/product.md#nouns)).
+- **New noun gate.** A noun enters the UI or the noun table only if a non-technical Buffalo builder gets it in two seconds without a tooltip, and a real workflow is blocked because no existing noun can hold it. A code-only noun also needs a real trust or authority boundary behind it.
+- AI is the fallback behind a zod contract per record, never the backbone. No OpenAI dependency.
 
 ## Safeguards
 
 Every one of these happened.
 
-1. **Merging to `main` deploys.** Merges, deploys, secrets, production data, outside messages and partner commitments need Jacob's explicit say. Merged is not shipped: confirm the App Hosting rollout succeeded and smoke-test the live site ([release](docs/operations.md#release)).
+1. **Merging to `main` deploys.** Merges, deploys, secrets, production data, outside messages and partner commitments need Jacob's explicit say. Merged is not shipped: confirm the App Hosting rollout and smoke-test the live site ([release](docs/operations.md#release)).
 2. **This repo is public.** No secrets, env values, personal emails, home paths, private logs or customer data in commits, fixtures, issues or PR text. Run `pnpm test:pr-privacy` on PR text; nothing runs it for you.
-3. **Publish only what a source said.** Estimated salaries once showed as employer pay for two months. Employers in `apps/web/src/jobs/employerOptOuts.ts` stay out until they consent.
-4. **`src/data/*.json` isn't live.** Production reads Cloud Storage (`SNAPSHOT_SOURCE=storage`). Check `/api/jobs?limit=1` and its `coverage`. Tests never assert counts from the live corpus: that stopped the daily refresh twice.
-5. **Secret Manager is the source of env values.** Read them with `gcloud secrets versions access`, never from a host's env download: those return placeholders like `[SENSITIVE]`, which silently broke refresh email for five days.
-6. **Never type into Jacob's logged-in apps.** No keystrokes or clicks in his browser tabs. Never press Enter in a messaging app.
-7. **The checkout is shared.** Commit with a pathspec (`git commit -- <paths>`) and check `git show --stat HEAD`; `git add -A` has swept in another session's work. Give a local server its own build folder (`NEXT_DIST_DIR=node_modules/.cache/next-<name> pnpm dev:emulator -p <port>`). Restore `tsconfig.json`, `next-env.d.ts` and `apps/web/src/data/job-redirects.json` before committing. Don't run `pnpm verify` and `git push` at once. No extra worktrees.
-8. **Pinned Node only.** Use `mise exec -- pnpm …`. Never edit a lint baseline to get green.
+3. **Only what a source said.** Estimated salaries once showed as employer pay for two months. Employers in `apps/web/src/jobs/employerOptOuts.ts` stay out until they consent.
+4. **`src/data/*.json` isn't live.** Production reads Cloud Storage (`SNAPSHOT_SOURCE=storage`); check `/api/jobs?limit=1` and its `coverage`. Tests never assert counts from the live corpus: that stopped the daily refresh twice.
+5. **Env values come from Secret Manager** (`gcloud secrets versions access`), never a host's env download, which returns placeholders like `[SENSITIVE]`.
+6. **Never type or click into Jacob's logged-in apps.** Never press Enter in a messaging app.
+7. **The checkout is shared.** Commit with a pathspec (`git commit -- <paths>`) and check `git show --stat HEAD`. Give a local server its own build folder (`NEXT_DIST_DIR=node_modules/.cache/next-<name> pnpm dev:emulator -p <port>`). Restore `tsconfig.json`, `next-env.d.ts` and `apps/web/src/data/job-redirects.json` before committing. Don't run `pnpm verify` and `git push` at once.
+8. **Pinned Node only:** `mise exec -- pnpm …`. Never edit a lint baseline to get green; explain unavoidable growth in a commit trailer: `Anti-slop-growth: <rule> +1 -- <why>`.
 9. **Gates open when Jacob sets them.** Public profiles (`PUBLIC_PROFILES_OPEN`), `/app` and org claims (`PROFILES_BETA_EMAILS`, `PROFILES_BETA_OPEN`) stay closed until he sets the variable. Never revert a gate to open it.
 10. **Look before rebuilding.** Old branch tips and stashes are under `refs/archive/`.
 11. **469 Franklin is independently operated.** Never say we own or run it.
-12. **Never name the neighbors.** Public copy never names or positions against other Buffalo programs or organizations. We compete on the product.
-13. **Notes aren't decisions.** `founder/` (untracked) is research. A decision exists only once it's in [product](docs/product.md).
+12. **Never name the neighbors.** Public copy never names or positions against other Buffalo programs or organizations.
 
 ## Done means
 
-- `scripts/check` passes. Report the gate summary, SKIPs included. A SKIP is not a pass. `pnpm verify` gates `main`.
-- You said which surfaces applied:
-  - **People and agents:** anything readable on the site is reachable through [MCP](docs/mcp.md). A public MCP change needs a protocol test and a production `tools/list` check.
-  - **Public data:** `/data/jobs`, `/api/jobs`, the citation kit, sitemap and JSON-LD (`lib/publicPages.ts`, `app/sitemap.ts`, `lib/jsonLd.ts`).
+- `scripts/check` passes; report its summary. A SKIP is not a pass. `pnpm verify` gates `main`.
+- Say which surfaces applied:
+  - **[MCP](docs/mcp.md):** a public MCP change needs a protocol test and a production `tools/list` check.
+  - **Public data:** `/data/jobs`, `/api/jobs`, the citation kit, sitemap and JSON-LD.
   - **The refresh:** `scripts/refresh-data.sh`, search notifications, digests and the freshness cron share data paths.
-  - **Builders and organizations:** `profile/`, `record/`, `/b/[handle]`, `organizations/` and claims, all behind the gates.
-  - **Opt-outs and gates:** a new public surface respects `employerOptOuts.ts` and the profile gates.
+  - **Builders and organizations:** `profile/`, `record/`, `/b/[handle]`, `organizations/` and claims, all behind the gates. A new public surface respects `employerOptOuts.ts` and the gates.
   - **Shared contracts:** coordinate edits to `packages/schema`, public MCP composition, navigation, Firebase rules and indexes, and the refresh or build scripts.
   - **Screens:** 390, 1440, 1920 and 2560 wide.
-- Owner-data changes include authorization, withdrawal and deletion cases. Public protocol changes run a real protocol journey.
-- Checks that didn't run and failures you saw are written down. Test counts from another commit aren't evidence.
-
-## Enforced rules
-
-Corrected once? Make it impossible next time: structure, then types, then a check whose error names the fix, then a test. A rule gets a row only once something fails when it's broken.
-
-| Rule                                                                             | Enforced by                                                                                                                                                   |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pinned Node                                                                      | `scripts/check` stops and names the `mise exec` command                                                                                                       |
-| Lint debt only goes down                                                         | `pnpm lint:anti-slop`, `pnpm lint:workspace`. Explain growth in a trailer: `Anti-slop-growth: <rule> +1 -- <why>`                                             |
-| Modules import only what their layer allows                                      | `scripts/check-architecture-boundaries.mjs`                                                                                                                   |
-| Tailwind classes stay on the design system                                       | [outtrue](https://github.com/jakubkrehel/outtrue) via `pnpm --filter @buffalo/web lint:design-system`; debt in `apps/web/scripts/design-system-baseline.json` |
-| Every `components/ui` and `components/patterns` file is in `components/INDEX.md` | outtrue `index-in-sync`                                                                                                                                       |
-| Colors come from tokens                                                          | ESLint `no-restricted-syntax`, `pnpm --filter @buffalo/web verify:design-system`                                                                              |
-| Every schema.org Dataset names its license                                       | `anti-slop/require-dataset-license`                                                                                                                           |
-| No emoji in commit messages                                                      | lefthook `commit-msg`                                                                                                                                         |
+- Owner-data changes cover authorization, withdrawal and deletion.
 
 ## Where things live
 
 - Find the owner in [architecture](docs/architecture.md) before creating a file. Nothing fits? Add the row, and any storage rule in `scripts/check-architecture-boundaries.mjs`, in the same change.
-- `apps/web/src` is split by domain. `lib/`, `services/` and `utils/` are infrastructure, not junk drawers.
 - Moving a file under `apps/web/src` means renaming its keys in `.anti-slop-baseline.json` and `apps/web/scripts/ui-drift-baseline.json` in the same change.
-- AI is the fallback behind a zod contract per record, never the backbone. No OpenAI dependency.
 - UI rules are in the `design-system` skill. `apps/web/AGENTS.md` is written by `next dev`: read `node_modules/next/dist/docs/` before framework code.
-- Docs describe what exists. A decision goes in [product](docs/product.md) with its date. Plans, status reports and research stay out of the repo.
