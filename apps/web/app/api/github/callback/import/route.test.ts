@@ -33,7 +33,7 @@ async function landing(input: NextRequest, status: string) {
   const response = await GET(input);
   expect(response.status).toBe(307);
   expect(response.headers.get("Location")).toBe(
-    `https://bp.test/app/import?github=${status}`,
+    `https://bp.test/app/sources?github=${status}`,
   );
   expect(response.headers.get("Set-Cookie")).toContain("github_oauth_state=;");
 }

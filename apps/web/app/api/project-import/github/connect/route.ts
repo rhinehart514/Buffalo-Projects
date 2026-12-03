@@ -30,7 +30,7 @@ export function GET(request: Request) {
       oauthConnectionResponse(request, {
         provider: "github",
         uid,
-        returnTo: "/app/import",
+        returnTo: "/app/sources",
         endpoint: "https://github.com/login/oauth/authorize",
         parameters: {
           client_id: clientId,

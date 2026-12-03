@@ -528,7 +528,7 @@ export function ProjectsGrid({
           <Folder size={14} aria-hidden="true" />
           Bring your projects in from GitHub to fill this grid.
         </span>
-        <Ghost icon={Github} href="/app/import">
+        <Ghost icon={Github} href="/app/sources">
           Import
         </Ghost>
       </section>
@@ -609,7 +609,7 @@ export function ProjectsGrid({
                     ? "Take off the back burner"
                     : "Move to back burner"}
                 </MenuItem>
-                <MenuItem icon={Folder} href="/app/import">
+                <MenuItem icon={Folder} href="/app/sources">
                   Manage on the Grid
                 </MenuItem>
               </>
@@ -695,7 +695,7 @@ export function ProjectsGrid({
             </span>
           ) : null}
           {isOwner ? (
-            <Ghost icon={Github} href="/app/import">
+            <Ghost icon={Github} href="/app/sources">
               Import
             </Ghost>
           ) : null}

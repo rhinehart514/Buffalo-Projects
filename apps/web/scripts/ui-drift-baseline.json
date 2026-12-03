@@ -1760,7 +1760,7 @@
     ],
     "literal motion duration": [
       {
-        "file": "app/(authenticated)/app/import/Import.module.css",
+        "file": "app/(authenticated)/app/sources/Sources.module.css",
         "value": "animation: 200ms",
         "context": "animation: enter 200ms var(--ease-out) both;",
         "sample": "animation: enter 200ms var(--ease-out) both;",
@@ -2873,13 +2873,6 @@
         "count": 1
       },
       {
-        "file": "src/profile/ProjectBold.module.css",
-        "value": "transition: 200ms",
-        "context": "transition:",
-        "sample": "transition:",
-        "count": 2
-      },
-      {
         "file": "src/profile/ProjectModel.module.css",
         "value": "transition: 400ms",
         "context": "transition: inline-size 400ms cubic-bezier(0.2, 0.7, 0.2, 1);",
@@ -3019,20 +3012,6 @@
         "value": "line-height: 32px",
         "context": "line-height: 32px;",
         "sample": "line-height: 32px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/asks/Asks.module.css",
-        "value": "font-size: clamp(1.25rem, 2.4cqi, 1.75rem)",
-        "context": "font-size: clamp(1.25rem, 2.4cqi, 1.75rem);",
-        "sample": "font-size: clamp(1.25rem, 2.4cqi, 1.75rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/asks/Asks.module.css",
-        "value": "font-size: clamp(2.25rem, 5.4cqi, 4.25rem)",
-        "context": "font-size: clamp(2.25rem, 5.4cqi, 4.25rem);",
-        "sample": "font-size: clamp(2.25rem, 5.4cqi, 4.25rem);",
         "count": 1
       },
       {
@@ -4304,13 +4283,6 @@
       },
       {
         "file": "src/profile/ProjectBold.module.css",
-        "value": "font-size: clamp(36px, 4vw, 56px)",
-        "context": "font-size: clamp(36px, 4vw, 56px);",
-        "sample": "font-size: clamp(36px, 4vw, 56px);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/ProjectBold.module.css",
         "value": "line-height: 15px",
         "context": "line-height: 15px;",
         "sample": "line-height: 15px;",
@@ -4382,7 +4354,7 @@
     ],
     "suppressed focus style": [
       {
-        "file": "app/(authenticated)/app/import/Import.module.css",
+        "file": "app/(authenticated)/app/sources/Sources.module.css",
         "value": ":focus-visible {\n  outline: none",
         "context": ".link input:focus-visible {",
         "sample": ".link input:focus-visible {",

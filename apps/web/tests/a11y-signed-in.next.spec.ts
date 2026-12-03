@@ -22,7 +22,14 @@ test.describe("signed-in accessibility sweep", { tag: "@emulator" }, () => {
 
     for (const path of surfaces) {
       await page.goto(path, { waitUntil: "domcontentloaded" });
-      await expect.poll(() => new URL(page.url()).pathname).toBe(path);
+      // On a wide screen /app opens the project that moved last beside the list.
+      await expect
+        .poll(() => new URL(page.url()).pathname)
+        .toMatch(
+          path === "/app"
+            ? /^\/app(?:\/project\/.+)?$/u
+            : new RegExp(`^${path}$`, "u"),
+        );
       await expect(page.locator("#main-content")).toBeVisible({
         timeout: 30_000,
       });

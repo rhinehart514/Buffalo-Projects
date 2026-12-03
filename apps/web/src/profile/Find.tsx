@@ -8,11 +8,9 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent,
 } from "react";
 
-import chrome from "./chrome/Chrome.module.css";
 import {
   findGroups,
   flat,
@@ -29,12 +27,13 @@ import type { TableModel } from "./tableModel";
 import { FLOAT } from "@/components/motion/float";
 import { Icon } from "@/components/ui/Icon";
 import { Key } from "@/components/ui/Key";
-import { cn } from "@/lib/utils";
 
 /**
  * /: find a project or a call, or do one of a few things, from one field.
- * ⌘K belongs to the site's search in the sidebar. Arrow keys walk the list,
- * Enter opens, Escape closes it and returns focus to where / was pressed.
+ * There is no button for it: ⌘K is the site's search in the sidebar, and /
+ * is the shortcut for what is yours. The field shows only while open. Arrow
+ * keys walk the list, Enter opens, Escape closes it and returns focus to
+ * where / was pressed.
  */
 export function Find({
   model,
@@ -50,9 +49,6 @@ export function Find({
   const router = useRouter();
   const list = useId();
   const input = useRef<HTMLInputElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  // Closing with Escape from the trigger's own press returns focus to it.
-  const refocusTrigger = useRef(false);
   const back = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -70,15 +66,11 @@ export function Find({
   const items = useMemo(() => flat(groups), [groups]);
   const current = items[Math.min(at, items.length - 1)];
 
-  // The field is drawn only while open; it takes focus as it arrives, and the
-  // trigger takes it back when Escape closes it.
+  // The field is drawn only while open, and takes focus as it arrives.
   useEffect(() => {
     if (open) {
       input.current?.focus();
       input.current?.select();
-    } else if (refocusTrigger.current) {
-      refocusTrigger.current = false;
-      trigger.current?.focus();
     }
   }, [open]);
 
@@ -95,9 +87,6 @@ export function Find({
         const from = document.activeElement;
         if (from instanceof HTMLElement && from !== input.current) {
           back.current = from === document.body ? null : from;
-        }
-        if (from === trigger.current) {
-          back.current = null;
         }
         setOpen(true);
         input.current?.focus();
@@ -116,8 +105,6 @@ export function Find({
     back.current = null;
     if (returnFocus && to?.isConnected) {
       to.focus();
-    } else if (returnFocus) {
-      refocusTrigger.current = true;
     } else {
       input.current?.blur();
     }
@@ -181,31 +168,7 @@ export function Find({
           />
           <Key on="sunk">esc</Key>
         </label>
-      ) : (
-        <button
-          ref={trigger}
-          type="button"
-          className={cn(
-            styles["quiet"],
-            styles["newProject"],
-            chrome["hinted"],
-          )}
-          style={{ "--hint-gap": "8px" } as CSSProperties}
-          aria-haspopup="listbox"
-          aria-keyshortcuts="/"
-          title="Find (/)"
-          onClick={() => {
-            back.current = null;
-            setOpen(true);
-          }}
-        >
-          <Icon name="search" weight="regular" />
-          Find
-          <span className={chrome["hint"]}>
-            <Key>/</Key>
-          </span>
-        </button>
-      )}
+      ) : null}
       <AnimatePresence>
         {open ? (
           <m.div

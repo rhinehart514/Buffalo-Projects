@@ -33,7 +33,6 @@ import {
   organizationPublicPages,
 } from "@/organizations/publicPages";
 import { builderPublicPages } from "@/profile/public/publicPages";
-import { asksIndexPage } from "@/projectAsks/publicPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
@@ -54,7 +53,6 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     organizationIndexPage(),
     spaceIndexPage,
     openCohort!,
-    asksIndexPage(),
     visionPage,
     betaPage,
     weeklyNight!,

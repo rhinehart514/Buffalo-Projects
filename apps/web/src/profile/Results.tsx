@@ -266,7 +266,7 @@ export function ResultPanel({
           ) : null}
           {column.connection ? (
             // Outside systems are read from Connections, not by your agent.
-            <Link href="/app/settings#sources" className={styles["quiet"]}>
+            <Link href="/app/sources" className={styles["quiet"]}>
               Read now
             </Link>
           ) : (
@@ -413,7 +413,7 @@ export function AddCheck({
       <p className={styles["mono"]}>
         your agent runs it on each project and posts a result · any script or
         agent with your key can post one ·{" "}
-        <Link href="/app/settings#sources" className={styles["quiet"]}>
+        <Link href="/app/sources" className={styles["quiet"]}>
           How
         </Link>
       </p>

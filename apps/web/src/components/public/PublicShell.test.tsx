@@ -6,6 +6,7 @@ import {
   isShellPlaceCurrent,
   keepsOwnChrome,
   shellPlaces,
+  YOUR_PLACES,
 } from "./publicNavigation";
 import { PublicShell, SIDEBAR_STORAGE_KEY } from "./PublicShell";
 
@@ -46,28 +47,34 @@ function sidebar() {
 beforeEach(() => window.localStorage.clear());
 
 describe("shell places", () => {
-  it("lists at most seven places, Builders behind its gate and Your projects signed in", () => {
-    expect(
-      shellPlaces({ builders: false, signedIn: false }).map((p) => p.label),
-    ).toEqual(["Jobs", "Events", "Organizations", "Asks", "Reports"]);
-    const all = shellPlaces({ builders: true, signedIn: true });
-    expect(all.map((p) => p.label)).toEqual([
+  it("shows exactly one of Builders and Asks, and the builder's own places apart", () => {
+    expect(shellPlaces({ builders: false }).map((p) => p.label)).toEqual([
       "Jobs",
       "Events",
       "Organizations",
       "Asks",
+      "Reports",
+    ]);
+    expect(shellPlaces({ builders: true }).map((p) => p.label)).toEqual([
+      "Jobs",
+      "Events",
+      "Organizations",
       "Builders",
       "Reports",
-      "Your projects",
     ]);
-    expect(all.length).toBeLessThanOrEqual(7);
+    expect(YOUR_PLACES.map((p) => [p.label, p.href])).toEqual([
+      ["Projects", "/app"],
+      ["Team", "/app/team"],
+      ["Sources", "/app/sources"],
+      ["Settings", "/app/settings"],
+    ]);
   });
 
   it("holds each place's detail pages and nothing that only shares a prefix", () => {
-    const [jobs, events, organizations, asks, builders, reports] = shellPlaces({
-      builders: true,
-      signedIn: false,
+    const [jobs, events, organizations, asks, reports] = shellPlaces({
+      builders: false,
     });
+    const builders = shellPlaces({ builders: true })[3];
     expect(isShellPlaceCurrent(jobs!, "/jobs/full-time")).toBe(true);
     expect(isShellPlaceCurrent(jobs!, "/jobs-report")).toBe(false);
     expect(isShellPlaceCurrent(events!, "/events/abc")).toBe(true);
@@ -76,8 +83,21 @@ describe("shell places", () => {
     );
     expect(isShellPlaceCurrent(asks!, "/asks/1")).toBe(true);
     expect(isShellPlaceCurrent(builders!, "/b/someone")).toBe(true);
+    expect(isShellPlaceCurrent(builders!, "/asks/1")).toBe(true);
     expect(isShellPlaceCurrent(reports!, "/data/jobs")).toBe(true);
     expect(isShellPlaceCurrent(reports!, "/about")).toBe(false);
+  });
+
+  it("marks one of the builder's own places for each signed-in page", () => {
+    const [projects, team, sources, settings] = YOUR_PLACES;
+    const at = (pathname: string) =>
+      YOUR_PLACES.filter((place) => isShellPlaceCurrent(place, pathname));
+    expect(at("/app")).toEqual([projects]);
+    expect(at("/app/project/ada/puck")).toEqual([projects]);
+    expect(at("/app/team/join/abc")).toEqual([team]);
+    expect(at("/app/sources")).toEqual([sources]);
+    expect(at("/app/settings")).toEqual([settings]);
+    expect(at("/application")).toEqual([]);
   });
 
   it("leaves art-directed pages their own chrome", () => {
@@ -112,16 +132,27 @@ describe("PublicShell", () => {
     expect(within(nav).queryByRole("link", { name: "Builders" })).toBeNull();
   });
 
-  it("shows Builders when its gate is open and Your projects once signed in", () => {
-    renderShell("/b/someone", { builders: true, user: { uid: "u1" } });
+  it("shows Builders when its gate is open and the builder's own places once signed in", () => {
+    renderShell("/asks/abc", { builders: true, user: { uid: "u1" } });
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
     expect(within(nav).getByRole("link", { name: "Builders" })).toHaveAttribute(
       "aria-current",
       "page",
     );
+    expect(within(nav).queryByRole("link", { name: "Asks" })).toBeNull();
+    const yours = within(nav).getByRole("group", { name: "Yours" });
     expect(
-      within(nav).getByRole("link", { name: "Your projects" }),
-    ).toHaveAttribute("href", "/app");
+      within(yours)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/app", "/app/team", "/app/sources", "/app/settings"]);
+  });
+
+  it("keeps the builder's own places out of the list until someone signs in", () => {
+    renderShell("/jobs");
+    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
+    expect(within(nav).queryByRole("group", { name: "Yours" })).toBeNull();
+    expect(within(nav).getByRole("link", { name: "Asks" })).toBeVisible();
   });
 
   it("folds to the rail, remembers it, and unfolds", async () => {

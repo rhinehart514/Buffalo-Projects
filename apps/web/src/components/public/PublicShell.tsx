@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   useEffect,
+  useId,
   useState,
   useSyncExternalStore,
   type ComponentType,
@@ -16,6 +17,7 @@ import {
   isShellPlaceCurrent,
   keepsOwnChrome,
   shellPlaces,
+  YOUR_PLACES,
   type ShellPlace,
   type ShellPlaceKey,
 } from "./publicNavigation";
@@ -38,6 +40,9 @@ import {
   Menu,
   MessageSquare,
   PanelRightOpen,
+  Rss,
+  Settings,
+  UserCheck,
   Users,
 } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -54,6 +59,9 @@ const PLACE_ICONS: Record<
   builders: Users,
   reports: FileText,
   projects: FolderOpen,
+  team: UserCheck,
+  sources: Rss,
+  settings: Settings,
 };
 
 // ── The rail choice, remembered per browser ─────────────────────────────
@@ -147,6 +155,61 @@ function PlaceLink({
   );
 }
 
+/** The places as a list, then a signed-in builder's own under "Yours". */
+function PlaceList({
+  places,
+  yours,
+  current,
+  rail,
+  onNavigate,
+  children,
+}: {
+  places: readonly ShellPlace[];
+  yours: readonly ShellPlace[];
+  current: (place: ShellPlace) => boolean;
+  rail: boolean;
+  onNavigate?: () => void;
+  children?: ReactNode;
+}) {
+  const yoursId = useId();
+  const item = (place: ShellPlace) => (
+    <li key={place.key}>
+      <PlaceLink
+        place={place}
+        current={current(place)}
+        rail={rail}
+        onNavigate={onNavigate}
+      />
+    </li>
+  );
+  return (
+    <>
+      <ul>
+        {places.map(item)}
+        {children}
+      </ul>
+      {yours.length > 0 ? (
+        <div
+          role="group"
+          aria-labelledby={yoursId}
+          className="mt-4 border-t border-line pt-3"
+        >
+          <p
+            id={yoursId}
+            className={cn(
+              styles["word"],
+              "px-2 pb-1 text-micro text-ink-3 uppercase",
+            )}
+          >
+            Yours
+          </p>
+          <ul>{yours.map(item)}</ul>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 function SearchTrigger({
   rail,
   onOpen,
@@ -232,7 +295,8 @@ export function PublicShell({
   const pathname = usePathname() ?? "";
   const ownChrome = keepsOwnChrome(pathname);
   const signedIn = useAuthStore((state) => state.user !== null);
-  const places = shellPlaces({ builders, signedIn });
+  const places = shellPlaces({ builders });
+  const yours = signedIn ? YOUR_PLACES : [];
   const [rail, setRail] = useRail();
   const [palette, setPalette] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -300,13 +364,12 @@ export function PublicShell({
         </div>
         <SearchTrigger rail={rail} onOpen={() => setPalette(true)} />
         <nav aria-label="Main navigation" className={styles["places"]}>
-          <ul>
-            {places.map((place) => (
-              <li key={place.key}>
-                <PlaceLink place={place} current={current(place)} rail={rail} />
-              </li>
-            ))}
-          </ul>
+          <PlaceList
+            places={places}
+            yours={yours}
+            current={current}
+            rail={rail}
+          />
         </nav>
         <div className={styles["foot"]}>
           <SavedLink rail={rail} />
@@ -353,22 +416,21 @@ export function PublicShell({
       {/* Sheets mount inside the nearest [data-instrument]. */}
       <div data-instrument="" className={styles["overlays"]}>
         {palette ? (
-          <CommandPalette places={places} onClose={() => setPalette(false)} />
+          <CommandPalette
+            places={[...places, ...yours]}
+            onClose={() => setPalette(false)}
+          />
         ) : null}
         {menu ? (
           <Sheet title="Menu" onClose={() => setMenu(false)}>
             <nav aria-label="Main navigation" className={styles["menu"]}>
-              <ul>
-                {places.map((place) => (
-                  <li key={place.key}>
-                    <PlaceLink
-                      place={place}
-                      current={current(place)}
-                      rail={false}
-                      onNavigate={() => setMenu(false)}
-                    />
-                  </li>
-                ))}
+              <PlaceList
+                places={places}
+                yours={yours}
+                current={current}
+                rail={false}
+                onNavigate={() => setMenu(false)}
+              >
                 <li>
                   <Link
                     href="/?saved=1"
@@ -379,7 +441,7 @@ export function PublicShell({
                     <span className={styles["word"]}>Saved</span>
                   </Link>
                 </li>
-              </ul>
+              </PlaceList>
             </nav>
           </Sheet>
         ) : null}

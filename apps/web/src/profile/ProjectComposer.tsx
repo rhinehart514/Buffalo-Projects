@@ -59,6 +59,7 @@ export function ProjectComposer({
     readonly github: boolean;
   } | null>(null);
   const intent = composerIntent(value);
+  const ready = intent.kind === "address" || (intent.kind === "ask" && !!onAsk);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -121,10 +122,13 @@ export function ProjectComposer({
         />
         <Button
           variant="move-quiet"
+          size="sm"
           type="submit"
-          disabled={
-            intent.kind === "empty" || (intent.kind === "ask" && !onAsk)
-          }
+          // Quiet and sunk while there is nothing to add; once there is, it
+          // reads as the thing Enter does.
+          className={ready ? bold["composerReady"] : undefined}
+          disabled={!ready}
+          hint={ready && !pending ? "↵" : undefined}
           working={pending ? "Reading" : undefined}
         >
           {intent.kind === "ask" ? "Draft the ask" : "Add"}
@@ -136,7 +140,7 @@ export function ProjectComposer({
           {failed.github ? (
             <>
               {" "}
-              <Link href="/app/import">Connect GitHub</Link>
+              <Link href="/app/sources">Connect GitHub</Link>
             </>
           ) : null}
         </p>

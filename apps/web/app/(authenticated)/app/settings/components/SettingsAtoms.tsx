@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 
 import s from "./Settings.module.css";
-import type { SettingsSectionId } from "./SettingsNavigation";
 
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -11,22 +10,23 @@ import { cn } from "@/lib/utils";
 import fi from "@/profile/Instrument.module.css";
 
 interface SectionCardProps {
-  id: SettingsSectionId;
+  /** Its anchor: #account, #vouches, #alerts, #danger. */
+  id: string;
   title: string;
   danger?: boolean;
   children: ReactNode;
 }
 
+/** One part of Settings: a hairline, its label, then its rows. */
 export function SectionCard({ id, title, danger, children }: SectionCardProps) {
   return (
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className="scroll-mt-24 pt-4"
+      className="scroll-mt-24 border-t border-line pt-4"
       data-tone={danger ? "danger" : undefined}
     >
-      {/* The tab above already names the section. */}
-      <h2 id={`${id}-heading`} className={fi["srOnly"]}>
+      <h2 id={`${id}-heading`} className="text-micro text-ink-3 uppercase">
         {title}
       </h2>
       <div className="flex flex-col font-sans">{children}</div>
@@ -115,6 +115,7 @@ interface SettingsInputProps {
   onChange: (v: string) => void;
   placeholder?: string;
   type?: string;
+  maxLength?: number;
   disabled?: boolean;
 }
 
@@ -125,6 +126,7 @@ export function SettingsInput({
   onChange,
   placeholder,
   type = "text",
+  maxLength,
   disabled,
 }: SettingsInputProps) {
   return (
@@ -134,6 +136,7 @@ export function SettingsInput({
       type={type}
       value={value}
       placeholder={placeholder}
+      maxLength={maxLength}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
       className={cn("h-10 px-3 py-0 font-sans", fi["setName"])}
