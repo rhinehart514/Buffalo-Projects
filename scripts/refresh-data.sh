@@ -399,12 +399,15 @@ publish_to_store() {
   fi
 }
 
-# Builds main again so the build bakes in the new store version. App Hosting
-# rolls out with the runner's Google credentials (gcloud ADC).
+# Builds main again so the build bakes in the new store version. The backend
+# has no connected repository, so this uploads the checkout, which
+# refresh_main reset to origin/main (firebase.json "apphosting" names the
+# root; .gitignore keeps the rest out). Runs with the runner's Firebase login.
+# Output stays in the log so a failed rollout says why.
 deploy_snapshot() {
-  npx -y firebase-tools@15.37.0 apphosting:rollouts:create "$APPHOSTING_BACKEND" \
-    --git-branch main --force \
-    --project buffalo-projects-4ca32 >/dev/null
+  (cd "$REPO_ROOT" && npx -y firebase-tools@15.37.0 deploy \
+    --only "apphosting:$APPHOSTING_BACKEND" \
+    --project buffalo-projects-4ca32 --non-interactive --force)
 }
 
 # Events read the store at request time (apps/web/src/events/syncLiveEvents.ts), so

@@ -145,7 +145,7 @@ function publishToStore(flag, mainOutput, optionalOutput) {
   const script = `
     set -euo pipefail
     REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
-    PUSH=1; CHANGED=0; RUN_ID=test-run; APPHOSTING_BACKEND=web
+    PUSH=1; CHANGED=0; RUN_ID=test-run; APPHOSTING_BACKEND=web; REPO_ROOT="$PWD"
     snapshots() { echo "snapshots $*" >&2; case "$1" in publish) echo "$MAIN";; publish-optional) echo "$OPTIONAL";; esac; }
     npx() { echo "rollout created" >&2; }
     revalidate_live_events() { :; }
@@ -204,11 +204,13 @@ test("PUBLIC_RECORDS_REFRESH unchanged records add no deploy", () => {
   assert.doesNotMatch(result.stderr, /rollout created/);
 });
 
-test("a published snapshot rolls out App Hosting on main", () => {
+// The backend has no connected repository, so a git-branch rollout fails;
+// the deploy uploads the freshly reset main checkout instead.
+test("a published snapshot deploys the main checkout's source to App Hosting", () => {
   const script = `
     set -euo pipefail
     REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
-    PUSH=1; CHANGED=0; RUN_ID=test-run; APPHOSTING_BACKEND=web
+    PUSH=1; CHANGED=0; RUN_ID=test-run; APPHOSTING_BACKEND=web; REPO_ROOT="$PWD"
     snapshots() { echo "Published version v3"; }
     npx() { echo "npx $*" >&2; }
     revalidate_live_events() { :; }
@@ -222,8 +224,9 @@ test("a published snapshot rolls out App Hosting on main", () => {
   assert.equal(result.status, 0, result.stderr);
   assert.match(
     result.stderr,
-    /apphosting:rollouts:create web --git-branch main --force --project buffalo-projects-4ca32/,
+    /firebase-tools@[\d.]+ deploy --only apphosting:web --project buffalo-projects-4ca32 --non-interactive --force/,
   );
+  assert.doesNotMatch(result.stderr, /--git-branch/);
 });
 
 test("the entry refuses to run without naming its runner", () => {
