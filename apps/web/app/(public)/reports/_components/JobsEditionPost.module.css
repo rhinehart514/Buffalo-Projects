@@ -1,45 +1,31 @@
 /* Long-form register for the monthly jobs report, on the site's own ground
-   and type: the headline number is the focal point, blue is an accent on
-   figures and links, and the bands for key findings, the month's largest
-   coverage gain and the edition history are set apart by tone, not colour. Motion is kept
+   and type: the headline number is the focal point, set in Cal Sans like
+   every number; figures and charts are ink and greys, because blue means an
+   action or something live; key findings, the month's largest coverage gain
+   and the edition history sit on white cards on a 1px line. Motion is kept
    to the data: bars draw when their chart enters view. It only runs once
    [data-motion] is set, which the gate script skips for reduced motion.
    The public site is light-only, so the page carries no dark variant. */
 
 .paper {
-  /* Local names for the lake roles, so the editorial rules below read in the
-     report's own vocabulary. `--sky` and `--navy` double as the listing-age
-     chart's series colours (JobsEditionReport.tsx). */
-  --paper: var(--color-canvas);
-  --paper-raised: var(--color-hover);
+  /* Local names for the foundation roles, so the editorial rules below read
+     in the report's own vocabulary. */
   --ink: var(--color-ink);
   --ink-2: var(--color-ink-2);
   --ink-3: var(--color-ink-3);
   --rule-strong: var(--color-line-strong);
-  /* The report's blue carries body-size text on it and as ink on the field,
-     so it is the darker signal ink: the action blue is 4.3:1 against the
-     lake field and fails AA both ways. */
-  --accent: var(--color-link);
-  --accent-deep: var(--color-link);
-  --sky: var(--color-live);
-  --navy: var(--color-link);
-  --muted-bar: var(--color-line-strong);
-  /* Text on the bands. The bands sit on the ground or a white plate. */
-  --band-ink: var(--ink);
-  --on-blue: var(--ink);
-  --on-blue-2: var(--ink-2);
-  --on-blue-faint: var(--rule-strong);
+  /* Links in running text: blue only on hover, as an action. */
+  --link: var(--color-link);
   --sans: var(--font-sans);
+  --display: var(--font-display);
   --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
-  --pad-x: clamp(1.25rem, 5vw, 5rem);
-  --wide: 80rem;
 
-  background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
 }
 
-.paper a {
+/* Buttons (data-slot) bring their own material. */
+.paper a:not([data-slot]) {
   color: inherit;
   text-decoration: underline;
   text-decoration-color: var(--rule-strong);
@@ -47,8 +33,8 @@
 }
 
 @media (hover: hover) {
-  .paper a:hover {
-    text-decoration-color: var(--accent);
+  .paper a:not([data-slot]):hover {
+    text-decoration-color: var(--link);
   }
 }
 
@@ -67,18 +53,14 @@
 }
 
 /* The site's base styles colour headings and paragraphs, so text on the
-   bands names its colour instead of inheriting it. The headline number is
-   the one figure set in the accent. */
-.title,
+   cards names its colour instead of inheriting it. Numbers are ink: they
+   are not actions. */
 .bigLabel,
+.bigNumber,
 .shiftNumber,
 .shiftStatement,
 .editionsTitle {
-  color: var(--band-ink);
-}
-
-.bigNumber {
-  color: var(--accent);
+  color: var(--ink);
 }
 
 /* ---- Reading progress (browsers with scroll-driven animations) ----------- */
@@ -94,7 +76,7 @@
     inset: 3.5rem 0 auto;
     z-index: 40;
     height: 3px;
-    background: var(--accent);
+    background: var(--ink);
     transform-origin: left;
     transform: scaleX(0);
     animation: progress linear both;
@@ -111,28 +93,15 @@
 /* ---- Masthead: the page ground, the headline number as the focal point -- */
 
 .masthead {
-  background: var(--paper);
   color: var(--ink);
 }
 
 .mastInner {
-  max-width: var(--wide);
-  margin-inline: auto;
-  padding: clamp(3rem, 7vw, 5.5rem) var(--pad-x) clamp(3rem, 6vw, 5rem);
+  margin-bottom: 8px;
 }
 
-.masthead a {
-  text-decoration-color: var(--on-blue-faint);
-}
-
-@media (hover: hover) {
-  .masthead a:hover {
-    text-decoration-color: var(--band-ink);
-  }
-}
-
-.masthead :focus-visible {
-  outline-color: var(--band-ink);
+.masthead a:not([data-slot]) {
+  text-decoration-color: var(--rule-strong);
 }
 
 .kicker {
@@ -140,8 +109,9 @@
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
   align-items: center;
+  margin-bottom: 12px;
   font-size: var(--text-meta);
-  color: var(--on-blue-2);
+  color: var(--ink-2);
 }
 
 .kicker a {
@@ -152,41 +122,28 @@
   display: inline-flex;
   align-items: center;
   min-height: 1.875rem;
-  color: var(--band-ink);
+  color: var(--ink);
   font-weight: var(--font-weight-medium);
-}
-
-.title {
-  margin-top: clamp(2.5rem, 6vw, 4.5rem);
-  max-width: 22ch;
-  font-family: var(--sans);
-  font-weight: var(--font-weight-medium);
-  font-size: clamp(var(--text-hero), 7vw, 5.5rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  text-wrap: balance;
 }
 
 .bigRow,
 .dekRow {
-  margin-top: clamp(2.5rem, 5vw, 4rem);
+  margin-top: 24px;
 }
 
 .bigRow {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 1.5rem clamp(2rem, 4vw, 3.5rem);
-  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  gap: 16px 32px;
 }
 
 .bigNumber {
-  font-family: var(--sans);
-  font-weight: var(--font-weight-medium);
-  font-size: clamp(var(--text-hero), 21vw, 18.75rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  font-variant-numeric: lining-nums;
+  font-family: var(--display);
+  font-size: var(--text-hero);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: var(--text-hero--letter-spacing);
+  font-variant-numeric: normal;
 }
 
 .digits {
@@ -201,70 +158,59 @@
 
 .bigCaption {
   display: grid;
-  gap: 1.1rem;
   justify-items: start;
-  max-width: 26rem;
-  padding-bottom: clamp(0.5rem, 1.5vw, 1.25rem);
+  max-width: var(--page-measure);
+  padding-bottom: 4px;
 }
 
 .bigLabel {
   font-family: var(--sans);
-  font-size: clamp(var(--text-title), 2vw, 1.5rem);
-  line-height: var(--leading-snug);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   text-wrap: pretty;
 }
 
 .dekRow {
   display: grid;
-  grid-template-columns: minmax(0, 38rem) minmax(0, 1fr);
-  gap: 2rem clamp(2rem, 6vw, 6rem);
-  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
 }
 
 .dek {
+  max-width: var(--page-measure);
   font-family: var(--sans);
-  font-size: clamp(var(--text-title), 1.6vw, 1.3125rem);
+  font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--on-blue);
+  color: var(--ink-2);
   text-wrap: pretty;
 }
 
 .metaColumn {
   display: grid;
   align-content: start;
-  gap: 2rem;
+  gap: 24px;
 }
 
 .byline {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1rem 1.75rem;
+  justify-content: flex-start;
+  gap: 16px 28px;
   font-size: var(--text-meta);
 }
 
 .byline dt {
-  color: var(--on-blue-2);
+  color: var(--ink-3);
 }
 
 .byline dd {
-  color: var(--band-ink);
+  color: var(--ink);
   font-weight: var(--font-weight-medium);
 }
 
 .bylineItem {
   display: grid;
   gap: 0.3rem;
-}
-
-@media (max-width: 52rem) {
-  .dekRow {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .byline {
-    justify-content: flex-start;
-  }
 }
 
 .actions {
@@ -276,40 +222,6 @@
 
 .metaColumn .actions {
   margin-top: 0;
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: var(--size-control);
-  padding: 0 1.25rem;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: var(--color-action);
-  color: var(--color-inverse) !important;
-  font: 500 0.875rem/1 var(--sans);
-  text-decoration: none !important;
-  cursor: pointer;
-  transition: background-color var(--duration-micro) var(--ease-out);
-}
-
-.buttonQuiet {
-  composes: button;
-  background: var(--color-hover);
-  color: var(--ink) !important;
-}
-
-@media (hover: hover) {
-  .buttonQuiet:hover {
-    background: var(--color-hover);
-  }
-}
-
-@media (pointer: coarse) {
-  .button {
-    min-height: 44px;
-  }
 }
 
 /* The headline number's digits roll up once on load. CSS only, so it does
@@ -330,15 +242,14 @@
 /* ---- Edition totals ----------------------------------------------------- */
 
 .hero {
-  max-width: var(--wide);
-  margin: 0 auto;
-  padding: clamp(3.5rem, 8vw, 7rem) var(--pad-x);
+  padding-block: 40px;
 }
 
+/* Two across: four would not fit a value like "1 in 12" in the column. */
 .heroGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: clamp(1.5rem, 4vw, 3.5rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
 }
 
 .heroStat {
@@ -349,12 +260,11 @@
 }
 
 .heroValue {
-  font-family: var(--sans);
-  font-size: clamp(var(--text-page), 5vw, 4rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  color: var(--accent);
-  font-variant-numeric: lining-nums tabular-nums;
+  font-family: var(--display);
+  font-size: var(--text-number);
+  line-height: var(--text-number--line-height);
+  color: var(--ink);
+  font-variant-numeric: normal;
 }
 
 .heroLabel {
@@ -364,43 +274,34 @@
 }
 
 .heroDelta {
-  font-size: var(--text-meta);
-  color: var(--accent-deep);
-  font-weight: var(--font-weight-medium);
-}
-
-@media (max-width: 52rem) {
-  .heroGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 2.5rem;
-  }
+  font-family: var(--display);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--ink);
+  font-variant-numeric: normal;
 }
 
 /* ---- Key findings band -------------------------------------------------- */
 
 .findingsBand {
-  background: var(--paper-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
 }
 
 .findingsInner {
   display: grid;
-  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-  gap: 2.5rem clamp(3rem, 8vw, 7.5rem);
-  max-width: var(--wide);
-  margin-inline: auto;
-  padding: clamp(4rem, 9vw, 8.5rem) var(--pad-x);
+  gap: 8px;
+  padding: 32px 24px;
 }
 
 .findingsTitle {
-  position: sticky;
-  top: 6rem;
-  align-self: start;
   margin: 0;
-  font-family: var(--sans);
-  font-size: clamp(var(--text-page), 4vw, 3rem);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
+  font-family: var(--display);
+  font-weight: var(--font-weight-normal);
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
   color: var(--ink);
 }
 
@@ -412,18 +313,19 @@
   display: grid;
   grid-template-columns: 1.5rem minmax(0, 1fr);
   gap: 1rem;
-  padding: 1.5rem 0 2rem;
+  padding: 16px 0;
 }
 
 .findingNumber {
-  padding-top: 0.45rem;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--display);
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  color: var(--ink);
+  font-variant-numeric: normal;
 }
 
 .findingsList p {
+  max-width: var(--page-measure);
   font-size: var(--text-body);
   line-height: var(--leading-body);
   color: var(--ink-2);
@@ -433,45 +335,20 @@
   display: block;
   margin-bottom: 0.5rem;
   font-family: var(--sans);
-  font-size: clamp(var(--text-title), 2.2vw, 1.625rem);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
-  line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-normal);
+  line-height: var(--leading-body);
   color: var(--ink);
 }
 
-@media (max-width: 52rem) {
-  .findingsInner {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .findingsTitle {
-    position: static;
-  }
-}
-
-/* ---- Body: contents rail + reading column ------------------------------ */
+/* ---- Body: contents, then the reading column ---------------------------- */
 
 .layout {
-  --toc: 12rem;
-  --gutter: 4.5rem;
-  /* How far right of the page centre the reading column sits; full-width
-     bands inside it shift back by this much. */
-  --offset: calc((var(--toc) + var(--gutter)) / 2);
-
-  display: grid;
-  grid-template-columns: var(--toc) minmax(0, 44rem);
-  justify-content: center;
-  gap: var(--gutter);
-  padding: 0 var(--pad-x) clamp(5rem, 10vw, 8rem);
+  padding-bottom: 64px;
 }
 
 .toc {
-  position: sticky;
-  z-index: 1;
-  top: 6rem;
-  align-self: start;
-  padding-top: clamp(5rem, 10vw, 9rem);
+  padding-top: 40px;
   font-size: var(--text-meta);
 }
 
@@ -504,31 +381,16 @@
 
 .toc a[aria-current] {
   padding-left: 0.4rem;
-  color: var(--accent-deep);
+  color: var(--ink);
   font-weight: var(--font-weight-medium);
 }
 
-@media (max-width: 64rem) {
-  .layout {
-    --offset: 0rem;
-
-    grid-template-columns: minmax(0, 44rem);
-  }
-
-  .toc {
-    display: none;
-  }
-}
-
 .body {
+  max-width: var(--page-measure);
   font-family: var(--sans);
   font-size: var(--text-body);
   line-height: var(--leading-body);
   color: var(--ink-2);
-}
-
-.body > section > p {
-  max-width: 40rem;
 }
 
 .body p + p {
@@ -536,13 +398,13 @@
 }
 
 .body h2 {
-  margin-top: clamp(5rem, 10vw, 9rem);
-  margin-bottom: 1.75rem;
-  font-family: var(--sans);
-  font-weight: var(--font-weight-medium);
-  font-size: clamp(var(--text-page), 4.4vw, 3.5rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
+  margin-top: 64px;
+  margin-bottom: 16px;
+  font-family: var(--display);
+  font-weight: var(--font-weight-normal);
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
   color: var(--ink);
   text-wrap: balance;
   scroll-margin-top: 5rem;
@@ -567,41 +429,28 @@
 
 .sectionNumber {
   display: block;
-  margin-bottom: 0.75rem;
-  font-family: var(--sans);
+  margin-bottom: 0.5rem;
+  font-family: var(--display);
   font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-normal);
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-body);
+  color: var(--ink-3);
 }
 
-/* ---- Full-width band inside the reading column ------------------------- */
+/* ---- The month's largest shift, set apart in the reading column -------- */
 
 .shiftBand {
-  position: relative;
-  z-index: 2;
-  margin: clamp(5rem, 10vw, 8rem) calc(50% - 50vw) 0;
+  margin-top: 64px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
   background: var(--color-card);
-  color: var(--band-ink);
+  color: var(--ink);
   font-family: var(--sans);
-}
-
-@media (min-width: 64.01rem) {
-  .shiftBand {
-    margin-left: calc(50% - 50vw - var(--offset));
-    margin-right: calc(50% - 50vw + var(--offset));
-  }
 }
 
 .shiftInner {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 2.5rem clamp(2.5rem, 7vw, 6.5rem);
-  max-width: var(--wide);
-  margin-inline: auto;
-  padding: clamp(4.5rem, 9vw, 9rem) var(--pad-x);
+  gap: 24px;
+  padding: 32px 24px;
 }
 
 .shiftNumber {
@@ -610,20 +459,19 @@
 }
 
 .shiftValue {
-  font-family: var(--sans);
-  font-weight: var(--font-weight-medium);
-  color: var(--accent);
-  font-size: clamp(var(--text-hero), 17vw, 16rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  font-variant-numeric: lining-nums tabular-nums;
+  font-family: var(--display);
+  color: var(--ink);
+  font-size: var(--text-hero);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: var(--text-hero--letter-spacing);
+  font-variant-numeric: normal;
 }
 
 .shiftLabel {
   max-width: 18rem;
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--on-blue-2);
+  color: var(--ink-2);
 }
 
 .shiftText {
@@ -633,17 +481,17 @@
 
 .shiftStatement {
   font-family: var(--sans);
-  font-size: clamp(var(--text-page), 3.2vw, 2.5rem);
-  line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-body);
   text-wrap: balance;
 }
 
 .shiftBody {
-  max-width: 34rem;
+  max-width: var(--page-measure);
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--on-blue);
+  color: var(--ink-2);
 }
 
 .shiftBars {
@@ -659,12 +507,12 @@
   grid-template-columns: 2.75rem minmax(0, 1fr) 3.5rem;
   align-items: center;
   gap: 1rem;
-  color: var(--on-blue-2);
+  color: var(--ink-2);
 }
 
 .shiftBar > span:last-child {
   text-align: right;
-  color: var(--band-ink);
+  color: var(--ink);
   font-weight: var(--font-weight-medium);
 }
 
@@ -672,7 +520,7 @@
   display: block;
   height: 0.875rem;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--band-ink) 14%, transparent);
+  background: var(--color-well);
   overflow: hidden;
 }
 
@@ -680,34 +528,26 @@
   display: block;
   height: 100%;
   border-radius: 3px;
-  background: var(--on-blue-2);
+  background: var(--ink-3);
 }
 
 .shiftBar + .shiftBar .shiftTrack > span {
-  background: var(--band-ink);
-}
-
-@media (max-width: 52rem) {
-  .shiftInner {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  background: var(--ink);
 }
 
 /* ---- Edition history band ---------------------------------------------- */
 
 .editionsBand {
-  background: var(--paper-raised);
-  color: var(--band-ink);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  color: var(--ink);
 }
 
 .editionsInner {
   display: grid;
-  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-  align-items: end;
-  gap: 3rem clamp(3rem, 8vw, 7.5rem);
-  max-width: var(--wide);
-  margin-inline: auto;
-  padding: clamp(4.5rem, 9vw, 8.5rem) var(--pad-x) clamp(4rem, 8vw, 7.5rem);
+  gap: 32px;
+  padding: 32px 24px;
 }
 
 .editionsIntro {
@@ -716,22 +556,19 @@
 }
 
 .editionsTitle {
-  font-family: var(--sans);
-  font-weight: var(--font-weight-medium);
-  font-size: clamp(var(--text-page), 4vw, 2.875rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
+  font-family: var(--display);
+  font-weight: var(--font-weight-normal);
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
   text-wrap: balance;
 }
 
 .editionsNote {
+  max-width: var(--page-measure);
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--on-blue-2);
-}
-
-.editionsNote a {
-  text-decoration-color: var(--on-blue-faint);
+  color: var(--ink-2);
 }
 
 .editionsChart {
@@ -753,17 +590,16 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 0.9rem;
-  height: clamp(15rem, 28vw, 22rem);
+  height: 16rem;
   margin-bottom: 0.65rem;
 }
 
 .editionValue {
-  font-family: var(--sans);
-  font-size: clamp(var(--text-page), 3.6vw, 3.25rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  color: var(--on-blue);
-  font-variant-numeric: lining-nums tabular-nums;
+  font-family: var(--display);
+  font-size: var(--text-number);
+  line-height: var(--text-number--line-height);
+  color: var(--ink);
+  font-variant-numeric: normal;
 }
 
 .editionBar {
@@ -771,48 +607,33 @@
   flex: none;
   height: calc((100% - 5.5rem) * var(--h, 1));
   min-height: 4px;
-  border-radius: 6px 6px 0 0;
-  background: color-mix(in srgb, var(--band-ink) 22%, transparent);
+  border-radius: var(--radius-tag) var(--radius-tag) 0 0;
+  background: var(--ink-3);
   transition: background-color var(--duration-snap);
 }
 
 .editionMonth {
   font-size: var(--text-meta);
-  color: var(--on-blue-2);
+  color: var(--ink-2);
 }
 
 .editionSub {
   font-size: var(--text-meta);
-  color: var(--on-blue-2);
-}
-
-[data-current] .editionValue {
-  font-size: clamp(var(--text-hero), 5vw, 4.5rem);
-  color: var(--band-ink);
+  color: var(--ink-3);
 }
 
 [data-current] .editionBar {
-  background: var(--band-ink);
+  background: var(--ink);
 }
 
 [data-current] .editionMonth {
-  color: var(--band-ink);
+  color: var(--ink);
   font-weight: var(--font-weight-medium);
 }
 
 @media (hover: hover) {
   a.editionColumn:hover .editionBar {
-    background: color-mix(in srgb, var(--band-ink) 34%, transparent);
-  }
-}
-
-.editionsBand :focus-visible {
-  outline-color: var(--band-ink);
-}
-
-@media (max-width: 52rem) {
-  .editionsInner {
-    grid-template-columns: minmax(0, 1fr);
+    background: var(--ink-2);
   }
 }
 
@@ -869,14 +690,14 @@
   background: var(--ink);
 }
 
-.swatchAccent {
+.swatchInk2 {
   composes: swatch;
-  background: var(--accent);
+  background: var(--ink-2);
 }
 
-.swatchMuted {
+.swatchInk3 {
   composes: swatch;
-  background: var(--muted-bar);
+  background: var(--ink-3);
 }
 
 /* Bar charts are tables, so screen readers and crawlers get the numbers. */
@@ -947,14 +768,20 @@
   background: var(--ink);
 }
 
-.barAccent {
+.barInk2 {
   composes: bar;
-  background: var(--accent);
+  background: var(--ink-2);
 }
 
-.barMuted {
+/* The lighter segment of a stacked bar keeps a hairline of card between it
+   and the dark one, so the two read apart without colour. */
+.barInk3 {
   composes: bar;
-  background: var(--muted-bar);
+  background: var(--ink-3);
+}
+
+.bar + .barInk3 {
+  border-left: 2px solid var(--color-card);
 }
 
 .pair {
@@ -967,7 +794,7 @@
 }
 
 .up {
-  color: var(--accent-deep);
+  color: var(--ink);
   font-weight: var(--font-weight-medium);
 }
 
@@ -992,8 +819,9 @@
 /* Stacked single bar (listing age). */
 .stack {
   display: flex;
+  gap: 2px;
   height: 2.5rem;
-  border-radius: 6px;
+  border-radius: var(--radius-tag);
   overflow: hidden;
 }
 
@@ -1003,6 +831,7 @@
   padding-left: 0.6rem;
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
+  color: var(--color-inverse);
   white-space: nowrap;
   overflow: hidden;
 }
@@ -1040,15 +869,15 @@
 
 .table .rank {
   width: 2.5rem;
-  color: var(--accent);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--display);
+  color: var(--ink);
+  font-variant-numeric: normal;
 }
 
 /* ---- Notes, scope, method, citation ------------------------------------ */
 
 .note {
   margin: 3rem 0 0;
-  max-width: 40rem;
   font-family: var(--sans);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -1073,8 +902,8 @@
 
 /* A note number is a link inside running text, so it carries an underline,
    not color alone. */
-.sup a {
-  color: var(--accent-deep);
+.paper .sup a {
+  color: var(--link);
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
@@ -1102,13 +931,11 @@
   margin-top: 1rem;
   padding: 1rem 1.1rem;
   border-radius: var(--radius-control);
-  background: var(--paper-raised);
+  background: var(--color-well);
   color: var(--ink);
-  font:
-    0.75rem/1.6 ui-monospace,
-    "SF Mono",
-    Menlo,
-    monospace;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -1204,10 +1031,6 @@
   .toc,
   .actions {
     display: none;
-  }
-
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .masthead,

@@ -13,6 +13,9 @@ import {
 
 const tradeId = "buffalo-trades-validation";
 const grantId = "wilson-design-access-2027";
+// The funder's deadline, as src/opportunityActions/catalog.ts records it. The
+// catalog imports JSON, which Playwright's loader cannot read.
+const grantDeadline = "2026-11-30T21:00:00.000Z";
 const startSchema = z.object({
   journey: z.object({
     id: z.string(),
@@ -99,6 +102,15 @@ test.describe("Opportunity to action — public working outputs", () => {
     const response = await request.get(
       `/api/action-starters/${grantId}/starter`,
     );
+    // The starter verifies the live source first. After the funder's deadline
+    // the source no longer says the process is open, so it refuses and creates
+    // nothing. (The gate's clock is pinned to the bundled snapshot, so the
+    // live source, not the clock, decides.)
+    if (response.status() === 409 || Date.now() >= Date.parse(grantDeadline)) {
+      expect(response.status()).toBe(409);
+      expect(await response.text()).toContain("no project was created");
+      return;
+    }
     expect(response.status(), await response.text()).toBe(200);
     await page.setContent(await response.text());
     await expect(

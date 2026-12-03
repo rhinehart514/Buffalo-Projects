@@ -1,14 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import {
-  HubFacts,
-  HubGroup,
-  HubLinks,
-  HubNote,
-  HubPage,
-} from "../../_components/HubPage";
-
 import { ConfirmedTime } from "./ConfirmedTime";
 import styles from "./JobCollectionPage.module.css";
 import { peekJob } from "./peekJob";
@@ -21,6 +13,13 @@ import {
   type GridColumn,
   type GridRow,
 } from "@/components/patterns/Grid";
+import {
+  IndexFacts,
+  IndexGroup,
+  IndexLinks,
+  IndexNote,
+  IndexPage,
+} from "@/components/patterns/IndexPage";
 import { Freshness, type FreshnessState } from "@/components/ui/Freshness";
 import { Mark } from "@/components/ui/Mark";
 import { EMPLOYMENT_TYPE_WORDS } from "@/jobs/postingDistinctions";
@@ -176,7 +175,7 @@ function applyAction(job: BuffaloNowJob): GridActions {
   return job.applicationUrl
     ? [
         {
-          label: "Apply at source ↗",
+          label: "Apply ↗",
           href: job.applicationUrl,
           outbound: { goPath: outboundPathForDetail(job.detailPath) },
         },
@@ -358,7 +357,7 @@ function JobList({
             {unlisted === 1 ? " is" : "s are"} not listed here.
             {narrowerLinks.length ? " Narrow the list to find them:" : ""}
           </p>
-          <HubLinks title="Narrower lists" hideTitle links={narrowerLinks} />
+          <IndexLinks title="Narrower lists" hideTitle links={narrowerLinks} />
         </div>
       ) : null}
     </>
@@ -469,7 +468,7 @@ export function JobCollectionPage({
     .join(" · ");
 
   return (
-    <HubPage
+    <IndexPage
       crumbs={[
         { label: "Jobs", href: "/jobs" },
         ...trail.map((step) => ({
@@ -493,7 +492,7 @@ export function JobCollectionPage({
       aside={
         <>
           <p>{description}</p>
-          <HubFacts
+          <IndexFacts
             title="What the current sources show"
             facts={[
               ["Current openings", jobs.length],
@@ -510,9 +509,9 @@ export function JobCollectionPage({
                 ? ` · Most recently checked ${formatBuffaloDate(facts.latestCheck)}`
                 : ""}
             </p>
-          </HubFacts>
+          </IndexFacts>
           {daysListed ? (
-            <HubFacts
+            <IndexFacts
               title="How long postings stay up"
               facts={[
                 ["Median days listed", daysListed.days.toLocaleString("en-US")],
@@ -526,10 +525,10 @@ export function JobCollectionPage({
                 postings already up when we started reading the source, are left
                 out.
               </p>
-            </HubFacts>
+            </IndexFacts>
           ) : null}
           {groups.map((group) => (
-            <HubLinks
+            <IndexLinks
               key={group.title}
               title={group.title}
               links={group.links}
@@ -540,10 +539,10 @@ export function JobCollectionPage({
       more={
         <>
           {more}
-          <HubNote>
+          <IndexNote>
             Applications go to the credited listing source. Check the current
             requirements and availability there.
-          </HubNote>
+          </IndexNote>
         </>
       }
     >
@@ -556,7 +555,7 @@ export function JobCollectionPage({
         />
       </section>
       {alwaysHiring.length ? (
-        <HubGroup
+        <IndexGroup
           id="always-hiring"
           title="Always hiring"
           count={alwaysHiring.length}
@@ -573,8 +572,8 @@ export function JobCollectionPage({
             moreLinks={kind === "role" ? ROLE_LINKS : ALWAYS_HIRING_LINKS}
             narrower={groups}
           />
-        </HubGroup>
+        </IndexGroup>
       ) : null}
-    </HubPage>
+    </IndexPage>
   );
 }

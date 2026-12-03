@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -23,7 +29,7 @@ let restoreFetch = () => {};
 
 function renderNavigation(
   pathname = "/about",
-  props: Parameters<typeof PublicShellNav>[0] = {},
+  props: Partial<Parameters<typeof PublicShellNav>[0]> = {},
 ) {
   // The real store, holding the account each test describes.
   useAuthStore.setState({
@@ -35,7 +41,7 @@ function renderNavigation(
   });
   return render(
     <NextRouterFrame pathname={pathname}>
-      <PublicShellNav {...props} />
+      <PublicShellNav builders={false} {...props} />
     </NextRouterFrame>,
   );
 }
@@ -112,10 +118,14 @@ describe("PublicShellNav account", () => {
       "href",
       "/app",
     );
-    expect(screen.getByRole("link", { name: "Organizations" })).toHaveAttribute(
-      "href",
-      "/organizations",
-    );
+    expect(
+      within(screen.getByRole("navigation", { name: "Your places" })).getByRole(
+        "link",
+        {
+          name: "Organizations",
+        },
+      ),
+    ).toHaveAttribute("href", "/organizations");
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();
     await waitFor(() =>
@@ -187,7 +197,7 @@ describe("PublicShellNav bar", () => {
     signedIn = null;
   });
 
-  it("keeps brand, the two places, search, Saved and You in one order", () => {
+  it("keeps brand, the sidebar's places, search, Saved and You in one order", () => {
     renderNavigation("/jobs/role/nurse");
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     const names = [...nav.querySelectorAll("a, input, button")].map(
@@ -196,15 +206,26 @@ describe("PublicShellNav bar", () => {
     );
     expect(names).toEqual([
       "Buffalo Projects home",
-      "Explore Buffalo",
-      "Builders",
+      "Jobs",
+      "Events",
+      "Organizations",
+      "Reports",
       "Search Buffalo jobs, events and organizations",
       "Saved",
       "Your account",
     ]);
-    expect(
-      screen.getByRole("link", { name: "Explore Buffalo" }),
-    ).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Jobs" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("offers Builders only once builder pages are public", () => {
+    renderNavigation("/builders", { builders: true });
+    expect(screen.getByRole("link", { name: "Builders" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 
   it("searches into the Map and opens Saved on the Map", () => {
@@ -244,7 +265,7 @@ describe("PublicShellNav bar", () => {
   it("leaves search out on sign-in pages but keeps the rest of the bar", () => {
     renderNavigation("/signin", { search: false });
     expect(screen.queryByRole("search")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Explore Buffalo" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Jobs" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Your account" })).toBeVisible();
   });
 

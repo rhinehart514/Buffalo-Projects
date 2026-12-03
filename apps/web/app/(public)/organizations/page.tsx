@@ -12,11 +12,11 @@ import {
 } from "./structuredData";
 
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { IndexPage } from "@/components/patterns/IndexPage";
 import { ButtonLink } from "@/components/ui/Button";
-import { serializeJsonLd } from "@/lib/jsonLd";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
-import { cn } from "@/lib/utils";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import { DirectorySwitch } from "@/record/DirectorySwitch";
 
@@ -75,27 +75,63 @@ export default async function OrganizationsPage() {
   );
 
   return (
-    <article className={cn(styles["page"], "bp-system")}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
-      />
+    <IndexPage
+      crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+      title="Organizations"
+      summary="Buffalo employers, nonprofits and groups, with the roles and events they have open right now."
+      structuredData={structuredData}
+      more={
+        <section className={styles["yours"]} aria-labelledby="yours-title">
+          <div className={styles["yoursHead"]}>
+            <h2 id="yours-title">Run one of these?</h2>
+            <p>
+              Each page is built from public listings, and each role and event
+              links back to where it was posted. Once we confirm you work there,
+              the page is yours to keep.
+            </p>
+          </div>
+          <ol className={styles["yoursSteps"]}>
+            <li>
+              <h3>Confirm your page</h3>
+              <p>
+                Open it from the list and choose Confirm this page. We check
+                that you work there before anything changes.
+              </p>
+            </li>
+            <li>
+              <h3>Post roles and events yourself</h3>
+              <p>
+                Your team posts them once. They show on your page and with
+                Buffalo’s jobs and events.
+              </p>
+            </li>
+            <li>
+              <h3>Not listed yet?</h3>
+              <p>Register it. We check every request before it goes public.</p>
+              <ButtonLink
+                className={styles["yoursLink"]}
+                href="/organizations/add"
+              >
+                Register an organization
+              </ButtonLink>
+            </li>
+          </ol>
+        </section>
+      }
+    >
+      {/* The switch keeps its own width; it is absent while profiles are closed. */}
+      {publicProfilesOpen() ? (
+        <div>
+          <DirectorySwitch current="organizations" />
+        </div>
+      ) : null}
+      {/* /organizations/add links back to #directory. */}
       <section
         id="directory"
-        className={cn(styles["frame"], styles["directory"])}
-        aria-labelledby="directory-title"
+        className={styles["directory"]}
+        aria-label="Organizations"
         tabIndex={-1}
       >
-        <DirectorySwitch current="organizations" />
-        <header className={styles["head"]}>
-          <h1 id="directory-title" className={styles["title"]}>
-            Organizations
-          </h1>
-          <p className={styles["lede"]}>
-            Buffalo employers, nonprofits and groups, with the roles and events
-            they have open right now.
-          </p>
-        </header>
         {/* The public layout carries neither: the grid keeps its sort in the
             address, and the record it opens slides in with Motion. */}
         <NuqsAdapter>
@@ -107,46 +143,6 @@ export default async function OrganizationsPage() {
           </MotionProvider>
         </NuqsAdapter>
       </section>
-
-      <section
-        className={cn(styles["frame"], styles["yours"])}
-        aria-labelledby="yours-title"
-      >
-        <div className={styles["yoursHead"]}>
-          <h2 id="yours-title">Run one of these?</h2>
-          <p>
-            Each page is built from public listings, and each role and event
-            links back to where it was posted. Once we confirm you work there,
-            the page is yours to keep.
-          </p>
-        </div>
-        <ol className={styles["yoursSteps"]}>
-          <li>
-            <h3>Confirm your page</h3>
-            <p>
-              Open it from the list and choose Confirm this page. We check that
-              you work there before anything changes.
-            </p>
-          </li>
-          <li>
-            <h3>Post roles and events yourself</h3>
-            <p>
-              Your team posts them once. They show on your page and with
-              Buffalo’s jobs and events.
-            </p>
-          </li>
-          <li>
-            <h3>Not listed yet?</h3>
-            <p>Register it. We check every request before it goes public.</p>
-            <ButtonLink
-              className={styles["yoursLink"]}
-              href="/organizations/add"
-            >
-              Register an organization
-            </ButtonLink>
-          </li>
-        </ol>
-      </section>
-    </article>
+    </IndexPage>
   );
 }

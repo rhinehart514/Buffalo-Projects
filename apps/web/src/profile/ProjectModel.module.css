@@ -1,26 +1,19 @@
 /*
- * Goals, parts and next moves on the project page. Rows sit at their height
- * with no boxes; a meter is a 4 px line. Tokens come from the Instrument
- * screen it sits in.
+ * Goals, parts and next moves on the project page, each a compact section.
+ * Rows sit at their height with no boxes; a meter is a 4 px line.
  */
 
-.model {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
-
 .ambition {
-  max-width: 640px;
+  max-width: 68ch;
   margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-title);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
   line-height: var(--leading-body);
 }
 
 .list {
   display: flex;
-  margin: 0 -8px;
+  margin: 0;
   padding: 0;
   flex-direction: column;
   list-style: none;
@@ -29,25 +22,16 @@
 .line,
 .move {
   display: grid;
-  min-height: var(--size-touch);
+  min-height: 36px;
   align-items: center;
-  padding: 8px;
-  border-radius: var(--radius-control);
+  padding: 4px 0;
   column-gap: 24px;
   grid-template-columns: minmax(160px, 0.8fr) minmax(96px, 220px) minmax(0, 1fr);
-  transition: background-color var(--duration-micro) ease-out;
 }
 
 .move {
   grid-template-columns: 24px minmax(160px, 1.6fr) minmax(0, 1fr);
   column-gap: 16px;
-}
-
-@media (hover: hover) {
-  .line:hover,
-  .move:hover {
-    background: var(--color-well);
-  }
 }
 
 .name {
@@ -56,7 +40,6 @@
   align-items: baseline;
   gap: 8px;
   font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
 }
 
 .name > span {

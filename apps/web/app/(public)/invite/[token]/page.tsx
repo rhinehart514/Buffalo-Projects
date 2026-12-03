@@ -3,6 +3,7 @@ import { cache } from "react";
 
 import { InviteScreen } from "./screen";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { ButtonLink } from "@/components/ui/Button";
 import {
   Plate,
@@ -62,29 +63,23 @@ export default async function InvitePage({ params }: PageProps) {
 
 function ExpiredInviteScreen() {
   return (
-    <div className="relative -mt-[var(--layout-nav-offset)] flex min-h-svh items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
-      <div className="relative z-10 w-full max-w-110">
-        <Plate padding="xl" className="text-center">
-          <PlateContent className="items-center gap-2">
-            <PlateTitle as="h1" className="text-title">
-              This invite is unavailable.
-            </PlateTitle>
-            <PlateDescription className="mx-auto max-w-sm">
-              Invite links expire or can be withdrawn. Ask whoever sent it for a
-              fresh link.
-            </PlateDescription>
-          </PlateContent>
-          <PlateFooter className="justify-center">
-            <ButtonLink
-              render={<Link href="/" />}
-              variant="secondary"
-              size="lg"
-            >
-              Back to Buffalo Projects
-            </ButtonLink>
-          </PlateFooter>
-        </Plate>
-      </div>
-    </div>
+    <FormPage width="narrow">
+      <Plate padding="xl" className="text-center">
+        <PlateContent className="items-center gap-2">
+          <PlateTitle as="h1" className="text-title">
+            This invite is unavailable.
+          </PlateTitle>
+          <PlateDescription className="mx-auto max-w-sm">
+            Invite links expire or can be withdrawn. Ask whoever sent it for a
+            fresh link.
+          </PlateDescription>
+        </PlateContent>
+        <PlateFooter className="justify-center">
+          <ButtonLink render={<Link href="/" />} variant="secondary" size="lg">
+            Back to Buffalo Projects
+          </ButtonLink>
+        </PlateFooter>
+      </Plate>
+    </FormPage>
   );
 }

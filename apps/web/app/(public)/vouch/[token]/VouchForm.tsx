@@ -61,13 +61,6 @@ const vouchSubmitSchema = z.object({
   takeBackPath: z.string().nullable().optional(),
 });
 
-const ambientGlow = (
-  <div
-    aria-hidden
-    className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-well/45"
-  />
-);
-
 export function VouchForm({ token }: { token: string }) {
   const headingId = useId();
   const relId = useId();
@@ -205,7 +198,7 @@ export function VouchForm({ token }: { token: string }) {
   };
 
   if (status === "loading") {
-    return <VouchLoadingState glow={ambientGlow} />;
+    return <VouchLoadingState />;
   }
 
   if (status === "expired") {
@@ -260,7 +253,6 @@ export function VouchForm({ token }: { token: string }) {
   if (status === "done") {
     return (
       <VouchDoneState
-        glow={ambientGlow}
         builderName={builderName}
         projectName={projectName}
         publicPageUrl={publicPageUrl}
@@ -275,7 +267,7 @@ export function VouchForm({ token }: { token: string }) {
   const outcomeDanger = outcome.length >= OUTCOME_MAX;
 
   return (
-    <Shell glow={ambientGlow}>
+    <Shell>
       {/* Above-card builder block */}
       <div className="mb-6 flex flex-col items-center">
         {builderAvatarUrl ? (
@@ -284,7 +276,7 @@ export function VouchForm({ token }: { token: string }) {
             alt=""
             width={72}
             height={72}
-            className="size-[72px] rounded-full border border-line object-cover"
+            className="size-18 rounded-full border border-line object-cover"
           />
         ) : (
           <div

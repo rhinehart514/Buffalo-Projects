@@ -67,7 +67,8 @@ const forbiddenActiveRoutePatterns = [
   /["'`]\/app\/opportunities(?:[/?#"'`]|$)/,
   /["'`]\/app\/analytics(?:[/?#"'`]|$)/,
   /["'`]\/app\/cohort(?:[/?#"'`]|$)/,
-  /["'`]\/app\/sources(?:[/?#"'`]|$)/,
+  // /app/sources is live again: a builder's connected sources (12/2026).
+  // Public entrypoints still never link to it (below).
   /["'`]\/app\/use(?:[/?#"'`]|$)/,
   /["'`]\/app\/signals(?:[/?#"'`]|$)/,
   /["'`]\/discover\/dashboard(?:[/?#"'`]|$)/,

@@ -5,11 +5,10 @@ import { AccuracySection } from "./AccuracySection";
 import { CorrectionsSection } from "./CorrectionsSection";
 import { publicPage } from "./publicPage";
 
-import reading from "@/components/public/PublicReading.module.css";
+import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { COVERAGE_LOG } from "@/jobs/coverageLog";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
-import { cn } from "@/lib/utils";
 import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
 import { correctionLog } from "@/reports/corrections";
 
@@ -58,162 +57,165 @@ export default function MethodologyPage() {
   };
 
   return (
-    <article className={cn("bp-system", reading["page"])}>
+    <DetailPage
+      trail={[
+        { label: "Buffalo Projects", href: "/" },
+        { label: "Methodology" },
+      ]}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
-      <header>
-        <p className="text-control font-medium leading-body text-ink-2">
+      <article>
+        <p className="mb-3 text-control font-medium text-ink-2">
           Methodology · Updated October 26, 2026
         </p>
-        <h1 className={reading["title"]}>
-          How Buffalo Projects publishes jobs and events
-        </h1>
-        <p className={reading["introduction"]}>
-          Every public fact should be traceable to a credited source. Missing
-          facts stay missing, and thin pages are kept out of the sitemap.
-        </p>
-      </header>
+        <DetailHead
+          title="How Buffalo Projects publishes jobs and events"
+          lede="Every public fact should be traceable to a credited source. Missing facts stay missing, and thin pages are kept out of the sitemap."
+        />
 
-      <ol className="mt-12 max-w-235 space-y-2">
-        {steps.map(([title, description], index) => (
-          <li
-            key={title}
-            className="grid gap-3 py-5 sm:grid-cols-[50px_180px_1fr]"
-          >
-            <span className="text-body font-medium tabular-nums text-link">
-              {index + 1}
-            </span>
-            <h2 className="text-body font-medium text-ink">{title}</h2>
-            <p className="text-body leading-body text-ink-2">{description}</p>
-          </li>
-        ))}
-      </ol>
-
-      <section
-        id="coverage"
-        className="mt-12 max-w-[68ch] text-body leading-body text-ink-2"
-      >
-        <h2 className="text-number font-medium text-ink">
-          Which jobs we cover
-        </h2>
-        <p className="mt-4">
-          Our coverage universe is our employer source list: every company on
-          the 43North portfolio jobs board (43North requires the companies it
-          invests in to operate in Buffalo), plus the employers and public
-          bodies in our source registry, each checked to hire in Western New
-          York. A company counts as a Western New York company only if it is on
-          that list. We log every change to the list and to these rules below.
-        </p>
-        <h3 className="mt-6 text-body font-medium text-ink">Included</h3>
-        <ul className="mt-2 list-disc space-y-2 pl-5">
-          <li>
-            Openings at a place in Western New York (the eight counties: Erie,
-            Niagara, Chautauqua, Cattaraugus, Allegany, Genesee, Orleans, and
-            Wyoming), including hybrid roles and remote roles tied to a local
-            office.
-          </li>
-          <li>
-            Fully remote openings that US residents can apply for, at a Western
-            New York company, even when the posting names no local place.
-          </li>
-        </ul>
-        <h3 className="mt-6 text-body font-medium text-ink">Excluded</h3>
-        <ul className="mt-2 list-disc space-y-2 pl-5">
-          <li>
-            On-site or hybrid openings located outside Western New York, even at
-            a local company.
-          </li>
-          <li>
-            Remote openings limited to other countries, or that never say who
-            can apply.
-          </li>
-          <li>
-            43North board listings posted more than 90 days ago, or more than 30
-            days ago when we cannot confirm the employer&apos;s own posting.
-          </li>
-        </ul>
-        <h3 className="mt-6 text-body font-medium text-ink">
-          How remote jobs are labeled and counted
-        </h3>
-        <p className="mt-2">
-          A remote opening with no local office shows{" "}
-          <strong className="text-ink">Remote (US)</strong> as its location on
-          every card and job page. It never appears on a town page, and it is
-          left out of the counts in the monthly jobs report and the Tech Hiring
-          Pulse, which describe jobs located in Western New York. For search
-          engines, these jobs are marked as remote and open to US applicants.
-        </p>
-        <h3 className="mt-6 text-body font-medium text-ink">
-          Changes to coverage
-        </h3>
-        <ul className="mt-2 space-y-3">
-          {COVERAGE_LOG.map((entry) => (
-            <li key={`${entry.date}:${entry.change}`}>
-              <time
-                dateTime={entry.date}
-                className="font-sans text-control text-ink"
-              >
-                {entry.date}
-              </time>{" "}
-              {entry.change}
+        <ol className="space-y-2">
+          {steps.map(([title, description], index) => (
+            <li
+              key={title}
+              className="grid gap-3 py-5 sm:grid-cols-[50px_180px_1fr]"
+            >
+              <span className="text-body font-medium tabular-nums text-link">
+                {index + 1}
+              </span>
+              <h2 className="text-body font-medium text-ink">{title}</h2>
+              <p className="text-ink-2">{description}</p>
             </li>
           ))}
-        </ul>
-      </section>
+        </ol>
 
-      <AccuracySection history={JOBS_ACCURACY_HISTORY} />
+        <section id="coverage" className="mt-12 text-ink-2">
+          <h2 className="text-body font-medium text-ink">
+            Which jobs we cover
+          </h2>
+          <p className="mt-4">
+            Our coverage universe is our employer source list: every company on
+            the 43North portfolio jobs board (43North requires the companies it
+            invests in to operate in Buffalo), plus the employers and public
+            bodies in our source registry, each checked to hire in Western New
+            York. A company counts as a Western New York company only if it is
+            on that list. We log every change to the list and to these rules
+            below.
+          </p>
+          <h3 className="mt-6 text-body font-medium text-ink">Included</h3>
+          <ul className="mt-2 list-disc space-y-2 pl-5">
+            <li>
+              Openings at a place in Western New York (the eight counties: Erie,
+              Niagara, Chautauqua, Cattaraugus, Allegany, Genesee, Orleans, and
+              Wyoming), including hybrid roles and remote roles tied to a local
+              office.
+            </li>
+            <li>
+              Fully remote openings that US residents can apply for, at a
+              Western New York company, even when the posting names no local
+              place.
+            </li>
+          </ul>
+          <h3 className="mt-6 text-body font-medium text-ink">Excluded</h3>
+          <ul className="mt-2 list-disc space-y-2 pl-5">
+            <li>
+              On-site or hybrid openings located outside Western New York, even
+              at a local company.
+            </li>
+            <li>
+              Remote openings limited to other countries, or that never say who
+              can apply.
+            </li>
+            <li>
+              43North board listings posted more than 90 days ago, or more than
+              30 days ago when we cannot confirm the employer&apos;s own
+              posting.
+            </li>
+          </ul>
+          <h3 className="mt-6 text-body font-medium text-ink">
+            How remote jobs are labeled and counted
+          </h3>
+          <p className="mt-2">
+            A remote opening with no local office shows{" "}
+            <strong className="text-ink">Remote (US)</strong> as its location on
+            every card and job page. It never appears on a town page, and it is
+            left out of the counts in the monthly jobs report and the Tech
+            Hiring Pulse, which describe jobs located in Western New York. For
+            search engines, these jobs are marked as remote and open to US
+            applicants.
+          </p>
+          <h3 className="mt-6 text-body font-medium text-ink">
+            Changes to coverage
+          </h3>
+          <ul className="mt-2 space-y-3">
+            {COVERAGE_LOG.map((entry) => (
+              <li key={`${entry.date}:${entry.change}`}>
+                <time
+                  dateTime={entry.date}
+                  className="font-sans text-control text-ink"
+                >
+                  {entry.date}
+                </time>{" "}
+                {entry.change}
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <CorrectionsSection entries={correctionLog()} />
+        <AccuracySection history={JOBS_ACCURACY_HISTORY} />
 
-      <section className="mt-12 max-w-[68ch] text-body leading-body text-ink-2">
-        <h2 className="text-number font-medium text-ink">Limits</h2>
-        <p className="mt-4">
-          A current label means the listing met the snapshot’s publication rules
-          when checked; it does not guarantee that an employer or organizer has
-          not changed the source since then. Coverage is broad, not exhaustive.
-          The credited source is always final authority.
-        </p>
-        <p className="mt-5">
-          See the counts and known gaps in the{" "}
-          <Link
-            className="focus-blue text-ink underline underline-offset-4"
-            href="/reports/buffalo-jobs/2026-09"
-          >
-            September 2026 Buffalo jobs report
-          </Link>
-          .
-        </p>
-      </section>
+        <CorrectionsSection entries={correctionLog()} />
 
-      <section className="mt-16 max-w-[68ch] text-control leading-body text-ink-2">
-        <h2 className="text-body font-medium text-ink">Map credits</h2>
-        <p className="mt-3">
-          Map styles by{" "}
-          <a
-            className="underline underline-offset-4"
-            href="https://openfreemap.org"
-          >
-            OpenFreeMap
-          </a>
-          , using the{" "}
-          <a
-            className="underline underline-offset-4"
-            href="https://openmaptiles.org"
-          >
-            OpenMapTiles
-          </a>{" "}
-          schema and{" "}
-          <a
-            className="underline underline-offset-4"
-            href="https://www.openstreetmap.org/copyright"
-          >
-            OpenStreetMap
-          </a>{" "}
-          data.
-        </p>
-      </section>
-    </article>
+        <section className="mt-12 text-ink-2">
+          <h2 className="text-body font-medium text-ink">Limits</h2>
+          <p className="mt-4">
+            A current label means the listing met the snapshot’s publication
+            rules when checked; it does not guarantee that an employer or
+            organizer has not changed the source since then. Coverage is broad,
+            not exhaustive. The credited source is always final authority.
+          </p>
+          <p className="mt-5">
+            See the counts and known gaps in the{" "}
+            <Link
+              className="focus-blue text-ink underline underline-offset-4"
+              href="/reports/buffalo-jobs/2026-09"
+            >
+              September 2026 Buffalo jobs report
+            </Link>
+            .
+          </p>
+        </section>
+
+        <section className="mt-16 text-control text-ink-2">
+          <h2 className="text-body font-medium text-ink">Map credits</h2>
+          <p className="mt-3">
+            Map styles by{" "}
+            <a
+              className="underline underline-offset-4"
+              href="https://openfreemap.org"
+            >
+              OpenFreeMap
+            </a>
+            , using the{" "}
+            <a
+              className="underline underline-offset-4"
+              href="https://openmaptiles.org"
+            >
+              OpenMapTiles
+            </a>{" "}
+            schema and{" "}
+            <a
+              className="underline underline-offset-4"
+              href="https://www.openstreetmap.org/copyright"
+            >
+              OpenStreetMap
+            </a>{" "}
+            data.
+          </p>
+        </section>
+      </article>
+    </DetailPage>
   );
 }

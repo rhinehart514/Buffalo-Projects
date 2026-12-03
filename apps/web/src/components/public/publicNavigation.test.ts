@@ -1,43 +1,59 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  isPublicNavigationCurrent,
+  isShellPlaceCurrent,
   PUBLIC_FOOTER_LINKS,
-  PUBLIC_UTILITY_LINKS,
+  shellPlaces,
+  type ShellPlace,
 } from "./publicNavigation";
 
-describe("connected public navigation", () => {
-  it("keeps Jobs and Events inside Explore while recognizing resource detail pages", () => {
-    expect(isPublicNavigationCurrent("/", "/jobs/employer/example")).toBe(true);
-    expect(isPublicNavigationCurrent("/", "/events/example-event")).toBe(true);
-    expect(isPublicNavigationCurrent("/spaces", "/spaces/469-franklin")).toBe(
+function place(key: ShellPlace["key"]): ShellPlace {
+  const found = shellPlaces({ builders: true }).find(
+    (candidate) => candidate.key === key,
+  );
+  if (!found) {
+    throw new Error(`No ${key} place`);
+  }
+  return found;
+}
+
+describe("public navigation", () => {
+  it("offers the same places on every page, and Builders only once builder pages are public", () => {
+    expect(shellPlaces({ builders: false }).map(({ label }) => label)).toEqual([
+      "Jobs",
+      "Events",
+      "Organizations",
+      "Reports",
+    ]);
+    expect(shellPlaces({ builders: true }).map(({ label }) => label)).toEqual([
+      "Jobs",
+      "Events",
+      "Organizations",
+      "Builders",
+      "Reports",
+    ]);
+  });
+
+  it("never offers an empty Asks place: asks are a view of Builders", () => {
+    for (const builders of [false, true]) {
+      expect(
+        shellPlaces({ builders }).filter(({ href }) => href === "/asks"),
+      ).toEqual([]);
+    }
+  });
+
+  it("marks the place that holds a page, its detail pages included", () => {
+    expect(isShellPlaceCurrent(place("jobs"), "/jobs")).toBe(true);
+    expect(isShellPlaceCurrent(place("jobs"), "/jobs/employer/example")).toBe(
       true,
     );
+    expect(isShellPlaceCurrent(place("events"), "/events/example")).toBe(true);
     expect(
-      isPublicNavigationCurrent(
-        "/organizations",
-        "/organizations/example/claim",
-      ),
+      isShellPlaceCurrent(place("organizations"), "/organizations/x/claim"),
     ).toBe(true);
-  });
-
-  it("shows two places in the site bar, and no retired build invitations", () => {
-    expect(PUBLIC_UTILITY_LINKS).toEqual([
-      { href: "/", label: "Explore Buffalo" },
-      { href: "/builders", label: "Builders" },
-    ]);
-    expect(
-      [...PUBLIC_UTILITY_LINKS, ...PUBLIC_FOOTER_LINKS].filter(
-        ({ href }) => href === "/start" || href.startsWith("/start/"),
-      ),
-    ).toEqual([]);
-  });
-
-  it("does not select discovery or resource links for unrelated route prefixes", () => {
-    expect(isPublicNavigationCurrent("/", "/spaces")).toBe(false);
-    expect(isPublicNavigationCurrent("/", "/jobs-report")).toBe(false);
-    expect(isPublicNavigationCurrent("/spaces", "/spaceship")).toBe(false);
-    expect(isPublicNavigationCurrent("/organizations", "/app/team")).toBe(
+    expect(isShellPlaceCurrent(place("jobs"), "/")).toBe(false);
+    expect(isShellPlaceCurrent(place("jobs"), "/jobs-report")).toBe(false);
+    expect(isShellPlaceCurrent(place("organizations"), "/app/team")).toBe(
       false,
     );
   });
@@ -52,7 +68,7 @@ describe("connected public navigation", () => {
       "/grid",
       "/beta",
     ]) {
-      expect(isPublicNavigationCurrent("/builders", path)).toBe(true);
+      expect(isShellPlaceCurrent(place("builders"), path)).toBe(true);
     }
     for (const path of [
       "/",
@@ -63,13 +79,17 @@ describe("connected public navigation", () => {
       "/bread",
       "/start",
     ]) {
-      expect(isPublicNavigationCurrent("/builders", path)).toBe(false);
+      expect(isShellPlaceCurrent(place("builders"), path)).toBe(false);
     }
   });
 
-  it("links the vision page only from the footer", () => {
+  it("links the vision page and no retired build invitation from the places", () => {
+    const hrefs = shellPlaces({ builders: true }).map(({ href }) => href);
+    expect(hrefs.filter((href) => href.startsWith("/vision"))).toEqual([]);
     expect(
-      PUBLIC_UTILITY_LINKS.filter(({ href }) => href.startsWith("/vision")),
+      [...hrefs, ...PUBLIC_FOOTER_LINKS.map(({ href }) => href)].filter(
+        (href) => href === "/start" || href.startsWith("/start/"),
+      ),
     ).toEqual([]);
     expect(
       PUBLIC_FOOTER_LINKS.filter(({ href }) => href === "/vision"),

@@ -148,11 +148,11 @@ export interface TopicPageModel {
   /** Every listed event's page, in order, for the ItemList. */
   readonly rows: readonly EventListRow[];
   /** Recurring programs and venues in this topic that have their own page. */
-  readonly series: readonly HubLink[];
-  readonly venues: readonly HubLink[];
+  readonly series: readonly IndexLink[];
+  readonly venues: readonly IndexLink[];
 }
 
-export interface HubLink {
+export interface IndexLink {
   readonly name: string;
   readonly path: string;
   /** Upcoming dates (series) or events (venue) in this topic. */
@@ -169,8 +169,8 @@ export function topicHubLinks(
   topic: { readonly matches: (event: PublishedEvent) => boolean },
   events: readonly PublishedEvent[],
   today: string,
-): { series: HubLink[]; venues: HubLink[] } {
-  const byCount = (a: HubLink, b: HubLink) =>
+): { series: IndexLink[]; venues: IndexLink[] } {
+  const byCount = (a: IndexLink, b: IndexLink) =>
     b.count - a.count || a.name.localeCompare(b.name);
   const series = listEventSeries(events, today)
     .filter(

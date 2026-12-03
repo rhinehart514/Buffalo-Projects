@@ -230,7 +230,7 @@ test.describe("Public Pages — Organizations", () => {
       .first();
     await expect(listed).toBeVisible();
     const href = await listed.getAttribute("href");
-    const name = (await listed.locator("strong").innerText()).trim();
+    const name = (await listed.innerText()).trim();
     expect(href).toMatch(/^\/organizations\/[^/]+$/);
     expect(name.length).toBeGreaterThan(0);
 
@@ -239,8 +239,12 @@ test.describe("Public Pages — Organizations", () => {
       .getByRole("link", { name: new RegExp(escapeRegExp(name)) })
       .first();
     await expect(organization).toHaveAttribute("href", href!);
+    // A row opens the Organization beside the directory, at its own address.
     await Promise.all([page.waitForURL(`**${href}`), organization.click()]);
+    await expect(page.getByText(name, { exact: true }).last()).toBeVisible();
 
+    // The same address opened fresh is the Organization's own page.
+    await page.goto(href!, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
     // Keeping the page is asked in place: a work email, and a person reviews
     // it unless the address is on the Organization's own site.

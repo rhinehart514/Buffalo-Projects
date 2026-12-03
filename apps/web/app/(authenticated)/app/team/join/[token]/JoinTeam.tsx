@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { Button } from "@/components/ui/Button";
 import styles from "@/profile/Instrument.module.css";
-import { ProfileShell } from "@/profile/ProfileShell";
 import { teamClient } from "@/teams/client";
 import { TEAM_INVITE_DAYS } from "@/teams/contracts";
 import type { InviteFrom } from "@/teams/view";
@@ -38,54 +38,57 @@ export function JoinTeam({
     }
   };
   return (
-    <ProfileShell>
-      <div className={styles["teamPage"]}>
-        {from ? (
-          <>
-            <h1 className={styles["title"]}>
-              {from.invitedBy} asked you onto {from.team}
-            </h1>
-            <p className={styles["statement"]}>
-              The team will see your projects shared at Team or wider. Private
-              ones stay yours.
-            </p>
-          </>
-        ) : (
-          <>
-            <h1 className={styles["title"]}>This invite has ended</h1>
-            <p className={styles["statement"]}>
-              Someone already used it, or it ran out after {TEAM_INVITE_DAYS}{" "}
-              days. Ask whoever sent it for a new one.
-            </p>
-          </>
-        )}
-        <div className={styles["teamStart"]}>
+    // Nothing above this screen draws a main landmark, so it draws its own.
+    <main id="main-content">
+      <FormPage width="narrow">
+        <div data-instrument className="flex flex-col gap-6">
           {from ? (
             <>
-              <Button
-                variant="move"
-                hint="↵"
-                working={working}
-                onClick={() => void join()}
-              >
-                Join {from.team}
-              </Button>
-              <Link href="/app" className={styles["quiet"]}>
-                Not now
-              </Link>
+              <h1 className={styles["title"]}>
+                {from.invitedBy} asked you onto {from.team}
+              </h1>
+              <p className={styles["statement"]}>
+                The team will see your projects shared at Team or wider. Private
+                ones stay yours.
+              </p>
             </>
           ) : (
-            <Link href="/app" className={styles["quiet"]}>
-              Go to your projects
-            </Link>
+            <>
+              <h1 className={styles["title"]}>This invite has ended</h1>
+              <p className={styles["statement"]}>
+                Someone already used it, or it ran out after {TEAM_INVITE_DAYS}{" "}
+                days. Ask whoever sent it for a new one.
+              </p>
+            </>
           )}
+          <div className={styles["teamStart"]}>
+            {from ? (
+              <>
+                <Button
+                  variant="move"
+                  hint="↵"
+                  working={working}
+                  onClick={() => void join()}
+                >
+                  Join {from.team}
+                </Button>
+                <Link href="/app" className={styles["quiet"]}>
+                  Not now
+                </Link>
+              </>
+            ) : (
+              <Link href="/app" className={styles["quiet"]}>
+                Go to your projects
+              </Link>
+            )}
+          </div>
+          {problem ? (
+            <p className={styles["statement"]} data-tone="bad" role="alert">
+              {problem}
+            </p>
+          ) : null}
         </div>
-        {problem ? (
-          <p className={styles["statement"]} data-tone="bad" role="alert">
-            {problem}
-          </p>
-        ) : null}
-      </div>
-    </ProfileShell>
+      </FormPage>
+    </main>
   );
 }

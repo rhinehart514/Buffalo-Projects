@@ -4,7 +4,7 @@ import styles from "./DoorMoment.module.css";
 
 /**
  * One calm moment for the door: a headline, one line, the door itself, and
- * what else is possible underneath. No card; the lake field is the page.
+ * what else is possible underneath. No card: the column sits on the canvas.
  */
 export function DoorMoment({
   title,

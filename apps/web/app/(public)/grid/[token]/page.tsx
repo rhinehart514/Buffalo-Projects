@@ -2,6 +2,8 @@ import { ANALYSES } from "@buffalo/schema";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { IndexPage } from "@/components/patterns/IndexPage";
+import { Plate } from "@/components/ui/Plate";
 import { listChecksForLink } from "@/connections/linkChecks";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { publicPageMetadata } from "@/lib/publicPages";
@@ -49,21 +51,18 @@ export default async function SharedGrid({
     checks.map((check) => [`${check.repo}|${check.analysis}`, check]),
   );
 
+  const importedOn = new Date(state.importedAt).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+
   return (
-    <div className={cn(styles["page"], styles["publicPage"])}>
-      <div className={styles["main"]}>
-        <header className={styles["head"]}>
-          <h1 className={styles["title"]}>{state.login}&apos;s projects</h1>
-          <p className={styles["meta"]}>
-            {shown.length} projects, read from GitHub on{" "}
-            {new Date(state.importedAt).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-            })}
-            . Checks were run by the owner&apos;s own agents; simulated results
-            say so.
-          </p>
-        </header>
+    <IndexPage
+      crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+      title={`${state.login}'s projects`}
+      summary={`${shown.length} projects, read from GitHub on ${importedOn}. Checks were run by the owner's own agents; simulated results say so.`}
+    >
+      <Plate padding="sm" className={styles["page"]}>
         <div
           className={styles["grid"]}
           role="table"
@@ -155,7 +154,7 @@ export default async function SharedGrid({
             * Simulated by an agent, not real customers.
           </p>
         </div>
-      </div>
-    </div>
+      </Plate>
+    </IndexPage>
   );
 }

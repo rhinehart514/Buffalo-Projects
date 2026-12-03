@@ -35,7 +35,7 @@ export function PublicRecordsSection({
     <section aria-labelledby="opening-soon">
       <h2
         id="opening-soon"
-        className="scroll-mt-24 text-title font-medium tracking-display text-ink"
+        className="scroll-mt-24 text-body font-medium text-ink"
       >
         Opening soon: public records
       </h2>

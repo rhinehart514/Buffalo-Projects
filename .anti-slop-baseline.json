@@ -7025,42 +7025,36 @@
       },
       {
         "file": "apps/web/app/(authenticated)/app/settings/page.tsx",
-        "context": "const data = (await res.json()) as { url?: string };",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/(authenticated)/app/settings/page.tsx",
         "context": "const data = (await response.json()) as { builder: Builder | null };",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(authenticated)/app/settings/sections/LinearSourceCard.tsx",
+        "file": "apps/web/app/(authenticated)/app/sources/LinearSourceCard.tsx",
         "context": "const data = (await res.json()) as { url?: string };",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(authenticated)/app/settings/sections/RssSourceCard.tsx",
+        "file": "apps/web/app/(authenticated)/app/sources/RssSourceCard.tsx",
         "context": "const data = (await res.json()) as { feeds?: Feed[] };",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(authenticated)/app/settings/sections/SourcesSection.tsx",
+        "file": "apps/web/app/(authenticated)/app/sources/AgentSources.tsx",
         "context": "const data = (await res.json()) as { apiKey?: string };",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(authenticated)/app/settings/sections/WebhookSourceCard.tsx",
+        "file": "apps/web/app/(authenticated)/app/sources/WebhookSourceCard.tsx",
         "context": "const data = (await res.json()) as { hasToken?: boolean };",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(authenticated)/app/settings/sections/WebhookSourceCard.tsx",
+        "file": "apps/web/app/(authenticated)/app/sources/WebhookSourceCard.tsx",
         "context": "const data = (await res.json()) as { url?: string };",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1

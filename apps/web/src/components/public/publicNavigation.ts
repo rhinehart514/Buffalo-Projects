@@ -2,45 +2,22 @@ import { isAsksPath } from "@/components/public/asksIndex";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 
-// The two places in the one site bar, on the Map and off it: what is open in
-// WNY, and the people making things. Asks sit inside Builders because every
-// ask comes from a builder's Project. Cohorts and Spaces are in the footer.
 export const BUILDERS_PATH = "/builders";
 
-export const PUBLIC_UTILITY_LINKS = [
-  { href: "/", label: "Explore Buffalo" },
-  { href: BUILDERS_PATH, label: "Builders" },
-] as const;
-
-// Where a builder reads, joins or starts: the directory, a builder's page,
-// asks, and the two ways in.
+// Where a builder reads, joins or starts: the directory (with its asks view),
+// a builder's page, asks, and the two ways in.
 const BUILDER_PATH = /^\/(?:builders|b|grid|beta)(?:\/|$)/u;
-
-/**
- * Jobs and Events are views of discovery, including their detail routes.
- * Builders holds builder pages and asks.
- */
-export function isPublicNavigationCurrent(
-  href: string,
-  pathname: string,
-): boolean {
-  if (href === "/") {
-    return pathname === "/" || /^\/(?:jobs|events)(?:\/|$)/u.test(pathname);
-  }
-  if (href === BUILDERS_PATH) {
-    return BUILDER_PATH.test(pathname) || isAsksPath(pathname);
-  }
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 export type ShellPlaceKey =
   | "jobs"
   | "events"
   | "organizations"
-  | "asks"
   | "builders"
   | "reports"
-  | "projects";
+  | "projects"
+  | "team"
+  | "sources"
+  | "settings";
 
 export interface ShellPlace {
   readonly key: ShellPlaceKey;
@@ -55,7 +32,6 @@ const ORGANIZATIONS: ShellPlace = {
   href: "/organizations",
   label: "Organizations",
 };
-const ASKS: ShellPlace = { key: "asks", href: "/asks", label: "Asks" };
 const BUILDERS: ShellPlace = {
   key: "builders",
   href: BUILDERS_PATH,
@@ -66,43 +42,44 @@ const REPORTS: ShellPlace = {
   href: "/reports",
   label: "Reports",
 };
-const YOUR_PROJECTS: ShellPlace = {
-  key: "projects",
-  href: "/app",
-  label: "Your projects",
-};
 
 /**
- * The places in the sidebar, the phone menu and the command palette, at most
- * seven. Builders shows only while builder pages are public
- * (PUBLIC_PROFILES_OPEN); Your projects only once someone is signed in.
+ * The places every public page shows, in the sidebar, the top bar, the phone
+ * menu and the command palette, so a page reached from a shared link offers
+ * the same ways on. Builders, which holds the asks, shows only while builder
+ * pages are public (PUBLIC_PROFILES_OPEN); closed, it would open on nothing.
  */
-export function shellPlaces({
-  builders,
-  signedIn,
-}: {
-  builders: boolean;
-  signedIn: boolean;
-}): ShellPlace[] {
+export function shellPlaces({ builders }: { builders: boolean }): ShellPlace[] {
   return [
     JOBS,
     EVENTS,
     ORGANIZATIONS,
-    ASKS,
     ...(builders ? [BUILDERS] : []),
     REPORTS,
-    ...(signedIn ? [YOUR_PROJECTS] : []),
   ];
 }
+
+/** A signed-in builder's own places, under "Yours" at the foot of the list. */
+export const YOUR_PLACES: readonly ShellPlace[] = [
+  { key: "projects", href: "/app", label: "Projects" },
+  { key: "team", href: "/app/team", label: "Team" },
+  { key: "sources", href: "/app/sources", label: "Sources" },
+  { key: "settings", href: "/app/settings", label: "Settings" },
+];
+
+const YOUR_OTHER_PLACE = /^\/app\/(?:team|sources|import|settings)(?:\/|$)/u;
 
 const SHELL_CURRENT: Record<ShellPlaceKey, (pathname: string) => boolean> = {
   jobs: (pathname) => /^\/(?:jobs|new-this-week)(?:\/|$)/u.test(pathname),
   events: (pathname) => /^\/(?:events|tonight)(?:\/|$)/u.test(pathname),
   organizations: (pathname) => /^\/organizations(?:\/|$)/u.test(pathname),
-  asks: isAsksPath,
-  builders: (pathname) => BUILDER_PATH.test(pathname),
+  builders: (pathname) => BUILDER_PATH.test(pathname) || isAsksPath(pathname),
   reports: (pathname) => /^\/(?:reports|data)(?:\/|$)/u.test(pathname),
-  projects: (pathname) => /^\/app(?:\/|$)/u.test(pathname),
+  projects: (pathname) =>
+    /^\/app(?:\/|$)/u.test(pathname) && !YOUR_OTHER_PLACE.test(pathname),
+  team: (pathname) => /^\/app\/team(?:\/|$)/u.test(pathname),
+  sources: (pathname) => /^\/app\/(?:sources|import)(?:\/|$)/u.test(pathname),
+  settings: (pathname) => /^\/app\/settings(?:\/|$)/u.test(pathname),
 };
 
 /** Whether this place holds the page at `pathname`, its detail pages included. */

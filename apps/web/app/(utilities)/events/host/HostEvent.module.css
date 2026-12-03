@@ -1,16 +1,20 @@
-/* Asking to host an event: the composer on its own page, then your events. */
+/* Asking to host an event: the composer on its own page, then your events.
+   FormPage sets the column, its width and its gutters. */
 .page {
   display: grid;
   align-content: start;
   gap: 32px;
-  min-height: 70vh;
-  padding-block: 40px 64px;
+}
+
+/* The instrument screen keeps its type and tokens; FormPage is the frame. */
+.page[data-instrument] {
+  min-height: 0;
+  padding: 0;
 }
 
 .intro {
   display: grid;
   gap: 8px;
-  max-width: 44rem;
 }
 
 .back {
@@ -40,14 +44,9 @@
   color: var(--color-ink-2);
 }
 
-.form {
-  max-width: 44rem;
-}
-
 .mine {
   display: grid;
   gap: 8px;
-  max-width: 44rem;
 }
 
 .page .mineTitle {

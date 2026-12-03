@@ -1,10 +1,9 @@
 import Link from "next/link";
 
-import { HubAnswers } from "../../../_components/HubPage";
-
 import styles from "./EmployerHiring.module.css";
 
 import { OutboundLink } from "@/components/common/OutboundLink";
+import { IndexAnswers } from "@/components/patterns/IndexPage";
 import type {
   EmployerHiringFacts,
   EmployerTown,
@@ -44,7 +43,7 @@ export function EmployerHiring({
 }) {
   return (
     <>
-      <HubAnswers title={`Hiring at ${facts.employer}`} answers={answers}>
+      <IndexAnswers title={`Hiring at ${facts.employer}`} answers={answers}>
         {facts.apply.careersUrl || links.length ? (
           <nav className={styles["links"]} aria-label="Related pages">
             {facts.apply.careersUrl ? (
@@ -59,7 +58,7 @@ export function EmployerHiring({
             ))}
           </nav>
         ) : null}
-      </HubAnswers>
+      </IndexAnswers>
       {towns.length ? (
         <nav className={styles["towns"]} aria-label={townsTitle}>
           <h2>{townsTitle}</h2>

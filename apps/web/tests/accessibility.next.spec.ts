@@ -23,10 +23,9 @@ async function waitForSettledSurface(page: Page, path: string) {
       ).toBeVisible();
       break;
     case "/signup":
-      await expect(page).toHaveURL(/\/join\?start=account/);
-      await expect(
-        page.getByRole("heading", { name: "Start with your email." }),
-      ).toBeVisible({ timeout: 15_000 });
+      // /signup sends a new builder to /beta, the one door, like /join. Wait
+      // for that document and its field before injecting axe.
+      await expect(page).toHaveURL(/\/beta$/);
       await expect(
         page.getByRole("textbox", { name: "Email address" }),
       ).toBeVisible();
@@ -141,7 +140,9 @@ test.describe("Accessibility — Keyboard Navigation", () => {
   test("focus visible on interactive elements", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    const explore = page.getByRole("link", { name: "Explore Buffalo" });
+    const explore = page
+      .locator("header[data-public-shell-nav]")
+      .getByRole("link", { name: "Jobs" });
     await expect(explore).toBeVisible();
     await page.getByRole("link", { name: "Buffalo Projects home" }).focus();
     await page.keyboard.press("Tab");

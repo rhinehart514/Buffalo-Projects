@@ -50,11 +50,14 @@ function builderDoorRedirect(request: NextRequest): URL | null {
     return null;
   }
   const beta = new URL("/beta", request.url);
-  for (const key of ["redirect", "code"] as const) {
-    const value = searchParams.get(key);
-    if (value) {
-      beta.searchParams.set(key, value);
-    }
+  // Only a same-site path survives; "/\\example.com" and the like are dropped.
+  const returnTo = authReturnPath(searchParams.get("redirect"));
+  if (returnTo) {
+    beta.searchParams.set("redirect", returnTo);
+  }
+  const code = searchParams.get("code");
+  if (code) {
+    beta.searchParams.set("code", code);
   }
   return beta;
 }

@@ -888,7 +888,7 @@
   z-index: 30;
   /* Rises above the consent strip while it is on screen. */
   bottom: calc(32px + var(--bp-consent-offset, 0px));
-  transition: bottom var(--duration-settle, 200ms) ease-out;
+  transition: bottom var(--duration-settle) ease-out;
   left: 50%;
   transform: translateX(-50%);
   display: flex;

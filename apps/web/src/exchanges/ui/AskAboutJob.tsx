@@ -103,6 +103,7 @@ export function AskAboutJob({
         <EmailDoorField
           quiet
           actionLabel="Ask if it’s still open"
+          submitLabel="Email me a link"
           intent={{
             kind: "jobAsk",
             payload: { jobId, title, employer, organizationSlug },

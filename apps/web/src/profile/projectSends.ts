@@ -3,7 +3,7 @@
 // composed, so nothing here is counted twice or invented.
 
 import { ANYONE, person, type PersonRef } from "./modelShared";
-import type { CallRow, ProjectRow } from "./tableModel";
+import type { ProjectRow } from "./tableModel";
 
 export interface ProjectSend {
   readonly key: string;
@@ -69,44 +69,4 @@ export function projectSends(
       Number(Boolean(b.lastOpen)) - Number(Boolean(a.lastOpen)) ||
       (b.lastOpen ?? "").localeCompare(a.lastOpen ?? ""),
   );
-}
-
-/** Someone hosting a Buffalo event coming up: a person worth sending it to. */
-export interface SendHost {
-  readonly host: string;
-  readonly call: CallRow;
-}
-
-export const HOSTS_SHOWN = 4;
-
-/**
- * Who could see the project next: the hosts of Buffalo's events still to
- * come, soonest first, one line per host, leaving out anyone it already went
- * to. Read from the person's own calls; nothing is made up.
- */
-export function hostsToSend(
-  calls: readonly CallRow[],
-  today: string,
-  sentTo: readonly string[],
-): SendHost[] {
-  const had = new Set(sentTo.map((name) => name.toLowerCase()));
-  const seen = new Set<string>();
-  return calls
-    .filter(
-      (call) =>
-        call.kind === "event" &&
-        Boolean(call.bring?.host.trim()) &&
-        (!call.closes || call.closes >= today),
-    )
-    .sort((a, b) => (a.closes ?? "9999").localeCompare(b.closes ?? "9999"))
-    .flatMap((call) => {
-      const host = call.bring?.host.trim() ?? "";
-      const key = host.toLowerCase();
-      if (had.has(key) || seen.has(key)) {
-        return [];
-      }
-      seen.add(key);
-      return [{ host, call }];
-    })
-    .slice(0, HOSTS_SHOWN);
 }

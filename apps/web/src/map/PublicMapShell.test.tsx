@@ -1300,9 +1300,12 @@ describe("PublicMapShell", () => {
     expect(
       screen.queryByRole("button", { name: "Our first space" }),
     ).not.toBeInTheDocument();
+    // The bar offers the same places as every other page.
     expect(
-      screen.getByRole("link", { name: "Explore Buffalo" }),
-    ).toHaveAttribute("href", "/");
+      within(
+        screen.getByRole("navigation", { name: "Main navigation" }),
+      ).getByRole("link", { name: "Jobs" }),
+    ).toHaveAttribute("href", "/jobs");
     await user.click(screen.getByRole("radio", { name: "Cohorts" }));
     expect(new URLSearchParams(window.location.search).get("cohorts")).toBe(
       "1",

@@ -550,7 +550,7 @@ export function OwnerRecord({
         ) : (
           <p className={styles["quiet"]}>
             Everything you keep is on your page.{" "}
-            <a href="/app/import">Bring in more from GitHub</a>
+            <a href="/app/sources">Bring in more from GitHub</a>
           </p>
         )}
       </section>

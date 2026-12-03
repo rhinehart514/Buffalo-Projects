@@ -15,13 +15,13 @@ export const runtime = "nodejs";
  * GET /api/github/callback/import
  * Finishes the project-import connect: trades the code for a token and keeps
  * it encrypted, the way the Linear connection keeps its token. The import
- * itself runs when /app/import loads.
+ * itself runs when /app/sources loads.
  */
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const site = oauthSiteUrl();
   const back = (status: string) => {
-    const response = redirectResponse(`${site}/app/import?github=${status}`);
+    const response = redirectResponse(`${site}/app/sources?github=${status}`);
     response.cookies.delete(OAUTH_STATE_COOKIE.github);
     return response;
   };

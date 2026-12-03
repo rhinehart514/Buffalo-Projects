@@ -19,7 +19,7 @@ import {
   topicHubLinks,
   type EventListGroup,
   type EventListRow,
-  type HubLink,
+  type IndexLink,
   type HostSlugLookup,
 } from "./topicPages";
 import { newestCheckedAt } from "./topics";
@@ -385,8 +385,8 @@ export interface HolidayThemePageModel {
   readonly rows: readonly EventListRow[];
   readonly answers: readonly EventAnswer[];
   readonly events: readonly EventNode[];
-  readonly series: readonly HubLink[];
-  readonly venues: readonly HubLink[];
+  readonly series: readonly IndexLink[];
+  readonly venues: readonly IndexLink[];
   /** Other themes with a page worth linking: indexable ones. */
   readonly siblings: readonly HolidayThemeLink[];
   readonly updatedAt: string;
@@ -572,8 +572,8 @@ export interface HolidayHubPageModel {
   readonly themes: readonly HolidayThemeLink[];
   readonly answers: readonly EventAnswer[];
   readonly events: readonly EventNode[];
-  readonly series: readonly HubLink[];
-  readonly venues: readonly HubLink[];
+  readonly series: readonly IndexLink[];
+  readonly venues: readonly IndexLink[];
   readonly updatedAt: string;
 }
 

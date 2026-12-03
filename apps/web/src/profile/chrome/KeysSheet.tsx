@@ -32,14 +32,13 @@ const GROUPS: readonly {
       { label: "Find", keys: ["/"] },
       { label: "Search Buffalo", keys: ["⌘K"] },
       { label: "New project", keys: ["n"], bare: true },
-      { label: "Display", keys: ["b"], bare: true },
       { label: "Close, or go back", keys: ["esc"] },
     ],
   },
   {
     title: "On a project",
     lines: [
-      { label: "Send to someone", keys: ["↵", "s"], bare: true },
+      { label: "Share", keys: ["↵", "s"], bare: true },
       { label: "Copy link", keys: ["c"], bare: true },
     ],
   },
@@ -47,19 +46,7 @@ const GROUPS: readonly {
     title: "In the list",
     lines: [
       { label: "Move", keys: ["j", "k", "↑", "↓"] },
-      { label: "Select", keys: ["space"], bare: true },
-      { label: "Open", keys: ["↵"], bare: true },
-      { label: "Share", keys: ["s"], bare: true },
-    ],
-  },
-  {
-    title: "With a selection",
-    lines: [
-      { label: "Copy link", keys: ["c"], bare: true },
-      { label: "Send", keys: ["p"], bare: true },
-      { label: "Share with team", keys: ["↵"], bare: true },
-      { label: "Make private", keys: ["x"], bare: true },
-      { label: "Clear", keys: ["esc"] },
+      { label: "Open", keys: ["↵"] },
     ],
   },
 ];

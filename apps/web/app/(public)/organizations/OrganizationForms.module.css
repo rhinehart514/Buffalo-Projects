@@ -1,34 +1,16 @@
 /* Register, claim and corrections: a title, one line, the form on a plate,
-   and beside it (stacked on phones) a quiet look at the real page it is about. */
+   and below it a quiet look at the real page it is about. FormPage sets the
+   column, its width and its gutters. */
 .page {
-  min-height: 100%;
-  background: var(--color-canvas);
   color: var(--color-ink);
 }
 .shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  width: min(640px, calc(100% - 32px));
-  margin-inline: auto;
-  padding-block: 32px 96px;
 }
 .shell > .back {
   justify-self: start;
-}
-@media (min-width: 1100px) {
-  .shell {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    column-gap: 48px;
-    width: calc(100% - 96px);
-  }
-  .shell > :not(.preview) {
-    grid-column: 1;
-  }
-  .shell > .preview {
-    grid-column: 2;
-    grid-row: 3 / span 4;
-  }
 }
 .back {
   display: inline-flex;
@@ -42,7 +24,7 @@
   font-size: var(--text-body);
   line-height: var(--leading-body);
   text-decoration: none;
-  transition: background-color 120ms;
+  transition: background-color var(--duration-micro);
 }
 .back:hover {
   background: var(--color-card);
@@ -188,7 +170,7 @@
   line-height: var(--leading-body);
   font-weight: var(--font-weight-medium);
   text-decoration: none;
-  transition: background-color 120ms;
+  transition: background-color var(--duration-micro);
 }
 .textLink:hover {
   background: var(--color-hover);
@@ -310,7 +292,7 @@
   width: 28px;
   height: 28px;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--color-card);
   box-shadow: 0 0 transparent;
   color: var(--color-ink);
@@ -330,9 +312,6 @@
 }
 
 @media (max-width: 767px) {
-  .shell {
-    padding-block: 16px 64px;
-  }
   .title {
     font-size: var(--text-number);
     line-height: var(--leading-ui);

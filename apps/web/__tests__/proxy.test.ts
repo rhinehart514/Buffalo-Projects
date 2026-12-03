@@ -101,6 +101,12 @@ describe("proxy", () => {
       "/signup?redirect=%2Fapp%2Fsettings&code=ROOM",
       "https://buffaloprojects.com/beta?redirect=%2Fapp%2Fsettings&code=ROOM",
     ],
+    // An external escape in the return path never rides along.
+    ["/signup?redirect=%2F%5Cexample.com", "https://buffaloprojects.com/beta"],
+    [
+      "/join?redirect=https%3A%2F%2Fexample.com&code=ROOM",
+      "https://buffaloprojects.com/beta?code=ROOM",
+    ],
     ["/grid", "https://buffaloprojects.com/builders"],
   ])("sends the old door %s to its one home for good", (path, location) => {
     const response = proxy(request(path));
@@ -178,17 +184,23 @@ describe("proxy", () => {
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
   it.each([
-    ["/shipped", "https://buffaloprojects.com/asks"],
+    ["/shipped", "https://buffaloprojects.com/builders?show=asks"],
     [
       "/shipped?askQuery=design&askCursor=abc123#asks",
-      "https://buffaloprojects.com/asks?query=design&cursor=abc123",
+      "https://buffaloprojects.com/builders?show=asks&query=design&cursor=abc123",
     ],
-    ["/shipped?exhibitCursor=abc123", "https://buffaloprojects.com/asks"],
-    ["/exhibits", "https://buffaloprojects.com/asks"],
-    ["/exhibits/abc123", "https://buffaloprojects.com/asks"],
-    ["/science-fair?cursor=abc123", "https://buffaloprojects.com/asks"],
-    ["/production", "https://buffaloprojects.com/asks"],
-    ["/production/abc123", "https://buffaloprojects.com/asks"],
+    [
+      "/shipped?exhibitCursor=abc123",
+      "https://buffaloprojects.com/builders?show=asks",
+    ],
+    ["/exhibits", "https://buffaloprojects.com/builders?show=asks"],
+    ["/exhibits/abc123", "https://buffaloprojects.com/builders?show=asks"],
+    [
+      "/science-fair?cursor=abc123",
+      "https://buffaloprojects.com/builders?show=asks",
+    ],
+    ["/production", "https://buffaloprojects.com/builders?show=asks"],
+    ["/production/abc123", "https://buffaloprojects.com/builders?show=asks"],
   ])("permanently moves the retired %s to the asks index", (path, location) => {
     const response = proxy(request(path));
     expect(response.status).toBe(308);

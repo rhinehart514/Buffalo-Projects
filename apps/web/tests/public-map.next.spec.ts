@@ -46,7 +46,10 @@ test("the root map renders its geographic canvas without an account", async ({
   const vectorTile = page
     .waitForResponse(
       (response) =>
-        response.url().startsWith("https://tiles.openfreemap.org/planet/") &&
+        // OpenFreeMap serves from planet/ or, while it rebuilds, backup_planet/.
+        /^https:\/\/tiles\.openfreemap\.org\/(?:backup_)?planet\//u.test(
+          response.url(),
+        ) &&
         response.url().endsWith(".pbf") &&
         response.ok(),
       { timeout: 15_000 },

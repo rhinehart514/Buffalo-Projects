@@ -199,14 +199,14 @@ Radii: `rounded-tag` 6, `rounded-control` 8, `rounded-well` 10, `rounded-menu` 1
 
 ## Layouts
 
-Four, and every route is one of them or exempt on purpose (`apps/web/scripts/route-layouts.mjs`).
+Four, and every route is one of them or exempt on purpose (`apps/web/scripts/route-layouts.mjs`). All of them sit in one page frame: `--page-gutter` (16 to 48) on both sides, `--page-top` above, `--page-bottom` 120 below, a `--page-rail` 320 rail `--page-rail-gap` 48 from the column from 1024px, running text to `--page-measure` 70ch, the frame stopping at `--page-max` 1440. The ground is `canvas`.
 
-- **Index**: a list. A dense Grid; its row opens the record in a Panel.
-- **Detail**: one record, main column and side rail. Read is Detail without its rail, for reports, guides and docs.
+- **Index**: a list. Crumbs, the title and a line of counts, then rows (`IndexRows` of `IndexRow`s on one white plate, each opening the record's Detail page), with facts in the rail. A list with columns is a Grid whose row opens the record in a Peek beside it.
+- **Detail**: one record, its column and a sticky side rail. Read is Detail without its rail, for reports, guides and docs.
 - **Workspace**: signed in, master-detail: the list left, the item right.
-- **Form**: one task in one focused column.
+- **Form**: one task in one centred column, no box: narrow 480, default 680, wide 1000.
 
-Every list is a dense Grid whose row opens the record in a Panel; the record's own URL renders the full Detail page.
+Crumbs, title and content start on the gutter; only Form centres. Crumbs are one line above the title that sticks under the shell. The page title is `text-page`; a section heading is `text-title`, with no band behind it.
 
 ## Layers
 

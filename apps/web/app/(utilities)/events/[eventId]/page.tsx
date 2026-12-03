@@ -333,7 +333,7 @@ function EndedEventListing({
       structuredData={[schema]}
       backHref="/events"
       kind="event"
-      backLabel="All events"
+      backLabel="Events"
       eyebrow="Past event"
       title={ended.name}
       subtitle={`Hosted by ${ended.host} · ${dateLabel}`}
@@ -362,7 +362,7 @@ function EndedEventListing({
         ),
       }}
       aside={
-        <aside className={cn(styles["card"], styles["aside"])}>
+        <div className={styles["aside"]}>
           <h2 className={styles["asideTitle"]}>What’s next</h2>
           {links.series ? (
             <Link href={links.series.path} className={styles["primary"]}>
@@ -387,7 +387,7 @@ function EndedEventListing({
           >
             Browse all events
           </Link>
-        </aside>
+        </div>
       }
     />
   );
@@ -403,7 +403,7 @@ function ClosedEventListing({ closed }: { closed: ClosedEvent }) {
       structuredData={[]}
       backHref="/events"
       kind="event"
-      backLabel="All events"
+      backLabel="Events"
       eyebrow="Closed by the organizer"
       title={record.name}
       subtitle={`Hosted by ${record.host}`}
@@ -423,12 +423,12 @@ function ClosedEventListing({ closed }: { closed: ClosedEvent }) {
           : [],
       }}
       aside={
-        <aside className={cn(styles["card"], styles["aside"])}>
+        <div className={styles["aside"]}>
           <h2 className={styles["asideTitle"]}>Keep looking</h2>
           <Link href="/events" className={styles["primary"]}>
             Browse all events
           </Link>
-        </aside>
+        </div>
       }
     />
   );
@@ -610,7 +610,7 @@ export default async function EventDetailPage({ params }: Props) {
       structuredData={[schema]}
       backHref="/events"
       kind="event"
-      backLabel="All events"
+      backLabel="Events"
       eyebrow={
         record.organizationRecord?.posted
           ? `Posted by ${record.organizationRecord.organizationName}`
@@ -694,7 +694,7 @@ export default async function EventDetailPage({ params }: Props) {
         ),
       }}
       aside={
-        <aside className={cn(styles["card"], styles["aside"])}>
+        <div className={styles["aside"]}>
           {native ? (
             <TakeASpot className={cn(styles["primary"], "mb-5")} />
           ) : null}
@@ -808,7 +808,7 @@ export default async function EventDetailPage({ params }: Props) {
               Organization
             </Link>
           ) : null}
-        </aside>
+        </div>
       }
     />
   );

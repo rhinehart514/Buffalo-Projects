@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { hostsToSend, projectSends } from "./projectSends";
-import type { CallRow, Opener, PanelLine, PersonRef } from "./tableModel";
+import { projectSends } from "./projectSends";
+import type { Opener, PanelLine, PersonRef } from "./tableModel";
 
 const ref = (name: string): PersonRef => ({
   name,
@@ -71,43 +71,5 @@ describe("who a project went to", () => {
     });
     expect(opened).toHaveLength(1);
     expect(opened[0]).toMatchObject({ sent: null, link: null, opens: 1 });
-  });
-});
-
-function event(id: string, host: string, closes: string): CallRow {
-  return {
-    id,
-    kind: "event",
-    name: `Event ${id}`,
-    from: host,
-    withProject: null,
-    state: { word: "", tone: "quiet" },
-    score: null,
-    mark: null,
-    bring: { event: `Event ${id}`, host },
-    closes,
-    next: "",
-    href: `/events/${id}`,
-    external: false,
-  } as CallRow;
-}
-
-describe("who to send it to next", () => {
-  it("lists hosts of events still to come, soonest first, once each, never twice to the same person", () => {
-    const hosts = hostsToSend(
-      [
-        event("late", "43North", "2026-11-20"),
-        event("past", "Old Host", "2026-11-01"),
-        event("soon", "University at Buffalo", "2026-11-17"),
-        event("again", "43north", "2026-11-25"),
-        event("sent", "Coach Dana", "2026-11-18"),
-      ],
-      "2026-11-16",
-      ["Coach Dana"],
-    );
-    expect(hosts.map((item) => [item.host, item.call.id])).toEqual([
-      ["University at Buffalo", "soon"],
-      ["43North", "late"],
-    ]);
   });
 });

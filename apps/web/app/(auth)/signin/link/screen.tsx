@@ -1,15 +1,22 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
+import { AuthHeader } from "@/components/auth/FocusShell";
+import { FormPage } from "@/components/patterns/FormPage";
 import {
   completeDoor,
   recallDoorEmail,
   rememberDoorEmail,
   stashDoorSaid,
 } from "@/emailDoor/client";
-import { DoorMoment } from "@/emailDoor/DoorMoment";
 import {
   DoorAddressForm,
   DoorMove,
@@ -24,6 +31,28 @@ const EXPIRED_CODES = new Set([
   "auth/invalid-action-code",
   "auth/expired-action-code",
 ]);
+
+/** One step of opening the link, in the Form column. */
+function Moment({
+  title,
+  lead,
+  role,
+  children,
+}: {
+  title: string;
+  lead?: string;
+  role?: "status";
+  children?: ReactNode;
+}) {
+  return (
+    <FormPage width="narrow">
+      <div role={role}>
+        <AuthHeader title={title} description={lead} />
+        {children}
+      </div>
+    </FormPage>
+  );
+}
 
 /** Opening the emailed link: sign in, create the account if new, finish, go. */
 export function LinkScreen() {
@@ -105,39 +134,39 @@ export function LinkScreen() {
   };
 
   if (stage === "signing") {
-    return <DoorMoment role="status" title="Signing you in…" />;
+    return <Moment role="status" title="Signing you in…" />;
   }
 
   if (stage === "ask") {
     return (
-      <DoorMoment
+      <Moment
         title="Which email did you use?"
         lead="This link was opened somewhere new, so we need it once."
       >
         <DoorAddressForm onSubmit={onAsk} error={askError} />
-      </DoorMoment>
+      </Moment>
     );
   }
 
   if (stage === "expired") {
     return (
-      <DoorMoment
+      <Moment
         title="That link has run out."
         lead="A link works once, for an hour. Get a fresh one."
       >
-        <EmailDoorField startOpen defaultEmail={recallDoorEmail()} />
-      </DoorMoment>
+        <EmailDoorField startOpen showLabel defaultEmail={recallDoorEmail()} />
+      </Moment>
     );
   }
 
   return (
-    <DoorMoment
+    <Moment
       title="That didn't go through."
       lead="Your link is still good. Try it again."
     >
       <DoorMove onClick={() => void finish(address.current)}>
         Try again
       </DoorMove>
-    </DoorMoment>
+    </Moment>
   );
 }
