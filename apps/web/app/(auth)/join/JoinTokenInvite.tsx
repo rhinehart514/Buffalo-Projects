@@ -99,7 +99,7 @@ export function JoinTokenInvite({ token }: { token: string }) {
 
   if (loading) {
     return (
-      <FormPage>
+      <FormPage width="narrow">
         <div className="flex items-center justify-center gap-2 py-8">
           <Loader2 className="size-5 text-ink-2" />
           <p className="text-control text-ink-2">Validating invite…</p>
@@ -110,7 +110,7 @@ export function JoinTokenInvite({ token }: { token: string }) {
 
   if (!tokenInfo) {
     return (
-      <FormPage>
+      <FormPage width="narrow">
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <AlertCircle className="size-5 text-error-ink" strokeWidth={1.5} />
@@ -137,6 +137,7 @@ export function JoinTokenInvite({ token }: { token: string }) {
 
   return (
     <FormPage
+      width="narrow"
       fineprint={
         <p className="text-meta text-ink-2">Buffalo Projects · Free. Always.</p>
       }

@@ -55,7 +55,7 @@ export function LinkSheet({
   }
 
   return (
-    <FormPage maxWidth={704}>
+    <FormPage>
       <Plate variant="floating" as="section" className={styles["sheet"]}>
         <p className={styles["label"]}>{words.label}</p>
         <h1 className={styles["subject"]}>{view.subject}</h1>

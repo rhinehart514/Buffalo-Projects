@@ -2,14 +2,13 @@
 
 // The one interaction for getting in, used wherever a signed-out person acts:
 // a role or event page, the alerts bell, cohort and vision forms, the You
-// menu, /signin and /beta. Rest pill, opens in place into the field, then one
-// line saying where the link went.
+// menu, /signin and /beta. One button that opens in place into the field and
+// its Send button, then one line saying where the link went.
 
 import {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
@@ -38,12 +37,15 @@ export interface EmailDoorFieldProps {
   /** Fired once the link is sent, with the address. */
   onSent?: (email: string) => void;
   className?: string;
-  /** Words on the trailing pill inside the open field. Default "Send link". */
+  /** Words on the button beside the open field. Default "Send link". */
   submitLabel?: string;
   /** Start with this address instead of the remembered one. */
   defaultEmail?: string;
-  /** A second way in beside the page's one blue action: a quiet pill. */
+  /** A second way in beside the page's one blue action: a secondary button. */
   quiet?: boolean;
+  /** Show "Email address" above the field, where the field is the page's task.
+   * Elsewhere the label is read by screen readers only. */
+  showLabel?: boolean;
 }
 
 type Phase = "rest" | "open" | "working" | "sent";
@@ -85,6 +87,7 @@ export function EmailDoorField({
   submitLabel = "Send link",
   defaultEmail,
   quiet = false,
+  showLabel = false,
 }: EmailDoorFieldProps) {
   const inputId = useId();
   const errorId = useId();
@@ -93,17 +96,9 @@ export function EmailDoorField({
   const [sentTo, setSentTo] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
-  const [restWidth, setRestWidth] = useState<number | null>(null);
-  const ghostRef = useRef<HTMLSpanElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const restRef = useRef<HTMLButtonElement>(null);
   const sentRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    if (ghostRef.current) {
-      setRestWidth(ghostRef.current.offsetWidth);
-    }
-  }, [actionLabel]);
 
   // The last address typed, unless this door was given one.
   useEffect(() => {
@@ -265,70 +260,56 @@ export function EmailDoorField({
       onSubmit={onSubmit}
       noValidate
     >
-      <div className={styles["stage"]}>
-        <div
-          className={styles["shape"]}
-          data-open={open}
-          data-quiet={quiet || undefined}
-          style={{ width: open || restWidth === null ? "100%" : restWidth }}
+      <label
+        htmlFor={inputId}
+        className={showLabel ? styles["label"] : "sr-only"}
+      >
+        Email address
+      </label>
+      <div className={styles["stage"]} data-open={open}>
+        <Button
+          variant={quiet ? "secondary" : "primary"}
+          ref={restRef}
+          type="button"
+          className={styles["rest"]}
+          tabIndex={open ? -1 : 0}
+          aria-hidden={open}
+          onClick={() => setPhase("open")}
         >
-          <span ref={ghostRef} className={styles["ghost"]} aria-hidden="true">
-            {actionLabel}
-          </span>
+          {actionLabel}
+        </Button>
+        <div className={styles["field"]} aria-hidden={!open}>
+          <Input
+            ref={inputRef}
+            id={inputId}
+            edge="strong"
+            className={styles["input"]}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="you@email.com"
+            value={email}
+            tabIndex={open ? 0 : -1}
+            readOnly={working}
+            onKeyDown={onKeyDown}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : undefined}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              if (error) {
+                setError(null);
+              }
+            }}
+          />
           <Button
-            variant="surface"
-            ref={restRef}
-            type="button"
-            className={styles["rest"]}
-            tabIndex={open ? -1 : 0}
-            aria-hidden={open}
-            onClick={() => setPhase("open")}
+            type="submit"
+            status={working ? "pending" : undefined}
+            tabIndex={open ? 0 : -1}
           >
-            {actionLabel}
+            {submitLabel}
           </Button>
-          <div className={styles["fieldLayer"]} aria-hidden={!open}>
-            <label htmlFor={inputId} className="sr-only">
-              Email address
-            </label>
-            <Input
-              variant="surface"
-              ref={inputRef}
-              id={inputId}
-              className={styles["input"]}
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              autoCapitalize="none"
-              spellCheck={false}
-              placeholder="you@email.com"
-              value={email}
-              tabIndex={open ? 0 : -1}
-              readOnly={working}
-              onKeyDown={onKeyDown}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? errorId : undefined}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                if (error) {
-                  setError(null);
-                }
-              }}
-            />
-            <Button
-              variant="surface"
-              type="submit"
-              className={styles["send"]}
-              data-working={working}
-              disabled={working}
-              tabIndex={open ? 0 : -1}
-            >
-              {working ? (
-                <span className={styles["working"]}>sending</span>
-              ) : (
-                submitLabel
-              )}
-            </Button>
-          </div>
         </div>
       </div>
       <p id={errorId} className={styles["error"]} role="alert" hidden={!error}>
@@ -338,7 +319,7 @@ export function EmailDoorField({
   );
 }
 
-/** The bare field and trailing pill, for a place that must ask for an address. */
+/** The bare field and its button, for a place that must ask for an address. */
 export function DoorAddressForm({
   onSubmit,
   submitLabel = "Continue",
@@ -362,36 +343,26 @@ export function DoorAddressForm({
         }
       }}
     >
-      <div className={styles["stage"]}>
-        <div
-          className={styles["shape"]}
-          data-open="true"
-          style={{ width: "100%" }}
-        >
-          <div className={styles["fieldLayer"]}>
-            <label htmlFor={inputId} className="sr-only">
-              Email address
-            </label>
-            <Input
-              variant="surface"
-              id={inputId}
-              className={styles["input"]}
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              autoCapitalize="none"
-              spellCheck={false}
-              autoFocus
-              placeholder="you@email.com"
-              value={value}
-              aria-invalid={error ? true : undefined}
-              onChange={(event) => setValue(event.target.value)}
-            />
-            <Button variant="surface" type="submit" className={styles["send"]}>
-              {submitLabel}
-            </Button>
-          </div>
-        </div>
+      <label htmlFor={inputId} className="sr-only">
+        Email address
+      </label>
+      <div className={styles["field"]}>
+        <Input
+          id={inputId}
+          edge="strong"
+          className={styles["input"]}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          autoFocus
+          placeholder="you@email.com"
+          value={value}
+          aria-invalid={error ? true : undefined}
+          onChange={(event) => setValue(event.target.value)}
+        />
+        <Button type="submit">{submitLabel}</Button>
       </div>
       {error ? (
         <p className={styles["error"]} role="alert">
@@ -412,12 +383,7 @@ export function DoorMove({
 }) {
   return (
     <div data-instrument className={styles["door"]}>
-      <Button
-        variant="surface"
-        type="button"
-        className={styles["wide"]}
-        onClick={onClick}
-      >
+      <Button type="button" className={styles["wide"]} onClick={onClick}>
         {children}
       </Button>
     </div>

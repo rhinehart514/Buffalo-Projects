@@ -16,6 +16,7 @@ import {
   DetailRows,
   DetailSection,
 } from "@/components/patterns/Detail";
+import { ButtonLink } from "@/components/ui/Button";
 import { readPublishedBuffalo } from "@/composition/publicReads";
 import {
   resolveEvidenceBackedSpacePlace,
@@ -78,40 +79,25 @@ function draftPage() {
       side={
         <>
           <nav className={styles["actions"]} aria-label="469 Franklin links">
-            <a
-              className={styles["primaryAction"]}
-              href={OPERATOR_SITE}
-              rel="noreferrer"
-              target="_blank"
-            >
+            <ButtonLink href={OPERATOR_SITE} rel="noreferrer" target="_blank">
               Visit 469 Franklin ↗
-            </a>
-            <Link
-              className={styles["secondaryAction"]}
-              href="/cohorts/interest"
+            </ButtonLink>
+            <ButtonLink
+              variant="secondary"
+              render={<Link href="/cohorts/interest" />}
             >
               Cohort interest
-            </Link>
+            </ButtonLink>
           </nav>
           <DetailProperties>
-            <DetailProperty label="Place">
+            <DetailProperty label="Address">
               {place?.address ?? OPEN_COHORT_INTEREST.place}
             </DetailProperty>
-            <DetailProperty label="Operator">
+            <DetailProperty label="Run by">
               {OPEN_COHORT_INTEREST.place}
             </DetailProperty>
-            <DetailProperty label="Record">
+            <DetailProperty label="Plans">
               Planned Buffalo Projects cohorts · In person
-            </DetailProperty>
-            <DetailProperty label="Operator site">
-              <a
-                className={styles["factLink"]}
-                href={OPERATOR_SITE}
-                target="_blank"
-                rel="noreferrer"
-              >
-                469franklin.com ↗
-              </a>
             </DetailProperty>
           </DetailProperties>
         </>
@@ -138,84 +124,45 @@ function draftPage() {
         <figcaption>469 Franklin · Allentown, Buffalo</figcaption>
       </figure>
 
-      <DetailSection
-        id="franklin-place"
-        title="469 Franklin"
-        aside="At this address"
-      >
+      <DetailSection id="franklin-place" title="Who runs it">
         <p className={styles["sectionIntro"]}>
-          469 Franklin controls what happens in the building. Its operator will
-          publish what the Space offers and how to participate. For current
-          access and activities, visit 469 Franklin’s own website.
+          469 Franklin is independently operated, and its operator controls what
+          happens in the building. Check their website for current access,
+          activities and ways to take part. Equipment and availability will
+          appear here when the operator publishes them.
         </p>
       </DetailSection>
 
-      <DetailSection
-        id="franklin-operator"
-        title="Visit the operator's website"
-        aside="Operator's own site"
-      >
+      <DetailSection id="franklin-events" title="Events at this address">
         <p className={styles["sectionIntro"]}>
-          Check the operator’s website for current activities and ways to
-          participate. Access, equipment, and availability will appear here when
-          the operator publishes them.
+          Want a seat in a cohort here? Use the cohort interest form.
         </p>
-        <a
-          className={styles["textLink"]}
-          href={OPERATOR_SITE}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Open the 469 Franklin site ↗
-        </a>
-      </DetailSection>
-
-      <DetailSection
-        id="franklin-connections"
-        title="Cohort interest"
-        aside="Connected paths"
-      >
-        <div className={styles["activityBlock"]}>
-          <p className={styles["eyebrow"]}>Buffalo Projects</p>
+        {events.length > 0 ? (
+          <DetailRows>
+            {events.map((event) => (
+              <DetailRow
+                key={event.id}
+                title={event.name}
+                href={event.detailPath}
+                meta={`${event.upcomingDate ?? event.dateOrCadence} · ${event.host}`}
+              />
+            ))}
+          </DetailRows>
+        ) : (
           <p className={styles["sectionIntro"]}>
-            Buffalo Projects is planning in-person cohorts here, for startup
-            people and business leaders. Bring a bottleneck. No selling.
+            No current Event is linked to this address. Browse source-backed
+            activity across Buffalo.
           </p>
-          <Link className={styles["textLink"]} href="/cohorts/interest">
-            Register interest
-          </Link>
-        </div>
-        <div className={styles["activityBlock"]}>
-          <p className={styles["eyebrow"]}>Events</p>
-          <h3 className={styles["blockHeading"]}>Events at this address</h3>
-          {events.length > 0 ? (
-            <DetailRows>
-              {events.map((event) => (
-                <DetailRow
-                  key={event.id}
-                  title={event.name}
-                  href={event.detailPath}
-                  meta={`${event.upcomingDate ?? event.dateOrCadence} · ${event.host}`}
-                />
-              ))}
-            </DetailRows>
-          ) : (
-            <p className={styles["sectionIntro"]}>
-              No current Event is linked to this Place. Browse source-backed
-              activity across Buffalo.
-            </p>
-          )}
-          <Link className={styles["textLink"]} href="/events">
-            Browse all Events
-          </Link>
-        </div>
+        )}
+        <Link className={styles["textLink"]} href="/events">
+          Browse all Events
+        </Link>
       </DetailSection>
 
       <footer className={styles["footer"]}>
         <p>
-          469 Franklin is the initial flagship Space for Buffalo Projects. The
-          operator retains authority over access, capabilities, and
-          participation. Spaces is in beta.
+          The operator runs 469 Franklin and decides access, equipment and
+          participation.
         </p>
       </footer>
     </DetailPage>

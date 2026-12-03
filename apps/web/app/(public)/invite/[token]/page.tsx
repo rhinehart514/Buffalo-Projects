@@ -63,7 +63,7 @@ export default async function InvitePage({ params }: PageProps) {
 
 function ExpiredInviteScreen() {
   return (
-    <FormPage maxWidth={440}>
+    <FormPage width="narrow">
       <Plate padding="xl" className="text-center">
         <PlateContent className="items-center gap-2">
           <PlateTitle as="h1" className="text-title">

@@ -18,7 +18,7 @@ export default function CliLoginPage() {
     <main id="main-content">
       <Suspense
         fallback={
-          <FormPage maxWidth={576}>
+          <FormPage width="narrow">
             <p className="text-ink-2">Preparing CLI login…</p>
           </FormPage>
         }

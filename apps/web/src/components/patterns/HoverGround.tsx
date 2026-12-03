@@ -11,9 +11,10 @@ const ITEM = "[data-listing]";
 /**
  * One hover ground that glides between the rows inside it, instead of each
  * row lighting up on its own. Rows mark themselves with `data-listing`; the
- * ground follows the pointer and keyboard focus, and fades out when neither
- * is on a row. Rows stay server-rendered: this only wraps them. With reduced
- * motion the ground moves without travelling.
+ * ground glides after the pointer, jumps to keyboard focus without
+ * travelling, and fades out when neither is on a row or the list resizes.
+ * Rows stay server-rendered: this only wraps them. With reduced motion the
+ * ground moves without travelling.
  */
 export function HoverGround({
   children,
@@ -29,8 +30,11 @@ export function HoverGround({
     if (!host) {
       return undefined;
     }
-    const release = () => host.removeAttribute("data-grounded");
-    const place = (target: EventTarget | null) => {
+    const release = () => {
+      host.removeAttribute("data-grounded");
+      host.removeAttribute("data-glide");
+    };
+    const place = (target: EventTarget | null, glide: boolean) => {
       const item =
         target instanceof Element ? target.closest<HTMLElement>(ITEM) : null;
       if (!item || !host.contains(item)) {
@@ -43,14 +47,19 @@ export function HoverGround({
       host.style.setProperty("--ground-y", `${box.top - outer.top}px`);
       host.style.setProperty("--ground-w", `${box.width}px`);
       host.style.setProperty("--ground-h", `${box.height}px`);
+      if (glide && host.hasAttribute("data-grounded")) {
+        host.setAttribute("data-glide", "");
+      } else {
+        host.removeAttribute("data-glide");
+      }
       host.setAttribute("data-grounded", "");
     };
     const onPointerOver = (event: PointerEvent) => {
       if (event.pointerType !== "touch") {
-        place(event.target);
+        place(event.target, true);
       }
     };
-    const onFocusIn = (event: FocusEvent) => place(event.target);
+    const onFocusIn = (event: FocusEvent) => place(event.target, false);
     const onFocusOut = (event: FocusEvent) => {
       if (!host.contains(event.relatedTarget as Node | null)) {
         release();
@@ -60,7 +69,13 @@ export function HoverGround({
     host.addEventListener("pointerleave", release);
     host.addEventListener("focusin", onFocusIn);
     host.addEventListener("focusout", onFocusOut);
+    // A resize moves the rows out from under a placed ground.
+    // jsdom has no ResizeObserver; every supported browser does.
+    const resize =
+      "ResizeObserver" in window ? new ResizeObserver(release) : undefined;
+    resize?.observe(host);
     return () => {
+      resize?.disconnect();
       host.removeEventListener("pointerover", onPointerOver);
       host.removeEventListener("pointerleave", release);
       host.removeEventListener("focusin", onFocusIn);

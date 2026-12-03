@@ -40,7 +40,7 @@ export function JoinTeam({
   return (
     // Nothing above this screen draws a main landmark, so it draws its own.
     <main id="main-content">
-      <FormPage maxWidth={560}>
+      <FormPage width="narrow">
         <div data-instrument className="flex flex-col gap-6">
           {from ? (
             <>

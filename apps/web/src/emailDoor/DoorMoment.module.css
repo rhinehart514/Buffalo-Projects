@@ -1,13 +1,12 @@
-/* Sits under the 56 px fixed auth header. On a phone the field is the page;
-   from 720 px the door is one white plate set a little above centre, so the
-   eye lands on the address field, not on an empty page. */
+/* Sits under the 56 px fixed auth header. A Form: one column straight on
+   the canvas, no box around it. From 720 px it sits a little above centre,
+   so the eye lands on the address field, not on an empty page. */
 .moment {
   display: flex;
   min-height: 100dvh;
   justify-content: center;
   padding: 56px 24px 0;
   color: var(--color-ink);
-  font-family: var(--font-sans), system-ui, sans-serif;
 }
 
 .column {
@@ -21,10 +20,11 @@
 
 .title {
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--text-page);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-normal);
   line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-normal);
+  letter-spacing: var(--tracking-display);
   text-wrap: balance;
 }
 
@@ -59,18 +59,7 @@
   }
 
   .column {
-    max-width: 520px;
-    padding: 48px 56px 40px;
-    border-radius: 24px;
-    background: var(--color-card);
-    box-shadow:
-      0 0 0 1px var(--color-line),
-      0 0 transparent;
-  }
-
-  .title {
-    font-size: var(--text-page);
-    letter-spacing: var(--tracking-display);
+    max-width: 440px;
   }
 
   .door {

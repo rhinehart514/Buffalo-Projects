@@ -1,42 +1,31 @@
 /* Long-form register for the monthly jobs report, on the site's own ground
-   and type: the headline number is the focal point, blue is an accent on
-   figures and links, and the bands for key findings, the month's largest
-   coverage gain and the edition history are set apart by tone, not colour. Motion is kept
+   and type: the headline number is the focal point, set in Cal Sans like
+   every number; figures and charts are ink and greys, because blue means an
+   action or something live; key findings, the month's largest coverage gain
+   and the edition history sit on white cards on a 1px line. Motion is kept
    to the data: bars draw when their chart enters view. It only runs once
    [data-motion] is set, which the gate script skips for reduced motion.
    The public site is light-only, so the page carries no dark variant. */
 
 .paper {
-  /* Local names for the lake roles, so the editorial rules below read in the
-     report's own vocabulary. `--sky` and `--navy` double as the listing-age
-     chart's series colours (JobsEditionReport.tsx). */
-  --paper: var(--color-canvas);
-  --paper-raised: var(--color-hover);
+  /* Local names for the foundation roles, so the editorial rules below read
+     in the report's own vocabulary. */
   --ink: var(--color-ink);
   --ink-2: var(--color-ink-2);
   --ink-3: var(--color-ink-3);
   --rule-strong: var(--color-line-strong);
-  /* The report's blue carries body-size text on it and as ink on the field,
-     so it is the darker signal ink: the action blue is 4.3:1 against the
-     lake field and fails AA both ways. */
-  --accent: var(--color-link);
-  --accent-deep: var(--color-link);
-  --sky: var(--color-live);
-  --navy: var(--color-link);
-  --muted-bar: var(--color-line-strong);
-  /* Text on the bands. The bands sit on the ground or a white plate. */
-  --band-ink: var(--ink);
-  --on-blue: var(--ink);
-  --on-blue-2: var(--ink-2);
-  --on-blue-faint: var(--rule-strong);
+  /* Links in running text: blue only on hover, as an action. */
+  --link: var(--color-link);
   --sans: var(--font-sans);
+  --display: var(--font-display);
   --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
 
   color: var(--ink);
   font-family: var(--sans);
 }
 
-.paper a {
+/* Buttons (data-slot) bring their own material. */
+.paper a:not([data-slot]) {
   color: inherit;
   text-decoration: underline;
   text-decoration-color: var(--rule-strong);
@@ -44,8 +33,8 @@
 }
 
 @media (hover: hover) {
-  .paper a:hover {
-    text-decoration-color: var(--accent);
+  .paper a:not([data-slot]):hover {
+    text-decoration-color: var(--link);
   }
 }
 
@@ -64,17 +53,14 @@
 }
 
 /* The site's base styles colour headings and paragraphs, so text on the
-   bands names its colour instead of inheriting it. The headline number is
-   the one figure set in the accent. */
+   cards names its colour instead of inheriting it. Numbers are ink: they
+   are not actions. */
 .bigLabel,
+.bigNumber,
 .shiftNumber,
 .shiftStatement,
 .editionsTitle {
-  color: var(--band-ink);
-}
-
-.bigNumber {
-  color: var(--accent);
+  color: var(--ink);
 }
 
 /* ---- Reading progress (browsers with scroll-driven animations) ----------- */
@@ -90,7 +76,7 @@
     inset: 3.5rem 0 auto;
     z-index: 40;
     height: 3px;
-    background: var(--accent);
+    background: var(--ink);
     transform-origin: left;
     transform: scaleX(0);
     animation: progress linear both;
@@ -114,18 +100,8 @@
   margin-bottom: 8px;
 }
 
-.masthead a {
-  text-decoration-color: var(--on-blue-faint);
-}
-
-@media (hover: hover) {
-  .masthead a:hover {
-    text-decoration-color: var(--band-ink);
-  }
-}
-
-.masthead :focus-visible {
-  outline-color: var(--band-ink);
+.masthead a:not([data-slot]) {
+  text-decoration-color: var(--rule-strong);
 }
 
 .kicker {
@@ -135,7 +111,7 @@
   align-items: center;
   margin-bottom: 12px;
   font-size: var(--text-meta);
-  color: var(--on-blue-2);
+  color: var(--ink-2);
 }
 
 .kicker a {
@@ -146,7 +122,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 1.875rem;
-  color: var(--band-ink);
+  color: var(--ink);
   font-weight: var(--font-weight-medium);
 }
 
@@ -162,14 +138,12 @@
   gap: 16px 32px;
 }
 
-/* Sized so six digits fit the reading column at every width. */
 .bigNumber {
-  font-family: var(--sans);
-  font-weight: var(--font-weight-medium);
-  font-size: clamp(var(--text-hero), 16vw, 12rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  font-variant-numeric: lining-nums;
+  font-family: var(--display);
+  font-size: var(--text-hero);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: var(--text-hero--letter-spacing);
+  font-variant-numeric: normal;
 }
 
 .digits {
@@ -185,14 +159,14 @@
 .bigCaption {
   display: grid;
   justify-items: start;
-  max-width: 26rem;
-  padding-bottom: 12px;
+  max-width: var(--page-measure);
+  padding-bottom: 4px;
 }
 
 .bigLabel {
   font-family: var(--sans);
-  font-size: var(--text-title);
-  line-height: var(--leading-snug);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   text-wrap: pretty;
 }
 
@@ -203,10 +177,11 @@
 }
 
 .dek {
+  max-width: var(--page-measure);
   font-family: var(--sans);
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--on-blue);
+  color: var(--ink-2);
   text-wrap: pretty;
 }
 
@@ -225,11 +200,11 @@
 }
 
 .byline dt {
-  color: var(--on-blue-2);
+  color: var(--ink-3);
 }
 
 .byline dd {
-  color: var(--band-ink);
+  color: var(--ink);
   font-weight: var(--font-weight-medium);
 }
 
@@ -247,43 +222,6 @@
 
 .metaColumn .actions {
   margin-top: 0;
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: var(--size-control);
-  padding: 0 1.25rem;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: var(--color-action);
-  color: var(--color-inverse) !important;
-  font-family: var(--sans);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-  text-decoration: none !important;
-  cursor: pointer;
-  transition: background-color var(--duration-micro) var(--ease-out);
-}
-
-.buttonQuiet {
-  composes: button;
-  background: var(--color-hover);
-  color: var(--ink) !important;
-}
-
-@media (hover: hover) {
-  .buttonQuiet:hover {
-    background: var(--color-hover);
-  }
-}
-
-@media (pointer: coarse) {
-  .button {
-    min-height: 44px;
-  }
 }
 
 /* The headline number's digits roll up once on load. CSS only, so it does
@@ -322,12 +260,11 @@
 }
 
 .heroValue {
-  font-family: var(--sans);
-  font-size: clamp(var(--text-page), 6vw, 4rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  color: var(--accent);
-  font-variant-numeric: lining-nums tabular-nums;
+  font-family: var(--display);
+  font-size: var(--text-number);
+  line-height: var(--text-number--line-height);
+  color: var(--ink);
+  font-variant-numeric: normal;
 }
 
 .heroLabel {
@@ -337,16 +274,19 @@
 }
 
 .heroDelta {
-  font-size: var(--text-meta);
-  color: var(--accent-deep);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--display);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--ink);
+  font-variant-numeric: normal;
 }
 
 /* ---- Key findings band -------------------------------------------------- */
 
 .findingsBand {
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
-  background: var(--paper-raised);
+  background: var(--color-card);
 }
 
 .findingsInner {
@@ -357,11 +297,11 @@
 
 .findingsTitle {
   margin: 0;
-  font-family: var(--sans);
+  font-family: var(--display);
+  font-weight: var(--font-weight-normal);
   font-size: var(--text-title);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
   color: var(--ink);
 }
 
@@ -377,14 +317,15 @@
 }
 
 .findingNumber {
-  padding-top: 0.45rem;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--display);
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  color: var(--ink);
+  font-variant-numeric: normal;
 }
 
 .findingsList p {
+  max-width: var(--page-measure);
   font-size: var(--text-body);
   line-height: var(--leading-body);
   color: var(--ink-2);
@@ -394,10 +335,9 @@
   display: block;
   margin-bottom: 0.5rem;
   font-family: var(--sans);
-  font-size: var(--text-title);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
-  line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-normal);
+  line-height: var(--leading-body);
   color: var(--ink);
 }
 
@@ -441,11 +381,12 @@
 
 .toc a[aria-current] {
   padding-left: 0.4rem;
-  color: var(--accent-deep);
+  color: var(--ink);
   font-weight: var(--font-weight-medium);
 }
 
 .body {
+  max-width: var(--page-measure);
   font-family: var(--sans);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -459,11 +400,11 @@
 .body h2 {
   margin-top: 64px;
   margin-bottom: 16px;
-  font-family: var(--sans);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--display);
+  font-weight: var(--font-weight-normal);
   font-size: var(--text-title);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
   color: var(--ink);
   text-wrap: balance;
   scroll-margin-top: 5rem;
@@ -488,13 +429,11 @@
 
 .sectionNumber {
   display: block;
-  margin-bottom: 0.75rem;
-  font-family: var(--sans);
+  margin-bottom: 0.5rem;
+  font-family: var(--display);
   font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-normal);
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-body);
+  color: var(--ink-3);
 }
 
 /* ---- The month's largest shift, set apart in the reading column -------- */
@@ -504,7 +443,7 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-card);
-  color: var(--band-ink);
+  color: var(--ink);
   font-family: var(--sans);
 }
 
@@ -520,20 +459,19 @@
 }
 
 .shiftValue {
-  font-family: var(--sans);
-  font-weight: var(--font-weight-medium);
-  color: var(--accent);
-  font-size: clamp(var(--text-hero), 14vw, 8rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  font-variant-numeric: lining-nums tabular-nums;
+  font-family: var(--display);
+  color: var(--ink);
+  font-size: var(--text-hero);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: var(--text-hero--letter-spacing);
+  font-variant-numeric: normal;
 }
 
 .shiftLabel {
   max-width: 18rem;
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--on-blue-2);
+  color: var(--ink-2);
 }
 
 .shiftText {
@@ -543,17 +481,17 @@
 
 .shiftStatement {
   font-family: var(--sans);
-  font-size: var(--text-title);
-  line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-body);
   text-wrap: balance;
 }
 
 .shiftBody {
-  max-width: 34rem;
+  max-width: var(--page-measure);
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--on-blue);
+  color: var(--ink-2);
 }
 
 .shiftBars {
@@ -569,12 +507,12 @@
   grid-template-columns: 2.75rem minmax(0, 1fr) 3.5rem;
   align-items: center;
   gap: 1rem;
-  color: var(--on-blue-2);
+  color: var(--ink-2);
 }
 
 .shiftBar > span:last-child {
   text-align: right;
-  color: var(--band-ink);
+  color: var(--ink);
   font-weight: var(--font-weight-medium);
 }
 
@@ -582,7 +520,7 @@
   display: block;
   height: 0.875rem;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--band-ink) 14%, transparent);
+  background: var(--color-well);
   overflow: hidden;
 }
 
@@ -590,19 +528,20 @@
   display: block;
   height: 100%;
   border-radius: 3px;
-  background: var(--on-blue-2);
+  background: var(--ink-3);
 }
 
 .shiftBar + .shiftBar .shiftTrack > span {
-  background: var(--band-ink);
+  background: var(--ink);
 }
 
 /* ---- Edition history band ---------------------------------------------- */
 
 .editionsBand {
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
-  background: var(--paper-raised);
-  color: var(--band-ink);
+  background: var(--color-card);
+  color: var(--ink);
 }
 
 .editionsInner {
@@ -617,22 +556,19 @@
 }
 
 .editionsTitle {
-  font-family: var(--sans);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--display);
+  font-weight: var(--font-weight-normal);
   font-size: var(--text-title);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
   text-wrap: balance;
 }
 
 .editionsNote {
+  max-width: var(--page-measure);
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--on-blue-2);
-}
-
-.editionsNote a {
-  text-decoration-color: var(--on-blue-faint);
+  color: var(--ink-2);
 }
 
 .editionsChart {
@@ -659,12 +595,11 @@
 }
 
 .editionValue {
-  font-family: var(--sans);
+  font-family: var(--display);
   font-size: var(--text-number);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  color: var(--on-blue);
-  font-variant-numeric: lining-nums tabular-nums;
+  line-height: var(--text-number--line-height);
+  color: var(--ink);
+  font-variant-numeric: normal;
 }
 
 .editionBar {
@@ -673,42 +608,33 @@
   height: calc((100% - 5.5rem) * var(--h, 1));
   min-height: 4px;
   border-radius: var(--radius-tag) var(--radius-tag) 0 0;
-  background: color-mix(in srgb, var(--band-ink) 22%, transparent);
+  background: var(--ink-3);
   transition: background-color var(--duration-snap);
 }
 
 .editionMonth {
   font-size: var(--text-meta);
-  color: var(--on-blue-2);
+  color: var(--ink-2);
 }
 
 .editionSub {
   font-size: var(--text-meta);
-  color: var(--on-blue-2);
-}
-
-[data-current] .editionValue {
-  font-size: var(--text-page);
-  color: var(--band-ink);
+  color: var(--ink-3);
 }
 
 [data-current] .editionBar {
-  background: var(--band-ink);
+  background: var(--ink);
 }
 
 [data-current] .editionMonth {
-  color: var(--band-ink);
+  color: var(--ink);
   font-weight: var(--font-weight-medium);
 }
 
 @media (hover: hover) {
   a.editionColumn:hover .editionBar {
-    background: color-mix(in srgb, var(--band-ink) 34%, transparent);
+    background: var(--ink-2);
   }
-}
-
-.editionsBand :focus-visible {
-  outline-color: var(--band-ink);
 }
 
 /* ---- Figures ----------------------------------------------------------- */
@@ -764,14 +690,14 @@
   background: var(--ink);
 }
 
-.swatchAccent {
+.swatchInk2 {
   composes: swatch;
-  background: var(--accent);
+  background: var(--ink-2);
 }
 
-.swatchMuted {
+.swatchInk3 {
   composes: swatch;
-  background: var(--muted-bar);
+  background: var(--ink-3);
 }
 
 /* Bar charts are tables, so screen readers and crawlers get the numbers. */
@@ -842,14 +768,20 @@
   background: var(--ink);
 }
 
-.barAccent {
+.barInk2 {
   composes: bar;
-  background: var(--accent);
+  background: var(--ink-2);
 }
 
-.barMuted {
+/* The lighter segment of a stacked bar keeps a hairline of card between it
+   and the dark one, so the two read apart without colour. */
+.barInk3 {
   composes: bar;
-  background: var(--muted-bar);
+  background: var(--ink-3);
+}
+
+.bar + .barInk3 {
+  border-left: 2px solid var(--color-card);
 }
 
 .pair {
@@ -862,7 +794,7 @@
 }
 
 .up {
-  color: var(--accent-deep);
+  color: var(--ink);
   font-weight: var(--font-weight-medium);
 }
 
@@ -887,6 +819,7 @@
 /* Stacked single bar (listing age). */
 .stack {
   display: flex;
+  gap: 2px;
   height: 2.5rem;
   border-radius: var(--radius-tag);
   overflow: hidden;
@@ -898,6 +831,7 @@
   padding-left: 0.6rem;
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
+  color: var(--color-inverse);
   white-space: nowrap;
   overflow: hidden;
 }
@@ -935,8 +869,9 @@
 
 .table .rank {
   width: 2.5rem;
-  color: var(--accent);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--display);
+  color: var(--ink);
+  font-variant-numeric: normal;
 }
 
 /* ---- Notes, scope, method, citation ------------------------------------ */
@@ -967,8 +902,8 @@
 
 /* A note number is a link inside running text, so it carries an underline,
    not color alone. */
-.sup a {
-  color: var(--accent-deep);
+.paper .sup a {
+  color: var(--link);
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
@@ -996,7 +931,7 @@
   margin-top: 1rem;
   padding: 1rem 1.1rem;
   border-radius: var(--radius-control);
-  background: var(--paper-raised);
+  background: var(--color-well);
   color: var(--ink);
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: var(--text-meta);

@@ -4,12 +4,18 @@ import type { ReactNode } from "react";
 import styles from "./IndexPage.module.css";
 
 import { HoverGround } from "@/components/patterns/HoverGround";
+import {
+  type PageCrumb,
+  PageCrumbs,
+  PageHead,
+  SectionHead,
+} from "@/components/patterns/PageHead";
+import { Properties, Property } from "@/components/patterns/Properties";
 import { LinkPending } from "@/components/ui/LinkPending";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { cn } from "@/lib/utils";
 
-export interface IndexCrumb {
-  readonly label: string;
+export interface IndexCrumb extends PageCrumb {
   readonly href: string;
 }
 
@@ -20,10 +26,10 @@ export interface IndexJump {
 }
 
 /**
- * The Index layout: a list of records. Every listing page shares it: a breadcrumb, the
- * heading, one line of counts, then the listings straight away. Facts sit
- * beside the listings on a wide screen and after them on a phone; answers and
- * link lists for search come after the listings.
+ * The Index layout: a list of records. Every listing page shares it: crumbs,
+ * the title, one line of counts, then the listings straight away. Facts sit
+ * in the rail beside the head and listings from 1024px and after the
+ * listings on a phone; answers and link lists come after the listings.
  */
 export function IndexPage({
   crumbs,
@@ -63,44 +69,38 @@ export function IndexPage({
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
         />
       ) : null}
-      <header className={styles["header"]}>
-        <nav aria-label="Breadcrumb" className={styles["crumbs"]}>
-          <ol>
-            {crumbs.map((crumb) => (
-              <li key={crumb.href}>
-                <Link href={crumb.href}>{crumb.label}</Link>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <h1>{title}</h1>
-        <div className={styles["summary"]}>
-          <p>{summary}</p>
-          {actions ? <div className={styles["actions"]}>{actions}</div> : null}
-        </div>
-        {photo}
-      </header>
-      {jump.length > 1 ? (
-        <nav aria-label="Jump to" className={styles["jump"]}>
-          <ol>
-            {jump.map((step) => (
-              <li key={step.id}>
-                <a href={`#${step.id}`}>
-                  {step.label}
-                  {step.count === undefined ? null : (
-                    <>
-                      {" "}
-                      <span>{step.count.toLocaleString("en-US")}</span>
-                    </>
-                  )}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      ) : null}
+      <PageCrumbs crumbs={crumbs} />
       <div className={styles["body"]} data-aside={aside ? "" : undefined}>
-        <div className={styles["listings"]}>{children}</div>
+        <PageHead
+          className={styles["head"]}
+          title={title}
+          summary={summary}
+          actions={actions}
+        >
+          {photo}
+        </PageHead>
+        <div className={styles["listings"]}>
+          {jump.length > 1 ? (
+            <nav aria-label="Jump to" className={styles["jump"]}>
+              <ol>
+                {jump.map((step) => (
+                  <li key={step.id}>
+                    <a href={`#${step.id}`}>
+                      {step.label}
+                      {step.count === undefined ? null : (
+                        <>
+                          {" "}
+                          <span>{step.count.toLocaleString("en-US")}</span>
+                        </>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          ) : null}
+          {children}
+        </div>
         {aside ? <aside className={styles["aside"]}>{aside}</aside> : null}
         {more ? <div className={styles["more"]}>{more}</div> : null}
       </div>
@@ -201,15 +201,7 @@ export function IndexGroup({
       aria-labelledby={`${id}-title`}
       className={styles["group"]}
     >
-      <h2 id={`${id}-title`}>
-        {title}
-        {count === undefined ? null : (
-          <>
-            {" "}
-            <span>· {count.toLocaleString("en-US")}</span>
-          </>
-        )}
-      </h2>
+      <SectionHead id={`${id}-title`} title={title} count={count} />
       {children}
       {shown.length ? (
         <HoverGround className={styles["plate"]}>
@@ -261,7 +253,7 @@ export function IndexLinks({
   }
   return (
     <nav aria-label={title} className={styles["links"]}>
-      {hideTitle ? null : <h2>{title}</h2>}
+      {hideTitle ? null : <SectionHead title={title} />}
       <ul>
         {links.map((link) => {
           const count =
@@ -312,7 +304,7 @@ export function IndexAnswers({
   }
   return (
     <section aria-label={title} className={styles["answers"]}>
-      <h2>{title}</h2>
+      <SectionHead title={title} />
       <dl>
         {answers.map((entry) => (
           <div key={entry.question}>
@@ -326,7 +318,7 @@ export function IndexAnswers({
   );
 }
 
-/** Label and value pairs; numbers line up. */
+/** Label and value pairs beside the listings, as `Properties`. */
 export function IndexFacts({
   title,
   facts,
@@ -334,22 +326,20 @@ export function IndexFacts({
 }: {
   title?: string;
   facts: readonly (readonly [string, ReactNode])[];
+  /** Small print under the facts. */
   children?: ReactNode;
 }) {
   return (
-    <section aria-label={title} className={styles["facts"]}>
-      {title ? <h2>{title}</h2> : null}
-      {facts.length ? (
-        <dl>
-          {facts.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      {children}
+    <section aria-label={title}>
+      <Properties title={title} note={children}>
+        {facts.length
+          ? facts.map(([label, value]) => (
+              <Property key={label} label={label}>
+                {value}
+              </Property>
+            ))
+          : null}
+      </Properties>
     </section>
   );
 }

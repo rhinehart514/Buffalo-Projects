@@ -371,7 +371,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <FormPage align="top" maxWidth={976}>
+    <FormPage align="top" width="wide">
       <div className={fi["settingsPage"]}>
         <header className={fi["headerTitle"]}>
           <h1 className={fi["title"]}>Settings</h1>

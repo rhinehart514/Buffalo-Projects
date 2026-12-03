@@ -16,6 +16,7 @@ import { buffaloDaysSince } from "@/changes/listingTenure";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
+import { ButtonLink } from "@/components/ui/Button";
 import {
   findComposedJob,
   findComposedOrganization,
@@ -28,7 +29,11 @@ import { jobOccupation } from "@/jobs/facts";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import { jobPageTitle } from "@/jobs/jobPageTitle";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
-import { confirmationPlace, isAlwaysHiring } from "@/jobs/listingTrust";
+import {
+  applyLabel,
+  confirmationPlace,
+  isAlwaysHiring,
+} from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import {
   organizationNote,
@@ -202,7 +207,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       });
     }
     return publicPageMetadata({
-      title: "Opening not found",
+      title: "Job not found",
       robots: { index: false, follow: false },
     });
   }
@@ -281,9 +286,9 @@ function ClosedJobListing({ closed }: { closed: ClosedJob }) {
           <p className={styles["trust"]}>
             Browse openings employers still list.
           </p>
-          <Link href="/jobs" className={styles["primary"]}>
+          <ButtonLink render={<Link href="/jobs" />} className="mt-3">
             View current jobs
-          </Link>
+          </ButtonLink>
         </div>
       }
     />
@@ -328,9 +333,9 @@ function PausedJobListing({
           <p className={styles["trust"]}>
             Browse listings with current source checks.
           </p>
-          <Link href="/jobs" className={styles["primary"]}>
+          <ButtonLink render={<Link href="/jobs" />} className="mt-3">
             View current jobs
-          </Link>
+          </ButtonLink>
           <InterestControl
             target={{
               kind: "job",
@@ -507,7 +512,9 @@ export default async function JobDetailPage({ params }: Props) {
       : ([["Level", compiledJob.seniority]] as const)),
     ["Sector", compiledJob.sector],
     ...(occupation
-      ? ([["Occupation (O*NET)", `${occupation.title} (classified)`]] as const)
+      ? ([
+          ["Occupation (O*NET)", `${occupation.title} (read by model)`],
+        ] as const)
       : []),
     ["First seen on Buffalo Projects", firstSeenLabel(firstSeenAt)],
     ["Deadline", formatDate(compiledJob.deadline)],
@@ -569,7 +576,7 @@ export default async function JobDetailPage({ params }: Props) {
         id: "known-facts",
         title: "About this role",
         lead: occupation
-          ? "From the published listing. A value marked classified was read by a model with high confidence, not quoted from the posting."
+          ? "From the published listing. A value marked read by model was read from the posting by a model and shown only when it is confident."
           : "From the published listing.",
         facts,
         details: (
@@ -648,13 +655,19 @@ export default async function JobDetailPage({ params }: Props) {
         <div className={styles["aside"]}>
           {applyAt ? (
             <>
-              <OutboundLink
-                url={applyAt}
-                goPath={outboundPathForDetail(compiledJob.detailPath)}
-                className={styles["primary"]}
+              <ButtonLink
+                className="mt-3"
+                render={
+                  <OutboundLink
+                    url={applyAt}
+                    goPath={outboundPathForDetail(compiledJob.detailPath)}
+                  >
+                    {applyLabel(confirmation.sourceIsEmployer)}
+                  </OutboundLink>
+                }
               >
-                Apply at source ↗
-              </OutboundLink>
+                {applyLabel(confirmation.sourceIsEmployer)}
+              </ButtonLink>
               <p className={styles["destination"]}>
                 Opens {confirmationPlace(confirmation)}
               </p>

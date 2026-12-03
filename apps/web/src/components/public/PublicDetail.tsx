@@ -51,7 +51,6 @@ const ViewTransition: typeof React.ViewTransition | undefined =
 
 const DIRECTIONAL = {
   "nav-forward": "nav-forward",
-  "nav-back": "nav-back",
   default: "none",
 } as const;
 

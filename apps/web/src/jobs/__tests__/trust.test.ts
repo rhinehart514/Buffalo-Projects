@@ -187,6 +187,28 @@ describe("employerStatedPay", () => {
     expect(employerStatedPay(job())).toBeNull();
   });
 
+  it("shows the hiring system's hourly pay to the cent, as the list does", () => {
+    // The job page once read "$28–$30 per hour" while the list read
+    // "$27.89–$30.29 an hour" for the same posting.
+    expect(
+      employerStatedPay(
+        job({
+          compensation: {
+            original: null,
+            currency: "USD",
+            min: 27.89,
+            max: 30.29,
+            period: "hour",
+            provenance: "disclosed",
+            annualMin: null,
+            annualMax: null,
+            annualization: "not_available",
+          },
+        }),
+      ),
+    ).toBe("$27.89–$30.29 an hour");
+  });
+
   function worded(original: string) {
     return job({
       compensation: {
@@ -331,5 +353,18 @@ describe("listing helpers", () => {
     expect(
       formatPay({ min: 74193, max: null, period: "year", currency: "USD" }),
     ).toBe("$74,193 a year");
+    expect(
+      formatPay({ min: 52000.5, max: null, period: "year", currency: "USD" }),
+    ).toBe("$52,000.50 a year");
+    expect(
+      formatPay({ min: 25.5, max: 30, period: "hour", currency: "CAD" }),
+    ).toBe("CA$25.50–CA$30.00 an hour");
+  });
+
+  it("never prints a currency code the source did not state", () => {
+    // A description parse read "per" as the currency: "29.81 PER–38.46 PER".
+    expect(
+      formatPay({ min: 29.81, max: 38.46, period: "hour", currency: "PER" }),
+    ).toBe("$29.81–$38.46 an hour");
   });
 });

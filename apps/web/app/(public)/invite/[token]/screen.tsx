@@ -142,7 +142,7 @@ export function InviteScreen({
 
   return (
     <FormPage
-      maxWidth={440}
+      width="narrow"
       fineprint={
         <p className="text-meta text-ink-3">
           Buffalo Projects · Invite links expire

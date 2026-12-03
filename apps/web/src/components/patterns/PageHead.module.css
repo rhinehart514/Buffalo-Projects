@@ -1,0 +1,144 @@
+/* The head every layout opens with: crumbs that stick under the shell, the
+   page's one title, a line under it. All of it starts on the page gutter. */
+
+.crumbs {
+  position: sticky;
+  top: var(--layout-nav-offset);
+  z-index: var(--z-rail);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+  min-width: 0;
+  min-height: var(--size-touch);
+  background: var(--color-canvas);
+}
+.crumbs nav {
+  min-width: 0;
+}
+/* One line: a long trail scrolls inside itself, never the page. */
+.crumbs ol {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.crumbs ol::-webkit-scrollbar {
+  display: none;
+}
+.crumbs li {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+.crumbs li + li::before {
+  content: "/";
+  padding-inline: calc(var(--spacing) * 2);
+  color: var(--color-ink-3);
+}
+.crumbs a,
+.crumbs li > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
+}
+@media (hover: hover) {
+  .crumbs a:hover {
+    color: var(--color-ink);
+  }
+}
+.crumbActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--spacing);
+}
+
+/* The title */
+.head {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
+  margin-top: calc(var(--spacing) * 2);
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.summaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing) calc(var(--spacing) * 6);
+}
+.summary {
+  max-width: var(--page-measure);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--spacing) * 5);
+}
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-cta);
+  color: var(--color-link);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+}
+@media (hover: hover) {
+  .actions a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+/* A section's title: one style on every layout, on the same left edge as
+   the page title. */
+.section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing) calc(var(--spacing) * 3);
+  min-width: 0;
+}
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: anywhere;
+}
+.count {
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.sectionAside {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}

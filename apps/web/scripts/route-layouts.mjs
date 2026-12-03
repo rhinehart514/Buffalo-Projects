@@ -20,6 +20,10 @@
  * which may only shrink. Shapes that exist in code but are not one of the
  * four are reported, so each can be folded into one.
  *
+ * A route on Index, Detail or Form gets its title from the layout, so its
+ * page.tsx renders no <h1> of its own. Routes that still do are the
+ * baseline's ownTitle list, which may only shrink.
+ *
  *   node scripts/route-layouts.mjs           # report and check against the baseline
  *   node scripts/route-layouts.mjs --write   # record the routes still off-layout
  */
@@ -166,6 +170,28 @@ function stripBraces(props) {
   return out;
 }
 
+/** Layouts whose component renders the page title (and its crumbs), so a
+ * page on one must not render its own. */
+export const TITLED_LAYOUTS = ["Index", "Detail", "Form"];
+
+/** The fix a page with its own title gets. */
+export const OWN_TITLE_FIX =
+  "pass the title to the layout (IndexPage title, DetailHead title, FormPage title)";
+
+/** Whether a route's page.tsx, on its own, renders a literal <h1>. Imported
+ * components are not read: a layout's own heading lives in them. */
+export function pageOwnsTitle(pageSource) {
+  return /<h1[\s>/]/.test(codeOf(pageSource));
+}
+
+/** Whether a route renders a titled layout and also its own <h1>. */
+export function doublesTitle({ layouts }, pageSource) {
+  return (
+    layouts.some((layout) => TITLED_LAYOUTS.includes(layout)) &&
+    pageOwnsTitle(pageSource)
+  );
+}
+
 /** The layout an intended name is drawn with: Read is Detail without a rail. */
 export function layoutFor(intended) {
   return intended === "Read" ? "Detail" : intended;
@@ -221,8 +247,12 @@ const isMain = process.argv[1] === fileURLToPath(import.meta.url);
 if (isMain) {
   const rows = routesIn(APP).map(({ route, files }) => ({
     route,
+    page: files.at(-1),
     ...layoutsOf(sourcesFor(files)),
   }));
+  const ownTitle = rows
+    .filter((row) => doublesTitle(row, readFileSync(row.page, "utf8")))
+    .map((row) => row.route);
   const intended = JSON.parse(readFileSync(INTENDED, "utf8"));
   const off = rows
     .filter(
@@ -245,6 +275,7 @@ if (isMain) {
   }
   console.log(`  exempt, art-directed: ${EXEMPT.length}`);
   console.log(`  not yet on their intended layout: ${off.length}`);
+  console.log(`  render their own <h1> on a titled layout: ${ownTitle.length}`);
   const counts = {};
   for (const layout of Object.values(intended))
     counts[layout] = (counts[layout] ?? 0) + 1;
@@ -253,11 +284,36 @@ if (isMain) {
   );
 
   if (process.argv.includes("--write")) {
-    writeFileSync(BASELINE, `${JSON.stringify({ offLayout: off }, null, 2)}\n`);
+    writeFileSync(
+      BASELINE,
+      `${JSON.stringify({ offLayout: off, ownTitle }, null, 2)}\n`,
+    );
     console.log(`Wrote ${path.relative(WEB_ROOT, BASELINE)}`);
     process.exit(0);
   }
-  const allowed = new Set(JSON.parse(readFileSync(BASELINE, "utf8")).offLayout);
+  const baseline = JSON.parse(readFileSync(BASELINE, "utf8"));
+  const allowed = new Set(baseline.offLayout);
+  const allowedTitles = new Set(baseline.ownTitle ?? []);
+  const titled = ownTitle.filter((route) => !allowedTitles.has(route));
+  if (titled.length > 0) {
+    console.error(
+      `\nThese routes render a layout that sets the page title, and their page.tsx renders its own <h1> too:\n  ${titled
+        .map(
+          (route) =>
+            `${route} (${path.relative(WEB_ROOT, rows.find((row) => row.route === route).page)})`,
+        )
+        .join("\n  ")}\nFix: ${OWN_TITLE_FIX}.`,
+    );
+    process.exit(1);
+  }
+  const titleFixed = [...allowedTitles].filter(
+    (route) => !ownTitle.includes(route),
+  );
+  if (titleFixed.length > 0) {
+    console.log(
+      `\n${titleFixed.length} routes no longer render their own <h1>; record it with --write.`,
+    );
+  }
   const added = off.filter((route) => !allowed.has(route));
   if (added.length > 0) {
     console.error(

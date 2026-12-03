@@ -152,7 +152,7 @@ export function AddOrganization({
 
   const returnPath = `/organizations/add${name ? `?name=${encodeURIComponent(name)}` : ""}`;
   return (
-    <FormPage align="top" maxWidth={640}>
+    <FormPage align="top">
       <article className={cn(styles["page"], "bp-system")}>
         <div className={styles["shell"]}>
           <Link className={styles["back"]} href="/organizations#directory">

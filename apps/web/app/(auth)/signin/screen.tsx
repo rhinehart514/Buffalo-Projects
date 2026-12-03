@@ -212,7 +212,7 @@ export function SignInScreen() {
     redirect
   ) {
     return (
-      <FormPage>
+      <FormPage width="narrow">
         <EmailVerificationPrompt
           email={user.email}
           onVerified={() => router.push(redirect)}
@@ -224,7 +224,7 @@ export function SignInScreen() {
   // Already signed in: say where they're going instead of flashing the form.
   if (user && !forwardFailed) {
     return (
-      <FormPage>
+      <FormPage width="narrow">
         <p role="status" className="text-body text-ink-2">
           Opening your work…
         </p>
@@ -345,6 +345,7 @@ export function SignInScreen() {
       ) : (
         <EmailDoorField
           startOpen
+          showLabel
           returnTo={redirect ?? "/app"}
           actionLabel="Continue with email"
           onSent={() => setLinkSent(true)}

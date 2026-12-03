@@ -30,7 +30,7 @@
   gap: 8px;
   margin-block-start: 28px;
   padding: 16px;
-  border: 1px solid var(--color-line, transparent);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: 0 0 transparent;

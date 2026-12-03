@@ -159,24 +159,24 @@ function Received() {
 export function SpaceRegistration() {
   const [received, setReceived] = useState(false);
   return (
-    <FormPage align="top" maxWidth={560}>
-      <div className={styles["plate"]}>
-        <Link href="/spaces" className={styles["back"]}>
-          ← Spaces
-        </Link>
-        <h1>{received ? "Space registered" : "Register your space"}</h1>
-        {received ? (
-          <Received />
-        ) : (
-          <>
-            <p className={styles["lead"]}>{LEAD}</p>
-            <RegistrationBody
-              returnTo="/spaces/register"
-              onReceived={() => setReceived(true)}
-            />
-          </>
-        )}
-      </div>
+    <FormPage align="top" width="narrow">
+      <Link href="/spaces" className={styles["back"]}>
+        ← Spaces
+      </Link>
+      <h1 className={styles["title"]}>
+        {received ? "Space registered" : "Register your space"}
+      </h1>
+      {received ? (
+        <Received />
+      ) : (
+        <>
+          <p className={styles["lead"]}>{LEAD}</p>
+          <RegistrationBody
+            returnTo="/spaces/register"
+            onReceived={() => setReceived(true)}
+          />
+        </>
+      )}
     </FormPage>
   );
 }

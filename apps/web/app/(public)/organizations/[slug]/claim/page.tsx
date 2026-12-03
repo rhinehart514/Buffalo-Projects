@@ -57,7 +57,7 @@ export default async function ClaimOrganizationPage({ params }: Props) {
   }
 
   return (
-    <FormPage align="top" maxWidth={640}>
+    <FormPage align="top">
       <article className={cn(styles["page"], "bp-system")}>
         <div className={styles["shell"]}>
           <Link

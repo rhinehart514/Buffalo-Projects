@@ -34,26 +34,17 @@ export function possessive(name: string): string {
   return /s$/i.test(name) ? `${name}’` : `${name}’s`;
 }
 
+/** The apply action: the employer's own site, or the board that republished it. */
+export function applyLabel(linkIsEmployer: boolean): string {
+  return linkIsEmployer ? "Apply at employer ↗" : "Apply on job board ↗";
+}
+
 /** Where the source showed the job, as a reader would say it. */
 export function confirmationPlace(confirmation: JobSourceConfirmation): string {
   return confirmation.sourceIsEmployer
     ? `${possessive(confirmation.sourceName)} site`
     : `${possessive(confirmation.sourceName)} job board`;
 }
-
-const MONEY = {
-  hour: new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }),
-  other: new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }),
-};
 
 /**
  * Follows pay shown in the employer's own words because it is not a rate
@@ -69,17 +60,43 @@ export function isEmployerWording(text: string): boolean {
   return text.endsWith(EMPLOYER_WORDING_NOTE);
 }
 
-/** "$27.89–$30.29 an hour", "$74,193 a year". */
-export function formatPay(pay: JobPay): string {
-  const money = (value: number) =>
-    pay.currency === "USD"
-      ? (pay.period === "hour" ? MONEY.hour : MONEY.other).format(value)
-      : `${value.toLocaleString("en-US")} ${pay.currency}`;
+/** ISO 4217 codes this runtime can format; anything else is a misread. */
+const CURRENCIES: ReadonlySet<string> = new Set(
+  Intl.supportedValuesOf("currency"),
+);
+
+/** Pay amounts and their period, from the hiring system or the posting. */
+export interface PayAmounts {
+  readonly min: number | null;
+  readonly max: number | null;
+  readonly period: JobPay["period"] | "semester" | "unknown";
+  /** Null, or a code that is not a currency, reads as US dollars. */
+  readonly currency: string | null;
+}
+
+/**
+ * Every pay amount on the site, in one wording: "$27.89–$30.29 an hour",
+ * "$74,193 a year". Hourly pay keeps its cents; other pay keeps cents only
+ * when the source stated them.
+ */
+export function formatPay(pay: PayAmounts): string {
+  const amounts = [pay.min, pay.max].filter((value) => value !== null);
+  const cents =
+    pay.period === "hour" || amounts.some((value) => !Number.isInteger(value));
+  const money = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency:
+      pay.currency && CURRENCIES.has(pay.currency) ? pay.currency : "USD",
+    minimumFractionDigits: cents ? 2 : 0,
+    maximumFractionDigits: cents ? 2 : 0,
+  });
   const amount =
     pay.min !== null && pay.max !== null && pay.min !== pay.max
-      ? `${money(pay.min)}–${money(pay.max)}`
-      : money((pay.min ?? pay.max)!);
-  return `${amount} a${pay.period === "hour" ? "n" : ""} ${pay.period}`;
+      ? `${money.format(pay.min)}–${money.format(pay.max)}`
+      : money.format((pay.min ?? pay.max)!);
+  return pay.period === "unknown"
+    ? amount
+    : `${amount} a${pay.period === "hour" ? "n" : ""} ${pay.period}`;
 }
 
 /**

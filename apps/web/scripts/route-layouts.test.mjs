@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import {
+  doublesTitle,
   EXEMPT,
   INTENDED_LAYOUTS,
   LIBRARY_LAYOUTS,
@@ -71,6 +72,28 @@ describe("route-layouts", () => {
     assert.equal(onIntended(on(["Index"]), "Read"), false);
     assert.equal(onIntended(on(["Form"]), "Form"), true);
     assert.equal(onIntended(on([]), "Home"), false);
+  });
+
+  it("fails a page on a titled layout that renders its own <h1>", () => {
+    const page =
+      "export default () => <FormPage><h1 className={s.title}>Settings</h1></FormPage>;";
+    for (const layout of ["Index", "Detail", "Form"]) {
+      assert.equal(doublesTitle({ layouts: [layout] }, page), true, layout);
+    }
+  });
+
+  it("passes a page that hands its title to the layout", () => {
+    const passes = [
+      '<FormPage title="Settings">{form}</FormPage>',
+      "<DetailPage><DetailHead title={name} /></DetailPage>",
+      '// was <h1>Settings</h1>\nconst note = "<h1>";\n<IndexPage title="Jobs" />',
+      "<h2>Section</h2><header1 />",
+    ];
+    for (const page of passes) {
+      assert.equal(doublesTitle({ layouts: ["Form"] }, page), false, page);
+    }
+    // A route not on a titled layout yet may still render its own title.
+    assert.equal(doublesTitle({ layouts: [] }, "<h1>Home</h1>"), false);
   });
 
   it("has exactly the four layouts", () => {

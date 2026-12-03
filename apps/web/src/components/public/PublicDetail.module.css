@@ -162,9 +162,9 @@
   text-align: center;
   text-decoration: none;
   transition:
-    background-color var(--duration-micro),
-    color var(--duration-micro),
-    transform var(--duration-micro);
+    background-color var(--duration-micro) var(--ease-out),
+    color var(--duration-micro) var(--ease-out),
+    transform var(--duration-micro) var(--ease-out);
 }
 .primary {
   color: var(--color-inverse);
@@ -212,7 +212,7 @@
   font-size: var(--text-body);
   line-height: var(--leading-ui);
   text-decoration: none;
-  transition: color var(--duration-micro);
+  transition: color var(--duration-micro) var(--ease-out);
 }
 @media (hover: hover) {
   .links a:hover {
@@ -220,21 +220,23 @@
   }
 }
 .description {
+  max-width: var(--page-measure);
   margin-top: 48px;
   color: var(--color-ink);
   font-size: var(--text-body);
-  line-height: 24px;
+  line-height: var(--leading-body);
   overflow-wrap: anywhere;
 }
 .description :is(h4, h5, h6) {
   margin: 24px 0 8px;
   font-size: var(--text-body);
-  line-height: 24px;
+  line-height: var(--leading-snug);
 }
 .descriptionTitle {
   margin: 0 0 16px;
-  font-size: var(--text-title);
-  line-height: 24px;
+  font-size: var(--text-body);
+  line-height: var(--leading-snug);
+  font-weight: var(--font-weight-medium);
 }
 .description :is(p, ul, ol) {
   margin: 0 0 12px;

@@ -12,6 +12,7 @@ import {
   DetailRows,
   DetailSection,
 } from "@/components/patterns/Detail";
+import { ButtonLink } from "@/components/ui/Button";
 import type { PublishedEventRead } from "@/composition/publicReads";
 import type { PublicSpaceProjection } from "@/spaces/projections";
 
@@ -86,8 +87,8 @@ export function SpacePublicView({
       side={
         <>
           <DetailProperties title="Plan your visit">
-            <DetailProperty label="Place">{placeLabel(space)}</DetailProperty>
-            <DetailProperty label="Operator">
+            <DetailProperty label="Address">{placeLabel(space)}</DetailProperty>
+            <DetailProperty label="Run by">
               <ul className={styles["inlineList"]}>
                 {connections.operators.map((operator) => (
                   <li key={operator.id}>{operatorContent(operator)}</li>
@@ -112,26 +113,19 @@ export function SpacePublicView({
           </DetailProperties>
           <nav className={styles["actions"]} aria-label="Space links">
             {space.canonicalWebsite ? (
-              <a
-                className={
-                  styles[
-                    space.links.request ? "secondaryAction" : "primaryAction"
-                  ]
-                }
+              <ButtonLink
+                variant={space.links.request ? "secondary" : "primary"}
                 href={space.canonicalWebsite}
                 rel="noreferrer"
                 target="_blank"
               >
                 Visit the operator ↗
-              </a>
+              </ButtonLink>
             ) : null}
             {space.links.request ? (
-              <Link
-                className={styles["primaryAction"]}
-                href={space.links.request}
-              >
+              <ButtonLink render={<Link href={space.links.request} />}>
                 Ask to use this Space
-              </Link>
+              </ButtonLink>
             ) : null}
           </nav>
         </>
@@ -201,7 +195,7 @@ export function SpacePublicView({
             </DetailRows>
           ) : (
             <p className={styles["empty"]}>
-              No current Events are linked to this Place. Browse the full
+              No current Events are linked to this address. Browse the full
               calendar for source-backed activity across Buffalo.
             </p>
           )}
@@ -212,7 +206,7 @@ export function SpacePublicView({
       ) : null}
 
       <details className={styles["recordDetails"]}>
-        <summary>About this Space record</summary>
+        <summary>About this page</summary>
         <p className={styles["sectionIntro"]}>
           The operator controls access, rules, availability, and participation.
           This page reflects their {preview ? "saved" : "published"}{" "}
@@ -228,7 +222,7 @@ export function SpacePublicView({
 
       <footer className={styles["footer"]}>
         <p>
-          Space record updated{" "}
+          Updated{" "}
           {new Date(space.updatedAt).toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",

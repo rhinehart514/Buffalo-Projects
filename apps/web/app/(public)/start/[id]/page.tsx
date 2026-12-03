@@ -25,7 +25,7 @@ export default async function OpportunityPage({ params }: Props) {
   }
   const verification = await verifyOpportunity(opportunity);
   return (
-    <FormPage align="top" maxWidth={1160}>
+    <FormPage align="top" width="wide">
       <article>
         <Link className={styles["back"]} href="/start">
           All opportunities

@@ -10,7 +10,9 @@ import postcss from "postcss";
  * - token definitions that nothing reads are reported (warning only);
  * - gradients never use a blue colour stop;
  * - literal typography and motion values in CSS modules are counted so the
- *   ratchet only lets them fall.
+ *   ratchet only lets them fall;
+ * - pattern CSS (src/components/patterns) writes no literal frame length,
+ *   and no CSS module keeps a fallback on a var() read.
  *
  * Detectors are pure functions over `{ file, source }` records so they can be
  * tested on fixtures without a filesystem.
@@ -483,8 +485,103 @@ export function findLiteralScaleValues({ file, source }) {
   return findings;
 }
 
+// ---------------------------------------------------------------------------
+// The page frame: pattern CSS reads lengths from tokens, and no CSS keeps a
+// fallback on a var() read
+
+const FRAME_PROPERTY =
+  /^(?:padding|margin|inset|top|left|right|bottom|gap|row-gap|column-gap|width|min-width|max-width|grid-template-columns)(?:-|$)/u;
+const LENGTH_LITERAL =
+  /(?<![\w.#-])(-?\d*\.?\d+)(px|rem|em|vw|vh|dvh|svh|ch)(?![\w-])/giu;
+
+/** The Library's layout and pattern CSS: src/components/patterns/**. */
+export function isPatternCss(file) {
+  return (
+    file.startsWith("src/components/patterns/") && file.endsWith(".module.css")
+  );
+}
+
+/**
+ * A length written by hand in a pattern's padding, margin, gap, inset,
+ * offsets, widths or grid columns. var() reads are dropped first, so tokens
+ * and calc() over tokens pass. 0, a 1px hairline, %, auto and fr pass.
+ */
+export function findPatternFrameLiterals({ file, source }) {
+  if (!isPatternCss(file)) return [];
+  const tree = parseCss(file, source);
+  if (!tree) return [];
+  const findings = [];
+  tree.walkDecls((decl) => {
+    const prop = decl.prop.toLowerCase();
+    if (!FRAME_PROPERTY.test(prop)) return;
+    for (const match of withoutVarCalls(decl.value).matchAll(LENGTH_LITERAL)) {
+      const amount = Math.abs(Number(match[1]));
+      if (amount === 0 || (amount === 1 && match[2].toLowerCase() === "px")) {
+        continue;
+      }
+      const offset = decl.source?.start?.offset ?? 0;
+      const context = sourceLineAt(source, offset);
+      findings.push({
+        file,
+        line: decl.source?.start?.line ?? lineNumberAt(source, offset),
+        name: "literal frame length",
+        value: `${prop}: ${match[0]}`,
+        context,
+        sample: context.slice(0, 240),
+      });
+    }
+  });
+  return findings;
+}
+
+/** CSS modules and the component foundation: where a fallback is drift. */
+export function isFallbackScope(file) {
+  return (
+    file === "src/styles/component-foundation.css" ||
+    (file.endsWith(".module.css") && !isGeneratedFile(file))
+  );
+}
+
+/**
+ * Every `var(--x, fallback)` read. A token is defined in foundations.css, so
+ * its fallback only hides a broken read.
+ */
+export function findVarFallbacks({ file, source }) {
+  if (!isFallbackScope(file)) return [];
+  const text = blankComments(source, { css: true });
+  const findings = [];
+  for (const match of text.matchAll(VAR_USE)) {
+    if (!match[2]) continue;
+    const index = match.index ?? 0;
+    const end = closingParen(text, index + 3);
+    const read = text
+      .slice(index, end === -1 ? index + match[0].length : end + 1)
+      .replace(/\s+/gu, " ");
+    const context = sourceLineAt(source, index);
+    findings.push({
+      file,
+      line: lineNumberAt(text, index),
+      name: "var fallback",
+      value: read,
+      context,
+      sample: context.slice(0, 240),
+    });
+  }
+  return findings;
+}
+
 export const UI_TOKEN_FINDING_NAMES = [
   "blue gradient",
   "literal typography",
   "literal motion duration",
+  "literal frame length",
+  "var fallback",
 ];
+
+/** The fix each ratcheted token finding names when it fails --check. */
+export const UI_TOKEN_FINDING_FIXES = {
+  "literal frame length":
+    "use a --page-*, --size-*, --spacing step (calc(var(--spacing) * n)) or --container-* token from src/styles/foundations.css",
+  "var fallback":
+    "drop the fallback; the token is defined in foundations.css (a local property gets its default where it is set)",
+};

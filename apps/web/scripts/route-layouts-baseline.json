@@ -13,5 +13,12 @@
     "/app/team",
     "/chat",
     "/field"
+  ],
+  "ownTitle": [
+    "/app/settings",
+    "/cohorts/interest",
+    "/organizations/[slug]/corrections",
+    "/start",
+    "/start/[id]"
   ]
 }

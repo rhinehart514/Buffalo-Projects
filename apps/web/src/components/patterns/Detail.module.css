@@ -1,86 +1,22 @@
 /*
- * One record read as a detail view: a thin bar with the way back, a
- * centred reading column, and the record's properties down the side. One
- * quiet surface; hairlines part rows and panes; type stays small and dense
- * so a whole record fits a screen. Values are the lake roles.
+ * One record: crumbs that stick under the shell, the record's column, and
+ * its properties in a rail beside it from 1024px. Every edge is a page-frame
+ * token; hairlines part rows; type stays small and dense so a whole record
+ * fits a screen.
  */
 
 .page {
   --d-line: var(--color-line);
   --d-row: 40px;
 
-  display: grid;
-  grid-template-rows: auto 1fr;
-  min-height: calc(100dvh - 56px);
-  background: var(--color-card);
+  max-width: var(--page-max);
+  min-height: calc(100dvh - var(--layout-nav-offset));
+  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
+  background: var(--color-canvas);
   color: var(--color-ink);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: var(--text-body);
   line-height: var(--leading-body);
-}
-
-/* ── The bar ─────────────────────────────────────────── */
-
-.bar {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-rail);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--d-line);
-  background: var(--color-card);
-}
-
-.trail {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-}
-
-.trail li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.trail li:last-child {
-  color: var(--color-ink);
-  font-weight: var(--font-weight-medium);
-}
-
-.trail li:last-child span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.trail a {
-  border-radius: var(--radius-tag);
-  color: inherit;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.trail a:hover {
-  color: var(--color-ink);
-}
-
-.barActions {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 4px;
 }
 
 /* ── Panes ───────────────────────────────────────────── */
@@ -92,23 +28,43 @@
 }
 
 @media (min-width: 1024px) {
-  .panes {
-    grid-template-columns: minmax(0, 1fr) 320px;
-    min-height: 100%;
+  .panes:not([data-read]) {
+    grid-template-columns: minmax(0, 1fr) var(--page-rail);
+    column-gap: var(--page-rail-gap);
   }
 }
 
-.panes[data-read] {
-  grid-template-columns: minmax(0, 1fr);
+.main {
+  min-width: 0;
+}
+
+/* Running text stops at the reading measure; rows and tables don't. */
+.main :where(p, blockquote) {
+  max-width: var(--page-measure);
+}
+
+/* The rail: a plain column on the canvas that starts on the head's top line
+   and stays in view while the record scrolls. */
+.side {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--spacing) * 8);
+  min-width: 0;
+  margin-top: calc(var(--spacing) * 10);
+}
+
+@media (min-width: 1024px) {
+  .side {
+    position: sticky;
+    top: calc(var(--layout-nav-offset) + var(--size-touch));
+    margin-top: calc(var(--spacing) * 2);
+  }
 }
 
 /* When the record asks for it, a phone reads the head, then the side (the way
-   to apply), then the rest of the record: the reading column's parts join
-   the panes so the side can sit between them. */
+   to apply), then the rest of the record: the column's parts join the panes
+   so the side can sit between them. */
 @media (max-width: 1023px) {
-  .panes[data-side-first] {
-    padding: 32px 20px 120px;
-  }
   .panes[data-side-first] .main {
     display: contents;
   }
@@ -118,121 +74,22 @@
   }
   .panes[data-side-first] .side {
     order: -1;
-    margin-block: 24px;
-    padding: 0;
-    border-top: 0;
-  }
-}
-
-@media (min-width: 1680px) {
-  .panes {
-    grid-template-columns: minmax(0, 1fr) 360px;
-  }
-}
-
-.main {
-  width: 100%;
-  max-width: 820px;
-  min-width: 0;
-  margin: 0 auto;
-  padding: 32px 20px 120px;
-}
-
-@media (min-width: 1024px) {
-  .main {
-    padding: 48px 48px 160px;
-  }
-}
-
-.side {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  min-width: 0;
-  padding: 16px 20px 24px;
-  border-top: 1px solid var(--d-line);
-  background: var(--color-canvas);
-}
-
-@media (min-width: 1024px) {
-  .side {
-    position: sticky;
-    top: 44px;
-    align-self: stretch;
-    min-height: calc(100dvh - 100px);
-    padding: 24px 24px 48px;
-    border-top: 0;
-    border-left: 1px solid var(--d-line);
+    margin-block: calc(var(--spacing) * 6);
   }
 }
 
 /* ── The record's head ───────────────────────────────── */
 
 .head {
-  display: grid;
-  gap: 10px;
-  margin-bottom: 32px;
-}
-
-.title {
-  margin: 0;
-  font-size: var(--text-title);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
-  overflow-wrap: anywhere;
-}
-
-/* A Read page's one name is a page title, not a record's. */
-.panes[data-read] .title {
-  font-family: var(--font-display);
-  font-size: var(--text-page);
-  font-weight: var(--font-weight-normal);
-  line-height: var(--leading-tight);
-}
-
-.lede {
-  margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  margin-bottom: calc(var(--spacing) * 8);
 }
 
 /* ── Sections and rows ───────────────────────────────── */
 
 .section {
-  margin-top: 32px;
-}
-
-.sectionHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 32px;
-  padding: 0 8px;
-  border-radius: var(--radius-tag);
-  background: var(--color-canvas);
-}
-
-.sectionTitle {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-}
-
-.count {
-  color: var(--color-ink-2);
-  font-weight: var(--font-weight-normal);
-  font-variant-numeric: tabular-nums;
-}
-
-.sectionAside {
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 8);
 }
 
 .rows {
@@ -261,7 +118,7 @@
 
 .row[data-open] .rowLine,
 .rowLine:hover {
-  background: var(--color-canvas);
+  background: var(--color-hover);
 }
 
 .rowTitle {
@@ -435,61 +292,7 @@
   color: var(--color-ink);
 }
 
-/* ── Properties ──────────────────────────────────────── */
-
-.properties {
-  display: grid;
-  gap: 2px;
-  margin: 0 0 16px;
-}
-
-.propertiesTitle {
-  margin: 8px 0 6px;
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
-  font-weight: var(--font-weight-medium);
-}
-
-.property {
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  align-items: baseline;
-  gap: 12px;
-  min-height: 32px;
-  padding: 6px 0;
-}
-
-.property dt {
-  color: var(--color-ink-2);
-}
-
-.property dd {
-  min-width: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.property a {
-  display: inline-block;
-  max-width: 100%;
-  overflow: hidden;
-  border-radius: var(--radius-tag);
-  color: var(--color-ink);
-  text-decoration: none;
-  text-overflow: ellipsis;
-  vertical-align: bottom;
-  white-space: nowrap;
-}
-
-/* A word about the value (confirmed, not confirmed) sits under it. */
-.property dd .tone:not(:first-child) {
-  display: block;
-  font-size: var(--text-meta);
-}
-
-.property a:hover {
-  text-decoration: underline;
-}
+/* ── Words ───────────────────────────────────────────── */
 
 .tone[data-tone="live"] {
   color: var(--color-link);
@@ -503,9 +306,4 @@
 
 .tone[data-tone="quiet"] {
   color: var(--color-ink-2);
-}
-
-.page :where(a, button):focus-visible {
-  outline: 2px solid var(--color-live);
-  outline-offset: 2px;
 }

@@ -8,7 +8,7 @@ import { Link2Off } from "@/icons";
 
 /** The vouch pages are the Form layout: one task in one focused column. */
 export function Shell({ children }: { children: ReactNode }) {
-  return <FormPage maxWidth={440}>{children}</FormPage>;
+  return <FormPage width="narrow">{children}</FormPage>;
 }
 
 export function Card({ children }: { children: ReactNode }) {

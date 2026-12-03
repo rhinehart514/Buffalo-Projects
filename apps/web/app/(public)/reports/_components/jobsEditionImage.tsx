@@ -33,12 +33,12 @@ export function jobsEditionImage(edition: JobsEdition): ImageResponse {
           color: OG_THEME.text.secondary,
         }}
       >
-        Buffalo Projects · {edition.monthLabel} jobs report
+        Buffalo Projects · {edition.monthLabel}
       </span>
       <h1
         style={{ fontSize: 76, fontWeight: 700, margin: 0, lineHeight: 1.05 }}
       >
-        Buffalo and WNY jobs snapshot
+        Buffalo jobs report
       </h1>
       <div style={{ display: "flex", gap: 56 }}>
         {stats.map(([value, label]) => (

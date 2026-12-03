@@ -12,7 +12,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 24px;
-  border: 1px solid var(--color-line, transparent);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: 0 0 transparent;

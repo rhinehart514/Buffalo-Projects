@@ -54,7 +54,7 @@ export function QuestionScreen({ token }: { token: string }) {
 
   if (load.status === "loading" || load.status === "gone") {
     return (
-      <FormPage>
+      <FormPage width="narrow">
         {load.status === "loading" ? (
           <p aria-busy="true">Opening…</p>
         ) : (
@@ -101,7 +101,7 @@ export function QuestionScreen({ token }: { token: string }) {
   }
 
   return (
-    <FormPage maxWidth={704}>
+    <FormPage>
       <Plate variant="floating" as="section" className={styles["sheet"]}>
         <p className={styles["label"]}>A question for {load.name}</p>
         {load.status === "asked" ? (

@@ -1,5 +1,15 @@
 "use client";
 
+import {
+  DetailHead,
+  DetailPage,
+  DetailProperties,
+  DetailProperty,
+  DetailRow,
+  DetailRows,
+  DetailSection,
+  DetailWord,
+} from "@/components/patterns/Detail";
 import { FormPage } from "@/components/patterns/FormPage";
 import {
   IndexFacts,
@@ -9,6 +19,12 @@ import {
   IndexPage,
   IndexRow,
 } from "@/components/patterns/IndexPage";
+import {
+  PageCrumbs,
+  PageHead,
+  SectionHead,
+} from "@/components/patterns/PageHead";
+import { Properties, Property } from "@/components/patterns/Properties";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
@@ -91,10 +107,98 @@ function IndexEmpty() {
   );
 }
 
-/** One task in one column. */
+/** One record: crumbs, its head, a section, and its properties in the rail. */
+function Detail() {
+  return (
+    <DetailPage
+      trail={[
+        { label: "Jobs", href: "/jobs" },
+        { label: "M&T Bank", href: "/organizations/mt-bank" },
+        { label: "Software Engineer II" },
+      ]}
+      actions={
+        <Button variant="secondary" size="sm">
+          Share
+        </Button>
+      }
+      side={
+        <DetailProperties title="This role">
+          <DetailProperty label="Pay">Not posted</DetailProperty>
+          <DetailProperty label="Where">Buffalo · Hybrid</DetailProperty>
+          <DetailProperty label="Status">
+            <DetailWord tone="live">Open</DetailWord>
+          </DetailProperty>
+        </DetailProperties>
+      }
+    >
+      <DetailHead
+        title="Software Engineer II"
+        lede="Builds the bank's customer apps with a team of eight in Buffalo."
+      />
+      <DetailSection id="detail-steps" title="How to apply" count={2}>
+        <DetailRows>
+          <DetailRow state="open" title="Apply on the employer's site" />
+          <DetailRow state="plain" title="Hear back within two weeks" />
+        </DetailRows>
+      </DetailSection>
+    </DetailPage>
+  );
+}
+
+/** Read: Detail without a rail, one column on the gutter. */
+function Read() {
+  return (
+    <DetailPage
+      trail={[{ label: "Reports", href: "/reports" }, { label: "November" }]}
+    >
+      <DetailHead
+        title="Buffalo tech jobs in November"
+        lede="What changed in the month's listings, from the employers' own pages."
+      />
+      <DetailSection id="read-summary" title="What changed">
+        <p>
+          Hiring held steady through the month. Hybrid roles outnumbered fully
+          on-site roles for the first time, and three employers posted pay on
+          every opening.
+        </p>
+      </DetailSection>
+    </DetailPage>
+  );
+}
+
+/** The shared parts every layout is assembled from, on their own. */
+function Parts() {
+  return (
+    <div className="grid gap-8 bg-canvas p-6">
+      <PageCrumbs
+        crumbs={[
+          { label: "Jobs", href: "/jobs" },
+          { label: "Entry level", href: "/jobs/entry-level" },
+        ]}
+      />
+      <PageHead
+        title="Entry-level tech jobs in Buffalo"
+        summary="4 open roles from 4 employers, checked this morning"
+        actions={<a href="/jobs.ics">Subscribe</a>}
+      />
+      <SectionHead
+        id="parts-week"
+        title="This week"
+        count={4}
+        aside="Newest first"
+      />
+      <Properties title="This list" note={<p>Counted this morning.</p>}>
+        <Property label="Open roles">4</Property>
+        <Property label="Employers">4</Property>
+      </Properties>
+    </div>
+  );
+}
+
+/** One task in one narrow column. */
 function Form() {
   return (
-    <FormPage fineprint="We only use your email to sign you in.">
+    <FormPage width="narrow" fineprint="We only use your email to sign you in.">
       <form className="grid gap-4">
         <h1 className="text-page font-display">Sign in</h1>
         <Field.Root>
@@ -107,8 +211,31 @@ function Form() {
   );
 }
 
+/** A longer form with its title set by FormPage. */
+function FormWithTitle() {
+  return (
+    <FormPage
+      align="top"
+      title="Correct this organization"
+      summary="Tell us what the source got wrong; we check it before it changes."
+    >
+      <form className="grid gap-4">
+        <Field.Root>
+          <Field.Label>What is wrong</Field.Label>
+          <Input placeholder="The address moved" />
+        </Field.Root>
+        <Button type="submit">Send the correction</Button>
+      </form>
+    </FormPage>
+  );
+}
+
 export default {
   Index,
   "Index, empty": IndexEmpty,
+  Detail,
+  Read,
+  Parts,
   Form,
+  "Form, titled": FormWithTitle,
 };

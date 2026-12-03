@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { AskAboutJob } from "./AskAboutJob";
@@ -25,6 +25,20 @@ describe("AskAboutJob", () => {
       screen.getByRole("button", { name: "Ask if it’s still open" }),
     ).toBeVisible();
     expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+  });
+
+  it("says the open field emails a link, not that it sends one somewhere", () => {
+    useAuthStore.setState({ user: null });
+    render(
+      <AskAboutJob jobId="nurse-1" title="Registered Nurse" employer="Acme" />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Ask if it’s still open" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Email me a link" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send link" })).toBeNull();
   });
 
   it("is still the door when the employer has no page here", () => {

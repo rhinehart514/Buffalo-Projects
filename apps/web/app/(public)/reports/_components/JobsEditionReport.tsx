@@ -9,6 +9,7 @@ import { ReportCorrections } from "./ReportCorrections";
 import { MOTION_GATE, ReportMotion } from "./ReportMotion";
 
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
+import { ButtonLink } from "@/components/ui/Button";
 import type { Sector, SourceTier } from "@/jobs/schema";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -239,15 +240,16 @@ function Bar({
 }: {
   value: number;
   max: number;
-  tone?: "ink" | "accent" | "muted";
+  /** Greys only: blue on this site means an action or something live. */
+  tone?: "ink" | "ink-2" | "ink-3";
 }) {
   const width =
     max > 0 ? Math.max((value / max) * 100, value > 0 ? 0.6 : 0) : 0;
   const className =
-    tone === "accent"
-      ? post["barAccent"]
-      : tone === "muted"
-        ? post["barMuted"]
+    tone === "ink-2"
+      ? post["barInk2"]
+      : tone === "ink-3"
+        ? post["barInk3"]
         : post["bar"];
   return <span className={className} style={{ width: `${width}%` }} />;
 }
@@ -313,9 +315,9 @@ function EditionsFigure({
       title="Openings counted in each monthly edition"
       caption={
         <>
-          Each bar is one frozen edition. In {edition.monthLabel}, the navy
+          Each bar is one frozen edition. In {edition.monthLabel}, the dark
           segment is openings at the {growth.matched.length} sources the{" "}
-          {growth.previous.monthLabel} edition also read; the blue segment is
+          {growth.previous.monthLabel} edition also read; the lighter segment is
           openings at {growth.added.length} sources added since. Coverage is
           each edition&rsquo;s openings against the same BLS benchmark.
         </>
@@ -326,10 +328,10 @@ function EditionsFigure({
           <span className={post["swatch"]} /> Sources read in both months
         </span>
         <span className={post["legendKey"]}>
-          <span className={post["swatchAccent"]} /> Sources added this month
+          <span className={post["swatchInk3"]} /> Sources added this month
         </span>
         <span className={post["legendKey"]}>
-          <span className={post["swatchMuted"]} /> Earlier editions
+          <span className={post["swatchInk2"]} /> Earlier editions
         </span>
       </div>
       <table className={post["chart"]}>
@@ -363,17 +365,21 @@ function EditionsFigure({
                         <Bar
                           value={growth.addedOpenings}
                           max={max}
-                          tone="accent"
+                          tone="ink-3"
                         />
                       </>
                     ) : (
-                      <Bar value={entry.openings} max={max} tone="muted" />
+                      <Bar value={entry.openings} max={max} tone="ink-2" />
                     )}
                   </span>
                 </td>
                 <td className={post["valueCell"]}>
                   {number(entry.openings)}
-                  <span className={post["valueSub"]}>{percent(coverage)}</span>
+                  <span className={post["valueSub"]}>
+                    {current
+                      ? `${number(growth.addedOpenings)} at new sources`
+                      : percent(coverage)}
+                  </span>
                 </td>
               </tr>
             );
@@ -422,10 +428,10 @@ function CoverageFigure({
     >
       <div className={post["legend"]} aria-hidden="true">
         <span className={post["legendKey"]}>
-          <span className={post["swatchMuted"]} /> {previousLabel}
+          <span className={post["swatchInk3"]} /> {previousLabel} (upper bar)
         </span>
         <span className={post["legendKey"]}>
-          <span className={post["swatchAccent"]} /> {monthLabel}
+          <span className={post["swatch"]} /> {monthLabel} (lower bar)
         </span>
       </div>
       <table className={post["chart"]}>
@@ -451,10 +457,10 @@ function CoverageFigure({
               <td className={post["barCell"]}>
                 <span className={post["pair"]}>
                   <span className={post["track"]}>
-                    <Bar value={row.before} max={max} tone="muted" />
+                    <Bar value={row.before} max={max} tone="ink-3" />
                   </span>
                   <span className={post["track"]}>
-                    <Bar value={row.coverage ?? 0} max={max} tone="accent" />
+                    <Bar value={row.coverage ?? 0} max={max} />
                   </span>
                 </span>
               </td>
@@ -487,9 +493,10 @@ function LikeForLikeFigure({
       title={`Openings at the ${growth.matched.length} sources read in both editions`}
       caption={
         <>
-          Each row is one source, {growth.previous.monthLabel} (light blue)
-          against {monthLabel} (blue), largest now first. Together they went
-          from {number(growth.matchedBefore)} to {number(growth.matchedAfter)}.
+          Each row is one source, {growth.previous.monthLabel} (upper, grey bar)
+          against {monthLabel} (lower, dark bar), largest now first. Together
+          they went from {number(growth.matchedBefore)} to{" "}
+          {number(growth.matchedAfter)}.
           <Footnote n={2} />
         </>
       }
@@ -516,10 +523,10 @@ function LikeForLikeFigure({
                 <td className={post["barCell"]}>
                   <span className={post["pair"]}>
                     <span className={post["track"]}>
-                      <Bar value={row.before} max={max} tone="muted" />
+                      <Bar value={row.before} max={max} tone="ink-3" />
                     </span>
                     <span className={post["track"]}>
-                      <Bar value={row.after} max={max} tone="accent" />
+                      <Bar value={row.after} max={max} />
                     </span>
                   </span>
                 </td>
@@ -548,12 +555,10 @@ function SimpleBars({
   rows,
   total,
   caption,
-  tone = "ink",
 }: {
   rows: readonly { label: string; count: number }[];
   total: number;
   caption: string;
-  tone?: "ink" | "accent";
 }) {
   const max = Math.max(...rows.map((row) => row.count));
   return (
@@ -567,7 +572,7 @@ function SimpleBars({
             </th>
             <td className={post["barCell"]}>
               <span className={post["track"]}>
-                <Bar value={row.count} max={max} tone={tone} />
+                <Bar value={row.count} max={max} />
               </span>
             </td>
             <td className={post["valueCell"]}>
@@ -614,9 +619,7 @@ function PayFigure({ n, edition }: { n: number; edition: JobsEdition }) {
                   <Bar
                     value={shares[index]!}
                     max={max}
-                    tone={
-                      entry.edition === edition.edition ? "accent" : "muted"
-                    }
+                    tone={entry.edition === edition.edition ? "ink" : "ink-2"}
                   />
                 </span>
               </td>
@@ -641,20 +644,17 @@ function AgeFigure({ n, edition }: { n: number; edition: JobsEdition }) {
     {
       label: "A week or newer",
       count: age.withinWeek,
-      color: "var(--color-hover)",
-      text: "var(--paper)",
+      color: "var(--color-ink)",
     },
     {
       label: "8 to 30 days",
       count: age.withinMonth,
-      color: "var(--sky)",
-      text: "var(--ink)",
+      color: "var(--color-ink-2)",
     },
     {
       label: "Over 30 days",
       count: age.overMonth,
-      color: "var(--navy)",
-      text: "var(--paper)",
+      color: "var(--color-ink-3)",
     },
   ];
   return (
@@ -676,7 +676,7 @@ function AgeFigure({ n, edition }: { n: number; edition: JobsEdition }) {
               className={post["swatch"]}
               style={{ background: part.color }}
             />
-            {part.label}
+            {part.label} {share(part.count, dated)}
           </span>
         ))}
       </div>
@@ -694,7 +694,6 @@ function AgeFigure({ n, edition }: { n: number; edition: JobsEdition }) {
               ...stagger(index),
               width: `${(part.count / Math.max(dated, 1)) * 100}%`,
               background: part.color,
-              color: part.text,
             }}
           >
             {share(part.count, dated)}
@@ -799,8 +798,8 @@ function findingsFor(
     findings.push(
       <>
         <strong>
-          The index grew {times(edition.openings, growth.previous.openings)} in
-          a month.
+          Openings counted grew{" "}
+          {times(edition.openings, growth.previous.openings)} in a month.
         </strong>{" "}
         This edition counts {number(edition.openings)} openings at{" "}
         {edition.employerCount} employers, against{" "}
@@ -1222,8 +1221,8 @@ export function JobsEditionReport({
     <DetailPage
       trail={[
         { label: "Buffalo Projects", href: "/" },
-        { label: "Buffalo jobs report", href: JOBS_EDITIONS_PATH },
-        { label: edition.monthLabel },
+        { label: "Reports", href: "/reports" },
+        { label: `Buffalo jobs report, ${edition.monthLabel}` },
       ]}
     >
       <article className={post["paper"]} data-report suppressHydrationWarning>
@@ -1293,19 +1292,15 @@ export function JobsEditionReport({
                     </div>
                   </dl>
                   <div className={post["actions"]}>
-                    <a
-                      className={post["button"]}
-                      href={csvPath(edition)}
-                      download
-                    >
+                    <ButtonLink href={csvPath(edition)} download>
                       Download all {openings} rows as CSV
-                    </a>
-                    <a
-                      className={post["buttonQuiet"]}
+                    </ButtonLink>
+                    <ButtonLink
+                      variant="secondary"
                       href={`#${SECTION_IDS.cite}`}
                     >
                       Cite this report
-                    </a>
+                    </ButtonLink>
                   </div>
                 </div>
               </div>
@@ -1616,7 +1611,6 @@ export function JobsEditionReport({
                 <SimpleBars
                   caption="Openings by source type"
                   total={edition.openings}
-                  tone="accent"
                   rows={edition.sourceTiers.map((row) => ({
                     label: SOURCE_TIER_LABELS.get(row.key) ?? row.key,
                     count: row.count,
@@ -1640,12 +1634,12 @@ export function JobsEditionReport({
                 Method and limits
               </h2>
               <p>
-                Each edition is frozen from one daily snapshot of the Buffalo
-                Projects jobs index. This one uses the snapshot generated{" "}
-                {formatReportDay(edition.snapshotGeneratedAt)}, rebuilt on{" "}
-                {formatReportDay(edition.rebuiltOn)} and published{" "}
+                Each edition is frozen from one daily snapshot of the job
+                listings on Buffalo Projects. This one uses the snapshot
+                generated {formatReportDay(edition.snapshotGeneratedAt)},
+                rebuilt on {formatReportDay(edition.rebuiltOn)} and published{" "}
                 {formatReportDay(edition.publishedOn)}. Its figures do not
-                change as the live index updates. An opening counts when it is
+                change as the live listings update. An opening counts when it is
                 current, names its employer, has a way to apply, and is located
                 in Western New York; remote roles at local companies that can be
                 done from anywhere in the US are left out.
@@ -1686,16 +1680,8 @@ export function JobsEditionReport({
                   {cite.bibtex}
                 </pre>
                 <div className={post["actions"]}>
-                  <CopyCitation
-                    className={post["buttonQuiet"]}
-                    text={cite.apa}
-                    label="Copy citation"
-                  />
-                  <CopyCitation
-                    className={post["buttonQuiet"]}
-                    text={cite.bibtex}
-                    label="Copy BibTeX"
-                  />
+                  <CopyCitation text={cite.apa} label="Copy citation" />
+                  <CopyCitation text={cite.bibtex} label="Copy BibTeX" />
                 </div>
               </div>
             </section>

@@ -49,10 +49,11 @@
 }
 
 /* Header */
+/* Sticks under the page's crumbs row (PageCrumbs, --size-touch high). */
 .table thead th {
   position: sticky;
   z-index: var(--z-rail);
-  top: var(--layout-nav-offset, 56px);
+  top: calc(var(--layout-nav-offset) + var(--size-touch));
   height: var(--size-control);
   border-bottom: 1px solid var(--color-line);
   background: var(--color-card);
@@ -265,7 +266,7 @@
 .peek {
   position: fixed;
   z-index: var(--z-drawer);
-  top: var(--layout-nav-offset, 56px);
+  top: var(--layout-nav-offset);
   right: 0;
   bottom: 0;
   display: flex;

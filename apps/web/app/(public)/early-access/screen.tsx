@@ -184,7 +184,7 @@ function InterestForm() {
 
 export function EarlyAccess() {
   return (
-    <FormPage align="top" maxWidth={640}>
+    <FormPage align="top">
       <article className={cn(styles["page"], "bp-system")}>
         <header className={styles["hero"]}>
           <h1>Test new tools with us</h1>

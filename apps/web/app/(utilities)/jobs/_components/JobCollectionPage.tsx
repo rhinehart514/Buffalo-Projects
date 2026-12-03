@@ -175,7 +175,7 @@ function applyAction(job: BuffaloNowJob): GridActions {
   return job.applicationUrl
     ? [
         {
-          label: "Apply at source ↗",
+          label: "Apply ↗",
           href: job.applicationUrl,
           outbound: { goPath: outboundPathForDetail(job.detailPath) },
         },

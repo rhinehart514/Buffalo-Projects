@@ -350,7 +350,7 @@ export function EmployerReadScreen({
     }
   }, [token]);
   return (
-    <FormPage align="top" maxWidth={768}>
+    <FormPage align="top">
       <EmployerReadSheet
         view={initial}
         onPublish={onPublish}

@@ -193,7 +193,7 @@ function LinkedInCompleteInner() {
 
   if (error) {
     return (
-      <FormPage>
+      <FormPage width="narrow">
         <AuthHeader title="Sign-in failed." description={error} />
         <AuthTextLink
           href={`/signin?redirect=${encodeURIComponent(destination)}`}
@@ -207,7 +207,7 @@ function LinkedInCompleteInner() {
 
   if (!tokenExchangeDone || profileLoading || !user) {
     return (
-      <FormPage>
+      <FormPage width="narrow">
         <div className="flex flex-col items-center justify-center gap-4 py-8">
           <Loader2 className="size-5 text-ink-2" />
           <p className="text-control text-ink-2">Completing sign-in…</p>
@@ -218,6 +218,7 @@ function LinkedInCompleteInner() {
 
   return (
     <FormPage
+      width="narrow"
       fineprint={
         <p className="text-meta text-ink-2">
           You can change any of this in settings.
@@ -250,7 +251,7 @@ export default function LinkedInCompletePage() {
   return (
     <Suspense
       fallback={
-        <FormPage>
+        <FormPage width="narrow">
           <div className="flex items-center justify-center py-8">
             <Loader2 className="size-5 text-ink-2" />
           </div>

@@ -71,7 +71,7 @@ export function LinkScreen({
     );
   }
   return (
-    <FormPage>
+    <FormPage width="narrow">
       {load.status === "loading" ? (
         <p aria-busy="true">Opening…</p>
       ) : (

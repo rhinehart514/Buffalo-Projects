@@ -32,7 +32,7 @@ export function ManagementSignUpScreen({
   // A password account that never verified its address finishes verifying.
   if (user && !user.emailVerified) {
     return (
-      <FormPage>
+      <FormPage width="narrow">
         <EmailVerificationPrompt
           email={user.email}
           onVerified={() => router.push(destination)}
@@ -55,6 +55,7 @@ export function ManagementSignUpScreen({
     >
       <EmailDoorField
         startOpen
+        showLabel
         returnTo={destination}
         actionLabel="Continue with email"
       />

@@ -45,7 +45,7 @@ function Moment({
   children?: ReactNode;
 }) {
   return (
-    <FormPage>
+    <FormPage width="narrow">
       <div role={role}>
         <AuthHeader title={title} description={lead} />
         {children}
@@ -154,7 +154,7 @@ export function LinkScreen() {
         title="That link has run out."
         lead="A link works once, for an hour. Get a fresh one."
       >
-        <EmailDoorField startOpen defaultEmail={recallDoorEmail()} />
+        <EmailDoorField startOpen showLabel defaultEmail={recallDoorEmail()} />
       </Moment>
     );
   }

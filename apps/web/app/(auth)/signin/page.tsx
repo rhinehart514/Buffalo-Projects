@@ -18,7 +18,7 @@ export default function SignInPage() {
   return (
     <Suspense
       fallback={
-        <FormPage>
+        <FormPage width="narrow">
           <div
             className="flex items-center justify-center py-8"
             role="status"
