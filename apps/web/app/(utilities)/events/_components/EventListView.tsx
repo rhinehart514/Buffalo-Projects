@@ -68,20 +68,14 @@ export function EventListView({
         count: group.rows.length,
       }))}
       structuredData={structuredData}
-      aside={
-        <>
-          {aside}
-          <HubLinks
-            title="Event topics"
-            current={topics.find((topic) => topic.slug === currentTopic)?.path}
-            links={topics.map((topic) => ({
-              href: topic.path,
-              label: topic.label,
-              count: topic.count,
-            }))}
-          />
-        </>
-      }
+      filtersLabel="Event topics"
+      filters={topics.map((topic) => ({
+        href: topic.path,
+        label: topic.label,
+        count: topic.count,
+      }))}
+      currentFilter={topics.find((topic) => topic.slug === currentTopic)?.path}
+      aside={aside}
       more={
         <>
           {more}
