@@ -252,7 +252,12 @@ export function createBuilderProofPage(
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
         <OwnerSwitch handle={handle} extras={ownerExtras}>
-          <RecordPage view={view} nowMs={now.getTime()} rail={visitorExtras} />
+          <RecordPage
+            view={view}
+            nowMs={now.getTime()}
+            rail={visitorExtras}
+            agentHref={`/b/${encodeURIComponent(handle)}/json`}
+          />
         </OwnerSwitch>
       </>
     );
