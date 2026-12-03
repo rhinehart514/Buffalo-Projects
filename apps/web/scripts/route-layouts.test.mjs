@@ -29,10 +29,16 @@ describe("route-layouts", () => {
 
   it("reads which shapes a route renders from JSX, not from imports alone", () => {
     const found = layoutsOf([
-      'import { PageShell } from "@/components/ui/PageShell";',
-      "export default () => <DetailPage trail={[]} />;",
+      'import { DetailPage } from "@/components/patterns/Detail";',
+      "export default () => <PageShell />;",
     ]);
-    assert.deepEqual(found, { layouts: [], other: ["DetailPage"] });
+    assert.deepEqual(found, { layouts: [], other: ["PageShell"] });
+  });
+
+  it("reads DetailPage as the Detail layout", () => {
+    assert.deepEqual(layoutsOf(["<DetailPage trail={[]} />"]).layouts, [
+      "Detail",
+    ]);
   });
 
   it("names a Library layout once its component is registered", () => {

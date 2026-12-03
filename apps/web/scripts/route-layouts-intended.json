@@ -45,7 +45,6 @@
   "/events/topic/[topic]": "Index",
   "/events/venue/[slug]": "Index",
   "/field": "Retire",
-  "/grid": "Index",
   "/grid/[token]": "Index",
   "/guides/ai-events-buffalo": "Read",
   "/guides/buffalo-jobs": "Read",
