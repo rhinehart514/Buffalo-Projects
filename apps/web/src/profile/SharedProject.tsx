@@ -118,7 +118,7 @@ export function SharedProject({
 
   if (view.ended) {
     return (
-      <FormPage variant="band" align="top" maxWidth={600}>
+      <FormPage align="top" maxWidth={600}>
         <div
           className={cn(styles["screen"], local["screen"])}
           data-instrument=""
@@ -143,7 +143,7 @@ export function SharedProject({
   const showForm = view.canAsk && (!asked || askingMore);
 
   return (
-    <FormPage variant="band" align="top" maxWidth={600}>
+    <FormPage align="top" maxWidth={600}>
       <div className={cn(styles["screen"], local["screen"])} data-instrument="">
         <div className={local["page"]}>
           <div className={local["message"]}>

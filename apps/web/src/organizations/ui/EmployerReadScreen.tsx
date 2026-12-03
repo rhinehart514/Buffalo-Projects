@@ -138,7 +138,7 @@ export function EmployerReadSheet({
   const asked = current.asked;
   const hasAnswered = current.questions.some((q) => q.answer !== null);
   return (
-    <div>
+    <>
       <header className={styles["head"]}>
         <h1>
           {asked === 1
@@ -231,7 +231,7 @@ export function EmployerReadSheet({
       {onClaim && hasAnswered ? (
         <TakeThePage name={name} onClaim={onClaim} />
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -350,7 +350,7 @@ export function EmployerReadScreen({
     }
   }, [token]);
   return (
-    <FormPage variant="band" align="top" maxWidth={768}>
+    <FormPage align="top" maxWidth={768}>
       <EmployerReadSheet
         view={initial}
         onPublish={onPublish}

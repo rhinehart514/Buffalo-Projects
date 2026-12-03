@@ -14,18 +14,9 @@
   --good: var(--color-link);
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
 
-  /* The shared grid sits on one plate inside IndexPage. */
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--raise);
   color: var(--ink);
   font-size: var(--text-body);
   line-height: var(--leading-ui);
-}
-
-.withInspector {
-  grid-template-columns: minmax(0, 1fr) 380px;
 }
 
 .mono {
@@ -476,12 +467,6 @@
 .footnote {
   font-size: var(--text-control);
   color: var(--faint);
-}
-
-@media (max-width: 900px) {
-  .withInspector {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

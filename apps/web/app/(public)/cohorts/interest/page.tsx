@@ -28,7 +28,7 @@ export default async function CohortSignupPage({
     group === "startup" || group === "business" ? [group] : [];
   const enabled = isCohortInterestEnabled();
   return (
-    <FormPage variant="band" align="top" maxWidth={720}>
+    <FormPage align="top" maxWidth={720}>
       <article className={cn("bp-system", styles["page"])}>
         <Link href="/?cohorts" className={styles["back"]}>
           Back to cohorts

@@ -217,9 +217,6 @@ function draftPage() {
           operator retains authority over access, capabilities, and
           participation. Spaces is in beta.
         </p>
-        <Link className={styles["textLink"]} href="/spaces">
-          All Spaces
-        </Link>
       </footer>
     </DetailPage>
   );

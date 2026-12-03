@@ -33,7 +33,26 @@ describe("route-layouts", () => {
       'import { PageShell } from "@/components/ui/PageShell";',
       "export default () => <IndexPage crumbs={[]} />;",
     ]);
-    assert.deepEqual(found, { layouts: ["Index"], other: [] });
+    assert.deepEqual(found, { layouts: ["Index"], other: [], read: true });
+  });
+
+  it("ignores a layout named only in a comment or a string", () => {
+    const found = layoutsOf([
+      '// renders <IndexPage> one day\nconst note = "<FormPage />";\n/* <DetailPage> */',
+    ]);
+    assert.deepEqual(found.layouts, []);
+  });
+
+  it("counts a Read route only when its DetailPage has no side rail", () => {
+    const withSide = layoutsOf([
+      "<DetailPage title={t} side={<Facts a={x > 1} />}>{body}</DetailPage>",
+    ]);
+    assert.equal(onIntended(withSide, "Read"), false);
+    assert.equal(onIntended(withSide, "Detail"), true);
+    const without = layoutsOf([
+      "<DetailPage title={t} trail={[{ label: side }]}>{body}</DetailPage>",
+    ]);
+    assert.equal(onIntended(without, "Read"), true);
   });
 
   it("names a Library layout once its component is registered", () => {
@@ -47,10 +66,11 @@ describe("route-layouts", () => {
   });
 
   it("counts a route done only on the layout it is meant to become", () => {
-    assert.equal(onIntended(["Detail"], "Read"), true);
-    assert.equal(onIntended(["Index"], "Read"), false);
-    assert.equal(onIntended(["Form"], "Form"), true);
-    assert.equal(onIntended([], "Home"), false);
+    const on = (layouts) => ({ layouts, read: true });
+    assert.equal(onIntended(on(["Detail"]), "Read"), true);
+    assert.equal(onIntended(on(["Index"]), "Read"), false);
+    assert.equal(onIntended(on(["Form"]), "Form"), true);
+    assert.equal(onIntended(on([]), "Home"), false);
   });
 
   it("has exactly the four layouts", () => {

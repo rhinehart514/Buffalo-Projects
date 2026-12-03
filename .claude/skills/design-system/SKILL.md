@@ -15,17 +15,17 @@ Paths are relative to `apps/web`. The look is Hairline: a near-white canvas, whi
 | Atoms       | Atoms (`JvSRb`)                                            | `src/components/ui`               | `INDEX.md` (`index-in-sync`), outtrue, `cosmos:coverage` (every file in a fixture)                                                                                                                                                                                                |
 | Molecules   | Molecules (`kpzJX`)                                        | `src/components/patterns`         | the same three                                                                                                                                                                                                                                                                    |
 | Organisms   | Organisms (`XPYoH`)                                        | the owning domain folder          | none yet: an organism a second domain needs moves to `patterns`                                                                                                                                                                                                                   |
-| Pages       | Pages (`piyFe`): Index, Detail, Workspace, Form | `app/**/page.tsx` | `routes:layouts` (in `verify:design-system`): which of the four each route renders; `scripts/route-layouts-baseline.json` lists the routes on none and may only shrink, `scripts/route-layouts-intended.json` names the layout every route is meant to become, and `EXEMPT` lists the art-directed routes. None of the four has a code component yet; register one in `LIBRARY_LAYOUTS` in the change that builds it |
+| Pages       | Pages (`piyFe`): Index, Detail, Workspace, Form | `app/**/page.tsx` | `routes:layouts` (in `verify:design-system`): which of the four each route renders; `scripts/route-layouts-baseline.json` lists the routes on none and may only shrink, `scripts/route-layouts-intended.json` names the layout every route is meant to become, and `EXEMPT` lists the art-directed routes. Index, Detail and Form have their components in `src/components/patterns` (`IndexPage`, `DetailPage`, `FormPage`); Workspace has none yet, so register it in `LIBRARY_LAYOUTS` in the change that builds it. A Read route counts only when its `DetailPage` has no `side` |
 | What ships  | –                                                          | the live site                     | `ui:measure` then `ui:ratchet`: distinct text styles, sizes, weights, colours, radii, shadows and spacing on 15 routes at 390 and 1440; `scripts/ui-distinct-baseline.json` (Nov 27, production: 124 text styles, 37 sizes, 8 weights at 1440) may only go down                   |
 
 Work goes bottom-up: a layer is not redesigned while a value its parts use is still undecided. Order: type, colour, space and radius, atoms, molecules, the four layouts, routes.
 
 The four layouts:
 
-- **Index**: a list. A dense Grid; its row opens the record in a Panel.
-- **Detail**: one record, main column and side rail. Read is Detail without its rail, for reports, guides and docs.
-- **Workspace**: signed in, master-detail: the list left, the item right.
-- **Form**: one task in one focused column.
+- **Index** (`IndexPage`): a list. Crumbs, title and summary, then `IndexGroup` or `IndexRows` of `IndexRow`s, with `aside` facts beside them and `more` links after.
+- **Detail** (`DetailPage`): one record, main column and `side` rail. `sideFirst` puts the rail above the record on a phone, for a page whose first job is an action (apply, visit). Read is `DetailPage` without `side`, for reports, guides and docs.
+- **Workspace**: signed in, master-detail: the list left, the item right. No component yet.
+- **Form** (`FormPage`): one task in one focused column on the canvas, with `fineprint` under it. `align="top"` and a wider `maxWidth` for a long form.
 
 Every list is a dense Grid whose row opens the record in a Panel; the record's own URL renders the full Detail page.
 

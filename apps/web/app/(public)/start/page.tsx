@@ -26,7 +26,7 @@ export default async function OpportunitiesPage() {
     (item) => item.verification.status === "verified",
   );
   return (
-    <FormPage variant="band" align="top" maxWidth={1160}>
+    <FormPage align="top" maxWidth={1160}>
       <article>
         <header className={styles["intro"]}>
           <h1>Turn a local opportunity into work you can start.</h1>

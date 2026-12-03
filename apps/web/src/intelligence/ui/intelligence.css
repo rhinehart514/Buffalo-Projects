@@ -1,14 +1,13 @@
-.intel-page {
+/* The page frame, for intelligence pages that are not inside a layout. */
+.intel-frame {
   width: min(100% - 48px, 1000px);
   margin: 0 auto;
   padding: 48px 0 80px;
+}
+.intel-page {
   color: var(--color-ink);
   font-family: inherit;
   line-height: var(--leading-body);
-}
-.intel-page--framed {
-  width: auto;
-  padding: 0;
 }
 .intel-heading {
   max-width: 760px;
@@ -203,7 +202,7 @@
   margin-top: 12px;
 }
 @media (max-width: 640px) {
-  .intel-page {
+  .intel-frame {
     width: calc(100% - 32px);
     padding-top: 24px;
   }

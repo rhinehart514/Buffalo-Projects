@@ -167,7 +167,7 @@ export function JoinScreen({
   }, [api]);
 
   return (
-    <FormPage variant="band" align="top" maxWidth={720}>
+    <FormPage align="top" maxWidth={720}>
       <div className={cn(styles["screen"], local["page"])} data-instrument="">
         <div className={local["grid"]}>
           <div className={local["lead"]}>

@@ -57,7 +57,7 @@ export function IntelligenceOperator() {
     }
   }
   return (
-    <div className="intel-page">
+    <div className="intel-frame intel-page">
       <header className="intel-heading">
         <p className="intel-eyebrow">Operator access</p>
         <h1>Buffalo intelligence</h1>

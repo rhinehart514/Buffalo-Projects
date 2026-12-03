@@ -158,7 +158,7 @@ export function HostEvent() {
   }
 
   return (
-    <FormPage variant="band" align="top" maxWidth={704}>
+    <FormPage align="top" maxWidth={704}>
       <div data-instrument className={cn(instrument["screen"], h["page"])}>
         <div className={h["intro"]}>
           <p className={h["back"]}>

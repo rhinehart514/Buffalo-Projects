@@ -21,9 +21,7 @@ export default function IntelligencePage() {
       title="Find a way forward in Buffalo."
       summary="A project to help with. Something to learn. A place, an opening, or evidence worth following. Start with what you are trying to do."
     >
-      {/* The search's own rules are scoped to .intel-page; framed drops its
-          page width and padding, which IndexPage now owns. */}
-      <div className="intel-page intel-page--framed">
+      <div className="intel-page">
         <DiscoverySearch />
       </div>
     </IndexPage>

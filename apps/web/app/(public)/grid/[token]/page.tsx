@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { IndexPage } from "@/components/patterns/IndexPage";
+import { Plate } from "@/components/ui/Plate";
 import { listChecksForLink } from "@/connections/linkChecks";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { publicPageMetadata } from "@/lib/publicPages";
@@ -61,7 +62,7 @@ export default async function SharedGrid({
       title={`${state.login}'s projects`}
       summary={`${shown.length} projects, read from GitHub on ${importedOn}. Checks were run by the owner's own agents; simulated results say so.`}
     >
-      <div className={styles["page"]}>
+      <Plate padding="sm" className={styles["page"]}>
         <div
           className={styles["grid"]}
           role="table"
@@ -153,7 +154,7 @@ export default async function SharedGrid({
             * Simulated by an agent, not real customers.
           </p>
         </div>
-      </div>
+      </Plate>
     </IndexPage>
   );
 }

@@ -160,23 +160,23 @@ export function IndexRow({
 export function IndexRows({
   label,
   children,
-  start,
 }: {
   label?: string;
   children: ReactNode;
-  start?: number;
 }) {
   return (
     <HoverGround className={styles["plate"]}>
-      <ol className={styles["rows"]} aria-label={label} start={start}>
+      <ol className={styles["rows"]} aria-label={label}>
         {children}
       </ol>
     </HoverGround>
   );
 }
 
+const VISIBLE = 8;
+
 /**
- * A titled group of rows. Past `visible` rows the rest sit behind "Show all",
+ * A titled group of rows. Past eight rows the rest sit behind "Show all",
  * still in the page for anyone reading the HTML.
  */
 export function IndexGroup({
@@ -184,19 +184,17 @@ export function IndexGroup({
   title,
   count,
   rows,
-  visible = 8,
   children = null,
 }: {
   id: string;
   title: ReactNode;
   count?: number;
   rows: readonly ReactNode[];
-  visible?: number;
   /** A note under the heading. */
   children?: ReactNode;
 }) {
-  const shown = rows.slice(0, visible);
-  const rest = rows.slice(visible);
+  const shown = rows.slice(0, VISIBLE);
+  const rest = rows.slice(VISIBLE);
   return (
     <section
       id={id}
@@ -227,7 +225,7 @@ export function IndexGroup({
             <span data-open="">Show fewer</span>
           </summary>
           <HoverGround className={styles["plate"]}>
-            <ol className={styles["rows"]} start={visible + 1}>
+            <ol className={styles["rows"]} start={VISIBLE + 1}>
               {rest}
             </ol>
           </HoverGround>

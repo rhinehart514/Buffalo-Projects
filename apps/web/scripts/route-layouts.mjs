@@ -71,7 +71,7 @@ export const EXEMPT = [
   "/vision/[piece]",
   "/events/[eventId]/stage", // projection screen for the room
   "/events", // the full-screen map; its list lives in the map's own panel
-  "/jobs",
+  "/jobs", // the full-screen job map, the same shape as /events
 ];
 
 /** Every page.tsx under app, with the layout.tsx files above it. */
@@ -107,15 +107,63 @@ export function routeOf(appDir, dir) {
   return `/${parts.join("/")}`;
 }
 
-/** The Library layout and other shapes a route's files render, from JSX use. */
+const COMMENT_OR_STRING =
+  /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/g;
+
+/** Source with comments and string literals blanked, so a layout named in a
+ * comment or a string does not count as rendered. */
+export function codeOf(source) {
+  return source.replace(COMMENT_OR_STRING, (match) =>
+    match.startsWith("/") ? "" : '""',
+  );
+}
+
+/** The props of every `<name ...>` opening tag, up to the `>` outside braces. */
+function openingTags(code, name) {
+  const tags = [];
+  const start = new RegExp(`<${name}[\\s>/]`, "g");
+  for (const match of code.matchAll(start)) {
+    let depth = 0;
+    let end = match.index + name.length + 1;
+    for (; end < code.length; end++) {
+      const char = code[end];
+      if (char === "{") depth++;
+      else if (char === "}") depth--;
+      else if (char === ">" && depth === 0) break;
+    }
+    tags.push(code.slice(match.index + name.length + 1, end));
+  }
+  return tags;
+}
+
+/** The Library layout and other shapes a route's files render, from JSX use.
+ * `read` is true when every DetailPage it renders has no side rail. */
 export function layoutsOf(sources) {
+  const code = sources.map(codeOf);
   const uses = (name) =>
-    sources.some((source) => new RegExp(`<${name}[\\s>/]`).test(source));
+    code.some((source) => new RegExp(`<${name}[\\s>/]`).test(source));
   const layouts = Object.entries(LIBRARY_LAYOUTS)
     .filter(([, component]) => component && uses(component))
     .map(([layout]) => layout);
   const other = Object.keys(OUTSIDE_LIBRARY).filter(uses);
-  return { layouts, other };
+  const read = !code.some((source) =>
+    openingTags(source, LIBRARY_LAYOUTS.Detail).some((props) =>
+      /(^|\s)side[\s=]/.test(stripBraces(props)),
+    ),
+  );
+  return { layouts, other, read };
+}
+
+/** Props with every {...} expression removed, so only top-level names remain. */
+function stripBraces(props) {
+  let out = "";
+  let depth = 0;
+  for (const char of props) {
+    if (char === "{") depth++;
+    else if (char === "}") depth--;
+    else if (depth === 0) out += char;
+  }
+  return out;
 }
 
 /** The layout an intended name is drawn with: Read is Detail without a rail. */
@@ -123,9 +171,11 @@ export function layoutFor(intended) {
   return intended === "Read" ? "Detail" : intended;
 }
 
-/** Whether a route renders the layout route-layouts-intended.json names. */
-export function onIntended(layouts, intended) {
-  return layouts.includes(layoutFor(intended));
+/** Whether a route renders the layout route-layouts-intended.json names. A
+ * Read route renders DetailPage with no side rail. */
+export function onIntended({ layouts, read }, intended) {
+  if (!layouts.includes(layoutFor(intended))) return false;
+  return intended !== "Read" || read;
 }
 
 const IMPORT = /from\s+["']((?:@\/|\.{1,2}\/)[^"']+)["']/g;
@@ -177,8 +227,7 @@ if (isMain) {
   const off = rows
     .filter(
       (row) =>
-        !EXEMPT.includes(row.route) &&
-        !onIntended(row.layouts, intended[row.route]),
+        !EXEMPT.includes(row.route) && !onIntended(row, intended[row.route]),
     )
     .map((row) => row.route);
 

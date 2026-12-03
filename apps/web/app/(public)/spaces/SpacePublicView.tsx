@@ -237,9 +237,6 @@ export function SpacePublicView({
           })}
           .
         </p>
-        <Link className={styles["textLink"]} href="/spaces">
-          All Spaces
-        </Link>
       </footer>
     </DetailPage>
   );
