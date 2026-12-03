@@ -5,24 +5,15 @@
     "/admin/actions",
     "/admin/intelligence",
     "/app/[projectId]",
-    "/app/connect/[organization]",
     "/app/profile-preview",
-    "/ask/[token]",
     "/chat",
     "/events",
-    "/events/host",
     "/field",
     "/grid/[token]",
     "/intelligence/[id]",
     "/invite/[token]",
     "/jobs",
-    "/q/[token]",
-    "/reports/buffalo-jobs",
-    "/reports/buffalo-jobs/[month]",
-    "/spaces/[slug]",
-    "/spaces/469-franklin",
     "/vouch/[token]",
-    "/vouch/take-back/[secret]",
-    "/x/[token]"
+    "/vouch/take-back/[secret]"
   ]
 }
