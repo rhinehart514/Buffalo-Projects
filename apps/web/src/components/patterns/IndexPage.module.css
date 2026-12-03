@@ -1,0 +1,194 @@
+/*
+ * The Index layout (Library: Pages · Index): the breadcrumb, the heading,
+ * one line of counts, then the list straight away; facts beside it on a wide
+ * screen, answers and links after it.
+ */
+.page {
+  --hub-gutter: clamp(1rem, 3vw, 4rem);
+  --hub-side: clamp(300px, 22vw, 440px);
+  min-height: calc(100dvh - var(--layout-nav-offset, 56px));
+  padding: 24px var(--hub-gutter) 80px;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+.page a:focus-visible,
+.page summary:focus-visible {
+  outline: 2px solid var(--color-live);
+  outline-offset: 2px;
+}
+
+/* Heading */
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+}
+.crumbs li + li::before {
+  content: "/";
+  padding: 0 8px;
+  color: var(--color-ink-3);
+}
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
+}
+@media (hover: hover) {
+  .crumbs a:hover {
+    color: var(--color-ink);
+  }
+}
+.header h1 {
+  max-width: 28ch;
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  margin-top: 12px;
+}
+.summary > p {
+  max-width: 75ch;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--color-link);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+}
+@media (hover: hover) {
+  .actions a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+/* Jump between groups, such as days; stays in reach while scrolling. */
+.jump {
+  position: sticky;
+  z-index: var(--z-rail);
+  top: var(--layout-nav-offset, 56px);
+  margin: 16px calc(-1 * var(--hub-gutter)) 0;
+  padding: 8px var(--hub-gutter);
+  background: var(--color-canvas);
+}
+.jump ol {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.jump ol::-webkit-scrollbar {
+  display: none;
+}
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-control, 12px);
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .jump a:hover {
+    background: var(--color-well);
+  }
+}
+.jump a span {
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Listings first; facts beside them when there is room, then the rest. */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  margin-top: 24px;
+}
+.listings,
+.aside,
+.more {
+  min-width: 0;
+}
+@media (min-width: 1100px) {
+  .body[data-aside] {
+    grid-template-columns: minmax(0, 1fr) var(--hub-side);
+    column-gap: clamp(40px, 4vw, 96px);
+  }
+  .body[data-aside] .aside {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .body[data-aside] .more {
+    grid-column: 1;
+  }
+}
+.listings {
+  display: grid;
+  gap: 40px;
+  align-content: start;
+}
+
+/* Side facts */
+.aside {
+  display: grid;
+  gap: 40px;
+  align-content: start;
+}
+.aside > p {
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+/* After the listings */
+.more {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
+  gap: 48px clamp(40px, 4vw, 96px);
+  align-items: start;
+}
+.more > * {
+  min-width: 0;
+}

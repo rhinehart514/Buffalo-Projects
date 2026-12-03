@@ -15,8 +15,8 @@
  * Detail page. route-layouts-intended.json says which layout each route is
  * meant to become; a new route picks one there.
  *
- * Detail is DetailPage (components/patterns/Detail); Index, Workspace and
- * Form have no component yet. The baseline lists the routes still on none
+ * Index is IndexPage and Detail is DetailPage (components/patterns);
+ * Workspace and Form have no component yet. The baseline lists the routes still on none
  * and may only shrink. Shapes that exist in code but are
  * not one of the four are reported, so each can be folded into one.
  *
@@ -38,7 +38,7 @@ const INTENDED = path.join(WEB_ROOT, "scripts/route-layouts-intended.json");
 /** Library layout -> the component that renders it. Add the component here
  * in the same change that builds it. */
 export const LIBRARY_LAYOUTS = {
-  Index: null,
+  Index: "IndexPage",
   Detail: "DetailPage",
   Workspace: null,
   Form: null,

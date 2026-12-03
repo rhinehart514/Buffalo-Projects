@@ -1,110 +1,35 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import styles from "./HubPage.module.css";
 
 import { HoverGround } from "@/components/patterns/HoverGround";
+import { IndexPage } from "@/components/patterns/IndexPage";
 import { LinkPending } from "@/components/ui/LinkPending";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { cn } from "@/lib/utils";
 
-export interface HubCrumb {
-  readonly label: string;
-  readonly href: string;
-}
+export type {
+  IndexCrumb as HubCrumb,
+  IndexJump as HubJump,
+} from "@/components/patterns/IndexPage";
 
-export interface HubJump {
-  readonly id: string;
-  readonly label: string;
-  readonly count?: number;
-}
-
-/**
- * The frame every jobs and events listing page shares: a breadcrumb, the
- * heading, one line of counts, then the listings straight away. Facts sit
- * beside the listings on a wide screen and after them on a phone; answers and
- * link lists for search come after the listings.
- */
+/** A listing page in the Index layout, with its structured data for search. */
 export function HubPage({
-  crumbs,
-  title,
-  summary,
-  actions = null,
-  photo = null,
-  jump = [],
-  aside = null,
-  more = null,
   structuredData = null,
-  children,
-}: {
-  /** Steps above this page; the heading names the page itself. */
-  crumbs: readonly HubCrumb[];
-  title: string;
-  /** One short line of counts under the heading. */
-  summary: ReactNode;
-  /** Quiet links beside the counts, such as a calendar subscription. */
-  actions?: ReactNode;
-  /** A photo of the page's place under the heading, with its credit. */
-  photo?: ReactNode;
-  /** Sections a person can jump to, such as days; shown when there are two or more. */
-  jump?: readonly HubJump[];
-  /** Facts and related pages, beside the listings when there is room. */
-  aside?: ReactNode;
-  /** Answers, link lists and notes after the listings. */
-  more?: ReactNode;
+  ...frame
+}: ComponentProps<typeof IndexPage> & {
   structuredData?: object | null;
-  children: ReactNode;
 }) {
   return (
-    <main className={cn(styles["page"], "bp-system")}>
+    <>
       {structuredData ? (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
         />
       ) : null}
-      <header className={styles["header"]}>
-        <nav aria-label="Breadcrumb" className={styles["crumbs"]}>
-          <ol>
-            {crumbs.map((crumb) => (
-              <li key={crumb.href}>
-                <Link href={crumb.href}>{crumb.label}</Link>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <h1>{title}</h1>
-        <div className={styles["summary"]}>
-          <p>{summary}</p>
-          {actions ? <div className={styles["actions"]}>{actions}</div> : null}
-        </div>
-        {photo}
-      </header>
-      {jump.length > 1 ? (
-        <nav aria-label="Jump to" className={styles["jump"]}>
-          <ol>
-            {jump.map((step) => (
-              <li key={step.id}>
-                <a href={`#${step.id}`}>
-                  {step.label}
-                  {step.count === undefined ? null : (
-                    <>
-                      {" "}
-                      <span>{step.count.toLocaleString("en-US")}</span>
-                    </>
-                  )}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      ) : null}
-      <div className={styles["body"]} data-aside={aside ? "" : undefined}>
-        <div className={styles["listings"]}>{children}</div>
-        {aside ? <aside className={styles["aside"]}>{aside}</aside> : null}
-        {more ? <div className={styles["more"]}>{more}</div> : null}
-      </div>
-    </main>
+      <IndexPage {...frame} />
+    </>
   );
 }
 

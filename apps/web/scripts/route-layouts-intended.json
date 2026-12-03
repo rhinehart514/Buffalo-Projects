@@ -65,7 +65,7 @@
   "/jobs/no-degree": "Index",
   "/jobs/part-time": "Index",
   "/jobs/part-time/[town]": "Index",
-  "/jobs/pay": "Read",
+  "/jobs/pay": "Index",
   "/jobs/remote": "Index",
   "/jobs/role": "Index",
   "/jobs/role/[role]": "Index",
