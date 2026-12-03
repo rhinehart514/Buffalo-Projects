@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 
 import styles from "./styles.module.css";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
@@ -158,7 +159,7 @@ function Received() {
 export function SpaceRegistration() {
   const [received, setReceived] = useState(false);
   return (
-    <article className={cn(styles["page"], "bp-system")}>
+    <FormPage wide>
       <div className={styles["plate"]}>
         <Link href="/spaces" className={styles["back"]}>
           ← Spaces
@@ -176,7 +177,7 @@ export function SpaceRegistration() {
           </>
         )}
       </div>
-    </article>
+    </FormPage>
   );
 }
 

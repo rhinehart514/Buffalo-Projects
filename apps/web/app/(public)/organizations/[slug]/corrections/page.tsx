@@ -5,9 +5,9 @@ import { notFound } from "next/navigation";
 import { CorrectionsPreview } from "../../FormPreview";
 import styles from "../../OrganizationForms.module.css";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { ButtonLink } from "@/components/ui/Button";
 import { publicPageMetadata } from "@/lib/publicPages";
-import { cn } from "@/lib/utils";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 
 export const dynamic = "force-dynamic";
@@ -68,7 +68,7 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
       };
 
   return (
-    <article className={cn(styles["page"], "bp-system")}>
+    <FormPage wide>
       <div className={styles["shell"]}>
         <Link className={styles["back"]} href={page}>
           <span aria-hidden="true">←</span> {organization.displayName}
@@ -114,6 +114,6 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
         </section>
         <CorrectionsPreview projection={projection} />
       </div>
-    </article>
+    </FormPage>
   );
 }

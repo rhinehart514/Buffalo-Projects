@@ -1,0 +1,72 @@
+/*
+ * The Form layout (FormPage.tsx): one task in one column, the step count
+ * above the heading, the fields below it.
+ */
+.page {
+  display: flex;
+  justify-content: center;
+  min-height: calc(100dvh - var(--layout-nav-offset, 56px));
+  padding: 48px clamp(1rem, 3vw, 4rem) 80px;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+.column {
+  width: 100%;
+  max-width: 34rem;
+}
+
+.page[data-wide] .column {
+  max-width: 48rem;
+}
+
+.step {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-well);
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-action);
+}
+
+.step > p {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.lede {
+  margin-top: 12px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.body {
+  min-width: 0;
+}
+
+.body[data-framed] {
+  margin-top: 32px;
+}

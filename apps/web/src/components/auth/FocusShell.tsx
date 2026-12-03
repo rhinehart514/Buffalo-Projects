@@ -8,6 +8,7 @@ import type {
   ReactNode,
 } from "react";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
@@ -25,7 +26,6 @@ export function FocusShell({
   children,
   fineprint,
   cardClassName,
-  align = "center",
   maxWidth = 400,
   variant = "card",
   vtName,
@@ -33,7 +33,6 @@ export function FocusShell({
   children: ReactNode;
   fineprint?: ReactNode;
   cardClassName?: string;
-  align?: "center" | "top";
   maxWidth?: number;
   /**
    * "card" — the focused single-purpose column (auth forms). It sits on the
@@ -51,14 +50,7 @@ export function FocusShell({
 }) {
   const vt = vtName ? vtStyle(vtName) : undefined;
   return (
-    <div
-      className={cn(
-        "relative flex min-h-[100dvh] flex-col items-center overflow-x-hidden bg-canvas px-6 text-ink",
-        align === "top"
-          ? "justify-start pb-6 pt-6"
-          : "justify-center pb-6 pt-6",
-      )}
-    >
+    <FormPage wide={variant === "band"}>
       {/* Brand wordmark lives in the (auth) nav header — no duplicate here. */}
       {variant === "band" ? (
         <div className="relative z-10 w-full" style={{ maxWidth, ...vt }}>
@@ -82,7 +74,7 @@ export function FocusShell({
           {fineprint}
         </div>
       )}
-    </div>
+    </FormPage>
   );
 }
 

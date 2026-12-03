@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { ButtonLink } from "@/components/ui/Button";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { listCatalog } from "@/opportunityActions/catalog";
@@ -25,7 +26,7 @@ export default async function OpportunitiesPage() {
     (item) => item.verification.status === "verified",
   );
   return (
-    <article className={styles["page"]}>
+    <FormPage wide>
       <header className={styles["intro"]}>
         <h1>Turn a local opportunity into work you can start.</h1>
         <p>
@@ -115,6 +116,6 @@ export default async function OpportunitiesPage() {
         demand for a new business, guarantee eligibility or promise funding.
         Each starting point makes those limits visible.
       </p>
-    </article>
+    </FormPage>
   );
 }

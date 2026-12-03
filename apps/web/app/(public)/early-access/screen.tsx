@@ -6,10 +6,10 @@ import type { FormEvent } from "react";
 
 import styles from "./styles.module.css";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
-import { cn } from "@/lib/utils";
 
 function InterestForm() {
   const [status, setStatus] = useState<"idle" | "pending" | "success">("idle");
@@ -177,7 +177,7 @@ function InterestForm() {
 
 export function EarlyAccess() {
   return (
-    <article className={cn(styles["page"], "bp-system")}>
+    <FormPage wide>
       <header className={styles["hero"]}>
         <h1>Test new tools with us</h1>
         <p className={styles["intro"]}>
@@ -192,6 +192,6 @@ export function EarlyAccess() {
       <section className={styles["plate"]} aria-label="Ask to test with us">
         <InterestForm />
       </section>
-    </article>
+    </FormPage>
   );
 }

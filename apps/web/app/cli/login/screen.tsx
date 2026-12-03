@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
@@ -170,7 +171,7 @@ export function CliLoginScreen() {
   const signInHref = `/signin?redirect=${encodeURIComponent(redirect)}`;
 
   return (
-    <main className="flex min-h-dvh items-center bg-canvas px-5 py-12 text-ink sm:px-6">
+    <FormPage role="main">
       <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
         <Link
           href="/"
@@ -266,6 +267,6 @@ export function CliLoginScreen() {
           </Plate>
         )}
       </div>
-    </main>
+    </FormPage>
   );
 }

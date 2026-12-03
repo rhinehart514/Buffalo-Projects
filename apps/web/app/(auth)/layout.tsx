@@ -15,7 +15,10 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <div className="bp-system relative min-h-dvh bg-canvas text-ink selection:bg-action/20">
         {/* The site's own bar, without search: here the page is the one task. */}
         <PublicShellNav search={false} />
-        <main id="main-content" className="relative z-10">
+        <main
+          id="main-content"
+          className="relative z-10 pt-[var(--layout-nav-offset)]"
+        >
           {children}
         </main>
       </div>

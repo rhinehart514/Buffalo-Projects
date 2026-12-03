@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { getOpportunity } from "@/opportunityActions/catalog";
 import styles from "@/opportunityActions/ui/OpportunityActions.module.css";
@@ -24,7 +25,7 @@ export default async function OpportunityPage({ params }: Props) {
   }
   const verification = await verifyOpportunity(opportunity);
   return (
-    <article className={styles["page"]}>
+    <FormPage wide>
       <Link className={styles["back"]} href="/start">
         All opportunities
       </Link>
@@ -151,6 +152,6 @@ export default async function OpportunityPage({ params }: Props) {
         </div>
         <StartAction opportunity={opportunity} verification={verification} />
       </div>
-    </article>
+    </FormPage>
   );
 }
