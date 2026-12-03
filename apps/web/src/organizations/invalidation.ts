@@ -5,6 +5,24 @@ import type { OrganizationRecordV1 } from "./contracts";
 import { expireOrganizationRecordWindow } from "@/lib/organizationRecordSync";
 import { invalidatePublicReadModel } from "@/lib/publicReadCache";
 
+/**
+ * The pages and reads that show an Organization. Job pages cache for a day
+ * and show what Organizations say about their roles; edits are rare, so
+ * clearing every job page beats tracking which roles changed.
+ */
+export function organizationProjectionPaths(
+  organization: Pick<OrganizationRecordV1, "id" | "slug">,
+): ReadonlyArray<readonly [string, "page"?]> {
+  return [
+    ["/organizations"],
+    [`/organizations/${organization.slug}`],
+    [`/api/organizations/${organization.slug}`],
+    [`/api/organizations/${organization.id}`],
+    [`/embed/organizations/${organization.id}`],
+    ["/jobs/[jobId]", "page"],
+  ];
+}
+
 /** Invalidate only after a repository operation has committed successfully. */
 export function invalidateOrganizationProjection(
   organization: OrganizationRecordV1,
@@ -13,11 +31,9 @@ export function invalidateOrganizationProjection(
   try {
     invalidateOrganizationPublicReads();
     revalidateTag(`organization:${organization.id}`, { expire: 0 });
-    revalidatePath("/organizations");
-    revalidatePath(`/organizations/${organization.slug}`);
-    revalidatePath(`/api/organizations/${organization.slug}`);
-    revalidatePath(`/api/organizations/${organization.id}`);
-    revalidatePath(`/embed/organizations/${organization.id}`);
+    for (const [path, type] of organizationProjectionPaths(organization)) {
+      revalidatePath(path, type);
+    }
   } catch {
     // Unit tests and dynamic handlers may not have a Next cache context.
   }
