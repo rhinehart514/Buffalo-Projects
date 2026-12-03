@@ -69,12 +69,12 @@ describe("CommandPalette", () => {
       within(pages)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["Jobs", "Events", "Organizations", "Asks", "Reports"]);
+    ).toEqual(["Jobs", "Events", "Organizations", "Reports"]);
     expect(activeOption(input)).toHaveTextContent("Jobs");
     expect(activeOption(input)).toHaveAttribute("aria-selected", "true");
   });
 
-  it("lists Builders in place of Asks while builder pages are public", () => {
+  it("lists Builders, and never an empty Asks, while builder pages are public", () => {
     renderPalette({ builders: true });
     expect(screen.getByRole("option", { name: "Builders" })).toBeVisible();
     expect(screen.queryByRole("option", { name: "Asks" })).toBeNull();

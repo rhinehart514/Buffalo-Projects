@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   PUBLIC_FOOTER_LINKS,
-  PUBLIC_UTILITY_LINKS,
+  shellPlaces,
 } from "@/components/public/publicNavigation";
 import * as builderDirectory from "@/composition/publicBuilderDirectory";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -157,9 +157,10 @@ describe("public discovery metadata", () => {
     // The footer's account slot is the email door when signed out, so no
     // public link points at a private account route, and none belongs in the
     // public discovery sitemap.
-    const publicHrefs = [...PUBLIC_UTILITY_LINKS, ...PUBLIC_FOOTER_LINKS].map(
-      ({ href }) => href,
-    );
+    const publicHrefs = [
+      ...shellPlaces({ builders: true }),
+      ...PUBLIC_FOOTER_LINKS,
+    ].map(({ href }) => href);
     const inheritedRoute =
       /^\/(?:app|join|b(?:\/|$)|api(?:\/|$)|mcp(?:\/|$)|targets(?:\/|$)|opportunities(?:\/|$))/;
     expect(publicHrefs.filter((href) => inheritedRoute.test(href))).toEqual([]);

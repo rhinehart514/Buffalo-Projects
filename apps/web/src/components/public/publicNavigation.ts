@@ -2,42 +2,16 @@ import { isAsksPath } from "@/components/public/asksIndex";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 
-// The two places in the one site bar, on the Map and off it: what is open in
-// WNY, and the people making things. Asks sit inside Builders because every
-// ask comes from a builder's Project. Cohorts and Spaces are in the footer.
 export const BUILDERS_PATH = "/builders";
 
-export const PUBLIC_UTILITY_LINKS = [
-  { href: "/", label: "Explore Buffalo" },
-  { href: BUILDERS_PATH, label: "Builders" },
-] as const;
-
-// Where a builder reads, joins or starts: the directory, a builder's page,
-// asks, and the two ways in.
+// Where a builder reads, joins or starts: the directory (with its asks view),
+// a builder's page, asks, and the two ways in.
 const BUILDER_PATH = /^\/(?:builders|b|grid|beta)(?:\/|$)/u;
-
-/**
- * Jobs and Events are views of discovery, including their detail routes.
- * Builders holds builder pages and asks.
- */
-export function isPublicNavigationCurrent(
-  href: string,
-  pathname: string,
-): boolean {
-  if (href === "/") {
-    return pathname === "/" || /^\/(?:jobs|events)(?:\/|$)/u.test(pathname);
-  }
-  if (href === BUILDERS_PATH) {
-    return BUILDER_PATH.test(pathname) || isAsksPath(pathname);
-  }
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 export type ShellPlaceKey =
   | "jobs"
   | "events"
   | "organizations"
-  | "asks"
   | "builders"
   | "reports"
   | "projects"
@@ -58,7 +32,6 @@ const ORGANIZATIONS: ShellPlace = {
   href: "/organizations",
   label: "Organizations",
 };
-const ASKS: ShellPlace = { key: "asks", href: "/asks", label: "Asks" };
 const BUILDERS: ShellPlace = {
   key: "builders",
   href: BUILDERS_PATH,
@@ -71,13 +44,19 @@ const REPORTS: ShellPlace = {
 };
 
 /**
- * The places in the sidebar, the phone menu and the command palette: five.
- * Asks live inside Builders while builder pages are public
- * (PUBLIC_PROFILES_OPEN); with them closed, Asks stands in its place, so
- * exactly one of the two is ever shown.
+ * The places every public page shows, in the sidebar, the top bar, the phone
+ * menu and the command palette, so a page reached from a shared link offers
+ * the same ways on. Builders, which holds the asks, shows only while builder
+ * pages are public (PUBLIC_PROFILES_OPEN); closed, it would open on nothing.
  */
 export function shellPlaces({ builders }: { builders: boolean }): ShellPlace[] {
-  return [JOBS, EVENTS, ORGANIZATIONS, builders ? BUILDERS : ASKS, REPORTS];
+  return [
+    JOBS,
+    EVENTS,
+    ORGANIZATIONS,
+    ...(builders ? [BUILDERS] : []),
+    REPORTS,
+  ];
 }
 
 /** A signed-in builder's own places, under "Yours" at the foot of the list. */
@@ -94,7 +73,6 @@ const SHELL_CURRENT: Record<ShellPlaceKey, (pathname: string) => boolean> = {
   jobs: (pathname) => /^\/(?:jobs|new-this-week)(?:\/|$)/u.test(pathname),
   events: (pathname) => /^\/(?:events|tonight)(?:\/|$)/u.test(pathname),
   organizations: (pathname) => /^\/organizations(?:\/|$)/u.test(pathname),
-  asks: isAsksPath,
   builders: (pathname) => BUILDER_PATH.test(pathname) || isAsksPath(pathname),
   reports: (pathname) => /^\/(?:reports|data)(?:\/|$)/u.test(pathname),
   projects: (pathname) =>

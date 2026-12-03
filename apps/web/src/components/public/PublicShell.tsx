@@ -38,7 +38,6 @@ import {
   FolderOpen,
   MagnifyingGlass,
   Menu,
-  MessageSquare,
   PanelRightOpen,
   Rss,
   Settings,
@@ -55,7 +54,6 @@ const PLACE_ICONS: Record<
   jobs: Briefcase,
   events: CalendarDots,
   organizations: Buildings,
-  asks: MessageSquare,
   builders: Users,
   reports: FileText,
   projects: FolderOpen,
@@ -319,7 +317,7 @@ export function PublicShell({
   if (ownChrome) {
     return (
       <div className={styles["shell"]} data-chrome="top">
-        <PublicShellNav />
+        <PublicShellNav builders={builders} />
         <div className={styles["body"]}>{children}</div>
       </div>
     );

@@ -2,6 +2,8 @@ import type { MapQuestion } from "./mapQuestions";
 import type { PublicMapFieldProjection } from "./projections";
 import { PublicMapShell } from "./PublicMapShell";
 
+import { publicProfilesOpen } from "@/domain/publicProfiles";
+
 export interface PublicMapPageProps {
   readonly field: PublicMapFieldProjection;
   readonly browseLinks?: readonly { href: string; label: string }[];
@@ -18,6 +20,7 @@ export function PublicMapPage({
   return (
     <PublicMapShell
       field={field}
+      builders={publicProfilesOpen()}
       nowIso={new Date().toISOString()}
       liveClock
       browseLinks={browseLinks}

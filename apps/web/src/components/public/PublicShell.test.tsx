@@ -47,12 +47,11 @@ function sidebar() {
 beforeEach(() => window.localStorage.clear());
 
 describe("shell places", () => {
-  it("shows exactly one of Builders and Asks, and the builder's own places apart", () => {
+  it("shows Builders only while builder pages are public, and the builder's own places apart", () => {
     expect(shellPlaces({ builders: false }).map((p) => p.label)).toEqual([
       "Jobs",
       "Events",
       "Organizations",
-      "Asks",
       "Reports",
     ]);
     expect(shellPlaces({ builders: true }).map((p) => p.label)).toEqual([
@@ -71,7 +70,7 @@ describe("shell places", () => {
   });
 
   it("holds each place's detail pages and nothing that only shares a prefix", () => {
-    const [jobs, events, organizations, asks, reports] = shellPlaces({
+    const [jobs, events, organizations, reports] = shellPlaces({
       builders: false,
     });
     const builders = shellPlaces({ builders: true })[3];
@@ -81,7 +80,6 @@ describe("shell places", () => {
     expect(isShellPlaceCurrent(organizations!, "/organizations/x/claim")).toBe(
       true,
     );
-    expect(isShellPlaceCurrent(asks!, "/asks/1")).toBe(true);
     expect(isShellPlaceCurrent(builders!, "/b/someone")).toBe(true);
     expect(isShellPlaceCurrent(builders!, "/asks/1")).toBe(true);
     expect(isShellPlaceCurrent(reports!, "/data/jobs")).toBe(true);
@@ -152,7 +150,9 @@ describe("PublicShell", () => {
     renderShell("/jobs");
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
     expect(within(nav).queryByRole("group", { name: "Yours" })).toBeNull();
-    expect(within(nav).getByRole("link", { name: "Asks" })).toBeVisible();
+    // Closed, the asks view would open on nothing, so neither is offered.
+    expect(within(nav).queryByRole("link", { name: "Asks" })).toBeNull();
+    expect(within(nav).queryByRole("link", { name: "Builders" })).toBeNull();
   });
 
   it("folds to the rail, remembers it, and unfolds", async () => {

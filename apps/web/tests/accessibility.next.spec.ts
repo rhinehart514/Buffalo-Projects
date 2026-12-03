@@ -141,7 +141,9 @@ test.describe("Accessibility — Keyboard Navigation", () => {
   test("focus visible on interactive elements", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    const explore = page.getByRole("link", { name: "Explore Buffalo" });
+    const explore = page
+      .locator("header[data-public-shell-nav]")
+      .getByRole("link", { name: "Jobs" });
     await expect(explore).toBeVisible();
     await page.getByRole("link", { name: "Buffalo Projects home" }).focus();
     await page.keyboard.press("Tab");
