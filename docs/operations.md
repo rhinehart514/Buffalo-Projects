@@ -28,7 +28,7 @@ Production is Firebase App Hosting: backend `web`, `us-central1`, project `buffa
 
 - `apphosting.yaml` at the repository root is the App Hosting config. The backend's root is the repository, because the Next.js adapter wants a lockfile beside the app; the build is `pnpm run build` and the server is Next's standalone output via `apps/web/scripts/start-standalone.mjs`.
 - Every value lives in Secret Manager under its env name; `apphosting.yaml` only names it. To change one: `gcloud secrets versions add NAME --data-file=-`, then roll out. A new secret also needs `firebase apphosting:secrets:grantaccess NAME --backend web`.
-- Roll out by hand with `firebase apphosting:rollouts:create web --git-branch main`.
+- The backend has no connected repository, so every rollout uploads source: from a clean checkout of `main`, `firebase deploy --only apphosting:web --project buffalo-projects-4ca32`. It uploads what is checked out, minus `.gitignore`. The daily refresh does the same after it publishes a snapshot, because jobs are baked into the build.
 - pnpm overrides live in `pnpm-workspace.yaml`, and the root `package.json` keeps an empty `dependencies`: App Hosting rewrites `package.json` before installing, which drops the `pnpm` field and turns a missing `dependencies` into null.
 - The build runs no tests; the pre-push hook already did. A `--no-verify` push therefore deploys untested code.
 - Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh` (UTC schedules, bearer `CRON_SECRET` from Secret Manager). A new job is created paused; `--resume` turns every job on.
