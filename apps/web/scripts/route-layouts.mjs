@@ -70,6 +70,8 @@ export const EXEMPT = [
   "/vision", // the Vision art palette
   "/vision/[piece]",
   "/events/[eventId]/stage", // projection screen for the room
+  "/events", // the full-screen map; its list lives in the map's own panel
+  "/jobs",
 ];
 
 /** Every page.tsx under app, with the layout.tsx files above it. */

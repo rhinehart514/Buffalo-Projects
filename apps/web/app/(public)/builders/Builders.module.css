@@ -1,165 +1,14 @@
-/* Published builders. Rows are set apart by room and a hover ground; a wide
-   window flows them into more columns instead of wider rows. */
-.page {
-  min-height: calc(100dvh - 56px);
-  background: var(--color-canvas);
-  color: var(--color-ink);
-}
-
-.frame {
-  padding-inline: 16px;
-}
-
-.hero {
-  padding-block: 32px 24px;
-}
-
-.title {
-  margin: 16px 0 0;
-  font-size: clamp(var(--text-page), 3.6vw + 1rem, 4rem);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-}
-
-.lede {
-  max-width: 38rem;
-  margin: 12px 0 0;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: var(--color-ink-2);
-}
-
-.section {
-  padding-block: 8px 72px;
-}
-
-.resultCount {
-  margin: 0 0 8px;
-  font-size: var(--text-body);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-2);
-}
-
-.list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
-  gap: 8px 32px;
-  margin: 0 -16px;
-  padding: 0;
-  list-style: none;
-}
-
-.builder {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  padding: 16px;
-  border-radius: var(--radius-control);
-  transition:
-    background-color var(--duration-micro) ease-out,
-    box-shadow var(--duration-micro) ease-out;
-}
-
-@media (hover: hover) {
-  .builder:hover {
-    background: var(--color-card);
-    box-shadow: 0 0 transparent;
-  }
-}
-
-.builder h2 {
-  margin: 0;
-  font-size: var(--text-title);
-  line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
-}
-
-.builder h2 a {
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .builder h2 a:hover {
-    color: var(--color-link);
-  }
-}
-
-.handle {
-  margin: 2px 0 0;
-  font-family: inherit;
-  font-size: var(--text-meta);
-  color: var(--color-ink-2);
-}
-
-.oneLiner {
-  max-width: 40rem;
-  margin: 8px 0 0;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: var(--color-ink);
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tags li {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--color-hover);
-  font-size: var(--text-meta);
-  line-height: var(--leading-body);
-  color: var(--color-ink-2);
-}
-
-.record {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-}
-
-.recordMeta {
-  margin: 0;
-  font-family: inherit;
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-2);
-}
-
-.projects {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-body);
-}
-
-.projects a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-}
-
-.projects a,
-.textLink {
-  color: var(--color-link);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
+/* The builders index: IndexPage draws the frame and the rows. What is left
+   is the way in when no one has published, and the failed read. */
 
 .textLink {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  color: var(--color-link);
   font-size: var(--text-body);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .empty {
@@ -169,7 +18,7 @@
 
 .empty h2 {
   margin: 0;
-  font-size: clamp(var(--text-title), 2.4vw, 2rem);
+  font-size: var(--text-title);
   line-height: var(--leading-snug);
   letter-spacing: var(--tracking-display);
 }
@@ -198,49 +47,10 @@
 
 .empty .reasons p {
   margin: 4px 0 0;
-  font-size: var(--text-body);
 }
 
 .empty .aside {
   margin: 0;
-  font-size: var(--text-body);
-}
-
-.asks {
-  max-width: 40rem;
-  margin-bottom: 48px;
-}
-
-.asks h2 {
-  margin: 0;
-  font-size: var(--text-title);
-  line-height: var(--leading-snug);
-}
-
-.asks ul {
-  display: grid;
-  gap: 16px;
-  margin: 16px 0 8px;
-  padding: 0;
-  list-style: none;
-}
-
-.asks li a {
-  color: var(--color-ink);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .asks li a:hover {
-    color: var(--color-link);
-  }
-}
-
-.asks li p {
-  margin: 2px 0 0;
-  font-size: var(--text-meta);
-  color: var(--color-ink-2);
 }
 
 .actions {
@@ -249,25 +59,4 @@
   align-items: center;
   gap: 8px 24px;
   margin-top: 24px;
-}
-
-.page a:focus-visible {
-  outline: 2px solid var(--color-live);
-  outline-offset: 3px;
-}
-
-@media (min-width: 768px) {
-  .frame {
-    padding-inline: 40px;
-  }
-
-  .hero {
-    padding-block: 48px 32px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .frame {
-    padding-inline: 64px;
-  }
 }

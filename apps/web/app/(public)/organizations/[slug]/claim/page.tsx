@@ -7,6 +7,7 @@ import styles from "../../OrganizationForms.module.css";
 
 import { ClaimOrganizationScreen } from "./ClaimOrganizationScreen";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
@@ -56,23 +57,25 @@ export default async function ClaimOrganizationPage({ params }: Props) {
   }
 
   return (
-    <article className={cn(styles["page"], "bp-system")}>
-      <div className={styles["shell"]}>
-        <Link
-          className={styles["back"]}
-          href={`/organizations/${encodeURIComponent(organization.slug)}`}
-        >
-          <span aria-hidden="true">←</span> {organization.displayName}
-        </Link>
-        <ClaimOrganizationScreen
-          organization={{
-            displayName: organization.displayName,
-            revision: organization.revision,
-            slug: organization.slug,
-          }}
-        />
-        <ClaimPreview projection={projection} />
-      </div>
-    </article>
+    <FormPage variant="band" align="top" maxWidth={640}>
+      <article className={cn(styles["page"], "bp-system")}>
+        <div className={styles["shell"]}>
+          <Link
+            className={styles["back"]}
+            href={`/organizations/${encodeURIComponent(organization.slug)}`}
+          >
+            <span aria-hidden="true">←</span> {organization.displayName}
+          </Link>
+          <ClaimOrganizationScreen
+            organization={{
+              displayName: organization.displayName,
+              revision: organization.revision,
+              slug: organization.slug,
+            }}
+          />
+          <ClaimPreview projection={projection} />
+        </div>
+      </article>
+    </FormPage>
   );
 }

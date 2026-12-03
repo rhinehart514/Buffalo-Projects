@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { CorrectionsPreview } from "../../FormPreview";
 import styles from "../../OrganizationForms.module.css";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { ButtonLink } from "@/components/ui/Button";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
@@ -68,52 +69,54 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
       };
 
   return (
-    <article className={cn(styles["page"], "bp-system")}>
-      <div className={styles["shell"]}>
-        <Link className={styles["back"]} href={page}>
-          <span aria-hidden="true">←</span> {organization.displayName}
-        </Link>
-        <header className={styles["head"]}>
-          <p className={styles["eyebrow"]}>Corrections</p>
-          <h1 className={styles["title"]}>
-            Fix something on {organization.displayName}’s page
-          </h1>
-          <p className={styles["lede"]}>
-            Roles and events come from the sites that posted them. Tell us
-            what’s wrong and where it’s right, and we fix it and keep the credit
-            with that source.
-          </p>
-        </header>
-
-        <section className={styles["plate"]} aria-label="Ways to fix it">
-          <div className={styles["section"]}>
-            <h2>Something listed is wrong</h2>
-            <p>
-              Send the page or role that’s wrong and a link that shows it right.
-              This opens your email app, addressed to {CORRECTIONS_EMAIL}. We
-              reply from the same address.
+    <FormPage variant="band" align="top" maxWidth={640}>
+      <article className={cn(styles["page"], "bp-system")}>
+        <div className={styles["shell"]}>
+          <Link className={styles["back"]} href={page}>
+            <span aria-hidden="true">←</span> {organization.displayName}
+          </Link>
+          <header className={styles["head"]}>
+            <p className={styles["eyebrow"]}>Corrections</p>
+            <h1 className={styles["title"]}>
+              Fix something on {organization.displayName}’s page
+            </h1>
+            <p className={styles["lede"]}>
+              Roles and events come from the sites that posted them. Tell us
+              what’s wrong and where it’s right, and we fix it and keep the
+              credit with that source.
             </p>
-            <div className={styles["actions"]}>
-              <ButtonLink
-                href={`mailto:${CORRECTIONS_EMAIL}?subject=${subject}`}
-              >
-                Email a correction
-              </ButtonLink>
-            </div>
-          </div>
+          </header>
 
-          <div className={styles["section"]}>
-            <h2>Work there?</h2>
-            <p>{team.body}</p>
-            <div className={styles["actions"]}>
-              <Link className={styles["textLink"]} href={team.href}>
-                {team.label} <span aria-hidden="true">→</span>
-              </Link>
+          <section className={styles["plate"]} aria-label="Ways to fix it">
+            <div className={styles["section"]}>
+              <h2>Something listed is wrong</h2>
+              <p>
+                Send the page or role that’s wrong and a link that shows it
+                right. This opens your email app, addressed to{" "}
+                {CORRECTIONS_EMAIL}. We reply from the same address.
+              </p>
+              <div className={styles["actions"]}>
+                <ButtonLink
+                  href={`mailto:${CORRECTIONS_EMAIL}?subject=${subject}`}
+                >
+                  Email a correction
+                </ButtonLink>
+              </div>
             </div>
-          </div>
-        </section>
-        <CorrectionsPreview projection={projection} />
-      </div>
-    </article>
+
+            <div className={styles["section"]}>
+              <h2>Work there?</h2>
+              <p>{team.body}</p>
+              <div className={styles["actions"]}>
+                <Link className={styles["textLink"]} href={team.href}>
+                  {team.label} <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </div>
+          </section>
+          <CorrectionsPreview projection={projection} />
+        </div>
+      </article>
+    </FormPage>
   );
 }

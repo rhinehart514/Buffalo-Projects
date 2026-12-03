@@ -81,7 +81,7 @@ export default async function AiEventsBuffaloGuide() {
     >
       <UpcomingTechEvents upcoming={upcoming} heading="Coming up in Buffalo" />
       <section>
-        <h2 className="text-number font-medium tracking-display text-ink">
+        <h2 className="text-body font-medium text-ink">
           Browse upcoming events by topic
         </h2>
         <p className="mt-4">
@@ -108,7 +108,7 @@ export default async function AiEventsBuffaloGuide() {
         </ul>
       </section>
       <section>
-        <h2 className="text-number font-medium tracking-display text-ink">
+        <h2 className="text-body font-medium text-ink">
           A calendar is a map, not an ownership claim
         </h2>
         <p className="mt-4">

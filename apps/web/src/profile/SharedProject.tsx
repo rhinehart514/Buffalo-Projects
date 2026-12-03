@@ -9,6 +9,7 @@ import { Line } from "./OfferingComposer";
 import local from "./SharedProject.module.css";
 import { addressLabel, firstOf, sentOn } from "./sharedProjectWords";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
@@ -117,18 +118,23 @@ export function SharedProject({
 
   if (view.ended) {
     return (
-      <div className={styles["screen"]} data-instrument="">
-        <main className={cn(local["page"], local["ended"])}>
-          <h1 className={local["endedTitle"]}>
-            {view.from} stopped sharing this.
-          </h1>
-          <p className={local["sub"]}>
-            {view.ended === "expired"
-              ? "The link ran out. Ask them for a new one if you still want to see it."
-              : "Ask them for a new link if you still want to see it."}
-          </p>
-        </main>
-      </div>
+      <FormPage variant="band" align="top" maxWidth={600}>
+        <div
+          className={cn(styles["screen"], local["screen"])}
+          data-instrument=""
+        >
+          <div className={cn(local["page"], local["ended"])}>
+            <h1 className={local["endedTitle"]}>
+              {view.from} stopped sharing this.
+            </h1>
+            <p className={local["sub"]}>
+              {view.ended === "expired"
+                ? "The link ran out. Ask them for a new one if you still want to see it."
+                : "Ask them for a new link if you still want to see it."}
+            </p>
+          </div>
+        </div>
+      </FormPage>
     );
   }
 
@@ -137,178 +143,180 @@ export function SharedProject({
   const showForm = view.canAsk && (!asked || askingMore);
 
   return (
-    <div className={styles["screen"]} data-instrument="">
-      <main className={local["page"]}>
-        <div className={local["message"]}>
-          <div className={local["from"]}>
-            <Face
-              person={{
-                name: view.from,
-                initials: initials(view.from),
-                photo: null,
-              }}
-              size={44}
-            />
-            <p className={local["fromWords"]}>
-              <span className={local["sender"]}>{view.from}</span> sent you a
-              project
-              {sent ? (
-                <span className={local["when"]}>
-                  <time dateTime={sent.at}>{sentOn(sent.at)}</time>
-                </span>
-              ) : null}
-            </p>
+    <FormPage variant="band" align="top" maxWidth={600}>
+      <div className={cn(styles["screen"], local["screen"])} data-instrument="">
+        <div className={local["page"]}>
+          <div className={local["message"]}>
+            <div className={local["from"]}>
+              <Face
+                person={{
+                  name: view.from,
+                  initials: initials(view.from),
+                  photo: null,
+                }}
+                size={44}
+              />
+              <p className={local["fromWords"]}>
+                <span className={local["sender"]}>{view.from}</span> sent you a
+                project
+                {sent ? (
+                  <span className={local["when"]}>
+                    <time dateTime={sent.at}>{sentOn(sent.at)}</time>
+                  </span>
+                ) : null}
+              </p>
+            </div>
+
+            {view.note ? (
+              <blockquote className={local["note"]}>
+                <p>{view.note}</p>
+              </blockquote>
+            ) : null}
           </div>
 
-          {view.note ? (
-            <blockquote className={local["note"]}>
-              <p>{view.note}</p>
-            </blockquote>
-          ) : null}
-        </div>
-
-        <article className={local["project"]}>
-          <header className={local["head"]}>
-            <h1 className={local["name"]}>{project?.name ?? view.subject}</h1>
-            {project?.sub ? (
-              <p className={local["sub"]}>{project.sub}</p>
+          <article className={local["project"]}>
+            <header className={local["head"]}>
+              <h1 className={local["name"]}>{project?.name ?? view.subject}</h1>
+              {project?.sub ? (
+                <p className={local["sub"]}>{project.sub}</p>
+              ) : null}
+            </header>
+            {project?.picture ? (
+              <ProjectPicture src={`${base}/picture`} name={project.name} />
             ) : null}
-          </header>
-          {project?.picture ? (
-            <ProjectPicture src={`${base}/picture`} name={project.name} />
-          ) : null}
-          {opens && project?.openUrl ? (
-            <div className={local["open"]}>
-              <a
-                href={project.openUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={cn(styles["primary"], local["openMove"])}
-              >
-                Open {project.name}
-                <Icon name="external" size={14} />
-                <span className={styles["srOnly"]}> in a new tab</span>
-              </a>
-              <span className={local["where"]}>{where}</span>
-            </div>
-          ) : null}
-        </article>
-
-        {project && project.facts.length > 0 ? (
-          <section className={local["part"]}>
-            <h2 className={local["label"]}>What stands behind it</h2>
-            <ul className={local["facts"]}>
-              {project.facts.map((fact) => (
-                <li key={fact.says}>
-                  <span>{fact.says}</span>
-                  <span className={local["behind"]}>{fact.behind}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {view.canAsk ? (
-          <section className={local["part"]}>
-            <h2 className={local["label"]}>Reply to {first}</h2>
-            {asked && !askingMore ? (
-              <div className={local["asked"]}>
-                <p className={local["question"]}>{asked.question}</p>
-                <p className={local["quiet"]}>
-                  {first} has your question. Keep this link: the answer appears
-                  there.
-                </p>
-                <Input
-                  variant="surface"
-                  readOnly
-                  value={asked.url}
-                  aria-label="Your link to the answer"
-                  className={cn(sheet["text"], local["linkText"])}
-                  onFocus={(event) => event.currentTarget.select()}
-                />
-                <button
-                  type="button"
-                  className={local["textMove"]}
-                  onClick={() => setAskingMore(true)}
+            {opens && project?.openUrl ? (
+              <div className={local["open"]}>
+                <a
+                  href={project.openUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={cn(styles["primary"], local["openMove"])}
                 >
-                  Ask something else
-                </button>
+                  Open {project.name}
+                  <Icon name="external" size={14} />
+                  <span className={styles["srOnly"]}> in a new tab</span>
+                </a>
+                <span className={local["where"]}>{where}</span>
               </div>
             ) : null}
-            {showForm ? (
-              <form
-                className={local["askForm"]}
-                noValidate
-                onSubmit={(event) => void ask(event)}
-              >
-                <div className={local["askRow"]}>
+          </article>
+
+          {project && project.facts.length > 0 ? (
+            <section className={local["part"]}>
+              <h2 className={local["label"]}>What stands behind it</h2>
+              <ul className={local["facts"]}>
+                {project.facts.map((fact) => (
+                  <li key={fact.says}>
+                    <span>{fact.says}</span>
+                    <span className={local["behind"]}>{fact.behind}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {view.canAsk ? (
+            <section className={local["part"]}>
+              <h2 className={local["label"]}>Reply to {first}</h2>
+              {asked && !askingMore ? (
+                <div className={local["asked"]}>
+                  <p className={local["question"]}>{asked.question}</p>
+                  <p className={local["quiet"]}>
+                    {first} has your question. Keep this link: the answer
+                    appears there.
+                  </p>
                   <Input
                     variant="surface"
-                    className={sheet["text"]}
-                    maxLength={300}
-                    autoComplete="off"
-                    placeholder={`Ask ${first} a question`}
-                    aria-label={`Ask ${first} a question`}
-                    aria-invalid={Boolean(problem)}
-                    value={question}
-                    onChange={(event) => {
-                      setQuestion(event.target.value);
-                      setProblem(null);
-                    }}
+                    readOnly
+                    value={asked.url}
+                    aria-label="Your link to the answer"
+                    className={cn(sheet["text"], local["linkText"])}
+                    onFocus={(event) => event.currentTarget.select()}
                   />
-                  <Button
-                    variant={opens ? "move-quiet" : "move"}
-                    type="submit"
-                    working={busy ? "Sending" : undefined}
+                  <button
+                    type="button"
+                    className={local["textMove"]}
+                    onClick={() => setAskingMore(true)}
                   >
-                    Ask
-                  </Button>
+                    Ask something else
+                  </button>
                 </div>
-                {problem ? (
-                  <p className={local["problem"]} role="alert">
-                    {problem}
-                  </p>
-                ) : null}
-              </form>
-            ) : null}
-            <div className={local["moves"]}>
-              {wouldUse ? (
-                <span className={local["said"]}>
-                  <Icon name="check" size={14} />
-                  {first} knows you’d use this
-                </span>
-              ) : (
-                <Button variant="move-quiet" size="sm" onClick={sayWouldUse}>
-                  I’d use this
-                </Button>
-              )}
-              {view.canPassOn ? (
-                <Button
-                  variant="move-quiet"
-                  size="sm"
-                  onClick={() => setPassing(true)}
-                >
-                  Pass it on
-                </Button>
               ) : null}
-            </div>
-          </section>
-        ) : null}
+              {showForm ? (
+                <form
+                  className={local["askForm"]}
+                  noValidate
+                  onSubmit={(event) => void ask(event)}
+                >
+                  <div className={local["askRow"]}>
+                    <Input
+                      variant="surface"
+                      className={sheet["text"]}
+                      maxLength={300}
+                      autoComplete="off"
+                      placeholder={`Ask ${first} a question`}
+                      aria-label={`Ask ${first} a question`}
+                      aria-invalid={Boolean(problem)}
+                      value={question}
+                      onChange={(event) => {
+                        setQuestion(event.target.value);
+                        setProblem(null);
+                      }}
+                    />
+                    <Button
+                      variant={opens ? "move-quiet" : "move"}
+                      type="submit"
+                      working={busy ? "Sending" : undefined}
+                    >
+                      Ask
+                    </Button>
+                  </div>
+                  {problem ? (
+                    <p className={local["problem"]} role="alert">
+                      {problem}
+                    </p>
+                  ) : null}
+                </form>
+              ) : null}
+              <div className={local["moves"]}>
+                {wouldUse ? (
+                  <span className={local["said"]}>
+                    <Icon name="check" size={14} />
+                    {first} knows you’d use this
+                  </span>
+                ) : (
+                  <Button variant="move-quiet" size="sm" onClick={sayWouldUse}>
+                    I’d use this
+                  </Button>
+                )}
+                {view.canPassOn ? (
+                  <Button
+                    variant="move-quiet"
+                    size="sm"
+                    onClick={() => setPassing(true)}
+                  >
+                    Pass it on
+                  </Button>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
 
-        <p className={local["foot"]}>
-          Shared through <a href="/">Buffalo Projects</a>. No account needed.{" "}
-          {first} sees when you open this page.
-        </p>
-      </main>
-      {passing ? (
-        <PassOn
-          base={base}
-          first={first}
-          name={project?.name ?? view.subject}
-          onClose={() => setPassing(false)}
-        />
-      ) : null}
-    </div>
+          <p className={local["foot"]}>
+            Shared through <a href="/">Buffalo Projects</a>. No account needed.{" "}
+            {first} sees when you open this page.
+          </p>
+        </div>
+        {passing ? (
+          <PassOn
+            base={base}
+            first={first}
+            name={project?.name ?? view.subject}
+            onClose={() => setPassing(false)}
+          />
+        ) : null}
+      </div>
+    </FormPage>
   );
 }
 

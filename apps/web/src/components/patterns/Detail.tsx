@@ -16,6 +16,7 @@ export function DetailPage({
   trail,
   actions,
   side,
+  sideFirst = false,
   children,
 }: {
   /** Where this record sits, outermost first; the last is this record. */
@@ -25,6 +26,9 @@ export function DetailPage({
   /** The record's properties. Without them the page is Read: one centred
    * column for a report, guide or doc. */
   side?: ReactNode;
+  /** Below 1024px, put the side before the reading column: a role's or an
+   * event's way to apply belongs on the first screen of a phone. */
+  sideFirst?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -35,7 +39,9 @@ export function DetailPage({
             <li key={`${step.label}-${index}`}>
               {index > 0 ? <Icon name="chevronRight" size={12} /> : null}
               {step.href && index < trail.length - 1 ? (
-                <Link href={step.href}>{step.label}</Link>
+                <Link href={step.href} transitionTypes={["nav-back"]}>
+                  {step.label}
+                </Link>
               ) : (
                 <span
                   aria-current={index === trail.length - 1 ? "page" : undefined}
@@ -48,7 +54,11 @@ export function DetailPage({
         </ol>
         {actions ? <div className={styles["barActions"]}>{actions}</div> : null}
       </nav>
-      <div className={styles["panes"]} data-read={side ? undefined : ""}>
+      <div
+        className={styles["panes"]}
+        data-read={side ? undefined : ""}
+        data-side-first={side && sideFirst ? "" : undefined}
+      >
         <div className={styles["main"]}>{children}</div>
         {side ? (
           <aside className={styles["side"]} aria-label="Properties">

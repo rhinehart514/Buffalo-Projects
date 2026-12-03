@@ -1,85 +1,36 @@
-.page {
-  min-height: calc(100dvh - 56px);
-  color: var(--color-ink);
-  background: var(--color-canvas);
-  font-family: var(--font-sans);
-}
-.wrap {
-  width: 100%;
-  max-width: 1280px;
-  margin: auto;
-  padding: 32px 48px 80px;
-}
-.back {
-  display: inline-flex;
+/*
+ * A role or an event inside the Detail layout. The layout draws the trail,
+ * the columns, the head and the section strips; this module keeps only what
+ * is a role's or event's own: the facts table, notices, the posting's text
+ * and the actions down the side. `.description` is also read by the jobs
+ * peek, so it stays as it is.
+ */
+
+.top {
+  display: flex;
   align-items: center;
-  min-height: var(--size-control);
-  gap: 8px;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: 20px;
-  text-decoration: none;
-  transition: color 120ms;
-}
-@media (hover: hover) {
-  .back:hover {
-    color: var(--color-ink);
-  }
-}
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 176px;
-  gap: 48px;
-  align-items: center;
-  padding: 40px 0 48px;
-}
-.card {
-  min-width: 0;
-}
-.copy {
-  min-width: 0;
-  padding: 0;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 .eyebrow {
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
-  line-height: 16px;
+  line-height: var(--leading-ui);
   font-weight: var(--font-weight-medium);
-}
-.title {
-  max-width: 20ch;
-  margin: 16px 0 0;
-  font-size: clamp(40px, 4.5vw, 64px);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  font-weight: var(--font-weight-medium);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.title[data-long-title="true"] {
-  font-size: clamp(32px, 3.8vw, 48px);
-  line-height: var(--leading-tight);
-}
-.subtitle {
-  margin: 24px 0 0;
-  font-size: var(--text-title);
-  line-height: 28px;
-  color: var(--color-ink);
 }
 .summary {
   max-width: 60ch;
-  margin: 16px 0 0;
+  margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-body);
 }
 .employerLink {
   display: flex;
   align-items: center;
   width: fit-content;
   min-height: var(--size-control);
-  margin-top: 8px;
   color: var(--color-link);
   text-decoration: none;
 }
@@ -89,8 +40,10 @@
 .figure {
   display: grid;
   gap: 8px;
-  align-content: start;
   margin: 0;
+}
+.figure[data-kind="event"] {
+  margin-bottom: 32px;
 }
 .credit {
   color: var(--color-ink-2);
@@ -103,11 +56,20 @@
 .media {
   display: grid;
   place-items: center;
-  width: 176px;
-  height: 176px;
   overflow: hidden;
-  border-radius: 24px;
+  border: 1px solid var(--color-line);
   background: var(--color-card);
+}
+.figure[data-kind="job"] .media {
+  width: var(--size-cta);
+  height: var(--size-cta);
+  border-radius: var(--radius-well);
+}
+.figure[data-kind="event"] .media {
+  width: 100%;
+  aspect-ratio: 4/3;
+  max-height: 420px;
+  border-radius: var(--radius-card);
 }
 .media img {
   width: 100%;
@@ -119,43 +81,18 @@
   height: 70%;
   object-fit: contain;
 }
-.hero[data-has-media="false"] {
-  grid-template-columns: minmax(0, 1fr);
-}
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  align-items: start;
-  gap: 80px;
-  margin-top: 48px;
-}
-.main {
-  display: grid;
-  gap: 48px;
-  min-width: 0;
-}
-.section {
-  padding: 0;
-}
-.section h2 {
-  margin: 0;
-  font-size: var(--text-number);
-  line-height: 32px;
-  letter-spacing: var(--tracking-display);
-  font-weight: var(--font-weight-medium);
-}
+
 .sectionLead {
-  margin: 8px 0 24px;
+  margin: 12px 8px 8px;
   color: var(--color-ink-2);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-body);
 }
-/* Facts read as one table without rules: every row shares the label column,
-   and spacing alone separates the rows. */
+/* Facts read as one table: every row shares the label column and a hairline
+   parts the rows, as the layout's own rows do. */
 .facts {
   --fact-label: 160px;
   display: grid;
-  gap: 4px;
   margin: 0;
 }
 .fact {
@@ -163,9 +100,13 @@
   grid-template-columns: var(--fact-label) minmax(0, 1fr);
   align-items: baseline;
   gap: 24px;
-  padding: 8px 0;
+  padding: 8px;
+  border-bottom: 1px solid var(--color-line);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-body);
+}
+.fact:last-child {
+  border-bottom: 0;
 }
 .fact dt {
   color: var(--color-ink-2);
@@ -177,43 +118,53 @@
   font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
+.notice {
+  margin-top: 16px;
+  padding: 0 8px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+/* ── The side: what to do next ───────────────────────── */
+
 .aside {
-  position: sticky;
-  top: 80px;
+  display: grid;
+  align-content: start;
+  min-width: 0;
 }
 .asideTitle {
   margin: 0;
-  font-size: var(--text-number);
-  line-height: 32px;
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
 }
 .trust {
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-body);
 }
 .primary,
 .secondary {
   display: flex;
   width: 100%;
   min-height: var(--size-control);
-  margin-top: 16px;
+  margin-top: 12px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 6px 12px;
   border-radius: var(--radius-control);
   font-size: var(--text-body);
-  line-height: 24px;
+  line-height: var(--leading-ui);
   font-weight: var(--font-weight-medium);
   text-align: center;
   text-decoration: none;
   transition:
-    background-color 120ms,
-    color 120ms,
-    transform 120ms;
+    background-color var(--duration-micro),
+    color var(--duration-micro),
+    transform var(--duration-micro);
 }
 .primary {
   color: var(--color-inverse);
@@ -228,7 +179,7 @@
 .secondary {
   color: var(--color-ink);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 @media (hover: hover) {
   .secondary:hover {
@@ -243,7 +194,7 @@
   margin: 8px 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
-  line-height: 16px;
+  line-height: var(--leading-ui);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -256,23 +207,17 @@
   display: flex;
   align-items: center;
   min-height: var(--size-control);
-  padding: 8px 0;
+  padding: 6px 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-ui);
   text-decoration: none;
-  transition: color 120ms;
+  transition: color var(--duration-micro);
 }
 @media (hover: hover) {
   .links a:hover {
     color: var(--color-link);
   }
-}
-.notice {
-  margin-top: 24px;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: 20px;
 }
 .description {
   margin-top: 48px;
@@ -311,7 +256,7 @@
   margin: 0 0 16px;
   color: var(--color-ink-2);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-body);
 }
 .skillGroup + .skillGroup {
   margin-top: 24px;
@@ -319,7 +264,7 @@
 .skillGroup h4 {
   margin: 0 0 8px;
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-body);
   font-weight: var(--font-weight-medium);
 }
 .skillGroup ul {
@@ -332,7 +277,7 @@
   gap: 4px;
   padding: 8px 0;
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-body);
 }
 .skillGroup blockquote {
   margin: 0;
@@ -342,113 +287,15 @@
   margin-top: 24px;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
-  line-height: 16px;
+  line-height: var(--leading-ui);
 }
-.back:focus-visible,
 .primary:focus-visible,
 .secondary:focus-visible,
 .links a:focus-visible {
   outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
-.page[data-kind="event"] .hero {
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.8fr);
-}
-.page[data-kind="event"] .media {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4/3;
-  border: 0;
-}
-.page[data-kind="event"] .title {
-  max-width: 16ch;
-  font-size: clamp(40px, 4vw, 56px);
-}
-.page[data-kind="event"] .hero[data-has-media="false"] {
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .hero,
-  .body {
-    animation: detailEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-  .body {
-    animation-delay: 60ms;
-  }
-}
-@keyframes detailEnter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@media (max-width: 1023px) {
-  .wrap {
-    padding-inline: 32px;
-  }
-  .body {
-    gap: 40px;
-  }
-  .hero {
-    gap: 32px;
-  }
-  .page[data-kind="event"] .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 0.8fr);
-  }
-}
 @media (max-width: 767px) {
-  .wrap {
-    padding: 16px 24px 64px;
-  }
-  .hero,
-  .page[data-kind="event"] .hero {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 24px 0 32px;
-  }
-  .figure {
-    grid-row: 1;
-  }
-  .media {
-    width: 80px;
-    height: 80px;
-    border-radius: 16px;
-  }
-  .page[data-kind="event"] .figure {
-    grid-row: auto;
-  }
-  .page[data-kind="event"] .media {
-    max-height: 320px;
-    border-radius: 24px;
-  }
-  .title,
-  .title[data-long-title="true"],
-  .page[data-kind="event"] .title {
-    font-size: var(--text-page);
-    line-height: 40px;
-  }
-  .subtitle {
-    margin-top: 16px;
-    font-size: var(--text-body);
-    line-height: 24px;
-  }
-  .body {
-    grid-template-columns: 1fr;
-    gap: 32px;
-    margin-top: 32px;
-  }
-  .aside {
-    position: static;
-    order: -1;
-  }
-  /* A page that leads with what it's for (a lineup) keeps it first on a phone. */
-  .body[data-first] .aside {
-    order: 0;
-  }
   .facts {
     --fact-label: 112px;
   }
@@ -457,16 +304,16 @@
   }
 }
 @media (pointer: coarse) {
-  .back,
   .primary,
   .secondary,
   .links a {
-    min-height: 44px;
+    min-height: var(--size-touch);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page * {
-    animation: none;
+  .primary,
+  .secondary,
+  .links a {
     transition: none;
   }
 }

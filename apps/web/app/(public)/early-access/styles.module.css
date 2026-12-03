@@ -1,5 +1,5 @@
-/* Asking to test with Buffalo Projects: what it is on the leading side, the
-   form on one white plate beside it from 1024px. */
+/* Asking to test with Buffalo Projects: what it is, then the form on one
+   white plate below it. FormPage sets the column and its gutters. */
 .page {
   --ink: var(--color-ink);
   --muted: var(--color-ink-2);
@@ -7,9 +7,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 32px;
-  min-height: calc(100dvh - 56px);
-  padding: 32px 16px 64px;
-  background: var(--color-canvas);
   color: var(--ink);
 }
 .hero {
@@ -17,8 +14,8 @@
 }
 .hero h1 {
   margin: 0;
-  font-size: clamp(var(--text-page), 3.4vw + 12px, 64px);
-  line-height: var(--leading-tight);
+  font-size: var(--text-hero);
+  line-height: var(--text-hero--line-height);
   letter-spacing: var(--tracking-display);
   font-weight: var(--font-weight-medium);
   text-wrap: balance;
@@ -64,44 +61,6 @@
   color: var(--muted);
   font-weight: var(--font-weight-normal);
 }
-.field input,
-.field textarea {
-  width: 100%;
-  min-height: var(--size-control);
-  padding: 8px 14px;
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-card);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  box-shadow: none;
-}
-.field textarea {
-  min-height: 112px;
-}
-.field input::placeholder,
-.field textarea::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-.consent {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding-block: 4px;
-  color: var(--muted);
-  font-size: var(--text-meta);
-  line-height: var(--leading-body);
-  cursor: pointer;
-}
-.consent input {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  accent-color: var(--blue-ink);
-}
 .consent a,
 .fine a {
   text-decoration: underline;
@@ -115,7 +74,6 @@
 }
 .submit {
   width: 100%;
-  min-height: 44px;
 }
 .honey {
   position: absolute;
@@ -155,15 +113,7 @@
   outline: 2px solid var(--color-live);
   outline-offset: 3px;
 }
-@media (pointer: coarse) {
-  .field input {
-    min-height: 44px;
-  }
-}
 @media (min-width: 768px) {
-  .page {
-    padding: 56px 40px 80px;
-  }
   .plate {
     padding: 32px;
   }
@@ -172,22 +122,5 @@
   }
   .form > :nth-child(n + 3) {
     grid-column: 1 / -1;
-  }
-}
-@media (min-width: 1024px) {
-  .page {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    align-items: start;
-    column-gap: 80px;
-    padding: 96px 64px 96px;
-  }
-  .hero {
-    position: sticky;
-    top: 96px;
-  }
-}
-@media (min-width: 1760px) {
-  .page {
-    padding-inline: 12vw;
   }
 }

@@ -256,7 +256,7 @@ function ClosedJobListing({ closed }: { closed: ClosedJob }) {
       structuredData={[]}
       backHref="/jobs"
       kind="job"
-      backLabel="All jobs"
+      backLabel="Jobs"
       eyebrow="Closed by the employer"
       title={job.title ?? "Job listing"}
       subtitle={employerName(job)}
@@ -276,7 +276,7 @@ function ClosedJobListing({ closed }: { closed: ClosedJob }) {
           : [],
       }}
       aside={
-        <aside className={styles["aside"]}>
+        <div className={styles["aside"]}>
           <h2 className={styles["asideTitle"]}>Keep looking</h2>
           <p className={styles["trust"]}>
             Browse openings employers still list.
@@ -284,7 +284,7 @@ function ClosedJobListing({ closed }: { closed: ClosedJob }) {
           <Link href="/jobs" className={styles["primary"]}>
             View current jobs
           </Link>
-        </aside>
+        </div>
       }
     />
   );
@@ -304,7 +304,7 @@ function PausedJobListing({
       structuredData={[]}
       backHref="/jobs"
       kind="job"
-      backLabel="All jobs"
+      backLabel="Jobs"
       eyebrow="Listing paused"
       title={job.title ?? "Job listing"}
       subtitle={employerName(job)}
@@ -323,7 +323,7 @@ function PausedJobListing({
         ],
       }}
       aside={
-        <aside className={styles["aside"]}>
+        <div className={styles["aside"]}>
           <h2 className={styles["asideTitle"]}>Keep looking</h2>
           <p className={styles["trust"]}>
             Browse listings with current source checks.
@@ -353,7 +353,7 @@ function PausedJobListing({
             ]}
           />
           <JobReportButton jobId={slug} />
-        </aside>
+        </div>
       }
     />
   );
@@ -530,7 +530,7 @@ export default async function JobDetailPage({ params }: Props) {
       ]}
       backHref="/jobs"
       kind="job"
-      backLabel="All jobs"
+      backLabel="Jobs"
       eyebrow="Job opening"
       title={compiledJob.title}
       subtitle={[
@@ -645,7 +645,7 @@ export default async function JobDetailPage({ params }: Props) {
         ],
       }}
       aside={
-        <aside className={styles["aside"]}>
+        <div className={styles["aside"]}>
           {applyAt ? (
             <>
               <OutboundLink
@@ -750,7 +750,7 @@ export default async function JobDetailPage({ params }: Props) {
             </nav>
           ) : null}
           <JobReportButton jobId={jobId} />
-        </aside>
+        </div>
       }
     />
   );

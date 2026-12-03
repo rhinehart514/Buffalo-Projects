@@ -1,138 +1,27 @@
-/* The asks index: a plain title, then one list of open asks split by soft
-   rules. */
-
-.hero {
-  padding-block: clamp(3rem, 7cqi, 5rem) clamp(2rem, 4cqi, 3rem);
-}
-
-.rule {
-  margin-top: 1rem;
-  font-size: clamp(2.25rem, 5.4cqi, 4.25rem);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-tight);
-}
-
-.lead {
-  width: min(26rem, 100%);
-  margin-top: 1.5rem;
-  color: var(--color-well);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
+/* The asks index: search, the rows, then paging. IndexPage draws the frame. */
 
 .section {
-  padding-block: 0 clamp(3rem, 7cqi, 5rem);
-}
-
-.items {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.item {
   display: grid;
-  gap: 0.5rem;
-  justify-items: start;
-  padding-block: 1.5rem;
-  border-bottom: 1px solid var(--rule);
+  gap: 16px;
+  container-type: inline-size;
 }
 
-.meta {
-  color: var(--color-well);
+.label {
+  color: var(--color-ink-2);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-micro);
-  text-transform: uppercase;
-}
-
-.itemTitle {
-  margin: 0;
-  font-size: clamp(1.25rem, 2.4cqi, 1.75rem);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-snug);
-  overflow-wrap: anywhere;
-}
-
-.itemTitle a {
-  color: var(--ink);
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .itemTitle a:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-}
-
-.text {
-  max-width: 44rem;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.action {
-  color: var(--ink);
-  font-weight: var(--font-weight-medium);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-@media (hover: hover) {
-  .action:hover {
-    opacity: 0.6;
-  }
-}
-
-/* Empty and failed sections keep their place and say how to get on them. */
-.empty {
-  display: grid;
-  gap: 0.75rem;
-  justify-items: start;
-  padding-block: 1.5rem;
-}
-
-.empty p {
-  max-width: 40rem;
-  color: var(--color-well);
-  font-size: var(--text-title);
-  line-height: var(--leading-body);
-}
-
-.more {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  padding-top: 1.25rem;
-}
-
-.more a {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-@media (hover: hover) {
-  .more a:hover {
-    opacity: 0.6;
-  }
+  line-height: var(--leading-ui);
 }
 
 .search {
   display: grid;
-  gap: 0.5rem;
+  gap: 8px;
   max-width: 36rem;
-  padding-top: 1.5rem;
 }
 
 .searchRow {
   display: flex;
-  gap: 0.75rem;
+  gap: 12px;
 }
 
 .searchRow > :first-child {
@@ -150,4 +39,45 @@
     flex-direction: column;
     align-items: stretch;
   }
+}
+
+/* An ask's text keeps the owner's line breaks. */
+.text {
+  white-space: pre-wrap;
+}
+
+/* Empty and failed lists keep their place and say how to get on them. */
+.empty {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding-block: 24px;
+}
+
+.empty p {
+  max-width: 40rem;
+  color: var(--color-ink-2);
+  font-size: var(--text-title);
+  line-height: var(--leading-body);
+}
+
+.action,
+.more a {
+  color: var(--color-link);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
 }

@@ -7,6 +7,8 @@ import { linkViewSchema, type LinkMove, type LinkView } from "../contracts";
 
 import { LinkSheet } from "./LinkSheet";
 
+import { FormPage } from "@/components/patterns/FormPage";
+
 const refusalSchema = z.object({ error: z.string() });
 
 type Load =
@@ -69,7 +71,7 @@ export function LinkScreen({
     );
   }
   return (
-    <main style={{ padding: 48 }}>
+    <FormPage>
       {load.status === "loading" ? (
         <p aria-busy="true">Opening…</p>
       ) : (
@@ -78,6 +80,6 @@ export function LinkScreen({
           new one.
         </p>
       )}
-    </main>
+    </FormPage>
   );
 }

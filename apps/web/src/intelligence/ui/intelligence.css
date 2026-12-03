@@ -6,6 +6,10 @@
   font-family: inherit;
   line-height: var(--leading-body);
 }
+.intel-page--framed {
+  width: auto;
+  padding: 0;
+}
 .intel-heading {
   max-width: 760px;
   margin-bottom: 40px;

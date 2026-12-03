@@ -12,6 +12,7 @@ import type { EmployerReadView } from "../employerRead";
 
 import styles from "./EmployerReadScreen.module.css";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { Button } from "@/components/ui/Button";
 import { ClientRequestError, clientRequest } from "@/lib/http/clientRequest";
 
@@ -137,7 +138,7 @@ export function EmployerReadSheet({
   const asked = current.asked;
   const hasAnswered = current.questions.some((q) => q.answer !== null);
   return (
-    <div className={styles["page"]}>
+    <div>
       <header className={styles["head"]}>
         <h1>
           {asked === 1
@@ -349,6 +350,12 @@ export function EmployerReadScreen({
     }
   }, [token]);
   return (
-    <EmployerReadSheet view={initial} onPublish={onPublish} onClaim={onClaim} />
+    <FormPage variant="band" align="top" maxWidth={768}>
+      <EmployerReadSheet
+        view={initial}
+        onPublish={onPublish}
+        onClaim={onClaim}
+      />
+    </FormPage>
   );
 }

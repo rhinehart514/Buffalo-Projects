@@ -14,27 +14,18 @@
   --good: var(--color-link);
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
 
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-height: calc(100dvh - 64px);
-  background: var(--bg);
+  /* The shared grid sits on one plate inside IndexPage. */
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--raise);
   color: var(--ink);
   font-size: var(--text-body);
   line-height: var(--leading-ui);
-  border-radius: 16px;
-  overflow: hidden;
 }
 
 .withInspector {
   grid-template-columns: minmax(0, 1fr) 380px;
-}
-
-.main {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  padding: 40px;
-  min-width: 0;
 }
 
 .mono {
@@ -81,8 +72,7 @@
   padding: 96px 40px;
 }
 
-.display,
-.title {
+.display {
   color: var(--ink);
   font-size: var(--text-page);
   line-height: var(--leading-tight);
@@ -155,12 +145,6 @@
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
   color: var(--ink);
-}
-
-.head {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 .attention {
@@ -498,10 +482,6 @@
   .withInspector {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .main {
-    padding: 24px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -511,11 +491,6 @@
 }
 
 /* Public pages: the front door and a shared, read-only grid. */
-
-.publicPage {
-  margin: 24px;
-  min-height: auto;
-}
 
 .shareBar {
   display: flex;

@@ -102,6 +102,15 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* A phone reaches the side first when the record asks for it. */
+@media (max-width: 1023px) {
+  .panes[data-side-first] .side {
+    order: -1;
+    border-top: 0;
+    border-bottom: 1px solid var(--d-line);
+  }
+}
+
 @media (min-width: 1680px) {
   .panes {
     grid-template-columns: minmax(0, 1fr) 360px;
@@ -159,6 +168,14 @@
   line-height: var(--leading-snug);
   letter-spacing: var(--tracking-display);
   overflow-wrap: anywhere;
+}
+
+/* A Read page's one name is a page title, not a record's. */
+.panes[data-read] .title {
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-tight);
 }
 
 .lede {

@@ -3,8 +3,16 @@ import type { ReactNode } from "react";
 
 import styles from "./SpaceRecord.module.css";
 
+import {
+  DetailHead,
+  DetailPage,
+  DetailProperties,
+  DetailProperty,
+  DetailRow,
+  DetailRows,
+  DetailSection,
+} from "@/components/patterns/Detail";
 import type { PublishedEventRead } from "@/composition/publicReads";
-import { cn } from "@/lib/utils";
 import type { PublicSpaceProjection } from "@/spaces/projections";
 
 export interface SpaceOperatorLink {
@@ -70,210 +78,169 @@ export function SpacePublicView({
     "An operator-approved Space connected to local activity.";
 
   return (
-    <article className={cn(styles["recordPage"], "bp-system")}>
-      <div className={styles["frame"]}>
-        <nav className={styles["breadcrumb"]} aria-label="Breadcrumb">
-          <Link href="/spaces">Spaces</Link>
-          <span aria-hidden="true">/</span>
-          <span>{space.displayName}</span>
-        </nav>
-        <div className={styles["opening"]}>
-          <header className={styles["header"]}>
-            <p className={styles["status"]}>
-              {space.lifecycle === "active"
-                ? "Active Space"
-                : `${space.lifecycle} Space`}
-            </p>
-            <h1 className={styles["title"]}>{space.displayName}</h1>
-            <p className={styles["lede"]}>{description}</p>
-            <nav className={styles["pageNav"]} aria-label="Explore this Space">
-              <a href="#space-capabilities">
-                What you can do <span aria-hidden="true">↓</span>
-              </a>
-              {!preview ? (
-                <a href="#space-activity">
-                  Events here <span aria-hidden="true">↓</span>
-                </a>
-              ) : null}
-            </nav>
-            <div className={styles["groupPath"]}>
-              <p className={styles["eyebrow"]}>Coming with a group?</p>
-              <p>
-                {space.cohortRequests === "open"
-                  ? "The operator takes group requests. Contact them with your group’s work, size, and intended dates."
-                  : space.cohortRequests === "invited"
-                    ? "The operator accepts group requests by invitation. Contact them before planning a group visit."
-                    : "Group requests are closed. Check the operator’s site for other ways to take part."}
-              </p>
-            </div>
-          </header>
-
-          <section className={styles["decision"]} aria-labelledby="space-facts">
-            <h2 id="space-facts" className={styles["sectionHeading"]}>
-              Plan your visit
-            </h2>
-            <dl className={styles["facts"]}>
-              <div className={styles["fact"]}>
-                <dt>Place</dt>
-                <dd>{placeLabel(space)}</dd>
-              </div>
-              <div className={styles["fact"]}>
-                <dt>Operator</dt>
-                <dd>
-                  <ul className={styles["inlineList"]}>
-                    {connections.operators.map((operator) => (
-                      <li key={operator.id}>{operatorContent(operator)}</li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-              <div className={styles["fact"]}>
-                <dt>Access</dt>
-                <dd>
-                  {space.publicAccessSummary ??
-                    "Ask the operator for current access details."}
-                </dd>
-              </div>
-              <div className={styles["fact"]}>
-                <dt>Space requests</dt>
-                <dd>{requestLabel(space.cohortRequests)}</dd>
-              </div>
-              {space.publicAvailability ? (
-                <div className={styles["fact"]}>
-                  <dt>Published availability</dt>
-                  <dd>
-                    {space.publicAvailability.summary}
-                    {space.publicAvailability.timezone
-                      ? ` Times are shown in ${space.publicAvailability.timezone}.`
-                      : ""}
-                  </dd>
-                </div>
-              ) : null}
-            </dl>
-            <nav className={styles["actions"]} aria-label="Space links">
-              {space.canonicalWebsite ? (
-                <a
-                  className={
-                    styles[
-                      space.links.request ? "secondaryAction" : "primaryAction"
-                    ]
-                  }
-                  href={space.canonicalWebsite}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  Visit the operator ↗
-                </a>
-              ) : null}
-              {space.links.request ? (
-                <Link
-                  className={styles["primaryAction"]}
-                  href={space.links.request}
-                >
-                  Ask to use this Space
-                </Link>
-              ) : null}
-            </nav>
-          </section>
-        </div>
-
-        <section
-          className={styles["section"]}
-          aria-labelledby="space-capabilities"
-        >
-          <h2 id="space-capabilities" className={styles["sectionHeading"]}>
-            What you can do here
-          </h2>
-
-          {space.publicCapabilities.length > 0 ? (
-            <ul className={styles["capabilityList"]}>
-              {space.publicCapabilities.map((capability) => (
-                <li className={styles["capability"]} key={capability.id}>
-                  <h3>{capability.name}</h3>
-                  <p>{capability.description}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles["empty"]}>
-              No capabilities are published for this Space yet.
-            </p>
-          )}
-        </section>
-
-        {!preview ? (
-          <section
-            className={styles["section"]}
-            aria-labelledby="space-activity"
-          >
-            <h2 id="space-activity" className={styles["sectionHeading"]}>
-              Events here
-            </h2>
-            <p className={styles["sectionIntro"]}>
-              Explore the event for its schedule and the host’s registration
-              details.
-            </p>
-            {connections.events.length > 0 ? (
-              <ul className={styles["eventList"]}>
-                {connections.events.map((event) => (
-                  <li className={styles["eventRow"]} key={event.id}>
-                    <Link
-                      className={styles["eventName"]}
-                      href={event.detailPath}
-                    >
-                      {event.name}
-                    </Link>
-                    <p className={styles["eventMeta"]}>
-                      {eventDate(event)} · {eventSourceLabel(event)}
-                    </p>
-                  </li>
+    <DetailPage
+      trail={[
+        { label: "Spaces", href: "/spaces" },
+        { label: space.displayName },
+      ]}
+      side={
+        <>
+          <DetailProperties title="Plan your visit">
+            <DetailProperty label="Place">{placeLabel(space)}</DetailProperty>
+            <DetailProperty label="Operator">
+              <ul className={styles["inlineList"]}>
+                {connections.operators.map((operator) => (
+                  <li key={operator.id}>{operatorContent(operator)}</li>
                 ))}
               </ul>
-            ) : (
-              <p className={styles["empty"]}>
-                No current Events are linked to this Place. Browse the full
-                calendar for source-backed activity across Buffalo.
-              </p>
-            )}
-            <Link className={styles["textLink"]} href="/events">
-              Browse all Events
-            </Link>
-          </section>
-        ) : null}
-
-        <details className={styles["recordDetails"]}>
-          <summary>About this Space record</summary>
-          <p className={styles["sectionIntro"]}>
-            The operator controls access, rules, availability, and
-            participation. This page reflects their{" "}
-            {preview ? "saved" : "published"} information. Confirm current
-            details with the operator before visiting.
-          </p>
-          {space.links.correction ? (
-            <a className={styles["textLink"]} href={space.links.correction}>
-              Suggest a correction
+            </DetailProperty>
+            <DetailProperty label="Access">
+              {space.publicAccessSummary ??
+                "Ask the operator for current access details."}
+            </DetailProperty>
+            <DetailProperty label="Space requests">
+              {requestLabel(space.cohortRequests)}
+            </DetailProperty>
+            {space.publicAvailability ? (
+              <DetailProperty label="Published availability">
+                {space.publicAvailability.summary}
+                {space.publicAvailability.timezone
+                  ? ` Times are shown in ${space.publicAvailability.timezone}.`
+                  : ""}
+              </DetailProperty>
+            ) : null}
+          </DetailProperties>
+          <nav className={styles["actions"]} aria-label="Space links">
+            {space.canonicalWebsite ? (
+              <a
+                className={
+                  styles[
+                    space.links.request ? "secondaryAction" : "primaryAction"
+                  ]
+                }
+                href={space.canonicalWebsite}
+                rel="noreferrer"
+                target="_blank"
+              >
+                Visit the operator ↗
+              </a>
+            ) : null}
+            {space.links.request ? (
+              <Link
+                className={styles["primaryAction"]}
+                href={space.links.request}
+              >
+                Ask to use this Space
+              </Link>
+            ) : null}
+          </nav>
+        </>
+      }
+    >
+      <p className={styles["status"]}>
+        {space.lifecycle === "active"
+          ? "Active Space"
+          : `${space.lifecycle} Space`}
+      </p>
+      <DetailHead title={space.displayName} lede={description}>
+        <nav className={styles["pageNav"]} aria-label="Explore this Space">
+          <a href="#space-capabilities">
+            What you can do <span aria-hidden="true">↓</span>
+          </a>
+          {!preview ? (
+            <a href="#space-activity">
+              Events here <span aria-hidden="true">↓</span>
             </a>
           ) : null}
-        </details>
-
-        <footer className={styles["footer"]}>
+        </nav>
+        <div className={styles["groupPath"]}>
+          <p className={styles["eyebrow"]}>Coming with a group?</p>
           <p>
-            Space record updated{" "}
-            {new Date(space.updatedAt).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-              timeZone: "America/New_York",
-            })}
-            .
+            {space.cohortRequests === "open"
+              ? "The operator takes group requests. Contact them with your group’s work, size, and intended dates."
+              : space.cohortRequests === "invited"
+                ? "The operator accepts group requests by invitation. Contact them before planning a group visit."
+                : "Group requests are closed. Check the operator’s site for other ways to take part."}
           </p>
-          <div className={styles["footerActions"]}>
-            <Link className={styles["textLink"]} href="/spaces">
-              All Spaces
-            </Link>
-          </div>
-        </footer>
-      </div>
-    </article>
+        </div>
+      </DetailHead>
+
+      <DetailSection id="space-capabilities" title="What you can do here">
+        {space.publicCapabilities.length > 0 ? (
+          <ul className={styles["capabilityList"]}>
+            {space.publicCapabilities.map((capability) => (
+              <li className={styles["capability"]} key={capability.id}>
+                <h3>{capability.name}</h3>
+                <p>{capability.description}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles["empty"]}>
+            No capabilities are published for this Space yet.
+          </p>
+        )}
+      </DetailSection>
+
+      {!preview ? (
+        <DetailSection id="space-activity" title="Events here">
+          <p className={styles["sectionIntro"]}>
+            Explore the event for its schedule and the host’s registration
+            details.
+          </p>
+          {connections.events.length > 0 ? (
+            <DetailRows>
+              {connections.events.map((event) => (
+                <DetailRow
+                  key={event.id}
+                  title={event.name}
+                  href={event.detailPath}
+                  meta={`${eventDate(event)} · ${eventSourceLabel(event)}`}
+                />
+              ))}
+            </DetailRows>
+          ) : (
+            <p className={styles["empty"]}>
+              No current Events are linked to this Place. Browse the full
+              calendar for source-backed activity across Buffalo.
+            </p>
+          )}
+          <Link className={styles["textLink"]} href="/events">
+            Browse all Events
+          </Link>
+        </DetailSection>
+      ) : null}
+
+      <details className={styles["recordDetails"]}>
+        <summary>About this Space record</summary>
+        <p className={styles["sectionIntro"]}>
+          The operator controls access, rules, availability, and participation.
+          This page reflects their {preview ? "saved" : "published"}{" "}
+          information. Confirm current details with the operator before
+          visiting.
+        </p>
+        {space.links.correction ? (
+          <a className={styles["textLink"]} href={space.links.correction}>
+            Suggest a correction
+          </a>
+        ) : null}
+      </details>
+
+      <footer className={styles["footer"]}>
+        <p>
+          Space record updated{" "}
+          {new Date(space.updatedAt).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            timeZone: "America/New_York",
+          })}
+          .
+        </p>
+        <Link className={styles["textLink"]} href="/spaces">
+          All Spaces
+        </Link>
+      </footer>
+    </DetailPage>
   );
 }

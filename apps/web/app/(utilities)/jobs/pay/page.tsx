@@ -4,16 +4,14 @@ import Link from "next/link";
 import styles from "../_components/RoleFindings.module.css";
 import { getJobRoles, monthLabel, PAY_CSV_PATH } from "../_lib/roles";
 
-import {
-  IndexNote,
-  IndexPage,
-  IndexTableScroller,
-} from "@/components/patterns/IndexPage";
+import { DetailHead, DetailPage } from "@/components/patterns/Detail";
+import { IndexTableScroller } from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import {
   breadcrumbList,
   BUFFALO_PROJECTS_ORGANIZATION,
   JOBS_DATA_LICENSE_URL,
+  serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
 import {
@@ -181,25 +179,52 @@ export default function PostedPayPage() {
     ],
   };
   return (
-    <IndexPage
-      crumbs={[
+    <DetailPage
+      trail={[
         { label: "Jobs", href: "/jobs" },
         { label: "Jobs by role", href: "/jobs/role" },
+        { label: "Posted pay by role" },
       ]}
-      title={title}
-      summary={`${roleCount.toLocaleString("en-US")} roles with at least ${MIN_PAY_SAMPLE} postings that list pay, as of ${asOf}.`}
-      actions={
-        <>
-          <a href={PAY_CSV_PATH} download>
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
+      <DetailHead
+        title={title}
+        lede={`${roleCount.toLocaleString("en-US")} roles with at least ${MIN_PAY_SAMPLE} postings that list pay, as of ${asOf}.`}
+      >
+        <p className="flex flex-wrap gap-x-5 gap-y-1">
+          <a
+            className="text-link underline underline-offset-4"
+            href={PAY_CSV_PATH}
+            download
+          >
             Download the table (CSV)
           </a>
-          <Link href="/jobs/role">All roles</Link>
-        </>
-      }
-      structuredData={structuredData}
-      more={
-        <>
-          <IndexNote>
+          <Link
+            className="text-link underline underline-offset-4"
+            href="/jobs/role"
+          >
+            All roles
+          </Link>
+        </p>
+      </DetailHead>
+      <div className="grid gap-10">
+        {SUMMARIZED_PAY_PERIODS.map((period) => {
+          const periodRows = rows.filter((row) => row.pay.period === period);
+          return periodRows.length ? (
+            <PayTable key={period} period={period} rows={periodRows} />
+          ) : null;
+        })}
+        {rows.length === 0 ? (
+          <p className="text-ink-2">
+            No role has {MIN_PAY_SAMPLE} current postings that list pay right
+            now.
+          </p>
+        ) : null}
+        <div className="grid gap-3 border-t border-line pt-6 text-meta text-ink-2">
+          <p>
             The pay Buffalo and WNY employers wrote into their current postings.
             These are the employers&rsquo; own figures: hourly and yearly pay
             are kept apart, and nothing is estimated or converted. The typical
@@ -209,23 +234,16 @@ export default function PostedPayPage() {
             state no pay, or state it by the day, week, month, or course, are
             left out. Roles come from the O*NET-SOC occupation a model coded
             from each posting, and only part of the index is coded.{" "}
-            <Link href="/methodology/jobs-and-events">How the index works</Link>
-          </IndexNote>
-          <IndexNote>{ONET_ATTRIBUTION}</IndexNote>
-        </>
-      }
-    >
-      {SUMMARIZED_PAY_PERIODS.map((period) => {
-        const periodRows = rows.filter((row) => row.pay.period === period);
-        return periodRows.length ? (
-          <PayTable key={period} period={period} rows={periodRows} />
-        ) : null;
-      })}
-      {rows.length === 0 ? (
-        <p>
-          No role has {MIN_PAY_SAMPLE} current postings that list pay right now.
-        </p>
-      ) : null}
-    </IndexPage>
+            <Link
+              className="text-link underline underline-offset-4"
+              href="/methodology/jobs-and-events"
+            >
+              How the index works
+            </Link>
+          </p>
+          <p>{ONET_ATTRIBUTION}</p>
+        </div>
+      </div>
+    </DetailPage>
   );
 }

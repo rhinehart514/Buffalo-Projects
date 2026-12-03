@@ -1,42 +1,24 @@
 /*
  * /beta: the page a launch film sends people to. One ground, near-white;
- * the lead (what it is and the one thing to do) down the leading side, and
- * the three answers beside it on a desk, under it on a phone. Tokens
+ * the lead (what it is and the one thing to do), then the three answers
+ * under it, in one Form column. Tokens
  * (--fi-*) come from the Instrument `.screen` this sits inside.
  */
 
-/* The public layout already gives the nav and footer; this is the middle.
-   Doubled so it outranks the Instrument screen's own padding rules. */
+/* FormPage is the frame: the column, its width and its gutters. Doubled so
+   it outranks the Instrument screen's own padding rules. */
 .page.page {
   min-height: auto;
-  padding: 72px 64px 96px;
+  padding: 0;
 }
 
+/* One column: the lead, then the three answers under it. */
 .grid {
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 56px;
-}
-
-/* A desk: the lead takes the larger share, the answers sit beside it and
-   start on the title's line. A wider window widens both, never margin. */
-@container (min-width: 1040px) {
-  .grid {
-    grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
-    gap: 72px;
-  }
-
-  .answers {
-    padding-top: 36px;
-  }
-}
-
-@container (min-width: 1680px) {
-  .grid {
-    gap: 120px;
-  }
 }
 
 /* ── The lead ───────────────────────────────────────────────────────── */
@@ -62,7 +44,7 @@
 .page .title {
   max-width: 16ch;
   margin: 0;
-  font-size: clamp(var(--text-hero), 5.4cqi, 88px);
+  font-size: var(--text-hero);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-tight);
@@ -73,7 +55,7 @@
   max-width: 46ch;
   margin: 20px 0 0;
   color: var(--color-ink-2);
-  font-size: clamp(var(--text-body), 1.25cqi, 20px);
+  font-size: var(--text-body);
   line-height: var(--leading-body);
   text-wrap: pretty;
 }
@@ -393,16 +375,8 @@
   }
 }
 
-/* A phone: 16 at the sides, the title at display size. */
+/* A phone: the steps and answers sit closer. */
 @media (max-width: 720px) {
-  .page.page {
-    padding: 40px 16px 64px;
-  }
-
-  .page .title {
-    font-size: var(--text-hero);
-  }
-
   .step {
     margin-top: 32px;
   }

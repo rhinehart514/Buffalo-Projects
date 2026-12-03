@@ -4,6 +4,11 @@ import { cache } from "react";
 
 import styles from "./Builders.module.css";
 
+import {
+  IndexGroup,
+  IndexPage,
+  IndexRow,
+} from "@/components/patterns/IndexPage";
 import { ASKS_PATH } from "@/components/public/asksIndex";
 import { ButtonLink } from "@/components/ui/Button";
 import {
@@ -12,9 +17,8 @@ import {
 } from "@/composition/publicBuilderDirectory";
 import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
-import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
+import { collectionPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
-import { cn } from "@/lib/utils";
 import type { PublicAsk } from "@/projectAsks/core";
 import { listPublicAsks } from "@/projectAsks/service";
 import { DirectorySwitch } from "@/record/DirectorySwitch";
@@ -53,23 +57,22 @@ async function readOpenAsks(): Promise<PublicAsk[]> {
 
 function OpenAsks({ asks }: { asks: readonly PublicAsk[] }) {
   return (
-    <section className={styles["asks"]} aria-labelledby="open-asks">
-      <h2 id="open-asks">Open asks</h2>
-      <ul>
-        {asks.map((ask) => (
-          <li key={ask.id}>
-            <Link href={`/asks/${ask.id}`}>{ask.title}</Link>
-            <p>
-              {ask.kind === "need" ? "Needs help" : "Offering help"} · open
-              until {ask.expiresOn}
-            </p>
-          </li>
-        ))}
-      </ul>
+    <IndexGroup
+      id="open-asks"
+      title="Open asks"
+      rows={asks.map((ask) => (
+        <IndexRow
+          key={ask.id}
+          href={`/asks/${ask.id}`}
+          title={ask.title}
+          meta={`${ask.kind === "need" ? "Needs help" : "Offering help"} · open until ${ask.expiresOn}`}
+        />
+      ))}
+    >
       <Link className={styles["textLink"]} href={ASKS_PATH}>
         All asks
       </Link>
-    </section>
+    </IndexGroup>
   );
 }
 
@@ -116,40 +119,24 @@ function recordSummary(entry: PublicBuilderDirectoryEntry): string {
 }
 
 function BuilderRow({ entry }: { entry: PublicBuilderDirectoryEntry }) {
-  const href = `/b/${encodeURIComponent(entry.handle)}`;
+  const summary = recordSummary(entry);
   return (
-    <li className={styles["builder"]}>
-      <div>
-        <h2>
-          <Link href={href}>{entry.name}</Link>
-        </h2>
-        <p className={styles["handle"]}>@{entry.handle}</p>
-        {entry.oneLiner ? (
-          <p className={styles["oneLiner"]}>{entry.oneLiner}</p>
-        ) : null}
-        {entry.tags.length > 0 ? (
-          <ul className={styles["tags"]} aria-label="Skills">
-            {entry.tags.slice(0, 6).map((tag) => (
-              <li key={tag}>{tag}</li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-      <div className={styles["record"]}>
-        {recordSummary(entry) ? (
-          <p className={styles["recordMeta"]}>{recordSummary(entry)}</p>
-        ) : null}
-        {entry.projects.length > 0 ? (
-          <ul className={styles["projects"]} aria-label="Projects">
-            {entry.projects.map((project) => (
-              <li key={project.id}>
-                <Link href={project.href}>{project.title}</Link>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-    </li>
+    <IndexRow
+      href={`/b/${encodeURIComponent(entry.handle)}`}
+      title={entry.name}
+      meta={[`@${entry.handle}`, ...entry.tags.slice(0, 6)].join(" · ")}
+      detail={entry.oneLiner}
+      side={summary || null}
+      extra={
+        entry.projects.length > 0
+          ? entry.projects.map((project) => (
+              <Link key={project.id} href={project.href}>
+                {project.title}
+              </Link>
+            ))
+          : null
+      }
+    />
   );
 }
 
@@ -255,48 +242,38 @@ export default async function BuildersPage() {
   });
 
   return (
-    <article className={cn(styles["page"], "bp-system")}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
-      />
-      <header className={cn(styles["frame"], styles["hero"])}>
-        <DirectorySwitch current="builders" />
-        <h1 className={styles["title"]}>Builders in Buffalo</h1>
-        <p className={styles["lede"]}>
-          People in Buffalo making things, shown on their own terms. Every
-          record here was published by its builder.
-        </p>
-        {entries.length > 0 ? (
-          <Link className={styles["textLink"]} href={wayIn.href}>
-            Making something? {wayIn.label}
-          </Link>
-        ) : null}
-      </header>
-      <section className={styles["section"]} aria-label="Published builders">
-        <div className={styles["frame"]}>
-          {openAsks.length > 0 ? <OpenAsks asks={openAsks} /> : null}
-          {entries.length > 0 ? (
-            <>
-              <p className={styles["resultCount"]}>
-                {entries.length} {entries.length === 1 ? "builder" : "builders"}
-              </p>
-              <ul className={styles["list"]}>
-                {entries.map((entry) => (
-                  <BuilderRow key={entry.handle} entry={entry} />
-                ))}
-              </ul>
-            </>
-          ) : directory.status === "unavailable" ? (
-            <DirectoryUnavailable />
-          ) : (
-            <BuilderDoor
-              publicOpen={publicProfilesOpen()}
-              betaOpen={betaOpen}
-            />
-          )}
+    <IndexPage
+      crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+      title="Builders in Buffalo"
+      summary="People in Buffalo making things, shown on their own terms. Every record here was published by its builder."
+      actions={
+        entries.length > 0 ? (
+          <Link href={wayIn.href}>Making something? {wayIn.label}</Link>
+        ) : null
+      }
+      structuredData={structuredData}
+      aside={openAsks.length > 0 ? <OpenAsks asks={openAsks} /> : null}
+    >
+      {/* The switch keeps its own width; it is absent while profiles are closed. */}
+      {publicProfilesOpen() ? (
+        <div>
+          <DirectorySwitch current="builders" />
         </div>
-      </section>
-    </article>
+      ) : null}
+      {entries.length > 0 ? (
+        <IndexGroup
+          id="builders"
+          title="Published builders"
+          count={entries.length}
+          rows={entries.map((entry) => (
+            <BuilderRow key={entry.handle} entry={entry} />
+          ))}
+        />
+      ) : directory.status === "unavailable" ? (
+        <DirectoryUnavailable />
+      ) : (
+        <BuilderDoor publicOpen={publicProfilesOpen()} betaOpen={betaOpen} />
+      )}
+    </IndexPage>
   );
 }

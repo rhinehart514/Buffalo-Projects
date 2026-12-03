@@ -23,6 +23,7 @@ import { ExposureSection } from "./sections/ExposureSection";
 import { IdentitySection } from "./sections/IdentitySection";
 import { VouchesSection } from "./sections/VouchesSection";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import type { Builder } from "@/domain/builderContract";
@@ -370,112 +371,120 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className={fi["settingsPage"]}>
-      <header className={fi["headerTitle"]}>
-        <h1 className={fi["title"]}>Settings</h1>
-      </header>
-      {!originalBuilder && (loading || authLoading) ? (
-        <div className="w-full">
-          <SettingsNavigation active={active} onSelect={setActive} />
-          <div className="min-w-0">
-            <SettingsWaiting what="settings" rows={4} />
-          </div>
-        </div>
-      ) : !user ? (
-        <Link href="/signin?redirect=%2Fapp%2Fsettings" className={fi["quiet"]}>
-          Sign in to open settings
-        </Link>
-      ) : error && !originalBuilder ? (
-        <div role="alert">
-          <p>{error}</p>
-          <Button variant="secondary" onClick={() => setAttempt((v) => v + 1)}>
-            Try again
-          </Button>
-        </div>
-      ) : !originalBuilder ? (
-        <Button
-          variant="secondary"
-          onClick={() => {
-            void ensureOwnBuilder()
-              .catch(() => false)
-              .then((made) => {
-                if (made) {
-                  setAttempt((value) => value + 1);
-                } else {
-                  setError("Couldn’t set up your account. Try again.");
-                }
-              });
-          }}
-        >
-          Set up your account
-        </Button>
-      ) : (
-        <>
+    <FormPage variant="band" align="top" maxWidth={976}>
+      <div className={fi["settingsPage"]}>
+        <header className={fi["headerTitle"]}>
+          <h1 className={fi["title"]}>Settings</h1>
+        </header>
+        {!originalBuilder && (loading || authLoading) ? (
           <div className="w-full">
-            <SettingsNavigation
-              active={active}
-              onSelect={(id) => {
-                setActive(id);
-                window.history.replaceState(null, "", `#${id}`);
-              }}
-            />
+            <SettingsNavigation active={active} onSelect={setActive} />
             <div className="min-w-0">
-              {active === "account" && (
-                <>
-                  <IdentitySection
-                    builder={originalBuilder}
-                    onSaved={setOriginalBuilder}
-                  />
-                  <AccountSection
-                    userEmail={originalBuilder.email ?? user.email}
-                    onChangeEmail={handleChangeEmail}
-                    onChangePassword={handleChangePassword}
-                    onSignOut={async () => {
-                      await signOut();
-                      router.replace("/");
-                    }}
-                  />
-                  <ExposureSection
-                    builder={originalBuilder}
-                    onSaved={setOriginalBuilder}
-                  />
-                </>
-              )}
-              {active === "vouches" && <VouchesSection />}
-              {active === "alerts" && <AlertsSection />}
-              {active === "sources" && (
-                <SourcesSection
-                  connectingGithub={connectingGithub}
-                  onConnectGithub={() => {
-                    void handleGitHubConnect();
-                  }}
-                  githubUsername={originalBuilder.githubUsername}
-                  hasApiKey={originalBuilder.hasApiKey}
-                />
-              )}
-              {active === "danger" && (
-                <DangerSection onDelete={() => setDeleteOpen(true)} />
-              )}
+              <SettingsWaiting what="settings" rows={4} />
             </div>
           </div>
-          <DeleteAccountDialog
-            open={deleteOpen}
-            onOpenChange={(open) => {
-              setDeleteOpen(open);
-              if (!open) {
-                setDeleteConfirmText("");
-              }
+        ) : !user ? (
+          <Link
+            href="/signin?redirect=%2Fapp%2Fsettings"
+            className={fi["quiet"]}
+          >
+            Sign in to open settings
+          </Link>
+        ) : error && !originalBuilder ? (
+          <div role="alert">
+            <p>{error}</p>
+            <Button
+              variant="secondary"
+              onClick={() => setAttempt((v) => v + 1)}
+            >
+              Try again
+            </Button>
+          </div>
+        ) : !originalBuilder ? (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              void ensureOwnBuilder()
+                .catch(() => false)
+                .then((made) => {
+                  if (made) {
+                    setAttempt((value) => value + 1);
+                  } else {
+                    setError("Couldn’t set up your account. Try again.");
+                  }
+                });
             }}
-            builderHandle={originalBuilder.handle ?? ""}
-            confirmText={deleteConfirmText}
-            setConfirmText={setDeleteConfirmText}
-            onConfirm={() => {
-              void handleDelete();
-            }}
-            deleting={deleting}
-          />
-        </>
-      )}
-    </div>
+          >
+            Set up your account
+          </Button>
+        ) : (
+          <>
+            <div className="w-full">
+              <SettingsNavigation
+                active={active}
+                onSelect={(id) => {
+                  setActive(id);
+                  window.history.replaceState(null, "", `#${id}`);
+                }}
+              />
+              <div className="min-w-0">
+                {active === "account" && (
+                  <>
+                    <IdentitySection
+                      builder={originalBuilder}
+                      onSaved={setOriginalBuilder}
+                    />
+                    <AccountSection
+                      userEmail={originalBuilder.email ?? user.email}
+                      onChangeEmail={handleChangeEmail}
+                      onChangePassword={handleChangePassword}
+                      onSignOut={async () => {
+                        await signOut();
+                        router.replace("/");
+                      }}
+                    />
+                    <ExposureSection
+                      builder={originalBuilder}
+                      onSaved={setOriginalBuilder}
+                    />
+                  </>
+                )}
+                {active === "vouches" && <VouchesSection />}
+                {active === "alerts" && <AlertsSection />}
+                {active === "sources" && (
+                  <SourcesSection
+                    connectingGithub={connectingGithub}
+                    onConnectGithub={() => {
+                      void handleGitHubConnect();
+                    }}
+                    githubUsername={originalBuilder.githubUsername}
+                    hasApiKey={originalBuilder.hasApiKey}
+                  />
+                )}
+                {active === "danger" && (
+                  <DangerSection onDelete={() => setDeleteOpen(true)} />
+                )}
+              </div>
+            </div>
+            <DeleteAccountDialog
+              open={deleteOpen}
+              onOpenChange={(open) => {
+                setDeleteOpen(open);
+                if (!open) {
+                  setDeleteConfirmText("");
+                }
+              }}
+              builderHandle={originalBuilder.handle ?? ""}
+              confirmText={deleteConfirmText}
+              setConfirmText={setDeleteConfirmText}
+              onConfirm={() => {
+                void handleDelete();
+              }}
+              deleting={deleting}
+            />
+          </>
+        )}
+      </div>
+    </FormPage>
   );
 }

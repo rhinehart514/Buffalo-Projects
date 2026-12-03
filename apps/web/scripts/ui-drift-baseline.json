@@ -1767,13 +1767,6 @@
         "count": 1
       },
       {
-        "file": "app/(public)/about/About.module.css",
-        "value": "transition: 120ms",
-        "context": "transition: background 120ms ease;",
-        "sample": "transition: background 120ms ease;",
-        "count": 1
-      },
-      {
         "file": "app/(public)/cohorts/october-13/October13.module.css",
         "value": "animation-delay: 26ms",
         "context": "animation-delay: calc(55ms + var(--i, 0) * 26ms);",
@@ -2090,100 +2083,9 @@
       },
       {
         "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation-delay: 120ms",
-        "context": "animation-delay: 120ms;",
-        "sample": "animation-delay: 120ms;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation-delay: 180ms",
-        "context": "animation-delay: 180ms;",
-        "sample": "animation-delay: 180ms;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation-delay: 240ms",
-        "context": "animation-delay: 240ms;",
-        "sample": "animation-delay: 240ms;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation-delay: 30ms",
-        "context": "animation-delay: calc(var(--row-index, 0) * 30ms);",
-        "sample": "animation-delay: calc(var(--row-index, 0) * 30ms);",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
         "value": "animation: 1.8s",
         "context": "animation: live-pulse 1.8s var(--ease-settle) infinite;",
         "sample": "animation: live-pulse 1.8s var(--ease-settle) infinite;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation: 300ms",
-        "context": "animation: bar-grow 700ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;",
-        "sample": "animation: bar-grow 700ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation: 420ms",
-        "context": "animation: rise-in 420ms var(--ease-settle) both;",
-        "sample": "animation: rise-in 420ms var(--ease-settle) both;",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation: 520ms",
-        "context": "animation: rise-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;",
-        "sample": "animation: rise-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation: 700ms",
-        "context": "animation: bar-grow 700ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;",
-        "sample": "animation: bar-grow 700ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "transition: 150ms",
-        "context": "transition:",
-        "sample": "transition:",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "transition: 150ms",
-        "context": "transition: box-shadow 150ms ease-out;",
-        "sample": "transition: box-shadow 150ms ease-out;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/OrganizationForms.module.css",
-        "value": "transition: 120ms",
-        "context": "transition: background-color 120ms;",
-        "sample": "transition: background-color 120ms;",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/spaces/SpaceRecord.module.css",
-        "value": "animation: 320ms",
-        "context": "animation: recordEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1);",
-        "sample": "animation: recordEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/spaces/SpaceRecord.module.css",
-        "value": "transition: 200ms",
-        "context": "transition: border-color 200ms;",
-        "sample": "transition: border-color 200ms;",
         "count": 1
       },
       {
@@ -2444,34 +2346,6 @@
         "context": "animation-delay: calc(var(--delay, 0ms) + var(--tile, 0) * 35ms);",
         "sample": "animation-delay: calc(var(--delay, 0ms) + var(--tile, 0) * 35ms);",
         "count": 1
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "animation-delay: 60ms",
-        "context": "animation-delay: 60ms;",
-        "sample": "animation-delay: 60ms;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "animation: 320ms",
-        "context": "animation: detailEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;",
-        "sample": "animation: detailEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "transition: 120ms",
-        "context": "transition:",
-        "sample": "transition:",
-        "count": 3
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "transition: 120ms",
-        "context": "transition: color 120ms;",
-        "sample": "transition: color 120ms;",
-        "count": 2
       },
       {
         "file": "src/components/public/YouMenu.module.css",
@@ -2783,13 +2657,6 @@
       },
       {
         "file": "src/profile/Instrument.module.css",
-        "value": "animation-delay: 300ms",
-        "context": "animation-delay: 300ms;",
-        "sample": "animation-delay: 300ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
         "value": "animation-delay: 360ms",
         "context": "animation-delay: 360ms;",
         "sample": "animation-delay: 360ms;",
@@ -2807,13 +2674,6 @@
         "value": "animation: 2s",
         "context": "animation: wait-breathe 2s ease-in-out infinite;",
         "sample": "animation: wait-breathe 2s ease-in-out infinite;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "animation: 300ms",
-        "context": "animation: fiEnterFade 300ms ease-out backwards;",
-        "sample": "animation: fiEnterFade 300ms ease-out backwards;",
         "count": 1
       },
       {
@@ -2965,125 +2825,6 @@
       }
     ],
     "literal typography": [
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "font-size: clamp(28px, 3vw, 44px)",
-        "context": "font-size: clamp(28px, 3vw, 44px);",
-        "sample": "font-size: clamp(28px, 3vw, 44px);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "font-size: clamp(40px, 4.8vw, 72px)",
-        "context": "font-size: clamp(40px, 4.8vw, 72px);",
-        "sample": "font-size: clamp(40px, 4.8vw, 72px);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "font-size: clamp(44px, 11vw, 64px)",
-        "context": "font-size: clamp(44px, 11vw, 64px);",
-        "sample": "font-size: clamp(44px, 11vw, 64px);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "font-size: clamp(56px, 6.8vw, 104px)",
-        "context": "font-size: clamp(56px, 6.8vw, 104px);",
-        "sample": "font-size: clamp(56px, 6.8vw, 104px);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "line-height: 16px",
-        "context": "line-height: 16px;",
-        "sample": "line-height: 16px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "line-height: 24px",
-        "context": "line-height: 24px;",
-        "sample": "line-height: 24px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "line-height: 28px",
-        "context": "line-height: 28px;",
-        "sample": "line-height: 28px;",
-        "count": 3
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "line-height: 32px",
-        "context": "line-height: 32px;",
-        "sample": "line-height: 32px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/asks/Asks.module.css",
-        "value": "font-size: clamp(1.25rem, 2.4cqi, 1.75rem)",
-        "context": "font-size: clamp(1.25rem, 2.4cqi, 1.75rem);",
-        "sample": "font-size: clamp(1.25rem, 2.4cqi, 1.75rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/asks/Asks.module.css",
-        "value": "font-size: clamp(2.25rem, 5.4cqi, 4.25rem)",
-        "context": "font-size: clamp(2.25rem, 5.4cqi, 4.25rem);",
-        "sample": "font-size: clamp(2.25rem, 5.4cqi, 4.25rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/chatgpt/ChatGPT.module.css",
-        "value": "font-size: clamp(40px, 6vw, 64px)",
-        "context": "font-size: clamp(40px, 6vw, 64px);",
-        "sample": "font-size: clamp(40px, 6vw, 64px);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/chatgpt/ChatGPT.module.css",
-        "value": "line-height: 22px",
-        "context": "line-height: 22px;",
-        "sample": "line-height: 22px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/chatgpt/ChatGPT.module.css",
-        "value": "line-height: 26px",
-        "context": "line-height: 26px;",
-        "sample": "line-height: 26px;",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/chatgpt/ChatGPT.module.css",
-        "value": "line-height: 30px",
-        "context": "line-height: 30px;",
-        "sample": "line-height: 30px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/cohorts/interest/CohortSignup.module.css",
-        "value": "line-height: 24px",
-        "context": "line-height: 24px;",
-        "sample": "line-height: 24px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/cohorts/interest/CohortSignup.module.css",
-        "value": "line-height: 40px",
-        "context": "line-height: 40px;",
-        "sample": "line-height: 40px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/cohorts/interest/CohortSignup.module.css",
-        "value": "line-height: 48px",
-        "context": "line-height: 48px;",
-        "sample": "line-height: 48px;",
-        "count": 1
-      },
       {
         "file": "app/(public)/cohorts/october-13/October13.module.css",
         "value": "font-size: 0.6875rem",
@@ -3582,90 +3323,6 @@
         "count": 1
       },
       {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "font-size: clamp(1.05rem, 1.9vw, 1.25rem)",
-        "context": "font-size: clamp(1.05rem, 1.9vw, 1.25rem);",
-        "sample": "font-size: clamp(1.05rem, 1.9vw, 1.25rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "font-size: clamp(1.375rem, 2vw, 1.75rem)",
-        "context": "font-size: clamp(1.375rem, 2vw, 1.75rem);",
-        "sample": "font-size: clamp(1.375rem, 2vw, 1.75rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "font-size: clamp(1rem, 1.6vw, 1.15rem)",
-        "context": "font-size: clamp(1rem, 1.6vw, 1.15rem);",
-        "sample": "font-size: clamp(1rem, 1.6vw, 1.15rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "font-size: clamp(2.5rem, 5.5vw, 4.5rem)",
-        "context": "font-size: clamp(2.5rem, 5.5vw, 4.5rem);",
-        "sample": "font-size: clamp(2.5rem, 5.5vw, 4.5rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "line-height: 14px",
-        "context": "line-height: 14px;",
-        "sample": "line-height: 14px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "line-height: 24px",
-        "context": "line-height: 24px;",
-        "sample": "line-height: 24px;",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "line-height: 32px",
-        "context": "line-height: 32px;",
-        "sample": "line-height: 32px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/OrganizationMark.module.css",
-        "value": "letter-spacing: 0",
-        "context": "letter-spacing: 0;",
-        "sample": "letter-spacing: 0;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/spaces/SpaceRecord.module.css",
-        "value": "font-size: clamp(1.05rem, 1.9vw, 1.25rem)",
-        "context": "font-size: clamp(1.05rem, 1.9vw, 1.25rem);",
-        "sample": "font-size: clamp(1.05rem, 1.9vw, 1.25rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/spaces/SpaceRecord.module.css",
-        "value": "font-size: clamp(1.75rem, 3vw, 2.5rem)",
-        "context": "font-size: clamp(1.75rem, 3vw, 2.5rem);",
-        "sample": "font-size: clamp(1.75rem, 3vw, 2.5rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/spaces/SpaceRecord.module.css",
-        "value": "font-size: clamp(2.5rem, 5.5cqw, 5rem)",
-        "context": "font-size: clamp(2.5rem, 5.5cqw, 5rem);",
-        "sample": "font-size: clamp(2.5rem, 5.5cqw, 5rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/spaces/SpaceRecord.module.css",
-        "value": "font-size: clamp(2.5rem, 5.5vw, 4.5rem)",
-        "context": "font-size: clamp(2.5rem, 5.5vw, 4.5rem);",
-        "sample": "font-size: clamp(2.5rem, 5.5vw, 4.5rem);",
-        "count": 1
-      },
-      {
         "file": "app/(public)/vision/BuildSeason.module.css",
         "value": "font-size: 11px",
         "context": "font-size: 11px;",
@@ -4024,80 +3681,10 @@
       },
       {
         "file": "src/components/public/PublicDetail.module.css",
-        "value": "font-size: clamp(32px, 3.8vw, 48px)",
-        "context": "font-size: clamp(32px, 3.8vw, 48px);",
-        "sample": "font-size: clamp(32px, 3.8vw, 48px);",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "font-size: clamp(40px, 4.5vw, 64px)",
-        "context": "font-size: clamp(40px, 4.5vw, 64px);",
-        "sample": "font-size: clamp(40px, 4.5vw, 64px);",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "font-size: clamp(40px, 4vw, 56px)",
-        "context": "font-size: clamp(40px, 4vw, 56px);",
-        "sample": "font-size: clamp(40px, 4vw, 56px);",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "line-height: 16px",
-        "context": "line-height: 16px;",
-        "sample": "line-height: 16px;",
-        "count": 3
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "line-height: 20px",
-        "context": "line-height: 20px;",
-        "sample": "line-height: 20px;",
-        "count": 10
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
         "value": "line-height: 24px",
         "context": "line-height: 24px;",
         "sample": "line-height: 24px;",
-        "count": 5
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "line-height: 28px",
-        "context": "line-height: 28px;",
-        "sample": "line-height: 28px;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "line-height: 32px",
-        "context": "line-height: 32px;",
-        "sample": "line-height: 32px;",
-        "count": 2
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "line-height: 40px",
-        "context": "line-height: 40px;",
-        "sample": "line-height: 40px;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicReading.module.css",
-        "value": "font-size: clamp(1.0625rem, 1.5vw, 1.25rem)",
-        "context": "font-size: clamp(1.0625rem, 1.5vw, 1.25rem);",
-        "sample": "font-size: clamp(1.0625rem, 1.5vw, 1.25rem);",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicReading.module.css",
-        "value": "font-size: clamp(2.25rem, 5vw, 3.5rem)",
-        "context": "font-size: clamp(2.25rem, 5vw, 3.5rem);",
-        "sample": "font-size: clamp(2.25rem, 5vw, 3.5rem);",
-        "count": 1
+        "count": 3
       },
       {
         "file": "src/components/status/RocketLoader.module.css",
@@ -4118,13 +3705,6 @@
         "value": "font-size: clamp(1.25rem, 1.7vw, 1.625rem)",
         "context": "font-size: clamp(1.25rem, 1.7vw, 1.625rem);",
         "sample": "font-size: clamp(1.25rem, 1.7vw, 1.625rem);",
-        "count": 1
-      },
-      {
-        "file": "src/exchanges/ui/LinkSheet.module.css",
-        "value": "font-size: clamp(2rem, 9cqi, 3.5rem)",
-        "context": "font-size: clamp(2rem, 9cqi, 3.5rem);",
-        "sample": "font-size: clamp(2rem, 9cqi, 3.5rem);",
         "count": 1
       },
       {
@@ -4254,13 +3834,6 @@
         "count": 1
       },
       {
-        "file": "src/organizations/ui/EmployerReadScreen.module.css",
-        "value": "font-size: clamp(1.625rem, 4vw, 2.25rem)",
-        "context": "font-size: clamp(1.625rem, 4vw, 2.25rem);",
-        "sample": "font-size: clamp(1.625rem, 4vw, 2.25rem);",
-        "count": 1
-      },
-      {
         "file": "src/organizations/ui/OpenRoles.module.css",
         "value": "font-size: clamp(1.5rem, 2.6vw, 2.25rem)",
         "context": "font-size: clamp(1.5rem, 2.6vw, 2.25rem);",
@@ -4286,7 +3859,7 @@
         "value": "letter-spacing: 0",
         "context": "letter-spacing: 0;",
         "sample": "letter-spacing: 0;",
-        "count": 4
+        "count": 3
       },
       {
         "file": "src/profile/Instrument.module.css",
@@ -4300,13 +3873,6 @@
         "value": "font-size: clamp(1.125rem, 1.6vw, 1.375rem)",
         "context": "font-size: clamp(1.125rem, 1.6vw, 1.375rem);",
         "sample": "font-size: clamp(1.125rem, 1.6vw, 1.375rem);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/ProjectBold.module.css",
-        "value": "font-size: clamp(36px, 4vw, 56px)",
-        "context": "font-size: clamp(36px, 4vw, 56px);",
-        "sample": "font-size: clamp(36px, 4vw, 56px);",
         "count": 1
       },
       {
