@@ -16,12 +16,12 @@ import {
 
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Empty } from "@/components/patterns/Empty";
-import { IndexPage } from "@/components/patterns/IndexPage";
 import {
   Grid,
   type GridColumn,
   type GridRow,
 } from "@/components/patterns/Grid";
+import { IndexPage } from "@/components/patterns/IndexPage";
 import { ASKS_PARAMS } from "@/components/public/asksIndex";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";

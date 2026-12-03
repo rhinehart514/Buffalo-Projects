@@ -230,7 +230,7 @@ test.describe("Public Pages — Organizations", () => {
       .first();
     await expect(listed).toBeVisible();
     const href = await listed.getAttribute("href");
-    const name = (await listed.locator("strong").innerText()).trim();
+    const name = (await listed.innerText()).trim();
     expect(href).toMatch(/^\/organizations\/[^/]+$/);
     expect(name.length).toBeGreaterThan(0);
 
