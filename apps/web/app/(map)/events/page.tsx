@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { loadPublishedMapContext } from "@/composition/publicMap";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { holidayBrowseLinks } from "@/events/holidayPages";
 import { eventPlaceBrowseLinks } from "@/events/hubPages";
 import { readEventContext, type EventReadContext } from "@/events/readContext";
@@ -139,6 +140,7 @@ export default async function EventsMapPage() {
         }}
       />
       <PublicMapPage
+        builders={publicProfilesOpen()}
         field={context.field()}
         browseLabel="Browse Buffalo events by topic, venue and series"
         browseLinks={eventBrowseLinks(eventContext)}
