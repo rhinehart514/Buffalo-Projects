@@ -40,8 +40,10 @@
   text-decoration: none;
 }
 
-.stageLink:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .stageLink:hover {
+    text-decoration: underline;
+  }
 }
 
 .list {
@@ -63,8 +65,10 @@
   transition: background-color var(--duration-snap) var(--ease-out);
 }
 
-.row:hover {
-  background: var(--color-well);
+@media (hover: hover) {
+  .row:hover {
+    background: var(--color-well);
+  }
 }
 
 .row[data-past] {
@@ -115,8 +119,10 @@
   overflow-wrap: anywhere;
 }
 
-.link:hover {
-  color: var(--color-link);
+@media (hover: hover) {
+  .link:hover {
+    color: var(--color-link);
+  }
 }
 
 .moves {
@@ -135,9 +141,11 @@
   cursor: pointer;
 }
 
-.quiet:hover:not(:disabled) {
-  background: var(--color-hover);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .quiet:hover:not(:disabled) {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 
 .quiet:focus-visible {

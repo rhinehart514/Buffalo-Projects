@@ -21,6 +21,7 @@ export function CopyText({
       type="button"
       variant={variant}
       size={size}
+      widest={label.length > "Copied".length ? label : "Copied"}
       onClick={() => void copy(text)}
     >
       <span aria-live="polite">{copied ? "Copied" : label}</span>

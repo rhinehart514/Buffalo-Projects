@@ -115,8 +115,13 @@
 .row:last-child > td {
   border-bottom-color: transparent;
 }
+/* Selected is the neutral ground with a 2px blue edge, never a blue-tinted
+   row (design verdict, Dec 1). */
 .row[data-selected] > td {
-  background: color-mix(in oklab, var(--color-line-active) 22%, transparent);
+  background: var(--color-hover);
+}
+.row[data-selected] > td:first-child {
+  box-shadow: inset 2px 0 0 var(--color-action);
 }
 .row[data-opened] > td {
   background: var(--color-hover);
@@ -377,7 +382,8 @@
     -webkit-line-clamp: 2;
   }
   .row[data-selected] {
-    background: color-mix(in oklab, var(--color-line-active) 22%, transparent);
+    background: var(--color-hover);
+    box-shadow: inset 2px 0 0 var(--color-action);
   }
   .row[data-opened] {
     background: var(--color-hover);
@@ -385,6 +391,7 @@
   .row[data-selected] > td,
   .row[data-opened] > td {
     background: none;
+    box-shadow: none;
   }
   .cell[data-phone="side"] {
     order: 2;
@@ -402,6 +409,13 @@
   /* A blank cell takes no room and no separator on a phone. */
   .cell[data-phone="meta"][data-empty] {
     display: none;
+  }
+  /* Line two never wraps: a long venue wrapped whole onto a line of its own
+     and led it with an orphaned dot. The first fact keeps its width; the
+     ones after it share what is left and truncate, in full on the record. */
+  .cell[data-phone="meta"]:not([data-empty])
+    ~ .cell[data-phone="meta"]:not([data-empty]) {
+    flex: 1 1 0;
   }
   .cell[data-phone="meta"]:not([data-empty])
     ~ .cell[data-phone="meta"]:not([data-empty])::before {

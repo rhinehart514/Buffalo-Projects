@@ -82,16 +82,11 @@ function OpeningGroup({ group }: { group: RequisitionGroup<GroupedOpening> }) {
   );
 }
 
-function OpeningList({
-  openings,
-  employer,
-  label,
-}: {
-  openings: readonly PublicMapOpening[];
-  employer: string;
-  label: string;
-}) {
-  const groups = groupRequisitions(
+function groupOpenings(
+  openings: readonly PublicMapOpening[],
+  employer: string,
+): RequisitionGroup<GroupedOpening>[] {
+  return groupRequisitions(
     openings.map(
       (opening): GroupedOpening => ({
         ...opening,
@@ -100,6 +95,15 @@ function OpeningList({
       }),
     ),
   );
+}
+
+function OpeningList({
+  groups,
+  label,
+}: {
+  groups: readonly RequisitionGroup<GroupedOpening>[];
+  label: string;
+}) {
   return (
     <ul aria-label={label}>
       {groups.map((group) => (
@@ -108,6 +112,12 @@ function OpeningList({
     </ul>
   );
 }
+
+/**
+ * Rows the inspector lists before the employer's own page takes over: an
+ * employer with 1,284 openings would otherwise render 1,284 links here.
+ */
+export const OPENING_PREVIEW_ROWS = 8;
 
 /**
  * An employer's current openings in the Map inspector: fresh postings first,
@@ -121,24 +131,29 @@ export function OpeningPreview({
   openings: readonly PublicMapOpening[];
   employer: string;
 }) {
-  const fresh = openings.filter((opening) => !opening.alwaysHiring);
+  const fresh = groupOpenings(
+    openings.filter((opening) => !opening.alwaysHiring),
+    employer,
+  );
   const alwaysHiring = openings.filter((opening) => opening.alwaysHiring);
+  const freshShown = fresh.slice(0, OPENING_PREVIEW_ROWS);
+  const alwaysShown = groupOpenings(alwaysHiring, employer).slice(
+    0,
+    OPENING_PREVIEW_ROWS - freshShown.length,
+  );
+  const freshCount = openings.length - alwaysHiring.length;
   return (
     <>
-      {fresh.length ? (
+      {freshCount ? (
         <>
           <div className={styles["openingPreviewHeading"]}>
             <strong>Current openings</strong>
-            <span>{fresh.length.toLocaleString("en-US")}</span>
+            <span>{freshCount.toLocaleString("en-US")}</span>
           </div>
-          <OpeningList
-            openings={fresh}
-            employer={employer}
-            label="Current openings"
-          />
+          <OpeningList groups={freshShown} label="Current openings" />
         </>
       ) : null}
-      {alwaysHiring.length ? (
+      {alwaysShown.length ? (
         <>
           <div className={styles["openingPreviewHeading"]}>
             <strong>Always hiring</strong>
@@ -147,11 +162,7 @@ export function OpeningPreview({
           <p className={styles["openingPreviewNote"]}>
             Posted over 180 days ago and still listed.
           </p>
-          <OpeningList
-            openings={alwaysHiring}
-            employer={employer}
-            label="Always hiring"
-          />
+          <OpeningList groups={alwaysShown} label="Always hiring" />
         </>
       ) : null}
     </>

@@ -79,6 +79,14 @@ function readRail(): boolean {
 
 function writeRail(rail: boolean) {
   railInMemory = rail;
+  // The root layout's first script sets this before paint from the same key,
+  // so a folded sidebar is folded on the first frame instead of after
+  // hydration (which slid every page 192px left).
+  if (rail) {
+    document.documentElement.setAttribute("data-sidebar", "rail");
+  } else {
+    document.documentElement.removeAttribute("data-sidebar");
+  }
   try {
     if (rail) {
       window.localStorage.setItem(SIDEBAR_STORAGE_KEY, "rail");

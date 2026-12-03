@@ -53,8 +53,10 @@
   color: inherit;
 }
 
-.askFacts a:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .askFacts a:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* ── Answering an ask ───────────────────────────────── */

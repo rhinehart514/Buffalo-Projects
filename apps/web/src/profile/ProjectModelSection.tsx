@@ -26,7 +26,9 @@ function Meter({ percent, label }: { percent: number; label: string }) {
       aria-label={label}
       data-done={percent >= 100 ? "" : undefined}
     >
-      <span style={{ inlineSize: `${Math.max(0, Math.min(100, percent))}%` }} />
+      <span
+        style={{ scale: `${Math.max(0, Math.min(100, percent)) / 100} 1` }}
+      />
     </span>
   );
 }

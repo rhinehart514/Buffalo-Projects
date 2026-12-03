@@ -100,7 +100,12 @@ export function ShareBar(props: {
                   setCopied(true);
                 }}
               >
-                {copied ? "Copied" : "Copy"}
+                <span className="ui-held-label">
+                  <span>{copied ? "Copied" : "Copy"}</span>
+                  <span aria-hidden="true" data-held>
+                    Copied
+                  </span>
+                </span>
               </button>
               <button
                 type="button"
