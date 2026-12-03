@@ -1,17 +1,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ReadPage } from "@/components/patterns/ReadPage";
 import {
   formatGuideDate,
   guideModifiedAt,
 } from "@/components/public/guides/guideDates";
-import reading from "@/components/public/PublicReading.module.css";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   breadcrumbList,
   serializeJsonLd,
 } from "@/lib/jsonLd";
-import { cn } from "@/lib/utils";
 
 interface GuideFaq {
   question: string;
@@ -87,18 +86,13 @@ export function GuidePage({
   };
 
   return (
-    <article className={cn("bp-system", reading["page"])}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
-      />
-      <header className={reading["header"]}>
+    <ReadPage
+      crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+      eyebrow={eyebrow}
+      title={title}
+      lede={answer}
+      meta={
         <div>
-          <p className="eyebrow">{eyebrow}</p>
-          <h1 className={reading["title"]}>{title}</h1>
-          <p className={reading["introduction"]}>{answer}</p>
-        </div>
-        <div className="border-t border-line-strong pt-4 lg:border-t-0 lg:pt-0">
           <p className="eyebrow">Last reviewed</p>
           <p className="mt-3 text-control text-ink">{reviewed}</p>
           {listingsCheckedAt ? (
@@ -114,9 +108,13 @@ export function GuidePage({
             and Western New York.
           </p>
         </div>
-      </header>
-
-      <div className="mt-16 max-w-[68ch] space-y-12 text-body leading-snug text-ink-2">
+      }
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
+      />
+      <div className="max-w-[68ch] space-y-12 text-body leading-snug text-ink-2">
         {children}
       </div>
 
@@ -174,6 +172,6 @@ export function GuidePage({
           ))}
         </ul>
       </section>
-    </article>
+    </ReadPage>
   );
 }

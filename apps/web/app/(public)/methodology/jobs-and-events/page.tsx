@@ -5,11 +5,11 @@ import { AccuracySection } from "./AccuracySection";
 import { CorrectionsSection } from "./CorrectionsSection";
 import { publicPage } from "./publicPage";
 
+import { ReadPage } from "@/components/patterns/ReadPage";
 import reading from "@/components/public/PublicReading.module.css";
 import { COVERAGE_LOG } from "@/jobs/coverageLog";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
-import { cn } from "@/lib/utils";
 import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
 import { correctionLog } from "@/reports/corrections";
 
@@ -58,7 +58,7 @@ export default function MethodologyPage() {
   };
 
   return (
-    <article className={cn("bp-system", reading["page"])}>
+    <ReadPage>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
@@ -214,6 +214,6 @@ export default function MethodologyPage() {
           data.
         </p>
       </section>
-    </article>
+    </ReadPage>
   );
 }

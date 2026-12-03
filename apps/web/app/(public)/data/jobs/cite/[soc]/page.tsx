@@ -21,6 +21,7 @@ import {
   citationOccupations,
 } from "@/citations/live";
 import { SaveOccupation } from "@/citations/SaveOccupation";
+import { ReadPage } from "@/components/patterns/ReadPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import {
   breadcrumbList,
@@ -100,7 +101,7 @@ export default async function Page({ params }: Props) {
   ]);
   let figure = 0;
   return (
-    <>
+    <ReadPage>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -413,6 +414,6 @@ export default async function Page({ params }: Props) {
           </section>
         </div>
       </article>
-    </>
+    </ReadPage>
   );
 }

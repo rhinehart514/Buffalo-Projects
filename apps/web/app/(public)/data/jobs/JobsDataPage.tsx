@@ -6,6 +6,7 @@ import { PublicRecordsSection } from "./PublicRecordsSection";
 import { SourceQualityTable } from "./SourceQualityTable";
 
 import { CITATION_KIT_PATH } from "@/citations/kit";
+import { ReadPage } from "@/components/patterns/ReadPage";
 import { formatPay } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { Sector } from "@/jobs/schema";
@@ -586,7 +587,7 @@ export function JobsDataPage({
 }) {
   const { live, history } = summary;
   return (
-    <article className="bp-system mx-auto w-full max-w-280 px-5 pb-20 pt-14 sm:px-8 sm:pt-20">
+    <ReadPage>
       <header className="max-w-[44rem]">
         <h1 className="text-page font-medium leading-tight tracking-display text-ink sm:text-hero">
           Buffalo Jobs Data
@@ -638,6 +639,6 @@ export function JobsDataPage({
           <Notes summary={summary} accuracy={accuracy} />
         </div>
       </div>
-    </article>
+    </ReadPage>
   );
 }

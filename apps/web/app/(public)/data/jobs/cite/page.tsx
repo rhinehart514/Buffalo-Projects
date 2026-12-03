@@ -5,6 +5,7 @@ import { CITATION_KIT_PATH } from "@/citations/kit";
 import { citationOccupations } from "@/citations/live";
 import { OccupationPicker } from "@/citations/OccupationPicker";
 import { SavedOccupations } from "@/citations/SavedOccupations";
+import { ReadPage } from "@/components/patterns/ReadPage";
 import { breadcrumbList, serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import {
   publicPageMetadata,
@@ -40,7 +41,7 @@ export default function Page() {
     { name: "Cite", url: publicPageUrl(CITATION_KIT_PATH) },
   ]);
   return (
-    <>
+    <ReadPage>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -121,6 +122,6 @@ export default function Page() {
           </section>
         </div>
       </article>
-    </>
+    </ReadPage>
   );
 }

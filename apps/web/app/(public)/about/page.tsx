@@ -4,6 +4,7 @@ import Link from "next/link";
 import styles from "./About.module.css";
 import { publicPage } from "./publicPage";
 
+import { ReadPage } from "@/components/patterns/ReadPage";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
@@ -14,7 +15,6 @@ import {
   SITE_STATEMENT,
   SITE_SUMMARY,
 } from "@/lib/siteIdentity";
-import { cn } from "@/lib/utils";
 
 const SITE_URL = PUBLIC_SITE_URL;
 const ABOUT_DESCRIPTION = SITE_SUMMARY;
@@ -53,7 +53,7 @@ export default function AboutPage() {
   };
 
   return (
-    <article className={cn("bp-system", styles["page"])}>
+    <ReadPage>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
@@ -234,6 +234,6 @@ export default function AboutPage() {
           </Link>
         </nav>
       </div>
-    </article>
+    </ReadPage>
   );
 }

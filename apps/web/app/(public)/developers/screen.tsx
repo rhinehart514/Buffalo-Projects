@@ -21,6 +21,7 @@ import {
 import { Code, CodeBlock, DocSection, inlineLink, prose } from "./parts";
 import { ReportListing } from "./ReportListing";
 
+import { ReadPage } from "@/components/patterns/ReadPage";
 import { ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
 import { JOBS_PARAMETERS } from "@/jobs/restParameters";
@@ -600,7 +601,7 @@ function AccountTools() {
 
 export function DevelopersScreen() {
   return (
-    <div className="bg-canvas text-ink">
+    <ReadPage>
       <Hero />
       <Surfaces />
       <Quickstart />
@@ -611,6 +612,6 @@ export function DevelopersScreen() {
       <ShowingUp />
       <DataQuality />
       <AccountTools />
-    </div>
+    </ReadPage>
   );
 }

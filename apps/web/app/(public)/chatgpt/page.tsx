@@ -5,9 +5,9 @@ import styles from "./ChatGPT.module.css";
 import { CopyUrl } from "./CopyUrl";
 import { publicPage } from "./publicPage";
 
+import { ReadPage } from "@/components/patterns/ReadPage";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
-import { cn } from "@/lib/utils";
 
 const SITE_URL = PUBLIC_SITE_URL;
 const SERVER_URL = `${SITE_URL}/mcp`;
@@ -33,7 +33,7 @@ export default function ChatGPTPage() {
     description: DESCRIPTION,
   });
   return (
-    <article className={cn("bp-system", styles["page"])}>
+    <ReadPage>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
@@ -103,6 +103,6 @@ export default function ChatGPTPage() {
           who gets in.
         </p>
       </section>
-    </article>
+    </ReadPage>
   );
 }

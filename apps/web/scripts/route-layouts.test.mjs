@@ -50,10 +50,11 @@ describe("route-layouts", () => {
     }
   });
 
-  it("has exactly the four layouts", () => {
+  it("has the four layouts, and Read as Detail without its rail", () => {
     assert.deepEqual(Object.keys(LIBRARY_LAYOUTS), [
       "Index",
       "Detail",
+      "Read",
       "Workspace",
       "Form",
     ]);

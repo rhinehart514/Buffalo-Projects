@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { formatReportDay } from "./formatReportDay";
 import { ReportCorrections } from "./ReportCorrections";
 
+import { ReadPage } from "@/components/patterns/ReadPage";
 import reading from "@/components/public/PublicReading.module.css";
 import { ButtonLink } from "@/components/ui/Button";
 import {
@@ -726,9 +727,7 @@ export function TechPulseReport({
   };
 
   return (
-    <article
-      className={cn("bp-system", reading["page"], "print:w-full print:py-0")}
-    >
+    <ReadPage>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
@@ -771,6 +770,6 @@ export function TechPulseReport({
         <WorkArrangement edition={edition} />
         <Methodology edition={edition} editions={editions} />
       </div>
-    </article>
+    </ReadPage>
   );
 }

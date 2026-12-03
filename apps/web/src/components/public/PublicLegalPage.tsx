@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ReadPage } from "@/components/patterns/ReadPage";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 
 type LegalSection = {
@@ -32,30 +32,20 @@ export function PublicLegalPage({
     dateModified: updatedAt,
   });
   return (
-    <article
-      data-slot="public-legal-page"
-      className="bp-system mx-auto min-h-[calc(100dvh-3.5rem)] w-full max-w-225 bg-canvas px-6 pb-6 pt-6 text-ink [box-shadow:0_0_0_100vmax_var(--color-canvas)] [clip-path:inset(0_-100vmax)] sm:px-6 sm:pb-6 sm:pt-6"
+    <ReadPage
+      crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+      title={title}
+      meta={
+        <p>
+          Last updated <time dateTime={updatedAt}>{updatedLabel}</time>
+        </p>
+      }
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <header className="pt-6">
-        <Link
-          href="/"
-          className="focus-blue text-meta font-medium text-ink-2 underline decoration-line underline-offset-4 hover:text-ink"
-        >
-          Buffalo Projects
-        </Link>
-        <h1 className="mt-6 max-w-[12ch] [font-family:var(--font-display)] text-page font-medium leading-tight tracking-display text-ink sm:text-hero">
-          {title}
-        </h1>
-        <p className="mt-6 text-control text-ink-2">
-          Last updated <time dateTime={updatedAt}>{updatedLabel}</time>
-        </p>
-      </header>
-
-      <div className="mt-10 border-t border-line sm:mt-14">
+      <div className="border-t border-line">
         {sections.map((section) => (
           <section
             key={section.heading}
@@ -71,6 +61,6 @@ export function PublicLegalPage({
         ))}
       </div>
       {children}
-    </article>
+    </ReadPage>
   );
 }
