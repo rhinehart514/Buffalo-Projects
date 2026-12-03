@@ -198,35 +198,30 @@ for (const deferredSitemapRoute of [
   }
 }
 
-// The building side is one Build area at /shipped. The old index pages are
-// sections of it now and their URLs 308 there from the proxy; a restored
-// index page would be unreachable and split the area again.
+// The Build area (/shipped, exhibits, the science fair, production) is off
+// the public site (decided 11/29). Its pages stay deleted, the proxy sends
+// their old URLs to the open asks with a 308, and the sitemap never lists them.
 for (const path of [
-  "app/(public)/asks/page.tsx",
+  "app/(public)/shipped/page.tsx",
   "app/(public)/exhibits/page.tsx",
   "app/(public)/production/page.tsx",
   "app/(public)/science-fair/page.tsx",
 ]) {
   if (existsSync(join(appRoot, path))) {
-    failures.push(
-      `Build index pages are sections of /shipped now; remove ${path}`,
-    );
+    failures.push(`The Build area is retired; remove ${path}`);
   }
 }
-if (!proxy.includes("legacyBuildAreaRedirect(request.nextUrl)")) {
+if (!proxy.includes("retiredBuildAreaRedirect(request.nextUrl)")) {
   failures.push(
-    "Middleware must redirect the old Build index URLs into /shipped sections.",
+    "Middleware must redirect retired Build-area URLs (retiredBuildAreaRedirect).",
   );
 }
-const shippedPageSource = readFileSync(
-  join(appRoot, "src/shipped/publicPage.ts"),
-  "utf8",
-);
 if (
-  !shippedPageSource.includes('path: "/shipped"') ||
-  !sitemapSource.includes("shippedIndexPage()")
+  /["'`]\/(?:shipped|exhibits|production|science-fair)["'`/]/u.test(
+    sitemapSource,
+  )
 ) {
-  failures.push("The Build area (/shipped) belongs in the sitemap.");
+  failures.push("Retired Build-area URLs must stay out of the sitemap.");
 }
 
 for (const path of deferredRoutePaths) {

@@ -92,7 +92,6 @@ export type Service = z.infer<typeof serviceSchema>;
  * side sells. Freelance law applies only to work.
  */
 export const agreementForSchema = z.enum(["work", "goods"]);
-export type AgreementFor = z.infer<typeof agreementForSchema>;
 
 export const agreementTermsSchema = z.object({
   /** Unset on older agreements, which were all for work. */
@@ -115,8 +114,6 @@ export const agreementTermsSchema = z.object({
   /** For goods: the day they are handed over. */
   deliverBy: day.optional(),
 });
-
-export type AgreementTerms = z.infer<typeof agreementTermsSchema>;
 
 export const exchangeSchema = z.object({
   id: z.string().min(1),
