@@ -1,31 +1,31 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import styles from "./HubPage.module.css";
+import styles from "./IndexPage.module.css";
 
 import { HoverGround } from "@/components/patterns/HoverGround";
 import { LinkPending } from "@/components/ui/LinkPending";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { cn } from "@/lib/utils";
 
-export interface HubCrumb {
+export interface IndexCrumb {
   readonly label: string;
   readonly href: string;
 }
 
-export interface HubJump {
+export interface IndexJump {
   readonly id: string;
   readonly label: string;
   readonly count?: number;
 }
 
 /**
- * The frame every jobs and events listing page shares: a breadcrumb, the
+ * The Index layout: a list of records. Every listing page shares it: a breadcrumb, the
  * heading, one line of counts, then the listings straight away. Facts sit
  * beside the listings on a wide screen and after them on a phone; answers and
  * link lists for search come after the listings.
  */
-export function HubPage({
+export function IndexPage({
   crumbs,
   title,
   summary,
@@ -38,7 +38,7 @@ export function HubPage({
   children,
 }: {
   /** Steps above this page; the heading names the page itself. */
-  crumbs: readonly HubCrumb[];
+  crumbs: readonly IndexCrumb[];
   title: string;
   /** One short line of counts under the heading. */
   summary: ReactNode;
@@ -47,7 +47,7 @@ export function HubPage({
   /** A photo of the page's place under the heading, with its credit. */
   photo?: ReactNode;
   /** Sections a person can jump to, such as days; shown when there are two or more. */
-  jump?: readonly HubJump[];
+  jump?: readonly IndexJump[];
   /** Facts and related pages, beside the listings when there is room. */
   aside?: ReactNode;
   /** Answers, link lists and notes after the listings. */
@@ -56,7 +56,7 @@ export function HubPage({
   children: ReactNode;
 }) {
   return (
-    <main className={cn(styles["page"], "bp-system")}>
+    <div className={cn(styles["page"], "bp-system")}>
       {structuredData ? (
         <script
           type="application/ld+json"
@@ -104,7 +104,7 @@ export function HubPage({
         {aside ? <aside className={styles["aside"]}>{aside}</aside> : null}
         {more ? <div className={styles["more"]}>{more}</div> : null}
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -113,7 +113,7 @@ export function HubPage({
  * reads as a mark that says whose it is, the title, one quiet meta line, and
  * figures on the right edge.
  */
-export function HubRow({
+export function IndexRow({
   href,
   title,
   mark = null,
@@ -157,7 +157,7 @@ export function HubRow({
 }
 
 /** A plain list of rows on one plate. */
-export function HubRows({
+export function IndexRows({
   label,
   children,
   start,
@@ -179,7 +179,7 @@ export function HubRows({
  * A titled group of rows. Past `visible` rows the rest sit behind "Show all",
  * still in the page for anyone reading the HTML.
  */
-export function HubGroup({
+export function IndexGroup({
   id,
   title,
   count,
@@ -237,7 +237,7 @@ export function HubGroup({
   );
 }
 
-export interface HubLink {
+export interface IndexLink {
   /** Without one the entry is named but not linked. */
   readonly href?: string | null;
   readonly label: string;
@@ -245,14 +245,14 @@ export interface HubLink {
 }
 
 /** A titled list of links to other pages, with a count when there is one. */
-export function HubLinks({
+export function IndexLinks({
   title,
   links,
   current,
   hideTitle = false,
 }: {
   title: string;
-  links: readonly HubLink[];
+  links: readonly IndexLink[];
   /** The link to mark as this page. */
   current?: string;
   /** Name the list for screen readers only, for filters under a heading. */
@@ -300,7 +300,7 @@ export function HubLinks({
 }
 
 /** Questions a searcher asks, answered from the current listings. */
-export function HubAnswers({
+export function IndexAnswers({
   title,
   answers,
   children = null,
@@ -329,7 +329,7 @@ export function HubAnswers({
 }
 
 /** Label and value pairs; numbers line up. */
-export function HubFacts({
+export function IndexFacts({
   title,
   facts,
   children = null,
@@ -357,12 +357,12 @@ export function HubFacts({
 }
 
 /** Small print after the listings: sourcing, attribution, method. */
-export function HubNote({ children }: { children: ReactNode }) {
+export function IndexNote({ children }: { children: ReactNode }) {
   return <p className={styles["note"]}>{children}</p>;
 }
 
 /** A wide table that scrolls inside itself, never the page. */
-export function HubTableScroller({
+export function IndexTableScroller({
   label,
   children,
 }: {

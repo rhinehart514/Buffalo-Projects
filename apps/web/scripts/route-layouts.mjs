@@ -15,9 +15,10 @@
  * Detail page. route-layouts-intended.json says which layout each route is
  * meant to become; a new route picks one there.
  *
- * None has a code component yet, so every route is off-layout today; the
- * baseline lists them and may only shrink. Shapes that exist in code but are
- * not one of the four are reported, so each can be folded into one.
+ * A route is done when it renders the layout it is meant to become (Read is
+ * DetailPage without its side). The routes not yet there are the baseline,
+ * which may only shrink. Shapes that exist in code but are not one of the
+ * four are reported, so each can be folded into one.
  *
  *   node scripts/route-layouts.mjs           # report and check against the baseline
  *   node scripts/route-layouts.mjs --write   # record the routes still off-layout
@@ -37,10 +38,10 @@ const INTENDED = path.join(WEB_ROOT, "scripts/route-layouts-intended.json");
 /** Library layout -> the component that renders it. Add the component here
  * in the same change that builds it. */
 export const LIBRARY_LAYOUTS = {
-  Index: null,
-  Detail: null,
+  Index: "IndexPage",
+  Detail: "DetailPage",
   Workspace: null,
-  Form: null,
+  Form: "FormPage",
 };
 
 /** What route-layouts-intended.json may name: a layout, Read (Detail without
@@ -55,8 +56,6 @@ export const INTENDED_LAYOUTS = [
 
 /** Page frames in code that are not one of the four, and where each folds. */
 export const OUTSIDE_LIBRARY = {
-  DetailPage:
-    "one record (bar, centred column, properties down the side); becomes Detail",
   PageShell:
     "a gutter and an optional rail; folds into Detail (with rail) or Index",
 };
@@ -117,6 +116,16 @@ export function layoutsOf(sources) {
   return { layouts, other };
 }
 
+/** The layout an intended name is drawn with: Read is Detail without a rail. */
+export function layoutFor(intended) {
+  return intended === "Read" ? "Detail" : intended;
+}
+
+/** Whether a route renders the layout route-layouts-intended.json names. */
+export function onIntended(layouts, intended) {
+  return layouts.includes(layoutFor(intended));
+}
+
 const IMPORT = /from\s+["']((?:@\/|\.{1,2}\/)[^"']+)["']/g;
 
 /** A route file and the app's own modules it imports, a few levels deep, so a
@@ -162,8 +171,13 @@ if (isMain) {
     route,
     ...layoutsOf(sourcesFor(files)),
   }));
+  const intended = JSON.parse(readFileSync(INTENDED, "utf8"));
   const off = rows
-    .filter((row) => row.layouts.length === 0 && !EXEMPT.includes(row.route))
+    .filter(
+      (row) =>
+        !EXEMPT.includes(row.route) &&
+        !onIntended(row.layouts, intended[row.route]),
+    )
     .map((row) => row.route);
 
   console.log(`${rows.length} routes`);
@@ -179,8 +193,7 @@ if (isMain) {
     );
   }
   console.log(`  exempt, art-directed: ${EXEMPT.length}`);
-  console.log(`  on no Library layout: ${off.length}`);
-  const intended = JSON.parse(readFileSync(INTENDED, "utf8"));
+  console.log(`  not yet on their intended layout: ${off.length}`);
   const counts = {};
   for (const layout of Object.values(intended))
     counts[layout] = (counts[layout] ?? 0) + 1;
@@ -197,7 +210,14 @@ if (isMain) {
   const added = off.filter((route) => !allowed.has(route));
   if (added.length > 0) {
     console.error(
-      `\nThese routes render none of the four Library layouts:\n  ${added.join("\n  ")}\nRender one (Index, Detail, Workspace, Form; see LIBRARY_LAYOUTS in this script) or, until its component exists, record the route with --write and say why in the commit.`,
+      `\nThese routes do not render the layout route-layouts-intended.json names:\n  ${added.map((route) => `${route} (meant to be ${intended[route] ?? "unnamed: add it to route-layouts-intended.json"})`).join("\n  ")}\nRender it (${Object.entries(
+        LIBRARY_LAYOUTS,
+      )
+        .filter(([, c]) => c)
+        .map(([l, c]) => `${l}: <${c}>`)
+        .join(
+          ", ",
+        )}; Read is <DetailPage> without side) or, until its component exists, record the route with --write and say why in the commit.`,
     );
     process.exit(1);
   }

@@ -12,9 +12,9 @@ import {
   AuthInput,
   AuthSubmitButton,
   AuthTextLink,
-  FocusShell,
 } from "@/components/auth/FocusShell";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
+import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
 import { AlertCircle, Loader2 } from "@/icons";
 import { auth } from "@/services/firebaseAuthClient";
@@ -99,18 +99,18 @@ export function JoinTokenInvite({ token }: { token: string }) {
 
   if (loading) {
     return (
-      <FocusShell>
+      <FormPage>
         <div className="flex items-center justify-center gap-2 py-8">
           <Loader2 className="size-5 text-ink-2" />
           <p className="text-control text-ink-2">Validating invite…</p>
         </div>
-      </FocusShell>
+      </FormPage>
     );
   }
 
   if (!tokenInfo) {
     return (
-      <FocusShell>
+      <FormPage>
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <AlertCircle className="size-5 text-error-ink" strokeWidth={1.5} />
@@ -131,12 +131,12 @@ export function JoinTokenInvite({ token }: { token: string }) {
             </AuthTextLink>
           </div>
         </div>
-      </FocusShell>
+      </FormPage>
     );
   }
 
   return (
-    <FocusShell
+    <FormPage
       fineprint={
         <p className="text-meta text-ink-2">Buffalo Projects · Free. Always.</p>
       }
@@ -191,6 +191,6 @@ export function JoinTokenInvite({ token }: { token: string }) {
           Create account and join
         </AuthSubmitButton>
       </form>
-    </FocusShell>
+    </FormPage>
   );
 }

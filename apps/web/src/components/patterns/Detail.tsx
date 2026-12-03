@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
 /**
- * One record read as a detail view: a thin bar with the way back, a centred
+ * The Detail layout: one record read as a detail view: a thin bar with the way back, a centred
  * reading column (its head, its sections of rows, its activity) and the
  * record's properties down the side. The project page and a person's page
  * both compose from these parts, so every record reads the same way.
@@ -22,8 +22,9 @@ export function DetailPage({
   trail: readonly { label: string; href?: string }[];
   /** A few quiet actions at the bar's far end. */
   actions?: ReactNode;
-  /** The record's properties. */
-  side: ReactNode;
+  /** The record's properties. Without them the page is Read: one centred
+   * column for a report, guide or doc. */
+  side?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -47,11 +48,13 @@ export function DetailPage({
         </ol>
         {actions ? <div className={styles["barActions"]}>{actions}</div> : null}
       </nav>
-      <div className={styles["panes"]}>
+      <div className={styles["panes"]} data-read={side ? undefined : ""}>
         <div className={styles["main"]}>{children}</div>
-        <aside className={styles["side"]} aria-label="Properties">
-          {side}
-        </aside>
+        {side ? (
+          <aside className={styles["side"]} aria-label="Properties">
+            {side}
+          </aside>
+        ) : null}
       </div>
     </div>
   );

@@ -10,8 +10,8 @@ import {
   AuthInput,
   AuthInlineButton,
   AuthSubmitButton,
-  FocusShell,
 } from "@/components/auth/FocusShell";
+import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
 import { recallDoorEmail } from "@/emailDoor/client";
 import { DoorMoment } from "@/emailDoor/DoorMoment";
@@ -212,23 +212,23 @@ export function SignInScreen() {
     redirect
   ) {
     return (
-      <FocusShell>
+      <FormPage>
         <EmailVerificationPrompt
           email={user.email}
           onVerified={() => router.push(redirect)}
         />
-      </FocusShell>
+      </FormPage>
     );
   }
 
   // Already signed in: say where they're going instead of flashing the form.
   if (user && !forwardFailed) {
     return (
-      <FocusShell>
+      <FormPage>
         <p role="status" className="text-body text-ink-2">
           Opening your work…
         </p>
-      </FocusShell>
+      </FormPage>
     );
   }
 

@@ -98,6 +98,10 @@
   }
 }
 
+.panes[data-read] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 @media (min-width: 1680px) {
   .panes {
     grid-template-columns: minmax(0, 1fr) 360px;

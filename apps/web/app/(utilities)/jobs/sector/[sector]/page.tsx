@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { HubAnswers } from "../../../_components/HubPage";
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
   getJobCollection,
@@ -9,6 +8,7 @@ import {
   topEmployers,
 } from "../../_lib/collections";
 
+import { IndexAnswers } from "@/components/patterns/IndexPage";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -75,7 +75,7 @@ export default async function SectorJobsPage({ params }: Props) {
       projection={projection}
       canonicalPath={canonicalPath}
       more={
-        <HubAnswers
+        <IndexAnswers
           title={`${label} jobs: common questions`}
           answers={answers}
         />

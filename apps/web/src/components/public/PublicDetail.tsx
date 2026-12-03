@@ -89,7 +89,7 @@ export function PublicDetail({
 }: PublicDetailProps) {
   return (
     <DetailTransition>
-      <main className={styles["page"]} data-kind={kind}>
+      <div className={styles["page"]} data-kind={kind}>
         {structuredData.map((value, index) => (
           <script
             key={index}
@@ -168,7 +168,7 @@ export function PublicDetail({
             {aside}
           </div>
         </div>
-      </main>
+      </div>
     </DetailTransition>
   );
 }

@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { HubNote, HubPage, HubTableScroller } from "../../_components/HubPage";
 import styles from "../_components/RoleFindings.module.css";
 import { getJobRoles, monthLabel, PAY_CSV_PATH } from "../_lib/roles";
 
+import {
+  IndexNote,
+  IndexPage,
+  IndexTableScroller,
+} from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import {
   breadcrumbList,
@@ -89,7 +93,7 @@ function PayTable({
   return (
     <section aria-labelledby={`pay-${period}`} className={styles["findings"]}>
       <h2 id={`pay-${period}`}>{PERIOD_HEADINGS[period]}</h2>
-      <HubTableScroller label={PERIOD_HEADINGS[period]}>
+      <IndexTableScroller label={PERIOD_HEADINGS[period]}>
         <table className={styles["table"]}>
           <thead>
             <tr>
@@ -132,7 +136,7 @@ function PayTable({
             ))}
           </tbody>
         </table>
-      </HubTableScroller>
+      </IndexTableScroller>
     </section>
   );
 }
@@ -177,7 +181,7 @@ export default function PostedPayPage() {
     ],
   };
   return (
-    <HubPage
+    <IndexPage
       crumbs={[
         { label: "Jobs", href: "/jobs" },
         { label: "Jobs by role", href: "/jobs/role" },
@@ -195,7 +199,7 @@ export default function PostedPayPage() {
       structuredData={structuredData}
       more={
         <>
-          <HubNote>
+          <IndexNote>
             The pay Buffalo and WNY employers wrote into their current postings.
             These are the employers&rsquo; own figures: hourly and yearly pay
             are kept apart, and nothing is estimated or converted. The typical
@@ -206,8 +210,8 @@ export default function PostedPayPage() {
             left out. Roles come from the O*NET-SOC occupation a model coded
             from each posting, and only part of the index is coded.{" "}
             <Link href="/methodology/jobs-and-events">How the index works</Link>
-          </HubNote>
-          <HubNote>{ONET_ATTRIBUTION}</HubNote>
+          </IndexNote>
+          <IndexNote>{ONET_ATTRIBUTION}</IndexNote>
         </>
       }
     >
@@ -222,6 +226,6 @@ export default function PostedPayPage() {
           No role has {MIN_PAY_SAMPLE} current postings that list pay right now.
         </p>
       ) : null}
-    </HubPage>
+    </IndexPage>
   );
 }

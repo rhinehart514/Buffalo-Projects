@@ -9,6 +9,7 @@ import {
   INTENDED_LAYOUTS,
   LIBRARY_LAYOUTS,
   layoutsOf,
+  onIntended,
   routeOf,
   routesIn,
 } from "./route-layouts.mjs";
@@ -30,18 +31,26 @@ describe("route-layouts", () => {
   it("reads which shapes a route renders from JSX, not from imports alone", () => {
     const found = layoutsOf([
       'import { PageShell } from "@/components/ui/PageShell";',
-      "export default () => <DetailPage trail={[]} />;",
+      "export default () => <IndexPage crumbs={[]} />;",
     ]);
-    assert.deepEqual(found, { layouts: [], other: ["DetailPage"] });
+    assert.deepEqual(found, { layouts: ["Index"], other: [] });
   });
 
   it("names a Library layout once its component is registered", () => {
-    LIBRARY_LAYOUTS.Form = "FormLayout";
+    const before = LIBRARY_LAYOUTS.Workspace;
+    LIBRARY_LAYOUTS.Workspace = "WorkspaceLayout";
     try {
-      assert.deepEqual(layoutsOf(["<FormLayout>"]).layouts, ["Form"]);
+      assert.deepEqual(layoutsOf(["<WorkspaceLayout>"]).layouts, ["Workspace"]);
     } finally {
-      LIBRARY_LAYOUTS.Form = null;
+      LIBRARY_LAYOUTS.Workspace = before;
     }
+  });
+
+  it("counts a route done only on the layout it is meant to become", () => {
+    assert.equal(onIntended(["Detail"], "Read"), true);
+    assert.equal(onIntended(["Index"], "Read"), false);
+    assert.equal(onIntended(["Form"], "Form"), true);
+    assert.equal(onIntended([], "Home"), false);
   });
 
   it("has exactly the four layouts", () => {

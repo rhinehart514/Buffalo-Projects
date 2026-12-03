@@ -20,7 +20,7 @@ export function PublicDetailSkeleton({
 }) {
   return (
     <DetailTransition>
-      <main className={styles["page"]} data-kind={kind} aria-busy="true">
+      <div className={styles["page"]} data-kind={kind} aria-busy="true">
         <p className="sr-only" role="status">
           {label}
         </p>
@@ -72,7 +72,7 @@ export function PublicDetailSkeleton({
             </div>
           </div>
         </div>
-      </main>
+      </div>
     </DetailTransition>
   );
 }

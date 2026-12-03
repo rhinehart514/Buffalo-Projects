@@ -1,15 +1,14 @@
 import type { ReactNode } from "react";
 
-import {
-  type HubCrumb,
-  HubGroup,
-  HubLinks,
-  HubNote,
-  HubPage,
-} from "../../_components/HubPage";
-
 import { EventGrid } from "./EventGrid";
 
+import {
+  type IndexCrumb,
+  IndexGroup,
+  IndexLinks,
+  IndexNote,
+  IndexPage,
+} from "@/components/patterns/IndexPage";
 import type { EventListGroup, HostLink, TopicLink } from "@/events/topicPages";
 
 export interface EventListViewProps {
@@ -17,7 +16,7 @@ export interface EventListViewProps {
   /** One short line of counts under the heading. */
   readonly summary: ReactNode;
   /** Steps above this page; the heading names the page itself. */
-  readonly crumbs?: readonly HubCrumb[];
+  readonly crumbs?: readonly IndexCrumb[];
   readonly groups: readonly EventListGroup[];
   readonly emptyText: string;
   /** Topic links; `currentTopic` marks the topic this page lists. */
@@ -50,7 +49,7 @@ export function EventListView({
   structuredData = null,
 }: EventListViewProps) {
   return (
-    <HubPage
+    <IndexPage
       crumbs={crumbs}
       title={title}
       summary={summary}
@@ -71,7 +70,7 @@ export function EventListView({
       aside={
         <>
           {aside}
-          <HubLinks
+          <IndexLinks
             title="Event topics"
             current={topics.find((topic) => topic.slug === currentTopic)?.path}
             links={topics.map((topic) => ({
@@ -85,7 +84,7 @@ export function EventListView({
       more={
         <>
           {more}
-          <HubLinks
+          <IndexLinks
             title={hostsHeading}
             links={hosts.map((host) => ({
               href: host.path,
@@ -93,19 +92,19 @@ export function EventListView({
               count: host.eventCount,
             }))}
           />
-          <HubNote>
+          <IndexNote>
             Every event is independently organized. Buffalo Projects lists what
             the host published and links to their page; check the time, cost,
             and registration with the host before you go.
-          </HubNote>
+          </IndexNote>
         </>
       }
     >
       {groups.length === 0 ? (
-        <HubNote>{emptyText}</HubNote>
+        <IndexNote>{emptyText}</IndexNote>
       ) : (
         groups.map((group) => (
-          <HubGroup
+          <IndexGroup
             key={group.id}
             id={`group-${group.id}`}
             title={group.label}
@@ -113,9 +112,9 @@ export function EventListView({
             rows={[]}
           >
             <EventGrid label={group.label} rows={group.rows} />
-          </HubGroup>
+          </IndexGroup>
         ))
       )}
-    </HubPage>
+    </IndexPage>
   );
 }

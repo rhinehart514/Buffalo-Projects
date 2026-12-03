@@ -157,7 +157,7 @@ export function HostEvent() {
   }
 
   return (
-    <main data-instrument className={cn(instrument["screen"], h["page"])}>
+    <div data-instrument className={cn(instrument["screen"], h["page"])}>
       <div className={h["intro"]}>
         <p className={h["back"]}>
           <Link href="/events">Buffalo events</Link>
@@ -321,6 +321,6 @@ export function HostEvent() {
           </ul>
         </section>
       ) : null}
-    </main>
+    </div>
   );
 }
