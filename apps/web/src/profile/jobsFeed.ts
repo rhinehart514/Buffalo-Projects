@@ -61,35 +61,6 @@ const jobsReadSchema = z.object({
     .catch(undefined),
 });
 
-export interface NewJob {
-  readonly id: string;
-  readonly title: string;
-  readonly employer: string;
-  readonly place: string;
-  readonly url: string;
-  /** The employer's own mark from its careers site, served from our origin. */
-  readonly mark: string | null;
-  /** Pay only as the employer posted it; nothing estimated. */
-  readonly pay: string | null;
-  /** The posting's own words about pay and experience, when it has them. */
-  readonly payQuote: string | null;
-  readonly experienceQuote: string | null;
-  /** "Full time", as the posting says. */
-  readonly type: string | null;
-  /** YYYY-MM-DD. */
-  readonly posted: string | null;
-  readonly deadline: string | null;
-}
-
-/** A quoted line from a posting, without its list marks. */
-function clean(quote: string | null | undefined): string | null {
-  const text = quote
-    ?.replace(/^[\s*•-]+/gm, "")
-    .replace(/\s*\n\s*/g, " · ")
-    .trim();
-  return text ? text : null;
-}
-
 const money = (value: number, hourly: boolean): string =>
   hourly
     ? `$${Number.isInteger(value) ? value : value.toFixed(2)}`
@@ -120,75 +91,6 @@ export function postedPay(
   }
   const one = min ?? max;
   return one ? `${money(one, hourly)}${unit}` : null;
-}
-
-/** The newest jobs in Buffalo, read from the public index. Quietly empty on failure. */
-export function useNewJobs(
-  limit = 4,
-): { jobs: readonly NewJob[]; total: number } | null {
-  const [read, setRead] = useState<{
-    jobs: readonly NewJob[];
-    total: number;
-  } | null>(null);
-  useEffect(() => {
-    // A view that shows no feed asks for none.
-    if (limit <= 0) {
-      return undefined;
-    }
-    let live = true;
-    // The marks manifest is its own chunk: it loads beside the read, not
-    // with the page.
-    Promise.all([
-      clientRequest<unknown>(`/api/jobs?limit=${limit}`),
-      import("@/data/job-source-images").then(
-        (marks) =>
-          new Map<string, string>(
-            marks.JOB_SOURCE_IMAGES.map((entry) => [
-              entry.sourceId,
-              entry.localPath,
-            ]),
-          ),
-        () => new Map<string, string>(),
-      ),
-    ])
-      .then(([raw, marks]) => {
-        const body = jobsReadSchema.parse(raw);
-        if (!live) {
-          return;
-        }
-        setRead({
-          total: body.pagination?.totalMatching ?? 0,
-          jobs: body.jobs.map((job) => ({
-            id: job.id,
-            title: job.title,
-            employer: job.employer ?? "",
-            mark: (job.sourceId && marks.get(job.sourceId)) || null,
-            pay: postedPay(job.compensation),
-            payQuote: clean(job.facts?.pay?.quote),
-            experienceQuote: clean(job.facts?.experience?.quote),
-            type: job.employmentType
-              ? job.employmentType.replace(/_/g, " ")
-              : null,
-            posted: job.postedAt?.slice(0, 10) ?? null,
-            deadline: job.deadline?.slice(0, 10) ?? null,
-            place: (job.location?.display ?? "")
-              .replace(/, US$/, "")
-              .replace(/, NY$/, ""),
-            url: job.applicationUrl ?? job.url ?? "/jobs",
-          })),
-        });
-      })
-      // A failed read is an empty one, so a screen waiting on it moves on.
-      .catch(() => {
-        if (live) {
-          setRead({ jobs: [], total: 0 });
-        }
-      });
-    return () => {
-      live = false;
-    };
-  }, [limit]);
-  return read;
 }
 
 export interface FoundRole {
