@@ -12,6 +12,8 @@ export const FOUNDATIONS = {
   ink2: "#52525B",
   ink3: "#71717A",
   inverse: "#FFFFFF",
+  brand: "#51ABF6",
+  brandOn: "#F5F4EF",
   line: "rgba(0, 0, 0, 0.07)",
   lineStrong: "rgba(0, 0, 0, 0.13)",
   action: "#0070F3",

@@ -1314,62 +1314,116 @@
   box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
-/* AgentFace */
+/* BuffaloMark */
 /*
- * Your team's agent. A rounded square (r = size / 4) in the dark ink with a
- * prompt in it; the cursor breathes while it works. Moved whole from the
- * profile instrument; a track step still dims it by [data-slot="agent-face"].
+ * The rocket in dots (BuffaloMark.tsx). On its tile it is the brand and the
+ * face of every agent; bare it is the rocket beside text. Sizes are the
+ * control (32px), the small control (20px) and the large mark (64px).
  */
-[data-slot="agent-face"] {
+[data-slot="buffalo-mark"] {
+  position: relative;
   display: inline-flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--color-brand);
+}
+
+[data-slot="buffalo-mark"][data-size="sm"] {
   width: 20px;
   height: 20px;
-  border-radius: 5px;
-  background: var(--color-ink);
-  color: var(--color-inverse);
-  font-family: inherit; /* not the [data-slot] face: it inherits, as before */
 }
 
-[data-slot="agent-face"][data-size="18"] {
-  width: 18px;
-  height: 18px;
-  border-radius: 4.5px;
+[data-slot="buffalo-mark"][data-size="lg"] {
+  width: 64px;
+  height: 64px;
 }
 
-[data-slot="agent-face"][data-size="24"] {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+[data-slot="buffalo-mark"][data-tile] {
+  border-radius: var(--radius-control);
+  background: var(--color-brand);
+  color: var(--color-brand-on);
+  transition: background-color var(--duration-micro) var(--ease-out);
 }
 
-[data-slot="agent-face"][data-size="28"] {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
+[data-slot="buffalo-mark"][data-tile][data-size="sm"] {
+  border-radius: var(--radius-tag);
 }
 
-[data-slot="agent-face"] > svg {
-  width: 70%;
-  height: 70%;
+[data-slot="buffalo-mark"][data-tile][data-size="lg"] {
+  border-radius: var(--radius-card);
 }
 
-[data-slot="agent-face"][data-working="true"] [data-cursor] {
-  animation: ui-agent-breathe 1.6s ease-in-out infinite;
+[data-slot="buffalo-mark"] > svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+/* Waiting on a person: the tile turns amber and the flames go quiet. */
+[data-slot="buffalo-mark"][data-state="waiting"][data-tile] {
+  background: var(--color-warn);
+}
+
+[data-slot="buffalo-mark"][data-state="waiting"]:not([data-tile]) {
+  color: var(--color-warn);
+}
+
+[data-slot="buffalo-mark"][data-state="waiting"] [data-flame] {
+  opacity: 0.35;
+}
+
+/* Working: the three flames fire in turn; the body never moves. */
+[data-slot="buffalo-mark"][data-state="working"] [data-flame] {
+  animation: ui-buffalo-mark-flame 600ms linear infinite;
+}
+
+[data-slot="buffalo-mark"][data-state="working"] [data-flame="2"] {
+  animation-delay: -400ms;
+}
+
+[data-slot="buffalo-mark"][data-state="working"] [data-flame="3"] {
+  animation-delay: -200ms;
+}
+
+/* Done: a live dot on the corner, cut from whatever it sits on. */
+[data-slot="buffalo-mark"][data-state="done"]::after {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 30%;
+  height: 30%;
+  border-radius: var(--radius-pill);
+  outline: 2px solid var(--color-card);
+  background: var(--color-live);
+  content: "";
+}
+
+[data-slot="buffalo-mark"][data-state="done"][data-size="lg"]::after {
+  width: 18%;
+  height: 18%;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="agent-face"][data-working="true"] [data-cursor] {
+  [data-slot="buffalo-mark"][data-state="working"] [data-flame] {
     animation: none;
+  }
+
+  [data-slot="buffalo-mark"][data-tile] {
+    transition: none;
   }
 }
 
-/* The breath is for marks that are not text, such as an agent's working step. */
-@keyframes ui-agent-breathe {
-  50% {
-    opacity: 0.8;
+@keyframes ui-buffalo-mark-flame {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  33% {
+    opacity: 0.4;
+  }
+  66% {
+    opacity: 0.12;
   }
 }
 

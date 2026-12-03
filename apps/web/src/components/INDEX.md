@@ -64,8 +64,8 @@ Every shared component, by job. Read this before deciding a component does not e
 
 ## People and pictures
 
-- Face: a person: their picture, else their initials on one of six quiet grounds. Use AgentFace for an agent. `@/components/ui/Face`
-- AgentFace: a team's agent, a rounded square with a prompt in it; `working` breathes the cursor. Use Face for a person. `@/components/ui/AgentFace`
+- Face: a person: their picture, else their initials on one of six quiet grounds. Use BuffaloMark for an agent. `@/components/ui/Face`
+- BuffaloMark: the Buffalo Projects rocket in dots, traced from the brand SVG; on its tile it is the brand in a top bar and the face of every agent, `state` `idle`, `working` (the flames fire), `waiting` (needs a person) or `done`; `tile={false}` for the bare rocket beside text. Regenerate its dots with `pnpm brand:dots`. Use Face for a person. `@/components/ui/BuffaloMark`
 - Mark: an organization, as the logo we hold for it (alt text its name), else its two letters on the well; `size` `sm` in a grid row, `md` beside a record's name, `lg` on its page. Find the logo with `organizationMark` from `@/organizations/marks`. Use Thumb for a project, Face for a person. `@/components/ui/Mark`
 - Thumb: a project, as the picture its own page offers, else its site's mark, else its first letter. `@/components/ui/Thumb`
 - CoverImage: an event's cover inside its frame, the host's letter until it draws. `@/components/ui/CoverImage`

@@ -15,7 +15,11 @@ const webRoot = path.resolve(
 );
 
 /** Files in components/ui and components/patterns that are not components. */
-const NOT_COMPONENTS = new Set(["fieldShared.tsx", "useReturnFocus.ts"]);
+const NOT_COMPONENTS = new Set([
+  "fieldShared.tsx",
+  "useReturnFocus.ts",
+  "buffaloMarkDots.ts",
+]);
 const NOT_COMPONENT_SUFFIX = /\.(test|stories)\.[^.]+$|\.css$/;
 
 /**

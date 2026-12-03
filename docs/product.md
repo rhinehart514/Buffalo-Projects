@@ -16,6 +16,7 @@ Buffalo Projects is **startup ecosystem infrastructure**: the foundation that ma
 
 Newest first. Strategy notes in the untracked `founder/` folder are not commitments until recorded here.
 
+- **12/3: the rocket in dots.** The brand mark is the rocket traced into dots on its blue tile (`BuffaloMark`), generated from `public/brand/buffalo-projects-rocket.svg` by `pnpm brand:dots`, so the SVG stays the one source. The same mark is the face of every agent: idle, working (its three flames fire in turn), waiting (amber: it needs a person) and done. The `>_` agent glyph is retired. Chosen over an LED panel, an ink-on-white mark, an assembling mark and an afterimage because it reads as our app icon at 20 px and only the flames move, so a working agent never reads as a spinner. The app icon, social card and 404 art follow in the next change.
 - **12/2: one door for builders.** `/beta` is the only way a new builder gets in; a code from one of our events lets them in there on the spot. `/join` and `/signup` send people to it keeping where they were going, the GitHub import page `/grid` folds into `/builders`, and `/signin` is for people coming back. A signed-in account with no Builder gets one made in place, and an empty `/app` starts with the first project, not with what someone is after.
 - **12/2: one place to edit a Project.** Its page in Projects (`/app/project/...`) holds every owner control: stage, who can see it beside its page, asks, what came in, who took part, sending and removing. The public page `/b/[handle]/[project]` edits nothing and shows its owner an Edit link there. Chosen over editing on the public page because that page is closed to everyone, owners included, while public profiles are, and many Projects have no public page at all. `/app/[id]` opens the editor in one step, for co-owners too.
 - **12/1: pictures on the record.** The logos we already hold from employers' own public pages, and the image a host published for its event, may be shown on our pages; an event image carries a visible credit linking where it came from. A place photo needs a reuse license (CC BY, CC BY-SA or public domain) and its credit always in view.
@@ -84,6 +85,7 @@ One place for what a person is making, kept true from evidence (commits, sites, 
 **Opening, each step Jacob's switch.** First, ten builders let in by hand, starting with Tuesday-night regulars. Then public profiles, once those ten have published something they chose. Then the waitlist, in batches we can look after.
 
 **What we count.** Weekly, non-admin only:
+
 - builders whose record updated from evidence in the last seven days
 - published records opened by someone other than the owner
 - asks answered
