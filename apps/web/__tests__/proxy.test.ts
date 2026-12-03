@@ -108,6 +108,19 @@ describe("proxy", () => {
       "https://buffaloprojects.com/beta?code=ROOM",
     ],
     ["/grid", "https://buffaloprojects.com/builders"],
+    ["/asks", "https://buffaloprojects.com/builders?show=asks"],
+    [
+      "/asks?query=%20design%20",
+      "https://buffaloprojects.com/builders?show=asks&query=design",
+    ],
+    [
+      "/asks?query=design&cursor=abc123",
+      "https://buffaloprojects.com/builders?show=asks&query=design&cursor=abc123",
+    ],
+    [
+      "/asks?cursor=../bad&utm_source=x",
+      "https://buffaloprojects.com/builders?show=asks",
+    ],
   ])("sends the old door %s to its one home for good", (path, location) => {
     const response = proxy(request(path));
     expect(response.status).toBe(308);
@@ -207,16 +220,12 @@ describe("proxy", () => {
     expect(response.headers.get("location")).toBe(location);
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
-  it.each([
-    "/asks",
-    "/asks?query=design",
-    "/asks/abc123",
-    "/asks-and-offers",
-    "/shipped-goods",
-    "/vision",
-  ])("leaves %s where it is", (path) => {
-    expect(proxy(request(path)).headers.has("location")).toBe(false);
-  });
+  it.each(["/asks/abc123", "/asks-and-offers", "/shipped-goods", "/vision"])(
+    "leaves %s where it is",
+    (path) => {
+      expect(proxy(request(path)).headers.has("location")).toBe(false);
+    },
+  );
   it.each([
     ["/build-season", "https://buffaloprojects.com/vision"],
     ["/build-season/events", "https://buffaloprojects.com/vision/events"],
