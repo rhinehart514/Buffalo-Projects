@@ -40,7 +40,7 @@
     "//1": "—— Dead code / deps / cycles ——",
     "knip": "knip --config knip.json && pnpm knip:runtime",
     "knip:runtime": "knip --config knip.runtime.json --include files",
-    "depcheck": "depcheck --skip-missing=true --ignores=\"@tailwindcss/postcss,@types/react-dom,@vitest/coverage-v8,autoprefixer,eslint-import-resolver-typescript,postcss,postcss-load-config,tw-animate-css,react-cosmos-plugin-vite\"",
+    "depcheck": "depcheck --skip-missing=true --ignores=\"@tailwindcss/postcss,tailwindcss,@types/react-dom,@vitest/coverage-v8,autoprefixer,eslint-import-resolver-typescript,postcss,postcss-load-config,tw-animate-css,react-cosmos-plugin-vite\"",
     "cycles": "madge --circular --warning --extensions ts,tsx --ts-config tsconfig.json --exclude '(^|/)(__tests__/|.*\\.(test|spec)\\.)' app src",
     "//2": "—— Tests ——",
     "test": "pnpm mcp:build:discovery && vitest run --coverage",
