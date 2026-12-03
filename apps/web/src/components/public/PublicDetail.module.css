@@ -4,75 +4,15 @@
   background: var(--color-canvas);
   font-family: var(--font-sans);
 }
-.wrap {
-  width: 100%;
-  max-width: 1280px;
-  margin: auto;
-  padding: 32px 48px 80px;
-}
-.back {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--size-control);
-  gap: 8px;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: 20px;
-  text-decoration: none;
-  transition: color 120ms;
-}
-@media (hover: hover) {
-  .back:hover {
-    color: var(--color-ink);
-  }
-}
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 176px;
-  gap: 48px;
-  align-items: center;
-  padding: 40px 0 48px;
-}
 .card {
   min-width: 0;
 }
-.copy {
-  min-width: 0;
-  padding: 0;
-}
 .eyebrow {
-  margin: 0;
+  margin: 0 0 8px;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: 16px;
   font-weight: var(--font-weight-medium);
-}
-.title {
-  max-width: 20ch;
-  margin: 16px 0 0;
-  font-size: clamp(40px, 4.5vw, 64px);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  font-weight: var(--font-weight-medium);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.title[data-long-title="true"] {
-  font-size: clamp(32px, 3.8vw, 48px);
-  line-height: var(--leading-tight);
-}
-.subtitle {
-  margin: 24px 0 0;
-  font-size: var(--text-title);
-  line-height: 28px;
-  color: var(--color-ink);
-}
-.summary {
-  max-width: 60ch;
-  margin: 16px 0 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: 20px;
 }
 .employerLink {
   display: flex;
@@ -119,21 +59,6 @@
   height: 70%;
   object-fit: contain;
 }
-.hero[data-has-media="false"] {
-  grid-template-columns: minmax(0, 1fr);
-}
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  align-items: start;
-  gap: 80px;
-  margin-top: 48px;
-}
-.main {
-  display: grid;
-  gap: 48px;
-  min-width: 0;
-}
 .section {
   padding: 0;
 }
@@ -150,43 +75,15 @@
   font-size: var(--text-body);
   line-height: 20px;
 }
-/* Facts read as one table without rules: every row shares the label column,
-   and spacing alone separates the rows. */
-.facts {
-  --fact-label: 160px;
-  display: grid;
-  gap: 4px;
-  margin: 0;
-}
-.fact {
-  display: grid;
-  grid-template-columns: var(--fact-label) minmax(0, 1fr);
-  align-items: baseline;
-  gap: 24px;
-  padding: 8px 0;
-  font-size: var(--text-body);
-  line-height: 20px;
-}
-.fact dt {
-  color: var(--color-ink-2);
-}
-.fact dd {
-  min-width: 0;
-  margin: 0;
-  color: var(--color-ink);
-  font-weight: var(--font-weight-medium);
-  overflow-wrap: anywhere;
-}
 .aside {
   position: sticky;
   top: 80px;
 }
 .asideTitle {
   margin: 0;
-  font-size: var(--text-number);
-  line-height: 32px;
+  font-size: var(--text-body);
+  line-height: 20px;
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
 }
 .trust {
   margin: 12px 0 0;
@@ -344,15 +241,11 @@
   font-size: var(--text-meta);
   line-height: 16px;
 }
-.back:focus-visible,
 .primary:focus-visible,
 .secondary:focus-visible,
 .links a:focus-visible {
   outline: 2px solid var(--color-live);
   outline-offset: 2px;
-}
-.page[data-kind="event"] .hero {
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.8fr);
 }
 .page[data-kind="event"] .media {
   width: 100%;
@@ -360,56 +253,7 @@
   aspect-ratio: 4/3;
   border: 0;
 }
-.page[data-kind="event"] .title {
-  max-width: 16ch;
-  font-size: clamp(40px, 4vw, 56px);
-}
-.page[data-kind="event"] .hero[data-has-media="false"] {
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .hero,
-  .body {
-    animation: detailEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-  .body {
-    animation-delay: 60ms;
-  }
-}
-@keyframes detailEnter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@media (max-width: 1023px) {
-  .wrap {
-    padding-inline: 32px;
-  }
-  .body {
-    gap: 40px;
-  }
-  .hero {
-    gap: 32px;
-  }
-  .page[data-kind="event"] .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 0.8fr);
-  }
-}
 @media (max-width: 767px) {
-  .wrap {
-    padding: 16px 24px 64px;
-  }
-  .hero,
-  .page[data-kind="event"] .hero {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 24px 0 32px;
-  }
   .figure {
     grid-row: 1;
   }
@@ -425,39 +269,12 @@
     max-height: 320px;
     border-radius: 24px;
   }
-  .title,
-  .title[data-long-title="true"],
-  .page[data-kind="event"] .title {
-    font-size: var(--text-page);
-    line-height: 40px;
-  }
-  .subtitle {
-    margin-top: 16px;
-    font-size: var(--text-body);
-    line-height: 24px;
-  }
-  .body {
-    grid-template-columns: 1fr;
-    gap: 32px;
-    margin-top: 32px;
-  }
   .aside {
     position: static;
     order: -1;
   }
-  /* A page that leads with what it's for (a lineup) keeps it first on a phone. */
-  .body[data-first] .aside {
-    order: 0;
-  }
-  .facts {
-    --fact-label: 112px;
-  }
-  .fact {
-    gap: 16px;
-  }
 }
 @media (pointer: coarse) {
-  .back,
   .primary,
   .secondary,
   .links a {
