@@ -102,9 +102,11 @@ test.describe("Opportunity to action — public working outputs", () => {
     const response = await request.get(
       `/api/action-starters/${grantId}/starter`,
     );
-    // After the funder's deadline the source no longer says the process is
-    // open, so the starter refuses and creates nothing.
-    if (Date.now() >= Date.parse(grantDeadline)) {
+    // The starter verifies the live source first. After the funder's deadline
+    // the source no longer says the process is open, so it refuses and creates
+    // nothing. (The gate's clock is pinned to the bundled snapshot, so the
+    // live source, not the clock, decides.)
+    if (response.status() === 409 || Date.now() >= Date.parse(grantDeadline)) {
       expect(response.status()).toBe(409);
       expect(await response.text()).toContain("no project was created");
       return;

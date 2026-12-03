@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { longEventDate, sourceDescription } from "../[eventId]/eventPageMeta";
 
-import { eventRowAction } from "./EventGrid";
+import { eventRowAction } from "./eventRowAction";
 import { hostSlugLookup } from "./topicData";
 
 import { OutboundLink } from "@/components/common/OutboundLink";
