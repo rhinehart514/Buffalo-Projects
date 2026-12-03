@@ -102,12 +102,25 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* A phone reaches the side first when the record asks for it. */
+/* When the record asks for it, a phone reads the head, then the side (the way
+   to apply), then the rest of the record: the reading column's parts join
+   the panes so the side can sit between them. */
 @media (max-width: 1023px) {
+  .panes[data-side-first] {
+    padding: 32px 20px 120px;
+  }
+  .panes[data-side-first] .main {
+    display: contents;
+  }
+  .panes[data-side-first] .main > .head,
+  .panes[data-side-first] .main > :has(~ .head) {
+    order: -2;
+  }
   .panes[data-side-first] .side {
     order: -1;
+    margin-block: 24px;
+    padding: 0;
     border-top: 0;
-    border-bottom: 1px solid var(--d-line);
   }
 }
 

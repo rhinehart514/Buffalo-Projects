@@ -26,8 +26,9 @@ export function DetailPage({
   /** The record's properties. Without them the page is Read: one centred
    * column for a report, guide or doc. */
   side?: ReactNode;
-  /** Below 1024px, put the side before the reading column: a role's or an
-   * event's way to apply belongs on the first screen of a phone. */
+  /** Below 1024px, put the side right after the record's head, before the
+   * rest of the reading column: a role's or an event's way to apply belongs
+   * on the first screen of a phone. */
   sideFirst?: boolean;
   children: ReactNode;
 }) {
