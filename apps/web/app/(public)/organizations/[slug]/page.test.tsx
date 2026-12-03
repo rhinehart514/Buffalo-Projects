@@ -173,7 +173,7 @@ describe("OrganizationPage", () => {
     const { rerender } = render(
       <OrganizationPublicView projection={projection} eventRecord={record} />,
     );
-    const events = screen.getByRole("region", { name: "Upcoming events" });
+    const events = screen.getByRole("region", { name: /^Upcoming events/ });
     expect(within(events).getByText(record)).toBeInTheDocument();
 
     rerender(<OrganizationPublicView projection={projection} />);

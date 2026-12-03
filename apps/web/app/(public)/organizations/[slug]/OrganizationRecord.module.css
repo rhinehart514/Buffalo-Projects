@@ -943,3 +943,17 @@ a.pulseLead:focus-visible {
   color: var(--color-link);
   font-weight: var(--font-weight-medium);
 }
+
+/* The mark beside the name in the Detail heading. */
+.titleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* The sections under the Detail heading, in its own column. */
+.recordBody {
+  display: grid;
+  gap: 40px;
+  margin-top: 40px;
+}

@@ -18,7 +18,6 @@
     "/invite/[token]",
     "/jobs",
     "/jobs/[jobId]",
-    "/organizations/[slug]",
     "/q/[token]",
     "/reports/buffalo-jobs",
     "/reports/buffalo-jobs/[month]",
