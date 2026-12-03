@@ -579,7 +579,6 @@
 
 .relationRow {
   animation: rise-in 420ms var(--ease-settle) both;
-  animation-delay: calc(var(--row-index, 0) * 30ms);
 }
 
 .benchmark .shareBars {
@@ -837,7 +836,6 @@ a.pulseLead:focus-visible {
   box-shadow: 0 0 transparent;
   transition: box-shadow 150ms ease-out;
   animation: rise-in 420ms var(--ease-settle) both;
-  animation-delay: calc(var(--row-index, 0) * 30ms);
 }
 .dayTile {
   display: grid;
