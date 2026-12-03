@@ -7,151 +7,17 @@
 
 /* ── Key that opens on hover and keyboard focus ─────────────────────── */
 
-.hint {
-  display: inline-flex;
-  opacity: 0;
-  transition: opacity 150ms ease-out;
-}
-
 /* Its width is reserved at rest, so opening it moves nothing beside it. */
-.hinted:focus-visible .hint {
-  opacity: 1;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hinted:hover .hint {
-    opacity: 1;
-  }
-}
 
 /* No keyboard, no keys: a touch screen shows neither the hint nor its room. */
-@media (hover: none) {
-  .hint {
-    display: none;
-  }
-}
 
 /* ── View tabs ──────────────────────────────────────────────────────── */
 
-.tabs {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 4px;
-  /* The first word lines up with the title above it. */
-  margin-inline-start: -10px;
-}
-
-.tab {
-  display: inline-grid;
-  height: 32px;
-  align-items: center;
-  justify-items: center;
-  gap: 0 8px;
-  grid-auto-flow: column;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition-property: color, background-color, scale;
-  transition-duration: 120ms, 120ms, var(--duration-micro);
-  transition-timing-function: ease-out;
-}
-
 /* The chosen view sits on a small raised plate, the way a segmented control does. */
-.tab[aria-pressed="true"] {
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-  color: var(--color-ink);
-  font-weight: var(--font-weight-medium);
-}
-
-.tab:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 0;
-}
-
-@media (hover: hover) {
-  .tab:not([aria-pressed="true"]):hover {
-    background: color-mix(in srgb, var(--color-well) 70%, transparent);
-    color: var(--color-ink);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .tab:active {
-    scale: 0.98;
-  }
-}
 
 /* ── The row under the header ───────────────────────────────────────── */
 
-.row {
-  display: flex;
-  min-height: 32px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.display {
-  display: inline-flex;
-  height: 32px;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition-property: color, background-color, scale;
-  transition-duration: 120ms, 120ms, var(--duration-micro);
-  transition-timing-function: ease-out;
-}
-
-.display[aria-expanded="true"] {
-  background: var(--color-well);
-  color: var(--color-ink);
-}
-
-.display:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 0;
-}
-
-.display > svg {
-  transition: rotate 150ms ease-out;
-}
-
-.display[aria-expanded="true"] > svg {
-  rotate: 180deg;
-}
-
-@media (hover: hover) {
-  .display:hover {
-    background: var(--color-well);
-    color: var(--color-ink);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .display:active {
-    scale: 0.98;
-  }
-}
-
 /* What is shown now, as plain words beside "Display". */
-.displayNow {
-  color: var(--color-ink);
-  font-weight: var(--font-weight-medium);
-}
 
 /* ── Menu ───────────────────────────────────────────────────────────── */
 
@@ -280,138 +146,8 @@
 /* ── The selection bar ──────────────────────────────────────────────── */
 
 /* A small plate at the foot of the viewport, centred, over what it acts on. */
-.selection {
-  position: fixed;
-  z-index: 35;
-  inset-inline: 0;
-  inset-block-end: 24px;
-  display: flex;
-  width: fit-content;
-  max-width: calc(100vw - 24px);
-  height: 44px;
-  align-items: center;
-  gap: 2px;
-  margin-inline: auto;
-  /* 3 + the transparent edge = 4 in: buttons (r18) nest, 18 + 4 = 22. */
-  padding: 3px;
-  border: 1px solid transparent;
-  border-radius: 22px;
-  background: var(--color-ink);
-  box-shadow: var(--shadow-float);
-  color: var(--color-inverse);
-  white-space: nowrap;
-}
-
-.count {
-  padding: 0 10px 0 14px;
-  color: var(--color-ink-3);
-  font-size: var(--text-body);
-}
-
-.count > b {
-  color: var(--color-inverse);
-  font-family: var(--font-sans);
-  font-weight: var(--font-weight-normal);
-}
-
-.act {
-  display: inline-flex;
-  height: 36px;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 18px;
-  background: none;
-  color: var(--color-inverse);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition-property: background-color, color, scale;
-  transition-duration: 120ms, 120ms, var(--duration-micro);
-  transition-timing-function: ease-out;
-}
-
-.act:disabled {
-  color: var(--color-ink-3);
-  cursor: default;
-}
-
-.act[aria-expanded="true"] {
-  background: var(--color-ink);
-}
-
-.selection :focus-visible {
-  outline: 2px solid var(--color-inverse);
-  outline-offset: -2px;
-}
-
-.selection .hint > kbd,
-.selection .hint kbd {
-  background: var(--color-ink);
-  color: var(--color-ink-3);
-}
-
-@media (hover: hover) {
-  .act:not(:disabled):hover {
-    background: var(--color-ink);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .act:not(:disabled):active {
-    scale: 0.98;
-  }
-}
-
-.clear {
-  width: 36px;
-  padding: 0;
-  justify-content: center;
-  color: var(--color-ink-3);
-}
-
-.brief {
-  display: none;
-}
-
-@media (max-width: 560px) {
-  .selection {
-    inset-block-end: calc(80px + env(safe-area-inset-bottom));
-    height: 48px;
-    border-radius: 24px;
-  }
-
-  .count {
-    padding: 0 6px 0 12px;
-  }
-
-  .count .long,
-  .full {
-    display: none;
-  }
-
-  .brief {
-    display: inline;
-  }
-
-  .act {
-    height: 40px;
-    padding: 0 10px;
-    border-radius: 20px;
-  }
-
-  .clear {
-    width: 40px;
-  }
-}
 
 /* The menu over the bar is the page's plate, light, even on the dark bar. */
-.selection .menu {
-  inset-inline-end: -6px;
-}
 
 /* ── Keys sheet ─────────────────────────────────────────────────────── */
 
@@ -602,94 +338,19 @@
 /* ── Panels: Send, New project ──────────────────────────────────────── */
 
 /* A named row of people the sender already has something with. */
-.sentBefore {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.sentBefore > span {
-  padding-inline: 2px;
-}
 
 /* One line that scrolls sideways. */
-.sentRow {
-  display: flex;
-  gap: 6px;
-  margin-inline: -2px;
-  padding: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.sentRow > * {
-  flex: none;
-}
-
-.sentRow::-webkit-scrollbar {
-  display: none;
-}
-
-.chipName {
-  overflow: hidden;
-  max-width: 150px;
-  text-overflow: ellipsis;
-}
 
 /* The close hint sits at the end of its row. */
-.end {
-  margin-inline-start: auto;
-}
-
-.bad {
-  color: var(--color-error-ink);
-  font-size: var(--text-control);
-}
 
 /* A phone: tabs that don't fit scroll sideways rather than being cut. */
-@media (max-width: 560px) {
-  .tabs {
-    overflow-x: auto;
-    padding-block: 2px;
-    scrollbar-width: none;
-  }
-
-  .tabs > .tab {
-    flex: none;
-  }
-}
 
 /* When Display wraps under the tabs on a phone, its word starts on the edge too. */
-@media (max-width: 720px) {
-  .display {
-    margin-inline-start: -10px;
-  }
-}
 
 /* On a phone the tabs are a finger's height and drop their key hints. */
-@media (max-width: 560px) {
-  .tabs {
-    margin-inline-end: -16px;
-    padding-inline-end: 16px;
-  }
-
-  .tabs > .tab {
-    height: 40px;
-    padding-inline: 10px;
-  }
-
-  .tabs .hint {
-    display: none;
-  }
-}
 
 /* Who it went to before wraps onto a second line rather than running off the
    panel's edge. */
-.sentRow {
-  flex-wrap: wrap;
-  overflow: visible;
-}
 
 /* The keys sheet opens in view wherever the page is scrolled: fixed at the
    foot, at the content's trailing edge. */

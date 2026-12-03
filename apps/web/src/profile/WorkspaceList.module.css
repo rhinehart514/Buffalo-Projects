@@ -1,0 +1,167 @@
+/*
+ * The Projects list beside an open project: a title, then one dense row a
+ * project. The profile screen's own resets (links in ink, headings in the
+ * sans) are unlayered, so the list's material lives here rather than in
+ * utility classes, which they would beat.
+ */
+
+.list {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 8px 8px;
+}
+
+.title {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* A quiet word that goes somewhere: Results, and the way back from it. */
+.quiet {
+  display: inline-flex;
+  min-height: var(--size-control);
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  transition: color var(--duration-micro) ease-out;
+}
+
+.quiet:hover {
+  color: var(--color-ink);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.row {
+  display: flex;
+  min-width: 0;
+  height: var(--size-cta);
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  transition:
+    background var(--duration-micro) ease-out,
+    color var(--duration-micro) ease-out;
+}
+
+@media (pointer: coarse) {
+  .row {
+    height: var(--size-touch);
+  }
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
+}
+
+.row[aria-current="page"] {
+  background: var(--color-well);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Filled once the project reached past its builder (Live, Used, Paid). */
+.dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border: 1px solid var(--color-ink-3);
+  border-radius: var(--radius-pill);
+}
+
+.dot[data-reached] {
+  border-color: var(--color-live);
+  background: var(--color-live);
+}
+
+.name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage {
+  flex: none;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-normal);
+}
+
+/* Inside the well, metadata reads in ink-2. */
+.row[aria-current="page"] .stage {
+  color: var(--color-ink-2);
+}
+
+.new {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adding {
+  flex: none;
+  padding-inline-end: 8px;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.problem {
+  padding: 4px 8px 0;
+  color: var(--color-error-ink);
+  font-size: var(--text-meta);
+}
+
+.find {
+  position: relative;
+  padding: 0 8px;
+}
+
+.foot {
+  margin-top: auto;
+  padding: 16px 8px 0;
+}
+
+/* /app with nothing in it: the one line beside the list. */
+.empty {
+  padding-top: 24px;
+  color: var(--color-ink-3);
+  font-size: var(--text-body);
+}
+
+/* A question or a fallen result waits on the owner: what they can act on. */
+.stage[data-tone="yours"] {
+  color: var(--color-link);
+}

@@ -9,7 +9,6 @@ import { metadata as about } from "../(public)/about/page";
 import { buildSeasonMetadata as buildSeason } from "../(public)/vision/metadata";
 import { metadata as chat } from "../(public)/chat/page";
 import { metadata as earlyAccess } from "../(public)/early-access/page";
-import { metadata as asks } from "../(public)/asks/page";
 import sitemap from "../sitemap";
 
 const NOINDEX = { index: false, follow: false };
@@ -52,11 +51,10 @@ describe("internal pages", () => {
     },
   );
 
-  it("lists the asks index once and none of the retired Build-area URLs", async () => {
-    expect(asks.robots).toBeUndefined();
+  it("lists neither /asks, now a view of /builders, nor the retired Build-area URLs", async () => {
     const urls = (await sitemap()).map((entry) => new URL(entry.url).pathname);
-    expect(urls.filter((url) => url === "/asks")).toHaveLength(1);
     for (const path of [
+      "/asks",
       "/shipped",
       "/exhibits",
       "/production",

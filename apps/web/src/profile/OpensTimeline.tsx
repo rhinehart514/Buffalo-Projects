@@ -10,6 +10,7 @@ import type { Opener, PersonRef } from "./tableModel";
 import { Button } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
+import { cn } from "@/lib/utils";
 
 const DAY_MS = 86_400_000;
 const MONTH_DAY = new Intl.DateTimeFormat("en-US", {
@@ -49,21 +50,24 @@ export function opensByDay(
 
 /**
  * Who it went to, and who opened it: every open is a face on the day it
- * happened, stacked when several land together, then one line per person it
+ * happened, stacked when several land together, then one row per person it
  * was sent to: when, whether they opened it, and their link to copy again.
- * The project page draws it only once someone was sent it or opened it.
+ * With nobody yet, it is its label and "nobody yet".
  */
 export function OpensTimeline({
   openers,
   sends,
   days,
   nowMs,
+  closed,
   onCopy,
 }: {
   openers: readonly Opener[];
   sends: readonly ProjectSend[];
   days: number;
   nowMs: number;
+  /** Private: nobody's link opens it, so none is offered to copy. */
+  closed: boolean;
   /** Copies one person's own link again; rejects when it couldn't. */
   onCopy: (exchangeId: string) => Promise<void>;
 }) {
@@ -73,17 +77,16 @@ export function OpensTimeline({
     .map((_, index) => index)
     .filter((index) => index < days - 4 && (days - 1 - index) % 7 === 0);
   return (
-    <section className={b["opened"]} aria-labelledby="project-opened">
-      <div className={b["openedHead"]}>
-        {/* Until someone opens it, each line already says "not opened yet". */}
-        <h2 id="project-opened">
-          {total > 0 ? "Who opened it" : "Who you sent it to"}
+    <section className={b["section"]} aria-labelledby="project-opened">
+      <div className={b["sectionHead"]}>
+        <h2 id="project-opened" className={b["sectionLabel"]}>
+          Opened by
         </h2>
-        {total > 0 ? (
-          <span>
-            {`${total} ${plural(total, "open")} in ${days} ${plural(days, "day")}`}
-          </span>
-        ) : null}
+        <span className={b["sectionCount"]}>
+          {total > 0
+            ? `${total} ${plural(total, "open")} in ${days} ${plural(days, "day")}`
+            : "nobody yet"}
+        </span>
       </div>
       {total === 0 ? null : (
         <>
@@ -117,7 +120,7 @@ export function OpensTimeline({
                       style={{ "--at": at } as CSSProperties}
                       title={`${person.name}: ${count} ${plural(count, "open")}, ${MONTH_DAY.format(date)}`}
                     >
-                      <Face person={person} size={22} />
+                      <Face person={person} size={18} />
                       {count > 1 ? <i>{count}</i> : null}
                     </span>
                   ))}
@@ -141,9 +144,14 @@ export function OpensTimeline({
         </>
       )}
       {sends.length > 0 ? (
-        <ul className={b["sends"]}>
+        <ul className={cn(b["rows"], b["sends"])}>
           {sends.map((send) => (
-            <SendLine key={send.key} send={send} onCopy={onCopy} />
+            <SendLine
+              key={send.key}
+              send={send}
+              closed={closed}
+              onCopy={onCopy}
+            />
           ))}
         </ul>
       ) : null}
@@ -153,9 +161,11 @@ export function OpensTimeline({
 
 function SendLine({
   send,
+  closed,
   onCopy,
 }: {
   send: ProjectSend;
+  closed: boolean;
   onCopy: (exchangeId: string) => Promise<void>;
 }) {
   const [state, setState] = useState<"idle" | "copying" | "copied">("idle");
@@ -169,10 +179,10 @@ function SendLine({
   const { link } = send;
   return (
     <li data-waiting={send.opens === 0 ? "" : undefined}>
-      <Face person={send.person} size={28} ring={send.fresh} />
-      <span className={b["sendWho"]}>
-        <b>{send.person.name}</b>
-        <span>{send.sent ? `Sent ${send.sent}` : "Through your link"}</span>
+      <Face person={send.person} size={22} ring={send.fresh} />
+      <span className={b["sendWho"]}>{send.person.name}</span>
+      <span className={b["sendWhen"]}>
+        {send.sent ? `sent ${send.sent}` : "through your link"}
       </span>
       <span
         className={b["sendState"]}
@@ -182,10 +192,12 @@ function SendLine({
           ? `Opened ${send.opens === 1 ? "once" : `${send.opens} times`}, last ${MONTH_DAY.format(new Date(send.lastOpen))}`
           : "Not opened yet"}
       </span>
-      {link ? (
+      {closed ? (
+        <span className={b["sendWhen"]}>Closed while private</span>
+      ) : link ? (
         <Button
-          variant="move-quiet"
-          size="sm"
+          variant="ghost"
+          size="xs"
           disabled={state === "copying"}
           aria-label={`Copy ${send.person.name}’s link again`}
           onClick={() => {
@@ -196,8 +208,8 @@ function SendLine({
             );
           }}
         >
-          <Icon name={state === "copied" ? "check" : "link"} size={14} />
-          {state === "copied" ? "Copied" : "Copy their link"}
+          <Icon name={state === "copied" ? "check" : "link"} size={12} />
+          {state === "copied" ? "Copied" : "Copy link"}
         </Button>
       ) : (
         <span />

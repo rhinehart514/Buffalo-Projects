@@ -1,6 +1,7 @@
 /**
- * The public index of open asks and offers at /asks. Each ask's own page is
- * its Project's page with that ask leading (/asks/[id]).
+ * Open asks and offers are a view of Builders (/builders?show=asks); /asks
+ * redirects there. Each ask's own page is its Project's page with that ask
+ * leading (/asks/[id]).
  *
  * The Build area that used to hold asks (/shipped, with the ship log,
  * exhibits, the science fair and production) is off the public site. Its
@@ -27,8 +28,7 @@ export function asksHref(
       search.set(ASKS_PARAMS[key], value);
     }
   }
-  const query = search.toString();
-  return `${ASKS_PATH}${query ? `?${query}` : ""}`;
+  return `/builders?show=asks${search.size > 0 ? `&${search.toString()}` : ""}`;
 }
 
 const RETIRED_PATH =

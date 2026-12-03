@@ -662,9 +662,9 @@ function ProviderBlock({
 }
 
 /**
- * Outside systems that post true numbers into projects: GitHub (already
- * connected through From GitHub, shown here and not rebuilt), Vercel and
- * Stripe. A key is pasted once, kept encrypted and never shown again.
+ * Outside systems that post true numbers into projects: Vercel and Stripe.
+ * GitHub has its own place on Sources. A key is pasted once, kept encrypted
+ * and never shown again.
  */
 export function ConnectionsPanel() {
   const [list, setList] = useState<ConnectionsList | null>(null);
@@ -722,26 +722,6 @@ export function ConnectionsPanel() {
   }
   return (
     <div className="flex flex-col" data-connections>
-      <div className="flex flex-wrap items-baseline justify-between gap-3 py-3">
-        <p className="text-body text-ink">
-          GitHub projects{" "}
-          <span className="text-ink-2">
-            {list.github?.login ? `@${list.github.login}` : "repositories"}
-          </span>
-        </p>
-        <p className="flex items-baseline gap-4 text-meta">
-          {list.github ? (
-            <span className={fi["word"]} data-tone="good">
-              Connected
-            </span>
-          ) : (
-            <span className="text-ink-2">Not connected</span>
-          )}
-          <Link href="/app/import" className={fi["quiet"]} data-size="small">
-            From GitHub
-          </Link>
-        </p>
-      </div>
       {(["vercel", "stripe"] as const).map((provider) => (
         <ProviderBlock
           key={provider}

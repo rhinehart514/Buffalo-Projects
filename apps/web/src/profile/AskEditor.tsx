@@ -61,6 +61,9 @@ function Fields({
   focus?: "title" | "text" | undefined;
 }) {
   const need = draft.kind === "need";
+  // What is missing is said under the field it is missing from.
+  const titleProblem = problem && !draft.title.trim() ? problem : null;
+  const textProblem = problem && draft.title.trim() ? problem : null;
   return (
     <>
       <SegmentedControl
@@ -69,14 +72,17 @@ function Fields({
         value={draft.kind}
         onValueChange={(kind) => onChange({ ...draft, kind })}
       />
-      <Line label={need ? "What you need" : "What you offer"} problem={problem}>
+      <Line
+        label={need ? "What you need" : "What you offer"}
+        problem={titleProblem}
+      >
         <Input
           variant="surface"
           className={sheet["text"]}
           aria-label={
             need ? "What you need, in a line" : "What you offer, in a line"
           }
-          aria-invalid={Boolean(problem)}
+          aria-invalid={Boolean(titleProblem)}
           autoFocus={focus === "title"}
           maxLength={TITLE_MAX}
           autoComplete="off"
@@ -89,10 +95,11 @@ function Fields({
           }
         />
       </Line>
-      <Line label="In your words">
+      <Line label="In your words" problem={textProblem}>
         <Textarea
           className={cn(sheet["text"], local["tall"])}
           aria-label="In your words"
+          aria-invalid={Boolean(textProblem)}
           autoFocus={focus === "text"}
           rows={3}
           maxLength={2000}

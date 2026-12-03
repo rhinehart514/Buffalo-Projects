@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { composerIntent } from "./ProjectComposer";
-import { whatThePageShows } from "./SharingMenu";
+import { whatThePageShows } from "./SharePopover";
 
 describe("composerIntent", () => {
   it("reads nothing typed as nothing", () => {

@@ -9,14 +9,15 @@ import {
   type EngagementMove,
 } from "./engagementClient";
 import { EngagementRows } from "./EngagementRows";
-import styles from "./Instrument.module.css";
 import { Line } from "./OfferingComposer";
 import local from "./ProjectAsks.module.css";
+import bold from "./ProjectBold.module.css";
 
 import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
@@ -56,14 +57,11 @@ export function askIdFrom(value: string): string | null {
 export function ProjectParticipationSection({
   projectId,
   ownerId: storageOwnerId,
-  isPublic,
 }: {
   /** The Work Project the engagements belong to. */
   projectId: string;
   /** Whose collection holds it, when the reader co-owns it rather than started it. */
   ownerId?: string;
-  /** Only a public project can show a credit. */
-  isPublic: boolean;
 }) {
   const [views, setViews] = useState<EngagementView[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -88,15 +86,36 @@ export function ProjectParticipationSection({
     void read();
   }, [read]);
 
+  const head = (count: number | null) => (
+    <div className={bold["sectionHead"]}>
+      <h2 className={bold["sectionLabel"]}>Took part</h2>
+      {count ? <span className={bold["sectionCount"]}>{count}</span> : null}
+      {views && ownerId ? (
+        <span className={bold["sectionAction"]}>
+          <Button variant="ghost" size="xs" onClick={() => setNaming(true)}>
+            <Icon name="plus" size={12} />
+            Name someone
+          </Button>
+        </span>
+      ) : null}
+    </div>
+  );
   if (failed) {
     return (
-      <p className={styles["muted"]} role="status">
-        Couldn’t load who took part. Reload to try again.
-      </p>
+      <section className={bold["section"]} aria-label="Who took part">
+        {head(null)}
+        <p className={bold["problem"]} role="status">
+          Couldn’t load who took part. Reload to try again.
+        </p>
+      </section>
     );
   }
   if (!views) {
-    return null;
+    return (
+      <section className={bold["section"]} aria-label="Who took part" aria-busy>
+        {head(null)}
+      </section>
+    );
   }
   const send = (command: EngagementMove) =>
     sendEngagement(BUILDER_ENGAGEMENTS, command);
@@ -114,38 +133,16 @@ export function ProjectParticipationSection({
         onClose={() => setNaming(false)}
       />
     ) : null;
-  const nameSomeone = (
-    <Button
-      variant="move-quiet"
-      size={views.length === 0 ? "sm" : "md"}
-      disabled={!ownerId}
-      onClick={() => setNaming(true)}
-    >
-      Name someone
-    </Button>
-  );
-  if (views.length === 0) {
-    return (
-      <section className={local["oneLine"]} aria-label="Who took part">
-        <h2 className={local["title"]}>Who took part</h2>
-        <span className={styles["label"]}>
-          Nobody yet. It shows once you both say yes.
-        </span>
-        {nameSomeone}
-        {sheet}
-      </section>
-    );
-  }
   return (
-    <section className={styles["section"]} aria-label="Who took part">
-      <div className={styles["sectionHead"]}>
-        <h2 className={local["title"]}>Who took part</h2>
-        <span className={styles["label"]}>
-          {isPublic ? "Shows once both sides agree" : "Private until public"}
-        </span>
-      </div>
-      <EngagementRows views={views} send={send} onChanged={() => void read()} />
-      <div className={local["moves"]}>{nameSomeone}</div>
+    <section className={bold["section"]} aria-label="Who took part">
+      {head(views.length)}
+      {views.length > 0 ? (
+        <EngagementRows
+          views={views}
+          send={send}
+          onChanged={() => void read()}
+        />
+      ) : null}
       {sheet}
     </section>
   );

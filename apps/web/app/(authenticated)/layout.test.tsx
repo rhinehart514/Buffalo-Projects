@@ -244,7 +244,7 @@ describe("profiles and organizations beta", () => {
   it("shows a person waiting in line their place on every part of the profile", async () => {
     for (const [path, page] of [
       ["/app", "Owner home probe"],
-      ["/app/import", "Import probe"],
+      ["/app/sources", "Sources probe"],
       ["/app/team", "Team probe"],
       ["/app/project/mara/shop", "Project probe"],
     ] as const) {
