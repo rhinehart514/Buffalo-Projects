@@ -23,10 +23,9 @@ async function waitForSettledSurface(page: Page, path: string) {
       ).toBeVisible();
       break;
     case "/signup":
-      await expect(page).toHaveURL(/\/join\?start=account/);
-      await expect(
-        page.getByRole("heading", { name: "Start with your email." }),
-      ).toBeVisible({ timeout: 15_000 });
+      // /signup sends a new builder to /beta, the one door, like /join. Wait
+      // for that document and its field before injecting axe.
+      await expect(page).toHaveURL(/\/beta$/);
       await expect(
         page.getByRole("textbox", { name: "Email address" }),
       ).toBeVisible();

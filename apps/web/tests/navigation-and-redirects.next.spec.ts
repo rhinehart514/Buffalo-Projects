@@ -124,23 +124,15 @@ test.describe("Auth Pages", () => {
     ).toBeVisible();
   });
 
-  test("/signup lands on the same email door", async ({ page }) => {
+  test("/signup lands on the one door for builders", async ({ page }) => {
     await page.goto("/signup", { waitUntil: "domcontentloaded" });
 
-    await expect(page).toHaveURL(/\/join\?start=account$/);
-
-    await expect(
-      page.getByRole("heading", { name: "Start with your email." }),
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(page).toHaveURL(/\/beta$/);
     await expect(
       page.getByRole("textbox", { name: "Email address" }),
-    ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Send link" })).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Have a password? Sign in" }),
-    ).toHaveAttribute("href", "/signin");
+    ).toBeVisible({ timeout: 15_000 });
     // No password or handle is asked for up front.
-    await expect(page.locator("#join-password")).toHaveCount(0);
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
     await expect(
       page.getByRole("textbox", { name: "Your handle" }),
     ).toHaveCount(0);

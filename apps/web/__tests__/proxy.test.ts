@@ -101,6 +101,12 @@ describe("proxy", () => {
       "/signup?redirect=%2Fapp%2Fsettings&code=ROOM",
       "https://buffaloprojects.com/beta?redirect=%2Fapp%2Fsettings&code=ROOM",
     ],
+    // An external escape in the return path never rides along.
+    ["/signup?redirect=%2F%5Cexample.com", "https://buffaloprojects.com/beta"],
+    [
+      "/join?redirect=https%3A%2F%2Fexample.com&code=ROOM",
+      "https://buffaloprojects.com/beta?code=ROOM",
+    ],
     ["/grid", "https://buffaloprojects.com/builders"],
   ])("sends the old door %s to its one home for good", (path, location) => {
     const response = proxy(request(path));
