@@ -16,8 +16,10 @@
  * meant to become; a new route picks one there.
  *
  * Index is IndexPage, Detail is DetailPage, Read (Detail without its rail)
- * is ReadPage and Form is FormPage, all in components/patterns; Workspace
- * has no component yet. The baseline lists the routes still on none
+ * is ReadPage and Form is FormPage, all in components/patterns. Workspace is
+ * ProfileShell (src/profile): the site's sidebar around the signed-in field,
+ * whose styles belong to the profile app; it moves to components/patterns
+ * once a second domain needs it. The baseline lists the routes still on none
  * and may only shrink. Shapes that exist in code but are
  * not one of the four are reported, so each can be folded into one.
  *
@@ -42,7 +44,7 @@ export const LIBRARY_LAYOUTS = {
   Index: "IndexPage",
   Detail: "DetailPage",
   Read: "ReadPage",
-  Workspace: null,
+  Workspace: "ProfileShell",
   Form: "FormPage",
 };
 

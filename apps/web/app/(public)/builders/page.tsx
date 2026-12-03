@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import styles from "./Builders.module.css";
 
+import { IndexPage } from "@/components/patterns/IndexPage";
 import { ASKS_PATH } from "@/components/public/asksIndex";
 import { ButtonLink } from "@/components/ui/Button";
 import {
@@ -14,7 +15,6 @@ import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
-import { cn } from "@/lib/utils";
 import type { PublicAsk } from "@/projectAsks/core";
 import { listPublicAsks } from "@/projectAsks/service";
 import { DirectorySwitch } from "@/record/DirectorySwitch";
@@ -255,26 +255,23 @@ export default async function BuildersPage() {
   });
 
   return (
-    <article className={cn(styles["page"], "bp-system")}>
+    <IndexPage
+      crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+      title="Builders in Buffalo"
+      summary="People in Buffalo making things, shown on their own terms. Every record here was published by its builder."
+      actions={
+        entries.length > 0 ? (
+          <Link href={wayIn.href}>Making something? {wayIn.label}</Link>
+        ) : null
+      }
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <header className={cn(styles["frame"], styles["hero"])}>
-        <DirectorySwitch current="builders" />
-        <h1 className={styles["title"]}>Builders in Buffalo</h1>
-        <p className={styles["lede"]}>
-          People in Buffalo making things, shown on their own terms. Every
-          record here was published by its builder.
-        </p>
-        {entries.length > 0 ? (
-          <Link className={styles["textLink"]} href={wayIn.href}>
-            Making something? {wayIn.label}
-          </Link>
-        ) : null}
-      </header>
-      <section className={styles["section"]} aria-label="Published builders">
-        <div className={styles["frame"]}>
+      <DirectorySwitch current="builders" />
+      <section aria-label="Published builders">
+        <div>
           {openAsks.length > 0 ? <OpenAsks asks={openAsks} /> : null}
           {entries.length > 0 ? (
             <>
@@ -297,6 +294,6 @@ export default async function BuildersPage() {
           )}
         </div>
       </section>
-    </article>
+    </IndexPage>
   );
 }

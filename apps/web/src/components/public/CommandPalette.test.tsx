@@ -42,7 +42,7 @@ function renderPalette({
     <NextRouterFrame pathname="/about" router={router}>
       <div data-instrument="">
         <CommandPalette
-          places={shellPlaces({ builders, signedIn: false })}
+          places={shellPlaces({ builders })}
           onClose={onClose}
           search={search}
         />
@@ -69,7 +69,7 @@ describe("CommandPalette", () => {
       within(pages)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["Jobs", "Events", "Organizations", "Asks", "Reports"]);
+    ).toEqual(["Jobs", "Events", "Organizations", "Projects"]);
     expect(activeOption(input)).toHaveTextContent("Jobs");
     expect(activeOption(input)).toHaveAttribute("aria-selected", "true");
   });
@@ -85,9 +85,9 @@ describe("CommandPalette", () => {
     await user.keyboard("{ArrowDown}{ArrowDown}");
     expect(activeOption(input)).toHaveTextContent("Organizations");
     await user.keyboard("{ArrowUp}{ArrowUp}{ArrowUp}");
-    expect(activeOption(input)).toHaveTextContent("Reports");
+    expect(activeOption(input)).toHaveTextContent("Projects");
     await user.keyboard("{Enter}");
-    expect(router.visits).toEqual(["/reports"]);
+    expect(router.visits).toEqual(["/app"]);
     expect(onClose).toHaveBeenCalled();
   });
 

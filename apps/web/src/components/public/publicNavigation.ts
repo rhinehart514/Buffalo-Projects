@@ -36,10 +36,8 @@ export function isPublicNavigationCurrent(
 export type ShellPlaceKey =
   | "jobs"
   | "events"
-  | "organizations"
-  | "asks"
   | "builders"
-  | "reports"
+  | "organizations"
   | "projects";
 
 export interface ShellPlace {
@@ -55,43 +53,30 @@ const ORGANIZATIONS: ShellPlace = {
   href: "/organizations",
   label: "Organizations",
 };
-const ASKS: ShellPlace = { key: "asks", href: "/asks", label: "Asks" };
 const BUILDERS: ShellPlace = {
   key: "builders",
   href: BUILDERS_PATH,
   label: "Builders",
 };
-const REPORTS: ShellPlace = {
-  key: "reports",
-  href: "/reports",
-  label: "Reports",
-};
-const YOUR_PROJECTS: ShellPlace = {
+const PROJECTS: ShellPlace = {
   key: "projects",
   href: "/app",
-  label: "Your projects",
+  label: "Projects",
 };
 
 /**
- * The places in the sidebar, the phone menu and the command palette, at most
- * seven. Builders shows only while builder pages are public
- * (PUBLIC_PROFILES_OPEN); Your projects only once someone is signed in.
+ * The places in the sidebar, the phone menu and the command palette, as the
+ * Library's sidebar draws them: Jobs, Events, Builders, Organizations,
+ * Projects. Builders shows only while builder pages are public
+ * (PUBLIC_PROFILES_OPEN). Asks and Reports are in the footer.
  */
-export function shellPlaces({
-  builders,
-  signedIn,
-}: {
-  builders: boolean;
-  signedIn: boolean;
-}): ShellPlace[] {
+export function shellPlaces({ builders }: { builders: boolean }): ShellPlace[] {
   return [
     JOBS,
     EVENTS,
-    ORGANIZATIONS,
-    ASKS,
     ...(builders ? [BUILDERS] : []),
-    REPORTS,
-    ...(signedIn ? [YOUR_PROJECTS] : []),
+    ORGANIZATIONS,
+    PROJECTS,
   ];
 }
 
@@ -99,9 +84,7 @@ const SHELL_CURRENT: Record<ShellPlaceKey, (pathname: string) => boolean> = {
   jobs: (pathname) => /^\/(?:jobs|new-this-week)(?:\/|$)/u.test(pathname),
   events: (pathname) => /^\/(?:events|tonight)(?:\/|$)/u.test(pathname),
   organizations: (pathname) => /^\/organizations(?:\/|$)/u.test(pathname),
-  asks: isAsksPath,
-  builders: (pathname) => BUILDER_PATH.test(pathname),
-  reports: (pathname) => /^\/(?:reports|data)(?:\/|$)/u.test(pathname),
+  builders: (pathname) => BUILDER_PATH.test(pathname) || isAsksPath(pathname),
   projects: (pathname) => /^\/app(?:\/|$)/u.test(pathname),
 };
 
@@ -128,6 +111,7 @@ export function keepsOwnChrome(pathname: string): boolean {
 export const PUBLIC_FOOTER_LINKS = [
   { href: "/spaces", label: "Spaces" },
   { href: "/organizations", label: "Organizations" },
+  { href: "/asks", label: "Asks and offers" },
   { href: WEEKLY_COHORT_NIGHT.path, label: "Cohorts" },
   { href: "/open-cohort", label: "Open cohort" },
   { href: "/vision", label: "Vision" },

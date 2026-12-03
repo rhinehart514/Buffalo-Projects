@@ -12,11 +12,11 @@ import {
 } from "./structuredData";
 
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { IndexPage } from "@/components/patterns/IndexPage";
 import { ButtonLink } from "@/components/ui/Button";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
-import { cn } from "@/lib/utils";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import { DirectorySwitch } from "@/record/DirectorySwitch";
 
@@ -75,27 +75,17 @@ export default async function OrganizationsPage() {
   );
 
   return (
-    <article className={cn(styles["page"], "bp-system")}>
+    <IndexPage
+      crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+      title="Organizations"
+      summary="Buffalo employers, nonprofits and groups, with the roles and events they have open right now."
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <section
-        id="directory"
-        className={cn(styles["frame"], styles["directory"])}
-        aria-labelledby="directory-title"
-        tabIndex={-1}
-      >
+      <div id="directory" tabIndex={-1}>
         <DirectorySwitch current="organizations" />
-        <header className={styles["head"]}>
-          <h1 id="directory-title" className={styles["title"]}>
-            Organizations
-          </h1>
-          <p className={styles["lede"]}>
-            Buffalo employers, nonprofits and groups, with the roles and events
-            they have open right now.
-          </p>
-        </header>
         {/* The public layout carries neither: the grid keeps its sort in the
             address, and the record it opens slides in with Motion. */}
         <NuqsAdapter>
@@ -106,12 +96,8 @@ export default async function OrganizationsPage() {
             />
           </MotionProvider>
         </NuqsAdapter>
-      </section>
-
-      <section
-        className={cn(styles["frame"], styles["yours"])}
-        aria-labelledby="yours-title"
-      >
+      </div>
+      <section className={styles["yours"]} aria-labelledby="yours-title">
         <div className={styles["yoursHead"]}>
           <h2 id="yours-title">Run one of these?</h2>
           <p>
@@ -147,6 +133,6 @@ export default async function OrganizationsPage() {
           </li>
         </ol>
       </section>
-    </article>
+    </IndexPage>
   );
 }

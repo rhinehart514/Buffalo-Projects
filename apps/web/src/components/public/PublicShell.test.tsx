@@ -1,13 +1,13 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   isShellPlaceCurrent,
   keepsOwnChrome,
   shellPlaces,
 } from "./publicNavigation";
-import { PublicShell, SIDEBAR_STORAGE_KEY } from "./PublicShell";
+import { PublicShell } from "./PublicShell";
 
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
@@ -43,30 +43,26 @@ function sidebar() {
   return within(aside);
 }
 
-beforeEach(() => window.localStorage.clear());
-
 describe("shell places", () => {
-  it("lists at most seven places, Builders behind its gate and Your projects signed in", () => {
-    expect(
-      shellPlaces({ builders: false, signedIn: false }).map((p) => p.label),
-    ).toEqual(["Jobs", "Events", "Organizations", "Asks", "Reports"]);
-    const all = shellPlaces({ builders: true, signedIn: true });
-    expect(all.map((p) => p.label)).toEqual([
+  it("lists the Library's places, Builders behind its gate", () => {
+    expect(shellPlaces({ builders: false }).map((p) => p.label)).toEqual([
       "Jobs",
       "Events",
       "Organizations",
-      "Asks",
-      "Builders",
-      "Reports",
-      "Your projects",
+      "Projects",
     ]);
-    expect(all.length).toBeLessThanOrEqual(7);
+    expect(shellPlaces({ builders: true }).map((p) => p.label)).toEqual([
+      "Jobs",
+      "Events",
+      "Builders",
+      "Organizations",
+      "Projects",
+    ]);
   });
 
   it("holds each place's detail pages and nothing that only shares a prefix", () => {
-    const [jobs, events, organizations, asks, builders, reports] = shellPlaces({
+    const [jobs, events, builders, organizations, projects] = shellPlaces({
       builders: true,
-      signedIn: false,
     });
     expect(isShellPlaceCurrent(jobs!, "/jobs/full-time")).toBe(true);
     expect(isShellPlaceCurrent(jobs!, "/jobs-report")).toBe(false);
@@ -74,10 +70,10 @@ describe("shell places", () => {
     expect(isShellPlaceCurrent(organizations!, "/organizations/x/claim")).toBe(
       true,
     );
-    expect(isShellPlaceCurrent(asks!, "/asks/1")).toBe(true);
     expect(isShellPlaceCurrent(builders!, "/b/someone")).toBe(true);
-    expect(isShellPlaceCurrent(reports!, "/data/jobs")).toBe(true);
-    expect(isShellPlaceCurrent(reports!, "/about")).toBe(false);
+    expect(isShellPlaceCurrent(builders!, "/asks/1")).toBe(true);
+    expect(isShellPlaceCurrent(projects!, "/app/import")).toBe(true);
+    expect(isShellPlaceCurrent(projects!, "/about")).toBe(false);
   });
 
   it("leaves art-directed pages their own chrome", () => {
@@ -112,66 +108,31 @@ describe("PublicShell", () => {
     expect(within(nav).queryByRole("link", { name: "Builders" })).toBeNull();
   });
 
-  it("shows Builders when its gate is open and Your projects once signed in", () => {
-    renderShell("/b/someone", { builders: true, user: { uid: "u1" } });
+  it("shows Builders when its gate is open, and each place's count", () => {
+    useAuthStore.setState({
+      user: null,
+      initialized: true,
+      initialize: vi.fn(async () => undefined),
+    });
+    render(
+      <NextRouterFrame pathname="/b/someone">
+        <PublicShell builders counts={{ jobs: 1284, events: 46 }}>
+          <main id="main-content">Page</main>
+        </PublicShell>
+      </NextRouterFrame>,
+    );
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
     expect(within(nav).getByRole("link", { name: "Builders" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    expect(
-      within(nav).getByRole("link", { name: "Your projects" }),
-    ).toHaveAttribute("href", "/app");
-  });
-
-  it("folds to the rail, remembers it, and unfolds", async () => {
-    const user = userEvent.setup();
-    const { container, unmount } = renderShell("/about");
-    const shell = container.querySelector("[data-chrome]");
-    await user.click(
-      sidebar().getByRole("button", { name: "Collapse sidebar" }),
+    expect(within(nav).getByRole("link", { name: /Jobs/ })).toHaveTextContent(
+      "Jobs1,284",
     );
-    expect(shell).toHaveAttribute("data-rail");
-    expect(window.localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe("rail");
-    unmount();
-
-    const again = renderShell("/about");
-    expect(again.container.querySelector("[data-chrome]")).toHaveAttribute(
-      "data-rail",
+    expect(within(nav).getByRole("link", { name: "Projects" })).toHaveAttribute(
+      "href",
+      "/app",
     );
-    // Folded, every place keeps its name for assistive tech.
-    expect(sidebar().getByRole("link", { name: "Jobs" })).toBeInTheDocument();
-    await user.click(sidebar().getByRole("button", { name: "Expand sidebar" }));
-    expect(again.container.querySelector("[data-chrome]")).not.toHaveAttribute(
-      "data-rail",
-    );
-    expect(window.localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBeNull();
-  });
-
-  it("still folds when storage is blocked", async () => {
-    const blocked = () => {
-      throw new Error("blocked");
-    };
-    const spies = [
-      vi.spyOn(Storage.prototype, "getItem").mockImplementation(blocked),
-      vi.spyOn(Storage.prototype, "setItem").mockImplementation(blocked),
-      vi.spyOn(Storage.prototype, "removeItem").mockImplementation(blocked),
-    ];
-    const user = userEvent.setup();
-    const { container } = renderShell("/about");
-    await user.click(
-      sidebar().getByRole("button", { name: "Collapse sidebar" }),
-    );
-    expect(container.querySelector("[data-chrome]")).toHaveAttribute(
-      "data-rail",
-    );
-    await user.click(sidebar().getByRole("button", { name: "Expand sidebar" }));
-    expect(container.querySelector("[data-chrome]")).not.toHaveAttribute(
-      "data-rail",
-    );
-    for (const spy of spies) {
-      spy.mockRestore();
-    }
   });
 
   it("opens the palette from the trigger and from Cmd+K", async () => {
@@ -198,7 +159,7 @@ describe("PublicShell", () => {
     expect(
       within(sheet).getByRole("link", { name: "Organizations" }),
     ).toHaveAttribute("aria-current", "page");
-    expect(within(sheet).getByRole("link", { name: "Saved" })).toBeVisible();
+    expect(within(sheet).getByRole("link", { name: "Projects" })).toBeVisible();
   });
 
   it("keeps the top bar on an art-directed page", () => {

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import styles from "./Asks.module.css";
 import presentation from "./Presentation.module.css";
 
+import { IndexPage } from "@/components/patterns/IndexPage";
 import {
   ASKS_PARAMS,
   ASKS_PATH,
@@ -97,7 +98,11 @@ export default async function AsksPage({
   const asks = open ? await readAsks(cursor, query) : null;
 
   return (
-    <article className={presentation["page"]}>
+    <IndexPage
+      crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+      title="Help someone, or ask for help."
+      summary="Requests and offers from people working on Projects. A response goes privately to the owner. No account is needed to look."
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -110,19 +115,8 @@ export default async function AsksPage({
           ),
         }}
       />
-      <header className={styles["hero"]}>
-        <div className={presentation["frame"]}>
-          <p className={presentation["label"]}>Asks and offers</p>
-          <h1 className={styles["rule"]}>Help someone, or ask for help.</h1>
-          <p className={styles["lead"]}>
-            Requests and offers from people working on Projects. A response goes
-            privately to the owner. No account is needed to look.
-          </p>
-        </div>
-      </header>
-
-      <section className={styles["section"]} aria-label="Open asks and offers">
-        <div className={presentation["frame"]}>
+      <section aria-label="Open asks and offers">
+        <div>
           {open ? (
             <form className={styles["search"]} action={ASKS_PATH} role="search">
               <label htmlFor="ask-query" className={presentation["label"]}>
@@ -197,6 +191,6 @@ export default async function AsksPage({
           </p>
         </div>
       </section>
-    </article>
+    </IndexPage>
   );
 }
