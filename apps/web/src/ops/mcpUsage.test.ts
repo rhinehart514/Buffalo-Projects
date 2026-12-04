@@ -11,6 +11,7 @@ const context = {
   endpoint: "/mcp",
   userAgent: "codex-mcp-client/0.164.0",
   caller: "abc123abc123",
+  firstParty: null,
 };
 
 describe("describeMcpMessages", () => {
@@ -111,6 +112,22 @@ describe("logMcpUsage", () => {
     });
     await expect(request.json()).resolves.toMatchObject({
       method: "tools/list",
+    });
+  });
+
+  it("labels our own tools by the first-party header", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const request = new Request("https://buffaloprojects.com/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-buffalo-client": "buffalo-slack-jobs",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+    });
+    await logMcpUsage(request, "/mcp");
+    expect(JSON.parse(String(info.mock.calls[0]?.[1]))).toMatchObject({
+      firstParty: "buffalo-slack-jobs",
     });
   });
 

@@ -4,7 +4,7 @@
  * the handlers log (src/lib/mcpUsage.ts).
  *
  *   pnpm mcp:usage                 last 7 days
- *   pnpm mcp:usage --since 30d     any `vercel logs --since` value
+ *   pnpm mcp:usage --since 30d     any `gcloud logging read --freshness` value
  *   pnpm mcp:usage --self-check    first send one tagged request from this
  *                                  machine and remember its caller hash, so
  *                                  your own sessions are labelled and excluded
@@ -12,7 +12,9 @@
  *
  * Callers are keyed hashes of the client's network address, so one caller is
  * one network (a home, an office, or an AI provider's shared egress), not
- * necessarily one person. Needs the Vercel CLI, logged in.
+ * necessarily one person. Requests from our own tools carry a `firstParty`
+ * name (the Slack bot polls every ten minutes) and count as yours. Reads
+ * Cloud Logging for the App Hosting service; needs gcloud, logged in.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -23,9 +25,9 @@ import { fileURLToPath } from "node:url";
 export const PREFIX = "[mcp-usage]";
 export const SELF_CHECK_CLIENT = "buffalo-usage-selfcheck";
 const SELF_FILE = join(homedir(), ".buffalo-projects", "mcp-self-callers.json");
-// The linked project at the repo root; scope is explicit because the CLI's
-// default team can differ (the repo-pinned CLI defaults to another team).
-const LINK = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", ".vercel", "project.json");
+// The production Firebase project (.firebaserc) and its App Hosting service.
+const PROJECT = process.env.BP_GCP_PROJECT ?? "buffalo-projects-4ca32";
+const SERVICE = "web";
 const SITE = "https://buffaloprojects.com";
 
 /** `[mcp-usage] {...}` messages from `vercel logs --json` lines. */
@@ -45,7 +47,9 @@ export function parseUsageLines(jsonl) {
     if (start === -1) return [];
     try {
       const event = JSON.parse(message.slice(start + PREFIX.length).trim());
-      return [{ ...event, timestamp: new Date(record.timestamp).toISOString() }];
+      return [
+        { ...event, timestamp: new Date(record.timestamp).toISOString() },
+      ];
     } catch {
       return [];
     }
@@ -56,12 +60,26 @@ function bump(map, key, by = 1) {
   map[key] = (map[key] ?? 0) + by;
 }
 
+/** `gcloud logging read --format=json` entries as the flat lines parseUsageLines reads. */
+export function cloudEntriesToLines(entries) {
+  return entries
+    .filter((entry) => entry?.textPayload)
+    .map((entry) =>
+      JSON.stringify({
+        timestamp: entry.timestamp,
+        message: String(entry.textPayload),
+      }),
+    )
+    .join("\n");
+}
+
 /** Splits events into your own callers and everyone else. */
 export function summarize(events, selfCallers = []) {
   const self = new Set(selfCallers);
   const callers = {};
   for (const event of events) {
-    if (event.client === SELF_CHECK_CLIENT) self.add(event.caller);
+    if (event.client === SELF_CHECK_CLIENT || event.firstParty)
+      self.add(event.caller);
   }
   for (const event of events) {
     if (event.client === SELF_CHECK_CLIENT) continue;
@@ -81,7 +99,8 @@ export function summarize(events, selfCallers = []) {
       caller.connections += 1;
       bump(caller.clients, client);
     }
-    if (event.method === "tools/call") bump(caller.toolCalls, event.tool ?? "unknown");
+    if (event.method === "tools/call")
+      bump(caller.toolCalls, event.tool ?? "unknown");
     bump(caller.endpoints, event.endpoint);
     caller.days.add(event.timestamp.slice(0, 10));
     if (event.timestamp < caller.firstSeen) caller.firstSeen = event.timestamp;
@@ -97,8 +116,10 @@ export function summarize(events, selfCallers = []) {
     const clients = {};
     const daily = {};
     for (const row of list) {
-      for (const [tool, n] of Object.entries(row.toolCalls)) bump(toolCalls, tool, n);
-      for (const [client, n] of Object.entries(row.clients)) bump(clients, client, n);
+      for (const [tool, n] of Object.entries(row.toolCalls))
+        bump(toolCalls, tool, n);
+      for (const [client, n] of Object.entries(row.clients))
+        bump(clients, client, n);
     }
     for (const event of events) {
       if (event.method !== "tools/call") continue;
@@ -122,49 +143,59 @@ export function summarize(events, selfCallers = []) {
     others: side(others),
     you: side(rows.filter((row) => row.self)),
     topCallers: others
-      .sort((a, b) => b.totalToolCalls - a.totalToolCalls || b.connections - a.connections)
+      .sort(
+        (a, b) =>
+          b.totalToolCalls - a.totalToolCalls || b.connections - a.connections,
+      )
       .slice(0, 15),
   };
 }
 
-function vercel(args) {
-  return execFileSync("vercel", args, {
-    encoding: "utf8",
-    maxBuffer: 256 * 1024 * 1024,
-    stdio: ["ignore", "pipe", "ignore"],
-    timeout: 180_000,
-  });
-}
-
 function fetchUsageLogs(since) {
-  const { projectId, orgId } = JSON.parse(readFileSync(LINK, "utf8"));
-  let out = "";
-  let next = null;
-  for (let page = 0; page < 20; page += 1) {
-    const args = next
-      ? ["logs", "--scope", orgId, "--next", next, "--json"]
-      : ["logs", "--scope", orgId, "--project", projectId, "--environment", "production", "--since", since,
-         "-n", "10000", "-q", "mcp-usage", "--json"];
-    const chunk = vercel(args);
-    out += chunk;
-    const summary = chunk.trim().split("\n").map((l) => {
-      try { return JSON.parse(l); } catch { return null; }
-    }).find((row) => row?.type === "summary");
-    next = summary?.pagination?.hasMore ? summary.pagination.next : null;
-    if (!next) break;
-  }
-  return out;
+  const filter = [
+    'resource.type="cloud_run_revision"',
+    `resource.labels.service_name="${SERVICE}"`,
+    'textPayload:"[mcp-usage]"',
+  ].join(" AND ");
+  const out = execFileSync(
+    "gcloud",
+    [
+      "logging",
+      "read",
+      filter,
+      "--project",
+      PROJECT,
+      "--freshness",
+      since,
+      "--limit",
+      "100000",
+      "--format",
+      "json",
+    ],
+    {
+      encoding: "utf8",
+      maxBuffer: 512 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 300_000,
+    },
+  );
+  return cloudEntriesToLines(JSON.parse(out || "[]"));
 }
 
 function readSelfCallers() {
-  return existsSync(SELF_FILE) ? JSON.parse(readFileSync(SELF_FILE, "utf8")) : [];
+  return existsSync(SELF_FILE)
+    ? JSON.parse(readFileSync(SELF_FILE, "utf8"))
+    : [];
 }
 
 async function selfCheck() {
   const sentAt = Date.now();
   const response = await fetch(`${SITE}/mcp`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+    },
     body: JSON.stringify({
       jsonrpc: "2.0",
       id: 1,
@@ -176,12 +207,15 @@ async function selfCheck() {
       },
     }),
   });
-  if (!response.ok) throw new Error(`self-check request failed: ${response.status}`);
+  if (!response.ok)
+    throw new Error(`self-check request failed: ${response.status}`);
   // Runtime logs arrive within a few seconds; try for about a minute.
   for (let attempt = 0; attempt < 12; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, 5_000));
     const found = parseUsageLines(fetchUsageLogs("10m")).find(
-      (event) => event.client === SELF_CHECK_CLIENT && Date.parse(event.timestamp) >= sentAt - 60_000,
+      (event) =>
+        event.client === SELF_CHECK_CLIENT &&
+        Date.parse(event.timestamp) >= sentAt - 60_000,
     );
     if (found) {
       const known = new Set(readSelfCallers());
@@ -191,17 +225,23 @@ async function selfCheck() {
       return found.caller;
     }
   }
-  throw new Error("self-check line did not show up in the logs within a minute");
+  throw new Error(
+    "self-check line did not show up in the logs within a minute",
+  );
 }
 
 function list(map) {
   const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
-  return entries.length ? entries.map(([k, v]) => `${k} ${v}`).join(", ") : "none";
+  return entries.length
+    ? entries.map(([k, v]) => `${k} ${v}`).join(", ")
+    : "none";
 }
 
 function print(summary, since) {
   const { others, you } = summary;
-  console.log(`Public MCP usage, last ${since} (${summary.events} logged requests)\n`);
+  console.log(
+    `Public MCP usage, last ${since} (${summary.events} logged requests)\n`,
+  );
   console.log("Everyone else");
   console.log(`  callers (networks)       ${others.callers}`);
   console.log(`  with a tool call         ${others.callersWithToolCalls}`);
@@ -211,12 +251,16 @@ function print(summary, since) {
   console.log(`  by tool                  ${list(others.byTool)}`);
   console.log(`  by client                ${list(others.byClient)}`);
   console.log(`  tool calls by day        ${list(others.toolCallsByDay)}`);
-  console.log("\nYou (callers from --self-check)");
-  console.log(`  callers ${you.callers}, connections ${you.connections}, tool calls ${you.toolCalls}`);
+  console.log("\nYou (--self-check callers and our own tools)");
+  console.log(
+    `  callers ${you.callers}, connections ${you.connections}, tool calls ${you.toolCalls}`,
+  );
   if (summary.topCallers.length) {
     console.log("\nTop other callers");
     for (const row of summary.topCallers) {
-      console.log(`  ${row.caller}  ${String(row.totalToolCalls).padStart(4)} calls  ${String(row.connections).padStart(4)} conn  ${row.days}d  ${list(row.clients)}`);
+      console.log(
+        `  ${row.caller}  ${String(row.totalToolCalls).padStart(4)} calls  ${String(row.connections).padStart(4)} conn  ${row.days}d  ${list(row.clients)}`,
+      );
     }
   }
 }
@@ -228,7 +272,10 @@ async function main() {
   if (argv.includes("--self-check")) {
     console.error(`this machine's caller: ${await selfCheck()}`);
   }
-  const summary = summarize(parseUsageLines(fetchUsageLogs(since)), readSelfCallers());
+  const summary = summarize(
+    parseUsageLines(fetchUsageLogs(since)),
+    readSelfCallers(),
+  );
   if (argv.includes("--json")) {
     console.log(JSON.stringify(summary, null, 2));
   } else {

@@ -1,17 +1,39 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { parseUsageLines, SELF_CHECK_CLIENT, summarize } from "./mcp-usage.mjs";
+import {
+  cloudEntriesToLines,
+  parseUsageLines,
+  SELF_CHECK_CLIENT,
+  summarize,
+} from "./mcp-usage.mjs";
 
 const line = (timestamp, event) =>
-  JSON.stringify({ type: "log", data: { timestamp, message: `[mcp-usage] ${JSON.stringify(event)}` } });
+  JSON.stringify({
+    type: "log",
+    data: { timestamp, message: `[mcp-usage] ${JSON.stringify(event)}` },
+  });
 
-const base = { endpoint: "/mcp", tool: null, client: null, clientVersion: null, userAgent: null, country: "US" };
+const base = {
+  endpoint: "/mcp",
+  tool: null,
+  client: null,
+  clientVersion: null,
+  userAgent: null,
+  country: "US",
+};
 
 test("parseUsageLines keeps only usage messages", () => {
   const jsonl = [
-    line("2026-11-01T00:00:00Z", { ...base, method: "initialize", caller: "a" }),
-    JSON.stringify({ type: "log", data: { timestamp: "x", message: "[rate-limit] errored" } }),
+    line("2026-11-01T00:00:00Z", {
+      ...base,
+      method: "initialize",
+      caller: "a",
+    }),
+    JSON.stringify({
+      type: "log",
+      data: { timestamp: "x", message: "[rate-limit] errored" },
+    }),
     JSON.stringify({ type: "summary" }),
     "not json",
   ].join("\n");
@@ -33,13 +55,55 @@ test("parseUsageLines reads the older flat CLI format", () => {
 
 test("summarize separates the self-check caller from everyone else", () => {
   const events = [
-    { ...base, timestamp: "2026-11-01T00:00:00Z", caller: "me", method: "initialize", client: SELF_CHECK_CLIENT },
-    { ...base, timestamp: "2026-11-01T00:01:00Z", caller: "me", method: "initialize", client: "codex-mcp-client" },
-    { ...base, timestamp: "2026-11-01T00:02:00Z", caller: "me", method: "tools/call", tool: "search_jobs" },
-    { ...base, timestamp: "2026-11-01T01:00:00Z", caller: "gpt", method: "initialize", client: "openai-mcp" },
-    { ...base, timestamp: "2026-11-01T01:00:01Z", caller: "gpt", method: "tools/call", tool: "search_jobs" },
-    { ...base, timestamp: "2026-11-02T01:00:01Z", caller: "gpt", method: "tools/call", tool: "get_job" },
-    { ...base, timestamp: "2026-11-02T02:00:00Z", caller: "bot", method: "initialize", client: "codex-mcp-client" },
+    {
+      ...base,
+      timestamp: "2026-11-01T00:00:00Z",
+      caller: "me",
+      method: "initialize",
+      client: SELF_CHECK_CLIENT,
+    },
+    {
+      ...base,
+      timestamp: "2026-11-01T00:01:00Z",
+      caller: "me",
+      method: "initialize",
+      client: "codex-mcp-client",
+    },
+    {
+      ...base,
+      timestamp: "2026-11-01T00:02:00Z",
+      caller: "me",
+      method: "tools/call",
+      tool: "search_jobs",
+    },
+    {
+      ...base,
+      timestamp: "2026-11-01T01:00:00Z",
+      caller: "gpt",
+      method: "initialize",
+      client: "openai-mcp",
+    },
+    {
+      ...base,
+      timestamp: "2026-11-01T01:00:01Z",
+      caller: "gpt",
+      method: "tools/call",
+      tool: "search_jobs",
+    },
+    {
+      ...base,
+      timestamp: "2026-11-02T01:00:01Z",
+      caller: "gpt",
+      method: "tools/call",
+      tool: "get_job",
+    },
+    {
+      ...base,
+      timestamp: "2026-11-02T02:00:00Z",
+      caller: "bot",
+      method: "initialize",
+      client: "codex-mcp-client",
+    },
   ];
   const summary = summarize(events);
   assert.equal(summary.you.callers, 1);
@@ -49,12 +113,72 @@ test("summarize separates the self-check caller from everyone else", () => {
   assert.equal(summary.others.returningCallers, 1);
   assert.equal(summary.others.toolCalls, 2);
   assert.deepEqual(summary.others.byTool, { search_jobs: 1, get_job: 1 });
-  assert.deepEqual(summary.others.byClient, { "openai-mcp": 1, "codex-mcp-client": 1 });
-  assert.deepEqual(summary.others.toolCallsByDay, { "2026-11-01": 1, "2026-11-02": 1 });
+  assert.deepEqual(summary.others.byClient, {
+    "openai-mcp": 1,
+    "codex-mcp-client": 1,
+  });
+  assert.deepEqual(summary.others.toolCallsByDay, {
+    "2026-11-01": 1,
+    "2026-11-02": 1,
+  });
   assert.equal(summary.topCallers[0].caller, "gpt");
 });
 
 test("summarize honours remembered self callers", () => {
-  const events = [{ ...base, timestamp: "2026-11-01T00:00:00Z", caller: "home", method: "initialize", client: "codex-mcp-client" }];
+  const events = [
+    {
+      ...base,
+      timestamp: "2026-11-01T00:00:00Z",
+      caller: "home",
+      method: "initialize",
+      client: "codex-mcp-client",
+    },
+  ];
   assert.equal(summarize(events, ["home"]).others.callers, 0);
+});
+
+test("cloudEntriesToLines turns Cloud Logging entries into usage events", () => {
+  const entries = [
+    {
+      timestamp: "2026-12-04T19:37:40.123Z",
+      textPayload: `[mcp-usage] ${JSON.stringify({ ...base, method: "tools/call", tool: "search_events", caller: "c" })}`,
+    },
+    { timestamp: "2026-12-04T19:37:41Z", jsonPayload: { message: "not text" } },
+  ];
+  const events = parseUsageLines(cloudEntriesToLines(entries));
+  assert.equal(events.length, 1);
+  assert.equal(events[0].tool, "search_events");
+  assert.equal(events[0].timestamp, "2026-12-04T19:37:40.123Z");
+});
+
+test("summarize counts our own tools as yours, not as outside usage", () => {
+  const events = [
+    {
+      ...base,
+      timestamp: "2026-12-04T19:37:40Z",
+      caller: "bot",
+      method: "tools/call",
+      tool: "search_events",
+      firstParty: "buffalo-projects",
+    },
+    {
+      ...base,
+      timestamp: "2026-12-04T19:47:40Z",
+      caller: "bot",
+      method: "tools/call",
+      tool: "search_events",
+      firstParty: "buffalo-projects",
+    },
+    {
+      ...base,
+      timestamp: "2026-12-04T20:00:00Z",
+      caller: "agent",
+      method: "tools/call",
+      tool: "search_jobs",
+      firstParty: null,
+    },
+  ];
+  const summary = summarize(events);
+  assert.equal(summary.others.toolCalls, 1);
+  assert.equal(summary.you.toolCalls, 2);
 });

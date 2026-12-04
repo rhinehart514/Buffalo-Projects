@@ -1,5 +1,4 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { after } from "next/server";
 
 import { findPublicEvent } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
@@ -98,9 +97,15 @@ export { isLikelyBot };
  * Whether one redirect request counts as a person's click. HEAD requests,
  * prefetches and prerenders, subresource or `fetch()` loads, and crawlers are
  * redirected like anyone else but never counted.
+ *
+ * A counted click must carry `Sec-Fetch-Mode: navigate`. Every current browser
+ * sends it when a person follows a link; crawlers and HTTP libraries don't.
+ * The user agent alone can't decide this on App Hosting, which hands the app
+ * "Google" as every request's user agent.
  */
 export function isCountableClick(request: Request): boolean {
   return (
+    request.headers.get("sec-fetch-mode") === "navigate" &&
     isBrowserNavigation(request) &&
     !isLikelyBot(request.headers.get("user-agent"))
   );
@@ -134,20 +139,23 @@ export type OutboundClickAdmission = (
 
 interface RecorderDependencies {
   configured: () => boolean;
-  schedule: (task: () => Promise<void>) => void;
+  /** Runs the count; a returned promise is awaited by the redirect, bounded. */
+  schedule: (task: () => Promise<void>) => Promise<void> | void;
   /** The connection's identifier, read before the response is sent. */
   identify: (request: Request) => string;
   admit: OutboundClickAdmission;
   write: (increment: OutboundClickIncrement) => Promise<void>;
   warn: (message: string) => void;
+  /** One line per counted or refused click, so the count can be audited from logs. */
+  note: (outcome: "counted" | "refused") => void;
   today: () => string;
 }
 
 /**
- * Counts one outbound click after the redirect is sent, at most once per
+ * Counts one outbound click before the redirect is sent, at most once per
  * connection, listing and link per day, and only within a connection's daily
- * budget of listings. Never blocks or fails the redirect, and never stores a
- * cookie, IP address or user agent.
+ * budget of listings. Never fails the redirect, delays it by at most
+ * COUNT_BUDGET_MS, and never stores a cookie, IP address or user agent.
  */
 export function createOutboundClickRecorder({
   configured,
@@ -156,12 +164,13 @@ export function createOutboundClickRecorder({
   admit,
   write,
   warn,
+  note,
   today,
 }: RecorderDependencies) {
   return function recordOutboundClick(
     destination: OutboundDestination,
     request: Request,
-  ): void {
+  ): Promise<void> | void {
     if (!configured()) {
       return;
     }
@@ -177,12 +186,14 @@ export function createOutboundClickRecorder({
         sourceId: destination.sourceId,
         date,
       };
-      schedule(async () => {
+      return schedule(async () => {
         try {
           if (!(await admit(increment, visitor))) {
+            note("refused");
             return;
           }
           await write(increment);
+          note("counted");
         } catch (error) {
           warn(error instanceof Error ? error.message : "Unknown error");
         }
@@ -235,14 +246,23 @@ export async function admitOutboundClick(
   return (await check("api.outbound-click-visitor-day", visitor)).allowed;
 }
 
+/**
+ * The count runs before the redirect is sent. App Hosting serves from Cloud
+ * Run with CPU throttled once a response is sent, so work scheduled with
+ * `after()` never finished there: no click was counted from the move to
+ * App Hosting on 2026-11-30 until this change.
+ */
 export const recordOutboundClick = createOutboundClickRecorder({
   configured: isFirebaseAdminConfigured,
-  schedule: after,
+  schedule: (task) => task(),
   identify: ipIdentifier,
   admit: admitOutboundClick,
   write: writeOutboundClick,
   // logger.warn is silent in production; a lost count must reach the logs.
   warn: (message) => console.warn(`[outbound-click] not counted: ${message}`),
+  // Production audit line; logger.info is dev-only.
+  // eslint-disable-next-line no-console
+  note: (outcome) => console.info(`[outbound-click] ${outcome}`),
   today: () => todayIso(),
 });
 
@@ -254,7 +274,29 @@ const REDIRECT_HEADERS = {
 
 interface RedirectDependencies {
   resolve: (request: OutboundRequest) => OutboundDestination | null;
-  record: (destination: OutboundDestination, request: Request) => void;
+  record: (
+    destination: OutboundDestination,
+    request: Request,
+  ) => Promise<void> | void;
+  /** The longest a redirect waits on its count. */
+  countBudgetMs?: number;
+}
+
+/** A slow limiter or Firestore write costs the count, never the redirect. */
+const COUNT_BUDGET_MS = 1500;
+
+async function within(work: Promise<void> | void, ms: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      work,
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
@@ -265,6 +307,7 @@ interface RedirectDependencies {
 export function createOutboundRedirect({
   resolve,
   record,
+  countBudgetMs = COUNT_BUDGET_MS,
 }: RedirectDependencies) {
   return async function GET(
     request: Request,
@@ -287,7 +330,7 @@ export function createOutboundRedirect({
       });
     }
     if (isCountableClick(request)) {
-      record(destination, request);
+      await within(record(destination, request), countBudgetMs);
     }
     return new Response(null, {
       status: 302,
