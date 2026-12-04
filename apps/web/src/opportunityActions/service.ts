@@ -35,6 +35,9 @@ import {
 import { createWorkEntryIdempotent } from "@/projects/workEntries";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 
+/** The window the scoreboard's movement is counted over. */
+const SCOREBOARD_WINDOW_DAYS = 30;
+
 const scoreboardRecordSchema = z.object({
   journey: journeySchema,
   metricsEligible: z.boolean(),
@@ -617,41 +620,52 @@ export function createOpportunityActionService(
     const eligible = records.filter(
       (record) => record.metricsEligible === true,
     );
+    type Event = (typeof eligible)[number]["journey"]["events"][number];
+    const activates = (e: Event) =>
+      e.actor !== "agent" && (e.kind === "progress" || e.kind === "artifact");
+    const creates = (e: Event) =>
+      e.actor !== "agent" &&
+      e.kind === "artifact" &&
+      e.verification === "reachable-link";
+    const verifiedOutcome = (e: Event) =>
+      e.kind === "outcome" && e.verification === "operator-verified";
+    const measure = (since: number | null) => {
+      const counted = (e: Event) =>
+        since === null || Date.parse(e.createdAt) >= since;
+      return {
+        buildersActivated: new Set(
+          eligible
+            .filter((r) =>
+              r.journey.events.some((e) => activates(e) && counted(e)),
+            )
+            .map((r) => r.journey.ownerId),
+        ).size,
+        thingsCreated: new Set(
+          eligible.flatMap((r) =>
+            r.journey.events
+              .filter((e) => creates(e) && counted(e))
+              .map((e) => e.url),
+          ),
+        ).size,
+        realOutcomes: eligible.reduce(
+          (sum, r) =>
+            sum +
+            r.journey.events.filter((e) => verifiedOutcome(e) && counted(e))
+              .length,
+          0,
+        ),
+      };
+    };
+    const now = deps.now();
+    const all = measure(null);
     return {
       verifiedOpportunities: verified.filter((v) => v.status === "verified")
         .length,
-      buildersActivated: new Set(
-        eligible
-          .filter((r) =>
-            r.journey.events.some(
-              (e) =>
-                e.actor !== "agent" &&
-                (e.kind === "progress" || e.kind === "artifact"),
-            ),
-          )
-          .map((r) => r.journey.ownerId),
-      ).size,
-      thingsCreated: new Set(
-        eligible.flatMap((r) =>
-          r.journey.events
-            .filter(
-              (e) =>
-                e.actor !== "agent" &&
-                e.kind === "artifact" &&
-                e.verification === "reachable-link",
-            )
-            .map((e) => e.url),
-        ),
-      ).size,
-      realOutcomes: eligible.reduce(
-        (sum, r) =>
-          sum +
-          r.journey.events.filter(
-            (e) =>
-              e.kind === "outcome" && e.verification === "operator-verified",
-          ).length,
-        0,
-      ),
+      ...all,
+      recent: {
+        windowDays: SCOREBOARD_WINDOW_DAYS,
+        ...measure(now.getTime() - SCOREBOARD_WINDOW_DAYS * 86_400_000),
+      },
       selfReportedOutcomes: eligible.reduce(
         (sum, r) =>
           sum +
@@ -675,7 +689,7 @@ export function createOpportunityActionService(
         excluded:
           "Admin, synthetic and unknown-identity activity is excluded. Private notes are never returned.",
       },
-      measuredAt: deps.now().toISOString(),
+      measuredAt: now.toISOString(),
     };
   }
   return {

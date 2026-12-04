@@ -333,6 +333,28 @@ describe("owner-authorized opportunity work", () => {
       realOutcomes: 0,
     });
   });
+  it("counts movement only from events inside the 30-day window", async () => {
+    let clock = new Date("2026-11-04T00:00:00.000Z");
+    const { service } = setup({ now: () => clock });
+    const { journey } = await service.startAction("owner", {
+      opportunityId: opportunity.id,
+      consent: true,
+    });
+    await service.recordActionProgress("owner", journey.id, {
+      kind: "progress",
+      stepId: "investigate",
+      note: "I inspected the source and documented its actual limitations.",
+    });
+    expect(await service.getActionScoreboard()).toMatchObject({
+      buildersActivated: 1,
+      recent: { windowDays: 30, buildersActivated: 1 },
+    });
+    clock = new Date("2026-12-14T00:00:00.000Z");
+    expect(await service.getActionScoreboard()).toMatchObject({
+      buildersActivated: 1,
+      recent: { windowDays: 30, buildersActivated: 0 },
+    });
+  });
   it("distinguishes reachable artifacts, reported outcomes and operator-verified outcomes", async () => {
     const { service } = setup();
     const { journey } = await service.startAction("owner", {

@@ -1,4 +1,4 @@
-import { getBuilder } from "@/builders/service";
+import { getBuilderIfReadable } from "@/builders/service";
 import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { jsonResponse } from "@/lib/http/response";
@@ -14,7 +14,8 @@ const PAGE_SIZE = 50;
  * Query params:
  *   - cursor: ISO timestamp of last doc's createdAt (optional)
  *
- * Returns: { ok, data: { vouches: [...], nextCursor: string | null } }
+ * Returns: { ok, data: { vouches: [...], nextCursor: string | null,
+ *   unreadableBuilders: number } }
  */
 export async function GET(request: Request) {
   const admin = await verifyAdmin(request);
@@ -42,14 +43,19 @@ export async function GET(request: Request) {
       ),
     );
 
+    // A malformed Builder document never takes the page down: its vouches
+    // still show, without a handle, and the count says how many were unread.
     const handleMap = new Map<string, string>();
+    let unreadableBuilders = 0;
     if (builderIds.length > 0) {
       const builders = await Promise.all(
-        builderIds.map((id) => getBuilder(id)),
+        builderIds.map((id) => getBuilderIfReadable(id)),
       );
       for (let i = 0; i < builderIds.length; i++) {
         const builder = builders[i];
-        if (builder) {
+        if (builder === "unreadable") {
+          unreadableBuilders += 1;
+        } else if (builder) {
           handleMap.set(builderIds[i]!, builder.handle ?? builderIds[i]!);
         }
       }
@@ -64,7 +70,7 @@ export async function GET(request: Request) {
 
     return jsonResponse({
       ok: true,
-      data: { vouches, nextCursor: page.nextCursor },
+      data: { vouches, nextCursor: page.nextCursor, unreadableBuilders },
     });
   } catch (err) {
     logger.error("Error listing vouches:", err);

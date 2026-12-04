@@ -3,14 +3,21 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 
-import { ADMIN_PANEL_CLASS, ADMIN_ROW_CLASS } from "../components/AdminAtoms";
+import {
+  ADMIN_ROW_CLASS,
+  AdminSection,
+  AdminStatus,
+} from "../components/AdminAtoms";
 
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import { Mark } from "@/components/ui/Mark";
 import { Select } from "@/components/ui/Select";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { cn } from "@/lib/utils";
+import { organizationMark } from "@/organizations/marks";
 import { logger } from "@/utils/logger";
 
 const discoveryOrgSchema = z.object({
@@ -36,6 +43,29 @@ const keyResponseSchema = z.object({
   apiKeyPrefix: z.string(),
 });
 const errorResponseSchema = z.object({ error: z.string() });
+
+/** How much of a partner's rolling allowance is spent, as a thin bar. */
+function QuotaMeter({ used, limit }: { used: number; limit: number }) {
+  const share = limit > 0 ? Math.min(1, used / limit) : 0;
+  return (
+    <span
+      role="meter"
+      aria-label="Queries used"
+      aria-valuemin={0}
+      aria-valuemax={limit}
+      aria-valuenow={used}
+      className="my-1 block h-1 w-48 max-w-full overflow-hidden rounded-full bg-heat-0"
+    >
+      <span
+        className={cn(
+          "block h-full rounded-full",
+          share >= 0.9 ? "bg-warn" : "bg-heat-3",
+        )}
+        style={{ width: `${share * 100}%` }}
+      />
+    </span>
+  );
+}
 
 async function adminRequest<T>(
   path: string,
@@ -267,174 +297,51 @@ export function DiscoveryOrgsTab({
   }
 
   return (
-    <div className="space-y-6">
-      <section
-        className={ADMIN_PANEL_CLASS}
-        aria-labelledby="discovery-org-title"
+    <>
+      <AdminSection
+        id="discovery-org-list-title"
+        title="Connected partners"
+        count={loading || error ? undefined : orgs.length}
+        busy={loading}
       >
-        <h2 id="discovery-org-title" className="text-title font-medium">
-          Discovery organizations
-        </h2>
-        <p className="mt-2 text-body leading-body text-ink-2">
-          Create a verified partner, issue its connection key, and manage its
-          rolling query allowance.
-        </p>
-
-        <form
-          className="mt-6 grid gap-4 md:grid-cols-2"
-          onSubmit={(event) => void createOrg(event)}
-        >
-          <label
-            className="grid gap-2 text-body font-medium"
-            htmlFor="org-name"
-          >
-            Organization name
-            <Input
-              id="org-name"
-              value={name}
-              required
-              maxLength={120}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </label>
-          <label
-            className="grid gap-2 text-body font-medium"
-            htmlFor="org-domain"
-          >
-            Domain <span className="font-normal text-ink-2">Optional</span>
-            <Input
-              id="org-domain"
-              value={domain}
-              maxLength={253}
-              placeholder="example.org"
-              onChange={(event) => setDomain(event.target.value)}
-            />
-          </label>
-          <label
-            className="grid gap-2 text-body font-medium"
-            htmlFor="org-type"
-          >
-            Partner type
-            <Select.Root
-              value={type}
-              onValueChange={(value) => setType(value ?? "other")}
-              items={{
-                recruiter: "Recruiter",
-                accelerator: "Accelerator",
-                investor: "Investor",
-                grant: "Grant maker",
-                mentor: "Mentor",
-                other: "Other",
-              }}
-            >
-              <Select.Trigger id="org-type">
-                <Select.Value />
-              </Select.Trigger>
-              <Select.Portal>
-                <Select.Positioner>
-                  <Select.Popup>
-                    <Select.Item value="recruiter">Recruiter</Select.Item>
-                    <Select.Item value="accelerator">Accelerator</Select.Item>
-                    <Select.Item value="investor">Investor</Select.Item>
-                    <Select.Item value="grant">Grant maker</Select.Item>
-                    <Select.Item value="mentor">Mentor</Select.Item>
-                    <Select.Item value="other">Other</Select.Item>
-                  </Select.Popup>
-                </Select.Positioner>
-              </Select.Portal>
-            </Select.Root>
-          </label>
-          <label
-            className="grid gap-2 text-body font-medium"
-            htmlFor="org-limit"
-          >
-            Queries every 30 days
-            <Input
-              id="org-limit"
-              type="number"
-              min={1}
-              max={1_000_000}
-              value={queryLimit}
-              required
-              onChange={(event) => setQueryLimit(event.target.value)}
-            />
-          </label>
-          <div className="md:col-span-2">
-            <Button type="submit" status={saving ? "pending" : "idle"}>
-              Create organization and issue key
-            </Button>
-          </div>
-        </form>
-
-        {issuedKey ? (
-          <div
-            className="mt-6 rounded-well border border-line bg-well p-4"
-            role="status"
-          >
-            <p className="text-body font-medium">Copy this key now</p>
-            <p className="mt-1 text-body text-ink-2">
-              It is stored only as a hash and will not be shown again.
-            </p>
-            <code className="mt-3 block overflow-x-auto rounded-control bg-canvas p-3 text-meta">
-              {issuedKey}
-            </code>
-            <Button
-              className="mt-3"
-              variant="outline"
-              size="sm"
-              onClick={() => void copyIssuedKey()}
-            >
-              Copy key
-            </Button>
-          </div>
-        ) : null}
-      </section>
-
-      <section aria-labelledby="discovery-org-list-title">
-        <h2 id="discovery-org-list-title" className="text-title font-medium">
-          Connected partners
-        </h2>
         {loading ? (
-          <p
-            className="mt-4 text-body text-ink-2"
-            role="status"
-            aria-busy="true"
-          >
-            Loading organizations…
-          </p>
+          <AdminStatus kind="loading">Loading organizations…</AdminStatus>
         ) : error ? (
-          <div className="mt-4" role="alert">
-            <p className="text-body text-error-ink">{error}</p>
-            <Button
-              className="mt-3"
-              variant="outline"
-              onClick={() => void loadOrgs()}
-            >
-              Try again
-            </Button>
-          </div>
+          <AdminStatus kind="error" onRetry={() => void loadOrgs()}>
+            {error}
+          </AdminStatus>
         ) : orgs.length === 0 ? (
-          <p className="mt-4 text-body text-ink-2">
+          <AdminStatus kind="empty">
             No Discovery organizations yet.
-          </p>
+          </AdminStatus>
         ) : (
-          <ul className="mt-4 space-y-3">
+          <ul className="border-t border-line">
             {orgs.map((org) => (
               <li key={org.id} className={ADMIN_ROW_CLASS}>
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <h3 className="font-medium">{org.name}</h3>
-                    <p className="mt-1 text-body text-ink-2">
-                      {org.type} · {org.apiKeyPrefix ?? "No key"} ·{" "}
-                      {org.queryCount.toLocaleString()} of{" "}
-                      {org.queryLimit.toLocaleString()} queries
-                    </p>
-                    <p className="mt-1 text-meta text-ink-2">
-                      {org.mcpEnabled && org.verified
-                        ? "Active"
-                        : "Access paused"}{" "}
-                      · Resets every {org.queryWindowDays} days
-                    </p>
+                  <div className="flex min-w-0 items-start gap-3">
+                    <Mark
+                      name={org.name}
+                      src={organizationMark(org.name)?.src}
+                    />
+                    <div className="grid min-w-0 gap-0.5">
+                      <h3 className="font-medium">{org.name}</h3>
+                      <p className="text-body text-ink-2">
+                        {org.type} · {org.apiKeyPrefix ?? "No key"} ·{" "}
+                        {org.queryCount.toLocaleString()} of{" "}
+                        {org.queryLimit.toLocaleString()} queries
+                      </p>
+                      <QuotaMeter
+                        used={org.queryCount}
+                        limit={org.queryLimit}
+                      />
+                      <p className="text-meta text-ink-3">
+                        {org.mcpEnabled && org.verified
+                          ? "Active"
+                          : "Access paused"}{" "}
+                        · Resets every {org.queryWindowDays} days
+                      </p>
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-end gap-2">
                     <label
@@ -513,7 +420,124 @@ export function DiscoveryOrgsTab({
             ))}
           </ul>
         )}
-      </section>
+      </AdminSection>
+
+      <AdminSection
+        id="discovery-org-title"
+        title="Add a partner"
+        note="Creates a verified partner and issues its connection key."
+      >
+        <form
+          className="grid max-w-4xl gap-4 md:grid-cols-2"
+          onSubmit={(event) => void createOrg(event)}
+        >
+          <label
+            className="grid content-start gap-2 text-body font-medium"
+            htmlFor="org-name"
+          >
+            Organization name
+            <Input
+              id="org-name"
+              value={name}
+              required
+              maxLength={120}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </label>
+          <label
+            className="grid content-start gap-2 text-body font-medium"
+            htmlFor="org-domain"
+          >
+            <span>
+              Domain <span className="font-normal text-ink-3">Optional</span>
+            </span>
+            <Input
+              id="org-domain"
+              value={domain}
+              maxLength={253}
+              placeholder="example.org"
+              onChange={(event) => setDomain(event.target.value)}
+            />
+          </label>
+          <label
+            className="grid content-start gap-2 text-body font-medium"
+            htmlFor="org-type"
+          >
+            Partner type
+            <Select.Root
+              value={type}
+              onValueChange={(value) => setType(value ?? "other")}
+              items={{
+                recruiter: "Recruiter",
+                accelerator: "Accelerator",
+                investor: "Investor",
+                grant: "Grant maker",
+                mentor: "Mentor",
+                other: "Other",
+              }}
+            >
+              <Select.Trigger id="org-type">
+                <Select.Value />
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Positioner>
+                  <Select.Popup>
+                    <Select.Item value="recruiter">Recruiter</Select.Item>
+                    <Select.Item value="accelerator">Accelerator</Select.Item>
+                    <Select.Item value="investor">Investor</Select.Item>
+                    <Select.Item value="grant">Grant maker</Select.Item>
+                    <Select.Item value="mentor">Mentor</Select.Item>
+                    <Select.Item value="other">Other</Select.Item>
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
+          </label>
+          <label
+            className="grid content-start gap-2 text-body font-medium"
+            htmlFor="org-limit"
+          >
+            Queries every 30 days
+            <Input
+              id="org-limit"
+              type="number"
+              min={1}
+              max={1_000_000}
+              value={queryLimit}
+              required
+              onChange={(event) => setQueryLimit(event.target.value)}
+            />
+          </label>
+          <div className="md:col-span-2">
+            <Button type="submit" status={saving ? "pending" : "idle"}>
+              Create organization and issue key
+            </Button>
+          </div>
+        </form>
+
+        {issuedKey ? (
+          <div
+            className="mt-6 max-w-4xl rounded-well border border-line bg-well p-4"
+            role="status"
+          >
+            <p className="text-body font-medium">Copy this key now</p>
+            <p className="mt-1 text-body text-ink-2">
+              It is stored only as a hash and will not be shown again.
+            </p>
+            <code className="mt-3 block overflow-x-auto rounded-control bg-canvas p-3 text-meta">
+              {issuedKey}
+            </code>
+            <Button
+              className="mt-3"
+              variant="outline"
+              size="sm"
+              onClick={() => void copyIssuedKey()}
+            >
+              Copy key
+            </Button>
+          </div>
+        ) : null}
+      </AdminSection>
 
       <ConfirmDialog
         open={pendingReissue !== null}
@@ -537,6 +561,6 @@ export function DiscoveryOrgsTab({
           }
         }}
       />
-    </div>
+    </>
   );
 }
