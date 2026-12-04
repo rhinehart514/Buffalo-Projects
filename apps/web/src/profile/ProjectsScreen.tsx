@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 
 import { ColumnHead } from "./chrome/ColumnHead";
+import { CommitStrip } from "./CommitStrip";
 import enter from "./Enter.module.css";
 import styles from "./Instrument.module.css";
 import { pictureMorph, projectPath } from "./paths";
@@ -36,6 +37,7 @@ function nth(index: number): CSSProperties {
 function Row({
   row,
   index,
+  nowMs,
   results,
   opened,
   onOpen,
@@ -43,6 +45,7 @@ function Row({
 }: {
   row: ProjectRow;
   index: number;
+  nowMs: number;
   results: TableModel["results"];
   opened: Opened;
   onOpen: (next: Opened) => void;
@@ -83,6 +86,9 @@ function Row({
         {row.projectId && row.sharing.level ? (
           <LevelMenu row={row} actions={actions} />
         ) : null}
+      </div>
+      <div className={styles["activityCell"]} role="cell">
+        <CommitStrip days={row.commitsDaily} nowMs={nowMs} label={false} />
       </div>
       {results.map((column, at) => {
         const cell = row.results[at];
@@ -174,11 +180,13 @@ export function ProjectsScreen({
         style={{ "--results": model.results.length } as CSSProperties}
       >
         <div className={styles["columns"]} role="row">
-          {["Project", "Stage", "Who can see"].map((label) => (
-            <span key={label} role="columnheader">
-              {label}
-            </span>
-          ))}
+          {["Project", "Stage", "Who can see", "Commits, 30 days"].map(
+            (label) => (
+              <span key={label} role="columnheader">
+                {label}
+              </span>
+            ),
+          )}
           {model.results.map((column) => (
             <span
               key={column.key}
@@ -232,6 +240,7 @@ export function ProjectsScreen({
             key={row.id}
             row={row}
             index={index}
+            nowMs={model.nowMs}
             results={model.results}
             opened={opened}
             onOpen={(next) => {

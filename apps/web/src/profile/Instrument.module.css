@@ -1456,8 +1456,15 @@ a.name:focus-visible,
  * presses into the field on hover and opens its result under the row.
  */
 .resultsTable {
-  --cols: minmax(220px, 320px) minmax(200px, 280px) 128px
+  --cols: minmax(220px, 320px) minmax(200px, 280px) 128px 136px
     repeat(var(--results), minmax(128px, 168px)) minmax(44px, 1fr);
+}
+
+/* Commits by day, the strip alone: the column head names it. */
+.activityCell {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
 }
 
 /* One hairline between projects; the plus column takes what is left. */
@@ -1500,7 +1507,8 @@ a.name:focus-visible,
 
 /* No check has posted yet: no result columns, and the plus says what it adds. */
 .resultsTable[data-empty-results] {
-  --cols: minmax(220px, 320px) minmax(200px, 280px) 128px minmax(44px, 1fr);
+  --cols: minmax(220px, 320px) minmax(200px, 280px) 128px 136px
+    minmax(44px, 1fr);
 }
 
 .result {
@@ -2007,6 +2015,16 @@ a.name:focus-visible,
 
   .resultsTable .row > .resultCell {
     grid-column: 1 / -1;
+  }
+
+  /* The strip takes its own line under the stage. */
+  .resultsTable .row > .activityCell {
+    grid-column: 1 / -1;
+    padding-block: 0 8px;
+  }
+
+  .resultsTable .row > .activityCell:empty {
+    display: none;
   }
 
   .resultsTable > .columns > .addColumn {

@@ -12,13 +12,14 @@ import { NAME_MAX } from "./ProjectNaming";
 import type { TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 import styles from "./WorkspaceList.module.css";
-import { listRows, stageReached } from "./WorkspaceModel";
+import { listRows } from "./WorkspaceModel";
 
 import { say } from "@/components/patterns/Say/say";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { Thumb } from "@/components/ui/Thumb";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 
@@ -134,8 +135,8 @@ function NewRow({
 }
 
 /**
- * Projects, the workspace's list: one dense row a project, its Stage on the
- * right and a dot that fills once it reached past you. `+` names a new one in
+ * Projects, the workspace's list: one row a project, its picture, its name
+ * and under it where it stands and what last moved it. `+` names a new one in
  * place. j and k walk the rows, n starts a new one, / finds, ? lists the keys.
  */
 export function WorkspaceList({
@@ -263,20 +264,23 @@ export function WorkspaceList({
                 aria-current={current ? "page" : undefined}
                 className={styles["row"]}
               >
-                <span
-                  aria-hidden
-                  className={styles["dot"]}
-                  data-reached={stageReached(row) ? "" : undefined}
+                <Thumb
+                  name={row.name}
+                  picture={row.picture}
+                  mark={row.icon}
+                  size="cover"
                 />
-                <span className={styles["name"]}>{row.name}</span>
+                <span className={styles["words"]}>
+                  <span className={styles["name"]}>{row.name}</span>
+                  {row.needsYou ? (
+                    <span className={styles["stage"]} data-tone="yours">
+                      Needs you
+                    </span>
+                  ) : row.product ? (
+                    <span className={styles["stage"]}>{row.product.line}</span>
+                  ) : null}
+                </span>
                 {row.owner ? <Face person={row.owner} size={18} /> : null}
-                {row.needsYou ? (
-                  <span className={styles["stage"]} data-tone="yours">
-                    Needs you
-                  </span>
-                ) : row.product ? (
-                  <span className={styles["stage"]}>{row.product.word}</span>
-                ) : null}
               </Link>
             </li>
           );

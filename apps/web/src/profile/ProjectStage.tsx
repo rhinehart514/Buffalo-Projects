@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import stage from "./ProjectStage.module.css";
 
 import type { ProductStage, ProductState } from "@/projectImport/productState";
@@ -25,9 +27,16 @@ export function nextWords(product: ProductState): string {
 /**
  * Where a project is on its five steps, in one line: the steps as a short
  * bar filled up to the step it is on, its word and what its evidence says,
- * then what moves it on, quieter, on the same line where it fits.
+ * then what moves it on, quieter, on the same line where it fits. Anything
+ * passed as `activity` (its commits by day) sits at the line's far end.
  */
-export function ProjectStage({ product }: { product: ProductState }) {
+export function ProjectStage({
+  product,
+  activity,
+}: {
+  product: ProductState;
+  activity?: ReactNode;
+}) {
   const at = product.path.findIndex((step) => step.stage === product.stage);
   return (
     <p className={stage["stage"]}>
@@ -51,6 +60,7 @@ export function ProjectStage({ product }: { product: ProductState }) {
         {product.proof ? `${product.word} · ${product.proof}.` : product.word}
       </span>
       <span className={stage["next"]}>{nextWords(product)}</span>
+      {activity ? <span className={stage["activity"]}>{activity}</span> : null}
     </p>
   );
 }

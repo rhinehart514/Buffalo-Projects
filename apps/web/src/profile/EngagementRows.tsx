@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 
 import type { EngagementMove } from "./engagementClient";
 import local from "./Engagements.module.css";
+import { initials } from "./modelShared";
 
 import { FLOAT } from "@/components/motion/float";
 import { MotionProvider } from "@/components/motion/MotionProvider";
@@ -13,8 +14,11 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { Face } from "@/components/ui/Face";
 import { Input } from "@/components/ui/Input";
+import { Mark } from "@/components/ui/Mark";
 import { Textarea } from "@/components/ui/Textarea";
+import { Thumb } from "@/components/ui/Thumb";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
 import type { EngagementView } from "@/projectEngagements/contracts";
@@ -115,6 +119,22 @@ export function EngagementRows({
   );
 }
 
+/**
+ * Who or what the row names, as its picture: an Organization's mark, a
+ * person's face, or, read from the party's side, the project's letter.
+ */
+function Picture({ view }: { view: EngagementView }) {
+  if (view.viewer === "party") {
+    return <Thumb name={view.projectTitle} size="cover" />;
+  }
+  const name = view.counterpart.name;
+  return view.partyKind === "organization" ? (
+    <Mark name={name} size="sm" />
+  ) : (
+    <Face person={{ name, initials: initials(name), photo: null }} size={22} />
+  );
+}
+
 function EngagementRow({
   view,
   send,
@@ -207,6 +227,9 @@ function EngagementRow({
       <div className={local["head"]}>
         <span className={local["name"]}>
           <span className={local["part"]}>{part}</span>
+          <span className={local["picture"]}>
+            <Picture view={view} />
+          </span>
           {view.viewer === "project" && view.counterpart.path ? (
             <Link href={view.counterpart.path}>{subject}</Link>
           ) : view.viewer === "party" && view.projectPath ? (

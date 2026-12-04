@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { initials } from "./modelShared";
 import local from "./ProjectAsks.module.css";
 import bold from "./ProjectBold.module.css";
 
@@ -16,6 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
+import { Face } from "@/components/ui/Face";
 import { Textarea } from "@/components/ui/Textarea";
 import type {
   PendingInviteView,
@@ -158,6 +160,14 @@ function ResponseRow({
     <li>
       <div className={bold["row"]}>
         <span className={bold["rowKind"]}>Response</span>
+        <Face
+          person={{
+            name: response.senderName,
+            initials: initials(response.senderName),
+            photo: null,
+          }}
+          size={22}
+        />
         <span className={bold["rowName"]}>{response.senderName}</span>
         <span className={bold["rowMeta"]} title={response.subject}>
           to {response.subject}
@@ -285,6 +295,23 @@ function InviteRow({ invite }: { invite: PendingInviteView }) {
       <span className={bold["rowKind"]}>
         {invite.kind === "co_owner" ? "Co-owner" : "Collaborator"}
       </span>
+      <Face
+        person={
+          invite.inviteeEmail
+            ? {
+                name: invite.inviteeEmail,
+                initials: invite.inviteeEmail.slice(0, 1).toUpperCase(),
+                photo: null,
+              }
+            : {
+                name: "Anyone with the link",
+                initials: "",
+                photo: null,
+                anyone: true,
+              }
+        }
+        size={22}
+      />
       <span className={bold["rowName"]}>
         {invite.inviteeEmail ?? "Anyone with the link"}
       </span>

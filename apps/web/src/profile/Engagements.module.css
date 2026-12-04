@@ -61,6 +61,13 @@
   text-underline-offset: 3px;
 }
 
+/* The picture of who or what it names, set on the name's line. */
+.picture {
+  display: inline-flex;
+  margin-inline-end: 8px;
+  vertical-align: middle;
+}
+
 .part {
   margin-inline-end: 8px;
   color: var(--color-ink-2);

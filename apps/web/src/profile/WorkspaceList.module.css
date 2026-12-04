@@ -60,22 +60,15 @@
 .row {
   display: flex;
   min-width: 0;
-  height: var(--size-cta);
   align-items: center;
   gap: 12px;
-  padding: 0 8px;
+  padding: 8px;
   border-radius: var(--radius-control);
   color: var(--color-ink-2);
   font-size: var(--text-body);
   transition:
     background var(--duration-micro) ease-out,
     color var(--duration-micro) ease-out;
-}
-
-@media (pointer: coarse) {
-  .row {
-    height: var(--size-touch);
-  }
 }
 
 @media (hover: hover) {
@@ -91,18 +84,13 @@
   font-weight: var(--font-weight-medium);
 }
 
-/* Filled once the project reached past its builder (Live, Used, Paid). */
-.dot {
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border: 1px solid var(--color-ink-3);
-  border-radius: var(--radius-pill);
-}
-
-.dot[data-reached] {
-  border-color: var(--color-live);
-  background: var(--color-live);
+/* The name, and under it where it stands and what last moved it. */
+.words {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .name {
@@ -114,10 +102,12 @@
 }
 
 .stage {
-  flex: none;
+  overflow: hidden;
   color: var(--color-ink-3);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-normal);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Inside the well, metadata reads in ink-2. */

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
+import { CommitStrip, hasCommits } from "./CommitStrip";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import { recentDays } from "./modelShared";
@@ -35,12 +36,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
 import { Icon } from "@/components/ui/Icon";
-import { OwnPicture } from "@/components/ui/OwnPicture";
+import { Thumb } from "@/components/ui/Thumb";
 
 /**
  * One project, held, and the one place it is edited: its public page reads
  * the same for everyone and only links here. The head is the project: its
- * picture as a small tile, its name and line edited where they read, who can
+ * picture as a small tile (its page's picture, else its site's mark, else
+ * its letter; hovering it offers a picture of the owner's own), its name and line edited where they read, who can
  * see it and the one move, Share. Under it, one line for where it is, the
  * one field that takes its address or what it needs, then compact sections:
  * its asks, what came in, who took part, who opened it, and what it fits.
@@ -68,13 +70,24 @@ function CoOwnedProject({ row }: { row: ProjectRow }) {
     <div className={styles["holder"]}>
       <article className={bold["page"]}>
         <div className={bold["main"]}>
-          <header className={bold["title"]}>
-            <h1 className={bold["name"]} title={row.name}>
-              {row.name}
-            </h1>
-            {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
-            <p className={bold["brought"]}>{row.next.text}</p>
+          <header className={bold["head"]}>
+            <span className={bold["thumb"]} data-still="">
+              <Thumb
+                name={row.name}
+                picture={row.picture}
+                mark={row.icon}
+                size="tile"
+              />
+            </span>
+            <div className={bold["title"]}>
+              <h1 className={bold["name"]} title={row.name}>
+                {row.name}
+              </h1>
+              {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
+              <p className={bold["brought"]}>{row.next.text}</p>
+            </div>
           </header>
+          {row.product ? <ProjectStage product={row.product} /> : null}
           {workProjectId && coOwnerOf ? (
             <>
               <ProjectIncomingSection
@@ -287,7 +300,6 @@ function OwnProjectScreen({
               className={bold["thumb"]}
               style={{ viewTransitionName: pictureMorph(row) }}
               data-busy={uploading ? "" : undefined}
-              data-empty={row.picture ? undefined : ""}
             >
               <input
                 type="file"
@@ -321,14 +333,16 @@ function OwnProjectScreen({
                     .finally(() => setUploading(false));
                 }}
               />
-              {row.picture ? (
-                <OwnPicture
-                  path={row.picture}
-                  alt={`${row.name}, as its page shows it`}
-                />
-              ) : (
+              <Thumb
+                name={row.name}
+                picture={row.picture}
+                mark={row.icon}
+                size="tile"
+              />
+              {/* The picture is the project's; changing it is a quiet hover. */}
+              <span className={bold["thumbEdit"]} aria-hidden>
                 <Icon name="plus" size={16} />
-              )}
+              </span>
             </label>
 
             <div className={bold["title"]}>
@@ -437,7 +451,16 @@ function OwnProjectScreen({
             </div>
           </header>
 
-          {row.product ? <ProjectStage product={row.product} /> : null}
+          {row.product ? (
+            <ProjectStage
+              product={row.product}
+              activity={
+                hasCommits(row.commitsDaily) ? (
+                  <CommitStrip days={row.commitsDaily} nowMs={model.nowMs} />
+                ) : null
+              }
+            />
+          ) : null}
           {repo ? (
             <ProjectComposer
               key={composed}
