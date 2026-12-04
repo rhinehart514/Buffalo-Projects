@@ -2,14 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
+import {
+  AdminStatus,
+  AdminToolbar,
+  formatTimestamp,
+} from "../components/AdminAtoms";
 
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { FilterToggleGroup } from "@/components/ui/Filter";
 import { Tag } from "@/components/ui/Tag";
 import { Toggle } from "@/components/ui/toggle";
-import { Eye, EyeOff, ShieldCheck } from "@/icons";
+import { Eye, EyeOff } from "@/icons";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
@@ -127,62 +131,48 @@ export function VouchesTab() {
   }, [vouches, filter]);
 
   return (
-    <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy={loading}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-body font-medium text-ink">Vouches</h2>
-        <FilterToggleGroup value={filter} onValueChange={setFilter}>
-          {(["all", "visible", "hidden"] as const).map((f) => (
-            <Toggle
-              variant="filter"
-              key={f}
-              value={f}
-              type="button"
-              size="sm"
-              className="capitalize"
-            >
-              {f}
-            </Toggle>
-          ))}
-        </FilterToggleGroup>
-      </div>
+    <div
+      className="grid min-w-0 gap-2 font-sans"
+      aria-busy={loading || undefined}
+    >
+      <AdminToolbar
+        controls={
+          <FilterToggleGroup value={filter} onValueChange={setFilter}>
+            {(["all", "visible", "hidden"] as const).map((f) => (
+              <Toggle
+                variant="filter"
+                key={f}
+                value={f}
+                type="button"
+                size="sm"
+                className="capitalize"
+              >
+                {f}
+              </Toggle>
+            ))}
+          </FilterToggleGroup>
+        }
+      >
+        {loading ? "" : `${filtered.length} of ${vouches.length} vouches`}
+      </AdminToolbar>
 
       {loading ? (
-        <p role="status" className="py-10 text-center text-body text-ink-2">
-          Loading vouches…
-        </p>
+        <AdminStatus kind="loading">Loading vouches…</AdminStatus>
       ) : error ? (
-        <div className="flex flex-col items-center gap-3 py-10 text-center">
-          <p role="alert" className="text-body text-error-ink">
-            {error}
-          </p>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => void load()}
-          >
-            Try again
-          </Button>
-        </div>
+        <AdminStatus kind="error" onRetry={() => void load()}>
+          {error}
+        </AdminStatus>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-          <ShieldCheck
-            size={32}
-            strokeWidth={1.5}
-            className="text-ink-2"
-            aria-hidden
-          />
-          <p className="text-body text-ink-2">No vouches match this filter.</p>
-        </div>
+        <AdminStatus kind="empty">No vouches match this filter.</AdminStatus>
       ) : (
-        <ul className="divide-y divide-line/60">
+        <ul className="border-t border-line">
           {filtered.map((v) => {
             const isPending = pending.has(v.id);
             return (
               <li
                 key={v.id}
                 className={cn(
-                  "flex flex-wrap items-start gap-4 py-4",
+                  "flex items-start gap-4 border-b border-line py-2",
                   !v.visible && "opacity-70",
                 )}
               >
@@ -204,15 +194,15 @@ export function VouchesTab() {
                         Hidden
                       </Tag>
                     )}
+                    <span className="ml-auto text-meta text-ink-3">
+                      {formatTimestamp(v.createdAt)}
+                    </span>
                   </div>
                   {v.text && (
-                    <p className="mt-1.5 line-clamp-2 text-body text-ink-2">
+                    <p className="mt-0.5 line-clamp-2 text-body text-ink-2">
                       {v.text}
                     </p>
                   )}
-                  <p className="mt-1.5 text-meta text-ink-2">
-                    {formatTimestamp(v.createdAt)}
-                  </p>
                 </div>
                 <Button
                   type="button"
@@ -236,6 +226,6 @@ export function VouchesTab() {
           })}
         </ul>
       )}
-    </section>
+    </div>
   );
 }

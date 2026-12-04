@@ -3,9 +3,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
-import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
+import {
+  ADMIN_HEAD_ROW_CLASS,
+  ADMIN_TABLE_CLASS,
+  ADMIN_TD_CLASS,
+  ADMIN_TH_CLASS,
+  ADMIN_TR_CLASS,
+  AdminStatus,
+  AdminToolbar,
+  formatTimestamp,
+} from "../components/AdminAtoms";
 
-import { Button } from "@/components/ui/Button";
+import { FilterToggleGroup } from "@/components/ui/Filter";
+import { Toggle } from "@/components/ui/toggle";
 import {
   JOB_REPORT_REASON_LABELS,
   JOB_REPORT_REASONS,
@@ -66,107 +76,91 @@ export function JobReportsTab() {
   }, [load, days]);
 
   if (loading) {
-    return (
-      <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy>
-        <p role="status" className="py-10 text-center text-body text-ink-2">
-          Loading job reports…
-        </p>
-      </section>
-    );
+    return <AdminStatus kind="loading">Loading job reports…</AdminStatus>;
   }
 
   if (error || !summary) {
     return (
-      <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
-        <div className="flex flex-col items-center gap-3 py-10 text-center">
-          <p role="alert" className="text-body text-error-ink">
-            {error ?? "Failed to load job reports"}
-          </p>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => void load(days)}
-          >
-            Try again
-          </Button>
-        </div>
-      </section>
+      <AdminStatus kind="error" onRetry={() => void load(days)}>
+        {error ?? "Failed to load job reports"}
+      </AdminStatus>
     );
   }
 
   return (
-    <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-body font-medium text-ink">Job reports</h2>
-          <p className="mt-1 text-body text-ink-2">
-            {reports(summary.total)} in the last {summary.days} days, since{" "}
-            {formatTimestamp(summary.since)}.
-            {summary.truncated ? " Only the newest 1,000 are counted." : ""}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          {[7, 30].map((value) => (
-            <Button
-              key={value}
-              type="button"
-              size="sm"
-              variant={value === days ? "primary" : "secondary"}
-              aria-pressed={value === days}
-              onClick={() => setDays(value)}
+    <div className="min-w-0 font-sans">
+      <div className="mb-4">
+        <AdminToolbar
+          controls={
+            <FilterToggleGroup
+              value={String(days)}
+              onValueChange={(next) => setDays(Number(next))}
             >
-              {value} days
-            </Button>
-          ))}
-        </div>
+              {[7, 30].map((value) => (
+                <Toggle
+                  variant="filter"
+                  key={value}
+                  value={String(value)}
+                  type="button"
+                  size="sm"
+                >
+                  {value} days
+                </Toggle>
+              ))}
+            </FilterToggleGroup>
+          }
+        >
+          {reports(summary.total)} in the last {summary.days} days, since{" "}
+          {formatTimestamp(summary.since)}.
+          {summary.truncated ? " Only the newest 1,000 are counted." : ""}
+        </AdminToolbar>
       </div>
 
       {summary.total === 0 ? (
-        <p className="py-6 text-body text-ink-2">
+        <AdminStatus kind="empty">
           No one reported a listing in this window.
-        </p>
+        </AdminStatus>
       ) : (
         <>
           <p className="mb-6 text-body text-ink-2">
             {reasonBreakdown(summary.reasons)}
           </p>
 
-          <h3 className="mb-2 text-body font-medium text-ink">
+          <h3 className="mb-1 text-body font-medium text-ink">
             By employer and source
           </h3>
-          <table className="mb-8 w-full text-left text-body">
-            <thead className="text-ink-2">
-              <tr>
-                <th className="py-1 font-medium">Employer</th>
-                <th className="py-1 font-medium">Source</th>
-                <th className="py-1 text-right font-medium">Reports</th>
-                <th className="py-1 text-right font-medium">Listings</th>
-                <th className="py-1 text-right font-medium">Reporters</th>
+          <table className={cn(ADMIN_TABLE_CLASS, "mb-8")}>
+            <thead>
+              <tr className={ADMIN_HEAD_ROW_CLASS}>
+                <th className={ADMIN_TH_CLASS}>Employer</th>
+                <th className={ADMIN_TH_CLASS}>Source</th>
+                <th className={cn(ADMIN_TH_CLASS, "text-right")}>Reports</th>
+                <th className={cn(ADMIN_TH_CLASS, "text-right")}>Listings</th>
+                <th className={cn(ADMIN_TH_CLASS, "text-right")}>Reporters</th>
               </tr>
             </thead>
             <tbody>
               {summary.groups.map((group) => (
                 <tr
                   key={`${group.sourceId}|${group.employer}`}
-                  className="border-t border-line align-top"
+                  className={ADMIN_TR_CLASS}
                 >
-                  <td className="py-1">
+                  <td className={ADMIN_TD_CLASS}>
                     {group.employer}
                     <span className="block text-meta text-ink-2">
                       {reasonBreakdown(group.reasons)}
                     </span>
                   </td>
-                  <td className="py-1 text-ink-2">
+                  <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>
                     {group.sourceOrganization ?? group.sourceId}
                   </td>
-                  <td className="py-1 text-right tabular-nums">
+                  <td className={cn(ADMIN_TD_CLASS, "text-right tabular-nums")}>
                     {group.total}
                   </td>
-                  <td className="py-1 text-right tabular-nums">
+                  <td className={cn(ADMIN_TD_CLASS, "text-right tabular-nums")}>
                     {group.listings}
                   </td>
-                  <td className="py-1 text-right tabular-nums">
+                  <td className={cn(ADMIN_TD_CLASS, "text-right tabular-nums")}>
                     {group.reporters}
                   </td>
                 </tr>
@@ -174,12 +168,12 @@ export function JobReportsTab() {
             </tbody>
           </table>
 
-          <h3 className="mb-2 text-body font-medium text-ink">Recent</h3>
-          <ul className="flex flex-col gap-2">
+          <h3 className="mb-1 text-body font-medium text-ink">Recent</h3>
+          <ul className="border-t border-line">
             {summary.recent.map((report) => (
               <li
                 key={report.id}
-                className="border-b border-line pb-2 text-body last:border-b-0"
+                className="border-b border-line py-2 text-body"
               >
                 <a
                   href={`/jobs/${encodeURIComponent(report.jobId)}`}
@@ -200,6 +194,6 @@ export function JobReportsTab() {
           </ul>
         </>
       )}
-    </section>
+    </div>
   );
 }

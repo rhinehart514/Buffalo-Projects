@@ -6,11 +6,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ActionScoreboard as ActionScoreboardData } from "../contracts";
 
 import { scoreboardResponse } from "./data";
-import styles from "./OpportunityActions.module.css";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { authenticatedJsonRequest as buildingRequest } from "@/lib/http/authenticatedJsonRequest";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
 const measures = [
@@ -78,32 +76,29 @@ function ScoreboardSession({
     };
   }, [reload]);
   return (
-    <article className={cn(styles["page"], styles["workspace"])}>
-      <Link className={styles["back"]} href="/start">
-        View opportunities
-      </Link>
-      <header className={styles["intro"]}>
-        <h1>What is the work leading to?</h1>
-        <p>
-          This internal scoreboard tracks evidence-backed opportunities,
-          meaningful builder actions, created work and reviewed outcomes.
-        </p>
-      </header>
+    <div className="grid min-w-0 gap-6 font-sans text-ink">
       {!uid ? (
-        <div className={styles["notice"]}>
-          <p>Sign in with an administrator account to view these measures.</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-body text-ink-2">
+            Sign in with an administrator account to view these measures.
+          </p>
           <ButtonLink href="/signin?redirect=%2Fmanage%2Fopportunities">
             Sign in
           </ButtonLink>
         </div>
       ) : loading ? (
-        <p role="status">Loading the outcome measures…</p>
+        <p role="status" className="text-body text-ink-2">
+          Loading the outcome measures…
+        </p>
       ) : error ? (
-        <div role="alert">
-          <p className={styles["error"]}>{error}</p>
-          <p>The measures are unavailable. No replacement counts are shown.</p>
+        <div role="alert" className="grid justify-items-start gap-2">
+          <p className="text-body text-error-ink">{error}</p>
+          <p className="text-body text-ink-2">
+            The measures are unavailable. No replacement counts are shown.
+          </p>
           <Button
-            variant="outline"
+            variant="secondary"
+            size="sm"
             onClick={() => {
               void reload();
             }}
@@ -113,55 +108,87 @@ function ScoreboardSession({
         </div>
       ) : scoreboard ? (
         <>
-          <table className={styles["scoreboard"]}>
-            <caption>Opportunity-to-action measures</caption>
-            <thead>
-              <tr>
-                <th scope="col">Measure</th>
-                <th scope="col">Count</th>
-                <th scope="col">What counts</th>
-              </tr>
-            </thead>
-            <tbody>
-              {measures.map((measure) => (
-                <tr key={measure.key}>
-                  <th scope="row">{measure.label}</th>
-                  <td>{scoreboard[measure.key].toLocaleString()}</td>
-                  <td>
-                    {scoreboard.definitions[measure.key] ??
-                      "Definition not supplied by the measurement service."}
-                  </td>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-meta text-ink-3">
+            <p>
+              Measured{" "}
+              {new Date(scoreboard.measuredAt).toLocaleString("en-US", {
+                timeZone: "America/New_York",
+                month: "short",
+                day: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+              })}{" "}
+              Eastern
+            </p>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                void reload();
+              }}
+            >
+              Refresh measures
+            </Button>
+            <Link
+              className="text-control font-medium text-link hover:underline"
+              href="/start"
+            >
+              View opportunities
+            </Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-body">
+              <caption className="sr-only">
+                Opportunity-to-action measures
+              </caption>
+              <thead>
+                <tr className="border-b border-line text-meta whitespace-nowrap text-ink-3">
+                  <th scope="col" className="h-8 pr-6 font-medium">
+                    Measure
+                  </th>
+                  <th scope="col" className="h-8 pr-6 text-right font-medium">
+                    Count
+                  </th>
+                  <th scope="col" className="h-8 font-medium">
+                    What counts
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className={styles["sectionNote"]}>
-            {scoreboard.definitions["excluded"] ??
-              "Admin, synthetic and unknown-identity activity is excluded."}{" "}
-            Agent drafts, downloaded starters and unreviewed outcome claims are
-            not verified real outcomes.
-          </p>
-          <p className={styles["sectionNote"]}>
-            Self-reported outcomes awaiting independent verification:{" "}
-            {scoreboard.selfReportedOutcomes.toLocaleString()}.
-          </p>
-          <p className={styles["updated"]}>
-            Measured{" "}
-            {new Date(scoreboard.measuredAt).toLocaleString("en-US", {
-              timeZone: "America/New_York",
-            })}{" "}
-            Eastern.
-          </p>
-          <Button
-            variant="outline"
-            onClick={() => {
-              void reload();
-            }}
-          >
-            Refresh measures
-          </Button>
+              </thead>
+              <tbody>
+                {measures.map((measure) => (
+                  <tr key={measure.key} className="border-b border-line">
+                    <th
+                      scope="row"
+                      className="py-3 pr-6 align-baseline font-medium whitespace-nowrap text-ink"
+                    >
+                      {measure.label}
+                    </th>
+                    <td className="py-3 pr-6 text-right align-baseline font-display text-title tabular-nums text-ink">
+                      {scoreboard[measure.key].toLocaleString()}
+                    </td>
+                    <td className="max-w-(--page-measure) py-3 align-baseline text-ink-2">
+                      {scoreboard.definitions[measure.key] ??
+                        "Definition not supplied by the measurement service."}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="grid max-w-(--page-measure) gap-1 text-meta text-ink-2">
+            <p>
+              {scoreboard.definitions["excluded"] ??
+                "Admin, synthetic and unknown-identity activity is excluded."}{" "}
+              Agent drafts, downloaded starters and unreviewed outcome claims
+              are not verified real outcomes.
+            </p>
+            <p>
+              Self-reported outcomes awaiting independent verification:{" "}
+              {scoreboard.selfReportedOutcomes.toLocaleString()}.
+            </p>
+          </div>
         </>
       ) : null}
-    </article>
+    </div>
   );
 }

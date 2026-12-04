@@ -4,9 +4,15 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
-import { ADMIN_PANEL_CLASS } from "../components/AdminAtoms";
+import {
+  ADMIN_HEAD_ROW_CLASS,
+  ADMIN_TABLE_CLASS,
+  ADMIN_TD_CLASS,
+  ADMIN_TH_CLASS,
+  ADMIN_TR_CLASS,
+  AdminStatus,
+} from "../components/AdminAtoms";
 
-import { Button } from "@/components/ui/Button";
 import { getIdToken } from "@/lib/http/getIdToken";
 import {
   OutboundClickReportSchema,
@@ -57,41 +63,22 @@ export function ClicksTab() {
   }, [load]);
 
   if (loading) {
-    return (
-      <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy>
-        <p role="status" className="py-10 text-center text-body text-ink-2">
-          Loading outbound clicks…
-        </p>
-      </section>
-    );
+    return <AdminStatus kind="loading">Loading outbound clicks…</AdminStatus>;
   }
 
   if (error || !report) {
     return (
-      <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
-        <div className="flex flex-col items-center gap-3 py-10 text-center">
-          <p role="alert" className="text-body text-error-ink">
-            {error ?? "No outbound click data"}
-          </p>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => void load()}
-          >
-            Try again
-          </Button>
-        </div>
-      </section>
+      <AdminStatus kind="error" onRetry={() => void load()}>
+        {error ?? "No outbound click data"}
+      </AdminStatus>
     );
   }
 
   const active = report.days.filter((day) => day.total > 0);
   return (
-    <section className={cn(ADMIN_PANEL_CLASS, "font-sans")}>
+    <div className="min-w-0 font-sans">
       <div className="mb-6">
-        <h2 className="text-body font-medium text-ink">Outbound clicks</h2>
-        <p className="mt-1 text-body text-ink-2">
+        <p className="max-w-(--page-measure) text-body text-ink-2 tabular-nums">
           {clicks(report.total)} from {report.since} to {report.until}; a
           typical day has {report.medianDaily.toLocaleString("en-US")}. Counts
           browser navigations once per visitor, listing and link a day;
@@ -103,24 +90,24 @@ export function ClicksTab() {
         </p>
       </div>
 
-      <h3 className="mb-2 text-body font-medium text-ink">By day</h3>
+      <h3 className="mb-1 text-body font-medium text-ink">By day</h3>
       {active.length ? (
-        <table className="mb-8 w-full text-left text-body">
-          <thead className="text-ink-2">
-            <tr>
-              <th className="py-1 font-medium">Day</th>
-              <th className="py-1 text-right font-medium">Total</th>
-              <th className="py-1 text-right font-medium">Jobs</th>
-              <th className="py-1 text-right font-medium">Events</th>
-              <th className="py-1 text-right font-medium">Apply</th>
-              <th className="py-1 text-right font-medium">Source</th>
-              <th className="py-1 text-right font-medium">Listings</th>
+        <table className={cn(ADMIN_TABLE_CLASS, "mb-8")}>
+          <thead>
+            <tr className={ADMIN_HEAD_ROW_CLASS}>
+              <th className={ADMIN_TH_CLASS}>Day</th>
+              <th className={cn(ADMIN_TH_CLASS, "text-right")}>Total</th>
+              <th className={cn(ADMIN_TH_CLASS, "text-right")}>Jobs</th>
+              <th className={cn(ADMIN_TH_CLASS, "text-right")}>Events</th>
+              <th className={cn(ADMIN_TH_CLASS, "text-right")}>Apply</th>
+              <th className={cn(ADMIN_TH_CLASS, "text-right")}>Source</th>
+              <th className={cn(ADMIN_TH_CLASS, "text-right")}>Listings</th>
             </tr>
           </thead>
           <tbody>
             {active.map((day) => (
-              <tr key={day.date} className="border-t border-line">
-                <td className="py-1">
+              <tr key={day.date} className={ADMIN_TR_CLASS}>
+                <td className={ADMIN_TD_CLASS}>
                   {day.date}
                   {day.spike ? (
                     <span className="ml-2 text-meta text-error-ink">
@@ -128,12 +115,24 @@ export function ClicksTab() {
                     </span>
                   ) : null}
                 </td>
-                <td className="py-1 text-right tabular-nums">{day.total}</td>
-                <td className="py-1 text-right tabular-nums">{day.job}</td>
-                <td className="py-1 text-right tabular-nums">{day.event}</td>
-                <td className="py-1 text-right tabular-nums">{day.apply}</td>
-                <td className="py-1 text-right tabular-nums">{day.source}</td>
-                <td className="py-1 text-right tabular-nums">{day.listings}</td>
+                <td className={cn(ADMIN_TD_CLASS, "text-right tabular-nums")}>
+                  {day.total}
+                </td>
+                <td className={cn(ADMIN_TD_CLASS, "text-right tabular-nums")}>
+                  {day.job}
+                </td>
+                <td className={cn(ADMIN_TD_CLASS, "text-right tabular-nums")}>
+                  {day.event}
+                </td>
+                <td className={cn(ADMIN_TD_CLASS, "text-right tabular-nums")}>
+                  {day.apply}
+                </td>
+                <td className={cn(ADMIN_TD_CLASS, "text-right tabular-nums")}>
+                  {day.source}
+                </td>
+                <td className={cn(ADMIN_TD_CLASS, "text-right tabular-nums")}>
+                  {day.listings}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -144,15 +143,15 @@ export function ClicksTab() {
         </p>
       )}
 
-      <h3 className="mb-2 text-body font-medium text-ink">
+      <h3 className="mb-1 text-body font-medium text-ink">
         Most-followed listings
       </h3>
       {report.topListings.length ? (
-        <ul className="flex flex-col gap-1">
+        <ul className="border-t border-line">
           {report.topListings.map((listing) => (
             <li
               key={`${listing.kind}:${listing.listingId}`}
-              className="flex justify-between gap-4 border-b border-line pb-1 text-body last:border-b-0"
+              className="flex justify-between gap-4 border-b border-line py-2 text-body"
             >
               <span className="min-w-0 truncate">
                 <Link
@@ -176,7 +175,11 @@ export function ClicksTab() {
             </li>
           ))}
         </ul>
-      ) : null}
-    </section>
+      ) : (
+        <p className="text-body text-ink-2">
+          No listing was followed in this window.
+        </p>
+      )}
+    </div>
   );
 }

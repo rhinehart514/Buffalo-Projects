@@ -3,8 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
-import { ADMIN_PANEL_CLASS } from "../components/AdminAtoms";
-
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Row, Rows } from "@/components/ui/Rows";
@@ -157,11 +155,15 @@ export function EmployerReadsTab() {
   }
 
   return (
-    <section className={ADMIN_PANEL_CLASS}>
-      {error ? <p role="alert">{error}</p> : null}
+    <div className="min-w-0 font-sans">
+      {error ? (
+        <p role="alert" className="mb-4 text-body text-error-ink">
+          {error}
+        </p>
+      ) : null}
 
       <form
-        className="mb-10 grid max-w-xl gap-3"
+        className="mb-10 grid max-w-4xl gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
         onSubmit={(event) => {
           event.preventDefault();
           void make();
@@ -189,14 +191,14 @@ export function EmployerReadsTab() {
           </Button>
         </div>
         {made ? (
-          <div className="grid gap-2">
+          <div className="grid gap-2 md:col-span-3">
             <Input
               readOnly
               value={made.url}
               aria-label="Link to send"
               onFocus={(event) => event.currentTarget.select()}
             />
-            <p>
+            <p className="text-body text-ink-2">
               {made.asked} asked
               {made.optional > 0
                 ? `, ${made.optional} more if they have a minute`
@@ -215,7 +217,9 @@ export function EmployerReadsTab() {
       </form>
 
       {report === null ? (
-        <p aria-busy="true">Loading…</p>
+        <p aria-busy="true" className="text-body text-ink-2">
+          Loading…
+        </p>
       ) : (
         <>
           {report.employers.length > 0 ? (
@@ -277,9 +281,11 @@ export function EmployerReadsTab() {
               />
             ))}
           </Rows>
-          {report.reads.length === 0 ? <p>No links yet.</p> : null}
+          {report.reads.length === 0 ? (
+            <p className="text-body text-ink-2">No links yet.</p>
+          ) : null}
         </>
       )}
-    </section>
+    </div>
   );
 }
