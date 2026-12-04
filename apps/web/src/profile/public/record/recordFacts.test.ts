@@ -195,6 +195,29 @@ describe("gridWork", () => {
     });
     expect(gridWork(null, "public")).toEqual([]);
   });
+
+  it("carries GitHub's own daily counts, and never makes a series up", () => {
+    const byDay = Array.from({ length: 30 }, (_, day) => (day === 29 ? 3 : 0));
+    const [withDays] = gridWork(
+      { ...GRID, projects: [{ ...repo("pucktracker"), commitsByDay: byDay }] },
+      "public",
+    );
+    expect(withDays?.activity).toEqual({ commits: 9, capped: false, byDay });
+    const [totalOnly] = gridWork(
+      { ...GRID, projects: [repo("pucktracker")] },
+      "public",
+    );
+    expect(totalOnly?.activity).toEqual({
+      commits: 9,
+      capped: false,
+      byDay: [],
+    });
+    const [quiet] = gridWork(
+      { ...GRID, projects: [{ ...repo("pucktracker"), commits30d: 0 }] },
+      "public",
+    );
+    expect(quiet?.activity).toBeNull();
+  });
 });
 
 describe("pageWork", () => {

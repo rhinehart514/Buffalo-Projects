@@ -101,7 +101,7 @@ export function ReachWord({
       variant="secondary"
       size="sm"
       className={styles["pill"]}
-      aria-label={`${about}: ${REACH_MEANS[reach]}. ${open ? "Make it only yours" : "Put it on your page"}`}
+      aria-label={`${about}: ${REACH_MEANS[reach]}. ${open ? "Take it off your page" : "Put it on your page"}`}
       onClick={onToggle}
     >
       {glyph}

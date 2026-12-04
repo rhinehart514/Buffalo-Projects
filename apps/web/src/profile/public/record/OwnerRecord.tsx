@@ -110,7 +110,7 @@ export const ownerApi: OwnerApi = {
         headers: JSON_HEADERS,
         body: JSON.stringify({ privacy }),
       },
-      "Couldn’t publish your page. It’s still only yours.",
+      "Couldn’t publish your page. Only you can see it.",
     );
   },
 };
@@ -406,7 +406,7 @@ export function OwnerRecord({
             ? pageReachesVisitors(now)
               ? "What you’re after is on your page."
               : "What you’re after is on your page. Only you can see it until you publish."
-            : "What you’re after is only yours now.",
+            : "What you’re after isn’t on your page now.",
       ).catch(() => undefined);
     },
     rolesEdit: {

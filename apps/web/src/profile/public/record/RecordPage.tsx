@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import styles from "./Record.module.css";
-import { whenWords, type RecordView, type WorkRow } from "./recordView";
+import { whenWords, type RecordView } from "./recordView";
 import {
   AddParts,
   ReachWord,
@@ -10,6 +10,7 @@ import {
   type EmptyPart,
   type StatementEdit,
 } from "./Statement";
+import { WorkList } from "./WorkList";
 
 import {
   DetailEvent,
@@ -17,13 +18,10 @@ import {
   DetailPage,
   DetailProperties,
   DetailProperty,
-  DetailRow,
-  DetailRows,
   DetailSection,
-  DetailWord,
-  type DetailState,
 } from "@/components/patterns/Detail";
 import { BuffaloMark } from "@/components/ui/BuffaloMark";
+import { Face } from "@/components/ui/Face";
 
 /** What the owner can do on their page. Absent for a visitor. */
 export interface OwnerControls {
@@ -55,43 +53,6 @@ function initialsOf(name: string): string {
       ? `${parts[0]?.[0] ?? ""}${parts[parts.length - 1]?.[0] ?? ""}`
       : (parts[0]?.slice(0, 2) ?? "");
   return letters.toUpperCase() || "?";
-}
-
-/** Stages a visitor can reach: the work is out in the world. */
-const OUT = /^(Live|Used|Paid)/u;
-
-/**
- * The row's mark: live work in the live blue, a credit both sides confirmed
- * with its check, anything still being made as an open ring.
- */
-function workMark(row: WorkRow): DetailState {
-  if (row.of !== null || row.fixed) {
-    return "done";
-  }
-  return row.stage && OUT.test(row.stage) ? "open" : "ended";
-}
-
-/** What else is true of a piece of work: its Stage first, then who says so. */
-function workMeta(row: WorkRow, nowMs: number, reach: ReactNode) {
-  const when = whenWords(row.standing.at, nowMs);
-  return (
-    <>
-      {row.of ? (
-        <span>
-          {row.part} {row.of}’s project
-        </span>
-      ) : row.stage ? (
-        <DetailWord tone={OUT.test(row.stage) ? "live" : undefined}>
-          {row.stage}
-        </DetailWord>
-      ) : null}
-      <DetailWord tone={row.standing.tone === "good" ? "good" : "quiet"}>
-        {row.standing.word}
-        {when ? ` ${when}` : ""}
-      </DetailWord>
-      {reach}
-    </>
-  );
 }
 
 /**
@@ -170,36 +131,32 @@ export function RecordPage({
         id="record-work"
         title="Work"
         count={view.work.length || undefined}
-        aside={owner?.dropOver ? "Drop it to show it on your page" : undefined}
+        aside={
+          owner?.dropOver
+            ? "Drop it to show it on your page"
+            : view.work.some((row) => row.activity)
+              ? "Commits, last 30 days"
+              : undefined
+        }
       >
         {view.work.length > 0 ? (
-          <DetailRows>
-            {view.work.map((row) => {
-              const toggle =
-                owner && row.id.startsWith("made:") && !row.fixed
-                  ? () => owner.toggleWork(row.id)
-                  : undefined;
-              const reach = row.reach ? (
+          <WorkList
+            rows={view.work}
+            nowMs={nowMs}
+            reachOf={(row) =>
+              row.reach ? (
                 <ReachWord
                   reach={row.reach}
                   about={row.title}
-                  onToggle={toggle}
+                  onToggle={
+                    owner && row.id.startsWith("made:") && !row.fixed
+                      ? () => owner.toggleWork(row.id)
+                      : undefined
+                  }
                 />
-              ) : null;
-              const said = [row.line, row.detail].filter(Boolean).join(" · ");
-              return (
-                <DetailRow
-                  key={row.id}
-                  state={workMark(row)}
-                  title={row.title}
-                  {...(row.href ? { href: row.href } : {})}
-                  meta={workMeta(row, nowMs, reach)}
-                >
-                  {said ? <p className={styles["rowText"]}>{said}</p> : null}
-                </DetailRow>
-              );
-            })}
-          </DetailRows>
+              ) : null
+            }
+          />
         ) : owner ? (
           <p className={styles["quiet"]}>
             Nothing here yet. Show one of your projects, or{" "}
@@ -349,16 +306,28 @@ export function RecordPage({
           </>
         }
       >
-        <RecordHead
-          name={view.name}
-          oneLiner={view.oneLiner}
-          nowMs={nowMs}
-          edit={
-            owner
-              ? { saveName: owner.saveName, oneLiner: owner.oneLinerEdit }
-              : undefined
-          }
-        />
+        <div className={styles["head"]}>
+          <Face
+            person={{
+              name: view.name,
+              initials: view.initials,
+              photo: view.avatarUrl,
+            }}
+            size={56}
+          />
+          <div className={styles["headText"]}>
+            <RecordHead
+              name={view.name}
+              oneLiner={view.oneLiner}
+              nowMs={nowMs}
+              edit={
+                owner
+                  ? { saveName: owner.saveName, oneLiner: owner.oneLinerEdit }
+                  : undefined
+              }
+            />
+          </div>
+        </div>
         {notice ? <p className={styles["notice"]}>{notice}</p> : null}
         {workSection}
         {wantsSection}

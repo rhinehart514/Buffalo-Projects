@@ -47,14 +47,203 @@
   background: var(--color-live-tint);
 }
 
-/* What a piece of work is, under its row. */
-.rowText {
+/* ---------- Head ---------- */
+
+/* Their face beside their name, on its top line. */
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: calc(var(--spacing) * 5);
+}
+
+.headText {
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(var(--spacing) * 4);
+  }
+}
+
+/* ---------- Work ---------- */
+
+/* One row per piece of work, its columns lined up down the list: picture,
+   name and what it is, the last 30 days, who says so. */
+.workRows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   margin: 0;
-  max-width: 72ch;
+  padding: 0;
+  list-style: none;
+}
+
+.workRows[data-activity] {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.workRow {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  column-gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 2);
+  border-bottom: 1px solid var(--color-line);
+  border-radius: var(--radius-tag);
+}
+
+.workRow:last-child {
+  border-bottom: 0;
+}
+
+.workRow:hover {
+  background: var(--color-hover);
+}
+
+.workMain {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  min-width: 0;
+}
+
+.workName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 0.5) calc(var(--spacing) * 3);
+  min-width: 0;
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.workName > :first-child {
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.workName a:hover {
+  text-decoration: underline;
+}
+
+.workName > :not(:first-child) {
+  font-size: var(--text-meta);
+}
+
+.workOf {
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
+}
+
+.workLine {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
+  margin: 0;
   color: var(--color-ink-2);
   font-size: var(--rp-meta);
   line-height: var(--leading-body);
-  overflow-wrap: anywhere;
+}
+
+.workSite {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
+  text-decoration: none;
+}
+
+.workSite:hover {
+  text-decoration: underline;
+}
+
+/* What it is, in two lines at most. */
+.workSaid {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.workActivity {
+  min-width: 0;
+}
+
+.workMeta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 3);
+  font-size: var(--text-meta);
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .workRows,
+  .workRows[data-activity] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .workRow {
+    align-items: start;
+    row-gap: calc(var(--spacing) * 2);
+  }
+
+  .workActivity,
+  .workMeta {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .workActivity:empty {
+    display: none;
+  }
+}
+
+/* Thirty days of commits: a bar a day on the hairline, the count beside. */
+.activity {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2.5);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  white-space: nowrap;
+}
+
+.strip {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: calc(var(--spacing) * 4);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.strip i {
+  width: 3px;
+  height: 0;
+  border-radius: 1px 1px 0 0;
+}
+
+.strip i[data-on] {
+  background: var(--color-ink-3);
+}
+
+.workRow:hover .strip i[data-on] {
+  background: var(--color-ink);
+}
+
+.commits b {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
 }
 
 .statements {

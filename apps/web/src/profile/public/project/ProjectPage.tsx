@@ -17,6 +17,7 @@ import {
   DetailWord,
 } from "@/components/patterns/Detail";
 import { Icon } from "@/components/ui/Icon";
+import { Thumb } from "@/components/ui/Thumb";
 import type {
   PublicBuilderClient,
   PublicGitHubActivity,
@@ -25,6 +26,8 @@ import type {
   PublicWorkEntryClient,
 } from "@/composition/publicBuilderTypes";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
+import { PartyName } from "@/profile/public/components/PartyName";
+import { siteMark } from "@/profile/public/record/recordView";
 import type { PublicAsk } from "@/projectAsks/core";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 
@@ -298,15 +301,20 @@ export function ProjectPage({
       </DetailProperties>
       <DetailProperties title="Who took part">
         <DetailProperty label="Makes it">
-          <a href={makerHref}>{builder.name}</a>
+          <PartyName
+            kind="builder"
+            name={builder.name}
+            path={makerHref}
+            photo={builder.avatarUrl}
+          />
         </DetailProperty>
         {credits.map((credit) => (
           <DetailProperty key={credit.id} label={credit.label}>
-            {credit.party.path ? (
-              <a href={credit.party.path}>{credit.party.name}</a>
-            ) : (
-              credit.party.name
-            )}{" "}
+            <PartyName
+              kind={credit.party.kind}
+              name={credit.party.name}
+              path={credit.party.path}
+            />{" "}
             <DetailWord tone="good">
               Confirmed {format(MONTH, credit.creditedAt)}
             </DetailWord>
@@ -314,7 +322,7 @@ export function ProjectPage({
         ))}
         {witnesses.map((vouch) => (
           <DetailProperty key={vouch.id} label="Saw it">
-            <span>{vouch.authorName}</span>
+            <PartyName kind="builder" name={vouch.authorName ?? ""} />
             <DetailWord tone="quiet">Not confirmed</DetailWord>
           </DetailProperty>
         ))}
@@ -337,16 +345,28 @@ export function ProjectPage({
       actions={<EditProjectLink handle={handle} projectId={project.id} />}
       side={side}
     >
-      <DetailHead title={project.title} lede={project.description || null}>
-        {facts}
-        {signals.length > 0 ? (
-          <ul className={styles["signals"]}>
-            {signals.map((statement) => (
-              <li key={statement}>{statement}</li>
-            ))}
-          </ul>
-        ) : null}
-      </DetailHead>
+      <div className={styles["head"]}>
+        <Thumb
+          name={project.title}
+          picture={project.coverImageUrl}
+          mark={siteMark(
+            project.projectUrl ? outside(project.projectUrl) : null,
+          )}
+          size="tile"
+        />
+        <div className={styles["headText"]}>
+          <DetailHead title={project.title} lede={project.description || null}>
+            {facts}
+            {signals.length > 0 ? (
+              <ul className={styles["signals"]}>
+                {signals.map((statement) => (
+                  <li key={statement}>{statement}</li>
+                ))}
+              </ul>
+            ) : null}
+          </DetailHead>
+        </div>
+      </div>
 
       {asks.length > 0 ? (
         <DetailSection
@@ -361,6 +381,7 @@ export function ProjectPage({
                 key={ask.id}
                 ask={ask}
                 makerName={builder.name}
+                makerPhoto={builder.avatarUrl ?? null}
                 focused={ask.id === focusAskId}
               />
             ))}

@@ -1,11 +1,10 @@
-import Link from "next/link";
-
 import {
   DetailProperties,
   DetailProperty,
   DetailWord,
 } from "@/components/patterns/Detail";
 import { OwnCredits } from "@/profile/public/components/OwnCredits";
+import { PartyName } from "@/profile/public/components/PartyName";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 
 const MAX_SHOWN = 6;
@@ -45,11 +44,11 @@ export function CreditsTile({
     <DetailProperties title="Worked with">
       {shown.map((credit) => (
         <DetailProperty key={credit.id} label={credit.label}>
-          {credit.party.path ? (
-            <Link href={credit.party.path}>{credit.party.name}</Link>
-          ) : (
-            credit.party.name
-          )}
+          <PartyName
+            kind={credit.party.kind}
+            name={credit.party.name}
+            path={credit.party.path}
+          />
           <DetailWord tone="quiet">{credit.projectTitle}</DetailWord>
           <DetailWord tone="good">
             Confirmed by {credit.party.name}

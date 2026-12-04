@@ -109,9 +109,32 @@
   line-height: var(--leading-body);
 }
 
+/* One message in the exchange: who said it, by their face, then what. */
 .said {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: calc(var(--spacing) * 2.5);
+}
+
+.said p {
   margin: 0;
   line-height: var(--leading-body);
+  white-space: pre-line;
+}
+
+p.said {
+  display: block;
+  margin: 0;
+  line-height: var(--leading-body);
+}
+
+/* A name with its face, inline in a line of facts. */
+.asker {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  color: var(--color-ink);
 }
 
 .said strong {
@@ -146,4 +169,29 @@
 
 .facts a:hover {
   text-decoration: underline;
+}
+
+/* ── The head ────────────────────────────────────────── */
+
+/* The project's own picture beside its name, on its top line. */
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: calc(var(--spacing) * 4);
+}
+
+.head > [data-slot="thumb"] {
+  margin-top: calc(var(--spacing) * 1);
+}
+
+.headText {
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(var(--spacing) * 3);
+  }
 }
