@@ -172,48 +172,55 @@ export function AvatarUpload({
 
   return (
     <div className={s["picture"]} aria-busy={uploading}>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        onChange={handleFileSelect}
-        className="hidden"
-        aria-label="Picture file"
-      />
-
-      <Button
-        type="button"
-        variant="surface"
-        onClick={() => inputRef.current?.click()}
-        disabled={uploading}
-        aria-label="Change picture"
-        className={cn("focus-blue", s["faceButton"])}
-      >
-        {/* Their initials sit under the picture, so a missing or slow picture
-            still shows a face. */}
-        <Face
-          size={56}
-          person={{
-            name,
-            initials: initials(name) || "?",
-            photo: displayUrl || null,
-          }}
+      <p className={s["fieldLabel"]}>Picture</p>
+      <div className={s["pictureBody"]}>
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleFileSelect}
+          className="hidden"
+          aria-label="Picture file"
         />
-        {uploading ? (
-          <span className={s["faceProgress"]} role="status" aria-live="polite">
-            {progress}%
-          </span>
-        ) : null}
-      </Button>
 
-      <div className="min-w-0 flex-1">
-        <SettingsInlineAction
-          disabled={uploading}
+        <Button
+          type="button"
+          variant="surface"
           onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          aria-label="Change picture"
+          className={cn("focus-blue", s["faceButton"])}
         >
-          {uploading ? "Uploading…" : "Upload new picture"}
-        </SettingsInlineAction>
-        <p className={s["note"]}>JPG, PNG or WebP, up to 2 MB.</p>
+          {/* Their initials sit under the picture, so a missing or slow picture
+            still shows a face. */}
+          <Face
+            size={56}
+            person={{
+              name,
+              initials: initials(name) || "?",
+              photo: displayUrl || null,
+            }}
+          />
+          {uploading ? (
+            <span
+              className={s["faceProgress"]}
+              role="status"
+              aria-live="polite"
+            >
+              {progress}%
+            </span>
+          ) : null}
+        </Button>
+
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+          <SettingsInlineAction
+            disabled={uploading}
+            onClick={() => inputRef.current?.click()}
+          >
+            {uploading ? "Uploading…" : "Upload new picture"}
+          </SettingsInlineAction>
+          <p className={s["note"]}>JPG, PNG or WebP, up to 2 MB.</p>
+        </div>
       </div>
     </div>
   );

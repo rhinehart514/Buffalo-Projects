@@ -154,17 +154,12 @@ export function AgentSources({
           action={
             <Button
               type="button"
-              variant="secondary"
-              size="md"
+              variant="move-quiet"
               disabled={generating}
-              status={generating ? "pending" : undefined}
+              working={generating ? "Making" : undefined}
               onClick={() => void generateKey()}
             >
-              {generating
-                ? "Making…"
-                : keyActive
-                  ? "Make a new key"
-                  : "Make a key"}
+              {keyActive ? "New key" : "Make a key"}
             </Button>
           }
         >
@@ -225,8 +220,8 @@ export function AgentSources({
         name="Terminal"
         detail="npx buffalo-projects"
         action={
-          <a href="/developers" className={fi["quiet"]} data-size="small">
-            Setup
+          <a href="/developers" className={fi["quiet"]}>
+            Set up
           </a>
         }
       />

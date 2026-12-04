@@ -94,6 +94,7 @@ export function IdentitySection({
   return (
     <form
       aria-label="You"
+      className={s["block"]}
       onSubmit={(event) => {
         event.preventDefault();
         void submit();

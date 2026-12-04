@@ -8,16 +8,18 @@ import { CalendarSourceCard } from "./CalendarSourceCard";
 import { GitHubSource, useGitHubSource } from "./GitHubSource";
 import { LinearSourceCard } from "./LinearSourceCard";
 import { RssSourceCard } from "./RssSourceCard";
+import rows from "./SourceRow.module.css";
 import { WebhookSourceCard } from "./WebhookSourceCard";
 
 import { FormPage } from "@/components/patterns/FormPage";
+import { SectionHead } from "@/components/patterns/PageHead";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ConnectionsPanel } from "@/connections/ui/ConnectionsPanel";
 import type { Builder } from "@/domain/builderContract";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { EmptyLine } from "@/profile/EmptyLine";
 
-/** One part of the page: a hairline, its label, then its rows. */
+/** One part of the page: its title, then its sources on one card. */
 function Part({
   id,
   label,
@@ -28,14 +30,9 @@ function Part({
   children: ReactNode;
 }) {
   return (
-    <section
-      aria-labelledby={id}
-      className="flex flex-col gap-1 border-t border-line pt-4"
-    >
-      <h2 id={id} className="pb-1 text-micro text-ink-3 uppercase">
-        {label}
-      </h2>
-      {children}
+    <section aria-labelledby={id} className={rows["part"]}>
+      <SectionHead id={id} title={label} />
+      <div className={rows["card"]}>{children}</div>
     </section>
   );
 }
@@ -43,7 +40,7 @@ function Part({
 /** Rows in the shape of the real ones while they load. */
 function Waiting({ what }: { what: string }) {
   return (
-    <div role="status" aria-label={`Loading ${what}`} className="flex flex-col">
+    <div role="status" aria-label={`Loading ${what}`} className={rows["inset"]}>
       {[0, 1].map((row) => (
         <div key={row} className="flex flex-col gap-2 py-3">
           <Skeleton className="h-3.5 w-44" />
@@ -87,16 +84,18 @@ export function SourcesScreen() {
   const key = useHasApiKey();
   return (
     <FormPage align="top" title="Sources">
-      <div className="flex flex-col gap-6 pb-12">
+      <div className="flex flex-col gap-10">
         <Part id="sources-github" label="GitHub">
           {github.data ? (
             <GitHubSource source={github} data={github.data} />
           ) : github.error ? (
-            <EmptyLine
-              text={github.error}
-              action="Try again"
-              onAct={() => void github.load()}
-            />
+            <div className={rows["inset"]}>
+              <EmptyLine
+                text={github.error}
+                action="Try again"
+                onAct={() => void github.load()}
+              />
+            </div>
           ) : (
             <Waiting what="GitHub" />
           )}
@@ -106,24 +105,30 @@ export function SourcesScreen() {
           {key.has !== null ? (
             <AgentSources hasApiKey={key.has} />
           ) : key.failed ? (
-            <EmptyLine
-              text="Couldn’t load your key."
-              action="Try again"
-              onAct={key.retry}
-            />
+            <div className={rows["inset"]}>
+              <EmptyLine
+                text="Couldn’t load your key."
+                action="Try again"
+                onAct={key.retry}
+              />
+            </div>
           ) : (
             <Waiting what="your key" />
           )}
           {github.data ? (
-            <AgentsSection
-              agents={github.data.agents}
-              onChange={() => void github.load()}
-            />
+            <div className={rows["inset"]}>
+              <AgentsSection
+                agents={github.data.agents}
+                onChange={() => void github.load()}
+              />
+            </div>
           ) : null}
         </Part>
 
         <Part id="sources-tools" label="Tools">
-          <ConnectionsPanel />
+          <div className={rows["inset"]} data-flush>
+            <ConnectionsPanel />
+          </div>
           <LinearSourceCard />
           <WebhookSourceCard collapsible />
           <CalendarSourceCard />

@@ -4,6 +4,8 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import SettingsPage from "../page";
 
+import { PublicPagesOpen } from "@/profile/ProfileShell";
+
 const state = vi.hoisted(() => ({
   user: { uid: "owner", email: "owner@test.local" },
   loading: false,
@@ -37,14 +39,14 @@ beforeEach(() => {
     ),
   );
 });
-it("lays Account, Alerts and Delete account down one column, with no tabs", async () => {
+it("lays Profile, Account, Alerts and Delete account down one column, with no tabs", async () => {
   render(<SettingsPage />);
   expect(await screen.findByText("owner@test.local")).toBeVisible();
   expect(
     screen
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent),
-  ).toEqual(["Account", "Alerts", "Delete account"]);
+  ).toEqual(["Profile", "Account", "Alerts", "Delete account"]);
   expect(
     screen.queryByRole("navigation", { name: "Settings sections" }),
   ).toBeNull();
@@ -56,17 +58,14 @@ it("sends old links to Connections on to Sources", async () => {
   await screen.findByText("owner@test.local");
   expect(state.replace).toHaveBeenCalledWith("/app/sources");
 });
-it.each(["profile", "privacy"])(
-  "opens Account for old #%s links",
-  async (hash) => {
-    window.history.replaceState(null, "", `/app/settings#${hash}`);
-    render(<SettingsPage />);
-    expect(await screen.findByText("owner@test.local")).toBeVisible();
-    expect(state.replace).not.toHaveBeenCalled();
-    expect(window.location.hash).toBe("#account");
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
-  },
-);
+it.each(["privacy"])("opens Account for old #%s links", async (hash) => {
+  window.history.replaceState(null, "", `/app/settings#${hash}`);
+  render(<SettingsPage />);
+  expect(await screen.findByText("owner@test.local")).toBeVisible();
+  expect(state.replace).not.toHaveBeenCalled();
+  expect(window.location.hash).toBe("#account");
+  expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+});
 it("edits your name and one line right here, never on the closed page", async () => {
   const user = userEvent.setup();
   render(<SettingsPage />);
@@ -157,6 +156,32 @@ it("only offers to pull back what is already let out", async () => {
   expect(await screen.findByText("Your public page")).toBeVisible();
   expect(screen.getByRole("button", { name: "Keep it private" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Turn off" })).toBeVisible();
+});
+it("says public pages are closed, and links to no page, while they are", async () => {
+  vi.mocked(fetch).mockImplementation(async () =>
+    Response.json({ builder: { ...builder, privacy: "public" } }),
+  );
+  render(<SettingsPage />);
+  expect(
+    await screen.findByText(/Closed for now, like every public page/),
+  ).toBeVisible();
+  expect(screen.queryByRole("link", { name: "/b/owner" })).toBeNull();
+});
+it("links to your own page once public pages are open", async () => {
+  vi.mocked(fetch).mockImplementation(async () =>
+    Response.json({ builder: { ...builder, privacy: "public" } }),
+  );
+  render(
+    <PublicPagesOpen open>
+      <SettingsPage />
+    </PublicPagesOpen>,
+  );
+  expect(await screen.findByRole("link", { name: "/b/owner" })).toHaveAttribute(
+    "href",
+    "/b/owner",
+  );
+  expect(screen.queryByText(/Closed for now/)).toBeNull();
+  expect(screen.getByRole("button", { name: "Keep it private" })).toBeVisible();
 });
 it("keeps a failed load retryable instead of presenting account setup", async () => {
   const fetchMock = vi.mocked(fetch);

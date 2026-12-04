@@ -24,6 +24,7 @@ import { InviteSheet, RenameSheet } from "./TeamSheets";
 import { TeamWeek } from "./TeamWeek";
 import { fewNames } from "./teamWeekModel";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
 import { sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
@@ -239,13 +240,13 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
     }
   };
   return (
-    <div className={cn(own["start"], enter["staged"])}>
-      <div className={own["startAsk"]}>
+    <FormPage
+      width="narrow"
+      title="Team"
+      summary="Start one to share projects with the people you work with. Private projects stay yours."
+    >
+      <div className={cn(own["startAsk"], enter["staged"])}>
         <ClaimOutcomes />
-        <h1 className={styles["title"]}>Team</h1>
-        <p className={own["startLine"]}>
-          Start one to share projects with the people you work with.
-        </p>
         <form
           className={own["startForm"]}
           noValidate
@@ -280,7 +281,7 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
           </Button>
         </form>
       </div>
-    </div>
+    </FormPage>
   );
 }
 

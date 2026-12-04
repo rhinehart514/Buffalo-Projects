@@ -258,38 +258,22 @@
 
 /* Starting a team: one line, the name and Start, in one column hanging from
    the top line like every other screen. */
-.start {
-  display: flex;
-  max-width: var(--container-drawer);
-  flex-direction: column;
-  padding: 24px 0 64px;
-}
-
 .startAsk {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 16px;
-}
-
-.startLine {
-  max-width: 40ch;
-  margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  gap: calc(var(--spacing) * 4);
 }
 
 .startForm {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 16px;
+  gap: calc(var(--spacing) * 2);
 }
 
 .startForm > button {
-  margin-top: 12px;
+  align-self: flex-start;
+  margin-top: calc(var(--spacing) * 3);
 }
 
 .startLabel {

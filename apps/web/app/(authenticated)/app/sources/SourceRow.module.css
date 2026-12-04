@@ -1,20 +1,67 @@
 /*
- * One source a row: its name, its state as a coloured word, one action at the
- * right. Rows are told apart by space alone, on the page's left edge.
+ * Sources: each part is a title, then its sources on one card, a hairline
+ * between each. Every source is one row in four columns that line up down
+ * the card: its name and a line under it, its state as a word, its one
+ * action, and a slot that opens what is under it.
  */
 
-.row {
-  display: flex;
-  min-height: var(--size-touch);
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px 0;
+.part {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
 }
 
-.rowText {
+.card {
+  display: flex;
   min-width: 0;
-  flex: 1;
+  flex-direction: column;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
+
+.card > * + * {
+  border-top: 1px solid var(--color-line);
+}
+
+/* Anything on the card that is not a source row: same inset as a row. */
+.inset {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+}
+
+/* Rows drawn by another part of the product: their action lines up with
+   the action column, clear of the slot at the end. */
+.inset[data-flush] {
+  padding-block: 0;
+  padding-inline-end: calc(var(--spacing) * 5 + var(--size-control));
+}
+
+.inset:empty {
+  display: none;
+}
+
+/* Rows another part of the product draws into a card get the same hairline. */
+.inset [data-connections] > * + * {
+  border-top: 1px solid var(--color-line);
+}
+
+.row {
+  display: grid;
+  min-height: calc(var(--spacing) * 16);
+  align-items: center;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 2)
+    calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  column-gap: calc(var(--spacing) * 3);
+  grid-template-columns:
+    minmax(0, 1fr) calc(var(--spacing) * 28) auto
+    var(--size-control);
+}
+
+.text {
+  min-width: 0;
 }
 
 .name {
@@ -25,8 +72,34 @@
   line-height: var(--leading-body);
 }
 
+.detail {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  white-space: nowrap;
+}
+
+.action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+}
+
 .says {
-  margin: 2px 0 0;
+  margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -40,87 +113,16 @@
   line-height: var(--leading-ui);
 }
 
-/* A word in its tone: status needs no pill. */
-.statusWord {
-  flex: none;
-  color: var(--color-ink-2);
-  font-size: var(--text-control);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ui);
-  white-space: nowrap;
-}
-
-.statusWord[data-good] {
-  color: var(--color-link);
-}
-
-/* A collapsible source: its whole header line is the control. */
-.source {
-  padding: 0;
-}
-
-.head {
-  display: flex;
-  width: 100%;
-  min-height: var(--size-touch);
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-ink);
-  text-align: left;
-  cursor: pointer;
-}
-
-.headName {
-  flex: none;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-}
-
-.headDetail {
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-  color: var(--color-ink-2);
-  font-size: var(--text-control);
-  font-weight: var(--font-weight-normal);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.head .statusWord {
-  margin-left: auto;
-}
-
-.head .headDetail + .statusWord {
-  margin-left: 0;
-}
-
-.chevron {
-  flex: none;
-  color: var(--color-ink-2);
-}
-
-@media (hover: hover) {
-  .head:hover:not(:disabled) {
-    background: transparent;
-  }
-
-  .head:hover .chevron,
-  .head:hover .headName {
-    color: var(--color-link);
-  }
-}
-
+/* What is under a source: its words, its secret, its config. */
 .body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 0 0 12px;
+  gap: calc(var(--spacing) * 3);
+  padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+}
+
+.body[hidden] {
+  display: none;
 }
 
 .bodyRow {
@@ -171,12 +173,34 @@
   font-size: var(--text-control);
 }
 
+/* On a phone the state goes under the name; action and slot stay right. */
 @media (max-width: 560px) {
   .row {
-    align-items: flex-start;
+    row-gap: calc(var(--spacing) * 0.5);
+    grid-template-columns: minmax(0, 1fr) auto var(--size-control);
   }
 
-  .headDetail {
+  .text {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .status {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .status:empty {
     display: none;
+  }
+
+  .action {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .more {
+    grid-column: 3;
+    grid-row: 1 / span 2;
   }
 }

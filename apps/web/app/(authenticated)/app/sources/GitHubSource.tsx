@@ -12,6 +12,7 @@ import {
 
 import { call, HandoffBox, ShareBar } from "./AgentPanels";
 import { SourceRow } from "./SourceRow";
+import rows from "./SourceRow.module.css";
 import styles from "./Sources.module.css";
 
 import type { PersonalAgent } from "@/agentDelegation/repositoryHandoffs";
@@ -214,13 +215,12 @@ export function GitHubSource({
   const state =
     data.state && data.state.projects.length > 0 ? data.state : null;
   const action = !data.connected ? (
-    <Button variant="move" size="sm" onClick={() => void source.connect()}>
+    <Button variant="move" onClick={() => void source.connect()}>
       Connect GitHub
     </Button>
   ) : (
     <Button
       variant="move-quiet"
-      size="sm"
       working={source.reading ? "Reading" : undefined}
       onClick={() => void source.read()}
     >
@@ -231,7 +231,7 @@ export function GitHubSource({
     <>
       <SourceRow
         name="GitHub"
-        {...(state?.login ? { detail: `@${state.login}` } : {})}
+        detail={state?.login ? `@${state.login}` : "Reads your repositories"}
         status={
           data.connected
             ? { word: "Connected", good: true }
@@ -239,31 +239,33 @@ export function GitHubSource({
         }
         action={action}
       />
-      {source.error ? (
-        <p className={styles["problem"]} role="alert">
-          {source.error}
-        </p>
-      ) : null}
-      {state ? (
-        <Repositories
-          state={state}
-          checks={data.checks}
-          connected={data.connected}
-          onDisconnect={() => void source.disconnect()}
-          onChoose={(repo, choice) => void source.choose(repo, choice)}
-          extras={{
-            handoffs: data.handoffs,
-            agents: data.agents,
-            reload: () => void source.load(),
-          }}
-        />
-      ) : null}
-      {state && data.shareOpen ? (
-        <ShareBar
-          shareUrl={data.shareUrl}
-          onChange={() => void source.load()}
-        />
-      ) : null}
+      <div className={rows["inset"]}>
+        {source.error ? (
+          <p className={styles["problem"]} role="alert">
+            {source.error}
+          </p>
+        ) : null}
+        {state ? (
+          <Repositories
+            state={state}
+            checks={data.checks}
+            connected={data.connected}
+            onDisconnect={() => void source.disconnect()}
+            onChoose={(repo, choice) => void source.choose(repo, choice)}
+            extras={{
+              handoffs: data.handoffs,
+              agents: data.agents,
+              reload: () => void source.load(),
+            }}
+          />
+        ) : null}
+        {state && data.shareOpen ? (
+          <ShareBar
+            shareUrl={data.shareUrl}
+            onChange={() => void source.load()}
+          />
+        ) : null}
+      </div>
     </>
   );
 }

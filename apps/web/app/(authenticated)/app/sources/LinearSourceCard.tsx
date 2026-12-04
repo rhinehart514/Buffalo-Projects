@@ -121,19 +121,16 @@ export function LinearSourceCard({
   const action = (
     <Button
       type="button"
-      variant={connected ? "ghost" : "secondary"}
-      size="md"
+      variant="move-quiet"
       disabled={working}
-      status={working ? "pending" : undefined}
+      working={working ? "Working" : undefined}
       onClick={() => void (connected ? disconnect() : connect())}
     >
-      {working
-        ? "Working…"
-        : connected
-          ? status?.webhookRegistered
-            ? "Disconnect"
-            : "Reconnect"
-          : "Connect"}
+      {connected
+        ? status?.webhookRegistered
+          ? "Disconnect"
+          : "Reconnect"
+        : "Connect"}
     </Button>
   );
 
@@ -141,9 +138,7 @@ export function LinearSourceCard({
     <SourceRow
       name="Linear"
       detail={
-        connected
-          ? (status?.workspaceName ?? undefined)
-          : "turns finished issues into your record"
+        connected ? (status?.workspaceName ?? undefined) : "Finished issues"
       }
       status={
         connected

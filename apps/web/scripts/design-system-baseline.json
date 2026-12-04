@@ -8,7 +8,6 @@
     "app/(authenticated)/admin/tabs/OrganizationClaimsTab.tsx": 1,
     "app/(authenticated)/admin/tabs/VouchesTab.tsx": 2,
     "app/(authenticated)/app/settings/components/AvatarUpload.tsx": 1,
-    "app/(authenticated)/app/settings/components/SettingsAtoms.tsx": 1,
     "app/(authenticated)/app/settings/sections/DeleteAccountDialog.tsx": 4,
     "app/(public)/developers/parts.tsx": 1,
     "app/(public)/invite/[token]/page.tsx": 2,
@@ -44,7 +43,6 @@
   },
   "no-rebuilt-primitives": {
     "app/(authenticated)/app/ProfileRoute.tsx": 1,
-    "app/(authenticated)/app/settings/components/SettingsAtoms.tsx": 1,
     "app/(authenticated)/app/sources/AgentPanels.tsx": 11,
     "app/(authenticated)/app/sources/GitHubSource.tsx": 3,
     "app/(public)/vision/Waitlist.tsx": 1,

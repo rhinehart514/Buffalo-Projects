@@ -30,8 +30,8 @@ import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 import { ownerVouchApi } from "@/vouches/ownerVouchApi";
 
-/** Where the sections a link can name used to be, now under Account. */
-const FOLDED_INTO_ACCOUNT = new Set(["profile", "privacy"]);
+/** Where a section a link can name used to be, now under Account. */
+const FOLDED_INTO_ACCOUNT = new Set(["privacy"]);
 
 export default function SettingsPage() {
   const user = useAuthStore((s) => s.user);
@@ -340,7 +340,7 @@ export default function SettingsPage() {
 
   return (
     <FormPage align="top" title="Settings">
-      <div className="flex flex-col gap-6 pb-12">
+      <div className="flex flex-col gap-10">
         {!originalBuilder && (loading || authLoading) ? (
           <SettingsWaiting what="settings" rows={4} />
         ) : !user ? (
@@ -379,11 +379,13 @@ export default function SettingsPage() {
           </Button>
         ) : (
           <>
-            <SectionCard id="account" title="Account">
+            <SectionCard id="profile" title="Profile">
               <IdentitySection
                 builder={originalBuilder}
                 onSaved={setOriginalBuilder}
               />
+            </SectionCard>
+            <SectionCard id="account" title="Account">
               <AccountSection
                 userEmail={originalBuilder.email ?? user.email}
                 onChangeEmail={handleChangeEmail}

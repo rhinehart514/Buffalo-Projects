@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import {
@@ -12,8 +13,9 @@ import type { Builder } from "@/domain/builderContract";
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { emitBuilderChanged } from "@/lib/projectEvents";
+import { usePublicPagesOpen } from "@/profile/ProfileShell";
 
-/** Who your own choice would let in once public pages reopen. */
+/** Who your own choice lets in, once public pages are open. */
 const PAGE_CHOICE = {
   private: "only you",
   link: "only people with your link",
@@ -21,9 +23,11 @@ const PAGE_CHOICE = {
 } as const;
 
 /**
- * What of you is already let out, with a way to pull it back. Public pages are
- * closed, so nothing here lets more out: it only turns off what an earlier
- * choice turned on. Nothing shows when there is nothing to turn off.
+ * What of you is let out, with a way to pull it back. Nothing here lets more
+ * out: it only turns off what an earlier choice turned on. Whether public
+ * pages are open at all is the server's reading (PUBLIC_PROFILES_OPEN), so
+ * the line says the truth either way and links to your page only while it
+ * can open. While they are closed and nothing is let out, nothing shows.
  */
 export function ExposureSection({
   builder,
@@ -33,12 +37,14 @@ export function ExposureSection({
   onSaved: (builder: Builder) => void;
 }) {
   const [busy, setBusy] = useState<"page" | "orgs" | null>(null);
+  const open = usePublicPagesOpen();
   const page = resolveBuilderPrivacy(builder.privacy);
   const discovery = builder.discovery;
   const orgs = discovery?.enabled === true;
-  if (page === "private" && !orgs) {
+  if (page === "private" && !orgs && !open) {
     return null;
   }
+  const address = `/b/${builder.handle}`;
 
   async function run(
     kind: "page" | "orgs",
@@ -67,10 +73,26 @@ export function ExposureSection({
 
   return (
     <>
-      {page === "private" ? null : (
+      {page === "private" ? (
+        open ? (
+          <SettingsLine
+            name="Your public page"
+            says="Private. Only you can see it."
+          />
+        ) : null
+      ) : (
         <SettingsLine
           name="Your public page"
-          says={`Closed for now, like every public page. When they open, yours shows to ${PAGE_CHOICE[page]}.`}
+          says={
+            open ? (
+              <>
+                <Link href={address}>{address}</Link>
+                {` · shows to ${PAGE_CHOICE[page]}`}
+              </>
+            ) : (
+              `Closed for now, like every public page. When they open, yours shows to ${PAGE_CHOICE[page]}.`
+            )
+          }
         >
           <SettingsInlineAction
             disabled={busy !== null}
@@ -99,7 +121,11 @@ export function ExposureSection({
       {discovery?.enabled ? (
         <SettingsLine
           name="Organizations can find you"
-          says="Your choice: on. Nobody can search for you while public pages are closed."
+          says={
+            open
+              ? "On. Organizations of the kinds you chose can find you."
+              : "Your choice: on. Nobody can search for you while public pages are closed."
+          }
         >
           <SettingsInlineAction
             disabled={busy !== null}
