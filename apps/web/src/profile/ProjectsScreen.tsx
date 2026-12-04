@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 
 import { ColumnHead } from "./chrome/ColumnHead";
+import { CommitStrip } from "./CommitStrip";
 import enter from "./Enter.module.css";
 import styles from "./Instrument.module.css";
 import { pictureMorph, projectPath } from "./paths";
@@ -36,6 +37,7 @@ function nth(index: number): CSSProperties {
 function Row({
   row,
   index,
+  nowMs,
   results,
   opened,
   onOpen,
@@ -43,6 +45,7 @@ function Row({
 }: {
   row: ProjectRow;
   index: number;
+  nowMs: number;
   results: TableModel["results"];
   opened: Opened;
   onOpen: (next: Opened) => void;
@@ -76,13 +79,16 @@ function Row({
           </span>
         ) : null}
       </div>
+      <div className={styles["stageCell"]} role="cell">
+        {row.product ? <StageCell product={row.product} /> : null}
+      </div>
       <div className={styles["sharedCell"]} role="cell">
         {row.projectId && row.sharing.level ? (
           <LevelMenu row={row} actions={actions} />
         ) : null}
       </div>
-      <div className={styles["stageCell"]} role="cell">
-        {row.product ? <StageCell product={row.product} /> : null}
+      <div className={styles["activityCell"]} role="cell">
+        <CommitStrip days={row.commitsDaily} nowMs={nowMs} label={false} />
       </div>
       {results.map((column, at) => {
         const cell = row.results[at];
@@ -174,11 +180,13 @@ export function ProjectsScreen({
         style={{ "--results": model.results.length } as CSSProperties}
       >
         <div className={styles["columns"]} role="row">
-          {["Project", "Who can see", "Stage"].map((label) => (
-            <span key={label} role="columnheader">
-              {label}
-            </span>
-          ))}
+          {["Project", "Stage", "Who can see", "Commits, 30 days"].map(
+            (label) => (
+              <span key={label} role="columnheader">
+                {label}
+              </span>
+            ),
+          )}
           {model.results.map((column) => (
             <span
               key={column.key}
@@ -203,7 +211,7 @@ export function ProjectsScreen({
               type="button"
               className={styles["quiet"]}
               data-size="small"
-              aria-label="Add a column"
+              aria-label={unchecked ? undefined : "Add a column"}
               aria-expanded={addingCheck}
               onClick={() => {
                 // One popover at a time: "Add a column" closes a result's.
@@ -212,6 +220,8 @@ export function ProjectsScreen({
               }}
             >
               <Icon name="plus" size={14} />
+              {/* With no columns yet, the plus says what it adds. */}
+              {unchecked ? "Add a column" : null}
             </button>
             <AnimatePresence>
               {addingCheck ? (
@@ -230,6 +240,7 @@ export function ProjectsScreen({
             key={row.id}
             row={row}
             index={index}
+            nowMs={model.nowMs}
             results={model.results}
             opened={opened}
             onOpen={(next) => {

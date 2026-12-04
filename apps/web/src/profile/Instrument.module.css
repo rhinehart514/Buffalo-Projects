@@ -1456,8 +1456,36 @@ a.name:focus-visible,
  * presses into the field on hover and opens its result under the row.
  */
 .resultsTable {
-  --cols: minmax(180px, 280px) 112px minmax(120px, 160px)
-    repeat(var(--results), minmax(128px, 168px)) 44px;
+  --cols: minmax(220px, 320px) minmax(200px, 280px) 128px 136px
+    repeat(var(--results), minmax(128px, 168px)) minmax(44px, 1fr);
+}
+
+/* Commits by day, the strip alone: the column head names it. */
+.activityCell {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+}
+
+/* One hairline between projects; the plus column takes what is left. */
+.resultsTable > .row + .row {
+  border-top: 1px solid var(--color-line);
+  border-radius: 0;
+}
+
+.resultsTable > .columns {
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* Stage on one line: the steps, the word, then what proves it, cut short. */
+.resultsTable .stageCell > span {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.resultsTable .stageCell > span > span:last-child {
+  min-width: 0;
 }
 
 /* A result head is two lines (the check, who ran it): every head sits on the
@@ -1472,13 +1500,15 @@ a.name:focus-visible,
 }
 
 .resultsTable > .columns > .addColumn {
+  justify-content: flex-start;
   padding-block-end: 0;
-  padding-inline: 0;
+  padding-inline: 8px 0;
 }
 
-/* No check has posted yet: no result columns, just the plus. */
+/* No check has posted yet: no result columns, and the plus says what it adds. */
 .resultsTable[data-empty-results] {
-  --cols: minmax(180px, 280px) 112px minmax(148px, 192px) 44px;
+  --cols: minmax(220px, 320px) minmax(200px, 280px) 128px 136px
+    minmax(44px, 1fr);
 }
 
 .result {
@@ -1969,6 +1999,37 @@ a.name:focus-visible,
 
   .resultsTable .row > .resultSpacer {
     display: none;
+  }
+
+  /* A phone: the project on its own line, its stage and who can see it
+     under it, then each result. */
+  .resultsTable,
+  .resultsTable[data-empty-results] {
+    --cols: minmax(0, 1fr) auto;
+  }
+
+  .resultsTable .row > .project {
+    grid-column: 1 / -1;
+    padding-block: 8px 0;
+  }
+
+  .resultsTable .row > .resultCell {
+    grid-column: 1 / -1;
+  }
+
+  /* The strip takes its own line under the stage. */
+  .resultsTable .row > .activityCell {
+    grid-column: 1 / -1;
+    padding-block: 0 8px;
+  }
+
+  .resultsTable .row > .activityCell:empty {
+    display: none;
+  }
+
+  .resultsTable > .columns > .addColumn {
+    display: flex;
+    margin-inline-start: auto;
   }
 }
 
@@ -2970,10 +3031,15 @@ a.name:focus-visible,
     padding: 0;
   }
 
+  /* The list is as wide as its names need and no wider; its edge drags
+     (WorkspaceDivider), and the open project takes every pixel left. */
   .workspace {
+    --workspace-list: 288px;
+
     display: grid;
+    position: relative;
     height: 100dvh;
-    grid-template-columns: 344px minmax(0, 1fr);
+    grid-template-columns: var(--workspace-list) minmax(0, 1fr);
   }
 
   .workspaceList {
@@ -2984,14 +3050,54 @@ a.name:focus-visible,
   }
 
   .workspaceItem {
+    /* The open project lays out by the room its pane has, not the window's. */
+    container-type: inline-size;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0 32px 32px;
+    padding: 0 var(--page-gutter) var(--page-bottom);
   }
 
   .workspaceBack {
     display: none;
   }
+}
 
-  /* Beside the list, the project starts on the pane's edge, not centred. */
+/* The list's edge: drag it, or focus it and use the arrow keys. Invisible
+   until the pointer finds it; a 2px blue edge while it moves. */
+.workspaceDivider {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .workspaceDivider {
+    display: block;
+    position: absolute;
+    z-index: var(--z-rail);
+    top: 0;
+    bottom: 0;
+    left: calc(var(--workspace-list) - 4px);
+    width: 8px;
+    border: 0;
+    background: none;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .workspaceDivider::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 2px;
+    background: var(--color-action);
+    content: "";
+    opacity: 0;
+    transition: opacity var(--duration-micro) ease-out;
+  }
+
+  .workspaceDivider:hover::after,
+  .workspaceDivider:focus-visible::after,
+  .workspaceDivider[data-dragging]::after {
+    opacity: 1;
+  }
 }

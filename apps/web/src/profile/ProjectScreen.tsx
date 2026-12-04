@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
+import { CommitStrip, hasCommits } from "./CommitStrip";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import { recentDays } from "./modelShared";
@@ -35,12 +36,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
 import { Icon } from "@/components/ui/Icon";
-import { OwnPicture } from "@/components/ui/OwnPicture";
+import { Thumb } from "@/components/ui/Thumb";
 
 /**
  * One project, held, and the one place it is edited: its public page reads
  * the same for everyone and only links here. The head is the project: its
- * picture as a small tile, its name and line edited where they read, who can
+ * picture as a small tile (its page's picture, else its site's mark, else
+ * its letter; hovering it offers a picture of the owner's own), its name and line edited where they read, who can
  * see it and the one move, Share. Under it, one line for where it is, the
  * one field that takes its address or what it needs, then compact sections:
  * its asks, what came in, who took part, who opened it, and what it fits.
@@ -67,25 +69,38 @@ function CoOwnedProject({ row }: { row: ProjectRow }) {
   return (
     <div className={styles["holder"]}>
       <article className={bold["page"]}>
-        <header className={bold["title"]}>
-          <h1 className={bold["name"]} title={row.name}>
-            {row.name}
-          </h1>
-          {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
-          <p className={bold["brought"]}>{row.next.text}</p>
-        </header>
-        {workProjectId && coOwnerOf ? (
-          <>
-            <ProjectIncomingSection
-              projectId={workProjectId}
-              ownerId={coOwnerOf}
-            />
-            <ProjectParticipationSection
-              projectId={workProjectId}
-              ownerId={coOwnerOf}
-            />
-          </>
-        ) : null}
+        <div className={bold["main"]}>
+          <header className={bold["head"]}>
+            <span className={bold["thumb"]} data-still="">
+              <Thumb
+                name={row.name}
+                picture={row.picture}
+                mark={row.icon}
+                size="tile"
+              />
+            </span>
+            <div className={bold["title"]}>
+              <h1 className={bold["name"]} title={row.name}>
+                {row.name}
+              </h1>
+              {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
+              <p className={bold["brought"]}>{row.next.text}</p>
+            </div>
+          </header>
+          {row.product ? <ProjectStage product={row.product} /> : null}
+          {workProjectId && coOwnerOf ? (
+            <>
+              <ProjectIncomingSection
+                projectId={workProjectId}
+                ownerId={coOwnerOf}
+              />
+              <ProjectParticipationSection
+                projectId={workProjectId}
+                ownerId={coOwnerOf}
+              />
+            </>
+          ) : null}
+        </div>
       </article>
     </div>
   );
@@ -279,276 +294,294 @@ function OwnProjectScreen({
   return (
     <div className={styles["holder"]}>
       <article className={bold["page"]}>
-        <header className={bold["head"]}>
-          <label
-            className={bold["thumb"]}
-            style={{ viewTransitionName: pictureMorph(row) }}
-            data-busy={uploading ? "" : undefined}
-            data-empty={row.picture ? undefined : ""}
-          >
-            <input
-              type="file"
-              aria-label={row.picture ? "Change the picture" : "Add a picture"}
-              accept="image/png,image/jpeg,image/webp"
-              disabled={uploading}
-              onChange={(event) => {
-                const [file] = event.target.files ?? [];
-                event.target.value = "";
-                if (!file) {
-                  return;
+        <div className={bold["main"]}>
+          <header className={bold["head"]}>
+            <label
+              className={bold["thumb"]}
+              style={{ viewTransitionName: pictureMorph(row) }}
+              data-busy={uploading ? "" : undefined}
+            >
+              <input
+                type="file"
+                aria-label={
+                  row.picture ? "Change the picture" : "Add a picture"
                 }
-                setUploading(true);
-                actions
-                  .setPicture(row, file)
-                  .then(
-                    () =>
-                      say({
-                        text: "That’s the picture people will see.",
-                        irreversible: true,
-                      }),
-                    () =>
-                      say({
-                        text: "The picture didn’t go up. Use a PNG or JPEG under 10 MB.",
-                        keep: true,
-                        irreversible: true,
-                      }),
-                  )
-                  .finally(() => setUploading(false));
-              }}
-            />
-            {row.picture ? (
-              <OwnPicture
-                path={row.picture}
-                alt={`${row.name}, as its page shows it`}
+                accept="image/png,image/jpeg,image/webp"
+                disabled={uploading}
+                onChange={(event) => {
+                  const [file] = event.target.files ?? [];
+                  event.target.value = "";
+                  if (!file) {
+                    return;
+                  }
+                  setUploading(true);
+                  actions
+                    .setPicture(row, file)
+                    .then(
+                      () =>
+                        say({
+                          text: "That’s the picture people will see.",
+                          irreversible: true,
+                        }),
+                      () =>
+                        say({
+                          text: "The picture didn’t go up. Use a PNG or JPEG under 10 MB.",
+                          keep: true,
+                          irreversible: true,
+                        }),
+                    )
+                    .finally(() => setUploading(false));
+                }}
               />
-            ) : (
-              <Icon name="plus" size={16} />
-            )}
-          </label>
+              <Thumb
+                name={row.name}
+                picture={row.picture}
+                mark={row.icon}
+                size="tile"
+              />
+              {/* The picture is the project's; changing it is a quiet hover. */}
+              <span className={bold["thumbEdit"]} aria-hidden>
+                <Icon name="plus" size={16} />
+              </span>
+            </label>
 
-          <div className={bold["title"]}>
-            {repo ? (
-              <>
-                <EditableText
-                  as="h1"
-                  oneLine
-                  className={bold["name"]}
-                  value={row.name}
-                  label="Edit name"
-                  max={NAME_MAX}
-                  onSave={(title) => actions.rename(repo, { title })}
-                />
-                <EditableText
-                  as="p"
-                  className={bold["line"]}
-                  value={row.line ?? ""}
-                  label="Edit its one line"
-                  blank="Add one line about it"
-                  max={LINE_MAX}
-                  onSave={(description) =>
-                    actions.rename(repo, { title: row.name, description })
-                  }
-                />
-              </>
-            ) : (
-              <>
-                <h1 className={bold["name"]} title={row.name}>
-                  {row.name}
-                </h1>
-                {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
-              </>
-            )}
-            {row.domain && row.liveUrl ? (
-              // The address its Stage reads, where the owner can see it.
-              <a
-                className={bold["domain"]}
-                href={row.liveUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {row.domain}
-              </a>
-            ) : null}
-            {brought ? <p className={bold["brought"]}>{brought}</p> : null}
-          </div>
-
-          <div className={bold["actions"]}>
-            <LevelMenu row={row} actions={actions} />
-            <SharePopover
-              row={row}
-              actions={actions}
-              you={model.you}
-              known={model.people}
-              open={sharing}
-              onOpenChange={setSharing}
-              copying={copying}
-              onCopy={() => void copy()}
-            />
-            {pageHref || row.liveUrl || removable ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label="More for this project"
-                    />
-                  }
+            <div className={bold["title"]}>
+              {repo ? (
+                <>
+                  <EditableText
+                    as="h1"
+                    oneLine
+                    className={bold["name"]}
+                    value={row.name}
+                    label="Edit name"
+                    max={NAME_MAX}
+                    onSave={(title) => actions.rename(repo, { title })}
+                  />
+                  <EditableText
+                    as="p"
+                    className={bold["line"]}
+                    value={row.line ?? ""}
+                    label="Edit its one line"
+                    blank="Add one line about it"
+                    max={LINE_MAX}
+                    onSave={(description) =>
+                      actions.rename(repo, { title: row.name, description })
+                    }
+                  />
+                </>
+              ) : (
+                <>
+                  <h1 className={bold["name"]} title={row.name}>
+                    {row.name}
+                  </h1>
+                  {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
+                </>
+              )}
+              {row.domain && row.liveUrl ? (
+                // The address its Stage reads, where the owner can see it.
+                <a
+                  className={bold["domain"]}
+                  href={row.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
                 >
-                  ···
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {pageHref ? (
-                    <DropdownMenuItem render={<a href={pageHref} />}>
-                      <Icon name="out" size={14} />
-                      See its page
-                    </DropdownMenuItem>
-                  ) : null}
-                  {row.liveUrl ? (
-                    <DropdownMenuItem
-                      render={
-                        <a
-                          href={row.liveUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        />
-                      }
-                    >
-                      <Icon name="external" size={14} />
-                      Open the site
-                    </DropdownMenuItem>
-                  ) : null}
-                  {removable ? (
-                    <DropdownMenuItem
-                      destructive
-                      onClick={() => setAsked(true)}
-                    >
-                      Remove project
-                    </DropdownMenuItem>
-                  ) : null}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : null}
-          </div>
-        </header>
-
-        {row.product ? <ProjectStage product={row.product} /> : null}
-        {repo ? (
-          <ProjectComposer
-            key={composed}
-            attach={(url) => actions.attachAddress(repo, url)}
-            onAsk={asksFor ? setAskDraft : undefined}
-          />
-        ) : null}
-
-        {row.next.question ? (
-          <section className={bold["section"]} aria-label="Needs you">
-            <div className={bold["sectionHead"]}>
-              <h2 className={bold["sectionLabel"]}>Needs you</h2>
+                  {row.domain}
+                </a>
+              ) : null}
+              {brought ? <p className={bold["brought"]}>{brought}</p> : null}
             </div>
-            <p className={bold["needs"]}>{row.next.text}</p>
-            <Reply
-              key={row.next.question.id}
-              question={row.next.question}
-              onAnswer={actions.answer}
-            />
-          </section>
-        ) : null}
 
-        {asksFor ? (
-          <>
-            <ProjectAsksSection
-              projectId={asksFor}
-              isPublic={row.sharing.level === "public"}
-              draft={askDraft}
-              onDraftSaved={() => setComposed((count) => count + 1)}
-              onDraftClosed={() => setAskDraft(null)}
-            />
-            <ProjectIncomingSection projectId={asksFor} />
-            <ProjectParticipationSection projectId={asksFor} />
-          </>
-        ) : null}
-
-        {shareable || sends.length > 0 || row.openers.length > 0 ? (
-          <OpensTimeline
-            openers={row.openers}
-            sends={sends}
-            days={opensWindow.length}
-            nowMs={model.nowMs}
-            closed={row.sharing.level === "private"}
-            onCopy={copyTheirs}
-          />
-        ) : null}
-
-        {row.projectId && !row.owner ? <ProjectModelSection row={row} /> : null}
-
-        {row.fits.length > 0 ? (
-          <section className={bold["section"]} aria-label="Jobs it fits">
-            <div className={bold["sectionHead"]}>
-              <h2 className={bold["sectionLabel"]}>Jobs it fits</h2>
-              <span className={bold["sectionCount"]}>
-                {Math.min(row.fits.length, 5)}
-              </span>
-            </div>
-            <ul className={bold["rows"]}>
-              {row.fits.slice(0, 5).map((fit) => (
-                <li key={fit.id}>
-                  <Link href={fit.href} className={bold["row"]}>
-                    <span className={bold["rowName"]}>{fit.name}</span>
-                    <span className={bold["rowMeta"]}>{fit.from}</span>
-                    {fit.score ? (
-                      <span className={bold["rowStatus"]}>
-                        meets {fit.score.met} of {fit.score.of}
-                      </span>
+            <div className={bold["actions"]}>
+              <LevelMenu row={row} actions={actions} />
+              <SharePopover
+                row={row}
+                actions={actions}
+                you={model.you}
+                known={model.people}
+                open={sharing}
+                onOpenChange={setSharing}
+                copying={copying}
+                onCopy={() => void copy()}
+              />
+              {pageHref || row.liveUrl || removable ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label="More for this project"
+                      />
+                    }
+                  >
+                    ···
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {pageHref ? (
+                      <DropdownMenuItem render={<a href={pageHref} />}>
+                        <Icon name="out" size={14} />
+                        See its page
+                      </DropdownMenuItem>
                     ) : null}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {selling.length > 0 ? (
-          <section
-            id="selling"
-            className={bold["section"]}
-            aria-label="Selling to government"
-          >
-            <div className={bold["sectionHead"]}>
-              <h2 className={bold["sectionLabel"]}>Selling to government</h2>
-              <span className={bold["sectionCount"]}>
-                {sellingReady} of {selling.length} ready
-              </span>
-            </div>
-            <ul className={bold["rows"]}>
-              {selling.map((call) => (
-                <li key={call.id}>
-                  <details className={bold["rule"]}>
-                    <summary className={bold["row"]}>
-                      <span className={bold["rowName"]}>{call.name}</span>
-                      <span className={bold["rowMeta"]}>
-                        {call.from.split(" · ")[0]}
-                      </span>
-                      <span
-                        className={bold["rowStatus"]}
-                        data-tone={call.state.tone}
+                    {row.liveUrl ? (
+                      <DropdownMenuItem
+                        render={
+                          <a
+                            href={row.liveUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          />
+                        }
                       >
-                        {stateWord(call.state.word)}
-                      </span>
-                      <Icon name="chevronDown" size={14} />
-                    </summary>
-                    <CallDetail
-                      call={call}
-                      model={model}
-                      actions={actions}
-                      facts={false}
-                    />
-                  </details>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+                        <Icon name="external" size={14} />
+                        Open the site
+                      </DropdownMenuItem>
+                    ) : null}
+                    {removable ? (
+                      <DropdownMenuItem
+                        destructive
+                        onClick={() => setAsked(true)}
+                      >
+                        Remove project
+                      </DropdownMenuItem>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
+            </div>
+          </header>
+
+          {row.product ? (
+            <ProjectStage
+              product={row.product}
+              activity={
+                hasCommits(row.commitsDaily) ? (
+                  <CommitStrip days={row.commitsDaily} nowMs={model.nowMs} />
+                ) : null
+              }
+            />
+          ) : null}
+          {repo ? (
+            <ProjectComposer
+              key={composed}
+              attach={(url) => actions.attachAddress(repo, url)}
+              onAsk={asksFor ? setAskDraft : undefined}
+            />
+          ) : null}
+
+          {row.next.question ? (
+            <section className={bold["section"]} aria-label="Needs you">
+              <div className={bold["sectionHead"]}>
+                <h2 className={bold["sectionLabel"]}>Needs you</h2>
+              </div>
+              <p className={bold["needs"]}>{row.next.text}</p>
+              <Reply
+                key={row.next.question.id}
+                question={row.next.question}
+                onAnswer={actions.answer}
+              />
+            </section>
+          ) : null}
+
+          {asksFor ? (
+            <>
+              <ProjectAsksSection
+                projectId={asksFor}
+                isPublic={row.sharing.level === "public"}
+                draft={askDraft}
+                onDraftSaved={() => setComposed((count) => count + 1)}
+                onDraftClosed={() => setAskDraft(null)}
+              />
+              <ProjectIncomingSection projectId={asksFor} />
+              <ProjectParticipationSection projectId={asksFor} />
+            </>
+          ) : null}
+
+          {row.projectId && !row.owner ? (
+            <ProjectModelSection row={row} />
+          ) : null}
+        </div>
+
+        <div className={bold["side"]}>
+          {shareable || sends.length > 0 || row.openers.length > 0 ? (
+            <OpensTimeline
+              openers={row.openers}
+              sends={sends}
+              days={opensWindow.length}
+              nowMs={model.nowMs}
+              closed={row.sharing.level === "private"}
+              onCopy={copyTheirs}
+            />
+          ) : null}
+
+          {row.fits.length > 0 ? (
+            <section className={bold["section"]} aria-label="Jobs it fits">
+              <div className={bold["sectionHead"]}>
+                <h2 className={bold["sectionLabel"]}>Jobs it fits</h2>
+                <span className={bold["sectionCount"]}>
+                  {Math.min(row.fits.length, 5)}
+                </span>
+              </div>
+              <ul className={bold["rows"]}>
+                {row.fits.slice(0, 5).map((fit) => (
+                  <li key={fit.id}>
+                    <Link href={fit.href} className={bold["row"]}>
+                      <span className={bold["rowName"]}>{fit.name}</span>
+                      <span className={bold["rowMeta"]}>{fit.from}</span>
+                      {fit.score ? (
+                        <span className={bold["rowStatus"]}>
+                          meets {fit.score.met} of {fit.score.of}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {selling.length > 0 ? (
+            <section
+              id="selling"
+              className={bold["section"]}
+              aria-label="Selling to government"
+            >
+              <div className={bold["sectionHead"]}>
+                <h2 className={bold["sectionLabel"]}>Selling to government</h2>
+                <span className={bold["sectionCount"]}>
+                  {sellingReady} of {selling.length} ready
+                </span>
+              </div>
+              <ul className={bold["rows"]}>
+                {selling.map((call) => (
+                  <li key={call.id}>
+                    <details className={bold["rule"]}>
+                      <summary className={bold["row"]}>
+                        <span className={bold["rowName"]}>{call.name}</span>
+                        <span className={bold["rowMeta"]}>
+                          {call.from.split(" · ")[0]}
+                        </span>
+                        <span
+                          className={bold["rowStatus"]}
+                          data-tone={call.state.tone}
+                        >
+                          {stateWord(call.state.word)}
+                        </span>
+                        <Icon name="chevronDown" size={14} />
+                      </summary>
+                      <CallDetail
+                        call={call}
+                        model={model}
+                        actions={actions}
+                        facts={false}
+                      />
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </div>
 
         {/* Removing drops the project and what it gathered, so it is asked twice. */}
         <ConfirmDialog
