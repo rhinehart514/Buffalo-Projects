@@ -1,4 +1,4 @@
-import { listBuilders } from "@/builders/service";
+import { listBuildersForAdmin } from "@/builders/service";
 import type { Builder } from "@/domain/builderContract";
 import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
@@ -22,6 +22,8 @@ function toAdminBuilder(builder: Builder) {
     showInDirectory: builder.showInDirectory,
     logVisible: builder.logVisible,
     openTo: builder.openTo,
+    avatarUrl: builder.avatarUrl,
+    githubUsername: builder.githubUsername,
     createdAt: builder.createdAt,
     lastActiveAt: builder.lastActiveAt,
   };
@@ -37,8 +39,17 @@ export async function GET(request: Request) {
   }
 
   try {
-    const builders = await listBuilders();
-    return jsonResponse(builders.map(toAdminBuilder));
+    const { builders, skipped } = await listBuildersForAdmin();
+    if (skipped > 0) {
+      logger.warn("Admin builder list skipped malformed documents", {
+        skipped,
+      });
+    }
+    return jsonResponse(builders.map(toAdminBuilder), {
+      // The body stays the plain list it has always been; this header says
+      // how many stored documents could not be read and were left out.
+      headers: { "x-skipped-records": String(skipped) },
+    });
   } catch (err) {
     logger.error("Error listing builders:", err);
     return jsonResponse({ error: "Failed to list builders" }, { status: 500 });
