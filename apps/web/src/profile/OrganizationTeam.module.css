@@ -100,9 +100,11 @@
   text-decoration: none;
 }
 
-a.rowName:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  a.rowName:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .rowFacts,

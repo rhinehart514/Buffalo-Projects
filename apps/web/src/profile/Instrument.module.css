@@ -1534,8 +1534,15 @@ a.name:focus-visible,
   color: var(--color-ink-2);
 }
 
-.result[data-state="none"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
+.result[data-state="none"]:focus-visible,
+.result[data-state="none"][aria-expanded="true"] {
   color: var(--color-ink);
+}
+
+@media (hover: hover) {
+  .result[data-state="none"]:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* Never run, running and stale are not your move: neutral, carried by the
@@ -1604,13 +1611,26 @@ a.name:focus-visible,
   display: none;
 }
 
-.result:is(:hover, :focus-visible) .resultSub[data-empty] [data-idle] {
+.result:focus-visible .resultSub[data-empty] [data-idle] {
   display: none;
 }
 
-.result:is(:hover, :focus-visible) .resultSub[data-empty] [data-hint] {
+@media (hover: hover) {
+  .result:hover .resultSub[data-empty] [data-idle] {
+    display: none;
+  }
+}
+
+.result:focus-visible .resultSub[data-empty] [data-hint] {
   display: inline;
   color: var(--color-link);
+}
+
+@media (hover: hover) {
+  .result:hover .resultSub[data-empty] [data-hint] {
+    display: inline;
+    color: var(--color-link);
+  }
 }
 
 .result[data-state="failed"] .resultSub {
@@ -2523,8 +2543,14 @@ a.name:focus-visible,
   animation: said-runs var(--said-for, 4200ms) linear both;
 }
 
-.capsule[data-said]:is(:hover, :focus-within)::after {
+.capsule[data-said]:focus-within::after {
   animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .capsule[data-said]:hover::after {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes said-runs {

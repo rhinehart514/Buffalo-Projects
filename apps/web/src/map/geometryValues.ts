@@ -1,5 +1,7 @@
 import type { PublicMapFieldItem, PublicMapGeometry } from "./types";
 
+import { initials } from "@/components/ui/initials";
+
 export function mapGeometryLocationKey(geometry: PublicMapGeometry): string {
   return [
     geometry.precision,
@@ -13,15 +15,7 @@ export function markerInitials(
   item: Pick<PublicMapFieldItem, "kind" | "title" | "organization">,
 ): string {
   const name = item.kind === "job" ? item.title : item.organization;
-  return (
-    name
-      .replace(/^Hosted by\s+/i, "")
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((word) => word[0]?.toLocaleUpperCase() ?? "")
-      .join("") || "•"
-  );
+  return initials(name.replace(/^Hosted by\s+/i, "")) || "•";
 }
 
 export function itemGeometries(

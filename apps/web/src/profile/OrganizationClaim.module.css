@@ -79,9 +79,11 @@
   text-decoration: none;
 }
 
-.outcomeName:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .outcomeName:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .outcomeName:focus-visible {

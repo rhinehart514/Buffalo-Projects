@@ -80,6 +80,7 @@ export function VouchDoneState({
                     type="button"
                     variant="secondary"
                     size="md"
+                    widest="Copy link"
                     onClick={() =>
                       void copy(
                         new URL(takeBackPath, window.location.origin).href,

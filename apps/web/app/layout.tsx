@@ -58,10 +58,19 @@ export const metadata: Metadata = publicPageMetadata({
   },
 });
 
+// viewport-fit=cover makes env(safe-area-inset-*) real: without it every
+// inset is 0 and the map sheet, consent banner and toasts sit under the home
+// indicator. resizes-content lets the Android keyboard shrink the layout, so
+// the map's 100dvh shell and bottom-pinned fields stay above it. The site is
+// light only, so one theme color serves both schemes: the card white of the
+// top bar every phone page starts under. Zoom stays on.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: FOUNDATIONS.canvas,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  colorScheme: "light",
+  themeColor: FOUNDATIONS.card,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -76,6 +85,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="antialiased">
         <script
           dangerouslySetInnerHTML={{ __html: ANALYTICS_CONSENT_STORED_SCRIPT }}
+        />
+        {/* The folded sidebar (PublicShell's SIDEBAR_STORAGE_KEY), read before
+            paint so the page never renders wide and then slides left. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("bp:sidebar")==="rail")document.documentElement.setAttribute("data-sidebar","rail")}catch(e){}`,
+          }}
         />
         {/* This runs from server-rendered HTML before Next hydrates. Returning
               visitors may still have the retired CacheFirst worker, which can

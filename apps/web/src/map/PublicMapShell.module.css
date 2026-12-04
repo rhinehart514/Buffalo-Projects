@@ -1,7 +1,6 @@
 .shell {
   /* The site bar sits above the map; the workspace starts under it. */
   --map-frame-height: var(--layout-nav-offset);
-  --map-workspace-width: clamp(360px, 33vw, 480px);
   --map-radius-control: var(--radius-control);
   position: relative;
   display: block;
@@ -12,14 +11,26 @@
   background: var(--color-canvas);
   color: var(--color-ink);
 }
-.shell[data-lens="job"] {
-  --map-workspace-width: clamp(400px, 43vw, 640px);
+/* The map is an app, not a document: a drag past the list's end or on the
+   bar must not pull-to-refresh or rubber-band the whole page. Reading pages
+   keep both. */
+:global(html):has(.shell),
+:global(body):has(.shell) {
+  overscroll-behavior: none;
 }
-.shell[data-lens="event"] {
-  --map-workspace-width: clamp(400px, 40vw, 560px);
+/* No consent strip, no lift. The strip raises this on html while it shows
+   (a more specific rule), and the view toggle rises by it. */
+:global(html):has(.shell) {
+  --bp-consent-offset: 0px;
 }
+/* One width for every lens: when the panel resized per lens, the lens
+   tabs slid out from under the pointer on every switch (40 to 120px at
+   1440). Wider windows already share one width below. */
+.shell,
+.shell[data-lens="job"],
+.shell[data-lens="event"],
 .shell[data-cohorts="true"] {
-  --map-workspace-width: clamp(400px, 38vw, 560px);
+  --map-workspace-width: clamp(400px, 40vw, 560px);
 }
 
 .frameActions {
@@ -59,7 +70,7 @@
   height: 16px;
 }
 .discoveryHeading h1 {
-  max-width: 16ch;
+  max-width: calc(16 * var(--ch-display));
   font-size: clamp(var(--text-page), 2.7vw, 40px);
   line-height: var(--leading-snug);
   font-weight: var(--font-weight-medium);
@@ -67,7 +78,7 @@
   text-wrap: balance;
 }
 .discoveryHeading p {
-  max-width: 35ch;
+  max-width: calc(35 * var(--ch));
   margin-top: 12px;
   color: var(--color-ink-2);
   font-size: var(--text-body);
@@ -127,8 +138,8 @@
   font-size: var(--text-meta);
 }
 .viewControls button[aria-pressed="true"] {
-  color: var(--color-link);
-  background: var(--color-live-tint);
+  color: var(--color-ink);
+  background: var(--color-hover);
 }
 .resultsList {
   flex: 1;
@@ -137,6 +148,14 @@
   overscroll-behavior: contain;
   padding: 0 24px 24px;
   scrollbar-width: thin;
+  /* Rows fade into the panel's foot instead of being sliced by it. The 16px
+     fade sits over the bottom padding (16 or 24), so the last row is whole
+     at the end. */
+  mask-image: linear-gradient(
+    to bottom,
+    var(--color-black) calc(100% - 16px),
+    transparent
+  );
 }
 .resultsList ol,
 .openingPreview ul {
@@ -196,7 +215,7 @@
 }
 .mapQuestions dd {
   margin: 2px 0 0;
-  max-width: 62ch;
+  max-width: calc(62 * var(--ch));
   font-size: var(--text-meta);
   line-height: var(--leading-body);
   color: var(--color-ink-2);
@@ -236,11 +255,20 @@
 .resultItem {
   position: relative;
   isolation: isolate;
+  /* A list of a thousand rows paints only those near the screen; every row
+     stays in the markup for crawlers and find-in-page. Containment clips at
+     the row's edge, so the row carries the hover ground's 12px itself. */
+  margin-inline: -12px;
+  padding-inline: 12px;
+  content-visibility: auto;
+  /* The common row's real height (a title and three lines), so a row that
+     renders as it nears the screen doesn't move the rows around it. */
+  contain-intrinsic-size: auto 135px;
 }
 .resultItem::before {
   position: absolute;
   z-index: -1;
-  inset: 4px -12px;
+  inset: 4px 0;
   border-radius: 16px;
   background: var(--color-hover);
   opacity: 0;
@@ -255,9 +283,19 @@
     opacity: 1;
   }
 }
+/* The open row stands on the neutral ground with a 2px blue edge, never a
+   blue-tinted box (design verdict, Dec 1). */
 .resultItem[data-active]::before {
-  background: var(--color-live-tint);
   opacity: 1;
+}
+.resultItem[data-active]::after {
+  position: absolute;
+  inset-block: 20px;
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-action);
+  content: "";
 }
 .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
   display: grid;
@@ -281,6 +319,21 @@
 .resultSelect[data-has-image="false"] {
   grid-template-columns: minmax(0, 1fr);
 }
+/* The list scrolls, so a ring drawn outside the row was sliced off at its
+   top and bottom. The row's own ground carries the ring instead: inside the
+   scroller, on the same 16px corners as hover. */
+/* Transparent, not none: forced-colors mode paints it as the real ring. */
+.resultSelect:is(
+    [data-slot="button"],
+    [data-slot="button-link"]
+  ):focus-visible {
+  outline-color: transparent;
+  outline-offset: -2px;
+}
+.resultItem:has(.resultSelect:focus-visible)::before {
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px var(--color-live);
+}
 .resultIdentity {
   display: grid;
   place-items: center;
@@ -290,6 +343,12 @@
   border: 1px solid var(--color-line);
   border-radius: 12px;
   background: var(--color-card);
+}
+.resultIdentity[data-letters] {
+  background: var(--color-well);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
 }
 .resultIdentity img {
   width: 100%;
@@ -316,9 +375,11 @@
   overflow-wrap: anywhere;
 }
 .resultCopy > span {
+  max-width: 100%;
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
+  overflow-wrap: anywhere;
 }
 .resultCopy .resultKind {
   font-size: var(--text-meta);
@@ -337,7 +398,6 @@
 .resultCopy .resultLocation {
   display: flex;
   align-items: flex-start;
-  flex-wrap: wrap;
   gap: 4px;
   margin-top: 4px;
   font-size: var(--text-meta);
@@ -347,6 +407,9 @@
   width: 16px;
   height: 16px;
   flex: none;
+}
+.resultLocation > span {
+  min-width: 0;
 }
 .resultLocation small {
   font-size: inherit;
@@ -364,7 +427,7 @@
 }
 .saveIcon[data-slot="button"] {
   position: absolute;
-  right: -8px;
+  right: 4px;
   top: 16px;
   width: 44px;
   height: 44px;
@@ -398,7 +461,7 @@
   font-weight: var(--font-weight-medium);
 }
 .emptyState p {
-  max-width: 32ch;
+  max-width: calc(32 * var(--ch));
   font-size: var(--text-body);
   line-height: var(--leading-body);
   color: var(--color-ink-2);
@@ -603,11 +666,18 @@
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
 }
+/* A posting's pasted description can run thousands of characters; four
+   lines here, the whole text on the record's own page. */
 .summary {
+  display: -webkit-box;
   margin-top: 24px;
+  overflow: hidden;
   font-size: var(--text-body);
   line-height: var(--leading-body);
   color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
 }
 .locationDisclosure {
   display: grid;
@@ -816,7 +886,7 @@
   box-shadow: var(--shadow-float);
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  animation: inspectorIn var(--duration-micro) cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: inspectorIn var(--duration-snap) var(--ease-out);
 }
 .saveImportNotice {
   display: flex;
@@ -886,11 +956,13 @@
 .shell[data-display="map"] .mobileViewToggle {
   position: absolute;
   z-index: 30;
-  /* Rises above the consent strip while it is on screen. */
-  bottom: calc(32px + var(--bp-consent-offset, 0px));
-  transition: bottom var(--duration-settle) ease-out;
+  /* Rises above the consent strip while it is on screen, lifted with a
+     transform rather than by moving its bottom edge, so the rise stays off
+     layout. */
+  bottom: 32px;
+  transition: transform var(--duration-settle) var(--ease-out);
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, calc(-1 * var(--bp-consent-offset)));
   display: flex;
   gap: 8px;
 }
@@ -944,7 +1016,8 @@
 @media (max-width: 1023px) and (min-width: 841px) {
   .shell,
   .shell[data-lens="job"],
-  .shell[data-lens="event"] {
+  .shell[data-lens="event"],
+  .shell[data-cohorts="true"] {
     --map-workspace-width: 360px;
   }
   .inspector {
@@ -990,6 +1063,7 @@
     flex: none;
     overflow-y: visible;
     padding-bottom: 96px;
+    mask-image: none;
   }
   .resultToolbar {
     min-height: 44px;
@@ -1026,13 +1100,12 @@
   .shell[data-display="map"] .mobileViewToggle {
     position: absolute;
     z-index: 30;
-    bottom: calc(
-      max(24px, env(safe-area-inset-bottom)) + var(--bp-consent-offset, 0px)
-    );
+    bottom: max(24px, env(safe-area-inset-bottom));
     left: 50%;
     display: flex;
     gap: 8px;
-    transform: translateX(-50%);
+    transform: translate(-50%, calc(-1 * var(--bp-consent-offset)));
+    transition: transform var(--duration-settle) var(--ease-out);
     box-shadow: var(--shadow-float);
   }
   .mobileViewToggle svg {
@@ -1041,7 +1114,10 @@
   }
   .inspector,
   .shell[data-display="list"] .inspector {
-    inset: calc(var(--map-frame-height) + 8px) 8px 8px;
+    inset: calc(var(--map-frame-height) + 8px)
+      max(8px, env(safe-area-inset-right, 0px))
+      max(8px, env(safe-area-inset-bottom, 0px))
+      max(8px, env(safe-area-inset-left, 0px));
     width: auto;
     max-height: none;
   }
@@ -1060,19 +1136,26 @@
     width: 40px;
     height: 40px;
   }
+  .resultItem {
+    contain-intrinsic-size: auto 119px;
+  }
 }
 @media (max-width: 380px) {
   .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
     padding-right: 32px;
   }
 }
+/* Reduced motion: the save notice fades in place. Everything else in the
+   shell already answers it (arrivals are opt-in below, and the global rule
+   keeps transitions to opacity and color). */
 @media (prefers-reduced-motion: reduce) {
-  .shell *,
-  .shell *::before,
-  .shell *::after {
-    animation: none !important;
-    transition-duration: 0s !important;
-    scroll-behavior: auto !important;
+  .saveNotice {
+    animation-name: noticeFade;
+  }
+}
+@keyframes noticeFade {
+  from {
+    opacity: 0;
   }
 }
 @media (forced-colors: active) {
@@ -1245,13 +1328,10 @@
     animation-delay: 0ms;
   }
   .resultItem[data-arrives]:nth-child(2) {
-    animation-delay: var(--duration-micro);
+    animation-delay: var(--duration-stagger);
   }
   .resultItem[data-arrives]:nth-child(3) {
-    animation-delay: var(--duration-micro);
-  }
-  .resultItem[data-arrives]:nth-child(4) {
-    animation-delay: var(--duration-micro);
+    animation-delay: calc(2 * var(--duration-stagger));
   }
   .resultItem:focus-within {
     animation: none;
@@ -1285,7 +1365,7 @@
 
 @keyframes savedArrival {
   from {
-    scale: 0.8;
+    scale: 0.9;
   }
   to {
     scale: 1;

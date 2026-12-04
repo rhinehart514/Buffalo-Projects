@@ -24,6 +24,7 @@ import { SaveSearchCard } from "@/alerts/SaveSearchCard";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button } from "@/components/ui/Button";
 import { LinkPending } from "@/components/ui/LinkPending";
+import { monogram } from "@/components/ui/Mark";
 import { ArrowRight, ChevronRight, X } from "@/icons";
 import {
   groupRequisitions,
@@ -63,15 +64,6 @@ function count(value: number, [one, many]: Noun) {
   return `${value.toLocaleString("en-US")} ${value === 1 ? one : many}`;
 }
 
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0] ?? "")
-    .join("")
-    .toUpperCase();
-}
-
 /** Month over day, the way a printed ticket reads. */
 function DateTile({
   date,
@@ -98,12 +90,22 @@ function DateTile({
 }
 
 function Mark({ image, name }: { image: SearchImage | null; name: string }) {
+  // A logo that fails to load leaves the letters, never a broken image.
+  const [failed, setFailed] = useState<string | null>(null);
+  const logo = image && image.src !== failed ? image : null;
   return (
-    <span className={styles["mark"]} data-logo={Boolean(image) || undefined}>
-      {image ? (
-        <Image src={image.src} alt="" width={36} height={36} sizes="36px" />
+    <span className={styles["mark"]} data-logo={Boolean(logo) || undefined}>
+      {logo ? (
+        <Image
+          src={logo.src}
+          alt=""
+          width={36}
+          height={36}
+          sizes="36px"
+          onError={() => setFailed(logo.src)}
+        />
       ) : (
-        initials(name)
+        monogram(name)
       )}
     </span>
   );

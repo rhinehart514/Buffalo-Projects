@@ -3,6 +3,7 @@
 
 import type { PendingQuestion, TableRow, Tone } from "./contracts";
 
+import { initials } from "@/components/ui/initials";
 import {
   agreementNote,
   exchangeQuestion,
@@ -87,20 +88,7 @@ export function person(
   };
 }
 
-/**
- * Up to two letters from a name: the first character of its first two words
- * that start with a letter or number. A parenthetical, an emoji or a bare
- * symbol never stands in for a word.
- */
-export function initials(name: string): string {
-  return name
-    .replace(/\([^)]*\)?/gu, " ")
-    .split(/\s+/)
-    .filter((word) => /^[\p{L}\p{N}]/u.test(word))
-    .slice(0, 2)
-    .map((word) => Array.from(word)[0]?.toUpperCase() ?? "")
-    .join("");
-}
+export { initials };
 
 export function ago(iso: string, nowMs: number): string {
   const minutes = Math.max(0, Math.floor((nowMs - Date.parse(iso)) / 60_000));

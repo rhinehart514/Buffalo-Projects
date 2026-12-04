@@ -8,7 +8,7 @@ import type { Transition, Variants } from "motion/react";
 
 import { DURATION, EASE, FOUNDATIONS } from "@/tokens/foundations";
 
-// Settle: enter decelerates hard, exit accelerates away, move is symmetric.
+// Settle: enter decelerates hard, exit leaves fast and shorter, move is symmetric.
 
 export { EASE };
 
@@ -98,7 +98,7 @@ export const enter: IntentToken = withResolve(
     exit: {
       opacity: 0,
       y: -TRAVEL.enter,
-      transition: { duration: DURATION.exit, ease: EASE.in },
+      transition: { duration: DURATION.exit, ease: EASE.out },
     },
   },
   {
@@ -108,8 +108,8 @@ export const enter: IntentToken = withResolve(
   },
 );
 
-// exit — content leaves: easeIn, faster than enter, no travel back.
-const exitTransition: Transition = { duration: DURATION.exit, ease: EASE.in };
+// exit — content leaves: ease-out, shorter than enter, small travel.
+const exitTransition: Transition = { duration: DURATION.exit, ease: EASE.out };
 const exit: IntentToken = withResolve(
   exitTransition,
   {
@@ -157,7 +157,7 @@ const settle: IntentToken = withResolve(
     exit: {
       y: -TRAVEL.settle,
       opacity: 0,
-      transition: { duration: DURATION.exit, ease: EASE.in },
+      transition: { duration: DURATION.exit, ease: EASE.out },
     },
   },
   {
@@ -176,7 +176,7 @@ export const emphasize: IntentToken = withResolve(
     exit: {
       scale: 0.96,
       opacity: 0,
-      transition: { duration: DURATION.exit, ease: EASE.in },
+      transition: { duration: DURATION.exit, ease: EASE.out },
     },
   },
   {
@@ -216,7 +216,7 @@ const catchVariants: Variants = {
   exit: {
     opacity: 0,
     y: -TRAVEL.enter,
-    transition: { duration: DURATION.exit, ease: EASE.in },
+    transition: { duration: DURATION.exit, ease: EASE.out },
   },
 };
 const catchReduced: Variants = {
@@ -248,7 +248,7 @@ const revealVariants: Variants = {
   animate: { opacity: 1, y: 0, transition: settleTransition },
   exit: {
     opacity: 0,
-    transition: { duration: DURATION.exit, ease: EASE.in },
+    transition: { duration: DURATION.exit, ease: EASE.out },
   },
 };
 const revealReduced: Variants = {

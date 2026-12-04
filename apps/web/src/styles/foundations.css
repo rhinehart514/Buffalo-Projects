@@ -65,7 +65,8 @@
   --font-*: initial;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-display:
-    var(--font-cal-sans), var(--font-geist), ui-sans-serif, sans-serif;
+    var(--font-cal-sans), "Cal Sans Fallback", var(--font-geist), ui-sans-serif,
+    sans-serif;
 
   --text-*: initial;
   --text-micro: 0.6875rem; /* 11 uppercase labels */
@@ -124,8 +125,13 @@
 
   /* Motion */
   --ease-*: initial;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* Strong ease-out: starts fast, so the moment you watch lands first. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Leaving is still a response: it starts fast too, it is only shorter.
+     Never an ease-in, which holds still at the start of a close. */
+  --ease-exit: cubic-bezier(0.23, 1, 0.32, 1);
+  /* A sheet or drawer travelling its own height. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-snap: linear(
     0,
     0.116,
@@ -172,6 +178,11 @@
     1.002,
     1
   );
+
+  /* Bare transition utilities (transition, transition-colors) use the
+     house curve and the hover beat, not Tailwind's 150ms ease-in-out. */
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 
   --animate-*: initial;
   --animate-fade-in: fade-in var(--duration-settle) var(--ease-out);
@@ -223,12 +234,18 @@
   --duration-snap: 160ms; /* press, pill switch, with --ease-snap */
   --duration-settle: 220ms; /* drawer and modal enter, with --ease-settle */
   --duration-exit: 120ms; /* drawer and menu close, with --ease-exit */
+  --duration-stagger: 40ms; /* between siblings arriving together */
 
   --size-tag: 24px;
   --size-control: 32px;
   --size-input: 36px;
   --size-cta: 40px;
   --size-touch: 44px;
+
+  /* The smallest type a field may have on a touch screen: below it iOS
+     zooms the page on focus. Pixels: it is iOS's fixed threshold, not a
+     step on the type scale. */
+  --text-field-touch: 16px;
 
   --layout-nav-height: 3.5rem; /* public top bar */
 
@@ -240,8 +257,15 @@
   --page-bottom: 7.5rem; /* below the last section */
   --page-rail: var(--container-rail); /* 320 side column, from 1024 */
   --page-rail-gap: 3rem; /* between the column and the rail */
-  --page-measure: 70ch; /* longest line of running text */
+  --page-measure: calc(70 * var(--ch)); /* longest line of running text */
   --page-max: var(--container-page); /* the frame stops growing */
+
+  /* One ch of each face, in em. A bare ch is measured from whichever face
+     has loaded, so a 35ch line ran 14% narrower until Geist arrived and then
+     rewrapped, moving everything under it. Measures written as
+     calc(35 * var(--ch)) hold from the first frame. */
+  --ch: 0.663em; /* Geist */
+  --ch-display: 0.614em; /* Cal Sans */
 
   --z-rail: 10; /* sticky rail and header */
   --z-popover: 20;
@@ -250,13 +274,22 @@
   --z-toast: 50;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --duration-micro: 0ms;
-    --duration-snap: 0ms;
-    --duration-settle: 0ms;
-    --duration-exit: 0ms;
-  }
+/* Reduced motion keeps these durations: fades and color changes still ease.
+   What it drops is travel, in globals.css. */
+
+/* next/font has no metrics for Cal Sans, so it ships no matched fallback and
+   every heading reflowed when the face arrived (names wrapped to two lines,
+   then snapped to one). Arial sized to Cal Sans's own metrics holds each line
+   where Cal Sans will put it. Generated with Capsize from the latin woff2
+   (unitsPerEm 1000, ascent 1000, descent -300, xWidthAvg 442); regenerate if
+   the face changes, never hand-tune. */
+@font-face {
+  font-family: "Cal Sans Fallback";
+  src: local("Arial");
+  size-adjust: 99.15%;
+  ascent-override: 100.86%;
+  descent-override: 30.26%;
+  line-gap-override: 0%;
 }
 
 @layer base {

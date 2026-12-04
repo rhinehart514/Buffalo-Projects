@@ -273,9 +273,11 @@
   text-decoration: none;
 }
 
-.composerSaid a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .composerSaid a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .composerSaid a:focus-visible {
@@ -676,6 +678,8 @@ summary.row:focus-visible {
   text-decoration: none;
 }
 
-.domain:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .domain:hover {
+    text-decoration: underline;
+  }
 }

@@ -36,11 +36,11 @@ export const DURATION = {
   exit: 0.12,
 } as const;
 
-/** Cubic-bezier control points, for Motion. */
+/** Cubic-bezier control points, for Motion. Mirrors the --ease-* values in
+ * foundations.css. There is no ease-in: exits use `out`, only shorter. */
 export const EASE = {
-  out: [0.2, 0.8, 0.2, 1],
-  in: [0.4, 0, 1, 1],
-  inOut: [0.4, 0, 0.2, 1],
+  out: [0.23, 1, 0.32, 1],
+  inOut: [0.77, 0, 0.175, 1],
   gentle: [0.22, 1, 0.36, 1],
 } as const;
 

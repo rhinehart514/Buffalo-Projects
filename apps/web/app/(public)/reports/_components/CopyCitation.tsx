@@ -7,7 +7,11 @@ import { Button } from "@/components/ui/Button";
 export function CopyCitation({ text, label }: { text: string; label: string }) {
   const { copied, copy } = useClipboard();
   return (
-    <Button variant="secondary" onClick={() => void copy(text)}>
+    <Button
+      variant="secondary"
+      widest={label.length > "Copied".length ? label : "Copied"}
+      onClick={() => void copy(text)}
+    >
       <span aria-live="polite">{copied ? "Copied" : label}</span>
     </Button>
   );

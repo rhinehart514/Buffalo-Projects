@@ -66,9 +66,11 @@
   text-decoration-color: var(--color-line-strong);
   text-underline-offset: 0.25em;
 }
-.notListed a:hover,
-.emptyLink:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  .notListed a:hover,
+  .emptyLink:hover {
+    text-decoration-color: currentColor;
+  }
 }
 .empty {
   display: grid;

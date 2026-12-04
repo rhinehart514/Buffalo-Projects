@@ -8,20 +8,12 @@
 
 import { useState } from "react";
 
+import { monogram } from "./initials";
 import { missedPictures, shownPictures, type PictureState } from "./OwnPicture";
 
-const SIZES = { sm: 24, md: 40, lg: 64 } as const;
+export { monogram } from "./initials";
 
-/** Two letters for a mark: "Kaleida Health" is KH, "Wegmans" is WE. */
-export function monogram(name: string): string {
-  const words = name.split(/[\s/&-]+/u).filter((word) => /^\p{L}/u.test(word));
-  const first = words[0] ?? name;
-  return (
-    words.length > 1
-      ? `${first.slice(0, 1)}${words[1]!.slice(0, 1)}`
-      : first.slice(0, 2)
-  ).toUpperCase();
-}
+const SIZES = { sm: 24, md: 40, lg: 64 } as const;
 
 export function Mark({
   name,
