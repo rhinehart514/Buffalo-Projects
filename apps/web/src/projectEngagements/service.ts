@@ -920,7 +920,14 @@ async function publicParty(
     handle &&
     !isBuilderAccountDisabled(person.data() ?? {}) &&
     publicCreditOwnerIsPublic(person.data() ?? {})
-    ? { kind, id, name, path: `/b/${encodeURIComponent(handle)}` }
+    ? {
+        kind,
+        id,
+        name,
+        // While builder pages are closed (PUBLIC_PROFILES_OPEN) the page
+        // 404s, so the name stands without a link.
+        path: publicProfilesOpen() ? `/b/${encodeURIComponent(handle)}` : null,
+      }
     : null;
 }
 
@@ -963,7 +970,11 @@ function builderCounterpart(data: DocumentData | undefined): {
   path: string | null;
 } {
   const { name, handle } = builderOf(data);
-  return { name, path: handle ? `/b/${encodeURIComponent(handle)}` : null };
+  // A name links only to a page that opens: builder pages are open
+  // (PUBLIC_PROFILES_OPEN) and this person's page is public.
+  const linked =
+    handle && publicProfilesOpen() && publicCreditOwnerIsPublic(data ?? {});
+  return { name, path: linked ? `/b/${encodeURIComponent(handle)}` : null };
 }
 
 function organizationCounterpart(stored: DocumentSnapshot | undefined): {
@@ -1074,7 +1085,8 @@ async function engagementViews(
         viewer,
         counterpart,
         projectTitle: title.success ? title.data.title : "A removed project",
-        projectPath: paths[index]?.path ?? null,
+        // The page 404s while builder pages are closed; the title still reads.
+        projectPath: publicProfilesOpen() ? (paths[index]?.path ?? null) : null,
       },
     ];
   });
