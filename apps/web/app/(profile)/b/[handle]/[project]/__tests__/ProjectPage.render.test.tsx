@@ -230,6 +230,43 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     expect(cafe).toHaveTextContent("Confirmed");
   });
 
+  it("opens the ask a link names on its answer, which #respond reaches", () => {
+    // responseUrl and the asks panel both point at #respond; without the
+    // anchor the button did nothing and an emailed link landed on the top.
+    render(
+      <ProjectPage
+        builder={builder}
+        project={{
+          ...project,
+          privacy: "public",
+          asks: [
+            {
+              kind: "need",
+              reach: null,
+              updatedAt: "2026-11-01T12:00:00.000Z",
+              revision: 1,
+              id: "now",
+              title: "Free setup help",
+              text: "An hour on the menu import.",
+              expiresOn: "2026-12-20",
+              status: "open",
+              resolution: null,
+              url: "https://buffaloprojects.com/asks/now",
+              responseUrl: "https://buffaloprojects.com/asks/now#respond",
+            },
+          ],
+        }}
+        vouches={[]}
+        workEntries={[]}
+        handle="jordan"
+        builderHref="/b/jordan"
+        gitHubActivity={null}
+        focusAskId="now"
+      />,
+    );
+    expect(document.getElementById("respond")).not.toBeNull();
+  });
+
   it("shows approved asks as they stand, open or ended, with how an ended one ended", () => {
     const ask = {
       kind: "need" as const,

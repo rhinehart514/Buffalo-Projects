@@ -166,7 +166,7 @@ describe("OwnerSwitch", () => {
     const writes = api();
     renderSwitch(writes);
     const bar = await screen.findByRole("region", {
-      name: /only you see this bar/u,
+      name: /only you see this/u,
     });
     expect(within(bar).getByText("Only you can see this page")).toBeVisible();
     await userEvent.click(within(bar).getByRole("button", { name: "Publish" }));

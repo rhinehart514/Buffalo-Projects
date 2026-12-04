@@ -116,7 +116,9 @@ describe("AskPeek", () => {
       screen
         .getByRole("link", { name: "Respond privately" })
         .getAttribute("href"),
-    ).toBe("/asks/ask_1#respond");
+      // The panel sits at /asks/ask_1 already; a bare #respond only moved
+      // the hash and the button did nothing. The query makes it a visit.
+    ).toBe("/asks/ask_1?respond#respond");
   });
 
   it("says so when the ask is no longer public", () => {
