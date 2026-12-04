@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
+import { relativeTime } from "../components/AdminAtoms";
+
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Row, Rows } from "@/components/ui/Rows";
@@ -251,9 +253,9 @@ export function EmployerReadsTab() {
                 key={read.id}
                 lead={`${read.organizationName} · ${read.recipientEmail}`}
                 detail={[
-                  `Made ${read.createdAt.slice(0, 10)}`,
+                  `Made ${relativeTime(read.createdAt)}`,
                   read.firstOpenedAt
-                    ? `opened ${read.firstOpenedAt.slice(0, 10)}`
+                    ? `opened ${relativeTime(read.firstOpenedAt)}`
                     : null,
                   `${read.asked} asked`,
                   DOMAIN_WORDS[read.domain] || null,

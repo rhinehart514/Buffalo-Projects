@@ -8,11 +8,13 @@ import {
   ADMIN_TR_CLASS,
   AdminStatus,
   AdminToolbar,
+  adminFace,
   formatTimestamp,
 } from "../components/AdminAtoms";
 
 import type { CohortInterestWire } from "./cohortTypes";
 
+import { Face } from "@/components/ui/Face";
 import { Tag } from "@/components/ui/Tag";
 import { cn } from "@/lib/utils";
 
@@ -94,7 +96,16 @@ export function InterestsSection({
               return (
                 <tr key={interest.id} className={ADMIN_TR_CLASS}>
                   <td className={cn(ADMIN_TD_CLASS, "font-medium text-ink")}>
-                    {removed ? "Removed" : interest.name || "—"}
+                    {removed ? (
+                      "Removed"
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        <Face
+                          person={adminFace(interest.name || interest.email)}
+                        />
+                        {interest.name || "—"}
+                      </span>
+                    )}
                   </td>
                   <td className={cn(ADMIN_TD_CLASS, "text-ink")}>
                     {removed ? "Removed" : interest.email}

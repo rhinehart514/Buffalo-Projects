@@ -11,8 +11,10 @@ import {
   ADMIN_TR_CLASS,
   AdminStatus,
   formatTimestamp,
+  relativeTime,
 } from "../components/AdminAtoms";
 
+import { Freshness } from "@/components/ui/Freshness";
 import { DemandReportSchema, type DemandReport } from "@/demand/contracts";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { cn } from "@/lib/utils";
@@ -86,10 +88,26 @@ export function DemandTab() {
 
   return (
     <div className="min-w-0 font-sans">
-      <div className="mb-6">
+      <div className="mb-6 grid gap-1">
+        <p className="flex items-center gap-2 text-meta text-ink-3">
+          <Freshness
+            size="sm"
+            state={
+              Date.now() - Date.parse(report.generatedAt) < 36 * 3_600_000
+                ? "current"
+                : "stale"
+            }
+            label={
+              Date.now() - Date.parse(report.generatedAt) < 36 * 3_600_000
+                ? "Written by the last daily refresh"
+                : "Not rewritten by a recent refresh"
+            }
+          />
+          Updated {relativeTime(report.generatedAt)},{" "}
+          {formatTimestamp(report.generatedAt)}
+        </p>
         <p className="max-w-(--page-measure) text-body text-ink-2 tabular-nums">
           {searches(report.searches)} from {report.since} to {report.until}.
-          Updated {formatTimestamp(report.generatedAt)}.
           {report.classifier === "none"
             ? " Intents were not classified on this run."
             : ""}

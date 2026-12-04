@@ -6,10 +6,11 @@ import {
   AdminStatus,
   AdminToolbar,
   formatTimestamp,
+  relativeTime,
 } from "../components/AdminAtoms";
 
 import { FilterToggleGroup } from "@/components/ui/Filter";
-import { Tag } from "@/components/ui/Tag";
+import { StatusWord } from "@/components/ui/StatusWord";
 import { Toggle } from "@/components/ui/toggle";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { logger } from "@/utils/logger";
@@ -24,14 +25,14 @@ interface AdminLog {
 
 type LogCategory = "auth" | "cron" | "webhook" | "error";
 
-function levelTone(level: string): "danger" | "warning" | "muted" {
+function levelTone(level: string): "failed" | "building" | "idle" {
   if (level === "error") {
-    return "danger";
+    return "failed";
   }
   if (level === "warn" || level === "warning") {
-    return "warning";
+    return "building";
   }
-  return "muted";
+  return "idle";
 }
 
 export function LogsTab() {
@@ -106,7 +107,11 @@ export function LogsTab() {
           </FilterToggleGroup>
         }
       >
-        {loading ? "" : `${logs.length} entries`}
+        {loading
+          ? ""
+          : logs[0]?.createdAt
+            ? `${logs.length} entries, newest ${relativeTime(logs[0].createdAt)}`
+            : `${logs.length} entries`}
       </AdminToolbar>
 
       {loading ? (
@@ -117,7 +122,9 @@ export function LogsTab() {
         </AdminStatus>
       ) : logs.length === 0 ? (
         <AdminStatus kind="empty">
-          No log entries match your filters.
+          {category
+            ? `Nothing logged under ${category} yet.`
+            : "Nothing logged yet. Sign-ins, scheduled runs and webhooks write here."}
         </AdminStatus>
       ) : (
         <ul className="border-t border-line">
@@ -125,18 +132,26 @@ export function LogsTab() {
             return (
               <li
                 key={log.id}
-                className="flex items-center gap-3 border-b border-line py-2 text-body"
+                className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 border-b border-line py-2 text-body sm:grid-cols-[3.5rem_5rem_minmax(0,1fr)_auto]"
               >
-                <Tag tone={levelTone(log.level)} size="sm">
-                  {log.level}
-                </Tag>
-                {log.category && <Tag size="sm">{log.category}</Tag>}
-                <p className="min-w-0 flex-1 truncate text-ink">
-                  {log.message}
-                </p>
-                <span className="shrink-0 text-meta whitespace-nowrap text-ink-3">
-                  {formatTimestamp(log.createdAt)}
+                <span className="text-meta">
+                  <StatusWord status={levelTone(log.level)}>
+                    {log.level.charAt(0).toUpperCase() + log.level.slice(1)}
+                  </StatusWord>
                 </span>
+                <span className="hidden text-meta text-ink-3 capitalize sm:block">
+                  {log.category ?? ""}
+                </span>
+                <p className="min-w-0 truncate text-ink">{log.message}</p>
+                <time
+                  dateTime={log.createdAt ?? undefined}
+                  className="shrink-0 text-meta whitespace-nowrap text-ink-3 tabular-nums"
+                >
+                  {relativeTime(log.createdAt)}
+                  <span className="sr-only">
+                    , {formatTimestamp(log.createdAt)}
+                  </span>
+                </time>
               </li>
             );
           })}

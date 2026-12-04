@@ -52,6 +52,9 @@ const UsersTab = dynamic(() =>
 const VouchesTab = dynamic(() =>
   import("./tabs/VouchesTab").then((mod) => mod.VouchesTab),
 );
+const OverviewTab = dynamic(() =>
+  import("./tabs/OverviewTab").then((mod) => mod.OverviewTab),
+);
 const AdminWaitlist = dynamic(() =>
   import("@/waitlist/ui/AdminWaitlist").then((mod) => mod.AdminWaitlist),
 );
@@ -78,6 +81,7 @@ export function AdminDashboard() {
   const [builders, setBuilders] = useState<BuilderItem[]>([]);
   const [buildersLoading, setBuildersLoading] = useState(false);
   const [buildersError, setBuildersError] = useState<string | null>(null);
+  const [buildersSkipped, setBuildersSkipped] = useState(0);
 
   useEffect(() => {
     if (!uid) {
@@ -125,6 +129,7 @@ export function AdminDashboard() {
       if (res.ok) {
         const data = (await res.json()) as BuilderItem[];
         setBuilders(data);
+        setBuildersSkipped(Number(res.headers.get("x-skipped-records") ?? 0));
       } else {
         setBuildersError("Could not load builder access records.");
       }
@@ -260,11 +265,14 @@ export function AdminDashboard() {
   return (
     <AdminFrame current={tab}>
       <div id={`admin-panel-${tab}`} className="grid min-w-0 gap-10">
+        {tab === "overview" && <OverviewTab />}
+
         {tab === "users" && (
           <UsersTab
             builders={builders}
             buildersLoading={buildersLoading}
             buildersError={buildersError}
+            buildersSkipped={buildersSkipped}
             onRetry={() => void reloadBuilders()}
             onSuspendBuilder={(b) => {
               const isSuspended = b.status === "suspended";
@@ -298,6 +306,7 @@ export function AdminDashboard() {
             builders={builders}
             buildersLoading={buildersLoading}
             buildersError={buildersError}
+            buildersSkipped={buildersSkipped}
             onRetry={() => void reloadBuilders()}
           />
         )}

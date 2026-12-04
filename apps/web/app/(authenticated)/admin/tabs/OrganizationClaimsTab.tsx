@@ -3,10 +3,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
-import { AdminSection, AdminStatus } from "../components/AdminAtoms";
+import {
+  AdminSection,
+  AdminStatus,
+  relativeTime,
+} from "../components/AdminAtoms";
 
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import { Mark } from "@/components/ui/Mark";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { Textarea } from "@/components/ui/Textarea";
 import { getIdToken } from "@/lib/http/getIdToken";
@@ -81,14 +86,27 @@ function ClaimRow({
   return (
     <li className="border-b border-line py-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h3 className="font-medium text-ink">{claim.organizationSlug}</h3>
-          <p className="mt-1 text-meta text-ink-3">
-            {claim.claimantEmail ?? "Verified account"} ·{" "}
-            {claim.createdAt.slice(0, 10)}
-          </p>
+        <div className="flex min-w-0 items-center gap-3">
+          <Mark name={claim.organizationSlug.replace(/-/gu, " ")} />
+          <div className="min-w-0">
+            <h3 className="font-medium text-ink">
+              <a
+                href={`/organizations/${encodeURIComponent(claim.organizationSlug)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="underline-offset-4 hover:underline"
+              >
+                {claim.organizationSlug}
+              </a>
+            </h3>
+            <p className="text-meta text-ink-3">
+              {claim.claimantEmail ?? "Verified account"}
+            </p>
+          </div>
         </div>
-        <StatusWord status="queued">Pending</StatusWord>
+        <StatusWord status="queued">
+          Asked {relativeTime(claim.createdAt)}
+        </StatusWord>
       </div>
       <p className="mt-2 max-w-(--page-measure) text-body leading-body text-ink-2">
         {claim.reason}

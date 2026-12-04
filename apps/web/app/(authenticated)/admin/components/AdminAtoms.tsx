@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
+import { z } from "zod";
 
 import type { BuilderItem } from "../types";
 
 import { SectionHead } from "@/components/patterns/PageHead";
 import { Button } from "@/components/ui/Button";
+import type { FacePerson } from "@/components/ui/Face";
 import { cn } from "@/lib/utils";
+import { githubPhoto, initials } from "@/profile/modelShared";
 
 // Admin is an operator's tool: sections lie flat on the canvas under their
 // heading, records are rows on a hairline, and nothing is a card in a card.
@@ -181,4 +184,111 @@ export function formatTimestamp(iso: string | null): string {
   } catch {
     return "";
   }
+}
+
+/**
+ * A person as a Face draws them: their own picture when their record holds
+ * one (their avatar, else their GitHub picture), else their initials.
+ */
+export function adminFace(
+  name: string,
+  picture: { avatarUrl?: string | null; githubUsername?: string | null } = {},
+): FacePerson {
+  const photo =
+    picture.avatarUrl ??
+    (picture.githubUsername ? githubPhoto(picture.githubUsername) : null);
+  return { name, initials: initials(name) || "?", photo };
+}
+
+/** "just now", "12 min ago", "5 h ago", "3 d ago", then the date. */
+export function relativeTime(
+  iso: string | null | undefined,
+  nowMs: number = Date.now(),
+): string {
+  if (!iso) {
+    return "";
+  }
+  const at = Date.parse(iso);
+  if (Number.isNaN(at)) {
+    return "";
+  }
+  const minutes = Math.max(0, Math.floor((nowMs - at) / 60_000));
+  if (minutes < 2) {
+    return "just now";
+  }
+  if (minutes < 60) {
+    return `${minutes} min ago`;
+  }
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    return `${hours} h ago`;
+  }
+  const days = Math.floor(hours / 24);
+  if (days < 14) {
+    return `${days} d ago`;
+  }
+  return new Date(at).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+/** Records a read could not parse and left out: said once, never hidden. */
+export function SkippedNote({
+  count,
+  what,
+  consequence = "left out",
+}: {
+  count: number;
+  /** What could not be read, singular and plural. */
+  what: readonly [one: string, many: string];
+  /** What became of it: "left out" says "and is left out". */
+  consequence?: string;
+}) {
+  if (count <= 0) {
+    return null;
+  }
+  return (
+    <p role="status" className="text-meta text-warn-ink tabular-nums">
+      {count.toLocaleString("en-US")} {count === 1 ? what[0] : what[1]} could
+      not be read
+      {consequence === "left out"
+        ? ` and ${count === 1 ? "is" : "are"} left out.`
+        : `; ${consequence}.`}
+    </p>
+  );
+}
+
+/** A stored time as ISO: a string, a Date, or a serialized Timestamp. */
+const storedTimeSchema = z.union([
+  z.string(),
+  z.date().transform((date) => date.toISOString()),
+  z
+    .object({ seconds: z.number().optional(), _seconds: z.number().optional() })
+    .transform((stamp) => {
+      const seconds = stamp.seconds ?? stamp._seconds;
+      return seconds === undefined
+        ? null
+        : new Date(seconds * 1000).toISOString();
+    }),
+]);
+
+export function isoOf(
+  value: string | Date | { seconds?: number; _seconds?: number } | undefined,
+): string | null {
+  const parsed = storedTimeSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
+/** An account status as its tone: fine is quiet, stopped is red. */
+export function builderStatusWord(
+  status: string | undefined,
+): "idle" | "failed" | "building" {
+  if (status === "suspended" || status === "deleted") {
+    return "failed";
+  }
+  if (status === "disabled") {
+    return "building";
+  }
+  return "idle";
 }

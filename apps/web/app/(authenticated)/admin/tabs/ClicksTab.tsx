@@ -12,13 +12,16 @@ import {
   ADMIN_TR_CLASS,
   AdminStatus,
 } from "../components/AdminAtoms";
+import { AdminSeries, byDateAscending } from "../components/AdminSeries";
 
+import { Mark } from "@/components/ui/Mark";
 import { getIdToken } from "@/lib/http/getIdToken";
 import {
   OutboundClickReportSchema,
   type OutboundClickReport,
 } from "@/lib/outboundClickReport";
 import { cn } from "@/lib/utils";
+import { organizationMark } from "@/organizations/marks";
 import { logger } from "@/utils/logger";
 
 function clicks(count: number): string {
@@ -77,17 +80,42 @@ export function ClicksTab() {
   const active = report.days.filter((day) => day.total > 0);
   return (
     <div className="min-w-0 font-sans">
-      <div className="mb-6">
-        <p className="max-w-(--page-measure) text-body text-ink-2 tabular-nums">
-          {clicks(report.total)} from {report.since} to {report.until}; a
-          typical day has {report.medianDaily.toLocaleString("en-US")}. Counts
-          browser navigations once per visitor, listing and link a day;
-          prefetches, HEAD requests, crawlers and sweeps are redirected but not
-          counted.
-          {report.unreadable
-            ? ` ${report.unreadable} counter documents could not be read.`
-            : ""}
+      <div className="mb-8 grid gap-3">
+        <p className="text-body text-ink-2 tabular-nums">
+          <span className="font-display text-title text-ink">
+            {report.total.toLocaleString("en-US")}
+          </span>{" "}
+          {report.total === 1 ? "click" : "clicks"} from {report.since} to{" "}
+          {report.until}; a typical day has{" "}
+          {report.medianDaily.toLocaleString("en-US")}.
         </p>
+        <AdminSeries
+          points={byDateAscending(report.days).map((day) => ({
+            label: day.date,
+            value: day.total,
+            flagged: day.spike,
+          }))}
+          unit={["click", "clicks"]}
+          empty={
+            "No clicks in this window. It moves when someone follows an apply or source link."
+          }
+          caption="Clicks per day; a spike is drawn in amber"
+        />
+        {report.unreadable ? (
+          <p role="status" className="text-meta text-warn-ink">
+            {report.unreadable} counter documents could not be read.
+          </p>
+        ) : null}
+        <details className="max-w-(--page-measure) text-meta text-ink-2">
+          <summary className="w-max cursor-pointer text-control font-medium hover:text-ink">
+            What counts
+          </summary>
+          <p className="mt-1">
+            Browser navigations, once per visitor, listing and link a day.
+            Prefetches, HEAD requests, crawlers and sweeps are redirected but
+            not counted.
+          </p>
+        </details>
       </div>
 
       <h3 className="mb-1 text-body font-medium text-ink">By day</h3>
@@ -151,21 +179,32 @@ export function ClicksTab() {
           {report.topListings.map((listing) => (
             <li
               key={`${listing.kind}:${listing.listingId}`}
-              className="flex justify-between gap-4 border-b border-line py-2 text-body"
+              className="flex items-center justify-between gap-4 border-b border-line py-2 text-body"
             >
-              <span className="min-w-0 truncate">
-                <Link
-                  href={listing.detailPath}
-                  className="text-ink underline-offset-2 hover:underline"
-                >
-                  {listing.listingId}
-                </Link>
-                {listing.organization ? (
-                  <span className="text-ink-2">
-                    {" · "}
-                    {listing.organization}
-                  </span>
-                ) : null}
+              <span className="flex min-w-0 items-center gap-2">
+                <Mark
+                  size="sm"
+                  name={listing.organization ?? listing.listingId}
+                  src={
+                    listing.organization
+                      ? organizationMark(listing.organization)?.src
+                      : null
+                  }
+                />
+                <span className="min-w-0 truncate">
+                  <Link
+                    href={listing.detailPath}
+                    className="text-ink underline-offset-2 hover:underline"
+                  >
+                    {listing.listingId}
+                  </Link>
+                  {listing.organization ? (
+                    <span className="text-ink-2">
+                      {" · "}
+                      {listing.organization}
+                    </span>
+                  ) : null}
+                </span>
               </span>
               <span className="shrink-0 tabular-nums text-ink-2">
                 {clicks(listing.clicks)} ({listing.apply} apply,{" "}

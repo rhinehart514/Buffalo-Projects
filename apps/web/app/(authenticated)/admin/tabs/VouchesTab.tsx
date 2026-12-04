@@ -5,11 +5,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AdminStatus,
   AdminToolbar,
+  SkippedNote,
+  adminFace,
   formatTimestamp,
+  relativeTime,
 } from "../components/AdminAtoms";
 
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
 import { FilterToggleGroup } from "@/components/ui/Filter";
 import { Tag } from "@/components/ui/Tag";
 import { Toggle } from "@/components/ui/toggle";
@@ -37,6 +41,7 @@ export function VouchesTab() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<VouchFilter>("all");
   const [pending, setPending] = useState<Set<string>>(() => new Set());
+  const [unreadableBuilders, setUnreadableBuilders] = useState(0);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -55,9 +60,10 @@ export function VouchesTab() {
       }
       const json = (await res.json()) as {
         ok: boolean;
-        data?: { vouches: AdminVouch[] };
+        data?: { vouches: AdminVouch[]; unreadableBuilders?: number };
       };
       setVouches(json.data?.vouches ?? []);
+      setUnreadableBuilders(json.data?.unreadableBuilders ?? 0);
     } catch (err) {
       logger.error("Failed to load admin/vouches:", err);
       setError("Failed to load vouches");
@@ -155,6 +161,13 @@ export function VouchesTab() {
       >
         {loading ? "" : `${filtered.length} of ${vouches.length} vouches`}
       </AdminToolbar>
+      {loading ? null : (
+        <SkippedNote
+          count={unreadableBuilders}
+          what={["builder record", "builder records"]}
+          consequence="their vouches still show, marked unreadable"
+        />
+      )}
 
       {loading ? (
         <AdminStatus kind="loading">Loading vouches…</AdminStatus>
@@ -172,10 +185,13 @@ export function VouchesTab() {
               <li
                 key={v.id}
                 className={cn(
-                  "flex items-start gap-4 border-b border-line py-2",
+                  "flex items-start gap-3 border-b border-line py-2.5",
                   !v.visible && "opacity-70",
                 )}
               >
+                <span className="pt-0.5">
+                  <Face person={adminFace(v.authorName ?? "Unknown")} />
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-body font-medium text-ink">
@@ -186,17 +202,27 @@ export function VouchesTab() {
                         · {v.authorRole}
                       </span>
                     )}
-                    {v.builderHandle && (
+                    {v.builderHandle ? (
                       <Tag size="sm">for @{v.builderHandle}</Tag>
-                    )}
+                    ) : v.builderId ? (
+                      <Tag tone="warning" size="sm">
+                        builder record unreadable
+                      </Tag>
+                    ) : null}
                     {!v.visible && (
                       <Tag tone="muted" size="sm">
                         Hidden
                       </Tag>
                     )}
-                    <span className="ml-auto text-meta text-ink-3">
-                      {formatTimestamp(v.createdAt)}
-                    </span>
+                    <time
+                      dateTime={v.createdAt ?? undefined}
+                      className="ml-auto text-meta text-ink-3 tabular-nums"
+                    >
+                      {relativeTime(v.createdAt)}
+                      <span className="sr-only">
+                        , {formatTimestamp(v.createdAt)}
+                      </span>
+                    </time>
                   </div>
                   {v.text && (
                     <p className="mt-0.5 line-clamp-2 text-body text-ink-2">

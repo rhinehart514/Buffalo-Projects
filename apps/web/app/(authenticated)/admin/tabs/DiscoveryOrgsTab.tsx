@@ -13,8 +13,11 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import { Mark } from "@/components/ui/Mark";
 import { Select } from "@/components/ui/Select";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { cn } from "@/lib/utils";
+import { organizationMark } from "@/organizations/marks";
 import { logger } from "@/utils/logger";
 
 const discoveryOrgSchema = z.object({
@@ -40,6 +43,29 @@ const keyResponseSchema = z.object({
   apiKeyPrefix: z.string(),
 });
 const errorResponseSchema = z.object({ error: z.string() });
+
+/** How much of a partner's rolling allowance is spent, as a thin bar. */
+function QuotaMeter({ used, limit }: { used: number; limit: number }) {
+  const share = limit > 0 ? Math.min(1, used / limit) : 0;
+  return (
+    <span
+      role="meter"
+      aria-label="Queries used"
+      aria-valuemin={0}
+      aria-valuemax={limit}
+      aria-valuenow={used}
+      className="my-1 block h-1 w-48 max-w-full overflow-hidden rounded-full bg-heat-0"
+    >
+      <span
+        className={cn(
+          "block h-full rounded-full",
+          share >= 0.9 ? "bg-warn" : "bg-heat-3",
+        )}
+        style={{ width: `${share * 100}%` }}
+      />
+    </span>
+  );
+}
 
 async function adminRequest<T>(
   path: string,
@@ -293,19 +319,29 @@ export function DiscoveryOrgsTab({
             {orgs.map((org) => (
               <li key={org.id} className={ADMIN_ROW_CLASS}>
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <h3 className="font-medium">{org.name}</h3>
-                    <p className="text-body text-ink-2">
-                      {org.type} · {org.apiKeyPrefix ?? "No key"} ·{" "}
-                      {org.queryCount.toLocaleString()} of{" "}
-                      {org.queryLimit.toLocaleString()} queries
-                    </p>
-                    <p className="text-meta text-ink-3">
-                      {org.mcpEnabled && org.verified
-                        ? "Active"
-                        : "Access paused"}{" "}
-                      · Resets every {org.queryWindowDays} days
-                    </p>
+                  <div className="flex min-w-0 items-start gap-3">
+                    <Mark
+                      name={org.name}
+                      src={organizationMark(org.name)?.src}
+                    />
+                    <div className="grid min-w-0 gap-0.5">
+                      <h3 className="font-medium">{org.name}</h3>
+                      <p className="text-body text-ink-2">
+                        {org.type} · {org.apiKeyPrefix ?? "No key"} ·{" "}
+                        {org.queryCount.toLocaleString()} of{" "}
+                        {org.queryLimit.toLocaleString()} queries
+                      </p>
+                      <QuotaMeter
+                        used={org.queryCount}
+                        limit={org.queryLimit}
+                      />
+                      <p className="text-meta text-ink-3">
+                        {org.mcpEnabled && org.verified
+                          ? "Active"
+                          : "Access paused"}{" "}
+                        · Resets every {org.queryWindowDays} days
+                      </p>
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-end gap-2">
                     <label

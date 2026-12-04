@@ -12,9 +12,12 @@ import {
   AdminStatus,
   AdminToolbar,
   formatTimestamp,
+  relativeTime,
 } from "../components/AdminAtoms";
+import { AdminSeries, byDateAscending } from "../components/AdminSeries";
 
 import { FilterToggleGroup } from "@/components/ui/Filter";
+import { Mark } from "@/components/ui/Mark";
 import { Toggle } from "@/components/ui/toggle";
 import {
   JOB_REPORT_REASON_LABELS,
@@ -25,6 +28,7 @@ import {
 } from "@/jobs/reports/schema";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { cn } from "@/lib/utils";
+import { organizationMark } from "@/organizations/marks";
 import { logger } from "@/utils/logger";
 
 function reports(count: number): string {
@@ -116,6 +120,19 @@ export function JobReportsTab() {
         </AdminToolbar>
       </div>
 
+      {summary.byDay && summary.total > 0 ? (
+        <AdminSeries
+          className="mb-6"
+          points={byDateAscending(summary.byDay).map((day) => ({
+            label: day.date,
+            value: day.total,
+          }))}
+          unit={["report", "reports"]}
+          empty={"No reports in this window."}
+          caption="Reports per day in Buffalo"
+        />
+      ) : null}
+
       {summary.total === 0 ? (
         <AdminStatus kind="empty">
           No one reported a listing in this window.
@@ -146,9 +163,23 @@ export function JobReportsTab() {
                   className={ADMIN_TR_CLASS}
                 >
                   <td className={ADMIN_TD_CLASS}>
-                    {group.employer}
-                    <span className="block text-meta text-ink-2">
-                      {reasonBreakdown(group.reasons)}
+                    <span className="flex items-start gap-2.5">
+                      <Mark
+                        size="sm"
+                        name={group.employer}
+                        src={organizationMark(group.employer)?.src}
+                      />
+                      <span className="grid">
+                        <span className="font-medium text-ink">
+                          {group.employer}
+                        </span>
+                        <span className="text-meta text-ink-2">
+                          <span>{reasonBreakdown(group.reasons)}</span>
+                          <span className="text-ink-3">
+                            {" · "}last {relativeTime(group.latestAt)}
+                          </span>
+                        </span>
+                      </span>
                     </span>
                   </td>
                   <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>

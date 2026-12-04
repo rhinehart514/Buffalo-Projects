@@ -22,6 +22,14 @@ export const scoreboardResponse = z.object({
     thingsCreated: z.number().int().nonnegative(),
     realOutcomes: z.number().int().nonnegative(),
     selfReportedOutcomes: z.number().int().nonnegative(),
+    recent: z
+      .object({
+        windowDays: z.number().int().positive(),
+        buildersActivated: z.number().int().nonnegative(),
+        thingsCreated: z.number().int().nonnegative(),
+        realOutcomes: z.number().int().nonnegative(),
+      })
+      .optional(),
     definitions: z.record(z.string(), z.string()),
     measuredAt: z.string(),
   }),

@@ -17,6 +17,16 @@ export interface AdminGroup {
 
 export const ADMIN_GROUPS: readonly AdminGroup[] = [
   {
+    label: "Now",
+    sections: [
+      {
+        key: "overview",
+        label: "Overview",
+        summary: "What needs you, what is moving, and how fresh the data is.",
+      },
+    ],
+  },
+  {
     label: "Builders",
     sections: [
       {
@@ -103,7 +113,7 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         key: "outcomes",
         label: "Outcomes",
         summary:
-          "Evidence-backed opportunities, builder actions, created work and reviewed outcomes.",
+          "What builders did with opportunities, counted from the record.",
       },
       {
         key: "logs",
@@ -119,10 +129,13 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = ADMIN_GROUPS.flatMap(
 );
 
 /** The tab `/admin` opens on when the address names none. */
-export const DEFAULT_TAB: Tab = "cohort";
+export const DEFAULT_TAB: Tab = "overview";
 
 export function adminHref(key: AdminPlace): string {
-  return key === "outcomes" ? "/admin/actions" : `/admin?tab=${key}`;
+  if (key === "outcomes") {
+    return "/admin/actions";
+  }
+  return key === DEFAULT_TAB ? "/admin" : `/admin?tab=${key}`;
 }
 
 export function adminSection(key: AdminPlace): AdminSection {

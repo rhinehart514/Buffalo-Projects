@@ -9,12 +9,16 @@ import {
   AdminSection,
   AdminStats,
   AdminStatus,
+  SkippedNote,
+  adminFace,
+  builderStatusWord,
   builderVisibilityLabel,
   builderVouchPolicy,
 } from "../components/AdminAtoms";
 import type { BuilderItem } from "../types";
 
-import { Tag } from "@/components/ui/Tag";
+import { Face } from "@/components/ui/Face";
+import { StatusWord } from "@/components/ui/StatusWord";
 import { Eye, ShieldCheck, UserCheck, Users } from "@/icons";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +26,7 @@ interface AccessBoundariesTabProps {
   builders: BuilderItem[];
   buildersLoading: boolean;
   buildersError?: string | null;
+  buildersSkipped?: number;
   onRetry?: () => void;
 }
 
@@ -29,6 +34,7 @@ export function AccessBoundariesTab({
   builders,
   buildersLoading,
   buildersError = null,
+  buildersSkipped = 0,
   onRetry,
 }: AccessBoundariesTabProps) {
   const stats = useMemo(
@@ -106,6 +112,10 @@ export function AccessBoundariesTab({
         count={buildersLoading || buildersError ? undefined : builders.length}
         busy={buildersLoading}
       >
+        <SkippedNote
+          count={buildersLoading ? 0 : buildersSkipped}
+          what={["builder record", "builder records"]}
+        />
         {buildersLoading ? (
           <AdminStatus kind="loading">
             Loading builder access records…
@@ -121,7 +131,7 @@ export function AccessBoundariesTab({
             <table className={cn(ADMIN_TABLE_CLASS, "min-w-max")}>
               <thead>
                 <tr className={ADMIN_HEAD_ROW_CLASS}>
-                  <th className={ADMIN_TH_CLASS}>Handle</th>
+                  <th className={ADMIN_TH_CLASS}>Builder</th>
                   <th className={ADMIN_TH_CLASS}>Email</th>
                   <th className={ADMIN_TH_CLASS}>Visibility</th>
                   <th className={ADMIN_TH_CLASS}>Vouches</th>
@@ -132,8 +142,13 @@ export function AccessBoundariesTab({
               <tbody>
                 {builders.map((builder) => (
                   <tr key={builder.uid} className={ADMIN_TR_CLASS}>
-                    <td className={cn(ADMIN_TD_CLASS, "font-medium text-ink")}>
-                      @{builder.handle}
+                    <td className={ADMIN_TD_CLASS}>
+                      <span className="flex items-center gap-2">
+                        <Face person={adminFace(builder.name, builder)} />
+                        <span className="font-medium text-ink">
+                          @{builder.handle}
+                        </span>
+                      </span>
                     </td>
                     <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>
                       {builder.email}
@@ -148,7 +163,9 @@ export function AccessBoundariesTab({
                       {builder.logVisible === false ? "Hidden" : "Visible"}
                     </td>
                     <td className={ADMIN_TD_CLASS}>
-                      <Tag size="sm">{builder.status ?? "active"}</Tag>
+                      <StatusWord status={builderStatusWord(builder.status)}>
+                        {builder.status ?? "active"}
+                      </StatusWord>
                     </td>
                   </tr>
                 ))}

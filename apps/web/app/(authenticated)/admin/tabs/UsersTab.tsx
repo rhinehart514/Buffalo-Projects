@@ -7,19 +7,28 @@ import {
   AdminStatus,
   AdminToolbar,
   IconAction,
+  SkippedNote,
+  adminFace,
+  builderStatusWord,
   builderVisibilityLabel,
   builderVouchPolicy,
+  isoOf,
+  relativeTime,
 } from "../components/AdminAtoms";
 import type { BuilderItem } from "../types";
 
-import { Tag } from "@/components/ui/Tag";
-import { Ban, KeyRound, LockKeyhole, Trash2 } from "@/icons";
+import { Face } from "@/components/ui/Face";
+import { StatusWord } from "@/components/ui/StatusWord";
+import { Ban, Trash2 } from "@/icons";
 import { cn } from "@/lib/utils";
+
+const BUILDER_RECORDS = ["builder record", "builder records"] as const;
 
 interface UsersTabProps {
   builders: BuilderItem[];
   buildersLoading: boolean;
   buildersError?: string | null;
+  buildersSkipped?: number;
   onRetry?: () => void;
   onSuspendBuilder: (builder: BuilderItem) => void;
   onDeleteBuilder: (builder: BuilderItem) => void;
@@ -29,6 +38,7 @@ export function UsersTab({
   builders,
   buildersLoading,
   buildersError = null,
+  buildersSkipped = 0,
   onRetry,
   onSuspendBuilder,
   onDeleteBuilder,
@@ -44,67 +54,78 @@ export function UsersTab({
     );
   }
   if (builders.length === 0) {
-    return <AdminStatus kind="empty">No builder records yet.</AdminStatus>;
+    return (
+      <div className="grid gap-2">
+        <AdminStatus kind="empty">No builder records yet.</AdminStatus>
+        <SkippedNote count={buildersSkipped} what={BUILDER_RECORDS} />
+      </div>
+    );
   }
+
+  const now = Date.now();
+  const ordered = [...builders].sort(
+    (left, right) =>
+      Date.parse(isoOf(right.lastActiveAt) ?? "") -
+        Date.parse(isoOf(left.lastActiveAt) ?? "") || 0,
+  );
+  const activeThisWeek = builders.filter(
+    (builder) =>
+      now - Date.parse(isoOf(builder.lastActiveAt) ?? "") < 7 * 86_400_000,
+  ).length;
 
   return (
     <div className="grid min-w-0 gap-2 font-sans">
-      <AdminToolbar>{builders.length} builders</AdminToolbar>
+      <AdminToolbar>
+        {builders.length} builders, {activeThisWeek} active in the last 7 days
+      </AdminToolbar>
+      <SkippedNote count={buildersSkipped} what={BUILDER_RECORDS} />
       <div className="overflow-x-auto">
         <table className={cn(ADMIN_TABLE_CLASS, "min-w-max")}>
           <thead>
             <tr className={ADMIN_HEAD_ROW_CLASS}>
-              <th className={ADMIN_TH_CLASS}>Handle</th>
-              <th className={ADMIN_TH_CLASS}>Name</th>
+              <th className={ADMIN_TH_CLASS}>Builder</th>
               <th className={ADMIN_TH_CLASS}>Email</th>
-              <th className={ADMIN_TH_CLASS}>Track</th>
-              <th className={ADMIN_TH_CLASS}>Visibility</th>
-              <th className={ADMIN_TH_CLASS}>Vouches</th>
+              <th className={ADMIN_TH_CLASS}>Last active</th>
               <th className={ADMIN_TH_CLASS}>Status</th>
               <th className={cn(ADMIN_TH_CLASS, "text-right")}>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {builders.map((b) => (
+            {ordered.map((b) => (
               <tr key={b.uid} className={ADMIN_TR_CLASS}>
                 <td className={ADMIN_TD_CLASS}>
                   <a
                     href={`/b/${b.handle}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-ink underline-offset-4 hover:underline"
+                    className="group flex items-center gap-2.5"
                   >
-                    {b.handle}
+                    <Face person={adminFace(b.name, b)} size={28} />
+                    <span className="grid max-w-80 min-w-0">
+                      <span className="truncate font-medium text-ink group-hover:underline">
+                        {b.name}
+                      </span>
+                      <span className="text-meta text-ink-3">
+                        @{b.handle} · {builderVisibilityLabel(b)} ·{" "}
+                        {builderVouchPolicy(b) === "Open"
+                          ? "open to vouches"
+                          : "vouches approved"}
+                      </span>
+                    </span>
                   </a>
                 </td>
-                <td className={cn(ADMIN_TD_CLASS, "text-ink")}>{b.name}</td>
-                <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>{b.email}</td>
-                <td className={ADMIN_TD_CLASS}>{b.track}</td>
-                <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>
-                  <span className="inline-flex items-center gap-1.5">
-                    <LockKeyhole size={13} strokeWidth={1.5} />
-                    {builderVisibilityLabel(b)}
-                  </span>
+                <td
+                  className={cn(ADMIN_TD_CLASS, "max-w-56 truncate text-ink-2")}
+                >
+                  {b.email}
                 </td>
-                <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>
-                  <span className="inline-flex items-center gap-1.5">
-                    <KeyRound size={13} strokeWidth={1.5} />
-                    {builderVouchPolicy(b)}
-                  </span>
+                <td className={cn(ADMIN_TD_CLASS, "text-ink-2 tabular-nums")}>
+                  {relativeTime(isoOf(b.lastActiveAt), now) || "Never"}
                 </td>
-                <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>
-                  <Tag
-                    tone={
-                      b.status === "suspended" || b.status === "deleted"
-                        ? "danger"
-                        : b.status === "active"
-                          ? "success"
-                          : "muted"
-                    }
-                    size="sm"
-                  >
+                <td className={ADMIN_TD_CLASS}>
+                  <StatusWord status={builderStatusWord(b.status)}>
                     {b.status ?? "active"}
-                  </Tag>
+                  </StatusWord>
                 </td>
                 <td className={cn(ADMIN_TD_CLASS, "py-1")}>
                   <div className="flex items-center justify-end gap-1">

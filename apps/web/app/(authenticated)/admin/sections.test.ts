@@ -25,5 +25,12 @@ describe("admin sections", () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(adminHref("outcomes")).toBe("/admin/actions");
     expect(adminHref("logs")).toBe("/admin?tab=logs");
+    expect(adminHref("cohort")).toBe("/admin?tab=cohort");
+  });
+
+  it("opens on the overview, which is admin's own address", () => {
+    expect(DEFAULT_TAB).toBe("overview");
+    expect(adminHref("overview")).toBe("/admin");
+    expect(tabFromParam("overview")).toBe("overview");
   });
 });
