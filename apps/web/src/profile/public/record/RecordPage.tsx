@@ -214,8 +214,8 @@ export function RecordPage({
         {owner && owner.hiddenProjects > 0 ? (
           <p className={styles["quiet"]}>
             {owner.hiddenProjects === 1
-              ? "1 more project is only yours."
-              : `${owner.hiddenProjects} more projects are only yours.`}{" "}
+              ? "1 more project isn’t on your page."
+              : `${owner.hiddenProjects} more projects aren’t on your page.`}{" "}
             <a href="/app">Change in Projects</a>
           </p>
         ) : null}
