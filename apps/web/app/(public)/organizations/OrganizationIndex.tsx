@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useMemo, useState, type ReactNode } from "react";
 
 import styles from "./Organizations.module.css";
@@ -12,8 +13,10 @@ import {
 } from "@/components/patterns/Grid";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import { Freshness } from "@/components/ui/Freshness";
 import { Input } from "@/components/ui/Input";
 import { Mark } from "@/components/ui/Mark";
+import { eventDateLabel } from "@/organizations/summary";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export interface OrganizationIndexItem {
@@ -31,20 +34,45 @@ export interface OrganizationIndexItem {
   readonly website?: string | null;
   /** The newest read of one of its sources that answered. */
   readonly confirmedAt?: string | null;
+  /** True when that read was within the last day: confirmed this run. */
+  readonly fresh?: boolean;
+  /** The soonest date one of its events is listed for (YYYY-MM-DD). */
+  readonly nextEventDate?: string | null;
   /** Our own path to the logo we hold for it; null shows its letters. */
   readonly mark?: string | null;
 }
 
-type Activity = "all" | "jobs" | "events";
+const ACTIVITIES = ["all", "hiring", "events"] as const;
+type Activity = (typeof ACTIVITIES)[number];
 
 const FILTERS: readonly (readonly [Activity, string])[] = [
   ["all", "All"],
-  ["jobs", "Hiring"],
+  ["hiring", "Hiring"],
   ["events", "Hosting events"],
 ];
 
-type OrganizationColumn = "name" | "roles" | "events" | "confirmed" | "where";
+/** The address of one filter, so it can be shared and opened in a new tab. */
+function filterHref(activity: Activity): string {
+  return activity === "all"
+    ? "/organizations"
+    : `/organizations?show=${activity}`;
+}
 
+function inActivity(
+  organization: OrganizationIndexItem,
+  activity: Activity,
+): boolean {
+  return activity === "all"
+    ? true
+    : activity === "hiring"
+      ? organization.jobCount > 0
+      : organization.eventCount > 0;
+}
+
+type OrganizationColumn = "name" | "open" | "next" | "confirmed";
+
+// What each one has open now, when its next event is and when a source last
+// said so. Where its listings are stays on its page and in search.
 const COLUMNS: readonly GridColumn<OrganizationColumn>[] = [
   {
     key: "name",
@@ -54,20 +82,19 @@ const COLUMNS: readonly GridColumn<OrganizationColumn>[] = [
     phone: "title",
   },
   {
-    key: "roles",
-    header: "Open roles",
-    width: "sm",
-    numeric: true,
+    key: "open",
+    header: "Open now",
+    width: "md",
     sortable: true,
     sortFirst: "desc",
   },
   {
-    key: "events",
-    header: "Events",
-    width: "xs",
-    numeric: true,
+    key: "next",
+    header: "Next event",
+    width: "sm",
     sortable: true,
-    sortFirst: "desc",
+    sortFirst: "asc",
+    hideBelow: "md",
   },
   {
     key: "confirmed",
@@ -77,34 +104,51 @@ const COLUMNS: readonly GridColumn<OrganizationColumn>[] = [
     sortFirst: "desc",
     phone: "side",
   },
-  {
-    key: "where",
-    header: "Where its listings are",
-    width: "lg",
-    sortable: true,
-    hideBelow: "md",
-  },
 ];
 
 function plural(count: number, one: string, many: string): string {
   return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 }
 
-/** A count, with its noun said only on a phone, where there is no heading. */
-function Count({
-  count,
-  one,
-  many,
-}: {
-  count: number;
-  one: string;
-  many: string;
-}) {
+/** What it has open, in words; nothing open is said once, quietly. */
+function OpenNow({ organization }: { organization: OrganizationIndexItem }) {
+  const parts = [
+    organization.jobCount > 0
+      ? plural(organization.jobCount, "role", "roles")
+      : null,
+    organization.eventCount > 0
+      ? plural(organization.eventCount, "event", "events")
+      : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? (
+    <>{parts.join(" · ")}</>
+  ) : (
+    <span className={styles["quiet"]}>Nothing open</span>
+  );
+}
+
+/** The source check: its mark, then the day. Never read: blank. */
+function Confirmed({ organization }: { organization: OrganizationIndexItem }) {
+  if (!organization.confirmedAt) {
+    return null;
+  }
+  const day = formatBuffaloDate(organization.confirmedAt, {
+    month: "short",
+    year: undefined,
+  });
   return (
-    <>
-      {count.toLocaleString("en-US")}
-      <span className={styles["phoneWord"]}> {count === 1 ? one : many}</span>
-    </>
+    <span className={styles["confirmed"]}>
+      <Freshness
+        state={organization.fresh ? "current" : "stale"}
+        size="sm"
+        label={
+          organization.fresh
+            ? "Confirmed at the source today"
+            : `Last confirmed ${day}`
+        }
+      />
+      {day}
+    </span>
   );
 }
 
@@ -130,24 +174,17 @@ function organizationRow(
     },
     cells: {
       name,
-      roles: <Count count={organization.jobCount} one="role" many="roles" />,
-      events: (
-        <Count count={organization.eventCount} one="event" many="events" />
-      ),
-      confirmed: organization.confirmedAt
-        ? formatBuffaloDate(organization.confirmedAt, {
-            month: "short",
-            year: undefined,
-          })
+      open: <OpenNow organization={organization} />,
+      next: organization.nextEventDate
+        ? eventDateLabel(organization.nextEventDate)
         : "",
-      where: organization.location ?? "",
+      confirmed: <Confirmed organization={organization} />,
     },
     sort: {
       name: organization.name,
-      roles: organization.jobCount,
-      events: organization.eventCount,
+      open: organization.jobCount + organization.eventCount,
+      next: organization.nextEventDate ?? null,
       confirmed: organization.confirmedAt ?? null,
-      where: organization.location,
     },
   };
 }
@@ -171,7 +208,17 @@ export function OrganizationIndex({
   readonly peek?: (href: string) => Promise<ReactNode>;
 }) {
   const [query, setQuery] = useState("");
-  const [activity, setActivity] = useState<Activity>("all");
+  // The filter lives in the address, like every other list's chips.
+  const [show, setShow] = useQueryState(
+    "show",
+    parseAsStringLiteral(ACTIVITIES).withOptions({
+      history: "replace",
+      scroll: false,
+    }),
+  );
+  const activity: Activity = show ?? "all";
+  const setActivity = (next: Activity) =>
+    void setShow(next === "all" ? null : next);
   // Built once per directory, not once per organization per keystroke.
   const searchText = useMemo(
     () =>
@@ -180,15 +227,16 @@ export function OrganizationIndex({
       ),
     [organizations],
   );
-  const rows = useMemo(() => {
+  // What the search finds; each chip counts its share of it.
+  const found = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
-    const matches = organizations.filter(
-      (organization, index) =>
-        (!normalized || searchText[index]?.includes(normalized)) &&
-        (activity === "all" ||
-          (activity === "jobs"
-            ? organization.jobCount > 0
-            : organization.eventCount > 0)),
+    return organizations.filter(
+      (_, index) => !normalized || searchText[index]?.includes(normalized),
+    );
+  }, [organizations, searchText, query]);
+  const rows = useMemo(() => {
+    const matches = found.filter((organization) =>
+      inActivity(organization, activity),
     );
     const open = (organization: OrganizationIndexItem) =>
       organization.jobCount + organization.eventCount > 0;
@@ -197,7 +245,7 @@ export function OrganizationIndex({
       ...matches.filter(open),
       ...matches.filter((organization) => !open(organization)),
     ].map(organizationRow);
-  }, [organizations, searchText, query, activity]);
+  }, [found, activity]);
 
   return (
     <>
@@ -213,25 +261,42 @@ export function OrganizationIndex({
           />
         </Field.Root>
 
-        <div
-          className={styles["filters"]}
-          role="group"
-          aria-label="Show organizations"
-        >
-          {FILTERS.map(([value, label]) => (
-            <Button
-              key={value}
-              variant="ghost"
-              type="button"
-              className={styles["filter"]}
-              aria-pressed={activity === value}
-              onClick={() => setActivity(value)}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
-        <p className={styles["count"]} aria-live="polite">
+        {/* The same chips as every Index list: links, sized to their words,
+            each with how many it holds. */}
+        <nav className={styles["filters"]} aria-label="Show">
+          <ul>
+            {FILTERS.map(([value, label]) => (
+              <li key={value}>
+                <Link
+                  href={filterHref(value)}
+                  scroll={false}
+                  className={styles["chip"]}
+                  aria-current={activity === value ? "page" : undefined}
+                  onClick={(event) => {
+                    if (
+                      event.metaKey ||
+                      event.ctrlKey ||
+                      event.shiftKey ||
+                      event.button !== 0
+                    ) {
+                      return;
+                    }
+                    event.preventDefault();
+                    setActivity(value);
+                  }}
+                >
+                  {label}{" "}
+                  <span>
+                    {found
+                      .filter((organization) => inActivity(organization, value))
+                      .length.toLocaleString("en-US")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <p className="sr-only" aria-live="polite">
           {plural(rows.length, "organization", "organizations")}
         </p>
       </div>

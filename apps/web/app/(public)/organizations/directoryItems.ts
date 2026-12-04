@@ -2,6 +2,10 @@ import type { OrganizationIndexItem } from "./OrganizationIndex";
 
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import { organizationMark } from "@/organizations/marks";
+import { nextOccurrence } from "@/organizations/summary";
+import { todayIso } from "@/time/buffaloDate";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The website's host, as a person would type it ("43north.org"). */
 export function websiteHost(website: string | null): string | null {
@@ -53,10 +57,27 @@ function lastConfirmed(
   return newest;
 }
 
+/** The soonest upcoming date any of its events is listed for. */
+function nextEventDate(
+  projection: OrganizationPublicProjectionV1,
+  today: string,
+): string | null {
+  let next: string | null = null;
+  for (const event of projection.events) {
+    const date = nextOccurrence(event);
+    if (date && date >= today && (next === null || date < next)) {
+      next = date;
+    }
+  }
+  return next;
+}
+
 /** One directory row from a public projection: only what the projection says. */
 export function directoryItem(
   projection: OrganizationPublicProjectionV1,
+  now: Date = new Date(),
 ): OrganizationIndexItem {
+  const confirmedAt = lastConfirmed(projection);
   return {
     identityState: projection.organization.identityState,
     name: projection.organization.displayName,
@@ -66,7 +87,11 @@ export function directoryItem(
     eventCount: projection.events.length,
     location: listingPlaces(projection),
     website: websiteHost(projection.organization.canonicalWebsite),
-    confirmedAt: lastConfirmed(projection),
+    confirmedAt,
+    // Within a day is this run's read; older says so with its mark.
+    fresh:
+      confirmedAt !== null && now.getTime() - Date.parse(confirmedAt) < DAY_MS,
+    nextEventDate: nextEventDate(projection, todayIso(now)),
     mark:
       organizationMark(
         projection.organization.displayName,

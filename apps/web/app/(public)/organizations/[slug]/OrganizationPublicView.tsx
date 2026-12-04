@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
+import { EventMonths } from "./EventMonths";
 import styles from "./OrganizationRecord.module.css";
 
 import {
@@ -9,7 +10,9 @@ import {
   DetailSection,
 } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
+import { CoverImage } from "@/components/ui/CoverImage";
 import { Mark } from "@/components/ui/Mark";
+import type { EventMonth } from "@/events/hostHistory";
 import { postedEventId } from "@/events/organizationRecord";
 import { InterestControl } from "@/interest/InterestControl";
 import { cn } from "@/lib/utils";
@@ -321,6 +324,8 @@ export function OrganizationPublicView({
   openRoles = null,
   sinceEvents = [],
   eventRecord = null,
+  eventMonths = [],
+  eventCovers = {},
   nowMs = Date.now(),
   aroundTheReader = false,
   alsoComing = [],
@@ -352,6 +357,10 @@ export function OrganizationPublicView({
   readonly sinceEvents?: readonly RecordEvent[];
   /** Past events on record for this host, from observed listings only. */
   readonly eventRecord?: string | null;
+  /** The same record by month, for the strip above the events. */
+  readonly eventMonths?: readonly EventMonth[];
+  /** Each event's own cover by its record id; absent shows the host's letter. */
+  readonly eventCovers?: Readonly<Record<string, string | null>>;
   readonly nowMs?: number;
 }) {
   const { organization, jobs, events, sources } = projection;
@@ -657,6 +666,7 @@ export function OrganizationPublicView({
             {eventRecord ? (
               <p className={styles["sectionIntro"]}>{eventRecord}</p>
             ) : null}
+            <EventMonths months={eventMonths} />
             <ul className={styles["eventRows"]}>
               {datedEvents.map(({ event, date }) => {
                 const venue = venueLabel(event.venueLabel);
@@ -667,16 +677,19 @@ export function OrganizationPublicView({
                     key={`${event.sourceId}:${event.recordId}`}
                     className={styles["eventRow"]}
                   >
-                    <span className={styles["dayTile"]} aria-hidden="true">
-                      <span>{day.month}</span>
-                      <strong>{day.day}</strong>
+                    <span className={styles["cover"]} aria-hidden="true">
+                      <CoverImage
+                        src={eventCovers[event.recordId]}
+                        host={organization.displayName}
+                        sizes="40px"
+                      />
                     </span>
                     <div className={styles["eventBody"]}>
                       <Link className={styles["eventName"]} href={event.href}>
                         {event.name}
                       </Link>
                       <p className={styles["relationMeta"]}>
-                        {day.weekday}
+                        {date ? eventDateLabel(date) : day.weekday}
                         {venue ? ` · ${venue}` : ""}
                       </p>
                       {!eventSite && host && event.sourceUrl ? (

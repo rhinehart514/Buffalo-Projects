@@ -42,3 +42,27 @@
   padding: 0;
   list-style: none;
 }
+/* A builder's projects in a row: their thumbs, then the first one's name. */
+.projects {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+}
+.thumbs {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+.projectName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.more {
+  flex: none;
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}

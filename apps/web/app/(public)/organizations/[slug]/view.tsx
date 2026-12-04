@@ -15,7 +15,11 @@ import { employerCollectionJobs } from "@/composition/employerOrganization";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { collectPastEventEntries } from "@/events/history";
-import { organizationEventHistory } from "@/events/hostHistory";
+import {
+  organizationEventHistory,
+  organizationEventMonths,
+  type EventMonth,
+} from "@/events/hostHistory";
 import { eventPath, getIndexableEvents } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
 import { getPublicJobs } from "@/jobs/read";
@@ -150,25 +154,47 @@ function alsoComingUp(
     }));
 }
 
-async function readOrganizationEventRecord(
-  organizationId: string,
-): Promise<string | null> {
+async function readOrganizationEventRecord(organizationId: string): Promise<{
+  readonly line: string | null;
+  readonly months: readonly EventMonth[];
+} | null> {
   try {
     const context = await readEventContext();
-    return organizationEventHistory(
-      organizationId,
-      context.events,
+    const past = collectPastEventEntries(
       context.today,
-      collectPastEventEntries(
-        context.today,
-        context.records,
-        context.firstSeen,
-      ),
+      context.records,
+      context.firstSeen,
     );
+    return {
+      line: organizationEventHistory(
+        organizationId,
+        context.events,
+        context.today,
+        past,
+      ),
+      months: organizationEventMonths(
+        organizationId,
+        context.events,
+        context.today,
+        past,
+      ),
+    };
   } catch (error) {
     console.error("[organizations] event history unavailable", error);
     return null;
   }
+}
+
+/** Each listed event's own cover, by its record id; null shows the host's letter. */
+function eventCovers(
+  projection: OrganizationPublicProjectionV1,
+): Readonly<Record<string, string | null>> {
+  const ids = new Set(projection.events.map((event) => event.recordId));
+  return Object.fromEntries(
+    getIndexableEvents()
+      .filter((event) => ids.has(event.id))
+      .map((event) => [event.id, event.imagePath ?? null]),
+  );
 }
 
 export function createOrganizationPage(
@@ -316,7 +342,9 @@ export function createOrganizationPage(
           newRecordIds={newRecordIds}
           openRoles={openRoles}
           sinceEvents={sinceEvents}
-          eventRecord={eventRecord}
+          eventRecord={eventRecord?.line ?? null}
+          eventMonths={eventRecord?.months ?? []}
+          eventCovers={eventCovers(projection)}
           nowMs={Date.now()}
           credits={credits}
           connectHref={

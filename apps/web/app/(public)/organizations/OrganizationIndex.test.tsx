@@ -37,6 +37,8 @@ const organizations: readonly OrganizationIndexItem[] = [
     eventCount: 1,
     location: "Buffalo, NY, Amherst, NY",
     confirmedAt: "2026-10-23T11:28:19.282Z",
+    fresh: false,
+    nextEventDate: "2026-12-09",
   },
 ];
 
@@ -59,10 +61,9 @@ describe("Organization directory", () => {
       .map((header) => header.textContent);
     expect(headers).toEqual([
       "Organization",
-      "Open roles",
-      "Events",
+      "Open now",
+      "Next event",
       "Last confirmed",
-      "Where its listings are",
     ]);
     expect(screen.queryByText(/Sector|Claimed|Trend/u)).toBeNull();
   });
@@ -74,19 +75,25 @@ describe("Organization directory", () => {
     expect(
       within(workshop).getByRole("link", { name: "Example Workshop" }),
     ).toHaveAttribute("href", "/organizations/example-workshop");
-    expect(workshop.querySelector('[data-col="roles"]')).toHaveTextContent(
-      /^2/u,
+    expect(workshop.querySelector('[data-col="open"]')?.textContent).toBe(
+      "2 roles · 1 event",
     );
-    expect(workshop.querySelector('[data-col="events"]')).toHaveTextContent(
-      /^1/u,
+    expect(workshop.querySelector('[data-col="next"]')?.textContent).toBe(
+      "Wed, Dec 9",
     );
-    // A date under its heading: no "on".
+    // A date under its heading, its source check marked as an earlier one.
     expect(workshop.querySelector('[data-col="confirmed"]')?.textContent).toBe(
       "Oct 23",
     );
-    expect(workshop).toHaveTextContent("Buffalo, NY, Amherst, NY");
+    expect(
+      within(workshop).getByRole("img", { name: "Last confirmed Oct 23" }),
+    ).toBeInTheDocument();
     const studio = screen.getByRole("row", { name: "Example Studio" });
     expect(studio).toHaveTextContent("Identity under review");
+    // Nothing open is said once, not as a column of zeros.
+    expect(studio.querySelector('[data-col="open"]')?.textContent).toBe(
+      "Nothing open",
+    );
     // Never read: blank, not a made-up date.
     expect(studio.querySelector('[data-col="confirmed"]')?.textContent).toBe(
       "",
@@ -118,10 +125,12 @@ describe("Organization directory", () => {
 
   it("combines activity and place filters and can clear both", () => {
     render(<OrganizationIndex organizations={organizations} />);
-    fireEvent.click(screen.getByRole("button", { name: "Hiring" }));
-    expect(screen.getByRole("button", { name: "Hiring" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
+    const hiring = screen.getByRole("link", { name: "Hiring 1" });
+    expect(hiring).toHaveAttribute("href", "/organizations?show=hiring");
+    fireEvent.click(hiring);
+    expect(screen.getByRole("link", { name: "Hiring 1" })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
     expect(rows()).toEqual(["Example Workshop"]);
     const search = screen.getByRole("searchbox", {
@@ -137,9 +146,9 @@ describe("Organization directory", () => {
     ).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(rows()).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
+    expect(screen.getByRole("link", { name: "All 2" })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
   });
 
