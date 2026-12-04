@@ -1456,7 +1456,7 @@ a.name:focus-visible,
  * presses into the field on hover and opens its result under the row.
  */
 .resultsTable {
-  --cols: minmax(180px, 280px) 112px minmax(120px, 160px)
+  --cols: minmax(180px, 1fr) 112px minmax(120px, 160px)
     repeat(var(--results), minmax(128px, 168px)) 44px;
 }
 
@@ -1478,7 +1478,7 @@ a.name:focus-visible,
 
 /* No check has posted yet: no result columns, just the plus. */
 .resultsTable[data-empty-results] {
-  --cols: minmax(180px, 280px) 112px minmax(148px, 192px) 44px;
+  --cols: minmax(180px, 1fr) 112px minmax(148px, 192px) 44px;
 }
 
 .result {
@@ -2970,10 +2970,15 @@ a.name:focus-visible,
     padding: 0;
   }
 
+  /* The list is as wide as its names need and no wider; its edge drags
+     (WorkspaceDivider), and the open project takes every pixel left. */
   .workspace {
+    --workspace-list: 288px;
+
     display: grid;
+    position: relative;
     height: 100dvh;
-    grid-template-columns: 344px minmax(0, 1fr);
+    grid-template-columns: var(--workspace-list) minmax(0, 1fr);
   }
 
   .workspaceList {
@@ -2986,12 +2991,50 @@ a.name:focus-visible,
   .workspaceItem {
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0 32px 32px;
+    padding: 0 var(--page-gutter) var(--page-bottom);
   }
 
   .workspaceBack {
     display: none;
   }
+}
 
-  /* Beside the list, the project starts on the pane's edge, not centred. */
+/* The list's edge: drag it, or focus it and use the arrow keys. Invisible
+   until the pointer finds it; a 2px blue edge while it moves. */
+.workspaceDivider {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .workspaceDivider {
+    display: block;
+    position: absolute;
+    z-index: var(--z-rail);
+    top: 0;
+    bottom: 0;
+    left: calc(var(--workspace-list) - 4px);
+    width: 8px;
+    border: 0;
+    background: none;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .workspaceDivider::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 2px;
+    background: var(--color-action);
+    content: "";
+    opacity: 0;
+    transition: opacity var(--duration-micro) ease-out;
+  }
+
+  .workspaceDivider:hover::after,
+  .workspaceDivider:focus-visible::after,
+  .workspaceDivider[data-dragging]::after {
+    opacity: 1;
+  }
 }
