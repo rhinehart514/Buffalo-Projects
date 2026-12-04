@@ -181,7 +181,7 @@ export function agentSetupPrompt(input: {
 }): string {
   const base = input.siteUrl.replace(/\/+$/, "");
   return [
-    `You can take work from my Buffalo Projects grid (${base}/app/import).`,
+    `You can take work from my Buffalo Projects grid (${base}/app/sources).`,
     "",
     "My API key is in the environment as BUFFALO_API_KEY (create it at " +
       `${base}/app/settings` +

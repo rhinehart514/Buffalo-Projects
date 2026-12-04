@@ -1,6 +1,10 @@
 import "server-only";
 
-import { JobHistorySchema, type JobHistory } from "./jobHistory";
+import {
+  JobHistorySchema,
+  type JobHistory,
+  type JobHistoryRecord,
+} from "./jobHistory";
 import { jobKey, type JobIdentity } from "./jobs";
 import {
   listedAtSourceStart,
@@ -79,13 +83,16 @@ let recentPeaks: Map<string, number> | null = null;
 
 /**
  * The most openings an employer or field page showed at any refresh in the
- * last two weeks, keyed `employer:<slug>` or `sector:<slug>`.
+ * two weeks before `history` was last updated, keyed `employer:<slug>` or
+ * `sector:<slug>`.
  */
-function recentPeakOpenings(): Map<string, number> {
-  if (recentPeaks) {
-    return recentPeaks;
-  }
-  const history = jobHistory();
+export function recentPeakOpenings(history: {
+  readonly updatedAt: string;
+  readonly snapshots: readonly string[];
+  readonly jobs: Readonly<
+    Record<string, Pick<JobHistoryRecord, "employer" | "sector" | "intervals">>
+  >;
+}): Map<string, number> {
   const since = new Date(
     Date.parse(history.updatedAt) - HOLD_INDEX_DAYS * 864e5,
   ).toISOString();
@@ -112,10 +119,7 @@ function recentPeakOpenings(): Map<string, number> {
       add(`sector:${collectionSlug(record.sector)}`, index);
     });
   }
-  recentPeaks = new Map(
-    [...counts].map(([key, row]) => [key, Math.max(...row)]),
-  );
-  return recentPeaks;
+  return new Map([...counts].map(([key, row]) => [key, Math.max(...row)]));
 }
 
 /**
@@ -138,5 +142,6 @@ export function collectionHoldsIndex(
   if (currentJobs < 1 || (kind !== "employer" && kind !== "sector")) {
     return false;
   }
-  return (recentPeakOpenings().get(`${kind}:${slug}`) ?? 0) >= minimum;
+  recentPeaks ??= recentPeakOpenings(jobHistory());
+  return (recentPeaks.get(`${kind}:${slug}`) ?? 0) >= minimum;
 }

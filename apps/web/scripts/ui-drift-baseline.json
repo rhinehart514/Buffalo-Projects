@@ -1758,19 +1758,966 @@
         "count": 1
       }
     ],
-    "literal motion duration": [
+    "literal frame length": [
       {
-        "file": "app/(authenticated)/app/import/Import.module.css",
-        "value": "animation: 200ms",
-        "context": "animation: enter 200ms var(--ease-out) both;",
-        "sample": "animation: enter 200ms var(--ease-out) both;",
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "bottom: 12px",
+        "context": "bottom: 12px;",
+        "sample": "bottom: 12px;",
         "count": 1
       },
       {
-        "file": "app/(public)/about/About.module.css",
-        "value": "transition: 120ms",
-        "context": "transition: background 120ms ease;",
-        "sample": "transition: background 120ms ease;",
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "column-gap: 10px",
+        "context": "column-gap: 10px;",
+        "sample": "column-gap: 10px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "gap: 10px",
+        "context": "gap: 4px 10px;",
+        "sample": "gap: 4px 10px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "gap: 12px",
+        "context": "gap: 12px;",
+        "sample": "gap: 12px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "gap: 4px",
+        "context": "gap: 4px 10px;",
+        "sample": "gap: 4px 10px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "grid-template-columns: 20px",
+        "context": "grid-template-columns: 20px minmax(0, 1fr) auto;",
+        "sample": "grid-template-columns: 20px minmax(0, 1fr) auto;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "grid-template-columns: 20px",
+        "context": "grid-template-columns: 20px minmax(0, 1fr);",
+        "sample": "grid-template-columns: 20px minmax(0, 1fr);",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "left: 17px",
+        "context": "left: 17px;",
+        "sample": "left: 17px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "margin: 2px",
+        "context": "margin: 8px 0 2px;",
+        "sample": "margin: 8px 0 2px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "margin: 4px",
+        "context": "margin: 4px 0 0;",
+        "sample": "margin: 4px 0 0;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "margin: 8px",
+        "context": "margin: 8px 0 0;",
+        "sample": "margin: 8px 0 0;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "margin: 8px",
+        "context": "margin: 8px 0 2px;",
+        "sample": "margin: 8px 0 2px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "padding-bottom: 2px",
+        "context": "padding-bottom: 2px;",
+        "sample": "padding-bottom: 2px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "padding-left: 8px",
+        "context": "padding-left: 8px;",
+        "sample": "padding-left: 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "padding: 10px",
+        "context": "padding: 10px 12px;",
+        "sample": "padding: 10px 12px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "padding: 12px",
+        "context": "padding: 10px 12px;",
+        "sample": "padding: 10px 12px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "padding: 16px",
+        "context": "padding: 4px 8px 16px 38px;",
+        "sample": "padding: 4px 8px 16px 38px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "padding: 38px",
+        "context": "padding: 4px 8px 16px 38px;",
+        "sample": "padding: 4px 8px 16px 38px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "padding: 4px",
+        "context": "padding: 4px 8px 16px 38px;",
+        "sample": "padding: 4px 8px 16px 38px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "padding: 6px",
+        "context": "padding: 6px 8px;",
+        "sample": "padding: 6px 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 4px 8px 16px 38px;",
+        "sample": "padding: 4px 8px 16px 38px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 6px 8px;",
+        "sample": "padding: 6px 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 8px;",
+        "sample": "padding: 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "top: 12px",
+        "context": "top: 12px;",
+        "sample": "top: 12px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "width: 14px",
+        "context": "width: 14px;",
+        "sample": "width: 14px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Detail.module.css",
+        "value": "width: 20px",
+        "context": "width: 20px;",
+        "sample": "width: 20px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "bottom: 16px",
+        "context": "bottom: 16px;",
+        "sample": "bottom: 16px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "gap: 12px",
+        "context": "gap: 12px;",
+        "sample": "gap: 12px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "gap: 16px",
+        "context": "gap: 4px 16px;",
+        "sample": "gap: 4px 16px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "gap: 20px",
+        "context": "gap: 20px;",
+        "sample": "gap: 20px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "gap: 2px",
+        "context": "gap: 2px 8px;",
+        "sample": "gap: 2px 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "gap: 4px",
+        "context": "gap: 4px 16px;",
+        "sample": "gap: 4px 16px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "gap: 4px",
+        "context": "gap: 4px;",
+        "sample": "gap: 4px;",
+        "count": 3
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "gap: 6px",
+        "context": "gap: 6px;",
+        "sample": "gap: 6px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "gap: 8px",
+        "context": "gap: 2px 8px;",
+        "sample": "gap: 2px 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "gap: 8px",
+        "context": "gap: 8px;",
+        "sample": "gap: 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "margin-inline: -8px",
+        "context": "margin-inline: -8px;",
+        "sample": "margin-inline: -8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "margin-right: 4px",
+        "context": "margin-right: 4px;",
+        "sample": "margin-right: 4px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "margin-right: 8px",
+        "context": "margin-right: 8px;",
+        "sample": "margin-right: 8px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "margin-top: 8px",
+        "context": "margin-top: 8px;",
+        "sample": "margin-top: 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "min-width: 24px",
+        "context": "min-width: 24px;",
+        "sample": "min-width: 24px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding-left: 28px",
+        "context": "padding-left: 28px;",
+        "sample": "padding-left: 28px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 12px",
+        "context": "padding: 8px 12px;",
+        "sample": "padding: 8px 12px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 16px",
+        "context": "padding: 24px 16px;",
+        "sample": "padding: 24px 16px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 20px",
+        "context": "padding: 0 20px 24px;",
+        "sample": "padding: 0 20px 24px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 20px",
+        "context": "padding: 8px 20px 32px;",
+        "sample": "padding: 8px 20px 32px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 20px",
+        "context": "padding: 8px 8px 0 20px;",
+        "sample": "padding: 8px 8px 0 20px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 24px",
+        "context": "padding: 0 20px 24px;",
+        "sample": "padding: 0 20px 24px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 24px",
+        "context": "padding: 24px 16px;",
+        "sample": "padding: 24px 16px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 32px",
+        "context": "padding: 8px 20px 32px;",
+        "sample": "padding: 8px 20px 32px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 4px",
+        "context": "padding: 0 4px 0 8px;",
+        "sample": "padding: 0 4px 0 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 4px",
+        "context": "padding: 4px;",
+        "sample": "padding: 4px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 4px",
+        "context": "padding: 8px 4px 0;",
+        "sample": "padding: 8px 4px 0;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 0 0 0 8px;",
+        "sample": "padding: 0 0 0 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 0 4px 0 8px;",
+        "sample": "padding: 0 4px 0 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 0 8px;",
+        "sample": "padding: 0 8px;",
+        "count": 3
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 8px 12px;",
+        "sample": "padding: 8px 12px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 8px 20px 32px;",
+        "sample": "padding: 8px 20px 32px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 8px 4px 0;",
+        "sample": "padding: 8px 4px 0;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 8px 8px 0 20px;",
+        "sample": "padding: 8px 8px 0 20px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 8px;",
+        "sample": "padding: 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "width: 100vw",
+        "context": "width: min(var(--container-drawer), 100vw);",
+        "sample": "width: min(var(--container-drawer), 100vw);",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "width: 112px",
+        "context": "width: 112px;",
+        "sample": "width: 112px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "width: 152px",
+        "context": "width: 152px;",
+        "sample": "width: 152px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "width: 216px",
+        "context": "width: 216px;",
+        "sample": "width: 216px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "width: 24px",
+        "context": "width: 24px;",
+        "sample": "width: 24px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "width: 36px",
+        "context": "width: 36px;",
+        "sample": "width: 36px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "width: 40px",
+        "context": "width: 40px;",
+        "sample": "width: 40px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Grid.module.css",
+        "value": "width: 72px",
+        "context": "width: 72px;",
+        "sample": "width: 72px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "gap: 16px",
+        "context": "gap: 0 16px;",
+        "sample": "gap: 0 16px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "gap: 16px",
+        "context": "gap: 4px 16px;",
+        "sample": "gap: 4px 16px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "gap: 20px",
+        "context": "gap: 20px;",
+        "sample": "gap: 20px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "gap: 4px",
+        "context": "gap: 4px 16px;",
+        "sample": "gap: 4px 16px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "gap: 4px",
+        "context": "gap: 4px;",
+        "sample": "gap: 4px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "gap: 8px",
+        "context": "gap: 0 8px;",
+        "sample": "gap: 0 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "gap: 8px",
+        "context": "gap: 8px;",
+        "sample": "gap: 8px;",
+        "count": 3
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "grid-template-columns: 36px",
+        "context": "grid-template-columns: 36px minmax(0, 1fr) auto;",
+        "sample": "grid-template-columns: 36px minmax(0, 1fr) auto;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "grid-template-columns: 36px",
+        "context": "grid-template-columns: 36px minmax(0, 1fr);",
+        "sample": "grid-template-columns: 36px minmax(0, 1fr);",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "grid-template-columns: 520px",
+        "context": "grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));",
+        "sample": "grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "margin-bottom: 12px",
+        "context": "margin-bottom: 12px;",
+        "sample": "margin-bottom: 12px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "margin-top: 4px",
+        "context": "margin-top: 4px;",
+        "sample": "margin-top: 4px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "margin: 16px",
+        "context": "margin: 16px 0 0;",
+        "sample": "margin: 16px 0 0;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "margin: 4px",
+        "context": "margin: 4px 0 0;",
+        "sample": "margin: 4px 0 0;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "max-width: 220px",
+        "context": "max-width: 220px;",
+        "sample": "max-width: 220px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "padding: 12px",
+        "context": "padding: 12px;",
+        "sample": "padding: 12px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "padding: 14px",
+        "context": "padding: 0 14px;",
+        "sample": "padding: 0 14px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "padding: 16px",
+        "context": "padding: 0 16px;",
+        "sample": "padding: 0 16px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "padding: 4px",
+        "context": "padding: 0 4px;",
+        "sample": "padding: 0 4px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "padding: 4px",
+        "context": "padding: 4px;",
+        "sample": "padding: 4px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/IndexPage.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 8px;",
+        "sample": "padding: 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Peek.module.css",
+        "value": "gap: 12px",
+        "context": "gap: 12px;",
+        "sample": "gap: 12px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Peek.module.css",
+        "value": "gap: 12px",
+        "context": "gap: 8px 12px;",
+        "sample": "gap: 8px 12px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Peek.module.css",
+        "value": "gap: 20px",
+        "context": "gap: 20px;",
+        "sample": "gap: 20px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Peek.module.css",
+        "value": "gap: 2px",
+        "context": "gap: 2px 8px;",
+        "sample": "gap: 2px 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Peek.module.css",
+        "value": "gap: 4px",
+        "context": "gap: 4px;",
+        "sample": "gap: 4px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Peek.module.css",
+        "value": "gap: 6px",
+        "context": "gap: 6px;",
+        "sample": "gap: 6px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Peek.module.css",
+        "value": "gap: 8px",
+        "context": "gap: 2px 8px;",
+        "sample": "gap: 2px 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Peek.module.css",
+        "value": "gap: 8px",
+        "context": "gap: 8px 12px;",
+        "sample": "gap: 8px 12px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Peek.module.css",
+        "value": "gap: 8px",
+        "context": "gap: 8px;",
+        "sample": "gap: 8px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Peek.module.css",
+        "value": "grid-template-columns: 136px",
+        "context": "grid-template-columns: 136px minmax(0, 1fr);",
+        "sample": "grid-template-columns: 136px minmax(0, 1fr);",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Peek.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 8px 0;",
+        "sample": "padding: 8px 0;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "gap: 12px",
+        "context": "gap: 12px;",
+        "sample": "gap: 12px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "gap: 20px",
+        "context": "gap: 20px;",
+        "sample": "gap: 20px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "gap: 4px",
+        "context": "gap: 4px;",
+        "sample": "gap: 4px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "gap: 6px",
+        "context": "gap: 6px;",
+        "sample": "gap: 6px;",
+        "count": 3
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "gap: 8px",
+        "context": "gap: 8px;",
+        "sample": "gap: 8px;",
+        "count": 4
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "inset-inline-start: 12px",
+        "context": "inset-inline-start: 12px;",
+        "sample": "inset-inline-start: 12px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "inset: -6px",
+        "context": "inset: -6px;",
+        "sample": "inset: -6px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "margin-inline-start: 4px",
+        "context": "margin-inline-start: 4px;",
+        "sample": "margin-inline-start: 4px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding-block: 6px",
+        "context": "padding-block: 6px;",
+        "sample": "padding-block: 6px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding-bottom: 12px",
+        "context": "padding-bottom: calc(12px + env(safe-area-inset-bottom));",
+        "sample": "padding-bottom: calc(12px + env(safe-area-inset-bottom));",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding-inline-start: 16px",
+        "context": "padding-inline-start: 16px;",
+        "sample": "padding-inline-start: 16px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding-inline: 16px",
+        "context": "padding-inline: 16px;",
+        "sample": "padding-inline: 16px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding-top: 20px",
+        "context": "padding-top: 20px;",
+        "sample": "padding-top: 20px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding: 12px",
+        "context": "padding: 0 12px 0 24px;",
+        "sample": "padding: 0 12px 0 24px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding: 12px",
+        "context": "padding: 0 12px;",
+        "sample": "padding: 0 12px;",
+        "count": 3
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding: 12px",
+        "context": "padding: 12px 16px 12px 24px;",
+        "sample": "padding: 12px 16px 12px 24px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding: 12px",
+        "context": "padding: 12px 24px 24px;",
+        "sample": "padding: 12px 24px 24px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding: 16px",
+        "context": "padding: 12px 16px 12px 24px;",
+        "sample": "padding: 12px 16px 12px 24px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding: 16px",
+        "context": "padding: 16px 16px 0 24px;",
+        "sample": "padding: 16px 16px 0 24px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding: 24px",
+        "context": "padding: 0 12px 0 24px;",
+        "sample": "padding: 0 12px 0 24px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding: 24px",
+        "context": "padding: 12px 16px 12px 24px;",
+        "sample": "padding: 12px 16px 12px 24px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding: 24px",
+        "context": "padding: 12px 24px 24px;",
+        "sample": "padding: 12px 24px 24px;",
+        "count": 2
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding: 24px",
+        "context": "padding: 16px 16px 0 24px;",
+        "sample": "padding: 16px 16px 0 24px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding: 3px",
+        "context": "padding: 3px;",
+        "sample": "padding: 3px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding: 4px",
+        "context": "padding: 0 4px;",
+        "sample": "padding: 0 4px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "padding: 8px",
+        "context": "padding: 0 8px;",
+        "sample": "padding: 0 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "top: 8px",
+        "context": "top: 8px;",
+        "sample": "top: 8px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "width: 100vw",
+        "context": "width: 100vw;",
+        "sample": "width: 100vw;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "width: 100vw",
+        "context": "width: min(520px, calc(100vw - 24px));",
+        "sample": "width: min(520px, calc(100vw - 24px));",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "width: 112px",
+        "context": "width: 112px;",
+        "sample": "width: 112px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "width: 12px",
+        "context": "width: calc(100% + 12px);",
+        "sample": "width: calc(100% + 12px);",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "width: 24px",
+        "context": "width: min(520px, calc(100vw - 24px));",
+        "sample": "width: min(520px, calc(100vw - 24px));",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "width: 32px",
+        "context": "width: 32px;",
+        "sample": "width: 32px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "width: 36px",
+        "context": "width: 36px;",
+        "sample": "width: 36px;",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "width: 520px",
+        "context": "width: min(520px, calc(100vw - 24px));",
+        "sample": "width: min(520px, calc(100vw - 24px));",
+        "count": 1
+      }
+    ],
+    "literal motion duration": [
+      {
+        "file": "app/(authenticated)/app/sources/Sources.module.css",
+        "value": "animation: 200ms",
+        "context": "animation: enter 200ms var(--ease-out) both;",
+        "sample": "animation: enter 200ms var(--ease-out) both;",
         "count": 1
       },
       {
@@ -2090,100 +3037,9 @@
       },
       {
         "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation-delay: 120ms",
-        "context": "animation-delay: 120ms;",
-        "sample": "animation-delay: 120ms;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation-delay: 180ms",
-        "context": "animation-delay: 180ms;",
-        "sample": "animation-delay: 180ms;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation-delay: 240ms",
-        "context": "animation-delay: 240ms;",
-        "sample": "animation-delay: 240ms;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation-delay: 30ms",
-        "context": "animation-delay: calc(var(--row-index, 0) * 30ms);",
-        "sample": "animation-delay: calc(var(--row-index, 0) * 30ms);",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
         "value": "animation: 1.8s",
         "context": "animation: live-pulse 1.8s var(--ease-settle) infinite;",
         "sample": "animation: live-pulse 1.8s var(--ease-settle) infinite;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation: 300ms",
-        "context": "animation: bar-grow 700ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;",
-        "sample": "animation: bar-grow 700ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation: 420ms",
-        "context": "animation: rise-in 420ms var(--ease-settle) both;",
-        "sample": "animation: rise-in 420ms var(--ease-settle) both;",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation: 520ms",
-        "context": "animation: rise-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;",
-        "sample": "animation: rise-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "animation: 700ms",
-        "context": "animation: bar-grow 700ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;",
-        "sample": "animation: bar-grow 700ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "transition: 150ms",
-        "context": "transition:",
-        "sample": "transition:",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "transition: 150ms",
-        "context": "transition: box-shadow 150ms ease-out;",
-        "sample": "transition: box-shadow 150ms ease-out;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/OrganizationForms.module.css",
-        "value": "transition: 120ms",
-        "context": "transition: background-color 120ms;",
-        "sample": "transition: background-color 120ms;",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/spaces/SpaceRecord.module.css",
-        "value": "animation: 320ms",
-        "context": "animation: recordEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1);",
-        "sample": "animation: recordEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/spaces/SpaceRecord.module.css",
-        "value": "transition: 200ms",
-        "context": "transition: border-color 200ms;",
-        "sample": "transition: border-color 200ms;",
         "count": 1
       },
       {
@@ -2446,34 +3302,6 @@
         "count": 1
       },
       {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "animation-delay: 60ms",
-        "context": "animation-delay: 60ms;",
-        "sample": "animation-delay: 60ms;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "animation: 320ms",
-        "context": "animation: detailEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;",
-        "sample": "animation: detailEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "transition: 120ms",
-        "context": "transition:",
-        "sample": "transition:",
-        "count": 3
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "transition: 120ms",
-        "context": "transition: color 120ms;",
-        "sample": "transition: color 120ms;",
-        "count": 2
-      },
-      {
         "file": "src/components/public/YouMenu.module.css",
         "value": "animation-delay: 120ms",
         "context": "animation-delay: 120ms;",
@@ -2695,7 +3523,7 @@
         "value": "transition-duration: 120ms",
         "context": "transition-duration: 120ms, 120ms, var(--duration-micro);",
         "sample": "transition-duration: 120ms, 120ms, var(--duration-micro);",
-        "count": 10
+        "count": 4
       },
       {
         "file": "src/profile/chrome/Chrome.module.css",
@@ -2707,16 +3535,9 @@
       {
         "file": "src/profile/chrome/Chrome.module.css",
         "value": "transition: 150ms",
-        "context": "transition: opacity 150ms ease-out;",
-        "sample": "transition: opacity 150ms ease-out;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/chrome/Chrome.module.css",
-        "value": "transition: 150ms",
         "context": "transition: rotate 150ms ease-out;",
         "sample": "transition: rotate 150ms ease-out;",
-        "count": 2
+        "count": 1
       },
       {
         "file": "src/profile/Enter.module.css",
@@ -2755,13 +3576,6 @@
       },
       {
         "file": "src/profile/Instrument.module.css",
-        "value": "animation-delay: 100ms",
-        "context": "animation-delay: 100ms;",
-        "sample": "animation-delay: 100ms;",
-        "count": 2
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
         "value": "animation-delay: 120ms",
         "context": "animation-delay: 120ms;",
         "sample": "animation-delay: 120ms;",
@@ -2769,23 +3583,9 @@
       },
       {
         "file": "src/profile/Instrument.module.css",
-        "value": "animation-delay: 200ms",
-        "context": "animation-delay: 200ms;",
-        "sample": "animation-delay: 200ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
         "value": "animation-delay: 240ms",
         "context": "animation-delay: 240ms;",
         "sample": "animation-delay: 240ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "animation-delay: 300ms",
-        "context": "animation-delay: 300ms;",
-        "sample": "animation-delay: 300ms;",
         "count": 1
       },
       {
@@ -2811,37 +3611,9 @@
       },
       {
         "file": "src/profile/Instrument.module.css",
-        "value": "animation: 300ms",
-        "context": "animation: fiEnterFade 300ms ease-out backwards;",
-        "sample": "animation: fiEnterFade 300ms ease-out backwards;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
         "value": "transition-duration: 70ms",
         "context": "transition-duration:",
         "sample": "transition-duration:",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "transition: 160ms",
-        "context": "transition: background-color 160ms var(--ease-out);",
-        "sample": "transition: background-color 160ms var(--ease-out);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "transition: 160ms",
-        "context": "transition: translate 160ms var(--ease-out);",
-        "sample": "transition: translate 160ms var(--ease-out);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": "transition: 280ms",
-        "context": "transition: translate 280ms cubic-bezier(0.34, 1.56, 0.64, 1);",
-        "sample": "transition: translate 280ms cubic-bezier(0.34, 1.56, 0.64, 1);",
         "count": 1
       },
       {
@@ -2871,13 +3643,6 @@
         "context": "animation: face-lands 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both;",
         "sample": "animation: face-lands 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both;",
         "count": 1
-      },
-      {
-        "file": "src/profile/ProjectBold.module.css",
-        "value": "transition: 200ms",
-        "context": "transition:",
-        "sample": "transition:",
-        "count": 2
       },
       {
         "file": "src/profile/ProjectModel.module.css",
@@ -2965,125 +3730,6 @@
       }
     ],
     "literal typography": [
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "font-size: clamp(28px, 3vw, 44px)",
-        "context": "font-size: clamp(28px, 3vw, 44px);",
-        "sample": "font-size: clamp(28px, 3vw, 44px);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "font-size: clamp(40px, 4.8vw, 72px)",
-        "context": "font-size: clamp(40px, 4.8vw, 72px);",
-        "sample": "font-size: clamp(40px, 4.8vw, 72px);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "font-size: clamp(44px, 11vw, 64px)",
-        "context": "font-size: clamp(44px, 11vw, 64px);",
-        "sample": "font-size: clamp(44px, 11vw, 64px);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "font-size: clamp(56px, 6.8vw, 104px)",
-        "context": "font-size: clamp(56px, 6.8vw, 104px);",
-        "sample": "font-size: clamp(56px, 6.8vw, 104px);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "line-height: 16px",
-        "context": "line-height: 16px;",
-        "sample": "line-height: 16px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "line-height: 24px",
-        "context": "line-height: 24px;",
-        "sample": "line-height: 24px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "line-height: 28px",
-        "context": "line-height: 28px;",
-        "sample": "line-height: 28px;",
-        "count": 3
-      },
-      {
-        "file": "app/(public)/about/About.module.css",
-        "value": "line-height: 32px",
-        "context": "line-height: 32px;",
-        "sample": "line-height: 32px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/asks/Asks.module.css",
-        "value": "font-size: clamp(1.25rem, 2.4cqi, 1.75rem)",
-        "context": "font-size: clamp(1.25rem, 2.4cqi, 1.75rem);",
-        "sample": "font-size: clamp(1.25rem, 2.4cqi, 1.75rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/asks/Asks.module.css",
-        "value": "font-size: clamp(2.25rem, 5.4cqi, 4.25rem)",
-        "context": "font-size: clamp(2.25rem, 5.4cqi, 4.25rem);",
-        "sample": "font-size: clamp(2.25rem, 5.4cqi, 4.25rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/chatgpt/ChatGPT.module.css",
-        "value": "font-size: clamp(40px, 6vw, 64px)",
-        "context": "font-size: clamp(40px, 6vw, 64px);",
-        "sample": "font-size: clamp(40px, 6vw, 64px);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/chatgpt/ChatGPT.module.css",
-        "value": "line-height: 22px",
-        "context": "line-height: 22px;",
-        "sample": "line-height: 22px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/chatgpt/ChatGPT.module.css",
-        "value": "line-height: 26px",
-        "context": "line-height: 26px;",
-        "sample": "line-height: 26px;",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/chatgpt/ChatGPT.module.css",
-        "value": "line-height: 30px",
-        "context": "line-height: 30px;",
-        "sample": "line-height: 30px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/cohorts/interest/CohortSignup.module.css",
-        "value": "line-height: 24px",
-        "context": "line-height: 24px;",
-        "sample": "line-height: 24px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/cohorts/interest/CohortSignup.module.css",
-        "value": "line-height: 40px",
-        "context": "line-height: 40px;",
-        "sample": "line-height: 40px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/cohorts/interest/CohortSignup.module.css",
-        "value": "line-height: 48px",
-        "context": "line-height: 48px;",
-        "sample": "line-height: 48px;",
-        "count": 1
-      },
       {
         "file": "app/(public)/cohorts/october-13/October13.module.css",
         "value": "font-size: 0.6875rem",
@@ -3582,90 +4228,6 @@
         "count": 1
       },
       {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "font-size: clamp(1.05rem, 1.9vw, 1.25rem)",
-        "context": "font-size: clamp(1.05rem, 1.9vw, 1.25rem);",
-        "sample": "font-size: clamp(1.05rem, 1.9vw, 1.25rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "font-size: clamp(1.375rem, 2vw, 1.75rem)",
-        "context": "font-size: clamp(1.375rem, 2vw, 1.75rem);",
-        "sample": "font-size: clamp(1.375rem, 2vw, 1.75rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "font-size: clamp(1rem, 1.6vw, 1.15rem)",
-        "context": "font-size: clamp(1rem, 1.6vw, 1.15rem);",
-        "sample": "font-size: clamp(1rem, 1.6vw, 1.15rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "font-size: clamp(2.5rem, 5.5vw, 4.5rem)",
-        "context": "font-size: clamp(2.5rem, 5.5vw, 4.5rem);",
-        "sample": "font-size: clamp(2.5rem, 5.5vw, 4.5rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "line-height: 14px",
-        "context": "line-height: 14px;",
-        "sample": "line-height: 14px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "line-height: 24px",
-        "context": "line-height: 24px;",
-        "sample": "line-height: 24px;",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
-        "value": "line-height: 32px",
-        "context": "line-height: 32px;",
-        "sample": "line-height: 32px;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/organizations/OrganizationMark.module.css",
-        "value": "letter-spacing: 0",
-        "context": "letter-spacing: 0;",
-        "sample": "letter-spacing: 0;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/spaces/SpaceRecord.module.css",
-        "value": "font-size: clamp(1.05rem, 1.9vw, 1.25rem)",
-        "context": "font-size: clamp(1.05rem, 1.9vw, 1.25rem);",
-        "sample": "font-size: clamp(1.05rem, 1.9vw, 1.25rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/spaces/SpaceRecord.module.css",
-        "value": "font-size: clamp(1.75rem, 3vw, 2.5rem)",
-        "context": "font-size: clamp(1.75rem, 3vw, 2.5rem);",
-        "sample": "font-size: clamp(1.75rem, 3vw, 2.5rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/spaces/SpaceRecord.module.css",
-        "value": "font-size: clamp(2.5rem, 5.5cqw, 5rem)",
-        "context": "font-size: clamp(2.5rem, 5.5cqw, 5rem);",
-        "sample": "font-size: clamp(2.5rem, 5.5cqw, 5rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/spaces/SpaceRecord.module.css",
-        "value": "font-size: clamp(2.5rem, 5.5vw, 4.5rem)",
-        "context": "font-size: clamp(2.5rem, 5.5vw, 4.5rem);",
-        "sample": "font-size: clamp(2.5rem, 5.5vw, 4.5rem);",
-        "count": 1
-      },
-      {
         "file": "app/(public)/vision/BuildSeason.module.css",
         "value": "font-size: 11px",
         "context": "font-size: 11px;",
@@ -3988,20 +4550,6 @@
         "count": 1
       },
       {
-        "file": "app/not-found.module.css",
-        "value": "font-size: clamp(28px, 5vw, 40px)",
-        "context": "font-size: clamp(28px, 5vw, 40px);",
-        "sample": "font-size: clamp(28px, 5vw, 40px);",
-        "count": 1
-      },
-      {
-        "file": "app/not-found.module.css",
-        "value": "line-height: 24px",
-        "context": "line-height: 24px;",
-        "sample": "line-height: 24px;",
-        "count": 2
-      },
-      {
         "file": "src/alerts/SaveSearchCard.module.css",
         "value": "line-height: 18px",
         "context": "line-height: 18px;",
@@ -4023,83 +4571,6 @@
         "count": 1
       },
       {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "font-size: clamp(32px, 3.8vw, 48px)",
-        "context": "font-size: clamp(32px, 3.8vw, 48px);",
-        "sample": "font-size: clamp(32px, 3.8vw, 48px);",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "font-size: clamp(40px, 4.5vw, 64px)",
-        "context": "font-size: clamp(40px, 4.5vw, 64px);",
-        "sample": "font-size: clamp(40px, 4.5vw, 64px);",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "font-size: clamp(40px, 4vw, 56px)",
-        "context": "font-size: clamp(40px, 4vw, 56px);",
-        "sample": "font-size: clamp(40px, 4vw, 56px);",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "line-height: 16px",
-        "context": "line-height: 16px;",
-        "sample": "line-height: 16px;",
-        "count": 3
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "line-height: 20px",
-        "context": "line-height: 20px;",
-        "sample": "line-height: 20px;",
-        "count": 10
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "line-height: 24px",
-        "context": "line-height: 24px;",
-        "sample": "line-height: 24px;",
-        "count": 5
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "line-height: 28px",
-        "context": "line-height: 28px;",
-        "sample": "line-height: 28px;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "line-height: 32px",
-        "context": "line-height: 32px;",
-        "sample": "line-height: 32px;",
-        "count": 2
-      },
-      {
-        "file": "src/components/public/PublicDetail.module.css",
-        "value": "line-height: 40px",
-        "context": "line-height: 40px;",
-        "sample": "line-height: 40px;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicReading.module.css",
-        "value": "font-size: clamp(1.0625rem, 1.5vw, 1.25rem)",
-        "context": "font-size: clamp(1.0625rem, 1.5vw, 1.25rem);",
-        "sample": "font-size: clamp(1.0625rem, 1.5vw, 1.25rem);",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/PublicReading.module.css",
-        "value": "font-size: clamp(2.25rem, 5vw, 3.5rem)",
-        "context": "font-size: clamp(2.25rem, 5vw, 3.5rem);",
-        "sample": "font-size: clamp(2.25rem, 5vw, 3.5rem);",
-        "count": 1
-      },
-      {
         "file": "src/components/status/RocketLoader.module.css",
         "value": "line-height: 24px",
         "context": "line-height: 24px;",
@@ -4118,13 +4589,6 @@
         "value": "font-size: clamp(1.25rem, 1.7vw, 1.625rem)",
         "context": "font-size: clamp(1.25rem, 1.7vw, 1.625rem);",
         "sample": "font-size: clamp(1.25rem, 1.7vw, 1.625rem);",
-        "count": 1
-      },
-      {
-        "file": "src/exchanges/ui/LinkSheet.module.css",
-        "value": "font-size: clamp(2rem, 9cqi, 3.5rem)",
-        "context": "font-size: clamp(2rem, 9cqi, 3.5rem);",
-        "sample": "font-size: clamp(2rem, 9cqi, 3.5rem);",
         "count": 1
       },
       {
@@ -4254,13 +4718,6 @@
         "count": 1
       },
       {
-        "file": "src/organizations/ui/EmployerReadScreen.module.css",
-        "value": "font-size: clamp(1.625rem, 4vw, 2.25rem)",
-        "context": "font-size: clamp(1.625rem, 4vw, 2.25rem);",
-        "sample": "font-size: clamp(1.625rem, 4vw, 2.25rem);",
-        "count": 1
-      },
-      {
         "file": "src/organizations/ui/OpenRoles.module.css",
         "value": "font-size: clamp(1.5rem, 2.6vw, 2.25rem)",
         "context": "font-size: clamp(1.5rem, 2.6vw, 2.25rem);",
@@ -4276,17 +4733,10 @@
       },
       {
         "file": "src/profile/Instrument.module.css",
-        "value": "font-size: clamp(40px, 4.2vw, 56px)",
-        "context": "font-size: clamp(40px, 4.2vw, 56px);",
-        "sample": "font-size: clamp(40px, 4.2vw, 56px);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
         "value": "letter-spacing: 0",
         "context": "letter-spacing: 0;",
         "sample": "letter-spacing: 0;",
-        "count": 4
+        "count": 3
       },
       {
         "file": "src/profile/Instrument.module.css",
@@ -4300,13 +4750,6 @@
         "value": "font-size: clamp(1.125rem, 1.6vw, 1.375rem)",
         "context": "font-size: clamp(1.125rem, 1.6vw, 1.375rem);",
         "sample": "font-size: clamp(1.125rem, 1.6vw, 1.375rem);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/ProjectBold.module.css",
-        "value": "font-size: clamp(36px, 4vw, 56px)",
-        "context": "font-size: clamp(36px, 4vw, 56px);",
-        "sample": "font-size: clamp(36px, 4vw, 56px);",
         "count": 1
       },
       {
@@ -4382,17 +4825,10 @@
     ],
     "suppressed focus style": [
       {
-        "file": "app/(authenticated)/app/import/Import.module.css",
+        "file": "app/(authenticated)/app/sources/Sources.module.css",
         "value": ":focus-visible {\n  outline: none",
         "context": ".link input:focus-visible {",
         "sample": ".link input:focus-visible {",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Instrument.module.css",
-        "value": ":focus-visible {\n  outline: none",
-        "context": ".screen .add input:focus-visible {",
-        "sample": ".screen .add input:focus-visible {",
         "count": 1
       },
       {
@@ -4421,6 +4857,183 @@
         "value": ":focus-visible {\n  outline: none",
         "context": ".screen main[tabindex]:focus-visible {",
         "sample": ".screen main[tabindex]:focus-visible {",
+        "count": 1
+      }
+    ],
+    "var fallback": [
+      {
+        "file": "app/(public)/cohorts/october-13/October13.module.css",
+        "value": "var(--i, 0)",
+        "context": "animation-delay: calc(55ms + var(--i, 0) * 26ms);",
+        "sample": "animation-delay: calc(55ms + var(--i, 0) * 26ms);",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/cohorts/october-13/October13.module.css",
+        "value": "var(--i, 0)",
+        "context": "animation-delay: calc(var(--i, 0) * var(--step));",
+        "sample": "animation-delay: calc(var(--i, 0) * var(--step));",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
+        "value": "var(--share, 0)",
+        "context": "transform: scaleX(var(--share, 0));",
+        "sample": "transform: scaleX(var(--share, 0));",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "var(--h, 1)",
+        "context": "height: calc((100% - 5.5rem) * var(--h, 1));",
+        "sample": "height: calc((100% - 5.5rem) * var(--h, 1));",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "var(--i, 0)",
+        "context": "var(--i, 0) * var(--duration-micro) + var(--duration-micro)",
+        "sample": "var(--i, 0) * var(--duration-micro) + var(--duration-micro)",
+        "count": 3
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "var(--i, 0)",
+        "context": "var(--i, 0) * var(--duration-micro) + var(--duration-settle)",
+        "sample": "var(--i, 0) * var(--duration-micro) + var(--duration-settle)",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "var(--i, 0)",
+        "context": "var(--i, 0) * var(--duration-snap) + var(--duration-settle)",
+        "sample": "var(--i, 0) * var(--duration-snap) + var(--duration-settle)",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/vision/BuildSeason.module.css",
+        "value": "var(--flip, 0deg)",
+        "context": "transform: rotateX(calc(var(--flip, 0deg) - 180deg));",
+        "sample": "transform: rotateX(calc(var(--flip, 0deg) - 180deg));",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/vision/BuildSeason.module.css",
+        "value": "var(--flip, 0deg)",
+        "context": "transform: rotateX(var(--flip, 0deg));",
+        "sample": "transform: rotateX(var(--flip, 0deg));",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/vision/BuildSeason.module.css",
+        "value": "var(--i, 0)",
+        "context": "transition-delay: calc(var(--i, 0) * 100ms);",
+        "sample": "transition-delay: calc(var(--i, 0) * 100ms);",
+        "count": 1
+      },
+      {
+        "file": "src/citations/diagrams.module.css",
+        "value": "var(--after, 0ms)",
+        "context": "animation-delay: calc(var(--i) * 4ms + var(--after, 0ms));",
+        "sample": "animation-delay: calc(var(--i) * 4ms + var(--after, 0ms));",
+        "count": 1
+      },
+      {
+        "file": "src/citations/diagrams.module.css",
+        "value": "var(--i, 0)",
+        "context": "animation-delay: calc(var(--i, 0) * 70ms);",
+        "sample": "animation-delay: calc(var(--i, 0) * 70ms);",
+        "count": 1
+      },
+      {
+        "file": "src/citations/diagrams.module.css",
+        "value": "var(--step, 10ms)",
+        "context": "animation-delay: calc(var(--i) * var(--step, 10ms));",
+        "sample": "animation-delay: calc(var(--i) * var(--step, 10ms));",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "var(--drawer-swipe-movement-y, 0px)",
+        "context": "transform: translateY(var(--drawer-swipe-movement-y, 0px));",
+        "sample": "transform: translateY(var(--drawer-swipe-movement-y, 0px));",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Sheet.module.css",
+        "value": "var(--drawer-swipe-strength, 1)",
+        "context": "calc(var(--duration-snap) * var(--drawer-swipe-strength, 1))",
+        "sample": "calc(var(--duration-snap) * var(--drawer-swipe-strength, 1))",
+        "count": 1
+      },
+      {
+        "file": "src/components/public/cohort/SplitFlap.module.css",
+        "value": "var(--delay, 0ms)",
+        "context": "animation-delay: calc(var(--delay, 0ms) + var(--tile, 0) * 35ms);",
+        "sample": "animation-delay: calc(var(--delay, 0ms) + var(--tile, 0) * 35ms);",
+        "count": 1
+      },
+      {
+        "file": "src/components/public/cohort/SplitFlap.module.css",
+        "value": "var(--tile, 0)",
+        "context": "animation-delay: calc(var(--delay, 0ms) + var(--tile, 0) * 35ms);",
+        "sample": "animation-delay: calc(var(--delay, 0ms) + var(--tile, 0) * 35ms);",
+        "count": 1
+      },
+      {
+        "file": "src/map/MapSearchResults.module.css",
+        "value": "var(--index, 0)",
+        "context": "animation-delay: calc(min(var(--index, 0), 5) * var(--duration-micro));",
+        "sample": "animation-delay: calc(min(var(--index, 0), 5) * var(--duration-micro));",
+        "count": 1
+      },
+      {
+        "file": "src/map/MapSearchResults.module.css",
+        "value": "var(--index, 0)",
+        "context": "animation-delay: calc(var(--index, 0) * var(--duration-micro));",
+        "sample": "animation-delay: calc(var(--index, 0) * var(--duration-micro));",
+        "count": 1
+      },
+      {
+        "file": "src/map/PublicMapShell.module.css",
+        "value": "var(--bp-consent-offset, 0px)",
+        "context": "bottom: calc(32px + var(--bp-consent-offset, 0px));",
+        "sample": "bottom: calc(32px + var(--bp-consent-offset, 0px));",
+        "count": 1
+      },
+      {
+        "file": "src/map/PublicMapShell.module.css",
+        "value": "var(--bp-consent-offset, 0px)",
+        "context": "max(24px, env(safe-area-inset-bottom)) + var(--bp-consent-offset, 0px)",
+        "sample": "max(24px, env(safe-area-inset-bottom)) + var(--bp-consent-offset, 0px)",
+        "count": 1
+      },
+      {
+        "file": "src/profile/Instrument.module.css",
+        "value": "var(--said-for, 4200ms)",
+        "context": "animation: said-runs var(--said-for, 4200ms) linear both;",
+        "sample": "animation: said-runs var(--said-for, 4200ms) linear both;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/ProjectBold.module.css",
+        "value": "var(--at, 0)",
+        "context": "animation-delay: calc(var(--at, 0) * 60ms + 120ms);",
+        "sample": "animation-delay: calc(var(--at, 0) * 60ms + 120ms);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/component-foundation.css",
+        "value": "var(--transform-origin, bottom center)",
+        "context": "transform-origin: var(--transform-origin, bottom center);",
+        "sample": "transform-origin: var(--transform-origin, bottom center);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/component-foundation.css",
+        "value": "var(--transform-origin, top center)",
+        "context": "transform-origin: var(--transform-origin, top center);",
+        "sample": "transform-origin: var(--transform-origin, top center);",
         "count": 1
       }
     ]

@@ -6,14 +6,14 @@
     "/admin/intelligence",
     "/app/[projectId]",
     "/app/profile-preview",
+    "/app/sources",
     "/chat",
-    "/events",
-    "/field",
-    "/grid/[token]",
-    "/intelligence/[id]",
-    "/invite/[token]",
-    "/jobs",
-    "/vouch/[token]",
-    "/vouch/take-back/[secret]"
+    "/field"
+  ],
+  "ownTitle": [
+    "/cohorts/interest",
+    "/organizations/[slug]/corrections",
+    "/start",
+    "/start/[id]"
   ]
 }

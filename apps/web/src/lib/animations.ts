@@ -193,8 +193,8 @@ export const MOTION = { enter, exit, move, settle, emphasize } as const;
 //   CATCH      work enters the record, lands, and settles with weight; the
 //              trust marker confirms blue then settles neutral. (Signature.)
 //   CONTINUITY a record/project element persists + morphs across surfaces —
-//              owned by view transitions; see lib/continuity.ts for the
-//              naming convention. (No framer variant; the browser drives it.)
+//              owned by view transitions, the same viewTransitionName on
+//              both pages. (No framer variant; the browser drives it.)
 //   REVEAL     scattered pieces resolve into one record / a through-line; a
 //              real stat settles straight to its TRUE value (never counts up);
 // Every gesture is transform + opacity (+ a one-shot color tween on the trust
@@ -285,7 +285,7 @@ const revealToken: IntentToken = withResolve(
 
 /**
  * Compose record arrivals and evidence reveals from the intent tokens.
- * Continuity uses browser view-transition names from `lib/continuity.ts`.
+ * Continuity is the browser's view transitions, not a variant here.
  */
 export const GESTURES = {
   catch: catchToken,

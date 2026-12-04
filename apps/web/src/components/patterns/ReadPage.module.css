@@ -1,94 +1,38 @@
-/*
- * The Read layout (ReadPage.tsx): one reading column under a display
- * heading, a narrow column of facts beside the heading when there is room.
- */
+/* The Read frame (ReadPage.tsx): Detail without its rail. Crumbs, the head
+   on the gutter with a narrow column of facts beside it from 1024px, then
+   the text. Every edge is a page-frame token. */
 .page {
-  width: min(74rem, calc(100% - 2 * clamp(1rem, 3vw, 4rem)));
-  min-height: calc(100dvh - var(--layout-nav-offset, 56px));
-  margin-inline: auto;
-  padding-block: 24px 80px;
+  max-width: var(--page-max);
+  min-height: calc(100dvh - var(--layout-nav-offset));
+  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
   color: var(--color-ink);
   background: var(--color-canvas);
-}
-
-.page a:focus-visible,
-.page summary:focus-visible {
-  outline: 2px solid var(--color-live);
-  outline-offset: 2px;
 }
 
 .header {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
+  gap: calc(var(--spacing) * 6);
   align-items: start;
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 1024px) {
   .header[data-meta] {
-    grid-template-columns: minmax(0, 1fr) 13rem;
-    column-gap: clamp(2rem, 6vw, 5rem);
-  }
-}
-
-.crumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.crumbs li + li::before {
-  content: "/";
-  padding: 0 8px;
-  color: var(--color-ink-3);
-}
-
-.crumbs a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-ui);
-}
-
-@media (hover: hover) {
-  .crumbs a:hover {
-    color: var(--color-ink);
+    grid-template-columns: minmax(0, 1fr) var(--page-rail);
+    column-gap: var(--page-rail-gap);
   }
 }
 
 .eyebrow {
-  margin-top: 16px;
+  margin-top: calc(var(--spacing) * 2);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
 }
 
-.title {
-  max-width: 22ch;
-  margin-top: 8px;
-  font-family: var(--font-display);
-  font-size: var(--text-page);
-  font-weight: var(--font-weight-normal);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 48rem) {
-  .title {
-    font-size: var(--text-hero);
-  }
-}
-
 .lede {
-  max-width: 62ch;
-  margin-top: 20px;
+  max-width: var(--page-measure);
   color: var(--color-ink-2);
   font-size: var(--text-lede);
   line-height: var(--leading-body);
@@ -96,16 +40,17 @@
 
 .meta {
   display: grid;
-  gap: 16px;
-  padding-top: 16px;
+  gap: calc(var(--spacing) * 4);
+  padding-top: calc(var(--spacing) * 4);
   border-top: 1px solid var(--color-line-strong);
   color: var(--color-ink-2);
   font-size: var(--text-control);
   line-height: var(--leading-body);
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 1024px) {
   .meta {
+    margin-top: calc(var(--spacing) * 2);
     padding-top: 0;
     border-top: 0;
   }
@@ -116,5 +61,5 @@
 }
 
 .body[data-framed] {
-  margin-top: 48px;
+  margin-top: calc(var(--spacing) * 12);
 }

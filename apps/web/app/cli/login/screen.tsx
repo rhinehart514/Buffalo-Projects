@@ -171,8 +171,8 @@ export function CliLoginScreen() {
   const signInHref = `/signin?redirect=${encodeURIComponent(redirect)}`;
 
   return (
-    <FormPage role="main">
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+    <FormPage width="narrow">
+      <div className="flex flex-col gap-6">
         <Link
           href="/"
           data-brand-link

@@ -16,6 +16,9 @@ type BaseInputProps = Omit<
 export interface InputProps extends BaseInputProps {
   /** Material surfaces provide the complete field treatment in their CSS. */
   variant?: "default" | "surface";
+  /** "strong" draws the edge in the line that must hold, for a field that is
+   * the page's one task and sits straight on the canvas. */
+  edge?: "line" | "strong";
   className?: string;
   ref?: Ref<HTMLInputElement>;
 }
@@ -23,6 +26,7 @@ export interface InputProps extends BaseInputProps {
 /** A plain Base UI input with Buffalo's field-control treatment. */
 export function Input({
   variant = "default",
+  edge = "line",
   className,
   type,
   ref,
@@ -33,6 +37,7 @@ export function Input({
       {...props}
       ref={ref}
       data-slot="input"
+      data-edge={edge === "strong" ? "strong" : undefined}
       type={type}
       className={
         variant === "surface"

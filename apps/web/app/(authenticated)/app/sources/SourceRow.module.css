@@ -1,0 +1,182 @@
+/*
+ * One source a row: its name, its state as a coloured word, one action at the
+ * right. Rows are told apart by space alone, on the page's left edge.
+ */
+
+.row {
+  display: flex;
+  min-height: var(--size-touch);
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.rowText {
+  min-width: 0;
+  flex: 1;
+}
+
+.name {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-body);
+}
+
+.says {
+  margin: 2px 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-ui);
+}
+
+/* A word in its tone: status needs no pill. */
+.statusWord {
+  flex: none;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+  white-space: nowrap;
+}
+
+.statusWord[data-good] {
+  color: var(--color-link);
+}
+
+/* A collapsible source: its whole header line is the control. */
+.source {
+  padding: 0;
+}
+
+.head {
+  display: flex;
+  width: 100%;
+  min-height: var(--size-touch);
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.headName {
+  flex: none;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.headDetail {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-normal);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.head .statusWord {
+  margin-left: auto;
+}
+
+.head .headDetail + .statusWord {
+  margin-left: 0;
+}
+
+.chevron {
+  flex: none;
+  color: var(--color-ink-2);
+}
+
+@media (hover: hover) {
+  .head:hover:not(:disabled) {
+    background: transparent;
+  }
+
+  .head:hover .chevron,
+  .head:hover .headName {
+    color: var(--color-link);
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 0 12px;
+}
+
+.bodyRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* A secret shown once, or a snippet to paste: a sunk well, no outline. */
+.well {
+  position: relative;
+  margin: 0;
+  overflow-x: auto;
+  padding: 8px 44px 8px 12px;
+  border-radius: var(--radius-well);
+  background: var(--color-well);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-body);
+}
+
+.wellRow {
+  position: relative;
+}
+
+.wellCopy {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+.secret {
+  display: block;
+  overflow: hidden;
+  padding: 8px 44px 8px 12px;
+  border-radius: var(--radius-well);
+  background: var(--color-well);
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.warn {
+  margin: 4px 0 0;
+  color: var(--color-error-ink);
+  font-size: var(--text-control);
+}
+
+@media (max-width: 560px) {
+  .row {
+    align-items: flex-start;
+  }
+
+  .headDetail {
+    display: none;
+  }
+}

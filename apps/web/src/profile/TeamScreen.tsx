@@ -16,7 +16,6 @@ import { person } from "./modelShared";
 import { ClaimOutcomes } from "./OrganizationClaim";
 import { usePublicPage } from "./PublicPageLink";
 import { Standby } from "./Standby";
-import type { TableModel } from "./tableModel";
 import { rowMove, teamTitle, yourTeamName } from "./teamName";
 import { SpeaksFor, WorkOnThePage } from "./TeamOrganization";
 import { TeamProducts } from "./TeamProducts";
@@ -24,16 +23,13 @@ import own from "./TeamScreen.module.css";
 import { InviteSheet, RenameSheet } from "./TeamSheets";
 import { TeamWeek } from "./TeamWeek";
 import { fewNames } from "./teamWeekModel";
-import { useProfile } from "./useProfile";
 
 import { say } from "@/components/patterns/Say/say";
 import { sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Face } from "@/components/ui/Face";
-import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
-import { Thumb } from "@/components/ui/Thumb";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam, type SharedWork } from "@/teams/client";
@@ -215,7 +211,6 @@ export function TeamScreen() {
 
 function StartTeam({ onStarted }: { onStarted: () => void }) {
   const user = useAuthStore((state) => state.user);
-  const profile = useProfile();
   // The name starts from the signed-in person's own, and can be changed.
   const [typed, setTyped] = useState<string | null>(null);
   const name = typed ?? yourTeamName(user?.displayName, user?.email);
@@ -247,10 +242,9 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
     <div className={cn(own["start"], enter["staged"])}>
       <div className={own["startAsk"]}>
         <ClaimOutcomes />
-        <h1 className={styles["title"]}>Start a team</h1>
+        <h1 className={styles["title"]}>Team</h1>
         <p className={own["startLine"]}>
-          Bring in the people you work with. They see what you let the team see,
-          and you see theirs.
+          Start one to share projects with the people you work with.
         </p>
         <form
           className={own["startForm"]}
@@ -286,83 +280,7 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
           </Button>
         </form>
       </div>
-      <TeamPreview
-        name={name.trim() || "Your team"}
-        model={profile.status === "ready" ? profile.model : null}
-      />
     </div>
-  );
-}
-
-const PREVIEW_ROWS = 4;
-
-/**
- * The picture of what a team gets: their own team page as it would read the
- * moment it starts, with their own projects and who would see each.
- */
-function TeamPreview({
-  name,
-  model,
-}: {
-  name: string;
-  model: TableModel | null;
-}) {
-  const projects =
-    model?.rows.filter((row) => row.projectId && !row.owner) ?? [];
-  const shown = projects.slice(0, PREVIEW_ROWS);
-  return (
-    <figure
-      className={own["preview"]}
-      aria-label="Your team page, once it starts"
-    >
-      <figcaption className={own["previewCaption"]}>
-        Your team page, once it starts
-      </figcaption>
-      <p className={own["previewName"]}>{name}</p>
-      <div className={own["previewGroup"]}>
-        <span className={own["previewLabel"]}>People</span>
-        {model ? (
-          <span className={own["previewRow"]}>
-            <Face person={model.you} size={28} />
-            <b>{model.you.name}</b>
-            <span>owner</span>
-          </span>
-        ) : null}
-        <span className={own["previewRow"]} data-slot="">
-          <span className={own["previewSlot"]}>
-            <Icon name="plus" size={14} />
-          </span>
-          <b>Whoever you invite</b>
-          <span>member</span>
-        </span>
-      </div>
-      <div className={own["previewGroup"]}>
-        <span className={own["previewLabel"]}>What the team sees</span>
-        {shown.length > 0 ? (
-          shown.map((row) => (
-            <span key={row.id} className={own["previewRow"]}>
-              <Thumb name={row.name} picture={row.picture} mark={row.icon} />
-              <b>{row.name}</b>
-              <span
-                data-shared={row.sharing.level !== "private" ? "" : undefined}
-              >
-                {row.sharing.level === "private" ? "Only you" : "Team sees it"}
-              </span>
-            </span>
-          ))
-        ) : (
-          <span className={own["previewEmpty"]}>
-            What you make and share with the team shows here, for everyone on
-            it.
-          </span>
-        )}
-        {projects.length > shown.length ? (
-          <span className={own["previewEmpty"]}>
-            and {projects.length - shown.length} more
-          </span>
-        ) : null}
-      </div>
-    </figure>
   );
 }
 

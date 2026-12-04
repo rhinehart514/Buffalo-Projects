@@ -565,6 +565,9 @@ function projectRow(
   const people = peopleOf(mine, logins);
   const choice = choiceFor(state, project);
   const level = sharingOf(choice);
+  // The address the owner gave, and what it last answered, outranks the read's.
+  const { site } = choice;
+  const liveUrl = site?.url ?? project.liveUrl;
   // Going to an event is an application whose subject is the event's name.
   const eventNames = new Set((input.events ?? []).map((event) => event.name));
   const open = mine.filter(
@@ -668,10 +671,14 @@ function projectRow(
     product: productState({
       nowMs,
       hasRepo: !linked,
-      address: project.liveUrl,
+      address: liveUrl,
       ownPicture: Boolean(choice.picture),
-      siteStatus: project.liveStatus,
-      siteCheckedAt: linked ? project.pushedAt : state.importedAt,
+      siteStatus: site ? site.status : project.liveStatus,
+      siteCheckedAt: site
+        ? site.checkedAt
+        : linked
+          ? project.pushedAt
+          : state.importedAt,
       deploy: project.lastDeploy,
       commits30d: project.commits30d,
       lastCommitAt: project.lastCommit?.at ?? null,
@@ -686,15 +693,15 @@ function projectRow(
     name,
     line: choice.description ?? project.description ?? null,
     named: Boolean(choice.title),
-    domain: project.liveUrl ? hostOf(project.liveUrl) : null,
-    liveUrl: project.liveUrl,
+    domain: liveUrl ? hostOf(liveUrl) : null,
+    liveUrl,
     picture:
       choice.picture ??
       (project.pictureUrl
         ? `/api/project-import/picture?repo=${encodeURIComponent(project.fullName)}`
         : null),
     linked,
-    icon: iconFor(project),
+    icon: iconFor(liveUrl),
     sharing: {
       level,
       ...LEVEL_WORDS[level],
@@ -859,12 +866,12 @@ function workOn(
  * A project's icon, always from our own origin: the page's CSP refuses other
  * hosts, so the site's favicon comes through the icon proxy by its host.
  */
-function iconFor(project: ImportedProject): string | null {
-  if (!project.liveUrl) {
+function iconFor(liveUrl: string | null): string | null {
+  if (!liveUrl) {
     return null;
   }
   try {
-    const { hostname } = new URL(project.liveUrl);
+    const { hostname } = new URL(liveUrl);
     return `/api/project-import/icon?host=${encodeURIComponent(hostname)}`;
   } catch {
     return null;
@@ -936,7 +943,7 @@ function teammateRows(input: TableInput): ProjectRow[] {
         liveUrl: project.liveUrl,
         picture: null,
         linked: false,
-        icon: iconFor(project),
+        icon: iconFor(project.liveUrl),
         sharing: { level, ...LEVEL_WORDS[level], team: [], named: [] },
         product: productState({
           nowMs: input.nowMs,

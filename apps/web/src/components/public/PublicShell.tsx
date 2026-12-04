@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   useEffect,
+  useId,
   useState,
   useSyncExternalStore,
   type ComponentType,
@@ -16,6 +17,7 @@ import {
   isShellPlaceCurrent,
   keepsOwnChrome,
   shellPlaces,
+  YOUR_PLACES,
   type ShellPlace,
   type ShellPlaceKey,
 } from "./publicNavigation";
@@ -31,9 +33,13 @@ import {
   Buildings,
   Calendar,
   CaretUpDown,
+  FileText,
   Folder,
   MagnifyingGlass,
   Menu,
+  Rss,
+  Settings,
+  UserCheck,
   Users,
 } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -47,7 +53,11 @@ const PLACE_ICONS: Record<
   events: Calendar,
   builders: Users,
   organizations: Buildings,
+  reports: FileText,
   projects: Folder,
+  team: UserCheck,
+  sources: Rss,
+  settings: Settings,
 };
 
 /** How many of each place's records are open now, beside its name. */
@@ -95,6 +105,56 @@ function PlaceLink({
         <span className={styles["count"]}>{count.toLocaleString("en-US")}</span>
       )}
     </Link>
+  );
+}
+
+/** The places as a list, then a signed-in builder's own under "Yours". */
+function PlaceList({
+  places,
+  yours,
+  current,
+  counts,
+  onNavigate,
+}: {
+  places: readonly ShellPlace[];
+  yours: readonly ShellPlace[];
+  current: (place: ShellPlace) => boolean;
+  counts: ShellCounts;
+  onNavigate?: () => void;
+}) {
+  const yoursId = useId();
+  const item = (place: ShellPlace) => (
+    <li key={place.key}>
+      <PlaceLink
+        place={place}
+        current={current(place)}
+        count={counts[place.key]}
+        onNavigate={onNavigate}
+      />
+    </li>
+  );
+  return (
+    <>
+      <ul>{places.map(item)}</ul>
+      {yours.length > 0 ? (
+        <div
+          role="group"
+          aria-labelledby={yoursId}
+          className="mt-4 border-t border-line pt-3"
+        >
+          <p
+            id={yoursId}
+            className={cn(
+              styles["word"],
+              "px-2 pb-1 text-micro text-ink-3 uppercase",
+            )}
+          >
+            Yours
+          </p>
+          <ul>{yours.map(item)}</ul>
+        </div>
+      ) : null}
+    </>
   );
 }
 
@@ -161,7 +221,9 @@ export function PublicShell({
   // Null outside a route match (a not-found page rendered on its own).
   const pathname = usePathname() ?? "";
   const ownChrome = keepsOwnChrome(pathname);
+  const signedIn = useAuthStore((state) => state.user !== null);
   const places = shellPlaces({ builders });
+  const yours = signedIn ? YOUR_PLACES : [];
   const [palette, setPalette] = useState(false);
   const [menu, setMenu] = useState(false);
 
@@ -183,7 +245,7 @@ export function PublicShell({
   if (ownChrome) {
     return (
       <div className={styles["shell"]} data-chrome="top">
-        <PublicShellNav />
+        <PublicShellNav builders={builders} />
         <div className={styles["body"]}>{children}</div>
       </div>
     );
@@ -208,17 +270,12 @@ export function PublicShell({
         </div>
         <JumpTrigger onOpen={() => setPalette(true)} />
         <nav aria-label="Main navigation" className={styles["places"]}>
-          <ul>
-            {places.map((place) => (
-              <li key={place.key}>
-                <PlaceLink
-                  place={place}
-                  current={current(place)}
-                  count={counts[place.key]}
-                />
-              </li>
-            ))}
-          </ul>
+          <PlaceList
+            places={places}
+            yours={yours}
+            current={current}
+            counts={counts}
+          />
         </nav>
         <div className={styles["foot"]}>
           <Account row />
@@ -264,23 +321,21 @@ export function PublicShell({
       {/* Sheets mount inside the nearest [data-instrument]. */}
       <div data-instrument="" className={styles["overlays"]}>
         {palette ? (
-          <CommandPalette places={places} onClose={() => setPalette(false)} />
+          <CommandPalette
+            places={[...places, ...yours]}
+            onClose={() => setPalette(false)}
+          />
         ) : null}
         {menu ? (
           <Sheet title="Menu" onClose={() => setMenu(false)}>
             <nav aria-label="Main navigation" className={styles["menu"]}>
-              <ul>
-                {places.map((place) => (
-                  <li key={place.key}>
-                    <PlaceLink
-                      place={place}
-                      current={current(place)}
-                      count={counts[place.key]}
-                      onNavigate={() => setMenu(false)}
-                    />
-                  </li>
-                ))}
-              </ul>
+              <PlaceList
+                places={places}
+                yours={yours}
+                current={current}
+                counts={counts}
+                onNavigate={() => setMenu(false)}
+              />
             </nav>
           </Sheet>
         ) : null}

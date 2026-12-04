@@ -1,28 +1,49 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { cache } from "react";
 
 import styles from "./Builders.module.css";
+import { BuilderViews } from "./BuilderViews";
+import { peekAsk } from "./peekAsk";
+import { peekBuilder } from "./peekBuilder";
+import {
+  BUILDERS_PATH,
+  asksViewHref,
+  readBuilderView,
+  type BuilderView,
+} from "./views";
 
+import { MotionProvider } from "@/components/motion/MotionProvider";
+import { Empty } from "@/components/patterns/Empty";
+import {
+  Grid,
+  type GridColumn,
+  type GridRow,
+} from "@/components/patterns/Grid";
 import { IndexPage } from "@/components/patterns/IndexPage";
-import { ASKS_PATH } from "@/components/public/asksIndex";
-import { ButtonLink } from "@/components/ui/Button";
+import { ASKS_PARAMS } from "@/components/public/asksIndex";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import {
   type PublicBuilderDirectoryEntry,
   listPublicBuilderDirectory,
 } from "@/composition/publicBuilderDirectory";
 import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
-import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
+import { collectionPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import type { PublicAsk } from "@/projectAsks/core";
+import {
+  readAsksParams,
+  type AsksSearchParams,
+} from "@/projectAsks/indexParams";
 import { listPublicAsks } from "@/projectAsks/service";
-import { DirectorySwitch } from "@/record/DirectorySwitch";
+import { formatBuffaloDate } from "@/time/buffaloDate";
 import { logger } from "@/utils/logger";
 
-const SITE_URL = PUBLIC_SITE_URL;
 const DESCRIPTION =
-  "Buffalo builders who chose to publish their work: what they are making, the projects they show, and where to see the record.";
+  "Buffalo builders who chose to publish their work: what they are making, the projects they show, and their open asks.";
 
 type DirectoryRead =
   | {
@@ -41,36 +62,18 @@ const readDirectory = cache(async (): Promise<DirectoryRead> => {
   }
 });
 
-// Up to three open asks lead into the full list. A failed read shows none.
-async function readOpenAsks(): Promise<PublicAsk[]> {
+type AskPage = Awaited<ReturnType<typeof listPublicAsks>>;
+
+async function readAsks(
+  cursor: string | null,
+  query: string,
+): Promise<AskPage | null> {
   try {
-    return (await listPublicAsks(null)).asks.slice(0, 3);
+    return await listPublicAsks(cursor, query);
   } catch (error) {
     logger.error("Open asks read failed on the builders page:", error);
-    return [];
+    return null;
   }
-}
-
-function OpenAsks({ asks }: { asks: readonly PublicAsk[] }) {
-  return (
-    <section className={styles["asks"]} aria-labelledby="open-asks">
-      <h2 id="open-asks">Open asks</h2>
-      <ul>
-        {asks.map((ask) => (
-          <li key={ask.id}>
-            <Link href={`/asks/${ask.id}`}>{ask.title}</Link>
-            <p>
-              {ask.kind === "need" ? "Needs help" : "Offering help"} · open
-              until {ask.expiresOn}
-            </p>
-          </li>
-        ))}
-      </ul>
-      <Link className={styles["textLink"]} href={ASKS_PATH}>
-        All asks
-      </Link>
-    </section>
-  );
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -79,7 +82,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const metadata: Metadata = publicPageMetadata({
     title: { absolute: "Builders in Buffalo | Buffalo Projects" },
     description: DESCRIPTION,
-    path: "/builders",
+    path: BUILDERS_PATH,
+    alternates: {
+      types: { "application/feed+json": "/feeds/asks.json" },
+    },
   });
   if (!listed) {
     // An empty or unreadable directory is not worth indexing yet.
@@ -91,161 +97,210 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-function recordSummary(entry: PublicBuilderDirectoryEntry): string {
-  const parts: string[] = [];
-  if (entry.visibleProjectCount > 0) {
-    parts.push(
-      `${entry.visibleProjectCount} ${
-        entry.visibleProjectCount === 1 ? "project" : "projects"
-      }`,
-    );
-  }
-  if (entry.publicWorkEntryCount > 0) {
-    parts.push(
-      `${entry.publicWorkEntryCount} ${
-        entry.publicWorkEntryCount === 1 ? "update" : "updates"
-      }`,
-    );
-  }
-  if (entry.tags.length > 0) {
-    parts.push(
-      `${entry.tags.length} ${entry.tags.length === 1 ? "skill" : "skills"}`,
-    );
-  }
-  return parts.join(" · ");
+function plural(count: number, one: string, many: string): string {
+  return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 }
 
-function BuilderRow({ entry }: { entry: PublicBuilderDirectoryEntry }) {
+type BuilderColumn = "name" | "what" | "projects" | "updated";
+
+// Counts never order people, so only the name and the date sort.
+const BUILDER_COLUMNS: readonly GridColumn<BuilderColumn>[] = [
+  {
+    key: "name",
+    header: "Builder",
+    width: "lg",
+    sortable: true,
+    phone: "title",
+  },
+  { key: "what", header: "What they make", width: "fill" },
+  { key: "projects", header: "Projects", width: "md", hideBelow: "md" },
+  {
+    key: "updated",
+    header: "Updated",
+    width: "sm",
+    sortable: true,
+    sortFirst: "desc",
+    phone: "side",
+  },
+];
+
+// The count leads so a long project name never truncates it away.
+function projectsCell(entry: PublicBuilderDirectoryEntry): string {
+  const first = entry.projects[0]?.title;
+  return first
+    ? `${entry.visibleProjectCount.toLocaleString("en-US")} · ${first}`
+    : "";
+}
+
+function builderRow(
+  entry: PublicBuilderDirectoryEntry,
+): GridRow<BuilderColumn> {
   const href = `/b/${encodeURIComponent(entry.handle)}`;
-  return (
-    <li className={styles["builder"]}>
-      <div>
-        <h2>
-          <Link href={href}>{entry.name}</Link>
-        </h2>
-        <p className={styles["handle"]}>@{entry.handle}</p>
-        {entry.oneLiner ? (
-          <p className={styles["oneLiner"]}>{entry.oneLiner}</p>
-        ) : null}
-        {entry.tags.length > 0 ? (
-          <ul className={styles["tags"]} aria-label="Skills">
-            {entry.tags.slice(0, 6).map((tag) => (
-              <li key={tag}>{tag}</li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-      <div className={styles["record"]}>
-        {recordSummary(entry) ? (
-          <p className={styles["recordMeta"]}>{recordSummary(entry)}</p>
-        ) : null}
-        {entry.projects.length > 0 ? (
-          <ul className={styles["projects"]} aria-label="Projects">
-            {entry.projects.map((project) => (
-              <li key={project.id}>
-                <Link href={project.href}>{project.title}</Link>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-    </li>
-  );
-}
-
-// What one builder gets alone, before anyone else is here. /beta says the same.
-const WHAT_YOU_GET = [
-  [
-    "See where things stand",
-    "What’s live, what broke and what shipped this week, read from GitHub, your live site or Stripe and checked every night. Your own agent can read it too.",
-  ],
-  [
-    "Hand it over in one link",
-    "A program, employer or customer sees each line with where it came from and when it was last checked. Nothing to retype.",
-  ],
-  [
-    "Ask when you need something",
-    "Put an ask on a project: a tester, feedback, a hand. Answers come to you privately.",
-  ],
-] as const;
-
-/**
- * The way in is always /beta, told as it is: the waitlist while the beta is
- * closed. A code from one of our events gets a person in there on the spot.
- */
-function startAction(betaOpen: boolean): { href: string; label: string } {
+  const updated = entry.lastActiveAt?.toISOString() ?? null;
   return {
-    href: "/beta",
-    label: betaOpen ? "Start your record" : "Join the waitlist",
+    id: entry.handle,
+    label: entry.name,
+    href,
+    cells: {
+      name: (
+        <>
+          <Link href={href}>{entry.name}</Link>
+          <span className={styles["handle"]}> @{entry.handle}</span>
+        </>
+      ),
+      what: entry.oneLiner ?? "",
+      projects: projectsCell(entry),
+      updated: updated
+        ? formatBuffaloDate(updated, { month: "short", year: undefined })
+        : "",
+    },
+    sort: { name: entry.name, updated },
   };
 }
 
-function BuilderDoor({
-  publicOpen,
-  betaOpen,
+type AskColumn = "ask" | "kind" | "until";
+
+const ASK_COLUMNS: readonly GridColumn<AskColumn>[] = [
+  { key: "ask", header: "Ask", width: "fill", phone: "title" },
+  { key: "kind", header: "Kind", width: "sm" },
+  { key: "until", header: "Open until", width: "sm", phone: "side" },
+];
+
+function askRow(ask: PublicAsk): GridRow<AskColumn> {
+  const href = `/asks/${encodeURIComponent(ask.id)}`;
+  return {
+    id: ask.id,
+    label: ask.title,
+    href,
+    cells: {
+      ask: <Link href={href}>{ask.title}</Link>,
+      kind: ask.kind === "need" ? "Needs help" : "Offering help",
+      until: formatBuffaloDate(ask.expiresOn, {
+        month: "short",
+        year: undefined,
+      }),
+    },
+  };
+}
+
+/** The way in is always /beta: the waitlist while the beta is closed. */
+function wayIn(): { href: string; label: string } {
+  return {
+    href: "/beta",
+    label: profilesBetaOpen() ? "Start your record" : "Join the waitlist",
+  };
+}
+
+function BuilderList({ directory }: { directory: DirectoryRead }) {
+  if (directory.status === "unavailable") {
+    return (
+      <Empty
+        variant="error"
+        title="Builders didn’t load. Reload in a minute."
+        action={{ label: "Reload", href: BUILDERS_PATH }}
+      />
+    );
+  }
+  if (directory.entries.length === 0) {
+    return publicProfilesOpen() ? (
+      <Empty title="No one has published yet." action={wayIn()} />
+    ) : (
+      <Empty
+        variant="gated"
+        title="Builder pages aren’t public yet."
+        action={wayIn()}
+      />
+    );
+  }
+  const { entries } = directory;
+  return (
+    <Grid
+      label="Builders"
+      columns={BUILDER_COLUMNS}
+      rows={entries.map(builderRow)}
+      peek={peekBuilder}
+      summary={plural(entries.length, "builder", "builders")}
+    />
+  );
+}
+
+async function AskList({
+  query,
+  cursor,
 }: {
-  publicOpen: boolean;
-  betaOpen: boolean;
+  query: string;
+  cursor: string | null;
 }) {
-  const action = startAction(betaOpen);
+  // Asks live on public Project pages, so none can show while those are closed.
+  if (!publicProfilesOpen()) {
+    return <Empty variant="gated" title="Asks aren’t public yet." />;
+  }
+  const page = await readAsks(cursor, query);
   return (
-    <div className={styles["empty"]}>
-      <h2>
-        {publicOpen
-          ? "No one has published yet."
-          : "Builder pages aren’t public yet."}
-      </h2>
-      <p>
-        Keep the record of what you’re making, where it stands and what you
-        need: code, a shop, a show, a mural. It stays private until you publish
-        it.
-      </p>
-      <ol className={styles["reasons"]}>
-        {WHAT_YOU_GET.map(([name, detail]) => (
-          <li key={name}>
-            <h3>{name}</h3>
-            <p>{detail}</p>
-          </li>
-        ))}
-      </ol>
-      <div className={styles["actions"]}>
-        <ButtonLink render={<Link href={action.href} />}>
-          {action.label}
-        </ButtonLink>
-        <p className={styles["aside"]}>
-          {betaOpen
-            ? "Free."
-            : "Free. We let people in by hand, a few at a time."}
-        </p>
-      </div>
-    </div>
+    <>
+      <form className={styles["search"]} action={BUILDERS_PATH} role="search">
+        <input type="hidden" name="show" value="asks" />
+        <Input
+          aria-label="Search open asks"
+          name={ASKS_PARAMS.query}
+          defaultValue={query}
+          maxLength={120}
+          placeholder="A tester, design feedback, a ride"
+        />
+        <Button type="submit" variant="outline">
+          Search
+        </Button>
+      </form>
+      {!page ? (
+        <Empty
+          variant="error"
+          title="Asks didn’t load. Reload in a minute."
+          action={{ label: "Reload", href: asksViewHref({ query }) }}
+        />
+      ) : page.asks.length === 0 ? (
+        query ? (
+          <Empty
+            title={`Nothing open matches “${query}”.`}
+            action={{ label: "Show all asks", href: asksViewHref() }}
+          />
+        ) : (
+          <Empty title="No open asks." />
+        )
+      ) : (
+        <Grid
+          label="Open asks"
+          columns={ASK_COLUMNS}
+          rows={page.asks.map(askRow)}
+          peek={peekAsk}
+          summary={
+            <span className={styles["summary"]}>
+              {plural(page.asks.length, "open ask", "open asks")}
+              {page.nextCursor ? (
+                <Link href={asksViewHref({ query, cursor: page.nextCursor })}>
+                  More asks
+                </Link>
+              ) : null}
+              <a href="/feeds/asks.json">JSON feed</a>
+            </span>
+          }
+        />
+      )}
+    </>
   );
 }
 
-function DirectoryUnavailable() {
-  return (
-    <div className={styles["empty"]}>
-      <h2>The directory is taking a moment.</h2>
-      <p>We couldn’t load published builders right now. Reload in a minute.</p>
-      <div className={styles["actions"]}>
-        <ButtonLink render={<Link href="/builders" />} variant="secondary">
-          Reload
-        </ButtonLink>
-      </div>
-    </div>
-  );
-}
-
-export default async function BuildersPage() {
-  const [directory, openAsks] = await Promise.all([
-    readDirectory(),
-    readOpenAsks(),
-  ]);
+export default async function BuildersPage({
+  searchParams,
+}: {
+  searchParams: Promise<AsksSearchParams & { show?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const view: BuilderView = readBuilderView(params.show);
+  const { query, cursor } = readAsksParams(params);
+  const directory = await readDirectory();
   const entries = directory.status === "ready" ? directory.entries : [];
-  const betaOpen = profilesBetaOpen();
-  const wayIn = startAction(betaOpen);
   const structuredData = collectionPageJsonLd({
-    url: `${SITE_URL}/builders`,
+    url: `${PUBLIC_SITE_URL}${BUILDERS_PATH}`,
     name: "Builders in Buffalo",
     description: DESCRIPTION,
     entries: entries.map((entry) => ({
@@ -253,47 +308,30 @@ export default async function BuildersPage() {
       url: `/b/${encodeURIComponent(entry.handle)}`,
     })),
   });
+  const way = wayIn();
 
   return (
     <IndexPage
       crumbs={[{ label: "Buffalo Projects", href: "/" }]}
-      title="Builders in Buffalo"
-      summary="People in Buffalo making things, shown on their own terms. Every record here was published by its builder."
+      title="Builders"
+      summary="People in Buffalo making things, each record published by its builder."
       actions={
-        entries.length > 0 ? (
-          <Link href={wayIn.href}>Making something? {wayIn.label}</Link>
-        ) : null
+        entries.length > 0 ? <Link href={way.href}>{way.label}</Link> : null
       }
+      structuredData={structuredData}
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
-      />
-      <DirectorySwitch current="builders" />
-      <section aria-label="Published builders">
-        <div>
-          {openAsks.length > 0 ? <OpenAsks asks={openAsks} /> : null}
-          {entries.length > 0 ? (
-            <>
-              <p className={styles["resultCount"]}>
-                {entries.length} {entries.length === 1 ? "builder" : "builders"}
-              </p>
-              <ul className={styles["list"]}>
-                {entries.map((entry) => (
-                  <BuilderRow key={entry.handle} entry={entry} />
-                ))}
-              </ul>
-            </>
-          ) : directory.status === "unavailable" ? (
-            <DirectoryUnavailable />
+      <BuilderViews view={view} className={styles["views"]} />
+      {/* The public layout carries neither: the grid keeps its sort in the
+          address, and the record it opens slides in with Motion. */}
+      <NuqsAdapter>
+        <MotionProvider>
+          {view === "asks" ? (
+            <AskList query={query} cursor={cursor} />
           ) : (
-            <BuilderDoor
-              publicOpen={publicProfilesOpen()}
-              betaOpen={betaOpen}
-            />
+            <BuilderList directory={directory} />
           )}
-        </div>
-      </section>
+        </MotionProvider>
+      </NuqsAdapter>
     </IndexPage>
   );
 }

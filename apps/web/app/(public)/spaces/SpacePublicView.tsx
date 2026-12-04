@@ -84,78 +84,91 @@ export function SpacePublicView({
         { label: "Spaces", href: "/spaces" },
         { label: space.displayName },
       ]}
-      actions={
-        space.links.request ? (
-          <ButtonLink size="sm" render={<Link href={space.links.request} />}>
-            Ask to use this Space
-          </ButtonLink>
-        ) : null
-      }
       side={
-        <DetailProperties title="Plan your visit">
-          <DetailProperty label="Place">{placeLabel(space)}</DetailProperty>
-          <DetailProperty label="Operator">
-            <ul className={styles["inlineList"]}>
-              {connections.operators.map((operator) => (
-                <li key={operator.id}>{operatorContent(operator)}</li>
-              ))}
-            </ul>
-          </DetailProperty>
-          <DetailProperty label="Access">
-            {space.publicAccessSummary ??
-              "Ask the operator for current access details."}
-          </DetailProperty>
-          <DetailProperty label="Requests">
-            {requestLabel(space.cohortRequests)}
-          </DetailProperty>
-          {space.publicAvailability ? (
-            <DetailProperty label="Availability">
-              {space.publicAvailability.summary}
-              {space.publicAvailability.timezone
-                ? ` Times are shown in ${space.publicAvailability.timezone}.`
-                : ""}
+        <>
+          <DetailProperties title="Plan your visit">
+            <DetailProperty label="Address">{placeLabel(space)}</DetailProperty>
+            <DetailProperty label="Run by">
+              <ul className={styles["inlineList"]}>
+                {connections.operators.map((operator) => (
+                  <li key={operator.id}>{operatorContent(operator)}</li>
+                ))}
+              </ul>
             </DetailProperty>
-          ) : null}
-          {space.canonicalWebsite ? (
-            <DetailProperty label="Operator site">
-              <a href={space.canonicalWebsite} rel="noreferrer" target="_blank">
+            <DetailProperty label="Access">
+              {space.publicAccessSummary ??
+                "Ask the operator for current access details."}
+            </DetailProperty>
+            <DetailProperty label="Space requests">
+              {requestLabel(space.cohortRequests)}
+            </DetailProperty>
+            {space.publicAvailability ? (
+              <DetailProperty label="Published availability">
+                {space.publicAvailability.summary}
+                {space.publicAvailability.timezone
+                  ? ` Times are shown in ${space.publicAvailability.timezone}.`
+                  : ""}
+              </DetailProperty>
+            ) : null}
+          </DetailProperties>
+          <nav className={styles["actions"]} aria-label="Space links">
+            {space.canonicalWebsite ? (
+              <ButtonLink
+                variant={space.links.request ? "secondary" : "primary"}
+                href={space.canonicalWebsite}
+                rel="noreferrer"
+                target="_blank"
+              >
                 Visit the operator ↗
-              </a>
-            </DetailProperty>
-          ) : null}
-        </DetailProperties>
+              </ButtonLink>
+            ) : null}
+            {space.links.request ? (
+              <ButtonLink render={<Link href={space.links.request} />}>
+                Ask to use this Space
+              </ButtonLink>
+            ) : null}
+          </nav>
+        </>
       }
     >
+      <p className={styles["status"]}>
+        {space.lifecycle === "active"
+          ? "Active Space"
+          : `${space.lifecycle} Space`}
+      </p>
       <DetailHead title={space.displayName} lede={description}>
-        <p className={styles["eyebrow"]}>
-          {space.lifecycle === "active"
-            ? "Active Space"
-            : `${space.lifecycle} Space`}
-        </p>
-        <p className={styles["sectionIntro"]}>
-          {space.cohortRequests === "open"
-            ? "The operator takes group requests. Contact them with your group’s work, size, and intended dates."
-            : space.cohortRequests === "invited"
-              ? "The operator accepts group requests by invitation. Contact them before planning a group visit."
-              : "Group requests are closed. Check the operator’s site for other ways to take part."}
-        </p>
+        <nav className={styles["pageNav"]} aria-label="Explore this Space">
+          <a href="#space-capabilities">
+            What you can do <span aria-hidden="true">↓</span>
+          </a>
+          {!preview ? (
+            <a href="#space-activity">
+              Events here <span aria-hidden="true">↓</span>
+            </a>
+          ) : null}
+        </nav>
+        <div className={styles["groupPath"]}>
+          <p className={styles["eyebrow"]}>Coming with a group?</p>
+          <p>
+            {space.cohortRequests === "open"
+              ? "The operator takes group requests. Contact them with your group’s work, size, and intended dates."
+              : space.cohortRequests === "invited"
+                ? "The operator accepts group requests by invitation. Contact them before planning a group visit."
+                : "Group requests are closed. Check the operator’s site for other ways to take part."}
+          </p>
+        </div>
       </DetailHead>
 
-      <DetailSection
-        id="space-capabilities"
-        title="What you can do here"
-        count={space.publicCapabilities.length || undefined}
-      >
+      <DetailSection id="space-capabilities" title="What you can do here">
         {space.publicCapabilities.length > 0 ? (
-          <DetailRows>
+          <ul className={styles["capabilityList"]}>
             {space.publicCapabilities.map((capability) => (
-              <DetailRow key={capability.id} title={capability.name}>
-                <p className={styles["sectionIntro"]}>
-                  {capability.description}
-                </p>
-              </DetailRow>
+              <li className={styles["capability"]} key={capability.id}>
+                <h3>{capability.name}</h3>
+                <p>{capability.description}</p>
+              </li>
             ))}
-          </DetailRows>
+          </ul>
         ) : (
           <p className={styles["empty"]}>
             No capabilities are published for this Space yet.
@@ -164,12 +177,11 @@ export function SpacePublicView({
       </DetailSection>
 
       {!preview ? (
-        <DetailSection
-          id="space-activity"
-          title="Events here"
-          count={connections.events.length || undefined}
-          aside={<Link href="/events">All events</Link>}
-        >
+        <DetailSection id="space-activity" title="Events here">
+          <p className={styles["sectionIntro"]}>
+            Explore the event for its schedule and the host’s registration
+            details.
+          </p>
           {connections.events.length > 0 ? (
             <DetailRows>
               {connections.events.map((event) => (
@@ -183,15 +195,18 @@ export function SpacePublicView({
             </DetailRows>
           ) : (
             <p className={styles["empty"]}>
-              No current Events are linked to this Place. Browse the full
+              No current Events are linked to this address. Browse the full
               calendar for source-backed activity across Buffalo.
             </p>
           )}
+          <Link className={styles["textLink"]} href="/events">
+            Browse all Events
+          </Link>
         </DetailSection>
       ) : null}
 
       <details className={styles["recordDetails"]}>
-        <summary>About this Space record</summary>
+        <summary>About this page</summary>
         <p className={styles["sectionIntro"]}>
           The operator controls access, rules, availability, and participation.
           This page reflects their {preview ? "saved" : "published"}{" "}
@@ -204,6 +219,19 @@ export function SpacePublicView({
           </a>
         ) : null}
       </details>
+
+      <footer className={styles["footer"]}>
+        <p>
+          Updated{" "}
+          {new Date(space.updatedAt).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            timeZone: "America/New_York",
+          })}
+          .
+        </p>
+      </footer>
     </DetailPage>
   );
 }

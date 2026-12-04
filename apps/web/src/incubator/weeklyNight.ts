@@ -146,7 +146,3 @@ export function skippedCohortNights(until: string): string[] {
   }
   return skipped;
 }
-
-export function isCohortNightDate(date: string): boolean {
-  return upcomingCohortNights(date, 1)[0] === date;
-}

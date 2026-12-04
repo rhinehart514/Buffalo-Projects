@@ -8,8 +8,10 @@ import styles from "./styles.module.css";
 
 import { FormPage } from "@/components/patterns/FormPage";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { cn } from "@/lib/utils";
 
 function InterestForm() {
   const [status, setStatus] = useState<"idle" | "pending" | "success">("idle");
@@ -137,20 +139,25 @@ function InterestForm() {
       </div>
       <div className={styles["honey"]} aria-hidden="true">
         <label htmlFor="early-website">Leave this blank</label>
-        <input
+        <Input
           id="early-website"
           name="website"
           tabIndex={-1}
           autoComplete="off"
         />
       </div>
-      <label className={styles["consent"]}>
-        <input type="checkbox" name="consent" required />
-        <span>
-          You can contact me about Buffalo Projects early testing.{" "}
-          <Link href="/legal/privacy">Privacy policy</Link>
-        </span>
-      </label>
+      <div className={styles["consent"]}>
+        <Checkbox
+          name="consent"
+          required
+          label={
+            <>
+              You can contact me about Buffalo Projects early testing.{" "}
+              <Link href="/legal/privacy">Privacy policy</Link>
+            </>
+          }
+        />
+      </div>
       {error ? (
         <p
           ref={errorRef}
@@ -177,21 +184,23 @@ function InterestForm() {
 
 export function EarlyAccess() {
   return (
-    <FormPage wide>
-      <header className={styles["hero"]}>
-        <h1>Test new tools with us</h1>
-        <p className={styles["intro"]}>
-          We try new sources and tools with a few Buffalo organizations before
-          anything goes public. Tell us who you help and what you’d like to try,
-          and we’ll write back about what’s ready to test.
-        </p>
-        <p className={styles["note"]}>
-          This asks to take part. It doesn’t open anything yet.
-        </p>
-      </header>
-      <section className={styles["plate"]} aria-label="Ask to test with us">
-        <InterestForm />
-      </section>
+    <FormPage align="top">
+      <article className={cn(styles["page"], "bp-system")}>
+        <header className={styles["hero"]}>
+          <h1>Test new tools with us</h1>
+          <p className={styles["intro"]}>
+            We try new sources and tools with a few Buffalo organizations before
+            anything goes public. Tell us who you help and what you’d like to
+            try, and we’ll write back about what’s ready to test.
+          </p>
+          <p className={styles["note"]}>
+            This asks to take part. It doesn’t open anything yet.
+          </p>
+        </header>
+        <section className={styles["plate"]} aria-label="Ask to test with us">
+          <InterestForm />
+        </section>
+      </article>
     </FormPage>
   );
 }

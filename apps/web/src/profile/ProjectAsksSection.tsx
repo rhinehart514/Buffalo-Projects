@@ -1,28 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { EditAsk, NewAskSheet } from "./AskEditor";
-import styles from "./Instrument.module.css";
 import local from "./ProjectAsks.module.css";
+import bold from "./ProjectBold.module.css";
 
 import { FLOAT } from "@/components/motion/float";
 import { Panel } from "@/components/patterns/Panel";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
-import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/DropdownMenu";
+import { Icon } from "@/components/ui/Icon";
 import { Textarea } from "@/components/ui/Textarea";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
 import { MAX_OPEN_ASKS, type ProjectAsk } from "@/projectAsks/contracts";
-import { askIsLive, projectIsOpen } from "@/projectAsks/lifecycle";
+import { askIsLive } from "@/projectAsks/lifecycle";
 import { listProjectAsks, runAsk } from "@/projectAsks/ui/askClient";
 import { askState, dayWords } from "@/projectAsks/ui/askWords";
 
 type Doing = {
   readonly id: string;
-  readonly what: "edit" | "publish" | "resolve";
+  readonly what: "edit" | "publish" | "resolve" | "withdraw";
 };
 
 /** What an owner reads of an ask: its words, not a label standing in for them. */
@@ -36,18 +42,27 @@ function Words({ ask }: { ask: ProjectAsk }) {
 }
 
 /**
- * A project's asks, kept where its owner already looks at it. An ask is a
- * private draft until the owner approves its exact words; a published one
- * that ends stays on the project's page as ended, with how it ended.
+ * A project's asks, kept where its owner already looks at it: one row each,
+ * its kind, its title and its state beside it, the move that matters now and
+ * the rest in a menu. An ask is a private draft until the owner approves its
+ * exact words; a published one that ends stays on the project's page as
+ * ended, with how it ended. With none, it is its label and Add an ask.
  */
 export function ProjectAsksSection({
   projectId,
   isPublic,
+  draft = null,
+  onDraftSaved,
+  onDraftClosed,
 }: {
   /** The Work Project the asks belong to. */
   projectId: string;
   /** Only a public project can publish an ask. */
   isPublic: boolean;
+  /** Words the owner wrote elsewhere on the page: the new-ask sheet opens with them. */
+  draft?: string | null;
+  onDraftSaved?: () => void;
+  onDraftClosed?: () => void;
 }) {
   const [asks, setAsks] = useState<ProjectAsk[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -86,73 +101,111 @@ export function ProjectAsksSection({
     ]);
   }
 
+  const head = (count: string | null, action: ReactNode) => (
+    <div className={bold["sectionHead"]}>
+      <h2 className={bold["sectionLabel"]}>Asks</h2>
+      {count ? <span className={bold["sectionCount"]}>{count}</span> : null}
+      {action ? <span className={bold["sectionAction"]}>{action}</span> : null}
+    </div>
+  );
   if (failed) {
     return (
-      <p className={styles["muted"]} role="status">
-        Couldn’t load your asks. Reload to try again.
-      </p>
+      <section className={bold["section"]} aria-label="Asks">
+        {head(null, null)}
+        <p className={bold["problem"]} role="status">
+          Couldn’t load your asks. Reload to try again.
+        </p>
+      </section>
     );
   }
   if (!asks) {
-    return null;
+    return (
+      <section className={bold["section"]} aria-label="Asks" aria-busy>
+        {head(null, null)}
+      </section>
+    );
   }
+  const full = live >= MAX_OPEN_ASKS;
+  const sheet =
+    adding || draft !== null ? (
+      <NewAskSheet
+        projectId={projectId}
+        initialText={adding ? undefined : (draft ?? undefined)}
+        onSaved={(saved) => {
+          put(saved);
+          say({
+            text: "Saved as a draft. Only you can see it.",
+            irreversible: true,
+          });
+          if (!adding) {
+            onDraftSaved?.();
+          }
+        }}
+        onClose={() => {
+          if (!adding) {
+            onDraftClosed?.();
+          }
+          setAdding(false);
+        }}
+      />
+    ) : null;
+  const addAsk = (
+    <Button
+      variant="ghost"
+      size="xs"
+      disabled={full}
+      onClick={() => setAdding(true)}
+    >
+      <Icon name="plus" size={12} />
+      Add an ask
+    </Button>
+  );
+  if (shown.length === 0) {
+    return (
+      <section className={bold["section"]} aria-label="Asks">
+        {head(null, addAsk)}
+        {sheet}
+      </section>
+    );
+  }
+  const drafts = shown.filter((ask) => ask.publication !== "published").length;
+  // `live` counts drafts too (they hold a place under the open limit); what
+  // the label calls live is only what others can see.
+  const published = shown.filter(
+    (ask) => ask.publication === "published" && askIsLive(ask, now),
+  ).length;
+  const count = [
+    published > 0 ? `${published} live` : null,
+    drafts > 0 ? `${drafts} ${drafts === 1 ? "draft" : "drafts"}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return (
-    <section className={styles["section"]} aria-label="Asks">
-      <div className={styles["sectionHead"]}>
-        <h2 className={local["title"]}>Asks</h2>
-        <span className={styles["label"]}>
-          {projectIsOpen(asks, now) ? "Open to others" : "Closed to others"}
-        </span>
-      </div>
-      {shown.length === 0 ? (
-        <p className={local["empty"]}>
-          Most projects stay closed. If this one needs something, or has
-          something to offer, say it in your own words. Nothing shows until you
-          approve those exact words.
-        </p>
-      ) : (
-        <ul className={local["list"]}>
-          {shown.map((ask) => (
-            <AskRow
-              key={ask.id}
-              ask={ask}
-              now={now}
-              projectId={projectId}
-              isPublic={isPublic}
-              doing={doing?.id === ask.id ? doing.what : null}
-              onDo={(what) => setDoing(what ? { id: ask.id, what } : null)}
-              onChanged={put}
-            />
-          ))}
-        </ul>
-      )}
-      <div className={local["moves"]}>
-        <Button
-          variant="move-quiet"
-          disabled={live >= MAX_OPEN_ASKS}
-          onClick={() => setAdding(true)}
-        >
-          Add an ask
-        </Button>
-        {live >= MAX_OPEN_ASKS ? (
-          <span className={styles["label"]}>
-            {MAX_OPEN_ASKS} open already. Resolve or withdraw one first.
+    <section className={bold["section"]} aria-label="Asks">
+      {head(count || null, null)}
+      <ul className={bold["rows"]}>
+        {shown.map((ask) => (
+          <AskRow
+            key={ask.id}
+            ask={ask}
+            now={now}
+            projectId={projectId}
+            isPublic={isPublic}
+            doing={doing?.id === ask.id ? doing.what : null}
+            onDo={(what) => setDoing(what ? { id: ask.id, what } : null)}
+            onChanged={put}
+          />
+        ))}
+      </ul>
+      <div className={bold["after"]}>
+        {addAsk}
+        {full ? (
+          <span className={bold["sectionCount"]}>
+            {MAX_OPEN_ASKS} open already
           </span>
         ) : null}
       </div>
-      {adding ? (
-        <NewAskSheet
-          projectId={projectId}
-          onSaved={(saved) => {
-            put(saved);
-            say({
-              text: "Saved as a draft. Only you can see it.",
-              irreversible: true,
-            });
-          }}
-          onClose={() => setAdding(false)}
-        />
-      ) : null}
+      {sheet}
     </section>
   );
 }
@@ -214,72 +267,100 @@ function AskRow({
     }
   }
 
+  // A draft says so in one word; the rest read as the page says them.
+  const word =
+    !published && !ended && state.tone !== "bad" ? "Draft" : state.word;
   return (
-    <li className={local["ask"]}>
-      <div className={local["head"]}>
-        <span className={local["name"]}>
-          <span className={local["kind"]}>
-            {ask.kind === "need" ? "Needs" : "Offers"}
-          </span>
-          {ask.title}
+    <li>
+      <div className={bold["row"]}>
+        <span className={bold["rowKind"]}>
+          {ask.kind === "need" ? "Need" : "Offer"}
         </span>
-        <span className={local["state"]} data-tone={state.tone}>
-          {state.word}
+        <span className={bold["rowName"]}>{ask.title}</span>
+        <span className={bold["rowStatus"]} data-tone={state.tone}>
+          {word}
+        </span>
+        <span className={bold["rowMoves"]}>
+          {!published && !ended ? (
+            <Button variant="ghost" size="xs" onClick={() => onDo("publish")}>
+              Publish
+            </Button>
+          ) : null}
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  aria-label={`More for ${ask.title}`}
+                />
+              }
+            >
+              ···
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {ended ? null : (
+                <DropdownMenuItem onClick={() => onDo("edit")}>
+                  Edit
+                </DropdownMenuItem>
+              )}
+              {published && !ended ? (
+                <DropdownMenuItem onClick={() => onDo("resolve")}>
+                  Mark resolved
+                </DropdownMenuItem>
+              ) : null}
+              {published ? (
+                <DropdownMenuItem render={<Link href={`/asks/${ask.id}`} />}>
+                  See it as visitors do
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuItem destructive onClick={() => onDo("withdraw")}>
+                {published ? "Withdraw" : "Discard"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </span>
       </div>
-      <Words ask={ask} />
       {ask.resolution ? (
-        <p className={local["resolution"]}>How it ended: {ask.resolution}</p>
+        <p className={bold["rowNote"]}>How it ended: {ask.resolution}</p>
       ) : null}
-      <div className={local["moves"]}>
-        {ended ? null : (
-          <Button variant="move-quiet" size="sm" onClick={() => onDo("edit")}>
-            Edit
-          </Button>
-        )}
-        {!published && !ended ? (
-          <Button
-            variant="move-quiet"
-            size="sm"
-            onClick={() => onDo("publish")}
-          >
-            Publish
-          </Button>
-        ) : null}
-        {published && !ended ? (
-          <Button
-            variant="move-quiet"
-            size="sm"
-            onClick={() => onDo("resolve")}
-          >
-            Mark resolved
-          </Button>
-        ) : null}
-        {published ? (
-          <Link
-            href={`/asks/${ask.id}`}
-            className={styles["quiet"]}
-            data-size="small"
-          >
-            See it as visitors do
-          </Link>
-        ) : null}
-        <ConfirmButton
-          label={published ? "Withdraw" : "Discard"}
-          confirm={published ? "Take it off the page" : "Discard this draft"}
-          keep={published ? "Keep it up" : "Keep it"}
-          busy={busy}
-          onConfirm={() =>
-            void act(
-              { action: "withdraw" },
-              published ? "Withdrawn. It is off the page." : "Draft discarded.",
-            )
-          }
-        />
-      </div>
+      {doing === "withdraw" ? (
+        <Panel
+          aria-label={published ? "Withdraw this ask" : "Discard this draft"}
+          onEscape={close}
+          className={local["panel"]}
+          {...FLOAT}
+        >
+          {problem ? (
+            <p role="alert" className={local["problem"]}>
+              {problem}
+            </p>
+          ) : null}
+          <div className={local["panelFoot"]}>
+            <Button variant="move-quiet" disabled={busy} onClick={close}>
+              {published ? "Keep it up" : "Keep it"}
+            </Button>
+            <Button
+              variant="move-quiet"
+              data-tone="bad"
+              working={busy ? "Working" : undefined}
+              onClick={() =>
+                void act(
+                  { action: "withdraw" },
+                  published
+                    ? "Withdrawn. It is off the page."
+                    : "Draft discarded.",
+                )
+              }
+            >
+              {published ? "Take it off the page" : "Discard this draft"}
+            </Button>
+          </div>
+        </Panel>
+      ) : null}
       {doing === "edit" ? (
         <Panel
-          aria-label={`Edit ${ask.title}`}
+          aria-label="Edit this ask"
           onEscape={close}
           className={local["panel"]}
           {...FLOAT}
@@ -300,7 +381,7 @@ function AskRow({
       ) : null}
       {doing === "publish" ? (
         <Panel
-          aria-label={`Publish ${ask.title}`}
+          aria-label="Publish this ask"
           onEscape={close}
           className={local["panel"]}
           {...FLOAT}
@@ -354,7 +435,7 @@ function AskRow({
       ) : null}
       {doing === "resolve" ? (
         <Panel
-          aria-label={`Resolve ${ask.title}`}
+          aria-label="Resolve this ask"
           onEscape={close}
           className={local["panel"]}
           {...FLOAT}

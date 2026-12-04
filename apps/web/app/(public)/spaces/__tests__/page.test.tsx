@@ -15,7 +15,7 @@ describe("SpacesPage", () => {
     expect(
       screen.getByText(/Register a place you operate/i),
     ).toBeInTheDocument();
-    expect(screen.getByText("Spaces · Beta")).toBeInTheDocument();
+    expect(screen.getByText(/Spaces is in beta/)).toBeInTheDocument();
 
     expect(
       screen.getByRole("link", { name: "Register your space" }),
@@ -25,8 +25,11 @@ describe("SpacesPage", () => {
   it("introduces the flagship separately from published active Spaces", async () => {
     render(await SpacesPage());
 
-    expect(screen.queryByRole("list")).not.toBeInTheDocument();
-    expect(screen.getByText("Spaces · Beta")).toBeInTheDocument();
+    // No published Spaces: no directory, only the planned flagship.
+    expect(
+      screen.queryByRole("heading", { name: "Spaces" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("469 Franklin · Spaces beta")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "469 Franklin" }),
     ).toBeInTheDocument();

@@ -18,8 +18,11 @@ import {
   collectCustomPropertyGraph,
   findBlueGradients,
   findLiteralScaleValues,
+  findPatternFrameLiterals,
   findUndefinedCustomProperties,
+  findVarFallbacks,
   findUnreadTokenDefinitions,
+  UI_TOKEN_FINDING_FIXES,
   UI_TOKEN_FINDING_NAMES,
 } from "./audit-ui-drift-tokens.mjs";
 
@@ -44,7 +47,8 @@ import {
  * - migration drift: missing stable slots and React 18 wrapper patterns can be
  *   retired without new instances replacing them;
  * - token drift (scripts/audit-ui-drift-tokens.mjs): blue gradients and literal
- *   typography/motion values in CSS modules are ratcheted; every `var()` must
+ *   typography/motion values in CSS modules, literal frame lengths in pattern
+ *   CSS and var() fallbacks in CSS modules are ratcheted; every `var()` must
  *   resolve (no baseline: `--check` fails on any undefined name); unread
  *   token definitions are a warning-only count.
  *
@@ -292,7 +296,11 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
       )) {
         addFinding(finding);
       }
-      for (const finding of findLiteralScaleValues({ file: rel, source })) {
+      for (const finding of [
+        ...findLiteralScaleValues({ file: rel, source }),
+        ...findPatternFrameLiterals({ file: rel, source }),
+        ...findVarFallbacks({ file: rel, source }),
+      ]) {
         addFinding(finding);
       }
     }
@@ -575,6 +583,11 @@ export function runUiDriftAudit({
         `- ${finding.file} [${finding.name}] ${finding.value}${duplicate}`,
       );
       console.error(`  ${finding.sample}`);
+    }
+    for (const name of new Set(newFindings.map((finding) => finding.name))) {
+      if (UI_TOKEN_FINDING_FIXES[name]) {
+        console.error(`\nFix [${name}]: ${UI_TOKEN_FINDING_FIXES[name]}.`);
+      }
     }
     console.error(
       "\nRemove the drift or review the exception before updating the baseline.",

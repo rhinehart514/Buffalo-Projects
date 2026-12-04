@@ -18,7 +18,7 @@ export function LeaveScreen({
   failed?: boolean;
 }) {
   return (
-    <FormPage>
+    <FormPage width="narrow">
       <div className="flex flex-col gap-6">
         <p className="text-body font-medium text-ink">Buffalo Projects</p>
         {view.kind === "invalid" ? (

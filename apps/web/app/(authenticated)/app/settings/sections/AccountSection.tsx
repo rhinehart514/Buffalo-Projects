@@ -4,7 +4,6 @@ import { useState } from "react";
 
 import s from "../components/Settings.module.css";
 import {
-  SectionCard,
   SettingsInlineAction,
   SettingsInput,
   SettingsLine,
@@ -126,7 +125,7 @@ export function AccountSection({
   }
 
   return (
-    <SectionCard id="account" title="Account">
+    <>
       <SettingsLine name="Email" says={userEmail ?? "—"}>
         <SettingsInlineAction onClick={() => setEmailEdit((value) => !value)}>
           {emailEdit ? "Cancel" : "Change"}
@@ -258,6 +257,6 @@ export function AccountSection({
           ) : null}
         </>
       ) : null}
-    </SectionCard>
+    </>
   );
 }

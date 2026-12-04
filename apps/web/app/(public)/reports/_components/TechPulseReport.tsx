@@ -5,8 +5,7 @@ import type { ReactNode } from "react";
 import { formatReportDay } from "./formatReportDay";
 import { ReportCorrections } from "./ReportCorrections";
 
-import { ReadPage } from "@/components/patterns/ReadPage";
-import reading from "@/components/public/PublicReading.module.css";
+import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
 import {
   COMPUTER_OCCUPATION_SOC_CODES,
@@ -139,9 +138,7 @@ export function techPulseMetadata(edition: TechPulseEdition): Metadata {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="break-inside-avoid-page">
-      <h2 className="text-number font-medium text-ink print:text-title">
-        {title}
-      </h2>
+      <h2 className="text-body font-medium text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -165,7 +162,7 @@ function Table<Row>({
   rowKey: (row: Row) => string;
 }) {
   return (
-    <table className="mt-6 w-full border-collapse text-body leading-body break-inside-avoid">
+    <table className="mt-6 w-full border-collapse break-inside-avoid">
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr className="border-b border-line-strong">
@@ -727,49 +724,58 @@ export function TechPulseReport({
   };
 
   return (
-    <ReadPage>
+    <DetailPage
+      trail={[
+        { label: "Buffalo Projects", href: "/" },
+        { label: "WNY Tech Hiring Pulse", href: TECH_PULSE_PATH },
+        { label: editionName(edition) },
+      ]}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
-      <header>
-        <p className="text-control font-medium leading-body text-ink-2">
+      <article>
+        <p className="mb-3 text-control font-medium text-ink-2">
           Original regional analysis · {editionName(edition)}
         </p>
-        <h1 className={reading["title"]}>WNY Tech Hiring Pulse</h1>
-        <p className={reading["introduction"]}>
-          {coded
-            ? `${number(edition.tech.active)} tech postings among ${number(edition.all.active)} Western New York job postings ${period(edition)}, from ${edition.coverage.employers.length} employers at ${edition.coverage.sources} sources, mostly the employers' own career systems.`
-            : `${number(edition.all.active)} Western New York job postings ${period(edition)}, from ${edition.coverage.employers.length} employers at ${edition.coverage.sources} sources, mostly the employers' own career systems. This edition sets the baseline later months are compared against.`}
-        </p>
-        <p className="mt-4 max-w-[62ch] text-control leading-body text-ink-2">
-          Coverage caveat: these are the postings of the{" "}
-          {edition.coverage.employers.length} employers Buffalo Projects
-          collects, not the whole regional job market.
-        </p>
-        <ButtonLink
-          variant="secondary"
-          className="mt-7 print:hidden"
-          href={csvPath(edition)}
-          download
+        <DetailHead
+          title="WNY Tech Hiring Pulse"
+          lede={
+            coded
+              ? `${number(edition.tech.active)} tech postings among ${number(edition.all.active)} Western New York job postings ${period(edition)}, from ${edition.coverage.employers.length} employers at ${edition.coverage.sources} sources, mostly the employers' own career systems.`
+              : `${number(edition.all.active)} Western New York job postings ${period(edition)}, from ${edition.coverage.employers.length} employers at ${edition.coverage.sources} sources, mostly the employers' own career systems. This edition sets the baseline later months are compared against.`
+          }
         >
-          Download the tables as CSV
-        </ButtonLink>
-      </header>
+          <p className="text-control text-ink-2">
+            Coverage caveat: these are the postings of the{" "}
+            {edition.coverage.employers.length} employers Buffalo Projects
+            collects, not the whole regional job market.
+          </p>
+          <ButtonLink
+            variant="secondary"
+            className="justify-self-start print:hidden"
+            href={csvPath(edition)}
+            download
+          >
+            Download the tables as CSV
+          </ButtonLink>
+        </DetailHead>
 
-      <ReportCorrections publishedOn={edition.publishedOn} />
+        <ReportCorrections publishedOn={edition.publishedOn} />
 
-      <StatGrid edition={edition} />
+        <StatGrid edition={edition} />
 
-      <div className="mt-14 max-w-[72ch] space-y-14 text-body leading-body text-ink-2 print:max-w-none print:space-y-8 print:text-meta print:leading-body">
-        <Movement edition={edition} />
-        <Occupations edition={edition} />
-        <Employers edition={edition} />
-        <Seniority edition={edition} />
-        <Pay edition={edition} />
-        <WorkArrangement edition={edition} />
-        <Methodology edition={edition} editions={editions} />
-      </div>
-    </ReadPage>
+        <div className="mt-14 space-y-14 text-ink-2 print:space-y-8 print:text-meta">
+          <Movement edition={edition} />
+          <Occupations edition={edition} />
+          <Employers edition={edition} />
+          <Seniority edition={edition} />
+          <Pay edition={edition} />
+          <WorkArrangement edition={edition} />
+          <Methodology edition={edition} editions={editions} />
+        </div>
+      </article>
+    </DetailPage>
   );
 }

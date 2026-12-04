@@ -1,0 +1,123 @@
+/*
+ * Share, as a small popover under its button: the level, the link, one
+ * person to give their own link, who can see it now, and what the page
+ * shows behind a disclosure. No heading: the button said what it is.
+ */
+
+.pop {
+  display: flex;
+  width: 360px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.means {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field {
+  min-width: 0;
+  flex: 1;
+}
+
+.known {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: -4px;
+}
+
+.failed {
+  margin: 0;
+  color: var(--color-error-ink);
+  font-size: var(--text-meta);
+}
+
+/* Who can see it now: faces in a wrapping row, each with its name. */
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+}
+
+.people > li {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shows > summary {
+  color: var(--color-ink-2);
+  cursor: pointer;
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+}
+
+.shows > summary:focus-visible {
+  border-radius: var(--radius-tag);
+  box-shadow: var(--shadow-focus);
+  outline: 2px solid transparent;
+}
+
+.shows > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0 0 0 16px;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}
+
+/* A level in the menu beside Share: its word, who that is, and a tick. */
+.item {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mark {
+  display: inline-flex;
+  width: 14px;
+  flex: none;
+}
+
+@media (max-width: 480px) {
+  .pop {
+    width: calc(100vw - 32px);
+  }
+}

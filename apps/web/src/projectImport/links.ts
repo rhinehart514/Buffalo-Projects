@@ -122,6 +122,8 @@ function bare(url: URL, now: Date): ImportedProject {
 export type LinkedRead =
   | {
       project: ImportedProject;
+      /** What the page answered, a refusal included. */
+      status: number;
       /**
        * The site would not show itself to a reader (a sign-in or robot wall).
        * The project is kept under its address; the person names it.
@@ -156,9 +158,10 @@ export async function readLinkedProject(
     decode(/<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1] ?? "");
   const walled = !page.ok || WALL.test(title);
   if (walled) {
-    return { project: bare(url, now), walled: true };
+    return { project: bare(url, now), status: page.status, walled: true };
   }
   return {
+    status: page.status,
     project: {
       fullName: linkedId(url),
       name: nameFor(url, title),

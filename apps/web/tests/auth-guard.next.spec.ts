@@ -89,34 +89,28 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
   });
 });
 
-test.describe("Signup is consolidated into the join flow", () => {
+test.describe("Signup sends a new builder to the one door", () => {
   test("/signup drops an external escape from its return destination", async ({
     page,
   }) => {
     await page.goto("/signup?redirect=%2F%5Cexample.com", {
       waitUntil: "domcontentloaded",
     });
-    await expect(page).toHaveURL(/\/join\?/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/beta(?:\?|$)/, { timeout: 30_000 });
     expect(new URL(page.url()).searchParams.has("redirect")).toBe(false);
   });
 
-  // The standalone /signup screen ("Claim the page" + its own password
-  // strength meter) was retired: account creation now has a single home in
-  // the paste-first /join flow (start=account). /signup forwards there,
-  // preserving any post-auth ?redirect (e.g. invite acceptance). The
-  // password-strength UI now lives in JoinAccountStep
-  // (PasswordStrengthIndicator) and is covered with the join account step.
-  test("/signup forwards into the /join account flow", async ({ page }) => {
+  // The standalone /signup and /join screens were retired: /beta is the one
+  // door for a new builder (11/30), and both forward there with any safe
+  // post-auth ?redirect. An Organization claim still signs up on /signup.
+  test("/signup forwards to /beta", async ({ page }) => {
     await page.goto("/signup");
-    await expect(page).toHaveURL(/\/join\?.*start=account/, {
-      timeout: 30_000,
-    });
+    await expect(page).toHaveURL(/\/beta$/, { timeout: 30_000 });
   });
 
   test("/signup preserves a safe post-auth redirect", async ({ page }) => {
     await page.goto("/signup?redirect=%2Fapp");
-    await expect(page).toHaveURL(/\/join\?/, { timeout: 30_000 });
-    expect(page.url()).toContain("start=account");
-    expect(page.url()).toContain("redirect=%2Fapp");
+    await expect(page).toHaveURL(/\/beta\?/, { timeout: 30_000 });
+    expect(new URL(page.url()).searchParams.get("redirect")).toBe("/app");
   });
 });

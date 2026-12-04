@@ -978,9 +978,7 @@ function Inspector({
               rel="noreferrer nofollow"
               className={styles["sourceAction"]}
             >
-              <span>
-                {item.kind === "job" ? "Apply at source" : "Continue to host"}
-              </span>
+              <span>{item.kind === "job" ? "Apply" : "Continue to host"}</span>
               <ArrowSquareOut aria-hidden />
             </ButtonLink>
           ) : null}
@@ -1008,6 +1006,7 @@ function Inspector({
 
 export function PublicMapShell({
   field,
+  builders = false,
   nowIso = new Date().toISOString(),
   liveClock = false,
   browseLinks = [],
@@ -1015,6 +1014,8 @@ export function PublicMapShell({
   questions = [],
 }: {
   field: PublicMapFieldProjection;
+  /** Builder pages are public (PUBLIC_PROFILES_OPEN), so Builders is a place. */
+  builders?: boolean;
   nowIso?: string;
   liveClock?: boolean;
   /** Crawlable links listed after the results, such as event topic pages. */
@@ -1832,6 +1833,7 @@ export function PublicMapShell({
       </a>
 
       <PublicShellNav
+        builders={builders}
         search={
           <form
             ref={searchFormRef}

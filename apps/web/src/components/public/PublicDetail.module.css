@@ -1,25 +1,36 @@
-.page {
-  min-height: calc(100dvh - 56px);
-  color: var(--color-ink);
-  background: var(--color-canvas);
-  font-family: var(--font-sans);
-}
-.card {
-  min-width: 0;
+/*
+ * A role or an event inside the Detail layout. The layout draws the trail,
+ * the columns, the head and the section strips; this module keeps only what
+ * is a role's or event's own: the facts table, notices, the posting's text
+ * and the actions down the side. `.description` is also read by the jobs
+ * peek, so it stays as it is.
+ */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 .eyebrow {
-  margin: 0 0 8px;
+  margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
-  line-height: 16px;
+  line-height: var(--leading-ui);
   font-weight: var(--font-weight-medium);
+}
+.summary {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .employerLink {
   display: flex;
   align-items: center;
   width: fit-content;
   min-height: var(--size-control);
-  margin-top: 8px;
   color: var(--color-link);
   text-decoration: none;
 }
@@ -29,8 +40,10 @@
 .figure {
   display: grid;
   gap: 8px;
-  align-content: start;
   margin: 0;
+}
+.figure[data-kind="event"] {
+  margin-bottom: 32px;
 }
 .credit {
   color: var(--color-ink-2);
@@ -43,11 +56,20 @@
 .media {
   display: grid;
   place-items: center;
-  width: 176px;
-  height: 176px;
   overflow: hidden;
-  border-radius: 24px;
+  border: 1px solid var(--color-line);
   background: var(--color-card);
+}
+.figure[data-kind="job"] .media {
+  width: var(--size-cta);
+  height: var(--size-cta);
+  border-radius: var(--radius-well);
+}
+.figure[data-kind="event"] .media {
+  width: 100%;
+  aspect-ratio: 4/3;
+  max-height: 420px;
+  border-radius: var(--radius-card);
 }
 .media img {
   width: 100%;
@@ -59,58 +81,90 @@
   height: 70%;
   object-fit: contain;
 }
-.section {
-  padding: 0;
-}
-.section h2 {
-  margin: 0;
-  font-size: var(--text-number);
-  line-height: 32px;
-  letter-spacing: var(--tracking-display);
-  font-weight: var(--font-weight-medium);
-}
+
 .sectionLead {
-  margin: 8px 0 24px;
+  margin: 12px 8px 8px;
   color: var(--color-ink-2);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-body);
 }
+/* Facts read as one table: every row shares the label column and a hairline
+   parts the rows, as the layout's own rows do. */
+.facts {
+  --fact-label: 160px;
+  display: grid;
+  margin: 0;
+}
+.fact {
+  display: grid;
+  grid-template-columns: var(--fact-label) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 24px;
+  padding: 8px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+.fact:last-child {
+  border-bottom: 0;
+}
+.fact dt {
+  color: var(--color-ink-2);
+}
+.fact dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+.notice {
+  margin-top: 16px;
+  padding: 0 8px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+/* ── The side: what to do next ───────────────────────── */
+
 .aside {
-  position: sticky;
-  top: 80px;
+  display: grid;
+  align-content: start;
+  min-width: 0;
 }
 .asideTitle {
   margin: 0;
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-ui);
   font-weight: var(--font-weight-medium);
 }
 .trust {
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-body);
 }
 .primary,
 .secondary {
   display: flex;
   width: 100%;
   min-height: var(--size-control);
-  margin-top: 16px;
+  margin-top: 12px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 6px 12px;
   border-radius: var(--radius-control);
   font-size: var(--text-body);
-  line-height: 24px;
+  line-height: var(--leading-ui);
   font-weight: var(--font-weight-medium);
   text-align: center;
   text-decoration: none;
   transition:
-    background-color 120ms,
-    color 120ms,
-    transform 120ms;
+    background-color var(--duration-micro) var(--ease-out),
+    color var(--duration-micro) var(--ease-out),
+    transform var(--duration-micro) var(--ease-out);
 }
 .primary {
   color: var(--color-inverse);
@@ -125,7 +179,7 @@
 .secondary {
   color: var(--color-ink);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 @media (hover: hover) {
   .secondary:hover {
@@ -140,7 +194,7 @@
   margin: 8px 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
-  line-height: 16px;
+  line-height: var(--leading-ui);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -153,40 +207,36 @@
   display: flex;
   align-items: center;
   min-height: var(--size-control);
-  padding: 8px 0;
+  padding: 6px 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-ui);
   text-decoration: none;
-  transition: color 120ms;
+  transition: color var(--duration-micro) var(--ease-out);
 }
 @media (hover: hover) {
   .links a:hover {
     color: var(--color-link);
   }
 }
-.notice {
-  margin-top: 24px;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: 20px;
-}
 .description {
+  max-width: var(--page-measure);
   margin-top: 48px;
   color: var(--color-ink);
   font-size: var(--text-body);
-  line-height: 24px;
+  line-height: var(--leading-body);
   overflow-wrap: anywhere;
 }
 .description :is(h4, h5, h6) {
   margin: 24px 0 8px;
   font-size: var(--text-body);
-  line-height: 24px;
+  line-height: var(--leading-snug);
 }
 .descriptionTitle {
   margin: 0 0 16px;
-  font-size: var(--text-title);
-  line-height: 24px;
+  font-size: var(--text-body);
+  line-height: var(--leading-snug);
+  font-weight: var(--font-weight-medium);
 }
 .description :is(p, ul, ol) {
   margin: 0 0 12px;
@@ -208,7 +258,7 @@
   margin: 0 0 16px;
   color: var(--color-ink-2);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-body);
 }
 .skillGroup + .skillGroup {
   margin-top: 24px;
@@ -216,7 +266,7 @@
 .skillGroup h4 {
   margin: 0 0 8px;
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-body);
   font-weight: var(--font-weight-medium);
 }
 .skillGroup ul {
@@ -229,7 +279,7 @@
   gap: 4px;
   padding: 8px 0;
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: var(--leading-body);
 }
 .skillGroup blockquote {
   margin: 0;
@@ -239,7 +289,7 @@
   margin-top: 24px;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
-  line-height: 16px;
+  line-height: var(--leading-ui);
 }
 .primary:focus-visible,
 .secondary:focus-visible,
@@ -247,43 +297,25 @@
   outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
-.page[data-kind="event"] .media {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4/3;
-  border: 0;
-}
 @media (max-width: 767px) {
-  .figure {
-    grid-row: 1;
+  .facts {
+    --fact-label: 112px;
   }
-  .media {
-    width: 80px;
-    height: 80px;
-    border-radius: 16px;
-  }
-  .page[data-kind="event"] .figure {
-    grid-row: auto;
-  }
-  .page[data-kind="event"] .media {
-    max-height: 320px;
-    border-radius: 24px;
-  }
-  .aside {
-    position: static;
-    order: -1;
+  .fact {
+    gap: 16px;
   }
 }
 @media (pointer: coarse) {
   .primary,
   .secondary,
   .links a {
-    min-height: 44px;
+    min-height: var(--size-touch);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page * {
-    animation: none;
+  .primary,
+  .secondary,
+  .links a {
     transition: none;
   }
 }

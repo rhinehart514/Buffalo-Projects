@@ -123,7 +123,7 @@ test.describe("Searchable public inventory", () => {
       page.getByRole("heading", { name: "About this role" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /Apply at source/i }),
+      page.getByRole("link", { name: /^Apply (at employer|on job board)/ }),
     ).toHaveAttribute("target", "_blank");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",

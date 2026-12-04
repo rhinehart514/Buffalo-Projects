@@ -1,39 +1,7 @@
 /*
- * A project's asks, on its owner's page. Rows, not tiles: each ask is the
- * owner's own words with its state said as a word, and whatever they do to it
- * opens in place under it. Everything reads the Instrument's own tokens.
+ * What an owner does to an ask, a response or a credit opens in place under
+ * its row: these are those panels and the fields inside them.
  */
-
-/* A section's own name: the heading its plate or screen reads under. */
-.title {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-title);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-snug);
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  margin-inline: -8px;
-  container-type: inline-size;
-}
-
-.ask {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 8px;
-  border-radius: var(--radius-control);
-}
-
-.head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-}
 
 .name {
   color: var(--color-ink);
@@ -49,26 +17,6 @@
   font-weight: var(--font-weight-medium);
 }
 
-.state {
-  flex: none;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-}
-
-.state[data-tone="good"] {
-  color: var(--color-link);
-}
-
-.state[data-tone="open"] {
-  color: var(--color-link);
-}
-
-.state[data-tone="bad"] {
-  color: var(--color-error-ink);
-}
-
 .text {
   margin: 0;
   color: var(--color-ink-2);
@@ -79,18 +27,10 @@
   white-space: pre-line;
 }
 
-.reach,
-.resolution {
+.reach {
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-control);
-}
-
-.moves {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
 }
 
 /* What an owner does to an ask opens here, under it: not modal, nothing trapped. */
@@ -156,11 +96,6 @@
   .chips {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .head {
-    flex-direction: column;
-    gap: 2px;
-  }
 }
 
 .panelFoot {
@@ -175,25 +110,4 @@
   margin: 0;
   color: var(--color-error-ink);
   font-size: var(--text-control);
-}
-
-.empty {
-  margin: 0;
-  max-width: 60ch;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-
-/* In a narrow place (a phone, or the rail beside a project's page) the
-   state goes under the name instead of squeezing it. */
-@container (max-width: 520px) {
-  .head {
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .state {
-    white-space: normal;
-  }
 }

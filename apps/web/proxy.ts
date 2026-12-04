@@ -1,12 +1,17 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { retiredBuildAreaRedirect } from "@/components/public/asksIndex";
+import {
+  ASKS_PARAMS,
+  asksHref,
+  retiredBuildAreaRedirect,
+} from "@/components/public/asksIndex";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
 import { legacyAppRedirect } from "@/profile/legacyAppPaths";
+import { readAsksParams } from "@/projectAsks/indexParams";
 import { legacyJobsEditionPath } from "@/reports/jobsEditionPaths";
 
 // ============================================
@@ -50,11 +55,14 @@ function builderDoorRedirect(request: NextRequest): URL | null {
     return null;
   }
   const beta = new URL("/beta", request.url);
-  for (const key of ["redirect", "code"] as const) {
-    const value = searchParams.get(key);
-    if (value) {
-      beta.searchParams.set(key, value);
-    }
+  // Only a same-site path survives; "/\\example.com" and the like are dropped.
+  const returnTo = authReturnPath(searchParams.get("redirect"));
+  if (returnTo) {
+    beta.searchParams.set("redirect", returnTo);
+  }
+  const code = searchParams.get("code");
+  if (code) {
+    beta.searchParams.set("code", code);
   }
   return beta;
 }
@@ -152,6 +160,21 @@ export function proxy(request: NextRequest) {
     if (retired) {
       return applySecurityHeaders(NextResponse.redirect(retired, 301));
     }
+  }
+
+  // Open asks are a view of /builders. /asks keeps working with a 308,
+  // carrying its search and page cursor; each ask's page stays at /asks/[id].
+  // Here, not in a route: a route handler behind App Hosting sees the
+  // container's own address, so its redirect pointed at 0.0.0.0:8080.
+  if (pathname === "/asks") {
+    const search = request.nextUrl.searchParams;
+    const params = readAsksParams({
+      [ASKS_PARAMS.query]: search.get(ASKS_PARAMS.query) ?? undefined,
+      [ASKS_PARAMS.cursor]: search.get(ASKS_PARAMS.cursor) ?? undefined,
+    });
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL(asksHref(params), request.url), 308),
+    );
   }
 
   // The Build area (ship log, exhibits, the science fair, production) is off

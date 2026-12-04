@@ -11,45 +11,46 @@ import type { ProductStage, ProductState } from "@/projectImport/productState";
  */
 export const MOVES_ON: Record<ProductStage, string> = {
   idea: "It starts here once it has a name.",
-  building:
-    "Moves to Building once it has an address, a picture of it, or code on GitHub.",
-  live: "Moves to Live once its address opens a working page.",
-  used: "Moves to Used when someone opens it.",
-  paid: "Moves to Paid when a connected account shows money coming in.",
+  building: "Its address, a picture or its code on GitHub moves it on.",
+  live: "An address that opens a working page moves it on.",
+  used: "Someone opening it moves it on.",
+  paid: "Money in, through a connected account, moves it on.",
 };
 
-/** The sentence under the steps: what moves it on, or that every step is reached. */
+/** What moves it on, or that every step is reached. */
 export function nextWords(product: ProductState): string {
   return product.next ? MOVES_ON[product.next.stage] : "Every step reached.";
 }
 
 /**
- * Where a project is on its five steps, read in one glance: the steps as
- * one bar filled up to the step it is on, that step's name in ink, and the
- * one line that says what moves it to the next.
+ * Where a project is on its five steps, in one line: the steps as a short
+ * bar filled up to the step it is on, its word and what its evidence says,
+ * then what moves it on, quieter, on the same line where it fits.
  */
 export function ProjectStage({ product }: { product: ProductState }) {
   const at = product.path.findIndex((step) => step.stage === product.stage);
   return (
-    <div className={stage["stage"]}>
-      <ol
+    <p className={stage["stage"]}>
+      <span
+        role="img"
         className={stage["steps"]}
-        aria-label={`${product.word}, step ${at + 1} of ${product.path.length}`}
+        aria-label={`${product.word}, step ${at + 1} of ${product.path.length}: ${product.path
+          .map((step) => step.word)
+          .join(", ")}`}
       >
         {product.path.map((step, index) => (
-          <li
+          <span
             key={step.stage}
             data-state={
               index === at ? "here" : step.reached ? "reached" : "ahead"
             }
-            aria-current={index === at ? "step" : undefined}
-          >
-            <span aria-hidden className={stage["bar"]} />
-            <span>{step.word}</span>
-          </li>
+          />
         ))}
-      </ol>
-      <p className={stage["next"]}>{nextWords(product)}</p>
-    </div>
+      </span>
+      <span className={stage["word"]}>
+        {product.proof ? `${product.word} · ${product.proof}.` : product.word}
+      </span>
+      <span className={stage["next"]}>{nextWords(product)}</span>
+    </p>
   );
 }

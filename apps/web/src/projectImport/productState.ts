@@ -14,7 +14,7 @@
 import type { StoredCheck } from "@buffalo/schema";
 
 import type { ImportedProject } from "./github";
-import { isPreviewUrl, LINKED_OWNER } from "./model";
+import { isPreviewUrl, LINKED_OWNER, type ProjectSite } from "./model";
 import { REVENUE_CHECK_KEYS, USERS_CHECK_KEYS } from "./productStateKeys";
 
 const DAY_MS = 86_400_000;
@@ -350,7 +350,8 @@ export function productState(input: ProductStateInput): ProductState {
  * only the project: the GitHub read and a shared grid link. Opens, answers and
  * Results are the owner's to pass; without them a Project can't reach Used or
  * Paid, so a shared page never shows a proof its reader may not see. A preview
- * deploy's address is not the project's own and proves nothing.
+ * deploy's address is not the project's own and proves nothing. An address
+ * the owner gave (`site`) stands in for the one the read found.
  */
 export function importedStage(
   project: ImportedProject,
@@ -360,15 +361,16 @@ export function importedStage(
     answers: [],
     checks: [],
   },
+  site?: ProjectSite,
 ): ProductState {
-  const address =
-    project.liveUrl && !isPreviewUrl(project.liveUrl) ? project.liveUrl : null;
+  const given = site?.url ?? project.liveUrl;
+  const address = given && !isPreviewUrl(given) ? given : null;
   return productState({
     nowMs,
     hasRepo: project.owner !== LINKED_OWNER,
     address,
-    siteStatus: address ? project.liveStatus : null,
-    siteCheckedAt: null,
+    siteStatus: address ? (site ? site.status : project.liveStatus) : null,
+    siteCheckedAt: address && site ? site.checkedAt : null,
     deploy: project.lastDeploy,
     commits30d: project.commits30d,
     lastCommitAt: project.lastCommit?.at ?? null,

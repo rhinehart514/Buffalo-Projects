@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { IndexPage } from "@/components/patterns/IndexPage";
-import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
+import {
+  IndexPage,
+  IndexRow,
+  IndexRows,
+} from "@/components/patterns/IndexPage";
+import { collectionPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { PUBLISHED_REPORTS } from "@/reports/published";
@@ -42,7 +46,7 @@ export default function ReportsPage() {
       crumbs={[{ label: "Buffalo Projects", href: "/" }]}
       title="Buffalo jobs reports"
       summary={
-        <span>
+        <>
           What Buffalo and Western New York employers are posting, read from
           their own career systems. Each report links its data and{" "}
           <Link
@@ -55,10 +59,16 @@ export default function ReportsPage() {
           <Link className="underline underline-offset-4" href="/data/jobs">
             Buffalo Jobs Data
           </Link>
-          . Today we read {coverage.employers.read.toLocaleString("en-US")} of
-          the {coverage.employers.filed.toLocaleString("en-US")} Western New
-          York employers that filed a {coverage.employers.planYear} Form 5500
-          for a plan with {coverage.employers.minimumParticipants}+ active
+          .
+        </>
+      }
+      structuredData={structuredData}
+      aside={
+        <p>
+          Today we read {coverage.employers.read.toLocaleString("en-US")} of the{" "}
+          {coverage.employers.filed.toLocaleString("en-US")} Western New York
+          employers that filed a {coverage.employers.planYear} Form 5500 for a
+          plan with {coverage.employers.minimumParticipants}+ active
           participants.{" "}
           <Link
             className="underline underline-offset-4"
@@ -67,36 +77,27 @@ export default function ReportsPage() {
             How we count
           </Link>
           .
-        </span>
+        </p>
       }
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
-      />
-      <ol className="border-t border-line">
+      <IndexRows label="Reports">
         {PUBLISHED_REPORTS.map((report) => (
-          <li key={report.path} className="border-b border-line py-6">
-            <p className="text-meta text-ink-2">
-              Published{" "}
-              <time dateTime={report.publishedOn}>
-                {formatBuffaloDate(report.publishedOn)}
-              </time>
-            </p>
-            <h2 className="mt-2 text-title font-medium tracking-display text-ink">
-              <Link
-                className="underline-offset-4 hover:underline"
-                href={report.path}
-              >
-                {report.title}
-              </Link>
-            </h2>
-            <p className="mt-2 max-w-[60ch] text-body leading-body text-ink-2">
-              {report.summary}
-            </p>
-          </li>
+          <IndexRow
+            key={report.path}
+            href={report.path}
+            title={report.title}
+            meta={
+              <>
+                Published{" "}
+                <time dateTime={report.publishedOn}>
+                  {formatBuffaloDate(report.publishedOn)}
+                </time>
+              </>
+            }
+            detail={report.summary}
+          />
         ))}
-      </ol>
+      </IndexRows>
     </IndexPage>
   );
 }

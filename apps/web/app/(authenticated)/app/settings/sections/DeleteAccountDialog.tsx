@@ -64,7 +64,7 @@ export function DeleteAccountDialog({
             />
           }
         >
-          <Plate radius="lg" padding="lg">
+          <Plate variant="floating">
             <Dialog.Title className={cn("text-ink", fi["setLead"])}>
               Type your handle to delete everything
             </Dialog.Title>

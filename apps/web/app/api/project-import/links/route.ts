@@ -5,8 +5,13 @@ import { buildJson } from "@/lib/http/response";
 import { projectImportRequest } from "@/projectImport/http";
 import { githubRepoOf, normalizeAddress } from "@/projectImport/linkAddress";
 import { readLinkedProject } from "@/projectImport/links";
-import { LINKED_OWNER } from "@/projectImport/model";
-import { addLinkedProject, removeLinkedProject } from "@/projectImport/store";
+import { findProject, LINKED_OWNER } from "@/projectImport/model";
+import {
+  addLinkedProject,
+  readImportState,
+  removeLinkedProject,
+  setProjectSite,
+} from "@/projectImport/store";
 import { ensureWorkProjectQuietly } from "@/projectImport/workProject";
 import { markWaitlistProject } from "@/waitlist/store";
 
@@ -16,6 +21,11 @@ export const runtime = "nodejs";
 const addSchema = z.object({ url: z.string().trim().min(4).max(500) });
 const removeSchema = z.object({
   id: z.string().regex(new RegExp(`^${LINKED_OWNER}/[\\w.-]+$`)),
+});
+
+const attachSchema = z.object({
+  id: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
+  url: z.string().trim().min(4).max(500),
 });
 
 const PROBLEMS = {
@@ -62,5 +72,48 @@ export function DELETE(request: Request) {
     const { id } = await readBuildBody(request, removeSchema);
     await removeLinkedProject(uid, id);
     return buildJson({ ok: true });
+  });
+}
+
+/**
+ * PUT /api/project-import/links: give one of your projects its address. The
+ * page is read now, and its Stage is what the row will show.
+ */
+export function PUT(request: Request) {
+  return projectImportRequest(request, async (uid) => {
+    const { id, url } = await readBuildBody(request, attachSchema);
+    const state = await readImportState(uid);
+    if (!state || !findProject(state, id)) {
+      return buildJson({ error: "Not found" }, 404);
+    }
+    const address = normalizeAddress(url);
+    if (address && githubRepoOf(address)) {
+      return buildJson(
+        {
+          error: "That’s a repo. Connect GitHub to read it.",
+          code: "github",
+        },
+        422,
+      );
+    }
+    const now = new Date();
+    const read = await readLinkedProject(url, now);
+    if ("problem" in read) {
+      return buildJson({ error: PROBLEMS[read.problem] }, 422);
+    }
+    const site = {
+      url: read.project.liveUrl ?? address?.href ?? url,
+      status: read.status,
+      checkedAt: now.toISOString(),
+    };
+    const kept = await setProjectSite(uid, id, site, {
+      description: read.project.description,
+      pictureUrl: read.project.pictureUrl ?? null,
+      iconUrl: read.project.iconUrl,
+    });
+    // The page reloads its rows, so the Stage it shows is the row's own.
+    return kept
+      ? buildJson({ ok: true })
+      : buildJson({ error: "Not found" }, 404);
   });
 }

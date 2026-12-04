@@ -17,6 +17,7 @@ describe("legacyAppRedirect", () => {
     ["calls", "/app", 307],
     ["profile", "/app/settings#account", 308],
     ["profile/vouches", "/app/settings#vouches", 308],
+    ["import", "/app/sources", 308],
   ])("sends /app/%s to %s", (from, to, status) => {
     const redirect = legacyAppRedirect(at(`/app/${from}`));
     expect(redirect?.status).toBe(status);
@@ -28,13 +29,16 @@ describe("legacyAppRedirect", () => {
       legacyAppRedirect(at("/app/projects/new?from=profile&new=0"))?.location
         .href,
     ).toBe(at("/app?from=profile&new=1").href);
+    expect(
+      legacyAppRedirect(at("/app/import?github=connected"))?.location.href,
+    ).toBe(at("/app/sources?github=connected").href);
   });
 
   it.each([
     "/app",
     "/app/team",
     "/app/settings",
-    "/app/import",
+    "/app/sources",
     `/app/${"profile-preview"}`,
     "/app/project/ada/puck",
     "/app/abc123",

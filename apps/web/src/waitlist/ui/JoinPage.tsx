@@ -17,6 +17,7 @@ import { MakingAnswer } from "./MakingAnswer";
 import { problemFrom } from "./MakingSheet";
 
 import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
+import { FormPage } from "@/components/patterns/FormPage";
 import { Button } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Input } from "@/components/ui/Input";
@@ -166,77 +167,79 @@ export function JoinScreen({
   }, [api]);
 
   return (
-    <div className={cn(styles["screen"], local["page"])} data-instrument="">
-      <div className={local["grid"]}>
-        <div className={local["lead"]}>
-          <p className={local["mark"]}>Builders beta</p>
-          <h1 className={local["title"]}>
-            What you’re making, kept true in one place.
-          </h1>
-          <p className={local["what"]}>
-            Buffalo Projects keeps the record of what you’re making: where it
-            stands, read from what you already use and checked every night, and
-            what you need. Private until you publish it.
-          </p>
-          {film ? (
-            <figure className={local["film"]}>
-              <video
-                className={local["video"]}
-                src={film.src}
-                controls
-                playsInline
-                preload="metadata"
-                aria-label="The Buffalo Projects film"
-              >
-                <track
-                  kind="captions"
-                  src={film.captions}
-                  srcLang="en"
-                  label="English"
-                  default
-                />
-              </video>
-            </figure>
-          ) : null}
-          <div className={local["step"]}>
-            <Step
-              key={code}
-              account={account}
-              source={source}
-              code={code}
-              returnTo={returnTo}
-              api={api}
-            />
-          </div>
-          <div className={local["notes"]}>
-            <p className={local["firstTime"]}>
-              Haven’t made anything yet? Join anyway. An idea counts.
+    <FormPage align="top">
+      <div className={cn(styles["screen"], local["page"])} data-instrument="">
+        <div className={local["grid"]}>
+          <div className={local["lead"]}>
+            <p className={local["mark"]}>Builders beta</p>
+            <h1 className={local["title"]}>
+              What you’re making, kept true in one place.
+            </h1>
+            <p className={local["what"]}>
+              Buffalo Projects keeps the record of what you’re making: where it
+              stands, read from what you already use and checked every night,
+              and what you need. Private until you publish it.
             </p>
-            <p className={local["status"]}>It’s free and in beta.</p>
-            {count !== null ? (
-              <p className={local["count"]} data-testid="waitlist-count">
-                <span className={local["figure"]}>{WHOLE.format(count)}</span>{" "}
-                {count === 1 ? "person is" : "people are"} waiting.
-              </p>
+            {film ? (
+              <figure className={local["film"]}>
+                <video
+                  className={local["video"]}
+                  src={film.src}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label="The Buffalo Projects film"
+                >
+                  <track
+                    kind="captions"
+                    src={film.captions}
+                    srcLang="en"
+                    label="English"
+                    default
+                  />
+                </video>
+              </figure>
             ) : null}
+            <div className={local["step"]}>
+              <Step
+                key={code}
+                account={account}
+                source={source}
+                code={code}
+                returnTo={returnTo}
+                api={api}
+              />
+            </div>
+            <div className={local["notes"]}>
+              <p className={local["firstTime"]}>
+                Haven’t made anything yet? Join anyway. An idea counts.
+              </p>
+              <p className={local["status"]}>It’s free and in beta.</p>
+              {count !== null ? (
+                <p className={local["count"]} data-testid="waitlist-count">
+                  <span className={local["figure"]}>{WHOLE.format(count)}</span>{" "}
+                  {count === 1 ? "person is" : "people are"} waiting.
+                </p>
+              ) : null}
+            </div>
           </div>
+          <section className={local["answers"]} aria-label="Before you join">
+            <Answer title="What you get">
+              Your projects in one place: what’s live, what broke, what shipped
+              this week. One link a program, employer or customer can trust,
+              every line showing where it came from. An ask on a project when
+              you need a hand. Jobs and events stay open to you while you wait.
+            </Answer>
+            <Answer title="When you get in">
+              Right away with a code from one of our events. Otherwise we let
+              people in by hand, a few at a time, and people who signed up
+              earlier go first.
+            </Answer>
+            <Answer title="What it costs">Nothing. It’s free.</Answer>
+          </section>
         </div>
-        <section className={local["answers"]} aria-label="Before you join">
-          <Answer title="What you get">
-            Your projects in one place: what’s live, what broke, what shipped
-            this week. One link a program, employer or customer can trust, every
-            line showing where it came from. An ask on a project when you need a
-            hand. Jobs and events stay open to you while you wait.
-          </Answer>
-          <Answer title="When you get in">
-            Right away with a code from one of our events. Otherwise we let
-            people in by hand, a few at a time, and people who signed up earlier
-            go first.
-          </Answer>
-          <Answer title="What it costs">Nothing. It’s free.</Answer>
-        </section>
       </div>
-    </div>
+    </FormPage>
   );
 }
 

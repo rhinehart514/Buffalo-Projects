@@ -17,7 +17,7 @@ export default function IntelligencePage() {
   }
   return (
     <IndexPage
-      crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+      crumbs={[{ label: "Map", href: "/" }]}
       title="Find a way forward in Buffalo."
       summary="A project to help with. Something to learn. A place, an opening, or evidence worth following. Start with what you are trying to do."
     >

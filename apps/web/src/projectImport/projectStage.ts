@@ -1,4 +1,4 @@
-import { LINKED_OWNER, gridIdOf, type ImportState } from "./model";
+import { LINKED_OWNER, choiceFor, gridIdOf, type ImportState } from "./model";
 import { importedStage, type ProductStage, stageWords } from "./productState";
 import { gridProjects } from "./profileGrid";
 
@@ -41,7 +41,13 @@ export function publicStageFor(
   if (!row) {
     return null;
   }
-  const read = importedStage(row.project, nowMs);
+  // The address the owner gave counts, read the same way: never a preview.
+  const read = importedStage(
+    row.project,
+    nowMs,
+    undefined,
+    choiceFor(state, row.project).site,
+  );
   return {
     stage: read.stage,
     word: stageWords(read),

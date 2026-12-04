@@ -26,6 +26,9 @@ const LEGACY_APP_PATHS: ReadonlyMap<
   // Name, handle, picture and vouches live in Settings.
   ["profile", { to: "/app/settings#account", status: 308 }],
   ["profile/vouches", { to: "/app/settings#vouches", status: 308 }],
+  // From GitHub and Settings' Connections became Sources on 2 Dec 2026. The
+  // GitHub callback's ?github= rides along.
+  ["import", { to: "/app/sources", status: 308 }],
 ]);
 
 /**

@@ -1,12 +1,23 @@
 import type { ReactNode } from "react";
 
-import { ReadPage } from "@/components/patterns/ReadPage";
+import {
+  DetailHead,
+  DetailPage,
+  DetailSection,
+} from "@/components/patterns/Detail";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 
 type LegalSection = {
   heading: string;
   body: string;
 };
+
+function sectionId(heading: string) {
+  return heading
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
 export function PublicLegalPage({
   title,
@@ -32,35 +43,35 @@ export function PublicLegalPage({
     dateModified: updatedAt,
   });
   return (
-    <ReadPage
-      crumbs={[{ label: "Buffalo Projects", href: "/" }]}
-      title={title}
-      meta={
-        <p>
-          Last updated <time dateTime={updatedAt}>{updatedLabel}</time>
-        </p>
-      }
+    <DetailPage
+      trail={[{ label: "Buffalo Projects", href: "/" }, { label: title }]}
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <div className="border-t border-line">
+      <article data-slot="public-legal-page">
+        <DetailHead
+          title={title}
+          lede={
+            <>
+              Last updated <time dateTime={updatedAt}>{updatedLabel}</time>
+            </>
+          }
+        />
         {sections.map((section) => (
-          <section
+          <DetailSection
             key={section.heading}
-            className="grid gap-4 border-b border-line py-6 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-10 sm:py-6"
+            id={sectionId(section.heading)}
+            title={section.heading}
           >
-            <h2 className="text-body font-medium leading-ui text-ink">
-              {section.heading}
-            </h2>
-            <p className="max-w-[68ch] text-body leading-body text-ink-2">
+            <p className="mt-3 px-2 text-body leading-body text-ink-2">
               {section.body}
             </p>
-          </section>
+          </DetailSection>
         ))}
-      </div>
-      {children}
-    </ReadPage>
+        {children}
+      </article>
+    </DetailPage>
   );
 }

@@ -69,14 +69,15 @@ describe("CommandPalette", () => {
       within(pages)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["Jobs", "Events", "Organizations", "Projects"]);
+    ).toEqual(["Jobs", "Events", "Organizations", "Reports"]);
     expect(activeOption(input)).toHaveTextContent("Jobs");
     expect(activeOption(input)).toHaveAttribute("aria-selected", "true");
   });
 
-  it("lists Builders only while builder pages are public", () => {
+  it("lists Builders, and never an empty Asks, while builder pages are public", () => {
     renderPalette({ builders: true });
     expect(screen.getByRole("option", { name: "Builders" })).toBeVisible();
+    expect(screen.queryByRole("option", { name: "Asks" })).toBeNull();
   });
 
   it("moves with the arrow keys, wraps, and opens the active row on Enter", async () => {
@@ -85,9 +86,9 @@ describe("CommandPalette", () => {
     await user.keyboard("{ArrowDown}{ArrowDown}");
     expect(activeOption(input)).toHaveTextContent("Organizations");
     await user.keyboard("{ArrowUp}{ArrowUp}{ArrowUp}");
-    expect(activeOption(input)).toHaveTextContent("Projects");
+    expect(activeOption(input)).toHaveTextContent("Reports");
     await user.keyboard("{Enter}");
-    expect(router.visits).toEqual(["/app"]);
+    expect(router.visits).toEqual(["/reports"]);
     expect(onClose).toHaveBeenCalled();
   });
 

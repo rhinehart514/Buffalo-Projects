@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { loadPublishedMapContext } from "@/composition/publicMap";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { holidayBrowseLinks } from "@/events/holidayPages";
 import { readEventContext } from "@/events/readContext";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
@@ -154,6 +155,7 @@ export default async function PublicMapLandingPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <PublicMapPage
+        builders={publicProfilesOpen()}
         field={context.field()}
         questions={questions}
         browseLabel="Browse Buffalo jobs and events"

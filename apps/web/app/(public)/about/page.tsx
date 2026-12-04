@@ -4,7 +4,7 @@ import Link from "next/link";
 import styles from "./About.module.css";
 import { publicPage } from "./publicPage";
 
-import { ReadPage } from "@/components/patterns/ReadPage";
+import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
@@ -53,187 +53,176 @@ export default function AboutPage() {
   };
 
   return (
-    <ReadPage>
+    <DetailPage
+      trail={[{ label: "Buffalo Projects", href: "/" }, { label: "About" }]}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
-      <header className={styles["header"]}>
-        <div>
-          <p className="eyebrow">Buffalo Projects</p>
-          <h1 className={styles["title"]}>
-            People should be able to build more in Buffalo.
-          </h1>
-          <p className={styles["introduction"]}>
-            {SITE_STATEMENT} We want to build technology that helps people,
-            small teams, and organizations take on work they couldn’t reasonably
-            attempt before.
-          </p>
-        </div>
-        <div className={styles["principles"]}>
-          <p className="eyebrow">Built here. For people here.</p>
-          <p className="mt-3 text-control leading-body text-ink-2">
-            Everything Buffalo Projects provides to an individual is free. Your
-            work stays yours. Organizations and Space operators keep control of
-            what they offer.
-          </p>
-        </div>
-      </header>
+      <article>
+        <DetailHead
+          title="People should be able to build more in Buffalo."
+          lede={
+            <>
+              {SITE_STATEMENT} We want to build technology that helps people,
+              small teams, and organizations take on work they couldn’t
+              reasonably attempt before.
+            </>
+          }
+        >
+          <div className={styles["principles"]}>
+            <p className="eyebrow">Built here. For people here.</p>
+            <p className="mt-2 text-control leading-body text-ink-2">
+              Everything Buffalo Projects provides to an individual is free.
+              Your work stays yours. Organizations and Space operators keep
+              control of what they offer.
+            </p>
+          </div>
+        </DetailHead>
 
-      <div className={styles["story"]}>
-        <section id="new-chapter" className={styles["chapter"]}>
-          <p className="eyebrow">The next Buffalo Projects</p>
-          <h2 className="text-number font-medium tracking-display text-ink">
-            A new chapter for Buffalo Projects.
-          </h2>
-          <p className="mt-4">
-            Buffalo Projects started with students who wanted a place to develop
-            their ideas and show their work. Since then, we’ve built project
-            tools, launched Jobs and Events, and kept pushing on what this could
-            become.
-          </p>
-          <p className="mt-4">
-            Now we’re bringing much more of that work into Buffalo Projects:
-            Spaces, tools for Organizations, personal profiles, and better ways
-            to develop and share your projects. Organizations can maintain their
-            own information and use supported embeds on their own websites.
-          </p>
-          <p className="mt-4">
-            Our ambition is to increase what people can make happen in Buffalo.
-            This release puts more of that ambition into your hands.
-          </p>
-        </section>
-        <nav className={styles["releaseNav"]} aria-label="In this release">
-          <a href="#spaces">
-            <span>01</span>Spaces<span aria-hidden="true">↘</span>
-          </a>
-          <a href="#organizations">
-            <span>02</span>Organizations<span aria-hidden="true">↘</span>
-          </a>
-          <a href="#your-work">
-            <span>03</span>Your work<span aria-hidden="true">↘</span>
-          </a>
-          <a href="#discovery">
-            <span>04</span>Jobs + Events<span aria-hidden="true">↘</span>
-          </a>
-        </nav>
-        <section id="spaces">
-          <p className="eyebrow">01 / Spaces</p>
-          <h2 className="text-number font-medium tracking-display text-ink">
-            469 Franklin, our initial flagship Space
-          </h2>
-          <p className="mt-4">
-            469 Franklin Makerspace is independently owned and operated. It is
-            the initial flagship for Buffalo Projects Spaces. Its operator
-            decides what happens there, who can participate, and what to publish
-            about equipment, access, and availability.
-          </p>
-          <p className="mt-4">
-            Startup and business leader cohorts meet there every Tuesday, 6–9
-            pm. They’re free; just come.
-          </p>
-          <p className="mt-5">
+        <div className={styles["story"]}>
+          <section id="new-chapter" className={styles["chapter"]}>
+            <p className="eyebrow">The next Buffalo Projects</p>
+            <h2>A new chapter for Buffalo Projects.</h2>
+            <p className="mt-4">
+              Buffalo Projects started with students who wanted a place to
+              develop their ideas and show their work. Since then, we’ve built
+              project tools, launched Jobs and Events, and kept pushing on what
+              this could become.
+            </p>
+            <p className="mt-4">
+              Now we’re bringing much more of that work into Buffalo Projects:
+              Spaces, tools for Organizations, personal profiles, and better
+              ways to develop and share your projects. Organizations can
+              maintain their own information and use supported embeds on their
+              own websites.
+            </p>
+            <p className="mt-4">
+              Our ambition is to increase what people can make happen in
+              Buffalo. This release puts more of that ambition into your hands.
+            </p>
+          </section>
+          <nav className={styles["releaseNav"]} aria-label="In this release">
+            <a href="#spaces">
+              <span>01</span>Spaces<span aria-hidden="true">↘</span>
+            </a>
+            <a href="#organizations">
+              <span>02</span>Organizations<span aria-hidden="true">↘</span>
+            </a>
+            <a href="#your-work">
+              <span>03</span>Your work<span aria-hidden="true">↘</span>
+            </a>
+            <a href="#discovery">
+              <span>04</span>Jobs + Events<span aria-hidden="true">↘</span>
+            </a>
+          </nav>
+          <section id="spaces">
+            <p className="eyebrow">01 / Spaces</p>
+            <h2>469 Franklin, our initial flagship Space</h2>
+            <p className="mt-4">
+              469 Franklin Makerspace is independently owned and operated. It is
+              the initial flagship for Buffalo Projects Spaces. Its operator
+              decides what happens there, who can participate, and what to
+              publish about equipment, access, and availability.
+            </p>
+            <p className="mt-4">
+              Startup and business leader cohorts meet there every Tuesday, 6–9
+              pm. They’re free; just come.
+            </p>
+            <p className="mt-5">
+              <Link
+                className="underline underline-offset-4"
+                href="/spaces/469-franklin"
+              >
+                Meet 469 Franklin
+              </Link>
+            </p>
+          </section>
+          <section id="organizations">
+            <p className="eyebrow">02 / Organizations</p>
+            <h2>More control over what you offer</h2>
+            <p className="mt-4">
+              Organization pages bring source-backed public information
+              together. Authorized stewards can edit their own information,
+              preview it, publish it, and choose where an embed can appear. An
+              organization keeps its identity and decisions. Requesting
+              stewardship starts a review; it does not grant editing access.
+            </p>
+            <p className="mt-5">
+              <Link
+                className="underline underline-offset-4"
+                href="/organizations"
+              >
+                Explore Organizations
+              </Link>
+            </p>
+          </section>
+          <section id="your-work">
+            <p className="eyebrow">03 / Your work</p>
+            <h2>Room for your own work</h2>
+            <p className="mt-4">
+              Start a private project, return to your work, and choose what to
+              share. Creating an account or a project does not publish it, and
+              you do not need either to explore Jobs and Events.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-5">
+              <Link className="underline underline-offset-4" href="/app">
+                Your work
+              </Link>
+            </div>
+          </section>
+          <section id="discovery">
+            <p className="eyebrow">04 / Jobs + Events</p>
+            <h2>Keep finding what’s happening here</h2>
+            <p className="mt-4">
+              Jobs and Events remain free to explore without an account. Search,
+              save in your browser, and continue with the employer or organizer
+              responsible for the opportunity. Those sources keep control of
+              applications, registration, and participation.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-5">
+              <Link className="underline underline-offset-4" href="/jobs">
+                Find Jobs
+              </Link>
+              <Link className="underline underline-offset-4" href="/events">
+                Explore Events
+              </Link>
+            </div>
+          </section>
+          <section>
+            <h2>Free for the person</h2>
+            <p className="mt-4">
+              Everything Buffalo Projects provides to an individual is free.
+              People stay in charge of their work and choices. Other
+              organizations may charge for what they provide, and Buffalo
+              Projects will say who owns each next step.
+            </p>
+          </section>
+          <section>
+            <h2>Who is responsible</h2>
+            <p className="mt-4">
+              Buffalo Projects was founded by Jacob Rhinehart in Buffalo, New
+              York. The project publishes what it can support with evidence and
+              labels plans as plans.
+            </p>
+          </section>
+          <nav className="flex flex-wrap gap-5 border-t border-line pt-8 text-control text-ink">
             <Link
-              className="underline underline-offset-4"
-              href="/spaces/469-franklin"
+              className="focus-blue underline underline-offset-4"
+              href="/methodology/jobs-and-events"
             >
-              Meet 469 Franklin
+              Read the publishing methodology
             </Link>
-          </p>
-        </section>
-        <section id="organizations">
-          <p className="eyebrow">02 / Organizations</p>
-          <h2 className="text-number font-medium tracking-display text-ink">
-            More control over what you offer
-          </h2>
-          <p className="mt-4">
-            Organization pages bring source-backed public information together.
-            Authorized stewards can edit their own information, preview it,
-            publish it, and choose where an embed can appear. An organization
-            keeps its identity and decisions. Requesting stewardship starts a
-            review; it does not grant editing access.
-          </p>
-          <p className="mt-5">
             <Link
-              className="underline underline-offset-4"
-              href="/organizations"
+              className="focus-blue underline underline-offset-4"
+              href="/reports/buffalo-jobs"
             >
-              Explore Organizations
+              Read the latest jobs report
             </Link>
-          </p>
-        </section>
-        <section id="your-work">
-          <p className="eyebrow">03 / Your work</p>
-          <h2 className="text-number font-medium tracking-display text-ink">
-            Room for your own work
-          </h2>
-          <p className="mt-4">
-            Start a private project, return to your work, and choose what to
-            share. Creating an account or a project does not publish it, and you
-            do not need either to explore Jobs and Events.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-5">
-            <Link className="underline underline-offset-4" href="/app">
-              Your work
-            </Link>
-          </div>
-        </section>
-        <section id="discovery">
-          <p className="eyebrow">04 / Jobs + Events</p>
-          <h2 className="text-number font-medium tracking-display text-ink">
-            Keep finding what’s happening here
-          </h2>
-          <p className="mt-4">
-            Jobs and Events remain free to explore without an account. Search,
-            save in your browser, and continue with the employer or organizer
-            responsible for the opportunity. Those sources keep control of
-            applications, registration, and participation.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-5">
-            <Link className="underline underline-offset-4" href="/jobs">
-              Find Jobs
-            </Link>
-            <Link className="underline underline-offset-4" href="/events">
-              Explore Events
-            </Link>
-          </div>
-        </section>
-        <section>
-          <h2 className="text-number font-medium tracking-display text-ink">
-            Free for the person
-          </h2>
-          <p className="mt-4">
-            Everything Buffalo Projects provides to an individual is free.
-            People stay in charge of their work and choices. Other organizations
-            may charge for what they provide, and Buffalo Projects will say who
-            owns each next step.
-          </p>
-        </section>
-        <section>
-          <h2 className="text-number font-medium tracking-display text-ink">
-            Who is responsible
-          </h2>
-          <p className="mt-4">
-            Buffalo Projects was founded by Jacob Rhinehart in Buffalo, New
-            York. The project publishes what it can support with evidence and
-            labels plans as plans.
-          </p>
-        </section>
-        <nav className="flex flex-wrap gap-5 border-t border-line pt-8 text-control text-ink">
-          <Link
-            className="focus-blue underline underline-offset-4"
-            href="/methodology/jobs-and-events"
-          >
-            Read the publishing methodology
-          </Link>
-          <Link
-            className="focus-blue underline underline-offset-4"
-            href="/reports/buffalo-jobs"
-          >
-            Read the latest jobs report
-          </Link>
-        </nav>
-      </div>
-    </ReadPage>
+          </nav>
+        </div>
+      </article>
+    </DetailPage>
   );
 }

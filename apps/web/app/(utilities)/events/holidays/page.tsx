@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
-import { HubAnswers, HubLinks } from "../../_components/HubPage";
 import { EventListView } from "../_components/EventListView";
 import { hostSlugLookup, listMetadata } from "../_components/topicData";
 
 import { holidayStructuredData } from "./_components/holidayData";
 
+import { IndexAnswers, IndexLinks } from "@/components/patterns/IndexPage";
 import { buildHolidayHubPage } from "@/events/holidayPages";
 import { HOLIDAYS_PATH } from "@/events/holidays";
 import { readEventContext } from "@/events/readContext";
@@ -76,7 +76,7 @@ export default async function HolidayEventsPage() {
           </>
         }
         aside={
-          <HubLinks
+          <IndexLinks
             title="By holiday"
             links={guides.map((theme) => ({
               href: theme.path,
@@ -87,22 +87,22 @@ export default async function HolidayEventsPage() {
         }
         more={
           <>
-            <HubAnswers title="Quick answers" answers={page.answers} />
-            <HubLinks
+            <IndexAnswers title="Quick answers" answers={page.answers} />
+            <IndexLinks
               title="Recurring"
               links={page.series.map((series) => ({
                 href: series.path,
                 label: series.name,
               }))}
             />
-            <HubLinks
+            <IndexLinks
               title="Venues"
               links={page.venues.map((venue) => ({
                 href: venue.path,
                 label: venue.name,
               }))}
             />
-            <HubLinks
+            <IndexLinks
               title="Everything on in Buffalo"
               links={[
                 { href: "/events/this-week", label: "This week" },

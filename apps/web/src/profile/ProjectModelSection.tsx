@@ -3,10 +3,11 @@
 import type { ProjectGoal, ProjectPart } from "@buffalo/schema";
 import { useMemo } from "react";
 
-import styles from "./Instrument.module.css";
+import bold from "./ProjectBold.module.css";
 import model from "./ProjectModel.module.css";
 import type { ProjectRow } from "./tableModel";
 
+import { Button } from "@/components/ui/Button";
 import { rankMoves } from "@/projectModel/core";
 import {
   daysLeftLabel,
@@ -102,16 +103,11 @@ function ModelBody({ projectId }: { projectId: string }) {
   }
   if (!brief) {
     return (
-      <p className={styles["muted"]} role="status">
+      <p className={bold["problem"]} role="status">
         {error ?? "Couldn’t load where it’s going."}{" "}
-        <button
-          type="button"
-          className={styles["quiet"]}
-          data-size="small"
-          onClick={() => void reload()}
-        >
+        <Button variant="ghost" size="xs" onClick={() => void reload()}>
           Try now
-        </button>
+        </Button>
       </p>
     );
   }
@@ -125,31 +121,44 @@ function ModelBody({ projectId }: { projectId: string }) {
   const goalName = (id: string) =>
     goals.find((goal) => goal.id === id)?.title ?? "";
   return (
-    <section className={model["model"]} aria-label="Where it’s going">
-      {ambition ? <p className={model["ambition"]}>{ambition}</p> : null}
-      {goals.length > 0 ? (
-        <div className={styles["section"]}>
-          <span className={styles["label"]}>Goals</span>
+    <>
+      {goals.length > 0 || ambition ? (
+        <section className={bold["section"]} aria-label="Goals">
+          <div className={bold["sectionHead"]}>
+            <h2 className={bold["sectionLabel"]}>Goals</h2>
+            {goals.length > 0 ? (
+              <span className={bold["sectionCount"]}>{goals.length}</span>
+            ) : null}
+          </div>
+          {ambition ? <p className={model["ambition"]}>{ambition}</p> : null}
           <ul className={model["list"]}>
             {goals.map((goal) => (
               <GoalLine key={goal.id} goal={goal} now={now} />
             ))}
           </ul>
-        </div>
+        </section>
       ) : null}
       {parts.length > 0 ? (
-        <div className={styles["section"]}>
-          <span className={styles["label"]}>Parts</span>
+        <section className={bold["section"]} aria-label="Parts">
+          <div className={bold["sectionHead"]}>
+            <h2 className={bold["sectionLabel"]}>Parts</h2>
+            <span className={bold["sectionCount"]}>{parts.length}</span>
+          </div>
           <ul className={model["list"]}>
             {parts.map((part) => (
               <PartLine key={part.id} part={part} />
             ))}
           </ul>
-        </div>
+        </section>
       ) : null}
       {ranked.length > 0 ? (
-        <div className={styles["section"]}>
-          <span className={styles["label"]}>Next moves</span>
+        <section className={bold["section"]} aria-label="Next moves">
+          <div className={bold["sectionHead"]}>
+            <h2 className={bold["sectionLabel"]}>Next moves</h2>
+            <span className={bold["sectionCount"]}>
+              {Math.min(ranked.length, 5)}
+            </span>
+          </div>
           <ol className={model["list"]}>
             {ranked.slice(0, 5).map((move, index) => (
               <li key={move.id} className={model["move"]}>
@@ -164,8 +173,8 @@ function ModelBody({ projectId }: { projectId: string }) {
               </li>
             ))}
           </ol>
-        </div>
+        </section>
       ) : null}
-    </section>
+    </>
   );
 }

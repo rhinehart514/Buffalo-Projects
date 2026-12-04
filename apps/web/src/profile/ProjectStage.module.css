@@ -1,61 +1,40 @@
 /*
- * A project's five steps as one bar, filled in ink up to the step it is on,
- * their names under it, then the one line that moves it on.
+ * A project's five steps in one line: a short bar filled in ink up to the
+ * step it is on, its word and proof, then what moves it on, quieter.
  */
 
 .stage {
   display: flex;
-  width: 100%;
-  max-width: 520px;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 28px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
 }
 
 .steps {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  list-style: none;
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
 }
 
-.steps > li {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 6px;
-  color: var(--color-ink-3);
-  font-size: var(--text-control);
-}
-
-.bar {
+.steps > span {
+  width: 12px;
   height: 6px;
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--color-hover);
 }
 
-.steps > li[data-state="reached"] {
-  color: var(--color-ink-2);
-}
-
-.steps > li[data-state="reached"] > .bar {
+.steps > span:is([data-state="reached"], [data-state="here"]) {
   background: var(--color-ink);
 }
 
-.steps > li[data-state="here"] {
+.word {
   color: var(--color-ink);
   font-weight: var(--font-weight-medium);
 }
 
-.steps > li[data-state="here"] > .bar {
-  background: var(--color-ink);
-}
-
 .next {
-  margin: 2px 0 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  color: var(--color-ink-3);
 }

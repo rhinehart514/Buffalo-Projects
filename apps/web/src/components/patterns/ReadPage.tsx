@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import styles from "./ReadPage.module.css";
 
+import { PageCrumbs, PageHead } from "@/components/patterns/PageHead";
 import { cn } from "@/lib/utils";
 
 export interface ReadCrumb {
@@ -12,10 +12,10 @@ export interface ReadCrumb {
 
 /**
  * The Read layout (Library: Detail without its rail): reports, guides, data,
- * docs and legal pages. A breadcrumb, a display heading, the lede, a narrow
- * column of facts beside the heading (when it was reviewed, its sources), then
- * the text in a reading column. Without `title` it is the frame alone, for a
- * page that still draws its own heading inside it.
+ * docs and legal pages. Crumbs, the title and its lede on the gutter, a
+ * narrow column of facts beside the head (when it was reviewed, its sources),
+ * then the text to the reading measure. Without `title` it is the frame
+ * alone, for a page that still draws its own heading inside it.
  */
 export function ReadPage({
   crumbs = [],
@@ -37,26 +37,17 @@ export function ReadPage({
 }) {
   return (
     <article className={cn(styles["page"], "bp-system")} data-layout="read">
+      <PageCrumbs crumbs={crumbs} />
       {title ? (
-        <header className={styles["header"]} data-meta={meta ? "" : undefined}>
+        <div className={styles["header"]} data-meta={meta ? "" : undefined}>
           <div>
-            {crumbs.length > 0 ? (
-              <nav aria-label="Breadcrumb" className={styles["crumbs"]}>
-                <ol>
-                  {crumbs.map((crumb) => (
-                    <li key={crumb.href}>
-                      <Link href={crumb.href}>{crumb.label}</Link>
-                    </li>
-                  ))}
-                </ol>
-              </nav>
-            ) : null}
             {eyebrow ? <p className={styles["eyebrow"]}>{eyebrow}</p> : null}
-            <h1 className={styles["title"]}>{title}</h1>
-            {lede ? <div className={styles["lede"]}>{lede}</div> : null}
+            <PageHead title={title}>
+              {lede ? <div className={styles["lede"]}>{lede}</div> : null}
+            </PageHead>
           </div>
           {meta ? <div className={styles["meta"]}>{meta}</div> : null}
-        </header>
+        </div>
       ) : null}
       <div className={styles["body"]} data-framed={title ? "" : undefined}>
         {children}

@@ -1,197 +1,71 @@
 /*
- * The email door. One pill that opens in place into a field, then says where
- * the link went. Colours come from the Frontier Instrument roles
- * (src/tokens/profileInstrument.css, set by data-instrument on the root), so
- * the door looks the same on a job page, the You menu and /signin.
+ * The email door. One Button that opens in place into a field and its Send
+ * Button, then says where the link went. Geometry is the control's: 32px
+ * high, 8px curve, the same Button and Input the rest of the product uses.
  */
 
 .door {
-  --door-r-control: 12px;
-  --door-r-pill: 999px;
-  --door-quick: 150ms;
-  --door-open: 260ms;
-  --door-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --door-sans: var(--font-sans), system-ui, sans-serif;
-  --door-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-
   width: 100%;
   max-width: 440px;
-  font-family: var(--door-sans);
   color: var(--color-ink);
 }
 
-/* The height is reserved, so nothing below the door moves when it opens. */
+.label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+}
+
+/* The height is reserved, so nothing below the door moves when it opens.
+   The button and the field are two layers that trade places by opacity. */
 .stage {
   position: relative;
-  display: flex;
-  height: 44px;
-  align-items: center;
+  height: var(--size-control);
 }
 
-.shape {
-  position: relative;
-  display: flex;
-  height: 100%;
-  max-width: 100%;
-  align-items: center;
-  overflow: hidden;
-  border-radius: var(--door-r-pill);
-  transition:
-    width var(--door-open) var(--door-ease),
-    border-radius var(--door-open) var(--door-ease),
-    background-color var(--door-quick) ease-out;
-}
-
-.shape[data-open="false"] {
-  background: var(--color-action);
-}
-
-.shape[data-open="true"] {
-  border-radius: var(--door-r-control);
-  background: var(--color-well);
-  box-shadow:
-    inset 0 0 0 1px var(--color-line-strong),
-    0 0 transparent;
-}
-
-.shape[data-open="true"]:focus-within {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) {
-  .shape[data-open="false"]:hover {
-    background: var(--color-link);
-  }
-}
-
-/* Quiet rest: a raised white pill in ink, beside a page's one blue move. */
-.shape[data-open="false"][data-quiet="true"] {
-  background: var(--color-card);
-  box-shadow:
-    0 0 0 1px var(--color-line),
-    0 0 transparent;
-}
-
-.shape[data-open="false"][data-quiet="true"] .rest {
-  color: var(--color-ink);
-}
-
-@media (hover: hover) {
-  .shape[data-open="false"][data-quiet="true"]:hover {
-    background: var(--color-well);
-  }
-}
-
-/* The resting pill and the field are two layers that trade places. */
-.rest,
-.fieldLayer {
+/* Under .stage so placement outranks the Button's own rules in any order. */
+.stage .rest,
+.stage .field {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  transition: opacity var(--door-quick) ease-out;
+  top: 0;
+  left: 0;
 }
 
-.rest {
-  justify-content: center;
-  padding: 0 20px;
-  border: 0;
-  background: none;
-  color: var(--color-inverse);
-  font: inherit;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
+.stage .rest {
   white-space: nowrap;
-  cursor: pointer;
 }
 
-/* The pill clips anything outside it, so the ring sits inside, in the
-   color that reads on the blue fill. */
-.rest:focus-visible {
-  outline: 2px solid var(--color-inverse);
-  outline-offset: -4px;
-  border-radius: var(--door-r-pill);
+.stage .field {
+  right: 0;
+  transform-origin: left center;
+  transition:
+    opacity var(--duration-settle) var(--ease-out),
+    transform var(--duration-settle) var(--ease-out);
 }
 
-.shape[data-open="true"] .rest,
-.shape[data-open="false"] .fieldLayer {
+.stage[data-open="true"] .rest,
+.stage[data-open="false"] .field {
   opacity: 0;
   pointer-events: none;
 }
 
-.fieldLayer {
+.stage[data-open="false"] .field {
+  transform: scale(0.98);
+  transition-duration: var(--duration-micro);
+}
+
+.field {
+  display: flex;
+  height: var(--size-control);
+  align-items: center;
   gap: 8px;
-  padding: 0 6px 0 14px;
 }
 
 .input {
-  min-width: 0;
   flex: 1;
-  height: 100%;
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--color-ink);
-  font: inherit;
-  font-size: var(--text-body);
-  outline: none;
-}
-
-.input::placeholder {
-  color: var(--color-ink-2);
-}
-
-/* Under .door so it outranks Button's variant rules in any chunk order. */
-.door .send {
-  display: inline-flex;
-  height: 32px;
-  flex: none;
-  align-items: center;
-  border: 0;
-  border-radius: var(--door-r-pill);
-  padding: 0 14px;
-  background: var(--color-action);
-  color: var(--color-inverse);
-  font: inherit;
-  font-size: var(--text-control);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--door-quick) ease-out,
-    transform var(--door-quick) ease-out;
-}
-
-@media (hover: hover) {
-  .door .send:hover:not(:disabled) {
-    background: var(--color-link);
-  }
-}
-
-.door .send:active:not(:disabled) {
-  transform: scale(0.96);
-}
-
-.door .send:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--color-well);
-}
-
-.door .send[data-working="true"] {
-  background: var(--color-live-tint);
-  color: var(--color-link);
-  cursor: progress;
-}
-
-.working {
-  font-family: var(--door-mono);
-  font-size: var(--text-meta);
-}
-
-.rest:active {
-  transform: scale(0.96);
 }
 
 .error {
@@ -206,7 +80,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  animation: door-in var(--door-open) var(--door-ease) backwards;
+  animation: door-in var(--duration-settle) var(--ease-out) backwards;
   outline: none;
 }
 
@@ -237,11 +111,11 @@
 
 .text {
   display: inline-flex;
-  height: 32px;
+  height: var(--size-control);
   align-items: center;
   gap: 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   padding: 0 8px;
   background: none;
   color: var(--color-link);
@@ -251,8 +125,8 @@
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color var(--door-quick) ease-out,
-    transform var(--door-quick) ease-out;
+    background-color var(--duration-micro) var(--ease-out),
+    transform var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -280,7 +154,6 @@
 }
 
 .clock {
-  font-family: var(--door-mono);
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
 }
@@ -292,23 +165,13 @@
   }
 }
 
-@media (max-width: 720px) {
-  .input {
-    font-size: var(--text-body);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .shape,
-  .rest,
-  .fieldLayer,
-  .door .send,
+  .stage .field,
   .text {
     transition-property: opacity, background-color;
   }
 
-  .rest:active,
-  .door .send:active:not(:disabled),
+  .stage[data-open="false"] .field,
   .text:active:not(:disabled) {
     transform: none;
   }
@@ -324,50 +187,7 @@
   }
 }
 
-/* Holds the resting label's width so the pill can open from its own size. */
-.ghost {
-  position: absolute;
-  height: 0;
-  padding: 0 20px;
-  overflow: hidden;
-  visibility: hidden;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  pointer-events: none;
-}
-
 /* A plain full-width move, for a place that already has the person's address. */
 .wide {
-  display: inline-flex;
   width: 100%;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: var(--door-r-pill);
-  background: var(--color-action);
-  color: var(--color-inverse);
-  font: inherit;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  transition:
-    background-color var(--door-quick) ease-out,
-    transform var(--door-quick) ease-out;
-}
-
-@media (hover: hover) {
-  .wide:hover {
-    background: var(--color-link);
-  }
-}
-
-.wide:active {
-  transform: scale(0.96);
-}
-
-.wide:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
 }

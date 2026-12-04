@@ -6,6 +6,7 @@ import JobDetailPage, {
   dynamicParams,
   generateMetadata,
   generateStaticParams,
+  revalidate,
 } from "./page";
 
 import { JobHistorySchema } from "@/changes/jobHistory";
@@ -16,6 +17,7 @@ import { MAX_JOB_EVIDENCE_AGE_MS } from "@/jobs/activeEvidence";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import { findKnownJob, getKnownJobSlugs } from "@/jobs/publicIndex";
 import { employerName, jobSlug } from "@/jobs/publicPresentation";
+import { jobSourceConfirmation } from "@/jobs/trust";
 import { organizationMark } from "@/organizations/marks";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPartTimeTownPage } from "@/queries/jobFacets";
@@ -51,6 +53,9 @@ describe("Job detail evidence", () => {
 
     expect(generateStaticParams()).toEqual([]);
     expect(dynamicParams).toBe(true);
+    // A day: jobs come from the deploy's snapshot; Organization edits clear
+    // job pages through invalidateOrganizationProjection.
+    expect(revalidate).toBe(86400);
     expect(getKnownJobSlugs(EXPIRED_AT)).toContain(slug);
     render(await JobDetailPage({ params: Promise.resolve({ jobId: slug }) }));
     expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);
@@ -60,6 +65,14 @@ describe("Job detail evidence", () => {
     await expect(
       JobDetailPage({ params: Promise.resolve({ jobId: "not-a-real-job-0" }) }),
     ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+  });
+
+  it("titles an unknown slug with the Job noun", async () => {
+    await expect(
+      generateMetadata({
+        params: Promise.resolve({ jobId: "not-a-real-job-0" }),
+      }),
+    ).resolves.toMatchObject({ title: "Job not found" });
   });
 
   it("keeps an aged known route explanatory without an apply action", async () => {
@@ -158,7 +171,14 @@ describe("Job detail evidence", () => {
       screen.getByRole("button", { name: "Something wrong?" }),
     ).toBeInTheDocument();
 
-    const apply = screen.getByRole("link", { name: /Apply at source/ });
+    // One rule with the lists: the employer's own site, or the job board.
+    const { sourceIsEmployer } = jobSourceConfirmation(
+      job,
+      PUBLISHED_JOBS_SNAPSHOT,
+    );
+    const apply = screen.getByRole("link", {
+      name: sourceIsEmployer ? "Apply at employer ↗" : "Apply on job board ↗",
+    });
     expect(apply).toHaveAttribute("href", `/go/job/${slug}`);
     expect(apply).toHaveAttribute(
       "data-outbound-url",
@@ -239,7 +259,12 @@ describe("Job detail evidence", () => {
     expect(screen.getByText("Occupation (O*NET)")).toBeInTheDocument();
     expect(
       screen.getByText(
-        `${job.classified.occupation!.value!.title} (classified)`,
+        `${job.classified.occupation!.value!.title} (read by model)`,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /read from the posting by a model and shown only when it is confident/,
       ),
     ).toBeInTheDocument();
     expect(

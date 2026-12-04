@@ -5,8 +5,8 @@ import styles from "./DoorMoment.module.css";
 import { FormPage } from "@/components/patterns/FormPage";
 
 /**
- * One calm moment for the door, in the Form layout: a headline, one line,
- * the door itself, and what else is possible underneath.
+ * One calm moment for the door: a headline, one line, the door itself, and
+ * what else is possible underneath. No card: the column sits on the canvas.
  */
 export function DoorMoment({
   title,

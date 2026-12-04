@@ -25,9 +25,9 @@ export default function PublicUtilitiesLayout({
         <div className="bp-system flex min-h-dvh flex-col bg-canvas text-ink">
           <PublicMeasurement />
           <PublicShell builders={publicProfilesOpen()} counts={shellCounts()}>
-            <div id="main-content" className="flex-1">
+            <main id="main-content" className="flex-1">
               {children}
-            </div>
+            </main>
             <PublicShellFooter />
           </PublicShell>
         </div>

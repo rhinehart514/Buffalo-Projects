@@ -17,7 +17,7 @@ import {
   type OpenExchange,
 } from "@/exchanges/contracts";
 import type { JobMatch, SkillJobMatch } from "@/jobs/projectMatchContract";
-import { clientRequest } from "@/lib/http/clientRequest";
+import { ClientRequestError, clientRequest } from "@/lib/http/clientRequest";
 import type { Papers, PapersInput } from "@/papers/contracts";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import type { ImportedProject } from "@/projectImport/github";
@@ -125,6 +125,8 @@ export interface ProfileApi {
     walled?: boolean | undefined;
   }>;
   removeLink: (id: string) => Promise<void>;
+  /** Give one of your projects its address; the reply is its Stage now. */
+  attachAddress: (repo: string, url: string) => Promise<AttachedAddress>;
   /** The owner's own name and one line for a project. */
   rename: (
     repo: string,
@@ -155,6 +157,13 @@ export interface HandOffMany {
   readonly repos: readonly string[];
   readonly analysis: string;
 }
+
+/** An address given to a project: kept, or why it wasn't. */
+export type AttachedAddress =
+  | { ok: true }
+  | { ok: false; error: string; github?: boolean };
+
+const attachedSchema = z.object({ ok: z.literal(true) });
 
 const JSON_POST = {
   method: "POST",
@@ -282,6 +291,25 @@ export const profileApi: ProfileApi = {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ id }),
     });
+  },
+  async attachAddress(repo, url) {
+    try {
+      return attachedSchema.parse(
+        await clientRequest<unknown>("/api/project-import/links", {
+          method: "PUT",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ id: repo, url }),
+        }),
+      );
+    } catch (error) {
+      // 422 is the page, not the request: say why in the person's words.
+      if (error instanceof ClientRequestError && error.status === 422) {
+        return error.code === "github"
+          ? { ok: false, error: error.message, github: true }
+          : { ok: false, error: error.message };
+      }
+      throw error;
+    }
   },
   async rename(repo, naming) {
     const line = naming.description?.trim();

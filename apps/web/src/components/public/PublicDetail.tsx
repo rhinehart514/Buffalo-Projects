@@ -6,14 +6,14 @@ import styles from "./PublicDetail.module.css";
 import {
   DetailHead,
   DetailPage,
-  DetailProperties,
-  DetailProperty,
+  DetailSection,
 } from "@/components/patterns/Detail";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 interface PublicDetailProps {
   kind?: "job" | "event";
   structuredData: readonly unknown[];
+  /** The list this record belongs to: the first step of the trail. */
   backHref: string;
   backLabel: string;
   eyebrow: string;
@@ -51,14 +51,13 @@ const ViewTransition: typeof React.ViewTransition | undefined =
 
 const DIRECTIONAL = {
   "nav-forward": "nav-forward",
-  "nav-back": "nav-back",
   default: "none",
 } as const;
 
 /**
- * A role or event slides in from the right when opened from a list and back
- * out to the right on its own back link. Browser back/forward and refreshes
- * carry no type, so they keep the root crossfade only.
+ * A role or event slides in from the right when opened from a list. Browser
+ * back/forward and refreshes carry no type, so they keep the root crossfade
+ * only.
  */
 export function DetailTransition({ children }: { children: ReactNode }) {
   if (!ViewTransition) {
@@ -72,9 +71,9 @@ export function DetailTransition({ children }: { children: ReactNode }) {
 }
 
 /**
- * One role or one event, on the Detail layout: the way back in the bar, the
- * title and its summary, the picture, then the posting's own text; the facts
- * and the actions down the side.
+ * One role or one event on the Detail layout: the trail back to its list,
+ * the title and what it is, the facts and the posting's own text in the
+ * reading column, and the actions down the side.
  */
 export function PublicDetail({
   kind = "job",
@@ -90,9 +89,31 @@ export function PublicDetail({
   section,
   aside,
 }: PublicDetailProps) {
+  const picture = media.src ? (
+    <figure className={styles["figure"]} data-kind={kind}>
+      <div
+        className={styles["media"]}
+        data-contain={String(Boolean(media.contain))}
+      >
+        <img
+          src={media.src}
+          alt={media.alt ?? ""}
+          fetchPriority="high"
+          decoding="async"
+        />
+      </div>
+      {media.credit ? (
+        <figcaption className={styles["credit"]}>{media.credit}</figcaption>
+      ) : null}
+    </figure>
+  ) : null;
   return (
     <DetailTransition>
-      <div className={styles["page"]} data-kind={kind}>
+      <DetailPage
+        trail={[{ label: backLabel, href: backHref }, { label: title }]}
+        side={aside}
+        sideFirst
+      >
         {structuredData.map((value, index) => (
           <script
             key={index}
@@ -100,59 +121,35 @@ export function PublicDetail({
             dangerouslySetInnerHTML={{ __html: serializeJsonLd(value) }}
           />
         ))}
-        <DetailPage
-          trail={[{ label: backLabel, href: backHref }, { label: title }]}
-          side={
-            <>
-              <DetailProperties title={section.title}>
-                {section.facts.map(([label, value]) => (
-                  <DetailProperty key={label} label={label}>
-                    {value}
-                  </DetailProperty>
-                ))}
-              </DetailProperties>
-              {aside}
-            </>
-          }
-        >
-          <p className={styles["eyebrow"]}>
-            {eyebrow} · {subtitle}
-          </p>
-          <DetailHead title={title} lede={summary} />
-          {media.src ? (
-            <figure className={styles["figure"]}>
-              <div
-                className={styles["media"]}
-                data-contain={String(Boolean(media.contain))}
-              >
-                <img
-                  src={media.src}
-                  alt={media.alt ?? ""}
-                  fetchPriority="high"
-                  decoding="async"
-                />
-              </div>
-              {media.credit ? (
-                <figcaption className={styles["credit"]}>
-                  {media.credit}
-                </figcaption>
-              ) : null}
-            </figure>
+        <div className={styles["top"]}>
+          {kind === "job" ? picture : null}
+          <p className={styles["eyebrow"]}>{eyebrow}</p>
+        </div>
+        <DetailHead title={title} lede={subtitle}>
+          <p className={styles["summary"]}>{summary}</p>
+        </DetailHead>
+        {kind === "event" ? picture : null}
+        {first}
+        <DetailSection id={section.id} title={section.title}>
+          {section.lead ? (
+            <p className={styles["sectionLead"]}>{section.lead}</p>
           ) : null}
-          {first}
-          <section className={styles["section"]} id={section.id}>
-            {section.lead ? (
-              <p className={styles["sectionLead"]}>{section.lead}</p>
-            ) : null}
-            {section.notices.map((notice, index) => (
-              <div key={index} className={styles["notice"]}>
-                {notice}
+          <dl className={styles["facts"]}>
+            {section.facts.map(([label, value]) => (
+              <div key={label} className={styles["fact"]}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
               </div>
             ))}
-            {section.details}
-          </section>
-        </DetailPage>
-      </div>
+          </dl>
+          {section.notices.map((notice, index) => (
+            <div key={index} className={styles["notice"]}>
+              {notice}
+            </div>
+          ))}
+          {section.details}
+        </DetailSection>
+      </DetailPage>
     </DetailTransition>
   );
 }

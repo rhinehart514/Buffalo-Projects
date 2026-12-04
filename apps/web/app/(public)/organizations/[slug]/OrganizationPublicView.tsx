@@ -1,17 +1,12 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import styles from "./OrganizationRecord.module.css";
 
 import {
   DetailHead,
   DetailPage,
-  DetailProperties,
-  DetailProperty,
-  DetailRow,
-  DetailRows,
   DetailSection,
-  DetailWord,
 } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
 import { Mark } from "@/components/ui/Mark";
@@ -225,19 +220,11 @@ function BenchmarkSection({
     return null;
   }
   return (
-    <section
-      className={styles["section"]}
-      aria-labelledby="organization-benchmarks"
-    >
-      <div className={styles["sectionHeader"]}>
-        <h2 id="organization-benchmarks" className={styles["sectionHeading"]}>
-          How {name} compares
-        </h2>
-        <p className={styles["sectionIntro"]}>
-          Measured against every other organization on Buffalo Projects, from
-          current public listings.
-        </p>
-      </div>
+    <DetailSection id="organization-benchmarks" title={`How ${name} compares`}>
+      <p className={styles["sectionIntro"]}>
+        Measured against every other organization on Buffalo Projects, from
+        current public listings.
+      </p>
       <dl className={styles["benchmarkList"]}>
         {pay ? (
           <div className={styles["benchmark"]}>
@@ -275,7 +262,7 @@ function BenchmarkSection({
           </div>
         ) : null}
       </dl>
-    </section>
+    </DetailSection>
   );
 }
 
@@ -306,7 +293,10 @@ export function OrganizationPublicView({
   nowMs = Date.now(),
   aroundTheReader = false,
   alsoComing = [],
+  children = null,
 }: {
+  /** More of this page, after its own sections: the organization's cohorts. */
+  readonly children?: ReactNode;
   /** Events elsewhere in Buffalo, shown when this page has little of its own. */
   readonly alsoComing?: readonly AlsoComing[];
   /** On the public page only: show a signed-in reader what is between them and this Organization. */
@@ -375,104 +365,103 @@ export function OrganizationPublicView({
     <p className={styles["lede"]}>{organization.authoredDescription.trim()}</p>
   ) : null;
 
+  const side = (
+    <div
+      className={styles["participation"]}
+      role="group"
+      aria-label={`What you can do with ${organization.displayName}`}
+    >
+      {primary ? (
+        <ButtonLink
+          className={styles["primary"]}
+          render={<Link href={primary.href} />}
+        >
+          {primary.label}
+        </ButtonLink>
+      ) : null}
+      <div className={styles["quietActions"]}>
+        <InterestControl
+          target={{
+            kind: "organization",
+            id: organization.id,
+            organizationId: organization.id,
+          }}
+          label={organization.displayName}
+          href={`/organizations/${encodeURIComponent(organization.slug)}`}
+          choices={[{ level: "follow", label: "Follow", pressed: "Following" }]}
+        />
+        {officialWebsite ? (
+          <a
+            className={styles["action"]}
+            href={officialWebsite}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Their website <span aria-hidden="true">↗</span>
+          </a>
+        ) : null}
+        {additionalLinks.map((link) => (
+          <a
+            className={styles["action"]}
+            href={link.url}
+            key={link.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {link.label} <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+      <TeamSide
+        fallback={
+          // A page nobody keeps is claimed right here; a kept page
+          // tells visitors who keeps it.
+          aroundTheReader &&
+          (organization.stewardship === "unclaimed" ||
+            organization.stewardship === "pending") ? (
+            <ClaimPrompt
+              organizationId={organization.id}
+              slug={organization.slug}
+              name={organization.displayName}
+              domain={websiteDomain(organization.canonicalWebsite)}
+              listings={jobs.length + events.length}
+            />
+          ) : (
+            <div className={styles["representative"]}>
+              <StewardshipPrompt
+                slug={organization.slug}
+                name={organization.displayName}
+                stewardship={organization.stewardship}
+                classNames={{ link: styles["stewardshipLink"] ?? "" }}
+              />
+            </div>
+          )
+        }
+      />
+    </div>
+  );
+
   const page = (
     <DetailPage
       trail={[
         { label: "Organizations", href: "/organizations" },
         { label: organization.displayName },
       ]}
-      actions={
-        primary ? (
-          <ButtonLink size="sm" render={<Link href={primary.href} />}>
-            {primary.label}
-          </ButtonLink>
-        ) : null
-      }
-      side={
-        <>
-          <DetailProperties>
-            <DetailProperty label="Kind">Organization</DetailProperty>
-            {officialWebsite ? (
-              <DetailProperty label="Site">
-                <a href={officialWebsite} target="_blank" rel="noreferrer">
-                  {websiteDomain(officialWebsite) ?? officialWebsite}
-                </a>
-              </DetailProperty>
-            ) : null}
-            {additionalLinks.map((link) => (
-              <DetailProperty key={link.url} label={link.label}>
-                <a href={link.url} target="_blank" rel="noreferrer">
-                  {websiteDomain(link.url) ?? link.url}
-                </a>
-              </DetailProperty>
-            ))}
-            {checked ? (
-              <DetailProperty label="Checked">
-                <DetailWord tone={checked.fresh ? "live" : "quiet"}>
-                  {checked.label}
-                </DetailWord>
-              </DetailProperty>
-            ) : null}
-            <DetailProperty label="Follow">
-              <InterestControl
-                target={{
-                  kind: "organization",
-                  id: organization.id,
-                  organizationId: organization.id,
-                }}
-                label={organization.displayName}
-                href={`/organizations/${encodeURIComponent(organization.slug)}`}
-                choices={[
-                  { level: "follow", label: "Follow", pressed: "Following" },
-                ]}
-              />
-            </DetailProperty>
-          </DetailProperties>
-          <TeamSide
-            fallback={
-              // A page nobody keeps is claimed right here; a kept page
-              // tells visitors who keeps it.
-              aroundTheReader &&
-              (organization.stewardship === "unclaimed" ||
-                organization.stewardship === "pending") ? (
-                <ClaimPrompt
-                  organizationId={organization.id}
-                  slug={organization.slug}
-                  name={organization.displayName}
-                  domain={websiteDomain(organization.canonicalWebsite)}
-                  listings={jobs.length + events.length}
-                />
-              ) : (
-                <div className={styles["representative"]}>
-                  <StewardshipPrompt
-                    slug={organization.slug}
-                    name={organization.displayName}
-                    stewardship={organization.stewardship}
-                    classNames={{ link: styles["stewardshipLink"] ?? "" }}
-                  />
-                </div>
-              )
-            }
-          />
-        </>
-      }
+      side={side}
     >
-      <DetailHead
-        title={
-          <span className={styles["titleRow"]}>
-            <Mark
-              name={organization.displayName}
-              src={
-                organizationMark(organization.displayName, organization.aliases)
-                  ?.src
-              }
-              size="md"
-            />
-            {organization.displayName}
-          </span>
-        }
-        lede={<TeamAbout>{lede}</TeamAbout>}
-      >
+      <p className={styles["kind"]}>
+        <Mark
+          name={organization.displayName}
+          src={
+            organizationMark(organization.displayName, organization.aliases)
+              ?.src
+          }
+          size="lg"
+        />
+        Organization
+      </p>
+      <DetailHead title={organization.displayName}>
+        <TeamAbout>{lede}</TeamAbout>
         <ul className={styles["pulse"]}>
           {pulse.lines.map((line) => (
             <li key={line.key}>
@@ -507,161 +496,136 @@ export function OrganizationPublicView({
           listClassName={styles["sinceList"]}
         />
       </DetailHead>
-      <div className={styles["recordBody"]}>
-        {aroundTheReader ? (
-          <YouAndOrganization
-            slug={organization.slug}
-            name={organization.displayName}
-          />
-        ) : null}
-        {offerings.length > 0 && (
-          <section
-            className={styles["section"]}
-            aria-labelledby="organization-offerings"
-          >
-            <div className={styles["sectionHeader"]}>
-              <h2
-                id="organization-offerings"
-                className={styles["sectionHeading"]}
-              >
-                Offerings
-              </h2>
-            </div>
-            <ul className={styles["relationList"]}>
-              {offerings.map((offering) => (
-                <li key={offering.id} className={styles["offeringRow"]}>
+      {aroundTheReader ? (
+        <YouAndOrganization
+          slug={organization.slug}
+          name={organization.displayName}
+        />
+      ) : null}
+      {offerings.length > 0 && (
+        <DetailSection id="organization-offerings" title="Offerings">
+          <ul className={styles["relationList"]}>
+            {offerings.map((offering) => (
+              <li key={offering.id} className={styles["offeringRow"]}>
+                <p className={styles["relationMeta"]}>
+                  {offeringKindLabels[offering.kind]}
+                  {offering.deadline
+                    ? ` · Until ${dateLabel(offering.deadline)}`
+                    : ""}
+                </p>
+                <h3>{offering.title}</h3>
+                <p>{offering.description}</p>
+                {offering.audience && (
                   <p className={styles["relationMeta"]}>
-                    {offeringKindLabels[offering.kind]}
-                    {offering.deadline
-                      ? ` · Until ${dateLabel(offering.deadline)}`
-                      : ""}
+                    For: {offering.audience}
                   </p>
-                  <h3>{offering.title}</h3>
-                  <p>{offering.description}</p>
-                  {offering.audience && (
-                    <p className={styles["relationMeta"]}>
-                      For: {offering.audience}
-                    </p>
-                  )}
-                  {offering.url ? (
-                    <a
-                      className={styles["relationLink"]}
-                      href={`/api/organizations/${encodeURIComponent(organization.id)}/offerings/${offering.id}/go`}
-                      rel="nofollow"
-                    >
-                      {offering.action} at {new URL(offering.url).hostname} →
-                    </a>
+                )}
+                {offering.url ? (
+                  <a
+                    className={styles["relationLink"]}
+                    href={`/api/organizations/${encodeURIComponent(organization.id)}/offerings/${offering.id}/go`}
+                    rel="nofollow"
+                  >
+                    {offering.action} at {new URL(offering.url).hostname} →
+                  </a>
+                ) : (
+                  <a
+                    className={styles["relationLink"]}
+                    href={`/events/${postedEventId(offering.id)}`}
+                  >
+                    Take a spot on its page →
+                  </a>
+                )}
+                {offering.kind === "project" && connectHref ? (
+                  <a
+                    className={styles["relationLink"]}
+                    href={`${connectHref}?offering=${encodeURIComponent(offering.id)}`}
+                  >
+                    Take this on with a Buffalo Projects project →
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </DetailSection>
+      )}
+
+      {credits.length > 0 ? (
+        <DetailSection id="organization-projects" title="Projects">
+          <ul className={styles["relationList"]}>
+            {credits.map((credit) => (
+              <li key={credit.id} className={styles["offeringRow"]}>
+                <h3>
+                  {credit.projectPath ? (
+                    <Link href={credit.projectPath}>{credit.projectTitle}</Link>
                   ) : (
-                    <a
-                      className={styles["relationLink"]}
-                      href={`/events/${postedEventId(offering.id)}`}
-                    >
-                      Take a spot on its page →
-                    </a>
+                    credit.projectTitle
                   )}
-                  {offering.kind === "project" && connectHref ? (
-                    <a
-                      className={styles["relationLink"]}
-                      href={`${connectHref}?offering=${encodeURIComponent(offering.id)}`}
-                    >
-                      Take this on with a Buffalo Projects project →
-                    </a>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {credits.length > 0 ? (
-          <section
-            className={styles["section"]}
-            aria-labelledby="organization-projects"
-          >
-            <div className={styles["sectionHeader"]}>
-              <h2
-                id="organization-projects"
-                className={styles["sectionHeading"]}
-              >
-                Projects
-              </h2>
-            </div>
-            {credits.length > 0 ? (
-              <ul className={styles["relationList"]}>
-                {credits.map((credit) => (
-                  <li key={credit.id} className={styles["offeringRow"]}>
-                    <h3>
-                      {credit.projectPath ? (
-                        <Link href={credit.projectPath}>
-                          {credit.projectTitle}
-                        </Link>
-                      ) : (
-                        credit.projectTitle
-                      )}
-                    </h3>
-                    {/* One statement, two signers: who said it, who confirmed it. */}
-                    <p className={styles["relationMeta"]}>
-                      {credit.label} {organization.displayName}
-                      {credit.builderName
-                        ? ` · Said by ${credit.builderName}`
-                        : ""}{" "}
-                      ·{" "}
-                      <span className={styles["confirmedBy"]}>
-                        Confirmed by {organization.displayName}
-                      </span>{" "}
-                      · {dateLabel(credit.creditedAt)}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {connectHref ? (
-              <a className={styles["relationLink"]} href={connectHref}>
-                Built something with {organization.displayName}? Connect your
-                project →
-              </a>
-            ) : null}
-          </section>
-        ) : null}
-
-        <TeamRoles roles={rolesRead.roles}>
-          {jobs.length > 0 ? (
-            <OpenRoles read={rolesRead} moreHref={employerJobsHref} />
+                </h3>
+                {/* One statement, two signers: who said it, who confirmed it. */}
+                <p className={styles["relationMeta"]}>
+                  {credit.label} {organization.displayName}
+                  {credit.builderName
+                    ? ` · Said by ${credit.builderName}`
+                    : ""}{" "}
+                  ·{" "}
+                  <span className={styles["confirmedBy"]}>
+                    Confirmed by {organization.displayName}
+                  </span>{" "}
+                  · {dateLabel(credit.creditedAt)}
+                </p>
+              </li>
+            ))}
+          </ul>
+          {connectHref ? (
+            <a className={styles["sectionLink"]} href={connectHref}>
+              Built something with {organization.displayName}? Connect your
+              project →
+            </a>
           ) : null}
-        </TeamRoles>
+        </DetailSection>
+      ) : null}
 
-        <TeamCredits />
+      <TeamRoles roles={rolesRead.roles}>
+        {jobs.length > 0 ? (
+          <OpenRoles read={rolesRead} moreHref={employerJobsHref} />
+        ) : null}
+      </TeamRoles>
 
-        <TeamEvents
-          events={datedEvents.map(({ event, date }) => ({
-            id: event.recordId,
-            name: event.name,
-            href: event.href,
-            when: date ? eventDateLabel(date) : "Date to be announced",
-            where: venueLabel(event.venueLabel) ?? "",
-          }))}
-        >
-          {events.length > 0 ? (
-            <DetailSection
-              id="organization-events"
-              title="Upcoming events"
-              count={events.length}
-            >
-              {eventRecord ? (
-                <p className={styles["sectionIntro"]}>{eventRecord}</p>
-              ) : null}
-              <DetailRows>
-                {datedEvents.map(({ event, date }) => {
-                  const venue = venueLabel(event.venueLabel);
-                  const host = sourceHost(event.sourceUrl);
-                  const day = calendarTile(date);
-                  return (
-                    <DetailRow
-                      key={`${event.sourceId}:${event.recordId}`}
-                      title={event.name}
-                      href={event.href}
-                      meta={`${day.month} ${day.day}`}
-                    >
+      <TeamCredits />
+
+      <TeamEvents
+        events={datedEvents.map(({ event, date }) => ({
+          id: event.recordId,
+          name: event.name,
+          href: event.href,
+          when: date ? eventDateLabel(date) : "Date to be announced",
+          where: venueLabel(event.venueLabel) ?? "",
+        }))}
+      >
+        {events.length > 0 ? (
+          <DetailSection id="organization-events" title="Upcoming events">
+            {eventRecord ? (
+              <p className={styles["sectionIntro"]}>{eventRecord}</p>
+            ) : null}
+            <ul className={styles["eventPlates"]}>
+              {datedEvents.map(({ event, date }) => {
+                const venue = venueLabel(event.venueLabel);
+                const host = sourceHost(event.sourceUrl);
+                const day = calendarTile(date);
+                return (
+                  <li
+                    key={`${event.sourceId}:${event.recordId}`}
+                    className={styles["eventPlate"]}
+                  >
+                    <span className={styles["dayTile"]} aria-hidden="true">
+                      <span>{day.month}</span>
+                      <strong>{day.day}</strong>
+                    </span>
+                    <div className={styles["eventBody"]}>
+                      <Link className={styles["eventName"]} href={event.href}>
+                        {event.name}
+                      </Link>
                       <p className={styles["relationMeta"]}>
                         {day.weekday}
                         {venue ? ` · ${venue}` : ""}
@@ -676,122 +640,114 @@ export function OrganizationPublicView({
                           Listed on {host} <span aria-hidden="true">↗</span>
                         </a>
                       ) : null}
-                    </DetailRow>
-                  );
-                })}
-              </DetailRows>
-            </DetailSection>
-          ) : null}
-        </TeamEvents>
-
-        {spaces.length > 0 ? (
-          <DetailSection
-            id="organization-spaces"
-            title="Spaces"
-            count={spaces.length}
-          >
-            <DetailRows>
-              {spaces.map((space) => (
-                <DetailRow
-                  key={space.href}
-                  title={space.displayName}
-                  href={space.href}
-                  meta={
-                    <>
-                      <span>{space.placeLabel}</span>
-                      {space.summary ? <span>{space.summary}</span> : null}
-                    </>
-                  }
-                />
-              ))}
-            </DetailRows>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </DetailSection>
         ) : null}
+      </TeamEvents>
 
-        {benchmarks ? (
-          <BenchmarkSection
-            name={organization.displayName}
-            benchmarks={benchmarks}
-          />
-        ) : null}
-
-        {alsoComing.length > 0 ? (
-          <DetailSection
-            id="organization-also"
-            title="Also coming up in Buffalo"
-            count={alsoComing.length}
-            aside={<Link href="/events">All events</Link>}
-          >
-            <DetailRows>
-              {alsoComing.map((event) => (
-                <DetailRow
-                  key={event.href}
-                  title={event.name}
-                  href={event.href}
-                  meta={
-                    <>
-                      <span>{eventDateLabel(event.date)}</span>
-                      <span>{event.host}</span>
-                      {event.venue ? (
-                        <span>{venueLabel(event.venue) ?? event.venue}</span>
-                      ) : null}
-                    </>
-                  }
-                />
-              ))}
-            </DetailRows>
-          </DetailSection>
-        ) : null}
-
-        <footer className={styles["recordFooter"]}>
-          <details className={styles["details"]}>
-            <summary>Where this comes from</summary>
-            <div className={styles["detailsBody"]}>
-              <div className={styles["detailsColumn"]}>
-                <p className={styles["detailsText"]}>
-                  This page is built from {organization.displayName}’s public
-                  listings. Each role and event links back to where it was
-                  published.
-                </p>
-                <Link
-                  className={styles["correctionLink"]}
-                  href={projection.corrections.href}
-                >
-                  Suggest a correction
+      {spaces.length > 0 ? (
+        <DetailSection id="organization-spaces" title="Spaces">
+          <ul className={styles["relationList"]}>
+            {spaces.map((space) => (
+              <li key={space.href} className={styles["relationRow"]}>
+                <Link className={styles["relationLink"]} href={space.href}>
+                  {space.displayName}
                 </Link>
-                {connectHref && credits.length === 0 ? (
-                  <Link className={styles["correctionLink"]} href={connectHref}>
-                    Built something with {organization.displayName}? Connect
-                    your project
-                  </Link>
-                ) : null}
-              </div>
-              {sites.length > 0 ? (
-                <div className={styles["detailsColumn"]}>
-                  <p className={styles["detailsLabel"]}>Sources</p>
-                  <ul className={styles["sourceList"]}>
-                    {sites.map((site) => (
-                      <li key={site.host}>
-                        <a
-                          className={styles["sourceLink"]}
-                          href={site.href}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {site.host} ↗
-                        </a>
-                        <span className={styles["sourceMeta"]}>
-                          {site.label}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <p className={styles["relationMeta"]}>
+                  {space.placeLabel}
+                  {space.summary ? ` · ${space.summary}` : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </DetailSection>
+      ) : null}
+
+      {benchmarks ? (
+        <BenchmarkSection
+          name={organization.displayName}
+          benchmarks={benchmarks}
+        />
+      ) : null}
+
+      {alsoComing.length > 0 ? (
+        <DetailSection id="organization-also" title="Also coming up in Buffalo">
+          <p className={styles["sectionIntro"]}>
+            Events from other hosts this month, soonest first.
+          </p>
+          <ul className={styles["relationList"]}>
+            {alsoComing.map((event) => (
+              <li key={event.href} className={styles["relationRow"]}>
+                <Link className={styles["relationLink"]} href={event.href}>
+                  {event.name}
+                </Link>
+                <p className={styles["relationMeta"]}>
+                  {eventDateLabel(event.date)} · {event.host}
+                  {event.venue
+                    ? ` · ${venueLabel(event.venue) ?? event.venue}`
+                    : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <Link className={styles["sectionLink"]} href="/events">
+            Everything coming up in Buffalo →
+          </Link>
+        </DetailSection>
+      ) : null}
+
+      {children}
+
+      <footer className={styles["recordFooter"]}>
+        <details className={styles["details"]}>
+          <summary>Where this comes from</summary>
+          <div className={styles["detailsBody"]}>
+            <div className={styles["detailsColumn"]}>
+              <p className={styles["detailsText"]}>
+                This page is built from {organization.displayName}’s public
+                listings. Each role and event links back to where it was
+                published.
+              </p>
+              <Link
+                className={styles["correctionLink"]}
+                href={projection.corrections.href}
+              >
+                Suggest a correction
+              </Link>
+              {connectHref && credits.length === 0 ? (
+                <Link className={styles["correctionLink"]} href={connectHref}>
+                  Built something with {organization.displayName}? Connect your
+                  project
+                </Link>
               ) : null}
             </div>
-          </details>
-        </footer>
-      </div>
+            {sites.length > 0 ? (
+              <div className={styles["detailsColumn"]}>
+                <p className={styles["detailsLabel"]}>Sources</p>
+                <ul className={styles["sourceList"]}>
+                  {sites.map((site) => (
+                    <li key={site.host}>
+                      <a
+                        className={styles["sourceLink"]}
+                        href={site.href}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {site.host} ↗
+                      </a>
+                      <span className={styles["sourceMeta"]}>{site.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </details>
+      </footer>
     </DetailPage>
   );
 

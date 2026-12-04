@@ -52,9 +52,7 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
       name: /Manufacturing Production Supervisor - Military Aircraft Group - 2nd Shift/,
     })
     .click();
-  await expect(
-    page.getByRole("link", { name: /Apply at source/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Apply\b/ })).toBeVisible();
 
   expect(await page.locator("[data-nextjs-dialog]").count()).toBe(0);
   expect(consoleErrors).toEqual([]);

@@ -26,7 +26,6 @@
   }
 
   html {
-    font-size: var(--text-body);
     color-scheme: light;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -294,22 +293,19 @@
 }
 
 /* ——— Directional navigation ————————————————————————————————————————
-   List → detail links carry transitionTypes={["nav-forward"]}; a detail
-   page's own back link carries "nav-back". PublicDetail maps those types
-   to these classes, so a role or event slides in from the right and back
-   out to the right. Untyped navigations (browser back/forward, refresh)
-   map to "none". The reduced-motion rule above turns all of it off. */
-::view-transition-old(.nav-forward),
-::view-transition-old(.nav-back) {
+   List → detail links carry transitionTypes={["nav-forward"]}. PublicDetail
+   maps that type to this class, so a role or event slides in from the
+   right. Untyped navigations (browser back/forward, refresh, crumbs) map to
+   "none". The reduced-motion rule above turns all of it off. */
+::view-transition-old(.nav-forward) {
   animation:
     var(--duration-exit) var(--ease-exit) both bp-nav-fade reverse,
     var(--duration-snap) var(--ease-out) both bp-nav-slide reverse;
 }
 
-::view-transition-new(.nav-forward),
-::view-transition-new(.nav-back) {
+::view-transition-new(.nav-forward) {
   animation:
-    var(--duration-settle) var(--ease-out) var(--duration-exit) both bp-nav-fade,
+    var(--duration-settle) var(--ease-out) both bp-nav-fade,
     var(--duration-snap) var(--ease-out) both bp-nav-slide;
 }
 
@@ -319,14 +315,6 @@
 
 ::view-transition-new(.nav-forward) {
   --nav-offset: 48px;
-}
-
-::view-transition-old(.nav-back) {
-  --nav-offset: 48px;
-}
-
-::view-transition-new(.nav-back) {
-  --nav-offset: -48px;
 }
 
 @keyframes bp-nav-fade {

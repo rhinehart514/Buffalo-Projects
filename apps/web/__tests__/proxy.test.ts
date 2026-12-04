@@ -101,7 +101,26 @@ describe("proxy", () => {
       "/signup?redirect=%2Fapp%2Fsettings&code=ROOM",
       "https://buffaloprojects.com/beta?redirect=%2Fapp%2Fsettings&code=ROOM",
     ],
+    // An external escape in the return path never rides along.
+    ["/signup?redirect=%2F%5Cexample.com", "https://buffaloprojects.com/beta"],
+    [
+      "/join?redirect=https%3A%2F%2Fexample.com&code=ROOM",
+      "https://buffaloprojects.com/beta?code=ROOM",
+    ],
     ["/grid", "https://buffaloprojects.com/builders"],
+    ["/asks", "https://buffaloprojects.com/builders?show=asks"],
+    [
+      "/asks?query=%20design%20",
+      "https://buffaloprojects.com/builders?show=asks&query=design",
+    ],
+    [
+      "/asks?query=design&cursor=abc123",
+      "https://buffaloprojects.com/builders?show=asks&query=design&cursor=abc123",
+    ],
+    [
+      "/asks?cursor=../bad&utm_source=x",
+      "https://buffaloprojects.com/builders?show=asks",
+    ],
   ])("sends the old door %s to its one home for good", (path, location) => {
     const response = proxy(request(path));
     expect(response.status).toBe(308);
@@ -178,33 +197,35 @@ describe("proxy", () => {
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
   it.each([
-    ["/shipped", "https://buffaloprojects.com/asks"],
+    ["/shipped", "https://buffaloprojects.com/builders?show=asks"],
     [
       "/shipped?askQuery=design&askCursor=abc123#asks",
-      "https://buffaloprojects.com/asks?query=design&cursor=abc123",
+      "https://buffaloprojects.com/builders?show=asks&query=design&cursor=abc123",
     ],
-    ["/shipped?exhibitCursor=abc123", "https://buffaloprojects.com/asks"],
-    ["/exhibits", "https://buffaloprojects.com/asks"],
-    ["/exhibits/abc123", "https://buffaloprojects.com/asks"],
-    ["/science-fair?cursor=abc123", "https://buffaloprojects.com/asks"],
-    ["/production", "https://buffaloprojects.com/asks"],
-    ["/production/abc123", "https://buffaloprojects.com/asks"],
+    [
+      "/shipped?exhibitCursor=abc123",
+      "https://buffaloprojects.com/builders?show=asks",
+    ],
+    ["/exhibits", "https://buffaloprojects.com/builders?show=asks"],
+    ["/exhibits/abc123", "https://buffaloprojects.com/builders?show=asks"],
+    [
+      "/science-fair?cursor=abc123",
+      "https://buffaloprojects.com/builders?show=asks",
+    ],
+    ["/production", "https://buffaloprojects.com/builders?show=asks"],
+    ["/production/abc123", "https://buffaloprojects.com/builders?show=asks"],
   ])("permanently moves the retired %s to the asks index", (path, location) => {
     const response = proxy(request(path));
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe(location);
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
-  it.each([
-    "/asks",
-    "/asks?query=design",
-    "/asks/abc123",
-    "/asks-and-offers",
-    "/shipped-goods",
-    "/vision",
-  ])("leaves %s where it is", (path) => {
-    expect(proxy(request(path)).headers.has("location")).toBe(false);
-  });
+  it.each(["/asks/abc123", "/asks-and-offers", "/shipped-goods", "/vision"])(
+    "leaves %s where it is",
+    (path) => {
+      expect(proxy(request(path)).headers.has("location")).toBe(false);
+    },
+  );
   it.each([
     ["/build-season", "https://buffaloprojects.com/vision"],
     ["/build-season/events", "https://buffaloprojects.com/vision/events"],

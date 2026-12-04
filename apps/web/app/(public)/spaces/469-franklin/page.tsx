@@ -76,44 +76,41 @@ function draftPage() {
   return (
     <DetailPage
       trail={[{ label: "Spaces", href: "/spaces" }, { label: "469 Franklin" }]}
-      actions={
+      side={
         <>
-          <ButtonLink
-            size="sm"
-            variant="ghost"
-            render={<a href={OPERATOR_SITE} target="_blank" rel="noreferrer" />}
-          >
-            Visit 469 Franklin ↗
-          </ButtonLink>
-          <ButtonLink size="sm" render={<Link href="/cohorts/interest" />}>
-            Cohort interest
-          </ButtonLink>
+          <nav className={styles["actions"]} aria-label="469 Franklin links">
+            <ButtonLink href={OPERATOR_SITE} rel="noreferrer" target="_blank">
+              Visit 469 Franklin ↗
+            </ButtonLink>
+            <ButtonLink
+              variant="secondary"
+              render={<Link href="/cohorts/interest" />}
+            >
+              Cohort interest
+            </ButtonLink>
+          </nav>
+          <DetailProperties>
+            <DetailProperty label="Address">
+              {place?.address ?? OPEN_COHORT_INTEREST.place}
+            </DetailProperty>
+            <DetailProperty label="Run by">
+              {OPEN_COHORT_INTEREST.place}
+            </DetailProperty>
+            <DetailProperty label="Plans">
+              Planned Buffalo Projects cohorts · In person
+            </DetailProperty>
+          </DetailProperties>
         </>
       }
-      side={
-        <DetailProperties title="At this address">
-          <DetailProperty label="Place">
-            {place?.address ?? OPEN_COHORT_INTEREST.place}
-          </DetailProperty>
-          <DetailProperty label="Operator">
-            {OPEN_COHORT_INTEREST.place}
-          </DetailProperty>
-          <DetailProperty label="Record">
-            Planned Buffalo Projects cohorts · In person
-          </DetailProperty>
-          <DetailProperty label="Operator site">
-            <a href={OPERATOR_SITE} target="_blank" rel="noreferrer">
-              469franklin.com ↗
-            </a>
-          </DetailProperty>
-        </DetailProperties>
-      }
     >
+      <p className={styles["status"]}>Spaces · Beta</p>
       <DetailHead
         title={DRAFT_SPACE_NAME}
         lede="Buffalo Projects is planning in-person cohorts here: startup people and business leaders. Bring a bottleneck. No selling."
       >
-        <p className={styles["eyebrow"]}>Spaces · Beta</p>
+        <p className={styles["preparationStatus"]}>
+          Planned Buffalo Projects cohorts · In person
+        </p>
       </DetailHead>
       <figure className={styles["franklinImage"]}>
         <Image
@@ -122,46 +119,24 @@ function draftPage() {
           width={1672}
           height={941}
           priority
-          sizes="(max-width: 768px) 100vw, 60vw"
+          sizes="(max-width: 1024px) 100vw, 820px"
         />
         <figcaption>469 Franklin · Allentown, Buffalo</figcaption>
       </figure>
 
-      <DetailSection
-        id="franklin-operator"
-        title="Visit the operator's website"
-      >
+      <DetailSection id="franklin-place" title="Who runs it">
         <p className={styles["sectionIntro"]}>
-          469 Franklin controls what happens in the building. Its operator will
-          publish what the Space offers and how to participate. Check the
-          operator’s website for current activities and ways to participate.
+          469 Franklin is independently operated, and its operator controls what
+          happens in the building. Check their website for current access,
+          activities and ways to take part. Equipment and availability will
+          appear here when the operator publishes them.
         </p>
-        <a
-          className={styles["textLink"]}
-          href={OPERATOR_SITE}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Open the 469 Franklin site ↗
-        </a>
       </DetailSection>
 
-      <DetailSection id="franklin-interest" title="Cohort interest">
+      <DetailSection id="franklin-events" title="Events at this address">
         <p className={styles["sectionIntro"]}>
-          Buffalo Projects is planning in-person cohorts here, for startup
-          people and business leaders. Bring a bottleneck. No selling.
+          Want a seat in a cohort here? Use the cohort interest form.
         </p>
-        <Link className={styles["textLink"]} href="/cohorts/interest">
-          Register interest
-        </Link>
-      </DetailSection>
-
-      <DetailSection
-        id="franklin-connections"
-        title="Events at this address"
-        count={events.length || undefined}
-        aside={<Link href="/events">Browse all Events</Link>}
-      >
         {events.length > 0 ? (
           <DetailRows>
             {events.map((event) => (
@@ -175,20 +150,21 @@ function draftPage() {
           </DetailRows>
         ) : (
           <p className={styles["sectionIntro"]}>
-            No current Event is linked to this Place. Browse source-backed
+            No current Event is linked to this address. Browse source-backed
             activity across Buffalo.
           </p>
         )}
+        <Link className={styles["textLink"]} href="/events">
+          Browse all Events
+        </Link>
       </DetailSection>
 
-      <p className={styles["sectionIntro"]}>
-        469 Franklin is the initial flagship Space for Buffalo Projects. The
-        operator retains authority over access, capabilities, and participation.
-        Spaces is in beta.{" "}
-        <Link className={styles["textLink"]} href="/spaces">
-          All Spaces
-        </Link>
-      </p>
+      <footer className={styles["footer"]}>
+        <p>
+          The operator runs 469 Franklin and decides access, equipment and
+          participation.
+        </p>
+      </footer>
     </DetailPage>
   );
 }

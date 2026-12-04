@@ -1,27 +1,12 @@
-/* Registering a space: one white plate on the page ground, or the same body
-   in a sheet over /spaces. */
-.page {
-  min-height: calc(100dvh - 56px);
-  padding: 24px 16px 64px;
-  background: var(--color-canvas);
-  color: var(--color-ink);
-}
-.plate {
-  width: 100%;
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 24px;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-}
-.plate h1,
+/* Registering a space: the form on the canvas, or the same body in a sheet
+   over /spaces. */
+.title,
 .sheetTitle {
   margin: 8px 0 0;
   font-size: var(--text-page);
-  line-height: var(--leading-snug);
+  line-height: var(--leading-tight);
   letter-spacing: var(--tracking-display);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-normal);
 }
 .back {
   display: inline-flex;
@@ -114,14 +99,6 @@
   font: inherit;
   font-size: var(--text-body);
   cursor: pointer;
-}
-@media (min-width: 768px) {
-  .page {
-    padding-top: 64px;
-  }
-  .plate {
-    padding: 40px;
-  }
 }
 .sheetTitle {
   margin-top: 0;

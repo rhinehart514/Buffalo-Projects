@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { HubAnswers, HubLinks } from "../../_components/HubPage";
 import { EventListView } from "../_components/EventListView";
 import {
   hostSlugLookup,
@@ -8,6 +7,7 @@ import {
   listStructuredData,
 } from "../_components/topicData";
 
+import { IndexAnswers, IndexLinks } from "@/components/patterns/IndexPage";
 import { holidayBrowseLinks } from "@/events/holidayPages";
 import { answersJsonLd, buildWeekendPage } from "@/events/hubPages";
 import { readEventContext, type EventReadContext } from "@/events/readContext";
@@ -95,8 +95,8 @@ export default async function ThisWeekendPage() {
         }
         more={
           <>
-            <HubAnswers title="Quick answers" answers={page.answers} />
-            <HubLinks
+            <IndexAnswers title="Quick answers" answers={page.answers} />
+            <IndexLinks
               title="More to do in Buffalo"
               links={[
                 { href: "/tonight", label: "Tonight" },

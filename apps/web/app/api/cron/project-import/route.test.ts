@@ -139,6 +139,59 @@ describe("nightly import boundaries", () => {
     });
   });
 
+  it("re-reads the addresses of builders who never connected GitHub", async () => {
+    fixture.seed("builders/shopkeeper/projectImport/state", {
+      login: "",
+      source: "push",
+      importedAt: "2026-12-01T00:00:00.000Z",
+      projects: [],
+      linked: [
+        {
+          fullName: "link/shop.example.com",
+          name: "Shop",
+          owner: "link",
+          ownerIsOrg: false,
+          private: false,
+          description: null,
+          topics: [],
+          languages: [],
+          liveUrl: "https://shop.example.com/",
+          liveUrlSource: "homepage",
+          liveStatus: 200,
+          lastDeploy: null,
+          deployHistory: [],
+          iconUrl: null,
+          lastCommit: null,
+          pushedAt: "2026-12-01T00:00:00.000Z",
+          commits30d: 0,
+          commitsCapped: false,
+          agentCommits30d: 0,
+          activeDays30d: 0,
+          people: [],
+          agents: [],
+          stage: "live",
+          findings: [],
+        },
+      ],
+      choices: { "link/shop.example.com": { show: true } },
+    });
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 200 }));
+    const body: unknown = await (await GET(request())).json();
+    expect(body).toMatchObject({
+      sites: [{ uid: "shopkeeper", outcome: "1 address" }],
+    });
+    expect(
+      fixture.values.get("builders/shopkeeper/projectImport/state")?.[
+        "choices"
+      ],
+    ).toMatchObject({
+      "link/shop.example.com": {
+        show: true,
+        site: { url: "https://shop.example.com/", status: 200 },
+      },
+    });
+  });
+
   it("reads each connection after the GitHub re-check and says how it went", async () => {
     const view = await createConnection(
       "owner",

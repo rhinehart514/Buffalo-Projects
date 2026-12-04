@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { loadPublishedMapContext } from "@/composition/publicMap";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -109,6 +110,7 @@ export default async function JobsMapPage() {
         }}
       />
       <PublicMapPage
+        builders={publicProfilesOpen()}
         field={context.field()}
         browseLabel="Browse Buffalo jobs by field, town, employer and role"
         browseLinks={[

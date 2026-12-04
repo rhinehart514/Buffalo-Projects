@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { HubGroup, HubNote, HubPage, HubRow } from "../../_components/HubPage";
 import { getJobRoles } from "../_lib/roles";
 
+import {
+  IndexGroup,
+  IndexNote,
+  IndexPage,
+  IndexRow,
+} from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import { breadcrumbList } from "@/lib/jsonLd";
 import {
@@ -104,7 +109,7 @@ export default function JobRolesPage() {
   };
   const groups = byMajorGroup(roles);
   return (
-    <HubPage
+    <IndexPage
       crumbs={[{ label: "Jobs", href: "/jobs" }]}
       title="Buffalo jobs by role"
       summary={`${openings.toLocaleString("en-US")} current openings across ${roles.length} roles with at least five openings each, as of ${formatBuffaloDate(checkedAt)}.`}
@@ -117,25 +122,25 @@ export default function JobRolesPage() {
       structuredData={structuredData}
       more={
         <>
-          <HubNote>
+          <IndexNote>
             Each role page lists the openings, the employers hiring, and the pay
             they posted. Roles come from the O*NET-SOC occupation a model coded
             from each posting. Only part of the jobs index is coded, and a role
             with fewer than five current openings is left off this list.{" "}
             <Link href="/methodology/jobs-and-events">How the index works</Link>
-          </HubNote>
-          <HubNote>{ONET_ATTRIBUTION}</HubNote>
+          </IndexNote>
+          <IndexNote>{ONET_ATTRIBUTION}</IndexNote>
         </>
       }
     >
       {groups.map(([code, group]) => (
-        <HubGroup
+        <IndexGroup
           key={code}
           id={`group-${code}`}
           title={group.label}
           count={group.roles.length}
           rows={group.roles.map((role) => (
-            <HubRow
+            <IndexRow
               key={role.slug}
               href={role.path}
               title={role.title}
@@ -144,6 +149,6 @@ export default function JobRolesPage() {
           ))}
         />
       ))}
-    </HubPage>
+    </IndexPage>
   );
 }
