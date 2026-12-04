@@ -1,5 +1,5 @@
-/* The organization directory: search and the grid, then one short word to
-   organizations. IndexPage draws the frame and the heading. */
+/* The organization directory: search, the grid and one quiet line to the
+   people who run them. IndexPage draws the frame and the heading. */
 .directory {
   display: grid;
   gap: 24px;
@@ -102,67 +102,11 @@
   line-height: var(--leading-body);
 }
 .directory a:focus-visible,
-.yours a:focus-visible,
 .directory:focus-visible {
   outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
 
-/* One word to organizations: three moves, one link, the full width of the
-   space after the listings. */
-.yours {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 32px 64px;
-  padding: 40px;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-}
-.yoursHead h2 {
-  margin: 0;
-  font-size: var(--text-title);
-  line-height: var(--leading-snug);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
-}
-.yoursHead p {
-  max-width: 46ch;
-  margin: 8px 0 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-.yoursSteps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.yoursSteps h3 {
-  margin: 0;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  font-weight: var(--font-weight-medium);
-}
-.yoursSteps p {
-  margin: 4px 0 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-.yoursLink {
-  margin-top: 16px;
-}
-
-@media (max-width: 1100px) {
-  .yours {
-    grid-template-columns: 1fr;
-  }
-}
 @media (max-width: 767px) {
   .directory {
     gap: 16px;
@@ -177,12 +121,5 @@
   }
   .phoneWord {
     display: inline;
-  }
-  .yours {
-    padding: 24px 20px;
-  }
-  .yoursSteps {
-    grid-template-columns: 1fr;
-    gap: 20px;
   }
 }

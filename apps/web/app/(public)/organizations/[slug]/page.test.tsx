@@ -180,6 +180,62 @@ describe("OrganizationPage", () => {
     expect(screen.queryByText(/on record since/)).not.toBeInTheDocument();
   });
 
+  it("names the site its events are listed on once, not on every event", () => {
+    const second = {
+      ...projection.events[0]!,
+      recordId: "event-2",
+      name: "Night market",
+      href: "/events/night-market",
+      sourceUrl: "https://test.example.org/events/night-market",
+    };
+    const sources = [
+      ...projection.sources,
+      {
+        sourceId: "events-source",
+        ownerName: "Test Organization events",
+        canonicalUrl: "https://test.example.org/events",
+        observedAt: "2026-09-02T11:00:00.000Z",
+        status: "observed" as const,
+      },
+    ];
+    const { rerender } = render(
+      <OrganizationPublicView
+        projection={{
+          ...projection,
+          events: [...projection.events, second],
+          sources,
+        }}
+      />,
+    );
+    const events = screen.getByRole("region", { name: "Upcoming events" });
+    const listed = within(events).getAllByRole("link", { name: /^Listed on/u });
+    expect(listed).toHaveLength(1);
+    // Several events point at the page they were read from on that site.
+    expect(listed[0]).toHaveAttribute(
+      "href",
+      "https://test.example.org/events",
+    );
+
+    // From two sites, each event says where it was listed.
+    rerender(
+      <OrganizationPublicView
+        projection={{
+          ...projection,
+          events: [
+            ...projection.events,
+            { ...second, sourceUrl: "https://other.example.org/market" },
+          ],
+          sources,
+        }}
+      />,
+    );
+    expect(
+      within(
+        screen.getByRole("region", { name: "Upcoming events" }),
+      ).getAllByRole("link", { name: /^Listed on/u }),
+    ).toHaveLength(2);
+  });
+
   it("shows benchmarks only when there is enough evidence", () => {
     const { rerender } = render(
       <OrganizationPublicView

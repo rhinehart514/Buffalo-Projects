@@ -114,54 +114,41 @@ a.pulseLead:hover {
   list-style: none;
 }
 
-/* ── The side: one blue move, then quiet ones, then the team's ── */
+/* ── Under the name: one blue move, then the quiet ones, in one row ── */
 
-.participation {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-
-.primary {
-  width: 100%;
-  justify-content: center;
-}
-
-.quietActions {
+.moves {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 8px 16px;
+  margin-top: 16px;
 }
 
 /* Follow's status line takes no room until it has something to say. */
-.quietActions [role="status"]:empty {
+.moves [role="status"]:empty {
   min-height: 0;
   margin: 0;
 }
 
-.action {
+.outLink {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   min-height: var(--size-control);
-  padding-inline: 12px;
-  border-radius: var(--radius-control);
-  background: var(--color-card);
-  box-shadow: inset 0 0 0 1px var(--color-line);
-  color: var(--color-ink);
+  color: var(--color-ink-2);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   text-decoration: none;
 }
 
-.action:hover {
-  background: var(--color-hover);
+.outLink:hover {
+  color: var(--color-ink);
 }
+
+/* ── The rail: who keeps the page ─────────────────────── */
 
 .representative {
   display: grid;
-  padding-top: 8px;
 }
 
 .representative h2 {
@@ -291,36 +278,37 @@ a.pulseLead:hover {
   font-weight: var(--font-weight-medium);
 }
 
-/* ── The organization's own events: plates with a day tile ── */
+/* ── The organization's own events: rows with a day tile, two across
+   once the column is wide enough, one hairline between them ── */
 
-.eventPlates {
+.eventRows {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 12px;
-  margin: 12px 0 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  column-gap: 32px;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.eventPlate {
+.eventRow {
   position: relative;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-columns: 40px minmax(0, 1fr);
   align-items: start;
   gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
 }
 
 .dayTile {
   display: grid;
   justify-items: center;
   align-content: center;
-  height: 48px;
+  height: 40px;
   border-radius: var(--radius-well);
-  background: var(--color-canvas);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-line);
   font-variant-numeric: tabular-nums;
 }
 
@@ -356,7 +344,7 @@ a.pulseLead:hover {
   text-underline-offset: 0.25em;
 }
 
-/* The whole plate opens the event. */
+/* The whole row opens the event. */
 .eventName::after {
   position: absolute;
   inset: 0;
@@ -365,7 +353,7 @@ a.pulseLead:hover {
 }
 
 @media (hover: hover) {
-  .eventPlate:has(.eventName:hover) {
+  .eventRow:has(.eventName:hover) {
     background: var(--color-hover);
   }
   .eventName:hover {
@@ -377,12 +365,16 @@ a.pulseLead:hover {
   position: relative;
   z-index: 1;
   justify-self: start;
-  color: var(--color-link);
-  font-size: var(--text-control);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
   text-decoration: underline;
-  text-decoration-color: var(--color-live-line);
+  text-decoration-color: var(--color-line-strong);
   text-underline-offset: 0.25em;
+}
+
+.sourceOut:hover {
+  color: var(--color-ink);
 }
 
 /* ── How it compares ─────────────────────────────────── */
@@ -553,7 +545,7 @@ a.pulseLead:hover {
   text-align: end;
 }
 
-.action:focus-visible,
+.outLink:focus-visible,
 .pulseLead:focus-visible,
 .relationLink:focus-visible,
 .correctionLink:focus-visible,

@@ -1,10 +1,5 @@
-/* The builders directory and its asks view: IndexPage draws the frame. This
-   styles the view switch, the grid cells and the ask search. */
-/* The switch is as wide as its two words, not the page. */
-.views {
-  width: auto;
-  flex: none;
-}
+/* The builders directory and its asks view: IndexPage draws the frame and
+   the view chips. This styles the grid cells and the ask search. */
 .summary a {
   color: var(--color-ink-2);
   font-size: var(--text-meta);

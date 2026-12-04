@@ -243,8 +243,11 @@ export function OrganizationIndex({
             rows={rows}
             peek={peek}
           />
+          {/* The one word to the people who run these: each page is theirs
+              to confirm from the page itself, and a missing one is added. */}
           <p className={styles["notListed"]}>
-            Don’t see yours?{" "}
+            Run one of these? Open its page and confirm it, then post roles and
+            events yourself. Not listed?{" "}
             <Link href={registerHref(query)}>
               Register {query.trim() ? `“${query.trim()}”` : "an organization"}
               <span aria-hidden="true"> →</span>

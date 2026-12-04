@@ -4,12 +4,12 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { cache } from "react";
 
 import styles from "./Builders.module.css";
-import { BuilderViews } from "./BuilderViews";
 import { peekAsk } from "./peekAsk";
 import { peekBuilder } from "./peekBuilder";
 import {
   BUILDERS_PATH,
   asksViewHref,
+  builderViewHref,
   readBuilderView,
   type BuilderView,
 } from "./views";
@@ -320,8 +320,15 @@ export default async function BuildersPage({
         entries.length > 0 ? <WayIn href={way.href} label={way.label} /> : null
       }
       structuredData={structuredData}
+      // The two lists are links, like every other list's filters: one
+      // control, and the address says which list is open.
+      filters={[
+        { href: builderViewHref("builders"), label: "Builders" },
+        { href: builderViewHref("asks"), label: "Open asks" },
+      ]}
+      filtersLabel="Show"
+      currentFilter={builderViewHref(view)}
     >
-      <BuilderViews view={view} className={styles["views"]} />
       {/* The public layout carries neither: the grid keeps its sort in the
           address, and the record it opens slides in with Motion. */}
       <NuqsAdapter>
