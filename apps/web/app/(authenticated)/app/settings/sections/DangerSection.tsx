@@ -12,12 +12,12 @@ interface DangerSectionProps {
 
 export function DangerSection({ onDelete }: DangerSectionProps) {
   return (
-    <SectionCard id="danger" title="Delete account" danger>
+    <SectionCard id="danger" title="Delete account">
       <SettingsLine
-        name="Your account and everything in it is erased for good."
-        says="There is no undo. You’ll type your handle to confirm."
+        name="Your account"
+        says="Erased for good, with everything in it. You’ll type your handle to confirm."
       >
-        <SettingsInlineAction tone="bad" onClick={onDelete}>
+        <SettingsInlineAction onClick={onDelete}>
           Delete everything
         </SettingsInlineAction>
       </SettingsLine>

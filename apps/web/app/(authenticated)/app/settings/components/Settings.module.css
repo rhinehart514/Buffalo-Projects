@@ -4,18 +4,42 @@
  * space alone, and every one starts on the page's left edge.
  */
 
-.row {
-  display: flex;
-  min-height: 56px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 10px 0;
+/* A part of Settings: its title, then its rows on one card. */
+.section {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  scroll-margin-top: calc(var(--spacing) * 24);
 }
 
-.rowText {
+/* The card: white on a 1px line, a hairline between each row. Rows carry
+   their own inset, so a list inside lines up with the card's edge. */
+.group {
+  display: flex;
   min-width: 0;
-  flex: 1;
+  flex-direction: column;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
+
+.group > * + * {
+  border-top: 1px solid var(--color-line);
+}
+
+/* What opens under a line belongs to it: no hairline between them. */
+.group > [data-under] {
+  border-top: 0;
+}
+
+/* One line: name, what it says, its action. The columns line up down every
+   card on the page. */
+.row {
+  display: grid;
+  min-height: calc(var(--spacing) * 14);
+  align-items: center;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  column-gap: calc(var(--spacing) * 4);
+  grid-template-columns: calc(var(--spacing) * 36) minmax(0, 1fr) auto;
 }
 
 .name {
@@ -23,15 +47,51 @@
   color: var(--color-ink);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
   line-height: var(--leading-body);
 }
 
 .says {
-  margin: 2px 0 0;
+  min-width: 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+
+.says a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .says a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.act {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 2);
+}
+
+.act:empty {
+  display: none;
+}
+
+/* A row that is not a line: a form, a list, a choice. Same inset. */
+.block {
+  padding: calc(var(--spacing) * 4);
+}
+
+.under {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 4);
 }
 
 .note {
@@ -41,55 +101,115 @@
   line-height: var(--leading-ui);
 }
 
-/* A form field: its label on the left edge, then the well. */
+/* A form field: its label in the name column, the well beside it. */
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 0 0 16px;
+  display: grid;
+  align-items: center;
+  column-gap: calc(var(--spacing) * 4);
+  grid-template-columns: calc(var(--spacing) * 36) minmax(0, 1fr);
+  padding: 0 0 calc(var(--spacing) * 3);
 }
 
 .fieldLabel {
-  color: var(--color-ink-2);
-  font-size: var(--text-control);
-  line-height: var(--leading-ui);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-body);
 }
 
 .formActions {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 4px 0 24px;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 3);
 }
 
 /* Quiet placeholders in the final shape of a row: the layout stays still. */
 .waiting {
   display: flex;
   flex-direction: column;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
 }
 
 .waitingRow {
-  display: flex;
-  min-height: 56px;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 0;
+  display: grid;
+  min-height: calc(var(--spacing) * 14);
+  align-items: center;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  column-gap: calc(var(--spacing) * 4);
+  grid-template-columns: calc(var(--spacing) * 36) minmax(0, 1fr);
+}
+
+.waitingRow + .waitingRow {
+  border-top: 1px solid var(--color-line);
+}
+
+.group .waiting {
+  border: 0;
 }
 
 .bodyRow {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 2) 0;
 }
 
-/* Picture: a face, with what to do beside it. */
-.picture {
-  display: flex;
+/* Who you are, at the top of Profile: your face, your name over your handle
+   and your page's state, and the way to a new picture. A hairline under it
+   runs the card's full width, like the hairlines between rows. */
+.head {
+  display: grid;
   align-items: center;
-  gap: 16px;
-  padding: 16px 0 24px;
+  margin: calc(var(--spacing) * -4) calc(var(--spacing) * -4)
+    calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 4);
+  border-bottom: 1px solid var(--color-line);
+  column-gap: calc(var(--spacing) * 4);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.who {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+}
+
+.whoName {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--text-title--letter-spacing);
+  line-height: var(--leading-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Handle, state and since, a middle dot between each. */
+.whoMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  column-gap: calc(var(--spacing) * 2);
+  row-gap: calc(var(--spacing) * 0.5);
+}
+
+.whoMeta > * + *::before {
+  margin-inline-end: calc(var(--spacing) * 2);
+  color: var(--color-ink-2);
+  content: "·";
+  font-weight: var(--font-weight-normal);
 }
 
 .faceButton {
@@ -131,61 +251,59 @@
   font-weight: var(--font-weight-medium);
 }
 
-/* The last, irreversible move: a filled danger button with legible text. */
-.erase {
-  display: inline-flex;
-  height: 40px;
-  align-items: center;
-  justify-content: center;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--color-error-ink);
-  color: var(--color-card);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .erase:hover:not(:disabled) {
-    background: color-mix(
-      in srgb,
-      var(--color-error-ink) 88%,
-      var(--color-ink)
-    );
-  }
-}
-
-.erase:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.erase:focus-visible {
-  outline: 2px solid var(--color-error-ink);
-  outline-offset: 2px;
-}
-
-.erase:disabled {
-  background: var(--color-well);
-  color: var(--color-ink-2);
-  cursor: default;
-}
-
 .errorText {
   margin: 0 0 12px;
   color: var(--color-error-ink);
   font-size: var(--text-body);
 }
 
+/* On a phone the name sits over what it says, the action at the right. */
 @media (max-width: 560px) {
   .row {
-    align-items: flex-start;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: calc(var(--spacing) * 0.5);
   }
-}
 
-/* The action's word lines up with the note under it, not its padding. */
-.picture > div > button {
-  margin-left: -12px;
+  .name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .says {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .says:empty {
+    display: none;
+  }
+
+  .act {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .row[data-wide] .act {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-content: flex-start;
+    margin-top: calc(var(--spacing) * 2);
+  }
+
+  .head {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: calc(var(--spacing) * 3);
+  }
+
+  .head > .act {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+
+  .field,
+  .waitingRow {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(var(--spacing) * 1.5);
+  }
 }

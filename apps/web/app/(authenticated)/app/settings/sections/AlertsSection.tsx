@@ -20,7 +20,6 @@ import { say } from "@/components/patterns/Say/say";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
 import { clientRequest } from "@/lib/http/clientRequest";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
 const FREQUENCIES: ReadonlyArray<{ value: DigestFrequency; label: string }> = [
@@ -107,9 +106,11 @@ export function AlertsSection({
   return (
     <SectionCard id="alerts" title="Alerts">
       {error ? (
-        <p role="alert" className={s["errorText"]}>
-          {error}
-        </p>
+        <SettingsRow>
+          <p role="alert" className={s["errorText"]}>
+            {error}
+          </p>
+        </SettingsRow>
       ) : !view || !projectsSettled ? (
         <SettingsWaiting what="alerts" rows={4} />
       ) : (
@@ -122,11 +123,11 @@ export function AlertsSection({
               />
             </SettingsRow>
           ) : null}
-          <SettingsRow>
-            <p className={s["name"]}>New matches for saved searches</p>
-            <p className={cn("mb-3", s["says"])}>
-              One email with new jobs and events that fit what you saved.
-            </p>
+          <SettingsLine
+            name="Saved searches"
+            says="One email with new jobs and events that fit what you saved."
+            wide
+          >
             <SegmentedControl
               label="Saved search email"
               options={FREQUENCIES}
@@ -139,7 +140,7 @@ export function AlertsSection({
                 })
               }
             />
-          </SettingsRow>
+          </SettingsLine>
           {projectEmails === null ? null : (
             <SettingsLine
               name="About your projects"
@@ -171,7 +172,7 @@ export function AlertsSection({
           </SettingsLine>
           {view.searches.length ? (
             <SettingsRow>
-              <p className={s["name"]}>Saved searches</p>
+              <p className={s["name"]}>What you saved</p>
               <ul className="mt-1 flex flex-col">
                 {view.searches.map((search) => (
                   <li key={search.id} className={s["bodyRow"]}>
@@ -199,8 +200,8 @@ export function AlertsSection({
             </SettingsRow>
           ) : (
             <SettingsLine
-              name="Saved searches"
-              says="None yet. Search the map, then choose “Save this search” to get alerts."
+              name="What you saved"
+              says="Nothing yet. Search the map, then choose “Save this search”."
             />
           )}
           <InterestList />

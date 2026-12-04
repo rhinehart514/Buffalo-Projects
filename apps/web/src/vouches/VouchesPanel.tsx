@@ -11,8 +11,10 @@ import {
 import styles from "./Vouches.module.css";
 
 import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { copyText } from "@/lib/shareLink";
+import { initials } from "@/profile/modelShared";
 import {
   type OwnerVouch,
   type OwnerVouchLink,
@@ -168,7 +170,9 @@ function VouchLedger({
   return (
     <div className={styles["panel"]}>
       <section aria-labelledby="received-heading">
-        <h2 id="received-heading">Received ({received.length})</h2>
+        <h2 id="received-heading">
+          Received <span className={styles["count"]}>{received.length}</span>
+        </h2>
         {received.length === 0 ? (
           <p className={styles["empty"]}>No vouches yet.</p>
         ) : (
@@ -190,9 +194,19 @@ function VouchLedger({
                     <p className={styles["outcome"]}>{vouch.outcome}</p>
                   ) : null}
                   <p className={styles["author"]}>
-                    {vouch.authorName ?? "A witness"}
-                    {vouch.authorRole ? ` · ${vouch.authorRole}` : ""}
-                    {vouch.relationship ? ` · ${vouch.relationship}` : ""}
+                    <Face
+                      size={22}
+                      person={{
+                        name: vouch.authorName ?? "A witness",
+                        initials: initials(vouch.authorName ?? "") || "?",
+                        photo: null,
+                      }}
+                    />
+                    <span>
+                      {vouch.authorName ?? "A witness"}
+                      {vouch.authorRole ? ` · ${vouch.authorRole}` : ""}
+                      {vouch.relationship ? ` · ${vouch.relationship}` : ""}
+                    </span>
                   </p>
                   <p
                     className={
@@ -209,7 +223,10 @@ function VouchLedger({
       </section>
 
       <section aria-labelledby="waiting-heading">
-        <h2 id="waiting-heading">Waiting for a witness ({openLinks.length})</h2>
+        <h2 id="waiting-heading">
+          Waiting for a witness{" "}
+          <span className={styles["count"]}>{openLinks.length}</span>
+        </h2>
         {openLinks.length === 0 ? (
           <p className={styles["empty"]}>No open vouch links.</p>
         ) : (

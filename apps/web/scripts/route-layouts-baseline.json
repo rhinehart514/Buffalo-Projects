@@ -6,7 +6,6 @@
     "/admin/intelligence",
     "/app/[projectId]",
     "/app/profile-preview",
-    "/app/sources",
     "/chat",
     "/field"
   ],

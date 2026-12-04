@@ -119,23 +119,21 @@ export function WebhookSourceCard({
 
   return (
     <SourceRow
+      mark={{ glyph: "webhook" }}
       name="Inbound webhook"
       detail="Zapier, n8n, scripts, any tool"
-      status={
-        hasToken ? { word: "URL active", good: true } : { word: "No URL yet" }
-      }
+      status={hasToken ? { word: "On", good: true } : { word: "Off" }}
       says="Items arrive as drafts. Anyone with the URL can post, so keep it secret."
       collapsible={collapsible}
       action={
         <Button
           type="button"
-          variant="secondary"
-          size="md"
+          variant="move-quiet"
           disabled={minting}
-          status={minting ? "pending" : undefined}
+          working={minting ? "Making" : undefined}
           onClick={() => void mint()}
         >
-          {minting ? "Making…" : hasToken ? "Make a new URL" : "Make a URL"}
+          {hasToken ? "New URL" : "Make a URL"}
         </Button>
       }
     >

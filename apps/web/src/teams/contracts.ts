@@ -56,6 +56,16 @@ export const teamInviteSchema = z.object({
 });
 export type TeamInvite = z.infer<typeof teamInviteSchema>;
 
+/**
+ * An invite still waiting, as the team sees it: who it is for, who made it
+ * and when it runs out. Never its token: the link stays with whoever made it.
+ */
+export const pendingInviteSchema = teamInviteSchema.omit({
+  token: true,
+  teamId: true,
+});
+export type PendingInvite = z.infer<typeof pendingInviteSchema>;
+
 export const createTeamInputSchema = z.object({
   name: z.string().trim().min(1).max(60),
 });
