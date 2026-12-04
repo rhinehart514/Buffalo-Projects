@@ -10,6 +10,7 @@ import { LinearSourceCard } from "./LinearSourceCard";
 import { RssSourceCard } from "./RssSourceCard";
 import { WebhookSourceCard } from "./WebhookSourceCard";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ConnectionsPanel } from "@/connections/ui/ConnectionsPanel";
 import type { Builder } from "@/domain/builderContract";
@@ -85,50 +86,50 @@ export function SourcesScreen() {
   const github = useGitHubSource();
   const key = useHasApiKey();
   return (
-    <div className="mx-auto flex w-full max-w-prose flex-col gap-6 pt-6 pb-12">
-      <h1 className="font-display text-page">Sources</h1>
+    <FormPage align="top" title="Sources">
+      <div className="flex flex-col gap-6 pb-12">
+        <Part id="sources-github" label="GitHub">
+          {github.data ? (
+            <GitHubSource source={github} data={github.data} />
+          ) : github.error ? (
+            <EmptyLine
+              text={github.error}
+              action="Try again"
+              onAct={() => void github.load()}
+            />
+          ) : (
+            <Waiting what="GitHub" />
+          )}
+        </Part>
 
-      <Part id="sources-github" label="GitHub">
-        {github.data ? (
-          <GitHubSource source={github} data={github.data} />
-        ) : github.error ? (
-          <EmptyLine
-            text={github.error}
-            action="Try again"
-            onAct={() => void github.load()}
-          />
-        ) : (
-          <Waiting what="GitHub" />
-        )}
-      </Part>
+        <Part id="sources-agents" label="Agents">
+          {key.has !== null ? (
+            <AgentSources hasApiKey={key.has} />
+          ) : key.failed ? (
+            <EmptyLine
+              text="Couldn’t load your key."
+              action="Try again"
+              onAct={key.retry}
+            />
+          ) : (
+            <Waiting what="your key" />
+          )}
+          {github.data ? (
+            <AgentsSection
+              agents={github.data.agents}
+              onChange={() => void github.load()}
+            />
+          ) : null}
+        </Part>
 
-      <Part id="sources-agents" label="Agents">
-        {key.has !== null ? (
-          <AgentSources hasApiKey={key.has} />
-        ) : key.failed ? (
-          <EmptyLine
-            text="Couldn’t load your key."
-            action="Try again"
-            onAct={key.retry}
-          />
-        ) : (
-          <Waiting what="your key" />
-        )}
-        {github.data ? (
-          <AgentsSection
-            agents={github.data.agents}
-            onChange={() => void github.load()}
-          />
-        ) : null}
-      </Part>
-
-      <Part id="sources-tools" label="Tools">
-        <ConnectionsPanel />
-        <LinearSourceCard />
-        <WebhookSourceCard collapsible />
-        <CalendarSourceCard />
-        <RssSourceCard collapsible />
-      </Part>
-    </div>
+        <Part id="sources-tools" label="Tools">
+          <ConnectionsPanel />
+          <LinearSourceCard />
+          <WebhookSourceCard collapsible />
+          <CalendarSourceCard />
+          <RssSourceCard collapsible />
+        </Part>
+      </div>
+    </FormPage>
   );
 }

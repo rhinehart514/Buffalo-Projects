@@ -8,13 +8,12 @@
 .page {
   display: flex;
   width: 100%;
-  max-width: 1200px;
+  /* The project lies on the canvas, edge to edge with its pane; the page
+     frame's own limit stops it on the widest screens. */
+  max-width: var(--page-max);
   flex-direction: column;
   gap: 24px;
-  padding: 32px 40px 40px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
+  padding-top: var(--page-top);
 }
 
 .head {

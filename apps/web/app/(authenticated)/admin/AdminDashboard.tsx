@@ -277,7 +277,7 @@ export function AdminDashboard() {
 
   return (
     <PageShell
-      contentClassName="max-w-reading"
+      contentClassName="mx-0 max-w-page px-(--page-gutter) py-(--page-top)"
       header={
         <PageHeader
           eyebrow="Operations"
@@ -287,14 +287,14 @@ export function AdminDashboard() {
         />
       }
     >
-      <div className="overflow-x-auto pb-1 scrollbar-hide">
+      <div className="pb-1">
         <Plate
           as="div"
           padding="sm"
           radius="lg"
           role="tablist"
           aria-label="Admin sections"
-          className="flex min-w-max gap-2"
+          className="flex flex-wrap gap-2"
         >
           {TABS.map((t) => {
             const active = tab === t.key;
