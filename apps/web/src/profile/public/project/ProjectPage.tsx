@@ -16,6 +16,7 @@ import {
   DetailSection,
   DetailWord,
 } from "@/components/patterns/Detail";
+import { Icon } from "@/components/ui/Icon";
 import type {
   PublicBuilderClient,
   PublicGitHubActivity,
@@ -122,9 +123,9 @@ interface Happening {
 }
 
 /**
- * One project's page, for everyone, read as a detail view: what it is and
- * what it asks for down the middle with everything that has happened under
- * it, and its properties (status, links, who took part) down the side. An
+ * One project's page, for everyone, read as a detail view: what it is, its
+ * Stage and its own address first, then what it asks for and everything that
+ * has happened under it; who can see it and who took part down the side. An
  * ask opens in place. Nothing here edits: the owner gets the same page with
  * one way to where the project is edited.
  */
@@ -233,28 +234,48 @@ export function ProjectPage({
     }
   }
 
+  // What the project is, said first: its Stage and its own addresses, on
+  // one line under the name, so a Live project reads as Live at a glance.
+  const stage = project.stageWords ?? (live ? "Live" : null);
+  const own = links.filter((link) => link.label !== "Source");
+  const sources = links.filter((link) => link.label === "Source");
+  const outside = (href: string) =>
+    href.startsWith("http") ? href : `https://${href}`;
+  const facts =
+    stage || own.length > 0 ? (
+      <p className={styles["facts"]}>
+        {stage ? (
+          <DetailWord
+            tone={/^(Live|Used|Paid)/u.test(stage) ? "live" : undefined}
+          >
+            {stage}
+          </DetailWord>
+        ) : null}
+        {own.map((link, index) => (
+          <a
+            key={`${link.href}-${index}`}
+            href={outside(link.href)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${link.label}: ${hostOf(link.href)}`}
+          >
+            {hostOf(link.href)}
+            <Icon name="out" size={12} />
+          </a>
+        ))}
+      </p>
+    ) : null;
+
   const side = (
     <>
       <DetailProperties>
-        {live ? (
-          <DetailProperty label="Status">
-            <DetailWord tone="live">Live</DetailWord>
-          </DetailProperty>
-        ) : null}
         <DetailProperty label="Seen by">
           {isPublic ? "Anyone" : "Anyone with the link"}
         </DetailProperty>
-        <DetailProperty label="Maker">
-          <a href={makerHref}>{builder.name}</a>
-        </DetailProperty>
-        {links.map((link, index) => (
+        {sources.map((link, index) => (
           <DetailProperty key={`${link.href}-${index}`} label={link.label}>
             <a
-              href={
-                link.href.startsWith("http")
-                  ? link.href
-                  : `https://${link.href}`
-              }
+              href={outside(link.href)}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -317,6 +338,7 @@ export function ProjectPage({
       side={side}
     >
       <DetailHead title={project.title} lede={project.description || null}>
+        {facts}
         {signals.length > 0 ? (
           <ul className={styles["signals"]}>
             {signals.map((statement) => (
@@ -346,12 +368,12 @@ export function ProjectPage({
         </DetailSection>
       ) : null}
 
-      <DetailSection
-        id="project-activity"
-        title="Activity"
-        count={happenings.length}
-      >
-        {happenings.length > 0 ? (
+      {happenings.length > 0 ? (
+        <DetailSection
+          id="project-activity"
+          title="Activity"
+          count={happenings.length}
+        >
           <DetailFeed>
             {happenings.map((happening) => (
               <DetailEvent
@@ -364,13 +386,12 @@ export function ProjectPage({
               />
             ))}
           </DetailFeed>
-        ) : (
-          <p className={styles["empty"]}>
-            Nothing logged yet. What {firstName} logs, by hand, from GitHub or
-            from an agent, shows here with where it came from.
-          </p>
-        )}
-      </DetailSection>
+        </DetailSection>
+      ) : (
+        <p className={styles["empty"]}>
+          Nothing logged yet. What {firstName} logs shows here.
+        </p>
+      )}
     </DetailPage>
   );
 }

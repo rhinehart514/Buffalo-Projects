@@ -211,6 +211,7 @@ function AskAnswer({
 
   const firstName = makerName.split(/\s+/u)[0] ?? makerName;
   const live = mine && mine.status !== "withdrawn" ? mine : null;
+  const knownName = user?.displayName?.trim() || null;
 
   return (
     <div
@@ -219,19 +220,14 @@ function AskAnswer({
       tabIndex={-1}
       id={anchor ? "respond" : undefined}
     >
-      <p className={styles["answerTo"]}>
-        To <strong>{makerName}</strong> and the people who run this project
-      </p>
-
       {!initialized ? (
         <p className={styles["said"]} role="status">
           Checking whether you’re signed in
         </p>
       ) : !user ? (
         <>
-          <p className={styles["said"]}>
-            Answers come from a signed-in account, so {firstName} knows who is
-            offering.
+          <p className={styles["answerTo"]}>
+            Sign in to answer, so {firstName} knows who is offering.
           </p>
           <EmailDoorField
             startOpen
@@ -242,7 +238,7 @@ function AskAnswer({
         </>
       ) : live ? (
         <div role="status" className={styles["form"]}>
-          <p className={styles["said"]}>{SAID[live.status]}</p>
+          <p className={styles["answerTo"]}>{SAID[live.status]}</p>
           <p className={styles["said"]}>
             <strong>You:</strong> {live.message}
           </p>
@@ -273,19 +269,22 @@ function AskAnswer({
         </div>
       ) : (
         <form className={styles["form"]} onSubmit={send}>
-          <div>
-            <label className={styles["fieldLabel"]} htmlFor={nameId}>
-              Your name
-            </label>
-            <Input
-              id={nameId}
-              name="name"
-              required
-              maxLength={100}
-              defaultValue={user.displayName ?? ""}
-              autoComplete="name"
-            />
-          </div>
+          {knownName ? (
+            <input type="hidden" name="name" value={knownName} />
+          ) : (
+            <div>
+              <label className={styles["fieldLabel"]} htmlFor={nameId}>
+                Your name
+              </label>
+              <Input
+                id={nameId}
+                name="name"
+                required
+                maxLength={100}
+                autoComplete="name"
+              />
+            </div>
+          )}
           <div>
             <label className={styles["fieldLabel"]} htmlFor={messageId}>
               How you can help
@@ -300,8 +299,8 @@ function AskAnswer({
           </div>
           <div className={styles["actions"]}>
             <p className={styles["fine"]}>
-              Only {firstName} and the people who run this project read it. It
-              grants no access and sends no email.
+              {knownName ? `As ${knownName}. ` : ""}Only {firstName} and the
+              people who run this project read it.
             </p>
             <Button type="submit" status={busy ? "pending" : "idle"}>
               Send to {firstName}
@@ -318,7 +317,7 @@ function AskAnswer({
         crediting ? (
           <AskTakePartForm askId={askId} />
         ) : (
-          <p className={styles["said"]}>
+          <p className={styles["fine"]}>
             Already took part?{" "}
             <Button variant="link" size="sm" onClick={() => setCrediting(true)}>
               Ask {firstName} to credit you

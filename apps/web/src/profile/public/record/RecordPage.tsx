@@ -3,9 +3,11 @@ import type { ReactNode } from "react";
 import styles from "./Record.module.css";
 import { whenWords, type RecordView, type WorkRow } from "./recordView";
 import {
+  AddParts,
   ReachWord,
   RecordHead,
   Statement,
+  type EmptyPart,
   type StatementEdit,
 } from "./Statement";
 
@@ -19,6 +21,7 @@ import {
   DetailRows,
   DetailSection,
   DetailWord,
+  type DetailState,
 } from "@/components/patterns/Detail";
 import { BuffaloMark } from "@/components/ui/BuffaloMark";
 
@@ -35,30 +38,6 @@ export interface OwnerControls {
   /** A shelf project is held over Work. */
   readonly dropOver: boolean;
   readonly hiddenProjects: number;
-}
-
-/** An empty part of the owner's own page: a line that opens its editor. */
-function Prompt({
-  text,
-  nowMs,
-  edit,
-}: {
-  text: string;
-  nowMs: number;
-  edit: StatementEdit;
-}) {
-  return (
-    <Statement
-      statement={{
-        id: "prompt",
-        text,
-        signer: { verb: "Said by", who: "you", at: null },
-      }}
-      prompt
-      nowMs={nowMs}
-      edit={edit}
-    />
-  );
 }
 
 function hostOf(href: string): string {
@@ -78,7 +57,21 @@ function initialsOf(name: string): string {
   return letters.toUpperCase() || "?";
 }
 
-/** What else is true of a piece of work, said at the end of its row. */
+/** Stages a visitor can reach: the work is out in the world. */
+const OUT = /^(Live|Used|Paid)/u;
+
+/**
+ * The row's mark: live work in the live blue, a credit both sides confirmed
+ * with its check, anything still being made as an open ring.
+ */
+function workMark(row: WorkRow): DetailState {
+  if (row.of !== null || row.fixed) {
+    return "done";
+  }
+  return row.stage && OUT.test(row.stage) ? "open" : "ended";
+}
+
+/** What else is true of a piece of work: its Stage first, then who says so. */
 function workMeta(row: WorkRow, nowMs: number, reach: ReactNode) {
   const when = whenWords(row.standing.at, nowMs);
   return (
@@ -88,9 +81,11 @@ function workMeta(row: WorkRow, nowMs: number, reach: ReactNode) {
           {row.part} {row.of}’s project
         </span>
       ) : row.stage ? (
-        <span>{row.stage}</span>
+        <DetailWord tone={OUT.test(row.stage) ? "live" : undefined}>
+          {row.stage}
+        </DetailWord>
       ) : null}
-      <DetailWord tone={row.standing.tone}>
+      <DetailWord tone={row.standing.tone === "good" ? "good" : "quiet"}>
         {row.standing.word}
         {when ? ` ${when}` : ""}
       </DetailWord>
@@ -100,24 +95,31 @@ function workMeta(row: WorkRow, nowMs: number, reach: ReactNode) {
 }
 
 /**
- * One person's page, read as a detail view: what they make and help make,
- * what they are after, their past roles and what people who saw the work
- * said down the middle; where they are and who they worked with down the
- * side. The server draws it for visitors; the owner's page draws the same
- * parts with their controls in the same places, so what the owner sees as a
- * visitor is what a visitor gets.
+ * One person's page, read as a detail view: their name and one line, the
+ * work as rows with a mark and its Stage, then what they are after, their
+ * past roles and what people who saw the work said; where they are and who
+ * they worked with down the side. The server draws it for visitors; the
+ * owner's page draws the same parts with their controls in the same places,
+ * so what the owner sees as a visitor is what a visitor gets. A part the
+ * owner hasn't filled in is one quiet way to add it, never an empty section.
  */
 export function RecordPage({
   view,
   nowMs,
   owner,
   rail,
+  actions,
+  notice,
   agentHref,
 }: {
   view: RecordView;
   nowMs: number;
   owner?: OwnerControls | undefined;
   rail?: ReactNode;
+  /** The owner's moves, at the far end of the crumbs. */
+  actions?: ReactNode;
+  /** One quiet line under the head: what the owner's page is waiting on. */
+  notice?: ReactNode;
   /** The same page as data, for any agent: `/b/[handle]/json`. */
   agentHref?: string | undefined;
 }) {
@@ -127,12 +129,12 @@ export function RecordPage({
   const lastActive = whenWords(view.lastActiveAt, nowMs);
 
   const wantsSection =
-    wants && (owner || wants.statements.length > 0) ? (
+    wants && wants.statements.length > 0 ? (
       <DetailSection
         id="record-wants"
         title={owner ? "What I’m after" : "Looking for"}
         aside={
-          owner && wants.reach && wants.statements.length > 0 ? (
+          owner && wants.reach ? (
             <ReachWord
               reach={wants.reach}
               about="What you're after"
@@ -141,26 +143,18 @@ export function RecordPage({
           ) : undefined
         }
       >
-        {wants.statements.length > 0 ? (
-          <ul className={styles["statements"]}>
-            {wants.statements.map((statement) => (
-              <li key={statement.id}>
-                <Statement
-                  statement={statement}
-                  nowMs={nowMs}
-                  plateReach
-                  edit={owner?.wantsEdit}
-                />
-              </li>
-            ))}
-          </ul>
-        ) : owner ? (
-          <Prompt
-            text="Say what you’re after: a job, clients, a collaborator, money to start. Add your rate and where you work if you like."
-            nowMs={nowMs}
-            edit={owner.wantsEdit}
-          />
-        ) : null}
+        <ul className={styles["statements"]}>
+          {wants.statements.map((statement) => (
+            <li key={statement.id}>
+              <Statement
+                statement={statement}
+                nowMs={nowMs}
+                plateReach
+                edit={owner?.wantsEdit}
+              />
+            </li>
+          ))}
+        </ul>
       </DetailSection>
     ) : null;
 
@@ -176,13 +170,7 @@ export function RecordPage({
         id="record-work"
         title="Work"
         count={view.work.length || undefined}
-        aside={
-          owner
-            ? owner.dropOver
-              ? "Drop it to show it on your page"
-              : "Drag from your shelf to add"
-            : undefined
-        }
+        aside={owner?.dropOver ? "Drop it to show it on your page" : undefined}
       >
         {view.work.length > 0 ? (
           <DetailRows>
@@ -198,30 +186,23 @@ export function RecordPage({
                   onToggle={toggle}
                 />
               ) : null;
+              const said = [row.line, row.detail].filter(Boolean).join(" · ");
               return (
                 <DetailRow
                   key={row.id}
+                  state={workMark(row)}
                   title={row.title}
                   {...(row.href ? { href: row.href } : {})}
                   meta={workMeta(row, nowMs, reach)}
                 >
-                  {row.line || row.detail ? (
-                    <>
-                      {row.line ? (
-                        <p className={styles["rowText"]}>{row.line}</p>
-                      ) : null}
-                      {row.detail ? (
-                        <p className={styles["rowText"]}>{row.detail}</p>
-                      ) : null}
-                    </>
-                  ) : null}
+                  {said ? <p className={styles["rowText"]}>{said}</p> : null}
                 </DetailRow>
               );
             })}
           </DetailRows>
         ) : owner ? (
           <p className={styles["quiet"]}>
-            Nothing here yet. Show a project from your shelf, or{" "}
+            Nothing here yet. Show one of your projects, or{" "}
             <a href="/app">add one in Projects</a>.
           </p>
         ) : (
@@ -233,13 +214,9 @@ export function RecordPage({
         {owner && owner.hiddenProjects > 0 ? (
           <p className={styles["quiet"]}>
             {owner.hiddenProjects === 1
-              ? "1 more project isn’t on your page."
-              : `${owner.hiddenProjects} more projects aren’t on your page.`}{" "}
-            <a href="/app">
-              {owner.hiddenProjects === 1
-                ? "Change who sees it in Projects"
-                : "Change who sees them in Projects"}
-            </a>
+              ? "1 more project is only yours."
+              : `${owner.hiddenProjects} more projects are only yours.`}{" "}
+            <a href="/app">Change in Projects</a>
           </p>
         ) : null}
       </DetailSection>
@@ -247,12 +224,12 @@ export function RecordPage({
   );
 
   const rolesSection =
-    roles && (owner || roles.statements.length > 0) ? (
+    roles && roles.statements.length > 0 ? (
       <DetailSection
         id="record-roles"
         title="Past roles"
         aside={
-          owner && roles.reach && roles.statements.length > 0 ? (
+          owner && roles.reach ? (
             <ReachWord
               reach={roles.reach}
               about="Past roles"
@@ -261,28 +238,38 @@ export function RecordPage({
           ) : undefined
         }
       >
-        {roles.statements.length > 0 ? (
-          <ul className={styles["statements"]}>
-            {roles.statements.map((statement) => (
-              <li key={statement.id}>
-                <Statement
-                  statement={statement}
-                  nowMs={nowMs}
-                  plateReach
-                  edit={owner?.rolesEdit}
-                />
-              </li>
-            ))}
-          </ul>
-        ) : owner ? (
-          <Prompt
-            text="Paste your resume, or a few lines about work you’ve done. Each role you name shows here, in your words."
-            nowMs={nowMs}
-            edit={owner.rolesEdit}
-          />
-        ) : null}
+        <ul className={styles["statements"]}>
+          {roles.statements.map((statement) => (
+            <li key={statement.id}>
+              <Statement
+                statement={statement}
+                nowMs={nowMs}
+                plateReach
+                edit={owner?.rolesEdit}
+              />
+            </li>
+          ))}
+        </ul>
       </DetailSection>
     ) : null;
+
+  // What the owner hasn't said yet: one quiet line, never a heading each.
+  const empty: EmptyPart[] = owner
+    ? [
+        ...(wants && wants.statements.length === 0
+          ? [
+              {
+                key: "wants",
+                label: "What you’re after",
+                edit: owner.wantsEdit,
+              },
+            ]
+          : []),
+        ...(roles && roles.statements.length === 0
+          ? [{ key: "roles", label: "Past roles", edit: owner.rolesEdit }]
+          : []),
+      ]
+    : [];
 
   const witnessedSection =
     view.witnessed.length > 0 ? (
@@ -354,6 +341,7 @@ export function RecordPage({
     <div className={styles["scope"]}>
       <DetailPage
         trail={[{ label: "Buffalo Projects", href: "/" }, { label: view.name }]}
+        actions={actions}
         side={
           <>
             {who}
@@ -371,10 +359,12 @@ export function RecordPage({
               : undefined
           }
         />
+        {notice ? <p className={styles["notice"]}>{notice}</p> : null}
         {workSection}
         {wantsSection}
         {rolesSection}
         {witnessedSection}
+        <AddParts parts={empty} />
       </DetailPage>
     </div>
   );

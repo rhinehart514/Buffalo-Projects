@@ -16,14 +16,12 @@ import {
   draftBar,
   pageReachesVisitors,
   recordView,
-  visitorReads,
   type RecordFacts,
   type WorkFact,
 } from "./recordView";
 import { TextEditor } from "./Statement";
 
 import { backgroundSchema, type Background } from "@/background/contracts";
-import { DetailProperties } from "@/components/patterns/Detail";
 import { Button } from "@/components/ui/Button";
 import type { BuilderPrivacy } from "@/domain/builderPrivacy";
 import { GripVertical } from "@/icons";
@@ -134,10 +132,11 @@ function savedWords(facts: RecordFacts, reaches: boolean): string {
 }
 
 /**
- * The owner on their own page: every fact editable where it sits, a shelf of
- * their projects not on it yet, and one bar at the foot that publishes the
- * page or shows it as a visitor would. Edits save at once; each can be undone
- * from the line above the bar.
+ * The owner on their own page: every fact editable where it sits, their
+ * projects not on it yet down the side, and at the end of the crumbs where
+ * the page stands with its two moves: show it as a visitor would, and
+ * publish it. Edits save at once; each can be undone from the line that
+ * says so.
  */
 export function OwnerRecord({
   initial,
@@ -496,23 +495,16 @@ export function OwnerRecord({
     [facts, asVisitor],
   );
   const bar = draftBar(facts);
-  const reads = visitorReads(facts);
 
   const rail = asVisitor ? (
     extras
   ) : (
     <>
-      <section className={styles["shelf"]} aria-labelledby="record-shelf">
-        <div className={styles["plateHead"]}>
-          <h2 className={styles["plateTitle"]} id="record-shelf">
-            Your shelf
+      {view.shelf.length > 0 ? (
+        <section className={styles["shelf"]} aria-labelledby="record-shelf">
+          <h2 className={styles["shelfTitle"]} id="record-shelf">
+            Not on your page
           </h2>
-          <p className={styles["plateNote"]}>
-            Your projects that aren&rsquo;t on your page. Only you see them
-            until you drag one onto it or press Show on page.
-          </p>
-        </div>
-        {view.shelf.length > 0 ? (
           <ul className={styles["statements"]}>
             {view.shelf.map((fact) => (
               <li
@@ -527,54 +519,77 @@ export function OwnerRecord({
                   size={16}
                   className={styles["grip"]}
                 />
-                <p className={styles["repo"]} title={fact.id}>
+                <span className={styles["repo"]}>
                   {fact.source.by === "github" ? fact.id : fact.title}
-                </p>
-                <div className={styles["shelfMeta"]}>
-                  <span>
-                    {[fact.detail, "only you"].filter(Boolean).join(" · ")}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    aria-label={`Show ${fact.title} on your page`}
-                    onClick={() => void setWork(fact, true)}
-                  >
-                    Show on page
-                  </Button>
-                </div>
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Show ${fact.title} on your page`}
+                  onClick={() => void setWork(fact, true)}
+                >
+                  Show
+                </Button>
               </li>
             ))}
           </ul>
-        ) : (
-          <p className={styles["quiet"]}>
-            Everything you keep is on your page.{" "}
-            <a href="/app/sources">Bring in more from GitHub</a>
-          </p>
-        )}
-      </section>
-      <DetailProperties title="How visitors read it">
-        <p className={styles["quiet"]}>
-          {pageReachesVisitors(facts)
-            ? `Anyone with the address sees ${reads.join(", ")}. Nothing else on this page reaches them.`
-            : `Right now no one but you can open this page. Once it’s public, a visitor sees ${reads.join(", ")}.`}
-        </p>
-      </DetailProperties>
+        </section>
+      ) : null}
       {extras}
     </>
   );
 
+  // Where the page stands and the owner's two moves, at the end of the
+  // crumbs: never a bar over the page.
+  const actions = (
+    <div
+      className={styles["moves"]}
+      role="region"
+      aria-label="Your page, only you see this"
+    >
+      {asVisitor ? null : bar ? (
+        <span className={styles["state"]}>{bar.title}</span>
+      ) : (
+        <span className={styles["state"]}>Public</span>
+      )}
+      <Button
+        type="button"
+        variant={asVisitor ? "secondary" : "ghost"}
+        size="sm"
+        aria-pressed={asVisitor}
+        onClick={() => setAsVisitor((now) => !now)}
+      >
+        {asVisitor ? "Back to editing" : "View as visitor"}
+      </Button>
+      {bar?.canPublish && !asVisitor ? (
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          status={publishing ? "pending" : undefined}
+          onClick={() => void publish()}
+        >
+          Publish
+        </Button>
+      ) : null}
+    </div>
+  );
+
   return (
     <div ref={pageRef}>
-      <div>
-        <RecordPage
-          view={view}
-          nowMs={nowMs}
-          owner={asVisitor ? undefined : controls}
-          rail={rail}
-        />
-      </div>
+      <RecordPage
+        view={view}
+        nowMs={nowMs}
+        owner={asVisitor ? undefined : controls}
+        rail={rail}
+        actions={actions}
+        notice={
+          asVisitor
+            ? "Viewing as a visitor: this is everything they can read here."
+            : bar?.detail
+        }
+      />
       <div className={styles["sayHolder"]} role="status" aria-live="polite">
         {said ? (
           <div className={styles["said"]} key={said.id}>
@@ -592,47 +607,6 @@ export function OwnerRecord({
             ) : null}
           </div>
         ) : null}
-      </div>
-      <div
-        className={styles["bar"]}
-        role="region"
-        aria-label="Your page, only you see this bar"
-      >
-        <div className={styles["barWords"]}>
-          <p className={styles["barTitle"]}>
-            {asVisitor
-              ? "Viewing as a visitor"
-              : (bar?.title ?? "Your page is public")}
-          </p>
-          <p className={styles["barDetail"]}>
-            {asVisitor
-              ? "This is everything a visitor can read here."
-              : (bar?.detail ??
-                "Edits reach visitors as soon as you make them. Each one can be undone.")}
-          </p>
-        </div>
-        <div className={styles["barMoves"]}>
-          <Button
-            type="button"
-            variant="ghost"
-            className={styles["barMove"]}
-            aria-pressed={asVisitor}
-            onClick={() => setAsVisitor((now) => !now)}
-          >
-            {asVisitor ? "Back to editing" : "View as visitor"}
-          </Button>
-          {bar?.canPublish ? (
-            <Button
-              type="button"
-              variant="primary"
-              className={styles["publish"]}
-              status={publishing ? "pending" : undefined}
-              onClick={() => void publish()}
-            >
-              Publish
-            </Button>
-          ) : null}
-        </div>
       </div>
     </div>
   );
