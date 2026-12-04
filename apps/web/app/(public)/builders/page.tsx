@@ -4,15 +4,16 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { cache } from "react";
 
 import styles from "./Builders.module.css";
-import { BuilderViews } from "./BuilderViews";
 import { peekAsk } from "./peekAsk";
 import { peekBuilder } from "./peekBuilder";
 import {
   BUILDERS_PATH,
   asksViewHref,
+  builderViewHref,
   readBuilderView,
   type BuilderView,
 } from "./views";
+import { WayIn } from "./WayIn";
 
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Empty } from "@/components/patterns/Empty";
@@ -24,7 +25,9 @@ import {
 import { IndexPage } from "@/components/patterns/IndexPage";
 import { ASKS_PARAMS } from "@/components/public/asksIndex";
 import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
 import { Input } from "@/components/ui/Input";
+import { Thumb } from "@/components/ui/Thumb";
 import {
   type PublicBuilderDirectoryEntry,
   listPublicBuilderDirectory,
@@ -33,13 +36,14 @@ import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { collectionPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { initials } from "@/profile/modelShared";
 import type { PublicAsk } from "@/projectAsks/core";
 import {
   readAsksParams,
   type AsksSearchParams,
 } from "@/projectAsks/indexParams";
 import { listPublicAsks } from "@/projectAsks/service";
-import { formatBuffaloDate } from "@/time/buffaloDate";
+import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 import { logger } from "@/utils/logger";
 
 const DESCRIPTION =
@@ -101,7 +105,7 @@ function plural(count: number, one: string, many: string): string {
   return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 }
 
-type BuilderColumn = "name" | "what" | "projects" | "updated";
+type BuilderColumn = "name" | "what" | "projects" | "active";
 
 // Counts never order people, so only the name and the date sort.
 const BUILDER_COLUMNS: readonly GridColumn<BuilderColumn>[] = [
@@ -113,10 +117,10 @@ const BUILDER_COLUMNS: readonly GridColumn<BuilderColumn>[] = [
     phone: "title",
   },
   { key: "what", header: "What they make", width: "fill" },
-  { key: "projects", header: "Projects", width: "md", hideBelow: "md" },
+  { key: "projects", header: "Projects", width: "lg", hideBelow: "md" },
   {
-    key: "updated",
-    header: "Updated",
+    key: "active",
+    header: "Last active",
     width: "sm",
     sortable: true,
     sortFirst: "desc",
@@ -124,23 +128,86 @@ const BUILDER_COLUMNS: readonly GridColumn<BuilderColumn>[] = [
   },
 ];
 
-// The count leads so a long project name never truncates it away.
-function projectsCell(entry: PublicBuilderDirectoryEntry): string {
-  const first = entry.projects[0]?.title;
-  return first
-    ? `${entry.visibleProjectCount.toLocaleString("en-US")} · ${first}`
-    : "";
+/**
+ * Their projects as small thumbs, each its site's mark or its letter, then
+ * the first one's name; a count only when there are more than it shows.
+ */
+function ProjectsCell({ entry }: { entry: PublicBuilderDirectoryEntry }) {
+  const [first] = entry.projects;
+  if (!first) {
+    return null;
+  }
+  const more = entry.visibleProjectCount - 1;
+  return (
+    <span className={styles["projects"]}>
+      <span className={styles["thumbs"]} aria-hidden="true">
+        {entry.projects.map((project) => {
+          const site = entry.projectSites[project.id];
+          return (
+            <Thumb
+              key={project.id}
+              name={project.title}
+              size="cover"
+              mark={
+                site
+                  ? `/api/project-import/icon?host=${encodeURIComponent(site)}`
+                  : null
+              }
+            />
+          );
+        })}
+      </span>
+      <span className={styles["projectName"]}>{first.title}</span>
+      {more > 0 ? <span className={styles["more"]}>+{more}</span> : null}
+    </span>
+  );
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** When they last worked on their record: today, a few days ago, else the day. */
+function activeLabel(at: Date, now: Date = new Date()): string {
+  const days = Math.round(
+    (Date.parse(`${todayIso(now)}T12:00:00Z`) -
+      Date.parse(`${todayIso(at)}T12:00:00Z`)) /
+      DAY_MS,
+  );
+  if (days <= 0) {
+    return "Today";
+  }
+  if (days === 1) {
+    return "Yesterday";
+  }
+  if (days < 7) {
+    return `${days} days ago`;
+  }
+  return formatBuffaloDate(at.toISOString(), {
+    month: "short",
+    year: days > 300 ? "numeric" : undefined,
+  });
 }
 
 function builderRow(
   entry: PublicBuilderDirectoryEntry,
 ): GridRow<BuilderColumn> {
   const href = `/b/${encodeURIComponent(entry.handle)}`;
-  const updated = entry.lastActiveAt?.toISOString() ?? null;
+  const active = entry.lastActiveAt;
   return {
     id: entry.handle,
     label: entry.name,
     href,
+    pictures: {
+      name: (
+        <Face
+          size={24}
+          person={{
+            name: entry.name,
+            initials: initials(entry.name),
+            photo: entry.avatarUrl,
+          }}
+        />
+      ),
+    },
     cells: {
       name: (
         <>
@@ -149,12 +216,10 @@ function builderRow(
         </>
       ),
       what: entry.oneLiner ?? "",
-      projects: projectsCell(entry),
-      updated: updated
-        ? formatBuffaloDate(updated, { month: "short", year: undefined })
-        : "",
+      projects: <ProjectsCell entry={entry} />,
+      active: active ? activeLabel(active) : "",
     },
-    sort: { name: entry.name, updated },
+    sort: { name: entry.name, active: active?.toISOString() ?? null },
   };
 }
 
@@ -316,11 +381,18 @@ export default async function BuildersPage({
       title="Builders"
       summary="People in Buffalo making things, each record published by its builder."
       actions={
-        entries.length > 0 ? <Link href={way.href}>{way.label}</Link> : null
+        entries.length > 0 ? <WayIn href={way.href} label={way.label} /> : null
       }
       structuredData={structuredData}
+      // The two lists are links, like every other list's filters: one
+      // control, and the address says which list is open.
+      filters={[
+        { href: builderViewHref("builders"), label: "Builders" },
+        { href: builderViewHref("asks"), label: "Open asks" },
+      ]}
+      filtersLabel="Show"
+      currentFilter={builderViewHref(view)}
     >
-      <BuilderViews view={view} className={styles["views"]} />
       {/* The public layout carries neither: the grid keeps its sort in the
           address, and the record it opens slides in with Motion. */}
       <NuqsAdapter>

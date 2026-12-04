@@ -147,6 +147,9 @@ describe("OrganizationsPage", () => {
       location: "Buffalo, NY, Amherst, NY",
       website: "hiring.example.org",
       confirmedAt: "2026-10-21T12:00:00.000Z",
+      // Read weeks ago, and its only dates are past.
+      fresh: false,
+      nextEventDate: null,
       mark: null,
     });
     expect(directoryItem(projection)).toMatchObject({
