@@ -13,7 +13,9 @@ scripts:
   runCommand: node apps/web/scripts/start-standalone.mjs
 runConfig:
   cpu: 1
-  memoryMiB: 1024
+  # 1 GiB ran out 30 to 40 times a day in early December; every request on
+  # the killed instance failed, and its replacement started cold.
+  memoryMiB: 2048
   concurrency: 80
   minInstances: 0
   maxInstances: 10

@@ -121,6 +121,7 @@ export const PUBLIC_FOOTER_LINKS = [
   { href: JOBS_EDITIONS_PATH, label: "Jobs report" },
   { href: "/reports", label: "All reports" },
   { href: "/chatgpt", label: "Use in ChatGPT" },
+  { href: "/developers", label: "For developers and agents" },
   { href: "/methodology/jobs-and-events", label: "Methodology" },
   { href: "/about", label: "About" },
   { href: "/legal/privacy", label: "Privacy" },

@@ -95,4 +95,10 @@ describe("public navigation", () => {
       PUBLIC_FOOTER_LINKS.filter(({ href }) => href === "/vision"),
     ).toHaveLength(1);
   });
+
+  it("links the developer docs, which the sitemap lists and agents are sent to", () => {
+    expect(
+      PUBLIC_FOOTER_LINKS.filter(({ href }) => href === "/developers"),
+    ).toHaveLength(1);
+  });
 });
