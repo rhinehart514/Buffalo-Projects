@@ -290,35 +290,36 @@ h1.statement {
   cursor: pointer;
 }
 
-/* The one move. Six states: rest, hover, focus, pressed, working, done. */
+/* The one move, as the Library's Button (primary, sm): 32 high, the
+   control radius. Six states: rest, hover, focus, pressed, working, done. */
 :is(.primary, [data-variant="move"]),
 :is(.quiet, [data-variant="move-quiet"]) {
   display: inline-flex;
-  height: 40px;
+  height: var(--size-control);
   flex: none;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   border: 0;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-body);
+  border-radius: var(--radius-control);
+  font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
 }
 
 :is(.primary, [data-variant="move"]) {
-  padding: 0 8px 0 16px;
+  padding: 0 6px 0 12px;
   background: var(--color-action);
   color: var(--color-inverse);
 }
 
 :is(.primary, [data-variant="move"]):not(:has([data-slot="key"])) {
-  padding: 0 16px;
+  padding: 0 12px;
 }
 
 @media (hover: hover) {
   :is(.primary, [data-variant="move"]):hover {
-    background: var(--color-link);
+    background: var(--color-action-hover);
   }
 }
 
@@ -329,22 +330,22 @@ h1.statement {
 .screen :is(.primary, [data-variant="move"]):focus-visible {
   outline: 2px solid var(--color-action);
   outline-offset: 2px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   box-shadow: 0 0 0 2px var(--color-card);
 }
 
-/* A key inside a pill is a pill: 40 high, 8 in, so 20 − 8 = 12 on a 24 key. */
+/* A key inside a move takes the tag radius, nested in the control's. */
 :is(
     :is(.primary, [data-variant="move"]),
     :is(.quiet, [data-variant="move-quiet"])
   )
   [data-slot="key"] {
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-tag);
 }
 
 :is(.primary, [data-variant="move"]) [data-slot="key"] {
-  height: 24px;
-  padding: 0 7px;
+  height: 20px;
+  padding: 0 6px;
   background: var(--color-action-pressed);
   color: var(--color-inverse);
   font-size: var(--text-control);
@@ -376,28 +377,28 @@ h1.statement {
 
 :is(.primary, [data-variant="move"])[data-size="small"],
 :is(.quiet, [data-variant="move-quiet"])[data-size="small"] {
-  height: 32px;
-  gap: 8px;
-  font-size: var(--text-body);
+  height: var(--size-tag);
+  gap: 6px;
+  font-size: var(--text-meta);
 }
 
 :is(.primary, [data-variant="move"])[data-size="small"] {
-  padding: 0 6px 0 12px;
+  padding: 0 4px 0 8px;
 }
 
-/* A quiet move still reads as a control at rest: a sunk pill, never bare
-   words that look like a label beside the text they act on. */
+/* A quiet move is the Library's secondary Button: the hover fill at rest,
+   never bare words that look like a label beside the text they act on. */
 :is(.quiet, [data-variant="move-quiet"]) {
-  gap: 10px;
+  gap: 8px;
   padding: 0 12px;
-  background: var(--color-well);
+  background: var(--color-hover);
   color: var(--color-ink);
   transition: background-color var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
   :is(.quiet, [data-variant="move-quiet"]):hover {
-    background: var(--color-hover);
+    background: var(--color-line-strong);
   }
 }
 
@@ -1709,7 +1710,7 @@ a.name:focus-visible,
 .ring {
   display: inline-flex;
   padding: 2px;
-  border-radius: var(--radius-pill); /* around a pill Move */
+  border-radius: calc(var(--radius-control) + 4px); /* around a Move */
   box-shadow: inset 0 0 0 2px var(--color-action);
 }
 
@@ -1840,6 +1841,13 @@ a.name:focus-visible,
 
 @media (hover: hover) {
   .sees:hover .replace {
+    opacity: 1;
+  }
+}
+
+/* No hover on a touch screen, so the control would be tappable but unseen. */
+@media (hover: none) {
+  .replace {
     opacity: 1;
   }
 }
@@ -4284,7 +4292,7 @@ details.heldRule > summary:focus-visible {
     :is(.quiet, [data-variant="move-quiet"])
   )
   [data-slot="key"] {
-  height: 22px;
+  height: 20px;
 }
 
 /* Stacked faces overlap by a third and cut out of the page, not out of white. */
@@ -4609,7 +4617,7 @@ details.heldRule > summary:focus-visible {
 }
 
 .askInner .chip {
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--color-card);
   box-shadow: inset 0 0 0 1px var(--color-line);
   color: var(--color-ink-2);
