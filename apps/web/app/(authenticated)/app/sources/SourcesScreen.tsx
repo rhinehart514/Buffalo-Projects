@@ -8,6 +8,7 @@ import { CalendarSourceCard } from "./CalendarSourceCard";
 import { GitHubSource, useGitHubSource } from "./GitHubSource";
 import { LinearSourceCard } from "./LinearSourceCard";
 import { RssSourceCard } from "./RssSourceCard";
+import { SourceRow } from "./SourceRow";
 import rows from "./SourceRow.module.css";
 import { WebhookSourceCard } from "./WebhookSourceCard";
 
@@ -83,7 +84,7 @@ export function SourcesScreen() {
   const github = useGitHubSource();
   const key = useHasApiKey();
   return (
-    <FormPage align="top" title="Sources">
+    <FormPage align="top" width="wide" title="Sources">
       <div className="flex flex-col gap-10">
         <Part id="sources-github" label="GitHub">
           {github.data ? (
@@ -126,9 +127,7 @@ export function SourcesScreen() {
         </Part>
 
         <Part id="sources-tools" label="Tools">
-          <div className={rows["inset"]} data-flush>
-            <ConnectionsPanel />
-          </div>
+          <ConnectionsPanel Row={SourceRow} />
           <LinearSourceCard />
           <WebhookSourceCard collapsible />
           <CalendarSourceCard />

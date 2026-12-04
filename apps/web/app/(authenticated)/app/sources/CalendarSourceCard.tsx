@@ -90,6 +90,7 @@ export function CalendarSourceCard({
 
   return (
     <SourceRow
+      mark={{ glyph: "calendar" }}
       name="Google Calendar"
       detail={status?.email ?? "saved connection"}
       status={{ word: "Paused" }}

@@ -3,14 +3,30 @@
 import { useState } from "react";
 
 import { AvatarUpload } from "../components/AvatarUpload";
+import { PageState } from "../components/PageState";
 import s from "../components/Settings.module.css";
 import { SettingsField, SettingsInput } from "../components/SettingsAtoms";
 
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import type { Builder } from "@/domain/builderContract";
+import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { emitBuilderChanged } from "@/lib/projectEvents";
+import { usePublicPagesOpen } from "@/profile/ProfileShell";
+
+/** "Nov 4, 2026": the day an account began. */
+const JOINED = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
+/** The builder's createdAt: a Date in the contract, an ISO string over the wire. */
+function joined(at: Date | string): string | null {
+  const day = new Date(at);
+  return Number.isNaN(day.getTime()) ? null : JOINED.format(day);
+}
 
 /** A new handle on its own, or the name, one line and picture that changed. */
 type IdentityWrite = { handle: string } | Readonly<Record<string, string>>;
@@ -48,6 +64,8 @@ export function IdentitySection({
   const [picture, setPicture] = useState(builder.avatarUrl ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const open = usePublicPagesOpen();
+  const since = builder.createdAt ? joined(builder.createdAt) : null;
 
   // What changed besides the handle, said in one write.
   const fields: ReadonlyArray<readonly [string, string, string]> = [
@@ -105,7 +123,17 @@ export function IdentitySection({
         name={builder.name}
         currentAvatarUrl={picture}
         onUploadComplete={setPicture}
-      />
+      >
+        <p className={s["whoName"]}>{builder.name || "Your name"}</p>
+        <p className={s["whoMeta"]}>
+          <span>@{builder.handle}</span>
+          <PageState
+            privacy={resolveBuilderPrivacy(builder.privacy)}
+            open={open}
+          />
+          {since ? <span>Joined {since}</span> : null}
+        </p>
+      </AvatarUpload>
       <SettingsField id="settings-name" label="Name">
         <SettingsInput
           id="settings-name"

@@ -158,20 +158,58 @@
   padding: calc(var(--spacing) * 2) 0;
 }
 
-/* Picture: a face, with what to do beside it. */
-.picture {
+/* Who you are, at the top of Profile: your face, your name over your handle
+   and your page's state, and the way to a new picture. A hairline under it
+   runs the card's full width, like the hairlines between rows. */
+.head {
   display: grid;
   align-items: center;
+  margin: calc(var(--spacing) * -4) calc(var(--spacing) * -4)
+    calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 4);
+  border-bottom: 1px solid var(--color-line);
   column-gap: calc(var(--spacing) * 4);
-  grid-template-columns: calc(var(--spacing) * 36) minmax(0, 1fr);
-  padding: 0 0 calc(var(--spacing) * 4);
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
-.pictureBody {
+.who {
   display: flex;
   min-width: 0;
-  align-items: center;
-  gap: calc(var(--spacing) * 4);
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+}
+
+.whoName {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--text-title--letter-spacing);
+  line-height: var(--leading-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Handle, state and since, a middle dot between each. */
+.whoMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  column-gap: calc(var(--spacing) * 2);
+  row-gap: calc(var(--spacing) * 0.5);
+}
+
+.whoMeta > * + *::before {
+  margin-inline-end: calc(var(--spacing) * 2);
+  color: var(--color-ink-2);
+  content: "·";
+  font-weight: var(--font-weight-normal);
 }
 
 .faceButton {
@@ -252,8 +290,18 @@
     margin-top: calc(var(--spacing) * 2);
   }
 
+  .head {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: calc(var(--spacing) * 3);
+  }
+
+  .head > .act {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+
   .field,
-  .picture,
   .waitingRow {
     grid-template-columns: minmax(0, 1fr);
     row-gap: calc(var(--spacing) * 1.5);

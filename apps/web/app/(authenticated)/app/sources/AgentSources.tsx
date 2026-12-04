@@ -143,6 +143,7 @@ export function AgentSources({
     <>
       <div id={ASSISTANT_KEY_ID} className="scroll-mt-24">
         <SourceRow
+          mark={{ logo: "mcp" }}
           name="Your AI assistant"
           detail="Claude, Cursor and others"
           status={
@@ -217,6 +218,7 @@ export function AgentSources({
       </div>
 
       <SourceRow
+        mark={{ logo: "terminal" }}
         name="Terminal"
         detail="npx buffalo-projects"
         action={

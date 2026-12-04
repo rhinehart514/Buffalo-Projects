@@ -119,6 +119,7 @@ export function WebhookSourceCard({
 
   return (
     <SourceRow
+      mark={{ glyph: "webhook" }}
       name="Inbound webhook"
       detail="Zapier, n8n, scripts, any tool"
       status={hasToken ? { word: "On", good: true } : { word: "Off" }}

@@ -13,6 +13,7 @@ import {
   teamMemberSchema,
   teamSchema,
   type AgentRules,
+  type PendingInvite,
   type Team,
   type TeamInvite,
   type TeamMember,
@@ -176,6 +177,27 @@ export async function createInvite(
   };
   await invites(db).doc(invite.token).set(invite);
   return invite;
+}
+
+/** The invites still waiting on a team, newest first, without their tokens. Members only. */
+export async function pendingInvites(
+  teamId: string,
+  uid: string,
+  { db = adminDb, now = new Date() }: Options = {},
+): Promise<PendingInvite[]> {
+  await requireMember(teamId, uid, db);
+  const snapshot = await invites(db).where("teamId", "==", teamId).get();
+  const at = now.toISOString();
+  return snapshot.docs
+    .flatMap((doc) => {
+      const parsed = teamInviteSchema.safeParse(doc.data());
+      if (!parsed.success || parsed.data.expiresAt < at) {
+        return [];
+      }
+      const { label, invitedBy, createdAt, expiresAt } = parsed.data;
+      return [{ label, invitedBy, createdAt, expiresAt }];
+    })
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function readInvite(

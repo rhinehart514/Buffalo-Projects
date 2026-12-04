@@ -22,7 +22,6 @@ import { Thumb } from "@/components/ui/Thumb";
 import fi from "@/profile/Instrument.module.css";
 import type { DeployMark, ImportedProject } from "@/projectImport/github";
 import {
-  ago,
   choiceFor,
   type ImportState,
   needsYou,
@@ -230,12 +229,16 @@ export function GitHubSource({
   return (
     <>
       <SourceRow
+        mark={{ logo: "github" }}
         name="GitHub"
         detail={state?.login ? `@${state.login}` : "Reads your repositories"}
         status={
           data.connected
             ? { word: "Connected", good: true }
             : { word: "Not connected" }
+        }
+        lastRead={
+          data.connected || state ? (state?.importedAt ?? null) : undefined
         }
         action={action}
       />
@@ -325,11 +328,12 @@ function Repositories(props: {
   return (
     <>
       <p className={styles["readout"]}>
-        <span>
-          Read {ago(state.importedAt)} ago
-          {state.source === "push" ? " from your machine" : ""}
-        </span>
-        <Sep />
+        {state.source === "push" ? (
+          <>
+            <span>Read from your machine</span>
+            <Sep />
+          </>
+        ) : null}
         <span>
           {added.length} of {state.projects.length} added
         </span>

@@ -91,11 +91,129 @@
   }
 }
 
-/* The people, one list beside the head's way to add. */
+/* The people, one list beside the head's way to add: everyone on the team,
+   then everyone invited who hasn't joined. Each row is a face, who they are
+   over what they share, their place on the team, when, and the one move. The
+   columns line up down the list. */
 .rows {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  margin: 0 calc(var(--spacing) * -2);
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  display: grid;
+  min-height: calc(var(--spacing) * 14);
+  align-items: center;
+  padding: calc(var(--spacing) * 2);
+  border-radius: var(--radius-control);
+  column-gap: calc(var(--spacing) * 3);
+  grid-template-columns:
+    auto minmax(0, 1fr) calc(var(--spacing) * 20) calc(var(--spacing) * 28)
+    calc(var(--spacing) * 28);
+}
+
+@media (hover: hover) {
+  .person:hover {
+    background: var(--color-well);
+  }
+}
+
+.who {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.you {
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
+}
+
+.says {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.role {
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+}
+
+.person[data-waiting] .role {
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
+}
+
+.when {
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.move {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Narrow: the place on the team and when go under the name, on one line. */
+@container (max-width: 640px) {
+  .person {
+    row-gap: calc(var(--spacing) * 0.5);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .person > [data-slot="face"] {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .who {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .role {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .when {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .move {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* With room for two columns, the people still take the whole width: they
+   are what the page is about. */
+@media (min-width: 1320px) {
+  .people.people {
+    column-span: all;
+  }
 }
 
 /* Below two columns, a setting's name starts on the section name's edge. */

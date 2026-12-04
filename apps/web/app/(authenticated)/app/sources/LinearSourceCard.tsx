@@ -136,6 +136,7 @@ export function LinearSourceCard({
 
   return (
     <SourceRow
+      mark={{ letters: "Linear" }}
       name="Linear"
       detail={
         connected ? (status?.workspaceName ?? undefined) : "Finished issues"

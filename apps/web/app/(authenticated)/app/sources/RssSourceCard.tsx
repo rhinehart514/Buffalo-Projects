@@ -81,6 +81,7 @@ export function RssSourceCard({
 
   return (
     <SourceRow
+      mark={{ glyph: "rss" }}
       name="RSS / Atom"
       detail={`${feeds.length} saved`}
       status={{ word: "Paused" }}

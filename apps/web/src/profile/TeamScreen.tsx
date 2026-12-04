@@ -34,7 +34,13 @@ import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam, type SharedWork } from "@/teams/client";
-import type { TeamView } from "@/teams/contracts";
+import type { PendingInvite, TeamView } from "@/teams/contracts";
+
+/** "Dec 11": the day someone joined, or an invite runs out. */
+const DAY = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+});
 
 type Load =
   | { status: "loading" | "error" }
@@ -44,6 +50,8 @@ type Load =
       teams: MyTeam[];
       view: TeamView;
       shared: SharedWork;
+      /** Invites still waiting; null when they couldn't be read. */
+      invites: PendingInvite[] | null;
     };
 
 /**
@@ -62,11 +70,13 @@ export function TeamScreen() {
         setLoad({ status: "none" });
         return;
       }
-      const [view, shared] = await Promise.all([
+      const [view, shared, invites] = await Promise.all([
         teamClient.view(team.id),
         teamClient.shared(team.id),
+        // The people still load if the waiting invites can't be read.
+        teamClient.invites(team.id).catch(() => null),
       ]);
-      setLoad({ status: "ready", teams, view, shared });
+      setLoad({ status: "ready", teams, view, shared, invites });
     } catch {
       setLoad({ status: "error" });
     }
@@ -86,7 +96,9 @@ export function TeamScreen() {
       />
     );
   }
-  const { view, teams, shared } = load;
+  const { view, teams, shared, invites } = load;
+  const nameOf = (uid: string) =>
+    view.members.find((member) => member.uid === uid)?.name ?? null;
   const owner = view.you === "owner";
   return (
     <div className={cn(styles["teamPage"], enter["staged"])}>
@@ -136,71 +148,126 @@ export function TeamScreen() {
         <WorkOnThePage organization={view.organization} />
       ) : null}
 
-      <section className={styles["teamGroup"]} aria-labelledby="team-people">
+      <section
+        className={cn(styles["teamGroup"], own["people"])}
+        aria-labelledby="team-people"
+      >
         <h2 id="team-people" className={styles["groupLabel"]}>
           People <span className={styles["mono"]}>{view.members.length}</span>
         </h2>
-        <Invite teamId={view.team.id} />
-        <div className={own["rows"]}>
-          {view.members.map((member) => {
-            const work =
-              shared.find((part) => part.person.uid === member.uid)?.projects ??
-              [];
+        <Invite teamId={view.team.id} onMade={() => void read()} />
+        <ul className={own["rows"]}>
+          {[...view.members]
+            // The owner first, then everyone in the order they joined.
+            .sort(
+              (a, b) =>
+                Number(b.role === "owner") - Number(a.role === "owner") ||
+                a.joinedAt.localeCompare(b.joinedAt),
+            )
+            .map((member) => {
+              const work =
+                shared.find((part) => part.person.uid === member.uid)
+                  ?.projects ?? [];
+              return (
+                <li key={member.uid} className={own["person"]}>
+                  <Face
+                    person={person(member.name, member.login ?? undefined)}
+                    size={28}
+                  />
+                  <span className={own["who"]}>
+                    <span className={own["name"]}>
+                      {member.name}
+                      {member.uid === me ? (
+                        <span className={own["you"]}> (you)</span>
+                      ) : null}
+                    </span>
+                    <span className={own["says"]}>
+                      {fewNames(work.map((project) => project.name))}
+                    </span>
+                  </span>
+                  <span className={own["role"]}>
+                    {member.role === "owner" ? "Owner" : "Member"}
+                  </span>
+                  <span className={own["when"]}>
+                    <time dateTime={member.joinedAt}>
+                      Joined {DAY.format(new Date(member.joinedAt))}
+                    </time>
+                  </span>
+                  <span className={own["move"]}>
+                    {rowMove(owner, member.role, member.uid, me) ? (
+                      <ConfirmButton
+                        label={member.uid === me ? "Leave" : "Remove"}
+                        confirm={
+                          member.uid === me
+                            ? "Leave team"
+                            : `Remove ${member.name}`
+                        }
+                        keep="Cancel"
+                        onConfirm={() =>
+                          void (async () => {
+                            try {
+                              await teamClient.remove(view.team.id, member.uid);
+                              say({
+                                text:
+                                  member.uid === me
+                                    ? "You left."
+                                    : `${member.name} is off the team.`,
+                                irreversible: true,
+                              });
+                              await read();
+                            } catch {
+                              say({
+                                text:
+                                  member.uid === me
+                                    ? "Couldn’t leave the team. You’re still on it."
+                                    : `Couldn’t remove ${member.name}. They’re still on the team.`,
+                                keep: true,
+                                irreversible: true,
+                              });
+                            }
+                          })()
+                        }
+                      />
+                    ) : null}
+                  </span>
+                </li>
+              );
+            })}
+          {(invites ?? []).map((invite) => {
+            const by = nameOf(invite.invitedBy);
+            const who = invite.label || "Someone with the link";
             return (
-              <div key={member.uid} className={styles["teamRow"]}>
+              <li
+                key={`${invite.createdAt}-${invite.invitedBy}`}
+                className={own["person"]}
+                data-waiting
+              >
                 <Face
-                  person={person(member.name, member.login ?? undefined)}
+                  person={{
+                    name: who,
+                    initials: "",
+                    photo: null,
+                    anyone: true,
+                  }}
                   size={28}
                 />
-                <span className={styles["teamName"]}>{member.name}</span>
-                <span className={styles["mono"]}>
-                  {member.role === "owner" ? "owner" : "member"}
+                <span className={own["who"]}>
+                  <span className={own["name"]}>{who}</span>
+                  <span className={own["says"]}>
+                    {by ? `Invited by ${by}` : "Not joined yet"}
+                  </span>
                 </span>
-                <span
-                  className={cn(styles["teamWork"], own["work"])}
-                  title={work.map((project) => project.name).join(", ")}
-                >
-                  {fewNames(work.map((project) => project.name))}
+                <span className={own["role"]}>Invited</span>
+                <span className={own["when"]}>
+                  <time dateTime={invite.expiresAt}>
+                    Ends {DAY.format(new Date(invite.expiresAt))}
+                  </time>
                 </span>
-                {rowMove(owner, member.role, member.uid, me) ? (
-                  <ConfirmButton
-                    label={member.uid === me ? "Leave" : "Remove"}
-                    confirm={
-                      member.uid === me ? "Leave team" : `Remove ${member.name}`
-                    }
-                    keep="Cancel"
-                    onConfirm={() =>
-                      void (async () => {
-                        try {
-                          await teamClient.remove(view.team.id, member.uid);
-                          say({
-                            text:
-                              member.uid === me
-                                ? "You left."
-                                : `${member.name} is off the team.`,
-                            irreversible: true,
-                          });
-                          await read();
-                        } catch {
-                          say({
-                            text:
-                              member.uid === me
-                                ? "Couldn’t leave the team. You’re still on it."
-                                : `Couldn’t remove ${member.name}. They’re still on the team.`,
-                            keep: true,
-                            irreversible: true,
-                          });
-                        }
-                      })()
-                    }
-                  />
-                ) : (
-                  <span />
-                )}
-              </div>
+                <span className={own["move"]} />
+              </li>
             );
           })}
-        </div>
+        </ul>
       </section>
 
       <TeamProducts />
@@ -286,7 +353,14 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
 }
 
 /** The People head's way to invite: a sheet that makes a link to send. */
-function Invite({ teamId }: { teamId: string }) {
+function Invite({
+  teamId,
+  onMade,
+}: {
+  teamId: string;
+  /** Once the sheet closes, so a new invite shows in the list. */
+  onMade: () => void;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -296,7 +370,13 @@ function Invite({ teamId }: { teamId: string }) {
         </Button>
       </span>
       {open ? (
-        <InviteSheet teamId={teamId} onClose={() => setOpen(false)} />
+        <InviteSheet
+          teamId={teamId}
+          onClose={() => {
+            setOpen(false);
+            onMade();
+          }}
+        />
       ) : null}
     </>
   );

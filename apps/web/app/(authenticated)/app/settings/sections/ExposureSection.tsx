@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { PageState } from "../components/PageState";
 import {
   SettingsInlineAction,
   SettingsLine,
@@ -17,8 +18,7 @@ import { usePublicPagesOpen } from "@/profile/ProfileShell";
 
 /** Who your own choice lets in, once public pages are open. */
 const PAGE_CHOICE = {
-  private: "only you",
-  link: "only people with your link",
+  link: "people with your link",
   public: "anyone",
 } as const;
 
@@ -77,21 +77,28 @@ export function ExposureSection({
         open ? (
           <SettingsLine
             name="Your public page"
-            says="Private. Only you can see it."
+            says={
+              <span className="flex flex-wrap items-baseline gap-x-2">
+                <PageState privacy={page} open={open} />
+                <span>Only you can see it.</span>
+              </span>
+            }
           />
         ) : null
       ) : (
         <SettingsLine
           name="Your public page"
           says={
-            open ? (
-              <>
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <PageState privacy={page} open={open} />
+              {open ? (
                 <Link href={address}>{address}</Link>
-                {` · shows to ${PAGE_CHOICE[page]}`}
-              </>
-            ) : (
-              `Closed for now, like every public page. When they open, yours shows to ${PAGE_CHOICE[page]}.`
-            )
+              ) : (
+                <span>
+                  Shows to {PAGE_CHOICE[page]} once public pages open.
+                </span>
+              )}
+            </span>
           }
         >
           <SettingsInlineAction

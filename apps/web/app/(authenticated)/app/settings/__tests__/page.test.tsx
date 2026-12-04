@@ -162,9 +162,7 @@ it("says public pages are closed, and links to no page, while they are", async (
     Response.json({ builder: { ...builder, privacy: "public" } }),
   );
   render(<SettingsPage />);
-  expect(
-    await screen.findByText(/Closed for now, like every public page/),
-  ).toBeVisible();
+  expect(await screen.findByText(/once public pages open/)).toBeVisible();
   expect(screen.queryByRole("link", { name: "/b/owner" })).toBeNull();
 });
 it("links to your own page once public pages are open", async () => {
@@ -180,7 +178,7 @@ it("links to your own page once public pages are open", async () => {
     "href",
     "/b/owner",
   );
-  expect(screen.queryByText(/Closed for now/)).toBeNull();
+  expect(screen.queryByText(/once public pages open/)).toBeNull();
   expect(screen.getByRole("button", { name: "Keep it private" })).toBeVisible();
 });
 it("keeps a failed load retryable instead of presenting account setup", async () => {

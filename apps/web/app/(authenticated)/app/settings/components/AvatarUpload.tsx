@@ -1,7 +1,13 @@
 "use client";
 
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+} from "react";
 
 import s from "./Settings.module.css";
 import { SettingsInlineAction } from "./SettingsAtoms";
@@ -23,6 +29,8 @@ interface AvatarUploadProps {
   name: string;
   currentAvatarUrl: string;
   onUploadComplete: (url: string) => void;
+  /** Who this is, beside the face: name, handle, the page's state. */
+  children?: ReactNode;
 }
 
 export function AvatarUpload({
@@ -30,6 +38,7 @@ export function AvatarUpload({
   name,
   currentAvatarUrl,
   onUploadComplete,
+  children,
 }: AvatarUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -171,56 +180,47 @@ export function AvatarUpload({
   };
 
   return (
-    <div className={s["picture"]} aria-busy={uploading}>
-      <p className={s["fieldLabel"]}>Picture</p>
-      <div className={s["pictureBody"]}>
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={handleFileSelect}
-          className="hidden"
-          aria-label="Picture file"
+    <div className={s["head"]} aria-busy={uploading}>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={handleFileSelect}
+        className="hidden"
+        aria-label="Picture file"
+      />
+      <Button
+        type="button"
+        variant="surface"
+        onClick={() => inputRef.current?.click()}
+        disabled={uploading}
+        aria-label="Change picture"
+        className={cn("focus-blue", s["faceButton"])}
+      >
+        {/* Their initials sit under the picture, so a missing or slow picture
+          still shows a face. */}
+        <Face
+          size={56}
+          person={{
+            name,
+            initials: initials(name) || "?",
+            photo: displayUrl || null,
+          }}
         />
-
-        <Button
-          type="button"
-          variant="surface"
-          onClick={() => inputRef.current?.click()}
+        {uploading ? (
+          <span className={s["faceProgress"]} role="status" aria-live="polite">
+            {progress}%
+          </span>
+        ) : null}
+      </Button>
+      <div className={s["who"]}>{children}</div>
+      <div className={s["act"]}>
+        <SettingsInlineAction
           disabled={uploading}
-          aria-label="Change picture"
-          className={cn("focus-blue", s["faceButton"])}
+          onClick={() => inputRef.current?.click()}
         >
-          {/* Their initials sit under the picture, so a missing or slow picture
-            still shows a face. */}
-          <Face
-            size={56}
-            person={{
-              name,
-              initials: initials(name) || "?",
-              photo: displayUrl || null,
-            }}
-          />
-          {uploading ? (
-            <span
-              className={s["faceProgress"]}
-              role="status"
-              aria-live="polite"
-            >
-              {progress}%
-            </span>
-          ) : null}
-        </Button>
-
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <SettingsInlineAction
-            disabled={uploading}
-            onClick={() => inputRef.current?.click()}
-          >
-            {uploading ? "Uploading…" : "Upload new picture"}
-          </SettingsInlineAction>
-          <p className={s["note"]}>JPG, PNG or WebP, up to 2 MB.</p>
-        </div>
+          {uploading ? "Uploading…" : "New picture"}
+        </SettingsInlineAction>
       </div>
     </div>
   );

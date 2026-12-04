@@ -1,8 +1,8 @@
 /*
  * Sources: each part is a title, then its sources on one card, a hairline
- * between each. Every source is one row in four columns that line up down
- * the card: its name and a line under it, its state as a word, its one
- * action, and a slot that opens what is under it.
+ * between each. Every source is one row in five columns that line up down
+ * the card: its mark, its name and a line under it, its state as a word over
+ * when it last read, its one action, and a slot that opens what is under it.
  */
 
 .part {
@@ -32,20 +32,8 @@
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
 }
 
-/* Rows drawn by another part of the product: their action lines up with
-   the action column, clear of the slot at the end. */
-.inset[data-flush] {
-  padding-block: 0;
-  padding-inline-end: calc(var(--spacing) * 5 + var(--size-control));
-}
-
 .inset:empty {
   display: none;
-}
-
-/* Rows another part of the product draws into a card get the same hairline. */
-.inset [data-connections] > * + * {
-  border-top: 1px solid var(--color-line);
 }
 
 .row {
@@ -56,8 +44,30 @@
     calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   column-gap: calc(var(--spacing) * 3);
   grid-template-columns:
-    minmax(0, 1fr) calc(var(--spacing) * 28) auto
+    auto minmax(0, 1fr) calc(var(--spacing) * 32) calc(var(--spacing) * 32)
     var(--size-control);
+}
+
+.mark {
+  display: flex;
+}
+
+/* A logo or glyph on the well, the size and shape of an organization's Mark
+   beside a record's name. */
+.tile {
+  display: inline-grid;
+  width: calc(var(--spacing) * 10);
+  height: calc(var(--spacing) * 10);
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  color: var(--color-ink);
+}
+
+.tile svg {
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
 }
 
 .text {
@@ -82,10 +92,27 @@
   white-space: nowrap;
 }
 
-.status {
+.state {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 0.5);
   font-size: var(--text-control);
   line-height: var(--leading-ui);
   white-space: nowrap;
+}
+
+.read {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.never {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
 }
 
 .action {
@@ -118,7 +145,8 @@
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 3);
-  padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+  padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 4)
+    calc(var(--spacing) * 17);
 }
 
 .body[hidden] {
@@ -173,34 +201,51 @@
   font-size: var(--text-control);
 }
 
-/* On a phone the state goes under the name; action and slot stay right. */
+/* On a phone the state goes under the name, on one line; the mark, action
+   and slot stay beside them. */
 @media (max-width: 560px) {
   .row {
     row-gap: calc(var(--spacing) * 0.5);
-    grid-template-columns: minmax(0, 1fr) auto var(--size-control);
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .more:empty {
+    display: none;
+  }
+
+  .mark {
+    grid-column: 1;
+    grid-row: 1 / span 2;
   }
 
   .text {
-    grid-column: 1;
+    grid-column: 2;
     grid-row: 1;
   }
 
-  .status {
-    grid-column: 1;
+  .state {
+    flex-flow: row wrap;
+    align-items: center;
+    column-gap: calc(var(--spacing) * 2);
+    grid-column: 2;
     grid-row: 2;
   }
 
-  .status:empty {
+  .state:empty {
     display: none;
   }
 
   .action {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 1 / span 2;
   }
 
   .more {
-    grid-column: 3;
+    grid-column: 4;
     grid-row: 1 / span 2;
+  }
+
+  .body {
+    padding-inline-start: calc(var(--spacing) * 4);
   }
 }
