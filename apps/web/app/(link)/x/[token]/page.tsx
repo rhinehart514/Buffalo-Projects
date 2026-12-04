@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { Opened } from "./Opened";
 
+import { FormPage } from "@/components/patterns/FormPage";
+
 export const metadata: Metadata = {
   title: "A question for you",
   robots: { index: false, follow: false },
@@ -14,5 +16,9 @@ export default async function ExchangeLinkPage({
 }: {
   params: Promise<{ token: string }>;
 }) {
-  return <Opened token={(await params).token} />;
+  return (
+    <FormPage>
+      <Opened token={(await params).token} />
+    </FormPage>
+  );
 }

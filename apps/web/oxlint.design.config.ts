@@ -30,6 +30,7 @@ const RULES = {
       "\\.test\\.",
       "\\.stories\\.",
       "fieldShared",
+      "buffaloMarkDots",
       "useReturnFocus",
       "Say/",
     ],

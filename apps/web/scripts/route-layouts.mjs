@@ -15,13 +15,19 @@
  * Detail page. route-layouts-intended.json says which layout each route is
  * meant to become; a new route picks one there.
  *
- * A route is done when it renders the layout it is meant to become (Read is
- * DetailPage without its side). The routes not yet there are the baseline,
- * which may only shrink. Shapes that exist in code but are not one of the
- * four are reported, so each can be folded into one.
+ * Index is IndexPage, Detail is DetailPage, Read (Detail without its rail)
+ * is ReadPage or a DetailPage with no side, and Form is FormPage, all in
+ * components/patterns. Workspace is ProfileShell (src/profile): the site's
+ * sidebar around the signed-in field, whose styles belong to the profile
+ * app; it moves to components/patterns once a second domain needs it.
  *
- * A route on Index, Detail or Form gets its title from the layout, so its
- * page.tsx renders no <h1> of its own. Routes that still do are the
+ * A route is done when it renders the layout it is meant to become. The
+ * routes not yet there are the baseline, which may only shrink. Shapes that
+ * exist in code but are not one of the four are reported, so each can be
+ * folded into one.
+ *
+ * A route on Index, Detail, Read or Form gets its title from the layout, so
+ * its page.tsx renders no <h1> of its own. Routes that still do are the
  * baseline's ownTitle list, which may only shrink.
  *
  *   node scripts/route-layouts.mjs           # report and check against the baseline
@@ -44,7 +50,8 @@ const INTENDED = path.join(WEB_ROOT, "scripts/route-layouts-intended.json");
 export const LIBRARY_LAYOUTS = {
   Index: "IndexPage",
   Detail: "DetailPage",
-  Workspace: null,
+  Read: "ReadPage",
+  Workspace: "ProfileShell",
   Form: "FormPage",
 };
 
@@ -52,7 +59,6 @@ export const LIBRARY_LAYOUTS = {
  * its rail), or a route that is none of them on purpose. */
 export const INTENDED_LAYOUTS = [
   ...Object.keys(LIBRARY_LAYOUTS),
-  "Read",
   "Home",
   "Special",
   "Retire",
@@ -172,11 +178,11 @@ function stripBraces(props) {
 
 /** Layouts whose component renders the page title (and its crumbs), so a
  * page on one must not render its own. */
-export const TITLED_LAYOUTS = ["Index", "Detail", "Form"];
+export const TITLED_LAYOUTS = ["Index", "Detail", "Read", "Form"];
 
 /** The fix a page with its own title gets. */
 export const OWN_TITLE_FIX =
-  "pass the title to the layout (IndexPage title, DetailHead title, FormPage title)";
+  "pass the title to the layout (IndexPage title, DetailHead title, ReadPage title, FormPage title)";
 
 /** Whether a route's page.tsx, on its own, renders a literal <h1>. Imported
  * components are not read: a layout's own heading lives in them. */
@@ -198,8 +204,9 @@ export function layoutFor(intended) {
 }
 
 /** Whether a route renders the layout route-layouts-intended.json names. A
- * Read route renders DetailPage with no side rail. */
+ * Read route renders ReadPage, or DetailPage with no side rail. */
 export function onIntended({ layouts, read }, intended) {
+  if (intended === "Read" && layouts.includes("Read")) return true;
   if (!layouts.includes(layoutFor(intended))) return false;
   return intended !== "Read" || read;
 }
@@ -324,7 +331,7 @@ if (isMain) {
         .map(([l, c]) => `${l}: <${c}>`)
         .join(
           ", ",
-        )}; Read is <DetailPage> without side) or, until its component exists, record the route with --write and say why in the commit.`,
+        )}; or <DetailPage> without side for Read) or, until its component exists, record the route with --write and say why in the commit.`,
     );
     process.exit(1);
   }

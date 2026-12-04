@@ -4,13 +4,9 @@
     "/admin",
     "/admin/actions",
     "/admin/intelligence",
-    "/app",
     "/app/[projectId]",
-    "/app/connect/[organization]",
     "/app/profile-preview",
-    "/app/project/[owner]/[name]",
     "/app/sources",
-    "/app/team",
     "/chat",
     "/field"
   ],

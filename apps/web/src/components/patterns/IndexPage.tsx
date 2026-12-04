@@ -19,6 +19,13 @@ export interface IndexCrumb extends PageCrumb {
   readonly href: string;
 }
 
+/** One filter chip in the toolbar: a link to the list narrowed to it. */
+export interface IndexFilter {
+  readonly href: string;
+  readonly label: string;
+  readonly count?: number | undefined;
+}
+
 export interface IndexJump {
   readonly id: string;
   readonly label: string;
@@ -38,6 +45,9 @@ export function IndexPage({
   actions = null,
   photo = null,
   jump = [],
+  filters = [],
+  filtersLabel = "Filters",
+  currentFilter,
   aside = null,
   more = null,
   structuredData = null,
@@ -54,6 +64,12 @@ export function IndexPage({
   photo?: ReactNode;
   /** Sections a person can jump to, such as days; shown when there are two or more. */
   jump?: readonly IndexJump[];
+  /** Ways to narrow the list, as filter chips in a toolbar above it. */
+  filters?: readonly IndexFilter[];
+  /** What the chips are, for assistive tech: "Event topics". */
+  filtersLabel?: string;
+  /** The chip this page already is, by its href. */
+  currentFilter?: string | undefined;
   /** Facts and related pages, beside the listings when there is room. */
   aside?: ReactNode;
   /** Answers, link lists and notes after the listings. */
@@ -62,7 +78,7 @@ export function IndexPage({
   children: ReactNode;
 }) {
   return (
-    <div className={cn(styles["page"], "bp-system")}>
+    <div className={cn(styles["page"], "bp-system")} data-layout="index">
       {structuredData ? (
         <script
           type="application/ld+json"
@@ -80,6 +96,28 @@ export function IndexPage({
           {photo}
         </PageHead>
         <div className={styles["listings"]}>
+          {filters.length > 0 ? (
+            <nav aria-label={filtersLabel} className={styles["toolbar"]}>
+              <ul>
+                {filters.map((filter) => (
+                  <li key={filter.href}>
+                    <Link
+                      href={filter.href}
+                      className={styles["chip"]}
+                      aria-current={
+                        filter.href === currentFilter ? "page" : undefined
+                      }
+                    >
+                      {filter.label}
+                      {filter.count === undefined ? null : (
+                        <span>{filter.count.toLocaleString("en-US")}</span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
           {jump.length > 1 ? (
             <nav aria-label="Jump to" className={styles["jump"]}>
               <ol>

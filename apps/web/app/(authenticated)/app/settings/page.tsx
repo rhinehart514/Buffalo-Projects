@@ -341,79 +341,85 @@ export default function SettingsPage() {
   return (
     <FormPage align="top" title="Settings">
       <div className="flex flex-col gap-6 pb-12">
-      {!originalBuilder && (loading || authLoading) ? (
-        <SettingsWaiting what="settings" rows={4} />
-      ) : !user ? (
-        <Link href="/signin?redirect=%2Fapp%2Fsettings" className={fi["quiet"]}>
-          Sign in to open settings
-        </Link>
-      ) : error && !originalBuilder ? (
-        <div role="alert" className="flex flex-col items-start gap-2">
-          <p className="text-body text-ink-2">{error}</p>
-          <Button variant="secondary" onClick={() => setAttempt((v) => v + 1)}>
-            Try again
+        {!originalBuilder && (loading || authLoading) ? (
+          <SettingsWaiting what="settings" rows={4} />
+        ) : !user ? (
+          <Link
+            href="/signin?redirect=%2Fapp%2Fsettings"
+            className={fi["quiet"]}
+          >
+            Sign in to open settings
+          </Link>
+        ) : error && !originalBuilder ? (
+          <div role="alert" className="flex flex-col items-start gap-2">
+            <p className="text-body text-ink-2">{error}</p>
+            <Button
+              variant="secondary"
+              onClick={() => setAttempt((v) => v + 1)}
+            >
+              Try again
+            </Button>
+          </div>
+        ) : !originalBuilder ? (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              void ensureOwnBuilder()
+                .catch(() => false)
+                .then((made) => {
+                  if (made) {
+                    setAttempt((value) => value + 1);
+                  } else {
+                    setError("Couldn’t set up your account. Try again.");
+                  }
+                });
+            }}
+          >
+            Set up your account
           </Button>
-        </div>
-      ) : !originalBuilder ? (
-        <Button
-          variant="secondary"
-          onClick={() => {
-            void ensureOwnBuilder()
-              .catch(() => false)
-              .then((made) => {
-                if (made) {
-                  setAttempt((value) => value + 1);
-                } else {
-                  setError("Couldn’t set up your account. Try again.");
+        ) : (
+          <>
+            <SectionCard id="account" title="Account">
+              <IdentitySection
+                builder={originalBuilder}
+                onSaved={setOriginalBuilder}
+              />
+              <AccountSection
+                userEmail={originalBuilder.email ?? user.email}
+                onChangeEmail={handleChangeEmail}
+                onChangePassword={handleChangePassword}
+                onSignOut={async () => {
+                  await signOut();
+                  router.replace("/");
+                }}
+              />
+              <ExposureSection
+                builder={originalBuilder}
+                onSaved={setOriginalBuilder}
+              />
+            </SectionCard>
+            {/* Vouches are frozen: shown only to someone with one to manage. */}
+            {hasVouches || vouchesAsked ? <VouchesSection /> : null}
+            <AlertsSection />
+            <DangerSection onDelete={() => setDeleteOpen(true)} />
+            <DeleteAccountDialog
+              open={deleteOpen}
+              onOpenChange={(open) => {
+                setDeleteOpen(open);
+                if (!open) {
+                  setDeleteConfirmText("");
                 }
-              });
-          }}
-        >
-          Set up your account
-        </Button>
-      ) : (
-        <>
-          <SectionCard id="account" title="Account">
-            <IdentitySection
-              builder={originalBuilder}
-              onSaved={setOriginalBuilder}
-            />
-            <AccountSection
-              userEmail={originalBuilder.email ?? user.email}
-              onChangeEmail={handleChangeEmail}
-              onChangePassword={handleChangePassword}
-              onSignOut={async () => {
-                await signOut();
-                router.replace("/");
               }}
+              builderHandle={originalBuilder.handle ?? ""}
+              confirmText={deleteConfirmText}
+              setConfirmText={setDeleteConfirmText}
+              onConfirm={() => {
+                void handleDelete();
+              }}
+              deleting={deleting}
             />
-            <ExposureSection
-              builder={originalBuilder}
-              onSaved={setOriginalBuilder}
-            />
-          </SectionCard>
-          {/* Vouches are frozen: shown only to someone with one to manage. */}
-          {hasVouches || vouchesAsked ? <VouchesSection /> : null}
-          <AlertsSection />
-          <DangerSection onDelete={() => setDeleteOpen(true)} />
-          <DeleteAccountDialog
-            open={deleteOpen}
-            onOpenChange={(open) => {
-              setDeleteOpen(open);
-              if (!open) {
-                setDeleteConfirmText("");
-              }
-            }}
-            builderHandle={originalBuilder.handle ?? ""}
-            confirmText={deleteConfirmText}
-            setConfirmText={setDeleteConfirmText}
-            onConfirm={() => {
-              void handleDelete();
-            }}
-            deleting={deleting}
-          />
-        </>
-      )}
+          </>
+        )}
       </div>
     </FormPage>
   );

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { readConnectProject } from "./read";
 import { ConnectProjectScreen } from "./screen";
 
+import { ProfileShell } from "@/profile/ProfileShell";
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -30,23 +32,25 @@ export default async function ConnectProjectPage({
   }
   const { organization, offering } = result;
   return (
-    <ConnectProjectScreen
-      organization={{
-        id: organization.id,
-        slug: organization.slug,
-        displayName: organization.displayName,
-      }}
-      brief={
-        offering
-          ? {
-              source: "offering" as const,
-              id: offering.id,
-              title: offering.title,
-              description: offering.description,
-              deadline: offering.deadline,
-            }
-          : null
-      }
-    />
+    <ProfileShell>
+      <ConnectProjectScreen
+        organization={{
+          id: organization.id,
+          slug: organization.slug,
+          displayName: organization.displayName,
+        }}
+        brief={
+          offering
+            ? {
+                source: "offering" as const,
+                id: offering.id,
+                title: offering.title,
+                description: offering.description,
+                deadline: offering.deadline,
+              }
+            : null
+        }
+      />
+    </ProfileShell>
   );
 }

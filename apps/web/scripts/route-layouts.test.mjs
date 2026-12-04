@@ -56,6 +56,15 @@ describe("route-layouts", () => {
     assert.equal(onIntended(without, "Read"), true);
   });
 
+  it("reads DetailPage as the Detail layout and ReadPage as Read", () => {
+    assert.deepEqual(layoutsOf(["<DetailPage trail={[]} />"]).layouts, [
+      "Detail",
+    ]);
+    const reading = layoutsOf(["<ReadPage title={t}>{body}</ReadPage>"]);
+    assert.deepEqual(reading.layouts, ["Read"]);
+    assert.equal(onIntended(reading, "Read"), true);
+  });
+
   it("names a Library layout once its component is registered", () => {
     const before = LIBRARY_LAYOUTS.Workspace;
     LIBRARY_LAYOUTS.Workspace = "WorkspaceLayout";
@@ -77,7 +86,7 @@ describe("route-layouts", () => {
   it("fails a page on a titled layout that renders its own <h1>", () => {
     const page =
       "export default () => <FormPage><h1 className={s.title}>Settings</h1></FormPage>;";
-    for (const layout of ["Index", "Detail", "Form"]) {
+    for (const layout of ["Index", "Detail", "Read", "Form"]) {
       assert.equal(doublesTitle({ layouts: [layout] }, page), true, layout);
     }
   });
@@ -96,10 +105,11 @@ describe("route-layouts", () => {
     assert.equal(doublesTitle({ layouts: [] }, "<h1>Home</h1>"), false);
   });
 
-  it("has exactly the four layouts", () => {
+  it("has the four layouts, and Read as Detail without its rail", () => {
     assert.deepEqual(Object.keys(LIBRARY_LAYOUTS), [
       "Index",
       "Detail",
+      "Read",
       "Workspace",
       "Form",
     ]);

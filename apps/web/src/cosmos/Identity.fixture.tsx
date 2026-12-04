@@ -2,7 +2,7 @@
 
 import { FixtureSection, Screen } from "./FixtureSection";
 
-import { AgentFace } from "@/components/ui/AgentFace";
+import { BuffaloMark } from "@/components/ui/BuffaloMark";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { Face, type FacePerson } from "@/components/ui/Face";
 import { Mark } from "@/components/ui/Mark";
@@ -21,7 +21,8 @@ const people: readonly FacePerson[] = [
 ];
 
 const faceSizes = [18, 22, 24, 28, 44, 56, 96] as const;
-const agentSizes = [18, 20, 24, 28] as const;
+const brandSizes = ["sm", "md", "lg"] as const;
+const agentStates = ["idle", "working", "waiting", "done"] as const;
 const thumbSizes = ["row", "tile", "cover"] as const;
 const markSizes = ["sm", "md", "lg"] as const;
 /** Real logos we hold, from public/: a wordmark and a square icon. */
@@ -52,12 +53,19 @@ function Identity() {
         </div>
       </FixtureSection>
 
-      <FixtureSection title="AgentFace: every size, and working">
-        <div className="flex flex-wrap items-center gap-4">
-          {agentSizes.map((size) => (
-            <AgentFace key={size} size={size} />
+      <FixtureSection
+        title="BuffaloMark: the brand and every agent"
+        note="Traced from the rocket SVG. Working fires the flames in turn; waiting needs a person; done is finished."
+      >
+        <div className="grid gap-4">
+          {brandSizes.map((size) => (
+            <div key={size} className="flex flex-wrap items-center gap-4">
+              {agentStates.map((state) => (
+                <BuffaloMark key={state} size={size} state={state} />
+              ))}
+              <BuffaloMark size={size} tile={false} />
+            </div>
           ))}
-          <AgentFace size={28} working />
         </div>
       </FixtureSection>
 

@@ -6,6 +6,7 @@ import {
   jobsEditionMetadata,
 } from "../../_components/JobsEditionReport";
 
+import { ReadPage } from "@/components/patterns/ReadPage";
 import {
   findJobsEdition,
   incomparablePreviousEdition,
@@ -35,15 +36,17 @@ export default async function BuffaloJobsEdition({ params }: Props) {
     notFound();
   }
   return (
-    <JobsEditionReport
-      edition={edition}
-      notComparableWith={incomparablePreviousEdition(edition)}
-      after={
-        <JobsEditionArchive
-          editions={JOBS_EDITIONS}
-          current={edition.edition}
-        />
-      }
-    />
+    <ReadPage>
+      <JobsEditionReport
+        edition={edition}
+        notComparableWith={incomparablePreviousEdition(edition)}
+        after={
+          <JobsEditionArchive
+            editions={JOBS_EDITIONS}
+            current={edition.edition}
+          />
+        }
+      />
+    </ReadPage>
   );
 }

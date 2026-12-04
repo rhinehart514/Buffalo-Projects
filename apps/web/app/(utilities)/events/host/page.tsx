@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { HostEvent } from "./HostEvent";
 
+import { FormPage } from "@/components/patterns/FormPage";
+
 export const metadata: Metadata = {
   title: "Host an event",
   description:
@@ -10,5 +12,9 @@ export const metadata: Metadata = {
 };
 
 export default function HostEventPage() {
-  return <HostEvent />;
+  return (
+    <FormPage wide>
+      <HostEvent />
+    </FormPage>
+  );
 }

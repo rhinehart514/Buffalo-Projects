@@ -11,16 +11,24 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
-import { Home, Plus, Settings, UserRound, Users } from "@/icons";
+import {
+  BookmarkSimple,
+  Home,
+  Plus,
+  Settings,
+  UserRound,
+  Users,
+} from "@/icons";
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
 const WORK_HREF = "/app";
 const SETTINGS_HREF = "/app/settings";
 
-// Signed out there is no Home to go to, so the menu is the door plus the two
-// organization doors; signed in it adds Home.
+// Signed out there is no Home to go to, so the menu is the door, what you
+// saved and the two organization doors; signed in it adds Home.
 const ORGANIZATION_PLACES = [
+  { href: "/?saved=1", label: "Saved", icon: BookmarkSimple },
   { href: "/organizations", label: "Organizations", icon: Users },
   { href: "/organizations/add", label: "Register an organization", icon: Plus },
 ] as const;

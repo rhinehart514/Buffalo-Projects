@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { QuestionScreen } from "@/exchanges/ui/QuestionScreen";
 
 export const metadata: Metadata = {
@@ -14,5 +15,9 @@ export default async function QuestionPage({
 }: {
   params: Promise<{ token: string }>;
 }) {
-  return <QuestionScreen token={(await params).token} />;
+  return (
+    <FormPage>
+      <QuestionScreen token={(await params).token} />
+    </FormPage>
+  );
 }
