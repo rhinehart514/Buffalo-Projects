@@ -2,12 +2,24 @@ const { fetch, AbortSignal } = globalThis;
 
 export const PUBLIC_MCP = "https://buffaloprojects.com/mcp";
 
-async function rpc(method, params, { fetcher = fetch, timeout = 15000 } = {}) {
+/**
+ * Our own tools (the Slack bot, scripts) name themselves in this header so
+ * `pnpm mcp:usage` can count them apart from everyone else's agents. It only
+ * labels usage logs; it grants nothing.
+ */
+export const FIRST_PARTY_CLIENT_HEADER = "x-buffalo-client";
+
+async function rpc(
+  method,
+  params,
+  { fetcher = fetch, timeout = 15000, client = "buffalo-projects" } = {},
+) {
   const response = await fetcher(PUBLIC_MCP, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json, text/event-stream",
+      [FIRST_PARTY_CLIENT_HEADER]: client,
     },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     signal: AbortSignal.timeout(timeout),

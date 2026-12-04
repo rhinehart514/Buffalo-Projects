@@ -22,10 +22,19 @@ const handler = createOutboundRedirect({
   record,
 });
 
+// What a browser sends when a person follows a link.
+const NAVIGATION = {
+  "sec-fetch-mode": "navigate",
+  "sec-fetch-dest": "document",
+  "sec-fetch-user": "?1",
+};
+
 function call(kind: string, id: string, query = "", userAgent = BROWSER) {
   return handler(
     new Request(`https://buffaloprojects.com/go/${kind}/${id}${query}`, {
-      headers: userAgent ? { "user-agent": userAgent } : {},
+      headers: userAgent
+        ? { "user-agent": userAgent, ...NAVIGATION }
+        : NAVIGATION,
     }),
     { params: Promise.resolve({ kind, id }) },
   );
@@ -110,6 +119,60 @@ describe("GET /go/[kind]/[id]", () => {
     const response = await call("event", "night", "", "Googlebot/2.1");
     expect(response.status).toBe(302);
     expect(record).not.toHaveBeenCalled();
+  });
+
+  it("redirects requests without Sec-Fetch-Mode without counting them", async () => {
+    job = jobWith("https://jobs.acme.example/apply/1");
+    // App Hosting gives the app "Google" as every user agent, so a crawler
+    // or script looks like this: no fetch metadata, nothing to filter on.
+    const response = await handler(
+      new Request("https://buffaloprojects.com/go/job/acme-1", {
+        headers: { "user-agent": "Google" },
+      }),
+      { params: Promise.resolve({ kind: "job", id: "acme-1" }) },
+    );
+    expect(response.status).toBe(302);
+    expect(record).not.toHaveBeenCalled();
+  });
+
+  it("waits for the count, but never longer than its budget", async () => {
+    job = jobWith("https://jobs.acme.example/apply/1");
+    let finished = false;
+    const counted = createOutboundRedirect({
+      resolve: (request) =>
+        resolveOutboundDestination(request, {
+          findJob,
+          findEvent: () => event,
+        }),
+      record: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        finished = true;
+      },
+    });
+    const params = { params: Promise.resolve({ kind: "job", id: "acme-1" }) };
+    const url = "https://buffaloprojects.com/go/job/acme-1";
+    await counted(
+      new Request(url, { headers: { "user-agent": BROWSER, ...NAVIGATION } }),
+      params,
+    );
+    expect(finished).toBe(true);
+
+    const stuck = createOutboundRedirect({
+      resolve: (request) =>
+        resolveOutboundDestination(request, {
+          findJob,
+          findEvent: () => event,
+        }),
+      record: () => new Promise<void>(() => {}),
+      countBudgetMs: 10,
+    });
+    const response = await stuck(
+      new Request(url, { headers: { "user-agent": BROWSER, ...NAVIGATION } }),
+      {
+        params: Promise.resolve({ kind: "job", id: "acme-1" }),
+      },
+    );
+    expect(response.status).toBe(302);
   });
 
   it("redirects HEAD, prefetch and non-navigation loads without counting them", async () => {
