@@ -76,13 +76,13 @@ function Row({
           </span>
         ) : null}
       </div>
+      <div className={styles["stageCell"]} role="cell">
+        {row.product ? <StageCell product={row.product} /> : null}
+      </div>
       <div className={styles["sharedCell"]} role="cell">
         {row.projectId && row.sharing.level ? (
           <LevelMenu row={row} actions={actions} />
         ) : null}
-      </div>
-      <div className={styles["stageCell"]} role="cell">
-        {row.product ? <StageCell product={row.product} /> : null}
       </div>
       {results.map((column, at) => {
         const cell = row.results[at];
@@ -174,7 +174,7 @@ export function ProjectsScreen({
         style={{ "--results": model.results.length } as CSSProperties}
       >
         <div className={styles["columns"]} role="row">
-          {["Project", "Who can see", "Stage"].map((label) => (
+          {["Project", "Stage", "Who can see"].map((label) => (
             <span key={label} role="columnheader">
               {label}
             </span>
@@ -203,7 +203,7 @@ export function ProjectsScreen({
               type="button"
               className={styles["quiet"]}
               data-size="small"
-              aria-label="Add a column"
+              aria-label={unchecked ? undefined : "Add a column"}
               aria-expanded={addingCheck}
               onClick={() => {
                 // One popover at a time: "Add a column" closes a result's.
@@ -212,6 +212,8 @@ export function ProjectsScreen({
               }}
             >
               <Icon name="plus" size={14} />
+              {/* With no columns yet, the plus says what it adds. */}
+              {unchecked ? "Add a column" : null}
             </button>
             <AnimatePresence>
               {addingCheck ? (

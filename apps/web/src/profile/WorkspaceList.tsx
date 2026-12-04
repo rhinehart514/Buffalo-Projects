@@ -15,7 +15,7 @@ import styles from "./WorkspaceList.module.css";
 import { listRows, stageReached } from "./WorkspaceModel";
 
 import { say } from "@/components/patterns/Say/say";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
@@ -209,20 +209,27 @@ export function WorkspaceList({
         <Heading className={styles["title"]}>Projects</Heading>
         <div className={styles["tools"]}>
           {empty ? null : (
-            <Link href="/app?display=results" className={styles["quiet"]}>
-              Results
-            </Link>
+            <Tooltip label="Every project by its checks">
+              <ButtonLink
+                variant="ghost"
+                size="sm"
+                render={<Link href="/app?display=results" />}
+              >
+                Results
+              </ButtonLink>
+            </Tooltip>
           )}
           <Tooltip label="New project (n)">
             <Button
               variant="ghost"
-              size="icon"
+              size="sm"
               aria-label="New project"
               aria-keyshortcuts="n"
               aria-expanded={naming || empty}
               onClick={() => setNaming(true)}
             >
-              <Icon name="plus" />
+              <Icon name="plus" size={14} />
+              New
             </Button>
           </Tooltip>
         </div>

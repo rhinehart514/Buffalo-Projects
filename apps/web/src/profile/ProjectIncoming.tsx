@@ -157,8 +157,11 @@ function ResponseRow({
   return (
     <li>
       <div className={bold["row"]}>
-        <span className={bold["rowKind"]}>{response.subject}</span>
+        <span className={bold["rowKind"]}>Response</span>
         <span className={bold["rowName"]}>{response.senderName}</span>
+        <span className={bold["rowMeta"]} title={response.subject}>
+          to {response.subject}
+        </span>
         <span className={bold["rowStatus"]} data-tone={state.tone}>
           {state.word}
         </span>
@@ -173,6 +176,7 @@ function ResponseRow({
                   <Button
                     variant="ghost"
                     size="xs"
+                    className={bold["rowMore"]}
                     aria-label={`More for ${response.senderName}’s response`}
                   />
                 }
@@ -210,7 +214,9 @@ function ResponseRow({
               }
             />
           </span>
-        ) : null}
+        ) : (
+          <span className={bold["rowMoves"]} aria-hidden />
+        )}
       </div>
       <p className={bold["rowNote"]}>{response.message}</p>
       {response.reply ? (
@@ -285,6 +291,7 @@ function InviteRow({ invite }: { invite: PendingInviteView }) {
       <span className={bold["rowStatus"]}>
         Invited, until {day(invite.expiresAt)}
       </span>
+      <span className={bold["rowMoves"]} aria-hidden />
     </li>
   );
 }

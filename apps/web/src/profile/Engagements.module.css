@@ -36,6 +36,12 @@
   border-radius: var(--radius-control);
 }
 
+/* A hairline between engagements, as wide as their words. */
+.row + .row {
+  background: linear-gradient(var(--color-line), var(--color-line)) top center /
+    calc(100% - 16px) 1px no-repeat;
+}
+
 .head {
   display: flex;
   align-items: baseline;

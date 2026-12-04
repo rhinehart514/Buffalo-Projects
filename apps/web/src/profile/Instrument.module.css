@@ -1456,8 +1456,29 @@ a.name:focus-visible,
  * presses into the field on hover and opens its result under the row.
  */
 .resultsTable {
-  --cols: minmax(180px, 1fr) 112px minmax(120px, 160px)
-    repeat(var(--results), minmax(128px, 168px)) 44px;
+  --cols: minmax(220px, 320px) minmax(200px, 280px) 128px
+    repeat(var(--results), minmax(128px, 168px)) minmax(44px, 1fr);
+}
+
+/* One hairline between projects; the plus column takes what is left. */
+.resultsTable > .row + .row {
+  border-top: 1px solid var(--color-line);
+  border-radius: 0;
+}
+
+.resultsTable > .columns {
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* Stage on one line: the steps, the word, then what proves it, cut short. */
+.resultsTable .stageCell > span {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.resultsTable .stageCell > span > span:last-child {
+  min-width: 0;
 }
 
 /* A result head is two lines (the check, who ran it): every head sits on the
@@ -1472,13 +1493,14 @@ a.name:focus-visible,
 }
 
 .resultsTable > .columns > .addColumn {
+  justify-content: flex-start;
   padding-block-end: 0;
-  padding-inline: 0;
+  padding-inline: 8px 0;
 }
 
-/* No check has posted yet: no result columns, just the plus. */
+/* No check has posted yet: no result columns, and the plus says what it adds. */
 .resultsTable[data-empty-results] {
-  --cols: minmax(180px, 1fr) 112px minmax(148px, 192px) 44px;
+  --cols: minmax(220px, 320px) minmax(200px, 280px) 128px minmax(44px, 1fr);
 }
 
 .result {
@@ -1969,6 +1991,27 @@ a.name:focus-visible,
 
   .resultsTable .row > .resultSpacer {
     display: none;
+  }
+
+  /* A phone: the project on its own line, its stage and who can see it
+     under it, then each result. */
+  .resultsTable,
+  .resultsTable[data-empty-results] {
+    --cols: minmax(0, 1fr) auto;
+  }
+
+  .resultsTable .row > .project {
+    grid-column: 1 / -1;
+    padding-block: 8px 0;
+  }
+
+  .resultsTable .row > .resultCell {
+    grid-column: 1 / -1;
+  }
+
+  .resultsTable > .columns > .addColumn {
+    display: flex;
+    margin-inline-start: auto;
   }
 }
 
@@ -2989,6 +3032,8 @@ a.name:focus-visible,
   }
 
   .workspaceItem {
+    /* The open project lays out by the room its pane has, not the window's. */
+    container-type: inline-size;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 0 var(--page-gutter) var(--page-bottom);
