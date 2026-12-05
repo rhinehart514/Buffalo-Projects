@@ -132,6 +132,8 @@ export function eventStructuredData(input: EventStructuredDataInput) {
 export interface EndedEventStructuredDataInput {
   readonly pageUrl: string;
   readonly name: string;
+  /** The source's own description when it was kept, else a sentence of the facts below. */
+  readonly description: string;
   readonly host: string;
   readonly venue: string;
   /** The day it took place. The source's start time was not kept. */
@@ -142,10 +144,11 @@ export interface EndedEventStructuredDataInput {
 }
 
 /**
- * An event that already happened. The start date stays in the past and no
- * eventStatus is claimed: the source never said the event was scheduled,
- * cancelled or moved after it ended. Without an in-person venue there is no
- * Event node, as for upcoming events.
+ * An event that already happened. The start date stays in the past. Its
+ * status is EventScheduled, Google's default when the field is absent: an
+ * event its source withdrew or cancelled before its date has no ended page,
+ * so every page here is one that stayed listed through its date. Without an
+ * in-person venue there is no Event node, as for upcoming events.
  */
 export function endedEventStructuredData(input: EndedEventStructuredDataInput) {
   if (!hasPhysicalVenue(input.venue)) {
@@ -160,7 +163,9 @@ export function endedEventStructuredData(input: EndedEventStructuredDataInput) {
     "@type": "Event",
     "@id": `${input.pageUrl}#event`,
     name: input.name,
+    description: input.description,
     startDate: input.date,
+    eventStatus: "https://schema.org/EventScheduled",
     ...eventLocation(input.venue, url, input.host),
     organizer: { "@type": "Organization", ...organizer },
     url: input.pageUrl,

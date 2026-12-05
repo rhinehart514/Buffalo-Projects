@@ -276,9 +276,15 @@ function EndedEventListing({
   const links = endedEventLinks(ended, context.events, today, past);
   const hostRecord = hostHistory(ended.host, context.events, today, past);
   const dateLabel = longEventDate(ended.date);
+  const kept = context.records.find((record) => record.id === ended.id);
   const eventSchema = endedEventStructuredData({
     pageUrl,
     name: ended.name,
+    description:
+      (kept && sourceDescription(kept)) ??
+      `${ended.name} took place on ${dateLabel}${
+        place && place.label !== "Online" ? ` at ${place.label}` : ""
+      }, hosted by ${ended.host}.`,
     host: ended.host,
     venue: ended.venue ?? "",
     date: ended.date,

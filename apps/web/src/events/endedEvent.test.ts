@@ -122,16 +122,22 @@ describe("endedEventStructuredData", () => {
     pageUrl:
       "https://buffaloprojects.com/events/blue-october-foiled-2026-11-11",
     name: "Blue October",
+    description:
+      "Blue October took place on November 11, 2026 at Buffalo RiverWorks, hosted by Buffalo RiverWorks.",
     host: "Buffalo RiverWorks",
     venue: "Buffalo RiverWorks, 359 Ganson St, Buffalo, NY 14203",
     date: "2026-11-11",
     sourceUrl: "https://example.org/blue-october",
   };
 
-  it("keeps the start date in the past and claims no status", () => {
+  it("keeps the start date in the past with the fields Google asks for", () => {
     const node = endedEventStructuredData(input);
-    expect(node).toMatchObject({ "@type": "Event", startDate: "2026-11-11" });
-    expect(node).not.toHaveProperty("eventStatus");
+    expect(node).toMatchObject({
+      "@type": "Event",
+      startDate: "2026-11-11",
+      description: input.description,
+      eventStatus: "https://schema.org/EventScheduled",
+    });
     expect(node).not.toHaveProperty("offers");
   });
 
