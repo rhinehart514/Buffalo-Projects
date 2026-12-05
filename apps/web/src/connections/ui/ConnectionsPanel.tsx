@@ -7,7 +7,6 @@ import {
   type ConnectionProvider,
   type ConnectionView,
 } from "@buffalo/schema";
-import Link from "next/link";
 import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 
 import {
@@ -16,6 +15,7 @@ import {
   type MyProject,
 } from "./connectionsApi";
 
+import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";

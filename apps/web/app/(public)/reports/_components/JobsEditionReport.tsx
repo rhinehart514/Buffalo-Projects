@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
 import { CopyCitation } from "./CopyCitation";
@@ -8,6 +7,7 @@ import post from "./JobsEditionPost.module.css";
 import { ReportCorrections } from "./ReportCorrections";
 import { MOTION_GATE, ReportMotion } from "./ReportMotion";
 
+import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
 import type { Sector, SourceTier } from "@/jobs/schema";

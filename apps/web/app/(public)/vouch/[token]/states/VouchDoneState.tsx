@@ -1,10 +1,10 @@
 "use client";
 
 import { m, useReducedMotion } from "motion/react";
-import Link from "next/link";
 
 import { Card, Shell } from "../VouchShell";
 
+import { Link } from "@/components/common/Link";
 import { useClipboard } from "@/components/common/useClipboard";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CheckCircle2 } from "@/icons";

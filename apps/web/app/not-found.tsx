@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import styles from "./not-found.module.css";
 
+import { Link } from "@/components/common/Link";
 import { PublicShell } from "@/components/public/PublicShell";
 import { PublicShellFooter } from "@/components/public/PublicShellFooter";
 import { PublicThemeProvider } from "@/components/public/PublicThemeProvider";

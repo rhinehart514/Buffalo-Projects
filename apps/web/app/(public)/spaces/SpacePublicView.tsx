@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import styles from "./SpaceRecord.module.css";
 
+import { Link } from "@/components/common/Link";
 import {
   DetailHead,
   DetailPage,

@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import styles from "./OrganizationForms.module.css";
 
+import { Link } from "@/components/common/Link";
 import { Mark } from "@/components/ui/Mark";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import { organizationMark } from "@/organizations/marks";

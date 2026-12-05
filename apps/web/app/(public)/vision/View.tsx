@@ -1,5 +1,4 @@
 import { JetBrains_Mono } from "next/font/google";
-import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import {
@@ -16,6 +15,7 @@ import { Pieces } from "./Pieces";
 import { BarSignup, ListSignup } from "./Waitlist";
 
 import type { BuildSeasonPieceId } from "@/buildSeason/pieces";
+import { Link } from "@/components/common/Link";
 import { SplitFlap } from "@/components/public/cohort/SplitFlap";
 import { cn } from "@/lib/utils";
 

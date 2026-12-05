@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 
 import { Providers } from "../providers";
 
+import { Link } from "@/components/common/Link";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { profilesBetaGates } from "@/domain/profilesBeta";
 import {

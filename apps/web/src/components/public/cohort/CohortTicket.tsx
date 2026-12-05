@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
-
 import styles from "./CohortTicket.module.css";
 import { SplitFlap } from "./SplitFlap";
 import { useCohortMembership } from "./useCohortMembership";
 import { useNextNight } from "./useNextNight";
 
+import { Link } from "@/components/common/Link";
 import { ButtonLink } from "@/components/ui/Button";
 import { ArrowRight, CalendarPlus, MapPin } from "@/icons";
 import {

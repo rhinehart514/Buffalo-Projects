@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
 import { ADMIN_PANEL_CLASS } from "../components/AdminAtoms";
 
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { getIdToken } from "@/lib/http/getIdToken";
 import {

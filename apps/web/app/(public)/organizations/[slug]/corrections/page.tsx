@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CorrectionsPreview } from "../../FormPreview";
 import styles from "../../OrganizationForms.module.css";
 
+import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { ButtonLink } from "@/components/ui/Button";
 import { publicPageMetadata } from "@/lib/publicPages";

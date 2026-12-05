@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { IndexNote, IndexPage } from "@/components/patterns/IndexPage";
 import type { unreadEmployerSource } from "@/jobs/jobSearchService";

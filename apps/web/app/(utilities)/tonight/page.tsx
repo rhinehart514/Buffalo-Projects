@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { EventGrid } from "../events/_components/EventGrid";
 import { hostSlugLookup } from "../events/_components/topicData";
 
+import { Link } from "@/components/common/Link";
 import { IndexNote, IndexPage } from "@/components/patterns/IndexPage";
 import { readEventContext } from "@/events/readContext";
 import { selectTonight } from "@/events/tonight";

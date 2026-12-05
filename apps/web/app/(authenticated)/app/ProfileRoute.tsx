@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { Link } from "@/components/common/Link";
 import { Icon } from "@/components/ui/Icon";
 import styles from "@/profile/Instrument.module.css";
 import { projectPath } from "@/profile/paths";

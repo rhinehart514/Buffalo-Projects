@@ -1,7 +1,6 @@
 "use client";
 
 import { type Handoff } from "@buffalo/schema";
-import Link from "next/link";
 import {
   useCallback,
   useEffect,
@@ -15,6 +14,7 @@ import { SourceRow } from "./SourceRow";
 import styles from "./Sources.module.css";
 
 import type { PersonalAgent } from "@/agentDelegation/repositoryHandoffs";
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Thumb } from "@/components/ui/Thumb";

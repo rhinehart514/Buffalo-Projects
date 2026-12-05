@@ -13,7 +13,10 @@ scripts:
   runCommand: node apps/web/scripts/start-standalone.mjs
 runConfig:
   cpu: 1
-  memoryMiB: 1024
+  # 1 GiB ran at 90-100% and the platform killed instances for memory up to
+  # 46 times a day (2026-12-04), each restart re-loading the job snapshots and
+  # re-rendering. Memory is about a tenth of the per-second price of the CPU.
+  memoryMiB: 2048
   concurrency: 80
   minInstances: 0
   maxInstances: 10

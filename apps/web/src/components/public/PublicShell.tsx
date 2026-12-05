@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   useEffect,
@@ -25,6 +24,7 @@ import styles from "./PublicShell.module.css";
 import { PublicShellNav } from "./PublicShellNav";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
+import { Link } from "@/components/common/Link";
 import { Sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Key } from "@/components/ui/Key";

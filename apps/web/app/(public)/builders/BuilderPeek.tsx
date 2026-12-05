@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import styles from "./Builders.module.css";
 
+import { Link } from "@/components/common/Link";
 import {
   Peek,
   PeekLinks,

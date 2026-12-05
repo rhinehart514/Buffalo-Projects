@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
@@ -17,6 +16,7 @@ import { ExposureSection } from "./sections/ExposureSection";
 import { IdentitySection } from "./sections/IdentitySection";
 import { VouchesSection } from "./sections/VouchesSection";
 
+import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";

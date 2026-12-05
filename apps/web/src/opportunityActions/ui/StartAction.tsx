@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import type { ActionOpportunity, OpportunityVerification } from "../contracts";
@@ -8,6 +7,7 @@ import type { ActionOpportunity, OpportunityVerification } from "../contracts";
 import { matchesResponse, startResponse } from "./data";
 import styles from "./OpportunityActions.module.css";
 
+import { Link } from "@/components/common/Link";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";

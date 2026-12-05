@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 
+import { Link } from "@/components/common/Link";
 import {
   DetailProperties,
   DetailProperty,

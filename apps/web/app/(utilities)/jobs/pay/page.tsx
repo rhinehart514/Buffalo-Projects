@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import styles from "../_components/RoleFindings.module.css";
 import { getJobRoles, monthLabel, PAY_CSV_PATH } from "../_lib/roles";
 
+import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { IndexTableScroller } from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";

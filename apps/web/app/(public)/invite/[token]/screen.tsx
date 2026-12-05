@@ -1,7 +1,6 @@
 "use client";
 
 import type { ProjectRole } from "@buffalo/schema";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useCallback, useEffect } from "react";
 
@@ -12,6 +11,7 @@ import {
   inviteDoorHref,
 } from "./answer";
 
+import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
 import { Button, ButtonLink } from "@/components/ui/Button";

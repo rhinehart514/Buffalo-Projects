@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import styles from "./Workspace.module.css";
 
+import { Link } from "@/components/common/Link";
 import { Plate } from "@/components/ui/Plate";
 import { Row, Rows } from "@/components/ui/Rows";
 import { exchangeQuestion, exchangeWaiting } from "@/exchanges/between";

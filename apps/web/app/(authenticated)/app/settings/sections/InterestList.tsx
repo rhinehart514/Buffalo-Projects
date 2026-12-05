@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import s from "../components/Settings.module.css";
 import { SettingsInlineAction, SettingsRow } from "../components/SettingsAtoms";
 
+import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { interestClient } from "@/interest/client";
 import type { Interest, InterestLevel } from "@/interest/contracts";

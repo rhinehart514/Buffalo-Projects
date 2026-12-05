@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { cache } from "react";
 
 import { InviteScreen } from "./screen";
 
+import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { ButtonLink } from "@/components/ui/Button";
 import {

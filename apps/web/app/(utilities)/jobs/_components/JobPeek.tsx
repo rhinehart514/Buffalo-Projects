@@ -1,8 +1,7 @@
-import Link from "next/link";
-
 import styles from "./JobPeek.module.css";
 import { SourceConfirmationLine } from "./JobTrust";
 
+import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import {
   Peek,

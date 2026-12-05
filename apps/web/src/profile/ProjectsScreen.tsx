@@ -1,7 +1,6 @@
 "use client";
 
 import { AnimatePresence } from "motion/react";
-import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 
 import { ColumnHead } from "./chrome/ColumnHead";
@@ -16,6 +15,7 @@ import type { ProfileActions } from "./useProfile";
 import list from "./WorkspaceList.module.css";
 import { listRows } from "./WorkspaceModel";
 
+import { Link } from "@/components/common/Link";
 import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
 import { Thumb } from "@/components/ui/Thumb";

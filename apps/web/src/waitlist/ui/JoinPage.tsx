@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { waitlistClient } from "../client";
@@ -17,6 +16,7 @@ import { MakingAnswer } from "./MakingAnswer";
 import { problemFrom } from "./MakingSheet";
 
 import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
+import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { Button } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";

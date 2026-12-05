@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import styles from "./EmployerHiring.module.css";
 
+import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { IndexAnswers } from "@/components/patterns/IndexPage";
 import type {

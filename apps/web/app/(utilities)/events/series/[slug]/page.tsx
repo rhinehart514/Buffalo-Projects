@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -7,6 +6,7 @@ import { EventListView } from "../../_components/EventListView";
 import { listMetadata, listStructuredData } from "../../_components/topicData";
 import { loadHubContext } from "../_components/hubData";
 
+import { Link } from "@/components/common/Link";
 import {
   IndexAnswers,
   IndexFacts,
