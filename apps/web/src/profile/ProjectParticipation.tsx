@@ -20,6 +20,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Textarea } from "@/components/ui/Textarea";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
@@ -89,8 +90,10 @@ export function ProjectParticipationSection({
   const head = (count: number | null) => (
     <div className={bold["sectionHead"]}>
       <h2 className={bold["sectionLabel"]}>Took part</h2>
-      {count ? <span className={bold["sectionCount"]}>{count}</span> : null}
-      {views && ownerId ? (
+      <span className={bold["sectionCount"]}>
+        {count ? count : views && !failed ? "nobody named yet" : null}
+      </span>
+      {views && !failed && ownerId ? (
         <span className={bold["sectionAction"]}>
           <Button variant="ghost" size="xs" onClick={() => setNaming(true)}>
             <Icon name="plus" size={12} />
@@ -114,6 +117,10 @@ export function ProjectParticipationSection({
     return (
       <section className={bold["section"]} aria-label="Who took part" aria-busy>
         {head(null)}
+        <div className={bold["loading"]} aria-hidden>
+          <Skeleton className="w-1/2" />
+          <Skeleton className="w-1/3" />
+        </div>
       </section>
     );
   }

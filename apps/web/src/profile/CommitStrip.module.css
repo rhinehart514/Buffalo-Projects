@@ -1,0 +1,41 @@
+/*
+ * A project's commits by day: one thin bar a day on a 16px baseline, ink
+ * where something landed, a hairline stub where nothing did.
+ */
+
+.strip {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.bars {
+  display: inline-flex;
+  height: 16px;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.bars > span {
+  width: 3px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-line-strong);
+}
+
+.bars > span[data-on] {
+  height: calc(4px + var(--h) * 12px);
+  background: var(--color-ink-2);
+}
+
+/* Today, at the right end, in ink when it has something. */
+.bars > span[data-on]:last-child {
+  background: var(--color-ink);
+}
+
+.label {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  white-space: nowrap;
+}
