@@ -5,7 +5,8 @@ import { Opened } from "./Opened";
 import { FormPage } from "@/components/patterns/FormPage";
 
 export const metadata: Metadata = {
-  title: "A question for you",
+  // The link carries a question or a project someone sent; the page says which.
+  title: "Sent to you",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };

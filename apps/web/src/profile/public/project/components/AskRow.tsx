@@ -45,8 +45,14 @@ export function AskRow({
   const open = ask.status === "open";
   const [expanded, setExpanded] = useState(focused);
   // Opened by a press, focus follows into the answer; opened by the page's
-  // address, it waits for the reader.
-  const [pressed, setPressed] = useState(false);
+  // address, it waits for the reader, unless the address ends in #respond
+  // (the Respond button, an email, an agent's link), which asked for the answer.
+  const [pressed, setPressed] = useState(
+    () =>
+      focused &&
+      typeof window !== "undefined" &&
+      window.location.hash === "#respond",
+  );
   const { word, tone } = publicAskState(ask);
   const bodyId = useId();
 
@@ -87,6 +93,7 @@ export function AskRow({
               askId={ask.id}
               makerName={makerName}
               takeFocus={pressed}
+              anchor={focused}
             />
           ) : null}
         </div>
@@ -110,11 +117,14 @@ function AskAnswer({
   askId,
   makerName,
   takeFocus,
+  anchor,
 }: {
   askId: string;
   makerName: string;
   /** Move focus into the answer once it can be typed in. */
   takeFocus: boolean;
+  /** The ask this page was opened for: its answer is what #respond names. */
+  anchor: boolean;
 }) {
   const initialize = useAuthStore((state) => state.initialize);
   const user = useAuthStore((state) => state.user);
@@ -203,7 +213,12 @@ function AskAnswer({
   const live = mine && mine.status !== "withdrawn" ? mine : null;
 
   return (
-    <div className={styles["answer"]} ref={panel} tabIndex={-1}>
+    <div
+      className={styles["answer"]}
+      ref={panel}
+      tabIndex={-1}
+      id={anchor ? "respond" : undefined}
+    >
       <p className={styles["answerTo"]}>
         To <strong>{makerName}</strong> and the people who run this project
       </p>

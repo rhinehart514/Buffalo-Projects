@@ -12,6 +12,7 @@ import {
   readBuilderView,
   type BuilderView,
 } from "./views";
+import { WayIn } from "./WayIn";
 
 import { Link } from "@/components/common/Link";
 import { MotionProvider } from "@/components/motion/MotionProvider";
@@ -316,7 +317,7 @@ export default async function BuildersPage({
       title="Builders"
       summary="People in Buffalo making things, each record published by its builder."
       actions={
-        entries.length > 0 ? <Link href={way.href}>{way.label}</Link> : null
+        entries.length > 0 ? <WayIn href={way.href} label={way.label} /> : null
       }
       structuredData={structuredData}
     >
