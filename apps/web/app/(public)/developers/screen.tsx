@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import cliPackage from "../../../../cli/package.json";
@@ -21,6 +20,7 @@ import {
 import { Code, CodeBlock, DocSection, inlineLink, prose } from "./parts";
 import { ReportListing } from "./ReportListing";
 
+import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";

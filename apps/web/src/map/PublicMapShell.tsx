@@ -8,7 +8,6 @@ import {
 } from "motion/react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   memo,
@@ -62,6 +61,7 @@ import { useSearchDemandBeacon } from "./useSearchDemandBeacon";
 import { publicMapItemLayers, readPublicMapView } from "./view";
 
 import { SaveSearchButton } from "@/alerts/SaveSearchButton";
+import { Link } from "@/components/common/Link";
 import {
   Field,
   Frame,

@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import styles from "./RoleFindings.module.css";
 
+import { Link } from "@/components/common/Link";
 import { IndexTableScroller } from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import {

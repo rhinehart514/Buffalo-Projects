@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { EditAsk, NewAskSheet } from "./AskEditor";
 import local from "./ProjectAsks.module.css";
 import bold from "./ProjectBold.module.css";
 
+import { Link } from "@/components/common/Link";
 import { FLOAT } from "@/components/motion/float";
 import { Panel } from "@/components/patterns/Panel";
 import { say } from "@/components/patterns/Say/say";

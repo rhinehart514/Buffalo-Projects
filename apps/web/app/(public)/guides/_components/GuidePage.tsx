@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import {
   formatGuideDate,

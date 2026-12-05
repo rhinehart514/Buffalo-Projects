@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import styles from "./DirectorySwitch.module.css";
 
+import { Link } from "@/components/common/Link";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 
 const KINDS = [

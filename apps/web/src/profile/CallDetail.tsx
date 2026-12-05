@@ -1,7 +1,6 @@
 "use client";
 
 import { AnimatePresence } from "motion/react";
-import Link from "next/link";
 import { useState } from "react";
 
 import { ChromeMenu } from "./chrome/ChromeMenu";
@@ -10,6 +9,7 @@ import { PaperPanel } from "./PaperPanel";
 import type { CallRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";

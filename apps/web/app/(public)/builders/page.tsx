@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { cache } from "react";
 
@@ -14,6 +13,7 @@ import {
   type BuilderView,
 } from "./views";
 
+import { Link } from "@/components/common/Link";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Empty } from "@/components/patterns/Empty";
 import {

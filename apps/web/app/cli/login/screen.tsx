@@ -1,10 +1,10 @@
 "use client";
 
 import { m, useReducedMotion } from "motion/react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { Button, ButtonLink } from "@/components/ui/Button";

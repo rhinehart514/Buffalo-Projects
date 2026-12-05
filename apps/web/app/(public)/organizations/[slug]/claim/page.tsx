@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ClaimPreview } from "../../FormPreview";
@@ -7,6 +6,7 @@ import styles from "../../OrganizationForms.module.css";
 
 import { ClaimOrganizationScreen } from "./ClaimOrganizationScreen";
 
+import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicPageMetadata } from "@/lib/publicPages";

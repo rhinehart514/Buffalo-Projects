@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import styles from "./PageHead.module.css";
 
+import { Link } from "@/components/common/Link";
 import { cn } from "@/lib/utils";
 
 export interface PageCrumb {

@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { publicSummarySchema, type CohortPublicSummaryV1 } from "./projections";
+
+import { Link } from "@/components/common/Link";
 
 export function PublicCohortList({
   organizationId,

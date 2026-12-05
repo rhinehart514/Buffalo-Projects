@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
-
 import { FixtureSection, Screen } from "./FixtureSection";
 
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { LinkPending } from "@/components/ui/LinkPending";
 import { Row, Rows } from "@/components/ui/Rows";

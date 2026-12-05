@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { Button } from "@/components/ui/Button";
 import styles from "@/profile/Instrument.module.css";

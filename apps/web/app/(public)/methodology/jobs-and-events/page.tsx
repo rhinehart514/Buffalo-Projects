@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { AccuracySection } from "./AccuracySection";
 import { CorrectionsSection } from "./CorrectionsSection";
 import { publicPage } from "./publicPage";
 
+import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { COVERAGE_LOG } from "@/jobs/coverageLog";
 import { serializeJsonLd } from "@/lib/jsonLd";

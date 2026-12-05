@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { Link } from "@/components/common/Link";
 import type { JobsEdition } from "@/reports/jobsEdition";
 import {
   JOBS_EDITIONS_PATH,

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { endedEventLinks } from "./endedEventLinks";
@@ -14,6 +13,7 @@ import {
 import { Lineup, TakeASpot } from "./Lineup";
 import { relatedEvents, type RelatedEventLink } from "./relatedEvents";
 
+import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";

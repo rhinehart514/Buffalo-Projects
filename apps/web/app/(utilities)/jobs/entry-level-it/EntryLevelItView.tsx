@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import local from "./EntryLevelItView.module.css";
 
+import { Link } from "@/components/common/Link";
 import {
   IndexFacts,
   IndexGroup,

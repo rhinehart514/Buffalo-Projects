@@ -1,9 +1,8 @@
-import Link from "next/link";
-
 import styles from "./EventGrid.module.css";
 import { eventRowAction } from "./eventRowAction";
 import { peekEvent } from "./peekEvent";
 
+import { Link } from "@/components/common/Link";
 import {
   Grid,
   type GridColumn,

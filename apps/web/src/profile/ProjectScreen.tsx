@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -25,6 +24,7 @@ import { LevelMenu, SharePopover } from "./SharePopover";
 import { broughtWords, type ProjectRow, type TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";

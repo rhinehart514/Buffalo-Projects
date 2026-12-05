@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { getJobRoles } from "../_lib/roles";
 
+import { Link } from "@/components/common/Link";
 import {
   IndexGroup,
   IndexNote,

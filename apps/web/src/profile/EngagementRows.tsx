@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import type { EngagementMove } from "./engagementClient";
 import local from "./Engagements.module.css";
 
+import { Link } from "@/components/common/Link";
 import { FLOAT } from "@/components/motion/float";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Panel } from "@/components/patterns/Panel";

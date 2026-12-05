@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { DATA_LICENSE } from "./publicPage";
@@ -6,6 +5,7 @@ import { PublicRecordsSection } from "./PublicRecordsSection";
 import { SourceQualityTable } from "./SourceQualityTable";
 
 import { CITATION_KIT_PATH } from "@/citations/kit";
+import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { formatPay } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";

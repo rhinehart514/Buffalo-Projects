@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { getBuilder } from "@/builders/service";
+import { Link } from "@/components/common/Link";
 import {
   Peek,
   PeekAction,

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { cache } from "react";
 
 import { loadSpaceRecordConnections } from "../spaceConnections";
 import { SpacePublicView } from "../SpacePublicView";
 import styles from "../SpaceRecord.module.css";
 
+import { Link } from "@/components/common/Link";
 import {
   DetailHead,
   DetailPage,

@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import styles from "./BuildSeason.module.css";
 import { RocketMark } from "./RocketMark";
 
+import { Link } from "@/components/common/Link";
 import { SplitFlap } from "@/components/public/cohort/SplitFlap";
 import { cn } from "@/lib/utils";
 

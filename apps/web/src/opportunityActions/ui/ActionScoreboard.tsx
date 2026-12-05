@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ActionScoreboard as ActionScoreboardData } from "../contracts";
@@ -8,6 +7,7 @@ import type { ActionScoreboard as ActionScoreboardData } from "../contracts";
 import { scoreboardResponse } from "./data";
 import styles from "./OpportunityActions.module.css";
 
+import { Link } from "@/components/common/Link";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { authenticatedJsonRequest as buildingRequest } from "@/lib/http/authenticatedJsonRequest";
 import { cn } from "@/lib/utils";

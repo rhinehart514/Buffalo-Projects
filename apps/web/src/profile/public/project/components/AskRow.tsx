@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   useCallback,
   useEffect,
@@ -13,6 +12,7 @@ import {
 import styles from "../ProjectPage.module.css";
 
 import { valueOf } from "@/building/ui/Fields";
+import { Link } from "@/components/common/Link";
 import { DetailRow, DetailWord } from "@/components/patterns/Detail";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";

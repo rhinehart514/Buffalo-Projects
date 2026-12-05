@@ -1,7 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import styles from "./Peek.module.css";
+
+import { Link } from "@/components/common/Link";
 
 export interface PeekFact {
   readonly label: string;

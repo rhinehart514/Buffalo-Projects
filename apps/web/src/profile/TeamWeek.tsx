@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import styles from "./Instrument.module.css";
@@ -9,6 +8,7 @@ import own from "./TeamScreen.module.css";
 import { teamWeek, WEEK_SHOWN } from "./teamWeekModel";
 import { useProfile } from "./useProfile";
 
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
 import { cn } from "@/lib/utils";

@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import styles from "./Instrument.module.css";
 import { projectPath } from "./paths";
 import {
@@ -14,6 +12,7 @@ import { StageCell } from "./StageParts";
 import own from "./TeamScreen.module.css";
 import { useProfile } from "./useProfile";
 
+import { Link } from "@/components/common/Link";
 import { Face } from "@/components/ui/Face";
 import { Thumb } from "@/components/ui/Thumb";
 import { cn } from "@/lib/utils";

@@ -161,6 +161,25 @@ export default [
     },
   }, // Product color token guardrail
   {
+    files: ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"],
+    ignores: ["src/components/common/Link.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next/link",
+              importNames: ["default"],
+              message:
+                'Import { Link } from "@/components/common/Link". It prefetches on hover, touch or focus; next/link prefetches every link in view, and those uncacheable ?_rsc= requests were 85% of server time.',
+            },
+          ],
+        },
+      ],
+    },
+  }, // Prefetch on intent
+  {
     files: ["tests/**/*.{ts,tsx}"],
     languageOptions: {
       ecmaVersion: "latest",

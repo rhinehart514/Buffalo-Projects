@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import styles from "./IndexPage.module.css";
 
+import { Link } from "@/components/common/Link";
 import { HoverGround } from "@/components/patterns/HoverGround";
 import {
   type PageCrumb,

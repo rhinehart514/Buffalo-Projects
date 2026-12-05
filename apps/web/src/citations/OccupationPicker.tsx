@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 
 import { FigureCaption, WageFieldDiagram } from "./Diagrams";
 import { citationKitPath } from "./kit";
 
+import { Link } from "@/components/common/Link";
 import { Input } from "@/components/ui/Input";
 
 interface PickerOccupation {

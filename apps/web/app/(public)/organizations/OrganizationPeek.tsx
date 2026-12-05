@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import { directoryItem } from "./directoryItems";
 
+import { Link } from "@/components/common/Link";
 import {
   Peek,
   PeekFacts,

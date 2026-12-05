@@ -1,8 +1,7 @@
-import Link from "next/link";
-
 import styles from "./PublicMapShell.module.css";
 import type { PublicMapOpening } from "./types";
 
+import { Link } from "@/components/common/Link";
 import { ArrowRight } from "@/icons";
 import {
   groupRequisitions,

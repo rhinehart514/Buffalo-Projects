@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
 import type { AttachedAddress } from "./profileApi";
 import bold from "./ProjectBold.module.css";
 
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { detectSource } from "@/lib/sourceDetection";

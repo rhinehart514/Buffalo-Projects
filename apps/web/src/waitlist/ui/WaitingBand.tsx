@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
-
 import css from "./WaitingBand.module.css";
 
+import { Link } from "@/components/common/Link";
 import fi from "@/profile/Instrument.module.css";
 
 /** 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st. */

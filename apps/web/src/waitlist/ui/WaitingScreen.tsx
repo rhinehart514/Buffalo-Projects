@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
-
 import { WaitingBand } from "./WaitingBand";
 import css from "./WaitingScreen.module.css";
 
+import { Link } from "@/components/common/Link";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";
 import fi from "@/profile/Instrument.module.css";

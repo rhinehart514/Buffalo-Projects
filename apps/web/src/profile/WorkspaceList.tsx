@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -14,6 +13,7 @@ import type { ProfileActions } from "./useProfile";
 import styles from "./WorkspaceList.module.css";
 import { listRows, stageReached } from "./WorkspaceModel";
 
+import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";

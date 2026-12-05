@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { Link } from "@/components/common/Link";
 import { correctionsFor } from "@/reports/corrections";
 
 function formatDay(day: string): string {

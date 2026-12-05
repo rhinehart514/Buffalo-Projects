@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -9,6 +8,7 @@ import { isShellPlaceCurrent, shellPlaces } from "./publicNavigation";
 import styles from "./PublicShellNav.module.css";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
+import { Link } from "@/components/common/Link";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { BookmarkSimple, MagnifyingGlass } from "@/icons";
