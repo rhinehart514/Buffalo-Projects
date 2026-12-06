@@ -120,6 +120,17 @@ describe("what a page shows", () => {
     });
   });
 
+  it("reads a checkout host only when the whole host matches", () => {
+    const page = `<a href="https://buy.stripe.com.attacker.example/fake">Pay</a>
+<a href="https://shop.gumroad.com.evil.example/x">Buy</a>
+<a href="https://maker.gumroad.com/l/zine">Zine</a>
+<a href="https://buy.stripe.com">Stripe</a>`;
+    expect(pageSignals(page).checkout).toEqual([
+      "maker.gumroad.com",
+      "buy.stripe.com",
+    ]);
+  });
+
   it("says nothing it did not see", () => {
     expect(pageSignals("<html><body>Free forever, $0</body></html>")).toEqual({
       title: null,
@@ -290,6 +301,58 @@ describe("checking an address", () => {
     );
   });
 
+  it("says the commit history is unknown when GitHub won't return it, never that it is empty", async () => {
+    const world = deps({
+      "https://api.github.com/repos/maker/busy": () =>
+        Response.json({
+          full_name: "maker/busy",
+          html_url: "https://github.com/maker/busy",
+          homepage: null,
+          pushed_at: "2026-12-05T20:00:00Z",
+          private: false,
+        }),
+      "https://api.github.com/repos/maker/busy/commits?since=2026-11-06T15:00:00.000Z&per_page=100":
+        () => new Response("{}", { status: 403 }),
+    });
+
+    const result = await checkAddress("github.com/maker/busy", world);
+
+    expect(result.status).toBe("checked");
+    if (result.status !== "checked") {
+      return;
+    }
+    const texts = result.check.lines.map((line) => line.text);
+    expect(result.check.repository?.commits30d).toBeNull();
+    expect(texts).toContain(
+      "GitHub didn’t return the commit history just now, so recent commits aren’t known",
+    );
+    expect(texts).not.toContain("No commits in the last 30 days");
+  });
+
+  it("still says an empty repository has no commits", async () => {
+    const world = deps({
+      "https://api.github.com/repos/maker/empty": () =>
+        Response.json({
+          full_name: "maker/empty",
+          html_url: "https://github.com/maker/empty",
+          private: false,
+        }),
+      "https://api.github.com/repos/maker/empty/commits?since=2026-11-06T15:00:00.000Z&per_page=100":
+        () => new Response("{}", { status: 409 }),
+    });
+
+    const result = await checkAddress("github.com/maker/empty", world);
+
+    expect(result.status).toBe("checked");
+    if (result.status !== "checked") {
+      return;
+    }
+    expect(result.check.repository?.commits30d).toBe(0);
+    expect(result.check.lines.map((line) => line.text)).toContain(
+      "No commits in the last 30 days",
+    );
+  });
+
   it("says plainly when GitHub has no public repository there", async () => {
     const world = deps({
       "https://api.github.com/repos/maker/secret": () =>
@@ -320,6 +383,19 @@ describe("checking an address", () => {
     await checkAddress("https://once.example/", world);
 
     expect(world.calls.length).toBe(first);
+  });
+
+  it("keeps addresses apart that differ only in path case", async () => {
+    const world = deps({
+      "https://case.example/Project": () => html("<title>Upper</title>"),
+      "https://case.example/project": () => html("<title>Lower</title>"),
+    });
+
+    const upper = await checkAddress("https://case.example/Project", world);
+    const lower = await checkAddress("https://case.example/project", world);
+
+    expect(upper.status === "checked" && upper.check.site?.title).toBe("Upper");
+    expect(lower.status === "checked" && lower.check.site?.title).toBe("Lower");
   });
 
   it("refuses what isn't an address without reading anything", async () => {

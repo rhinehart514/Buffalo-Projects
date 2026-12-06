@@ -36,9 +36,10 @@ const HOSTNAME =
 
 // Hosts that mean "a stranger can pay here". Read from the raw HTML, so a
 // checkout drawn by script can be missed; the line says what was found, never
-// that nothing exists.
+// that nothing exists. Each host must end where the address's host ends, so
+// `buy.stripe.com.example.net` is not read as Stripe.
 const CHECKOUT_RE =
-  /https?:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|[a-z0-9-]+\.gumroad\.com|gumroad\.com\/l|[a-z0-9-]+\.lemonsqueezy\.com|checkout\.paddle\.com|(?:www\.)?paypal\.com\/(?:cgi-bin|checkoutnow|ncp)|square\.link|checkout\.square\.site|buy\.polar\.sh|polar\.sh\/checkout|[a-z0-9-]+\.myshopify\.com|(?:www\.)?etsy\.com\/(?:shop|listing))[^\s"'<>)]*/gi;
+  /https?:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|[a-z0-9-]+\.gumroad\.com|gumroad\.com\/l|[a-z0-9-]+\.lemonsqueezy\.com|checkout\.paddle\.com|(?:www\.)?paypal\.com\/(?:cgi-bin|checkoutnow|ncp)|square\.link|checkout\.square\.site|buy\.polar\.sh|polar\.sh\/checkout|[a-z0-9-]+\.myshopify\.com|(?:www\.)?etsy\.com\/(?:shop|listing))(?=[/?#"'\s<>)]|$)[^\s"'<>)]*/gi;
 const PRICE_RE = /\$\s?\d{1,5}(?:\.\d{2})?/g;
 
 export type CheckLineTone = "good" | "problem" | "fact";
@@ -63,7 +64,8 @@ export interface CheckedRepository {
   readonly fullName: string;
   readonly url: string;
   readonly description: string | null;
-  readonly commits30d: number;
+  /** Null when GitHub answered for the repository but not for its commits. */
+  readonly commits30d: number | null;
   readonly commitsCapped: boolean;
   readonly lastCommit: {
     readonly message: string;
@@ -443,12 +445,18 @@ async function readRepository(
     if (answer.private) {
       return { status: "missing" };
     }
-    // An empty repository answers 409; it has no commits to read.
+    // An empty repository answers 409; it has no commits to read. Any other
+    // failure means the history is unknown, never that it is empty.
     // SAFETY: GitHub's documented list-commits shape, read optionally.
-    const commits = commitsResponse.ok
+    const commits: unknown = commitsResponse.ok
       ? ((await commitsResponse.json()) as CommitAnswer[])
+      : commitsResponse.status === 409
+        ? []
+        : null;
+    const list: CommitAnswer[] = Array.isArray(commits)
+      ? (commits as CommitAnswer[])
       : [];
-    const list = Array.isArray(commits) ? commits : [];
+    const historyRead = Array.isArray(commits);
     const latest = list[0];
     const homepage = answer.homepage?.trim()
       ? (readableUrl(
@@ -463,7 +471,7 @@ async function readRepository(
         fullName: answer.full_name ?? `${owner}/${repo}`,
         url: answer.html_url ?? `https://github.com/${owner}/${repo}`,
         description: answer.description?.slice(0, 300) ?? null,
-        commits30d: list.length,
+        commits30d: historyRead ? list.length : null,
         commitsCapped: list.length >= 100,
         lastCommit:
           latest?.commit?.author?.date && latest.html_url
@@ -750,7 +758,8 @@ export async function checkAddress(
     };
   }
   const now = deps.now();
-  const key = url.href.toLowerCase();
+  // URL parsing already lowercases the host; a path or query keeps its case.
+  const key = url.href;
   const hit = cached(key, now.getTime());
   if (hit) {
     return hit;
@@ -795,14 +804,22 @@ export async function checkAddress(
     if (read.status === "read") {
       repository = read.repository;
       const { commits30d, commitsCapped, lastCommit } = repository;
-      lines.push({
-        tone: commits30d > 0 ? "good" : "fact",
-        text:
-          commits30d > 0
-            ? `${commitsCapped ? "100 or more" : commits30d} ${commits30d === 1 ? "commit" : "commits"} in the last 30 days`
-            : "No commits in the last 30 days",
-        source: `${repository.url}/commits`,
-      });
+      lines.push(
+        commits30d === null
+          ? {
+              tone: "problem",
+              text: "GitHub didn’t return the commit history just now, so recent commits aren’t known",
+              source: `${repository.url}/commits`,
+            }
+          : {
+              tone: commits30d > 0 ? "good" : "fact",
+              text:
+                commits30d > 0
+                  ? `${commitsCapped ? "100 or more" : commits30d} ${commits30d === 1 ? "commit" : "commits"} in the last 30 days`
+                  : "No commits in the last 30 days",
+              source: `${repository.url}/commits`,
+            },
+      );
       if (lastCommit) {
         lines.push({
           tone: "fact",
