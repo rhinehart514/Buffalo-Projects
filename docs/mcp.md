@@ -2,7 +2,7 @@
 
 Free, read-only access to the Buffalo and Western New York record: jobs, events, organizations, public projects, asks and credits. No account. Every result carries its source and check time.
 
-The code registers **23 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
+The code registers **25 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
 ## Endpoints
 
@@ -91,6 +91,15 @@ Every tool is read-only, and inputs are strict: unknown arguments are rejected.
 | `get_project_ask`      | Recheck one ask                                                                          | `id`                                          |
 | `list_project_credits` | Credits both sides kept on one public Project                                            | `handle`, `project`                           |
 | `list_builder_credits` | A builder's public credits                                                               | `handle`                                      |
+
+### Federal money (`src/funding/mcp.ts`)
+
+| Tool                  | What it does                                                                                                                                              | Key args                                                                      |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `find_funding_calls`  | Grants.gov calls open or forecast to small businesses, each with what its Assistance Listings paid WNY recipients (USAspending). SBIR/STTR-titled calls first | `query`, `agency`, `wnyRecord` (default `wny-wins`), `status`, `closingBy`, `limit` (max 25) |
+| `list_federal_buyers` | Agencies or NAICS industries that paid WNY small businesses through contracts, with SAM.gov open-solicitation links and the largest matching awards        | `by` (`agency` or `industry`), `query`, `limit` (max 25)                      |
+
+Both read the same twice-daily cached snapshot as `/funding` and return a `coverage` block naming which source answered.
 
 ### Other
 

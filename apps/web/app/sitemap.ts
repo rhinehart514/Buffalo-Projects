@@ -19,6 +19,7 @@ import {
   spacePublicPages,
 } from "./(public)/spaces/publicPages";
 import { publicPage as visionPage } from "./(public)/vision/publicPage";
+import { fundingPublicPage } from "./(utilities)/funding/publicPage";
 import { newThisWeekPage } from "./(utilities)/new-this-week/publicPage";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
@@ -50,6 +51,7 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     eventIndexPage(context),
     jobIndexPage(),
     newThisWeekPage(),
+    fundingPublicPage,
     organizationIndexPage(),
     spaceIndexPage,
     openCohort!,

@@ -8,6 +8,7 @@ import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { spaceDiscoveryPages } from "../(public)/spaces/publicPages";
 import { publicPage as visionPage } from "../(public)/vision/publicPage";
+import { fundingPublicPage } from "../(utilities)/funding/publicPage";
 
 import { mapIndexPage } from "@/composition/publicMapPages";
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
@@ -53,6 +54,7 @@ ${llmsPageLinks([developersPage])}
 - [Jobs API](${SITE_URL}/api/jobs): Free JSON, no key. Filters, cursor pagination (limit up to 50), and a coverage block; parameters are documented at /developers.
 ${llmsPageLinks([jobIndexPage()])}
 ${llmsPageLinks([eventIndexPage()])}
+${llmsPageLinks([fundingPublicPage])}
 - [Jobs MCP server](${SITE_URL}/api/jobs/mcp): Read-only MCP tools search_jobs, get_job, and list_job_sources, plus report_job_issue, which files a report that a listing looks wrong for maintainers to review, and get_buffalo_projects_vision.
 - [Report a wrong job listing](${SITE_URL}/api/jobs/reports): POST JSON {jobId, reason, note?} with no key; reason is closed, wrong-pay, wrong-location, wrong-date, not-real, or other. Returns 201 {"status":"received"}; 20 reports an hour per address.
 - [Jobs source quality scorecard](${SITE_URL}/api/jobs/sources): JSON, per source: postings, share stating pay, work mode, employment type, and posted date, and the latest weekly accuracy audit or not-yet-audited. Corpus totals are also in /api/jobs coverage.quality.

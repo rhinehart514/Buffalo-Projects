@@ -13,6 +13,7 @@ import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
 import { createEventsMcpServer } from "@/events/mcp";
 import { createJobsMcpServer } from "@/jobs/jobsMcpService";
+import { FIXTURE_FUNDING_SNAPSHOT } from "@/funding/__fixtures__/snapshot";
 
 const today = "2026-10-13";
 const reviewedAt = "2026-09-21T12:00:00.000Z";
@@ -70,6 +71,8 @@ interface ToolCallParameters {
     readonly from?: string;
     readonly to?: string;
     readonly limit?: number;
+    readonly wnyRecord?: string;
+    readonly by?: string;
     // Deliberately invalid input used to prove the public schema rejects it.
     readonly resume?: string;
   };
@@ -95,7 +98,14 @@ async function post(
       enforceRateLimit: async () => ({ allowed: true }),
       createServer: {
         public: () =>
-          createPublicMcpServer({ publicReader, events: eventOptions }),
+          createPublicMcpServer({
+            publicReader,
+            events: eventOptions,
+            funding: {
+              read: async () => FIXTURE_FUNDING_SNAPSHOT,
+              today: () => "2026-12-06",
+            },
+          }),
         jobs: () => createJobsMcpServer(),
         events: () => createEventsMcpServer(eventOptions),
       }[kind],
@@ -127,10 +137,12 @@ const expectedTools = [
   "list_builder_credits",
   "show_buffalo_opportunities",
   "get_buffalo_projects_vision",
+  "find_funding_calls",
+  "list_federal_buyers",
 ].sort();
 
 describe("public MCP domain composition", () => {
-  it("exposes twenty-three read tools without authentication or private mutation", async () => {
+  it("exposes twenty-five read tools without authentication or private mutation", async () => {
     const response = await post("tools/list");
     const body = await response.json();
     expect(response.status).toBe(200);
@@ -413,5 +425,58 @@ describe("public Project reads", () => {
       project: "secret",
     });
     expect(missing.result.structuredContent.project).toBeNull();
+  });
+});
+
+describe("federal funding reads", () => {
+  it("puts calls whose programs paid WNY small businesses first and drops passed deadlines", async () => {
+    const body = await (
+      await post("tools/call", {
+        name: "find_funding_calls",
+        arguments: { wnyRecord: "all" },
+      })
+    ).json();
+    expect(body.result.isError).not.toBe(true);
+    const { calls, total, coverage } = body.result.structuredContent;
+    expect(calls.map((call: { id: string }) => call.id)).toEqual([
+      "100",
+      "101",
+      "103",
+    ]);
+    expect(total).toBe(3);
+    expect(calls[0].wnyRecord).toBe("small-business-wins");
+    expect(coverage.page).toBe("https://buffaloprojects.com/funding");
+  });
+  it("defaults to calls with a WNY track record", async () => {
+    const body = await (
+      await post("tools/call", { name: "find_funding_calls", arguments: {} })
+    ).json();
+    expect(
+      body.result.structuredContent.calls.map(
+        (call: { id: string }) => call.id,
+      ),
+    ).toEqual(["100", "101"]);
+  });
+  it("lists federal buyers by industry with SAM.gov links and the largest awards", async () => {
+    const body = await (
+      await post("tools/call", {
+        name: "list_federal_buyers",
+        arguments: { query: "computer" },
+      })
+    ).json();
+    const structured = body.result.structuredContent;
+    expect(structured.by).toBe("industry");
+    expect(structured.buyers).toHaveLength(1);
+    expect(structured.buyers[0].openSolicitationsUrl).toContain("sam.gov");
+    expect(structured.largestAwards[0].recipient).toBe("FIXTURE SOFTWARE LLC");
+  });
+  it("rejects an unknown argument", async () => {
+    const body = await (
+      await post("tools/call", {
+        name: "find_funding_calls",
+        arguments: { resume: "no" },
+      })
+    ).json();
+    expect(body.result?.isError ?? Boolean(body.error)).toBe(true);
   });
 });

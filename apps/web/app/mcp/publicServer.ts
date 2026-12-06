@@ -18,6 +18,7 @@ import {
   registerEventsMcpTools,
   type EventsMcpServerOptions,
 } from "@/events/mcp";
+import { registerFundingMcpTools, type FundingMcpOptions } from "@/funding/mcp";
 import {
   registerIntelligenceTools,
   type IntelligenceMcpOptions,
@@ -35,6 +36,7 @@ export interface PublicMcpServerOptions extends PublicNetworkMcpServerOptions {
   readonly building?: PublicBuildReader;
   readonly projects?: PublicProjectReader;
   readonly intelligence?: IntelligenceMcpOptions;
+  readonly funding?: FundingMcpOptions;
 }
 
 /** One public endpoint, composed from the owning modules' approved read projections. */
@@ -45,6 +47,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     projects,
     intelligence,
     discoveryApp,
+    funding,
     ...networkOptions
   } = options;
   const server = createPublicNetworkMcpServer(networkOptions);
@@ -58,6 +61,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   registerPublicProjectTools(server, projects);
   registerPublicBuildTools(server, building);
   registerVisionMcpTool(server, { today: events?.today });
+  registerFundingMcpTools(server, funding);
   registerIntelligenceTools(
     server,
     intelligence ?? { enabled: intelligenceEnabled() },
