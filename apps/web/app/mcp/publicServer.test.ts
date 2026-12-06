@@ -70,12 +70,29 @@ interface ToolCallParameters {
     readonly from?: string;
     readonly to?: string;
     readonly limit?: number;
+    readonly address?: string;
     // Deliberately invalid input used to prove the public schema rejects it.
     readonly resume?: string;
   };
 }
 
 type ServerKind = "public" | "jobs" | "events";
+
+// The check reads a fake internet: one site, resolving to a public address.
+const checkFetch: typeof fetch = async (input) =>
+  String(input) === "https://tool.example/"
+    ? new Response(
+        "<html><head><title>Tool</title><meta name='description' content='A tool'></head></html>",
+        { status: 200, headers: { "Content-Type": "text/html" } },
+      )
+    : new Response("", { status: 404 });
+const projectCheck = {
+  fetcher: checkFetch,
+  resolve: async (host: string) =>
+    host === "inside.example" ? ["10.0.0.9"] : ["93.184.216.34"],
+  certificateDaysLeft: async () => 40,
+  now: () => new Date("2026-12-06T15:00:00.000Z"),
+};
 
 async function post(
   method: string,
@@ -95,7 +112,11 @@ async function post(
       enforceRateLimit: async () => ({ allowed: true }),
       createServer: {
         public: () =>
-          createPublicMcpServer({ publicReader, events: eventOptions }),
+          createPublicMcpServer({
+            publicReader,
+            events: eventOptions,
+            projectCheck,
+          }),
         jobs: () => createJobsMcpServer(),
         events: () => createEventsMcpServer(eventOptions),
       }[kind],
@@ -127,10 +148,11 @@ const expectedTools = [
   "list_builder_credits",
   "show_buffalo_opportunities",
   "get_buffalo_projects_vision",
+  "check_project_address",
 ].sort();
 
 describe("public MCP domain composition", () => {
-  it("exposes twenty-three read tools without authentication or private mutation", async () => {
+  it("exposes twenty-four read tools without authentication or private mutation", async () => {
     const response = await post("tools/list");
     const body = await response.json();
     expect(response.status).toBe(200);
@@ -413,5 +435,46 @@ describe("public Project reads", () => {
       project: "secret",
     });
     expect(missing.result.structuredContent.project).toBeNull();
+  });
+});
+
+describe("checking a project by its address", () => {
+  it("returns the Stage and sourced lines with no account, and stores nothing", async () => {
+    const body = await (
+      await post("tools/call", {
+        name: "check_project_address",
+        arguments: { address: "tool.example" },
+      })
+    ).json();
+    const result = body.result.structuredContent;
+    expect(result.status).toBe("checked");
+    expect(result.stage).toMatchObject({
+      word: "Live",
+      proof: "answered just now",
+      quiet: null,
+      next: "Used next: someone opening it, or a visitor count",
+    });
+    expect(result.lines).toContainEqual({
+      tone: "good",
+      text: expect.stringMatching(/^Answers 200 in \d+ ms$/),
+      source: "https://tool.example/",
+    });
+    expect(result.pageUrl).toBe(
+      "https://buffaloprojects.com/check?address=https%3A%2F%2Ftool.example%2F",
+    );
+    expect(result.guidance.nightly).toContain("/beta");
+  });
+
+  it("refuses an address that resolves inside a private network", async () => {
+    const body = await (
+      await post("tools/call", {
+        name: "check_project_address",
+        arguments: { address: "https://inside.example/admin" },
+      })
+    ).json();
+    expect(body.result.structuredContent).toMatchObject({
+      status: "refused",
+      lines: [],
+    });
   });
 });

@@ -316,7 +316,11 @@ export default async function BuildersPage({
       title="Builders"
       summary="People in Buffalo making things, each record published by its builder."
       actions={
-        entries.length > 0 ? <Link href={way.href}>{way.label}</Link> : null
+        <>
+          {/* What anyone can do here today, before the beta lets them in. */}
+          <Link href="/check">Check a project</Link>
+          {entries.length > 0 ? <Link href={way.href}>{way.label}</Link> : null}
+        </>
       }
       structuredData={structuredData}
     >
