@@ -18,7 +18,9 @@ interface Props {
   params: Promise<{ town: string }>;
 }
 
-export const revalidate = 3600;
+// A day: jobs come from the deploy's snapshot, and an Organization's edit
+// clears every job page (organizationProjectionPaths).
+export const revalidate = 86400;
 
 /** Towns worth prebuilding; any other town with a full-time opening renders on request. */
 export function generateStaticParams() {

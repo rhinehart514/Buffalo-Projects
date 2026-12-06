@@ -6,20 +6,21 @@ import { expireOrganizationRecordWindow } from "@/lib/organizationRecordSync";
 import { invalidatePublicReadModel } from "@/lib/publicReadCache";
 
 /**
- * The pages and reads that show an Organization. Job pages cache for a day
- * and show what Organizations say about their roles; edits are rare, so
- * clearing every job page beats tracking which roles changed.
+ * The pages and reads that show an Organization. Every job page
+ * caches for a day and shows what Organizations say about their roles;
+ * edits are rare, so clearing them all beats tracking which roles changed.
  */
 export function organizationProjectionPaths(
   organization: Pick<OrganizationRecordV1, "id" | "slug">,
-): ReadonlyArray<readonly [string, "page"?]> {
+): ReadonlyArray<readonly [string, ("page" | "layout")?]> {
   return [
     ["/organizations"],
     [`/organizations/${organization.slug}`],
     [`/api/organizations/${organization.slug}`],
     [`/api/organizations/${organization.id}`],
     [`/embed/organizations/${organization.id}`],
-    ["/jobs/[jobId]", "page"],
+    // Cache tags carry the route group: "/jobs/[jobId]" matched no page.
+    ["/(utilities)/jobs", "layout"],
   ];
 }
 
