@@ -1,3 +1,4 @@
+import { isString } from "@buffalo/schema";
 import type { PostHog } from "posthog-js";
 
 import { isProduction } from "../utils/env";
@@ -89,7 +90,7 @@ class AnalyticsService {
     });
     void this.posthog
       .then((posthog) => posthog.opt_in_capturing())
-      .catch((error: unknown) => {
+      .catch((error) => {
         logger.error("Failed to initialize PostHog:", error);
       });
   }
@@ -97,8 +98,10 @@ class AnalyticsService {
   private static sendPostHogPageView(properties?: AnalyticsProperties) {
     const location = properties?.["page_location"];
     const ref =
-      typeof location === "string" && typeof window !== "undefined"
-        ? new URL(location, window.location.origin).searchParams.get("ref")
+      analyticsWindow && isString(location)
+        ? new URL(location, analyticsWindow.location.origin).searchParams.get(
+            "ref",
+          )
         : null;
     void this.posthog
       ?.then((posthog) => {
@@ -108,12 +111,12 @@ class AnalyticsService {
         if (ref) {
           posthog.register({ ref });
         }
-        posthog.capture("$pageview", {
-          $current_url: location,
-          ...(ref ? { ref } : {}),
-        });
+        posthog.capture(
+          "$pageview",
+          ref ? { $current_url: location, ref } : { $current_url: location },
+        );
       })
-      .catch((error: unknown) => {
+      .catch((error) => {
         logger.error("Failed to send PostHog page view:", error);
       });
   }
