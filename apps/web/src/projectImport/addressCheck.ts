@@ -1,0 +1,884 @@
+import "server-only";
+
+// Check any project by its address, with no account: a site, a shop, a show's
+// page or a public GitHub repository. One read, right now, of what the
+// address itself shows, and the Stage that evidence supports, computed by the
+// same `productState` every Project on the record uses. Nothing is stored.
+//
+// Every line names where it came from. Nothing here is advice: a line says
+// what the address showed, never what someone should do about it.
+//
+// A pasted address is untrusted. Only http(s) on a public hostname is read;
+// every hop of a redirect is checked again, and a name that resolves to a
+// private, loopback or link-local address is refused before anything is sent.
+
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
+import { connect } from "node:tls";
+
+import { githubRepoOf, nameFor, normalizeAddress } from "./linkAddress";
+import { agoWords, productState, type ProductState } from "./productState";
+
+const USER_AGENT =
+  "BuffaloProjectsCheck/1.0 (+https://buffaloprojects.com/check)";
+const FETCH_TIMEOUT_MS = 8_000;
+const MAX_HOPS = 3;
+const MAX_HTML_BYTES = 1_000_000;
+const SLOW_MS = 3_000;
+const CERTIFICATE_WARN_DAYS = 14;
+const CACHE_MS = 10 * 60_000;
+const CACHE_LIMIT = 300;
+/** Fresh checks one server runs in an hour, whoever asks: each reads a few pages elsewhere. */
+const FRESH_CHECKS_PER_HOUR = 240;
+
+const HOSTNAME =
+  /^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/i;
+
+// Hosts that mean "a stranger can pay here". Read from the raw HTML, so a
+// checkout drawn by script can be missed; the line says what was found, never
+// that nothing exists.
+const CHECKOUT_RE =
+  /https?:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|[a-z0-9-]+\.gumroad\.com|gumroad\.com\/l|[a-z0-9-]+\.lemonsqueezy\.com|checkout\.paddle\.com|(?:www\.)?paypal\.com\/(?:cgi-bin|checkoutnow|ncp)|square\.link|checkout\.square\.site|buy\.polar\.sh|polar\.sh\/checkout|[a-z0-9-]+\.myshopify\.com|(?:www\.)?etsy\.com\/(?:shop|listing))[^\s"'<>)]*/gi;
+const PRICE_RE = /\$\s?\d{1,5}(?:\.\d{2})?/g;
+
+export type CheckLineTone = "good" | "problem" | "fact";
+
+/** One thing the address showed, and where it showed it. */
+export interface CheckLine {
+  readonly tone: CheckLineTone;
+  readonly text: string;
+  /** The page or API answer this line was read from. */
+  readonly source: string;
+}
+
+export interface CheckedSite {
+  readonly url: string;
+  readonly finalUrl: string | null;
+  readonly status: number | null;
+  readonly ms: number | null;
+  readonly title: string | null;
+}
+
+export interface CheckedRepository {
+  readonly fullName: string;
+  readonly url: string;
+  readonly description: string | null;
+  readonly commits30d: number;
+  readonly commitsCapped: boolean;
+  readonly lastCommit: {
+    readonly message: string;
+    readonly at: string;
+    readonly url: string;
+  } | null;
+  readonly pushedAt: string | null;
+  readonly homepage: string | null;
+}
+
+export interface AddressCheck {
+  readonly address: string;
+  readonly name: string;
+  readonly checkedAt: string;
+  readonly stage: ProductState;
+  readonly site: CheckedSite | null;
+  readonly repository: CheckedRepository | null;
+  readonly lines: readonly CheckLine[];
+}
+
+export type AddressCheckResult =
+  | { readonly status: "checked"; readonly check: AddressCheck }
+  | {
+      readonly status: "refused";
+      readonly reason: "unreadable" | "not-public" | "busy";
+      readonly message: string;
+    };
+
+/** What a check needs from the outside world; tests pass their own. */
+export interface AddressCheckDeps {
+  readonly fetcher?: typeof fetch;
+  /** Every address a hostname resolves to. */
+  readonly resolve?: (hostname: string) => Promise<readonly string[]>;
+  /** Days left on the certificate the host presents; null when unknown. */
+  readonly certificateDaysLeft?: (
+    hostname: string,
+    address: string,
+  ) => Promise<number | null>;
+  readonly now?: () => Date;
+}
+
+// ---------------------------------------------------------------------------
+// Which addresses may be read
+
+/** True for loopback, private, link-local, carrier-grade NAT and reserved ranges. */
+export function isPrivateAddress(address: string): boolean {
+  const version = isIP(address);
+  if (version === 4) {
+    const [a = 0, b = 0] = address.split(".").map(Number);
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      a >= 224 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 192 && b === 0) ||
+      (a === 198 && (b === 18 || b === 19))
+    );
+  }
+  if (version === 6) {
+    const lower = address.toLowerCase();
+    const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+    if (mapped) {
+      return isPrivateAddress(mapped[1]!);
+    }
+    return (
+      lower === "::" ||
+      lower === "::1" ||
+      /^f[cd]/.test(lower) ||
+      /^fe[89ab]/.test(lower) ||
+      /^ff/.test(lower) ||
+      lower.startsWith("64:ff9b:") ||
+      lower.startsWith("2001:db8")
+    );
+  }
+  return true;
+}
+
+/** An http(s) address on a public-looking hostname: never an IP, a port or a login. */
+export function readableUrl(value: string, base?: string): URL | null {
+  try {
+    const url = new URL(value, base);
+    const host = url.hostname;
+    return (url.protocol === "https:" || url.protocol === "http:") &&
+      !url.username &&
+      !url.password &&
+      !url.port &&
+      HOSTNAME.test(host) &&
+      !/^[\d.]+$/.test(host) &&
+      !/(^localhost$|\.localhost$|\.local$|\.internal$|\.home\.arpa$)/i.test(
+        host,
+      )
+      ? url
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+async function defaultResolve(hostname: string): Promise<readonly string[]> {
+  const found = await lookup(hostname, { all: true, verbatim: true });
+  return found.map((entry) => entry.address);
+}
+
+/** The first public address a hostname resolves to; null when any is private. */
+async function publicAddressFor(
+  hostname: string,
+  resolve: (hostname: string) => Promise<readonly string[]>,
+): Promise<string | null> {
+  const addresses = await resolve(hostname).catch(() => []);
+  if (addresses.length === 0 || addresses.some(isPrivateAddress)) {
+    return null;
+  }
+  return addresses[0]!;
+}
+
+interface Read {
+  readonly response: Response;
+  readonly url: URL;
+  /** The public address the final hop's host resolved to. */
+  readonly address: string;
+}
+
+/**
+ * Fetch an address, following at most a few redirects by hand and checking
+ * every hop's host again. Null when a hop is not public or nothing answers.
+ */
+async function guardedRead(
+  start: URL,
+  deps: Required<Pick<AddressCheckDeps, "fetcher" | "resolve">>,
+  init: { readonly follow?: boolean } = {},
+): Promise<Read | { readonly error: string }> {
+  let url: URL | null = start;
+  for (let hop = 0; url && hop <= MAX_HOPS; hop += 1) {
+    const address = await publicAddressFor(url.hostname, deps.resolve);
+    if (!address) {
+      return { error: `${url.hostname} isn’t a public address` };
+    }
+    let response: Response;
+    try {
+      response = await deps.fetcher(url, {
+        redirect: "manual",
+        headers: { "User-Agent": USER_AGENT, Accept: "text/html,*/*" },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
+    } catch (error) {
+      return {
+        error: describeFetchError(error instanceof Error ? error : null),
+      };
+    }
+    const next = response.headers.get("Location");
+    if (
+      init.follow !== false &&
+      response.status >= 300 &&
+      response.status < 400 &&
+      next
+    ) {
+      url = readableUrl(next, url.href);
+      if (!url) {
+        return { error: "it redirects somewhere that isn’t public" };
+      }
+      continue;
+    }
+    return { response, url, address };
+  }
+  return { error: "too many redirects" };
+}
+
+function describeFetchError(error: Error | null): string {
+  if (!error) {
+    return "no answer";
+  }
+  if (error.name === "TimeoutError" || error.name === "AbortError") {
+    return `no answer in ${FETCH_TIMEOUT_MS / 1000} seconds`;
+  }
+  const { cause } = error;
+  const code =
+    cause instanceof Object && "code" in cause ? String(cause.code) : "";
+  if (code === "ENOTFOUND") {
+    return "the name doesn’t resolve";
+  }
+  if (code === "ECONNREFUSED") {
+    return "the connection was refused";
+  }
+  if (/CERT|SSL|TLS/i.test(code)) {
+    return "its certificate isn’t valid";
+  }
+  return "no answer";
+}
+
+async function textOf(response: Response): Promise<string> {
+  const reader = response.body?.getReader();
+  if (!reader) {
+    return "";
+  }
+  const decoder = new TextDecoder();
+  let text = "";
+  let bytes = 0;
+  while (bytes < MAX_HTML_BYTES) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    bytes += value.byteLength;
+    text += decoder.decode(value, { stream: true });
+  }
+  await reader.cancel().catch(() => undefined);
+  return text;
+}
+
+function defaultCertificateDaysLeft(
+  hostname: string,
+  address: string,
+): Promise<number | null> {
+  return new Promise((resolve) => {
+    const socket = connect(
+      { host: address, port: 443, servername: hostname, timeout: 6_000 },
+      () => {
+        const validTo = socket.getPeerCertificate()?.valid_to;
+        socket.end();
+        resolve(
+          validTo
+            ? Math.floor((Date.parse(validTo) - Date.now()) / 86_400_000)
+            : null,
+        );
+      },
+    );
+    socket.on("error", () => resolve(null));
+    socket.on("timeout", () => {
+      socket.destroy();
+      resolve(null);
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// What a page shows
+
+export interface PageSignals {
+  readonly title: string | null;
+  readonly description: string | null;
+  readonly picture: boolean;
+  readonly checkout: readonly string[];
+  readonly price: string | null;
+}
+
+function metaContent(html: string, key: string): string | null {
+  for (const pattern of [
+    new RegExp(
+      `<meta[^>]+(?:name|property)=["']${key}["'][^>]*content=["']([^"']*)["']`,
+      "i",
+    ),
+    new RegExp(
+      `<meta[^>]+content=["']([^"']*)["'][^>]*(?:name|property)=["']${key}["']`,
+      "i",
+    ),
+  ]) {
+    const value = html.match(pattern)?.[1]?.trim();
+    if (value) {
+      return value;
+    }
+  }
+  return null;
+}
+
+function decodeEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ");
+}
+
+function visibleText(html: string): string {
+  return decodeEntities(
+    html
+      .replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<[^>]+>/g, " "),
+  ).replace(/\s+/g, " ");
+}
+
+/** Title, description, preview picture, a price and checkout links, as the HTML has them. */
+export function pageSignals(html: string): PageSignals {
+  const rawTitle = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
+  const title = rawTitle
+    ? decodeEntities(rawTitle).replace(/\s+/g, " ").trim().slice(0, 160)
+    : "";
+  const price =
+    [...visibleText(html).matchAll(PRICE_RE)]
+      .map((match) => match[0].replace(/\s+/g, ""))
+      .find((text) => Number(text.replace(/[^\d.]/g, "")) > 0) ?? null;
+  const checkout = [
+    ...new Set(
+      (html.match(CHECKOUT_RE) ?? []).map((link) => {
+        try {
+          return new URL(link).hostname;
+        } catch {
+          return link;
+        }
+      }),
+    ),
+  ].slice(0, 3);
+  const description =
+    metaContent(html, "description") ?? metaContent(html, "og:description");
+  return {
+    title: title || null,
+    description: description ? decodeEntities(description).slice(0, 300) : null,
+    picture: metaContent(html, "og:image") !== null,
+    checkout,
+    price,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// A public GitHub repository
+
+interface RepoAnswer {
+  readonly full_name?: string;
+  readonly html_url?: string;
+  readonly description?: string | null;
+  readonly homepage?: string | null;
+  readonly pushed_at?: string | null;
+  readonly private?: boolean;
+}
+
+interface CommitAnswer {
+  readonly sha?: string;
+  readonly html_url?: string;
+  readonly commit?: {
+    readonly message?: string;
+    readonly author?: { readonly date?: string } | null;
+  };
+}
+
+type RepositoryRead =
+  | { readonly status: "read"; readonly repository: CheckedRepository }
+  | { readonly status: "missing" | "limited" | "failed" };
+
+async function readRepository(
+  owner: string,
+  repo: string,
+  fetcher: typeof fetch,
+  now: Date,
+): Promise<RepositoryRead> {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": USER_AGENT,
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+  const since = new Date(now.getTime() - 30 * 86_400_000).toISOString();
+  try {
+    const [repoResponse, commitsResponse] = await Promise.all([
+      fetcher(base, { headers, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }),
+      fetcher(`${base}/commits?since=${since}&per_page=100`, {
+        headers,
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      }),
+    ]);
+    if (repoResponse.status === 404) {
+      return { status: "missing" };
+    }
+    if (repoResponse.status === 403 || repoResponse.status === 429) {
+      return { status: "limited" };
+    }
+    if (!repoResponse.ok) {
+      return { status: "failed" };
+    }
+    // SAFETY: the documented shape of GitHub's repository answer; every field
+    // is read optionally below, so a missing one reads as "not stated".
+    const answer = (await repoResponse.json()) as RepoAnswer;
+    if (answer.private) {
+      return { status: "missing" };
+    }
+    // An empty repository answers 409; it has no commits to read.
+    // SAFETY: GitHub's documented list-commits shape, read optionally.
+    const commits = commitsResponse.ok
+      ? ((await commitsResponse.json()) as CommitAnswer[])
+      : [];
+    const list = Array.isArray(commits) ? commits : [];
+    const latest = list[0];
+    const homepage = answer.homepage?.trim()
+      ? (readableUrl(
+          /^https?:\/\//i.test(answer.homepage.trim())
+            ? answer.homepage.trim()
+            : `https://${answer.homepage.trim()}`,
+        )?.href ?? null)
+      : null;
+    return {
+      status: "read",
+      repository: {
+        fullName: answer.full_name ?? `${owner}/${repo}`,
+        url: answer.html_url ?? `https://github.com/${owner}/${repo}`,
+        description: answer.description?.slice(0, 300) ?? null,
+        commits30d: list.length,
+        commitsCapped: list.length >= 100,
+        lastCommit:
+          latest?.commit?.author?.date && latest.html_url
+            ? {
+                message: (latest.commit.message ?? "")
+                  .split("\n")[0]!
+                  .slice(0, 140),
+                at: latest.commit.author.date,
+                url: latest.html_url,
+              }
+            : null,
+        pushedAt: answer.pushed_at ?? null,
+        homepage:
+          homepage && !/^(www\.)?github\.com$/i.test(new URL(homepage).hostname)
+            ? homepage
+            : null,
+      },
+    };
+  } catch {
+    return { status: "failed" };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// A site
+
+interface SiteRead {
+  readonly site: CheckedSite;
+  readonly lines: CheckLine[];
+}
+
+async function readSite(
+  url: URL,
+  deps: Required<AddressCheckDeps>,
+): Promise<SiteRead> {
+  const lines: CheckLine[] = [];
+  const started = Date.now();
+  const read = await guardedRead(url, deps);
+  if ("error" in read) {
+    lines.push({
+      tone: "problem",
+      text: `${url.hostname} didn’t answer: ${read.error}`,
+      source: url.href,
+    });
+    return {
+      site: {
+        url: url.href,
+        finalUrl: null,
+        status: null,
+        ms: null,
+        title: null,
+      },
+      lines,
+    };
+  }
+  const ms = Date.now() - started;
+  const { response, address } = read;
+  const finalUrl = read.url.href;
+  const status = response.status;
+  const wall = status === 401 || status === 403 || status === 429;
+  if (status < 400) {
+    lines.push({
+      tone: ms > SLOW_MS ? "problem" : "good",
+      text:
+        ms > SLOW_MS
+          ? `Answers ${status}, but took ${(ms / 1000).toFixed(1)} seconds`
+          : `Answers ${status} in ${ms} ms`,
+      source: finalUrl,
+    });
+  } else if (wall) {
+    lines.push({
+      tone: "fact",
+      text: `Answers ${status}: a sign-in or bot wall, so the page is there but couldn’t be read`,
+      source: finalUrl,
+    });
+  } else {
+    lines.push({
+      tone: "problem",
+      text: `Answers ${status}, so visitors see an error`,
+      source: finalUrl,
+    });
+  }
+
+  const html =
+    status < 400 && /html/i.test(response.headers.get("Content-Type") ?? "")
+      ? await textOf(response).catch(() => "")
+      : (await response.body?.cancel().catch(() => undefined), "");
+  const page = html ? pageSignals(html) : null;
+
+  const httpsUrl = read.url.protocol === "https:" ? read.url : null;
+  const [certificate, redirect, sitemap] = await Promise.all([
+    httpsUrl
+      ? deps.certificateDaysLeft(httpsUrl.hostname, address)
+      : Promise.resolve(null),
+    guardedRead(new URL(`http://${url.host}${url.pathname}`), deps, {
+      follow: false,
+    }).then((answer) =>
+      "error" in answer
+        ? null
+        : (answer.response.body?.cancel().catch(() => undefined),
+          (answer.response.headers.get("Location") ?? "").startsWith(
+            "https://",
+          )),
+    ),
+    guardedRead(new URL("/sitemap.xml", finalUrl), deps).then((answer) =>
+      "error" in answer
+        ? null
+        : (answer.response.body?.cancel().catch(() => undefined),
+          answer.response.ok),
+    ),
+  ]);
+
+  if (!httpsUrl) {
+    lines.push({
+      tone: "problem",
+      text: "Served over plain http, so browsers mark it not secure",
+      source: finalUrl,
+    });
+  } else if (certificate !== null) {
+    lines.push(
+      certificate < 0
+        ? {
+            tone: "problem",
+            text: "Its certificate has expired",
+            source: httpsUrl.origin,
+          }
+        : {
+            tone: certificate < CERTIFICATE_WARN_DAYS ? "problem" : "good",
+            text: `Certificate good for ${certificate} more ${certificate === 1 ? "day" : "days"}`,
+            source: httpsUrl.origin,
+          },
+    );
+  }
+  if (httpsUrl && redirect === false) {
+    lines.push({
+      tone: "problem",
+      text: "http:// doesn’t send people on to https://",
+      source: `http://${url.host}${url.pathname}`,
+    });
+  }
+
+  if (page) {
+    lines.push(
+      page.title
+        ? { tone: "fact", text: `Titled “${page.title}”`, source: finalUrl }
+        : {
+            tone: "problem",
+            text: "No page title, so tabs and search results show only the address",
+            source: finalUrl,
+          },
+    );
+    if (!page.description) {
+      lines.push({
+        tone: "problem",
+        text: "No description, so search results and shared links say nothing about it",
+        source: finalUrl,
+      });
+    }
+    if (!page.picture) {
+      lines.push({
+        tone: "fact",
+        text: "No preview picture, so a shared link shows no image",
+        source: finalUrl,
+      });
+    }
+    if (page.checkout.length > 0) {
+      lines.push({
+        tone: "good",
+        text: `Takes payment through ${page.checkout.join(", ")}`,
+        source: finalUrl,
+      });
+    } else if (page.price) {
+      lines.push({
+        tone: "fact",
+        text: `Shows a price (${page.price}); no checkout link in the page itself`,
+        source: finalUrl,
+      });
+    }
+  }
+  if (sitemap === true) {
+    lines.push({
+      tone: "good",
+      text: "Has a sitemap for search engines",
+      source: new URL("/sitemap.xml", finalUrl).href,
+    });
+  } else if (sitemap === false) {
+    lines.push({
+      tone: "fact",
+      text: "No sitemap at /sitemap.xml",
+      source: new URL("/sitemap.xml", finalUrl).href,
+    });
+  }
+
+  return {
+    site: { url: url.href, finalUrl, status, ms, title: page?.title ?? null },
+    lines,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The check
+
+const cache = new Map<string, { at: number; result: AddressCheckResult }>();
+
+/** A repeated check of the same address inside ten minutes reads the first. */
+function cached(key: string, nowMs: number): AddressCheckResult | null {
+  const hit = cache.get(key);
+  if (!hit || nowMs - hit.at > CACHE_MS) {
+    cache.delete(key);
+    return null;
+  }
+  return hit.result;
+}
+
+function remember(key: string, nowMs: number, result: AddressCheckResult) {
+  if (cache.size >= CACHE_LIMIT) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) {
+      cache.delete(oldest);
+    }
+  }
+  cache.set(key, { at: nowMs, result });
+}
+
+let budget = { hourStartedAt: 0, used: 0 };
+
+/** True while this server has fresh checks left this hour. */
+function spend(nowMs: number): boolean {
+  if (nowMs - budget.hourStartedAt >= 3_600_000) {
+    budget = { hourStartedAt: nowMs, used: 0 };
+  }
+  if (budget.used >= FRESH_CHECKS_PER_HOUR) {
+    return false;
+  }
+  budget.used += 1;
+  return true;
+}
+
+/** Clears remembered checks and the hourly budget; tests only. */
+export function forgetAddressChecks(): void {
+  cache.clear();
+  budget = { hourStartedAt: 0, used: 0 };
+}
+
+/** The address a pasted line stands for, as the check will read it; null when unreadable. */
+export function checkableAddress(input: string): URL | null {
+  const trimmed = input.trim();
+  if (!trimmed || trimmed.length > 500) {
+    return null;
+  }
+  const explicitHttp = /^http:\/\//i.test(trimmed);
+  const url = normalizeAddress(trimmed);
+  if (!url) {
+    return null;
+  }
+  if (explicitHttp) {
+    url.protocol = "http:";
+  }
+  return readableUrl(url.href);
+}
+
+/**
+ * Check one address now. A GitHub repository is read from GitHub's public
+ * API, and its homepage, when it names one, is checked as its site.
+ */
+export async function checkAddress(
+  input: string,
+  options: AddressCheckDeps = {},
+): Promise<AddressCheckResult> {
+  const deps: Required<AddressCheckDeps> = {
+    fetcher: options.fetcher ?? fetch,
+    resolve: options.resolve ?? defaultResolve,
+    certificateDaysLeft:
+      options.certificateDaysLeft ?? defaultCertificateDaysLeft,
+    now: options.now ?? (() => new Date()),
+  };
+  const url = checkableAddress(input);
+  if (!url) {
+    return {
+      status: "refused",
+      reason: "unreadable",
+      message:
+        "That doesn’t read as a web address. Paste the address of a site, a shop page or a public GitHub repository.",
+    };
+  }
+  const now = deps.now();
+  const key = url.href.toLowerCase();
+  const hit = cached(key, now.getTime());
+  if (hit) {
+    return hit;
+  }
+  if (!spend(now.getTime())) {
+    return {
+      status: "refused",
+      reason: "busy",
+      message:
+        "A lot of checks are running right now. Try again in a few minutes.",
+    };
+  }
+  const resolved = await deps.resolve(url.hostname).catch(() => []);
+  if (resolved.length === 0) {
+    return {
+      status: "refused",
+      reason: "not-public",
+      message: `Nothing answers at ${url.hostname}: the name doesn’t exist, or isn’t pointed anywhere yet.`,
+    };
+  }
+  if (resolved.some(isPrivateAddress)) {
+    return {
+      status: "refused",
+      reason: "not-public",
+      message: `${url.hostname} points inside a private network, so there is nothing public to check.`,
+    };
+  }
+
+  const lines: CheckLine[] = [];
+  const repoRef = githubRepoOf(url);
+  let repository: CheckedRepository | null = null;
+  let siteUrl: URL | null = repoRef ? null : url;
+
+  if (repoRef) {
+    const read = await readRepository(
+      repoRef.owner,
+      repoRef.repo,
+      deps.fetcher,
+      now,
+    );
+    const repoPage = `https://github.com/${repoRef.owner}/${repoRef.repo}`;
+    if (read.status === "read") {
+      repository = read.repository;
+      const { commits30d, commitsCapped, lastCommit } = repository;
+      lines.push({
+        tone: commits30d > 0 ? "good" : "fact",
+        text:
+          commits30d > 0
+            ? `${commitsCapped ? "100 or more" : commits30d} ${commits30d === 1 ? "commit" : "commits"} in the last 30 days`
+            : "No commits in the last 30 days",
+        source: `${repository.url}/commits`,
+      });
+      if (lastCommit) {
+        lines.push({
+          tone: "fact",
+          text: `Last commit ${agoWords(lastCommit.at, now.getTime())}: “${lastCommit.message}”`,
+          source: lastCommit.url,
+        });
+      }
+      if (repository.homepage) {
+        siteUrl = readableUrl(repository.homepage);
+      } else {
+        lines.push({
+          tone: "fact",
+          text: "The repository names no website, so there was no live address to check",
+          source: repository.url,
+        });
+      }
+    } else {
+      lines.push({
+        tone: "problem",
+        text:
+          read.status === "missing"
+            ? "GitHub shows no public repository here"
+            : read.status === "limited"
+              ? "GitHub is limiting how often it can be read right now; try again in a few minutes"
+              : "GitHub didn’t answer",
+        source: repoPage,
+      });
+    }
+  }
+
+  let site: CheckedSite | null = null;
+  if (siteUrl) {
+    const read = await readSite(siteUrl, deps);
+    site = read.site;
+    lines.push(...read.lines);
+  }
+
+  const checkedAt = now.toISOString();
+  const stage = productState({
+    nowMs: now.getTime(),
+    hasRepo: repository !== null,
+    address: site?.url ?? null,
+    siteStatus: site?.status ?? null,
+    siteCheckedAt: site ? checkedAt : null,
+    deploy: null,
+    commits30d: repository?.commits30d ?? 0,
+    lastCommitAt: repository?.lastCommit?.at ?? null,
+    pushedAt: repository?.pushedAt ?? null,
+    opens: [],
+    answers: [],
+    checks: [],
+  });
+
+  const result: AddressCheckResult = {
+    status: "checked",
+    check: {
+      address: url.href,
+      name: repoRef ? repoRef.repo : nameFor(url, site?.title ?? ""),
+      checkedAt,
+      stage,
+      site,
+      repository,
+      lines: orderLines(lines),
+    },
+  };
+  remember(key, now.getTime(), result);
+  return result;
+}
+
+/** Problems first; everything else keeps the order it was read in. */
+const TONE_ORDER: Record<CheckLineTone, number> = {
+  problem: 0,
+  good: 1,
+  fact: 1,
+};
+
+function orderLines(lines: readonly CheckLine[]): CheckLine[] {
+  return [...lines].sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone]);
+}

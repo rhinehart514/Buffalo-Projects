@@ -43,6 +43,7 @@ export type RateLimitClass =
   | "api.build-season-public" // 20/hour per IP (Build Season drop sign-ups)
   | "api.shipped-public" // 60/hour per IP (ship log posts)
   | "api.job-report-public" // 20/hour per IP (wrong-listing reports)
+  | "api.project-check-public" // 30/hour per IP (each check reads a few pages elsewhere)
   | "api.email-door-public" // 10/hour per IP (sign-in links to unproven addresses)
   | "api.email-door-address" // 5/hour per address
   | "api.cli-exchange" // 10/min per IP (one-time browser-to-CLI exchange)
@@ -250,6 +251,12 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.job-report-public": {
     backend: "firestore",
     limit: 20,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
+  "api.project-check-public": {
+    backend: "redis",
+    limit: 30,
     window: "3600 s",
     windowSeconds: 3600,
   },

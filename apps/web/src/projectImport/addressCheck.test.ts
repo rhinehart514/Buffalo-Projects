@@ -1,0 +1,333 @@
+import { beforeEach, describe, expect, it } from "vitest";
+
+import {
+  checkAddress,
+  checkableAddress,
+  forgetAddressChecks,
+  isPrivateAddress,
+  pageSignals,
+  readableUrl,
+  type AddressCheckDeps,
+} from "./addressCheck";
+
+const NOW = new Date("2026-12-06T15:00:00.000Z");
+
+const PAGE = `<!doctype html><html><head>
+<title>Rust Belt Coffee &amp; Co</title>
+<meta name="description" content="Small-batch coffee roasted on Niagara Street.">
+<meta property="og:image" content="https://rustbelt.example/og.png">
+</head><body><h1>Beans</h1><p>A bag is $18.00</p>
+<a href="https://buy.stripe.com/test_abc">Buy a bag</a></body></html>`;
+
+function html(body: string, init: ResponseInit = {}): Response {
+  return new Response(body, {
+    status: 200,
+    headers: { "Content-Type": "text/html; charset=utf-8" },
+    ...init,
+  });
+}
+
+/** A small internet: each address answers what the map says. */
+function deps(
+  routes: Record<string, () => Response>,
+  overrides: Partial<AddressCheckDeps> = {},
+): AddressCheckDeps & { calls: string[] } {
+  const calls: string[] = [];
+  const fetcher: typeof fetch = async (input) => {
+    const url = String(input);
+    calls.push(url);
+    const route = routes[url];
+    if (!route) {
+      return new Response("not found", { status: 404 });
+    }
+    return route();
+  };
+  return {
+    calls,
+    fetcher,
+    resolve: async () => ["93.184.216.34"],
+    certificateDaysLeft: async () => 61,
+    now: () => NOW,
+    ...overrides,
+  };
+}
+
+beforeEach(() => {
+  forgetAddressChecks();
+});
+
+describe("which addresses may be read", () => {
+  it("refuses loopback, private, link-local and mapped private addresses", () => {
+    for (const address of [
+      "127.0.0.1",
+      "10.2.3.4",
+      "172.20.1.1",
+      "192.168.0.10",
+      "169.254.169.254",
+      "100.64.0.1",
+      "0.0.0.0",
+      "::1",
+      "fd00::1",
+      "fe80::1",
+      "::ffff:10.0.0.1",
+      "not an ip",
+    ]) {
+      expect(isPrivateAddress(address), address).toBe(true);
+    }
+    expect(isPrivateAddress("93.184.216.34")).toBe(false);
+    expect(isPrivateAddress("2606:2800:220:1:248:1893:25c8:1946")).toBe(false);
+  });
+
+  it("reads only http(s) on a public hostname, never an IP, port, login or internal name", () => {
+    expect(readableUrl("https://example.com/a")?.href).toBe(
+      "https://example.com/a",
+    );
+    for (const address of [
+      "https://127.0.0.1/",
+      "https://example.com:8080/",
+      "https://user:pass@example.com/",
+      "https://localhost/",
+      "https://printer.local/",
+      "https://metadata.google.internal/",
+      "file:///etc/passwd",
+      "ftp://example.com/",
+    ]) {
+      expect(readableUrl(address), address).toBeNull();
+    }
+  });
+
+  it("turns what someone pastes into the address it stands for", () => {
+    expect(checkableAddress("example.com")?.href).toBe("https://example.com/");
+    expect(checkableAddress("http://example.com")?.href).toBe(
+      "http://example.com/",
+    );
+    expect(
+      checkableAddress("https://example.com/?utm_source=x#top")?.href,
+    ).toBe("https://example.com/");
+    expect(checkableAddress("")).toBeNull();
+    expect(checkableAddress("not a site")).toBeNull();
+  });
+});
+
+describe("what a page shows", () => {
+  it("reads the title, description, picture, a price and a checkout host", () => {
+    expect(pageSignals(PAGE)).toEqual({
+      title: "Rust Belt Coffee & Co",
+      description: "Small-batch coffee roasted on Niagara Street.",
+      picture: true,
+      checkout: ["buy.stripe.com"],
+      price: "$18.00",
+    });
+  });
+
+  it("says nothing it did not see", () => {
+    expect(pageSignals("<html><body>Free forever, $0</body></html>")).toEqual({
+      title: null,
+      description: null,
+      picture: false,
+      checkout: [],
+      price: null,
+    });
+  });
+});
+
+describe("checking an address", () => {
+  it("puts a site that answers at Live, with each line's source and no advice", async () => {
+    const world = deps({
+      "https://rustbelt.example/": () => html(PAGE),
+      "http://rustbelt.example/": () =>
+        new Response(null, {
+          status: 301,
+          headers: { Location: "https://rustbelt.example/" },
+        }),
+      "https://rustbelt.example/sitemap.xml": () =>
+        new Response("<urlset/>", { status: 200 }),
+    });
+
+    const result = await checkAddress("rustbelt.example", world);
+
+    expect(result.status).toBe("checked");
+    if (result.status !== "checked") {
+      return;
+    }
+    const { check } = result;
+    expect(check.name).toBe("Rust Belt Coffee & Co");
+    expect(check.stage.word).toBe("Live");
+    expect(check.stage.proof).toBe("answered just now");
+    expect(check.stage.next?.line).toBe(
+      "Used next: someone opening it, or a visitor count",
+    );
+    expect(check.lines.map((line) => line.text)).toEqual([
+      expect.stringMatching(/^Answers 200 in \d+ ms$/),
+      "Certificate good for 61 more days",
+      "Titled “Rust Belt Coffee & Co”",
+      "Takes payment through buy.stripe.com",
+      "Has a sitemap for search engines",
+    ]);
+    expect(check.lines.every((line) => line.source.startsWith("http"))).toBe(
+      true,
+    );
+    // A checkout link is a fact about the page, never proof of revenue.
+    expect(check.stage.path.find((step) => step.word === "Paid")?.reached).toBe(
+      false,
+    );
+  });
+
+  it("leads with what's wrong, and calls a site that errors Building, not Live", async () => {
+    const world = deps({
+      "https://broken.example/": () => html("oops", { status: 503 }),
+      "http://broken.example/": () => new Response("plain", { status: 200 }),
+    });
+
+    const result = await checkAddress("https://broken.example", world);
+
+    expect(result.status).toBe("checked");
+    if (result.status !== "checked") {
+      return;
+    }
+    expect(result.check.stage.word).toBe("Building");
+    expect(result.check.lines[0]).toMatchObject({
+      tone: "problem",
+      text: "Answers 503, so visitors see an error",
+    });
+    expect(result.check.lines.map((line) => line.text)).toContain(
+      "http:// doesn’t send people on to https://",
+    );
+  });
+
+  it("never sends a request to a name that resolves to a private address", async () => {
+    const world = deps(
+      { "https://sneaky.example/": () => html(PAGE) },
+      { resolve: async () => ["169.254.169.254"] },
+    );
+
+    const result = await checkAddress("sneaky.example", world);
+
+    expect(result).toMatchObject({ status: "refused", reason: "not-public" });
+    expect(world.calls).toEqual([]);
+  });
+
+  it("stops at a redirect into a private network", async () => {
+    const world = deps(
+      {
+        "https://hop.example/": () =>
+          new Response(null, {
+            status: 302,
+            headers: { Location: "https://inside.example/admin" },
+          }),
+        "https://inside.example/admin": () => html("secret"),
+      },
+      {
+        resolve: async (host) =>
+          host === "inside.example" ? ["10.0.0.5"] : ["93.184.216.34"],
+      },
+    );
+
+    const result = await checkAddress("hop.example", world);
+
+    expect(world.calls).not.toContain("https://inside.example/admin");
+    expect(result.status).toBe("checked");
+    if (result.status !== "checked") {
+      return;
+    }
+    expect(result.check.lines[0]?.text).toBe(
+      "hop.example didn’t answer: inside.example isn’t a public address",
+    );
+  });
+
+  it("reads a public GitHub repository, then the site it names", async () => {
+    const world = deps({
+      "https://api.github.com/repos/maker/roaster": () =>
+        Response.json({
+          full_name: "maker/roaster",
+          html_url: "https://github.com/maker/roaster",
+          description: "Roast logs",
+          homepage: "rustbelt.example",
+          pushed_at: "2026-12-05T20:00:00Z",
+          private: false,
+        }),
+      "https://api.github.com/repos/maker/roaster/commits?since=2026-11-06T15:00:00.000Z&per_page=100":
+        () =>
+          Response.json([
+            {
+              sha: "abc1234",
+              html_url: "https://github.com/maker/roaster/commit/abc1234",
+              commit: {
+                message: "Add the December blend\n\nlonger body",
+                author: { date: "2026-12-05T20:00:00Z" },
+              },
+            },
+            {
+              sha: "def5678",
+              html_url: "https://github.com/maker/roaster/commit/def5678",
+              commit: {
+                message: "Fix the roast timer",
+                author: { date: "2026-12-01T12:00:00Z" },
+              },
+            },
+          ]),
+      "https://rustbelt.example/": () => html(PAGE),
+    });
+
+    const result = await checkAddress(
+      "https://github.com/maker/roaster",
+      world,
+    );
+
+    expect(result.status).toBe("checked");
+    if (result.status !== "checked") {
+      return;
+    }
+    const { check } = result;
+    expect(check.name).toBe("roaster");
+    expect(check.repository?.commits30d).toBe(2);
+    expect(check.stage.word).toBe("Live");
+    expect(check.lines.map((line) => line.text)).toEqual(
+      expect.arrayContaining([
+        "2 commits in the last 30 days",
+        "Last commit 19 h ago: “Add the December blend”",
+      ]),
+    );
+  });
+
+  it("says plainly when GitHub has no public repository there", async () => {
+    const world = deps({
+      "https://api.github.com/repos/maker/secret": () =>
+        new Response("{}", { status: 404 }),
+    });
+
+    const result = await checkAddress("github.com/maker/secret", world);
+
+    expect(result.status).toBe("checked");
+    if (result.status !== "checked") {
+      return;
+    }
+    expect(result.check.stage.word).toBe("Idea");
+    expect(result.check.lines).toEqual([
+      {
+        tone: "problem",
+        text: "GitHub shows no public repository here",
+        source: "https://github.com/maker/secret",
+      },
+    ]);
+  });
+
+  it("reads an address once in ten minutes, however often it's asked", async () => {
+    const world = deps({ "https://once.example/": () => html(PAGE) });
+
+    await checkAddress("once.example", world);
+    const first = world.calls.length;
+    await checkAddress("https://once.example/", world);
+
+    expect(world.calls.length).toBe(first);
+  });
+
+  it("refuses what isn't an address without reading anything", async () => {
+    const world = deps({});
+    expect(await checkAddress("hello there", world)).toMatchObject({
+      status: "refused",
+      reason: "unreadable",
+    });
+    expect(world.calls).toEqual([]);
+  });
+});

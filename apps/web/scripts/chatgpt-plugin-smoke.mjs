@@ -32,6 +32,7 @@ export const publicToolNames = [
   "list_builder_credits",
   "show_buffalo_opportunities",
   "get_buffalo_projects_vision",
+  "check_project_address",
 ].sort();
 
 export function assertToolContract(tools, intelligence = false) {
