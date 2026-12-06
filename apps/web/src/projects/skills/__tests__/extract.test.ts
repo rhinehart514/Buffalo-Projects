@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { extractSkillEvidence, linesOf } from "../extract";
+import { entryCouldShowSkill, extractSkillEvidence, linesOf } from "../extract";
 
 import { entry } from "./fixtures";
 
@@ -115,5 +115,37 @@ describe("linesOf", () => {
         line.text,
       );
     }
+  });
+});
+
+describe("entryCouldShowSkill", () => {
+  it("is false for a log line that names no Skill, so the ledger is not recomputed", () => {
+    expect(
+      entryCouldShowSkill(
+        entry({ title: "feat(workspace): projects take the whole pane" }),
+      ),
+    ).toBe(false);
+  });
+
+  it("is true for a line that shows the work", () => {
+    expect(
+      entryCouldShowSkill(
+        entry({ title: "Soldered the PMS5003 sensor onto an ESP32 board" }),
+      ),
+    ).toBe(true);
+  });
+
+  it("is true for a mention that a Project's listed skills would support", () => {
+    const mention = entry({ title: "Python notebook", projectId: "air" });
+    expect(
+      extractSkillEvidence(
+        [mention],
+        [{ id: "air", title: "Air", primarySkills: ["Python"] }],
+      ),
+    ).not.toHaveLength(0);
+    expect(entryCouldShowSkill(mention)).toBe(true);
+    expect(entryCouldShowSkill({ ...mention, projectId: undefined })).toBe(
+      false,
+    );
   });
 });
