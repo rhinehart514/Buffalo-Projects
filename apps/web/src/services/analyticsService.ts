@@ -20,7 +20,7 @@ import {
 const POSTHOG_KEY = "phc_yhS7WgakLxAq6aPNw2pwSuSJzWPCYD5KveqS4ikp2URB";
 const POSTHOG_HOST = "https://us.i.posthog.com";
 
-type AnalyticsProperties =Record<string, unknown>;
+type AnalyticsProperties = Record<string, unknown>;
 interface AnalyticsEvent {
   name: string;
   properties?: AnalyticsProperties;
@@ -307,7 +307,7 @@ class AnalyticsService {
       void this.posthog
         ?.then((posthog) => posthog.opt_out_capturing())
         .catch(() => undefined);
-      const id =getAnalyticsConfig().analyticsId;
+      const id = getAnalyticsConfig().analyticsId;
       if (analyticsWindow) {
         Reflect.set(analyticsWindow, `ga-disable-${id}`, true);
         // Drop commands still waiting for the external script, retaining the
