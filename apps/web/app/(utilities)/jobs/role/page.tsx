@@ -20,7 +20,9 @@ import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import type { JobRoleSummary } from "@/queries/jobRoles";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
-export const revalidate = 3600;
+// A day: jobs come from the deploy's snapshot, and an Organization's edit
+// clears every job page (organizationProjectionPaths).
+export const revalidate = 86400;
 
 const PATH = "/jobs/role";
 const TITLE = "Buffalo Jobs by Role";

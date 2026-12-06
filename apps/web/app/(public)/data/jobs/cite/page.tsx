@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils";
 import { STATE_REGION_COUNTIES } from "@/reports/occupationBenchmarks";
 import { DATA_JOBS_PATH } from "@/reports/openJobsData";
 
-/** Posting counts follow the daily refresh. */
-export const revalidate = 3600;
+/** Posting counts follow the daily refresh, which deploys. */
+export const revalidate = 86400;
 
 const TITLE = "Cite Buffalo jobs: a paragraph and sources for any occupation";
 const DESCRIPTION =

@@ -177,6 +177,20 @@ const nextConfig = {
         headers: securityHeaders,
       },
       {
+        // Files in public/ otherwise ship with max-age=0, so the CDN asked the
+        // server again on every view: the favicon alone was the busiest route
+        // on Cloud Run. A rollout purges the CDN, so a day at the edge only
+        // delays a same-name file replaced between deploys.
+        source: "/:path*.:ext(svg|png|ico|webp|jpe?g|gif|avif|woff2?)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
         source: "/assets/:path*",
         headers: [
           {

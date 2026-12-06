@@ -8,7 +8,7 @@ describe("organizationProjectionPaths", () => {
       id: "org-1",
       slug: "example-co",
     });
-    expect(paths).toContainEqual(["/jobs/[jobId]", "page"]);
+    expect(paths).toContainEqual(["/(utilities)/jobs", "layout"]);
     expect(paths).toContainEqual(["/organizations/example-co"]);
     expect(paths).toContainEqual(["/api/organizations/org-1"]);
   });

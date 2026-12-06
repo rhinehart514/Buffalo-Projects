@@ -8,6 +8,7 @@ import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { readJsonBody } from "@/lib/http/body";
 import { enforce } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
+import { entryCouldShowSkill } from "@/projects/skills";
 import { scheduleSkillRefresh } from "@/projects/skills/server";
 import {
   WorkEntryCursorError,
@@ -180,7 +181,11 @@ export async function POST(request: Request) {
     // echo the live page URL — "logged · live at /b/<handle>" — instead of a
     // bare success. The page is the payoff; surface where it landed.
     const builder = await getBuilder(decoded.uid);
-    scheduleSkillRefresh(decoded.uid);
+    // Refreshing re-reads every entry the Builder has; most log lines name no
+    // Skill, so only one that could show a Skill pays for it.
+    if (entryCouldShowSkill(entry)) {
+      scheduleSkillRefresh(decoded.uid);
+    }
 
     return jsonResponse(
       { entry, handle: builder?.handle ?? null },
