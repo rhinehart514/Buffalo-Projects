@@ -4,6 +4,7 @@ const CAMPAIGN_PARAMETERS = [
   "utm_campaign",
   "utm_content",
   "utm_id",
+  "ref",
 ] as const;
 
 /** Production measurements never include localhost or preview hosts. */
