@@ -3908,48 +3908,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/scripts/generate-job-collector-configs.mjs",
-        "context": "(parameter) => typeof parameter !== \"string\" || parameter.trim() === \"\",",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-job-collector-configs.mjs",
-        "context": "if (typeof alias !== \"string\")",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-job-collector-configs.mjs",
-        "context": "if (typeof value !== \"string\" || value.trim() === \"\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 2
-      },
-      {
-        "file": "apps/web/scripts/generate-job-collector-configs.mjs",
-        "context": "isRecord(body) && typeof body.searchText === \"string\"",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-job-collector-configs.mjs",
-        "context": "return typeof value === \"number\" && Number.isInteger(value) && value > 0",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-job-collector-configs.mjs",
-        "context": "typeof value === \"string\" &&",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-job-collector-configs.mjs",
-        "context": "value !== null && typeof value === \"object\" && !Array.isArray(value);",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
         "file": "apps/web/scripts/generate-jobs-data.mjs",
         "context": ".filter((value) => typeof value === \"string\" && value.trim())",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
