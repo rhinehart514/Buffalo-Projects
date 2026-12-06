@@ -32,7 +32,9 @@ interface Props {
   params: Promise<{ employer: string; location: string }>;
 }
 
-export const revalidate = 3600;
+// A day: jobs come from the deploy's snapshot, and an Organization's edit
+// clears every job page (organizationProjectionPaths).
+export const revalidate = 86400;
 
 // Share computation between metadata and rendering, without caching across requests.
 const getCollection = cache((employer: string, location: string) =>

@@ -33,7 +33,9 @@ interface Props {
   params: Promise<{ employer: string }>;
 }
 
-export const revalidate = 3600;
+// A day: jobs come from the deploy's snapshot, and an Organization's edit
+// clears every job page (organizationProjectionPaths).
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return listJobCollectionSlugs("employer", getBuffaloNowProjection()).map(
