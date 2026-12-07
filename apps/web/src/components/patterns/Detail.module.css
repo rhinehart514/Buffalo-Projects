@@ -278,6 +278,12 @@
   margin: 0;
   padding-top: 1px;
   color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* Long URLs and paths in what happened wrap instead of widening the page. */
+.event > div {
+  min-width: 0;
 }
 
 .eventLine strong {
@@ -288,6 +294,7 @@
 .eventNote {
   margin: 4px 0 0;
   color: var(--color-ink-2);
+  overflow-wrap: anywhere;
 }
 
 .quote {
@@ -297,6 +304,7 @@
   border-radius: var(--radius-control);
   background: var(--color-card);
   color: var(--color-ink);
+  overflow-wrap: anywhere;
 }
 
 /* ── Words ───────────────────────────────────────────── */

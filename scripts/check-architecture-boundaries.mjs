@@ -115,6 +115,7 @@ const WEB_DOMAIN_OWNERS = new Set([
   "projectEngagements",
   "projectImport",
   "projectModel",
+  "projectRecord",
   "projects",
   "publicRecords",
   "regionalDiscovery",
@@ -230,6 +231,14 @@ const WAITLIST_STORAGE_OWNERS = new Set([
   "apps/web/src/waitlist/store.ts",
   "apps/web/src/builders/deletion.ts",
 ]);
+
+// The project record's collections belong to its stores alone: store.ts, and
+// one named store per capability (recipeStore.ts, watchStore.ts, ...) built on
+// store.ts's helpers. Routes, tests and scripts go through their functions.
+const PROJECT_RECORD_STORAGE_OWNER =
+  /^apps\/web\/src\/projectRecord\/(?:store|[a-z][A-Za-z]*Store)\.ts$/u;
+const PROJECT_RECORD_COLLECTION_PATTERN =
+  /["'`](?:projectRecords|recordSources|recordEvents|recordLoops|recordLatest|recordState|recordSourceKeys|recordAgentKeys|recordCursors|recordInbox|recordRuns|recordBriefReads|recordRecipes|recordWatches|recordSignals|recordOutcomes|recordPipelines)["'`]/u;
 
 const MCP_RAW_FETCH_OWNERS = new Set([
   "apps/mcp/src/hosted.ts",
@@ -1404,6 +1413,19 @@ async function checkCanonicalRecordBoundaries(root, files) {
           "waitlist-storage-owner",
           file,
           "Waitlist storage access must stay in src/waitlist/store.ts; call its functions instead",
+        ),
+      );
+    }
+
+    if (
+      PROJECT_RECORD_COLLECTION_PATTERN.test(source) &&
+      !PROJECT_RECORD_STORAGE_OWNER.test(file)
+    ) {
+      violations.push(
+        violation(
+          "project-record-storage-owner",
+          file,
+          "Project record storage belongs to src/projectRecord/store.ts or a named *Store.ts beside it; call their functions instead",
         ),
       );
     }

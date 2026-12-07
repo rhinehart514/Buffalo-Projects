@@ -131,6 +131,14 @@
       ]
     },
     {
+      "collectionGroup": "recordSignals",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "recipient", "order": "ASCENDING" },
+        { "fieldPath": "seq", "order": "ASCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "projectEngagements",
       "queryScope": "COLLECTION",
       "fields": [

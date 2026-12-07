@@ -15,7 +15,9 @@ import {
 } from "@/exchanges/projectStore";
 import { readBuildBody } from "@/lib/http/body";
 import { buildJson } from "@/lib/http/response";
+import { bringBackAskReply } from "@/projectRecord/askLinkStore";
 import { listInvites } from "@/projects/invites";
+import { adminDb } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -87,6 +89,13 @@ export function POST(request: Request) {
       return personally();
     }
     const command = await readBuildBody(request, responseCommandSchema);
-    return buildJson({ response: await executeResponse(actorId, command) });
+    const response = await executeResponse(actorId, command);
+    if (command.action === "respond") {
+      // An ask the project record drafted hears its reply there too.
+      await bringBackAskReply(adminDb, response, new Date()).catch((error) =>
+        console.error("[project-record] ask reply", error),
+      );
+    }
+    return buildJson({ response });
   });
 }

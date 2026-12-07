@@ -1,0 +1,76 @@
+.offers,
+.watches {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.offer,
+.watch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--spacing) * 0.5) calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 2) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.offer:last-child,
+.watch:last-child {
+  border-bottom: 0;
+}
+
+.offer > button {
+  grid-row: 1 / span 3;
+  grid-column: 2;
+}
+
+.watch > .meta {
+  grid-column: 1 / span 2;
+}
+
+.title {
+  min-width: 0;
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.fix {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.result {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.result[data-result="pass"] {
+  color: var(--color-live);
+}
+
+.result[data-result="warn"] {
+  color: var(--color-warn-ink);
+}
+
+.result[data-result="fail"] {
+  color: var(--color-error-ink);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}

@@ -59,7 +59,8 @@ Every shared component, by job. Read this before deciding a component does not e
 - Panel: a non-modal panel opened in place, under its row or beside a list; gives focus back when it closes. Use Sheet to make or change something, DropdownMenu for a list of actions. `@/components/patterns/Panel`
 - Dialog: the modal engine (`Dialog.Root`, `.Trigger`, `.Portal`, `.Backdrop`, `.Popup`, `.Title`, `.Description`, `.Close`), with `Drawer` for the phone and `ConfirmDialog`. Build on Sheet rather than assembling a Dialog in a feature. `@/components/ui/Dialog`
 - Popover: a small surface hung from a control: `Popover.Root`, `.Trigger`, `.Content`, `.Title`, `.Description`, `.Close`. Use DropdownMenu when it holds only actions, Tooltip when it only names the control. `@/components/ui/Popover`
-- DropdownMenu: a list of actions from one control. Use Popover when it holds anything other than actions. `@/components/ui/DropdownMenu`
+- Collapsible: one region that opens and closes in place from its own trigger, findable by the browser's search when closed (`hiddenUntilFound`): `Collapsible.Root`, `.Trigger`, `.Panel`. Use Panel for something opened under a row, Sheet to make or change something. `@/components/ui/Collapsible`
+- DropdownMenu: a list of actions, or of choices (radio items for one of several, checkbox items for on or off, with group labels and separators), from one control. Use Popover when it holds anything else. `@/components/ui/DropdownMenu`
 - Tooltip: names a control on hover or focus, beside its `aria-label` and never instead of one, never `title=`. `Tooltip.Provider` is already in `SurfaceProviders`. `@/components/ui/Tooltip`
 
 ## Feedback

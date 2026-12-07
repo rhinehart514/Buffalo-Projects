@@ -54,8 +54,14 @@ vi.mock("@/builders/deletion", () => ({
 }));
 
 vi.mock("@/builders/service", () => ({ getBuilder: mocks.getBuilder }));
+// Deletion also leaves the project record; an empty in-memory store holds nothing to leave.
+const recordDb = await vi.hoisted(async () => {
+  const { createFirestoreFixture } = await import("@/test/firestoreFixture");
+  return createFirestoreFixture().db;
+});
 vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: { deleteUser: mocks.deleteUser },
+  adminDb: recordDb,
 }));
 vi.mock("@/utils/logger", () => ({ logger: mocks.logger }));
 

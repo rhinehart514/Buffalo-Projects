@@ -1,0 +1,544 @@
+/*
+ * The record's own screens: Today, Portfolio and one project. They sit inside
+ * the Detail and Index layouts; this file holds only what those layouts don't
+ * already draw: the bar across the three, the composer, inline actions under a
+ * row, and the search results. Every value is a foundations token.
+ */
+
+.search {
+  flex: 1 1 calc(var(--spacing) * 60);
+  max-width: calc(var(--spacing) * 96);
+  margin-left: auto;
+}
+
+.stale {
+  margin: 0;
+  color: var(--color-warn-ink);
+  font-size: var(--text-meta);
+}
+
+.composer {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
+
+.composerFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 1);
+}
+
+.where {
+  color: var(--color-ink-3);
+}
+
+.body {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.metaLine {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
+  min-width: 0;
+}
+
+/* Each fragment stays whole; the line wraps between them on a phone. */
+.metaLine > * {
+  white-space: nowrap;
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  font-size: var(--text-meta);
+}
+
+.secret {
+  display: block;
+  padding: calc(var(--spacing) * 2);
+  border-radius: var(--radius-well);
+  background: var(--color-well);
+  font-size: var(--text-meta);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.list {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+  font-size: var(--text-meta);
+}
+
+.itemName {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemMeta {
+  flex: none;
+  color: var(--color-ink-3);
+}
+
+.form {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+/* A summary long enough to need it wraps within itself. */
+.metaLine > .wrap {
+  white-space: normal;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Projects: the board takes the whole width the shell gives it. */
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 5);
+  padding: calc(var(--spacing) * 6) var(--page-gutter) calc(var(--spacing) * 12);
+}
+
+.boardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+}
+
+.boardTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+}
+
+.boardActions {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+}
+
+/* Standing: the portfolio as one bar, and its keys as filters. */
+.standing {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.standingSkeleton {
+  height: calc(var(--spacing) * 12);
+}
+
+.standingBar {
+  display: flex;
+  overflow: hidden;
+  height: calc(var(--spacing) * 2.5);
+  gap: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-well);
+}
+
+.standingPart {
+  flex-basis: 0;
+  min-width: calc(var(--spacing) * 1);
+  background: var(--color-line-strong);
+  transition: opacity var(--duration-micro) var(--ease-out);
+}
+
+.standingPart[data-dim] {
+  opacity: 0.25;
+}
+
+.standingKeys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 1);
+  margin-left: calc(var(--spacing) * -2);
+}
+
+.standingKey {
+  gap: calc(var(--spacing) * 1.5);
+  color: var(--color-ink-2);
+}
+
+.standingKey[aria-pressed="true"] {
+  background: var(--color-well);
+  color: var(--color-ink);
+}
+
+.standingDot {
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
+  border-radius: var(--radius-pill);
+  background: var(--color-line-strong);
+}
+
+.standingCount {
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+}
+
+.standingStages {
+  margin-left: auto;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.standingPart[data-condition="decide"],
+.standingKey[data-condition="decide"] .standingDot {
+  background: var(--color-action);
+}
+
+.standingPart[data-condition="failing"],
+.standingKey[data-condition="failing"] .standingDot {
+  background: var(--color-error);
+}
+
+.standingPart[data-condition="risk"],
+.standingKey[data-condition="risk"] .standingDot {
+  background: var(--color-warn);
+}
+
+.standingPart[data-condition="stalled"],
+.standingKey[data-condition="stalled"] .standingDot {
+  background: var(--color-warn-line);
+}
+
+.standingPart[data-condition="moving"],
+.standingKey[data-condition="moving"] .standingDot {
+  background: var(--color-live);
+}
+
+/* Your call: questions and proposals, answered in place. */
+.calls {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.callsTitle {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+}
+
+.count {
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-normal);
+}
+
+.callList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  list-style: none;
+}
+
+.call {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.call:last-child {
+  border-bottom: 0;
+}
+
+.callLine {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 40) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  font-size: var(--text-control);
+}
+
+.callProject {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.callTitle {
+  min-width: 0;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.callWhen {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.callActions {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+}
+
+.agents {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+}
+
+.composer[data-quiet] {
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+}
+
+@media (max-width: 767px) {
+  .callLine {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .callProject {
+    grid-column: 1 / -1;
+    font-size: var(--text-meta);
+  }
+
+  .callActions {
+    grid-column: 1 / -1;
+  }
+
+  .standingStages {
+    width: 100%;
+    margin-left: calc(var(--spacing) * 2);
+  }
+}
+
+/* Project: the same marks as its row on the board, in one line. */
+.situation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 3) 0;
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.workTitle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+}
+
+.severity {
+  flex: none;
+  min-width: calc(var(--spacing) * 14);
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-normal);
+  text-transform: capitalize;
+}
+
+.severity[data-severity="critical"],
+.severity[data-severity="high"] {
+  color: var(--color-error-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.severity[data-severity="medium"] {
+  color: var(--color-warn-ink);
+}
+
+.checkLine {
+  color: var(--color-ink);
+}
+
+.checkLine[data-result="fail"] {
+  color: var(--color-error-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.checkLine[data-result="warn"] {
+  color: var(--color-warn-ink);
+}
+
+.opinions {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.opinions > summary {
+  cursor: pointer;
+}
+
+.opinions > ul {
+  margin-top: calc(var(--spacing) * 2);
+}
+
+.opinion {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  overflow-wrap: anywhere;
+}
+
+.linkForm {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 2);
+}
+
+.burst {
+  height: auto;
+  margin-left: calc(var(--spacing) * -2);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-normal);
+  white-space: normal;
+  text-align: left;
+}
+
+.burstList {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.composer[data-quiet] textarea {
+  min-height: 0;
+  padding-block: calc(var(--spacing) * 1.5);
+  resize: none;
+}
+
+/* The portfolio over time, under its condition bar. */
+.portfolioTrend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+  padding-top: calc(var(--spacing) * 1);
+}
+
+.trendFact {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.trendFact strong {
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+}
+
+.trendFact [data-tone="fail"] {
+  color: var(--color-error-ink);
+}
+
+.trendChart {
+  flex: 1 1 calc(var(--spacing) * 40);
+  max-width: calc(var(--spacing) * 80);
+  margin-left: auto;
+}
+
+.boardTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: calc(var(--spacing) * -2);
+}
+
+.viewToggle {
+  width: calc(var(--spacing) * 56);
+}
+
+.runsHere {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 1.5) calc(var(--spacing) * 4);
+  margin: calc(var(--spacing) * 4) 0 0;
+  font-size: var(--text-meta);
+}
+
+.runHere {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.allClear {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+}
+
+.markWithTrend {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
+.doneWeek {
+  color: var(--color-live);
+  font-size: var(--text-meta);
+  white-space: nowrap;
+}

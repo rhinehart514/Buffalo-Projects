@@ -7,6 +7,7 @@ import {
   getAccountDeletionIntent,
 } from "@/builders/deletion";
 import { getBuilder } from "@/builders/service";
+import { leaveProjectRecords } from "@/projectRecord/store";
 import {
   beginNetworkAccountDeletion,
   completeNetworkAccountDeletion,
@@ -14,7 +15,7 @@ import {
   preflightNetworkIdentityDeletion,
   revokeAndLeaveNetworkIdentities,
 } from "@/publicData/networkIdentityDeletion";
-import { adminAuth } from "@/services/firebaseAdmin";
+import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 async function prepareNetworkDeletion(uid: string) {
@@ -45,6 +46,9 @@ async function executeAccountDeletion(
     now: intent.requestedAt,
     plan: preparation.plan,
   });
+  // Agent keys stop working and the person leaves every project record
+  // before anything else goes, so nothing acts as them in between.
+  const record = await leaveProjectRecords(adminDb, uid, new Date());
   // Firestore discovery and deletion must finish before Auth is removed.
   const account = await deleteAccountData(uid, confirmedHandle);
   try {
@@ -58,7 +62,7 @@ async function executeAccountDeletion(
       throw error;
     }
   }
-  return { network, account };
+  return { network, account, record };
 }
 
 export async function performAccountDeletion(uid: string) {

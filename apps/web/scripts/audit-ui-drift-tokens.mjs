@@ -29,6 +29,7 @@ export const RUNTIME_CUSTOM_PROPERTIES = new Map([
   ["--active-tab-top", "Base UI Tabs indicator"],
   ["--active-tab-width", "Base UI Tabs indicator"],
   ["--anchor-height", "Base UI positioner"],
+  ["--collapsible-panel-height", "Base UI Collapsible"],
   ["--anchor-width", "Base UI positioner"],
   ["--available-height", "Base UI positioner"],
   ["--available-width", "Base UI positioner"],

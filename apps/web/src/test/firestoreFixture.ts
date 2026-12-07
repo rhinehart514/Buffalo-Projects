@@ -10,7 +10,7 @@ interface QueryState {
   readonly filters: readonly {
     field: string;
     operator: string;
-    value: string;
+    value: unknown;
   }[];
   readonly order?: { field: string; direction: string };
   readonly limit?: number;
@@ -92,6 +92,13 @@ export function createFirestoreFixture() {
       parent: collection(parentPath, parentDocument),
       collection: (name: string) => collection(`${path}/${name}`, reference),
       get: async () => snapshot(path),
+      create: async (data: DocumentData) => {
+        if (values.has(path)) {
+          throw new Error(`Fixture create already exists: ${path}`);
+        }
+        created.push({ path, data });
+        values.set(path, data);
+      },
       set: async (data: DocumentData, options?: { merge?: boolean }) => {
         values.set(
           path,
@@ -119,6 +126,7 @@ export function createFirestoreFixture() {
       id: ref.id,
       ref,
       data: () => values.get(path),
+      get: (field: string) => fieldAt(values.get(path), field),
     };
   };
   function query(state: QueryState) {
@@ -139,6 +147,9 @@ export function createFirestoreFixture() {
           }
           if (operator === "array-contains") {
             return Array.isArray(actual) && actual.includes(value);
+          }
+          if (operator === "in") {
+            return Array.isArray(value) && value.includes(actual);
           }
           throw new Error(`Unsupported fixture query operator: ${operator}`);
         }),
@@ -165,7 +176,11 @@ export function createFirestoreFixture() {
           return { data: () => ({ count: docs.length }) };
         },
       }),
-      where: (field: string, operator: string, value: string) =>
+      where: (
+        field: string,
+        operator: string,
+        value: string | readonly string[],
+      ) =>
         query({
           ...state,
           filters: [...state.filters, { field, operator, value }],
@@ -178,6 +193,8 @@ export function createFirestoreFixture() {
 
   const transaction = {
     get: async (target: { get: () => Promise<DocumentData> }) => target.get(),
+    getAll: async (...targets: Array<{ get: () => Promise<DocumentData> }>) =>
+      Promise.all(targets.map((target) => target.get())),
     create: (target: { path: string }, data: DocumentData) => {
       if (values.has(target.path)) {
         throw new Error(`Fixture create already exists: ${target.path}`);
@@ -231,6 +248,7 @@ export function createFirestoreFixture() {
           }
           return value;
         },
+        getAll: async (...targets) => Promise.all(targets.map(tx.get)),
         create: (target, data) => {
           pending.push(() => transaction.create(target, data));
         },
@@ -270,6 +288,15 @@ export function createFirestoreFixture() {
     },
     getAll: async (...targets: Array<{ path: string }>) =>
       targets.map((target) => snapshot(target.path)),
+    /** A document and everything stored under it. */
+    recursiveDelete: async (target: { path: string }) => {
+      for (const path of [...values.keys()]) {
+        if (path === target.path || path.startsWith(`${target.path}/`)) {
+          values.delete(path);
+          deleted.push(path);
+        }
+      }
+    },
     batch: () => {
       const pending: Array<() => void> = [];
       return {

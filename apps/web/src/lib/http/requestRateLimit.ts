@@ -31,12 +31,13 @@ const getClientIdentifier = (request: Request): string => {
   return address === "anonymous" ? address : ipBucket(address);
 };
 
-function getLimiter(): Ratelimit | null {
+/** `limit` replaces the configured budget for routes an app polls and clicks through. */
+function getLimiter(limit?: number): Ratelimit | null {
   const config = getRateLimitConfig();
   return distributedLimiter({
-    limit: config.limit,
+    limit: limit ?? config.limit,
     window: `${config.windowMs} ms`,
-    prefix: config.prefix,
+    prefix: limit ? `${config.prefix}:n${limit}` : config.prefix,
   });
 }
 
@@ -71,10 +72,10 @@ function limitedResult(
   };
 }
 
-function enforceMemoryLimit(key: string): RateLimitResult {
+function enforceMemoryLimit(key: string, limit?: number): RateLimitResult {
   const config = getRateLimitConfig();
   const result = memoryLimit(key, {
-    limit: config.limit,
+    limit: limit ?? config.limit,
     windowMs: config.windowMs,
     eviction: "lru",
   });
@@ -94,13 +95,14 @@ const getScopedRateLimitKey = (request: Request, identifier: string): string =>
 export const enforceApiRateLimit = async (
   request: Request,
   identifier?: string,
+  options: { limit?: number } = {},
 ): Promise<RateLimitResult> => {
   try {
     const key = identifier ?? getClientIdentifier(request);
     const scopedKey = getScopedRateLimitKey(request, key);
-    const limiter = getLimiter();
+    const limiter = getLimiter(options.limit);
     if (!limiter || isRedisCoolingDown()) {
-      return enforceMemoryLimit(scopedKey);
+      return enforceMemoryLimit(scopedKey, options.limit);
     }
 
     let result: Awaited<ReturnType<Ratelimit["limit"]>>;
@@ -110,7 +112,7 @@ export const enforceApiRateLimit = async (
       if (recordRedisFailure()) {
         console.warn(REDIS_OUTAGE_WARNING, error);
       }
-      return enforceMemoryLimit(scopedKey);
+      return enforceMemoryLimit(scopedKey, options.limit);
     }
     recordRedisSuccess();
 
@@ -127,6 +129,9 @@ export const enforceApiRateLimit = async (
   } catch (error) {
     logger.warn("Rate limiter failed; using the in-memory fallback.", error);
     const key = identifier ?? getClientIdentifier(request);
-    return enforceMemoryLimit(getScopedRateLimitKey(request, key));
+    return enforceMemoryLimit(
+      getScopedRateLimitKey(request, key),
+      options.limit,
+    );
   }
 };

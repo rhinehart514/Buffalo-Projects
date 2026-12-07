@@ -129,22 +129,80 @@ export function isPrivateAddress(address: string): boolean {
     );
   }
   if (version === 6) {
-    const lower = address.toLowerCase();
-    const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped) {
-      return isPrivateAddress(mapped[1]!);
+    const words = ipv6Words(address);
+    if (!words) {
+      return true;
+    }
+    const [w0 = 0, w1 = 0, w2 = 0, w3 = 0, w4 = 0, w5 = 0, w6 = 0, w7 = 0] =
+      words;
+    const embedded = `${w6 >> 8}.${w6 & 0xff}.${w7 >> 8}.${w7 & 0xff}`;
+    const zeroHead = w0 === 0 && w1 === 0 && w2 === 0 && w3 === 0;
+    // ::/96 (unspecified, loopback, IPv4-compatible): never a public host.
+    if (zeroHead && w4 === 0 && w5 === 0) {
+      return true;
+    }
+    // ::ffff:0:0/96 (IPv4-mapped) and ::ffff:0:0:0/96 (IPv4-translated), in any spelling.
+    if (
+      zeroHead &&
+      ((w4 === 0 && w5 === 0xffff) || (w4 === 0xffff && w5 === 0))
+    ) {
+      return isPrivateAddress(embedded);
+    }
+    // 6to4 carries an IPv4 address in its second and third words.
+    if (w0 === 0x2002) {
+      return isPrivateAddress(
+        `${w1 >> 8}.${w1 & 0xff}.${w2 >> 8}.${w2 & 0xff}`,
+      );
     }
     return (
-      lower === "::" ||
-      lower === "::1" ||
-      /^f[cd]/.test(lower) ||
-      /^fe[89ab]/.test(lower) ||
-      /^ff/.test(lower) ||
-      lower.startsWith("64:ff9b:") ||
-      lower.startsWith("2001:db8")
+      // NAT64 (64:ff9b::/96 and the local-use 64:ff9b:1::/48) reaches IPv4 by translation.
+      (w0 === 0x64 && w1 === 0xff9b) ||
+      // Discard-only 100::/64.
+      (w0 === 0x100 && w1 === 0 && w2 === 0 && w3 === 0) ||
+      // Teredo 2001::/32 and documentation 2001:db8::/32.
+      (w0 === 0x2001 && (w1 === 0 || w1 === 0xdb8)) ||
+      // Unique local fc00::/7, link-local fe80::/10, old site-local fec0::/10, multicast ff00::/8.
+      (w0 & 0xfe00) === 0xfc00 ||
+      (w0 & 0xffc0) === 0xfe80 ||
+      (w0 & 0xffc0) === 0xfec0 ||
+      (w0 & 0xff00) === 0xff00
     );
   }
   return true;
+}
+
+/** An IPv6 address as its eight 16-bit words, whatever its spelling; null when unreadable. */
+function ipv6Words(address: string): number[] | null {
+  let text = address.toLowerCase().replace(/%.*$/u, "");
+  const dotted = text.match(/^(.*:)(\d+)\.(\d+)\.(\d+)\.(\d+)$/u);
+  if (dotted) {
+    const [a, b, c, d] = dotted.slice(2).map(Number) as [
+      number,
+      number,
+      number,
+      number,
+    ];
+    if ([a, b, c, d].some((part) => part > 255)) {
+      return null;
+    }
+    text = `${dotted[1]}${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
+  }
+  const halves = text.split("::");
+  if (halves.length > 2) {
+    return null;
+  }
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const fill = halves.length === 2 ? 8 - head.length - tail.length : 0;
+  if (fill < 0) {
+    return null;
+  }
+  const words = [...head, ...Array<string>(fill).fill("0"), ...tail].map(
+    (word) => (/^[0-9a-f]{1,4}$/u.test(word) ? Number.parseInt(word, 16) : NaN),
+  );
+  return words.length === 8 && words.every((word) => !Number.isNaN(word))
+    ? words
+    : null;
 }
 
 /** An http(s) address on a public-looking hostname: never an IP, a port or a login. */

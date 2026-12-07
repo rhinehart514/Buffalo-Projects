@@ -45,6 +45,7 @@
     "//2": "—— Tests ——",
     "test": "pnpm mcp:build:discovery && vitest run --coverage",
     "test:rules": "node scripts/test-rules-isolated.mjs",
+    "test:record": "node scripts/test-project-record-isolated.mjs",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
@@ -130,7 +131,8 @@
     "typecheck:intelligence-tests": "tsc --noEmit -p tsconfig.intelligence-tests.json",
     "eval:intelligence": "tsx scripts/intelligence-eval.ts",
     "mcp:usage": "node scripts/mcp-usage.mjs",
-    "mcp:build:discovery": "node ../mcp/scripts/build-discovery-app.mjs"
+    "mcp:build:discovery": "node ../mcp/scripts/build-discovery-app.mjs",
+    "record:journey": "node scripts/record-journey/clicks.mjs && W=390 node scripts/record-journey/clicks.mjs && node scripts/record-journey/value.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [
