@@ -48,7 +48,6 @@ export const projectStateSchema = z.object({
     z.object({ label: z.string(), holderId: z.string(), at: z.string() }),
   ),
 });
-export type ProjectStateView = z.infer<typeof projectStateSchema>;
 
 /** Who a uid is, for a face and a name beside what they did. */
 export const personSchema = z.object({
@@ -56,7 +55,6 @@ export const personSchema = z.object({
   initials: z.string(),
   photo: z.string().nullable(),
 });
-export type PersonView = z.infer<typeof personSchema>;
 export const peopleSchema = z.record(z.string(), personSchema);
 export type People = z.infer<typeof peopleSchema>;
 
