@@ -21,6 +21,27 @@
   top: 0;
 }
 
+/* At the top of a page the bar sits flush with it. Once the page moves under
+   it, a hairline fades in over the first 24px of scroll, driven by the scroll
+   position itself, so no listener runs. Browsers without scroll timelines
+   keep the flush bar. */
+@supports (animation-timeline: scroll()) {
+  .header[data-public-shell-nav] {
+    animation: nav-rule linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 24px;
+  }
+}
+
+@keyframes nav-rule {
+  from {
+    box-shadow: 0 1px 0 transparent;
+  }
+  to {
+    box-shadow: 0 1px 0 var(--color-line);
+  }
+}
+
 .skip:not(:focus) {
   position: absolute;
   width: 1px;

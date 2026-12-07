@@ -37,6 +37,11 @@
        ::-webkit-scrollbar-thumb (bg-well) treatment cross-browser. */
     scrollbar-width: thin;
     scrollbar-color: var(--color-well) transparent;
+    /* Reserve the scrollbar's room on every page, so moving between a short
+       page and a long one never slides the layout sideways. Base UI's scroll
+       lock sees this and keeps the gutter while a dialog is open. A no-op with
+       overlay scrollbars. */
+    scrollbar-gutter: stable;
   }
 
   @media (prefers-reduced-motion: reduce) {
