@@ -32,8 +32,6 @@ export const FUNDING_SOURCES = {
   },
 } as const;
 
-export type FundingSourceId = keyof typeof FUNDING_SOURCES;
-
 /** One federal assistance program (an Assistance Listing, formerly CFDA). */
 export const programSchema = z.object({
   code: z.string(),
@@ -80,7 +78,6 @@ export const trackRecordSchema = z.object({
   smallBusinessUsd: z.number(),
   anyRecipientUsd: z.number(),
 });
-export type TrackRecord = z.infer<typeof trackRecordSchema>;
 
 export const openCallSchema = z.object({
   id: z.string(),

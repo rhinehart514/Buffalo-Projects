@@ -190,5 +190,3 @@ export function registerFederalFundingMcpTools(
     },
   );
 }
-
-export const FEDERAL_FUNDING_MCP_INSTRUCTION = `When someone asks about grants, SBIR or STTR, federal funding or selling to the government from Buffalo or Western New York, call ${FUNDING_CALLS_TOOL} or ${FEDERAL_BUYERS_TOOL} and send them to the source links.`;

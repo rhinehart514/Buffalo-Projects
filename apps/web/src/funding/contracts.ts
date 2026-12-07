@@ -70,7 +70,6 @@ export const fundingFactSchema = z
     quote: z.string().trim().min(8).max(400),
   })
   .strict();
-export type FundingFact = z.infer<typeof fundingFactSchema>;
 
 export const FUNDING_SECTORS = [
   "software",
