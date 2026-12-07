@@ -443,7 +443,15 @@ export function BoardScreen() {
       ].sort(),
     [view],
   );
-  const runList = runs.state.kind === "ready" ? runs.state.data.runs : [];
+  // Runs still going and schedules; a finished one-off has said what it had
+  // to as a check on each project.
+  const liveRuns = (runs.state.kind === "ready" ? runs.state.data.runs : [])
+    .filter(
+      ({ run, items }) =>
+        run.every !== null ||
+        items.some((i) => i.status === "waiting" || i.status === "running"),
+    )
+    .slice(0, 6);
   const crewPeople =
     crew.state.kind === "ready" ? crew.state.data.people : null;
   const people =
@@ -523,13 +531,13 @@ export function BoardScreen() {
               Nothing needs you.
             </p>
           ) : null}
-          {runList.length && !filter ? (
+          {liveRuns.length && !filter ? (
             <section className={styles["calls"]} aria-labelledby="runs-title">
               <h2 id="runs-title" className={styles["callsTitle"]}>
-                Runs <span className={styles["count"]}>{runList.length}</span>
+                Runs <span className={styles["count"]}>{liveRuns.length}</span>
               </h2>
               <RunsList
-                runs={runList.slice(0, 5)}
+                runs={liveRuns}
                 people={people}
                 onChange={() => void runs.reload()}
               />

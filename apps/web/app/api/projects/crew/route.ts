@@ -14,6 +14,7 @@ export function GET(request: Request) {
     return buildJson({
       people: await readPeople(crew.people),
       agents: crew.agents,
+      groups: crew.groups,
     });
   });
 }

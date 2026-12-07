@@ -81,7 +81,7 @@ const ACTION_LEVEL: Readonly<Record<RecordAction, AgentLevel | null>> = {
   publish: null,
 };
 
-export const LEVEL_WORD: Readonly<Record<AgentLevel, string>> = {
+const LEVEL_WORD: Readonly<Record<AgentLevel, string>> = {
   watch: "watch",
   report: "report",
   work: "work",
@@ -1030,7 +1030,7 @@ export interface TrendDay {
 }
 
 /** How many days of trend a project keeps. */
-export const TREND_DAYS = 120;
+const TREND_DAYS = 120;
 
 /**
  * Today's line written over the last one for today, older days kept as they

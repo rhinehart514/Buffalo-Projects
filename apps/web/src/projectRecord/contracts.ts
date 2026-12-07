@@ -162,8 +162,6 @@ export const todayResponseSchema = z.object({
   seen: z.record(z.string(), z.string().nullable()),
   /** Others' work across the portfolio since the start of yesterday. */
   lately: z.array(feedItemSchema),
-  /** Decisions across the portfolio, newest first: what was settled and why. */
-  decisions: z.array(feedItemSchema),
   people: peopleSchema,
 });
 export type TodayView = z.infer<typeof todayResponseSchema>;
@@ -207,6 +205,8 @@ export type CrewAgentView = z.infer<typeof crewAgentSchema>;
 export const crewResponseSchema = z.object({
   people: peopleSchema,
   agents: z.array(crewAgentSchema),
+  /** Every group name on your projects, for adding a project to one. */
+  groups: z.array(z.string()),
 });
 export type CrewView = z.infer<typeof crewResponseSchema>;
 

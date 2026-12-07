@@ -18,10 +18,9 @@ export async function readToday(
   grant: ActorGrant,
   now: Date,
 ): Promise<TodayView> {
-  const [portfolio, recent, decisions] = await Promise.all([
+  const [portfolio, recent] = await Promise.all([
     readPortfolio(db, grant, now),
     readFeed(db, grant, { limit: 2000, perProject: 40 }),
-    readFeed(db, grant, { kinds: ["decision"], limit: 12, perProject: 60 }),
   ]);
   const seen = await readSeen(
     db,
@@ -44,7 +43,7 @@ export async function readToday(
     row.project.memberIds.forEach((uid) => uids.add(uid));
     row.state.activeAgents.forEach((agent) => uids.add(agent.holderId));
   }
-  for (const item of [...lately, ...decisions]) {
+  for (const item of lately) {
     if (item.event.holderId) {
       uids.add(item.event.holderId);
     }
@@ -55,7 +54,6 @@ export async function readToday(
     portfolio,
     seen,
     lately,
-    decisions,
     people: await readPeople(uids),
   });
 }

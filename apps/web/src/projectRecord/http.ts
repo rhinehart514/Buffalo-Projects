@@ -76,8 +76,8 @@ const STATUS: Readonly<Record<RecordRuleBroken["code"], number>> = {
 };
 
 /** Requests a minute, per path: per agent key, and per address for people. */
-export const RECORD_KEY_BUDGET = 60;
-export const RECORD_SCREEN_BUDGET = 180;
+const RECORD_KEY_BUDGET = 60;
+const RECORD_SCREEN_BUDGET = 180;
 
 export async function recordRoute(
   request: Request,

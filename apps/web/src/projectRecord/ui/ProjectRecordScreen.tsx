@@ -35,9 +35,6 @@ import {
   ChangeMark,
   changeOf,
   closedThisWeek,
-  openCount,
-  TrendLine,
-  trendSeries,
   weekChange,
   ConditionMark,
   conditionOf,
@@ -390,16 +387,8 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
     groups?: string[];
   }>({});
   const crew = useCrew();
-  const portfolio = useRecordRead(recordClient.portfolio, "groups", 120_000);
   const crewData = crew.state.kind === "ready" ? crew.state.data : null;
-  const knownGroups =
-    portfolio.state.kind === "ready"
-      ? [
-          ...new Set(
-            portfolio.state.data.projects.flatMap((r) => r.project.groups),
-          ),
-        ].sort()
-      : [];
+  const knownGroups = crewData?.groups ?? [];
   const [sinceOpen, setSinceOpen] = useState<string | null | undefined>(
     undefined,
   );
@@ -426,18 +415,15 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // "Since you looked" is measured once per visit, then this visit counts as looking.
+  // "Since you looked" is measured once per visit, and opening the page is
+  // looking: even a glance clears what was new on the board.
   const ready = state.kind === "ready";
   useEffect(() => {
     if (!ready || sinceOpen !== undefined || state.kind !== "ready") {
-      return undefined;
+      return;
     }
     setSinceOpen(state.data.seen?.at ?? null);
-    const timer = window.setTimeout(
-      () => void recordClient.seen(projectId).catch(() => undefined),
-      2500,
-    );
-    return () => window.clearTimeout(timer);
+    void recordClient.seen(projectId).catch(() => undefined);
   }, [ready, sinceOpen, projectId, state]);
 
   const brief = state.kind === "ready" ? state.data : null;
@@ -582,35 +568,6 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
       actions={<SearchField query={query} onQuery={setQuery} />}
       side={
         <>
-          <DetailProperties title="Trend">
-            <TrendLine
-              values={trendSeries(brief.trend, "open", 30)}
-              label="Open work, 30 days"
-            />
-            <DetailProperty label="Open">
-              {openCount(brief.state)}{" "}
-              <ChangeArrow
-                change={weekChange(brief.trend, "open")}
-                goodWhen="down"
-              />
-            </DetailProperty>
-            <DetailProperty label="Done this week">
-              {closedThisWeek(brief.trend)}
-            </DetailProperty>
-            <DetailProperty label="Checks passing">
-              {
-                brief.state.checks.filter(
-                  (c) => !c.simulated && c.result === "pass",
-                ).length
-              }
-              {" of "}
-              {brief.state.checks.filter((c) => !c.simulated).length}{" "}
-              <ChangeArrow
-                change={weekChange(brief.trend, "pass")}
-                goodWhen="up"
-              />
-            </DetailProperty>
-          </DetailProperties>
           <DetailProperties title="Checks">
             <Button
               size="sm"
@@ -781,8 +738,19 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
         <ConditionMark condition={conditionOf(row)} />
         <StageMark stage={brief.state.stage} />
         <HealthMark state={brief.state} />
-        <WorkMark state={brief.state} />
+        <span className={styles["markWithTrend"]}>
+          <WorkMark state={brief.state} />
+          <ChangeArrow
+            change={weekChange(brief.trend, "open")}
+            goodWhen="down"
+          />
+        </span>
         <PulseMark state={brief.state} />
+        {closedThisWeek(brief.trend) ? (
+          <span className={styles["doneWeek"]}>
+            {closedThisWeek(brief.trend)} done this week
+          </span>
+        ) : null}
         {fresh.length ? <ChangeMark change={changeOf(fresh)} /> : null}
       </div>
       {state.kind === "ready" && state.stale ? (

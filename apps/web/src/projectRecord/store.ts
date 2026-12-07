@@ -1832,19 +1832,16 @@ export async function readCrew(
 ): Promise<{
   readonly people: readonly string[];
   readonly agents: readonly CrewAgent[];
+  readonly groups: readonly string[];
 }> {
   const projects = await db
     .collection(RECORD_COLLECTIONS.projects)
     .where("memberIds", "array-contains", grant.principalId)
     .limit(1000)
     .get();
-  const people = [
-    ...new Set(
-      projects.docs.flatMap(
-        (d) => recordProjectSchema.parse(d.data()).memberIds,
-      ),
-    ),
-  ].sort();
+  const parsed = projects.docs.map((d) => recordProjectSchema.parse(d.data()));
+  const people = [...new Set(parsed.flatMap((p) => p.memberIds))].sort();
+  const groups = [...new Set(parsed.flatMap((p) => p.groups))].sort();
   const agents: CrewAgent[] = [];
   for (let start = 0; start < people.length; start += 30) {
     const chunk = people.slice(start, start + 30);
@@ -1894,7 +1891,7 @@ export async function readCrew(
       });
     }
   }
-  return { people, agents: [...byName.values()] };
+  return { people, agents: [...byName.values()], groups };
 }
 
 /** An agent says what it can do: its skills replace the ones it sent before. */

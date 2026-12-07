@@ -12,6 +12,22 @@ import {
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { buildJson } from "@/lib/http/response";
 
+/**
+ * The signed-in app reads its shell (you, your teams, your access) on every
+ * page; the site-wide ten a minute per address throttled someone moving
+ * quickly, and founders sharing an office throttled each other. Reads get a
+ * screen's budget; writes keep the site-wide one.
+ */
+const SIGNED_IN_READ_BUDGET = 120;
+
+function screenLimit(request: Request) {
+  return enforceApiRateLimit(
+    request,
+    undefined,
+    request.method === "GET" ? { limit: SIGNED_IN_READ_BUDGET } : {},
+  );
+}
+
 export async function builderRequest(
   request: Request,
   operation: (uid: string, actor: "owner" | "agent") => Promise<Response>,
@@ -32,7 +48,7 @@ export async function builderRequest(
     readonly subject?: typeof verifyBuilderSubject;
   } = {},
 ): Promise<Response> {
-  const limit = await (ports.limit ?? enforceApiRateLimit)(request);
+  const limit = await (ports.limit ?? screenLimit)(request);
   if (!limit.allowed) {
     return limit.response ?? buildJson({ error: "Rate limit exceeded" }, 429);
   }

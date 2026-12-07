@@ -240,7 +240,7 @@ const LEVEL_OPTIONS: readonly { value: AgentLevel; label: string }[] = [
   { value: "act", label: "Act" },
 ];
 
-export const LEVEL_MEANS: Readonly<Record<AgentLevel, string>> = {
+const LEVEL_MEANS: Readonly<Record<AgentLevel, string>> = {
   watch: "Read only",
   report: "Record what they find; close their own reports",
   work: "Also take, close and hand on anyone’s work; start runs",

@@ -123,7 +123,7 @@ const spies = {
   inbox: vi.spyOn(store, "readInbox").mockResolvedValue([]),
   crew: vi
     .spyOn(store, "readCrew")
-    .mockResolvedValue({ people: ["builder-1"], agents: [] }),
+    .mockResolvedValue({ people: ["builder-1"], agents: [], groups: [] }),
   runs: vi.spyOn(store, "listRuns").mockResolvedValue([]),
   startRun: vi.spyOn(store, "createRun").mockResolvedValue({
     id: "r1",
@@ -144,7 +144,6 @@ const spies = {
     you: "builder-1",
     portfolio: [],
     lately: [],
-    decisions: [],
     people: {},
   }),
 };
