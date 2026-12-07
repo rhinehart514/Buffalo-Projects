@@ -668,25 +668,6 @@ textarea.editorField,
   font-size: var(--text-body);
 }
 
-.barMove {
-  height: 40px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-inverse);
-  font: inherit;
-  font-size: var(--rp-name);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .barMove:hover {
-    background: var(--rp-dark-2);
-  }
-}
-
 /* What just happened, with Undo: a dark line at the foot of the screen,
    there only for a few seconds. The holder is always there so screen readers
    hear each new line. */
@@ -705,8 +686,10 @@ textarea.editorField,
   color: var(--color-inverse);
 }
 
-.barMove:hover {
-  background: var(--rp-dark-2);
+@media (hover: hover) {
+  .barMove:hover {
+    background: var(--rp-dark-2);
+  }
 }
 
 .said {
