@@ -11,14 +11,15 @@ import { z } from "zod";
 
 import type { BriefView } from "../contracts";
 
+import { Fold } from "./Fold";
 import styles from "./Outcomes.module.css";
 import { recordClient } from "./recordClient";
 import { ago } from "./words";
 
 import { Link } from "@/components/common/Link";
-import { DetailSection } from "@/components/patterns/Detail";
 import { say } from "@/components/patterns/Say/say";
 import { Switch } from "@/components/ui/Switch";
+import { Activity } from "@/icons";
 import { authorizedRequest } from "@/lib/http/clientRequest";
 
 /*
@@ -194,14 +195,11 @@ export function WhatMoved({
     return null;
   }
   return (
-    <DetailSection
+    <Fold
       id="what-moved"
       title="What moved"
-      aside={
-        <span className={styles["meta"]}>
-          A week before and after each ship
-        </span>
-      }
+      count={ships.length || undefined}
+      icon={<Activity size={16} />}
     >
       {ships.length === 0 ? (
         <p className={styles["meta"]}>
@@ -281,6 +279,6 @@ export function WhatMoved({
           />
         </div>
       ) : null}
-    </DetailSection>
+    </Fold>
   );
 }

@@ -12,6 +12,7 @@ import {
   type RecordEvent,
   type RecordLoop,
   type SourceKind,
+  type BriefSection,
 } from "@buffalo/schema";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
@@ -79,6 +80,13 @@ import { Empty } from "@/components/patterns/Empty";
 import { say } from "@/components/patterns/Say/say";
 import { Sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/DropdownMenu";
 import { Face } from "@/components/ui/Face";
 import { Input } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -419,6 +427,7 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const [chainFor, setChainFor] = useState<string | null>(null);
+  const [adding, setAdding] = useState<BriefSection | null>(null);
   const [who, setWho] = useState<Who>("all");
   const [shown, setShown] = useState(HISTORY_PAGE);
   const [allWork, setAllWork] = useState(false);
@@ -635,10 +644,15 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
         ?.scrollIntoView({ block: "center", behavior: "smooth" }),
     );
   };
-  const writeIn = (section: string) => {
-    const field = document.getElementById(`brief-add-${section}`);
-    field?.scrollIntoView({ block: "center", behavior: "smooth" });
-    field?.focus({ preventScroll: true });
+  // "Yours" in Next stage opens that section's add field in the brief; the
+  // field focuses itself once it's there.
+  const writeIn = (section: BriefSection) => {
+    setAdding(section);
+    window.requestAnimationFrame(() =>
+      document
+        .getElementById(`brief-add-${section}`)
+        ?.scrollIntoView({ block: "center", behavior: "smooth" }),
+    );
   };
   // Taking back a ship is a task for the agent that shipped it.
   const undo = (ship: Ship) => {
@@ -941,7 +955,13 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
             onYours={writeIn}
             onWork={showWork}
           />
-          <Brief view={brief} brief={shownBrief} change={briefChanges.change} />
+          <Brief
+            view={brief}
+            brief={shownBrief}
+            change={briefChanges.change}
+            adding={adding}
+            onAdding={setAdding}
+          />
           <Shipped ships={ships} people={people} onUndo={undo} />
           <ProjectExtras view={brief} reload={reloadNow} />
 
@@ -1054,35 +1074,37 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
                             >
                               Done
                             </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() =>
-                                loopAction(
-                                  loop,
-                                  {
-                                    action: "close",
-                                    outcome: "dropped",
-                                    evidence: [],
-                                  },
-                                  "Dropped",
-                                )
-                              }
-                            >
-                              Drop
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              aria-expanded={chainFor === loop.id}
-                              onClick={() =>
-                                setChainFor(
-                                  chainFor === loop.id ? null : loop.id,
-                                )
-                              }
-                            >
-                              Pass along a chain
-                            </Button>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button size="sm" variant="ghost">
+                                  More
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                  onSelect={() => setChainFor(loop.id)}
+                                >
+                                  Pass along a chain
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  destructive
+                                  onSelect={() =>
+                                    loopAction(
+                                      loop,
+                                      {
+                                        action: "close",
+                                        outcome: "dropped",
+                                        evidence: [],
+                                      },
+                                      "Dropped",
+                                    )
+                                  }
+                                >
+                                  Drop
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                           {chainFor === loop.id ? (
                             <ThenHandTo

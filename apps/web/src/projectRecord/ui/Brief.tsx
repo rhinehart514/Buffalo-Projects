@@ -15,6 +15,7 @@ import {
   shipDataSchema,
   STAGE_WORD,
   type BoundarySetting,
+  type BoundarySurface,
   type BriefOp,
   type BriefSection,
   type RecordBrief,
@@ -31,8 +32,41 @@ import { ago, whoDid } from "./words";
 import { DetailSection } from "@/components/patterns/Detail";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/DropdownMenu";
 import { Input } from "@/components/ui/Input";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Tag } from "@/components/ui/Tag";
+import {
+  AlertCircle,
+  Ban,
+  CheckCircle,
+  Check,
+  Cube,
+  CurrencyDollar,
+  Eye,
+  Github,
+  Globe,
+  Info,
+  Layers3,
+  Lock,
+  Mail,
+  Rocket,
+  RotateCcw,
+  ShieldCheck,
+  UserCheck,
+  UserRound,
+  Users,
+  X,
+  XCircle,
+  type LucideIcon,
+} from "@/icons";
 
 const SETTING_OPTIONS: readonly { value: BoundarySetting; label: string }[] = [
   { value: "free", label: "Free" },
@@ -40,6 +74,12 @@ const SETTING_OPTIONS: readonly { value: BoundarySetting; label: string }[] = [
   { value: "ask", label: "Ask first" },
   { value: "never", label: "Never" },
 ];
+const SETTING_LABEL: Readonly<Record<BoundarySetting, string>> = {
+  free: "Free",
+  undo: "With undo",
+  ask: "Ask first",
+  never: "Never",
+};
 
 const SETTING_MEANS: Readonly<Record<BoundarySetting, string>> = {
   free: "Agents change it",
@@ -47,6 +87,50 @@ const SETTING_MEANS: Readonly<Record<BoundarySetting, string>> = {
   ask: "Agents ask you first",
   never: "Agents leave it alone",
 };
+
+const SURFACE_ICON: Readonly<Record<BoundarySurface, LucideIcon>> = {
+  repo: Github,
+  site: Globe,
+  users: Users,
+  money: CurrencyDollar,
+  outreach: Mail,
+  public: Eye,
+};
+
+const SETTING_ICON: Readonly<Record<BoundarySetting, LucideIcon>> = {
+  free: Check,
+  undo: RotateCcw,
+  ask: UserCheck,
+  never: X,
+};
+
+const SECTION_ICON: Readonly<Record<BriefSection, LucideIcon>> = {
+  problem: AlertCircle,
+  who: Users,
+  proof: CheckCircle,
+  drop: XCircle,
+  making: Cube,
+  scope: Layers3,
+  out: Ban,
+  milestone: Rocket,
+  users: UserRound,
+  promise: ShieldCheck,
+  price: CurrencyDollar,
+  mustNotBreak: Lock,
+  why: Info,
+  restart: RotateCcw,
+};
+
+/** Grant groups, as a permission card reads: what agents can, must ask, can't. */
+const GRANT_GROUPS: readonly {
+  readonly key: string;
+  readonly title: string;
+  readonly settings: readonly BoundarySetting[];
+}[] = [
+  { key: "can", title: "Agents can", settings: ["free", "undo"] },
+  { key: "ask", title: "Ask you first", settings: ["ask"] },
+  { key: "never", title: "Agents can’t", settings: ["never"] },
+];
 
 /** The id a line wears between being written and the record keeping it. */
 const PENDING = "pending";
@@ -170,28 +254,36 @@ export function Requests({
     <ul className={styles["requests"]}>
       {loops.map((loop) => {
         const { data, body } = requestOf(loop, view.recent);
+        const SurfaceIcon = data ? SURFACE_ICON[data.surface] : null;
         return (
           <li key={loop.id} className={styles["request"]}>
-            <div className={styles["requestLine"]}>
-              <span className={styles["requestTitle"]}>{loop.title}</span>
-              <span className={styles["requestMeta"]}>
-                {whoDid(loop.openedBy, view.people).split(",")[0]}
-                {data ? ` · ${BOUNDARY_SURFACE_WORD[data.surface]}` : ""}
-                {` · ${ago(loop.openedAt)}`}
+            <div className={styles["requestHead"]}>
+              <span className={styles["requestTile"]} aria-hidden>
+                <ShieldCheck size={18} />
               </span>
+              <span className={styles["requestTitle"]}>{loop.title}</span>
+              <Tag size="sm" tone="warning">
+                Approval needed
+              </Tag>
             </div>
+            <dl className={styles["requestFacts"]}>
+              {data && SurfaceIcon ? (
+                <>
+                  <dt>Touches</dt>
+                  <dd>
+                    <SurfaceIcon size={14} aria-hidden />
+                    {BOUNDARY_SURFACE_WORD[data.surface]}
+                  </dd>
+                </>
+              ) : null}
+              <dt>Asked by</dt>
+              <dd>
+                {whoDid(loop.openedBy, view.people).split(",")[0]} ·{" "}
+                {ago(loop.openedAt)}
+              </dd>
+            </dl>
             {body ? <p className={styles["requestBody"]}>{body}</p> : null}
             <div className={styles["requestActions"]}>
-              {data?.preview ? (
-                <a
-                  className={styles["preview"]}
-                  href={data.preview}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  See it
-                </a>
-              ) : null}
               <Button size="sm" onClick={() => onAnswer(loop, true)}>
                 Approve
               </Button>
@@ -202,6 +294,16 @@ export function Requests({
               >
                 Decline
               </Button>
+              {data?.preview ? (
+                <a
+                  className={styles["preview"]}
+                  href={data.preview}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  See it
+                </a>
+              ) : null}
             </div>
           </li>
         );
@@ -210,7 +312,9 @@ export function Requests({
   );
 }
 
-/* Next stage: what's left, and whose it is. */
+/* Next stage: where the project is among the stages, and what's left. */
+
+const STAGES = ["idea", "building", "live", "used", "paid"] as const;
 
 export function NextStage({
   view,
@@ -238,16 +342,40 @@ export function NextStage({
     return { ...item, section, done: item.done || written };
   });
   const done = items.filter((item) => item.done).length;
+  const at = STAGES.indexOf(view.state.stage);
   return (
     <DetailSection
       id="next-stage"
-      title={`${STAGE_WORD[view.state.stage]} → ${STAGE_WORD[next.to]}`}
+      title="Stage"
       aside={
         <span className={styles["tally"]}>
-          {done} of {items.length}
+          {done} of {items.length} to {STAGE_WORD[next.to]}
         </span>
       }
     >
+      <ol className={styles["stepper"]} aria-label="Stages">
+        {STAGES.map((stage, index) => (
+          <li
+            key={stage}
+            className={styles["stage"]}
+            data-state={
+              index < at
+                ? "done"
+                : index === at
+                  ? "current"
+                  : stage === next.to
+                    ? "next"
+                    : "later"
+            }
+            aria-current={index === at ? "step" : undefined}
+          >
+            <span className={styles["stageNode"]} aria-hidden>
+              {index <= at ? <Check size={12} weight="bold" /> : null}
+            </span>
+            <span className={styles["stageName"]}>{STAGE_WORD[stage]}</span>
+          </li>
+        ))}
+      </ol>
       <ul className={styles["steps"]}>
         {items.map((item) => (
           <li
@@ -256,7 +384,7 @@ export function NextStage({
             data-done={item.done ? "" : undefined}
           >
             <span className={styles["stepMark"]} aria-hidden>
-              {item.done ? "✓" : ""}
+              {item.done ? <Check size={12} weight="bold" /> : null}
             </span>
             <span className={styles["stepLabel"]}>{item.label}</span>
             {item.done ? null : item.who === "you" && item.section ? (
@@ -336,9 +464,11 @@ function LineEditor({
 function AddLine({
   section,
   onAdd,
+  onDone,
 }: {
   section: BriefSection;
   onAdd: (text: string) => void;
+  onDone: () => void;
 }) {
   const [value, setValue] = useState("");
   return (
@@ -346,9 +476,15 @@ function AddLine({
       id={`brief-add-${section}`}
       aria-label={`Add to ${BRIEF_SECTION_WORD[section]}`}
       className={styles["add"]}
-      placeholder="Add"
+      placeholder={`Add to ${BRIEF_SECTION_WORD[section]}`}
       value={value}
+      autoFocus
       onChange={(event) => setValue(event.target.value)}
+      onBlur={() => {
+        if (!value.trim()) {
+          onDone();
+        }
+      }}
       onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key === "Enter" && value.trim()) {
           event.preventDefault();
@@ -356,7 +492,7 @@ function AddLine({
           setValue("");
         } else if (event.key === "Escape") {
           setValue("");
-          event.currentTarget.blur();
+          onDone();
         }
       }}
     />
@@ -367,13 +503,16 @@ function Section({
   section,
   brief,
   people,
-  asks,
+  adding,
+  onAdding,
   change,
 }: {
   section: BriefSection;
   brief: RecordBrief;
   people: People;
-  asks: boolean;
+  /** This section's add field is open. */
+  adding: boolean;
+  onAdding: (section: BriefSection | null) => void;
   change: (op: BriefOp, done?: string) => void;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
@@ -381,7 +520,18 @@ function Section({
   const word = BRIEF_SECTION_WORD[section];
   return (
     <div className={styles["section"]}>
-      <h3 className={styles["sectionName"]}>{word}</h3>
+      <h3 className={styles["sectionName"]}>
+        <Button
+          size="xs"
+          variant="ghost"
+          className={styles["sectionAdd"]}
+          aria-label={`Add to ${word}`}
+          aria-expanded={adding}
+          onClick={() => onAdding(adding ? null : section)}
+        >
+          {word}
+        </Button>
+      </h3>
       <div className={styles["sectionBody"]}>
         <ul className={styles["lines"]}>
           {lines.map((line) =>
@@ -452,10 +602,11 @@ function Section({
             ),
           )}
         </ul>
-        {asks ? (
+        {adding ? (
           <AddLine
             section={section}
             onAdd={(text) => change({ op: "write", section, text })}
+            onDone={() => onAdding(null)}
           />
         ) : null}
       </div>
@@ -481,14 +632,27 @@ export function Brief({
   view,
   brief,
   change,
+  adding,
+  onAdding,
 }: {
   view: BriefView;
   brief: RecordBrief;
   change: (op: BriefOp, done?: string) => void;
+  /** The section whose add field is open, from here or from Next stage. */
+  adding: BriefSection | null;
+  onAdding: (section: BriefSection | null) => void;
 }) {
   const { stage } = view.state;
   const { status } = view.project;
   const asked = briefSectionsFor(stage, status);
+  const written = (section: BriefSection) =>
+    brief.lines.some((line) => line.section === section);
+  const shown = asked.filter(
+    (section) => written(section) || adding === section,
+  );
+  const unwritten = asked.filter(
+    (section) => !written(section) && adding !== section,
+  );
   const earlier = [
     ...new Set(
       brief.lines
@@ -505,29 +669,55 @@ export function Brief({
     <DetailSection
       id="brief"
       title="Brief"
-      aside={<span className={styles["tally"]}>v{brief.version}</span>}
+      aside={
+        <span className={styles["tally"]}>
+          v{brief.version}
+          {reads ? (
+            <span data-stale={stale ? "" : undefined}> · {reads}</span>
+          ) : (
+            " · no agent has read it yet"
+          )}
+        </span>
+      }
     >
-      {reads ? (
-        <p className={styles["reads"]} data-stale={stale ? "" : undefined}>
-          {reads}
-        </p>
-      ) : (
-        <p className={styles["reads"]}>
-          No agent has read it yet. They get it through MCP.
-        </p>
-      )}
-      <div className={styles["sections"]}>
-        {asked.map((section) => (
-          <Section
-            key={section}
-            section={section}
-            brief={brief}
-            people={view.people}
-            asks
-            change={change}
-          />
-        ))}
-      </div>
+      {shown.length ? (
+        <div className={styles["sections"]}>
+          {shown.map((section) => (
+            <Section
+              key={section}
+              section={section}
+              brief={brief}
+              people={view.people}
+              adding={adding === section}
+              onAdding={onAdding}
+              change={change}
+            />
+          ))}
+        </div>
+      ) : null}
+      {unwritten.length ? (
+        <ul className={styles["slots"]} aria-label="Not written yet">
+          {unwritten.map((section) => {
+            const SectionIcon = SECTION_ICON[section];
+            return (
+              <li key={section}>
+                <Button
+                  variant="surface"
+                  className={styles["slot"]}
+                  aria-label={BRIEF_SECTION_WORD[section]}
+                  onClick={() => onAdding(section)}
+                >
+                  <SectionIcon size={18} aria-hidden />
+                  <span className={styles["slotName"]}>
+                    {BRIEF_SECTION_WORD[section]}
+                  </span>
+                  <span className={styles["slotAdd"]}>Add</span>
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
       {earlier.length ? (
         <details className={styles["earlier"]} open={waiting}>
           <summary>Earlier</summary>
@@ -538,7 +728,8 @@ export function Brief({
                 section={section}
                 brief={brief}
                 people={view.people}
-                asks={false}
+                adding={false}
+                onAdding={() => undefined}
                 change={change}
               />
             ))}
@@ -564,68 +755,133 @@ export function Boundaries({
   const rows = boundaryRows(view.state.stage, status, brief);
   const still = status !== "active";
   return (
-    <DetailSection id="boundaries" title="What agents may touch">
-      {still ? (
-        <p className={styles["reads"]}>
-          {status === "paused" ? "Paused" : "Archived"}: agents touch nothing.
-        </p>
-      ) : null}
-      <ul className={styles["boundaries"]}>
-        {rows.map((row) => (
-          <li
-            key={row.surface}
-            className={styles["boundary"]}
-            data-setting={row.setting}
-          >
-            <span className={styles["surface"]}>
-              <span className={styles["surfaceName"]}>
-                {BOUNDARY_SURFACE_WORD[row.surface]}
-              </span>
-              <span className={styles["surfaceMeans"]}>
-                {SETTING_MEANS[row.setting]}
-                {row.chosen ? (
-                  <>
-                    {" · "}
-                    <Button
-                      size="xs"
-                      variant="ghost"
-                      className={styles["reset"]}
-                      onClick={() =>
-                        change(
-                          {
-                            op: "boundary",
-                            surface: row.surface,
-                            setting: null,
-                          },
-                          "Back to the stage’s default",
-                        )
-                      }
-                    >
-                      Back to default
-                    </Button>
-                  </>
-                ) : null}
-              </span>
-            </span>
-            {still ? (
-              <span className={styles["surfaceMeans"]}>Never</span>
-            ) : (
-              <SegmentedControl
-                className={styles["setting"]}
-                label={`Agents and ${BOUNDARY_SURFACE_WORD[row.surface]}`}
-                options={SETTING_OPTIONS}
-                value={row.setting}
-                onValueChange={(setting) =>
-                  change(
-                    { op: "boundary", surface: row.surface, setting },
-                    "Saved",
-                  )
-                }
-              />
-            )}
-          </li>
-        ))}
-      </ul>
+    <DetailSection
+      id="boundaries"
+      title="What agents may touch"
+      aside={
+        still ? (
+          <span className={styles["tally"]}>
+            {status === "paused" ? "Paused" : "Archived"}: agents touch nothing
+          </span>
+        ) : null
+      }
+    >
+      <div className={styles["grant"]}>
+        {GRANT_GROUPS.map((group) => {
+          const members = rows.filter((row) =>
+            group.settings.includes(row.setting),
+          );
+          return members.length ? (
+            <div
+              key={group.key}
+              className={styles["grantGroup"]}
+              data-group={group.key}
+            >
+              <h3 className={styles["grantTitle"]}>{group.title}</h3>
+              <ul className={styles["grantList"]}>
+                {members.map((row) => {
+                  const name = BOUNDARY_SURFACE_WORD[row.surface];
+                  const SettingIcon = SETTING_ICON[row.setting];
+                  const SurfaceIcon = SURFACE_ICON[row.surface];
+                  const line = (
+                    <>
+                      <SettingIcon
+                        size={14}
+                        weight="bold"
+                        className={styles["grantMark"]}
+                        data-setting={row.setting}
+                        aria-hidden
+                      />
+                      <SurfaceIcon
+                        size={16}
+                        className={styles["grantSurface"]}
+                        aria-hidden
+                      />
+                      <span className={styles["grantName"]}>{name}</span>
+                      {row.setting === "undo" ? (
+                        <Tag size="sm" tone="muted">
+                          With undo
+                        </Tag>
+                      ) : null}
+                      {row.chosen ? (
+                        <span className={styles["grantChosen"]}>Set here</span>
+                      ) : null}
+                    </>
+                  );
+                  return (
+                    <li key={row.surface}>
+                      {still ? (
+                        <span className={styles["grantRow"]}>{line}</span>
+                      ) : (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="surface"
+                              className={styles["grantRow"]}
+                              aria-label={`Agents and ${name}: ${SETTING_LABEL[row.setting]}`}
+                            >
+                              {line}
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="start">
+                            <DropdownMenuRadioGroup
+                              value={row.setting}
+                              onValueChange={(setting: BoundarySetting) =>
+                                change(
+                                  {
+                                    op: "boundary",
+                                    surface: row.surface,
+                                    setting,
+                                  },
+                                  "Saved",
+                                )
+                              }
+                            >
+                              {SETTING_OPTIONS.map((option) => (
+                                <DropdownMenuRadioItem
+                                  key={option.value}
+                                  value={option.value}
+                                >
+                                  <span className={styles["choice"]}>
+                                    {option.label}
+                                  </span>
+                                  <span className={styles["choiceMeans"]}>
+                                    {SETTING_MEANS[option.value]}
+                                  </span>
+                                </DropdownMenuRadioItem>
+                              ))}
+                            </DropdownMenuRadioGroup>
+                            {row.chosen ? (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  onSelect={() =>
+                                    change(
+                                      {
+                                        op: "boundary",
+                                        surface: row.surface,
+                                        setting: null,
+                                      },
+                                      "Back to the stage’s default",
+                                    )
+                                  }
+                                >
+                                  Back to the stage’s default (
+                                  {SETTING_LABEL[row.stageDefault]})
+                                </DropdownMenuItem>
+                              </>
+                            ) : null}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null;
+        })}
+      </div>
     </DetailSection>
   );
 }

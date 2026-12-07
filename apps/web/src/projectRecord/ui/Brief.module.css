@@ -14,7 +14,6 @@
 .requests,
 .steps,
 .lines,
-.boundaries,
 .ships {
   display: grid;
   margin: 0;
@@ -39,24 +38,56 @@
   border-bottom: 0;
 }
 
-.requestLine {
+/* A request reads as an approval card: what, what it touches, who asked. */
+.requestHead {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  align-items: center;
+  gap: calc(var(--spacing) * 2.5);
+}
+
+.requestTile {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 8);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-well);
+  background: var(--color-canvas);
+  color: var(--color-ink-2);
 }
 
 .requestTitle {
+  flex: 1;
   min-width: 0;
   color: var(--color-ink);
-  font-size: var(--text-control);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
 
-.requestMeta {
-  color: var(--color-ink-3);
+.requestFacts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  margin: 0;
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-well);
+  background: var(--color-canvas);
   font-size: var(--text-meta);
+}
+
+.requestFacts dt {
+  color: var(--color-ink-3);
+}
+
+.requestFacts dd {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0;
+  color: var(--color-ink);
 }
 
 .requestBody {
@@ -75,12 +106,78 @@
 }
 
 .preview {
-  margin-right: auto;
+  margin-left: auto;
   color: var(--color-link);
   font-size: var(--text-control);
 }
 
-/* Next stage: one line per step. */
+/* Stage: the five stages as a stepper, the current one marked. */
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0 0 calc(var(--spacing) * 2);
+  padding: 0;
+  list-style: none;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+/* The line between one stage and the one before it. */
+.stage + .stage::before {
+  position: absolute;
+  top: calc(var(--spacing) * 2.5);
+  right: calc(50% + var(--spacing) * 3.5);
+  left: calc(-50% + var(--spacing) * 3.5);
+  height: 1px;
+  background: var(--color-line-strong);
+  content: "";
+}
+
+.stage[data-state="done"] + .stage::before,
+.stage[data-state="done"] + .stage[data-state="current"]::before {
+  background: var(--color-action);
+}
+
+.stageNode {
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  color: var(--color-white);
+}
+
+.stage[data-state="done"] .stageNode {
+  border-color: var(--color-action);
+  background: var(--color-action);
+}
+
+.stage[data-state="current"] .stageNode {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  box-shadow: 0 0 0 3px var(--color-line-active);
+}
+
+.stage[data-state="next"] .stageNode {
+  border-style: dashed;
+  border-color: var(--color-action);
+}
+
+.stage[data-state="current"] .stageName {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+/* What's left before the next stage: one line per step. */
 .step {
   display: grid;
   grid-template-columns: calc(var(--spacing) * 5) minmax(0, 1fr) auto;
@@ -127,13 +224,7 @@
 }
 
 /* The brief. */
-.reads {
-  margin: 0;
-  color: var(--color-ink-3);
-  font-size: var(--text-meta);
-}
-
-.reads[data-stale] {
+.tally [data-stale] {
   color: var(--color-warn-ink);
 }
 
@@ -243,50 +334,138 @@
   cursor: pointer;
 }
 
-/* Boundaries. */
-.boundary {
+/* Boundaries as a permission card: what agents can, must ask, can't. */
+.grant {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
-  padding: calc(var(--spacing) * 2) 0;
-  border-bottom: 1px solid var(--color-line);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-canvas);
 }
 
-.setting {
-  width: calc(var(--spacing) * 92);
-  max-width: 100%;
-}
-
-.boundary:last-child {
-  border-bottom: 0;
-}
-
-.surface {
+.grantGroup {
   display: grid;
-  gap: calc(var(--spacing) * 0.5);
+  align-content: start;
+  gap: calc(var(--spacing) * 1);
   min-width: 0;
 }
 
-.surfaceName {
-  color: var(--color-ink);
-  font-size: var(--text-control);
+.grantTitle {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-normal);
 }
 
-.surfaceMeans {
+.grantList {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grantRow {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-start;
+  gap: calc(var(--spacing) * 2);
+  min-height: var(--size-control);
+  padding: 0 calc(var(--spacing) * 2);
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  text-align: left;
+}
+
+.grantMark {
+  flex-shrink: 0;
+  color: var(--color-live);
+}
+
+.grantMark[data-setting="undo"] {
+  color: var(--color-live);
+}
+
+.grantMark[data-setting="ask"] {
+  color: var(--color-warn-ink);
+}
+
+.grantMark[data-setting="never"] {
+  color: var(--color-ink-3);
+}
+
+.grantSurface {
+  flex-shrink: 0;
+  color: var(--color-ink-2);
+}
+
+.grantName {
+  min-width: 0;
+}
+
+.grantChosen {
+  margin-left: auto;
+  color: var(--color-action);
+  font-size: var(--text-micro);
+}
+
+.choice {
+  display: block;
+  color: var(--color-ink);
+}
+
+.choiceMeans {
+  display: block;
   color: var(--color-ink-3);
   font-size: var(--text-meta);
 }
 
-.boundary[data-setting="never"] .surfaceMeans {
-  color: var(--color-error-ink);
+/* The sections a stage asks for that nobody wrote yet, as empty slots. */
+.slots {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(calc(var(--spacing) * 36), 1fr)
+  );
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 2) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.reset {
+.slot {
+  display: grid;
+  width: 100%;
   height: auto;
-  padding: 0;
+  justify-items: start;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 3);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--color-ink-2);
+  text-align: left;
+}
+
+.slotName {
+  color: var(--color-ink);
+  font-size: var(--text-control);
+}
+
+.slotAdd {
   color: var(--color-link);
   font-size: var(--text-meta);
+}
+
+.sectionAdd {
+  height: auto;
+  padding: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-normal);
 }
 
 /* Shipped. */
@@ -299,11 +478,7 @@
   border-bottom: 1px solid var(--color-line);
 }
 
-.ship > .requestMeta {
-  grid-row: 2;
-}
-
-.ship > button {
+.ship > .ship > button {
   grid-row: 1 / span 2;
   grid-column: 2;
 }
@@ -318,15 +493,15 @@
 
 @media (max-width: 767px) {
   .section,
-  .boundary {
+  .grant {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    font-size: var(--text-micro);
   }
 
   .sectionName {
     padding-top: 0;
-  }
-
-  .setting {
-    width: 100%;
   }
 }

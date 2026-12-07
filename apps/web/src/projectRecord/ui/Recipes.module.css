@@ -26,17 +26,8 @@
   grid-column: 2;
 }
 
-.watch {
-  grid-template-columns: minmax(0, 1fr) auto auto;
-}
-
 .watch > .meta {
   grid-column: 1 / span 2;
-}
-
-.watch > button {
-  grid-row: 1 / span 2;
-  grid-column: 3;
 }
 
 .title {
@@ -82,11 +73,4 @@
   margin: 0;
   color: var(--color-ink-3);
   font-size: var(--text-meta);
-}
-
-.add {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 2);
-  padding-top: calc(var(--spacing) * 2);
 }

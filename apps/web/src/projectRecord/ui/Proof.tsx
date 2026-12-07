@@ -15,14 +15,15 @@ import { useState } from "react";
 
 import type { BriefView } from "../contracts";
 
+import { Fold } from "./Fold";
 import styles from "./Proof.module.css";
 import { useRecordRead } from "./recordClient";
 
-import { DetailSection } from "@/components/patterns/Detail";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
+import { Globe, Lock } from "@/icons";
 import { authorizedRequest } from "@/lib/http/clientRequest";
 
 const WITHHELD_WORD: Readonly<
@@ -260,9 +261,23 @@ export function OutsideTheTeam({
   reload: () => Promise<void>;
 }) {
   return (
-    <DetailSection id="outside" title="Outside the team">
+    <Fold
+      id="outside"
+      title="Outside the team"
+      icon={
+        view.project.visibility === "public" ? (
+          <Globe size={16} />
+        ) : (
+          <Lock size={16} />
+        )
+      }
+      badge={{
+        text: view.project.visibility === "public" ? "Public" : "Private",
+        tone: "muted",
+      }}
+    >
       <ProofLine projectId={view.project.id} />
       <AskForHelp view={view} reload={reload} />
-    </DetailSection>
+    </Fold>
   );
 }

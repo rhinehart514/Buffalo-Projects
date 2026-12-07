@@ -13,6 +13,7 @@ import type { PortfolioRowView, TodayView } from "../contracts";
 import { Composer } from "./Composer";
 import { CrewSheet, RunSheet, RunsList, useCrew } from "./Coordination";
 import { BoardExtras } from "./Extras";
+import { Fold } from "./Fold";
 import styles from "./Record.module.css";
 import { SearchField, SearchResults } from "./RecordBar";
 import { recordClient, useRecordRead } from "./recordClient";
@@ -45,6 +46,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Layers3 } from "@/icons";
 
 const createdSchema = z.object({ project: z.object({ id: z.string() }) });
 
@@ -408,6 +410,9 @@ function NewProject({ onClose }: { onClose: () => void }) {
 
 /* The screen. */
 
+/** Runs shown before the rest fold away. */
+const RUNS_SHOWN = 3;
+
 export function BoardScreen() {
   const { state, reload } = useRecordRead(recordClient.today, "board", 20_000);
   const [query, setQuery] = useState("");
@@ -548,10 +553,23 @@ export function BoardScreen() {
                 Runs <span className={styles["count"]}>{liveRuns.length}</span>
               </h2>
               <RunsList
-                runs={liveRuns}
+                runs={liveRuns.slice(0, RUNS_SHOWN)}
                 people={people}
                 onChange={() => void runs.reload()}
               />
+              {liveRuns.length > RUNS_SHOWN ? (
+                <Fold
+                  id="more-runs"
+                  title={`${liveRuns.length - RUNS_SHOWN} more runs`}
+                  icon={<Layers3 size={16} />}
+                >
+                  <RunsList
+                    runs={liveRuns.slice(RUNS_SHOWN)}
+                    people={people}
+                    onChange={() => void runs.reload()}
+                  />
+                </Fold>
+              ) : null}
             </section>
           ) : null}
           {view ? (

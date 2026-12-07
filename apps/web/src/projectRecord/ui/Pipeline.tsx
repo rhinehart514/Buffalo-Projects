@@ -18,12 +18,14 @@ import type { BriefView, CrewView, People } from "../contracts";
 import { chainLine, progressWord } from "../pipelines";
 
 import { assigneeName, handOf, handOptions, useCrew } from "./Coordination";
+import { Fold } from "./Fold";
 import styles from "./Pipeline.module.css";
 import { newClientId, useRecordRead } from "./recordClient";
 
-import { DetailSection } from "@/components/patterns/Detail";
 import { say } from "@/components/patterns/Say/say";
+import { BuffaloMark } from "@/components/ui/BuffaloMark";
 import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
 import { NativeSelect } from "@/components/ui/Select";
 import { authorizedRequest } from "@/lib/http/clientRequest";
 
@@ -165,6 +167,16 @@ export function ThenHandTo({
   );
 }
 
+/** A person's face from what the record knows of them. */
+function faceOf(uid: string, people: People) {
+  const known = people[uid];
+  return {
+    name: known?.name ?? "Someone",
+    initials: known?.initials ?? "?",
+    photo: known?.photo ?? null,
+  };
+}
+
 function PipelineRow({
   pipeline,
   people,
@@ -194,24 +206,63 @@ function PipelineRow({
   return (
     <li className={styles["pipeline"]} data-state={pipeline.state}>
       <span className={styles["title"]}>{pipeline.title}</span>
-      <span className={styles["chain"]}>
-        {pipeline.hops.map((hop, index) => (
-          <span
-            // Hops are positions in the chain; their order is their identity.
-            key={index}
-            className={styles["hop"]}
-            data-now={
-              index === pipeline.current && pipeline.state === "running"
-            }
-            data-done={pipeline.steps[index]?.finishedAt !== null}
-          >
-            {name(hop.to)}
-          </span>
-        ))}
-        <span
-          className={styles["progress"]}
-        >{` · ${progressWord(pipeline)}`}</span>
-      </span>
+      <ol className={styles["handoffs"]}>
+        {pipeline.hops.map((hop, index) => {
+          const step = pipeline.steps[index];
+          const done =
+            step?.finishedAt !== null && step?.finishedAt !== undefined;
+          const now = index === pipeline.current && !done;
+          const from = index > 0 ? pipeline.hops[index - 1] : undefined;
+          return (
+            <li
+              // Hops are positions in the chain; their order is their identity.
+              key={index}
+              className={styles["handoff"]}
+              data-done={done ? "" : undefined}
+              data-now={now ? "" : undefined}
+            >
+              {hop.to.label === null ? (
+                <Face person={faceOf(hop.to.holderId, people)} size={22} />
+              ) : (
+                <BuffaloMark
+                  size="sm"
+                  state={
+                    done
+                      ? "done"
+                      : now
+                        ? pipeline.state === "waiting"
+                          ? "waiting"
+                          : "working"
+                        : "idle"
+                  }
+                />
+              )}
+              <span className={styles["handoffText"]}>
+                {from ? (
+                  <>
+                    <span className={styles["handoffWho"]}>
+                      {name(from.to)}
+                    </span>{" "}
+                    handed off to{" "}
+                  </>
+                ) : (
+                  "First "
+                )}
+                <span className={styles["handoffWho"]}>{name(hop.to)}</span>
+              </span>
+              <span className={styles["handoffState"]}>
+                {done
+                  ? "Done"
+                  : now
+                    ? pipeline.state === "waiting"
+                      ? "Waiting"
+                      : "Working"
+                    : "Next"}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
       {pipeline.state === "waiting" ? (
         <span className={styles["waiting"]}>
           {pipeline.waitingFor}
@@ -311,14 +362,25 @@ export function ProjectPipelines({
       ) : null}
     </>
   );
-  return live.length ? (
-    <DetailSection id="pipelines" title="Passing along" count={live.length}>
+  const waiting = live.filter((pipeline) => pipeline.state === "waiting");
+  return (
+    <Fold
+      id="pipelines"
+      title="Passing along"
+      icon={
+        <BuffaloMark
+          size="sm"
+          state={waiting.length ? "waiting" : live.length ? "working" : "idle"}
+        />
+      }
+      count={live.length || undefined}
+      badge={
+        waiting.length ? { text: "Waits for you", tone: "warning" } : undefined
+      }
+      defaultOpen={waiting.length > 0}
+    >
       {body}
-    </DetailSection>
-  ) : (
-    <DetailSection id="pipelines" title="Passing along">
-      {body}
-    </DetailSection>
+    </Fold>
   );
 }
 

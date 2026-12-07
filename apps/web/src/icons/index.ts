@@ -124,6 +124,7 @@ export {
   CaretLeftIcon as CaretLeft,
   CaretRightIcon as CaretRight,
   CompassIcon as Compass,
+  CurrencyDollarIcon as CurrencyDollar,
   MagnifyingGlassIcon as MagnifyingGlass,
   MapPinIcon as MapPin,
   MapTrifoldIcon as MapTrifold,

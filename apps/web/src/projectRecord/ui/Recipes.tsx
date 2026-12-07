@@ -14,13 +14,22 @@ import { useState } from "react";
 
 import { checkName, type People } from "../contracts";
 
+import { Fold } from "./Fold";
 import styles from "./Recipes.module.css";
 import { useRecordRead } from "./recordClient";
 import { ago, whoDid } from "./words";
 
-import { DetailSection } from "@/components/patterns/Detail";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuGroupLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/DropdownMenu";
+import { CheckCircle, Moon } from "@/icons";
 import { authorizedRequest } from "@/lib/http/clientRequest";
 
 async function offersFor(projectId: string | null) {
@@ -116,10 +125,11 @@ export function FixedElsewhere({
     return null;
   }
   return (
-    <DetailSection
+    <Fold
       id="fixed-elsewhere"
       title="Fixed elsewhere"
       count={offers.state.data.length}
+      icon={<CheckCircle size={16} />}
     >
       <ul className={styles["offers"]}>
         {offers.state.data.map((offer) => (
@@ -134,7 +144,7 @@ export function FixedElsewhere({
           />
         ))}
       </ul>
-    </DetailSection>
+    </Fold>
   );
 }
 
@@ -153,10 +163,11 @@ export function BoardFixes({
   }
   const shown = all ? offers.state.data : offers.state.data.slice(0, 3);
   return (
-    <DetailSection
+    <Fold
       id="board-fixes"
       title="Fixed elsewhere"
       count={offers.state.data.length}
+      icon={<CheckCircle size={16} />}
     >
       <ul className={styles["offers"]}>
         {shown.map((offer) => (
@@ -176,7 +187,7 @@ export function BoardFixes({
           {offers.state.data.length - shown.length} more
         </Button>
       ) : null}
-    </DetailSection>
+    </Fold>
   );
 }
 
@@ -253,8 +264,94 @@ export function Nightly({
       .catch((error: Error) => failed(error))
       .finally(() => setBusy(null));
   };
+  const probes = watched.filter((watch) => watch.kind === "probe");
+  const skills = watched.filter((watch) => watch.kind !== "probe");
+  const failing = watched.filter((watch) => watch.lastResult === "fail");
+  const cameBack = watched.some((watch) => watch.regressionLoopId);
+  const menu = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="xs" variant="secondary">
+          Watch nightly
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuGroup>
+          <DropdownMenuGroupLabel>
+            Rerun every night; a check that fails after passing goes back to
+            whoever fixed it
+          </DropdownMenuGroupLabel>
+          {site || siteWatched ? (
+            <DropdownMenuCheckboxItem
+              checked={siteWatched}
+              disabled={busy === "site"}
+              onCheckedChange={(on) => {
+                if (on) {
+                  act(
+                    "site",
+                    "POST",
+                    { site: true },
+                    "The site is watched nightly",
+                  );
+                } else {
+                  for (const probe of probes) {
+                    act("site", "DELETE", { name: probe.name }, "Not watched");
+                  }
+                }
+              }}
+            >
+              The site itself
+            </DropdownMenuCheckboxItem>
+          ) : null}
+          {skills.map((watch) => (
+            <DropdownMenuCheckboxItem
+              key={watch.id}
+              checked
+              disabled={busy === watch.id}
+              onCheckedChange={() =>
+                act(watch.id, "DELETE", { name: watch.name }, "Not watched")
+              }
+            >
+              {checkName(watch.name)}
+            </DropdownMenuCheckboxItem>
+          ))}
+          {watchable.map((check) => (
+            <DropdownMenuCheckboxItem
+              key={check.name}
+              checked={false}
+              disabled={busy === check.name}
+              onCheckedChange={() =>
+                act(
+                  check.name,
+                  "POST",
+                  { check: check.name },
+                  `${checkName(check.name)} is watched nightly`,
+                )
+              }
+            >
+              {checkName(check.name)}
+            </DropdownMenuCheckboxItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
   return (
-    <DetailSection id="nightly" title="Checked nightly" count={watched.length}>
+    <Fold
+      id="nightly"
+      title="Checked nightly"
+      count={watched.length}
+      icon={<Moon size={16} />}
+      badge={
+        cameBack
+          ? { text: "Came back", tone: "warning" }
+          : failing.length
+            ? { text: `${failing.length} failing`, tone: "warning" }
+            : undefined
+      }
+      aside={menu}
+      defaultOpen={cameBack}
+    >
       {watched.length ? (
         <ul className={styles["watches"]}>
           {watched.map((watch) => (
@@ -273,65 +370,14 @@ export function Nightly({
                 {watch.lastRunAt ? ` · checked ${ago(watch.lastRunAt)}` : ""}
                 {watch.regressionLoopId ? " · came back, handed on" : ""}
               </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={busy === watch.id}
-                aria-label={`Stop watching ${checkName(watch.name)}`}
-                onClick={() =>
-                  act(watch.id, "DELETE", { name: watch.name }, "Not watched")
-                }
-              >
-                Stop
-              </Button>
             </li>
           ))}
         </ul>
       ) : (
         <p className={styles["hint"]}>
-          Nothing yet. A watched check reruns every night, and if it fails after
-          passing, the work reopens for whoever fixed it.
+          Choose what to rerun every night from Watch nightly.
         </p>
       )}
-      {(site && !siteWatched) || watchable.length ? (
-        <div className={styles["add"]}>
-          {site && !siteWatched ? (
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={busy === "site"}
-              onClick={() =>
-                act(
-                  "site",
-                  "POST",
-                  { site: true },
-                  "The site is watched nightly",
-                )
-              }
-            >
-              Watch the site nightly
-            </Button>
-          ) : null}
-          {watchable.map((check) => (
-            <Button
-              key={check.name}
-              size="sm"
-              variant="secondary"
-              disabled={busy === check.name}
-              onClick={() =>
-                act(
-                  check.name,
-                  "POST",
-                  { check: check.name },
-                  `${checkName(check.name)} is watched nightly`,
-                )
-              }
-            >
-              Watch {checkName(check.name)} nightly
-            </Button>
-          ))}
-        </div>
-      ) : null}
-    </DetailSection>
+    </Fold>
   );
 }

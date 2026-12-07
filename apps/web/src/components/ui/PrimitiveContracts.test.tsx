@@ -7,14 +7,21 @@ import { Toggle } from "./toggle";
 import { Button, ButtonLink } from "./Button";
 
 import { Checkbox } from "./Checkbox";
+import { Collapsible } from "./Collapsible";
 import { RadioChoiceCard, RadioChoiceGroup } from "./ChoiceCard";
 import { ConfirmDialog, Dialog } from "./Dialog";
 import { Display } from "./Display";
 import { Field } from "./Field";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuGroupLabel,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./DropdownMenu";
 import { Select } from "./Select";
@@ -324,6 +331,58 @@ describe("shared primitive contracts", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
     expect(menuTrigger).toHaveFocus();
+  });
+
+  it("opens a collapsible in place and names its state on the trigger", async () => {
+    const user = userEvent.setup();
+    render(
+      <Collapsible.Root>
+        <Collapsible.Trigger>Passing along</Collapsible.Trigger>
+        <Collapsible.Panel hiddenUntilFound>Two chains</Collapsible.Panel>
+      </Collapsible.Root>,
+    );
+    const trigger = screen.getByRole("button", { name: "Passing along" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Two chains")).toBeVisible();
+  });
+
+  it("lets a menu hold one choice among several and on-or-off choices", async () => {
+    const user = userEvent.setup();
+    const onChoose = vi.fn();
+    const onWatch = vi.fn();
+    render(
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button>Money</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuRadioGroup value="ask" onValueChange={onChoose}>
+            <DropdownMenuRadioItem value="free">Free</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="ask">Ask first</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuGroupLabel>Nightly</DropdownMenuGroupLabel>
+            <DropdownMenuCheckboxItem checked={false} onCheckedChange={onWatch}>
+              The site
+            </DropdownMenuCheckboxItem>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Money" }));
+    expect(
+      await screen.findByRole("menuitemradio", { name: "Ask first" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      screen.getByRole("menuitemcheckbox", { name: "The site" }),
+    ).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByRole("separator")).toBeInTheDocument();
+    await user.click(screen.getByRole("menuitemradio", { name: "Free" }));
+    expect(onChoose).toHaveBeenCalledWith("free", expect.anything());
   });
 
   it("positions and dismisses rich contextual popovers", async () => {

@@ -321,6 +321,10 @@ await step("project: link a site and unlink it", async () => {
 await step(
   "project: write the brief, edit a line in place, and remove it",
   async () => {
+    // Unwritten sections wait in one line; choosing one opens its field.
+    await page
+      .getByRole("button", { name: "The problem", exact: true })
+      .click();
     const add = page.getByRole("textbox", { name: "Add to The problem" });
     await add.fill("Kilns crack");
     await add.press("Enter");
@@ -344,22 +348,26 @@ await step(
 await step(
   "project: loosen a boundary, then put it back to the stage's default",
   async () => {
-    const money = page.getByRole("radiogroup", { name: "Agents and Money" });
-    await money.getByRole("radio", { name: "Ask first" }).click();
-    const back = page.getByRole("button", { name: "Back to default" });
-    await back.waitFor();
+    // Each surface is one chip; its menu holds the four settings.
+    const money = () =>
+      page.getByRole("button", { name: /^Agents and Money:/u });
+    await money().click();
+    await page.getByRole("menuitemradio", { name: /^Ask first/u }).click();
+    await page
+      .getByRole("button", { name: "Agents and Money: Ask first" })
+      .waitFor();
     await page.reload();
     await page
-      .getByRole("radiogroup", { name: "Agents and Money" })
-      .getByRole("radio", { name: "Ask first", checked: true })
+      .getByRole("button", { name: "Agents and Money: Ask first" })
+      .click();
+    await page
+      .getByRole("menuitemradio", { name: /^Ask first/u, checked: true })
       .waitFor();
-    await page.getByRole("button", { name: "Back to default" }).click();
     await page
-      .getByRole("button", { name: "Back to default" })
-      .waitFor({ state: "detached" });
+      .getByRole("menuitem", { name: /^Back to the stage’s default/u })
+      .click();
     await page
-      .getByRole("radiogroup", { name: "Agents and Money" })
-      .getByRole("radio", { name: "Never", checked: true })
+      .getByRole("button", { name: "Agents and Money: Never" })
       .waitFor();
   },
 );
