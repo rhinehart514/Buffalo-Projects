@@ -4,6 +4,9 @@
  */
 
 .frame {
+  /* What the frame shows; set from its measured width once it renders. */
+  --frame-width: 100%;
+
   position: relative;
   overflow: auto;
   max-height: calc(100dvh - var(--spacing) * 48);
@@ -344,7 +347,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: calc(var(--spacing) * 6);
   box-sizing: border-box;
-  width: var(--frame-width, 100%);
+  width: var(--frame-width);
   padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5)
     calc(var(--spacing) * 5);
 }
