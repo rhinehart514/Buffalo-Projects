@@ -8,7 +8,7 @@ import * as runtime from "@/composition/runtime";
 import * as eventRead from "@/events/readContext";
 import * as eventCapabilities from "@/events/capabilities";
 import type { PublishedEvent } from "@/events/schema";
-import { eventUpcomingDate, getPublicEvents } from "@/events/publicIndex";
+import { getPublicEvents } from "@/events/publicIndex";
 import * as eventLinkage from "@/spaces/eventLinkage";
 
 let eventId: string;
@@ -68,16 +68,8 @@ async function renderPage() {
 }
 
 describe("event detail page", () => {
-  it("prerenders only events in the next week", () => {
-    const events = new Map(getPublicEvents().map((event) => [event.id, event]));
-    const prerendered = generateStaticParams();
-    expect(prerendered.length).toBeGreaterThan(0);
-    expect(prerendered.length).toBeLessThan(events.size);
-    for (const { eventId: id } of prerendered) {
-      const next = eventUpcomingDate(events.get(id)!, "2026-09-25");
-      expect(next).not.toBeNull();
-      expect(next! <= "2026-10-02").toBe(true);
-    }
+  it("prebuilds nothing; every event renders on first visit and stays cached", () => {
+    expect(generateStaticParams()).toEqual([]);
   });
 
   it("shows the verified reason a broad-calendar event is listed", async () => {

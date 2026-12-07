@@ -27,10 +27,15 @@ interface Props {
 export const revalidate = 86400;
 // Roles come only from the deployed snapshot, so every page is prebuilt and
 // an unknown slug answers a real 404 (a streamed notFound() answers 200).
-export const dynamicParams = false;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getJobRoles().roles.map(({ slug }) => ({ role: slug }));
+/**
+ * Nothing is prebuilt: pages render on first request and stay cached (ISR).
+ * Prebuilding every one made App Hosting deploys spend ten minutes rendering
+ * pages most visitors never open. Unknown params still 404 through notFound().
+ */
+export function generateStaticParams(): Array<{ role: string }> {
+  return [];
 }
 
 function findRole(slug: string): JobRoleSummary | null {

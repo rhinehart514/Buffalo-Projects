@@ -29,10 +29,7 @@ import {
   collectionSummary,
 } from "@/queries/collectionAnswers";
 import { hiringFaqPage } from "@/queries/employerCareers";
-import {
-  type JobCollectionProjection,
-  listJobCollectionSlugs,
-} from "@/queries/jobCollections";
+import { type JobCollectionProjection } from "@/queries/jobCollections";
 import {
   listEmployerTownLinks,
   listIndexableTownHubs,
@@ -50,10 +47,13 @@ interface Props {
 // clears every job page (organizationProjectionPaths).
 export const revalidate = 86400;
 
-export function generateStaticParams() {
-  return listJobCollectionSlugs("location", getBuffaloNowProjection()).map(
-    (location) => ({ location }),
-  );
+/**
+ * Nothing is prebuilt: pages render on first request and stay cached (ISR).
+ * Prebuilding every one made App Hosting deploys spend ten minutes rendering
+ * pages most visitors never open. Unknown params still 404 through notFound().
+ */
+export function generateStaticParams(): Array<{ location: string }> {
+  return [];
 }
 
 function placeName(projection: JobCollectionProjection): string {

@@ -14,11 +14,7 @@ import {
 import { answersJsonLd, buildVenuePage } from "@/events/hubPages";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS } from "@/events/topics";
-import {
-  findVenue,
-  isIndexableVenue,
-  listEventVenues,
-} from "@/events/venuePages";
+import { findVenue } from "@/events/venuePages";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 
@@ -30,11 +26,13 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  const { events, today } = await loadHubContext();
-  return listEventVenues(events, today)
-    .filter(isIndexableVenue)
-    .map((venue) => ({ slug: venue.slug }));
+/**
+ * Nothing is prebuilt: pages render on first request and stay cached (ISR).
+ * Prebuilding every one made App Hosting deploys spend ten minutes rendering
+ * pages most visitors never open. Unknown params still 404 through notFound().
+ */
+export function generateStaticParams(): Array<{ slug: string }> {
+  return [];
 }
 
 async function loadPage(slug: string) {

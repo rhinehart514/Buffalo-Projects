@@ -14,11 +14,7 @@ import {
 import styles from "@/citations/diagrams.module.css";
 import { outlookHeadline, thousands } from "@/citations/diagramSeries";
 import { CITATION_KIT_PATH, citationKitText } from "@/citations/kit";
-import {
-  citationDiagrams,
-  citationKit,
-  citationOccupations,
-} from "@/citations/live";
+import { citationDiagrams, citationKit } from "@/citations/live";
 import { SaveOccupation } from "@/citations/SaveOccupation";
 import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
@@ -49,12 +45,15 @@ export const revalidate = 86400;
  * demand would answer 200 with a not-found body, which a citation must not.
  * Occupations with no posting today are built too and stay out of the index.
  */
-export const dynamicParams = false;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return citationOccupations().map((occupation) => ({
-    soc: occupation.socCode,
-  }));
+/**
+ * Nothing is prebuilt: pages render on first request and stay cached (ISR).
+ * Prebuilding every one made App Hosting deploys spend ten minutes rendering
+ * pages most visitors never open. Unknown params still 404 through notFound().
+ */
+export function generateStaticParams(): Array<{ soc: string }> {
+  return [];
 }
 
 interface Props {
