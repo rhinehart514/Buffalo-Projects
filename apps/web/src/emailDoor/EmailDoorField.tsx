@@ -46,6 +46,9 @@ export interface EmailDoorFieldProps {
   /** Show "Email address" above the field, where the field is the page's task.
    * Elsewhere the label is read by screen readers only. */
   showLabel?: boolean;
+  /** "lg" is the page's whole task: a 52px shell holding the field and its
+   * button, for a page that asks for nothing but an email. */
+  size?: "md" | "lg";
 }
 
 type Phase = "rest" | "open" | "working" | "sent";
@@ -88,7 +91,9 @@ export function EmailDoorField({
   defaultEmail,
   quiet = false,
   showLabel = false,
+  size = "md",
 }: EmailDoorFieldProps) {
+  const large = size === "lg";
   const inputId = useId();
   const errorId = useId();
   const [phase, setPhase] = useState<Phase>(startOpen ? "open" : "rest");
@@ -256,6 +261,7 @@ export function EmailDoorField({
   return (
     <form
       data-instrument
+      data-size={size}
       className={cn(styles["door"], className ?? "")}
       onSubmit={onSubmit}
       noValidate
@@ -283,7 +289,8 @@ export function EmailDoorField({
             ref={inputRef}
             id={inputId}
             edge="strong"
-            className={styles["input"]}
+            variant={large ? "surface" : "default"}
+            className={large ? styles["shellInput"] : styles["input"]}
             type="email"
             inputMode="email"
             autoComplete="email"
@@ -305,6 +312,7 @@ export function EmailDoorField({
           />
           <Button
             type="submit"
+            size={large ? "lg" : "md"}
             status={working ? "pending" : undefined}
             tabIndex={open ? 0 : -1}
           >

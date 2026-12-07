@@ -9,12 +9,12 @@ const DESCRIPTION =
 
 // Kept apart from the page so tests read it without rendering the screen.
 export const betaMetadata: Metadata = publicPageMetadata({
-  title: { absolute: "Join the builders beta · Buffalo Projects" },
+  title: { absolute: "Builder profiles · Buffalo Projects" },
   description: DESCRIPTION,
   path: publicPage.path,
   robots: { index: true, follow: true },
   share: {
-    title: "What you're making, kept true in one place.",
+    title: "What are you building?",
     description: DESCRIPTION,
     image: {
       url: "/images/release/bring-your-project.png",

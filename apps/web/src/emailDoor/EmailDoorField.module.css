@@ -68,6 +68,66 @@
   flex: 1;
 }
 
+/* Large: the field and its button share one 52px shell on a card, the
+   whole task of a page that asks only for an email. */
+.door[data-size="lg"] {
+  max-width: 460px;
+}
+
+.door[data-size="lg"] .stage,
+.door[data-size="lg"] .field {
+  height: 52px;
+}
+
+.door[data-size="lg"] .field {
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-menu);
+  background: var(--color-card);
+  transition: border-color var(--duration-micro) var(--ease-out);
+}
+
+.door[data-size="lg"] .field:focus-within {
+  border-color: var(--color-line-active);
+  box-shadow: var(--shadow-focus);
+}
+
+.shellInput {
+  height: 100%;
+  min-width: 0;
+  flex: 1;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-body);
+  outline: none;
+}
+
+.shellInput::placeholder {
+  color: var(--color-ink-3);
+}
+
+/* A phone: the button drops under the field, both full width. */
+@media (max-width: 480px) {
+  .door[data-size="lg"] .stage,
+  .door[data-size="lg"] .field {
+    height: auto;
+  }
+
+  .door[data-size="lg"] .stage .field {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .door[data-size="lg"] .shellInput {
+    height: 42px;
+  }
+}
+
 .error {
   margin: 8px 0 0;
   color: var(--color-error-ink);
