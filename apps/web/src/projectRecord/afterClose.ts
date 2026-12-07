@@ -1,21 +1,17 @@
-import type { RecordLoop } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
-import type { ActorGrant } from "./core";
+import type { ClosedLoop } from "./core";
 import { onPipelineHopClosed } from "./pipelineStore";
 import { keepRecipe } from "./recipeStore";
+import { setLoopFollowUp } from "./store";
+
+export type { ClosedLoop };
 
 /**
  * What happens once an open item is closed and committed. Each capability
  * adds one line here; each follow-up is idempotent, so a retry never doubles
  * it, and a failing one is logged without undoing the close.
  */
-export interface ClosedLoop {
-  readonly grant: ActorGrant;
-  readonly projectId: string;
-  readonly loop: RecordLoop;
-  readonly now: Date;
-}
 
 type FollowUp = (db: Firestore, closed: ClosedLoop) => Promise<void>;
 
@@ -36,4 +32,9 @@ export async function afterLoopClosed(
       console.error(`[project-record] after close: ${followUp.name}`, error);
     }
   }
+}
+
+/** Called once by every entry that writes the record (routes, the cron, tests). */
+export function installLoopFollowUps(): void {
+  setLoopFollowUp(afterLoopClosed);
 }

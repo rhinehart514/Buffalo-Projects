@@ -28,7 +28,6 @@ export const attentionSchema = z.object({
   since: z.string(),
   kind: loopKindSchema.nullable().catch(null),
 });
-export type Attention = z.infer<typeof attentionSchema>;
 
 export const projectStateSchema = z.object({
   stage: stageSchema,
@@ -167,7 +166,6 @@ export const briefReadSchema = z.object({
   version: z.number(),
   at: z.string(),
 });
-export type BriefRead = z.infer<typeof briefReadSchema>;
 
 export const briefResponseSchema = z.object({
   project: recordProjectSchema,
@@ -253,18 +251,3 @@ export const runViewSchema = z.object({
 });
 export type RunViewModel = z.infer<typeof runViewSchema>;
 export const runsResponseSchema = z.object({ runs: z.array(runViewSchema) });
-
-export const inboxItemSchema = z.object({
-  projectId: z.string(),
-  projectName: z.string(),
-  loopId: z.string(),
-  kind: z.enum(["finding", "task", "question", "decision"]),
-  title: z.string(),
-  severity: z.string().nullable(),
-  run: z.object({ id: z.string(), skill: z.string() }).nullable(),
-  label: z.string().nullable(),
-  assignedAt: z.string(),
-});
-export const inboxResponseSchema = z.object({
-  items: z.array(inboxItemSchema),
-});

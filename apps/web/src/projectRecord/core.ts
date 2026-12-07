@@ -1363,3 +1363,15 @@ export function trendWith(
     .sort((a, b) => a.day.localeCompare(b.day))
     .slice(-TREND_DAYS);
 }
+
+/** An open item just closed and committed, handed to what follows a close. */
+export interface ClosedLoop {
+  readonly grant: ActorGrant;
+  readonly projectId: string;
+  readonly loop: RecordLoop;
+  readonly now: Date;
+}
+
+/** Who wrote the legacy migration's records. */
+export const MIGRATION_JOB = "migration";
+export const MIGRATION_AGENT_KEY = "migration";

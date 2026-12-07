@@ -19,9 +19,14 @@ import {
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { authorize, sha256, type ActorGrant } from "./core";
-import { MIGRATION_AGENT_KEY, MIGRATION_JOB } from "./migrate";
-import { RECORD_COLLECTIONS, projectRef } from "./store";
+import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
+import {
+  authorize,
+  MIGRATION_AGENT_KEY,
+  MIGRATION_JOB,
+  sha256,
+  type ActorGrant,
+} from "./core";
 
 /**
  * Signals: the news for one person or agent, written in the same transaction

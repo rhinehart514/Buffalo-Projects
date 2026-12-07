@@ -15,7 +15,6 @@ import { useState } from "react";
 import { z } from "zod";
 
 import type { BriefView, CrewView, People } from "../contracts";
-import { chainLine, progressWord } from "../pipelines";
 
 import { assigneeName, handOf, handOptions, useCrew } from "./Coordination";
 import { Fold } from "./Fold";
@@ -382,9 +381,4 @@ export function ProjectPipelines({
       {body}
     </Fold>
   );
-}
-
-/** "koda → swarm → Jacob · 2 of 3", for one line beside a work item. */
-export function pipelineLine(pipeline: RecordPipeline, people: People): string {
-  return `${chainLine(pipeline.hops, (to) => assigneeName(to, people))} · ${progressWord(pipeline)}`;
 }

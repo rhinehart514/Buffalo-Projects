@@ -1,7 +1,10 @@
 import { cronAuthorized } from "@/lib/http/cronAuth";
 import { buildJson } from "@/lib/http/response";
+import { installLoopFollowUps } from "@/projectRecord/afterClose";
 import { runDueWatches } from "@/projectRecord/watchStore";
 import { adminDb } from "@/services/firebaseAdmin";
+
+installLoopFollowUps();
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

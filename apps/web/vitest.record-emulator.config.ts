@@ -40,7 +40,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/projectRecord/*.integration.test.ts"],
-    setupFiles: [],
+    setupFiles: ["tests/projectRecord/installFollowUps.setup.ts"],
     fileParallelism: false,
     testTimeout: 180_000,
     hookTimeout: 60_000,

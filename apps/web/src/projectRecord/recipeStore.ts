@@ -20,7 +20,7 @@ import {
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
-import type { ClosedLoop } from "./afterClose";
+import type { ClosedLoop } from "./core";
 import { authorize, RecordRuleBroken, sha256, type ActorGrant } from "./core";
 import {
   child,

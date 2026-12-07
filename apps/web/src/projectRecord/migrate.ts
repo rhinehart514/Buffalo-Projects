@@ -14,6 +14,8 @@ import {
   type PlannedProject,
 } from "./backfill";
 import {
+  MIGRATION_AGENT_KEY,
+  MIGRATION_JOB,
   accountKeyActor,
   RecordRuleBroken,
   sha256,
@@ -35,6 +37,8 @@ import {
   type MigrationFootprint,
 } from "./store";
 
+export { MIGRATION_AGENT_KEY, MIGRATION_JOB };
+
 /**
  * Moves the legacy builder records into the project record through store
  * functions only. Planning is pure; applying is idempotent (every write has a
@@ -42,7 +46,6 @@ import {
  * an interrupted run finishes where it stopped. Nothing is ever published.
  */
 
-export const MIGRATION_JOB = "migration";
 export const UNSORTED_NAME = "Unsorted activity";
 
 /** A person's answers to what the migration will not decide on its own. */
@@ -112,8 +115,6 @@ export interface MigrationPlan {
   readonly steps: readonly ProjectStep[];
   readonly planned: Readonly<Record<LedgerRow, number>>;
 }
-
-export const MIGRATION_AGENT_KEY = "migration";
 
 function grantFor(writer: Writer, projectId: string): ActorGrant {
   switch (writer.as) {

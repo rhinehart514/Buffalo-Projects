@@ -32,7 +32,7 @@ import type {
   Transaction,
 } from "firebase-admin/firestore";
 
-import { afterLoopClosed } from "./afterClose";
+import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { trendSchema } from "./contracts";
 import {
   accountKeyId,
@@ -58,58 +58,39 @@ import {
   withoutPerson,
   type ActorGrant,
   type ProjectState,
+  type ClosedLoop,
 } from "./core";
 import { signalBriefChanged, signalChanged, signalOpened } from "./signalStore";
 
+export { child, projectRef, RECORD_COLLECTIONS };
+
 /**
- * The only module that touches project-record storage. Collection names are
- * prefixed so collection-group queries elsewhere (projects, events) never
- * pick these documents up.
+ * What runs once an item is closed and committed (afterClose.ts registers it
+ * at startup through installLoopFollowUps). Closing can hand a pipeline its
+ * next hop, which writes here again, so this module takes the follow-ups
+ * instead of importing them.
  */
-export const RECORD_COLLECTIONS = Object.freeze({
-  projects: "projectRecords",
-  sources: "recordSources",
-  events: "recordEvents",
-  loops: "recordLoops",
-  latest: "recordLatest",
-  state: "recordState",
-  sourceKeys: "recordSourceKeys",
-  agentKeys: "recordAgentKeys",
-  cursors: "recordCursors",
-  /** What is handed to whom, one document per open item, for one-query inboxes. */
-  inbox: "recordInbox",
-  runs: "recordRuns",
-  /** Which brief version each agent key last read, per project. */
-  briefReads: "recordBriefReads",
-  /** A fix that worked, kept so it can be applied to every project with the same finding. */
-  recipes: "recordRecipes",
-  /** Checks the record reruns on a schedule, reopening work when they fail again. */
-  watches: "recordWatches",
-  /** What changed for whom, one document per person or agent per change, for event-driven agents. */
-  signals: "recordSignals",
-  /** What a shipped change moved, measured before and after. */
-  outcomes: "recordOutcomes",
-  /** One piece of work passed along a chain of hands, per project. */
-  pipelines: "recordPipelines",
-});
+type LoopFollowUp = (db: Firestore, closed: ClosedLoop) => Promise<void>;
+let loopFollowUp: LoopFollowUp | null = null;
+
+export function setLoopFollowUp(followUp: LoopFollowUp): void {
+  loopFollowUp = followUp;
+}
+
+async function afterLoopClosed(db: Firestore, closed: ClosedLoop) {
+  if (!loopFollowUp) {
+    console.warn(
+      "[project-record] a loop closed before its follow-ups were installed",
+    );
+    return;
+  }
+  await loopFollowUp(db, closed);
+}
 
 const STATE_FRESH_MS = 5 * 60_000;
 /** Bump when foldState changes meaning, so cached states from before a deploy refold. */
 const FOLD_VERSION = 9;
 const RECENT_EVENTS = 200;
-
-/** Storage helpers for the named stores beside this one (recipeStore.ts, ...). */
-export function projectRef(db: Firestore, projectId: string) {
-  return db.collection(RECORD_COLLECTIONS.projects).doc(projectId);
-}
-export function child(
-  db: Firestore,
-  projectId: string,
-  collection: string,
-  id: string,
-) {
-  return projectRef(db, projectId).collection(collection).doc(id);
-}
 
 /** Reads a project, inside `tx` when one is given. (No duck-typing: the app's
  * Firestore is a lazy proxy that answers no `in` checks.) */

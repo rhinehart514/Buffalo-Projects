@@ -6,6 +6,7 @@ import { Empty } from "@/components/patterns/Empty";
 import { say } from "@/components/patterns/Say/say";
 import { SayToaster } from "@/components/patterns/Say/SayToaster";
 import { Button } from "@/components/ui/Button";
+import { Collapsible } from "@/components/ui/Collapsible";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import {
   DropdownMenu,
@@ -123,6 +124,15 @@ function FeedbackAndLayers() {
               <DropdownMenuItem destructive>Remove saved item</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+
+          <Collapsible.Root>
+            <Collapsible.Trigger render={<Button variant="ghost" size="sm" />}>
+              Show older checks
+            </Collapsible.Trigger>
+            <Collapsible.Panel className="mt-2 text-body text-ink-2">
+              Passed nightly since Nov 4; last failed Nov 2.
+            </Collapsible.Panel>
+          </Collapsible.Root>
 
           <Button variant="destructive" onClick={() => setDialogOpen(true)}>
             Remove item
