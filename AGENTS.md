@@ -70,3 +70,5 @@ Corrected once? Make it impossible next time: structure, then types, then a chec
 - AI is the fallback behind a zod contract per record, never the backbone. No OpenAI dependency.
 - UI rules are in the `design-system` skill. `apps/web/AGENTS.md` is written by `next dev`: read `node_modules/next/dist/docs/` before framework code.
 - Docs describe what exists. A decision goes in [product](docs/product.md) with its date. Plans, status reports and research stay out of the repo.
+
+This product's go-to-market lives in `buffalo-projects.tract`. Leave it alone while coding; change it through the tract MCP.
