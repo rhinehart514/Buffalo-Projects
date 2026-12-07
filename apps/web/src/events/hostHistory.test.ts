@@ -7,6 +7,7 @@ import {
   hostHistory,
   observedDates,
   organizationEventHistory,
+  organizationEventMonths,
   seriesHistory,
 } from "./hostHistory";
 import { getPublicEvents } from "./publicIndex";
@@ -237,5 +238,36 @@ describe("host and series history", () => {
     expect(
       organizationEventHistory("organization:nobody", events, today, past),
     ).toBeNull();
+  });
+
+  it("gives an Organization page the same record by month, gaps kept", () => {
+    const months = organizationEventMonths(
+      "organization:bootsector",
+      events,
+      today,
+      past,
+    );
+    expect(months[0]?.month).toBe("2026-03");
+    // Every month from the first date on record to the last listed one.
+    expect(months).toHaveLength(10);
+    expect(months.some((month) => month.past + month.upcoming === 0)).toBe(
+      true,
+    );
+    expect(months.reduce((sum, month) => sum + month.past, 0)).toBe(4);
+    expect(months.reduce((sum, month) => sum + month.upcoming, 0)).toBe(3);
+    // The latest months only, when the record runs longer than the strip.
+    const short = organizationEventMonths(
+      "organization:bootsector",
+      events,
+      today,
+      past,
+      3,
+    );
+    expect(short.map((month) => month.month)).toEqual(
+      months.slice(-3).map((month) => month.month),
+    );
+    expect(
+      organizationEventMonths("organization:nobody", events, today, past),
+    ).toEqual([]);
   });
 });

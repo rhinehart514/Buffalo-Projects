@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
+import { EventMonths } from "./EventMonths";
 import styles from "./OrganizationRecord.module.css";
 
 import { Link } from "@/components/common/Link";
@@ -9,7 +10,9 @@ import {
   DetailSection,
 } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
+import { CoverImage } from "@/components/ui/CoverImage";
 import { Mark } from "@/components/ui/Mark";
+import type { EventMonth } from "@/events/hostHistory";
 import { postedEventId } from "@/events/organizationRecord";
 import { InterestControl } from "@/interest/InterestControl";
 import { cn } from "@/lib/utils";
@@ -116,6 +119,37 @@ export function calendarTile(date: string | undefined): {
       weekday: "long",
       timeZone: "UTC",
     }),
+  };
+}
+
+/**
+ * The one site every event is listed on, so the page says it once; null when
+ * they come from more than one, or one has no source of its own.
+ */
+function oneEventSite(
+  events: OrganizationPublicProjectionV1["events"],
+  sources: OrganizationPublicProjectionV1["sources"],
+): { readonly host: string; readonly href: string } | null {
+  const hosts = new Set(events.map((event) => sourceHost(event.sourceUrl)));
+  const [host] = hosts;
+  if (hosts.size !== 1 || !host) {
+    return null;
+  }
+  const first = events[0]?.sourceUrl;
+  if (!first) {
+    return null;
+  }
+  // One event links to its own listing; several link to the page we read
+  // them from on that site.
+  const eventSources = new Set(events.map((event) => event.sourceId));
+  const read = sources.find(
+    (source) =>
+      eventSources.has(source.sourceId) &&
+      sourceHost(source.canonicalUrl) === host,
+  )?.canonicalUrl;
+  return {
+    host,
+    href: events.length === 1 ? first : (read ?? new URL(first).origin),
   };
 }
 
@@ -290,6 +324,8 @@ export function OrganizationPublicView({
   openRoles = null,
   sinceEvents = [],
   eventRecord = null,
+  eventMonths = [],
+  eventCovers = {},
   nowMs = Date.now(),
   aroundTheReader = false,
   alsoComing = [],
@@ -321,6 +357,10 @@ export function OrganizationPublicView({
   readonly sinceEvents?: readonly RecordEvent[];
   /** Past events on record for this host, from observed listings only. */
   readonly eventRecord?: string | null;
+  /** The same record by month, for the strip above the events. */
+  readonly eventMonths?: readonly EventMonth[];
+  /** Each event's own cover by its record id; absent shows the host's letter. */
+  readonly eventCovers?: Readonly<Record<string, string | null>>;
   readonly nowMs?: number;
 }) {
   const { organization, jobs, events, sources } = projection;
@@ -361,83 +401,85 @@ export function OrganizationPublicView({
   const datedEvents = [...events]
     .map((event) => ({ event, date: nextOccurrence(event) }))
     .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
+  const eventSite = oneEventSite(events, sources);
   const lede = organization.authoredDescription?.trim() ? (
     <p className={styles["lede"]}>{organization.authoredDescription.trim()}</p>
   ) : null;
 
+  // A page nobody keeps is claimed right here; a kept page tells visitors
+  // who keeps it. That is all the rail holds: the moves sit under the name.
+  const claimable =
+    aroundTheReader &&
+    (organization.stewardship === "unclaimed" ||
+      organization.stewardship === "pending");
   const side = (
+    <TeamSide
+      fallback={
+        claimable ? (
+          <ClaimPrompt
+            organizationId={organization.id}
+            slug={organization.slug}
+            name={organization.displayName}
+            domain={websiteDomain(organization.canonicalWebsite)}
+            listings={jobs.length + events.length}
+          />
+        ) : (
+          <div className={styles["representative"]}>
+            <StewardshipPrompt
+              slug={organization.slug}
+              name={organization.displayName}
+              stewardship={organization.stewardship}
+              classNames={{ link: styles["stewardshipLink"] ?? "" }}
+            />
+          </div>
+        )
+      }
+    />
+  );
+
+  // One blue move, then the quiet ones, in one row under what is open.
+  const moves = (
     <div
-      className={styles["participation"]}
+      className={styles["moves"]}
       role="group"
       aria-label={`What you can do with ${organization.displayName}`}
     >
       {primary ? (
-        <ButtonLink
-          className={styles["primary"]}
-          render={<Link href={primary.href} />}
-        >
+        <ButtonLink render={<Link href={primary.href} />}>
           {primary.label}
         </ButtonLink>
       ) : null}
-      <div className={styles["quietActions"]}>
-        <InterestControl
-          target={{
-            kind: "organization",
-            id: organization.id,
-            organizationId: organization.id,
-          }}
-          label={organization.displayName}
-          href={`/organizations/${encodeURIComponent(organization.slug)}`}
-          choices={[{ level: "follow", label: "Follow", pressed: "Following" }]}
-        />
-        {officialWebsite ? (
-          <a
-            className={styles["action"]}
-            href={officialWebsite}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Their website <span aria-hidden="true">↗</span>
-          </a>
-        ) : null}
-        {additionalLinks.map((link) => (
-          <a
-            className={styles["action"]}
-            href={link.url}
-            key={link.url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {link.label} <span aria-hidden="true">↗</span>
-          </a>
-        ))}
-      </div>
-      <TeamSide
-        fallback={
-          // A page nobody keeps is claimed right here; a kept page
-          // tells visitors who keeps it.
-          aroundTheReader &&
-          (organization.stewardship === "unclaimed" ||
-            organization.stewardship === "pending") ? (
-            <ClaimPrompt
-              organizationId={organization.id}
-              slug={organization.slug}
-              name={organization.displayName}
-              domain={websiteDomain(organization.canonicalWebsite)}
-              listings={jobs.length + events.length}
-            />
-          ) : (
-            <div className={styles["representative"]}>
-              <StewardshipPrompt
-                slug={organization.slug}
-                name={organization.displayName}
-                stewardship={organization.stewardship}
-                classNames={{ link: styles["stewardshipLink"] ?? "" }}
-              />
-            </div>
-          )
-        }
+      <InterestControl
+        target={{
+          kind: "organization",
+          id: organization.id,
+          organizationId: organization.id,
+        }}
+        label={organization.displayName}
+        href={`/organizations/${encodeURIComponent(organization.slug)}`}
+        choices={[{ level: "follow", label: "Follow", pressed: "Following" }]}
       />
+      {officialWebsite ? (
+        <a
+          className={styles["outLink"]}
+          href={officialWebsite}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Website <span aria-hidden="true">↗</span>
+        </a>
+      ) : null}
+      {additionalLinks.map((link) => (
+        <a
+          className={styles["outLink"]}
+          href={link.url}
+          key={link.url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {link.label} <span aria-hidden="true">↗</span>
+        </a>
+      ))}
     </div>
   );
 
@@ -458,7 +500,6 @@ export function OrganizationPublicView({
           }
           size="lg"
         />
-        Organization
       </p>
       <DetailHead title={organization.displayName}>
         <TeamAbout>{lede}</TeamAbout>
@@ -484,7 +525,8 @@ export function OrganizationPublicView({
               aria-hidden="true"
             />
           ) : null}
-          {pulse.standsBehind}
+          {/* The claim beside the name already says nobody confirmed it. */}
+          {claimable ? "Built from public listings." : pulse.standsBehind}
           {checked
             ? ` Read ${checked.label}${checked.fresh ? "" : `, ${pulse.checked?.ago ?? ""}`}.`
             : ""}
@@ -495,6 +537,7 @@ export function OrganizationPublicView({
           className={styles["since"]}
           listClassName={styles["sinceList"]}
         />
+        {moves}
       </DetailHead>
       {aroundTheReader ? (
         <YouAndOrganization
@@ -604,11 +647,27 @@ export function OrganizationPublicView({
         }))}
       >
         {events.length > 0 ? (
-          <DetailSection id="organization-events" title="Upcoming events">
+          <DetailSection
+            id="organization-events"
+            title="Upcoming events"
+            aside={
+              eventSite ? (
+                <a
+                  className={styles["sourceOut"]}
+                  href={eventSite.href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Listed on {eventSite.host} <span aria-hidden="true">↗</span>
+                </a>
+              ) : undefined
+            }
+          >
             {eventRecord ? (
               <p className={styles["sectionIntro"]}>{eventRecord}</p>
             ) : null}
-            <ul className={styles["eventPlates"]}>
+            <EventMonths months={eventMonths} />
+            <ul className={styles["eventRows"]}>
               {datedEvents.map(({ event, date }) => {
                 const venue = venueLabel(event.venueLabel);
                 const host = sourceHost(event.sourceUrl);
@@ -616,21 +675,24 @@ export function OrganizationPublicView({
                 return (
                   <li
                     key={`${event.sourceId}:${event.recordId}`}
-                    className={styles["eventPlate"]}
+                    className={styles["eventRow"]}
                   >
-                    <span className={styles["dayTile"]} aria-hidden="true">
-                      <span>{day.month}</span>
-                      <strong>{day.day}</strong>
+                    <span className={styles["cover"]} aria-hidden="true">
+                      <CoverImage
+                        src={eventCovers[event.recordId]}
+                        host={organization.displayName}
+                        sizes="40px"
+                      />
                     </span>
                     <div className={styles["eventBody"]}>
                       <Link className={styles["eventName"]} href={event.href}>
                         {event.name}
                       </Link>
                       <p className={styles["relationMeta"]}>
-                        {day.weekday}
+                        {date ? eventDateLabel(date) : day.weekday}
                         {venue ? ` · ${venue}` : ""}
                       </p>
-                      {host && event.sourceUrl ? (
+                      {!eventSite && host && event.sourceUrl ? (
                         <a
                           className={styles["sourceOut"]}
                           href={event.sourceUrl}

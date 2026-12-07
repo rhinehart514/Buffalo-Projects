@@ -1,10 +1,5 @@
-/* The builders directory and its asks view: IndexPage draws the frame. This
-   styles the view switch, the grid cells and the ask search. */
-/* The switch is as wide as its two words, not the page. */
-.views {
-  width: auto;
-  flex: none;
-}
+/* The builders directory and its asks view: IndexPage draws the frame and
+   the view chips. This styles the grid cells and the ask search. */
 .summary a {
   color: var(--color-ink-2);
   font-size: var(--text-meta);
@@ -46,4 +41,28 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* A builder's projects in a row: their thumbs, then the first one's name. */
+.projects {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+}
+.thumbs {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+.projectName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.more {
+  flex: none;
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
 }

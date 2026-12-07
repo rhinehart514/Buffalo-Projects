@@ -32,6 +32,12 @@ export interface PublicBuilderDirectoryEntry {
     readonly title: string;
     readonly href: string;
   }[];
+  /**
+   * The public site each of those projects names, by project id, as a host
+   * ("example.com"): its mark draws the project's thumb. Kept apart from
+   * `projects` so the public JSON keeps its shape.
+   */
+  readonly projectSites: Readonly<Record<string, string>>;
   readonly visibleProjectCount: number;
   readonly publicWorkEntryCount: number;
   readonly proofVisibility: ProofVisibilitySummary;
@@ -76,6 +82,18 @@ export function hasPublicRecord(
   >,
 ): boolean {
   return entry.visibleProjectCount > 0 || entry.publicWorkEntryCount > 0;
+}
+
+/** A project's public site as a host, or null when it names none. */
+function siteHost(url: string | null | undefined): string | null {
+  if (!url) {
+    return null;
+  }
+  try {
+    return new URL(url).hostname || null;
+  } catch {
+    return null;
+  }
 }
 
 function publicProjectHref(handle: string, project: Project): string {
@@ -124,6 +142,12 @@ async function summarizeBuilder(
       title: project.title,
       href: publicProjectHref(builder.handle, project),
     })),
+    projectSites: Object.fromEntries(
+      visibleProjects.slice(0, 3).flatMap((project) => {
+        const host = siteHost(project.projectUrl);
+        return host ? [[project.id, host]] : [];
+      }),
+    ),
     visibleProjectCount: visibleProjects.length,
     publicWorkEntryCount: publicWorkEntries.length,
     proofVisibility: buildProofVisibilitySummary({
