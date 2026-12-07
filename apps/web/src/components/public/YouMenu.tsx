@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 
 import { CohortTicket } from "./cohort/CohortTicket";
 import styles from "./YouMenu.module.css";
 
+import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";

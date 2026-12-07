@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import { ensureOwnBuilder } from "./ensureBuilder";
 import styles from "./Instrument.module.css";
 
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 
 /** What a screen says when it has no table to show yet. */

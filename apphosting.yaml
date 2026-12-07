@@ -13,8 +13,9 @@ scripts:
   runCommand: node apps/web/scripts/start-standalone.mjs
 runConfig:
   cpu: 1
-  # 1 GiB ran out 30 to 40 times a day in early December; every request on
-  # the killed instance failed, and its replacement started cold.
+  # 1 GiB ran at 90-100% and the platform killed instances for memory up to
+  # 46 times a day (2026-12-04), each restart re-loading the job snapshots and
+  # re-rendering. Memory is about a tenth of the per-second price of the CPU.
   memoryMiB: 2048
   concurrency: 80
   minInstances: 0
@@ -47,6 +48,9 @@ env:
     value: "buffalo-projects-4ca32.firebasestorage.app"
   - variable: NEXT_PUBLIC_SITE_URL
     value: "https://buffaloprojects.com"
+  # The builders beta (/app, Teams, organization claims) is open to everyone.
+  - variable: PROFILES_BETA_OPEN
+    value: "true"
   - variable: RATE_LIMIT_MAX_REQUESTS
     value: "10"
   - variable: RATE_LIMIT_PREFIX

@@ -2,13 +2,13 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 
 import { CohortsIllustration } from "./CohortsIllustration";
 import styles from "./MapIntroduction.module.css";
 
+import { Link } from "@/components/common/Link";
 import { NextNightDate } from "@/components/public/cohort/NextNightDate";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";

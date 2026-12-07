@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useMemo,
@@ -14,6 +13,7 @@ import styles from "./diagrams.module.css";
 import { thousands, type JobUnits, type WageLadder } from "./diagramSeries";
 import { citationKitPath } from "./kit";
 
+import { Link } from "@/components/common/Link";
 import { cn } from "@/lib/utils";
 
 /** Where an element falls in the order a diagram draws itself. */

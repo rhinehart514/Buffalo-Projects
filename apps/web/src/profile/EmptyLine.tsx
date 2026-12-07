@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
-
 import styles from "./Instrument.module.css";
 
+import { Link } from "@/components/common/Link";
 import { Key } from "@/components/ui/Key";
 
 /**

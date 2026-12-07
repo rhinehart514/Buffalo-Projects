@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 
 import { spaceIndexPage } from "./publicPages";
 import { RegisterSpaceSheet } from "./register/screen";
 import { SpaceDirectory, type SpaceDirectoryItem } from "./SpaceDirectory";
 import styles from "./Spaces.module.css";
 
+import { Link } from "@/components/common/Link";
 import { IndexPage } from "@/components/patterns/IndexPage";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";

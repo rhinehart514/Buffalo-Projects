@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { GuidePage } from "../_components/GuidePage";
 import { GUIDE_PATHS } from "../publicPages";
 
+import { Link } from "@/components/common/Link";
 import {
   formatPublicJobValue,
   readPublicJobPublication,

@@ -1,13 +1,13 @@
 "use client";
 
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import Link from "next/link";
 import type {
   ComponentPropsWithoutRef,
   InputHTMLAttributes,
   ReactNode,
 } from "react";
 
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";

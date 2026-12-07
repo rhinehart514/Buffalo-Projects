@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import styles from "./CohortsIntroduction.module.css";
 import { Sketch } from "./OrganizationIllustration";
 
+import { Link } from "@/components/common/Link";
 import { NextNightDate } from "@/components/public/cohort/NextNightDate";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeft, ArrowRight } from "@/icons";

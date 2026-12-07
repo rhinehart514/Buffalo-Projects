@@ -38,6 +38,7 @@ export {
 } from "./model";
 export {
   extractSkillEvidence,
+  entryCouldShowSkill,
   linesOf,
   projectListedSkills,
   type EntryForSkills,

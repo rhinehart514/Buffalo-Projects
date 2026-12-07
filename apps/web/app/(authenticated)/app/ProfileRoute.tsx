@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { Link } from "@/components/common/Link";
 import { Icon } from "@/components/ui/Icon";
 import styles from "@/profile/Instrument.module.css";
 import { projectPath } from "@/profile/paths";
@@ -12,6 +12,7 @@ import { ProjectScreen } from "@/profile/ProjectScreen";
 import { ProjectsScreen } from "@/profile/ProjectsScreen";
 import { Standby } from "@/profile/Standby";
 import { useProfile } from "@/profile/useProfile";
+import { WorkspaceDivider } from "@/profile/WorkspaceDivider";
 import { WorkspaceList } from "@/profile/WorkspaceList";
 import list from "@/profile/WorkspaceList.module.css";
 import { latestProject, listRows } from "@/profile/WorkspaceModel";
@@ -153,6 +154,7 @@ function ProfileScreens({
             startNew={startNew}
           />
         </div>
+        <WorkspaceDivider />
         <div className={styles["workspaceItem"]}>
           {listRows(model.rows).length === 0 ? (
             <p className={list["empty"]}>No projects yet.</p>
@@ -176,6 +178,7 @@ function ProfileScreens({
           heading="h2"
         />
       </div>
+      <WorkspaceDivider />
       <div className={styles["workspaceItem"]}>
         <Link href="/app" className={styles["workspaceBack"]}>
           <Icon name="chevronLeft" size={14} />
@@ -191,10 +194,10 @@ function ProfileScreens({
           />
         ) : (
           <div className={styles["states"]}>
-            <p className={styles["statement"]}>
+            <h1 className={styles["statement"]}>
               That project isn’t here. It may have been removed, or the link is
               wrong.
-            </p>
+            </h1>
             <div className={styles["actions"]}>
               <Link href="/app" className={styles["primary"]}>
                 Back to projects

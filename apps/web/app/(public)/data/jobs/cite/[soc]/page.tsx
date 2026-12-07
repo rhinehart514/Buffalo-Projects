@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DATA_LICENSE } from "../../publicPage";
@@ -21,6 +20,7 @@ import {
   citationOccupations,
 } from "@/citations/live";
 import { SaveOccupation } from "@/citations/SaveOccupation";
+import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import {
@@ -40,8 +40,8 @@ import { cn } from "@/lib/utils";
 import { DATA_JOBS_PATH } from "@/reports/openJobsData";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
-/** Posting counts follow the daily refresh. */
-export const revalidate = 3600;
+/** Posting counts follow the daily refresh, which deploys. */
+export const revalidate = 86400;
 
 /**
  * Every occupation the state reports is built, and no other code is a page:

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { getOpportunity } from "@/opportunityActions/catalog";

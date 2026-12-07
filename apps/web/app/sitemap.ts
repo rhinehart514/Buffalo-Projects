@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { publicPage as aboutPage } from "./(public)/about/publicPage";
 import { publicPage as betaPage } from "./(public)/beta/publicPage";
 import { publicPage as chatgptPage } from "./(public)/chatgpt/publicPage";
+import { publicPage as checkPage } from "./(public)/check/publicPage";
 import {
   cohortIndexPages,
   cohortPublicPages,
@@ -55,6 +56,7 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     openCohort!,
     visionPage,
     betaPage,
+    checkPage,
     weeklyNight!,
     whyNight!,
     ...guidePublicPages(context),

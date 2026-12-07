@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   useCallback,
   useEffect,
@@ -24,6 +23,7 @@ import { InviteSheet, RenameSheet } from "./TeamSheets";
 import { TeamWeek } from "./TeamWeek";
 import { fewNames } from "./teamWeekModel";
 
+import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";

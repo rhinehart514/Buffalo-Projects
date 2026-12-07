@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { SourceConfirmationLine } from "../_components/JobTrust";
@@ -13,6 +12,7 @@ import {
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { jobListedAtSourceStart } from "@/changes/jobHistoryLedger";
 import { buffaloDaysSince } from "@/changes/listingTenure";
+import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";

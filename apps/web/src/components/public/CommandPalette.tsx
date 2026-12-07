@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useCallback,
@@ -16,6 +15,7 @@ import {
 import styles from "./CommandPalette.module.css";
 import type { ShellPlace } from "./publicNavigation";
 
+import { Link } from "@/components/common/Link";
 import { Sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";

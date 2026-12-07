@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { Link } from "@/components/common/Link";
 import {
   SOURCE_SCORECARD_PATH,
   type SourceAudit,

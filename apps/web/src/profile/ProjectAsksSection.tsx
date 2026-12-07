@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { EditAsk, NewAskSheet } from "./AskEditor";
 import local from "./ProjectAsks.module.css";
 import bold from "./ProjectBold.module.css";
 
+import { Link } from "@/components/common/Link";
 import { FLOAT } from "@/components/motion/float";
 import { Panel } from "@/components/patterns/Panel";
 import { say } from "@/components/patterns/Say/say";
@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
 import { Icon } from "@/components/ui/Icon";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Textarea } from "@/components/ui/Textarea";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
@@ -122,6 +123,10 @@ export function ProjectAsksSection({
     return (
       <section className={bold["section"]} aria-label="Asks" aria-busy>
         {head(null, null)}
+        <div className={bold["loading"]} aria-hidden>
+          <Skeleton className="w-1/2" />
+          <Skeleton className="w-1/3" />
+        </div>
       </section>
     );
   }
@@ -163,7 +168,7 @@ export function ProjectAsksSection({
   if (shown.length === 0) {
     return (
       <section className={bold["section"]} aria-label="Asks">
-        {head(null, addAsk)}
+        {head("none yet", addAsk)}
         {sheet}
       </section>
     );
@@ -292,6 +297,7 @@ function AskRow({
                 <Button
                   variant="ghost"
                   size="xs"
+                  className={bold["rowMore"]}
                   aria-label={`More for ${ask.title}`}
                 />
               }

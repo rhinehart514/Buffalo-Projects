@@ -3,18 +3,9 @@
 
 import type { ProjectRow } from "./tableModel";
 
-import type { ProductStage } from "@/projectImport/productState";
-
 /** Rows with a page of their own: yours, a teammate's, or one you co-own. */
 export function listRows(rows: readonly ProjectRow[]): ProjectRow[] {
   return rows.filter((row) => Boolean(row.projectId || row.coOwnerOf));
-}
-
-/** The Stages that reached past the builder: their dot is filled. */
-const REACHED: ReadonlySet<ProductStage> = new Set(["live", "used", "paid"]);
-
-export function stageReached(row: Pick<ProjectRow, "product">): boolean {
-  return row.product !== null && REACHED.has(row.product.stage);
 }
 
 function movedAt(row: ProjectRow): number {

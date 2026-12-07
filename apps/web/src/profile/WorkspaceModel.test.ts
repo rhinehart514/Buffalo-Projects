@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { composeTable, type TableInput } from "./tableModel";
-import { latestProject, listRows, stageReached } from "./WorkspaceModel";
+import { latestProject, listRows } from "./WorkspaceModel";
 
 import { NO_PAPERS } from "@/papers/contracts";
 import type { ImportedProject } from "@/projectImport/github";
@@ -79,14 +79,14 @@ describe("the project /app opens", () => {
 });
 
 describe("a row in the list", () => {
-  it("fills its dot once the project is Live", () => {
+  it("says where each project stands and what last moved it", () => {
     const model = table([
       repo("site", "2026-11-23T12:00:00Z", "https://site.dev"),
       repo("draft", "2026-11-23T12:00:00Z", null),
     ]);
-    const filled = Object.fromEntries(
-      listRows(model.rows).map((row) => [row.id, stageReached(row)]),
+    const words = Object.fromEntries(
+      listRows(model.rows).map((row) => [row.id, row.product?.word]),
     );
-    expect(filled).toEqual({ "me/site": true, "me/draft": false });
+    expect(words).toEqual({ "me/site": "Live", "me/draft": "Building" });
   });
 });

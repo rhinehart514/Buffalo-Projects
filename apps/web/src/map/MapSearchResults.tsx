@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 
 import { compactPay } from "./compactPay";
@@ -21,6 +20,7 @@ import type { PublicMapLayer } from "./types";
 import type { MapSearchState } from "./useMapSearch";
 
 import { SaveSearchCard } from "@/alerts/SaveSearchCard";
+import { Link } from "@/components/common/Link";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button } from "@/components/ui/Button";
 import { LinkPending } from "@/components/ui/LinkPending";

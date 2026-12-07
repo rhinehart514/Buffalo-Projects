@@ -12,9 +12,9 @@
 "use client";
 
 import { m, useReducedMotion } from "motion/react";
-import Link from "next/link";
 import { useEffect, type ElementType, type ReactNode } from "react";
 
+import { Link } from "@/components/common/Link";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { AlertTriangle, RotateCcw } from "@/icons";
 import { enter } from "@/lib/animations";

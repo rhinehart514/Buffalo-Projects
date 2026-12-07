@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import styles from "./NewThisWeekView.module.css";
 
+import { Link } from "@/components/common/Link";
 import {
   IndexGroup,
   IndexPage,

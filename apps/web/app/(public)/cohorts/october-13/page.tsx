@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { Board } from "./Board";
@@ -8,6 +7,7 @@ import styles from "./October13.module.css";
 import { October13Motion } from "./October13Motion";
 import { ESSAY } from "./why/essay";
 
+import { Link } from "@/components/common/Link";
 import { ButtonLink } from "@/components/ui/Button";
 import { flapDate, monthDay, nightTime, nextNight } from "@/incubator/night";
 import { WEEKLY_COHORT_NIGHT, upcomingTuesdays } from "@/incubator/weeklyNight";

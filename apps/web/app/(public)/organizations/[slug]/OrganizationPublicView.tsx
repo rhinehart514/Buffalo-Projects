@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
 import styles from "./OrganizationRecord.module.css";
 
+import { Link } from "@/components/common/Link";
 import {
   DetailHead,
   DetailPage,

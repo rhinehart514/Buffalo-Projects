@@ -1,9 +1,9 @@
 import type { CohortGroup } from "@buffalo/schema";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import styles from "./CohortSignup.module.css";
 
+import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { NextNightDate } from "@/components/public/cohort/NextNightDate";
 import { isCohortInterestEnabled } from "@/incubator/interestAvailability";

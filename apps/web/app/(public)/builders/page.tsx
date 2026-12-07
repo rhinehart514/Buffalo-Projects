@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { cache } from "react";
 
@@ -13,7 +12,9 @@ import {
   readBuilderView,
   type BuilderView,
 } from "./views";
+import { WayIn } from "./WayIn";
 
+import { Link } from "@/components/common/Link";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Empty } from "@/components/patterns/Empty";
 import {
@@ -316,7 +317,13 @@ export default async function BuildersPage({
       title="Builders"
       summary="People in Buffalo making things, each record published by its builder."
       actions={
-        entries.length > 0 ? <Link href={way.href}>{way.label}</Link> : null
+        <>
+          {/* What anyone can do here without an account, then the way in. */}
+          <Link href="/check">Check a project</Link>
+          {entries.length > 0 ? (
+            <WayIn href={way.href} label={way.label} />
+          ) : null}
+        </>
       }
       structuredData={structuredData}
     >

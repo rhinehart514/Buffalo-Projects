@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
 import h from "./HostEvent.module.css";
 
+import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { sheet as composer } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";

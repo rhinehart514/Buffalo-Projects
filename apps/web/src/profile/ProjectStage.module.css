@@ -38,3 +38,17 @@
 .next {
   color: var(--color-ink-3);
 }
+
+/* Its commits by day, at the far end of the line. */
+.activity {
+  display: inline-flex;
+  margin-inline-start: auto;
+}
+
+/* A phone: the strip takes its own line, from the left edge. */
+@media (max-width: 640px) {
+  .activity {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+}

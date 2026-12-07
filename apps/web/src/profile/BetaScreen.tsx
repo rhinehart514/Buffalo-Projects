@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import styles from "./BetaScreen.module.css";
 
+import { Link } from "@/components/common/Link";
 import { cn } from "@/lib/utils";
 
 /**

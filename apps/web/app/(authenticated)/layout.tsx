@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 
 import { Providers } from "../providers";
 
+import { Link } from "@/components/common/Link";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { profilesBetaGates } from "@/domain/profilesBeta";
 import {
@@ -29,6 +29,9 @@ import { WaitingScreen } from "@/waitlist/ui/WaitingScreen";
 /** /app, /app/team, /app/settings, /app/import and one project: Home, which draws its own navigation. */
 const PROFILE_SCREEN =
   /^\/app(?:\/(?:people|calls|settings|sources|team(?:\/join\/[\w-]+)?|project\/[\w.-]+\/[\w.-]+))?\/?$/u;
+
+/** Admin draws the site's sidebar from its own layout. */
+const OWN_FRAME = /^\/admin(?:\/|$)/u;
 
 const builderReadSchema = z.object({ builder: z.unknown().optional() });
 
@@ -133,7 +136,7 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
       emailVerified={user.emailVerified}
     >
       {/* The profile's own screens carry their own bar; they take the whole page. */}
-      {PROFILE_SCREEN.test(pathname) ? (
+      {PROFILE_SCREEN.test(pathname) || OWN_FRAME.test(pathname) ? (
         children
       ) : (
         <StandaloneFrame>{children}</StandaloneFrame>
@@ -142,7 +145,7 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   );
 }
 
-/** The few signed-in pages outside the profile app (/admin, connecting a project) get a bare bar home. */
+/** The few signed-in pages outside the profile app (connecting a project) get a bare bar home. */
 function StandaloneFrame({ children }: { children: ReactNode }) {
   return (
     <>

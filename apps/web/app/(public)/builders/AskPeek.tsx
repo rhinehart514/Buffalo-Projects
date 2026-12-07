@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { getBuilder } from "@/builders/service";
+import { Link } from "@/components/common/Link";
 import {
   Peek,
   PeekAction,
@@ -82,7 +81,10 @@ export function AskPeek({
       action={
         open ? (
           <PeekAction note="A response goes privately to the owner">
-            <ButtonLink variant="primary" href={`${href}#respond`}>
+            {/* The panel already sits at the ask's address, so a bare
+                #respond would only change the hash. The query makes it a
+                real visit to the full page, which opens on the answer. */}
+            <ButtonLink variant="primary" href={`${href}?respond#respond`}>
               Respond privately
             </ButtonLink>
           </PeekAction>

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ConfirmedTime } from "./ConfirmedTime";
@@ -6,6 +5,7 @@ import styles from "./JobCollectionPage.module.css";
 import { peekJob } from "./peekJob";
 
 import type { DaysListed } from "@/changes/listingTenure";
+import { Link } from "@/components/common/Link";
 import {
   Grid,
   type GridActions,
