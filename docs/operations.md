@@ -361,6 +361,22 @@ Organizations add `<their-slug>@in.buffaloprojects.com` to their newsletter list
 
 Code is in `apps/web/src/inbox/` (contracts, signature, routing, sanitize, extract, intake, store) and `app/api/admin/inbox/`.
 
+## Automation Grid sync
+
+`apps/web/scripts/grid-sync.ts` copies the founders' Automation Grid into the project record. It is an agent like any other: it reads the Grid over HTTP and reads and writes the record only through `/api/projects` with its own key. The mapping is pure (`projectRecord/gridSync.ts`); the HTTP side is `projectRecord/gridSyncClient.ts`.
+
+```sh
+GRID_URL=http://<grid-host>:8093 BUFFALO_API_URL=https://buffaloprojects.com BUFFALO_TOKEN=bpk_… \
+  mise exec -- pnpm --filter @buffalo/web exec tsx scripts/grid-sync.ts            # dry run: prints the plan
+  … scripts/grid-sync.ts --apply                                                     # writes
+```
+
+- Without `--apply` it writes nothing. `--verbose` lists each project, `--json` prints the whole plan.
+- `BUFFALO_TOKEN` is an agent key with `read`, `record`, `loops`, `sources` and `manage`, minted at `POST /api/agent-keys` by a builder in `PROJECT_RECORD_BUILDER_IDS`. Keep one key for the sync: event ids are namespaced by key, so a new key would record everything again.
+- Each Grid project is one record project holding the `tool` source `automation-grid/<slug>`; the Grid's url becomes a `site` source unless another project holds it. Stage changes write one note and set status (paused, historical to archived, else active) only when the stage changes, so an owner's choice in between stands. The next step is one open task; a new step closes the old one (dropped, or done when the stage moved). Open findings are `finding` events (`grid-finding-<id>`); a finding done upstream closes its loop (wontfix: dropped). Founder analyses are `check` events; smoke, SEO, competitors and distribution are real, the board, panels, pricing, CFO and critic are simulated. Grid text never sets Stage.
+- A rerun with nothing new on the Grid writes nothing. A partial failure exits 1 and lists what remains; rerun it, the same clientIds land once.
+- Tests: `src/projectRecord/gridSync*.test.ts` (synthetic fixtures) and `tests/projectRecord/gridSync.integration.test.ts` under `pnpm --filter @buffalo/web test:record`.
+
 ## Slack bot
 
 `@Buffalo` answers Buffalo events and jobs questions in a Slack workspace. Its code is `apps/web/src/distribution/slack/`. It answers only where `access.json` allows, which defaults to a private test channel and the pilot users. Widening is a settings change.
