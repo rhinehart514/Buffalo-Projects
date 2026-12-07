@@ -8,8 +8,10 @@
   text-decoration-color: var(--color-line);
   text-underline-offset: 3px;
 }
-.summary a:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .summary a:hover {
+    color: var(--color-ink);
+  }
 }
 .handle {
   color: var(--color-ink-3);

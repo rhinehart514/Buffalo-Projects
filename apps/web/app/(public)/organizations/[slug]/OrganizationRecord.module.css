@@ -19,7 +19,7 @@
 }
 
 .lede {
-  max-width: 60ch;
+  max-width: calc(60 * var(--ch));
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
@@ -46,8 +46,10 @@
   transition: text-decoration-color var(--duration-micro) var(--ease-out);
 }
 
-a.pulseLead:hover {
-  text-decoration-color: var(--color-action);
+@media (hover: hover) {
+  a.pulseLead:hover {
+    text-decoration-color: var(--color-action);
+  }
 }
 
 .provenance {
@@ -233,7 +235,7 @@ a.pulseLead:hover {
 }
 
 .offeringRow > p {
-  max-width: 65ch;
+  max-width: calc(65 * var(--ch));
   margin: 0;
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -260,9 +262,11 @@ a.pulseLead:hover {
   text-decoration-color: currentColor;
 }
 
-.relationLink:hover {
-  color: var(--color-link);
-  text-decoration-color: var(--color-action);
+@media (hover: hover) {
+  .relationLink:hover {
+    color: var(--color-link);
+    text-decoration-color: var(--color-action);
+  }
 }
 
 .relationMeta {
@@ -533,9 +537,11 @@ a.pulseLead:hover {
     text-decoration-color var(--duration-micro) var(--ease-out);
 }
 
-.sourceLink:hover {
-  color: var(--color-link);
-  text-decoration-color: var(--color-action);
+@media (hover: hover) {
+  .sourceLink:hover {
+    color: var(--color-link);
+    text-decoration-color: var(--color-action);
+  }
 }
 
 .sourceMeta {

@@ -107,13 +107,16 @@ export function jobsQuestions(
   if (jobs.top.length) {
     answers.push({
       question: "Who is hiring the most in Buffalo?",
-      answer: `${listOf(jobs.top)} have the most current openings.`,
+      answer: `${listOf(jobs.top)} ${jobs.top.length === 1 ? "has" : "have"} the most current openings.`,
     });
   }
   answers.push(
     {
       question: "Do Buffalo job listings show pay?",
-      answer: `${jobs.withPay.toLocaleString("en-US")} of ${count(jobs.jobs, "listing")} show the pay the employer posted. Buffalo Projects never estimates pay.`,
+      // "0 of 0 listings show" says nothing; with none listed, say the rule.
+      answer: jobs.jobs
+        ? `${jobs.withPay.toLocaleString("en-US")} of ${count(jobs.jobs, "listing")} ${jobs.jobs === 1 ? "shows" : "show"} the pay the employer posted. Buffalo Projects never estimates pay.`
+        : "Only when the employer posted it. Buffalo Projects never estimates pay.",
     },
     {
       question: "How do I apply?",

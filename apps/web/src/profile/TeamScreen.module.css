@@ -231,10 +231,12 @@
   text-decoration: none;
 }
 
-.page:hover {
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .page:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .page:focus-visible {
@@ -325,10 +327,12 @@
   white-space: nowrap;
 }
 
-.weekWhat > a:hover {
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .weekWhat > a:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .weekWhat > a:focus-visible,

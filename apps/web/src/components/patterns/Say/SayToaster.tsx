@@ -39,8 +39,9 @@ export function SayToaster({ className, ...props }: ToasterProps) {
       className={cn("toaster group", className)}
       toastOptions={{
         classNames: {
-          toast:
-            "group toast group-[.toaster]:text-inverse group-[.toaster]:transition-[transform,opacity] group-[.toaster]:duration-[var(--duration-micro)] group-[.toaster]:ease-[var(--ease-out)] motion-reduce:transition-none",
+          // Sonner's own 400ms ease moves the toast: slower than a menu,
+          // on purpose, and it retargets when another toast arrives.
+          toast: "group toast group-[.toaster]:text-inverse",
           title: "group-[.toast]:text-control group-[.toast]:font-medium",
           description: "group-[.toast]:text-inverse/70",
           actionButton:

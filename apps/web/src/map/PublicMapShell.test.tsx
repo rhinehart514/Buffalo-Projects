@@ -195,7 +195,7 @@ describe("PublicMapShell", () => {
       screen.getByText(/Last checked August 26, 2026\./),
     ).toHaveTextContent("paused these listings");
     expect(
-      screen.queryByText("No openings match this search."),
+      screen.queryByText("No openings are listed right now."),
     ).not.toBeInTheDocument();
     pathname = "/";
     window.history.replaceState(null, "", "/");
@@ -214,8 +214,9 @@ describe("PublicMapShell", () => {
     expect(
       screen.queryByText("Job source checks are out of date."),
     ).not.toBeInTheDocument();
+    // No search was typed, so the empty list never blames one.
     expect(
-      screen.getByText("No openings match this search."),
+      screen.getByText("No openings are listed right now."),
     ).toBeInTheDocument();
     pathname = "/";
     window.history.replaceState(null, "", "/");

@@ -22,7 +22,7 @@ function focusMapItem(
     ),
     duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 0
-      : 560,
+      : 420,
     padding: isNarrow
       ? { top: 48, right: 24, bottom: 96, left: 24 + occludedLeft }
       : { top: 72, right: 48, bottom: 72, left: 48 + occludedLeft },

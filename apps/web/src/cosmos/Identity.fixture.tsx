@@ -5,9 +5,20 @@ import { FixtureSection, Screen } from "./FixtureSection";
 import { BuffaloMark } from "@/components/ui/BuffaloMark";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { Face, type FacePerson } from "@/components/ui/Face";
+import { initials } from "@/components/ui/initials";
 import { Mark } from "@/components/ui/Mark";
 import { OwnPicture } from "@/components/ui/OwnPicture";
 import { Thumb } from "@/components/ui/Thumb";
+
+/** The names break-ui throws at faces and marks; see src/map/stressData.ts. */
+const WORST_NAMES = [
+  "🦊 Fox & Hound Digital",
+  "👩🏽‍💻 Priya",
+  "  dana   lee  ",
+  "Đặng Thị Ngọc Hân",
+  "王秀英科技",
+  "Christopher Alexander Montgomery III",
+] as const;
 
 /** A picture from public/, so nothing here reaches past the Cosmos server. */
 const lakePicture = "/landing/buffalo-dusk.png";
@@ -103,6 +114,24 @@ function Identity() {
                 size={size}
               />
             </div>
+          ))}
+        </div>
+      </FixtureSection>
+
+      <FixtureSection
+        title="Letters for the worst names"
+        note="Emoji first, a ZWJ sequence, stray spaces, accents and CJK: whole characters only, never half an emoji."
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          {WORST_NAMES.map((name) => (
+            <Face
+              key={name}
+              person={{ name, initials: initials(name), photo: null }}
+              size={44}
+            />
+          ))}
+          {WORST_NAMES.map((name) => (
+            <Mark key={name} name={name} />
           ))}
         </div>
       </FixtureSection>

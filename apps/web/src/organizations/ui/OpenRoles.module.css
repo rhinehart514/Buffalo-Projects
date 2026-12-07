@@ -85,9 +85,11 @@
   opacity: 0.1;
 }
 
-.mark:hover {
-  opacity: 1;
-  transform: scale(1.22);
+@media (hover: hover) {
+  .mark:hover {
+    opacity: 1;
+    transform: scale(1.22);
+  }
 }
 
 .mark:active {
@@ -165,8 +167,10 @@
     box-shadow var(--duration-micro) var(--ease-out);
 }
 
-.quiet:hover {
-  background: var(--color-well);
+@media (hover: hover) {
+  .quiet:hover {
+    background: var(--color-well);
+  }
 }
 
 .quiet:active {
@@ -203,8 +207,10 @@
     box-shadow var(--duration-micro) var(--ease-out);
 }
 
-.row:hover {
-  background: var(--color-well);
+@media (hover: hover) {
+  .row:hover {
+    background: var(--color-well);
+  }
 }
 
 .row:active {
@@ -285,8 +291,10 @@
   transition: color var(--duration-micro) var(--ease-out);
 }
 
-.more:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .more:hover {
+    color: var(--color-ink);
+  }
 }
 
 .more:active {
@@ -309,6 +317,7 @@
   width: min(24rem, calc(100vw - 2 * clamp(1rem, 3vw, 4rem)));
   max-height: calc(100dvh - var(--layout-nav-offset) - 3rem);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 1.75rem 1.5rem 1.5rem;
   border-radius: var(--radius-card);
   background: var(--color-card);
@@ -344,9 +353,11 @@
     color var(--duration-micro) var(--ease-out);
 }
 
-.close:hover {
-  background: var(--color-well);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .close:hover {
+    background: var(--color-well);
+    color: var(--color-ink);
+  }
 }
 
 .close:active {
@@ -441,9 +452,14 @@
     transition: none;
   }
 
-  .mark:hover,
   .mark:active,
   .mark[data-selected] {
     transform: none;
+  }
+
+  @media (hover: hover) {
+    .mark:hover {
+      transform: none;
+    }
   }
 }

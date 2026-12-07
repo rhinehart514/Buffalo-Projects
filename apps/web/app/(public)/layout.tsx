@@ -14,7 +14,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     // overflow-x-clip (not hidden) tames horizontal bleed WITHOUT creating a
     // scroll container — `hidden` would silently break `position: sticky`.
-    <PublicThemeProvider className="bp-system relative flex min-h-dvh flex-col overflow-x-clip bg-canvas text-ink selection:bg-ink/10">
+    <PublicThemeProvider className="bp-system relative flex min-h-svh flex-col overflow-x-clip bg-canvas text-ink selection:bg-ink/10">
       <PublicMeasurement />
       {/* The shell clears its own bar at every width. Pages that want full-bleed
           under the bar opt out locally with -mt-[var(--layout-nav-offset)]. */}

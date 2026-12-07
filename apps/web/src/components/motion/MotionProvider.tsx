@@ -8,7 +8,7 @@
 import { LazyMotion, MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 
-import { EASE } from "@/lib/animations";
+import { DURATION, EASE } from "@/lib/animations";
 
 const loadFeatures = () =>
   import("./features").then((module) => module.default);
@@ -25,7 +25,7 @@ export function MotionProvider({ children }: MotionProviderProps) {
       <MotionConfig
         reducedMotion="user"
         transition={{
-          duration: 0.3,
+          duration: DURATION.enter,
           ease: EASE.out as [number, number, number, number],
         }}
       >

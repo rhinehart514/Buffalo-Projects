@@ -287,12 +287,16 @@ export function pageReachesVisitors(facts: RecordFacts): boolean {
   return facts.privacy === "public" && facts.profilesOpen;
 }
 
+/** First and last word's first letters, whole characters; "?" with none. */
 function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/u).filter(Boolean);
+  const words = name
+    .trim()
+    .split(/\s+/u)
+    .filter((word) => /^[\p{L}\p{N}]/u.test(word));
+  const first = Array.from(words[0] ?? "");
+  const last = Array.from(words.at(-1) ?? "");
   const letters =
-    words.length > 1
-      ? `${words[0]?.[0] ?? ""}${words[words.length - 1]?.[0] ?? ""}`
-      : (words[0]?.slice(0, 2) ?? "");
+    words.length > 1 ? `${first[0]}${last[0]}` : first.slice(0, 2).join("");
   return letters.toUpperCase() || "?";
 }
 

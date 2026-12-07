@@ -406,6 +406,7 @@ function PassOn({
                 />
                 <Button
                   variant="move-quiet"
+                  widest="Copied"
                   onClick={() => void copy(passed.url)}
                 >
                   <Icon name={copied ? "check" : "link"} size={14} />

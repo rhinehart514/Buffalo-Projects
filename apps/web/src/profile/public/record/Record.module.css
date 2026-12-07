@@ -33,10 +33,12 @@
   cursor: text;
 }
 
-.editName:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--color-ink-3);
-  text-underline-offset: 4px;
+@media (hover: hover) {
+  .editName:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-ink-3);
+    text-underline-offset: 4px;
+  }
 }
 
 /* A shelf project held over Work tints it. */
@@ -268,9 +270,11 @@
   text-decoration: none;
 }
 
-.quiet a:hover,
-.textLink:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .quiet a:hover,
+  .textLink:hover {
+    text-decoration: underline;
+  }
 }
 
 /* ---------- Statement ---------- */
@@ -364,8 +368,10 @@ a.text {
   text-decoration: none;
 }
 
-a.text:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  a.text:hover {
+    text-decoration: underline;
+  }
 }
 
 /* The owner's text is the way into editing it. */
@@ -383,8 +389,10 @@ a.text:hover {
   box-sizing: content-box;
 }
 
-.editText:hover {
-  background: var(--color-canvas);
+@media (hover: hover) {
+  .editText:hover {
+    background: var(--color-canvas);
+  }
 }
 
 .editText:focus-visible,
@@ -427,8 +435,10 @@ button.pill {
   cursor: pointer;
 }
 
-button.pill:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  button.pill:hover {
+    background: var(--color-hover);
+  }
 }
 
 /* ---------- Editors ---------- */
@@ -548,8 +558,10 @@ textarea.editorField,
   cursor: pointer;
 }
 
-.textMove:hover:not(:disabled) {
-  text-decoration: underline;
+@media (hover: hover) {
+  .textMove:hover:not(:disabled) {
+    text-decoration: underline;
+  }
 }
 
 .textMove:focus-visible {
@@ -654,6 +666,25 @@ textarea.editorField,
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
+}
+
+.barMove {
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-inverse);
+  font: inherit;
+  font-size: var(--rp-name);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .barMove:hover {
+    background: var(--rp-dark-2);
+  }
 }
 
 /* What just happened, with Undo: a dark line at the foot of the screen,

@@ -283,6 +283,7 @@ function OpenLink({
           type="button"
           size="sm"
           variant="secondary"
+          widest="Copy link"
           onClick={() => {
             if (!link.token) {
               return;

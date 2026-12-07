@@ -8,7 +8,7 @@
   --shell-bar: 56px;
   --shell-side: 232px;
   display: flex;
-  min-height: 100dvh;
+  min-height: 100svh;
   flex: 1;
   flex-direction: column;
 }
@@ -20,7 +20,7 @@
 .body {
   display: flex;
   min-width: 0;
-  min-height: 100dvh;
+  min-height: 100svh;
   flex: 1;
   flex-direction: column;
   padding-top: var(--layout-nav-offset);
@@ -219,6 +219,7 @@
     display: flex;
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
     height: 100dvh;
     flex-direction: column;
     gap: 2px;
@@ -243,7 +244,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 8px 0 16px;
+  /* Clear of the notch when a phone turns sideways (viewport-fit=cover). */
+  padding: 0 max(8px, env(safe-area-inset-right, 0px)) 0
+    max(16px, env(safe-area-inset-left, 0px));
   border-bottom: 1px solid var(--color-line);
   background: var(--color-card);
 }
