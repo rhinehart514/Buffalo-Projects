@@ -17,6 +17,8 @@ import {
   type SourceKind,
 } from "@buffalo/schema";
 
+import { checkName } from "./contracts";
+
 /**
  * Pure rules for the project record. Storage lives in store.ts; nothing here
  * reads the clock except through arguments, so every rule is testable.
@@ -625,7 +627,8 @@ export function foldState(input: {
   const failingChecks = current.flatMap((e) => {
     const check =
       e.kind === "check" ? checkDataSchema.safeParse(e.data).data : null;
-    return check?.result === "fail"
+    // A simulated check is an opinion (a model's board or buyer panel), never an alarm.
+    return check?.result === "fail" && !check.simulated
       ? [{ name: check.name, at: e.at, sourceId: e.sourceId }]
       : [];
   });
@@ -662,7 +665,7 @@ export function foldState(input: {
   for (const check of failingChecks) {
     attention.push({
       why: "failing",
-      title: `${check.name.charAt(0).toUpperCase()}${check.name.slice(1)} check is failing`,
+      title: `${checkName(check.name)} check is failing`,
       loopId: null,
       since: check.at,
     });

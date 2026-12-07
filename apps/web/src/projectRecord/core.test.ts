@@ -502,6 +502,32 @@ describe("foldState", () => {
     expect(state.open).toEqual({ any: 2, person: 1, claimed: 0 });
   });
 
+  it("never raises an alarm for a simulated check, and names short checks as acronyms", () => {
+    const opinion = ev(koda, {
+      clientId: "b",
+      kind: "check",
+      title: "Board",
+      data: { name: "board", result: "fail", simulated: true },
+    });
+    const seo = ev(koda, {
+      clientId: "s",
+      kind: "check",
+      title: "SEO",
+      data: { name: "seo", result: "fail", simulated: false },
+    });
+    const state = foldState({
+      project: project(),
+      sources: [],
+      events: [opinion, seo],
+      openLoops: [],
+      now,
+    });
+    expect(state.failingChecks.map((c) => c.name)).toEqual(["seo"]);
+    expect(state.attention.find((a) => a.why === "failing")?.title).toBe(
+      "SEO check is failing",
+    );
+  });
+
   it("forgets expired focus and lists agents active today", () => {
     const focus = {
       ...ev(koda, {

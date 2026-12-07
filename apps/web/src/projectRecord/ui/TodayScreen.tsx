@@ -382,7 +382,9 @@ export function TodayScreen() {
                         controls={`${key}-body`}
                         meta={
                           <span className={styles["metaLine"]}>
-                            <span>{group.summary}</span>
+                            <span className={styles["wrap"]}>
+                              {group.summary}
+                            </span>
                             <span>{ago(group.latest)}</span>
                           </span>
                         }

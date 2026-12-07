@@ -58,6 +58,8 @@ export const RECORD_COLLECTIONS = Object.freeze({
 });
 
 const STATE_FRESH_MS = 5 * 60_000;
+/** Bump when foldState changes meaning, so cached states from before a deploy refold. */
+const FOLD_VERSION = 2;
 const RECENT_EVENTS = 200;
 
 function projectRef(db: Firestore, projectId: string) {
@@ -657,7 +659,10 @@ export async function readBrief(
           newByOthers: parts.recent.filter(
             (event) =>
               (seenAt === null || event.recordedAt > seenAt) &&
-              event.holderId !== grant.principalId,
+              !(
+                event.actor.kind === "person" &&
+                event.actor.id === grant.principalId
+              ),
           ).length,
         }
       : null;
@@ -668,6 +673,7 @@ export async function readBrief(
       state: parts.state,
       foldedAt: now.toISOString(),
       revision: project.revision,
+      fold: FOLD_VERSION,
     })
     .catch(() => undefined);
   return { project, ...parts, seen };
@@ -774,6 +780,7 @@ export async function readPortfolio(
         cached.exists &&
         Date.parse(foldedAt) > now.getTime() - STATE_FRESH_MS &&
         cached.get("revision") === project.revision &&
+        cached.get("fold") === FOLD_VERSION &&
         lastWrite < foldedAt;
       let state = fresh ? (cached.get("state") as ProjectState) : null;
       if (!state) {
@@ -783,6 +790,7 @@ export async function readPortfolio(
             state,
             foldedAt: now.toISOString(),
             revision: project.revision,
+            fold: FOLD_VERSION,
           })
           .catch(() => undefined);
       }

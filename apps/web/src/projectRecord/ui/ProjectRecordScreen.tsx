@@ -3,7 +3,7 @@
 import type { RecordEvent, RecordLoop, SourceKind } from "@buffalo/schema";
 import { useEffect, useState, type FormEvent } from "react";
 
-import type { BriefView } from "../contracts";
+import { checkName, type BriefView } from "../contracts";
 
 import { Composer } from "./Composer";
 import styles from "./Record.module.css";
@@ -62,6 +62,12 @@ const SOURCE_KINDS: readonly {
   { value: "doc", label: "Doc", placeholder: "a link to the doc" },
   { value: "tool", label: "Tool", placeholder: "tool/name" },
 ];
+
+/** The record's own entries (claims, sources, renames) read as their sentence alone. */
+const INTERNAL = new Set(["loop", "source", "project"]);
+
+/** How much of the timeline shows at a time. */
+const TIMELINE_PAGE = 40;
 
 const PUBLISHABLE = new Set([
   "note",
@@ -205,6 +211,7 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const [who, setWho] = useState<Who>("all");
+  const [shown, setShown] = useState(TIMELINE_PAGE);
   const [newAtOpen, setNewAtOpen] = useState<number | null>(null);
 
   // "Since you looked" is said once per visit, then this visit counts as looking.
@@ -422,7 +429,10 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
                   </DetailProperty>
                 ))}
                 {brief.state.failingChecks.map((check) => (
-                  <DetailProperty key={check.name} label={check.name}>
+                  <DetailProperty
+                    key={check.name}
+                    label={checkName(check.name)}
+                  >
                     <StatusWord status="failed">
                       Failing {ago(check.at)}
                     </StatusWord>
@@ -436,11 +446,15 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
         <DetailHead
           title={project.name}
           lede={[
-            project.line,
+            project.line && !/[.!?]$/u.test(project.line)
+              ? `${project.line}.`
+              : project.line,
             newAtOpen
               ? `${plural(newAtOpen, "thing")} happened since you last looked.`
               : null,
-            `${plural(asks.length, "question")} for a person, ${plural(work.length, "piece")} of open work.`,
+            asks.length
+              ? `${plural(asks.length, "question")} for a person, ${plural(work.length, "piece")} of open work.`
+              : `Nothing waits on a person; ${plural(work.length, "piece")} of open work.`,
           ]
             .filter(Boolean)
             .join(" ")}
@@ -456,73 +470,79 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
           <>
             <Composer projectId={project.id} onDone={() => void reload()} />
 
-            <DetailSection id="asks" title="Needs a person" count={asks.length}>
-              {asks.length === 0 ? (
-                <Empty
-                  title="No open questions"
-                  description="When an agent needs a call only a person can make, it waits here and in Today."
-                  size="sm"
-                />
-              ) : (
-                <DetailRows>
-                  {asks.map((loop) => (
-                    <DetailRow
-                      key={loop.id}
-                      state="open"
-                      title={loop.title}
-                      onToggle={() =>
-                        setOpen(open === loop.id ? null : loop.id)
-                      }
-                      open={open === loop.id}
-                      controls={`${loop.id}-body`}
-                      meta={
-                        <span className={styles["metaLine"]}>
-                          <span>
-                            {loop.kind === "decision" ? "Proposed" : "Asked"} by{" "}
-                            {whoDid(loop.openedBy, people)}
+            {asks.length ? (
+              <DetailSection
+                id="asks"
+                title="Needs a person"
+                count={asks.length}
+              >
+                {asks.length === 0 ? (
+                  <Empty
+                    title="No open questions"
+                    description="When an agent needs a call only a person can make, it waits here and in Today."
+                    size="sm"
+                  />
+                ) : (
+                  <DetailRows>
+                    {asks.map((loop) => (
+                      <DetailRow
+                        key={loop.id}
+                        state="open"
+                        title={loop.title}
+                        onToggle={() =>
+                          setOpen(open === loop.id ? null : loop.id)
+                        }
+                        open={open === loop.id}
+                        controls={`${loop.id}-body`}
+                        meta={
+                          <span className={styles["metaLine"]}>
+                            <span>
+                              {loop.kind === "decision" ? "Proposed" : "Asked"}{" "}
+                              by {whoDid(loop.openedBy, people)}
+                            </span>
+                            <span>{ago(loop.openedAt)}</span>
                           </span>
-                          <span>{ago(loop.openedAt)}</span>
-                        </span>
-                      }
-                    >
-                      {open === loop.id ? (
-                        <>
-                          <Composer
-                            projectId={project.id}
-                            resolves={{ id: loop.id, title: loop.title }}
-                            autoFocus
-                            onDone={() => {
-                              setOpen(null);
-                              void reload();
-                            }}
-                          />
-                          <div className={styles["actions"]}>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() =>
-                                void act(
-                                  () =>
-                                    recordClient.loop(project.id, loop.id, {
-                                      action: "close",
-                                      outcome: "dropped",
-                                      evidence: [],
-                                    }),
-                                  "Dropped",
-                                  reloadNow,
-                                )
-                              }
-                            >
-                              Drop it
-                            </Button>
-                          </div>
-                        </>
-                      ) : null}
-                    </DetailRow>
-                  ))}
-                </DetailRows>
-              )}
-            </DetailSection>
+                        }
+                      >
+                        {open === loop.id ? (
+                          <>
+                            <Composer
+                              projectId={project.id}
+                              resolves={{ id: loop.id, title: loop.title }}
+                              autoFocus
+                              onDone={() => {
+                                setOpen(null);
+                                void reload();
+                              }}
+                            />
+                            <div className={styles["actions"]}>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() =>
+                                  void act(
+                                    () =>
+                                      recordClient.loop(project.id, loop.id, {
+                                        action: "close",
+                                        outcome: "dropped",
+                                        evidence: [],
+                                      }),
+                                    "Dropped",
+                                    reloadNow,
+                                  )
+                                }
+                              >
+                                Drop it
+                              </Button>
+                            </div>
+                          </>
+                        ) : null}
+                      </DetailRow>
+                    ))}
+                  </DetailRows>
+                )}
+              </DetailSection>
+            ) : null}
 
             <DetailSection id="work" title="Open work" count={work.length}>
               {work.length === 0 ? (
@@ -658,20 +678,21 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
               id="timeline"
               title="Everything that happened"
               count={timeline.length}
-              aside={
-                <SegmentedControl
-                  label="Whose"
-                  options={[
-                    { value: "all", label: "All" },
-                    { value: "people", label: "People" },
-                    { value: "agents", label: "Agents" },
-                    { value: "sources", label: "Sources" },
-                  ]}
-                  value={who}
-                  onValueChange={setWho}
-                />
-              }
             >
+              <SegmentedControl
+                label="Whose"
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "people", label: "People" },
+                  { value: "agents", label: "Agents" },
+                  { value: "sources", label: "Sources" },
+                ]}
+                value={who}
+                onValueChange={(next) => {
+                  setWho(next);
+                  setShown(TIMELINE_PAGE);
+                }}
+              />
               {timeline.length === 0 ? (
                 <Empty
                   title="Nothing recorded here yet"
@@ -680,11 +701,15 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
                 />
               ) : (
                 <DetailFeed>
-                  {timeline.map((event) => (
+                  {timeline.slice(0, shown).map((event) => (
                     <DetailEvent
                       key={event.id}
                       mark={markOf(event.actor, people)}
-                      line={`${kindWord(event.kind)}: ${event.title}`}
+                      line={
+                        INTERNAL.has(event.kind)
+                          ? event.title
+                          : `${kindWord(event.kind)}: ${event.title}`
+                      }
                       when={ago(event.recordedAt)}
                       note={`${whoDid(event.actor, people)}${event.published ? " · public" : ""}`}
                       quote={quoteOf(event)}
@@ -692,6 +717,17 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
                   ))}
                 </DetailFeed>
               )}
+              {timeline.length > shown ? (
+                <div className={styles["actions"]}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setShown((n) => n + TIMELINE_PAGE)}
+                  >
+                    Show {Math.min(TIMELINE_PAGE, timeline.length - shown)} more
+                  </Button>
+                </div>
+              ) : null}
             </DetailSection>
 
             {shareable.length ? (

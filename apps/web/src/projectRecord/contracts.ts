@@ -121,3 +121,10 @@ export const mintedKeySchema = z.object({
   key: agentKeySchema.omit({ secretHash: true }),
   token: z.string(),
 });
+
+/** "smoke" reads "Smoke"; a short name like "seo" is an acronym, "SEO". */
+export function checkName(name: string): string {
+  return name.length <= 3
+    ? name.toUpperCase()
+    : `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+}

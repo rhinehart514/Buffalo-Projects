@@ -20,14 +20,18 @@ export async function readToday(
 ): Promise<TodayView> {
   const [portfolio, recent, decisions] = await Promise.all([
     readPortfolio(db, grant, now),
-    readFeed(db, grant, { limit: 120, perProject: 40 }),
+    readFeed(db, grant, { limit: 2000, perProject: 40 }),
     readFeed(db, grant, { kinds: ["decision"], limit: 12, perProject: 60 }),
   ]);
   const since = new Date(now.getTime() - 2 * DAY).toISOString();
   const lately = recent.filter(
     (item) =>
       item.event.recordedAt >= since &&
-      item.event.holderId !== grant.principalId &&
+      // The person's own hand is left out; their agents' work is news to them too.
+      !(
+        item.event.actor.kind === "person" &&
+        item.event.actor.id === grant.principalId
+      ) &&
       !["loop", "focus"].includes(item.event.kind),
   );
   const uids = new Set<string>([grant.principalId]);

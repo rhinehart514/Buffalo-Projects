@@ -96,8 +96,15 @@
 
 .metaLine {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: calc(var(--spacing) * 2);
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
+  min-width: 0;
+}
+
+/* Each fragment stays whole; the line wraps between them on a phone. */
+.metaLine > * {
   white-space: nowrap;
 }
 
@@ -162,4 +169,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 2);
+}
+
+/* A summary long enough to need it wraps within itself. */
+.metaLine > .wrap {
+  white-space: normal;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
