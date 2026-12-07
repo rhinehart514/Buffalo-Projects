@@ -185,7 +185,7 @@
   }
 }
 .ui-action:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.96);
   transition-duration: 80ms;
 }
 .ui-action[data-status="pending"] {
@@ -221,14 +221,20 @@
   opacity: 1;
 }
 .ui-action[data-status="success"] .ui-action-status {
-  animation: ui-confirm 360ms var(--ease-out);
+  animation: ui-confirm 300ms var(--ease-out);
 }
+/* The check arrives from small, clear and blurred, so it reads as appearing
+   rather than popping. */
 @keyframes ui-confirm {
   from {
-    transform: scale(0.65);
+    transform: scale(0.25);
+    opacity: 0;
+    filter: blur(4px);
   }
   to {
     transform: scale(1);
+    opacity: 1;
+    filter: blur(0);
   }
 }
 .ui-text-morph {
@@ -358,9 +364,11 @@
     background: var(--color-hover);
   }
 }
+/* Chosen reads as a neutral field with a 2px blue edge, never a blue tint. */
 .ui-selection[data-pressed] {
-  background: var(--color-live-tint);
-  color: var(--color-link);
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 2px var(--color-action);
 }
 .ui-selection:active:not(:disabled) {
   transform: scale(0.96);
