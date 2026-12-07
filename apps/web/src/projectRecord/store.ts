@@ -59,7 +59,7 @@ export const RECORD_COLLECTIONS = Object.freeze({
 
 const STATE_FRESH_MS = 5 * 60_000;
 /** Bump when foldState changes meaning, so cached states from before a deploy refold. */
-const FOLD_VERSION = 2;
+const FOLD_VERSION = 3;
 const RECENT_EVENTS = 200;
 
 function projectRef(db: Firestore, projectId: string) {

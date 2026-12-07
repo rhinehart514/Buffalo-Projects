@@ -190,9 +190,21 @@ describe("concurrent writes", () => {
       ),
     );
     expect(race.ok).toHaveLength(1);
+    // As with sources: under contention Firestore may give up on a transaction
+    // (409 "busy", retried by the caller); never a second holder.
     for (const failure of race.failed) {
-      expect(outcomeOf(failure)).toBe("taken");
+      expect(["taken", "busy"]).toContain(outcomeOf(failure));
     }
+    await expect(
+      actOnLoop(
+        db,
+        agent(999),
+        project.id,
+        loopId,
+        { action: "claim", minutes: 30 },
+        now(),
+      ),
+    ).rejects.toMatchObject({ code: "taken" });
     const winner = race.ok[0]!.claim!.actor;
     const winnerGrant = agent(
       Number(winner.kind === "agent" ? winner.keyId.slice(5) : -1),

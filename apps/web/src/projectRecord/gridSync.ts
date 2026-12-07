@@ -428,16 +428,12 @@ function planProject(context: ProjectContext): GridProjectPlan {
         }
         continue;
       }
-      const severity =
-        finding.severity === "critical" || finding.severity === "high"
-          ? `${finding.severity === "critical" ? "Critical" : "High"}: `
-          : "";
-      const title = oneLine(`${severity}${finding.title}`, RECORD_LIMITS.title);
       events.push({
         clientId,
         kind: "finding",
-        title,
+        title: oneLine(finding.title, RECORD_LIMITS.title),
         body: bodyOf(finding.detail),
+        data: { severity: finding.severity },
       });
     } else if (loop) {
       closeLoops.push({

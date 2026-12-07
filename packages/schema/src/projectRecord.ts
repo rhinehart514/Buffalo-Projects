@@ -243,6 +243,19 @@ export const orderDataSchema = z
   })
   .strict();
 
+/** How much an open finding or task matters, from whoever raised it. */
+export const severitySchema = z.enum([
+  "critical",
+  "high",
+  "medium",
+  "low",
+  "info",
+]);
+export type Severity = z.infer<typeof severitySchema>;
+export const severityDataSchema = z
+  .object({ severity: severitySchema })
+  .strict();
+
 /** Any kind's data that carries a name: the key a newer event supersedes by. */
 export const namedDataSchema = z.looseObject({ name: z.string() });
 
@@ -252,6 +265,8 @@ export const EVENT_DATA_SCHEMAS: Partial<Record<EventKind, z.ZodType>> = {
   reading: readingDataSchema,
   focus: focusDataSchema,
   order: orderDataSchema,
+  finding: severityDataSchema.optional(),
+  task: severityDataSchema.optional(),
 };
 
 /** What a caller sends. The record assigns the stored id, actor and times. */
@@ -320,6 +335,8 @@ export const recordLoopSchema = z
     closedAt: iso.nullable(),
     evidence: z.array(id).max(20),
     revision: z.number().int().min(1),
+    /** Carried from the event that opened it, when that said. */
+    severity: severitySchema.optional(),
   })
   .strict();
 export type RecordLoop = z.infer<typeof recordLoopSchema>;

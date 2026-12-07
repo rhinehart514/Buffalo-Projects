@@ -555,6 +555,147 @@ describe("foldState", () => {
   });
 });
 
+describe("foldState for the workbench", () => {
+  const site: RecordSource = {
+    id: "s2",
+    projectId: "p1",
+    kind: "site",
+    key: "site:example.com",
+    label: "https://example.com",
+    url: "https://example.com",
+    countsPublicly: false,
+    attachedBy: ana,
+    attachedAt: "2026-11-01T00:00:00.000Z",
+  };
+  const ev = (actor: Actor, input: Parameters<typeof planEvent>[0]["event"]) =>
+    plan(actor, input, null, new Map([["s2", site]])).event;
+
+  it("carries a finding's severity onto its loop, and leaves it off when unsaid", () => {
+    const rated = plan(koda, {
+      clientId: "f",
+      kind: "finding",
+      title: "No password reset",
+      data: { severity: "high" },
+    });
+    expect(rated.opens?.severity).toBe("high");
+    const unrated = plan(koda, { clientId: "g", kind: "finding", title: "x" });
+    expect(unrated.opens).not.toHaveProperty("severity");
+    expectRule(
+      () =>
+        plan(koda, {
+          clientId: "h",
+          kind: "finding",
+          title: "x",
+          data: { severity: "urgent" },
+        }),
+      "invalid",
+    );
+  });
+
+  it("counts open work by severity, names the newest task and who holds it", () => {
+    const high = plan(koda, {
+      clientId: "a",
+      kind: "finding",
+      title: "A",
+      data: { severity: "high" },
+    }).opens!;
+    const loose = plan(koda, {
+      clientId: "b",
+      kind: "finding",
+      title: "B",
+    }).opens!;
+    const older = {
+      ...plan(ana, { clientId: "c", kind: "task", title: "Old step" }).opens!,
+      openedAt: "2026-12-01T00:00:00.000Z",
+    };
+    const newest = {
+      ...plan(ana, { clientId: "d", kind: "task", title: "Ship pricing" })
+        .opens!,
+      state: "claimed" as const,
+      claim: { actor: swarm, until: "2026-12-06T13:00:00.000Z" },
+    };
+    const state = foldState({
+      project: project(),
+      sources: [],
+      events: [],
+      openLoops: [high, loose, older, newest],
+      now,
+    });
+    expect(state.openBySeverity).toMatchObject({ high: 1, unrated: 3 });
+    expect(state.next).toMatchObject({
+      title: "Ship pricing",
+      claimedBy: swarm,
+    });
+  });
+
+  it("keeps the newest result of every check, real ones first, and reads a site that passes as live", () => {
+    const seo = ev(koda, {
+      clientId: "s",
+      kind: "check",
+      title: "SEO audit: 92",
+      data: { name: "seo", result: "pass" },
+    });
+    const board = ev(koda, {
+      clientId: "b",
+      kind: "check",
+      title: "Board: fund",
+      data: { name: "board", result: "pass", simulated: true },
+    });
+    const state = foldState({
+      project: project(),
+      sources: [site],
+      events: [board, seo],
+      openLoops: [],
+      now,
+    });
+    expect(state.checks.map((c) => [c.name, c.simulated])).toEqual([
+      ["seo", false],
+      ["board", true],
+    ]);
+    expect(state.stage).toBe("live");
+    expect(state.sources).toEqual([
+      { kind: "site", label: "https://example.com" },
+    ]);
+    // An opinion alone never makes a project live.
+    expect(
+      foldState({
+        project: project(),
+        sources: [site],
+        events: [board],
+        openLoops: [],
+        now,
+      }).stage,
+    ).toBe("idea");
+  });
+
+  it("counts two weeks of activity by the day each thing happened", () => {
+    const today = ev(ana, { clientId: "t", kind: "note", title: "Today" });
+    const lastWeek = ev(ana, {
+      clientId: "w",
+      kind: "note",
+      title: "Last week",
+      at: "2026-11-29T12:00:00.000Z",
+    });
+    const longAgo = ev(ana, {
+      clientId: "l",
+      kind: "note",
+      title: "Long ago",
+      at: "2026-10-01T12:00:00.000Z",
+    });
+    const state = foldState({
+      project: project(),
+      sources: [],
+      events: [today, lastWeek, longAgo],
+      openLoops: [],
+      now,
+    });
+    expect(state.activity).toHaveLength(14);
+    expect(state.activity[13]).toBe(1);
+    expect(state.activity[6]).toBe(1);
+    expect(state.activity.reduce((a, b) => a + b, 0)).toBe(2);
+  });
+});
+
 describe("publicView", () => {
   it("shows nothing of a private project and only published, publishable events of a public one", () => {
     const state = foldState({

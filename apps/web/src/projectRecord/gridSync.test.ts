@@ -287,16 +287,16 @@ describe("planGridSync", () => {
     ).not.toContain("grid-finding-192");
   });
 
-  it("writes findings with bounded text, a severity prefix only when it matters, and stable clientIds", () => {
+  it("writes findings with bounded text, their severity as data, and stable clientIds", () => {
     const result = plan(fixtureGrid(), new Map());
     const events = result.projects.flatMap((p) => p.events);
     const long = events.find((e) => e.clientId === "grid-finding-190")!;
     expect(long.body?.length).toBeLessThanOrEqual(4000);
     expect(long.body?.endsWith("…")).toBe(true);
     const findings = events.filter((e) => e.kind === "finding");
-    expect(findings.map((e) => e.title)).toContain(
-      'High: Synthetic finding 102 & "quoted" <tag>',
-    );
+    const high = findings.find((e) => e.clientId === "grid-finding-102");
+    expect(high?.title).toBe('Synthetic finding 102 & "quoted" <tag>');
+    expect(high?.data).toEqual({ severity: "high" });
     expect(findings.map((e) => e.title)).toContain(
       'Synthetic finding 101 & "quoted" <tag>',
     );

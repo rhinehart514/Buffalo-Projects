@@ -7,6 +7,7 @@ import {
   measureDataSchema,
   namedDataSchema,
   orderDataSchema,
+  severityDataSchema,
   type Actor,
   type AgentScope,
   type EventInput,
@@ -14,6 +15,7 @@ import {
   type RecordLoop,
   type RecordProject,
   type RecordSource,
+  type Severity,
   type SourceKind,
 } from "@buffalo/schema";
 
@@ -321,6 +323,11 @@ export function planEvent(input: {
         revision: 1,
       }
     : null;
+  // The loop keeps a severity only when the event that opened it gave one.
+  const severity = severityDataSchema.safeParse(data).data?.severity;
+  if (opens && severity) {
+    opens.severity = severity;
+  }
   return { event: stored, opens, closes };
 }
 
@@ -497,6 +504,25 @@ export interface ProjectState {
     holderId: string;
     at: string;
   }[];
+  /** The newest result of every check, by name: real ones and opinions. */
+  readonly checks: readonly {
+    name: string;
+    result: "pass" | "warn" | "fail";
+    simulated: boolean;
+    title: string;
+    at: string;
+  }[];
+  /** Open findings and tasks by severity; `unrated` when nobody said. */
+  readonly openBySeverity: Readonly<Record<Severity | "unrated", number>>;
+  /** The newest open task: what the project does next, and who has it. */
+  readonly next: {
+    title: string;
+    loopId: string;
+    claimedBy: Actor | null;
+  } | null;
+  /** Things recorded on each of the last 14 days, oldest first. */
+  readonly activity: readonly number[];
+  readonly sources: readonly { kind: SourceKind; label: string }[];
 }
 
 export interface AttentionItem {
@@ -539,6 +565,13 @@ function stageFrom(
     }
     if (event.kind === "reading") {
       raise("live");
+    }
+    // A real check that passed against an attached site: it answers in public.
+    if (event.kind === "check" && sources.some((s) => s.kind === "site")) {
+      const check = checkDataSchema.safeParse(event.data).data;
+      if (check?.result === "pass" && !check.simulated) {
+        raise("live");
+      }
     }
     if (event.kind === "measure") {
       const data = measureDataSchema.safeParse(event.data).data;
@@ -698,7 +731,68 @@ export function foldState(input: {
       }
     }
   }
+  const checks = current
+    .flatMap((e) => {
+      const check =
+        e.kind === "check" ? checkDataSchema.safeParse(e.data).data : null;
+      return check
+        ? [
+            {
+              name: check.name,
+              result: check.result,
+              simulated: check.simulated,
+              title: e.title,
+              at: e.at,
+            },
+          ]
+        : [];
+    })
+    .sort(
+      (a, b) =>
+        Number(a.simulated) - Number(b.simulated) ||
+        a.name.localeCompare(b.name),
+    );
+  const openBySeverity: Record<Severity | "unrated", number> = {
+    critical: 0,
+    high: 0,
+    medium: 0,
+    low: 0,
+    info: 0,
+    unrated: 0,
+  };
+  for (const loop of input.openLoops) {
+    if (loop.kind === "finding" || loop.kind === "task") {
+      openBySeverity[loop.severity ?? "unrated"] += 1;
+    }
+  }
+  const nextTask = input.openLoops
+    .filter((loop) => loop.kind === "task")
+    .sort((a, b) => b.openedAt.localeCompare(a.openedAt))[0];
+  const today = Math.floor(now.getTime() / DAY);
+  const perDay = new Map<number, number>();
+  for (const event of live) {
+    if (EVENT_KIND_RULES[event.kind].internal || event.kind === "focus") {
+      continue;
+    }
+    const daysAgo = today - Math.floor(Date.parse(event.at) / DAY);
+    perDay.set(daysAgo, (perDay.get(daysAgo) ?? 0) + 1);
+  }
+  const activity = Array.from(
+    { length: 14 },
+    (_, index) => perDay.get(13 - index) ?? 0,
+  );
   return {
+    checks,
+    openBySeverity,
+    next: nextTask
+      ? {
+          title: nextTask.title,
+          loopId: nextTask.id,
+          claimedBy: isHeld(nextTask) ? (nextTask.claim?.actor ?? null) : null,
+        }
+      : null,
+    activity,
+    sources: input.sources.map((s) => ({ kind: s.kind, label: s.label })),
     stage,
     publicStage,
     lastMovementAt: movement,

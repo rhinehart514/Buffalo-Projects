@@ -177,3 +177,48 @@
   text-align: right;
   overflow-wrap: anywhere;
 }
+
+/* Portfolio: the workbench takes the whole width the shell gives it. */
+.wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 6) var(--page-gutter) calc(var(--spacing) * 12);
+}
+
+.wideHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+}
+
+.wideTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+}
+
+.wideLede {
+  margin: calc(var(--spacing) * 2) 0 0;
+  color: var(--color-ink-2);
+}
+
+.wideActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.wideFilter {
+  width: min(100%, calc(var(--spacing) * 88));
+}
+
+.agents {
+  max-width: var(--page-rail);
+}

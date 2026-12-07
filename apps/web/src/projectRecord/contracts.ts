@@ -2,11 +2,13 @@
 // record contracts only, so screens decode every response instead of trusting it.
 
 import {
+  actorSchema,
   agentKeySchema,
   recordEventSchema,
   recordLoopSchema,
   recordProjectSchema,
   recordSourceSchema,
+  sourceKindSchema,
 } from "@buffalo/schema";
 import { z } from "zod";
 
@@ -47,6 +49,28 @@ export const projectStateSchema = z.object({
   activeAgents: z.array(
     z.object({ label: z.string(), holderId: z.string(), at: z.string() }),
   ),
+  checks: z.array(
+    z.object({
+      name: z.string(),
+      result: z.enum(["pass", "warn", "fail"]),
+      simulated: z.boolean(),
+      title: z.string(),
+      at: z.string(),
+    }),
+  ),
+  openBySeverity: z.record(
+    z.enum(["critical", "high", "medium", "low", "info", "unrated"]),
+    z.number(),
+  ),
+  next: z
+    .object({
+      title: z.string(),
+      loopId: z.string(),
+      claimedBy: actorSchema.nullable(),
+    })
+    .nullable(),
+  activity: z.array(z.number()),
+  sources: z.array(z.object({ kind: sourceKindSchema, label: z.string() })),
 });
 
 /** Who a uid is, for a face and a name beside what they did. */
